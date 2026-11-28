@@ -246,7 +246,7 @@ public sealed class PressurePaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text, colors: ( ) => InkColors.For( ColorProfile.Normal, halo ) );
         var pixels = ComposerTests.Target( );
-        var frame = ComposerTests.Frame( [stroke], background: new BoardBackground( new( 0, 0, 0 ) ) );
+        var frame = ComposerTests.Frame( [stroke], board: new( 0, 0, 0 ) );
         composer.Render( pixels, frame, new( new( 400, 300 ) ) );
 
         return pixels;

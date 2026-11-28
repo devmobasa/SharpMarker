@@ -52,7 +52,6 @@ public sealed class SimplifiedChineseMenuText : MenuText
         Duplicate = transform( "创建副本" );
         MoveEarlier = transform( "向前" );
         MoveLater = transform( "向后" );
-        UseBoardAppearance = transform( "使用画板外观" );
         Delete = transform( "删除" );
         _deleteEmpty = transform( "删除 {0}" );
         _deletePage = transform( "删除 {0} 及其页面" );
@@ -86,8 +85,6 @@ public sealed class SimplifiedChineseMenuText : MenuText
     public override string MoveEarlier { get; }
 
     public override string MoveLater { get; }
-
-    public override string UseBoardAppearance { get; }
 
     public override string Delete { get; }
 

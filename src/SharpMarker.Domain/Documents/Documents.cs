@@ -3,20 +3,11 @@ using System.Globalization;
 
 namespace SharpMarker.Domain;
 
-/// <summary>
-/// A page's own background. A page normally shows its board (<see cref="InheritBackground"/>); a picture page shows an image. A transparent
-/// or coloured override comes only from sessions saved before boards, until the page is set back to its board's look.
-/// </summary>
+/// <summary>A page's own background. A page normally shows its board (<see cref="InheritBackground"/>); a picture page shows an image.</summary>
 public abstract record Background;
 
 /// <summary>The page shows its board's look.</summary>
 public sealed record InheritBackground : Background;
-
-/// <summary>An override from before boards: the live desktop, whatever the board.</summary>
-public sealed record TransparentBackground : Background;
-
-/// <summary>An override from before boards: a colour of its own, whatever the board.</summary>
-public sealed record BoardBackground( Rgba Color ) : Background;
 
 public enum ImageFit
 {

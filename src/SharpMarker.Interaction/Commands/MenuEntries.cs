@@ -67,9 +67,7 @@ internal static class MenuEntries
         _ => "root"
     };
 
-    /// <summary>
-    /// The boards, pinned first, to open; then the board commands, with Use board appearance only on a page that keeps its own colour.
-    /// </summary>
+    /// <summary>The boards, pinned first, to open; then the board commands.</summary>
     private static IReadOnlyList<MenuEntry> Boards( Document document ) =>
     [
         .. document
@@ -78,7 +76,6 @@ internal static class MenuEntries
         Separator,
         new( "", Pane: ProtocolNames.NewBoard ),
         .. Commands( CommandNames.EditBoard, CommandNames.RenameBoard, CommandNames.DuplicateBoard, CommandNames.PinBoard ),
-        .. document.Active.Background is TransparentBackground or BoardBackground ? Commands( CommandNames.UseBoardLook ) : [],
         .. Commands( CommandNames.DeleteBoard, CommandNames.RestoreDeletedBoard )
     ];
 
@@ -149,7 +146,7 @@ internal static class MenuEntries
         ];
     }
 
-    /// <summary>A page's own menu in the boards panel; Use board appearance shows only on a page that keeps its own colour.</summary>
+    /// <summary>A page's own menu in the boards panel.</summary>
     private static IReadOnlyList<MenuEntry> PageActions( Document document, SceneId id )
     {
         var page = document.Scenes.FirstOrDefault( item => item.Id == id );
@@ -164,9 +161,6 @@ internal static class MenuEntries
                 new( "", CommandNames.MoveSceneLater, Value: id ) { Caption = static text => text.MoveLater },
                 .. document.Boards.Length > 1
                     ? [new MenuEntry( "", Pane: ProtocolNames.MovePage ), new MenuEntry( "", Pane: ProtocolNames.CopyPage )]
-                    : Array.Empty<MenuEntry>( ),
-                .. page.Background is TransparentBackground or BoardBackground
-                    ? [new MenuEntry( "", CommandNames.UseBoardLook, Value: id ) { Caption = static text => text.UseBoardAppearance }]
                     : Array.Empty<MenuEntry>( ),
                 Separator,
                 new( "", CommandNames.DeleteScene, Value: id ) { Caption = static text => text.Delete }

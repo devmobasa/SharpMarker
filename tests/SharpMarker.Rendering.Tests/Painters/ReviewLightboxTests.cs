@@ -68,7 +68,7 @@ public sealed class ReviewLightboxTests
         var visual = new ReviewVisual( png, new( 20, 20, 120, 120 ), new( 20, 20, 70, 120 ) );
         composer.Render( pixels, [
             new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 200, 150 ), NodeSpace.Screen,
-                Backdrop.Of( BoardLook.Transparent, new BoardBackground( new( 255, 255, 255 ) ) ) ),
+                new Backdrop( new( 255, 255, 255 ), null ) ),
             new( new( NodeLayer.Overlay, "review:image", 0 ), new( 0, 0, 200, 150 ), NodeSpace.Screen, visual )
         ], new( new( 200, 150 ) ) );
 

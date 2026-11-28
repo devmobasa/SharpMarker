@@ -17,7 +17,10 @@ public sealed class HistoryPoolRecoveryTests
     [Fact]
     public void DamagedOldVersionTruncatesOnlyItsSceneAtTheFirstAffectedStep( )
     {
-        var session = Session.Create( );
+        var (session, picture) = Session
+            .Create( )
+            .WithPicture( );
+
         var id = session.Document.ActiveScene;
         var stroke = new StrokeShape
         {
@@ -39,7 +42,7 @@ public sealed class HistoryPoolRecoveryTests
         session = DocumentEdits.Create( session ).Value;
 
         var other = session.Document.ActiveScene;
-        session = DocumentEdits.SetBackground( session, other, new BoardBackground( new( 1, 2, 3 ) ), Kinds ).Value;
+        session = DocumentEdits.SetBackground( session, other, picture, Kinds ).Value;
 
         var root = JsonNode.Parse( SessionCodec.Encode( session, 0, "Demo.assets", DateTimeOffset.UnixEpoch ) )!;
         var undo = root["history"]!["scenes"]![id.Value.ToString( "D" )]!["undo"]!.AsArray( );

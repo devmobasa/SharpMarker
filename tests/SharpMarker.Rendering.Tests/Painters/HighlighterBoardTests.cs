@@ -33,7 +33,7 @@ public sealed class HighlighterBoardTests
             }
         };
 
-        composer.Render( pixels, ComposerTests.Frame( [stroke], background: new BoardBackground( new( r, g, b ) ) ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( [stroke], board: new( r, g, b ) ), new( new( 400, 300 ) ) );
 
         var painted = pixels.GetPixel( 200, 150 );
         Assert.InRange( painted.Red, Blend( Yellow.R, r, effective ) - 3, Blend( Yellow.R, r, effective ) + 3 );

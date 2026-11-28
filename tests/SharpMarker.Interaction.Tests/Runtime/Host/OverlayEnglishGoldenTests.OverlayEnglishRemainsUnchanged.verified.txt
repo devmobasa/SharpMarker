@@ -223,7 +223,6 @@ Palette  | boards.move-board-up | Boards | Move board up
 Palette  | boards.move-board-down | Boards | Move board down
 Palette  | boards.previous-board | Boards | Previous board
 Palette  | boards.next-board | Boards | Next board
-Palette  | boards.use-board-look | Boards | Use board appearance
 Palette  | boards.duplicate-board | Boards | Duplicate board
 Palette  | boards.delete-board | Boards | Delete board
 Palette  | boards.restore-deleted-board | Boards | Restore deleted board

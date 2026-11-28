@@ -254,7 +254,7 @@ public sealed class HistoryContractTests
             Shapes = [a.Shapes[1] with { Style = stroke.Style with { Width = 8 } }, stroke with { Style = stroke.Style with { Width = 9 } }],
             NextCallout = 7,
             NextArrowLabel = 5,
-            Background = new BoardBackground( new Rgba( 1, 2, 3 ) )
+            Background = new ImageBackground( new( new string( 'c', 64 ) ) ) { Frame = new( 0, 0, 10, 10 ), Underlay = new Rgba( 1, 2, 3 ) }
         };
 
         var diff = SceneDiff.Between( a, b, Kinds );

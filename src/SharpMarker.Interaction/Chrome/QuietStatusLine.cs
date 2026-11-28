@@ -66,7 +66,7 @@ internal sealed class QuietStatusLine
     {
         var document = state.Session.Document;
         var scene = page is { } kept ? document.Scenes.FirstOrDefault( candidate => candidate.Id == kept ) ?? state.Scene : state.Scene;
-        var parts = new List<string> { monitor, UiLabels.BoardName( document, scene, uiText.Labels ) };
+        var parts = new List<string> { monitor, document.BoardOf( scene ).Name };
         var (index, count) = document.PagePlace( scene );
         if ( count > 1 )
         {

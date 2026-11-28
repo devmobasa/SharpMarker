@@ -18,13 +18,12 @@ public sealed record Backdrop( Rgba? Color, ImageBackground? Picture )
     public Rgba? Board => Picture is null ? Color : null;
 
     /// <summary>
-    /// What a page shows on a board that looks like <paramref name="look"/>: the board itself, unless the page keeps an override from before
-    /// boards or is a picture, whose underlay is its own or else the board's colour.
+    /// What a page shows on a board that looks like <paramref name="look"/>: the board itself, unless the page is a picture, whose underlay is
+    /// its own or else the board's colour.
     /// </summary>
     public static Backdrop Of( BoardLook look, Background background ) => background switch
     {
         InheritBackground => look.Color is { } color ? new( color, null ) { Paper = look.Paper } : Live,
-        BoardBackground board => new( board.Color, null ),
         ImageBackground { Underlay: null } image when look.Color is { } color => new( color, image ) { Paper = look.Paper },
         ImageBackground image => new( image.Underlay, image ),
         _ => Live

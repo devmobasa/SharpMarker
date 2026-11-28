@@ -30,7 +30,7 @@ public sealed class ColorProfilePaintingTests
     [Fact]
     public void ADiagnosticSnapshotShowsTheProfile( )
     {
-        var frame = ComposerTests.Frame( [ComposerTests.Box( 100, 100, Chalk )], background: new BoardBackground( Blackboard ) );
+        var frame = ComposerTests.Frame( [ComposerTests.Box( 100, 100, Chalk )], board: Blackboard );
 
         using var printed = SKBitmap.Decode( FrameInspection.Snapshot( frame, new( new( 400, 300 ) ), 1, _ => null, InkColors.Print ) );
         using var drawn = SKBitmap.Decode( FrameInspection.Snapshot( frame, new( new( 400, 300 ) ), 1, _ => null ) );
@@ -47,7 +47,7 @@ public sealed class ColorProfilePaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text, colors: ( ) => colors );
         using var pixels = ComposerTests.Target( );
-        var frame = ComposerTests.Frame( [ComposerTests.Box( 100, 100, Chalk )], background: new BoardBackground( Blackboard ) );
+        var frame = ComposerTests.Frame( [ComposerTests.Box( 100, 100, Chalk )], board: Blackboard );
         composer.Render( pixels, frame, new( new( 400, 300 ) ) );
         Assert.Equal( new SKColor( 12, 13, 16 ), pixels.GetPixel( 300, 250 ) );
 
@@ -66,7 +66,7 @@ public sealed class ColorProfilePaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text, colors: ( ) => colors );
         using var pixels = ComposerTests.Target( );
-        var frame = ComposerTests.Frame( [ComposerTests.Box( 100, 100, new Rgba( 255, 214, 10 ) )], background: new BoardBackground( new( 248, 249, 252 ) ) );
+        var frame = ComposerTests.Frame( [ComposerTests.Box( 100, 100, new Rgba( 255, 214, 10 ) )], board: new( 248, 249, 252 ) );
         composer.Render( pixels, frame, new( new( 400, 300 ) ) );
         var drawn = pixels.GetPixel( 130, 120 );
 
@@ -193,9 +193,9 @@ public sealed class ColorProfilePaintingTests
     [Fact]
     public void APngExportPaintsInTheProfileItIsGiven( )
     {
-        var scene = Scene.Create( "Board", new BoardBackground( Blackboard ) ) with { Shapes = [ComposerTests.Box( 100, 100, Chalk )] };
+        var scene = Scene.Create( "Board" ) with { Shapes = [ComposerTests.Box( 100, 100, Chalk )] };
 
-        var png = DocumentRaster.Render( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( new( 400, 300 ) ), 400, 300, _ => null,
+        var png = DocumentRaster.Render( scene, new Backdrop( Blackboard, null ), new( new( 400, 300 ) ), 400, 300, _ => null,
             _ => null, ComposerTests.Font( ), stop: TestContext.Current.CancellationToken, colors: InkColors.Print );
 
         using var bitmap = SKBitmap.Decode( png );
@@ -207,9 +207,9 @@ public sealed class ColorProfilePaintingTests
     [Fact]
     public void APdfPagePaintsInTheProfileItIsGiven( )
     {
-        var scene = Scene.Create( "Board", new BoardBackground( Blackboard ) ) with { Shapes = [ComposerTests.Box( 100, 100, Chalk )] };
+        var scene = Scene.Create( "Board" ) with { Shapes = [ComposerTests.Box( 100, 100, Chalk )] };
 
-        var page = new PdfPage( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new Viewport( new( 400, 300 ) ) );
+        var page = new PdfPage( scene, new Backdrop( Blackboard, null ), new Viewport( new( 400, 300 ) ) );
         var print = PageContent( DocumentPdf.Render( [page], "Print", 1, _ => null, _ => null, DateTimeOffset.UnixEpoch,
             ComposerTests.Font( ), TestContext.Current.CancellationToken, InkColors.Print ) );
 
@@ -226,7 +226,7 @@ public sealed class ColorProfilePaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text, image is null ? null : _ => image, colors: ( ) => colors );
         var pixels = ComposerTests.Target( );
-        composer.Render( pixels, ComposerTests.Frame( shapes, chrome, background: new BoardBackground( Blackboard ) ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( shapes, chrome, board: Blackboard ), new( new( 400, 300 ) ) );
 
         return pixels;
     }

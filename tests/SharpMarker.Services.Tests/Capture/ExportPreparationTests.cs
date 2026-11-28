@@ -15,9 +15,9 @@ public sealed class ExportPreparationTests
     {
         var viewport = new Viewport( new( 100, 50 ) );
         var plan = ExportRasterResolver.Resolve( default, viewport.Size, 2, [] );
-        var scene = Scene.Create( "Board", new BoardBackground( new( 255, 255, 255, 255 ) ) );
+        var scene = Scene.Create( "Board" );
 
-        var result = await new ExportPreparationService( ).PrepareAsync( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), viewport, plan,
+        var result = await new ExportPreparationService( ).PrepareAsync( scene, new Backdrop( new( 255, 255, 255, 255 ), null ), viewport, plan,
             ImmutableDictionary<AssetId, AssetInfo>.Empty, _ => null, false, TestContext.Current.CancellationToken );
 
         var image = Assert.IsType<ReviewImage>( result.Value );
@@ -130,9 +130,9 @@ public sealed class ExportPreparationTests
             Size = new( 50, 40 )
         };
 
-        var scene = Scene.Create( "Missing object", new BoardBackground( new( 255, 255, 255, 255 ) ) ) with { Shapes = [image] };
+        var scene = Scene.Create( "Missing object" ) with { Shapes = [image] };
         var metadata = ImmutableDictionary<AssetId, AssetInfo>.Empty.Add( id, new( id, "image/png", 100, 50, 100 ) );
-        var result = await new ExportPreparationService( ).PrepareAsync( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( new( 100, 50 ) ),
+        var result = await new ExportPreparationService( ).PrepareAsync( scene, new Backdrop( new( 255, 255, 255, 255 ), null ), new( new( 100, 50 ) ),
             Native, metadata, _ => null, annotated, TestContext.Current.CancellationToken );
 
         var failure = Assert.IsType<ExportPreparationFailure>( result.Value );

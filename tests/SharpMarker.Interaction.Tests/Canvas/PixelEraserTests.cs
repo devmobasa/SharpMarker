@@ -77,13 +77,7 @@ public sealed class PixelEraserTests
             }
         ];
 
-        return session with
-        {
-            Document = session.Document with
-            {
-                Scenes = [session.Document.Scenes[0] with { Shapes = shapes, Background = new BoardBackground( new( 248, 249, 252 ) ) }]
-            }
-        };
+        return session.WithPageOnSolidBoard( session.Document.Scenes[0] with { Shapes = shapes }, new( 248, 249, 252 ) );
     }
 
     private static Scenario PixelEraser( Session session, float width = 20 ) =>

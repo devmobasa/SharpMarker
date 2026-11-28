@@ -76,13 +76,7 @@ public sealed class ViewGestureTests
                 } )
                 .ToImmutableArray( );
 
-            session = session with
-            {
-                Document = session.Document with
-                {
-                    Scenes = [session.Document.Scenes[0] with { Shapes = shapes, Background = new BoardBackground( new( 250, 250, 250 ) ) }]
-                }
-            };
+            session = session.WithPageOnSolidBoard( session.Document.Scenes[0] with { Shapes = shapes }, new( 250, 250, 250 ) );
 
             var scenario = Scenario
                 .Start( session: session )

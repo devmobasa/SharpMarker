@@ -13,9 +13,9 @@ public sealed partial class DocumentPdfTests
     [Fact]
     public void EachSceneIsAPageInOrderAtTheScreensSizeInPoints( )
     {
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with { Shapes = [ComposerTests.Box( 100, 100 )] };
-        var desktop = Scene.Create( "Desktop", new TransparentBackground( ) ) with { Shapes = [ComposerTests.Box( 300, 200 )] };
-        var empty = Scene.Create( "Empty", new BoardBackground( new( 12, 13, 16 ) ) );
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with { Shapes = [ComposerTests.Box( 100, 100 )] };
+        var desktop = Scene.Create( "Desktop" ) with { Shapes = [ComposerTests.Box( 300, 200 )] };
+        var empty = Scene.Create( "Empty", board: BoardId.Blackboard );
 
         var pdf = Pdf( Render( [Page( board ), Page( desktop ), Page( empty )], "Three scenes" ) );
 
@@ -59,7 +59,7 @@ public sealed partial class DocumentPdfTests
     [Fact]
     public void ATransparentPageLeavesOutTheFrozenDesktop( )
     {
-        var desktop = Scene.Create( "Desktop", new TransparentBackground( ) ) with { Shapes = [ComposerTests.Box( 300, 200 )] };
+        var desktop = Scene.Create( "Desktop" ) with { Shapes = [ComposerTests.Box( 300, 200 )] };
         var frozen = new AssetId( new string( 'f', 64 ) );
         var png = ScenePngBuilder.Image( 1280, 800, PngColor.Rgba, ( _, _ ) => new( 30, 90, 160 ) );
 
@@ -74,9 +74,9 @@ public sealed partial class DocumentPdfTests
     [Fact]
     public void ABoardPageShowsTheBoardWhereItWasMovedTo( )
     {
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with { Shapes = [ComposerTests.Box( 700, 500 )] };
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with { Shapes = [ComposerTests.Box( 700, 500 )] };
 
-        var area = Area( new( board, Backdrop.Of( BoardLook.Transparent, board.Background ), new Viewport( Screen ) { Offset = new( 500, 300 ) } ) );
+        var area = Area( new( board, BuiltIns.BackdropOf( board ), new Viewport( Screen ) { Offset = new( 500, 300 ) } ) );
 
         Assert.Equal( Screen, area.Size );
         Assert.Equal( new Vector2( 500, 300 ), area.Offset );
@@ -86,12 +86,12 @@ public sealed partial class DocumentPdfTests
     public void ABoardPageGrowsToTakeInWhatIsDrawnBeyondTheScreen( )
     {
         var beyond = ComposerTests.Box( 2000, -300 );
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with { Shapes = [ComposerTests.Box( 100, 100 ), beyond] };
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with { Shapes = [ComposerTests.Box( 100, 100 ), beyond] };
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var painter = new ShapePainter( text );
         var drawn = painter.PaintedBounds( beyond );
 
-        var area = Area( new( board, Backdrop.Of( BoardLook.Transparent, board.Background ), new Viewport( Screen ) ) );
+        var area = Area( new( board, BuiltIns.BackdropOf( board ), new Viewport( Screen ) ) );
 
         var top = MathF.Floor( drawn.Top - DocumentPdf.Margin );
         Assert.Equal( new Vector2( 0, top ), area.Offset );
@@ -104,7 +104,7 @@ public sealed partial class DocumentPdfTests
     [Fact]
     public void ATransparentPageKeepsTheScreensArea( )
     {
-        var desktop = Scene.Create( "Desktop", new TransparentBackground( ) ) with { Shapes = [ComposerTests.Box( 2000, 100 )] };
+        var desktop = Scene.Create( "Desktop" ) with { Shapes = [ComposerTests.Box( 2000, 100 )] };
 
         var area = Area( new( desktop, Backdrop.Of( BoardLook.Transparent, desktop.Background ), new Viewport( Screen ) ) );
 
@@ -115,7 +115,7 @@ public sealed partial class DocumentPdfTests
     [Fact]
     public void APageLargerThanReadersAcceptIsScaledToFit( )
     {
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with { Shapes = [ComposerTests.Box( 40_000, 100 )] };
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with { Shapes = [ComposerTests.Box( 40_000, 100 )] };
 
         var (width, height) = Assert.Single( Pdf( Render( [Page( board )], "Wide" ) )
             .Pages );
@@ -139,7 +139,7 @@ public sealed partial class DocumentPdfTests
         };
 
         var cover = Cover( new( 180, 170 ), new( 300, 80 ) );
-        var open = Scene.Create( "Open", new BoardBackground( Whiteboard ) ) with { Shapes = [secret] };
+        var open = Scene.Create( "Open", board: BoardId.Whiteboard ) with { Shapes = [secret] };
 
         var plain = Pdf( Render( [Page( open )], "Open", rasterScale: 2 ) );
         var redacted = Pdf( Render( [Page( open with { Shapes = [secret, cover] } )], "Redacted", rasterScale: 2 ) );
@@ -169,7 +169,7 @@ public sealed partial class DocumentPdfTests
                 .Tools.StyleFor( Tool.Image )
         };
 
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with { Shapes = [image] };
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with { Shapes = [image] };
 
         var bytes = DocumentPdf.Render( [Page( board )], "Cropped", 1, id => id == asset.Id ? png : null, id => id == asset.Id ? asset : null,
             DateTimeOffset.UnixEpoch, ComposerTests.Font( ), TestContext.Current.CancellationToken );
@@ -200,7 +200,7 @@ public sealed partial class DocumentPdfTests
 
         // Turned and drawn ten times its size, where the PDF backend kept the whole image behind a clip.
         var (asset, shape) = ImageObject( png, 11, 11, new( 300, 250 ), new( 100, 110 ) );
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with
         {
             Shapes = [shape with { Crop = new( 1, 0, 11, 11 ), Placement = shape.Placement with { Rotation = 0.3f } }]
         };
@@ -303,7 +303,7 @@ public sealed partial class DocumentPdfTests
     {
         var png = ScenePngBuilder.Image( 400, 200, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 70 ) );
         var (asset, shape) = ImageObject( png, 400, 200, new( 1080, 100 ), new( 400, 200 ) );
-        var desktop = Scene.Create( "Desktop", new TransparentBackground( ) ) with { Shapes = [shape] };
+        var desktop = Scene.Create( "Desktop" ) with { Shapes = [shape] };
 
         var (width, height, _) = Assert.Single( Pdf( RenderWith( desktop, asset, png ) )
             .Images );
@@ -319,7 +319,7 @@ public sealed partial class DocumentPdfTests
     {
         var png = ScenePngBuilder.Image( 400, 200, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 70 ) );
         var (asset, shape) = ImageObject( png, 400, 200, new( 980, 100 ), new( 400, 200 ) );
-        var scene = Scene.Create( "Image", new BoardBackground( Whiteboard ) ) with
+        var scene = Scene.Create( "Image", board: BoardId.Whiteboard ) with
         {
             Shapes = [shape with { Placement = shape.Placement with { Rotation = rotated ? .3f : 0 } }]
         };
@@ -353,7 +353,7 @@ public sealed partial class DocumentPdfTests
     {
         var png = ScenePngBuilder.Image( 2000, 100, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 70 ) );
         var (asset, shape) = ImageObject( png, 2000, 100, new( -360, 100 ), new( 2000, 100 ) );
-        var desktop = Scene.Create( "Desktop", new TransparentBackground( ) ) with { Shapes = [shape] };
+        var desktop = Scene.Create( "Desktop" ) with { Shapes = [shape] };
 
         var (width, height, _) = Assert.Single( Pdf( RenderWith( desktop, asset, png ) )
             .Images );

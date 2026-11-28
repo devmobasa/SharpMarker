@@ -85,7 +85,6 @@ public sealed partial class SimplifiedChineseCommandText : CommandText
         [new( CommandIds.BoardsMoveBoardDown )] = new( "下移画板", BoardsCategory, "排序 向后 下移 画板" ),
         [new( CommandIds.BoardsPreviousBoard )] = new( "上一个画板", BoardsCategory, "切换 返回 上一个 画板" ),
         [new( CommandIds.BoardsNextBoard )] = new( "下一个画板", BoardsCategory, "切换 向前 下一个 画板" ),
-        [new( CommandIds.BoardsUseBoardLook )] = new( "使用画板外观", BoardsCategory, "背景 重置 颜色 覆盖 继承 使用 画板 外观" ),
         [new( CommandIds.BoardsDuplicateBoard )] = new( "复制画板", BoardsCategory, "复制 创建副本 克隆 页面 纸张 颜色 画笔 画板" ),
         [new( CommandIds.BoardsDeleteBoard )] = new( "删除画板", BoardsCategory, "移除 回收站 删除 画板" ),
         [new( CommandIds.BoardsRestoreDeletedBoard )] = new( "恢复已删除的画板", BoardsCategory, "撤销删除 回收站 恢复 画板" ),

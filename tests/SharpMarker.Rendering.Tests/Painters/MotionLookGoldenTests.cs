@@ -43,13 +43,13 @@ public sealed partial class MotionLookGoldenTests
         using var composer = new FrameComposer( text, _ => png );
         using var target = new SKBitmap( 400, 300, SKColorType.Rgba8888, SKAlphaType.Premul );
         var page = Session.Create( ).Document.Active;
-        var backdrop = Backdrop.Of( BoardLook.Transparent, new TransparentBackground( ) );
+        var backdrop = Backdrop.Live;
         var view = new Viewport( new( 400, 300 ) ) { Frozen = new( asset, true ) };
-        composer.Render( target, ComposerTests.Frame( [], background: new TransparentBackground( ) ), view );
+        composer.Render( target, ComposerTests.Frame( [], backdrop: Backdrop.Live ), view );
         Assert.Equal( SKColors.Green, target.GetPixel( 200, 150 ) );
         var transition = new PageTransitionVisual( page, backdrop, view, page, backdrop, view, progress, 0, true );
         var node = new DisplayNode( new( NodeLayer.Presentation, "page-transition", 0 ), new( 0, 0, 400, 300 ), NodeSpace.Screen, transition );
-        composer.Render( target, ComposerTests.Frame( [], node, background: new TransparentBackground( ) ), view );
+        composer.Render( target, ComposerTests.Frame( [], node, backdrop: Backdrop.Live ), view );
 
         Assert.Equal( SKColors.Green, target.GetPixel( 200, 150 ) );
     }

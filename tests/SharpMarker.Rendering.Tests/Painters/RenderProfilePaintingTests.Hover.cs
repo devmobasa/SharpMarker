@@ -63,7 +63,7 @@ public sealed partial class RenderProfilePaintingTests
     {
         var near = Swatch( "near", new( 20, 20, 60, 60 ), hovered );
         var far = Swatch( "far", new( HoverWidth - 60, HoverHeight - 60, HoverWidth - 20, HoverHeight - 20 ), hovered );
-        var board = ComposerTests.Frame( [ComposerTests.Box( 100, 100, Red )], background: new BoardBackground( new( 255, 255, 255 ) ) );
+        var board = ComposerTests.Frame( [ComposerTests.Box( 100, 100, Red )], board: new( 255, 255, 255 ) );
 
         return board
             .Add( near )

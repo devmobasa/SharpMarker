@@ -23,7 +23,7 @@ public sealed class DocumentSvgTests
     [InlineData( "中文" )]
     public void TextIsOutlinedSoAFileNeedsNoFont( string content )
     {
-        var scene = Scene.Create( "Text", new TransparentBackground( ) ) with
+        var scene = Scene.Create( "Text" ) with
         {
             Shapes = [new TextShape
             {
@@ -53,7 +53,7 @@ public sealed class DocumentSvgTests
         var shapes = new Shape[] { ComposerTests.Box( 100, 100 ) };
         var look = BoardLook.Solid( new( 248, 249, 252 ) ) with { Paper = new( PaperKind.Grid, 40 ) };
         var paper = Scene.Create( "Board", new InheritBackground( ) ) with { Shapes = [.. shapes] };
-        var live = Scene.Create( "Live", new TransparentBackground( ) ) with { Shapes = [.. shapes] };
+        var live = Scene.Create( "Live" ) with { Shapes = [.. shapes] };
 
         var onPaper = Render( new PdfPage( paper, Backdrop.Of( look, paper.Background ), new( Screen ) ) );
         var overDesktop = Render( Page( live ) );
@@ -70,7 +70,7 @@ public sealed class DocumentSvgTests
     {
         var png = ScenePngBuilder.Image( 64, 64, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 90 ) );
         var (asset, shape) = Picture( png, 64, 64, new( 40, 40 ), new( 128, 128 ) );
-        var scene = Scene.Create( "Image", new TransparentBackground( ) ) with { Shapes = [shape] };
+        var scene = Scene.Create( "Image" ) with { Shapes = [shape] };
 
         var xml = Render( Page( scene ), png, asset );
 
@@ -97,7 +97,7 @@ public sealed class DocumentSvgTests
             Mode = mode
         };
 
-        var scene = Scene.Create( "Covered", new TransparentBackground( ) ) with { Shapes = [ComposerTests.Box( 10, 10 ), shape, cover] };
+        var scene = Scene.Create( "Covered" ) with { Shapes = [ComposerTests.Box( 10, 10 ), shape, cover] };
 
         var xml = Render( Page( scene ), png, asset );
 
@@ -112,7 +112,7 @@ public sealed class DocumentSvgTests
     {
         var png = ScenePngBuilder.Image( 128, 128, PngColor.Rgba, ( x, _ ) => x < 64 ? new( 30, 120, 40 ) : Secret );
         var (asset, shape) = Picture( png, 128, 128, new( 100, 100 ), new( 64, 128 ) );
-        var scene = Scene.Create( "Crop", new TransparentBackground( ) ) with { Shapes = [shape with { Crop = new( 0, 0, 64, 128 ) }] };
+        var scene = Scene.Create( "Crop" ) with { Shapes = [shape with { Crop = new( 0, 0, 64, 128 ) }] };
 
         var xml = Render( Page( scene ), png, asset );
 
@@ -134,7 +134,7 @@ public sealed class DocumentSvgTests
             Assert.Skip( "This machine has no colour emoji font." );
         }
 
-        var scene = Scene.Create( "Emoji", new TransparentBackground( ) ) with
+        var scene = Scene.Create( "Emoji" ) with
         {
             Shapes = [new TextShape
             {
@@ -165,7 +165,7 @@ public sealed class DocumentSvgTests
         }
 
         var style = Session.Create( ).Tools.StyleFor( Tool.Text );
-        Scene Page( string name ) => Scene.Create( name, new TransparentBackground( ) ) with
+        Scene Page( string name ) => Scene.Create( name ) with
         {
             Shapes = [new TextShape
             {
@@ -177,8 +177,8 @@ public sealed class DocumentSvgTests
             }]
         };
 
-        PdfPage[] pages = [new( Page( "One" ), Backdrop.Of( BoardLook.Transparent, new TransparentBackground( ) ), new( Screen ) ),
-            new( Page( "Two" ), Backdrop.Of( BoardLook.Transparent, new TransparentBackground( ) ), new( Screen ) )];
+        PdfPage[] pages = [new( Page( "One" ), Backdrop.Live, new( Screen ) ),
+            new( Page( "Two" ), Backdrop.Live, new( Screen ) )];
 
         var files = DocumentSvg.Render( pages, 1, _ => null, _ => null, ComposerTests.Font( ), TestContext.Current.CancellationToken );
 
@@ -188,8 +188,8 @@ public sealed class DocumentSvgTests
     [Fact]
     public void EachPageMakesItsOwnFileAndReportsProgress( )
     {
-        var first = Scene.Create( "One", new TransparentBackground( ) ) with { Shapes = [ComposerTests.Box( 10, 10 )] };
-        var second = Scene.Create( "Two", new TransparentBackground( ) ) with { Shapes = [ComposerTests.Box( 200, 200 )] };
+        var first = Scene.Create( "One" ) with { Shapes = [ComposerTests.Box( 10, 10 )] };
+        var second = Scene.Create( "Two" ) with { Shapes = [ComposerTests.Box( 200, 200 )] };
         var steps = new List<(int Done, int Total)>( );
 
         var files = DocumentSvg.Render( [Page( first ), Page( second )], 1, _ => null, _ => null, ComposerTests.Font( ), TestContext.Current.CancellationToken,
@@ -205,7 +205,7 @@ public sealed class DocumentSvgTests
     {
         using var stop = new CancellationTokenSource( );
         stop.Cancel( );
-        var scene = Scene.Create( "Stopped", new TransparentBackground( ) ) with { Shapes = [ComposerTests.Box( 10, 10 )] };
+        var scene = Scene.Create( "Stopped" ) with { Shapes = [ComposerTests.Box( 10, 10 )] };
 
         Assert.ThrowsAny<OperationCanceledException>( ( ) => DocumentSvg.Render( [Page( scene )], 1, _ => null, _ => null, ComposerTests.Font( ),
             stop.Token ) );

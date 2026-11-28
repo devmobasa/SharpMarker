@@ -92,17 +92,7 @@ internal sealed class RuntimeFixture : IDisposable
             SurfaceSizeFromOutput = outputs is not null,
             Presentation = presentation ?? FakePresentation.Presented
         };
-        session ??= Session.Create( );
-        session = session with
-        {
-            Document = session.Document with
-            {
-                Scenes = session.Document.Scenes.SetItem( 0, session.Document.Scenes[0] with
-                {
-                    Background = new BoardBackground( board ?? new( 0, 0, 0, alpha ) )
-                } )
-            }
-        };
+        session = OnSolidBoard( session ?? Session.Create( ), board ?? new( 0, 0, 0, alpha ) );
 
         Controller = new( TouchTestConfig.WithOptions( new( ), touch ), Clock, Text, viewport, session );
         if ( notice is not null )
@@ -144,6 +134,19 @@ internal sealed class RuntimeFixture : IDisposable
 
             Thread.Sleep( 5 );
         }
+    }
+
+    /// <summary>
+    /// The session with the pages of its first page's board on a board of <paramref name="color"/> on plain paper, the shown page kept, so
+    /// that what the runtime presents is drawn over that colour.
+    /// </summary>
+    private static Session OnSolidBoard( Session session, Rgba color )
+    {
+        var (document, solid) = session.Document.WithSolidBoard( color );
+        var board = document.Scenes[0].Board;
+        var pages = document.Scenes.Select( page => page.Board == board ? page with { Board = solid } : page );
+
+        return (session with { Document = document }).WithPages( pages, session.Document.ActiveScene );
     }
 
     public void Dispose( )

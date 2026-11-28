@@ -61,7 +61,6 @@ public sealed partial class SimplifiedChineseRefusalsText : RefusalsText
         LiveDesktopBoardCannotBeDuplicated = transform( "不能为实时桌面的画板创建副本" );
         TheLiveDesktopSBoardStays = transform( "实时桌面的画板必须保留" );
         NoDeletedBoard = transform( "没有已删除的画板" );
-        ThisPageShowsItsBoardAlready = transform( "此页面已显示其所属画板" );
         AlreadyTheFirstPinnedBoard = transform( "已是第一个固定画板" );
         AlreadyTheFirstBoard = transform( "已是第一个画板" );
         AlreadyTheLastPinnedBoard = transform( "已是最后一个固定画板" );
@@ -182,8 +181,6 @@ public sealed partial class SimplifiedChineseRefusalsText : RefusalsText
     public override string TheLiveDesktopSBoardStays { get; }
 
     public override string NoDeletedBoard { get; }
-
-    public override string ThisPageShowsItsBoardAlready { get; }
 
     public override string AlreadyTheFirstPinnedBoard { get; }
 

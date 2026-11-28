@@ -11,7 +11,7 @@ public sealed class ImageUnderlayExportTests
     {
         var asset = new AssetId( new string( 'f', 64 ) );
         var png = ScenePngBuilder.Image( 40, 20, PngColor.Rgba, ( _, _ ) => SKColors.Transparent );
-        var scene = Scene.Create( "Desktop", new TransparentBackground( ) );
+        var scene = Scene.Create( "Desktop" );
         var view = new Viewport( new( 100, 80 ) ) { Offset = new( 580, 380 ), Frozen = new( asset, true ) };
 
         var bytes = DocumentRaster.Render( scene, Backdrop.Live, view, 100, 80, _ => png,
@@ -76,7 +76,7 @@ public sealed class ImageUnderlayExportTests
     {
         var asset = new AssetId( new string( 'f', 64 ) );
         var png = ScenePngBuilder.Image( 100, 80, PngColor.Rgba, ( column, _ ) => column < 50 ? SKColors.Red : SKColors.Lime );
-        var scene = Scene.Create( "Desktop", new TransparentBackground( ) );
+        var scene = Scene.Create( "Desktop" );
         var view = new Viewport( new( 100, 80 ) )
         {
             Zoom = zoom,

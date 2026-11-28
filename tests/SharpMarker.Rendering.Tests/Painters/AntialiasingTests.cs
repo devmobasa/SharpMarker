@@ -32,7 +32,7 @@ public sealed class AntialiasingTests
         var controller = new InteractionController( new( ), TimeProvider.System, text, new( 400, 300 ), session );
         using var composer = FrameComposer.ForController( controller, _ => null, stop: TestContext.Current.CancellationToken );
         using var target = new SKBitmap( 400, 300, SKColorType.Bgra8888, SKAlphaType.Premul );
-        var frame = ComposerTests.Frame( scene.Shapes, background: new TransparentBackground( ) );
+        var frame = ComposerTests.Frame( scene.Shapes, backdrop: Backdrop.Live );
         composer.Render( target, frame, controller.State.Viewport );
         Assert.True( HasPartialAlpha( target ) );
         controller.ApplyConfiguration( new AppConfig { Performance = new( ) { EnableAntialiasing = false } } );

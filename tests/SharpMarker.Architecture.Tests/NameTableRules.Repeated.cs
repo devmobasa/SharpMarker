@@ -75,7 +75,6 @@ internal static partial class NameTableRules
             "Interaction's command layer reads" ),
         new( "textHalo", ["Configurator", "Domain"], "the Settings control identity; the whole-box text property, which Settings cannot reference" ),
         new( "toolbar", ["Configurator", "Interaction"], "the toolbar settings section; the toolbar surface" ),
-        new( "transparent", ["App", "Services"], "a --mode word for the transparent board; the transparent board's kind in stored sessions" ),
         new( "white", ["App", "Config"], "a --mode word for the whiteboard; a named colour in settings" ),
         new( "width", ["Domain", "Interaction"], "the width property; the width slider's widget id" ),
         new( "yellow", ["Config", "Domain"], "a named colour in settings; a sticky note colour" ),

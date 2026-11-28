@@ -9,9 +9,9 @@ namespace SharpMarker.Interaction.Tests;
 /// </summary>
 public sealed class InkColorsTests
 {
-    private static readonly Backdrop Whiteboard = Backdrop.Of( BoardLook.Transparent, new BoardBackground( new( 248, 249, 252 ) ) );
+    private static readonly Backdrop Whiteboard = new Backdrop( new( 248, 249, 252 ), null );
 
-    private static readonly Backdrop Blackboard = Backdrop.Of( BoardLook.Transparent, new BoardBackground( new( 12, 13, 16 ) ) );
+    private static readonly Backdrop Blackboard = new Backdrop( new( 12, 13, 16 ), null );
 
     private static readonly Backdrop Desktop = Backdrop.Live;
 
@@ -45,8 +45,8 @@ public sealed class InkColorsTests
     {
         var image = new ImageBackground( new( new string( 'a', 64 ) ), ImageFit.Contain );
 
-        Assert.Equal( Backdrop.Of( BoardLook.Transparent, new BoardBackground( InkColors.Paper ) ), InkColors.Print.Shown( Blackboard ) );
-        Assert.Equal( Backdrop.Of( BoardLook.Transparent, new BoardBackground( InkColors.Paper ) ), InkColors.Print.Shown( Whiteboard ) );
+        Assert.Equal( new Backdrop( InkColors.Paper, null ), InkColors.Print.Shown( Blackboard ) );
+        Assert.Equal( new Backdrop( InkColors.Paper, null ), InkColors.Print.Shown( Whiteboard ) );
         Assert.Same( Desktop, InkColors.Print.Shown( Desktop ) );
         Assert.Equal( image.Asset, InkColors.Print.Shown( Backdrop.Of( BoardLook.Transparent, image ) )
             .Picture!.Asset );
@@ -156,7 +156,7 @@ public sealed class InkColorsTests
     public void AClearOrFaintCardLetsTheBoardSetTheTextsContrast( )
     {
         var white = new Rgba( 255, 255, 255 );
-        var paper = Backdrop.Of( BoardLook.Transparent, new BoardBackground( InkColors.Paper ) );
+        var paper = new Backdrop( InkColors.Paper, null );
 
         Assert.InRange( InkColors.Lch( InkColors.Print.Text( white, new Rgba( 0, 0, 0, 0 ), paper ) )
             .Lightness, 0, 0.1f );
@@ -180,7 +180,7 @@ public sealed class InkColorsTests
     {
         var black = new Rgba( 0, 0, 0 );
 
-        var text = InkColors.Print.Text( black, new Rgba( 0, 0, 0, 140 ), Backdrop.Of( BoardLook.Transparent, new BoardBackground( InkColors.Paper ) ) );
+        var text = InkColors.Print.Text( black, new Rgba( 0, 0, 0, 140 ), new Backdrop( InkColors.Paper, null ) );
 
         Assert.InRange( InkColors.Lch( text )
             .Lightness, 0, 0.46f );

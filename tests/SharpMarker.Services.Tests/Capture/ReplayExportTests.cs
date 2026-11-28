@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Processes;
+using SharpMarker.TestSupport;
 using SkiaSharp;
 
 namespace SharpMarker.Services.Tests;
@@ -45,16 +46,25 @@ public sealed class ReplayExportTests : IDisposable
 
     private static ImmutableArray<int> Even( int drawings, int milliseconds ) => [.. Enumerable.Repeat( milliseconds, drawings - 1 )];
 
+    /// <summary>The colour of the board the replayed page is on.</summary>
+    private static readonly Rgba BoardColor = new( 250, 250, 245 );
+
     private static SaveReplay Request( ImmutableArray<Scene> frames, ReplayFormat format )
     {
         var session = Session.Create( );
+        var (document, _) = session.Document.WithSolidBoard( BoardColor );
+        session = session with { Document = document };
 
         return new( new( 1 ), session, frames[0].Id, frames, View, format, Even( frames.Length, 200 ), Options, "Whiteboard - Page 1", "Whiteboard", "Page 1" );
     }
 
     private static ImmutableArray<Scene> Steps( params Shape[][] drawings )
     {
-        var page = Scene.Create( "Page", new BoardBackground( new( 250, 250, 245 ) ) );
+        var (_, board) = Session
+            .Create( )
+            .Document.WithSolidBoard( BoardColor );
+
+        var page = Scene.Create( "Page", board: board );
 
         return [.. drawings.Select( shapes => page with { Shapes = [.. shapes] } )];
     }

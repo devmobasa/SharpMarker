@@ -148,9 +148,6 @@ public sealed class BoardManagementCommandTests
         var rows = Rows( s );
         Assert.Contains( rows, row => row is { Label: "Transparent", Checked: true } );
         Assert.Contains( rows, row => row is { Label: "Blackboard", Checked: false } );
-        Assert.DoesNotContain( rows, row => row.Label ==
-                                            s.App.Commands.Get( CommandNames.UseBoardLook )
-                                                .Label );
 
         Click( s, "Blackboard" );
 
@@ -179,27 +176,6 @@ public sealed class BoardManagementCommandTests
         Assert.Equal( (page, BoardId.Whiteboard), (s.Scene.Id, s.Scene.Board) );
         Assert.Single( s.Session.Document.PagesOf( BoardId.Overlay ) );
         Assert.Equal( "Moved Page 1 to Whiteboard", s.App.State.Notices.Text );
-    }
-
-    /// <summary>A page that keeps a colour from before boards offers its board's appearance back, in the menu too.</summary>
-    [Fact]
-    public void APageThatKeepsAColourOffersItsBoardsAppearanceBack( )
-    {
-        var start = Scenario.Start( );
-        var kinds = SharpMarker.Domain.Kinds.KindCatalog.Create( );
-        var coloured = DocumentEdits.SetBackground( start.Session, start.Scene.Id, new BoardBackground( new( 9, 9, 9 ) ), kinds ).Value;
-
-        var s = Scenario.Start( session: coloured, size: new( 1280, 800 ) );
-        Open( s );
-        Click( s, "Board" );
-
-        Click( s, s.App.Commands.Get( CommandNames.UseBoardLook )
-            .Label );
-
-        Assert.IsType<InheritBackground>( s.Scene.Background );
-        Assert.True( s.App.State.Backdrop.IsLive );
-        Assert.False( s.App.Availability( CommandNames.UseBoardLook )
-            .Available );
     }
 
     /// <summary>From Move to board, Left goes back to Pages on the row that opened it, and Right opens it again.</summary>

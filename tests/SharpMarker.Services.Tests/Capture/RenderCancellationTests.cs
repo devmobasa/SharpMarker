@@ -15,10 +15,10 @@ public sealed class RenderCancellationTests
     public async Task ExportCanceledDuringTheFirstImageRenderReadsNoFurtherImages( )
     {
         var images = new ImageScene( ImageCount );
-        var scene = Scene.Create( "Images", new BoardBackground( new( 255, 255, 255, 255 ) ) ) with { Shapes = images.Shapes };
+        var scene = Scene.Create( "Images" ) with { Shapes = images.Shapes };
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>( ( ) => new ExportPreparationService( ).PrepareAsync( scene,
-            Backdrop.Of( BoardLook.Transparent, scene.Background ), new( new( 100, 50 ) ), new( 100, 50, 1, null, null ), images.Metadata, images.Read, false,
+            new Backdrop( new( 255, 255, 255, 255 ), null ), new( new( 100, 50 ) ), new( 100, 50, 1, null, null ), images.Metadata, images.Read, false,
             images.Stop ) );
 
         images.AssertCanceledDuringTheFirstImageRender( );

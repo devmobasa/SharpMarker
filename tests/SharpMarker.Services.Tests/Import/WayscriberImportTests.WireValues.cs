@@ -149,9 +149,9 @@ public sealed partial class WayscriberImportTests
         using var composer = new FrameComposer( text, colors: ( ) => InkColors.AsDrawn );
         using var pixels = new SKBitmap( 400, 200, SKColorType.Rgba8888, SKAlphaType.Premul );
         var node = new DisplayNode( new( NodeLayer.Document, "shape", 0, shape.Id ), default, NodeSpace.World, shape );
-        var look = new BoardBackground( new( ground, ground, ground ) );
+        var board = new Backdrop( new( ground, ground, ground ), null );
         ImmutableArray<DisplayNode> frame = [
-            new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 400, 200 ), NodeSpace.Screen, Backdrop.Of( BoardLook.Transparent, look ) ),
+            new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 400, 200 ), NodeSpace.Screen, board ),
             new( new( NodeLayer.Document, "document", 0 ), default, NodeSpace.World, new DocumentVisual( [node], null ) )];
 
         composer.Render( pixels, frame, new( new( 400, 200 ) ) );

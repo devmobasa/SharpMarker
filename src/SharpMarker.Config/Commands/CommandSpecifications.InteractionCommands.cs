@@ -226,8 +226,6 @@ public static partial class CommandSpecifications
             CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
         new( new( CommandIds.BoardsNextBoard ), CommandNames.NextBoard, "Next board", CommandGroups.Boards, "switch forward", ["Ctrl+Shift+Right"],
             CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
-        new( new( CommandIds.BoardsUseBoardLook ), CommandNames.UseBoardLook, "Use board appearance", CommandGroups.Boards,
-            "background reset colour color override inherit", [], CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
         new( new( CommandIds.BoardsDuplicateBoard ), CommandNames.DuplicateBoard, "Duplicate board", CommandGroups.Boards,
             "copy clone pages paper colour color pen", ["Ctrl+Shift+D"],
             CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ) { AllowDuringTextInput = true, Forwarded = true },

@@ -4,6 +4,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Platform.Mac;
+using SharpMarker.TestSupport;
 using SkiaSharp;
 
 namespace SharpMarker.DesktopPreview.Tests;
@@ -135,8 +136,7 @@ public sealed class SamplingLifetimeTests
         else
         {
             var snapshot = session.Snapshot;
-            var scene = snapshot.Document.Active with { Background = new BoardBackground( new( 21, 43, 65 ) ) };
-            session.Restore( snapshot with { Document = snapshot.Document with { Scenes = [scene] } } );
+            session.Restore( snapshot.WithPageOnSolidBoard( snapshot.Document.Active, new( 21, 43, 65 ) ) );
         }
 
         backend.Granted = false;

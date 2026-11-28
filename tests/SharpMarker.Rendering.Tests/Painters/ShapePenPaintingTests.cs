@@ -181,14 +181,13 @@ public sealed class ShapePenPaintingTests
 
         var recognized = Assert.IsType<RecognizedShapeVisual>( node.Payload ).Shape;
 
-        var background = new TransparentBackground( );
         previewComposer.Render( actual, ComposerTests
-            .Frame( [], background: background )
+            .Frame( [], backdrop: Backdrop.Live )
             .Add( node ), s.App.State.Viewport, scale );
 
         s.Release( );
         Assert.Equal( recognized, Assert.Single( s.Scene.Shapes ) );
-        committedComposer.Render( expected, ComposerTests.Frame( s.Scene.Shapes, background: background ), s.App.State.Viewport, scale );
+        committedComposer.Render( expected, ComposerTests.Frame( s.Scene.Shapes, backdrop: Backdrop.Live ), s.App.State.Viewport, scale );
         var actualBytes = actual.Bytes;
         var expectedBytes = expected.Bytes;
         var difference = Enumerable

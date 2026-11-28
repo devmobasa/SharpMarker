@@ -130,8 +130,6 @@ public static partial class CommandNames
 
     public const string UnlockSelection = "unlock_selection";
 
-    public const string UseBoardLook = "use_board_look";
-
     public const string ZoomIn = "zoom_in";
 
     public const string ZoomOut = "zoom_out";
