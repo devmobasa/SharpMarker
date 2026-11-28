@@ -1,0 +1,76 @@
+using SharpMarker.Config;
+using SharpMarker.Services;
+
+namespace SharpMarker.App;
+
+internal sealed partial record LaunchOptions
+{
+    internal string? CommandName { get; init; }
+
+    internal bool ListCommands { get; init; }
+
+    /// <summary><c>--list-languages</c>: print the interface languages Settings offers; no daemon, profile or configuration.</summary>
+    internal bool ListLanguages { get; init; }
+
+    private LaunchOptions WithDaemonAction( string name )
+    {
+        var command = DaemonCommands.Resolve( name );
+        if ( command is null )
+        {
+            throw new ArgumentException( "Unknown command '" + name + "'. Run wayscriber --list-commands to see the names." );
+        }
+
+        return WithControl( command.Control ) with { CommandName = command.CommandName };
+    }
+
+    /// <summary>A listing prints and exits, so it stands alone: with another action or option it is refused.</summary>
+    private void ValidateListings( bool overlayOptions )
+    {
+        var others = overlayOptions ||
+                     Control is not null ||
+                     Config is not null ||
+                     PrintConfig ||
+                     About ||
+                     CheckUpdate ||
+                     PrintBinds is not null ||
+                     Setup is not null;
+
+        if ( ListCommands && (others || ListLanguages) )
+        {
+            throw new ArgumentException( "--list-commands cannot be combined with other actions or options." );
+        }
+
+        if ( ListLanguages && others )
+        {
+            throw new ArgumentException( "--list-languages cannot be combined with other actions or options." );
+        }
+    }
+}
+
+internal static class CommandListing
+{
+    internal static int Print( TextWriter output )
+    {
+        foreach ( var command in DaemonCommands.All )
+        {
+            var alias = command.WayscriberAlias ? " (Wayscriber name)" : "";
+            output.WriteLine( command.Name + "\t" + command.Label + alias );
+        }
+
+        return 0;
+    }
+}
+
+/// <summary>The interface languages, one per line: the code <c>ui.language</c> takes, a tab, and the name Settings shows for it.</summary>
+internal static class LanguageListing
+{
+    internal static int Print( TextWriter output )
+    {
+        foreach ( var language in UiLanguages.Interface )
+        {
+            output.WriteLine( language.Code + "\t" + language.Endonym );
+        }
+
+        return 0;
+    }
+}

@@ -1,0 +1,34 @@
+Name.Capture	Screenshot	截图
+Name.Export	Image export	导出图像
+Name.Review	Image review	预览图像
+Name.ReviewDelivery	Save reviewed image	保存预览图像
+Name.ReviewCut	Prepare image cuts	准备图像裁剪
+Name.Import	Image import	导入图像
+Name.ShapeClipboard	Drawing clipboard	绘图剪贴板
+Name.BackgroundDecode	Page image	页面图像
+Name.ObjectDecode	Object image	对象图像
+Name.ZoomFreeze	Freeze screen	冻结屏幕
+Name.RedactionFreeze	Prepare redaction	准备遮挡
+Name.ColorSample	Pick colour	取色
+Name.ColorCopy	Copy colour	复制颜色
+Name.ColorPaste	Paste colour	粘贴颜色
+Name.TextCopy	Copy text	复制文字
+Name.TextPaste	Paste text	粘贴文字
+Name.SessionFile	Session file	会话文件
+Name.Configurator	Settings	设置
+Name.About	About	关于
+Name.TextRecognition	Copy text from screen	复制屏幕文字
+Name.CaptureFolder	Open capture folder	打开截图文件夹
+Name.TrayLink	Open link	打开链接
+Name.UpdateCheck	Check for updates	检查更新
+Name.ReplayExport	Save replay	保存回放
+Name.PdfImport	PDF import	导入 PDF
+Name.RecordingStart	Start recording	开始录制
+Name.RecordingFinish	Save recording	保存录制
+State.Running	Running	正在运行
+State.Done	Done	完成
+State.Failed	Failed	失败
+State.Cancelled	Cancelled	已取消
+Pdf.Page	PDF · current page	PDF · 当前页面
+Pdf.Board	PDF · current board	PDF · 当前画板
+Pdf.All	PDF · all boards	PDF · 所有画板

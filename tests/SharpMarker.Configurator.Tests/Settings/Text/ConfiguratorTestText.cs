@@ -1,0 +1,57 @@
+using SharpMarker.Config;
+using SharpMarker.Services.Previews;
+
+namespace SharpMarker.Configurator.Tests;
+
+internal static class ConfiguratorTestText
+{
+    private const double Expansion = 0.4;
+
+    internal static ConfiguratorText Pseudo( ) => Create( Transform );
+
+    internal static ConfiguratorText Lengthened( ) => Create( Lengthen );
+
+    internal static ConfiguratorText ForScenario( bool? pseudo, bool lengthened = false )
+    {
+        if ( pseudo is null )
+        {
+            return ConfiguratorLanguages.Shipped.Resolve( UiLanguageNames.SimplifiedChinese, new( ) );
+        }
+
+        if ( pseudo == true )
+        {
+            return lengthened ? Lengthened( ) : Pseudo( );
+        }
+
+        return ConfiguratorText.English;
+    }
+
+    private static string Lengthen( string value ) => "[!! " + value + new string( '~', ( int ) Math.Ceiling( value.Length * Expansion ) ) + " !!]";
+
+    private static ConfiguratorText Create( Func<string, string> transform ) => new( "qps-ploc", new EnglishInterfaceText( transform ),
+        new EnglishCompanionText( transform ),
+        new EnglishChoiceText( transform ), new EnglishSettingsText( transform ), new EnglishCommandText( transform ) )
+    {
+        Controls = new EnglishControlsText( transform ),
+        Boards = new EnglishBoardsEditorText( transform ),
+        Profiles = new EnglishRenderProfilesText( transform ),
+        Editor = new EnglishEditorText( transform ),
+        Search = new EnglishSettingsSearchText( transform ),
+        About = new EnglishAboutText( transform ),
+        ConfigurationChoices = new EnglishConfigurationChoicesText( transform ),
+        Keybindings = new EnglishKeybindingsText( transform ),
+        ToolbarLayouts = new EnglishToolbarLayoutsText( transform ),
+        Presets = new EnglishPresetsText( transform ),
+        Documents = new EnglishDocumentText( transform ),
+        Background = new EnglishBackgroundText( transform ),
+        Positions = new EnglishPositionPickerText( transform ),
+        Previews = new EnglishStylePreviewText( transform ),
+        ChromePreviews = ConfiguratorText.English.ChromePreviews,
+        Diagnostics = new EnglishDiagnosticsText( transform ),
+        Structure = new EnglishSettingsStructureText( transform ),
+        SavedSessions = new EnglishSavedSessionsText( transform ),
+        CanonicalSearch = ConfiguratorText.English.CanonicalSearch
+    };
+
+    private static string Transform( string value ) => "[!! " + value + " !!]";
+}

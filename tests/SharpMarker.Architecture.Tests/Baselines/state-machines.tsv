@@ -1,0 +1,70 @@
+# State machines that StateMachineTests finds or that are listed here by hand, with the file that declares each and the files
+# that may assign a field or property of its type (separated by ;), or "not a machine" for a type that only carries data.
+# Writer lists may only shrink; a new machine is added with its row.
+# The unit is the file because the test sees files; the recipe's "one writer" is one method, which may sit in one of several partial
+# files of the same class.
+# DecisionCardSurface presents DecisionState; DecisionBoard remains its sole lifecycle holder and writer.
+# Phase-two observations use the same writer; undoable Clear bypasses confirmation without adding a state.
+# One preview key holder covers canvas and controls. Focus cancellation clears active holds.
+# A changed chord cancels its hold. Its physical key stays suppressed until key-up or application deactivation.
+SharpMarker.DesktopPreview.PreviewKeyState	spikes/DesktopPreview/PreviewKeyState.cs	spikes/DesktopPreview/PreviewKeys.Holds.cs
+SharpMarker.Interaction.Notices.DecisionState	src/SharpMarker.Interaction/Notices/DecisionState.cs	src/SharpMarker.Interaction/Runtime/Host/DecisionBoard.cs
+SharpMarker.Interaction.Notices.ToastLifetime	src/SharpMarker.Interaction/Notices/ToastLifetime.cs	src/SharpMarker.Interaction/Notices/NoticeToastSurface.cs
+SharpMarker.App.BackgroundDecode	src/SharpMarker.App/Work/BackgroundDecode.cs	src/SharpMarker.App/Work/ImageDecodeCoordinator.cs
+SharpMarker.App.ConditionRefreshStage	src/SharpMarker.App/Work/ConditionRefreshStage.cs	src/SharpMarker.App/Work/ConditionRefresh.cs
+SharpMarker.App.Logging.FileLoggerProvider.FileLoggerWriter.LogFileState	src/SharpMarker.App/Logging/FileLoggerProvider.cs	src/SharpMarker.App/Logging/FileLoggerProvider.cs
+SharpMarker.App.SaveState	src/SharpMarker.App/Sessions/SaveState.cs	src/SharpMarker.App/Sessions/SessionPersistence.cs
+SharpMarker.App.SessionFileStage	src/SharpMarker.App/Sessions/SessionFileStage.cs	src/SharpMarker.App/Sessions/SessionCoordinator.Files.cs
+SharpMarker.App.ShowingState	src/SharpMarker.App/Showing/ShowingState.cs	src/SharpMarker.App/Showing/ShowingLifecycle.cs
+SharpMarker.Config.DefaultEraserMode	src/SharpMarker.Config/Settings/DrawingConfig.Defaults.cs	not a machine
+# DirectoryWatch is compiler-closed; its three value readers deliberately cover every state.
+SharpMarker.Config.DirectoryWatch	src/SharpMarker.Config/Settings/DirectoryWatch.cs	src/SharpMarker.Config/Settings/SettingsFileWatcher.cs
+SharpMarker.Config.OverlayMode	src/SharpMarker.Config/Settings/AppConfig.cs	not a machine
+SharpMarker.Configurator.DiagnosticsReportState	src/SharpMarker.Configurator/Settings/Pages/Diagnostics/DiagnosticsReportState.cs	src/SharpMarker.Configurator/Settings/Pages/Diagnostics/DiagnosticsPage.cs
+SharpMarker.Configurator.KeybindingInteraction	src/SharpMarker.Configurator/Settings/Keybindings/KeybindingInteraction.cs	src/SharpMarker.Configurator/Settings/Keybindings/KeybindingsPage.Editing.cs
+SharpMarker.Configurator.Model.SaveSession	src/SharpMarker.Configurator/Settings/Model/SaveSession.cs	src/SharpMarker.Configurator/Settings/Model/SettingsSession.cs
+SharpMarker.Configurator.PaneView	src/SharpMarker.Configurator/Settings/Search/PaneView.cs	src/SharpMarker.Configurator/Settings/Search/SearchController.Navigation.cs
+SharpMarker.Configurator.SpotlightPhase	src/SharpMarker.Configurator/Settings/Spotlight/SpotlightTimeline.cs	src/SharpMarker.Configurator/Settings/Spotlight/Spotlight.cs
+SharpMarker.Domain.RedactionMode	src/SharpMarker.Domain/Shapes/Shapes.cs	not a machine
+SharpMarker.Interaction.Boards.PanelDrag	src/SharpMarker.Interaction/Boards/PanelDrag.cs	src/SharpMarker.Interaction/Boards/BoardsPanelSurface.Drag.cs
+SharpMarker.Interaction.Canvas.CanvasGesture	src/SharpMarker.Interaction/Canvas/CanvasGesture.cs	src/SharpMarker.Interaction/Canvas/CanvasSurface.DragTools.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Keyboard.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Pointer.cs
+SharpMarker.Interaction.Canvas.ResizeMode	src/SharpMarker.Interaction/Canvas/DocumentVisual.cs	not a machine
+SharpMarker.Interaction.Capture.CutPreview	src/SharpMarker.Interaction/Capture/CutPreview.cs	src/SharpMarker.Interaction/Capture/ReviewSurface.Cuts.cs
+SharpMarker.Interaction.Capture.PickerSession	src/SharpMarker.Interaction/Capture/PickerSession.cs	src/SharpMarker.Interaction/Capture/RegionPicking.cs
+SharpMarker.Interaction.Commands.ChromeMode	src/SharpMarker.Interaction/Commands/ChromeCommands.Modes.cs	src/SharpMarker.Interaction/Commands/ChromeCommands.Modes.cs;src/SharpMarker.Interaction/Runtime/Host/AppState.Chrome.cs
+SharpMarker.Interaction.Commands.DrawingArm	src/SharpMarker.Interaction/Commands/DrawingArm.cs	src/SharpMarker.Interaction/Commands/PassthroughController.OneStroke.cs
+SharpMarker.Interaction.Commands.EraserHold	src/SharpMarker.Interaction/Commands/EraserHold.cs	src/SharpMarker.Interaction/Commands/TemporaryEraser.cs
+SharpMarker.Interaction.Commands.Ownership	src/SharpMarker.Interaction/Commands/PresenterSession.cs	src/SharpMarker.Interaction/Commands/PresenterSession.cs
+SharpMarker.Interaction.Input.TouchPhase	src/SharpMarker.Interaction/Input/TouchEvent.cs	not a machine
+SharpMarker.Interaction.Input.TouchRecognitionState	src/SharpMarker.Interaction/Input/TouchRecognizer.cs	src/SharpMarker.Interaction/Input/TouchRecognizer.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.LongPress.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Sequence.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Taps.cs
+SharpMarker.Interaction.Notices.OnboardingLoad	src/SharpMarker.Interaction/Notices/OnboardingLoad.cs	src/SharpMarker.Interaction/Notices/Onboarding.cs
+SharpMarker.Interaction.Notices.TourRun	src/SharpMarker.Interaction/Notices/TourRun.cs	src/SharpMarker.Interaction/Notices/Onboarding.Tour.cs
+SharpMarker.Interaction.Operations.ActivityState	src/SharpMarker.Interaction/Operations/ActivityHistory.cs	src/SharpMarker.Interaction/Operations/ActivityHistory.cs
+SharpMarker.Interaction.Operations.OperationEntryState	src/SharpMarker.Interaction/Operations/OperationEntryState.cs	src/SharpMarker.Interaction/Operations/OperationTable.cs
+SharpMarker.Interaction.Presentation.PresentationMode	src/SharpMarker.Interaction/Presentation/PresentationMode.cs	src/SharpMarker.Interaction/Commands/EraserHold.cs;src/SharpMarker.Interaction/Presentation/PresentationState.cs
+SharpMarker.Interaction.Pickers.CaptureMode	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs
+SharpMarker.Interaction.Presentation.TimerPhase	src/SharpMarker.Interaction/Presentation/PresenterTimer.cs	not a machine
+SharpMarker.Interaction.Recording.RecordingPhase	src/SharpMarker.Interaction/Recording/RecordingChipSurface.cs	not a machine
+SharpMarker.Interaction.Recording.RecordingStage	src/SharpMarker.Interaction/Recording/RecordingStage.cs	src/SharpMarker.Interaction/Runtime/Host/AppState.Chrome.cs
+SharpMarker.Interaction.Replay.PlaybackState	src/SharpMarker.Interaction/Replay/PlaybackState.cs	src/SharpMarker.Interaction/Replay/PlaybackController.cs
+SharpMarker.Interaction.Runtime.Host.EraserMode	src/SharpMarker.Interaction/Runtime/Host/AppState.cs	not a machine
+SharpMarker.Interaction.Runtime.Host.TouchView	src/SharpMarker.Interaction/Runtime/Host/TouchView.cs	src/SharpMarker.Interaction/Runtime/Host/TouchViewGesture.cs
+SharpMarker.Interaction.Runtime.Host.UserFreeze	src/SharpMarker.Interaction/Runtime/Host/DesktopFreeze.cs	src/SharpMarker.Interaction/Runtime/Host/DesktopFreeze.cs
+SharpMarker.Interaction.Sessions.SavedFileState	src/SharpMarker.Interaction/Sessions/SessionPanelContext.cs	not a machine
+SharpMarker.Interaction.Text.TextDrag	src/SharpMarker.Interaction/Text/TextDrag.cs	src/SharpMarker.Interaction/Text/TextSurface.Pointer.cs
+SharpMarker.Interaction.Widgets.WidgetGesture	src/SharpMarker.Interaction/Widgets/WidgetGesture.cs	src/SharpMarker.Interaction/Widgets/WidgetSurface.cs
+SharpMarker.Platform.Wayland.CapturePhase	src/SharpMarker.Platform.Wayland/Capture/CapturePhase.cs	src/SharpMarker.Platform.Wayland/Capture/CaptureSuppression.cs
+SharpMarker.Platform.Wayland.FingerDrawingMode	src/SharpMarker.Platform.Wayland/Input/FingerDrawingMode.cs	not a machine
+SharpMarker.Platform.Wayland.RemapConfigure	src/SharpMarker.Platform.Wayland/Shell/RemapConfigure.cs	src/SharpMarker.Platform.Wayland/Shell/OverlaySurface.cs
+SharpMarker.Platform.Wayland.HostFrame	src/SharpMarker.Platform.Wayland/Runtime/HostFrame.cs	src/SharpMarker.Platform.Wayland/Runtime/OverlayHost.cs
+SharpMarker.Platform.Wayland.SeatContact	src/SharpMarker.Platform.Wayland/Input/SeatContact.cs	src/SharpMarker.Platform.Wayland/Input/SeatInput.cs
+SharpMarker.Platform.Wayland.XdgFocusGate.XdgFocusState	src/SharpMarker.Platform.Wayland/Shell/XdgFocusGate.cs	src/SharpMarker.Platform.Wayland/Shell/XdgFocusGate.cs
+SharpMarker.Rendering.Painters.BackgroundImageMemo	src/SharpMarker.Rendering/Painters/BackgroundImageMemo.cs	src/SharpMarker.Rendering/Painters/ShapePainter.Document.cs
+SharpMarker.Rendering.RetainedDocumentRaster.Phase	src/SharpMarker.Rendering/Raster/RetainedDocumentRaster.cs	src/SharpMarker.Rendering/Raster/RetainedDocumentRaster.cs
+SharpMarker.Services.Diagnostics.DoctorHyprlandState	src/SharpMarker.Services/Diagnostics/DoctorReport.cs	not a machine
+SharpMarker.Services.Diagnostics.DoctorToolState	src/SharpMarker.Services/Diagnostics/DoctorReport.cs	not a machine
+SharpMarker.Services.Integration.SetupFileState	src/SharpMarker.Services/Integration/SetupResult.cs	not a machine
+SharpMarker.Services.Persistence.SavedSessionState	src/SharpMarker.Services/Persistence/SessionInspection.cs	not a machine
+SharpMarker.Services.ReceivedCommandsState	src/SharpMarker.Services/ReceivedCommandRing.cs	not a machine
+SharpMarker.Services.Recording.ScreenRecording.TakePhase	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs
+SharpMarker.Services.Tray.TrayIconState	src/SharpMarker.Services/Tray/TraySnapshot.cs	not a machine

@@ -1,0 +1,18 @@
+Status | Service file: not installed
+Service enabled: not-found
+Service active: inactive
+Desktop entry: not installed
+InstallService | Service installed, enabled and started.
+Status | Service file: installed
+Service enabled: not-found
+Service active: inactive
+Desktop entry: not installed
+RemoveService | Removed and restored previous setup: <root>/config/systemd/user/wayscriber.service
+RemoveService | Already removed: <root>/config/systemd/user/wayscriber.service
+InstallDesktopEntry | Installed: <root>/data/applications/wayscriber.desktop
+Status | Service file: not installed
+Service enabled: not-found
+Service active: inactive
+Desktop entry: installed
+RemoveDesktopEntry | Removed and restored previous setup: <root>/data/applications/wayscriber.desktop
+Failure | systemctl --user daemon-reload failed (1): deliberate-failure Setup may be partial; backups are retained. Correct the error and repeat the action.

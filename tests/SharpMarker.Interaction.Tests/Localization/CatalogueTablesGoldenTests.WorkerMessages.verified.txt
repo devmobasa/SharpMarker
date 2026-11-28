@@ -1,0 +1,178 @@
+FeatureUnavailable	This feature is not available yet	此功能暂不可用
+FolderOpenTimeout	timed out	超时
+KeyboardEmergencyKeys	Keyboard layout unavailable; using raw emergency keys.	键盘布局不可用；使用原始应急按键。
+KeyboardFallback	Keyboard layout unavailable; using the US fallback.	键盘布局不可用；使用美式回退布局。
+KeyboardPreviousLayout	Keyboard layout unavailable; keeping the previous layout.	键盘布局不可用；保留原键盘布局。
+NoDirectCaptureReason	no direct capture	无直接截图
+ImageImportUnavailable	Image import is unavailable	无法导入图像
+SessionOperationUnavailable	Named-session operation is unavailable	无法操作命名会话
+PageImageReloadUnavailable	Page image reload is unavailable	无法重新加载页面图像
+SessionDurabilityWarning	Session saved, but directory flush failed; durability is not confirmed.	会话已保存，但目录刷新失败；无法确认持久性。
+SessionConflictSaved	Saved a conflict copy; the original session was preserved.	已保存冲突副本；原会话已保留。
+VisualBlur	Blur	模糊
+VisualPixelate	Pixelate	像素化
+NativeCaptureDisabled	Direct capture is turned off	直接截图已关闭
+NativeCaptureUnavailable	The compositor offers no direct capture protocol	合成器未提供直接截图协议
+NativeCaptureOutputChanged	The output changed during the capture	截图期间输出已更改
+NativeCaptureOverlayClosed	The overlay closed during the capture	截图期间叠层已关闭
+NativeCaptureTimeout	Desktop capture timed out	桌面截图超时
+NativeCaptureNoOutput	The overlay has no output to capture	叠层没有可截图的输出
+NativeShmUnsupported	no accepted shm format	无可接受的共享内存格式
+NativeTransformUnknown	an unknown transform	未知变换
+NativeBufferSizeInvalid	an unusable buffer size	缓冲区大小不可用
+NativeBufferStrideInvalid	an unusable buffer size or stride	缓冲区大小或步幅不可用
+NativeSessionStopped	the session stopped	会话已停止
+NativeFrameFailed	the frame failed	帧处理失败
+NativeAttemptTimeout	timed out	超时
+CaptureSessionBusMissing	No D-Bus session bus is available	没有可用的 D-Bus 会话总线
+UpdateSourceRevisionMissing	Update check unavailable: this build has no recorded source revision.	无法检查更新：此构建未记录源代码版本。
+UpdateSourceCheckoutMissing	Update check unavailable: the source checkout this build came from was not found.	无法检查更新：未找到生成此构建的源代码检出目录。
+UpdateDisabled	Update check is disabled for this run.	本次运行已禁用更新检查。
+UpdateNoMain	the repository has no main branch.	仓库没有 main 分支。
+ReleaseUrlInvalid	the feed URL must be HTTPS without credentials, a query or a fragment.	更新源 URL 必须使用 HTTPS，且不含凭据、查询或片段。
+ReleaseDocumentEmpty	the release document is empty.	发布文档为空。
+ReleaseFeedUnreadable	the feed could not be read (offline, timed out or invalid metadata).	无法读取更新源（离线、超时或元数据无效）。
+ReleaseVersionInvalid	the release or build version is invalid.	发布版本或构建版本无效。
+ReleaseNoneEligible	No eligible published release is available.	没有符合条件的已发布版本。
+PortalScreenshotRefused	The desktop portal refused the screenshot	桌面门户拒绝截图
+FileChooserNotOpened	The desktop file chooser did not open	桌面文件选择器未打开
+FileChooserIncomplete	The desktop file chooser could not complete	桌面文件选择器无法完成
+FileChooserSelectionInvalid	The chooser returned no single local file	选择器未返回单个本地文件
+SessionBusMissing	No session bus	没有会话总线
+FileManagerNotOpened	The file manager did not open the folder	文件管理器未打开文件夹
+FolderNotOpened	The folder could not be opened	无法打开文件夹
+FallbackChooserInvalid	Fallback file chooser returned no valid answer	回退文件选择器未返回有效结果
+SettingsCanceled	Settings canceled	设置已取消
+AboutCanceled	About canceled	关于已取消
+ShapeClipboardFormatUnsupported	The clipboard shape format is not supported	不支持剪贴板中的形状格式
+ShapeClipboardDamaged	The clipboard contains damaged shapes or image assets	剪贴板包含损坏的形状或图像资源
+ShapeClipboardObjectLimit	Selection exceeds the clipboard object limit	选区超出剪贴板对象数量上限
+ShapeClipboardByteLimit	Selection exceeds the clipboard byte limit	选区超出剪贴板字节数上限
+ClipboardSingleLocalImageRequired	Copy exactly one local image file to paste it	请只复制一个本地图像文件以粘贴
+ReviewCanvasNative	Canvas · Native output	画布 · 原生输出
+ReviewCanvasBuffer	Canvas · Buffer resolution	画布 · 缓冲区分辨率
+ReviewAnnotatedNative	Annotated screen · Native output	带标注的屏幕 · 原生输出
+ReviewAnnotatedBuffer	Annotated screen · Buffer resolution	带标注的屏幕 · 缓冲区分辨率
+ReviewRegion	Region capture	区域截图
+ReviewRegionDrawings	Region capture with drawings	包含绘图的区域截图
+ScreenshotUnavailable	Screenshot unavailable	截图不可用
+ScreenshotIncomplete	The screenshot is incomplete or does not match the expected native size	截图不完整或不符合预期原生尺寸
+CaptureDisplayBusy	A previous display capture is still finishing	上一次显示器截图仍在完成中
+CaptureDisplayChanged	The selected display changed or is no longer available	所选显示器已更改或不再可用
+CaptureTargetClosed	Windows closed the selected capture target	Windows 已关闭所选截图目标
+CaptureDeviceLost	The graphics device stopped responding during capture	截图期间图形设备停止响应
+CaptureFrameUnusable	Windows returned a blank, protected, or unusable capture	Windows 返回了空白、受保护或无法使用的截图
+CaptureWindowsNotExcluded	The app could not remove its windows from the capture	无法将本应用的窗口排除在截图之外
+CaptureRegionAlignmentRequired	Region capture needs a full drawing overlay on the selected display	区域截图需要绘图叠层覆盖整个所选显示器
+ScreenshotEmpty	The screenshot is empty	截图为空
+PdfEmpty	The PDF is empty	PDF 为空
+ScreenshotNamesExhausted	All screenshot collision names are already taken	所有用于避免截图重名的文件名均已占用
+PdfNamesExhausted	All PDF collision names are already taken	所有用于避免 PDF 重名的文件名均已占用
+ScreenshotCopied	Copied screenshot	截图已复制
+ScreenshotCopyFailed	Clipboard copy failed; any saved file was retained	复制到剪贴板失败；已保存的文件均已保留
+DirectCaptureUnavailable	Direct capture is unavailable	直接截图不可用
+RegionUsesOverlayPicker	A region is picked in the overlay	请在叠层中选择区域
+ActiveWindowNotLocated	The active window could not be located in logical coordinates	无法在逻辑坐标中定位当前窗口
+ScreenCaptureInexact	The screen could not be captured exactly	无法精确截取屏幕
+FreezeDirectUnavailable	The compositor offers no direct capture	合成器未提供直接截图
+FreezeReadInexact	The read was not exact	读取不精确
+DesktopBackgroundUnavailable	The desktop background could not be captured	无法截取桌面背景
+DesktopBackgroundTimeout	Desktop background capture timed out	桌面背景截图超时
+FrozenExportUnreliable	Frozen zoom image cannot be exported reliably. Leave zoom and export again.	无法可靠导出冻结的缩放图像。请退出缩放后重新导出。
+FrozenCaptureUnreliable	Frozen zoom image cannot be captured reliably. Leave zoom and capture again.	无法可靠截取冻结的缩放图像。请退出缩放后重新截图。
+DesktopEncodeFailed	Desktop capture could not be encoded	无法编码桌面截图
+ExportDesktopMismatch	Desktop capture did not match the expected raster	桌面截图与预期栅格不符
+MissingSceneImage	Image missing — Retry or remove the scene	图像缺失；请重试或移除页面
+MissingObjectImage	Image missing — Retry or remove the object	图像缺失；请重试或移除对象
+ExportSceneGone	A scene to export is gone	待导出的页面已不存在
+JpegTooManyBytes	Image not added: the JPEG exceeds the 32 MiB limit	未添加图像：JPEG 超出 32 MiB 上限
+JpegDamaged	Image not added: the JPEG file is damaged or incomplete	未添加图像：JPEG 文件损坏或不完整
+PngAnimated	Image not added: animated PNGs are not supported	未添加图像：不支持动态 PNG
+PngIncomplete	Image not added: the PNG file is incomplete	未添加图像：PNG 文件不完整
+PngTooManyBytes	Image not added: the PNG exceeds the 32 MiB limit	未添加图像：PNG 超出 32 MiB 上限
+ImageTooLarge	Image not added: the image exceeds the 16 megapixel or 16384 pixel edge limit	未添加图像：图像超出 1600 万像素或单边 16384 像素的上限
+ImageNotPng	Image not added: choose a PNG file	未添加图像：请选择 PNG 文件
+ImageNotUpright	Image not added: save the image upright before importing it	未添加图像：请先将图像保存为正向再导入
+PngUnsupported	Image not added: this PNG encoding is not supported	未添加图像：不支持此 PNG 编码
+PngDamaged	Image not added: the PNG file is damaged or invalid	未添加图像：PNG 文件损坏或无效
+ImageReadFailed	Image not added: the selected image could not be read within the per-image limit	未添加图像：无法在单张图像限制内读取所选图像
+PortalCaptureFailed	The desktop portal could not capture the screen	桌面门户无法截取屏幕
+PortalScreenshotEmpty	The desktop portal returned an empty screenshot	桌面门户返回了空截图
+PortalScreenshotNotLocal	The desktop portal returned no local screenshot	桌面门户未返回本地截图
+CaptureCanceled	Capture canceled	截图已取消
+SelectionImageCopied	Selection image copied	选区图像已复制
+ClipboardTextMissing	The clipboard holds no text that can be pasted	剪贴板没有可粘贴的文本
+ClipboardTextTooLarge	The clipboard text exceeds the size limit	剪贴板文本超出大小限制
+SystemClipboardBusy	The system clipboard is busy	系统剪贴板正忙
+ClipboardPublicationUncertain	Clipboard copy may have completed. Check the clipboard before trying again.	复制可能已完成。重试前请检查剪贴板。
+ClipboardCopyFailed	The clipboard copy failed; try again	复制到剪贴板失败；请重试
+SelectionCopyFailed	The selection image could not be copied	无法复制选区图像
+ClipboardPasteUnavailable	The clipboard holds nothing Wayscriber can paste	剪贴板没有 Wayscriber 可粘贴的内容
+ImageInsertFailed	This image could not be inserted	无法插入此图像
+ImportFailed	PNG import failed	PNG 导入失败
+OriginalSessionBusy	The original session is active in another Wayscriber instance	原会话正由另一个 Wayscriber 实例使用
+OriginalImageMissing	The original image asset is still missing or damaged	原图像资源仍然缺失或损坏
+RestoredImageMismatch	The restored image does not match its saved metadata	恢复的图像与已存元数据不符
+ImportCanceled	Import canceled	导入已取消
+PageImageUnavailable	This page has no image to retry	此页面没有可重试的图像
+SettingsClosed	Settings closed	设置已关闭
+AboutClosed	About closed	关于已关闭
+CaptureFolderOpened	Capture folder opened	截图文件夹已打开
+AboutCompanionMissing	About companion is missing from this application bundle	此应用程序包中缺少关于配套程序
+SettingsCompanionMissing	Configurator companion is missing from this application bundle	此应用程序包中缺少配置器配套程序
+DesktopCaptureMismatch	Desktop capture did not match this output; no redaction was added	桌面截图与此输出不符；未添加遮盖
+DesktopCaptureFailed	Desktop background capture failed	桌面背景截图失败
+DesktopFreezeBusy	Desktop freeze is busy; try again	桌面冻结正忙；请重试
+DesktopDecodeFailed	Desktop capture could not be decoded	无法解码桌面截图
+FrozenScreenMissing	The frozen screen is no longer available	冻结的屏幕已不可用
+FrozenScreenUnreadable	The frozen screen could not be read	无法读取冻结的屏幕
+FrozenScreenCropFailed	The frozen screen could not be cropped	无法裁剪冻结的屏幕
+CapturedImageInsertFailed	The captured image could not be inserted	无法插入截取的图像
+ScreenColorUnavailable	Screen colour picking is unavailable	无法从屏幕取色
+ClipboardReadFailed	The clipboard could not be read	无法读取剪贴板
+ClipboardPngMissing	The clipboard holds no usable PNG image	剪贴板没有可用的 PNG 图像
+RecognitionNoPixels	That selection has no screen pixels	该选区没有屏幕像素
+RecognitionEngineMissing	Install Tesseract to copy text from the screen	请安装 Tesseract 以复制屏幕文字
+RecognitionLanguageDataUnavailable	Tesseract language data is missing for the selected text languages	Tesseract 缺少所选文字语言的数据
+RecognitionRegionTooLarge	Select a smaller area to copy text from the screen	请选择较小的区域来复制屏幕文字
+RecognitionTimeout	Text recognition timed out	文字识别超时
+RecognitionTooMuchText	That region has too much text to copy	该区域的文字过多，无法复制
+RecognitionClipboardFailed	The text was read, but copying it failed; copying needs wl-clipboard	文字已识别，但复制到剪贴板失败；复制需要 wl-clipboard
+RecognitionFailed	Text recognition failed	文字识别失败
+TooManyOperations	Too many operations are already in progress	正在进行的操作过多
+OperationCanceled	Operation canceled	操作已取消
+OperationTimeout	Operation timed out	操作超时
+OperationFailed	Operation failed; the drawing was retained	操作失败；绘图已保留
+PngExportFailed	PNG export failed	PNG 导出失败
+PdfExportFailed	PDF export failed	PDF 导出失败
+SvgExportFailed	SVG export failed	SVG 导出失败
+SvgPagesKept	SVG export stopped: {0}. The pages already saved stay in {1}: {2}	SVG 导出已停止：{0}。已保存的页面保留在 {1}：{2}
+FfmpegMissing	Install ffmpeg to save a replay	请安装 ffmpeg 以保存回放
+RecorderMissing	Install gpu-screen-recorder to record the screen	请安装 gpu-screen-recorder 以录制屏幕
+RecordingCancelled	Recording cancelled	已取消录制
+RecordingFinishedEmpty	The recording has nothing in it	录制内容为空
+PopplerMissing	Install Poppler, for pdftoppm and pdfinfo, to import a PDF	请安装 Poppler（pdftoppm 和 pdfinfo）以导入 PDF
+PdfPasswordProtected	This PDF is password protected	此 PDF 受密码保护
+PdfDamaged	This PDF could not be read	无法读取此 PDF
+SessionOperationCanceled	Session operation canceled	会话操作已取消
+OpenSessionCanceled	Open session canceled	打开会话已取消
+CurrentSessionSaveFailed	Current session could not be saved	无法保存当前会话
+DirectOverlayHidden	The overlay is not shown	叠层未显示
+DirectOverlayClosed	The overlay closed	叠层已关闭
+DirectBusy	Another direct capture is running	已有其他直接截图正在进行
+AcquisitionStopping	Another acquisition is still stopping	上一次获取操作仍在停止中
+ScreenshotFormatUnsupported	Screenshot format must be PNG or JPEG	截图格式必须为 PNG 或 JPEG
+AcquisitionCanceled	Acquisition canceled before its transparent frame	获取操作在呈现透明帧前已取消
+RecordingSavedUnconfirmed	Recording saved, but the folder could not be confirmed on disk.	录制已保存，但无法确认文件夹已写入磁盘。
+RecordingSavedUnconfirmedCopyKept	Recording saved, but the folder could not be confirmed on disk. A copy is kept and will be offered again.	录制已保存，但无法确认文件夹已写入磁盘。已保留一份副本，之后会再次提供。
+ReplaySavedUnconfirmed	Replay saved, but the folder could not be confirmed on disk.	回放已保存，但无法确认文件夹已写入磁盘。
+DamagedCopiesDeleted	The listed damaged copies were deleted. Unused images were collected.	已删除列出的损坏副本，并清理不再使用的图像。
+DamagedCopyImagesKept	The listed damaged copies were deleted. Some images remain because cleanup could not finish.	已删除列出的损坏副本。清理未能完成，部分图像仍保留在磁盘上。
+DamagedCopiesDeleteFailed	Cleanup did not finish; some copies or images may remain. Review them again.	清理未完成，部分副本或图像可能仍被保留。请重新查看。
+DamagedCopyDeletionUnconfirmed	Cleanup could not be confirmed; copies or images may remain or return after a crash.	无法确认清理结果；副本或图像可能仍被保留，或在系统崩溃后重新出现。
+ProcessExit	exit {0}	退出码 {0}
+PortalDesktopLayoutUnknown	The portal image does not match the desktop layout; zoom and screen text are unavailable	门户图像与桌面布局不匹配，无法缩放或识别屏幕文字
+PortalZoomLowerResolution	Zoomed image is lower resolution than the screen	缩放图像的分辨率低于屏幕
+ClipboardHelperMissing	Install wl-clipboard (wl-copy and wl-paste) to copy and paste	请安装 wl-clipboard（wl-copy 和 wl-paste）以使用剪贴板复制粘贴
+NotificationHelperMissing	Install notify-send to show desktop notifications	请安装 notify-send 以显示桌面通知
+ExportNameTaken	Another file appeared under the chosen name during the export and was not replaced. Export again and choose another name.	导出期间，所选名称下出现了另一个文件，该文件未被替换。请重新导出并选择其他名称。

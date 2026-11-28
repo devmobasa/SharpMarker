@@ -1,0 +1,11 @@
+MultiMonitorOn	Switching monitors allowed	已允许切换显示器
+MultiMonitorOff	Switching monitors disabled	已禁止切换显示器
+SeveralMonitorsOnNextShow	Across selected monitors · applies next time the overlay opens	跨所选显示器绘图 · 下次打开覆盖层时生效
+SeveralMonitorsOffNextShow	One monitor at a time · applies next time the overlay opens	一次在一个显示器上绘图 · 下次打开覆盖层时生效
+PagePerMonitorOn	Choose pages separately on each monitor	在每个显示器上分别选择页面
+PagePerMonitorOff	One shared canvas across monitors	跨显示器共用一个画布
+PagePerMonitorPrerequisite	 · applies when drawing across monitors	 · 跨显示器绘图时生效
+NeedsASecondMonitor	Needs a second monitor	需要另一个显示器
+OneMonitorAtATime	One monitor at a time	一次在一个显示器上绘图
+AcrossSelectedMonitors	Across selected monitors	跨所选显示器绘图
+AppliesNextTime	Applies next time the overlay opens	下次打开覆盖层时生效

@@ -1,0 +1,5 @@
+ShowAgain	Show again	重新显示
+SetupCheck	Setup check	检查安装
+OpenRecovery	Open recovery copy	打开恢复副本
+GoLive	Go live	恢复实时画面
+RecentRestored	Restored to recent sessions	已恢复到最近会话

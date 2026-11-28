@@ -1,0 +1,11 @@
+Saved	Saved board as Markdown: {0}	已将画板保存为 Markdown：{0}
+Failed	The board could not be saved as Markdown: {0}	无法将画板保存为 Markdown：{0}
+DurabilityUnconfirmed	The Markdown folder was saved, but its durability could not be confirmed: {0}	Markdown 文件夹已保存，但无法确认已持久写入：{0}
+Disabled	Markdown export is disabled in config.	配置中已禁用 Markdown 导出。
+NamesExhausted	All numbered Markdown folder names are taken	所有带编号的 Markdown 文件夹名称均已被占用
+CleanupFailed	Unfinished Markdown files could not be removed: {0}	无法删除未完成的 Markdown 文件：{0}
+Help	Save every page's picture and text in a new folder; uses PDF picture settings; Cancel removes unfinished files	将每页的图片和文本保存到新文件夹；使用 PDF 图片设置；取消会删除未完成的文件
+PageLabel	Page {0}	第 {0} 页
+CommandLabel	Save board as Markdown…	将画板保存为 Markdown…
+CommandCategory	Share	分享
+CommandKeywords	export markdown text notes pictures pages folder	导出 Markdown 文本 便签 图片 页面 文件夹

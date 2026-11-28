@@ -1,0 +1,87 @@
+using System.Globalization;
+
+namespace SharpMarker.Interaction.Localization;
+
+public sealed partial class EnglishTourText : TourText
+{
+    private readonly string _plain;
+
+    private readonly string _red;
+
+    private readonly string _size;
+
+    private readonly string _both;
+
+    private readonly string _position;
+
+    private readonly string _tip;
+
+    private readonly string _paletteTip;
+
+    public EnglishTourText( Func<string, string>? transform = null ) : base( transform, TitleCaptions, GoalCaptions, BodyCaptions, DiscoveryCaptions )
+    {
+        transform ??= static value => value;
+        _plain = transform( "Pick both on the toolbar or in a menu." );
+        _red = transform( "Pick both on the toolbar or in a menu, or press {0} for red." );
+        _size = transform( "Pick both on the toolbar or in a menu and {0} or {1} for the size." );
+        _both = transform( "Pick both on the toolbar or in a menu, or press {0} for red and {1} or {2} for the size." );
+        _position = transform( "Tour · {0} of {1}" );
+        _tip = transform( "Tip: {0} runs {1}" );
+        _paletteTip = transform( "Tip: press {0} and type {1}" );
+        TouchTapUndo = transform( "Tap with two fingers to undo." );
+        Completed = transform( "Tour complete · Replay the tour from the command palette" );
+        Skipped = transform( "Tour skipped · Replay the tour from the command palette" );
+        Finish = transform( "Finish" );
+        Next = transform( "Next" );
+        Skip = transform( "Skip tour" );
+        GotIt = transform( "Got it" );
+        BackgroundStep = new( transform( "Keep Wayscriber ready?" ), [], true );
+        BackgroundBody = transform( "Run the daemon at login so your shortcut opens the overlay quickly. You can change this later in Settings › Background." );
+        BackgroundYes = transform( "Yes (Y)" );
+        BackgroundNo = transform( "No (N)" );
+        BackgroundLater = transform( "Set up background mode later in Settings › Background." );
+        BackgroundDaemonDisabled = transform( "Daemon mode is disabled. Enable it in Settings › Daemon first." );
+        _backgroundSucceeded = transform( "Background mode enabled for the next login. Service file: {0}" );
+        _backgroundFailed = transform( "Background mode could not be enabled: {0}" );
+    }
+
+    public override string TouchTapUndo { get; }
+
+    public override string Completed { get; }
+
+    public override string Skipped { get; }
+
+    public override string Finish { get; }
+
+    public override string Next { get; }
+
+    public override string Skip { get; }
+
+    public override string GotIt { get; }
+
+    public override string ColorAndSizeBody( string? red, string? larger, string? smaller )
+    {
+        if ( larger is not null && smaller is not null )
+        {
+            return SizeBody( red, larger, smaller );
+        }
+
+        return red is null ? _plain : string.Format( CultureInfo.InvariantCulture, _red, red );
+    }
+
+    private string SizeBody( string? red, string larger, string smaller )
+    {
+        if ( red is null )
+        {
+            return string.Format( CultureInfo.InvariantCulture, _size, larger, smaller );
+        }
+
+        return string.Format( CultureInfo.InvariantCulture, _both, red, larger, smaller );
+    }
+
+    public override string Position( int position, int count ) => string.Format( CultureInfo.InvariantCulture, _position, position, count );
+
+    public override string Tip( string key, string command ) => string.Format( CultureInfo.InvariantCulture, _tip, key, command );
+
+    public override string PaletteTip( string key, string command ) => string.Format( CultureInfo.InvariantCulture, _paletteTip, key, command );
+}

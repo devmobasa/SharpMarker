@@ -1,0 +1,189 @@
+using SharpMarker.Domain;
+using SkiaSharp;
+
+namespace SharpMarker.Rendering;
+
+/// <summary>Disjoint row workers share frozen source pixels. Fallback canvases and paints remain worker-local.</summary>
+internal static class RasterBands
+{
+    private const int MinimumParallelPixels = 1024 * 1024;
+
+    internal static int BandCount( SKBitmap target, IReadOnlyList<Rect2>? damage = null )
+    {
+        if ( ( long ) target.Width * target.Height < MinimumParallelPixels )
+        {
+            return 1;
+        }
+
+        if ( damage is not null )
+        {
+            // Indexed, so the render path does not box the list's enumerator.
+            double area = 0;
+            for ( var index = 0; index < damage.Count; index++ )
+            {
+                var box = damage[index];
+                var width = Math.Max( 0, Math.Min( target.Width, box.Right ) - Math.Max( 0, box.Left ) );
+                var height = Math.Max( 0, Math.Min( target.Height, box.Bottom ) - Math.Max( 0, box.Top ) );
+                area += width * ( double ) height;
+            }
+
+            if ( area < MinimumParallelPixels )
+            {
+                return 1;
+            }
+        }
+
+        return Math.Min( 4, Environment.ProcessorCount );
+    }
+
+    [ThreadStatic] private static int[]? _indices;
+
+    internal static void Draw( SKImage image, SKBitmap target, float left, float top, float ratio, SKFilterMode filter, IReadOnlyList<Rect2>? damage = null )
+    {
+        var count = BandCount( target, damage );
+        if ( filter == SKFilterMode.Nearest && image.PeekPixels( ) is { } source )
+        {
+            using ( source )
+            {
+                if ( source.ColorType == target.ColorType && source.AlphaType == target.AlphaType && source.BytesPerPixel == 4 )
+                {
+                    Nearest( source, target, left, top, ratio, damage, count );
+                    target.NotifyPixelsChanged( );
+
+                    return;
+                }
+            }
+        }
+
+        Paint( target, count, canvas =>
+        {
+            if ( damage is not null )
+            {
+                using var builder = new SKPathBuilder( );
+                foreach ( var box in damage )
+                {
+                    builder.AddRect( RenderPrimitives.Rect( box ) );
+                }
+
+                using var path = builder.Detach( );
+                canvas.ClipPath( path, antialias: false );
+            }
+
+            using var paint = new SKPaint { BlendMode = SKBlendMode.Src };
+            canvas.Translate( left, top );
+            canvas.Scale( ratio );
+            canvas.DrawImage( image, 0, 0, new SKSamplingOptions( filter, SKMipmapMode.None ), paint );
+        } );
+    }
+
+    internal static void Paint( SKBitmap target, Action<SKCanvas> paint ) => Paint( target, BandCount( target ), paint );
+
+    private static void Paint( SKBitmap target, int count, Action<SKCanvas> paint )
+    {
+        var info = target.Info;
+        var pixels = target.GetPixels( );
+        var stride = target.RowBytes;
+        RunBands( count, band =>
+        {
+            // Keep the full device coordinate system so Skia's sampling matrix is identical in every band.
+            // Only the disjoint clip rows can be written. Each wrapper, canvas and paint belongs to its worker.
+            using var surface = SKSurface.Create( info, pixels, stride ) ?? throw new InvalidOperationException( "Unable to wrap the disjoint raster band." );
+            var canvas = surface.Canvas;
+            canvas.ClipRect( new( 0, info.Height * band / count, info.Width, info.Height * (band + 1) / count ) );
+            paint( canvas );
+            canvas.Flush( );
+        } );
+
+        target.NotifyPixelsChanged( );
+    }
+
+    private static void RunBands( int count, Action<int> paint )
+    {
+        if ( count == 1 )
+        {
+            paint( 0 );
+
+            return;
+        }
+
+        Parallel.For( 0, count, paint );
+    }
+
+    private static unsafe void Nearest( SKPixmap source, SKBitmap target, float left, float top, float ratio, IReadOnlyList<Rect2>? damage,
+        int count )
+    {
+        var firstX = Math.Clamp( ( int ) MathF.Floor( left + 0.5f ), 0, target.Width );
+        var lastX = Math.Clamp( ( int ) MathF.Floor( left + source.Width * ratio + 0.5f ), 0, target.Width );
+        var firstY = Math.Clamp( ( int ) MathF.Floor( top + 0.5f ), 0, target.Height );
+        var lastY = Math.Clamp( ( int ) MathF.Floor( top + source.Height * ratio + 0.5f ), 0, target.Height );
+
+        // All row workers finish before the owner can reuse this per-thread scratch map.
+        var indices = _indices;
+        if ( indices is null || indices.Length < target.Width )
+        {
+            _indices = indices = new int[target.Width];
+        }
+
+        for ( var x = firstX; x < lastX; x++ )
+        {
+            indices[x] = Math.Clamp( ( int ) ((x + 0.5f - left) / ratio), 0, source.Width - 1 );
+        }
+
+        if ( firstX >= lastX || firstY >= lastY )
+        {
+            return;
+        }
+
+        var sourceHeight = source.Height;
+        var sourcePixels = source.GetPixels( );
+        var targetPixels = target.GetPixels( );
+        var sourceStride = source.RowBytes;
+        var targetStride = target.RowBytes;
+        RunBands( count, band =>
+        {
+            var begin = firstY + (lastY - firstY) * band / count;
+            var end = firstY + (lastY - firstY) * (band + 1) / count;
+
+            void CopyRegion( int first, int last, int beginRow, int endRow )
+            {
+                for ( var y = beginRow; y < endRow; y++ )
+                {
+                    var sourceY = Math.Clamp( ( int ) ((y + 0.5f - top) / ratio), 0, sourceHeight - 1 );
+                    var input = ( int* ) (sourcePixels + ( nint ) sourceY * sourceStride);
+                    var output = ( int* ) (targetPixels + ( nint ) y * targetStride);
+                    if ( ratio == 1 )
+                    {
+                        var length = (last - first) * sizeof( int );
+                        Buffer.MemoryCopy( input + indices[first], output + first, length, length );
+
+                        continue;
+                    }
+
+                    for ( var x = first; x < last; x++ )
+                    {
+                        output[x] = input[indices[x]];
+                    }
+                }
+            }
+
+            if ( damage is null )
+            {
+                CopyRegion( firstX, lastX, begin, end );
+            }
+            else
+            {
+                foreach ( var box in damage )
+                {
+                    var first = Math.Max( firstX, ( int ) box.Left );
+                    var last = Math.Min( lastX, ( int ) box.Right );
+                    var row = Math.Max( begin, ( int ) box.Top );
+                    var endRow = Math.Min( end, ( int ) box.Bottom );
+                    if ( last > first && endRow > row )
+                    {
+                        CopyRegion( first, last, row, endRow );
+                    }
+                }
+            }
+        } );
+    }
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <OutputType>Exe</OutputType>
+    <!-- Background GC can charge unused allocation-context bytes to the measured thread (dotnet/runtime#134855).
+         Keep the exact allocation gates deterministic under parallel tests without relaxing their budgets. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+  </ItemGroup>
+  <ItemGroup><None Update="Fixtures/**/*" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+</Project>

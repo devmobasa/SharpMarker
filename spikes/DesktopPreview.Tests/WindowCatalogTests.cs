@@ -1,0 +1,174 @@
+using Avalonia.Headless.XUnit;
+using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Interaction;
+using SharpMarker.Platform.Mac;
+
+namespace SharpMarker.DesktopPreview.Tests;
+
+public sealed class WindowCatalogTests
+{
+    [AvaloniaTheory]
+    [InlineData( "none" )]
+    [InlineData( "hide" )]
+    [InlineData( "dispose" )]
+    public void EngineInitiatedDrawRemembersTheTargetAndHonorsRetirementDuringTheRead( string retire )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var clipboard = new ExportTestClipboard( );
+        var catalog = new AreaCaptureCatalog( );
+        using var session = new PreviewSession( imageClipboard: clipboard,
+            screenCapture: new( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
+        var composition = new DeferredComposition( );
+        var displays = new FakeDisplays( );
+        using var panel = new PreviewPanel( false, ( ) => { }, session, settingsPath: directory.File( "settings.json" ),
+            displays: displays, composition: composition );
+        try
+        {
+            panel.Show( );
+            panel.ToggleDrawing( );
+            CompleteShowing( composition );
+            Assert.True( panel.IsDrawing );
+            panel.PassThrough( );
+            var reads = 0;
+            catalog.Reading = ( ) =>
+            {
+                reads++;
+                if ( retire == "hide" )
+                {
+                    panel.HideOverlay( );
+                }
+                else if ( retire == "dispose" )
+                {
+                    panel.Dispose( );
+                }
+            };
+            session.Execute( CommandNames.PassthroughDrawToggle );
+            CompleteShowing( composition );
+
+            Assert.Equal( retire == "none", panel.IsDrawing );
+            Assert.Equal( retire == "none", displays.HasInput );
+            Assert.True( reads > 0 );
+        }
+        finally
+        {
+            panel.Dispose( );
+            panel.Close( );
+        }
+    }
+
+    [Fact]
+    public void ListingClipsNegativeDesktopCoordinatesPreservesZOrderAndRejectsUnusableWindows( )
+    {
+        var display = new MacCaptureDisplay( 9, new( -400, -300, 400, 300 ), 800, 600 );
+        MacCaptureWindow[] excluded =
+        [
+            new( 10, Environment.ProcessId, 0, 1, new( -400, -300, 400, 300 ) ),
+            new( 11, 4242, 20, 1, new( -400, -300, 400, 300 ) ),
+            new( 12, 4242, 0, 0, new( -400, -300, 400, 300 ) ),
+            new( 13, 4242, 0, 1, new( double.NaN, 0, 200, 100 ) ),
+            new( 14, 4242, 0, 1, new( -400, -300, 0, 100 ) ),
+            new( 15, 4242, 0, 1, new( 200, 100, 200, 100 ) )
+        ];
+        var first = new MacCaptureWindow( 22, 4242, 0, 1, new( -500, -350, 300, 200 ) );
+        var second = new MacCaptureWindow( 23, 4243, 0, 1, new( -200, -150, 100, 100 ) );
+        var desktop = new MacDesktopSnapshot( [display], [.. excluded, first, second], 4242 );
+        var windows = PreviewCaptureLayout.PickerWindows( desktop, display, new( 800, 600 ) );
+
+        Assert.Equal( 2, windows.Length );
+        Assert.Equal( new Rect2( 0, 0, 400, 300 ), windows[0].Bounds );
+        Assert.Equal( new Size2( 300, 200 ), windows[0].LogicalSize );
+        Assert.Equal( new Rect2( 400, 300, 600, 500 ), windows[1].Bounds );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( "picker" )]
+    [InlineData( "replace" )]
+    [InlineData( "dispose" )]
+    public async Task LateListingCannotPopulateAnotherPickerOrController( string transition )
+    {
+        using var files = new ExportTestDirectory( );
+        using var catalog = new DelayedWindowCatalog( );
+        var clipboard = new ExportTestClipboard( );
+        using var session = new PreviewSession( imageClipboard: clipboard,
+            screenCapture: new( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.Resize( new( 400, 300 ), 2 );
+        RegionCaptureTests.Configure( session, files, review: false );
+        session.Execute( CommandNames.CaptureClipboardRegion );
+        var oldListing = session.WindowWork;
+        await catalog.Started.Task.WaitAsync( TimeSpan.FromSeconds( ListingTimeoutSeconds ) );
+        if ( transition == "dispose" )
+        {
+            session.Dispose( );
+        }
+        else
+        {
+            if ( transition == "replace" )
+            {
+                session.Restore( session.Snapshot );
+            }
+            else
+            {
+                session.Handle( new KeyEvent( session.Now, KeyCode.Escape, "", true, false, Modifiers.None ) );
+            }
+
+            session.Execute( CommandNames.CaptureClipboardRegion );
+            await session.WindowWork;
+            await session.CaptureWork;
+        }
+
+        catalog.Release.Set( );
+        await oldListing;
+        if ( transition != "dispose" )
+        {
+            session.Handle( new PointerMoved( session.Now, new( 250, 175 ), PointerButtons.None, Modifiers.None ) );
+            var visual = Assert.Single( session.Controller.Build( ).Select( node => node.Payload ).OfType<ScreenRegionVisual>( ) );
+            Assert.Equal( new Rect2( 200, 150, 300, 250 ), visual.Region );
+        }
+    }
+
+    private sealed class DelayedWindowCatalog : IMacCaptureCatalog, IDisposable
+    {
+        internal TaskCompletionSource Started { get; } = new( TaskCreationOptions.RunContinuationsAsynchronously );
+
+        internal ManualResetEventSlim Release { get; } = new( );
+
+        private int _reads;
+
+        public MacDesktopSnapshot Read( )
+        {
+            var first = Interlocked.Increment( ref _reads ) == 1;
+            var window = AreaCaptureCatalog.External;
+            if ( first )
+            {
+                Started.TrySetResult( );
+                if ( !Release.Wait( TimeSpan.FromSeconds( ListingTimeoutSeconds ) ) )
+                {
+                    throw new TimeoutException( "The listing test did not release its worker." );
+                }
+            }
+            else
+            {
+                window = window with { Bounds = new( 200, 150, 100, 100 ) };
+            }
+
+            return new( [AreaCaptureCatalog.Main], [window], window.ProcessId );
+        }
+
+        public void Dispose( ) => Release.Dispose( );
+    }
+
+    private static void CompleteShowing( DeferredComposition composition )
+    {
+        EditingTestHost.Pump( );
+        Assert.NotEmpty( composition.Pending );
+        while ( composition.Pending.TryDequeue( out var frame ) )
+        {
+            frame.SetResult( );
+            EditingTestHost.Pump( );
+        }
+    }
+
+    private const int ListingTimeoutSeconds = 10;
+}

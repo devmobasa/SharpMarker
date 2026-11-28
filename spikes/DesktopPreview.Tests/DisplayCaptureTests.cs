@@ -1,0 +1,184 @@
+using Avalonia.Headless.XUnit;
+using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Interaction;
+using SkiaSharp;
+
+namespace SharpMarker.DesktopPreview.Tests;
+
+public sealed class DisplayCaptureTests
+{
+    [AvaloniaFact]
+    public async Task TheNormalScreenshotCommandDeliversTheSelectedDisplaysNativePixels( )
+    {
+        using var files = new ExportTestDirectory( );
+        var clipboard = new ExportTestClipboard( );
+        var source = new FrameSource( );
+        var lease = new TestLease( );
+        using var session = CreateSession( files, clipboard, source, lease );
+
+        session.Execute( CommandNames.CaptureFullScreen );
+        await session.CaptureWork;
+
+        Assert.True( session.Controller.DirectCapture );
+        Assert.Equal( Target, source.Requested );
+        Assert.True( lease.Released );
+        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
+        var file = Assert.Single( Directory.GetFiles( files.Path ) );
+        Assert.EndsWith( ".png", file, StringComparison.Ordinal );
+        Assert.Equal( File.ReadAllBytes( file ), clipboard.Bytes );
+        using var bitmap = SKBitmap.Decode( file );
+        Assert.Equal( 2, bitmap.Width );
+        Assert.Equal( 1, bitmap.Height );
+        Assert.Equal( SKColors.Red, bitmap.GetPixel( 0, 0 ) );
+        Assert.Equal( SKColors.Blue, bitmap.GetPixel( 1, 0 ) );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( CommandNames.CaptureClipboardFull, false, true, false )]
+    [InlineData( CommandNames.CaptureFileFull, true, true, true )]
+    [InlineData( CommandNames.CaptureFileFull, false, false, true )]
+    public async Task FullScreenDeliveryUsesScreenshotExitPolicyAndKeepsThePngFormat( string command, bool exit, bool hides, bool saves )
+    {
+        using var files = new ExportTestDirectory( );
+        using var session = CreateSession( files, new( ), new( ), new( ) );
+        session.ApplyPreferences( session.Preferences with
+        {
+            Authored = session.Preferences.Authored with { Capture = files.Config with { ExitAfterCapture = exit, Format = "jpeg" } }
+        } );
+        var hidden = false;
+        session.HideRequested += ( ) => hidden = true;
+
+        session.Execute( command );
+        await session.CaptureWork;
+
+        Assert.Equal( hides, hidden );
+        Assert.Equal( saves ? 1 : 0, Directory.GetFiles( files.Path, "*.png" ).Length );
+        Assert.Empty( Directory.GetFiles( files.Path, "*.jpg" ) );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public async Task ChangedDisplayGeometryOrCancellationDiscardsInFlightFrames( bool cancel )
+    {
+        using var files = new ExportTestDirectory( );
+        var clipboard = new ExportTestClipboard( );
+        var pending = new TaskCompletionSource<PreviewDisplayCaptureResult>( TaskCreationOptions.RunContinuationsAsynchronously );
+        var source = new FrameSource { Pending = pending.Task };
+        var lease = new TestLease( );
+        using var session = CreateSession( files, clipboard, source, lease );
+
+        session.Execute( CommandNames.CaptureFullScreen );
+        Assert.False( lease.Released );
+        if ( cancel )
+        {
+            session.Suspend( );
+            Assert.True( source.Stop.IsCancellationRequested );
+        }
+        else
+        {
+            session.DisplayCaptureTargetRequested = ( ) => Target with { Revision = Target.Revision + 1 };
+        }
+
+        pending.SetResult( Frame( Target ) );
+        await session.CaptureWork;
+
+        Assert.True( lease.Released );
+        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
+        Assert.Empty( Directory.GetFiles( files.Path ) );
+        Assert.Null( clipboard.Bytes );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( false, CommandNames.CaptureFullScreen )]
+    [InlineData( true, CommandNames.CaptureActiveWindow )]
+    [InlineData( true, CommandNames.CaptureAllMonitors )]
+    [InlineData( true, CommandNames.CaptureRegionInteractive )]
+    [InlineData( true, CommandNames.CopyAnnotatedScreenPng )]
+    public void UnsupportedCommandsDoNotStartAcquisition( bool available, string command )
+    {
+        using var files = new ExportTestDirectory( );
+        var clipboard = new ExportTestClipboard( );
+        var source = new FrameSource { IsAvailable = available };
+        using var session = CreateSession( files, clipboard, source, new( ) );
+
+        session.Execute( command );
+
+        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
+        Assert.Null( source.Requested );
+        var reason = command == CommandNames.CaptureRegionInteractive ? "full drawing overlay" : "unavailable";
+        Assert.Contains( reason, session.Controller.State.Notices.Text, StringComparison.OrdinalIgnoreCase );
+        Assert.Null( clipboard.Bytes );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task RefusedOrFailingWindowSuppressionPreventsFrameAcquisition( bool fails )
+    {
+        using var files = new ExportTestDirectory( );
+        var clipboard = new ExportTestClipboard( );
+        var source = new FrameSource( );
+        using var session = CreateSession( files, clipboard, source, new( ) );
+        session.ExcludeDisplayCaptureWindowsRequested = fails ? ( ) => throw new InvalidOperationException( "Display affinity failed." ) : ( ) => null;
+
+        session.Execute( CommandNames.CaptureFullScreen );
+        await session.CaptureWork;
+
+        Assert.Null( source.Requested );
+        Assert.Null( clipboard.Bytes );
+        Assert.Contains( "remove its windows", session.Notice, StringComparison.Ordinal );
+        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
+    }
+
+    private static PreviewSession CreateSession( ExportTestDirectory files, ExportTestClipboard clipboard, FrameSource source, TestLease lease )
+    {
+        var session = new PreviewSession( imageClipboard: clipboard, displayCapture: source )
+        {
+            DisplayCaptureTargetRequested = ( ) => Target,
+            ExcludeDisplayCaptureWindowsRequested = ( ) => lease
+        };
+        session.ApplyPreferences( session.Preferences with
+        {
+            Authored = session.Preferences.Authored with { Capture = files.Config with { CopyToClipboard = true } }
+        } );
+
+        return session;
+    }
+
+    private static PreviewDisplayCaptureResult Frame( PreviewDisplayCaptureTarget target )
+    {
+        byte[] bgra = [0, 0, 255, 255, 255, 0, 0, 255];
+
+        return new( new( target, TimeSpan.FromSeconds( 1 ), new RasterPixels( 2, 1, bgra ) ) );
+    }
+
+    private static readonly PreviewDisplayCaptureTarget Target = new( new( 213, "Display", new( -2, 0, 2, 1 ), 1.5, 1.5 ), 17 );
+
+    private sealed class FrameSource : IPreviewDisplayCapture
+    {
+        public bool IsAvailable { get; init; } = true;
+
+        internal Task<PreviewDisplayCaptureResult>? Pending { get; init; }
+
+        internal PreviewDisplayCaptureTarget? Requested { get; private set; }
+
+        internal CancellationToken Stop { get; private set; }
+
+        public Task<PreviewDisplayCaptureResult> CaptureAsync( PreviewDisplayCaptureTarget target, CancellationToken stop )
+        {
+            Requested = target;
+            Stop = stop;
+
+            return Pending ?? Task.FromResult( Frame( target ) );
+        }
+    }
+
+    private sealed class TestLease : IDisposable
+    {
+        internal bool Released { get; private set; }
+
+        public void Dispose( ) => Released = true;
+    }
+}

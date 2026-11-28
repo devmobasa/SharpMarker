@@ -1,0 +1,135 @@
+using Microsoft.Extensions.Logging;
+using SharpMarker.Config;
+using SharpMarker.Interaction.Operations;
+using SharpMarker.Services;
+using SharpMarker.Services.Processes;
+
+namespace SharpMarker.App;
+
+internal sealed partial class ShowingLifecycle
+{
+    private long _nextShowing;
+
+    private Task _outputLookupWork = Task.CompletedTask;
+
+    /// <summary>
+    /// The output a launch without the daemon opens on, when no output is preferred: asked of the compositor at start, so the helper runs
+    /// while the session is restored. A daemon asks at each showing instead.
+    /// </summary>
+    internal static Task<string?>? StartOutputLookup( bool daemon, AppConfig config ) =>
+        !daemon && config.Overlay.PreferredOutput is null ? new ActiveOutputLocator( ).FindAsync( ) : null;
+
+    private void BeginOutputLookup( )
+    {
+        CancelOutputLookup( );
+        var showing = ++_nextShowing;
+        var cancellation = new CancellationTokenSource( );
+        Transition( new ShowingEvent.LookupStarted( showing, cancellation ) );
+        var stop = cancellation.Token;
+        var lookup = Task.Run( ( ) => FindOutputAsync( showing, stop ) );
+        _outputLookupWork = _outputLookupWork.IsCompleted ? lookup : Task.WhenAll( _outputLookupWork, lookup );
+    }
+
+    private async Task FindOutputAsync( long showing, CancellationToken stop )
+    {
+        string? output = null;
+        Exception? failure = null;
+        try
+        {
+            output = await new ActiveOutputLocator( )
+                .FindAsync( stop )
+                .ConfigureAwait( false );
+        }
+        catch ( OperationCanceledException ) when ( stop.IsCancellationRequested )
+        {
+            return;
+        }
+        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        {
+            failure = error;
+        }
+
+        _completions.Post( new FocusedOutputFound( showing, output, failure ) );
+    }
+
+    private void CompleteOutputLookup( FocusedOutputFound found )
+    {
+        if ( Current is not ShowingState.FindingOutput finding || finding.Id != found.Showing )
+        {
+            return;
+        }
+
+        // A showing finding its output has no show or hide queued: a request that would queue one leaves it, and its writer ends the lookup.
+        CancelOutputLookup( );
+        if ( Stopped )
+        {
+            return;
+        }
+
+        if ( TryRefuseBusyShowing( ) )
+        {
+            return;
+        }
+
+        if ( found.Failure is { } failure )
+        {
+            _logger.LogWarning( failure, "Focused output lookup failed; opening on the default output." );
+        }
+
+        _output = _host.Config.Overlay.PreferredOutput ?? found.Output;
+        try
+        {
+            CreateOverlay( );
+        }
+        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        {
+            _logger.LogWarning( error, "Overlay show failed; daemon retained for its next activation." );
+            Hide( );
+        }
+    }
+
+    /// <summary>Cancels the lookup a pending show waits for; its answer, if it still comes, is ignored.</summary>
+    internal void CancelOutputLookup( )
+    {
+        if ( Current is ShowingState.FindingOutput )
+        {
+            Transition( new ShowingEvent.LookupCancelled( ) );
+        }
+    }
+
+    private bool TryRefuseBusyShowing( )
+    {
+        if ( _controller.State.Operations.Holding( OperationHold.Overlay ) is not { } operation )
+        {
+            return false;
+        }
+
+        // Everything the refused showing carried goes with it, as a hide drops it: a later showing must not inherit its drawing, held
+        // press or one-time activation token, and its queued commands are refused.
+        _logger.LogInformation( "Show overlay refused by operation {Operation} ({Kind}).", operation.Id.Value, OperationSpecs.For( operation.Slot ).Name );
+        var busy = OperationBusyReason( );
+        DropCommands( busy );
+        _pending = PendingShowing.None;
+        _heldGeneration = null;
+
+        // No overlay shows the notice, so the desktop tells it, as it tells a tray link's refusal.
+        _controller.Tell( busy );
+        if ( Overlay is null )
+        {
+            _hooks.ShowRefused( busy );
+        }
+
+        return true;
+    }
+
+    private string OperationBusyReason( )
+    {
+        var text = _controller.UiText;
+        if ( _controller.State.Operations.Holding( OperationHold.Overlay ) is { } operation )
+        {
+            return text.AppNotices.OperationBlocked( text.Activity.Name( operation.Slot ) );
+        }
+
+        return text.AppNotices.OperationBusy;
+    }
+}

@@ -1,0 +1,79 @@
+{
+  "surface": 3,
+  "start": 59302.712837,
+  "end": 59302.862837,
+  "receipt": {
+    "complete": true,
+    "app_attributable_misses": 0,
+    "raw_missed_vblanks": 1,
+    "idle_vblanks": 0,
+    "missed_boundaries_s": [
+      59302.720468
+    ],
+    "app_attributable_boundaries_s": [],
+    "changed_inputs": 12,
+    "matched_dispatches": 12,
+    "unmatched_events": 0,
+    "dispatch_p95_ms": 0.216,
+    "late_dispatch_events": 0,
+    "dispatch_delays": {
+      "samples": 12,
+      "p50_ms": 0.0485,
+      "p95_ms": 0.216,
+      "max_ms": 0.216
+    },
+    "render_times": {
+      "samples": 9,
+      "p50_ms": 0.408,
+      "p95_ms": 0.449,
+      "max_ms": 0.449
+    },
+    "input_times": {
+      "samples": 12,
+      "p50_ms": 0.005,
+      "p95_ms": 0.009,
+      "max_ms": 0.009
+    },
+    "thread_cpu_ms": 4.74143,
+    "involuntary_context_switches": 3,
+    "gc_pause_ms": 0.0,
+    "voluntary_context_switches": 28,
+    "phase_voluntary_context_switches": {
+      "poll_return": 0,
+      "events_read": 0,
+      "input_start": 0,
+      "input_end": 0,
+      "flush": 0,
+      "poll_begin": 28,
+      "callback": 0,
+      "render_start": 0,
+      "render_end": 0,
+      "commit": 0
+    },
+    "blocked_intervals": [],
+    "server_callback_intervals": {
+      "samples": 8,
+      "p50_ms": 16.6665,
+      "p95_ms": 16.703,
+      "max_ms": 16.703
+    },
+    "client_callback_intervals": {
+      "samples": 8,
+      "p50_ms": 16.6705,
+      "p95_ms": 16.737,
+      "max_ms": 16.737
+    },
+    "phase_counts": {
+      "callback": 9,
+      "commit": 9,
+      "events_read": 30,
+      "flush": 30,
+      "input_end": 12,
+      "input_start": 12,
+      "poll_begin": 30,
+      "poll_return": 30,
+      "render_end": 9,
+      "render_start": 9
+    }
+  }
+}

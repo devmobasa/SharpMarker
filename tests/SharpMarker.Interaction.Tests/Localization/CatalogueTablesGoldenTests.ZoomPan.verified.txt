@@ -1,0 +1,6 @@
+Left	Scroll left	向左滚动
+Up	Scroll up	向上滚动
+Down	Scroll down	向下滚动
+Right	Scroll right	向右滚动
+HelpLabel	Zoom pill arrows	缩放标签片箭头
+HelpAction	Scroll the view; hold to repeat	滚动视图；按住可连续滚动

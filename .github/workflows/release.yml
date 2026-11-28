@@ -1,0 +1,499 @@
+name: Release
+run-name: Release ${{ inputs.tag }} (${{ inputs.stage }})
+
+# Hosted runs cost the account's limited Actions minutes, so a release is built only when started by hand: Run workflow in the Actions
+# tab (workflow_dispatch). No push, tag or pull request starts this workflow, so nothing else allocates a runner. A release takes two
+# runs, in the order docs/release.md gives:
+# - draft builds every download from the commit the run starts on, before the release tag exists: the Linux archive, deb and rpm, the
+#   Windows zip and the macOS zip, each signed when its secrets exist, and SHA256SUMS over all of them. It renders the AUR, Nix and
+#   Homebrew recipes from those checksums (workflow artifact release-recipes) and creates or replaces a draft release of that commit.
+#   Publishing stays manual: the pinned recipes are committed first, and the tag goes on that commit.
+# - channels runs on the tag after the release is published: it checks that the tagged recipes pin the published SHA256SUMS and puts
+#   the cask into the Homebrew tap when the tap's token exists.
+# The Linux files come from `smtool package archive|deb|rpm`, whose binaries may need no newer glibc than this Ubuntu 24.04 runner's.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, such as v1.0.0. The draft stage runs before it exists, channels after the release is published.
+        required: true
+        type: string
+      stage:
+        description: draft builds every download into a draft release; channels checks the tag and updates the Homebrew tap
+        required: true
+        default: draft
+        type: choice
+        options:
+          - draft
+          - channels
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  SMTOOL: tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll
+  IDENTITY: packaging/identity.json
+
+jobs:
+  plan:
+    name: Release identity
+    if: inputs.stage == 'draft'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.identity.outputs.version }}
+      display-name: ${{ steps.identity.outputs.displayName }}
+      package: ${{ steps.identity.outputs.package }}
+      homepage: ${{ steps.identity.outputs.homepage }}
+      linux-archive: ${{ steps.identity.outputs.linuxArchive }}
+      windows-archive: ${{ steps.identity.outputs.windowsArchive }}
+      windows-folder: ${{ steps.identity.outputs.windowsFolder }}
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Read the release identity
+        # The tag must be v and the release version, and this repository must publish the identity's release page, which every recipe
+        # downloads from and the update check reads.
+        id: identity
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          dotnet "$SMTOOL" package identity --identity "$IDENTITY" --tag "$TAG" --repository "$REPOSITORY" > "$RUNNER_TEMP/identity.txt"
+          cat "$RUNNER_TEMP/identity.txt" >> "$GITHUB_OUTPUT"
+      - name: The tag comes last
+        # The tag goes on the commit that pins the recipes to this run's checksums, so it cannot exist yet. A failed ls-remote is not a
+        # missing tag, so only its "no match" status lets the run go on.
+        run: |
+          status=0
+          git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null || status=$?
+          if [ "$status" -ne 2 ]; then
+            echo "::error::$TAG exists already, or the tags could not be read (status $status). Build the draft before tagging."
+            exit 1
+          fi
+
+  linux:
+    name: Linux archive, deb and rpm
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - name: Free runner disk space
+        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Native AOT and packaging prerequisites
+        # clang and zlib for the Native AOT publishes that install-local.sh uses; rpm for rpmbuild, which Ubuntu ships in that package;
+        # binutils for readelf, which reads the binaries' ELF needs. dpkg-deb comes with dpkg. Checked in an Ubuntu 24.04 container.
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev rpm binutils
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      # Outputs go to the runner's temporary folder, outside the checkout, so the source tree stays clean while it is packaged. The tag
+      # does not exist yet, so the archive names the commit it packages.
+      - name: Release archive
+        run: dotnet "$SMTOOL" package archive --identity "$IDENTITY" --version "$VERSION" --revision "$GITHUB_SHA" --output "$RUNNER_TEMP/dist"
+      - name: Debian package
+        run: dotnet "$SMTOOL" package deb --identity "$IDENTITY" --version "$VERSION" --output "$RUNNER_TEMP/dist"
+      - name: RPM package
+        run: dotnet "$SMTOOL" package rpm --identity "$IDENTITY" --version "$VERSION" --output "$RUNNER_TEMP/dist"
+      - name: Checksums cover the archive, deb and rpm
+        working-directory: ${{ runner.temp }}/dist
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict checksums.txt
+          for file in *.tar.gz *.deb *.rpm; do
+            if [ ! -f "$file" ]; then
+              echo "::error::No $file was built"
+              exit 1
+            fi
+
+            # A sha256sum line is 64 hex digits, a space, a mode character and the file name.
+            if ! awk -v name="$file" 'substr($0, 67) == name { found = 1 } END { exit !found }' checksums.txt; then
+              echo "::error::checksums.txt does not list $file"
+              exit 1
+            fi
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-files
+          path: ${{ runner.temp }}/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Windows zip
+    needs: plan
+    runs-on: windows-2025
+    timeout-minutes: 45
+    outputs:
+      signed: ${{ steps.signatures.outputs.signed }}
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      ARCHIVE: ${{ needs.plan.outputs.windows-archive }}
+      FOLDER: ${{ needs.plan.outputs.windows-folder }}
+      # Azure Artifact Signing signs the release only when every one of its secrets exists; without them it ships unsigned.
+      SIGNING: >-
+        ${{ secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' &&
+        secrets.ARTIFACT_SIGNING_ENDPOINT != '' && secrets.ARTIFACT_SIGNING_ACCOUNT != '' && secrets.ARTIFACT_SIGNING_PROFILE != '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Publish the bundle unsealed
+        # A signature changes the file sizes the sealed inventory records, so the bundle is sealed after it is signed.
+        run: dotnet run --file tools/PublishWindowsPreview.cs -- --unsealed (Join-Path $env:RUNNER_TEMP $env:FOLDER)
+      - name: Both executables start and report this release
+        # Without a window: wayscriber.exe prints its usage before it needs Windows 11, and Settings prints its version and commit.
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $bundle = Join-Path $env:RUNNER_TEMP $env:FOLDER
+          & (Join-Path $bundle 'wayscriber.exe') --help
+          $reported = & (Join-Path $bundle 'companion\wayscriber-configurator.exe') --version
+          if (-not "$reported".Trim().EndsWith("$env:VERSION+$env:GITHUB_SHA")) {
+            throw "Settings reports '$reported', not $env:VERSION+$env:GITHUB_SHA"
+          }
+      - name: Executables and libraries without a signature
+        if: env.SIGNING == 'true'
+        id: unsigned
+        # The .NET runtime's files arrive signed by Microsoft and keep that signature; everything else is signed here.
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $files = dotnet run --file tools/PublishWindowsPreview.cs -- --unsigned (Join-Path $env:RUNNER_TEMP $env:FOLDER) |
+            Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
+          Write-Host "$($files.Count) files to sign"
+          $delimiter = [guid]::NewGuid().ToString('N')
+          "files<<$delimiter" >> $env:GITHUB_OUTPUT
+          $files >> $env:GITHUB_OUTPUT
+          $delimiter >> $env:GITHUB_OUTPUT
+      - name: Sign with Azure Artifact Signing
+        if: env.SIGNING == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ secrets.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.ARTIFACT_SIGNING_PROFILE }}
+          files: ${{ steps.unsigned.outputs.files }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: ${{ needs.plan.outputs.display-name }}
+          description-url: ${{ needs.plan.outputs.homepage }}
+      - name: Every executable and library carries a valid signature
+        id: signatures
+        run: |
+          if ($env:SIGNING -ne 'true') {
+            Write-Host '::notice::The Artifact Signing secrets are not set, so the Windows files ship unsigned.'
+            'signed=false' >> $env:GITHUB_OUTPUT
+            return
+          }
+
+          $bundle = Join-Path $env:RUNNER_TEMP $env:FOLDER
+          $invalid = Get-ChildItem -LiteralPath $bundle -Recurse -File -Include *.exe, *.dll | Get-AuthenticodeSignature |
+            Where-Object Status -ne 'Valid'
+          if ($invalid) {
+            $invalid | Format-Table Path, Status -AutoSize | Out-String -Width 400 | Write-Host
+            throw 'Some executables or libraries are not validly signed.'
+          }
+
+          'signed=true' >> $env:GITHUB_OUTPUT
+      - name: Seal the bundle
+        run: dotnet run --file tools/PublishWindowsPreview.cs -- --seal (Join-Path $env:RUNNER_TEMP $env:FOLDER)
+      - name: Install the sealed bundle into a private folder and start its launcher
+        # The installer's own checks: the bundle matches its inventory, the launcher is a single-file GUI executable and the installed
+        # copy is private to the runner's user. The launcher starts wayscriber.exe --help in the installed bundle; --background keeps a
+        # launch error out of a message box that nobody could close on a hosted runner.
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $bundle = Join-Path $env:RUNNER_TEMP $env:FOLDER
+          $root = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Release Check'
+          dotnet run --file tools/InstallWindowsPreview.cs -- install $bundle --root $root
+          dotnet run --file tools/InstallWindowsPreview.cs -- active --root $root
+          $launcher = Start-Process -FilePath (Join-Path $root 'Wayscriber.exe') -ArgumentList '--help', '--background' -Wait -PassThru
+          if ($launcher.ExitCode -ne 0) {
+            throw "The installed launcher exited $($launcher.ExitCode)."
+          }
+      - name: Archive the sealed bundle
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $files = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'windows-files')
+          dotnet run --file tools/PublishWindowsPreview.cs -- --archive (Join-Path $env:RUNNER_TEMP $env:FOLDER) (Join-Path $files $env:ARCHIVE)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-files
+          path: ${{ runner.temp }}/windows-files/
+          if-no-files-found: error
+          retention-days: 7
+
+  macos:
+    name: macOS zip
+    needs: plan
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      # A Developer ID signature and notarization need every Apple secret; without them the app is signed ad hoc and named unsigned.
+      NOTARIZE: >-
+        ${{ secrets.APPLE_CERTIFICATE_P12 != '' && secrets.APPLE_CERTIFICATE_PASSWORD != '' && secrets.APPLE_SIGNING_IDENTITY != '' &&
+        secrets.APP_STORE_CONNECT_KEY_P8 != '' && secrets.APP_STORE_CONNECT_KEY_ID != '' && secrets.APP_STORE_CONNECT_ISSUER_ID != '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Import the Developer ID certificate into a temporary keychain
+        if: env.NOTARIZE == 'true'
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          API_KEY: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(openssl rand -base64 24)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/developer-id.p12"
+          security import "$RUNNER_TEMP/developer-id.p12" -k "$keychain" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm -f "$RUNNER_TEMP/developer-id.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          existing=$(security list-keychains -d user | tr -d '"')
+          # shellcheck disable=SC2086 # one keychain path per word
+          security list-keychains -d user -s "$keychain" $existing
+          printf '%s' "$API_KEY" > "$RUNNER_TEMP/notary-key.p8"
+          echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+      - name: Build, sign and archive Wayscriber.app
+        # Signed with the Developer ID, notarized and stapled when the secrets exist, else signed ad hoc and named unsigned. Either way
+        # the archive is extracted again, its signature verified (and Gatekeeper's verdict on a notarized app), and both executables
+        # report this release from the extracted copy.
+        env:
+          SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ "$NOTARIZE" = true ]; then
+            dotnet "$SMTOOL" mac-preview build --root . --output "$RUNNER_TEMP/mac" --sign "$SIGNING_IDENTITY" --keychain "$KEYCHAIN" \
+              --notary-key "$RUNNER_TEMP/notary-key.p8" --notary-key-id "$KEY_ID" --notary-issuer "$ISSUER_ID"
+          else
+            echo "::notice::The Apple secrets are not set, so the macOS app is signed ad hoc and its archive is named unsigned."
+            dotnet "$SMTOOL" mac-preview build --root . --output "$RUNNER_TEMP/mac"
+          fi
+      - name: Start the extracted app and render a frame
+        # A hosted runner's display may not render, so this records evidence without failing the release; see docs/release.md.
+        continue-on-error: true
+        run: dotnet "$SMTOOL" mac-preview startup --app "$RUNNER_TEMP/mac/archive-check/Wayscriber.app" --output "$RUNNER_TEMP/mac-startup" --runs 1
+      - name: Remove the temporary keychain and API key
+        if: always()
+        run: |
+          if [ -n "${KEYCHAIN:-}" ]; then
+            security delete-keychain "$KEYCHAIN"
+          fi
+          rm -f "$RUNNER_TEMP/notary-key.p8"
+      - name: Collect the archive
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/macos-files"
+          cp "$RUNNER_TEMP"/mac/Wayscriber-v*-macos-arm64*.zip "$RUNNER_TEMP"/mac/Wayscriber-v*-macos-arm64*.zip.sha256 "$RUNNER_TEMP/macos-files/"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos-files
+          path: ${{ runner.temp }}/macos-files/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: macos-startup
+          path: ${{ runner.temp }}/mac-startup/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release:
+    name: Draft release
+    needs: [plan, linux, windows, macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      VERSION: ${{ needs.plan.outputs.version }}
+      PACKAGE: ${{ needs.plan.outputs.package }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: '*-files'
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS over every download
+        # Refuses a folder that is not exactly this release's files, or an archive whose SHA-256 file differs.
+        run: dotnet "$SMTOOL" package sums --identity "$IDENTITY" --version "$VERSION" --input dist
+      - name: AUR, Nix and Homebrew recipes pinned to these files
+        env:
+          LINUX_ARCHIVE: ${{ needs.plan.outputs.linux-archive }}
+        run: |
+          set -euo pipefail
+          recipes="$RUNNER_TEMP/recipes"
+          dotnet "$SMTOOL" package aur --identity "$IDENTITY" --version "$VERSION" --checksums dist/SHA256SUMS \
+            --archive "dist/$LINUX_ARCHIVE" --output "$recipes/aur/$PACKAGE-bin"
+          dotnet "$SMTOOL" package nix --identity "$IDENTITY" --version "$VERSION" --checksums dist/SHA256SUMS \
+            --output "$recipes/nixpkgs/package.nix"
+          dotnet "$SMTOOL" package homebrew --identity "$IDENTITY" --version "$VERSION" --checksums dist/SHA256SUMS \
+            --output "$recipes/homebrew/$PACKAGE.rb"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-recipes
+          path: ${{ runner.temp }}/recipes/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Release notes
+        env:
+          WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
+        run: |
+          set -euo pipefail
+          signed=()
+          if [ "$WINDOWS_SIGNED" = true ]; then
+            signed=(--windows-signed)
+          fi
+          dotnet "$SMTOOL" package notes --identity "$IDENTITY" --version "$VERSION" --input dist --output "$RUNNER_TEMP/notes.md" "${signed[@]}"
+      - name: Create or replace the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: ${{ needs.plan.outputs.display-name }} ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" != true ]; then
+              echo "::error::$TAG is already published; this workflow only creates or replaces draft releases."
+              exit 1
+            fi
+
+            # A new run replaces the draft whole, so no file of an earlier run stays beside this run's files.
+            gh release delete "$TAG" --yes
+          fi
+
+          gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
+
+  channels:
+    name: Tagged recipes and the Homebrew tap
+    if: inputs.stage == 'channels'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag }}
+      TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+    steps:
+      # Checking out refs/tags/<tag> fails when the tag does not exist.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Read the release identity
+        id: identity
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          dotnet "$SMTOOL" package identity --identity "$IDENTITY" --tag "$TAG" --repository "$REPOSITORY" > "$RUNNER_TEMP/identity.txt"
+          cat "$RUNNER_TEMP/identity.txt" >> "$GITHUB_OUTPUT"
+      - name: The release is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != false ]; then
+            echo "::error::Publish $TAG first: the recipes and the cask download from the published release."
+            exit 1
+          fi
+
+          gh release download "$TAG" --pattern SHA256SUMS --dir "$RUNNER_TEMP/published"
+      - name: The tagged recipes pin the published files
+        # The tag names the commit that pins the recipes, so a flake input, AUR recipe or cask taken from the tag installs this release.
+        env:
+          VERSION: ${{ steps.identity.outputs.version }}
+          PACKAGE: ${{ steps.identity.outputs.package }}
+          CASK: ${{ steps.identity.outputs.homebrewCask }}
+        run: |
+          set -euo pipefail
+          sums="$RUNNER_TEMP/published/SHA256SUMS"
+          check="$RUNNER_TEMP/check"
+          dotnet "$SMTOOL" package aur --identity "$IDENTITY" --version "$VERSION" --checksums "$sums" --output "$check/aur"
+          dotnet "$SMTOOL" package nix --identity "$IDENTITY" --version "$VERSION" --checksums "$sums" --output "$check/package.nix"
+          dotnet "$SMTOOL" package homebrew --identity "$IDENTITY" --version "$VERSION" --checksums "$sums" --output "$check/cask.rb"
+          diff -u "packaging/aur/$PACKAGE-bin/PKGBUILD" "$check/aur/PKGBUILD"
+          diff -u "packaging/aur/$PACKAGE-bin/.SRCINFO" "$check/aur/.SRCINFO"
+          diff -u packaging/nixpkgs/package.nix "$check/package.nix"
+          diff -u "$CASK" "$check/cask.rb"
+      - name: Put the cask into the Homebrew tap
+        if: env.TAP_TOKEN == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAP: ${{ steps.identity.outputs.homebrewTap }}
+          CASK: ${{ steps.identity.outputs.homebrewCask }}
+          PACKAGE: ${{ steps.identity.outputs.package }}
+          VERSION: ${{ steps.identity.outputs.version }}
+        run: |
+          set -euo pipefail
+          path="Casks/$PACKAGE.rb"
+          # The contents API names a file by its blob hash, which git hash-object gives for the local copy.
+          current=$(gh api "repos/$TAP/contents/$path" --jq .sha 2>/dev/null || true)
+          if [ "$current" = "$(git hash-object "$CASK")" ]; then
+            echo "$TAP already has this cask."
+            exit 0
+          fi
+
+          arguments=(-X PUT "repos/$TAP/contents/$path" -f message="$PACKAGE $VERSION" -f content="$(base64 -w0 "$CASK")")
+          if [ -n "$current" ]; then
+            arguments+=(-f sha="$current")
+          fi
+
+          gh api "${arguments[@]}" > /dev/null
+          echo "Updated $path in $TAP to $VERSION."
+      - name: Without the tap's token
+        if: env.TAP_TOKEN != 'true'
+        env:
+          TAP: ${{ steps.identity.outputs.homebrewTap }}
+          CASK: ${{ steps.identity.outputs.homebrewCask }}
+        run: echo "::notice::HOMEBREW_TAP_TOKEN is not set, so $TAP was not updated; copy $CASK into its Casks folder by hand."

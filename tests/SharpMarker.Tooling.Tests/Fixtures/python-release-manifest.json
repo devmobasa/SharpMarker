@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    ".sharpmarker-next-release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "configurator/SharpMarker.Configurator": "29b816634bcb3a139e4570009ebb4cf949c512c6622fe7a19816303c655f636f",
+    "licenses/caf\u00e9-\ud83d\ude00.txt": "5de37b4c620461f2b695f1cf6b8ee36e7d025da8334a3693c4ed9aa48a5c7d6a",
+    "sharpmarker-next": "8a8f60ecb09b7e64c6d5214a8043865e608507db8c3f61f995eae6d078875901"
+  },
+  "directories": [
+    "configurator",
+    "empty",
+    "licenses"
+  ]
+}

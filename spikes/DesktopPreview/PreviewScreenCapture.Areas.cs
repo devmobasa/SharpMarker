@@ -1,0 +1,258 @@
+using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Interaction;
+using SharpMarker.Platform.Mac;
+using SharpMarker.Services.Capture;
+
+namespace SharpMarker.DesktopPreview;
+
+internal sealed partial class PreviewScreenCapture
+{
+    private MacCaptureWindow? _activeWindow;
+
+    private int? _activeProcessId;
+
+    /// <summary>Remember the external target before Draw activates the overlay. No permission prompt or pixel acquisition.</summary>
+    internal void RememberActiveWindow( )
+    {
+        if ( catalog is { } source )
+        {
+            UpdateActiveWindow( source.Read( ), beforeActivation: true );
+        }
+    }
+
+    private void UpdateActiveWindow( MacDesktopSnapshot desktop, bool beforeActivation = false )
+    {
+        if ( desktop.FrontmostProcessId != Environment.ProcessId )
+        {
+            _activeProcessId = desktop.FrontmostProcessId;
+            _activeWindow = desktop.Windows.FirstOrDefault( window =>
+                window.ProcessId == desktop.FrontmostProcessId && PreviewCaptureLayout.IsSelectableWindow( window ) );
+        }
+        else if ( beforeActivation )
+        {
+            // The controls may already be active. CG's front-to-back ordering among external windows survives their activation.
+            var window = desktop.Windows.FirstOrDefault( PreviewCaptureLayout.IsSelectableWindow );
+            if ( window is not null )
+            {
+                _activeWindow = window;
+                _activeProcessId = window.ProcessId;
+            }
+        }
+    }
+
+    internal PreviewDesktopCapture? CreateDesktop( MacCaptureTarget target, Size2 viewport, MacDesktopSnapshot? desktop )
+    {
+        var display = PreviewCaptureLayout.Selected( desktop, target, viewport );
+
+        return display is null ? null : new( capture, catalog, target, display, desktop );
+    }
+
+    internal async Task<OperationCompletion<OperationMessage>> RunAreaAsync( MacCaptureTarget target, CaptureScreen request, PreviewCaptureJob job,
+        PreviewCaptureAssets assets, CancellationToken stop )
+    {
+        stop.ThrowIfCancellationRequested( );
+        if ( catalog is null && request.Area == CaptureNames.FullArea && !job.Config.IncludeDrawings )
+        {
+            return await RunAsync( target, request.Sink, job.Config, job.Name, stop )
+                .ConfigureAwait( false );
+        }
+
+        if ( !capture.HasAccess( ) )
+        {
+            return request.Fail( new MacCaptureNotice( MacCaptureFailure.PermissionDenied ) );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+        if ( catalog is null && request.Area is CaptureNames.MonitorsArea or CaptureNames.WindowArea )
+        {
+            return request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+        }
+
+        var desktop = ReadDesktop( );
+        stop.ThrowIfCancellationRequested( );
+        UpdateWindowForCapture( request.Area, desktop );
+        var window = FindActiveWindow( request.Area, desktop );
+        if ( request.Area == CaptureNames.WindowArea && window is null )
+        {
+            return request.Fail( WorkerNoticeId.ActiveWindowNotLocated );
+        }
+
+        var direct = CreateDesktop( target, job.Viewport.Size, desktop );
+        if ( direct is null )
+        {
+            return request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+        }
+
+        return await Task
+            .Run( ( ) => CaptureAreaImageAsync( direct, request, job, assets, window, stop ), stop )
+            .ConfigureAwait( false );
+    }
+
+    private async Task<OperationCompletion<OperationMessage>> CaptureAreaImageAsync( PreviewDesktopCapture direct, CaptureScreen request,
+        PreviewCaptureJob job, PreviewCaptureAssets assets, MacCaptureWindow? window, CancellationToken stop )
+    {
+        IDesktopCapture source = direct;
+        if ( job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot ) )
+        {
+            source = new AnnotatedDesktopCapture( direct, job.Snapshot, job.Viewport, direct.Geometry, id => assets.Read( id, stop ),
+                job.Antialiasing, job.Colors );
+        }
+
+        var result = await ReadAreaAsync( source, direct, request.Area, window, stop )
+            .ConfigureAwait( false );
+        if ( result.Pixels is not { } pixels )
+        {
+            return request.Fail( result.Failure ?? new FixedWorkerNotice( WorkerNoticeId.ScreenshotIncomplete ) );
+        }
+
+        if ( !direct.ReadAndValidateLayout( ) || !ReadAndValidateWindow( window ) )
+        {
+            return request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+        var bytes = CapturePixels.Encode( pixels, job.Config.Format );
+        if ( bytes is null )
+        {
+            return request.Fail( WorkerNoticeId.ScreenshotIncomplete );
+        }
+
+        return await DeliverAsync( bytes, request.Sink, job.Config, job.Name, stop )
+            .ConfigureAwait( false );
+    }
+
+    private void UpdateWindowForCapture( string area, MacDesktopSnapshot? desktop )
+    {
+        if ( area == CaptureNames.WindowArea && desktop is not null )
+        {
+            UpdateActiveWindow( desktop );
+        }
+    }
+
+    private MacCaptureWindow? FindActiveWindow( string area, MacDesktopSnapshot? desktop )
+    {
+        if ( area != CaptureNames.WindowArea || desktop is null )
+        {
+            return null;
+        }
+
+        if ( _activeWindow is { } active )
+        {
+            return desktop.Windows.FirstOrDefault( window => window.Id == active.Id && window.ProcessId == active.ProcessId &&
+                PreviewCaptureLayout.IsSelectableWindow( window ) );
+        }
+
+        return desktop.Windows.FirstOrDefault( window => window.ProcessId == _activeProcessId && PreviewCaptureLayout.IsSelectableWindow( window ) );
+    }
+
+    private bool ReadAndValidateWindow( MacCaptureWindow? window )
+    {
+        if ( window is null )
+        {
+            return true;
+        }
+
+        var desktop = catalog?.Read( );
+
+        return desktop?.Windows.Contains( window ) == true;
+    }
+
+    private static async Task<AreaPixels> ReadAreaAsync( IDesktopCapture source, PreviewDesktopCapture desktop, string area, MacCaptureWindow? window,
+        CancellationToken stop )
+    {
+        var geometry = desktop.Geometry;
+        var region = CaptureArea( desktop, area, window );
+        var read = await source
+            .CaptureAsync( AreaNames.ReadBudget, stop )
+            .ConfigureAwait( false );
+        if ( !read.Verified || read.Pixels is not { } own )
+        {
+            return new( null, read.Failure );
+        }
+
+        if ( area == CaptureNames.FullArea )
+        {
+            return new( own, null );
+        }
+
+        if ( CapturePixels.Crop( own, geometry, region ) is { } cropped )
+        {
+            return new( cropped, null );
+        }
+
+        var crossing = CrossingDisplays( desktop, region );
+        if ( WorkingBytes( own, region, geometry, crossing ) > AreaNames.MaximumWorkingBytes )
+        {
+            return new( null, new FixedWorkerNotice( WorkerNoticeId.ScreenshotIncomplete ) );
+        }
+
+        var sources = new List<(CaptureGeometry, RasterPixels)>( );
+        foreach ( var other in crossing )
+        {
+            var part = await source
+                .CaptureAsync( AreaNames.ReadBudget, stop, other.Name )
+                .ConfigureAwait( false );
+            if ( !part.Verified || part.Pixels is not { } pixels )
+            {
+                return new( null, part.Failure );
+            }
+
+            sources.Add( (other, pixels) );
+        }
+
+        sources.Add( (geometry, own) );
+        var scale = ( double ) own.Width / geometry.LogicalWidth;
+
+        return new( CapturePixels.Stitch( region, scale, sources ), null );
+    }
+
+    private static Rect2 CaptureArea( PreviewDesktopCapture desktop, string area, MacCaptureWindow? window )
+    {
+        if ( window is not null )
+        {
+            return PreviewCaptureLayout.Bounds( window.Bounds );
+        }
+
+        var selected = desktop.Geometry;
+        var bounds = new Rect2( selected.X, selected.Y, selected.X + selected.LogicalWidth, selected.Y + selected.LogicalHeight );
+        if ( area != CaptureNames.MonitorsArea )
+        {
+            return bounds;
+        }
+
+        return desktop.Displays.Aggregate( bounds, ( region, display ) => region.Union( PreviewCaptureLayout.Bounds( display.Bounds ) ) );
+    }
+
+    private static CaptureGeometry[] CrossingDisplays( PreviewDesktopCapture desktop, Rect2 region ) => desktop.Displays
+        .Where( display => PreviewCaptureLayout.Geometry( display ).Name != desktop.Geometry.Name )
+        .Reverse( )
+        .Where( display => region.Intersect( PreviewCaptureLayout.Bounds( display.Bounds ) ) is { Width: > 0, Height: > 0 } )
+        .Select( PreviewCaptureLayout.Geometry )
+        .ToArray( );
+
+    private static double WorkingBytes( RasterPixels own, Rect2 region, CaptureGeometry geometry, CaptureGeometry[] others )
+    {
+        var scale = ( double ) own.Width / geometry.LogicalWidth;
+        var result = Math.Ceiling( region.Width * scale ) * Math.Ceiling( region.Height * scale ) * PreviewSizes.BytesPerPixel;
+        var sources = own.Bgra.Length + others.Sum( display => ( double ) display.NativePixels * PreviewSizes.BytesPerPixel );
+        var largestOther = others
+            .Select( display => ( double ) display.NativePixels * PreviewSizes.BytesPerPixel )
+            .DefaultIfEmpty( )
+            .Max( );
+        var largest = Math.Max( own.Bgra.Length, largestOther );
+
+        return sources + result + Math.Max( result, largest ) + largest;
+    }
+
+    private sealed record AreaPixels( RasterPixels? Pixels, WorkerNotice? Failure );
+
+    private static class AreaNames
+    {
+        internal static readonly TimeSpan ReadBudget = TimeSpan.FromSeconds( 1.5 );
+
+        internal const long MaximumWorkingBytes = 1L << 30;
+    }
+}
+
+internal sealed record PreviewCaptureJob( Session Snapshot, Viewport Viewport, CaptureConfig Config, CaptureName Name, bool Antialiasing, InkColors Colors );

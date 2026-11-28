@@ -1,0 +1,418 @@
+using System.Collections.Immutable;
+using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Text;
+
+namespace SharpMarker.Interaction.Menus;
+
+internal sealed partial class CommandPanelSurface
+{
+    public void Dodged( Vector2 shift ) => _shift = shift;
+
+    public bool AllowsShortcuts( KeyEvent key ) => Id.Value == SurfaceNames.Help;
+
+    /// <summary>While Help is open, full or quick, only the commands marked for it run as shortcuts.</summary>
+    public bool LimitsShortcuts => Id.Value == SurfaceNames.Help;
+
+    public bool AllowsShortcut( CommandSpecification command ) => command.AllowWhenHelpVisible;
+
+    public string CommandRefusal => _app.UiText.CommandPanel.CloseTheCommandPaletteFirst;
+
+    public Outcome? HandleCommand( string name )
+    {
+        if ( Id.Value == SurfaceNames.Help )
+        {
+            return Outcome.Ignored;
+        }
+
+        if ( Id.Value == SurfaceNames.Palette && name == CommandNames.OpenCommandPalette )
+        {
+            _app.Close( Id );
+            _app.KeyUsed( name );
+
+            return Outcome.Consumed;
+        }
+
+        return null;
+    }
+
+    private bool IsListedPaletteCommand( CommandDef command ) => PaletteListing.Lists( command.Name, _app );
+
+    private void RefreshRows( )
+    {
+        _help = Id.Value == SurfaceNames.Help ? new HelpRows( _app, Quick, _query, Bindings ).Build( ) : [];
+        _rows = Id.Value switch
+        {
+            SurfaceNames.Palette when string.IsNullOrWhiteSpace( _query ) =>
+            [
+                .. _app
+                    .Recent.Select( id => _app.Commands.Get( id.Value ) )
+                    .Concat( _app
+                        .Commands.Search( "" )
+                        .Where( command => !_app.Recent.Contains( command.Id ) ) )
+            ],
+            SurfaceNames.Palette => [.. _app.Commands.Search( _query, _app.IsOn )],
+            SurfaceNames.Help => [.. _app.Commands.Help( )],
+            _ => []
+        };
+
+        if ( Id.Value == SurfaceNames.Palette )
+        {
+            _rows = [.. _rows.Where( IsListedPaletteCommand )];
+
+            _help = PaletteEntries( );
+        }
+
+        _lastSources = _app.PaletteSources;
+        RefreshPaletteRows( );
+        _lastPaletteRows = _app.PaletteRows;
+        var size = LayoutSize;
+        _lastSize = size;
+        _lastCommands = _app.Commands;
+        _lastHelpStyle = CurrentHelpStyle;
+        InvalidateRows( );
+        _helpVisual = CreateHelpVisual( );
+        var free = FreeArea;
+        _lastFree = free;
+        var palette = Id.Value == SurfaceNames.Palette;
+        var wide = palette || Id.Value == SurfaceNames.Help;
+        var width = MathF.Min( Quick ? 420 : wide ? 560 : 320, MathF.Max( 0, free.Width - (wide ? 16 : 0) ) );
+        var rows = palette ? Math.Clamp( Count, 1, _app.PaletteRows ) : Math.Max( 1, Count );
+        var padding = HelpPadding( width, free.Height );
+        var height = PanelHeight( rows, padding, free.Height );
+
+        // Help opens top-centre in the free area and the palette a little lower, so they appear in the same place
+        // whichever key, button or pointer position opened them.
+        var x = free.Left + MathF.Max( 0, free.Width - width ) / 2;
+        var y = palette ? PaletteTop( free, PanelHeight( _app.PaletteRows, padding, free.Height ), size.Height ) : free.Top;
+        _bounds = new( x, y, x + width, y + height );
+        if ( _step is not null )
+        {
+            _chipWidth = MeasureChip( );
+        }
+
+        _focus = Math.Clamp( _focus, 0, Math.Max( 0, Count - 1 ) );
+        if ( Count > 0 && !Available( _focus ) )
+        {
+            var first = Enumerable
+                .Range( 0, Count )
+                .FirstOrDefault( Available, -1 );
+
+            _focus = first < 0 ? 0 : first;
+        }
+
+        EnsureVisible( );
+    }
+
+    private static float PaletteTop( Rect2 free, float height, float outputHeight )
+    {
+        var bottomLimit = free.Bottom - height;
+        var topLimit = MathF.Min( bottomLimit, free.Top + PaletteLanding.TopClearancePixels );
+
+        return Math.Clamp( outputHeight * 0.2f, topLimit, bottomLimit );
+    }
+
+    private bool Available( int index ) => !Grouped || _help[index].Command is not null || _help[index].Gesture is not null;
+
+    /// <summary>The time since the palette opened while it is still landing, otherwise null.</summary>
+    private double? LandingElapsed( long now )
+    {
+        if ( _landing is not { } landing )
+        {
+            return null;
+        }
+
+        var elapsed = landing.Elapsed( now );
+
+        return PaletteLanding.Animating( elapsed ) ? elapsed : null;
+    }
+
+    private static Rect2 Lifted( Rect2 box, float lift ) => lift == 0 ? box : box.Translate( new( 0, -lift ) );
+
+    public bool Contains( Point2 point ) => Drawn.Contains( point );
+
+    public Claim ClaimPointer( Point2 point, MouseButton? button ) =>
+        Contains( point ) ? button == MouseButton.Left ? Claim.Capture : Claim.Consume : Claim.None;
+
+    private int? HitRow( Point2 point, Rect2 drawn )
+    {
+        if ( IsThumbnailColumn( point, drawn ) )
+        {
+            return null;
+        }
+
+        var y = point.Y - drawn.Top - HelpInset - Header;
+        var row = _scroll + ( int ) MathF.Floor( y / RowHeight );
+
+        return y >= 0 && row < Count && row < _scroll + VisibleRows && drawn.Contains( point ) ? row : null;
+    }
+
+    private bool IsThumbnailColumn( Point2 point, Rect2 drawn ) =>
+        FocusedThumbnail is not null && point.X >= drawn.Right - PaletteLayoutNames.ThumbnailWidth;
+
+    public Outcome Handle( InputEvent input )
+    {
+        Reflow( );
+        if ( input is Tick tick )
+        {
+            ScheduleFrame( tick.Timestamp );
+            Preview( StepPreviewEvent.Ticked( tick.Timestamp ) );
+
+            return Outcome.Ignored;
+        }
+
+        if ( input is InteractionCanceled or FocusChanged { Keyboard: true, Gained: false } or KeyEvent { Pressed: true, Key: KeyCode.Escape } )
+        {
+            _app.Close( Id );
+
+            return Outcome.Consumed;
+        }
+
+        if ( input is TextCommit commit && Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick )
+        {
+            Query( TextEdit.RemoveTail( _query, commit.DeleteBefore ) + commit.Text );
+
+            return Outcome.Consumed;
+        }
+
+        if ( input is KeyEvent { Pressed: true } key )
+        {
+            return ResizeKey( key ) ?? Key( key );
+        }
+
+        if ( input is PointerMoved motion )
+        {
+            MovePointer( motion );
+
+            return Outcome.Consumed;
+        }
+
+        if ( input is PointerLeft )
+        {
+            return LeavePointer( );
+        }
+
+        if ( input is Scrolled scroll )
+        {
+            return TurnWheel( scroll );
+        }
+
+        if ( input is PointerButton { Button: MouseButton.Left } button )
+        {
+            return HandlePointerButton( button );
+        }
+
+        return Outcome.Ignored;
+    }
+
+    internal void Query( string text )
+    {
+        Closed( );
+        _query = TextEdit.Truncate( text, 64 );
+        _focus = 0;
+        _scroll = 0;
+        RefreshRows( );
+        HoldFocusedThumbnail( );
+    }
+
+    private Outcome Key( KeyEvent key )
+    {
+        _keyboard = true;
+        if ( Id.Value == SurfaceNames.Palette && key is { Key: KeyCode.Comma, Mods: Modifiers.Ctrl } && Count > 0 )
+        {
+            var field = PaletteSource.Setting( _step ) ?? PaletteSource.Setting( RowCommand( _focus ) );
+            if ( field is not null )
+            {
+                _app.Close( Id );
+
+                return _app.ShowPaletteSetting( field );
+            }
+        }
+
+        if ( key is { Key: KeyCode.Backspace, Repeat: false } && LeaveStep( ) )
+        {
+            return Outcome.Consumed;
+        }
+
+        if ( key.Key == KeyCode.Enter && IsHelpMissing )
+        {
+            return SearchThePalette( _query );
+        }
+
+        if ( Id.Value == SurfaceNames.Help && !AcceptsHelpKey( key ) )
+        {
+            return Outcome.Ignored;
+        }
+
+        // The focused command's shortcut: Ctrl+E changes it, Ctrl+Delete takes it away and Ctrl+R gives the default back, before the palette's
+        // own key, which may be configured as one of them.
+        if ( Id.Value == SurfaceNames.Palette && key is { Mods: Modifiers.Ctrl, Key: KeyCode.E or KeyCode.Delete or KeyCode.R } && Count > 0 )
+        {
+            // One change a press: a held key would go on to the row a change brings into its place.
+            if ( key.Repeat )
+            {
+                return Outcome.Consumed;
+            }
+
+            // A result row, such as a board or "All N commands ›", carries a palette command whose shortcut is not the row's.
+            if ( _results.ContainsKey( _focus ) || RowCommand( _focus ) is not { } name )
+            {
+                return Outcome.Consumed;
+            }
+
+            var command = _app.Commands.Get( name );
+
+            return key.Key switch
+            {
+                KeyCode.E => _app.EditShortcut( command ),
+                KeyCode.Delete => _app.ClearShortcut( command ),
+                _ => _app.ResetShortcut( command )
+            };
+        }
+
+        if ( Id.Value == SurfaceNames.Palette && IsPaletteKey( key ) )
+        {
+            _app.Close( Id );
+
+            // The palette's own key closes it: the key is known, as when it opens it.
+            _app.KeyUsed( CommandNames.OpenCommandPalette );
+
+            return Outcome.Consumed;
+        }
+
+        if ( key.Key == KeyCode.Enter )
+        {
+            return Activate( );
+        }
+
+        var previousFocus = _focus;
+        if ( !Navigate( key ) )
+        {
+            return Outcome.Ignored;
+        }
+
+        SkipHeading( key );
+        if ( _focus != previousFocus )
+        {
+            EnsureVisible( );
+            FocusPreview( PreviewSource.Key );
+        }
+
+        return Outcome.Consumed;
+    }
+
+    private bool IsPaletteKey( KeyEvent key ) => _app
+        .Commands.Matches( key )
+        .Any( command => command.Name == CommandNames.OpenCommandPalette );
+
+    private bool AcceptsHelpKey( KeyEvent key )
+    {
+        if ( _app
+            .Commands.Owners( key )
+            .Any( command => command.Name is CommandNames.ToggleHelp or CommandNames.ToggleQuickHelp ) )
+        {
+            return false;
+        }
+
+        if ( key.Key is KeyCode.Home or KeyCode.End or KeyCode.ArrowUp or KeyCode.ArrowDown or KeyCode.PageUp or KeyCode.PageDown )
+        {
+            return true;
+        }
+
+        return !Quick &&
+               (key is { Key: KeyCode.Backspace } or { Key: KeyCode.U, Mods: Modifiers.Ctrl } ||
+                key.Mods is Modifiers.None or Modifiers.Shift && key.Text.Length > 0);
+    }
+
+    private bool Navigate( KeyEvent key )
+    {
+        if ( key.Key is KeyCode.Home or KeyCode.End )
+        {
+            _focus = key.Key == KeyCode.Home ? 0 : Math.Max( 0, Count - 1 );
+        }
+        else if ( key.Key is KeyCode.ArrowDown or KeyCode.ArrowUp or KeyCode.Tab or KeyCode.PageDown or KeyCode.PageUp )
+        {
+            var delta = key.Key is KeyCode.PageDown or KeyCode.PageUp ? VisibleRows : 1;
+            if ( key.Key is KeyCode.ArrowUp or KeyCode.PageUp || key.Key == KeyCode.Tab && key.Mods.HasFlag( Modifiers.Shift ) )
+            {
+                delta = -delta;
+            }
+
+            _focus = Math.Clamp( _focus + delta, 0, Math.Max( 0, Count - 1 ) );
+        }
+        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && key is { Key: KeyCode.U, Mods: Modifiers.Ctrl } )
+        {
+            Query( "" );
+        }
+        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && key.Key == KeyCode.Backspace )
+        {
+            Query( key.Mods.HasFlag( Modifiers.Ctrl ) ? TextEdit.RemoveWord( _query ) : TextEdit.RemoveTail( _query, 1 ) );
+        }
+        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && key.Mods is Modifiers.None or Modifiers.Shift && key.Text.Length > 0 )
+        {
+            Query( _query + key.Text );
+        }
+        else
+        {
+            return false;
+        }
+
+        return true;
+    }
+
+    private void EnsureVisible( )
+    {
+        _scroll = Math.Clamp( _scroll, 0, LastOffset );
+        if ( _focus < _scroll )
+        {
+            _scroll = _focus;
+        }
+
+        while ( _focus >= _scroll + VisibleRows && _scroll < LastOffset )
+        {
+            _scroll++;
+        }
+
+        PrepareVisiblePreviews( );
+    }
+
+    public void Reflow( )
+    {
+        if ( _app.MotionReduced )
+        {
+            _landing = null;
+        }
+
+        if ( Id.Value == SurfaceNames.Palette && _lastSources != _app.PaletteSources )
+        {
+            DiscardResults( );
+            RefreshRows( );
+        }
+
+        if ( IsLayoutStale( ) )
+        {
+            _hover = null;
+            _pressed = null;
+            RefreshRows( );
+        }
+        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !ReferenceEquals( _lastCommands, _app.Commands ) )
+        {
+            // A shortcut changed, from this palette or a reload: the rows are searched again, as a query for a key finds other commands now,
+            // and the focus stays on its command while it is listed. A press under way is dropped, as another row may be under it now.
+            var focused = Id.Value == SurfaceNames.Palette && _focus < Count ? RowCommand( _focus ) : null;
+            DiscardResults( );
+            _hover = null;
+            _pressed = null;
+            RefreshRows( );
+            if ( focused is not null && CommandIndex( focused ) is >= 0 and var row )
+            {
+                _focus = row;
+                EnsureVisible( );
+            }
+        }
+    }
+}

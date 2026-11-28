@@ -1,0 +1,79 @@
+﻿Help
+--import-wayscriber [--dry-run]  Import Wayscriber settings and saved work; preview with --dry-run.
+--language auto|en|zh-CN        Interface language for this run; does not change saved settings.
+--verbose, -v                  Show every import mapping and missing catalogue entry.
+--import-wayscriber [--dry-run]  导入 Wayscriber 设置和已保存的内容；使用 --dry-run 预览。
+--language auto|en|zh-CN        仅设置本次运行的界面语言，不更改已保存的设置。
+--verbose, -v                  显示每项导入映射和缺失的目录条目。
+InvalidLanguage
+--language requires auto, en or zh-CN.
+--language 需要 auto、en 或 zh-CN。
+Capabilities
+--runtime-capabilities: use --doctor --json.
+--runtime-capabilities：请使用 --doctor --json。
+ImportOptions
+--import-wayscriber accepts only --dry-run, --verbose and --language; run other commands separately.
+--import-wayscriber 仅接受 --dry-run、--verbose 和 --language；请单独运行其他命令。
+DryRunOnly
+--dry-run requires --import-wayscriber.
+--dry-run 需要 --import-wayscriber。
+Summary
+Imported {0} sessions and {1} shapes.
+已导入 {0} 个会话和 {1} 个形状。
+Preview
+Would import {0} sessions and {1} shapes; no files changed.
+将导入 {0} 个会话和 {1} 个形状；未更改任何文件。
+Failure
+Import could not finish. Review the invalid entries and retry.
+导入未能完成。请检查无效条目后重试。
+Mapped
+Mapped
+已映射
+Skipped
+Skipped
+已跳过
+Unknown
+Unknown
+未知
+Invalid
+Invalid
+无效
+Existing
+Already imported
+已导入过
+Details
+Skipped settings and objects: see docs/wayscriber-compatibility.md. Existing saved work is kept.
+有关跳过的设置和对象，请参阅 docs/wayscriber-compatibility.md。现有的已保存内容会保留。
+ControlOverrides
+Control requests cannot be combined with overlay options; use --active for launch overrides or --toggle --frozen to show frozen.
+控制请求不能与覆盖层选项组合使用；请使用 --active 设置启动选项，或使用 --toggle --frozen 冻结显示。
+SessionFile
+--session-file: first use --import-wayscriber, then open the imported session with --session.
+--session-file：请先使用 --import-wayscriber，再用 --session 打开导入的会话。
+Missing
+Missing
+缺失
+MissingSummary
+Missing: {0} catalogue entries point at files that no longer exist.
+缺失：{0} 个目录条目指向已不存在的文件。
+Settings
+Settings
+设置
+Keybindings
+Keybindings
+快捷键
+Sessions
+Sessions
+会话
+ShapeCount
+{0} shapes
+{0} 个形状
+TranslatedColor
+Translated colour name: {0}
+已读取本地化颜色名称：{0}
+FileAccess
+Cannot access this file or directory. Check permissions and file type.
+无法读写此文件或目录。请检查权限和文件类型。
+InvalidData
+Unsupported, malformed or out-of-range source data.
+源数据不受支持、格式错误或超出范围。

@@ -1,0 +1,2 @@
+ShapeStyleLabel	Shape drag	绘制形状时
+ShapeStyleHelp	Ctrl/Shift colours, +/- replace defaults when on; your chords keep their commands.	启用时Ctrl/Shift+颜色键、+/-替代默认；自定键优先

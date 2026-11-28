@@ -1,0 +1,101 @@
+# Troubleshooting
+
+## Daemon not starting after reboot
+
+Enabled user services start when you log in. The service waits up to ten seconds for the Wayland socket, so your graphical session must pass `WAYLAND_DISPLAY` to the systemd user manager. Most desktops do; with a bare compositor, run this from its autostart:
+```bash
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+```
+
+If the daemon is still missing after login, see [Service won't start](#service-wont-start).
+
+Or use compositor autostart instead. For Hyprland Lua, add this to `~/.config/hypr/autostart.lua`:
+```lua
+o.launch_on_start("wayscriber --daemon")
+```
+
+Traditional Hyprland config:
+```conf
+exec-once = wayscriber --daemon
+```
+
+## Service won't start
+
+Check the status:
+
+```bash
+systemctl --user status wayscriber.service
+```
+
+Follow the log:
+
+```bash
+journalctl --user -u wayscriber.service -f
+```
+
+Restart the service:
+
+```bash
+systemctl --user restart wayscriber.service
+```
+
+A second daemon for the same profile exits with status 75. If your compositor's autostart also runs `wayscriber --daemon`, remove that line, and stop a daemon you started yourself before you enable the service. `wayscriber --service-status` and `wayscriber --doctor` show the service's setup.
+
+## Overlay is blurry/non-transparent on KDE Plasma
+
+**Cause:** The "Better Blur DX" effect (or similar blur effects) may blur wayscriber's transparent overlay.
+
+**Solution (Option 1: configure Better Blur DX):**
+1. Open **System Settings** → **Window Management** → **Desktop Effects**
+2. Click the configure button next to "Better Blur DX"
+3. Go to the **Force Blur** tab
+4. Add `wayscriber` to the window class list
+5. Make sure `Blur all except matching` is selected
+6. Click **Apply**
+
+**Solution (Option 2: use standard blur):**
+1. Disable "Better Blur DX" in **Desktop Effects**
+2. Enable the standard "Blur" effect instead
+
+To find wayscriber's window class, run this and launch wayscriber before the 2-second sleep ends:
+```bash
+sleep 2; qdbus org.kde.KWin /KWin queryWindowInfo | grep resourceClass
+```
+
+## Overlay not appearing
+
+1. Verify Wayland session: `echo $WAYLAND_DISPLAY`
+2. Run `wayscriber --doctor`: the overlay needs `wlr-layer-shell` or, on GNOME, xdg-shell
+3. Run with debug logs: `wayscriber --active --verbose`
+4. Force a shell to compare: `WAYSCRIBER_WAYLAND_SHELL=xdg wayscriber --active` (`auto`, `layer`, or `xdg`)
+
+## Config issues
+
+```bash
+ls -la ~/.config/wayscriber/config.json
+wayscriber --print-config   # prints the configuration in effect; problems go to stderr
+```
+
+The overlay names a configuration problem in a notice with a **Settings** button that opens the configurator at the rejected field. A bad value falls back to its default on its own; malformed JSON makes Wayscriber use the defaults until you fix it.
+
+## Freeze and Zoom capture logs
+
+The log is written to `~/.local/state/wayscriber/` by default (`logging.fileEnabled`); the tray's **Open log folder** opens it. `--log-file PATH` also writes it to another file, and `--verbose` adds debug messages.
+
+Freeze needs direct screen capture. `wayscriber --doctor` reports `ext-image-copy-capture` and `wlr-screencopy` as present or missing, with the features that need them, and the screenshot portal Zoom and screenshots fall back to. When the portal's image does not match a known monitor layout, Zoom and text recognition refuse it with a notice.
+
+## Environment variables
+
+Common toggles:
+- `WAYSCRIBER_LANGUAGE=zh-CN` uses an interface language for this run (overrides `ui.language`; `--language` overrides it)
+- `WAYSCRIBER_DISABLE_UPDATE_CHECK=1` disables every update check for this run
+- `WAYSCRIBER_WAYLAND_SHELL=auto|layer|xdg` forces the overlay's Wayland shell (default: auto)
+- `WAYSCRIBER_NO_RESTART=1` keeps a running daemon on the previous build when `install-local.sh` installs a new one
+
+See [configuration.md](configuration.md) for the full list of settings.
+
+## Performance tuning
+
+There is nothing to tune: frames are paced by the compositor's frame callbacks and drawn only where something changed, so there is no frame-rate cap or vsync setting.
+
+To check performance, run `wayscriber --doctor` while the daemon runs. Its Performance section shows the frames drawn in each of the last 120 seconds, the p95 and maximum painting time against your display's refresh budget, the time from start to ready, and the time from a show request to the first frame. The configurator's Diagnostics page shows the same numbers with a sparkline.

@@ -1,0 +1,5 @@
+MonitorMoveBusy	Finish the current operation before moving to another monitor	请先完成当前操作，再移至其他显示器
+ResizeFailed	Display buffers could not be resized; the previous size is retained.	无法调整显示缓冲区大小；已保留原大小。
+ScaleChanged	Display scale changed.	显示缩放比例已更改。
+PaintFailed	A shape or preview could not be painted; saved shapes can still be edited or removed.	无法绘制某个形状或预览；已保存的形状仍可编辑或移除。
+CaptureRestoreTimeout	Screenshot restore acknowledgement timed out · saving continues	等待截图恢复确认超时 · 保存继续进行

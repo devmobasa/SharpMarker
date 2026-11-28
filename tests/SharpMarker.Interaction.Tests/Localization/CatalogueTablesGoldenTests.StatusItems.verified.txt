@@ -1,0 +1,11 @@
+ActiveOutput	Active output	当前输出
+SelectionInfo	Selection info	选区信息
+Board	Board	画板
+Page	Page	页面
+Color	Colour	颜色
+Tool	Tool	工具
+Size	Size	大小
+ContextIndicators	Context indicators	上下文指示
+ToolbarHint	Toolbar hint	工具栏提示
+Help	Help	帮助
+About	About	关于

@@ -1,0 +1,13 @@
+Title	Touch	触摸
+OneFinger	One finger	单指
+DrawAndButtons	Draws, and taps buttons	绘图和轻点按钮
+MoveAndButtons	Moves the view, and taps buttons	移动视图和轻点按钮
+ButtonsOnly	Taps buttons	轻点按钮
+Pinch	Pinch	双指捏合
+Zoom	Zoom	缩放
+TwoFingerDrag	Two-finger drag	双指拖动
+MoveViewOrBoard	Move the view; on a board, move the board	移动视图；在画板上移动画板
+TwoFingerTap	Two-finger tap	双指轻点
+ThreeFingerTap	Three-finger tap	三指轻点
+EnableGestures	Turn on Two-finger gestures in Settings › Drawing › Tablet and touch to pinch, move and tap.	在设置 › 绘图 › 数位板与触摸中开启双指手势，即可捏合缩放、移动和轻点。
+TouchpadPinch	Touchpad pinch	触控板捏合

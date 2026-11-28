@@ -1,0 +1,6 @@
+Avalonia Unicode source: AvaloniaUI OÜ (MIT).
+LineBreak.cs, UnicodeTrie.cs, BinaryReaderExtensions.cs, UnicodeTrieBuilder.Constants.cs
+carry RichTextKit notices: Copyright © 2019 Topten Software. All Rights Reserved.
+These files are Apache-2.0; original notices and provenance are retained in each file.
+Ports are credited there to foliojs/linebreak and foliojs/unicode-trie.
+The RichTextKit files were modified: trailing whitespace and UTF-8 BOMs were normalized.

@@ -1,0 +1,62 @@
+namespace SharpMarker.DesktopPreview;
+
+internal sealed partial class PreviewPanel
+{
+    internal event Action? WindowsPreviewReportChanged;
+
+    internal Task<string> RenderingBackend => _canvas.BackendRendered;
+
+    private void ShowHostNotice( string text )
+    {
+        _captureAccess.IsVisible = _session.CapturePermissionDenied;
+        if ( !_quitting )
+        {
+            _shortcutNotice = null;
+            _status.Text = text;
+        }
+
+        StateChanged?.Invoke( );
+    }
+
+    private string DescribeDiagnostics( )
+    {
+        var mode = "Hidden";
+        if ( _overlay.IsVisible )
+        {
+            mode = IsDrawing ? "Draw" : "Pass through / preparing";
+        }
+
+        var display = "Selected display: unavailable";
+        if ( _screen is { } selected )
+        {
+            var label = _displayHost.SupportsPreferredOutput ? DisplayLabel( selected ) : selected.Id.ToString( );
+            display = $"Selected display: {label}; bounds {selected.Bounds}; backing scale {selected.BackingScale}";
+        }
+
+        return string.Join( Environment.NewLine, _canvas.DescribeRendering( ), $"Mode: {mode}; windowed: {_windowed}", display,
+            $"Canvas: {_canvas.Bounds.Size}; window render scale: {_overlay.RenderScaling}" );
+    }
+
+    internal string DescribeWindowsPreviewReport( )
+    {
+        var refresh = _screen?.OutputName is { } output && _displayHost.ReadRefreshRate( output ) is { } hertz
+            ? $"Display refresh: {hertz} Hz ({1000d / hertz:0.00} ms per refresh)"
+            : "Display refresh: unavailable";
+
+        return string.Join( Environment.NewLine, Program.Identity, DescribeDiagnostics( ), refresh,
+            $"Last composed frame: {_metrics.DescribeLastFrame( )}", _session.DescribeDisplayTextRecognition( ) );
+    }
+
+    private void UpdateFrameMetrics( PreviewFrameMetrics metrics )
+    {
+        _metrics.Observe( metrics );
+        _autosave.Resume( );
+        if ( _foregroundReturn.TryRearmTemporaryF6( ) )
+        {
+            RefreshPassthroughNotice( );
+        }
+
+        _status.Text = _shortcutNotice ?? _session.Notice;
+        WindowsPreviewReportChanged?.Invoke( );
+    }
+}

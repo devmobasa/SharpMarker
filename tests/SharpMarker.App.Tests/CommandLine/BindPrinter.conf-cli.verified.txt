@@ -1,0 +1,2 @@
+# Wayscriber passthrough bindings for Hyprland (command line, best effort).
+# The command-line fallback has no proven hyprland.conf form; use the Lua one: wayscriber --print-binds hyprland-lua --cli

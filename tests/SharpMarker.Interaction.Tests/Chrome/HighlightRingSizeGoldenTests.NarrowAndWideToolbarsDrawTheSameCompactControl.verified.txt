@@ -1,0 +1,4 @@
+﻿1280 | toolbar:highlight-ring-size | Rect2 { Left = 558.5, Top = 60, Right = 721.5, Bottom = 94, Width = 163, Height = 34, Center = Point2 { X = 640, Y = 77 }, IsEmpty = False } | 16–160 px
+  48px | compact=True | inline=False
+480 | toolbar:highlight-ring-size | Rect2 { Left = 158.5, Top = 60, Right = 321.5, Bottom = 94, Width = 163, Height = 34, Center = Point2 { X = 240, Y = 77 }, IsEmpty = False } | 16–160 px
+  48px | compact=True | inline=False

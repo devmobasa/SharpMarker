@@ -1,0 +1,18 @@
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+BenchmarkDotNet.Artifacts/
+.idea/
+.vs/
+*.user
+*.DotSettings.user
+*.binlog
+*.log
+
+# Snapshot output that a failing golden or Verify test writes beside its source
+*.received.*
+
+# Per-user caches that a test HOME may create inside the tree
+.local/
+.nuget/

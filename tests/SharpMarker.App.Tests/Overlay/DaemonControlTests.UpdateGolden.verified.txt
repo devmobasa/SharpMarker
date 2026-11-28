@@ -1,0 +1,21 @@
+Release available | Wayscriber 2.0.0 is available (this build is 1.0.0). Release notes: https://example.test/notes
+Tray after release available | Shown · Transparent · Page 1/1 · Page 1
+2003 | Shown · Transparent · page 1 of 1 | False |
+1 | Hide overlay | True |
+2 | Turn on passthrough | True |
+3 | Freeze | True |
+11 | Capture | True |
+30 | Command palette… | True |
+15 | Help | True |
+100 | Transparent | True | True
+101 | Whiteboard | True | False
+102 | Blackboard | True | False
+5 | Settings… | True |
+16 | Session settings… | True |
+9 | Interface language… | True |
+17 | Open config file | True |
+18 | Open log folder | True |
+19 | Copy debug info | True |
+6 | About Wayscriber | True |
+8 | Check for updates | True |
+7 | Quit | True |

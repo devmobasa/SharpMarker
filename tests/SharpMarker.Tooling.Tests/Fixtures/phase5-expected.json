@@ -1,0 +1,129 @@
+{
+  "gate": "G-1",
+  "passed": true,
+  "failures": [],
+  "summaries": {
+    "200-toolbar": {
+      "callback_p95_median_ms": 16.758,
+      "render_p95_median_ms": 0.493,
+      "misses": 0,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "200-width": {
+      "callback_p95_median_ms": 16.767,
+      "render_p95_median_ms": 0.6369,
+      "misses": 0,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "200-stroke": {
+      "callback_p95_median_ms": 16.787,
+      "render_p95_median_ms": 0.1765,
+      "misses": 0,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "200-spotlight": {
+      "callback_p95_median_ms": 16.747,
+      "render_p95_median_ms": 0.23,
+      "misses": 0,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "200-zoom": {
+      "callback_p95_median_ms": 16.737,
+      "render_p95_median_ms": 2.0215,
+      "misses": 0,
+      "full_wire_frames": 1506,
+      "runs": 5,
+      "cached_document_repaints": 0,
+      "adaptive_sharp_frames": 1506,
+      "settle_document_repaints": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "200-pan": {
+      "callback_p95_median_ms": 16.742,
+      "render_p95_median_ms": 0.9512,
+      "misses": 2,
+      "full_wire_frames": 1503,
+      "runs": 5,
+      "cached_document_repaints": 0,
+      "adaptive_sharp_frames": 0,
+      "settle_document_repaints": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "10000-toolbar": {
+      "callback_p95_median_ms": 16.726,
+      "render_p95_median_ms": 0.4343,
+      "misses": 0,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "10000-width": {
+      "callback_p95_median_ms": 16.722,
+      "render_p95_median_ms": 0.5021,
+      "misses": 0,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "10000-stroke": {
+      "callback_p95_median_ms": 16.728,
+      "render_p95_median_ms": 0.1305,
+      "misses": 4,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "10000-spotlight": {
+      "callback_p95_median_ms": 16.739,
+      "render_p95_median_ms": 0.2277,
+      "misses": 5,
+      "full_wire_frames": 0,
+      "runs": 5
+    },
+    "10000-zoom": {
+      "callback_p95_median_ms": 16.776,
+      "render_p95_median_ms": 9.6517,
+      "misses": 0,
+      "full_wire_frames": 1505,
+      "runs": 5,
+      "cached_document_repaints": 0,
+      "adaptive_sharp_frames": 0,
+      "settle_document_repaints": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "10000-pan": {
+      "callback_p95_median_ms": 16.733,
+      "render_p95_median_ms": 7.8846,
+      "misses": 0,
+      "full_wire_frames": 1499,
+      "runs": 5,
+      "cached_document_repaints": 0,
+      "adaptive_sharp_frames": 0,
+      "settle_document_repaints": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "large_buffer_and_memory_gates": "evaluated separately; this verdict covers nested cadence windows only",
+  "physical_display": false
+}

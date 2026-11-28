@@ -1,0 +1,33 @@
+using SharpMarker.Config;
+using SharpMarker.TestSupport;
+
+namespace SharpMarker.Interaction.Tests;
+
+public sealed class PaletteLiveValueTests
+{
+    [Fact]
+    public void LiveValuesUseTheUpdateAnswerSavedTimeProfileAndToolbarLayout( )
+    {
+        var s = Scenario.Start( );
+        s.App.ConfigurePaletteUpdate( new( s.App.State.Clock.UtcNow.AddHours( -2 ), null ) );
+        s.App.ConfigureSessions( new( "Sketch", DateTimeOffset.Now.Date.AddHours( 14 ).AddMinutes( 2 ), FileOperationsAvailable: true ) );
+        Assert.Equal( "Up to date · 2 h ago", Detail( s, CommandNames.CheckUpdates ) );
+        s.App.ConfigurePaletteUpdate( new( s.App.State.Clock.UtcNow, "2.0" ) );
+        Assert.Equal( "Version 2.0 available", Detail( s, CommandNames.CheckUpdates ) );
+        Assert.Equal( "Saved 14:02", Detail( s, CommandNames.SaveSession ) );
+        s.Command( CommandNames.ColorProfilePrint );
+        Assert.Equal( "Print", Detail( s, CommandNames.ColorProfileNormal ) );
+        Assert.Equal( "Regular", Detail( s, CommandNames.ToolbarLayoutSimple ) );
+    }
+
+    private static string? Detail( Scenario s, string command )
+    {
+        var label = s.App.Commands.Get( command ).Label;
+        s.Command( CommandNames.OpenCommandPalette ).Text( label );
+        var visual = s.App.Build( ).Select( node => node.Payload ).OfType<WidgetVisual>( )
+            .Single( row => row.Kind == WidgetKinds.Command && row.Label == label );
+        s.Key( TestKeys.Escape );
+
+        return visual.Detail;
+    }
+}

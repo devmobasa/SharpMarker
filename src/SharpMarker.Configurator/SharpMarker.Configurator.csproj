@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Version>$(SharpMarkerProductVersion)</Version>
+    <!-- The file description Task Manager shows for Settings on Windows: BuildInfo.ProductName and Settings. -->
+    <AssemblyTitle>Wayscriber Settings</AssemblyTitle>
+    <!-- macOS only at startup; shared with the preview and pinned to Avalonia 12.2.0. -->
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SharpMarker.Config/SharpMarker.Config.csproj" />
+    <ProjectReference Include="../SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../../vendor/Tessera/Tessera.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+  <Import Project="../../licenses/Notices.props" />
+</Project>

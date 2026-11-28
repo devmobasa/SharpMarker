@@ -1,0 +1,135 @@
+using System.Collections.Immutable;
+using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
+using SharpMarker.Foundation;
+using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Runtime.Core;
+using SkiaSharp;
+
+namespace SharpMarker.Rendering;
+
+/// <summary>Worker-owned sharp raster of committed content only, using the same text engine settings as the overlay.</summary>
+public static class DocumentRaster
+{
+    /// <summary>The most pixels an export renders.</summary>
+    internal const long MaxPixels = 64L * 1024 * 1024;
+
+    /// <summary>An export paints each pressure stroke once, so it fills them directly instead of keeping images of them.</summary>
+    private static readonly RenderBudgets ExportBudgets = new( PressureRasters: 0 );
+
+    /// <summary>Managed pixels at the requested display scale; a caller may lend its owner-thread text engine across frames.</summary>
+    public static RasterPixels RenderPixels( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, double scale,
+        Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata, ReadOnlyMemory<byte>? primaryFont = null,
+        bool antialiasing = true, CancellationToken stop = default, InkColors? colors = null, SkiaTextLayoutEngine? text = null )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero( width );
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero( height );
+        if ( !double.IsFinite( scale ) || scale <= 0 || width * scale * height * scale > MaxPixels )
+        {
+            throw new ArgumentOutOfRangeException( nameof( scale ) );
+        }
+
+        var pixelScale = ( float ) scale;
+        var size = TargetPixelSize.For( viewport.Size, pixelScale );
+        using var ownedText = text is null ? new SkiaTextLayoutEngine( primaryFont ) : null;
+        using var bitmap = Bitmap( scene, backdrop, viewport, size.Width, size.Height, assets, metadata, text ?? ownedText!, antialiasing, stop, colors,
+            pixelScale: pixelScale );
+        var bytes = new byte[bitmap.ByteCount];
+        System.Runtime.InteropServices.Marshal.Copy( bitmap.GetPixels( ), bytes, 0, bytes.Length );
+
+        return new( bitmap.Width, bitmap.Height, bytes );
+    }
+
+    public static byte[] Render( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, Func<AssetId, ReadOnlyMemory<byte>?> assets,
+        Func<AssetId, AssetInfo?> metadata, ReadOnlyMemory<byte>? primaryFont = null, bool antialiasing = true, CancellationToken stop = default,
+        InkColors? colors = null )
+    {
+        using var text = new SkiaTextLayoutEngine( primaryFont );
+        using var bitmap = Bitmap( scene, backdrop, viewport, width, height, assets,
+            metadata, text, antialiasing, stop, colors );
+
+        return Png( bitmap, stop );
+    }
+
+    /// <summary>
+    /// The export as a PNG, handed to <paramref name="finish"/> with the pixels it was encoded from, so that a caller that also needs them,
+    /// such as the review's preview, reads them instead of decoding the PNG. The pixels are immutable and lent for the call only.
+    /// </summary>
+    public static T Render<T>( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, Func<AssetId, ReadOnlyMemory<byte>?> assets,
+        Func<AssetId, AssetInfo?> metadata, Func<byte[], SKBitmap, T> finish, bool antialiasing = true, CancellationToken stop = default,
+        InkColors? colors = null )
+    {
+        using var text = new SkiaTextLayoutEngine( );
+        using var bitmap = Bitmap( scene, backdrop, viewport, width, height, assets, metadata, text, antialiasing, stop, colors );
+        var png = Png( bitmap, stop );
+
+        return Lend( png, bitmap, finish, stop );
+    }
+
+    /// <summary>
+    /// Lends <paramref name="pixels"/>, made immutable, to <paramref name="finish"/> with the PNG encoded from them, unless the export is cancelled
+    /// by then: the encode checks before it copies the PNG out, and a cancel during the copy must not start <paramref name="finish"/> either.
+    /// </summary>
+    internal static T Lend<T>( byte[] png, SKBitmap pixels, Func<byte[], SKBitmap, T> finish, CancellationToken stop )
+    {
+        // Skia draws immutable pixels in place; it copies those of a bitmap that may still change.
+        pixels.SetImmutable( );
+        stop.ThrowIfCancellationRequested( );
+
+        return finish( png, pixels );
+    }
+
+    private static byte[] Png( SKBitmap bitmap, CancellationToken stop )
+    {
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
+
+        stop.ThrowIfCancellationRequested( );
+
+        return encoded.ToArray( );
+    }
+
+    /// <summary>The page's backdrop and shapes in <paramref name="viewport"/>, at <paramref name="width"/> pixels across, in a colour profile.</summary>
+    /// <param name="borrowedImages">Images decoded and owned elsewhere, drawn in place of decoding the assets.</param>
+    internal static SKBitmap Bitmap( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, Func<AssetId, ReadOnlyMemory<byte>?> assets,
+        Func<AssetId, AssetInfo?> metadata, SkiaTextLayoutEngine text, bool antialiasing, CancellationToken stop, InkColors? colors = null,
+        Func<AssetId, SKImage?>? borrowedImages = null, float? pixelScale = null )
+    {
+        stop.ThrowIfCancellationRequested( );
+        if ( width <= 0 || height <= 0 || ( long ) width * height > MaxPixels )
+        {
+            throw new ArgumentException( "Export exceeds the pixel limit" );
+        }
+
+        var kinds = KindCatalog.Create( );
+        var context = new ShapeContext( text, metadata );
+        var shapes = ImmutableArray.CreateBuilder<DisplayNode>( scene.Shapes.Length );
+        foreach ( var shape in scene.Shapes )
+        {
+            stop.ThrowIfCancellationRequested( );
+            shapes.Add( DocumentNodes.Node( shape, kinds, context ) );
+        }
+
+        ImmutableArray<DisplayNode> nodes =
+        [
+            new( new( NodeLayer.Background, NodeOwners.Scene, 0 ), new( 0, 0, viewport.Size.Width, viewport.Size.Height ), NodeSpace.Screen, backdrop ),
+            new( new( NodeLayer.Document, NodeOwners.Document, 0 ), default, NodeSpace.World, new DocumentVisual( shapes.MoveToImmutable( ), null ) )
+        ];
+
+        var bitmap = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        using var guard = new FailureGuard<SKBitmap>( bitmap );
+        var images = new ImageSource( assets, borrowed: borrowedImages );
+
+        // The composer is disposed before the bitmap is kept, so a failure while it is disposed still disposes the bitmap.
+        using ( var composer = new FrameComposer( text, images, ExportBudgets, antialiasing: ( ) => antialiasing, stop: stop,
+                   colors: ( ) => colors ?? InkColors.AsDrawn ) )
+        {
+            composer.Render( bitmap, nodes, viewport, pixelScale ?? width / viewport.Size.Width, forceFull: true );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+        guard.Keep( );
+
+        return bitmap;
+    }
+}

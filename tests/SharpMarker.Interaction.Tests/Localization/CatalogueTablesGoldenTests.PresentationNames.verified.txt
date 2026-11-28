@@ -1,0 +1,4 @@
+None	None	无
+Laser	Laser	激光
+Spotlight	Spotlight	聚光灯
+Highlight	Highlight pointer	高亮指针

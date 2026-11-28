@@ -1,0 +1,335 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+using SharpMarker.Domain;
+using SharpMarker.Interaction;
+using SharpMarker.Services.Capture;
+using SharpMarker.Services.Persistence;
+
+namespace SharpMarker.DesktopPreview;
+
+internal sealed partial class PreviewPanel
+{
+    private readonly IPreviewDialogs _dialogs;
+
+    private readonly Action _quit;
+
+    private readonly TextBlock _drawingStatus = new( ) { TextWrapping = TextWrapping.Wrap };
+
+    private string? _drawingPath;
+
+    private bool _menuAvailable;
+
+    internal event Action? StateChanged;
+
+    internal string DrawingStatus => _drawingStatus.Text ?? "";
+
+    internal void EnableMenuBar( ) => _menuAvailable = true;
+
+    private void HideControls( )
+    {
+        if ( _captureControls is { } suppression )
+        {
+            suppression.Restore = false;
+
+            return;
+        }
+
+        if ( _menuAvailable )
+        {
+            Hide( );
+        }
+    }
+
+    internal void ShowControls( )
+    {
+        if ( _captureControls is { } suppression )
+        {
+            suppression.Restore = true;
+            suppression.Epoch = _lifecycle.Epoch;
+
+            return;
+        }
+
+        if ( !_quitting )
+        {
+            Show( );
+            _metrics.Refresh( );
+            Activate( );
+        }
+    }
+
+    internal void PassThrough( ) => ShowOverlay( drawing: false );
+
+    internal Task SaveDrawingAsync( bool saveAs = false ) => RunFileActionAsync( async ( ) => await SaveDrawingCoreAsync( saveAs ) );
+
+    internal async Task OpenDrawingAsync( )
+    {
+        var opened = false;
+        var revealEpoch = _lifecycle.Epoch;
+        await RunFileActionAsync( async ( ) =>
+        {
+            revealEpoch = _lifecycle.Epoch;
+            opened = await OpenDrawingCoreAsync( );
+        } );
+
+        if ( opened && _lifecycle.IsCurrent( revealEpoch ) )
+        {
+            ShowOverlay( drawing: true );
+        }
+    }
+
+    internal Task ExportPngAsync( ) => RunFileActionAsync( ExportPngCoreAsync );
+
+    private async Task QuitCoreAsync( )
+    {
+        var decision = UnsavedDecision.Save;
+        if ( _session.HasChanges )
+        {
+            decision = await _dialogs.ConfirmUnsavedAsync( this );
+        }
+
+        if ( decision == UnsavedDecision.Cancel || _quitting )
+        {
+            return;
+        }
+
+        if ( decision == UnsavedDecision.Save && _session.HasChanges && !await SaveDrawingCoreAsync( saveAs: false ) )
+        {
+            return;
+        }
+
+        await _recovery.RetainForQuitAsync( decision );
+        if ( _quitting )
+        {
+            return;
+        }
+
+        // Settings can rely on the default session file's lease until it ends, so it closes before CloseRecoveryAsync releases that lease.
+        await CloseWindowsCompanionAsync( );
+        await CloseRecoveryAsync( );
+        await SettingsSaved;
+        await PrepareRecordingQuitAsync( );
+        Dispose( );
+        _quit( );
+    }
+
+    private async Task RunFileActionAsync( Func<Task> action )
+    {
+        if ( _busy || _quitting )
+        {
+            return;
+        }
+
+        BeginBusy( );
+        HideOverlay( );
+        try
+        {
+            if ( _captureControls is { } suppression )
+            {
+                await suppression.Released.Task;
+            }
+
+            if ( _quitting )
+            {
+                return;
+            }
+
+            ShowControls( );
+            SetDialogMode( active: true );
+            await action( );
+        }
+        catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
+        {
+            _status.Text = PreviewFileIO.Describe( error, _session.Controller.UiText );
+            Console.Error.WriteLine( error );
+        }
+        finally
+        {
+            EndBusy( );
+
+            if ( !_quitting )
+            {
+                SetDialogMode( active: false );
+                UpdateDrawingStatus( );
+                _recovery.Schedule( );
+            }
+        }
+    }
+
+    private void SetDialogMode( bool active )
+    {
+        if ( OperatingSystem.IsMacOS( ) && !_windowed )
+        {
+            MacWindow.SetPanelDialogMode( this, active );
+        }
+    }
+
+    private async Task<bool> SaveDrawingCoreAsync( bool saveAs )
+    {
+        var path = _drawingPath;
+        if ( saveAs || path is null )
+        {
+            path = await _dialogs.SaveFileAsync( this, "Save drawing", PreviewSessionFileNames.Extension,
+                Path.ChangeExtension( SuggestedDrawingPath( ), PreviewSessionFileNames.Extension ) );
+        }
+
+        if ( path is null || _quitting )
+        {
+            return false;
+        }
+
+        var snapshot = _session.Snapshot;
+        var saved = await SaveSessionSnapshotAsync( snapshot, path, explicitFile: true );
+        if ( !saved || _quitting )
+        {
+            return false;
+        }
+
+        _status.Text = "Drawing saved. Open it later to restore editable ink and undo history.";
+        await FlushRecoveryAsync( );
+
+        return true;
+    }
+
+    private async Task<bool> OpenDrawingCoreAsync( )
+    {
+        var path = await _dialogs.OpenDrawingAsync( this );
+        if ( path is null || _quitting )
+        {
+            return false;
+        }
+
+        var decision = await PrepareReplacementAsync( );
+        if ( decision == UnsavedDecision.Cancel || _quitting )
+        {
+            return false;
+        }
+
+        await _sessionWriter.WaitAsync( );
+        try
+        {
+            var files = SessionFiles;
+            using var snapshot = files.Capture( _session.Snapshot );
+            var policy = SessionStorePolicy.From( _session.Controller.State.Config );
+            var work = files.Prepare( snapshot, SessionFileAction.Open, path, null, policy, CancellationToken.None );
+            using var delivery = await Task.Run( work );
+            if ( _quitting )
+            {
+                return false;
+            }
+
+            RequirePublished( delivery );
+            _canvas.CancelInput( );
+            _session.Restore( _recovery.WithRestoreTools( delivery.Result.Active!.Value.Session ) );
+            AcceptSessionFile( delivery );
+        }
+        finally
+        {
+            _sessionWriter.Release( );
+        }
+
+        _status.Text = "Drawing opened.";
+        await FlushRecoveryAsync( discardCurrentDrawing: decision == UnsavedDecision.Discard );
+
+        return true;
+    }
+
+    private async Task ExportPngCoreAsync( )
+    {
+        var path = await _dialogs.SaveFileAsync( this, "Export transparent PNG", PreviewDrawingFiles.PngExtension, SuggestedPngPath( ) );
+        if ( PreviewChosenFile.Of( path ) is not { } chosen || _quitting )
+        {
+            return;
+        }
+
+        var snapshot = _session.Snapshot;
+        var (viewport, scale) = ExportGeometry( );
+        var antialiasing = _session.Controller.Antialiasing;
+        using var assets = _session.CaptureAssets( snapshot );
+        await Task.Run( ( ) =>
+        {
+            var bytes = PreviewDrawingFiles.RenderPng( snapshot, viewport, scale, id => assets.Read( id, CancellationToken.None ), antialiasing );
+            new PreviewVectorFiles( PreviewDrawingFiles.PngFiles ).Save( chosen, [bytes], false, CancellationToken.None );
+        } );
+        if ( !_quitting )
+        {
+            _status.Text = "PNG exported with transparent background. Save drawing separately to keep editing and undo history.";
+        }
+    }
+
+    private string SuggestedPngPath( )
+    {
+        if ( !OperatingSystem.IsWindows( ) )
+        {
+            return Path.ChangeExtension( SuggestedDrawingPath( ), PreviewDrawingFiles.PngExtension );
+        }
+
+        var snapshot = _session.Snapshot;
+        var capture = _session.Controller.State.Config.Capture;
+        var name = PreviewExportService.Name( snapshot, snapshot.Document.ActiveScene );
+        var filename = CaptureFilename.Format( capture.FilenameTemplate, name, DateTimeOffset.Now ) + "." + PreviewDrawingFiles.PngExtension;
+        try
+        {
+            var directory = PreviewExportService.ResolveDirectory( capture.ScreenshotDirectory, PreviewExportService.UserHome( ) );
+
+            return Path.Combine( directory, filename );
+        }
+        catch ( Exception error ) when ( error is ArgumentException or PathTooLongException )
+        {
+            return filename;
+        }
+    }
+
+    private async Task<UnsavedDecision> PrepareReplacementAsync( )
+    {
+        if ( !_session.HasChanges )
+        {
+            return UnsavedDecision.Save;
+        }
+
+        var decision = await _dialogs.ConfirmUnsavedAsync( this );
+        if ( decision == UnsavedDecision.Save && !await SaveDrawingCoreAsync( saveAs: false ) )
+        {
+            return UnsavedDecision.Cancel;
+        }
+
+        return decision;
+    }
+
+    private string SuggestedDrawingPath( ) => _drawingPath ?? DefaultDrawingName;
+
+    internal (Viewport Viewport, float Scale) ExportGeometry( )
+    {
+        RefreshDisplays( );
+        var viewport = _session.Controller.State.Viewport;
+        if ( !_windowed && _screen is { } screen )
+        {
+            var scale = ( float ) screen.BackingScale;
+            var size = new Size2( ( float ) screen.LogicalSize.Width, ( float ) screen.LogicalSize.Height );
+
+            return (viewport with { Size = size }, scale);
+        }
+
+        if ( !_windowed )
+        {
+            throw new InvalidOperationException( "No selected display is available for PNG export." );
+        }
+
+        return (viewport, _session.Scale);
+    }
+
+    private void UpdateDrawingStatus( )
+    {
+        var path = _drawingPath;
+        if ( path is null && OperatingSystem.IsWindows( ) && _sessionFiles is { ResolvedDefaultPath: { } configured } files &&
+             !SessionStore.PathComparer.Equals( configured, files.Paths.DefaultSession ) )
+        {
+            path = configured;
+        }
+
+        var name = path is null ? "Untitled drawing" : Path.GetFileName( path );
+        _drawingStatus.Text = name + (_session.HasChanges ? " • Unsaved changes" : " • Saved / unchanged");
+    }
+
+    private const string DefaultDrawingName = "Drawing." + PreviewSessionFileNames.Extension;
+}

@@ -1,0 +1,36 @@
+Configuration NotFound | Configuration not applied: config.json · file not found · keeping previous settings [Settings]
+Configuration InvalidJson | Configuration not applied: config.json · not valid JSON · keeping previous settings [Settings]
+Configuration UnsupportedSchema | Configuration not applied: config.json · file version not supported · keeping previous settings [Settings]
+Configuration InvalidValue | Configuration not applied: config.json · value not allowed · keeping previous settings [Settings]
+Configuration UnknownKey | Configuration not applied: config.json · unknown setting · keeping previous settings [Settings]
+Configuration KeyAlias | Configuration not applied: config.json · old setting name · keeping previous settings [Settings]
+Configuration DuplicateKey | Configuration not applied: config.json · setting appears more than once · keeping previous settings [Settings]
+Configuration Conflict | Configuration not applied: config.json · file changed elsewhere · keeping previous settings [Settings]
+Configuration Locked | Configuration not applied: config.json · file in use by another instance · keeping previous settings [Settings]
+Configuration Io | Configuration not applied: config.json · could not read or write the file · keeping previous settings [Settings]
+Configuration TooLarge | Configuration not applied: config.json · file is too large · keeping previous settings [Settings]
+Configuration UnknownFont | Configuration not applied: config.json · font not found · keeping previous settings [Settings]
+Configuration FontCatalogUnavailable | Configuration not applied: config.json · could not list installed fonts · keeping previous settings [Settings]
+Configuration invalid | config.json · invalid values: 1 · first: drawing.defaultThickness: value not allowed [Settings]
+Keybindings invalid | config.json · invalid values: 1 · first: keybindings.tool.pen: value not allowed [Shortcuts]
+Tray busy | Finish the current interaction before using the tray
+Load InvalidJson | the file is not valid JSON
+Load WrongKind | the file is not a Wayscriber session
+Load UnsupportedSchema | the session requires a newer version
+Load UnsafeAssetsDirectory | the session's image folder is unsafe
+Load InvalidGeometry | the session contains invalid drawing data
+Load InvalidDocument | the session contains invalid drawing data
+Load MissingAsset | a session image is missing
+Load AssetLimit | session images exceed the size limit
+Load Locked | the session is open in another instance
+Load Io | could not read session files
+Load NotFound | the session file was not found
+Load TooLarge | the session file is larger than the 128 MiB limit
+Session DestinationExists | that name already exists; choose another name
+Session SourceChanged | the original changed on disk; reopen it before renaming
+Session Locked | the session is open in another instance
+Session SavedNotFlushed | publication could not be confirmed; check the saved copy before retrying
+Session SaveFailed | the session could not be saved
+Session LoadFailed | the session could not be opened
+Session InvalidName | choose a valid session name
+Session Io | could not read or write session files

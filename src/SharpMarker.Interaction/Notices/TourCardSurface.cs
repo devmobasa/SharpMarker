@@ -1,0 +1,277 @@
+using System.Collections.Immutable;
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Chrome;
+using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Runtime.Core;
+using FontNames = SharpMarker.Domain.FontNames;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
+
+namespace SharpMarker.Interaction.Notices;
+
+/// <summary>Where the tour card's parts sit, shared by the surface that takes its clicks and the painter that draws it.</summary>
+public static class TourCardLayout
+{
+    public const float Width = 320;
+
+    public const float Padding = 16;
+
+    public const float BodyLine = 18;
+
+    public const float TaskRow = 26;
+
+    public static readonly TextStyle BodyFont = new( FontNames.Sans, 13 );
+
+    private const float Eyebrow = 16, Title = 22, Gap = 10, Buttons = 30;
+
+    /// <summary>The card's width: its own, or the free area's less a margin on an output narrower than that.</summary>
+    public static float PanelWidth( Rect2 free ) => MathF.Min( Width, MathF.Max( 0, free.Width - 16 ) );
+
+    /// <summary>The width body text wraps at.</summary>
+    public static float TextWidth( Rect2 free ) => MathF.Max( 0, PanelWidth( free ) - 2 * Padding );
+
+    public static float Height( int lines, int tasks ) => 2 * Padding + Eyebrow + Title + 6 + lines * BodyLine + Gap + tasks * TaskRow + Gap + Buttons;
+
+    /// <summary>The body lines a free area of this height has room for beside the rest of the card: as many as fit, down to none.</summary>
+    public static int Fitting( Rect2 free, int lines, int tasks )
+    {
+        while ( lines > 0 && Height( lines, tasks ) > free.Height - 8 )
+        {
+            lines--;
+        }
+
+        return lines;
+    }
+
+    /// <summary>
+    /// At the top right of the area the toolbar leaves free, moved up as far as it must to end within it and narrowed to fit across it, so
+    /// its buttons stay on the output however short or narrow it is.
+    /// </summary>
+    public static Rect2 Panel( Rect2 free, int lines, int tasks )
+    {
+        var (width, height) = (PanelWidth( free ), Height( lines, tasks ));
+        var left = MathF.Max( free.Left, free.Right - width - 8 );
+        var top = MathF.Max( 0, MathF.Min( free.Top + 8, free.Bottom - height ) );
+
+        return new( left, top, left + width, top + height );
+    }
+
+    public static Rect2 EyebrowBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding, panel.Right - Padding, panel.Top + Padding + Eyebrow );
+
+    public static Rect2 TitleBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding + Eyebrow, panel.Right - Padding,
+        panel.Top + Padding + Eyebrow + Title );
+
+    public static Rect2 BodyBox( Rect2 panel, int line )
+    {
+        var top = panel.Top + Padding + Eyebrow + Title + 6 + line * BodyLine;
+
+        return new( panel.Left + Padding, top, panel.Right - Padding, top + BodyLine );
+    }
+
+    public static Rect2 TaskBox( Rect2 panel, int lines, int task )
+    {
+        var top = BodyBox( panel, lines )
+                      .Top +
+                  Gap +
+                  task * TaskRow;
+
+        return new( panel.Left + Padding, top, panel.Right - Padding, top + TaskRow );
+    }
+
+    /// <summary>Skip tour at the bottom left, sharing the row evenly with Next on a narrow card.</summary>
+    public static Rect2 SkipBox( Rect2 panel ) => new( panel.Left + Padding - 6, panel.Bottom - Padding - Buttons,
+        panel.Left + Padding - 6 + MathF.Min( 110, Half( panel ) ), panel.Bottom - Padding );
+
+    public static Rect2 NextBox( Rect2 panel ) => new( panel.Right - Padding - MathF.Min( 92, Half( panel ) ), panel.Bottom - Padding - Buttons,
+        panel.Right - Padding, panel.Bottom - Padding );
+
+    private static float Half( Rect2 panel ) => MathF.Max( 0, (panel.Width - 2 * Padding - 8) / 2 );
+}
+
+/// <summary>
+/// The tour's card at the top right: where the tour stands, the step, what to do with the keys for it, what is done, and Skip tour and
+/// Next. It takes clicks on itself, Shift+Escape before anything else sees it, and the final choice's answer keys when focused, so drawing
+/// goes on everywhere else, and hides while a modal panel or a chrome mode covers the chrome.
+/// </summary>
+internal sealed class TourCardSurface( Onboarding app ) : IDodging
+{
+    internal const string Name = "tour";
+
+    private string? _pressed;
+
+    private (int Step, int Goals, Rect2 Free, CommandCatalog Keys, string Language, TourCardVisual Visual)? _laid;
+
+    public SurfaceId Id { get; } = new( Name );
+
+    public SurfaceTraits Traits => app.BackgroundStep ? SurfaceTraits.AcceptsKeys : SurfaceTraits.None;
+
+    public int StackOrder => 26;
+
+    public bool WantsKeys => false;
+
+    public bool WantsKey( KeyEvent key ) => app.CanAnswerBackground( key );
+
+    public bool GuardsInput( InputEvent input ) =>
+        input is KeyEvent { Pressed: true, Repeat: false, Key: KeyCode.Escape, Mods: Modifiers.Shift } && app.CardShown;
+
+    /// <summary>Shift+Escape skips the tour while the card shows, in the router's first row, above a playback's guard.</summary>
+    public Outcome? Guard( InputEvent input )
+    {
+        if ( !GuardsInput( input ) )
+        {
+            return null;
+        }
+
+        return app.SkipFromKey( );
+    }
+
+    public bool Contains( Point2 point ) => app.CardShown &&
+                                            Visual( )
+                                                .Panel.Contains( point );
+
+    public Rect2? Resting => app.CardShown
+        ? Visual( )
+            .Panel
+        : null;
+
+    /// <summary>How far the chrome is drawn and hit from where it rests while it slides aside from a stroke.</summary>
+    public Vector2 Shift { get; private set; }
+
+    public void Dodged( Vector2 shift ) => Shift = shift;
+
+    public Claim ClaimPointer( Point2 point, MouseButton? button ) => !Contains( point ) ? Claim.None :
+        button == MouseButton.Left && Hit( point ) is not null ? Claim.Capture : Claim.Consume;
+
+    public Outcome Handle( InputEvent input )
+    {
+        if ( input is KeyEvent key && app.CanAnswerBackground( key ) )
+        {
+            return app.AnswerBackground( key.Key == KeyCode.Y );
+        }
+
+        if ( input is InteractionCanceled or FocusChanged { Gained: false } )
+        {
+            _pressed = null;
+
+            return Outcome.Ignored;
+        }
+
+        if ( input is not PointerButton { Button: MouseButton.Left } button )
+        {
+            return Outcome.Ignored;
+        }
+
+        // A release ends the press whether or not the card shows, so a card hidden meanwhile does not come back with a button held.
+        var pressed = _pressed;
+        if ( !button.Pressed )
+        {
+            _pressed = null;
+        }
+
+        if ( !app.CardShown )
+        {
+            return Outcome.Ignored;
+        }
+
+        var hit = Hit( button.Position );
+        if ( button.Pressed )
+        {
+            _pressed = hit;
+
+            return Outcome.Consumed;
+        }
+
+        if ( pressed is not null && pressed == hit )
+        {
+            if ( app.BackgroundStep )
+            {
+                return app.AnswerBackground( pressed != TokenNames.Skip );
+            }
+
+            if ( pressed == TokenNames.Skip )
+            {
+                app.Skip( );
+            }
+            else
+            {
+                app.Next( );
+            }
+        }
+
+        return Outcome.Consumed;
+    }
+
+    private string? Hit( Point2 point )
+    {
+        var panel = Visual( ).Panel;
+
+        return TourCardLayout
+                .SkipBox( panel )
+                .Contains( point ) ? "skip" :
+            TourCardLayout
+                .NextBox( panel )
+                .Contains( point ) ? "next" : null;
+    }
+
+    /// <summary>The card as it stands, laid out again only when the step, the goals met, the free area or the keys change.</summary>
+    private TourCardVisual Visual( )
+    {
+        var step = Math.Clamp( app.Step, 0, app.Steps.Length - 1 );
+        var goals = app
+            .Steps[step]
+            .Tasks.Count( task => app.Met( task.Goal ) );
+
+        var free = app.FreeArea;
+        if ( _laid is { } laid && laid.Step == step && laid.Goals == goals && laid.Free == free &&
+             laid.Language == app.UiText.Language && ReferenceEquals( laid.Keys, app.Commands ) )
+        {
+            return laid.Visual;
+        }
+
+        var definition = app.Steps[step];
+        var lines = app
+            .TextLayout.Layout( app.Body( step ), TourCardLayout.BodyFont, TourCardLayout.TextWidth( free ), app.UiText.Language )
+            .Lines.Select( line => line.Text.TrimEnd( ) )
+            .ToImmutableArray( );
+
+        var tasks = definition
+            .Tasks.Select( task => new TourTaskVisual( task.Label, task.Command is { } command ? app.Key( command ) : null, app.Met( task.Goal ) ) )
+            .ToImmutableArray( );
+
+        // On a short output the text gives way first, so the tasks and the buttons stay.
+        lines = lines[..TourCardLayout.Fitting( free, lines.Length, tasks.Length )];
+        var text = app.UiText.Tour;
+        var visual = new TourCardVisual( TourCardLayout.Panel( free, lines.Length, tasks.Length ), text.Position( step + 1, app.Steps.Length ),
+            definition.Title, lines, tasks, NextCaption( text, step ) )
+        { SkipLabel = app.BackgroundStep ? text.BackgroundNo : text.Skip };
+
+        _laid = (step, goals, free, app.Commands, app.UiText.Language, visual);
+
+        return visual;
+    }
+
+    private string NextCaption( TourText text, int step )
+    {
+        if ( app.BackgroundStep )
+        {
+            return text.BackgroundYes;
+        }
+
+        return step == app.Steps.Length - 1 ? text.Finish : text.Next;
+    }
+
+    public void Build( DisplayListBuilder
+ builder, LayoutContext layout )
+    {
+        if ( !app.CardShown )
+        {
+            return;
+        }
+
+        var visual = Visual( ) with { Pressed = _pressed };
+        builder.Add( new( new( NodeLayer.Overlay, Name, 0 ), visual.Panel, NodeSpace.Screen, visual ) );
+    }
+
+    public long? NextDeadline( long now ) => null;
+}

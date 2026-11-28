@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SharpMarkerDiagnostics>false</SharpMarkerDiagnostics>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SharpMarkerDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);WAYSCRIBER_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SharpMarker.Rendering.Tests" />
+    <InternalsVisibleTo Include="smproof" />
+    <ProjectReference Include="../SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
+    <ProjectReference Include="../SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <ProjectReference Include="../../vendor/Avalonia.Unicode/Avalonia.Unicode.csproj" />
+    <ProjectReference Include="../../vendor/Tessera.Tokens/Tessera.Tokens.csproj" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+</Project>

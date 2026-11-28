@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>smproof</AssemblyName>
+    <IsAotCompatible>false</IsAotCompatible>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <!-- SkiaSharp compares screenshots here, so the installer's smtool build stays free of its native libraries. -->
+  <ItemGroup>
+    <Using Include="SharpMarker.Tooling.ProofFailure" Alias="ProofFailure" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="Tmds.DBus.Protocol" />
+    <ProjectReference Include="../SharpMarker.Tooling/SharpMarker.Tooling.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Config/SharpMarker.Config.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
+    <ProjectReference Include="../Wayland.SourceGenerator/Wayland.SourceGenerator.csproj" OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" PrivateAssets="all" />
+    <AdditionalFiles Include="../../wayland-protocols/wayland.xml" />
+    <AdditionalFiles Include="Spikes/Protocols/ext-session-lock-v1.xml" />
+    <AdditionalFiles Include="../protocols/virtual-keyboard-unstable-v1.xml" />
+    <AdditionalFiles Include="../../wayland-protocols/wlr-layer-shell-unstable-v1.xml" />
+    <AdditionalFiles Include="../../wayland-protocols/xdg-shell.xml" />
+    <AdditionalFiles Include="../../wayland-protocols/text-input-unstable-v3.xml" />
+    <AdditionalFiles Include="Compositors/fake-input.xml" />
+    <InternalsVisibleTo Include="SharpMarker.Proofs.Tests" />
+  </ItemGroup>
+</Project>

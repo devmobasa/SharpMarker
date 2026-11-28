@@ -1,0 +1,99 @@
+namespace SharpMarker.Interaction.Localization;
+
+public sealed partial class SimplifiedChineseCaptureText : CaptureText
+{
+    public override System.Collections.Immutable.ImmutableArray<string> ExportButtons { get; }
+
+    public override System.Collections.Immutable.ImmutableArray<string> RegionButtons { get; }
+
+    public SimplifiedChineseCaptureText( Func<string, string>? transform = null )
+    {
+        transform ??= static value => value;
+        TextLegend = transform( "拖选文字以复制 · 点击窗口 · Ctrl+A 全屏 · Esc 取消" );
+        ImageLegend = transform( "拖选区域或点击窗口以添加图像 · Esc 取消" );
+        RegionLegend = transform( "拖选区域或点击窗口 · Ctrl+A 全屏 · Esc 取消" );
+        RegionWindowsLegend = transform( "拖选区域或点击窗口 · Ctrl+A 全屏 · Space 选择窗口 · Esc 取消" );
+        TextWindowsLegend = transform( "拖选文字或点击窗口 · Ctrl+A 全屏 · Space 选择窗口 · Esc 取消" );
+        ImageWindowsLegend = transform( "拖选区域或点击窗口以添加图像 · Space 选择窗口 · Esc 取消" );
+        WindowLegend = transform( "点击窗口 · Super+方向键选择 · Enter 选取 · Space 返回区域 · Esc 取消" );
+        DrawingsUnavailable = transform( "绘图不可用；仍可使用原始截图" );
+        ImageNotAdded = transform( "未添加图像；重试添加到画板或选择其他目标" );
+        RegionHint = transform( "Ctrl+C 复制 · Ctrl+S 保存 · Enter 两者 · B 添加到画板 · X 裁切 · D 绘图 · Ctrl+arrows 修边 · Esc 取消" );
+        _cutPreviewFailed = transform( "裁切预览失败；撤销或重置以恢复。{0}" );
+        _pxOf = transform( "{0} × {1} 像素，原尺寸 {2} × {3} · {4}" );
+        CloseTheRegionPickerFirst = transform( "先关闭区域选择器" );
+        FreezingTheScreen = transform( "正在冻结屏幕…" );
+        EnterCtrlCCopyCtrlSSaveRReset = transform( "Enter/Ctrl+C：复制 · Ctrl+S：保存 · R：重置 · Escape：关闭" );
+        CloseReviewFirst = transform( "请先关闭预览" );
+        CutPreviewTimedOut = transform( "裁切预览超时；撤销或重置以恢复" );
+        TimedOutRetryCopyOrSave = transform( "已超时；重试复制或保存" );
+        CancellationRequestedAwaitingDeliveryOutcome = transform( "已请求取消；正在等待交付结果…" );
+        DeliveringEscapeRequestsCancellation = transform( "正在交付… Escape 请求取消" );
+        UpdatingCutPreview = transform( "正在更新裁切预览…" );
+        CutModeHint = transform( "拖动裁切行或列 · Ctrl+Z 撤销 · Ctrl+Y 重做 · Esc 退出裁切" );
+        XCutCtrlZUndoCtrlYRedoR = transform( "X 裁切 · Ctrl+Z 撤销 · Ctrl+Y 重做 · R 重置 · Esc 取消" );
+        ThatCutWouldRemoveTheEntireRemainingImage = transform( "此裁切会移除整张剩余图像。" );
+        Reset = transform( "重置图像" );
+        Copy = transform( "复制" );
+        Save = transform( "保存" );
+        Close = transform( "关闭" );
+        Both = transform( "两者" );
+        Board = transform( "画板" );
+        Cancel = transform( "取消" );
+        Cut = transform( "裁切" );
+        Undo = transform( "撤销" );
+        Redo = transform( "重做" );
+        IncludeDrawings = transform( "包含绘图" );
+        AddingImageEscapeRequestsCancellation = transform( "正在添加图像… Escape 请求取消" );
+        ExportButtons = [Reset, Copy, Save, Close];
+        RegionButtons = [Copy, Save, Both, Board, Cancel, Cut, Undo, Redo, Reset, IncludeDrawings];
+    }
+
+    public override string CloseTheRegionPickerFirst { get; }
+
+    public override string FreezingTheScreen { get; }
+
+    public override string EnterCtrlCCopyCtrlSSaveRReset { get; }
+
+    public override string CloseReviewFirst { get; }
+
+    public override string CutPreviewTimedOut { get; }
+
+    public override string TimedOutRetryCopyOrSave { get; }
+
+    public override string CancellationRequestedAwaitingDeliveryOutcome { get; }
+
+    public override string DeliveringEscapeRequestsCancellation { get; }
+
+    public override string UpdatingCutPreview { get; }
+
+    public override string CutModeHint { get; }
+
+    public override string XCutCtrlZUndoCtrlYRedoR { get; }
+
+    public override string ThatCutWouldRemoveTheEntireRemainingImage { get; }
+
+    public override string Reset { get; }
+
+    public override string Copy { get; }
+
+    public override string Save { get; }
+
+    public override string Close { get; }
+
+    public override string Both { get; }
+
+    public override string Board { get; }
+
+    public override string Cancel { get; }
+
+    public override string Cut { get; }
+
+    public override string Undo { get; }
+
+    public override string Redo { get; }
+
+    public override string IncludeDrawings { get; }
+
+    public override string AddingImageEscapeRequestsCancellation { get; }
+}

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="SharpMarker.Tooling.ProofFailure" Alias="ProofFailure" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../tools/SharpMarker.Proofs/SharpMarker.Proofs.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+  </ItemGroup>
+</Project>

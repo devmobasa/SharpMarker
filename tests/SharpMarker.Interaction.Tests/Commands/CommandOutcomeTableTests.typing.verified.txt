@@ -1,0 +1,363 @@
+# typing: tool=Text chrome=None selection=0 preview=- surfaces=canvas,status-bar,zoom-pill,board-badge,presenter-timer,text,playback-guard,passthrough-chip,tour,input-hud,toolbar
+# pen=#FF4040/6/1/-; highlighter=#FFE646/16/0.35/-; text=Sans 20; polygon=Regular 5; arrow=Standard End; redaction=Secure Rectangle 12; stamp=Check; smoothing=3; fill=-; toolbar=Regular Full at 0.5,0; status=True; badge=True; zoom-pill=True; halo=Off; profile=normal; palette=0; preset=-; eraser=Object Round; view=1; spotlight=1; pointer=None; note=#FFF08C; timer=-
+command	handled	effects	notice	tool	chrome	surfaces	session	selection	preview	state
+open_session_panel	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_toolbar	handled	-	Finish typing first	Text	None	-	-	-	-	-
+cycle_toolbar_display	handled	-	Finish typing first	Text	None	-	-	-	-	-
+focus_toolbar	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toolbar_layout_simple	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toolbar_layout_regular	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toolbar_layout_advanced	handled	-	Finish typing first	Text	None	-	-	-	-	-
+reset_toolbar_position	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_session	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_drawing_color	handled	-	Choose a value first	Text	None	-	-	-	-	-
+set_drawing_thickness	handled	-	Choose a value first	Text	None	-	-	-	-	-
+set_drawing_fill	handled	-	-	Text	None	-	tools	-	-	-
+set_drawing_opacity	handled	-	Choose a value first	Text	None	-	-	-	-	-
+set_drawing_font_size	handled	-	Choose a value first	Text	None	-	-	-	-	-
+review_canvas_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
+review_annotated_screen_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
+find_text	handled	EnableTextInput	-	Text	None	+find-text,-text	document,history	-	-	-
+open_command_palette	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_pen_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_shape_pen	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_line_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_rectangle_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_ellipse_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_arrow_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_radial_menu	handled	-	Finish typing first	Text	None	-	-	-	-	-
+hold_eraser	handled	-	Finish typing first	Text	None	-	-	-	-	-
+previous_scene	handled	-	Already at the first page	Text	None	-	-	-	-	-
+next_scene	handled	-	Already at the last page	Text	None	-	-	-	-	-
+back_to_last_page	handled	-	Finish typing first	Text	None	-	-	-	-	-
+new_scene	handled	EnableTextInput+ClearFrozenAsset	-	Text	None	-text	page,history	-	-	-
+duplicate_scene	handled	EnableTextInput+ClearFrozenAsset	-	Text	None	-text	page,history	-	-	-
+rename_scene	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Text	None	+rename	-	-	-	-
+move_scene_earlier	handled	-	Already at the first page	Text	None	-	-	-	-	-
+move_scene_later	handled	-	Already at the last page	Text	None	-	-	-	-	-
+delete_scene	handled	EnableTextInput+ClearFrozenAsset	-	Text	None	+page-deleted,-text	page,history	-	-	-
+restore_deleted_scene	handled	-	No deleted page	Text	None	-	-	-	-	-
+toggle_scene_list	handled	EnableTextInput	-	Text	None	+boards,-text	document,history	-	-	-
+peek_boards	handled	EnableTextInput	-	Text	None	+peek,-text	document,history	-	-	-
+exit	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_help	handled	-	-	Text	None	+help	-	-	-	-
+toggle_quick_help	handled	-	-	Text	None	+help	-	-	-	-
+toggle_floating_badge	handled	SaveOverlayPreferences	Floating board/page badge off	Text	None	-	-	-	-	badge=False
+toggle_zoom_chip	handled	SaveOverlayPreferences	Zoom pill off	Text	None	-	-	-	-	zoom-pill=False
+toggle_presenter_timer	handled	-	-	Text	None	-	-	-	-	timer=15:00 Counting
+pause_presenter_timer	handled	-	Finish typing first	Text	None	-	-	-	-	-
+reset_presenter_timer	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_status_bar	handled	SaveOverlayPreferences	-	Text	None	-	-	-	-	status=False
+toggle_laser_pointer	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_spotlight	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_highlight_pointer	handled	-	Finish typing first	Text	None	-	-	-	-	-
+increase_spotlight_magnification	handled	-	Finish typing first	Text	None	-	-	-	-	-
+decrease_spotlight_magnification	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_click_highlights	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_presenter_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_focus_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_passthrough	handled	-	Passthrough needs a layer-shell compositor	Text	None	-	-	-	-	-
+passthrough_draw_toggle	handled	-	Passthrough needs a layer-shell compositor	Text	None	-	-	-	-	-
+passthrough_draw_stroke	handled	-	Passthrough needs a layer-shell compositor	Text	None	-	-	-	-	-
+toggle_input_hud	handled	SaveOverlayPreferences	Input HUD on	Text	None	-	-	-	-	-
+cycle_input_hud_position	handled	SaveOverlayPreferences	Input HUD position: Bottom left	Text	None	-	-	-	-	-
+color_profile_normal	handled	-	Finish typing first	Text	None	-	-	-	-	-
+color_profile_print	handled	-	Finish typing first	Text	None	-	-	-	-	-
+color_profile_high_contrast	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_smart_guides	handled	SaveConfiguration	Smart guides off	Text	None	-	-	-	-	-
+toggle_stroke_halo	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_measure	handled	-	Finish typing first	Text	None	-	-	-	-	-
+open_configurator	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_about	handled	EnableTextInput+LaunchAbout	-	Text	None	+about,-text	document,history	-	-	-
+check_updates	handled	CheckForUpdates	-	Text	None	-	-	-	-	-
+replay_tour	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_whiteboard	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_blackboard	handled	-	Finish typing first	Text	None	-	-	-	-	-
+return_to_transparent	handled	-	Finish typing first	Text	None	-	-	-	-	-
+new_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+edit_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+rename_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+pin_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_board_earlier	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_board_later	handled	-	Finish typing first	Text	None	-	-	-	-	-
+previous_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+next_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+use_board_look	handled	-	Finish typing first	Text	None	-	-	-	-	-
+duplicate_board	handled	-	The live desktop's board cannot be duplicated	Text	None	-	-	-	-	-
+delete_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+restore_deleted_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_1	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_2	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_3	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_4	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_5	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_6	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_7	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_8	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board_9	handled	-	Finish typing first	Text	None	-	-	-	-	-
+switch_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_page_to_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+copy_page_to_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+clear_canvas	handled	-	Finish typing first	Text	None	-	-	-	-	-
+undo	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redo	handled	-	Finish typing first	Text	None	-	-	-	-	-
+undo_all	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redo_all	handled	-	Finish typing first	Text	None	-	-	-	-	-
+undo_all_delayed	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redo_all_delayed	handled	-	Finish typing first	Text	None	-	-	-	-	-
+custom_undo	handled	-	Finish typing first	Text	None	-	-	-	-	-
+custom_redo	handled	-	Finish typing first	Text	None	-	-	-	-	-
+replay_drawing	handled	-	Finish typing first	Text	None	-	-	-	-	-
+record_screen	handled	-	Finish typing first	Text	None	-	-	-	-	-
+recover_recording	handled	-	Finish typing first	Text	None	-	-	-	-	-
+discard_recording	handled	-	Finish typing first	Text	None	-	-	-	-	-
+show_waiting_messages	handled	-	Finish typing first	Text	None	-	-	-	-	-
+mark_replay_start	handled	-	Finish typing first	Text	None	-	-	-	-	-
+mark_replay_end	handled	-	Finish typing first	Text	None	-	-	-	-	-
+clear_replay_marks	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_select_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+select_all_objects	handled	-	Finish typing first	Text	None	-	-	-	-	-
+select_next_object	handled	-	Finish typing first	Text	None	-	-	-	-	-
+select_previous_object	handled	-	Finish typing first	Text	None	-	-	-	-	-
+delete_selected	handled	-	Finish typing first	Text	None	-	-	-	-	-
+duplicate_selected	handled	-	Finish typing first	Text	None	-	-	-	-	-
+open_selection_properties	handled	-	Finish typing first	Text	None	-	-	-	-	-
+nudge_selection_up	handled	-	Finish typing first	Text	None	-	-	-	-	-
+nudge_selection_down	handled	-	Finish typing first	Text	None	-	-	-	-	-
+nudge_selection_left	handled	-	Finish typing first	Text	None	-	-	-	-	-
+nudge_selection_right	handled	-	Finish typing first	Text	None	-	-	-	-	-
+nudge_selection_up_large	handled	-	Finish typing first	Text	None	-	-	-	-	-
+nudge_selection_down_large	handled	-	Finish typing first	Text	None	-	-	-	-	-
+bring_selection_forward	handled	-	Finish typing first	Text	None	-	-	-	-	-
+send_selection_backward	handled	-	Finish typing first	Text	None	-	-	-	-	-
+bring_selection_to_front	handled	-	Finish typing first	Text	None	-	-	-	-	-
+send_selection_to_back	handled	-	Finish typing first	Text	None	-	-	-	-	-
+align_left	handled	-	Finish typing first	Text	None	-	-	-	-	-
+align_center	handled	-	Finish typing first	Text	None	-	-	-	-	-
+align_right	handled	-	Finish typing first	Text	None	-	-	-	-	-
+align_top	handled	-	Finish typing first	Text	None	-	-	-	-	-
+align_middle	handled	-	Finish typing first	Text	None	-	-	-	-	-
+align_bottom	handled	-	Finish typing first	Text	None	-	-	-	-	-
+distribute_horizontally	handled	-	Finish typing first	Text	None	-	-	-	-	-
+distribute_vertically	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_selection_to_start	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_selection_to_end	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_selection_to_top	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_selection_to_bottom	handled	-	Finish typing first	Text	None	-	-	-	-	-
+group_selection	handled	-	Finish typing first	Text	None	-	-	-	-	-
+ungroup_selection	handled	-	Finish typing first	Text	None	-	-	-	-	-
+lock_selection	handled	-	Finish typing first	Text	None	-	-	-	-	-
+unlock_selection	handled	-	Finish typing first	Text	None	-	-	-	-	-
+increase_thickness	handled	-	Finish typing first	Text	None	-	-	-	-	-
+decrease_thickness	handled	-	Finish typing first	Text	None	-	-	-	-	-
+increase_marker_opacity	handled	-	Finish typing first	Text	None	-	-	-	-	-
+decrease_marker_opacity	handled	-	Finish typing first	Text	None	-	-	-	-	-
+increase_font_size	handled	-	-	Text	None	-	tools	-	-	text=Sans 22.45
+decrease_font_size	handled	-	-	Text	None	-	tools	-	-	text=Sans 17.55
+toggle_text_bold	handled	-	Bold	Text	None	-	tools	-	-	-
+toggle_text_italic	handled	-	Italic	Text	None	-	tools	-	-	-
+toggle_text_halo	handled	-	Turn off text halo	Text	None	-	tools	-	-	-
+set_text_weight	handled	-	-	Text	None	-	-	-	-	-
+open_font_picker	handled	-	-	Text	None	+fonts	-	-	-	-
+cycle_font_family	handled	-	Font catalogue is loading; try again shortly	Text	None	-	-	-	-	-
+cycle_font_family_previous	handled	-	Font catalogue is loading; try again shortly	Text	None	-	-	-	-	-
+set_font_family	handled	-	Choose a font family first	Text	None	-	-	-	-	-
+enter_text_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_sticky_note_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_stamp_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+cycle_stamp_glyph	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_callout_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_highlighter_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_object_eraser_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+eraser_mode_object	handled	-	Finish typing first	Text	None	-	-	-	-	-
+eraser_mode_pixel	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_eraser_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+eraser_shape_round	handled	-	Finish typing first	Text	None	-	-	-	-	-
+eraser_shape_rectangle	handled	-	Finish typing first	Text	None	-	-	-	-	-
+repeat_last_object_action	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_stroke_color	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_thickness	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_fill	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_background	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_opacity	handled	-	Finish typing first	Text	None	-	-	-	-	-
+edit_selection_text	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_font_size	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_callout_radius	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_arrow_head_length	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_arrow_head_angle	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_text	handled	-	Finish typing first	Text	None	-	-	-	-	-
+apply_style_preset	handled	-	Finish typing first	Text	None	-	-	-	-	-
+choose_style_preset	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_style_preset	handled	-	Finish typing first	Text	None	-	-	-	-	-
+choose_palette	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_palette	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_red	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_green	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_blue	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_yellow	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_orange	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_pink	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_purple	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_white	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_color_black	handled	-	Finish typing first	Text	None	-	-	-	-	-
+pick_screen_color	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_annotated_screen_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
+copy_annotated_screen_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_canvas_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
+copy_canvas_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_scene_pdf	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_board_pdf	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_board_markdown	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_all_scenes_pdf	handled	-	Finish typing first	Text	None	-	-	-	-	-
+export_svg_page	handled	-	Finish typing first	Text	None	-	-	-	-	-
+export_svg_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+export_replay_mp4	handled	-	Finish typing first	Text	None	-	-	-	-	-
+export_replay_gif	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_full_screen	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_active_window	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_selection	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_all_monitors	handled	-	Finish typing first	Text	None	-	-	-	-	-
+copy_text_from_screen	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_clipboard_full	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_file_full	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_clipboard_selection	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_file_selection	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_clipboard_region	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_file_region	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_freeze	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_freeze_monitor	handled	-	Finish typing first	Text	None	-	-	-	-	-
+zoom_in	handled	ClearFrozenAsset+CaptureBackground	-	Text	None	-	-	-	-	view=1.2
+zoom_out	handled	-	Only while zoomed	Text	None	-	-	-	-	-
+reset_zoom	handled	-	Only while zoomed	Text	None	-	-	-	-	-
+toggle_zoom_lock	handled	-	Only while zoomed	Text	None	-	-	-	-	-
+refresh_zoom_capture	handled	-	Only while zoomed	Text	None	-	-	-	-	-
+reset_canvas_position	handled	-	The board is where it started	Text	None	-	-	-	-	-
+draw_freehand	handled	-	Finish typing first	Text	None	-	-	-	-	-
+draw_line	handled	-	Finish typing first	Text	None	-	-	-	-	-
+draw_rectangle	handled	-	Finish typing first	Text	None	-	-	-	-	-
+draw_ellipse	handled	-	Finish typing first	Text	None	-	-	-	-	-
+draw_arrow	handled	-	Finish typing first	Text	None	-	-	-	-	-
+adjust_thickness_scroll	handled	-	Finish typing first	Text	None	-	-	-	-	-
+adjust_font_size_scroll	handled	-	Finish typing first	Text	None	-	-	-	-	-
+adjust_zoom_scroll	handled	-	Finish typing first	Text	None	-	-	-	-	-
+radial_menu_click	handled	-	Finish typing first	Text	None	-	-	-	-	-
+move_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
+import_pdf	handled	-	Finish typing first	Text	None	-	-	-	-	-
+import_image_scene	handled	-	Finish typing first	Text	None	-	-	-	-	-
+paste_image_scene	handled	-	Finish typing first	Text	None	-	-	-	-	-
+retry_scene_image	handled	-	Finish typing first	Text	None	-	-	-	-	-
+cycle_arrow_style	handled	-	Finish typing first	Text	None	-	-	-	-	-
+cycle_blur_style	handled	-	Finish typing first	Text	None	-	-	-	-	-
+arrow_style_standard	handled	-	Finish typing first	Text	None	-	-	-	-	-
+arrow_style_pointy	handled	-	Finish typing first	Text	None	-	-	-	-	-
+arrow_style_curved	handled	-	Finish typing first	Text	None	-	-	-	-	-
+arrow_heads_end	handled	-	Finish typing first	Text	None	-	-	-	-	-
+arrow_heads_start	handled	-	Finish typing first	Text	None	-	-	-	-	-
+arrow_heads_both	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_numbered_arrows	handled	-	Finish typing first	Text	None	-	-	-	-	-
+restart_arrow_labels	handled	-	Finish typing first	Text	None	-	-	-	-	-
+restart_callout_numbers	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_arrowStyle	handled	-	Select an object first	Text	None	-	-	-	-	-
+set_selection_heads	handled	-	Select an object first	Text	None	-	-	-	-	-
+set_selection_bend	handled	-	Select an object first	Text	None	-	-	-	-	-
+set_selection_label	handled	-	Select an object first	Text	None	-	-	-	-	-
+clear_arrow_label	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_sides	handled	-	Select an object first	Text	None	-	-	-	-	-
+enter_triangle_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_parallelogram_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_rhombus_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_polygon_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_freeform_polygon_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+set_selection_rotation	handled	-	Finish typing first	Text	None	-	-	-	-	-
+rotate_selection_clockwise	handled	-	Finish typing first	Text	None	-	-	-	-	-
+rotate_selection_counterclockwise	handled	-	Finish typing first	Text	None	-	-	-	-	-
+reset_selection_rotation	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_checkbox	handled	-	-	Text	None	-	-	-	-	-
+copy_shapes	handled	-	Finish typing first	Text	None	-	-	-	-	-
+copy_as_markdown	handled	-	Finish typing first	Text	None	-	-	-	-	-
+cut_shapes	handled	-	Finish typing first	Text	None	-	-	-	-	-
+paste_shapes	handled	-	Finish typing first	Text	None	-	-	-	-	-
+paste_as_notes	handled	-	Finish typing first	Text	None	-	-	-	-	-
+copy_shapes_image	handled	-	Finish typing first	Text	None	-	-	-	-	-
+crop_image	handled	-	Finish typing first	Text	None	-	-	-	-	-
+reset_image_crop	handled	-	Finish typing first	Text	None	-	-	-	-	-
+retry_image_object	handled	-	Finish typing first	Text	None	-	-	-	-	-
+insert_image_object	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_region_object	handled	-	Finish typing first	Text	None	-	-	-	-	-
+capture_region_interactive	handled	-	Finish typing first	Text	None	-	-	-	-	-
+enter_redaction_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_sanitized_copy	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redaction_secure	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redaction_blackout	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redaction_blur	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redaction_pixelate	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redaction_rectangle	handled	-	Finish typing first	Text	None	-	-	-	-	-
+redaction_ellipse	handled	-	Finish typing first	Text	None	-	-	-	-	-
+note_color_yellow	handled	-	-	Text	None	-	-	-	-	-
+note_color_orange	handled	-	-	Text	None	-	-	-	-	note=#FFD6A5
+note_color_pink	handled	-	-	Text	None	-	-	-	-	note=#FFC8DA
+note_color_purple	handled	-	-	Text	None	-	-	-	-	note=#DED0FF
+note_color_blue	handled	-	-	Text	None	-	-	-	-	note=#C4E2FF
+note_color_green	handled	-	-	Text	None	-	-	-	-	note=#C8EEBE
+apply_preset_1	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_preset_1	handled	-	Finish typing first	Text	None	-	-	-	-	-
+clear_preset_1	handled	-	Finish typing first	Text	None	-	-	-	-	-
+apply_preset_2	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_preset_2	handled	-	Finish typing first	Text	None	-	-	-	-	-
+clear_preset_2	handled	-	Finish typing first	Text	None	-	-	-	-	-
+apply_preset_3	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_preset_3	handled	-	Finish typing first	Text	None	-	-	-	-	-
+clear_preset_3	handled	-	Finish typing first	Text	None	-	-	-	-	-
+apply_preset_4	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_preset_4	handled	-	Finish typing first	Text	None	-	-	-	-	-
+clear_preset_4	handled	-	Finish typing first	Text	None	-	-	-	-	-
+apply_preset_5	handled	-	Finish typing first	Text	None	-	-	-	-	-
+save_preset_5	handled	-	Finish typing first	Text	None	-	-	-	-	-
+clear_preset_5	handled	-	Finish typing first	Text	None	-	-	-	-	-
+focus_next_output	handled	-	No other monitor is connected	Text	None	-	-	-	-	-
+focus_prev_output	handled	-	No other monitor is connected	Text	None	-	-	-	-	-
+board_switch_recent	handled	-	No recent board	Text	None	-	-	-	-	-
+open_capture_folder	handled	OpenCaptureDirectory	-	Text	None	-	-	-	-	-
+open_configurator_keybindings	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_configurator_boards	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_configurator_presets	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_configurator_onboarding_hints	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_input_hud_settings	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_click_highlight_settings	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_session_settings	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_interface_language	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+clear_saved_tool_state	handled	-	Finish typing first	Text	None	-	-	-	-	-
+increase_pen_smoothing	handled	-	Finish typing first	Text	None	-	-	-	-	-
+decrease_pen_smoothing	handled	-	Finish typing first	Text	None	-	-	-	-	-
+increase_shape_recognition_sensitivity	handled	-	Finish typing first	Text	None	-	-	-	-	-
+decrease_shape_recognition_sensitivity	handled	-	Finish typing first	Text	None	-	-	-	-	-
+toggle_fill	handled	-	Finish typing first	Text	None	-	-	-	-	-
+copy_and_save_canvas_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
+show_activity	handled	-	-	Text	None	+activity	-	-	-	-
+copy_debug_info	handled	CopyDebugInfo	-	Text	None	-	-	-	-	-
+open_log_folder	ignored	-	-	Text	None	-	-	-	-	-
+render_profile_next	handled	-	Finish typing first	Text	None	-	-	-	-	-
+render_profile_previous	handled	-	Finish typing first	Text	None	-	-	-	-	-
+render_profile_off	handled	-	Finish typing first	Text	None	-	-	-	-	-
+palette_board	handled	-	-	Text	None	+palette	-	-	-	-
+palette_stamp	handled	-	-	Text	None	+palette	-	-	-	-
+palette_colour	handled	-	-	Text	None	+palette	-	-	-	-
+palette_text_weight	handled	-	-	Text	None	+palette	-	-	-	-
+palette_font	handled	-	-	Text	None	+palette	-	-	-	-
+palette_template	handled	-	-	Text	None	+palette	-	-	-	-
+palette_session	handled	-	-	Text	None	+palette	-	-	-	-
+palette_page	handled	-	-	Text	None	+palette	-	-	-	-
+palette_preset	handled	-	-	Text	None	+palette	-	-	-	-
+palette_profile	handled	-	-	Text	None	+palette	-	-	-	-
+palette_theme	handled	-	-	Text	None	+palette	-	-	-	-
+palette_layout	handled	-	-	Text	None	+palette	-	-	-	-
+palette_zoom_position	handled	-	-	Text	None	+palette	-	-	-	-
+palette_status_position	handled	-	-	Text	None	+palette	-	-	-	-
+palette_hud_position	handled	-	-	Text	None	+palette	-	-	-	-
+palette_landing_style	handled	-	-	Text	None	+palette	-	-	-	-
+toggle_multi_monitor	handled	-	Needs a second monitor	Text	None	-	-	-	-	-
+toggle_several_monitors	handled	-	Needs a second monitor	Text	None	-	-	-	-	-
+toggle_page_per_monitor	handled	-	Needs a second monitor	Text	None	-	-	-	-	-
+toggle_reduced_motion	handled	SaveConfiguration	-	Text	None	-	same	-	-	-
+toggle_palette_landing	handled	SaveConfiguration	-	Text	None	-	same	-	-	-
+toggle_palette_notices	handled	SaveConfiguration	-	Text	None	-	same	-	-	-

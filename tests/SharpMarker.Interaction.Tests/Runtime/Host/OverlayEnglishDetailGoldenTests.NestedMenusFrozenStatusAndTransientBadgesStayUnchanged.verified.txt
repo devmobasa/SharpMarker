@@ -1,0 +1,1281 @@
+﻿--- Board / New board
+● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Page 1 | Pen
+↑↓ Choose · Enter Run · Escape Close | 
+Undo | 
+Redo | 
+ | 
+Tool | Pen
+Selection | 0 selected
+Board | Transparent
+Presentation | Off
+Zoom | Off
+ | 
+Pages | 1 of 1
+Insert | 
+Screenshot: selection to clipboard | 
+ | 
+Share | PNG
+Sessions | 
+ | 
+Help | 
+Replay the tour | 
+Open configurator | 
+About Wayscriber | 
+Search all commands… | 
+ | 
+ | 
+Whiteboard | 
+Blackboard | 
+Graph paper | 
+Blueprint | 
+--- Pages / Move to board
+● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Page 1 | Pen
+↑↓ Choose · Enter Run · Escape Close | 
+Undo | 
+Redo | 
+ | 
+Tool | Pen
+Selection | 0 selected
+Board | Transparent
+Presentation | Off
+Zoom | Off
+ | 
+Pages | 1 of 1
+Insert | 
+Screenshot: selection to clipboard | 
+ | 
+Share | PNG
+Sessions | 
+ | 
+Help | 
+Replay the tour | 
+Open configurator | 
+About Wayscriber | 
+Search all commands… | 
+ | 
+ | 
+Whiteboard | 
+Blackboard | 
+--- Pages / Copy to board
+● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Page 1 | Pen
+↑↓ Choose · Enter Run · Escape Close | 
+Undo | 
+Redo | 
+ | 
+Tool | Pen
+Selection | 0 selected
+Board | Transparent
+Presentation | Off
+Zoom | Off
+ | 
+Pages | 1 of 1
+Insert | 
+Screenshot: selection to clipboard | 
+ | 
+Share | PNG
+Sessions | 
+ | 
+Help | 
+Replay the tour | 
+Open configurator | 
+About Wayscriber | 
+Search all commands… | 
+ | 
+ | 
+Whiteboard | 
+Blackboard | 
+--- Board actions
+● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+Boards and pages | Type to filter
+Transparent | 1 page
+Transparent | 
+Whiteboard | No pages yet
+Whiteboard | 
+Blackboard | No pages yet
+Blackboard | 
+More | 
+New board | 
++ New page | 
+↑↓ Browse · Enter Open · F2 Rename · Delete · Alt+↑↓ Move · Menu More · Tab Pages | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Blackboard | 
+↑↓ Choose · Enter Run · Escape Close | 
+Rename… | 
+Edit board… | 
+Duplicate board | 
+Pin to the top | 
+Move up | 
+Move down | 
+ | 
+Delete… | 
+--- Delete board
+● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+Boards and pages | Type to filter
+Transparent | 1 page
+Transparent | 
+Whiteboard | No pages yet
+Whiteboard | 
+Blackboard | No pages yet
+Blackboard | 
+More | 
+New board | 
++ New page | 
+↑↓ Browse · Enter Open · F2 Rename · Delete · Alt+↑↓ Move · Menu More · Tab Pages | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Blackboard | 
+↑↓ Choose · Enter Run · Escape Close | 
+Rename… | 
+Edit board… | 
+Duplicate board | 
+Pin to the top | 
+Move up | 
+Move down | 
+ | 
+Delete… | 
+ | 
+Delete Blackboard | 
+--- Page actions
+● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+Boards and pages | Type to filter
+Transparent | 1 page
+Transparent | 
+Whiteboard | No pages yet
+Whiteboard | 
+Blackboard | No pages yet
+Blackboard | 
+New board | 
+1. Page 1 | 
+More | 
++ New page | 
+Arrows Choose · Enter Show · F2 Rename · Delete · Alt+Arrows Move · Menu More · Tab Boards | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Page 1 | 
+↑↓ Choose · Enter Run · Escape Close | 
+Rename… | 
+Duplicate | 
+Move earlier | 
+Move later | 
+Move to board | 
+Copy to board | 
+ | 
+Delete | 
+--- Frozen
+● Pen · 6 px · Activity 1 ● · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+Screen frozen | 
+Go live | 
+--- Frozen and zoom locked
+● Pen · 6 px · Activity 1 ● · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+Screen frozen | 
+Go live | 
+--- enter_rectangle_mode
+120 × 80
+● Rectangle · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Fill | 
+Fill colour | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_ellipse_mode
+120 × 80
+● Ellipse · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Fill | 
+Fill colour | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_line_mode
+144 px
+● Line · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_arrow_mode
+144 px
+● Arrow · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Thickness | 
+Opacity | 
+Standard | 
+Pointy | 
+Curved | 
+End | 
+Start | 
+Both | 
+Numbered | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_triangle_mode
+120 × 80
+● Polygon · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Fill | 
+Fill colour | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_parallelogram_mode
+120 × 80
+● Polygon · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Fill | 
+Fill colour | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_rhombus_mode
+120 × 80
+● Polygon · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Fill | 
+Fill colour | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_polygon_mode
+76 × 72
+● Polygon · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Fill | 
+Fill colour | 
+Sides | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- enter_redaction_mode
+120 × 80
+● Redaction · Strength 12 · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Secure | 
+Black | 
+Blur | 
+Pixelate | 
+Rect | 
+Ellipse | 
+Strength | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- Recognized circle
+Circle · Ctrl+Z keeps ink
+● Shape Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+Fill | 
+Fill colour | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+--- Sessions 
+Page 2/2 · ● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Sessions · My session | 
+2 pages · saved 8 Oct, 13:33 | 
+New… | 
+Open… | 
+Save | 
+Save As… | 
+Rename… | 
+Save sanitized copy… | 
+Session info | 
+Clear session | 
+Default session | 
+Open recent · Earlier session | 
+Forget recent · Earlier session | 
+Escape Close | 
+--- Sessions 0
+Page 2/2 · ● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Sessions · My session | 
+2 pages · saved 8 Oct, 13:33 | 
+New… | 
+Open… | 
+Save | 
+Save As… | 
+Rename… | 
+Save sanitized copy… | 
+Session info | 
+Clear session | 
+Default session | 
+Open recent · Earlier session | 
+Forget recent · Earlier session | 
+Escape Close | 
+--- Sessions 1536
+Page 2/2 · ● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Sessions · My session | 
+2 pages · saved 8 Oct, 13:33 · 1 KiB of images | 
+New… | 
+Open… | 
+Save | 
+Save As… | 
+Rename… | 
+Save sanitized copy… | 
+Session info | 
+Clear session | 
+Default session | 
+Open recent · Earlier session | 
+Forget recent · Earlier session | 
+Escape Close | 
+--- Sessions 1500000
+Page 2/2 · ● Pen · 6 px · F1 Help | 
+ | 
+ | 
+ | 
+ | 
+ | 
+ | 
+Move | 
+Select tool | 
+Pen tool | 
+Shape Pen tool | 
+Highlighter tool | 
+Callout tool | 
+Object eraser tool | 
+Laser pointer | 
+Highlight pointer | 
+Line tool | 
+Arrow tool | 
+Shapes | 
+Text tool | 
+Undo | 
+Redo | 
+Screenshot: region to clipboard | 
+Open command palette | 
+More | 
+Cycle toolbar display | 
+Exit overlay | 
+Layout | 
+Pin | 
+1 | 
+2 | 
+3 | 
+4 | 
+5 | 
+Next style preset | 
+Colour | 
+Red | 
+Green | 
+Blue | 
+Yellow | 
+Orange | 
+Pink | 
+Thickness | 
+Opacity | 
+Pen feel | 
+ | 
+− | 
+100% | 
++ | 
+Reset | 
+ | 
+Sessions · My session | 
+2 pages · saved 8 Oct, 13:33 · 1.4 MB of images | 
+New… | 
+Open… | 
+Save | 
+Save As… | 
+Rename… | 
+Save sanitized copy… | 
+Session info | 
+Clear session | 
+Default session | 
+Open recent · Earlier session | 
+Forget recent · Earlier session | 
+Escape Close | 

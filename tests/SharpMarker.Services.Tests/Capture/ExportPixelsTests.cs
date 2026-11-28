@@ -1,0 +1,38 @@
+using SharpMarker.Services.Capture;
+using SharpMarker.TestSupport;
+using SkiaSharp;
+
+namespace SharpMarker.Services.Tests;
+
+public sealed class ExportPixelsTests
+{
+    [Fact]
+    public void CanvasCompositionRefusesMismatchedDesktopSizes( )
+    {
+        var png = ScenePngBuilder.Image( 4, 3, PngColor.Rgba, ( _, _ ) => new( 255, 255, 255, 128 ) );
+        Assert.Throws<ArgumentException>( ( ) => ExportPixels.OverDesktop( new( 3, 3, new byte[36] ), png ) );
+        Assert.Throws<ArgumentException>( ( ) => ExportPixels.OverDesktop( new( 4, 3, new byte[36] ), png ) );
+    }
+
+    [Fact]
+    public void ReviewCropKeepsExactImagePixelsAndTransparencyWithoutCheckerboard( )
+    {
+        var png = ScenePngBuilder.Image( 4, 3, PngColor.Rgba,
+            ( x, y ) => new( ( byte ) (x * 50), ( byte ) (y * 50), 100, x == 2 ? ( byte ) 0 : ( byte ) 255 ) );
+
+        var prepared = ExportPixels.Prepare( png, new DiagnosticWorkerNotice( "Canvas" ) );
+        Assert.Equal( 4, prepared.Width );
+        Assert.Equal( 3, prepared.Height );
+        var cropped = ExportPixels.Crop( prepared.Png, new( 1, 1, 3, 2 ) );
+        using var bitmap = SKBitmap.Decode( cropped );
+        Assert.NotNull( bitmap );
+        Assert.Equal( 2, bitmap.Width );
+        Assert.Equal( 1, bitmap.Height );
+        Assert.Equal( new SKColor( 50, 50, 100 ), bitmap.GetPixel( 0, 0 ) );
+        Assert.Equal( 0, bitmap.GetPixel( 1, 0 )
+            .Alpha );
+
+        Assert.Throws<ArgumentException>( ( ) => ExportPixels.Crop( png, new( 0, 0, 5, 3 ) ) );
+        Assert.Throws<ArgumentException>( ( ) => ExportPixels.Crop( png[..^12], new( 0, 0, 1, 1 ) ) );
+    }
+}

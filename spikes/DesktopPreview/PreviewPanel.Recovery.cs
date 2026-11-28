@@ -1,0 +1,101 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+using SharpMarker.Domain;
+using SharpMarker.Services.Persistence;
+
+namespace SharpMarker.DesktopPreview;
+
+/// <summary>The panel's entry points to automatic recovery, and what <see cref="PreviewRecovery"/> asks of the panel.</summary>
+internal sealed partial class PreviewPanel : IPreviewRecoveryHost
+{
+    private readonly PreviewRecovery _recovery;
+
+    private readonly TextBlock _recoveryStatus = new( ) { TextWrapping = TextWrapping.Wrap };
+
+    private string StateDirectory => Path.GetDirectoryName( Path.GetFullPath( _settingsPath ) )!;
+
+    /// <summary>Waits for a busy action, then reopens the last recovery copy and toolbar position. Only unsaved ink shows, in Pass through.</summary>
+    internal Task InitializeRecoveryAsync( ) => _recovery.InitializeAsync( );
+
+    internal Task<bool> FlushRecoveryAsync( bool discardPrevious = false, bool discardCurrentDrawing = false ) =>
+        _recovery.FlushAsync( discardPrevious, discardCurrentDrawing );
+
+    internal async Task CloseRecoveryAsync( )
+    {
+        await _recovery.CloseAsync( );
+        await _sessionWriter.WaitAsync( );
+        try
+        {
+            _sessionFiles?.ReleaseDefaultOwnership( );
+        }
+        finally
+        {
+            _sessionWriter.Release( );
+        }
+    }
+
+    bool IPreviewRecoveryHost.Quitting => _quitting;
+
+    bool IPreviewRecoveryHost.QuitPending => _quitRequest is { IsCompleted: false };
+
+    bool IPreviewRecoveryHost.Busy => _busy;
+
+    string IPreviewRecoveryHost.RecoveryStatus
+    {
+        get => _recoveryStatus.Text ?? "";
+        set => _recoveryStatus.Text = value;
+    }
+
+    string IPreviewRecoveryHost.StateDirectory => StateDirectory;
+
+    string? IPreviewRecoveryHost.DrawingPath
+    {
+        get => _drawingPath;
+        set => _drawingPath = value;
+    }
+
+    PreviewSessionFiles IPreviewRecoveryHost.SessionFiles => SessionFiles;
+
+    bool IPreviewRecoveryHost.HasProfile => _profile is not null;
+
+    Task IPreviewRecoveryHost.RunWhenIdleAsync( Func<Task> action ) => RunWhenIdleAsync( action );
+
+    void IPreviewRecoveryHost.BeginBusy( ) => BeginBusy( );
+
+    void IPreviewRecoveryHost.EndBusy( ) => EndBusy( );
+
+    Task IPreviewRecoveryHost.LoadProfileAsync( ) => OperatingSystem.IsWindows( ) ? InitializeWindowsProfileAsync( ) : RestoreProfileAsync( );
+
+    void IPreviewRecoveryHost.RequestProfileReload( TimeSpan delay ) => RequestProfileReload( delay );
+
+    async Task<Session> IPreviewRecoveryHost.ReadSavedDrawingAsync( string path )
+    {
+        await _sessionWriter.WaitAsync( );
+        try
+        {
+            var files = SessionFiles;
+            using var captured = files.Capture( _session.Snapshot );
+            var policy = SessionStorePolicy.From( _session.Controller.State.Config );
+            var work = files.Prepare( captured, SessionFileAction.Open, path, null, policy, CancellationToken.None );
+            using var delivery = await Task.Run( work );
+            RequirePublished( delivery );
+            files.Adopt( delivery );
+
+            return delivery.Result.Active!.Value.Session;
+        }
+        finally
+        {
+            _sessionWriter.Release( );
+        }
+    }
+
+    void IPreviewRecoveryHost.HideOverlay( ) => HideOverlay( );
+
+    void IPreviewRecoveryHost.ShowRecoveredInk( ) => ShowOverlay( drawing: false, automatic: true );
+
+    void IPreviewRecoveryHost.UpdateDrawingStatus( ) => UpdateDrawingStatus( );
+
+    void IPreviewRecoveryHost.ScheduleSessionAutosave( ) => _autosave.Observe( );
+
+    void IPreviewRecoveryHost.MarkSessionAutosaved( ) => _autosave.Saved( _session.Snapshot );
+}

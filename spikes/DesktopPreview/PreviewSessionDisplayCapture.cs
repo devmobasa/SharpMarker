@@ -1,0 +1,159 @@
+using SharpMarker.Config;
+using SharpMarker.Interaction;
+using SharpMarker.Services.Capture;
+using ImageFormats = SharpMarker.Services.TokenNames;
+
+namespace SharpMarker.DesktopPreview;
+
+/// <summary>
+/// A session's capture through a platform display adapter: the selected display as PNG, verified region freezes and the text read from
+/// them. The session keeps the host hooks, the operations and the frozen desktop, and this class reads them through it.
+/// </summary>
+internal sealed partial class PreviewSessionDisplayCapture( PreviewSession session, IPreviewDisplayCapture? displayCapture,
+    PreviewExportService exports, TimeProvider time )
+{
+    internal IPreviewDisplayCapture? DisplayCapture => displayCapture;
+
+    internal bool HasDisplayCapture => DisplayCapture?.IsAvailable == true;
+
+    internal WorkerNoticeId? DisplayCaptureRefusal( string command )
+    {
+        if ( command is CommandNames.CaptureFullScreen or CommandNames.CaptureClipboardFull or CommandNames.CaptureFileFull )
+        {
+            return HasDisplayCapture ? null : WorkerNoticeId.DirectCaptureUnavailable;
+        }
+
+        if ( command == CommandNames.CopyTextFromScreen )
+        {
+            return DisplayTextRefusal( );
+        }
+
+        if ( PreviewSession.IsRegionCommand( command ) )
+        {
+            return HasDisplayRegions ? null : WorkerNoticeId.CaptureRegionAlignmentRequired;
+        }
+
+        return command is CommandNames.CaptureActiveWindow or CommandNames.CaptureAllMonitors or
+            CommandNames.CopyAnnotatedScreenPng or CommandNames.SaveAnnotatedScreenPng or CommandNames.ReviewAnnotatedScreenPng or
+            CommandNames.ToggleFreeze or CommandNames.ToggleFreezeMonitor or CommandNames.PickScreenColor or CommandNames.RecordScreen
+            ? WorkerNoticeId.DirectCaptureUnavailable
+            : null;
+    }
+
+    internal Task RunDisplayCapture( CaptureScreen request, IPreviewDisplayCapture capture )
+    {
+        var controller = session.Controller;
+        var target = ReadDisplayCaptureTarget( );
+        if ( session.IsDisposed || !ReferenceEquals( controller, session.Controller ) )
+        {
+            return Task.CompletedTask;
+        }
+
+        var config = controller.State.Config.Capture;
+        var name = PreviewExportService.Name( session.Snapshot, session.Snapshot.Document.ActiveScene );
+        if ( !capture.IsAvailable || request.Area != CaptureNames.FullArea )
+        {
+            return session.RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( WorkerNoticeId.DirectCaptureUnavailable ) ) );
+        }
+
+        return session.RunOperation( request, async stop =>
+        {
+            var result = await CaptureDisplayPng( request, capture, target, config, name, stop );
+            if ( session.IsOperationCurrent( controller, request.Operation, stop ) )
+            {
+                session.TellHostNotice( PreviewSession.CaptureDescription( result, controller.UiText ) );
+            }
+
+            return result;
+        }, suppress: target is not null );
+    }
+
+    private PreviewDisplayCaptureTarget? ReadDisplayCaptureTarget( )
+    {
+        try
+        {
+            return session.DisplayCaptureTargetRequested?.Invoke( );
+        }
+        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        {
+            Console.Error.WriteLine( $"The capture display could not be read: {error.Message}" );
+
+            return null;
+        }
+    }
+
+    /// <summary>Keeps the preview's windows out of the capture until disposed; null when the host refuses or fails to.</summary>
+    private IDisposable? ExcludeDisplayCaptureWindows( )
+    {
+        try
+        {
+            return session.ExcludeDisplayCaptureWindowsRequested?.Invoke( );
+        }
+        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        {
+            Console.Error.WriteLine( $"The app's windows could not be excluded from the capture: {error.Message}" );
+
+            return null;
+        }
+    }
+
+    private async Task<OperationCompletion<OperationMessage>> CaptureDisplayPng( CaptureScreen request, IPreviewDisplayCapture capture,
+        PreviewDisplayCaptureTarget? target, CaptureConfig config, CaptureName name, CancellationToken stop )
+    {
+        if ( target is null )
+        {
+            return request.Fail( WorkerNoticeId.CaptureDisplayChanged );
+        }
+
+        var captured = await AcquireDisplayFrameAsync( capture, target, stop );
+        if ( captured.Frame is not { } frame )
+        {
+            return request.Fail( captured.Failure ?? new FixedWorkerNotice( WorkerNoticeId.ScreenshotIncomplete ) );
+        }
+
+        var png = await Task.Run( ( ) => CapturePixels.Png( frame.Pixels ), stop );
+        if ( png is null )
+        {
+            return request.Fail( WorkerNoticeId.ScreenshotIncomplete );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+        if ( !target.Matches( ReadDisplayCaptureTarget( ) ) )
+        {
+            return request.Fail( WorkerNoticeId.CaptureDisplayChanged );
+        }
+
+        // This single-display path captures raw PNG and reuses the preview's file and clipboard delivery.
+        return await exports.DeliverCaptureAsync( png, png, request.Sink, config with { Format = ImageFormats.Png }, name, stop );
+    }
+
+    private async Task<PreviewDisplayCaptureResult> AcquireDisplayFrameAsync( IPreviewDisplayCapture capture, PreviewDisplayCaptureTarget target,
+        CancellationToken stop )
+    {
+        using var exclusion = ExcludeDisplayCaptureWindows( );
+        if ( exclusion is null )
+        {
+            return new( null, WorkerNoticeId.CaptureWindowsNotExcluded );
+        }
+
+        var captured = await capture.CaptureAsync( target, stop );
+        stop.ThrowIfCancellationRequested( );
+        if ( captured.Frame is not { } frame )
+        {
+            return captured;
+        }
+
+        if ( !target.Matches( frame.Target ) || !target.Matches( ReadDisplayCaptureTarget( ) ) )
+        {
+            return new( null, WorkerNoticeId.CaptureDisplayChanged );
+        }
+
+        var pixels = frame.Pixels;
+        var bounds = target.Display.Bounds;
+
+        return pixels.Width == bounds.Width && pixels.Height == bounds.Height &&
+               pixels.Width > 0 && pixels.Height > 0 && pixels.Bgra.Length == ( long ) pixels.Width * pixels.Height * 4
+            ? captured
+            : new( null, WorkerNoticeId.ScreenshotIncomplete );
+    }
+}

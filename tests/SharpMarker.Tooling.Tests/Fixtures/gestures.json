@@ -1,0 +1,212 @@
+[
+  {
+    "gesture": "toolbar",
+    "step": 0,
+    "x": 18,
+    "y": 21,
+    "prepare": "warp 18 21\ndown\n"
+  },
+  {
+    "gesture": "toolbar",
+    "step": 1,
+    "x": 21,
+    "y": 23,
+    "prepare": "warp 18 21\ndown\n"
+  },
+  {
+    "gesture": "toolbar",
+    "step": 60,
+    "x": 198,
+    "y": 160,
+    "prepare": "warp 18 21\ndown\n"
+  },
+  {
+    "gesture": "toolbar",
+    "step": 140,
+    "x": 38,
+    "y": 36,
+    "prepare": "warp 18 21\ndown\n"
+  },
+  {
+    "gesture": "toolbar",
+    "step": 210,
+    "x": 208,
+    "y": 167,
+    "prepare": "warp 18 21\ndown\n"
+  },
+  {
+    "gesture": "toolbar",
+    "step": 419,
+    "x": 81,
+    "y": 69,
+    "prepare": "warp 18 21\ndown\n"
+  },
+  {
+    "gesture": "width",
+    "step": 0,
+    "x": 106,
+    "y": 68,
+    "prepare": "warp 106 68\ndown\n"
+  },
+  {
+    "gesture": "width",
+    "step": 1,
+    "x": 108,
+    "y": 68,
+    "prepare": "warp 106 68\ndown\n"
+  },
+  {
+    "gesture": "width",
+    "step": 60,
+    "x": 102,
+    "y": 68,
+    "prepare": "warp 106 68\ndown\n"
+  },
+  {
+    "gesture": "width",
+    "step": 140,
+    "x": 154,
+    "y": 68,
+    "prepare": "warp 106 68\ndown\n"
+  },
+  {
+    "gesture": "width",
+    "step": 210,
+    "x": 62,
+    "y": 68,
+    "prepare": "warp 106 68\ndown\n"
+  },
+  {
+    "gesture": "width",
+    "step": 419,
+    "x": 80,
+    "y": 68,
+    "prepare": "warp 106 68\ndown\n"
+  },
+  {
+    "gesture": "stroke",
+    "step": 0,
+    "x": 400,
+    "y": 400,
+    "prepare": "warp 400 400\ndown\n"
+  },
+  {
+    "gesture": "stroke",
+    "step": 1,
+    "x": 402,
+    "y": 404,
+    "prepare": "warp 400 400\ndown\n"
+  },
+  {
+    "gesture": "stroke",
+    "step": 60,
+    "x": 542,
+    "y": 439,
+    "prepare": "warp 400 400\ndown\n"
+  },
+  {
+    "gesture": "stroke",
+    "step": 140,
+    "x": 733,
+    "y": 400,
+    "prepare": "warp 400 400\ndown\n"
+  },
+  {
+    "gesture": "stroke",
+    "step": 210,
+    "x": 900,
+    "y": 400,
+    "prepare": "warp 400 400\ndown\n"
+  },
+  {
+    "gesture": "stroke",
+    "step": 419,
+    "x": 1397,
+    "y": 396,
+    "prepare": "warp 400 400\ndown\n"
+  },
+  {
+    "gesture": "spotlight",
+    "step": 0,
+    "x": 600,
+    "y": 450,
+    "prepare": "warp 600 450\n"
+  },
+  {
+    "gesture": "spotlight",
+    "step": 1,
+    "x": 601,
+    "y": 454,
+    "prepare": "warp 600 450\n"
+  },
+  {
+    "gesture": "spotlight",
+    "step": 60,
+    "x": 692,
+    "y": 596,
+    "prepare": "warp 600 450\n"
+  },
+  {
+    "gesture": "spotlight",
+    "step": 140,
+    "x": 816,
+    "y": 321,
+    "prepare": "warp 600 450\n"
+  },
+  {
+    "gesture": "spotlight",
+    "step": 210,
+    "x": 925,
+    "y": 450,
+    "prepare": "warp 600 450\n"
+  },
+  {
+    "gesture": "spotlight",
+    "step": 419,
+    "x": 1248,
+    "y": 446,
+    "prepare": "warp 600 450\n"
+  },
+  {
+    "gesture": "pan",
+    "step": 0,
+    "x": 900,
+    "y": 600,
+    "prepare": "warp 900 600\ndown middle\n"
+  },
+  {
+    "gesture": "pan",
+    "step": 1,
+    "x": 897,
+    "y": 598,
+    "prepare": "warp 900 600\ndown middle\n"
+  },
+  {
+    "gesture": "pan",
+    "step": 60,
+    "x": 720,
+    "y": 461,
+    "prepare": "warp 900 600\ndown middle\n"
+  },
+  {
+    "gesture": "pan",
+    "step": 140,
+    "x": 880,
+    "y": 585,
+    "prepare": "warp 900 600\ndown middle\n"
+  },
+  {
+    "gesture": "pan",
+    "step": 210,
+    "x": 710,
+    "y": 454,
+    "prepare": "warp 900 600\ndown middle\n"
+  },
+  {
+    "gesture": "pan",
+    "step": 419,
+    "x": 837,
+    "y": 552,
+    "prepare": "warp 900 600\ndown middle\n"
+  }
+]

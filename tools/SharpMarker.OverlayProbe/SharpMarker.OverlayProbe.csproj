@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><IsAotCompatible>false</IsAotCompatible></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SharpMarker.Platform.Wayland/SharpMarker.Platform.Wayland.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
+    <PackageReference Include="SkiaSharp" />
+  </ItemGroup>
+</Project>

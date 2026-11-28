@@ -1,0 +1,124 @@
+toggle_toolbar	F9
+cycle_toolbar_display	Shift+F9
+focus_toolbar	F8
+toolbar_layout_simple	
+toolbar_layout_regular	
+toolbar_layout_advanced	
+reset_toolbar_position	
+save_session	
+set_drawing_color	
+set_drawing_thickness	
+set_drawing_fill	
+set_drawing_opacity	
+set_drawing_font_size	
+review_canvas_png	Ctrl+Alt+V
+review_annotated_screen_png	Ctrl+Alt+Shift+V
+open_command_palette	Ctrl+K
+enter_pen_mode	
+enter_line_mode	
+enter_rectangle_mode	
+enter_ellipse_mode	
+enter_arrow_mode	
+previous_scene	PageUp
+next_scene	PageDown
+new_scene	Ctrl+Alt+N
+duplicate_scene	Ctrl+Shift+D
+rename_scene	F2
+move_scene_earlier	Ctrl+Shift+PageUp
+move_scene_later	Ctrl+Shift+PageDown
+delete_scene	Ctrl+Shift+Delete
+restore_deleted_scene	Ctrl+Shift+R
+toggle_scene_list	F3
+exit	Escape / Ctrl+Q
+toggle_help	F10 / F1
+toggle_status_bar	F12 / F4
+toggle_laser_pointer	L
+toggle_spotlight	F
+toggle_click_highlights	H
+open_configurator	F11
+toggle_whiteboard	Ctrl+W
+toggle_blackboard	Ctrl+B
+return_to_transparent	Ctrl+Shift+T
+clear_canvas	E
+undo	Ctrl+Z
+redo	Ctrl+Shift+Z / Ctrl+Y
+enter_select_mode	V
+select_all_objects	Ctrl+A
+select_next_object	Tab
+select_previous_object	Shift+Tab
+delete_selected	Delete
+duplicate_selected	Ctrl+D
+open_selection_properties	Menu / Shift+F10
+nudge_selection_up	ArrowUp / Shift+ArrowUp
+nudge_selection_down	ArrowDown / Shift+ArrowDown
+nudge_selection_left	ArrowLeft / Shift+ArrowLeft
+nudge_selection_right	ArrowRight / Shift+ArrowRight
+bring_selection_forward	
+send_selection_backward	
+bring_selection_to_front	
+send_selection_to_back	
+group_selection	
+ungroup_selection	
+lock_selection	
+unlock_selection	
+increase_thickness	+ / =
+decrease_thickness	- / _
+increase_font_size	Ctrl+Shift++ / Ctrl+Shift+=
+decrease_font_size	Ctrl+Shift+- / Ctrl+Shift+_
+enter_text_mode	T
+enter_callout_mode	C
+enter_highlighter_mode	I
+enter_object_eraser_mode	Shift+E
+repeat_last_object_action	Ctrl+R
+set_selection_stroke_color	
+set_selection_thickness	
+set_selection_fill	
+set_selection_opacity	
+edit_selection_text	
+set_selection_font_size	
+set_selection_callout_radius	
+set_selection_arrow_head_length	
+set_selection_arrow_head_angle	
+set_selection_text	
+apply_style_preset	Ctrl+Alt+A
+choose_style_preset	Ctrl+Alt+P
+save_style_preset	Ctrl+Alt+S
+choose_palette	Ctrl+Alt+C
+save_palette	Ctrl+Alt+Shift+S
+set_color_red	R
+set_color_green	G
+set_color_blue	B
+set_color_yellow	Y
+set_color_orange	O
+set_color_purple	P
+set_color_white	W
+set_color_black	K
+save_annotated_screen_png	Ctrl+Alt+D
+copy_annotated_screen_png	Ctrl+Alt+Shift+D
+save_canvas_png	Ctrl+Alt+E
+copy_canvas_png	Ctrl+Alt+Shift+E
+capture_full_screen	Ctrl+Shift+P
+capture_active_window	Ctrl+Shift+O
+capture_selection	Ctrl+Shift+I
+capture_clipboard_full	Ctrl+C
+capture_file_full	Ctrl+S
+capture_clipboard_selection	Ctrl+Shift+C
+capture_file_selection	Ctrl+Shift+S
+capture_clipboard_region	Ctrl+6
+capture_file_region	Ctrl+Shift+6
+zoom_in	Ctrl+Alt++ / Ctrl+Alt+=
+zoom_out	Ctrl+Alt+- / Ctrl+Alt+_
+reset_zoom	Ctrl+Alt+0
+toggle_zoom_lock	Ctrl+Alt+L
+refresh_zoom_capture	Ctrl+Alt+R
+draw_freehand	
+draw_line	
+draw_rectangle	
+draw_ellipse	
+draw_arrow	
+adjust_thickness_scroll	
+adjust_font_size_scroll	
+adjust_zoom_scroll	
+import_image_scene	Ctrl+O
+paste_image_scene	Ctrl+V
+retry_scene_image	

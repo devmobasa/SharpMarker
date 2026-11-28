@@ -1,0 +1,26 @@
+Steps[0]	Draw, then undo	绘制后撤销
+Steps[0].Tasks[0] Draw -	Draw something	画点什么
+Steps[0].Tasks[1] Undo undo	Undo it	撤销绘图
+Steps[1]	Colour and size	颜色和大小
+Steps[1].Tasks[0] Color -	Change the colour	更改颜色
+Steps[1].Tasks[1] Size -	Change the size	更改大小
+Steps[2]	Menus where you point	指针处的菜单
+Steps[2].Tasks[0] Menu -	Open a menu	打开菜单
+Steps[3]	Find anything	查找命令
+Steps[3].Tasks[0] Palette open_command_palette	Open the command palette	打开命令面板
+Steps[3].Tasks[1] Help toggle_help	Open help	打开帮助
+Steps[4]	Hide and come back	隐藏后返回
+Steps[4].Tasks[0] Hide exit	Hide the overlay	隐藏叠层
+Bodies[0]	Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.	随处拖动，用画笔绘制。其他工具在工具栏中。撤销可回退上一步。
+Bodies[2]	Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.	右键打开菜单。在对象上右键可显示对象操作。中键打开工具和颜色的径向菜单。
+Bodies[3]	The command palette finds any command by name, and help lists every key.	命令面板按名称查找命令，帮助列出所有按键。
+Bodies[4]	Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette.	按 Escape 隐藏叠层，绘图保留至下次。可随时从命令面板重播导览。
+TouchTapUndo	Tap with two fingers to undo.	双指轻点可撤销。
+DiscoveryMessages.Help	Find all shortcuts with {0}.	使用 {0} 查看全部快捷键。
+DiscoveryMessages.CommandPalette	Search commands with {0}.	使用 {0} 搜索命令。
+DiscoveryMessages.QuickAccess	Try quick-access menus: {0}.	试试快捷菜单：{0}。
+DiscoveryMessages.StatusBar	Click Board or Page in the status bar to switch boards and pages.	点击状态栏的画板或页面部分，切换画板和页面。
+DiscoveryMessages.CanvasPopover	Open Canvas from More (…) for boards, pages, zoom and advanced controls.	从更多 (…) 打开画布，查看画板、页面、缩放和高级控件。
+DiscoveryMessages.ZoomChip	Use the zoom controls, or {0}.	使用缩放控件，或 {0}。
+DiscoveryMessages.ToolbarHidden	{0} shows the hidden toolbar.	使用 {0} 显示已隐藏的工具栏。
+DiscoveryMessages.TouchGestures	Pinch with two fingers to zoom.	双指捏合可缩放。

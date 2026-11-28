@@ -1,0 +1,14 @@
+# Preserve this pinned upstream protocol byte-for-byte, including its whitespace.
+tools/protocols/input-method-unstable-v2.xml -whitespace
+# Third-party license copies retain upstream line endings and whitespace verbatim.
+licenses/*.txt -text -whitespace
+# Tab-separated fixture: an empty last column leaves a trailing tab.
+tests/SharpMarker.Interaction.Tests/Fixtures/legacy-actions.tsv -whitespace
+# Golden rows keep an empty last column after " | ", which leaves trailing whitespace.
+tests/SharpMarker.Interaction.Tests/Runtime/Host/OverlayEnglish*.verified.txt -whitespace
+# Markdown goldens preserve hard-break spaces and indented blank continuation lines as format data.
+tests/SharpMarker.Domain.Tests/Kinds/PageMarkdownTests.*.verified.txt whitespace=-blank-at-eol
+# Every branch adds its row and each row stands alone, so concurrent additions keep both sides. A row kept wrongly in the
+# allow-list is caught by the inventory's stale-row check, and a wrong baseline row fails its architecture test.
+tools/SharpMarker.Tooling/I18n/non-ui.allowlist.tsv merge=union
+tests/SharpMarker.Architecture.Tests/Baselines/state-machines.tsv merge=union

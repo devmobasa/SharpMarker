@@ -1,0 +1,2933 @@
+All binding rows and toolbar | Content | App
+All binding rows and toolbar | Content | Boards
+All binding rows and toolbar | Content | Edit
+All binding rows and toolbar | Content | Input
+All binding rows and toolbar | Content | Pages
+All binding rows and toolbar | Content | Present
+All binding rows and toolbar | Content | Reset shown (0)
+All binding rows and toolbar | Content | Session
+All binding rows and toolbar | Content | Share
+All binding rows and toolbar | Content | Style
+All binding rows and toolbar | Content | Toolbar
+All binding rows and toolbar | Content | Tools
+All binding rows and toolbar | Content | Zoom
+All binding rows and toolbar | Content | …
+All binding rows and toolbar | Name | All, 333
+All binding rows and toolbar | Name | Conflicts, 0
+All binding rows and toolbar | Name | Find by shortcut
+All binding rows and toolbar | Name | Go to App
+All binding rows and toolbar | Name | Go to Boards
+All binding rows and toolbar | Name | Go to Edit
+All binding rows and toolbar | Name | Go to Input
+All binding rows and toolbar | Name | Go to Pages
+All binding rows and toolbar | Name | Go to Present
+All binding rows and toolbar | Name | Go to Session
+All binding rows and toolbar | Name | Go to Share
+All binding rows and toolbar | Name | Go to Style
+All binding rows and toolbar | Name | Go to Toolbar
+All binding rows and toolbar | Name | Go to Tools
+All binding rows and toolbar | Name | Go to Zoom
+All binding rows and toolbar | Name | Modified, 0
+All binding rows and toolbar | Name | More keybinding actions
+All binding rows and toolbar | Name | Search keybindings
+All binding rows and toolbar | Name | Unbound, 186
+All binding rows and toolbar | Placeholder | Search by name, category or key
+All binding rows and toolbar | Text | 0
+All binding rows and toolbar | Text | 186
+All binding rows and toolbar | Text | 333
+All binding rows and toolbar | Text | All
+All binding rows and toolbar | Text | App
+All binding rows and toolbar | Text | Boards
+All binding rows and toolbar | Text | Conflicts
+All binding rows and toolbar | Text | Edit
+All binding rows and toolbar | Text | Input
+All binding rows and toolbar | Text | Modified
+All binding rows and toolbar | Text | Pages
+All binding rows and toolbar | Text | Present
+All binding rows and toolbar | Text | Reset shown (0)
+All binding rows and toolbar | Text | Search by name, category or key
+All binding rows and toolbar | Text | Session
+All binding rows and toolbar | Text | Share
+All binding rows and toolbar | Text | Style
+All binding rows and toolbar | Text | Toolbar
+All binding rows and toolbar | Text | Tools
+All binding rows and toolbar | Text | Unbound
+All binding rows and toolbar | Text | Zoom
+All binding rows and toolbar | Text | …
+All binding rows and toolbar | Tooltip | Find by shortcut
+All binding rows and toolbar | Tooltip | More keybinding actions
+All binding rows and toolbar | Content | Suggest keys for shape tools
+All binding rows and toolbar | Text | Suggest keys for shape tools
+All binding rows and toolbar | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+All binding rows and toolbar | Content | Edit in Drawing
+All binding rows and toolbar | Name | Add a shortcut for Pen tool
+All binding rows and toolbar | Name | Edit Pen tool shortcuts as text
+All binding rows and toolbar | Name | Edit in Drawing · Pen tool
+All binding rows and toolbar | Name | F, shortcut for Pen tool
+All binding rows and toolbar | Name | Remove F
+All binding rows and toolbar | Name | Reset Pen tool to its default shortcut
+All binding rows and toolbar | Text | Edit in Drawing
+All binding rows and toolbar | Text | F
+All binding rows and toolbar | Text | Left + drag
+All binding rows and toolbar | Text | Pen tool
+All binding rows and toolbar | Tooltip | Add a shortcut for Pen tool
+All binding rows and toolbar | Tooltip | Click to record a different shortcut. Delete removes it.
+All binding rows and toolbar | Tooltip | Command ID: tool.pen
+All binding rows and toolbar | Tooltip | Edit as text
+All binding rows and toolbar | Tooltip | Remove F
+All binding rows and toolbar | Tooltip | Reset to default: F
+All binding rows and toolbar | Content | Edit in Drawing
+All binding rows and toolbar | Name | Add a shortcut for Shape Pen tool
+All binding rows and toolbar | Name | Edit Shape Pen tool shortcuts as text
+All binding rows and toolbar | Name | Edit in Drawing · Shape Pen tool
+All binding rows and toolbar | Name | Remove S
+All binding rows and toolbar | Name | Reset Shape Pen tool to its default shortcut
+All binding rows and toolbar | Name | S, shortcut for Shape Pen tool
+All binding rows and toolbar | Text | Edit in Drawing
+All binding rows and toolbar | Text | S
+All binding rows and toolbar | Text | Shape Pen tool
+All binding rows and toolbar | Tooltip | Add a shortcut for Shape Pen tool
+All binding rows and toolbar | Tooltip | Click to record a different shortcut. Delete removes it.
+All binding rows and toolbar | Tooltip | Command ID: tool.shape-pen
+All binding rows and toolbar | Tooltip | Edit as text
+All binding rows and toolbar | Tooltip | Remove S
+All binding rows and toolbar | Tooltip | Reset to default: S
+Suggested shape keys preview | Content | App
+Suggested shape keys preview | Content | Boards
+Suggested shape keys preview | Content | Edit
+Suggested shape keys preview | Content | Input
+Suggested shape keys preview | Content | Pages
+Suggested shape keys preview | Content | Present
+Suggested shape keys preview | Content | Reset shown (0)
+Suggested shape keys preview | Content | Session
+Suggested shape keys preview | Content | Share
+Suggested shape keys preview | Content | Style
+Suggested shape keys preview | Content | Toolbar
+Suggested shape keys preview | Content | Tools
+Suggested shape keys preview | Content | Zoom
+Suggested shape keys preview | Content | …
+Suggested shape keys preview | Name | All, 333
+Suggested shape keys preview | Name | Conflicts, 0
+Suggested shape keys preview | Name | Find by shortcut
+Suggested shape keys preview | Name | Go to App
+Suggested shape keys preview | Name | Go to Boards
+Suggested shape keys preview | Name | Go to Edit
+Suggested shape keys preview | Name | Go to Input
+Suggested shape keys preview | Name | Go to Pages
+Suggested shape keys preview | Name | Go to Present
+Suggested shape keys preview | Name | Go to Session
+Suggested shape keys preview | Name | Go to Share
+Suggested shape keys preview | Name | Go to Style
+Suggested shape keys preview | Name | Go to Toolbar
+Suggested shape keys preview | Name | Go to Tools
+Suggested shape keys preview | Name | Go to Zoom
+Suggested shape keys preview | Name | Modified, 0
+Suggested shape keys preview | Name | More keybinding actions
+Suggested shape keys preview | Name | Search keybindings
+Suggested shape keys preview | Name | Unbound, 186
+Suggested shape keys preview | Placeholder | Search by name, category or key
+Suggested shape keys preview | Text | 0
+Suggested shape keys preview | Text | 186
+Suggested shape keys preview | Text | 333
+Suggested shape keys preview | Text | All
+Suggested shape keys preview | Text | App
+Suggested shape keys preview | Text | Boards
+Suggested shape keys preview | Text | Conflicts
+Suggested shape keys preview | Text | Edit
+Suggested shape keys preview | Text | Input
+Suggested shape keys preview | Text | Modified
+Suggested shape keys preview | Text | Pages
+Suggested shape keys preview | Text | Present
+Suggested shape keys preview | Text | Reset shown (0)
+Suggested shape keys preview | Text | Search by name, category or key
+Suggested shape keys preview | Text | Session
+Suggested shape keys preview | Text | Share
+Suggested shape keys preview | Text | Style
+Suggested shape keys preview | Text | Toolbar
+Suggested shape keys preview | Text | Tools
+Suggested shape keys preview | Text | Unbound
+Suggested shape keys preview | Text | Zoom
+Suggested shape keys preview | Text | …
+Suggested shape keys preview | Tooltip | Find by shortcut
+Suggested shape keys preview | Tooltip | More keybinding actions
+Suggested shape keys preview | Content | Suggest keys for shape tools
+Suggested shape keys preview | Text | Suggest keys for shape tools
+Suggested shape keys preview | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Suggested shape keys preview | Content | Edit in Drawing
+Suggested shape keys preview | Name | Add a shortcut for Pen tool
+Suggested shape keys preview | Name | Edit Pen tool shortcuts as text
+Suggested shape keys preview | Name | Edit in Drawing · Pen tool
+Suggested shape keys preview | Name | F, shortcut for Pen tool
+Suggested shape keys preview | Name | Remove F
+Suggested shape keys preview | Name | Reset Pen tool to its default shortcut
+Suggested shape keys preview | Text | Edit in Drawing
+Suggested shape keys preview | Text | F
+Suggested shape keys preview | Text | Left + drag
+Suggested shape keys preview | Text | Pen tool
+Suggested shape keys preview | Tooltip | Add a shortcut for Pen tool
+Suggested shape keys preview | Tooltip | Click to record a different shortcut. Delete removes it.
+Suggested shape keys preview | Tooltip | Command ID: tool.pen
+Suggested shape keys preview | Tooltip | Edit as text
+Suggested shape keys preview | Tooltip | Remove F
+Suggested shape keys preview | Tooltip | Reset to default: F
+Suggested shape keys preview | Content | Edit in Drawing
+Suggested shape keys preview | Name | Add a shortcut for Shape Pen tool
+Suggested shape keys preview | Name | Edit Shape Pen tool shortcuts as text
+Suggested shape keys preview | Name | Edit in Drawing · Shape Pen tool
+Suggested shape keys preview | Name | Remove S
+Suggested shape keys preview | Name | Reset Shape Pen tool to its default shortcut
+Suggested shape keys preview | Name | S, shortcut for Shape Pen tool
+Suggested shape keys preview | Text | Edit in Drawing
+Suggested shape keys preview | Text | S
+Suggested shape keys preview | Text | Shape Pen tool
+Suggested shape keys preview | Tooltip | Add a shortcut for Shape Pen tool
+Suggested shape keys preview | Tooltip | Click to record a different shortcut. Delete removes it.
+Suggested shape keys preview | Tooltip | Command ID: tool.shape-pen
+Suggested shape keys preview | Tooltip | Edit as text
+Suggested shape keys preview | Tooltip | Remove S
+Suggested shape keys preview | Tooltip | Reset to default: S
+Suggested shape keys preview | Content | Apply suggested keys
+Suggested shape keys preview | Content | Cancel
+Suggested shape keys preview | Text | Apply suggested keys
+Suggested shape keys preview | Text | Arrow tool: assign A
+Suggested shape keys preview | Text | Cancel
+Suggested shape keys preview | Text | Ellipse tool: skip O (used by Colour: Orange)
+Suggested shape keys preview | Text | Line tool: skip L (used by Laser pointer)
+Suggested shape keys preview | Text | Polygon: skip P (used by Colour: Pink)
+Suggested shape keys preview | Text | Rectangle tool: skip R (used by Colour: Red)
+Recorder | Content | App
+Recorder | Content | Boards
+Recorder | Content | Edit
+Recorder | Content | Input
+Recorder | Content | Pages
+Recorder | Content | Present
+Recorder | Content | Reset shown (0)
+Recorder | Content | Session
+Recorder | Content | Share
+Recorder | Content | Style
+Recorder | Content | Toolbar
+Recorder | Content | Tools
+Recorder | Content | Zoom
+Recorder | Content | …
+Recorder | Name | All, 333
+Recorder | Name | Conflicts, 0
+Recorder | Name | Find by shortcut
+Recorder | Name | Go to App
+Recorder | Name | Go to Boards
+Recorder | Name | Go to Edit
+Recorder | Name | Go to Input
+Recorder | Name | Go to Pages
+Recorder | Name | Go to Present
+Recorder | Name | Go to Session
+Recorder | Name | Go to Share
+Recorder | Name | Go to Style
+Recorder | Name | Go to Toolbar
+Recorder | Name | Go to Tools
+Recorder | Name | Go to Zoom
+Recorder | Name | Modified, 0
+Recorder | Name | More keybinding actions
+Recorder | Name | Search keybindings
+Recorder | Name | Unbound, 186
+Recorder | Placeholder | Search by name, category or key
+Recorder | Text | 0
+Recorder | Text | 186
+Recorder | Text | 333
+Recorder | Text | All
+Recorder | Text | App
+Recorder | Text | Boards
+Recorder | Text | Conflicts
+Recorder | Text | Edit
+Recorder | Text | Input
+Recorder | Text | Modified
+Recorder | Text | Pages
+Recorder | Text | Present
+Recorder | Text | Reset shown (0)
+Recorder | Text | Search by name, category or key
+Recorder | Text | Session
+Recorder | Text | Share
+Recorder | Text | Style
+Recorder | Text | Toolbar
+Recorder | Text | Tools
+Recorder | Text | Unbound
+Recorder | Text | Zoom
+Recorder | Text | …
+Recorder | Tooltip | Find by shortcut
+Recorder | Tooltip | More keybinding actions
+Recorder | Content | Suggest keys for shape tools
+Recorder | Text | Suggest keys for shape tools
+Recorder | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Recorder | Content | Edit in Drawing
+Recorder | Name | Edit Pen tool shortcuts as text
+Recorder | Name | Edit in Drawing · Pen tool
+Recorder | Name | Recording a shortcut for Pen tool. Press the keys, or Esc to cancel.
+Recorder | Name | Reset Pen tool to its default shortcut
+Recorder | Text | Edit in Drawing
+Recorder | Text | Left + drag
+Recorder | Text | Pen tool
+Recorder | Text | Press keys… Esc cancels
+Recorder | Text | …
+Recorder | Tooltip | Command ID: tool.pen
+Recorder | Tooltip | Edit as text
+Recorder | Tooltip | Reset to default: F
+Recorder | Content | Edit in Drawing
+Recorder | Name | Add a shortcut for Shape Pen tool
+Recorder | Name | Edit Shape Pen tool shortcuts as text
+Recorder | Name | Edit in Drawing · Shape Pen tool
+Recorder | Name | Remove S
+Recorder | Name | Reset Shape Pen tool to its default shortcut
+Recorder | Name | S, shortcut for Shape Pen tool
+Recorder | Text | Edit in Drawing
+Recorder | Text | S
+Recorder | Text | Shape Pen tool
+Recorder | Tooltip | Add a shortcut for Shape Pen tool
+Recorder | Tooltip | Click to record a different shortcut. Delete removes it.
+Recorder | Tooltip | Command ID: tool.shape-pen
+Recorder | Tooltip | Edit as text
+Recorder | Tooltip | Remove S
+Recorder | Tooltip | Reset to default: S
+Recorder shifted symbol refusal | Content | App
+Recorder shifted symbol refusal | Content | Boards
+Recorder shifted symbol refusal | Content | Edit
+Recorder shifted symbol refusal | Content | Input
+Recorder shifted symbol refusal | Content | Pages
+Recorder shifted symbol refusal | Content | Present
+Recorder shifted symbol refusal | Content | Reset shown (0)
+Recorder shifted symbol refusal | Content | Session
+Recorder shifted symbol refusal | Content | Share
+Recorder shifted symbol refusal | Content | Style
+Recorder shifted symbol refusal | Content | Toolbar
+Recorder shifted symbol refusal | Content | Tools
+Recorder shifted symbol refusal | Content | Zoom
+Recorder shifted symbol refusal | Content | …
+Recorder shifted symbol refusal | Name | All, 333
+Recorder shifted symbol refusal | Name | Conflicts, 0
+Recorder shifted symbol refusal | Name | Find by shortcut
+Recorder shifted symbol refusal | Name | Go to App
+Recorder shifted symbol refusal | Name | Go to Boards
+Recorder shifted symbol refusal | Name | Go to Edit
+Recorder shifted symbol refusal | Name | Go to Input
+Recorder shifted symbol refusal | Name | Go to Pages
+Recorder shifted symbol refusal | Name | Go to Present
+Recorder shifted symbol refusal | Name | Go to Session
+Recorder shifted symbol refusal | Name | Go to Share
+Recorder shifted symbol refusal | Name | Go to Style
+Recorder shifted symbol refusal | Name | Go to Toolbar
+Recorder shifted symbol refusal | Name | Go to Tools
+Recorder shifted symbol refusal | Name | Go to Zoom
+Recorder shifted symbol refusal | Name | Modified, 0
+Recorder shifted symbol refusal | Name | More keybinding actions
+Recorder shifted symbol refusal | Name | Search keybindings
+Recorder shifted symbol refusal | Name | Unbound, 186
+Recorder shifted symbol refusal | Placeholder | Search by name, category or key
+Recorder shifted symbol refusal | Text | 0
+Recorder shifted symbol refusal | Text | 186
+Recorder shifted symbol refusal | Text | 333
+Recorder shifted symbol refusal | Text | All
+Recorder shifted symbol refusal | Text | App
+Recorder shifted symbol refusal | Text | Boards
+Recorder shifted symbol refusal | Text | Conflicts
+Recorder shifted symbol refusal | Text | Edit
+Recorder shifted symbol refusal | Text | Input
+Recorder shifted symbol refusal | Text | Modified
+Recorder shifted symbol refusal | Text | Pages
+Recorder shifted symbol refusal | Text | Present
+Recorder shifted symbol refusal | Text | Reset shown (0)
+Recorder shifted symbol refusal | Text | Search by name, category or key
+Recorder shifted symbol refusal | Text | Session
+Recorder shifted symbol refusal | Text | Share
+Recorder shifted symbol refusal | Text | Style
+Recorder shifted symbol refusal | Text | Toolbar
+Recorder shifted symbol refusal | Text | Tools
+Recorder shifted symbol refusal | Text | Unbound
+Recorder shifted symbol refusal | Text | Zoom
+Recorder shifted symbol refusal | Text | …
+Recorder shifted symbol refusal | Tooltip | Find by shortcut
+Recorder shifted symbol refusal | Tooltip | More keybinding actions
+Recorder shifted symbol refusal | Content | Suggest keys for shape tools
+Recorder shifted symbol refusal | Text | Suggest keys for shape tools
+Recorder shifted symbol refusal | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Recorder shifted symbol refusal | Content | Edit in Drawing
+Recorder shifted symbol refusal | Name | Edit Pen tool shortcuts as text
+Recorder shifted symbol refusal | Name | Edit in Drawing · Pen tool
+Recorder shifted symbol refusal | Name | Recording a shortcut for Pen tool. Press the keys, or Esc to cancel.
+Recorder shifted symbol refusal | Name | Reset Pen tool to its default shortcut
+Recorder shifted symbol refusal | Text | Edit in Drawing
+Recorder shifted symbol refusal | Text | Left + drag
+Recorder shifted symbol refusal | Text | Pen tool
+Recorder shifted symbol refusal | Text | Shift turns ; into another character, so the shortcut would never trigger. Try another key, or press Esc to cancel.
+Recorder shifted symbol refusal | Text | …
+Recorder shifted symbol refusal | Tooltip | Command ID: tool.pen
+Recorder shifted symbol refusal | Tooltip | Edit as text
+Recorder shifted symbol refusal | Tooltip | Reset to default: F
+Recorder shifted symbol refusal | Content | Edit in Drawing
+Recorder shifted symbol refusal | Name | Add a shortcut for Shape Pen tool
+Recorder shifted symbol refusal | Name | Edit Shape Pen tool shortcuts as text
+Recorder shifted symbol refusal | Name | Edit in Drawing · Shape Pen tool
+Recorder shifted symbol refusal | Name | Remove S
+Recorder shifted symbol refusal | Name | Reset Shape Pen tool to its default shortcut
+Recorder shifted symbol refusal | Name | S, shortcut for Shape Pen tool
+Recorder shifted symbol refusal | Text | Edit in Drawing
+Recorder shifted symbol refusal | Text | S
+Recorder shifted symbol refusal | Text | Shape Pen tool
+Recorder shifted symbol refusal | Tooltip | Add a shortcut for Shape Pen tool
+Recorder shifted symbol refusal | Tooltip | Click to record a different shortcut. Delete removes it.
+Recorder shifted symbol refusal | Tooltip | Command ID: tool.shape-pen
+Recorder shifted symbol refusal | Tooltip | Edit as text
+Recorder shifted symbol refusal | Tooltip | Remove S
+Recorder shifted symbol refusal | Tooltip | Reset to default: S
+Recorder Super refusal | Content | App
+Recorder Super refusal | Content | Boards
+Recorder Super refusal | Content | Edit
+Recorder Super refusal | Content | Input
+Recorder Super refusal | Content | Pages
+Recorder Super refusal | Content | Present
+Recorder Super refusal | Content | Reset shown (0)
+Recorder Super refusal | Content | Session
+Recorder Super refusal | Content | Share
+Recorder Super refusal | Content | Style
+Recorder Super refusal | Content | Toolbar
+Recorder Super refusal | Content | Tools
+Recorder Super refusal | Content | Zoom
+Recorder Super refusal | Content | …
+Recorder Super refusal | Name | All, 333
+Recorder Super refusal | Name | Conflicts, 0
+Recorder Super refusal | Name | Find by shortcut
+Recorder Super refusal | Name | Go to App
+Recorder Super refusal | Name | Go to Boards
+Recorder Super refusal | Name | Go to Edit
+Recorder Super refusal | Name | Go to Input
+Recorder Super refusal | Name | Go to Pages
+Recorder Super refusal | Name | Go to Present
+Recorder Super refusal | Name | Go to Session
+Recorder Super refusal | Name | Go to Share
+Recorder Super refusal | Name | Go to Style
+Recorder Super refusal | Name | Go to Toolbar
+Recorder Super refusal | Name | Go to Tools
+Recorder Super refusal | Name | Go to Zoom
+Recorder Super refusal | Name | Modified, 0
+Recorder Super refusal | Name | More keybinding actions
+Recorder Super refusal | Name | Search keybindings
+Recorder Super refusal | Name | Unbound, 186
+Recorder Super refusal | Placeholder | Search by name, category or key
+Recorder Super refusal | Text | 0
+Recorder Super refusal | Text | 186
+Recorder Super refusal | Text | 333
+Recorder Super refusal | Text | All
+Recorder Super refusal | Text | App
+Recorder Super refusal | Text | Boards
+Recorder Super refusal | Text | Conflicts
+Recorder Super refusal | Text | Edit
+Recorder Super refusal | Text | Input
+Recorder Super refusal | Text | Modified
+Recorder Super refusal | Text | Pages
+Recorder Super refusal | Text | Present
+Recorder Super refusal | Text | Reset shown (0)
+Recorder Super refusal | Text | Search by name, category or key
+Recorder Super refusal | Text | Session
+Recorder Super refusal | Text | Share
+Recorder Super refusal | Text | Style
+Recorder Super refusal | Text | Toolbar
+Recorder Super refusal | Text | Tools
+Recorder Super refusal | Text | Unbound
+Recorder Super refusal | Text | Zoom
+Recorder Super refusal | Text | …
+Recorder Super refusal | Tooltip | Find by shortcut
+Recorder Super refusal | Tooltip | More keybinding actions
+Recorder Super refusal | Content | Suggest keys for shape tools
+Recorder Super refusal | Text | Suggest keys for shape tools
+Recorder Super refusal | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Recorder Super refusal | Content | Edit in Drawing
+Recorder Super refusal | Name | Edit Pen tool shortcuts as text
+Recorder Super refusal | Name | Edit in Drawing · Pen tool
+Recorder Super refusal | Name | Recording a shortcut for Pen tool. Press the keys, or Esc to cancel.
+Recorder Super refusal | Name | Reset Pen tool to its default shortcut
+Recorder Super refusal | Text | Edit in Drawing
+Recorder Super refusal | Text | Left + drag
+Recorder Super refusal | Text | Pen tool
+Recorder Super refusal | Text | Super cannot be part of a binding. Try another key, or press Esc to cancel.
+Recorder Super refusal | Text | …
+Recorder Super refusal | Tooltip | Command ID: tool.pen
+Recorder Super refusal | Tooltip | Edit as text
+Recorder Super refusal | Tooltip | Reset to default: F
+Recorder Super refusal | Content | Edit in Drawing
+Recorder Super refusal | Name | Add a shortcut for Shape Pen tool
+Recorder Super refusal | Name | Edit Shape Pen tool shortcuts as text
+Recorder Super refusal | Name | Edit in Drawing · Shape Pen tool
+Recorder Super refusal | Name | Remove S
+Recorder Super refusal | Name | Reset Shape Pen tool to its default shortcut
+Recorder Super refusal | Name | S, shortcut for Shape Pen tool
+Recorder Super refusal | Text | Edit in Drawing
+Recorder Super refusal | Text | S
+Recorder Super refusal | Text | Shape Pen tool
+Recorder Super refusal | Tooltip | Add a shortcut for Shape Pen tool
+Recorder Super refusal | Tooltip | Click to record a different shortcut. Delete removes it.
+Recorder Super refusal | Tooltip | Command ID: tool.shape-pen
+Recorder Super refusal | Tooltip | Edit as text
+Recorder Super refusal | Tooltip | Remove S
+Recorder Super refusal | Tooltip | Reset to default: S
+Conflict with swap | Content | App
+Conflict with swap | Content | Boards
+Conflict with swap | Content | Edit
+Conflict with swap | Content | Input
+Conflict with swap | Content | Pages
+Conflict with swap | Content | Present
+Conflict with swap | Content | Reset shown (0)
+Conflict with swap | Content | Session
+Conflict with swap | Content | Share
+Conflict with swap | Content | Style
+Conflict with swap | Content | Toolbar
+Conflict with swap | Content | Tools
+Conflict with swap | Content | Zoom
+Conflict with swap | Content | …
+Conflict with swap | Name | All, 333
+Conflict with swap | Name | Conflicts, 0
+Conflict with swap | Name | Find by shortcut
+Conflict with swap | Name | Go to App
+Conflict with swap | Name | Go to Boards
+Conflict with swap | Name | Go to Edit
+Conflict with swap | Name | Go to Input
+Conflict with swap | Name | Go to Pages
+Conflict with swap | Name | Go to Present
+Conflict with swap | Name | Go to Session
+Conflict with swap | Name | Go to Share
+Conflict with swap | Name | Go to Style
+Conflict with swap | Name | Go to Toolbar
+Conflict with swap | Name | Go to Tools
+Conflict with swap | Name | Go to Zoom
+Conflict with swap | Name | Modified, 0
+Conflict with swap | Name | More keybinding actions
+Conflict with swap | Name | Search keybindings
+Conflict with swap | Name | Unbound, 186
+Conflict with swap | Placeholder | Search by name, category or key
+Conflict with swap | Text | 0
+Conflict with swap | Text | 186
+Conflict with swap | Text | 333
+Conflict with swap | Text | All
+Conflict with swap | Text | App
+Conflict with swap | Text | Boards
+Conflict with swap | Text | Conflicts
+Conflict with swap | Text | Edit
+Conflict with swap | Text | Input
+Conflict with swap | Text | Modified
+Conflict with swap | Text | Pages
+Conflict with swap | Text | Present
+Conflict with swap | Text | Reset shown (0)
+Conflict with swap | Text | Search by name, category or key
+Conflict with swap | Text | Session
+Conflict with swap | Text | Share
+Conflict with swap | Text | Style
+Conflict with swap | Text | Toolbar
+Conflict with swap | Text | Tools
+Conflict with swap | Text | Unbound
+Conflict with swap | Text | Zoom
+Conflict with swap | Text | …
+Conflict with swap | Tooltip | Find by shortcut
+Conflict with swap | Tooltip | More keybinding actions
+Conflict with swap | Content | Suggest keys for shape tools
+Conflict with swap | Text | Suggest keys for shape tools
+Conflict with swap | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Conflict with swap | Content | Cancel
+Conflict with swap | Content | Edit in Drawing
+Conflict with swap | Content | Replace
+Conflict with swap | Content | Show
+Conflict with swap | Content | Swap
+Conflict with swap | Name | Add a shortcut for Pen tool
+Conflict with swap | Name | Edit Pen tool shortcuts as text
+Conflict with swap | Name | Edit in Drawing · Pen tool
+Conflict with swap | Name | F, shortcut for Pen tool
+Conflict with swap | Name | Remove F
+Conflict with swap | Name | Reset Pen tool to its default shortcut
+Conflict with swap | Name | Show Open command palette
+Conflict with swap | Text | Cancel
+Conflict with swap | Text | Ctrl+K is used by Open command palette.
+Conflict with swap | Text | Edit in Drawing
+Conflict with swap | Text | F
+Conflict with swap | Text | Left + drag
+Conflict with swap | Text | Pen tool
+Conflict with swap | Text | Replace
+Conflict with swap | Text | Show
+Conflict with swap | Text | Swap
+Conflict with swap | Tooltip | Add a shortcut for Pen tool
+Conflict with swap | Tooltip | Click to record a different shortcut. Delete removes it.
+Conflict with swap | Tooltip | Command ID: tool.pen
+Conflict with swap | Tooltip | Edit as text
+Conflict with swap | Tooltip | Give Open command palette the shortcut this one had
+Conflict with swap | Tooltip | Leave the shortcuts as they are
+Conflict with swap | Tooltip | Remove F
+Conflict with swap | Tooltip | Replace the other shortcuts
+Conflict with swap | Tooltip | Reset to default: F
+Conflict with swap | Tooltip | Scroll to Open command palette
+Conflict with swap | Content | Edit in Drawing
+Conflict with swap | Name | Add a shortcut for Shape Pen tool
+Conflict with swap | Name | Edit Shape Pen tool shortcuts as text
+Conflict with swap | Name | Edit in Drawing · Shape Pen tool
+Conflict with swap | Name | Remove S
+Conflict with swap | Name | Reset Shape Pen tool to its default shortcut
+Conflict with swap | Name | S, shortcut for Shape Pen tool
+Conflict with swap | Text | Edit in Drawing
+Conflict with swap | Text | S
+Conflict with swap | Text | Shape Pen tool
+Conflict with swap | Tooltip | Add a shortcut for Shape Pen tool
+Conflict with swap | Tooltip | Click to record a different shortcut. Delete removes it.
+Conflict with swap | Tooltip | Command ID: tool.shape-pen
+Conflict with swap | Tooltip | Edit as text
+Conflict with swap | Tooltip | Remove S
+Conflict with swap | Tooltip | Reset to default: S
+Text editor | Content | App
+Text editor | Content | Boards
+Text editor | Content | Edit
+Text editor | Content | Input
+Text editor | Content | Pages
+Text editor | Content | Present
+Text editor | Content | Reset shown (0)
+Text editor | Content | Session
+Text editor | Content | Share
+Text editor | Content | Style
+Text editor | Content | Toolbar
+Text editor | Content | Tools
+Text editor | Content | Zoom
+Text editor | Content | …
+Text editor | Name | All, 333
+Text editor | Name | Conflicts, 0
+Text editor | Name | Find by shortcut
+Text editor | Name | Go to App
+Text editor | Name | Go to Boards
+Text editor | Name | Go to Edit
+Text editor | Name | Go to Input
+Text editor | Name | Go to Pages
+Text editor | Name | Go to Present
+Text editor | Name | Go to Session
+Text editor | Name | Go to Share
+Text editor | Name | Go to Style
+Text editor | Name | Go to Toolbar
+Text editor | Name | Go to Tools
+Text editor | Name | Go to Zoom
+Text editor | Name | Modified, 0
+Text editor | Name | More keybinding actions
+Text editor | Name | Search keybindings
+Text editor | Name | Unbound, 186
+Text editor | Placeholder | Search by name, category or key
+Text editor | Text | 0
+Text editor | Text | 186
+Text editor | Text | 333
+Text editor | Text | All
+Text editor | Text | App
+Text editor | Text | Boards
+Text editor | Text | Conflicts
+Text editor | Text | Edit
+Text editor | Text | Input
+Text editor | Text | Modified
+Text editor | Text | Pages
+Text editor | Text | Present
+Text editor | Text | Reset shown (0)
+Text editor | Text | Search by name, category or key
+Text editor | Text | Session
+Text editor | Text | Share
+Text editor | Text | Style
+Text editor | Text | Toolbar
+Text editor | Text | Tools
+Text editor | Text | Unbound
+Text editor | Text | Zoom
+Text editor | Text | …
+Text editor | Tooltip | Find by shortcut
+Text editor | Tooltip | More keybinding actions
+Text editor | Content | Suggest keys for shape tools
+Text editor | Text | Suggest keys for shape tools
+Text editor | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Text editor | Content | Apply
+Text editor | Content | Cancel
+Text editor | Content | Edit in Drawing
+Text editor | Name | Add a shortcut for Pen tool
+Text editor | Name | Edit Pen tool shortcuts as text
+Text editor | Name | Edit in Drawing · Pen tool
+Text editor | Name | F, shortcut for Pen tool
+Text editor | Name | Remove F
+Text editor | Name | Reset Pen tool to its default shortcut
+Text editor | Name | Shortcuts as text, separated by commas or new lines
+Text editor | Placeholder | Ctrl+K, Alt+Escape
+Text editor | Text | Apply
+Text editor | Text | Cancel
+Text editor | Text | Edit in Drawing
+Text editor | Text | F
+Text editor | Text | Left + drag
+Text editor | Text | Pen tool
+Text editor | Tooltip | Add a shortcut for Pen tool
+Text editor | Tooltip | Click to record a different shortcut. Delete removes it.
+Text editor | Tooltip | Command ID: tool.pen
+Text editor | Tooltip | Edit as text
+Text editor | Tooltip | Remove F
+Text editor | Tooltip | Reset to default: F
+Text editor | Content | Edit in Drawing
+Text editor | Name | Add a shortcut for Shape Pen tool
+Text editor | Name | Edit Shape Pen tool shortcuts as text
+Text editor | Name | Edit in Drawing · Shape Pen tool
+Text editor | Name | Remove S
+Text editor | Name | Reset Shape Pen tool to its default shortcut
+Text editor | Name | S, shortcut for Shape Pen tool
+Text editor | Text | Edit in Drawing
+Text editor | Text | S
+Text editor | Text | Shape Pen tool
+Text editor | Tooltip | Add a shortcut for Shape Pen tool
+Text editor | Tooltip | Click to record a different shortcut. Delete removes it.
+Text editor | Tooltip | Command ID: tool.shape-pen
+Text editor | Tooltip | Edit as text
+Text editor | Tooltip | Remove S
+Text editor | Tooltip | Reset to default: S
+Text error Ctrl+Nonsense | Content | App
+Text error Ctrl+Nonsense | Content | Boards
+Text error Ctrl+Nonsense | Content | Edit
+Text error Ctrl+Nonsense | Content | Input
+Text error Ctrl+Nonsense | Content | Pages
+Text error Ctrl+Nonsense | Content | Present
+Text error Ctrl+Nonsense | Content | Reset shown (0)
+Text error Ctrl+Nonsense | Content | Session
+Text error Ctrl+Nonsense | Content | Share
+Text error Ctrl+Nonsense | Content | Style
+Text error Ctrl+Nonsense | Content | Toolbar
+Text error Ctrl+Nonsense | Content | Tools
+Text error Ctrl+Nonsense | Content | Zoom
+Text error Ctrl+Nonsense | Content | …
+Text error Ctrl+Nonsense | Name | All, 333
+Text error Ctrl+Nonsense | Name | Conflicts, 0
+Text error Ctrl+Nonsense | Name | Find by shortcut
+Text error Ctrl+Nonsense | Name | Go to App
+Text error Ctrl+Nonsense | Name | Go to Boards
+Text error Ctrl+Nonsense | Name | Go to Edit
+Text error Ctrl+Nonsense | Name | Go to Input
+Text error Ctrl+Nonsense | Name | Go to Pages
+Text error Ctrl+Nonsense | Name | Go to Present
+Text error Ctrl+Nonsense | Name | Go to Session
+Text error Ctrl+Nonsense | Name | Go to Share
+Text error Ctrl+Nonsense | Name | Go to Style
+Text error Ctrl+Nonsense | Name | Go to Toolbar
+Text error Ctrl+Nonsense | Name | Go to Tools
+Text error Ctrl+Nonsense | Name | Go to Zoom
+Text error Ctrl+Nonsense | Name | Modified, 0
+Text error Ctrl+Nonsense | Name | More keybinding actions
+Text error Ctrl+Nonsense | Name | Search keybindings
+Text error Ctrl+Nonsense | Name | Unbound, 186
+Text error Ctrl+Nonsense | Placeholder | Search by name, category or key
+Text error Ctrl+Nonsense | Text | 0
+Text error Ctrl+Nonsense | Text | 186
+Text error Ctrl+Nonsense | Text | 333
+Text error Ctrl+Nonsense | Text | All
+Text error Ctrl+Nonsense | Text | App
+Text error Ctrl+Nonsense | Text | Boards
+Text error Ctrl+Nonsense | Text | Conflicts
+Text error Ctrl+Nonsense | Text | Edit
+Text error Ctrl+Nonsense | Text | Input
+Text error Ctrl+Nonsense | Text | Modified
+Text error Ctrl+Nonsense | Text | Pages
+Text error Ctrl+Nonsense | Text | Present
+Text error Ctrl+Nonsense | Text | Reset shown (0)
+Text error Ctrl+Nonsense | Text | Search by name, category or key
+Text error Ctrl+Nonsense | Text | Session
+Text error Ctrl+Nonsense | Text | Share
+Text error Ctrl+Nonsense | Text | Style
+Text error Ctrl+Nonsense | Text | Toolbar
+Text error Ctrl+Nonsense | Text | Tools
+Text error Ctrl+Nonsense | Text | Unbound
+Text error Ctrl+Nonsense | Text | Zoom
+Text error Ctrl+Nonsense | Text | …
+Text error Ctrl+Nonsense | Tooltip | Find by shortcut
+Text error Ctrl+Nonsense | Tooltip | More keybinding actions
+Text error Ctrl+Nonsense | Content | Suggest keys for shape tools
+Text error Ctrl+Nonsense | Text | Suggest keys for shape tools
+Text error Ctrl+Nonsense | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Text error Ctrl+Nonsense | Content | Apply
+Text error Ctrl+Nonsense | Content | Cancel
+Text error Ctrl+Nonsense | Content | Edit in Drawing
+Text error Ctrl+Nonsense | Name | Add a shortcut for Pen tool
+Text error Ctrl+Nonsense | Name | Edit Pen tool shortcuts as text
+Text error Ctrl+Nonsense | Name | Edit in Drawing · Pen tool
+Text error Ctrl+Nonsense | Name | F, shortcut for Pen tool
+Text error Ctrl+Nonsense | Name | Remove F
+Text error Ctrl+Nonsense | Name | Reset Pen tool to its default shortcut
+Text error Ctrl+Nonsense | Name | Shortcuts as text, separated by commas or new lines
+Text error Ctrl+Nonsense | Placeholder | Ctrl+K, Alt+Escape
+Text error Ctrl+Nonsense | Text | Apply
+Text error Ctrl+Nonsense | Text | Cancel
+Text error Ctrl+Nonsense | Text | Ctrl+Nonsense: Unsupported key 'Nonsense'.
+Text error Ctrl+Nonsense | Text | Edit in Drawing
+Text error Ctrl+Nonsense | Text | F
+Text error Ctrl+Nonsense | Text | Left + drag
+Text error Ctrl+Nonsense | Text | Pen tool
+Text error Ctrl+Nonsense | Tooltip | Add a shortcut for Pen tool
+Text error Ctrl+Nonsense | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error Ctrl+Nonsense | Tooltip | Command ID: tool.pen
+Text error Ctrl+Nonsense | Tooltip | Edit as text
+Text error Ctrl+Nonsense | Tooltip | Remove F
+Text error Ctrl+Nonsense | Tooltip | Reset to default: F
+Text error Ctrl+Nonsense | Content | Edit in Drawing
+Text error Ctrl+Nonsense | Name | Add a shortcut for Shape Pen tool
+Text error Ctrl+Nonsense | Name | Edit Shape Pen tool shortcuts as text
+Text error Ctrl+Nonsense | Name | Edit in Drawing · Shape Pen tool
+Text error Ctrl+Nonsense | Name | Remove S
+Text error Ctrl+Nonsense | Name | Reset Shape Pen tool to its default shortcut
+Text error Ctrl+Nonsense | Name | S, shortcut for Shape Pen tool
+Text error Ctrl+Nonsense | Text | Edit in Drawing
+Text error Ctrl+Nonsense | Text | S
+Text error Ctrl+Nonsense | Text | Shape Pen tool
+Text error Ctrl+Nonsense | Tooltip | Add a shortcut for Shape Pen tool
+Text error Ctrl+Nonsense | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error Ctrl+Nonsense | Tooltip | Command ID: tool.shape-pen
+Text error Ctrl+Nonsense | Tooltip | Edit as text
+Text error Ctrl+Nonsense | Tooltip | Remove S
+Text error Ctrl+Nonsense | Tooltip | Reset to default: S
+Text error Ctrl+A+B | Content | App
+Text error Ctrl+A+B | Content | Boards
+Text error Ctrl+A+B | Content | Edit
+Text error Ctrl+A+B | Content | Input
+Text error Ctrl+A+B | Content | Pages
+Text error Ctrl+A+B | Content | Present
+Text error Ctrl+A+B | Content | Reset shown (0)
+Text error Ctrl+A+B | Content | Session
+Text error Ctrl+A+B | Content | Share
+Text error Ctrl+A+B | Content | Style
+Text error Ctrl+A+B | Content | Toolbar
+Text error Ctrl+A+B | Content | Tools
+Text error Ctrl+A+B | Content | Zoom
+Text error Ctrl+A+B | Content | …
+Text error Ctrl+A+B | Name | All, 333
+Text error Ctrl+A+B | Name | Conflicts, 0
+Text error Ctrl+A+B | Name | Find by shortcut
+Text error Ctrl+A+B | Name | Go to App
+Text error Ctrl+A+B | Name | Go to Boards
+Text error Ctrl+A+B | Name | Go to Edit
+Text error Ctrl+A+B | Name | Go to Input
+Text error Ctrl+A+B | Name | Go to Pages
+Text error Ctrl+A+B | Name | Go to Present
+Text error Ctrl+A+B | Name | Go to Session
+Text error Ctrl+A+B | Name | Go to Share
+Text error Ctrl+A+B | Name | Go to Style
+Text error Ctrl+A+B | Name | Go to Toolbar
+Text error Ctrl+A+B | Name | Go to Tools
+Text error Ctrl+A+B | Name | Go to Zoom
+Text error Ctrl+A+B | Name | Modified, 0
+Text error Ctrl+A+B | Name | More keybinding actions
+Text error Ctrl+A+B | Name | Search keybindings
+Text error Ctrl+A+B | Name | Unbound, 186
+Text error Ctrl+A+B | Placeholder | Search by name, category or key
+Text error Ctrl+A+B | Text | 0
+Text error Ctrl+A+B | Text | 186
+Text error Ctrl+A+B | Text | 333
+Text error Ctrl+A+B | Text | All
+Text error Ctrl+A+B | Text | App
+Text error Ctrl+A+B | Text | Boards
+Text error Ctrl+A+B | Text | Conflicts
+Text error Ctrl+A+B | Text | Edit
+Text error Ctrl+A+B | Text | Input
+Text error Ctrl+A+B | Text | Modified
+Text error Ctrl+A+B | Text | Pages
+Text error Ctrl+A+B | Text | Present
+Text error Ctrl+A+B | Text | Reset shown (0)
+Text error Ctrl+A+B | Text | Search by name, category or key
+Text error Ctrl+A+B | Text | Session
+Text error Ctrl+A+B | Text | Share
+Text error Ctrl+A+B | Text | Style
+Text error Ctrl+A+B | Text | Toolbar
+Text error Ctrl+A+B | Text | Tools
+Text error Ctrl+A+B | Text | Unbound
+Text error Ctrl+A+B | Text | Zoom
+Text error Ctrl+A+B | Text | …
+Text error Ctrl+A+B | Tooltip | Find by shortcut
+Text error Ctrl+A+B | Tooltip | More keybinding actions
+Text error Ctrl+A+B | Content | Suggest keys for shape tools
+Text error Ctrl+A+B | Text | Suggest keys for shape tools
+Text error Ctrl+A+B | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Text error Ctrl+A+B | Content | Apply
+Text error Ctrl+A+B | Content | Cancel
+Text error Ctrl+A+B | Content | Edit in Drawing
+Text error Ctrl+A+B | Name | Add a shortcut for Pen tool
+Text error Ctrl+A+B | Name | Edit Pen tool shortcuts as text
+Text error Ctrl+A+B | Name | Edit in Drawing · Pen tool
+Text error Ctrl+A+B | Name | F, shortcut for Pen tool
+Text error Ctrl+A+B | Name | Remove F
+Text error Ctrl+A+B | Name | Reset Pen tool to its default shortcut
+Text error Ctrl+A+B | Name | Shortcuts as text, separated by commas or new lines
+Text error Ctrl+A+B | Placeholder | Ctrl+K, Alt+Escape
+Text error Ctrl+A+B | Text | Apply
+Text error Ctrl+A+B | Text | Cancel
+Text error Ctrl+A+B | Text | Ctrl+A+B: Multiple keys specified in binding 'Ctrl+A+B'.
+Text error Ctrl+A+B | Text | Edit in Drawing
+Text error Ctrl+A+B | Text | F
+Text error Ctrl+A+B | Text | Left + drag
+Text error Ctrl+A+B | Text | Pen tool
+Text error Ctrl+A+B | Tooltip | Add a shortcut for Pen tool
+Text error Ctrl+A+B | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error Ctrl+A+B | Tooltip | Command ID: tool.pen
+Text error Ctrl+A+B | Tooltip | Edit as text
+Text error Ctrl+A+B | Tooltip | Remove F
+Text error Ctrl+A+B | Tooltip | Reset to default: F
+Text error Ctrl+A+B | Content | Edit in Drawing
+Text error Ctrl+A+B | Name | Add a shortcut for Shape Pen tool
+Text error Ctrl+A+B | Name | Edit Shape Pen tool shortcuts as text
+Text error Ctrl+A+B | Name | Edit in Drawing · Shape Pen tool
+Text error Ctrl+A+B | Name | Remove S
+Text error Ctrl+A+B | Name | Reset Shape Pen tool to its default shortcut
+Text error Ctrl+A+B | Name | S, shortcut for Shape Pen tool
+Text error Ctrl+A+B | Text | Edit in Drawing
+Text error Ctrl+A+B | Text | S
+Text error Ctrl+A+B | Text | Shape Pen tool
+Text error Ctrl+A+B | Tooltip | Add a shortcut for Shape Pen tool
+Text error Ctrl+A+B | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error Ctrl+A+B | Tooltip | Command ID: tool.shape-pen
+Text error Ctrl+A+B | Tooltip | Edit as text
+Text error Ctrl+A+B | Tooltip | Remove S
+Text error Ctrl+A+B | Tooltip | Reset to default: S
+Text error Ctrl | Content | App
+Text error Ctrl | Content | Boards
+Text error Ctrl | Content | Edit
+Text error Ctrl | Content | Input
+Text error Ctrl | Content | Pages
+Text error Ctrl | Content | Present
+Text error Ctrl | Content | Reset shown (0)
+Text error Ctrl | Content | Session
+Text error Ctrl | Content | Share
+Text error Ctrl | Content | Style
+Text error Ctrl | Content | Toolbar
+Text error Ctrl | Content | Tools
+Text error Ctrl | Content | Zoom
+Text error Ctrl | Content | …
+Text error Ctrl | Name | All, 333
+Text error Ctrl | Name | Conflicts, 0
+Text error Ctrl | Name | Find by shortcut
+Text error Ctrl | Name | Go to App
+Text error Ctrl | Name | Go to Boards
+Text error Ctrl | Name | Go to Edit
+Text error Ctrl | Name | Go to Input
+Text error Ctrl | Name | Go to Pages
+Text error Ctrl | Name | Go to Present
+Text error Ctrl | Name | Go to Session
+Text error Ctrl | Name | Go to Share
+Text error Ctrl | Name | Go to Style
+Text error Ctrl | Name | Go to Toolbar
+Text error Ctrl | Name | Go to Tools
+Text error Ctrl | Name | Go to Zoom
+Text error Ctrl | Name | Modified, 0
+Text error Ctrl | Name | More keybinding actions
+Text error Ctrl | Name | Search keybindings
+Text error Ctrl | Name | Unbound, 186
+Text error Ctrl | Placeholder | Search by name, category or key
+Text error Ctrl | Text | 0
+Text error Ctrl | Text | 186
+Text error Ctrl | Text | 333
+Text error Ctrl | Text | All
+Text error Ctrl | Text | App
+Text error Ctrl | Text | Boards
+Text error Ctrl | Text | Conflicts
+Text error Ctrl | Text | Edit
+Text error Ctrl | Text | Input
+Text error Ctrl | Text | Modified
+Text error Ctrl | Text | Pages
+Text error Ctrl | Text | Present
+Text error Ctrl | Text | Reset shown (0)
+Text error Ctrl | Text | Search by name, category or key
+Text error Ctrl | Text | Session
+Text error Ctrl | Text | Share
+Text error Ctrl | Text | Style
+Text error Ctrl | Text | Toolbar
+Text error Ctrl | Text | Tools
+Text error Ctrl | Text | Unbound
+Text error Ctrl | Text | Zoom
+Text error Ctrl | Text | …
+Text error Ctrl | Tooltip | Find by shortcut
+Text error Ctrl | Tooltip | More keybinding actions
+Text error Ctrl | Content | Suggest keys for shape tools
+Text error Ctrl | Text | Suggest keys for shape tools
+Text error Ctrl | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Text error Ctrl | Content | Apply
+Text error Ctrl | Content | Cancel
+Text error Ctrl | Content | Edit in Drawing
+Text error Ctrl | Name | Add a shortcut for Pen tool
+Text error Ctrl | Name | Edit Pen tool shortcuts as text
+Text error Ctrl | Name | Edit in Drawing · Pen tool
+Text error Ctrl | Name | F, shortcut for Pen tool
+Text error Ctrl | Name | Remove F
+Text error Ctrl | Name | Reset Pen tool to its default shortcut
+Text error Ctrl | Name | Shortcuts as text, separated by commas or new lines
+Text error Ctrl | Placeholder | Ctrl+K, Alt+Escape
+Text error Ctrl | Text | Apply
+Text error Ctrl | Text | Cancel
+Text error Ctrl | Text | Ctrl: No key specified in binding 'Ctrl'.
+Text error Ctrl | Text | Edit in Drawing
+Text error Ctrl | Text | F
+Text error Ctrl | Text | Left + drag
+Text error Ctrl | Text | Pen tool
+Text error Ctrl | Tooltip | Add a shortcut for Pen tool
+Text error Ctrl | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error Ctrl | Tooltip | Command ID: tool.pen
+Text error Ctrl | Tooltip | Edit as text
+Text error Ctrl | Tooltip | Remove F
+Text error Ctrl | Tooltip | Reset to default: F
+Text error Ctrl | Content | Edit in Drawing
+Text error Ctrl | Name | Add a shortcut for Shape Pen tool
+Text error Ctrl | Name | Edit Shape Pen tool shortcuts as text
+Text error Ctrl | Name | Edit in Drawing · Shape Pen tool
+Text error Ctrl | Name | Remove S
+Text error Ctrl | Name | Reset Shape Pen tool to its default shortcut
+Text error Ctrl | Name | S, shortcut for Shape Pen tool
+Text error Ctrl | Text | Edit in Drawing
+Text error Ctrl | Text | S
+Text error Ctrl | Text | Shape Pen tool
+Text error Ctrl | Tooltip | Add a shortcut for Shape Pen tool
+Text error Ctrl | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error Ctrl | Tooltip | Command ID: tool.shape-pen
+Text error Ctrl | Tooltip | Edit as text
+Text error Ctrl | Tooltip | Remove S
+Text error Ctrl | Tooltip | Reset to default: S
+Text error MouseLeft | Content | App
+Text error MouseLeft | Content | Boards
+Text error MouseLeft | Content | Edit
+Text error MouseLeft | Content | Input
+Text error MouseLeft | Content | Pages
+Text error MouseLeft | Content | Present
+Text error MouseLeft | Content | Reset shown (0)
+Text error MouseLeft | Content | Session
+Text error MouseLeft | Content | Share
+Text error MouseLeft | Content | Style
+Text error MouseLeft | Content | Toolbar
+Text error MouseLeft | Content | Tools
+Text error MouseLeft | Content | Zoom
+Text error MouseLeft | Content | …
+Text error MouseLeft | Name | All, 333
+Text error MouseLeft | Name | Conflicts, 0
+Text error MouseLeft | Name | Find by shortcut
+Text error MouseLeft | Name | Go to App
+Text error MouseLeft | Name | Go to Boards
+Text error MouseLeft | Name | Go to Edit
+Text error MouseLeft | Name | Go to Input
+Text error MouseLeft | Name | Go to Pages
+Text error MouseLeft | Name | Go to Present
+Text error MouseLeft | Name | Go to Session
+Text error MouseLeft | Name | Go to Share
+Text error MouseLeft | Name | Go to Style
+Text error MouseLeft | Name | Go to Toolbar
+Text error MouseLeft | Name | Go to Tools
+Text error MouseLeft | Name | Go to Zoom
+Text error MouseLeft | Name | Modified, 0
+Text error MouseLeft | Name | More keybinding actions
+Text error MouseLeft | Name | Search keybindings
+Text error MouseLeft | Name | Unbound, 186
+Text error MouseLeft | Placeholder | Search by name, category or key
+Text error MouseLeft | Text | 0
+Text error MouseLeft | Text | 186
+Text error MouseLeft | Text | 333
+Text error MouseLeft | Text | All
+Text error MouseLeft | Text | App
+Text error MouseLeft | Text | Boards
+Text error MouseLeft | Text | Conflicts
+Text error MouseLeft | Text | Edit
+Text error MouseLeft | Text | Input
+Text error MouseLeft | Text | Modified
+Text error MouseLeft | Text | Pages
+Text error MouseLeft | Text | Present
+Text error MouseLeft | Text | Reset shown (0)
+Text error MouseLeft | Text | Search by name, category or key
+Text error MouseLeft | Text | Session
+Text error MouseLeft | Text | Share
+Text error MouseLeft | Text | Style
+Text error MouseLeft | Text | Toolbar
+Text error MouseLeft | Text | Tools
+Text error MouseLeft | Text | Unbound
+Text error MouseLeft | Text | Zoom
+Text error MouseLeft | Text | …
+Text error MouseLeft | Tooltip | Find by shortcut
+Text error MouseLeft | Tooltip | More keybinding actions
+Text error MouseLeft | Content | Suggest keys for shape tools
+Text error MouseLeft | Text | Suggest keys for shape tools
+Text error MouseLeft | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Text error MouseLeft | Content | Apply
+Text error MouseLeft | Content | Cancel
+Text error MouseLeft | Content | Edit in Drawing
+Text error MouseLeft | Name | Add a shortcut for Pen tool
+Text error MouseLeft | Name | Edit Pen tool shortcuts as text
+Text error MouseLeft | Name | Edit in Drawing · Pen tool
+Text error MouseLeft | Name | F, shortcut for Pen tool
+Text error MouseLeft | Name | Remove F
+Text error MouseLeft | Name | Reset Pen tool to its default shortcut
+Text error MouseLeft | Name | Shortcuts as text, separated by commas or new lines
+Text error MouseLeft | Placeholder | Ctrl+K, Alt+Escape
+Text error MouseLeft | Text | Apply
+Text error MouseLeft | Text | Cancel
+Text error MouseLeft | Text | Edit in Drawing
+Text error MouseLeft | Text | F
+Text error MouseLeft | Text | Left + drag
+Text error MouseLeft | Text | MouseLeft: The left, right and middle buttons draw and click; bind a side button instead
+Text error MouseLeft | Text | Pen tool
+Text error MouseLeft | Tooltip | Add a shortcut for Pen tool
+Text error MouseLeft | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error MouseLeft | Tooltip | Command ID: tool.pen
+Text error MouseLeft | Tooltip | Edit as text
+Text error MouseLeft | Tooltip | Remove F
+Text error MouseLeft | Tooltip | Reset to default: F
+Text error MouseLeft | Content | Edit in Drawing
+Text error MouseLeft | Name | Add a shortcut for Shape Pen tool
+Text error MouseLeft | Name | Edit Shape Pen tool shortcuts as text
+Text error MouseLeft | Name | Edit in Drawing · Shape Pen tool
+Text error MouseLeft | Name | Remove S
+Text error MouseLeft | Name | Reset Shape Pen tool to its default shortcut
+Text error MouseLeft | Name | S, shortcut for Shape Pen tool
+Text error MouseLeft | Text | Edit in Drawing
+Text error MouseLeft | Text | S
+Text error MouseLeft | Text | Shape Pen tool
+Text error MouseLeft | Tooltip | Add a shortcut for Shape Pen tool
+Text error MouseLeft | Tooltip | Click to record a different shortcut. Delete removes it.
+Text error MouseLeft | Tooltip | Command ID: tool.shape-pen
+Text error MouseLeft | Tooltip | Edit as text
+Text error MouseLeft | Tooltip | Remove S
+Text error MouseLeft | Tooltip | Reset to default: S
+Multiple conflicts | Content | App
+Multiple conflicts | Content | Boards
+Multiple conflicts | Content | Edit
+Multiple conflicts | Content | Input
+Multiple conflicts | Content | Pages
+Multiple conflicts | Content | Present
+Multiple conflicts | Content | Reset shown (0)
+Multiple conflicts | Content | Session
+Multiple conflicts | Content | Share
+Multiple conflicts | Content | Style
+Multiple conflicts | Content | Toolbar
+Multiple conflicts | Content | Tools
+Multiple conflicts | Content | Zoom
+Multiple conflicts | Content | …
+Multiple conflicts | Name | All, 333
+Multiple conflicts | Name | Conflicts, 0
+Multiple conflicts | Name | Find by shortcut
+Multiple conflicts | Name | Go to App
+Multiple conflicts | Name | Go to Boards
+Multiple conflicts | Name | Go to Edit
+Multiple conflicts | Name | Go to Input
+Multiple conflicts | Name | Go to Pages
+Multiple conflicts | Name | Go to Present
+Multiple conflicts | Name | Go to Session
+Multiple conflicts | Name | Go to Share
+Multiple conflicts | Name | Go to Style
+Multiple conflicts | Name | Go to Toolbar
+Multiple conflicts | Name | Go to Tools
+Multiple conflicts | Name | Go to Zoom
+Multiple conflicts | Name | Modified, 0
+Multiple conflicts | Name | More keybinding actions
+Multiple conflicts | Name | Search keybindings
+Multiple conflicts | Name | Unbound, 186
+Multiple conflicts | Placeholder | Search by name, category or key
+Multiple conflicts | Text | 0
+Multiple conflicts | Text | 186
+Multiple conflicts | Text | 333
+Multiple conflicts | Text | All
+Multiple conflicts | Text | App
+Multiple conflicts | Text | Boards
+Multiple conflicts | Text | Conflicts
+Multiple conflicts | Text | Edit
+Multiple conflicts | Text | Input
+Multiple conflicts | Text | Modified
+Multiple conflicts | Text | Pages
+Multiple conflicts | Text | Present
+Multiple conflicts | Text | Reset shown (0)
+Multiple conflicts | Text | Search by name, category or key
+Multiple conflicts | Text | Session
+Multiple conflicts | Text | Share
+Multiple conflicts | Text | Style
+Multiple conflicts | Text | Toolbar
+Multiple conflicts | Text | Tools
+Multiple conflicts | Text | Unbound
+Multiple conflicts | Text | Zoom
+Multiple conflicts | Text | …
+Multiple conflicts | Tooltip | Find by shortcut
+Multiple conflicts | Tooltip | More keybinding actions
+Multiple conflicts | Content | Suggest keys for shape tools
+Multiple conflicts | Text | Suggest keys for shape tools
+Multiple conflicts | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Multiple conflicts | Content | Cancel
+Multiple conflicts | Content | Edit in Drawing
+Multiple conflicts | Content | Replace
+Multiple conflicts | Content | Show
+Multiple conflicts | Name | Add a shortcut for Pen tool
+Multiple conflicts | Name | Edit Pen tool shortcuts as text
+Multiple conflicts | Name | Edit in Drawing · Pen tool
+Multiple conflicts | Name | F, shortcut for Pen tool
+Multiple conflicts | Name | Remove F
+Multiple conflicts | Name | Reset Pen tool to its default shortcut
+Multiple conflicts | Name | Show Open command palette
+Multiple conflicts | Name | Show Whiteboard
+Multiple conflicts | Text | Cancel
+Multiple conflicts | Text | Ctrl+K is used by Open command palette.
+Multiple conflicts | Text | Ctrl+W is used by Whiteboard.
+Multiple conflicts | Text | Edit in Drawing
+Multiple conflicts | Text | F
+Multiple conflicts | Text | Left + drag
+Multiple conflicts | Text | Pen tool
+Multiple conflicts | Text | Replace
+Multiple conflicts | Text | Show
+Multiple conflicts | Tooltip | Add a shortcut for Pen tool
+Multiple conflicts | Tooltip | Click to record a different shortcut. Delete removes it.
+Multiple conflicts | Tooltip | Command ID: tool.pen
+Multiple conflicts | Tooltip | Edit as text
+Multiple conflicts | Tooltip | Leave the shortcuts as they are
+Multiple conflicts | Tooltip | Remove F
+Multiple conflicts | Tooltip | Replace the other shortcuts
+Multiple conflicts | Tooltip | Reset to default: F
+Multiple conflicts | Tooltip | Scroll to Open command palette
+Multiple conflicts | Tooltip | Scroll to Whiteboard
+Multiple conflicts | Content | Edit in Drawing
+Multiple conflicts | Name | Add a shortcut for Shape Pen tool
+Multiple conflicts | Name | Edit Shape Pen tool shortcuts as text
+Multiple conflicts | Name | Edit in Drawing · Shape Pen tool
+Multiple conflicts | Name | Remove S
+Multiple conflicts | Name | Reset Shape Pen tool to its default shortcut
+Multiple conflicts | Name | S, shortcut for Shape Pen tool
+Multiple conflicts | Text | Edit in Drawing
+Multiple conflicts | Text | S
+Multiple conflicts | Text | Shape Pen tool
+Multiple conflicts | Tooltip | Add a shortcut for Shape Pen tool
+Multiple conflicts | Tooltip | Click to record a different shortcut. Delete removes it.
+Multiple conflicts | Tooltip | Command ID: tool.shape-pen
+Multiple conflicts | Tooltip | Edit as text
+Multiple conflicts | Tooltip | Remove S
+Multiple conflicts | Tooltip | Reset to default: S
+Find prompt | Content | App
+Find prompt | Content | Boards
+Find prompt | Content | Edit
+Find prompt | Content | Input
+Find prompt | Content | Pages
+Find prompt | Content | Present
+Find prompt | Content | Reset shown (0)
+Find prompt | Content | Session
+Find prompt | Content | Share
+Find prompt | Content | Style
+Find prompt | Content | Toolbar
+Find prompt | Content | Tools
+Find prompt | Content | Zoom
+Find prompt | Content | …
+Find prompt | Name | All, 333
+Find prompt | Name | Conflicts, 0
+Find prompt | Name | Find by shortcut
+Find prompt | Name | Go to App
+Find prompt | Name | Go to Boards
+Find prompt | Name | Go to Edit
+Find prompt | Name | Go to Input
+Find prompt | Name | Go to Pages
+Find prompt | Name | Go to Present
+Find prompt | Name | Go to Session
+Find prompt | Name | Go to Share
+Find prompt | Name | Go to Style
+Find prompt | Name | Go to Toolbar
+Find prompt | Name | Go to Tools
+Find prompt | Name | Go to Zoom
+Find prompt | Name | Modified, 0
+Find prompt | Name | More keybinding actions
+Find prompt | Name | Search keybindings
+Find prompt | Name | Unbound, 186
+Find prompt | Placeholder | Search by name, category or key
+Find prompt | Text | 0
+Find prompt | Text | 186
+Find prompt | Text | 333
+Find prompt | Text | All
+Find prompt | Text | App
+Find prompt | Text | Boards
+Find prompt | Text | Conflicts
+Find prompt | Text | Edit
+Find prompt | Text | Input
+Find prompt | Text | Modified
+Find prompt | Text | Pages
+Find prompt | Text | Present
+Find prompt | Text | Press keys… Esc cancels
+Find prompt | Text | Reset shown (0)
+Find prompt | Text | Search by name, category or key
+Find prompt | Text | Session
+Find prompt | Text | Share
+Find prompt | Text | Style
+Find prompt | Text | Toolbar
+Find prompt | Text | Tools
+Find prompt | Text | Unbound
+Find prompt | Text | Zoom
+Find prompt | Text | …
+Find prompt | Tooltip | Find by shortcut
+Find prompt | Tooltip | More keybinding actions
+Find prompt | Content | Suggest keys for shape tools
+Find prompt | Text | Suggest keys for shape tools
+Find prompt | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Find prompt | Content | Edit in Drawing
+Find prompt | Name | Add a shortcut for Pen tool
+Find prompt | Name | Edit Pen tool shortcuts as text
+Find prompt | Name | Edit in Drawing · Pen tool
+Find prompt | Name | F, shortcut for Pen tool
+Find prompt | Name | Remove F
+Find prompt | Name | Reset Pen tool to its default shortcut
+Find prompt | Text | Edit in Drawing
+Find prompt | Text | F
+Find prompt | Text | Left + drag
+Find prompt | Text | Pen tool
+Find prompt | Tooltip | Add a shortcut for Pen tool
+Find prompt | Tooltip | Click to record a different shortcut. Delete removes it.
+Find prompt | Tooltip | Command ID: tool.pen
+Find prompt | Tooltip | Edit as text
+Find prompt | Tooltip | Remove F
+Find prompt | Tooltip | Reset to default: F
+Find prompt | Content | Edit in Drawing
+Find prompt | Name | Add a shortcut for Shape Pen tool
+Find prompt | Name | Edit Shape Pen tool shortcuts as text
+Find prompt | Name | Edit in Drawing · Shape Pen tool
+Find prompt | Name | Remove S
+Find prompt | Name | Reset Shape Pen tool to its default shortcut
+Find prompt | Name | S, shortcut for Shape Pen tool
+Find prompt | Text | Edit in Drawing
+Find prompt | Text | S
+Find prompt | Text | Shape Pen tool
+Find prompt | Tooltip | Add a shortcut for Shape Pen tool
+Find prompt | Tooltip | Click to record a different shortcut. Delete removes it.
+Find prompt | Tooltip | Command ID: tool.shape-pen
+Find prompt | Tooltip | Edit as text
+Find prompt | Tooltip | Remove S
+Find prompt | Tooltip | Reset to default: S
+Find token and no match | Content | Reset shown (0)
+Find token and no match | Content | …
+Find token and no match | Name | All, 333
+Find token and no match | Name | Clear the shortcut filter
+Find token and no match | Name | Conflicts, 0
+Find token and no match | Name | Find by shortcut
+Find token and no match | Name | Modified, 0
+Find token and no match | Name | More keybinding actions
+Find token and no match | Name | Search keybindings
+Find token and no match | Name | Showing commands bound to Ctrl+Shift+Alt+7
+Find token and no match | Name | Unbound, 186
+Find token and no match | Placeholder | Search by name, category or key
+Find token and no match | Text | +
+Find token and no match | Text | 0
+Find token and no match | Text | 186
+Find token and no match | Text | 333
+Find token and no match | Text | 7
+Find token and no match | Text | All
+Find token and no match | Text | Alt
+Find token and no match | Text | Conflicts
+Find token and no match | Text | Ctrl
+Find token and no match | Text | Modified
+Find token and no match | Text | Reset shown (0)
+Find token and no match | Text | Search by name, category or key
+Find token and no match | Text | Shift
+Find token and no match | Text | Unbound
+Find token and no match | Text | …
+Find token and no match | Tooltip | Clear the shortcut filter
+Find token and no match | Tooltip | Find by shortcut
+Find token and no match | Tooltip | More keybinding actions
+Find token and no match | Content | Suggest keys for shape tools
+Find token and no match | Text | Suggest keys for shape tools
+Find token and no match | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Filter Modified | Content | Reset shown (0)
+Filter Modified | Content | …
+Filter Modified | Name | All, 333
+Filter Modified | Name | Conflicts, 0
+Filter Modified | Name | Find by shortcut
+Filter Modified | Name | Modified, 0
+Filter Modified | Name | More keybinding actions
+Filter Modified | Name | Search keybindings
+Filter Modified | Name | Unbound, 186
+Filter Modified | Placeholder | Search by name, category or key
+Filter Modified | Text | 0
+Filter Modified | Text | 186
+Filter Modified | Text | 333
+Filter Modified | Text | All
+Filter Modified | Text | Conflicts
+Filter Modified | Text | Modified
+Filter Modified | Text | Reset shown (0)
+Filter Modified | Text | Search by name, category or key
+Filter Modified | Text | Unbound
+Filter Modified | Text | …
+Filter Modified | Tooltip | Find by shortcut
+Filter Modified | Tooltip | More keybinding actions
+Filter Modified | Content | Suggest keys for shape tools
+Filter Modified | Text | Suggest keys for shape tools
+Filter Modified | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Filter Conflicts | Content | Reset shown (0)
+Filter Conflicts | Content | …
+Filter Conflicts | Name | All, 333
+Filter Conflicts | Name | Conflicts, 0
+Filter Conflicts | Name | Find by shortcut
+Filter Conflicts | Name | Modified, 0
+Filter Conflicts | Name | More keybinding actions
+Filter Conflicts | Name | Search keybindings
+Filter Conflicts | Name | Unbound, 186
+Filter Conflicts | Placeholder | Search by name, category or key
+Filter Conflicts | Text | 0
+Filter Conflicts | Text | 186
+Filter Conflicts | Text | 333
+Filter Conflicts | Text | All
+Filter Conflicts | Text | Conflicts
+Filter Conflicts | Text | Modified
+Filter Conflicts | Text | Reset shown (0)
+Filter Conflicts | Text | Search by name, category or key
+Filter Conflicts | Text | Unbound
+Filter Conflicts | Text | …
+Filter Conflicts | Tooltip | Find by shortcut
+Filter Conflicts | Tooltip | More keybinding actions
+Filter Conflicts | Content | Suggest keys for shape tools
+Filter Conflicts | Text | Suggest keys for shape tools
+Filter Conflicts | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Filter Unbound | Content | App
+Filter Unbound | Content | Boards
+Filter Unbound | Content | Edit
+Filter Unbound | Content | Input
+Filter Unbound | Content | Pages
+Filter Unbound | Content | Present
+Filter Unbound | Content | Reset shown (0)
+Filter Unbound | Content | Session
+Filter Unbound | Content | Share
+Filter Unbound | Content | Style
+Filter Unbound | Content | Toolbar
+Filter Unbound | Content | Tools
+Filter Unbound | Content | Zoom
+Filter Unbound | Content | …
+Filter Unbound | Name | All, 333
+Filter Unbound | Name | Conflicts, 0
+Filter Unbound | Name | Find by shortcut
+Filter Unbound | Name | Go to App
+Filter Unbound | Name | Go to Boards
+Filter Unbound | Name | Go to Edit
+Filter Unbound | Name | Go to Input
+Filter Unbound | Name | Go to Pages
+Filter Unbound | Name | Go to Present
+Filter Unbound | Name | Go to Session
+Filter Unbound | Name | Go to Share
+Filter Unbound | Name | Go to Style
+Filter Unbound | Name | Go to Toolbar
+Filter Unbound | Name | Go to Tools
+Filter Unbound | Name | Go to Zoom
+Filter Unbound | Name | Modified, 0
+Filter Unbound | Name | More keybinding actions
+Filter Unbound | Name | Search keybindings
+Filter Unbound | Name | Unbound, 186
+Filter Unbound | Placeholder | Search by name, category or key
+Filter Unbound | Text | 0
+Filter Unbound | Text | 186
+Filter Unbound | Text | 333
+Filter Unbound | Text | All
+Filter Unbound | Text | App
+Filter Unbound | Text | Boards
+Filter Unbound | Text | Conflicts
+Filter Unbound | Text | Edit
+Filter Unbound | Text | Input
+Filter Unbound | Text | Modified
+Filter Unbound | Text | Pages
+Filter Unbound | Text | Present
+Filter Unbound | Text | Reset shown (0)
+Filter Unbound | Text | Search by name, category or key
+Filter Unbound | Text | Session
+Filter Unbound | Text | Share
+Filter Unbound | Text | Style
+Filter Unbound | Text | Toolbar
+Filter Unbound | Text | Tools
+Filter Unbound | Text | Unbound
+Filter Unbound | Text | Zoom
+Filter Unbound | Text | …
+Filter Unbound | Tooltip | Find by shortcut
+Filter Unbound | Tooltip | More keybinding actions
+Filter Unbound | Content | Suggest keys for shape tools
+Filter Unbound | Text | Suggest keys for shape tools
+Filter Unbound | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+No search match | Content | Reset shown (0)
+No search match | Content | …
+No search match | Name | All, 333
+No search match | Name | Conflicts, 0
+No search match | Name | Find by shortcut
+No search match | Name | Modified, 0
+No search match | Name | More keybinding actions
+No search match | Name | Search keybindings
+No search match | Name | Unbound, 186
+No search match | Placeholder | Search by name, category or key
+No search match | Text | 0
+No search match | Text | 186
+No search match | Text | 333
+No search match | Text | All
+No search match | Text | Conflicts
+No search match | Text | Modified
+No search match | Text | Reset shown (0)
+No search match | Text | Unbound
+No search match | Text | …
+No search match | Tooltip | Find by shortcut
+No search match | Tooltip | More keybinding actions
+No search match | Content | Suggest keys for shape tools
+No search match | Text | Suggest keys for shape tools
+No search match | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Paste as notes | Content | Edit
+Paste as notes | Content | Reset shown (0)
+Paste as notes | Content | …
+Paste as notes | Name | All, 333
+Paste as notes | Name | Conflicts, 0
+Paste as notes | Name | Find by shortcut
+Paste as notes | Name | Go to Edit
+Paste as notes | Name | Modified, 0
+Paste as notes | Name | More keybinding actions
+Paste as notes | Name | Search keybindings
+Paste as notes | Name | Unbound, 186
+Paste as notes | Placeholder | Search by name, category or key
+Paste as notes | Text | 0
+Paste as notes | Text | 186
+Paste as notes | Text | 333
+Paste as notes | Text | All
+Paste as notes | Text | Conflicts
+Paste as notes | Text | Edit
+Paste as notes | Text | Modified
+Paste as notes | Text | Reset shown (0)
+Paste as notes | Text | Unbound
+Paste as notes | Text | …
+Paste as notes | Tooltip | Find by shortcut
+Paste as notes | Tooltip | More keybinding actions
+Paste as notes | Content | Suggest keys for shape tools
+Paste as notes | Text | Suggest keys for shape tools
+Paste as notes | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Copy as Markdown | Content | Edit
+Copy as Markdown | Content | Reset shown (0)
+Copy as Markdown | Content | …
+Copy as Markdown | Name | All, 333
+Copy as Markdown | Name | Conflicts, 0
+Copy as Markdown | Name | Find by shortcut
+Copy as Markdown | Name | Go to Edit
+Copy as Markdown | Name | Modified, 0
+Copy as Markdown | Name | More keybinding actions
+Copy as Markdown | Name | Search keybindings
+Copy as Markdown | Name | Unbound, 186
+Copy as Markdown | Placeholder | Search by name, category or key
+Copy as Markdown | Text | 0
+Copy as Markdown | Text | 186
+Copy as Markdown | Text | 333
+Copy as Markdown | Text | All
+Copy as Markdown | Text | Conflicts
+Copy as Markdown | Text | Edit
+Copy as Markdown | Text | Modified
+Copy as Markdown | Text | Reset shown (0)
+Copy as Markdown | Text | Unbound
+Copy as Markdown | Text | …
+Copy as Markdown | Tooltip | Find by shortcut
+Copy as Markdown | Tooltip | More keybinding actions
+Copy as Markdown | Content | Suggest keys for shape tools
+Copy as Markdown | Text | Suggest keys for shape tools
+Copy as Markdown | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Copy as Markdown | Name | Add a shortcut for Copy as Markdown
+Copy as Markdown | Name | Edit Copy as Markdown shortcuts as text
+Copy as Markdown | Name | Reset Copy as Markdown to its default shortcut
+Copy as Markdown | Text | Copy as Markdown
+Copy as Markdown | Text | No shortcut
+Copy as Markdown | Tooltip | Add a shortcut for Copy as Markdown
+Copy as Markdown | Tooltip | Command ID: edit.copy-as-markdown
+Copy as Markdown | Tooltip | Edit as text
+Copy as Markdown | Tooltip | Reset to default: none
+Save board as Markdown | Content | Reset shown (0)
+Save board as Markdown | Content | Share
+Save board as Markdown | Content | …
+Save board as Markdown | Name | All, 333
+Save board as Markdown | Name | Conflicts, 0
+Save board as Markdown | Name | Find by shortcut
+Save board as Markdown | Name | Go to Share
+Save board as Markdown | Name | Modified, 0
+Save board as Markdown | Name | More keybinding actions
+Save board as Markdown | Name | Search keybindings
+Save board as Markdown | Name | Unbound, 186
+Save board as Markdown | Placeholder | Search by name, category or key
+Save board as Markdown | Text | 0
+Save board as Markdown | Text | 186
+Save board as Markdown | Text | 333
+Save board as Markdown | Text | All
+Save board as Markdown | Text | Conflicts
+Save board as Markdown | Text | Modified
+Save board as Markdown | Text | Reset shown (0)
+Save board as Markdown | Text | Share
+Save board as Markdown | Text | Unbound
+Save board as Markdown | Text | …
+Save board as Markdown | Tooltip | Find by shortcut
+Save board as Markdown | Tooltip | More keybinding actions
+Save board as Markdown | Content | Suggest keys for shape tools
+Save board as Markdown | Text | Suggest keys for shape tools
+Save board as Markdown | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Save board as Markdown | Name | Add a shortcut for Save board as Markdown…
+Save board as Markdown | Name | Edit Save board as Markdown… shortcuts as text
+Save board as Markdown | Name | Reset Save board as Markdown… to its default shortcut
+Save board as Markdown | Text | No shortcut
+Save board as Markdown | Text | Save board as Markdown…
+Save board as Markdown | Tooltip | Add a shortcut for Save board as Markdown…
+Save board as Markdown | Tooltip | Command ID: share.save-board-markdown
+Save board as Markdown | Tooltip | Edit as text
+Save board as Markdown | Tooltip | Reset to default: none
+Invalid collision and unsupported rows | Content | App
+Invalid collision and unsupported rows | Content | Boards
+Invalid collision and unsupported rows | Content | Edit
+Invalid collision and unsupported rows | Content | Input
+Invalid collision and unsupported rows | Content | Pages
+Invalid collision and unsupported rows | Content | Present
+Invalid collision and unsupported rows | Content | Reset shown (2)
+Invalid collision and unsupported rows | Content | Session
+Invalid collision and unsupported rows | Content | Share
+Invalid collision and unsupported rows | Content | Style
+Invalid collision and unsupported rows | Content | Toolbar
+Invalid collision and unsupported rows | Content | Tools
+Invalid collision and unsupported rows | Content | Zoom
+Invalid collision and unsupported rows | Content | …
+Invalid collision and unsupported rows | Name | All, 333
+Invalid collision and unsupported rows | Name | Conflicts, 2
+Invalid collision and unsupported rows | Name | Find by shortcut
+Invalid collision and unsupported rows | Name | Go to App
+Invalid collision and unsupported rows | Name | Go to Boards
+Invalid collision and unsupported rows | Name | Go to Edit
+Invalid collision and unsupported rows | Name | Go to Input
+Invalid collision and unsupported rows | Name | Go to Pages
+Invalid collision and unsupported rows | Name | Go to Present
+Invalid collision and unsupported rows | Name | Go to Session
+Invalid collision and unsupported rows | Name | Go to Share
+Invalid collision and unsupported rows | Name | Go to Style
+Invalid collision and unsupported rows | Name | Go to Toolbar
+Invalid collision and unsupported rows | Name | Go to Tools
+Invalid collision and unsupported rows | Name | Go to Zoom
+Invalid collision and unsupported rows | Name | Modified, 2
+Invalid collision and unsupported rows | Name | More keybinding actions
+Invalid collision and unsupported rows | Name | Search keybindings
+Invalid collision and unsupported rows | Name | Unbound, 186
+Invalid collision and unsupported rows | Placeholder | Search by name, category or key
+Invalid collision and unsupported rows | Text | 186
+Invalid collision and unsupported rows | Text | 2
+Invalid collision and unsupported rows | Text | 333
+Invalid collision and unsupported rows | Text | All
+Invalid collision and unsupported rows | Text | App
+Invalid collision and unsupported rows | Text | Boards
+Invalid collision and unsupported rows | Text | Conflicts
+Invalid collision and unsupported rows | Text | Edit
+Invalid collision and unsupported rows | Text | Input
+Invalid collision and unsupported rows | Text | Modified
+Invalid collision and unsupported rows | Text | Pages
+Invalid collision and unsupported rows | Text | Present
+Invalid collision and unsupported rows | Text | Reset shown (2)
+Invalid collision and unsupported rows | Text | Search by name, category or key
+Invalid collision and unsupported rows | Text | Session
+Invalid collision and unsupported rows | Text | Share
+Invalid collision and unsupported rows | Text | Style
+Invalid collision and unsupported rows | Text | Toolbar
+Invalid collision and unsupported rows | Text | Tools
+Invalid collision and unsupported rows | Text | Unbound
+Invalid collision and unsupported rows | Text | Zoom
+Invalid collision and unsupported rows | Text | …
+Invalid collision and unsupported rows | Tooltip | Find by shortcut
+Invalid collision and unsupported rows | Tooltip | More keybinding actions
+Invalid collision and unsupported rows | Content | Suggest keys for shape tools
+Invalid collision and unsupported rows | Text | Suggest keys for shape tools
+Invalid collision and unsupported rows | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Invalid collision and unsupported rows | Content | Edit in Drawing
+Invalid collision and unsupported rows | Name | Add a shortcut for Pen tool
+Invalid collision and unsupported rows | Name | Ctrl+K, shortcut for Pen tool
+Invalid collision and unsupported rows | Name | Edit Pen tool shortcuts as text
+Invalid collision and unsupported rows | Name | Edit in Drawing · Pen tool
+Invalid collision and unsupported rows | Name | Remove Ctrl+K
+Invalid collision and unsupported rows | Name | Reset Pen tool to its default shortcut
+Invalid collision and unsupported rows | Text | +
+Invalid collision and unsupported rows | Text | Conflict
+Invalid collision and unsupported rows | Text | Ctrl
+Invalid collision and unsupported rows | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Invalid collision and unsupported rows | Text | Default: F
+Invalid collision and unsupported rows | Text | Edit in Drawing
+Invalid collision and unsupported rows | Text | K
+Invalid collision and unsupported rows | Text | Left + drag
+Invalid collision and unsupported rows | Text | Modified
+Invalid collision and unsupported rows | Text | Pen tool
+Invalid collision and unsupported rows | Tooltip | Add a shortcut for Pen tool
+Invalid collision and unsupported rows | Tooltip | Click to record a different shortcut. Delete removes it.
+Invalid collision and unsupported rows | Tooltip | Command ID: tool.pen
+Invalid collision and unsupported rows | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Invalid collision and unsupported rows | Tooltip | Edit as text
+Invalid collision and unsupported rows | Tooltip | Remove Ctrl+K
+Invalid collision and unsupported rows | Tooltip | Reset to default: F
+Invalid collision and unsupported rows | Content | Edit in Drawing
+Invalid collision and unsupported rows | Name | Add a shortcut for Shape Pen tool
+Invalid collision and unsupported rows | Name | Ctrl+Nonsense, shortcut for Shape Pen tool
+Invalid collision and unsupported rows | Name | Edit Shape Pen tool shortcuts as text
+Invalid collision and unsupported rows | Name | Edit in Drawing · Shape Pen tool
+Invalid collision and unsupported rows | Name | Remove Ctrl+Nonsense
+Invalid collision and unsupported rows | Name | Reset Shape Pen tool to its default shortcut
+Invalid collision and unsupported rows | Text | +
+Invalid collision and unsupported rows | Text | Ctrl
+Invalid collision and unsupported rows | Text | Default: S
+Invalid collision and unsupported rows | Text | Edit in Drawing
+Invalid collision and unsupported rows | Text | Invalid
+Invalid collision and unsupported rows | Text | Modified
+Invalid collision and unsupported rows | Text | Nonsense
+Invalid collision and unsupported rows | Text | Shape Pen tool
+Invalid collision and unsupported rows | Text | Shape Pen tool: unsupported binding 'Ctrl+Nonsense'
+Invalid collision and unsupported rows | Tooltip | Add a shortcut for Shape Pen tool
+Invalid collision and unsupported rows | Tooltip | Click to record a different shortcut. Delete removes it.
+Invalid collision and unsupported rows | Tooltip | Command ID: tool.shape-pen
+Invalid collision and unsupported rows | Tooltip | Edit as text
+Invalid collision and unsupported rows | Tooltip | Remove Ctrl+Nonsense
+Invalid collision and unsupported rows | Tooltip | Reset to default: S
+Invalid collision and unsupported rows | Tooltip | Shape Pen tool: unsupported binding 'Ctrl+Nonsense'
+Invalid collision and unsupported rows | Content | Remove
+Invalid collision and unsupported rows | Name | Remove input.set-drawing-color
+Invalid collision and unsupported rows | Name | Remove unknown.command
+Invalid collision and unsupported rows | Text | No command has this ID. Remove it to save the file without it.
+Invalid collision and unsupported rows | Text | Remove
+Invalid collision and unsupported rows | Text | This command cannot have a key binding.
+Invalid collision and unsupported rows | Text | Unsupported binding · input.set-drawing-color
+Invalid collision and unsupported rows | Text | Unsupported binding · unknown.command
+Keep shared shortcut | Content | Input
+Keep shared shortcut | Content | Reset shown (1)
+Keep shared shortcut | Content | Tools
+Keep shared shortcut | Content | …
+Keep shared shortcut | Name | All, 333
+Keep shared shortcut | Name | Conflicts, 2
+Keep shared shortcut | Name | Find by shortcut
+Keep shared shortcut | Name | Go to Input
+Keep shared shortcut | Name | Go to Tools
+Keep shared shortcut | Name | Modified, 2
+Keep shared shortcut | Name | More keybinding actions
+Keep shared shortcut | Name | Search keybindings
+Keep shared shortcut | Name | Unbound, 186
+Keep shared shortcut | Placeholder | Search by name, category or key
+Keep shared shortcut | Text | 186
+Keep shared shortcut | Text | 2
+Keep shared shortcut | Text | 333
+Keep shared shortcut | Text | All
+Keep shared shortcut | Text | Conflicts
+Keep shared shortcut | Text | Input
+Keep shared shortcut | Text | Modified
+Keep shared shortcut | Text | Reset shown (1)
+Keep shared shortcut | Text | Search by name, category or key
+Keep shared shortcut | Text | Tools
+Keep shared shortcut | Text | Unbound
+Keep shared shortcut | Text | …
+Keep shared shortcut | Tooltip | Find by shortcut
+Keep shared shortcut | Tooltip | More keybinding actions
+Keep shared shortcut | Content | Suggest keys for shape tools
+Keep shared shortcut | Text | Suggest keys for shape tools
+Keep shared shortcut | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Keep shared shortcut | Content | Edit in Drawing
+Keep shared shortcut | Content | Keep it here
+Keep shared shortcut | Name | Add a shortcut for Pen tool
+Keep shared shortcut | Name | Ctrl+K, shortcut for Pen tool
+Keep shared shortcut | Name | Edit Pen tool shortcuts as text
+Keep shared shortcut | Name | Edit in Drawing · Pen tool
+Keep shared shortcut | Name | Keep the shared shortcut on Pen tool
+Keep shared shortcut | Name | Remove Ctrl+K
+Keep shared shortcut | Name | Reset Pen tool to its default shortcut
+Keep shared shortcut | Text | +
+Keep shared shortcut | Text | Conflict
+Keep shared shortcut | Text | Ctrl
+Keep shared shortcut | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Keep shared shortcut | Text | Default: F
+Keep shared shortcut | Text | Edit in Drawing
+Keep shared shortcut | Text | K
+Keep shared shortcut | Text | Keep it here
+Keep shared shortcut | Text | Left + drag
+Keep shared shortcut | Text | Modified
+Keep shared shortcut | Text | Pen tool
+Keep shared shortcut | Tooltip | Add a shortcut for Pen tool
+Keep shared shortcut | Tooltip | Click to record a different shortcut. Delete removes it.
+Keep shared shortcut | Tooltip | Command ID: tool.pen
+Keep shared shortcut | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Keep shared shortcut | Tooltip | Edit as text
+Keep shared shortcut | Tooltip | Keep the shared shortcut on this command and take it from the others
+Keep shared shortcut | Tooltip | Remove Ctrl+K
+Keep shared shortcut | Tooltip | Reset to default: F
+Reset several | Content | Cancel
+Reset several | Content | Input
+Reset several | Content | Reset
+Reset several | Content | Tools
+Reset several | Name | All, 333
+Reset several | Name | Conflicts, 2
+Reset several | Name | Find by shortcut
+Reset several | Name | Go to Input
+Reset several | Name | Go to Tools
+Reset several | Name | Modified, 2
+Reset several | Name | Search keybindings
+Reset several | Name | Unbound, 186
+Reset several | Placeholder | Search by name, category or key
+Reset several | Text | 186
+Reset several | Text | 2
+Reset several | Text | 333
+Reset several | Text | All
+Reset several | Text | Cancel
+Reset several | Text | Conflicts
+Reset several | Text | Input
+Reset several | Text | Modified
+Reset several | Text | Reset
+Reset several | Text | Reset 2 shortcuts?
+Reset several | Text | Search by name, category or key
+Reset several | Text | Tools
+Reset several | Text | Unbound
+Reset several | Tooltip | Find by shortcut
+Reset several | Content | Suggest keys for shape tools
+Reset several | Text | Suggest keys for shape tools
+Reset several | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Reset several | Content | Edit in Drawing
+Reset several | Content | Keep it here
+Reset several | Name | Add a shortcut for Pen tool
+Reset several | Name | Ctrl+K, shortcut for Pen tool
+Reset several | Name | Edit Pen tool shortcuts as text
+Reset several | Name | Edit in Drawing · Pen tool
+Reset several | Name | Keep the shared shortcut on Pen tool
+Reset several | Name | Remove Ctrl+K
+Reset several | Name | Reset Pen tool to its default shortcut
+Reset several | Text | +
+Reset several | Text | Conflict
+Reset several | Text | Ctrl
+Reset several | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset several | Text | Default: F
+Reset several | Text | Edit in Drawing
+Reset several | Text | K
+Reset several | Text | Keep it here
+Reset several | Text | Left + drag
+Reset several | Text | Modified
+Reset several | Text | Pen tool
+Reset several | Tooltip | Add a shortcut for Pen tool
+Reset several | Tooltip | Click to record a different shortcut. Delete removes it.
+Reset several | Tooltip | Command ID: tool.pen
+Reset several | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset several | Tooltip | Edit as text
+Reset several | Tooltip | Keep the shared shortcut on this command and take it from the others
+Reset several | Tooltip | Remove Ctrl+K
+Reset several | Tooltip | Reset to default: F
+Reset shown | Content | Cancel
+Reset shown | Content | Reset
+Reset shown | Content | Tools
+Reset shown | Name | All, 333
+Reset shown | Name | Conflicts, 2
+Reset shown | Name | Find by shortcut
+Reset shown | Name | Go to Tools
+Reset shown | Name | Modified, 2
+Reset shown | Name | Search keybindings
+Reset shown | Name | Unbound, 186
+Reset shown | Placeholder | Search by name, category or key
+Reset shown | Text | 186
+Reset shown | Text | 2
+Reset shown | Text | 333
+Reset shown | Text | All
+Reset shown | Text | Cancel
+Reset shown | Text | Conflicts
+Reset shown | Text | Modified
+Reset shown | Text | Reset
+Reset shown | Text | Reset 1 shortcut?
+Reset shown | Text | Tools
+Reset shown | Text | Unbound
+Reset shown | Tooltip | Find by shortcut
+Reset shown | Content | Suggest keys for shape tools
+Reset shown | Text | Suggest keys for shape tools
+Reset shown | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Reset shown | Content | Edit in Drawing
+Reset shown | Content | Keep it here
+Reset shown | Name | Add a shortcut for Pen tool
+Reset shown | Name | Ctrl+K, shortcut for Pen tool
+Reset shown | Name | Edit Pen tool shortcuts as text
+Reset shown | Name | Edit in Drawing · Pen tool
+Reset shown | Name | Keep the shared shortcut on Pen tool
+Reset shown | Name | Remove Ctrl+K
+Reset shown | Name | Reset Pen tool to its default shortcut
+Reset shown | Text | +
+Reset shown | Text | Conflict
+Reset shown | Text | Ctrl
+Reset shown | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset shown | Text | Default: F
+Reset shown | Text | Edit in Drawing
+Reset shown | Text | K
+Reset shown | Text | Keep it here
+Reset shown | Text | Left + drag
+Reset shown | Text | Modified
+Reset shown | Text | Pen tool
+Reset shown | Tooltip | Add a shortcut for Pen tool
+Reset shown | Tooltip | Click to record a different shortcut. Delete removes it.
+Reset shown | Tooltip | Command ID: tool.pen
+Reset shown | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset shown | Tooltip | Edit as text
+Reset shown | Tooltip | Keep the shared shortcut on this command and take it from the others
+Reset shown | Tooltip | Remove Ctrl+K
+Reset shown | Tooltip | Reset to default: F
+Reset takes another shortcut | Content | Cancel
+Reset takes another shortcut | Content | Reset
+Reset takes another shortcut | Content | Tools
+Reset takes another shortcut | Name | All, 333
+Reset takes another shortcut | Name | Conflicts, 0
+Reset takes another shortcut | Name | Find by shortcut
+Reset takes another shortcut | Name | Go to Tools
+Reset takes another shortcut | Name | Modified, 2
+Reset takes another shortcut | Name | Search keybindings
+Reset takes another shortcut | Name | Unbound, 186
+Reset takes another shortcut | Placeholder | Search by name, category or key
+Reset takes another shortcut | Text | 0
+Reset takes another shortcut | Text | 186
+Reset takes another shortcut | Text | 2
+Reset takes another shortcut | Text | 333
+Reset takes another shortcut | Text | All
+Reset takes another shortcut | Text | Cancel
+Reset takes another shortcut | Text | Conflicts
+Reset takes another shortcut | Text | Modified
+Reset takes another shortcut | Text | Reset
+Reset takes another shortcut | Text | Reset 1 shortcut? This takes F from other commands.
+Reset takes another shortcut | Text | Tools
+Reset takes another shortcut | Text | Unbound
+Reset takes another shortcut | Tooltip | Find by shortcut
+Reset takes another shortcut | Content | Suggest keys for shape tools
+Reset takes another shortcut | Text | Suggest keys for shape tools
+Reset takes another shortcut | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Reset takes another shortcut | Content | Edit in Drawing
+Reset takes another shortcut | Name | Add a shortcut for Pen tool
+Reset takes another shortcut | Name | Ctrl+Shift+Alt+8, shortcut for Pen tool
+Reset takes another shortcut | Name | Edit Pen tool shortcuts as text
+Reset takes another shortcut | Name | Edit in Drawing · Pen tool
+Reset takes another shortcut | Name | Remove Ctrl+Shift+Alt+8
+Reset takes another shortcut | Name | Reset Pen tool to its default shortcut
+Reset takes another shortcut | Text | +
+Reset takes another shortcut | Text | 8
+Reset takes another shortcut | Text | Alt
+Reset takes another shortcut | Text | Ctrl
+Reset takes another shortcut | Text | Default: F
+Reset takes another shortcut | Text | Edit in Drawing
+Reset takes another shortcut | Text | Left + drag
+Reset takes another shortcut | Text | Modified
+Reset takes another shortcut | Text | Pen tool
+Reset takes another shortcut | Text | Shift
+Reset takes another shortcut | Tooltip | Add a shortcut for Pen tool
+Reset takes another shortcut | Tooltip | Click to record a different shortcut. Delete removes it.
+Reset takes another shortcut | Tooltip | Command ID: tool.pen
+Reset takes another shortcut | Tooltip | Edit as text
+Reset takes another shortcut | Tooltip | Remove Ctrl+Shift+Alt+8
+Reset takes another shortcut | Tooltip | Reset to default: F
+Several owners of one chord | Content | App
+Several owners of one chord | Content | Boards
+Several owners of one chord | Content | Edit
+Several owners of one chord | Content | Input
+Several owners of one chord | Content | Pages
+Several owners of one chord | Content | Present
+Several owners of one chord | Content | Reset shown (1)
+Several owners of one chord | Content | Session
+Several owners of one chord | Content | Share
+Several owners of one chord | Content | Style
+Several owners of one chord | Content | Toolbar
+Several owners of one chord | Content | Tools
+Several owners of one chord | Content | Zoom
+Several owners of one chord | Content | …
+Several owners of one chord | Name | All, 333
+Several owners of one chord | Name | Conflicts, 2
+Several owners of one chord | Name | Find by shortcut
+Several owners of one chord | Name | Go to App
+Several owners of one chord | Name | Go to Boards
+Several owners of one chord | Name | Go to Edit
+Several owners of one chord | Name | Go to Input
+Several owners of one chord | Name | Go to Pages
+Several owners of one chord | Name | Go to Present
+Several owners of one chord | Name | Go to Session
+Several owners of one chord | Name | Go to Share
+Several owners of one chord | Name | Go to Style
+Several owners of one chord | Name | Go to Toolbar
+Several owners of one chord | Name | Go to Tools
+Several owners of one chord | Name | Go to Zoom
+Several owners of one chord | Name | Modified, 1
+Several owners of one chord | Name | More keybinding actions
+Several owners of one chord | Name | Search keybindings
+Several owners of one chord | Name | Unbound, 186
+Several owners of one chord | Placeholder | Search by name, category or key
+Several owners of one chord | Text | 1
+Several owners of one chord | Text | 186
+Several owners of one chord | Text | 2
+Several owners of one chord | Text | 333
+Several owners of one chord | Text | All
+Several owners of one chord | Text | App
+Several owners of one chord | Text | Boards
+Several owners of one chord | Text | Conflicts
+Several owners of one chord | Text | Edit
+Several owners of one chord | Text | Input
+Several owners of one chord | Text | Modified
+Several owners of one chord | Text | Pages
+Several owners of one chord | Text | Present
+Several owners of one chord | Text | Reset shown (1)
+Several owners of one chord | Text | Search by name, category or key
+Several owners of one chord | Text | Session
+Several owners of one chord | Text | Share
+Several owners of one chord | Text | Style
+Several owners of one chord | Text | Toolbar
+Several owners of one chord | Text | Tools
+Several owners of one chord | Text | Unbound
+Several owners of one chord | Text | Zoom
+Several owners of one chord | Text | …
+Several owners of one chord | Tooltip | Find by shortcut
+Several owners of one chord | Tooltip | More keybinding actions
+Several owners of one chord | Content | Suggest keys for shape tools
+Several owners of one chord | Text | Suggest keys for shape tools
+Several owners of one chord | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
+Several owners of one chord | Content | Cancel
+Several owners of one chord | Content | Edit in Drawing
+Several owners of one chord | Content | Replace
+Several owners of one chord | Content | Show Open command palette
+Several owners of one chord | Content | Show Shape Pen tool
+Several owners of one chord | Name | Add a shortcut for Pen tool
+Several owners of one chord | Name | Edit Pen tool shortcuts as text
+Several owners of one chord | Name | Edit in Drawing · Pen tool
+Several owners of one chord | Name | F, shortcut for Pen tool
+Several owners of one chord | Name | Remove F
+Several owners of one chord | Name | Reset Pen tool to its default shortcut
+Several owners of one chord | Name | Show Open command palette
+Several owners of one chord | Name | Show Shape Pen tool
+Several owners of one chord | Text | Cancel
+Several owners of one chord | Text | Ctrl+K is used by Open command palette and Shape Pen tool.
+Several owners of one chord | Text | Edit in Drawing
+Several owners of one chord | Text | F
+Several owners of one chord | Text | Left + drag
+Several owners of one chord | Text | Pen tool
+Several owners of one chord | Text | Replace
+Several owners of one chord | Text | Show Open command palette
+Several owners of one chord | Text | Show Shape Pen tool
+Several owners of one chord | Tooltip | Add a shortcut for Pen tool
+Several owners of one chord | Tooltip | Click to record a different shortcut. Delete removes it.
+Several owners of one chord | Tooltip | Command ID: tool.pen
+Several owners of one chord | Tooltip | Edit as text
+Several owners of one chord | Tooltip | Leave the shortcuts as they are
+Several owners of one chord | Tooltip | Remove F
+Several owners of one chord | Tooltip | Replace the other shortcuts
+Several owners of one chord | Tooltip | Reset to default: F
+Several owners of one chord | Tooltip | Scroll to Open command palette
+Several owners of one chord | Tooltip | Scroll to Shape Pen tool
+Several owners of one chord | Content | Edit in Drawing
+Several owners of one chord | Name | Add a shortcut for Shape Pen tool
+Several owners of one chord | Name | Ctrl+K, shortcut for Shape Pen tool
+Several owners of one chord | Name | Edit Shape Pen tool shortcuts as text
+Several owners of one chord | Name | Edit in Drawing · Shape Pen tool
+Several owners of one chord | Name | Remove Ctrl+K
+Several owners of one chord | Name | Reset Shape Pen tool to its default shortcut
+Several owners of one chord | Text | +
+Several owners of one chord | Text | Conflict
+Several owners of one chord | Text | Ctrl
+Several owners of one chord | Text | Ctrl+K: Open command palette conflicts with Shape Pen tool; Shape Pen tool wins (explicit binding)
+Several owners of one chord | Text | Default: S
+Several owners of one chord | Text | Edit in Drawing
+Several owners of one chord | Text | K
+Several owners of one chord | Text | Modified
+Several owners of one chord | Text | Shape Pen tool
+Several owners of one chord | Tooltip | Add a shortcut for Shape Pen tool
+Several owners of one chord | Tooltip | Click to record a different shortcut. Delete removes it.
+Several owners of one chord | Tooltip | Command ID: tool.shape-pen
+Several owners of one chord | Tooltip | Ctrl+K: Open command palette conflicts with Shape Pen tool; Shape Pen tool wins (explicit binding)
+Several owners of one chord | Tooltip | Edit as text
+Several owners of one chord | Tooltip | Remove Ctrl+K
+Several owners of one chord | Tooltip | Reset to default: S
+Layout grid defaults | Content | Regular
+Layout grid defaults | Content | Reset this page
+Layout grid defaults | Content | Restore built-in order
+Layout grid defaults | Content | Show all
+Layout grid defaults | Content | panel
+Layout grid defaults | Help | 0 %
+Layout grid defaults | Help | 50 %
+Layout grid defaults | Help | Show Undo, Redo and the region screenshot on the toolbar; More lists them when hidden.
+Layout grid defaults | Help | Show colour swatches for stroke tools.
+Layout grid defaults | Help | Show each button's key under its icon.
+Layout grid defaults | Help | Show icons instead of text labels.
+Layout grid defaults | Help | Show the style preset buttons.
+Layout grid defaults | Name | Advanced
+Layout grid defaults | Name | Appearance, 0 changed
+Layout grid defaults | Name | Arrow tool in Advanced
+Layout grid defaults | Name | Arrow tool in Regular
+Layout grid defaults | Name | Arrow tool in every layout
+Layout grid defaults | Name | Arrow tool is not in Simple
+Layout grid defaults | Name | Callout tool in Advanced
+Layout grid defaults | Name | Callout tool in Regular
+Layout grid defaults | Name | Callout tool in Simple
+Layout grid defaults | Name | Callout tool in every layout
+Layout grid defaults | Name | Contents, 0 changed
+Layout grid defaults | Name | Cycle toolbar display in Advanced
+Layout grid defaults | Name | Cycle toolbar display in Regular
+Layout grid defaults | Name | Cycle toolbar display in Simple
+Layout grid defaults | Name | Cycle toolbar display in every layout
+Layout grid defaults | Name | Delay slider
+Layout grid defaults | Name | Dim when idle
+Layout grid defaults | Name | Display
+Layout grid defaults | Name | Ellipse tool in Advanced
+Layout grid defaults | Name | Ellipse tool in every layout
+Layout grid defaults | Name | Ellipse tool is not in Regular
+Layout grid defaults | Name | Ellipse tool is not in Simple
+Layout grid defaults | Name | Enabled
+Layout grid defaults | Name | Exit overlay in Advanced
+Layout grid defaults | Name | Exit overlay in Regular
+Layout grid defaults | Name | Exit overlay in Simple
+Layout grid defaults | Name | Exit overlay in every layout
+Layout grid defaults | Name | Full
+Layout grid defaults | Name | Hidden
+Layout grid defaults | Name | Highlight pointer in Advanced
+Layout grid defaults | Name | Highlight pointer in Regular
+Layout grid defaults | Name | Highlight pointer in every layout
+Layout grid defaults | Name | Highlight pointer is not in Simple
+Layout grid defaults | Name | Highlighter tool in Advanced
+Layout grid defaults | Name | Highlighter tool in Regular
+Layout grid defaults | Name | Highlighter tool in Simple
+Layout grid defaults | Name | Highlighter tool in every layout
+Layout grid defaults | Name | History
+Layout grid defaults | Name | History in Advanced
+Layout grid defaults | Name | History in Regular
+Layout grid defaults | Name | History in Simple
+Layout grid defaults | Name | History in every layout
+Layout grid defaults | Name | Horizontal position
+Layout grid defaults | Name | Icons in Advanced
+Layout grid defaults | Name | Icons in Regular
+Layout grid defaults | Name | Icons in Simple
+Layout grid defaults | Name | Icons in every layout
+Layout grid defaults | Name | Laser pointer in Advanced
+Layout grid defaults | Name | Laser pointer in Regular
+Layout grid defaults | Name | Laser pointer in every layout
+Layout grid defaults | Name | Laser pointer is not in Simple
+Layout grid defaults | Name | Layout
+Layout grid defaults | Name | Line tool in Advanced
+Layout grid defaults | Name | Line tool in Regular
+Layout grid defaults | Name | Line tool in every layout
+Layout grid defaults | Name | Line tool is not in Simple
+Layout grid defaults | Name | Micro
+Layout grid defaults | Name | Move Arrow tool down
+Layout grid defaults | Name | Move Arrow tool up
+Layout grid defaults | Name | Move Callout tool down
+Layout grid defaults | Name | Move Callout tool up
+Layout grid defaults | Name | Move Ellipse tool down
+Layout grid defaults | Name | Move Ellipse tool up
+Layout grid defaults | Name | Move Highlight pointer down
+Layout grid defaults | Name | Move Highlight pointer up
+Layout grid defaults | Name | Move Highlighter tool down
+Layout grid defaults | Name | Move Highlighter tool up
+Layout grid defaults | Name | Move Laser pointer down
+Layout grid defaults | Name | Move Laser pointer up
+Layout grid defaults | Name | Move Line tool down
+Layout grid defaults | Name | Move Line tool up
+Layout grid defaults | Name | Move Object eraser tool down
+Layout grid defaults | Name | Move Object eraser tool up
+Layout grid defaults | Name | Move Pen tool down
+Layout grid defaults | Name | Move Pen tool up
+Layout grid defaults | Name | Move Polygon down
+Layout grid defaults | Name | Move Polygon up
+Layout grid defaults | Name | Move Rectangle tool down
+Layout grid defaults | Name | Move Rectangle tool up
+Layout grid defaults | Name | Move Redaction down
+Layout grid defaults | Name | Move Redaction up
+Layout grid defaults | Name | Move Select tool down
+Layout grid defaults | Name | Move Select tool up
+Layout grid defaults | Name | Move Shape Pen tool down
+Layout grid defaults | Name | Move Shape Pen tool up
+Layout grid defaults | Name | Move Spotlight down
+Layout grid defaults | Name | Move Spotlight up
+Layout grid defaults | Name | Move Stamp tool down
+Layout grid defaults | Name | Move Stamp tool up
+Layout grid defaults | Name | Move Sticky note down
+Layout grid defaults | Name | Move Sticky note up
+Layout grid defaults | Name | Move Text tool down
+Layout grid defaults | Name | Move Text tool up
+Layout grid defaults | Name | Object eraser tool in Advanced
+Layout grid defaults | Name | Object eraser tool in Regular
+Layout grid defaults | Name | Object eraser tool in Simple
+Layout grid defaults | Name | Object eraser tool in every layout
+Layout grid defaults | Name | Open command palette in Advanced
+Layout grid defaults | Name | Open command palette in Regular
+Layout grid defaults | Name | Open command palette in Simple
+Layout grid defaults | Name | Open command palette in every layout
+Layout grid defaults | Name | Pen feel controls
+Layout grid defaults | Name | Pen tool in Advanced
+Layout grid defaults | Name | Pen tool in Regular
+Layout grid defaults | Name | Pen tool in Simple
+Layout grid defaults | Name | Pen tool in every layout
+Layout grid defaults | Name | Pinned
+Layout grid defaults | Name | Position & memory, 0 changed
+Layout grid defaults | Name | Position preview
+Layout grid defaults | Name | Preset notices
+Layout grid defaults | Name | Quick colours in Advanced
+Layout grid defaults | Name | Quick colours in Regular
+Layout grid defaults | Name | Quick colours in Simple
+Layout grid defaults | Name | Quick colours in every layout
+Layout grid defaults | Name | Rectangle tool in Advanced
+Layout grid defaults | Name | Rectangle tool in every layout
+Layout grid defaults | Name | Rectangle tool is not in Regular
+Layout grid defaults | Name | Rectangle tool is not in Simple
+Layout grid defaults | Name | Redaction in Advanced
+Layout grid defaults | Name | Redaction in every layout
+Layout grid defaults | Name | Redaction is not in Regular
+Layout grid defaults | Name | Redaction is not in Simple
+Layout grid defaults | Name | Redo in Advanced
+Layout grid defaults | Name | Redo in Regular
+Layout grid defaults | Name | Redo in Simple
+Layout grid defaults | Name | Redo in every layout
+Layout grid defaults | Name | Regular
+Layout grid defaults | Name | Remember state
+Layout grid defaults | Name | Reset this page
+Layout grid defaults | Name | Scale
+Layout grid defaults | Name | Screenshot: region to clipboard in Advanced
+Layout grid defaults | Name | Screenshot: region to clipboard in Regular
+Layout grid defaults | Name | Screenshot: region to clipboard in Simple
+Layout grid defaults | Name | Screenshot: region to clipboard in every layout
+Layout grid defaults | Name | Select tool in Advanced
+Layout grid defaults | Name | Select tool in Regular
+Layout grid defaults | Name | Select tool in Simple
+Layout grid defaults | Name | Select tool in every layout
+Layout grid defaults | Name | Shape Pen tool in Advanced
+Layout grid defaults | Name | Shape Pen tool in Regular
+Layout grid defaults | Name | Shape Pen tool in Simple
+Layout grid defaults | Name | Shape Pen tool in every layout
+Layout grid defaults | Name | Shapes in Advanced
+Layout grid defaults | Name | Shapes in Regular
+Layout grid defaults | Name | Shapes in every layout
+Layout grid defaults | Name | Shapes is not in Simple
+Layout grid defaults | Name | Shortcut keys in Advanced
+Layout grid defaults | Name | Shortcut keys in Regular
+Layout grid defaults | Name | Shortcut keys in Simple
+Layout grid defaults | Name | Shortcut keys in every layout
+Layout grid defaults | Name | Show all
+Layout grid defaults | Name | Show at start
+Layout grid defaults | Name | Show presets in Advanced
+Layout grid defaults | Name | Show presets in Regular
+Layout grid defaults | Name | Show presets in Simple
+Layout grid defaults | Name | Show presets in every layout
+Layout grid defaults | Name | Simple
+Layout grid defaults | Name | Spotlight in Advanced
+Layout grid defaults | Name | Spotlight in every layout
+Layout grid defaults | Name | Spotlight is not in Regular
+Layout grid defaults | Name | Spotlight is not in Simple
+Layout grid defaults | Name | Stamp tool in Advanced
+Layout grid defaults | Name | Stamp tool in every layout
+Layout grid defaults | Name | Stamp tool is not in Regular
+Layout grid defaults | Name | Stamp tool is not in Simple
+Layout grid defaults | Name | Status bar
+Layout grid defaults | Name | Step buttons
+Layout grid defaults | Name | Sticky note in Advanced
+Layout grid defaults | Name | Sticky note in every layout
+Layout grid defaults | Name | Sticky note is not in Regular
+Layout grid defaults | Name | Sticky note is not in Simple
+Layout grid defaults | Name | Text tool in Advanced
+Layout grid defaults | Name | Text tool in Regular
+Layout grid defaults | Name | Text tool in Simple
+Layout grid defaults | Name | Text tool in every layout
+Layout grid defaults | Name | Tool order
+Layout grid defaults | Name | Tool preview
+Layout grid defaults | Name | Tools
+Layout grid defaults | Name | Undo in Advanced
+Layout grid defaults | Name | Undo in Regular
+Layout grid defaults | Name | Undo in Simple
+Layout grid defaults | Name | Undo in every layout
+Layout grid defaults | Name | Vertical position
+Layout grid defaults | Name | Visible
+Layout grid defaults | Name | Visible items
+Layout grid defaults | Name | Window
+Layout grid defaults | Name | Zoom pill
+Layout grid defaults | Text | 0 %
+Layout grid defaults | Text | 50 %
+Layout grid defaults | Text | Across the output: 0 % is the left edge, 100 % the right.
+Layout grid defaults | Text | Advanced
+Layout grid defaults | Text | Appearance
+Layout grid defaults | Text | Arrow tool
+Layout grid defaults | Text | Callout tool
+Layout grid defaults | Text | Choose which toolbar items each layout shows; click a name to set every layout.
+Layout grid defaults | Text | Click a name to set it in every layout. In the overlay, the toolbar's More menu › Settings and Customize items… show the same grid.
+Layout grid defaults | Text | Contents
+Layout grid defaults | Text | Cycle toolbar display
+Layout grid defaults | Text | Delay slider
+Layout grid defaults | Text | Dim the toolbar four seconds after the last stroke; it comes back when the pointer reaches it.
+Layout grid defaults | Text | Dim when idle
+Layout grid defaults | Text | Display
+Layout grid defaults | Text | Drag the toolbar to move it; the sliders above set exact values.
+Layout grid defaults | Text | Ellipse tool
+Layout grid defaults | Text | Enabled
+Layout grid defaults | Text | Exit overlay
+Layout grid defaults | Text | Full
+Layout grid defaults | Text | Full bar; Micro starts it minimized to a Restore tab at the top; or hidden.
+Layout grid defaults | Text | HISTORY
+Layout grid defaults | Text | Hidden
+Layout grid defaults | Text | Highlight pointer
+Layout grid defaults | Text | Highlighter tool
+Layout grid defaults | Text | History
+Layout grid defaults | Text | Horizontal position
+Layout grid defaults | Text | How far down the output the toolbar sits: 0 % is the top edge, 100 % the bottom.
+Layout grid defaults | Text | How many tools and controls the toolbar shows.
+Layout grid defaults | Text | Icons
+Layout grid defaults | Text | Keep the toolbar in place; unpin it to drag it.
+Layout grid defaults | Text | Keep toolbar changes made on the overlay between runs.
+Layout grid defaults | Text | Laser pointer
+Layout grid defaults | Text | Layout
+Layout grid defaults | Text | Line tool
+Layout grid defaults | Text | Micro
+Layout grid defaults | Text | Move tools earlier or later; the list shows the tools of every layout.
+Layout grid defaults | Text | None hidden
+Layout grid defaults | Text | Object eraser tool
+Layout grid defaults | Text | Offer the floating toolbar at all.
+Layout grid defaults | Text | Open command palette
+Layout grid defaults | Text | Panel
+Layout grid defaults | Text | Pen feel controls
+Layout grid defaults | Text | Pen tool
+Layout grid defaults | Text | Pinned
+Layout grid defaults | Text | Polygon
+Layout grid defaults | Text | Position & memory
+Layout grid defaults | Text | Position and memory
+Layout grid defaults | Text | Position preview
+Layout grid defaults | Text | Preset notices
+Layout grid defaults | Text | Quick colours
+Layout grid defaults | Text | Rectangle tool
+Layout grid defaults | Text | Redaction
+Layout grid defaults | Text | Redo
+Layout grid defaults | Text | Regular
+Layout grid defaults | Text | Remember state
+Layout grid defaults | Text | Reset this page
+Layout grid defaults | Text | Restore built-in order
+Layout grid defaults | Text | Scale
+Layout grid defaults | Text | Screenshot: region to clipboard
+Layout grid defaults | Text | Select tool
+Layout grid defaults | Text | Shape Pen tool
+Layout grid defaults | Text | Shapes
+Layout grid defaults | Text | Shortcut keys
+Layout grid defaults | Text | Show Pen feel in a panel, inline meters or minus/value/plus steppers.
+Layout grid defaults | Text | Show all
+Layout grid defaults | Text | Show at start
+Layout grid defaults | Text | Show presets
+Layout grid defaults | Text | Show success notices when using or saving presets. Errors still show. The overlay choice is remembered.
+Layout grid defaults | Text | Show the Step undo and Step redo buttons and their counts in More › Canvas.
+Layout grid defaults | Text | Show the current tool, its colour and its width in a bubble beside the pointer.
+Layout grid defaults | Text | Show the shared playback pace slider in More › Canvas.
+Layout grid defaults | Text | Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.
+Layout grid defaults | Text | Show the toolbar when the overlay opens.
+Layout grid defaults | Text | Shown in each layout
+Layout grid defaults | Text | Simple
+Layout grid defaults | Text | Size of the toolbar, style row and popovers, in addition to output scaling.
+Layout grid defaults | Text | Spotlight
+Layout grid defaults | Text | Stamp tool
+Layout grid defaults | Text | Status bar
+Layout grid defaults | Text | Step buttons
+Layout grid defaults | Text | Sticky note
+Layout grid defaults | Text | TOOLS
+Layout grid defaults | Text | Text tool
+Layout grid defaults | Text | The floating toolbar's layout, contents and position.
+Layout grid defaults | Text | Tool order
+Layout grid defaults | Text | Tool preview
+Layout grid defaults | Text | Toolbar
+Layout grid defaults | Text | Undo
+Layout grid defaults | Text | Used when Enabled is on
+Layout grid defaults | Text | Vertical position
+Layout grid defaults | Text | Visible
+Layout grid defaults | Text | Visible items
+Layout grid defaults | Text | WINDOW
+Layout grid defaults | Text | Zoom pill
+Layout grid defaults | Text | current
+Layout grid defaults | Text | ×
+Layout grid defaults | Text | —
+Layout grid defaults | Tooltip | Move down
+Layout grid defaults | Tooltip | Move up
+Layout grid defaults | Tooltip | Turn off in every layout
+Layout grid defaults | Tooltip | Turn on in every layout
+Layout modified and unknown item | Content | Regular
+Layout modified and unknown item | Content | Reset this page
+Layout modified and unknown item | Content | Restore built-in order
+Layout modified and unknown item | Content | Show all
+Layout modified and unknown item | Content | panel
+Layout modified and unknown item | Help | 0 %
+Layout modified and unknown item | Help | 50 %
+Layout modified and unknown item | Help | Show Undo, Redo and the region screenshot on the toolbar; More lists them when hidden.
+Layout modified and unknown item | Help | Show colour swatches for stroke tools.
+Layout modified and unknown item | Help | Show each button's key under its icon.
+Layout modified and unknown item | Help | Show icons instead of text labels.
+Layout modified and unknown item | Help | Show the style preset buttons.
+Layout modified and unknown item | Name | Advanced
+Layout modified and unknown item | Name | Appearance, 1 changed
+Layout modified and unknown item | Name | Arrow tool in Advanced
+Layout modified and unknown item | Name | Arrow tool in Regular
+Layout modified and unknown item | Name | Arrow tool in every layout
+Layout modified and unknown item | Name | Arrow tool is not in Simple
+Layout modified and unknown item | Name | Callout tool in Advanced
+Layout modified and unknown item | Name | Callout tool in Regular
+Layout modified and unknown item | Name | Callout tool in Simple
+Layout modified and unknown item | Name | Callout tool in every layout
+Layout modified and unknown item | Name | Contents, 2 changed
+Layout modified and unknown item | Name | Cycle toolbar display in Advanced
+Layout modified and unknown item | Name | Cycle toolbar display in Regular
+Layout modified and unknown item | Name | Cycle toolbar display in Simple
+Layout modified and unknown item | Name | Cycle toolbar display in every layout
+Layout modified and unknown item | Name | Delay slider
+Layout modified and unknown item | Name | Dim when idle
+Layout modified and unknown item | Name | Display
+Layout modified and unknown item | Name | Ellipse tool in Advanced
+Layout modified and unknown item | Name | Ellipse tool in every layout
+Layout modified and unknown item | Name | Ellipse tool is not in Regular
+Layout modified and unknown item | Name | Ellipse tool is not in Simple
+Layout modified and unknown item | Name | Enabled
+Layout modified and unknown item | Name | Exit overlay in Advanced
+Layout modified and unknown item | Name | Exit overlay in Regular
+Layout modified and unknown item | Name | Exit overlay in Simple
+Layout modified and unknown item | Name | Exit overlay in every layout
+Layout modified and unknown item | Name | Full
+Layout modified and unknown item | Name | Hidden
+Layout modified and unknown item | Name | Highlight pointer in Advanced
+Layout modified and unknown item | Name | Highlight pointer in Regular
+Layout modified and unknown item | Name | Highlight pointer in every layout
+Layout modified and unknown item | Name | Highlight pointer is not in Simple
+Layout modified and unknown item | Name | Highlighter tool in Advanced
+Layout modified and unknown item | Name | Highlighter tool in Regular
+Layout modified and unknown item | Name | Highlighter tool in Simple
+Layout modified and unknown item | Name | Highlighter tool in every layout
+Layout modified and unknown item | Name | History
+Layout modified and unknown item | Name | History in Advanced
+Layout modified and unknown item | Name | History in Regular
+Layout modified and unknown item | Name | History in Simple
+Layout modified and unknown item | Name | History in every layout
+Layout modified and unknown item | Name | Horizontal position
+Layout modified and unknown item | Name | Icons in Advanced
+Layout modified and unknown item | Name | Icons in Regular
+Layout modified and unknown item | Name | Icons in Simple
+Layout modified and unknown item | Name | Icons in every layout
+Layout modified and unknown item | Name | Laser pointer in Advanced
+Layout modified and unknown item | Name | Laser pointer in Regular
+Layout modified and unknown item | Name | Laser pointer in every layout
+Layout modified and unknown item | Name | Laser pointer is not in Simple
+Layout modified and unknown item | Name | Layout
+Layout modified and unknown item | Name | Line tool in Advanced
+Layout modified and unknown item | Name | Line tool in Regular
+Layout modified and unknown item | Name | Line tool in every layout
+Layout modified and unknown item | Name | Line tool is not in Simple
+Layout modified and unknown item | Name | Micro
+Layout modified and unknown item | Name | Modified
+Layout modified and unknown item | Name | Move Arrow tool down
+Layout modified and unknown item | Name | Move Arrow tool up
+Layout modified and unknown item | Name | Move Callout tool down
+Layout modified and unknown item | Name | Move Callout tool up
+Layout modified and unknown item | Name | Move Ellipse tool down
+Layout modified and unknown item | Name | Move Ellipse tool up
+Layout modified and unknown item | Name | Move Highlight pointer down
+Layout modified and unknown item | Name | Move Highlight pointer up
+Layout modified and unknown item | Name | Move Highlighter tool down
+Layout modified and unknown item | Name | Move Highlighter tool up
+Layout modified and unknown item | Name | Move Laser pointer down
+Layout modified and unknown item | Name | Move Laser pointer up
+Layout modified and unknown item | Name | Move Line tool down
+Layout modified and unknown item | Name | Move Line tool up
+Layout modified and unknown item | Name | Move Object eraser tool down
+Layout modified and unknown item | Name | Move Object eraser tool up
+Layout modified and unknown item | Name | Move Pen tool down
+Layout modified and unknown item | Name | Move Pen tool up
+Layout modified and unknown item | Name | Move Polygon down
+Layout modified and unknown item | Name | Move Polygon up
+Layout modified and unknown item | Name | Move Rectangle tool down
+Layout modified and unknown item | Name | Move Rectangle tool up
+Layout modified and unknown item | Name | Move Redaction down
+Layout modified and unknown item | Name | Move Redaction up
+Layout modified and unknown item | Name | Move Select tool down
+Layout modified and unknown item | Name | Move Select tool up
+Layout modified and unknown item | Name | Move Shape Pen tool down
+Layout modified and unknown item | Name | Move Shape Pen tool up
+Layout modified and unknown item | Name | Move Spotlight down
+Layout modified and unknown item | Name | Move Spotlight up
+Layout modified and unknown item | Name | Move Stamp tool down
+Layout modified and unknown item | Name | Move Stamp tool up
+Layout modified and unknown item | Name | Move Sticky note down
+Layout modified and unknown item | Name | Move Sticky note up
+Layout modified and unknown item | Name | Move Text tool down
+Layout modified and unknown item | Name | Move Text tool up
+Layout modified and unknown item | Name | Object eraser tool in Advanced
+Layout modified and unknown item | Name | Object eraser tool in Regular
+Layout modified and unknown item | Name | Object eraser tool in Simple
+Layout modified and unknown item | Name | Object eraser tool in every layout
+Layout modified and unknown item | Name | Open command palette in Advanced
+Layout modified and unknown item | Name | Open command palette in Regular
+Layout modified and unknown item | Name | Open command palette in Simple
+Layout modified and unknown item | Name | Open command palette in every layout
+Layout modified and unknown item | Name | Pen feel controls
+Layout modified and unknown item | Name | Pen tool in Advanced
+Layout modified and unknown item | Name | Pen tool in Regular
+Layout modified and unknown item | Name | Pen tool in Simple
+Layout modified and unknown item | Name | Pen tool in every layout
+Layout modified and unknown item | Name | Pinned
+Layout modified and unknown item | Name | Position & memory, 0 changed
+Layout modified and unknown item | Name | Position preview
+Layout modified and unknown item | Name | Preset notices
+Layout modified and unknown item | Name | Quick colours in Advanced
+Layout modified and unknown item | Name | Quick colours in Regular
+Layout modified and unknown item | Name | Quick colours in Simple
+Layout modified and unknown item | Name | Quick colours in every layout
+Layout modified and unknown item | Name | Rectangle tool in Advanced
+Layout modified and unknown item | Name | Rectangle tool in every layout
+Layout modified and unknown item | Name | Rectangle tool is not in Regular
+Layout modified and unknown item | Name | Rectangle tool is not in Simple
+Layout modified and unknown item | Name | Redaction in Advanced
+Layout modified and unknown item | Name | Redaction in every layout
+Layout modified and unknown item | Name | Redaction is not in Regular
+Layout modified and unknown item | Name | Redaction is not in Simple
+Layout modified and unknown item | Name | Redo in Advanced
+Layout modified and unknown item | Name | Redo in Regular
+Layout modified and unknown item | Name | Redo in Simple
+Layout modified and unknown item | Name | Redo in every layout
+Layout modified and unknown item | Name | Regular
+Layout modified and unknown item | Name | Remember state
+Layout modified and unknown item | Name | Reset Show presets to default
+Layout modified and unknown item | Name | Reset Tool order to default
+Layout modified and unknown item | Name | Reset Visible items to default
+Layout modified and unknown item | Name | Reset this page
+Layout modified and unknown item | Name | Scale
+Layout modified and unknown item | Name | Screenshot: region to clipboard in Advanced
+Layout modified and unknown item | Name | Screenshot: region to clipboard in Regular
+Layout modified and unknown item | Name | Screenshot: region to clipboard in Simple
+Layout modified and unknown item | Name | Screenshot: region to clipboard in every layout
+Layout modified and unknown item | Name | Select tool in Advanced
+Layout modified and unknown item | Name | Select tool in Regular
+Layout modified and unknown item | Name | Select tool in Simple
+Layout modified and unknown item | Name | Select tool in every layout
+Layout modified and unknown item | Name | Shape Pen tool in Advanced
+Layout modified and unknown item | Name | Shape Pen tool in Regular
+Layout modified and unknown item | Name | Shape Pen tool in Simple
+Layout modified and unknown item | Name | Shape Pen tool in every layout
+Layout modified and unknown item | Name | Shapes in Advanced
+Layout modified and unknown item | Name | Shapes in Regular
+Layout modified and unknown item | Name | Shapes in every layout
+Layout modified and unknown item | Name | Shapes is not in Simple
+Layout modified and unknown item | Name | Shortcut keys in Advanced
+Layout modified and unknown item | Name | Shortcut keys in Regular
+Layout modified and unknown item | Name | Shortcut keys in Simple
+Layout modified and unknown item | Name | Shortcut keys in every layout
+Layout modified and unknown item | Name | Show all
+Layout modified and unknown item | Name | Show at start
+Layout modified and unknown item | Name | Show presets in Advanced
+Layout modified and unknown item | Name | Show presets in Regular
+Layout modified and unknown item | Name | Show presets in Simple
+Layout modified and unknown item | Name | Show presets in every layout
+Layout modified and unknown item | Name | Simple
+Layout modified and unknown item | Name | Spotlight in Advanced
+Layout modified and unknown item | Name | Spotlight in every layout
+Layout modified and unknown item | Name | Spotlight is not in Regular
+Layout modified and unknown item | Name | Spotlight is not in Simple
+Layout modified and unknown item | Name | Stamp tool in Advanced
+Layout modified and unknown item | Name | Stamp tool in every layout
+Layout modified and unknown item | Name | Stamp tool is not in Regular
+Layout modified and unknown item | Name | Stamp tool is not in Simple
+Layout modified and unknown item | Name | Status bar
+Layout modified and unknown item | Name | Step buttons
+Layout modified and unknown item | Name | Sticky note in Advanced
+Layout modified and unknown item | Name | Sticky note in every layout
+Layout modified and unknown item | Name | Sticky note is not in Regular
+Layout modified and unknown item | Name | Sticky note is not in Simple
+Layout modified and unknown item | Name | Text tool in Advanced
+Layout modified and unknown item | Name | Text tool in Regular
+Layout modified and unknown item | Name | Text tool in Simple
+Layout modified and unknown item | Name | Text tool in every layout
+Layout modified and unknown item | Name | Tool order
+Layout modified and unknown item | Name | Tool preview
+Layout modified and unknown item | Name | Tools
+Layout modified and unknown item | Name | Undo in Advanced
+Layout modified and unknown item | Name | Undo in Regular
+Layout modified and unknown item | Name | Undo in Simple
+Layout modified and unknown item | Name | Undo in every layout
+Layout modified and unknown item | Name | Vertical position
+Layout modified and unknown item | Name | Visible
+Layout modified and unknown item | Name | Visible items
+Layout modified and unknown item | Name | Window
+Layout modified and unknown item | Name | Zoom pill
+Layout modified and unknown item | Text | 0 %
+Layout modified and unknown item | Text | 1
+Layout modified and unknown item | Text | 1 hidden in Simple
+Layout modified and unknown item | Text | 2
+Layout modified and unknown item | Text | 50 %
+Layout modified and unknown item | Text | Across the output: 0 % is the left edge, 100 % the right.
+Layout modified and unknown item | Text | Advanced
+Layout modified and unknown item | Text | Appearance
+Layout modified and unknown item | Text | Arrow tool
+Layout modified and unknown item | Text | Callout tool
+Layout modified and unknown item | Text | Choose which toolbar items each layout shows; click a name to set every layout.
+Layout modified and unknown item | Text | Click a name to set it in every layout. In the overlay, the toolbar's More menu › Settings and Customize items… show the same grid.
+Layout modified and unknown item | Text | Contents
+Layout modified and unknown item | Text | Cycle toolbar display
+Layout modified and unknown item | Text | Delay slider
+Layout modified and unknown item | Text | Dim the toolbar four seconds after the last stroke; it comes back when the pointer reaches it.
+Layout modified and unknown item | Text | Dim when idle
+Layout modified and unknown item | Text | Display
+Layout modified and unknown item | Text | Drag the toolbar to move it; the sliders above set exact values.
+Layout modified and unknown item | Text | Ellipse tool
+Layout modified and unknown item | Text | Enabled
+Layout modified and unknown item | Text | Exit overlay
+Layout modified and unknown item | Text | Full
+Layout modified and unknown item | Text | Full bar; Micro starts it minimized to a Restore tab at the top; or hidden.
+Layout modified and unknown item | Text | HISTORY
+Layout modified and unknown item | Text | Hidden
+Layout modified and unknown item | Text | Highlight pointer
+Layout modified and unknown item | Text | Highlighter tool
+Layout modified and unknown item | Text | History
+Layout modified and unknown item | Text | Horizontal position
+Layout modified and unknown item | Text | How far down the output the toolbar sits: 0 % is the top edge, 100 % the bottom.
+Layout modified and unknown item | Text | How many tools and controls the toolbar shows.
+Layout modified and unknown item | Text | Icons
+Layout modified and unknown item | Text | Keep the toolbar in place; unpin it to drag it.
+Layout modified and unknown item | Text | Keep toolbar changes made on the overlay between runs.
+Layout modified and unknown item | Text | Kept in the file, though no toolbar item has them: future_item
+Layout modified and unknown item | Text | Laser pointer
+Layout modified and unknown item | Text | Layout
+Layout modified and unknown item | Text | Line tool
+Layout modified and unknown item | Text | Micro
+Layout modified and unknown item | Text | Move tools earlier or later; the list shows the tools of every layout.
+Layout modified and unknown item | Text | Object eraser tool
+Layout modified and unknown item | Text | Offer the floating toolbar at all.
+Layout modified and unknown item | Text | Open command palette
+Layout modified and unknown item | Text | Panel
+Layout modified and unknown item | Text | Pen feel controls
+Layout modified and unknown item | Text | Pen tool
+Layout modified and unknown item | Text | Pinned
+Layout modified and unknown item | Text | Polygon
+Layout modified and unknown item | Text | Position & memory
+Layout modified and unknown item | Text | Position and memory
+Layout modified and unknown item | Text | Position preview
+Layout modified and unknown item | Text | Preset notices
+Layout modified and unknown item | Text | Quick colours
+Layout modified and unknown item | Text | Rectangle tool
+Layout modified and unknown item | Text | Redaction
+Layout modified and unknown item | Text | Redo
+Layout modified and unknown item | Text | Regular
+Layout modified and unknown item | Text | Remember state
+Layout modified and unknown item | Text | Reset this page
+Layout modified and unknown item | Text | Restore built-in order
+Layout modified and unknown item | Text | Scale
+Layout modified and unknown item | Text | Screenshot: region to clipboard
+Layout modified and unknown item | Text | Select tool
+Layout modified and unknown item | Text | Shape Pen tool
+Layout modified and unknown item | Text | Shapes
+Layout modified and unknown item | Text | Shortcut keys
+Layout modified and unknown item | Text | Show Pen feel in a panel, inline meters or minus/value/plus steppers.
+Layout modified and unknown item | Text | Show all
+Layout modified and unknown item | Text | Show at start
+Layout modified and unknown item | Text | Show presets
+Layout modified and unknown item | Text | Show success notices when using or saving presets. Errors still show. The overlay choice is remembered.
+Layout modified and unknown item | Text | Show the Step undo and Step redo buttons and their counts in More › Canvas.
+Layout modified and unknown item | Text | Show the current tool, its colour and its width in a bubble beside the pointer.
+Layout modified and unknown item | Text | Show the shared playback pace slider in More › Canvas.
+Layout modified and unknown item | Text | Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.
+Layout modified and unknown item | Text | Show the toolbar when the overlay opens.
+Layout modified and unknown item | Text | Shown in each layout
+Layout modified and unknown item | Text | Simple
+Layout modified and unknown item | Text | Size of the toolbar, style row and popovers, in addition to output scaling.
+Layout modified and unknown item | Text | Spotlight
+Layout modified and unknown item | Text | Stamp tool
+Layout modified and unknown item | Text | Status bar
+Layout modified and unknown item | Text | Step buttons
+Layout modified and unknown item | Text | Sticky note
+Layout modified and unknown item | Text | TOOLS
+Layout modified and unknown item | Text | Text tool
+Layout modified and unknown item | Text | The floating toolbar's layout, contents and position.
+Layout modified and unknown item | Text | Tool order
+Layout modified and unknown item | Text | Tool preview
+Layout modified and unknown item | Text | Toolbar
+Layout modified and unknown item | Text | Undo
+Layout modified and unknown item | Text | Used when Enabled is on
+Layout modified and unknown item | Text | Vertical position
+Layout modified and unknown item | Text | Visible
+Layout modified and unknown item | Text | Visible items
+Layout modified and unknown item | Text | WINDOW
+Layout modified and unknown item | Text | Zoom pill
+Layout modified and unknown item | Text | current
+Layout modified and unknown item | Text | ×
+Layout modified and unknown item | Text | —
+Layout modified and unknown item | Tooltip | Move down
+Layout modified and unknown item | Tooltip | Move up
+Layout modified and unknown item | Tooltip | Reset to default: On
+Layout modified and unknown item | Tooltip | Reset to default: built-in order
+Layout modified and unknown item | Tooltip | Reset to default: none hidden
+Layout modified and unknown item | Tooltip | Turn off in every layout
+Layout modified and unknown item | Tooltip | Turn on in every layout
+Several layouts hidden | Content | Regular
+Several layouts hidden | Content | Reset this page
+Several layouts hidden | Content | Restore built-in order
+Several layouts hidden | Content | Show all
+Several layouts hidden | Content | panel
+Several layouts hidden | Help | 0 %
+Several layouts hidden | Help | 50 %
+Several layouts hidden | Help | Show Undo, Redo and the region screenshot on the toolbar; More lists them when hidden.
+Several layouts hidden | Help | Show colour swatches for stroke tools.
+Several layouts hidden | Help | Show each button's key under its icon.
+Several layouts hidden | Help | Show icons instead of text labels.
+Several layouts hidden | Help | Show the style preset buttons.
+Several layouts hidden | Name | Advanced
+Several layouts hidden | Name | Appearance, 1 changed
+Several layouts hidden | Name | Arrow tool in Advanced
+Several layouts hidden | Name | Arrow tool in Regular
+Several layouts hidden | Name | Arrow tool in every layout
+Several layouts hidden | Name | Arrow tool is not in Simple
+Several layouts hidden | Name | Callout tool in Advanced
+Several layouts hidden | Name | Callout tool in Regular
+Several layouts hidden | Name | Callout tool in Simple
+Several layouts hidden | Name | Callout tool in every layout
+Several layouts hidden | Name | Contents, 2 changed
+Several layouts hidden | Name | Cycle toolbar display in Advanced
+Several layouts hidden | Name | Cycle toolbar display in Regular
+Several layouts hidden | Name | Cycle toolbar display in Simple
+Several layouts hidden | Name | Cycle toolbar display in every layout
+Several layouts hidden | Name | Delay slider
+Several layouts hidden | Name | Dim when idle
+Several layouts hidden | Name | Display
+Several layouts hidden | Name | Ellipse tool in Advanced
+Several layouts hidden | Name | Ellipse tool in every layout
+Several layouts hidden | Name | Ellipse tool is not in Regular
+Several layouts hidden | Name | Ellipse tool is not in Simple
+Several layouts hidden | Name | Enabled
+Several layouts hidden | Name | Exit overlay in Advanced
+Several layouts hidden | Name | Exit overlay in Regular
+Several layouts hidden | Name | Exit overlay in Simple
+Several layouts hidden | Name | Exit overlay in every layout
+Several layouts hidden | Name | Full
+Several layouts hidden | Name | Hidden
+Several layouts hidden | Name | Highlight pointer in Advanced
+Several layouts hidden | Name | Highlight pointer in Regular
+Several layouts hidden | Name | Highlight pointer in every layout
+Several layouts hidden | Name | Highlight pointer is not in Simple
+Several layouts hidden | Name | Highlighter tool in Advanced
+Several layouts hidden | Name | Highlighter tool in Regular
+Several layouts hidden | Name | Highlighter tool in Simple
+Several layouts hidden | Name | Highlighter tool in every layout
+Several layouts hidden | Name | History
+Several layouts hidden | Name | History in Advanced
+Several layouts hidden | Name | History in Regular
+Several layouts hidden | Name | History in Simple
+Several layouts hidden | Name | History in every layout
+Several layouts hidden | Name | Horizontal position
+Several layouts hidden | Name | Icons in Advanced
+Several layouts hidden | Name | Icons in Regular
+Several layouts hidden | Name | Icons in Simple
+Several layouts hidden | Name | Icons in every layout
+Several layouts hidden | Name | Laser pointer in Advanced
+Several layouts hidden | Name | Laser pointer in Regular
+Several layouts hidden | Name | Laser pointer in every layout
+Several layouts hidden | Name | Laser pointer is not in Simple
+Several layouts hidden | Name | Layout
+Several layouts hidden | Name | Line tool in Advanced
+Several layouts hidden | Name | Line tool in Regular
+Several layouts hidden | Name | Line tool in every layout
+Several layouts hidden | Name | Line tool is not in Simple
+Several layouts hidden | Name | Micro
+Several layouts hidden | Name | Modified
+Several layouts hidden | Name | Move Arrow tool down
+Several layouts hidden | Name | Move Arrow tool up
+Several layouts hidden | Name | Move Callout tool down
+Several layouts hidden | Name | Move Callout tool up
+Several layouts hidden | Name | Move Ellipse tool down
+Several layouts hidden | Name | Move Ellipse tool up
+Several layouts hidden | Name | Move Highlight pointer down
+Several layouts hidden | Name | Move Highlight pointer up
+Several layouts hidden | Name | Move Highlighter tool down
+Several layouts hidden | Name | Move Highlighter tool up
+Several layouts hidden | Name | Move Laser pointer down
+Several layouts hidden | Name | Move Laser pointer up
+Several layouts hidden | Name | Move Line tool down
+Several layouts hidden | Name | Move Line tool up
+Several layouts hidden | Name | Move Object eraser tool down
+Several layouts hidden | Name | Move Object eraser tool up
+Several layouts hidden | Name | Move Pen tool down
+Several layouts hidden | Name | Move Pen tool up
+Several layouts hidden | Name | Move Polygon down
+Several layouts hidden | Name | Move Polygon up
+Several layouts hidden | Name | Move Rectangle tool down
+Several layouts hidden | Name | Move Rectangle tool up
+Several layouts hidden | Name | Move Redaction down
+Several layouts hidden | Name | Move Redaction up
+Several layouts hidden | Name | Move Select tool down
+Several layouts hidden | Name | Move Select tool up
+Several layouts hidden | Name | Move Shape Pen tool down
+Several layouts hidden | Name | Move Shape Pen tool up
+Several layouts hidden | Name | Move Spotlight down
+Several layouts hidden | Name | Move Spotlight up
+Several layouts hidden | Name | Move Stamp tool down
+Several layouts hidden | Name | Move Stamp tool up
+Several layouts hidden | Name | Move Sticky note down
+Several layouts hidden | Name | Move Sticky note up
+Several layouts hidden | Name | Move Text tool down
+Several layouts hidden | Name | Move Text tool up
+Several layouts hidden | Name | Object eraser tool in Advanced
+Several layouts hidden | Name | Object eraser tool in Regular
+Several layouts hidden | Name | Object eraser tool in Simple
+Several layouts hidden | Name | Object eraser tool in every layout
+Several layouts hidden | Name | Open command palette in Advanced
+Several layouts hidden | Name | Open command palette in Regular
+Several layouts hidden | Name | Open command palette in Simple
+Several layouts hidden | Name | Open command palette in every layout
+Several layouts hidden | Name | Pen feel controls
+Several layouts hidden | Name | Pen tool in Advanced
+Several layouts hidden | Name | Pen tool in Regular
+Several layouts hidden | Name | Pen tool in Simple
+Several layouts hidden | Name | Pen tool in every layout
+Several layouts hidden | Name | Pinned
+Several layouts hidden | Name | Position & memory, 0 changed
+Several layouts hidden | Name | Position preview
+Several layouts hidden | Name | Preset notices
+Several layouts hidden | Name | Quick colours in Advanced
+Several layouts hidden | Name | Quick colours in Regular
+Several layouts hidden | Name | Quick colours in Simple
+Several layouts hidden | Name | Quick colours in every layout
+Several layouts hidden | Name | Rectangle tool in Advanced
+Several layouts hidden | Name | Rectangle tool in every layout
+Several layouts hidden | Name | Rectangle tool is not in Regular
+Several layouts hidden | Name | Rectangle tool is not in Simple
+Several layouts hidden | Name | Redaction in Advanced
+Several layouts hidden | Name | Redaction in every layout
+Several layouts hidden | Name | Redaction is not in Regular
+Several layouts hidden | Name | Redaction is not in Simple
+Several layouts hidden | Name | Redo in Advanced
+Several layouts hidden | Name | Redo in Regular
+Several layouts hidden | Name | Redo in Simple
+Several layouts hidden | Name | Redo in every layout
+Several layouts hidden | Name | Regular
+Several layouts hidden | Name | Remember state
+Several layouts hidden | Name | Reset Show presets to default
+Several layouts hidden | Name | Reset Tool order to default
+Several layouts hidden | Name | Reset Visible items to default
+Several layouts hidden | Name | Reset this page
+Several layouts hidden | Name | Scale
+Several layouts hidden | Name | Screenshot: region to clipboard in Advanced
+Several layouts hidden | Name | Screenshot: region to clipboard in Regular
+Several layouts hidden | Name | Screenshot: region to clipboard in Simple
+Several layouts hidden | Name | Screenshot: region to clipboard in every layout
+Several layouts hidden | Name | Select tool in Advanced
+Several layouts hidden | Name | Select tool in Regular
+Several layouts hidden | Name | Select tool in Simple
+Several layouts hidden | Name | Select tool in every layout
+Several layouts hidden | Name | Shape Pen tool in Advanced
+Several layouts hidden | Name | Shape Pen tool in Regular
+Several layouts hidden | Name | Shape Pen tool in Simple
+Several layouts hidden | Name | Shape Pen tool in every layout
+Several layouts hidden | Name | Shapes in Advanced
+Several layouts hidden | Name | Shapes in Regular
+Several layouts hidden | Name | Shapes in every layout
+Several layouts hidden | Name | Shapes is not in Simple
+Several layouts hidden | Name | Shortcut keys in Advanced
+Several layouts hidden | Name | Shortcut keys in Regular
+Several layouts hidden | Name | Shortcut keys in Simple
+Several layouts hidden | Name | Shortcut keys in every layout
+Several layouts hidden | Name | Show all
+Several layouts hidden | Name | Show at start
+Several layouts hidden | Name | Show presets in Advanced
+Several layouts hidden | Name | Show presets in Regular
+Several layouts hidden | Name | Show presets in Simple
+Several layouts hidden | Name | Show presets in every layout
+Several layouts hidden | Name | Simple
+Several layouts hidden | Name | Spotlight in Advanced
+Several layouts hidden | Name | Spotlight in every layout
+Several layouts hidden | Name | Spotlight is not in Regular
+Several layouts hidden | Name | Spotlight is not in Simple
+Several layouts hidden | Name | Stamp tool in Advanced
+Several layouts hidden | Name | Stamp tool in every layout
+Several layouts hidden | Name | Stamp tool is not in Regular
+Several layouts hidden | Name | Stamp tool is not in Simple
+Several layouts hidden | Name | Status bar
+Several layouts hidden | Name | Step buttons
+Several layouts hidden | Name | Sticky note in Advanced
+Several layouts hidden | Name | Sticky note in every layout
+Several layouts hidden | Name | Sticky note is not in Regular
+Several layouts hidden | Name | Sticky note is not in Simple
+Several layouts hidden | Name | Text tool in Advanced
+Several layouts hidden | Name | Text tool in Regular
+Several layouts hidden | Name | Text tool in Simple
+Several layouts hidden | Name | Text tool in every layout
+Several layouts hidden | Name | Tool order
+Several layouts hidden | Name | Tool preview
+Several layouts hidden | Name | Tools
+Several layouts hidden | Name | Undo in Advanced
+Several layouts hidden | Name | Undo in Regular
+Several layouts hidden | Name | Undo in Simple
+Several layouts hidden | Name | Undo in every layout
+Several layouts hidden | Name | Vertical position
+Several layouts hidden | Name | Visible
+Several layouts hidden | Name | Visible items
+Several layouts hidden | Name | Window
+Several layouts hidden | Name | Zoom pill
+Several layouts hidden | Text | 0 %
+Several layouts hidden | Text | 1
+Several layouts hidden | Text | 2
+Several layouts hidden | Text | 50 %
+Several layouts hidden | Text | Across the output: 0 % is the left edge, 100 % the right.
+Several layouts hidden | Text | Advanced
+Several layouts hidden | Text | Appearance
+Several layouts hidden | Text | Arrow tool
+Several layouts hidden | Text | Callout tool
+Several layouts hidden | Text | Choose which toolbar items each layout shows; click a name to set every layout.
+Several layouts hidden | Text | Click a name to set it in every layout. In the overlay, the toolbar's More menu › Settings and Customize items… show the same grid.
+Several layouts hidden | Text | Contents
+Several layouts hidden | Text | Cycle toolbar display
+Several layouts hidden | Text | Delay slider
+Several layouts hidden | Text | Dim the toolbar four seconds after the last stroke; it comes back when the pointer reaches it.
+Several layouts hidden | Text | Dim when idle
+Several layouts hidden | Text | Display
+Several layouts hidden | Text | Drag the toolbar to move it; the sliders above set exact values.
+Several layouts hidden | Text | Ellipse tool
+Several layouts hidden | Text | Enabled
+Several layouts hidden | Text | Exit overlay
+Several layouts hidden | Text | Full
+Several layouts hidden | Text | Full bar; Micro starts it minimized to a Restore tab at the top; or hidden.
+Several layouts hidden | Text | HISTORY
+Several layouts hidden | Text | Hidden
+Several layouts hidden | Text | Hidden in several layouts
+Several layouts hidden | Text | Highlight pointer
+Several layouts hidden | Text | Highlighter tool
+Several layouts hidden | Text | History
+Several layouts hidden | Text | Horizontal position
+Several layouts hidden | Text | How far down the output the toolbar sits: 0 % is the top edge, 100 % the bottom.
+Several layouts hidden | Text | How many tools and controls the toolbar shows.
+Several layouts hidden | Text | Icons
+Several layouts hidden | Text | Keep the toolbar in place; unpin it to drag it.
+Several layouts hidden | Text | Keep toolbar changes made on the overlay between runs.
+Several layouts hidden | Text | Kept in the file, though no toolbar item has them: future_item
+Several layouts hidden | Text | Laser pointer
+Several layouts hidden | Text | Layout
+Several layouts hidden | Text | Line tool
+Several layouts hidden | Text | Micro
+Several layouts hidden | Text | Move tools earlier or later; the list shows the tools of every layout.
+Several layouts hidden | Text | Object eraser tool
+Several layouts hidden | Text | Offer the floating toolbar at all.
+Several layouts hidden | Text | Open command palette
+Several layouts hidden | Text | Panel
+Several layouts hidden | Text | Pen feel controls
+Several layouts hidden | Text | Pen tool
+Several layouts hidden | Text | Pinned
+Several layouts hidden | Text | Polygon
+Several layouts hidden | Text | Position & memory
+Several layouts hidden | Text | Position and memory
+Several layouts hidden | Text | Position preview
+Several layouts hidden | Text | Preset notices
+Several layouts hidden | Text | Quick colours
+Several layouts hidden | Text | Rectangle tool
+Several layouts hidden | Text | Redaction
+Several layouts hidden | Text | Redo
+Several layouts hidden | Text | Regular
+Several layouts hidden | Text | Remember state
+Several layouts hidden | Text | Reset this page
+Several layouts hidden | Text | Restore built-in order
+Several layouts hidden | Text | Scale
+Several layouts hidden | Text | Screenshot: region to clipboard
+Several layouts hidden | Text | Select tool
+Several layouts hidden | Text | Shape Pen tool
+Several layouts hidden | Text | Shapes
+Several layouts hidden | Text | Shortcut keys
+Several layouts hidden | Text | Show Pen feel in a panel, inline meters or minus/value/plus steppers.
+Several layouts hidden | Text | Show all
+Several layouts hidden | Text | Show at start
+Several layouts hidden | Text | Show presets
+Several layouts hidden | Text | Show success notices when using or saving presets. Errors still show. The overlay choice is remembered.
+Several layouts hidden | Text | Show the Step undo and Step redo buttons and their counts in More › Canvas.
+Several layouts hidden | Text | Show the current tool, its colour and its width in a bubble beside the pointer.
+Several layouts hidden | Text | Show the shared playback pace slider in More › Canvas.
+Several layouts hidden | Text | Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.
+Several layouts hidden | Text | Show the toolbar when the overlay opens.
+Several layouts hidden | Text | Shown in each layout
+Several layouts hidden | Text | Simple
+Several layouts hidden | Text | Size of the toolbar, style row and popovers, in addition to output scaling.
+Several layouts hidden | Text | Spotlight
+Several layouts hidden | Text | Stamp tool
+Several layouts hidden | Text | Status bar
+Several layouts hidden | Text | Step buttons
+Several layouts hidden | Text | Sticky note
+Several layouts hidden | Text | TOOLS
+Several layouts hidden | Text | Text tool
+Several layouts hidden | Text | The floating toolbar's layout, contents and position.
+Several layouts hidden | Text | Tool order
+Several layouts hidden | Text | Tool preview
+Several layouts hidden | Text | Toolbar
+Several layouts hidden | Text | Undo
+Several layouts hidden | Text | Used when Enabled is on
+Several layouts hidden | Text | Vertical position
+Several layouts hidden | Text | Visible
+Several layouts hidden | Text | Visible items
+Several layouts hidden | Text | WINDOW
+Several layouts hidden | Text | Zoom pill
+Several layouts hidden | Text | current
+Several layouts hidden | Text | ×
+Several layouts hidden | Text | —
+Several layouts hidden | Tooltip | Move down
+Several layouts hidden | Tooltip | Move up
+Several layouts hidden | Tooltip | Reset to default: On
+Several layouts hidden | Tooltip | Reset to default: built-in order
+Several layouts hidden | Tooltip | Reset to default: none hidden
+Several layouts hidden | Tooltip | Turn off in every layout
+Several layouts hidden | Tooltip | Turn on in every layout
+Layout search | card | Shown in each layout | Choose which toolbar settings Simple, Regular and Advanced show, one check box for each layout.
+Layout search | presets | Show presets — shown in each layout | Show the style preset buttons.
+Layout search | quickColors | Quick colours — shown in each layout | Show colour swatches for stroke tools.
+Layout search | history | History — shown in each layout | Show Undo, Redo and the region screenshot on the toolbar; More lists them when hidden.
+Layout search | shortcutHints | Shortcut keys — shown in each layout | Show each button's key under its icon.
+Layout search | useIcons | Icons — shown in each layout | Show icons instead of text labels.
+Layout search | hiddenItems | Toolbar items — shown in each layout | Choose which toolbar items each layout shows; click a name to set every layout.

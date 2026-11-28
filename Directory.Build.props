@@ -1,0 +1,49 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <SharpMarkerRepositoryRoot>$(MSBuildThisFileDirectory)</SharpMarkerRepositoryRoot>
+    <DisableMicrosoftNETSdkWorkloadAutoImportProps>true</DisableMicrosoftNETSdkWorkloadAutoImportProps>
+    <DisableMicrosoftNETSdkWorkloadManifestTargets>true</DisableMicrosoftNETSdkWorkloadManifestTargets>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+    <!-- The one product version that both executables report: the overlay CLI version and the Configurator About window. The release
+         identity below overrides it when it carries a "version". -->
+    <SharpMarkerProductVersion>0.1.0</SharpMarkerProductVersion>
+  </PropertyGroup>
+  <!-- The release identity names what a release ships as; smtool package reads it whole, and the build reads two of its values: its
+       optional "version" becomes the product version, and its "releases" page is the update check's default feed (SharpMarker.Services).
+       The later switch to another identity, such as Wayscriber 1.0.0, is a change of that file alone. A build may name another identity
+       file with -p:SharpMarkerIdentityFile, as smtool package archive does for the identity it packages. -->
+  <PropertyGroup>
+    <SharpMarkerIdentityFile Condition="'$(SharpMarkerIdentityFile)' == ''">$(MSBuildThisFileDirectory)packaging/identity.json</SharpMarkerIdentityFile>
+    <SharpMarkerIdentity>$([System.IO.File]::ReadAllText('$(SharpMarkerIdentityFile)'))</SharpMarkerIdentity>
+    <SharpMarkerIdentityVersion>$([System.Text.RegularExpressions.Regex]::Match($(SharpMarkerIdentity), '"version"\s*:\s*"([^"]*)"').Groups[1].Value)</SharpMarkerIdentityVersion>
+    <SharpMarkerReleasesPage>$([System.Text.RegularExpressions.Regex]::Match($(SharpMarkerIdentity), '"releases"\s*:\s*"([^"]*)"').Groups[1].Value)</SharpMarkerReleasesPage>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SharpMarkerIdentityVersion)' != ''">
+    <SharpMarkerProductVersion>$(SharpMarkerIdentityVersion)</SharpMarkerProductVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Avalonia.Unicode' And '$(MSBuildProjectName)' != 'Wayland.SourceGenerator'">
+    <Authors>devmobasa</Authors>
+    <Copyright>Copyright (c) 2025-2026 devmobasa</Copyright>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true' And '$(TargetFramework)' != 'netstandard2.0'">
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="SharpMarkerRepositoryRoot" />
+    <CompilerVisibleProperty Include="SharpMarkerGenerationPass" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'SharpMarker.CodeStyle'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/SharpMarker.CodeStyle/SharpMarker.CodeStyle.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="false"
+                      GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(MSBuildProjectName)' != 'SharpMarker.CodeStyle' And '$(MSBuildProjectName)' != 'Wayland.SourceGenerator'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)tools/SharpMarker.SourceLayout/SharpMarker.SourceLayout.csproj"
+                      ReferenceOutputAssembly="false" Private="false" PrivateAssets="all" GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <!-- Production models must bind with the compiler that built them; the Roslyn package lags the SDK's language version. -->
+  <ItemGroup>
+    <Reference Include="$(RoslynTargetsPath)/bincore/Microsoft.CodeAnalysis.dll" />
+    <Reference Include="$(RoslynTargetsPath)/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="SharpMarker.CodeStyle">
+      <HintPath>../../tools/SharpMarker.CodeStyle/bin/$(Configuration)/netstandard2.0/SharpMarker.CodeStyle.dll</HintPath>
+    </Reference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Config/SharpMarker.Config.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Platform.Wayland/SharpMarker.Platform.Wayland.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Platform.Mac/SharpMarker.Platform.Mac.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.App/SharpMarker.App.csproj" />
+  </ItemGroup>
+</Project>

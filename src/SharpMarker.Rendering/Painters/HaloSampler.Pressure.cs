@@ -1,0 +1,134 @@
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Boards;
+using SkiaSharp;
+
+namespace SharpMarker.Rendering.Painters;
+
+/// <summary>
+/// The stretches of pressure ink whose ink is hard to see over a picture or a frozen desktop: for a committed stroke all at once, and for
+/// the stroke being drawn segment by segment as it grows, each segment once.
+/// </summary>
+internal sealed partial class HaloSampler
+{
+    /// <summary>
+    /// The stretches kept for the stroke being drawn, and how many of its points they hold. The live ink painter, which holds the stroke's key,
+    /// resets them when their share of it changes, when a frame ends without ink, when the halo or the pixels beneath change and when it is
+    /// disposed.
+    /// </summary>
+    private PressureOutline? _pressureAuto;
+
+    private int _pressureAutoPoints;
+
+    private sealed record PressureSampling( Affine2 Transform, Style Style, Rgba Ink, HaloGround Ground, SKPixmap Pixels );
+
+    /// <summary>The stretches kept for the stroke being drawn, which the painter counts in its path usage.</summary>
+    internal PressureOutline? LiveStretches => _pressureAuto;
+
+    internal void ForgetLiveStretches( )
+    {
+        _pressureAuto?.Dispose( );
+        _pressureAuto = null;
+        _pressureAutoPoints = 0;
+    }
+
+    /// <summary>Interpolated subsegment hulls lie inside the grown outline; no second raster clip is needed.</summary>
+    private (bool Whole, SKPath? Stretches) PressureStretches( InkVisual ink, Rgba color, HaloGround ground, SKPixmap pixels, bool live )
+    {
+        var shape = ink.Prototype;
+        var local = kinds
+            .For( shape )
+            .LocalBounds( shape, context );
+        var sampling = new PressureSampling( shape.Placement.Transform( local ), shape.Style, color, ground, pixels );
+        if ( ink.Count == 1 )
+        {
+            var radius = shape.Style.Width / 2 * ink.PressureAt( 0 ) + ShapePainter.HaloReach( shape.Style );
+
+            return (IsPressureFaint( ink.PointAt( 0 ), radius, sampling ), null);
+        }
+
+        if ( live )
+        {
+            return (false, LivePressureStretches( ink, sampling ));
+        }
+
+        using var builder = new PressureOutline( );
+        AppendPressureStretches( builder, ink, 0, ink.Count, sampling );
+
+        return (false, builder.Snapshot( ));
+    }
+
+    private SKPath LivePressureStretches( InkVisual ink, PressureSampling sampling )
+    {
+        _pressureAuto ??= new( );
+        AppendPressureStretches( _pressureAuto, ink, _pressureAutoPoints, ink.Count - 1, sampling );
+        _pressureAutoPoints = ink.Count - 1;
+        using var prefix = _pressureAuto.Snapshot( );
+        using var tail = new PressureOutline( );
+        AppendPressureStretches( tail, ink, ink.Count - 1, ink.Count, sampling );
+        using var end = tail.Snapshot( );
+        using var builder = new SKPathBuilder( );
+        builder.AddPath( prefix, SKPathAddMode.Append );
+        builder.AddPath( end, SKPathAddMode.Append );
+
+        return builder.Detach( );
+    }
+
+    private void AppendPressureStretches( PressureOutline builder, InkVisual ink, int first, int end, PressureSampling sampling )
+    {
+        var index = Math.Max( 0, first - 1 );
+        (Point2 Point, float Radius)? previous = null;
+        var halfWidth = sampling.Style.Width / 2;
+        var reach = ShapePainter.HaloReach( sampling.Style );
+        foreach ( var (point, pressure) in PressureInk.Samples( ink, index, end ) )
+        {
+            var radius = halfWidth * pressure + reach;
+            if ( index++ >= first && previous is { } before )
+            {
+                AddPressureStretch( builder, new( before.Point, point, before.Radius, radius ), sampling );
+            }
+
+            previous = (point, radius);
+        }
+    }
+
+    private void AddPressureStretch( PressureOutline builder, TaperedSegment segment, PressureSampling sampling )
+    {
+        var delta = segment.End - segment.Start;
+        var change = segment.EndRadius - segment.StartRadius;
+        var count = Math.Clamp( ( int ) MathF.Ceiling( delta.Length / Spacing( sampling.Style ) ), 1, MaximumPressureHaloSamples );
+        var before = segment.Start;
+        var beforeRadius = segment.StartRadius;
+        var beforeFaint = IsPressureFaint( before, beforeRadius, sampling );
+        (Point2 Point, float Radius)? run = null;
+        for ( var sample = 1; sample <= count; sample++ )
+        {
+            var fraction = sample / ( float ) count;
+            var point = segment.Start + delta * fraction;
+            var radius = segment.StartRadius + change * fraction;
+            var faint = IsPressureFaint( point, radius, sampling );
+            if ( beforeFaint || faint )
+            {
+                run ??= (before, beforeRadius);
+            }
+            else if ( run is { } from )
+            {
+                builder.Add( new( from.Point, before, from.Radius, beforeRadius ) );
+                run = null;
+            }
+
+            before = point;
+            beforeRadius = radius;
+            beforeFaint = faint;
+        }
+
+        if ( run is { } last )
+        {
+            builder.Add( new( last.Point, before, last.Radius, beforeRadius ) );
+        }
+    }
+
+    private bool IsPressureFaint( Point2 point, float radius, PressureSampling sampling ) =>
+        Faint( sampling.Transform.Transform( point ) + Shift, radius, sampling.Ink, sampling.Ground, sampling.Pixels );
+
+    private const int MaximumPressureHaloSamples = 4096;
+}

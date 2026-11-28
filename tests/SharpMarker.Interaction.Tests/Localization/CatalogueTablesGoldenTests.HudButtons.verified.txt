@@ -1,0 +1,11 @@
+Left	Left click	左键点击
+Right	Right click	右键点击
+Middle	Middle click	中键点击
+Back	Back button	后退键
+Forward	Forward button	前进键
+Extra1	Extra 1 button	附加键 1
+Extra2	Extra 2 button	附加键 2
+Extra3	Extra 3 button	附加键 3
+Extra4	Extra 4 button	附加键 4
+StylusPrimary	Stylus Primary button	触控笔主键
+StylusSecondary	Stylus Secondary button	触控笔副键

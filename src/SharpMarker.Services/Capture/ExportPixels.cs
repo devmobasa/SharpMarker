@@ -1,0 +1,131 @@
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Capture;
+using SharpMarker.Interaction.Operations;
+using SkiaSharp;
+
+namespace SharpMarker.Services.Capture;
+
+/// <summary>Full PNG stays immutable; review carries a bounded preview and crops exact source pixels on a worker.</summary>
+public static class ExportPixels
+{
+    /// <summary>The widest preview a review shows, in pixels.</summary>
+    private const double PreviewWidth = 1600;
+
+    /// <summary>The tallest preview a review shows, in pixels.</summary>
+    private const double PreviewHeight = 900;
+
+    public static byte[] OverDesktop( RasterPixels desktop, ReadOnlyMemory<byte> png )
+    {
+        using var layer = Decode( png );
+        if ( layer.Width != desktop.Width || layer.Height != desktop.Height || desktop.Bgra.Length != ( long ) desktop.Width * desktop.Height * 4 )
+        {
+            throw new ArgumentException( "The canvas and desktop must have the same pixel dimensions" );
+        }
+
+        using var target = new SKBitmap( layer.Info );
+        desktop.Bgra.Span.CopyTo( target.GetPixelSpan( ) );
+        using ( var canvas = new SKCanvas( target ) )
+        {
+            canvas.DrawBitmap( layer, 0, 0, new SKSamplingOptions( SKFilterMode.Nearest ) );
+        }
+
+        using var encoded = target.Encode( SKEncodedImageFormat.Png, 100 );
+
+        return encoded.ToArray( );
+    }
+
+    public static ReviewImage Prepare( byte[] png, WorkerNotice label )
+    {
+        using var decoded = Decode( png );
+
+        return Prepare( png, decoded, label );
+    }
+
+    /// <summary>
+    /// The export of <paramref name="png"/> for a direct delivery, which no review card shows: the PNG is decoded in full, as the review's
+    /// preview once decoded it, so a damaged one is refused before it reaches a sink; no preview is made.
+    /// </summary>
+    internal static ReviewImage Delivery( byte[] png, WorkerNotice label )
+    {
+        using var decoded = Decode( png );
+
+        return new( png, ReadOnlyMemory<byte>.Empty, decoded.Width, decoded.Height, label );
+    }
+
+    /// <summary>
+    /// The review of <paramref name="png"/> from the premultiplied pixels it was encoded from. PNG keeps them exactly, so the preview is the one a
+    /// decode of <paramref name="png"/> gives, without the decode. The review card decodes the PNG before every delivery, which refuses a damaged one.
+    /// </summary>
+    internal static ReviewImage Prepare( byte[] png, SKBitmap pixels, WorkerNotice label ) => new( png, Preview( pixels ), pixels.Width, pixels.Height, label );
+
+    /// <summary>The pixels scaled to fit the preview's bounds, never up, as a PNG.</summary>
+    private static byte[] Preview( SKBitmap source )
+    {
+        var scale = Math.Min( 1, Math.Min( PreviewWidth / source.Width, PreviewHeight / source.Height ) );
+        var width = Math.Max( 1, ( int ) Math.Round( source.Width * scale ) );
+        var height = Math.Max( 1, ( int ) Math.Round( source.Height * scale ) );
+        using var preview = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        using ( var canvas = new SKCanvas( preview ) )
+        {
+            canvas.Clear( SKColors.Transparent );
+            canvas.DrawBitmap( source, SKRect.Create( width, height ), new SKSamplingOptions( SKFilterMode.Linear ) );
+        }
+
+        using var encoded = preview.Encode( SKEncodedImageFormat.Png, 100 );
+
+        return encoded.ToArray( );
+    }
+
+    public static byte[] Crop( ReadOnlyMemory<byte> png, PixelCrop crop )
+    {
+        using var decoded = Decode( png );
+        if ( crop is { Left: < 0 } or { Top: < 0 } || crop.Right > decoded.Width || crop.Bottom > decoded.Height || crop.Width <= 0 || crop.Height <= 0 )
+        {
+            throw new ArgumentException( "The crop must contain at least one source pixel inside the image" );
+        }
+
+        using var subset = new SKBitmap( );
+        if ( !decoded.ExtractSubset( subset, new SKRectI( crop.Left, crop.Top, crop.Right, crop.Bottom ) ) )
+        {
+            throw new ArgumentException( "The crop could not be extracted" );
+        }
+
+        using var encoded = subset.Encode( SKEncodedImageFormat.Png, 100 );
+
+        return encoded.ToArray( );
+    }
+
+    private static SKBitmap Decode( ReadOnlyMemory<byte> png )
+    {
+        ReadOnlySpan<byte> end = [0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130];
+        if ( png.Length < 33 ||
+             !png
+                 .Span[^12..]
+                 .SequenceEqual( end ) )
+        {
+            throw new ArgumentException( "Export PNG is incomplete" );
+        }
+
+        using var data = SKData.CreateCopy( png.Span );
+        using var codec = SKCodec.Create( data );
+        if ( codec is null ||
+             codec.EncodedFormat != SKEncodedImageFormat.Png ||
+             codec.Info.Width <= 0 ||
+             codec.Info.Height <= 0 ||
+             ( long ) codec.Info.Width * codec.Info.Height > 64L * 1024 * 1024 )
+        {
+            throw new ArgumentException( "Invalid export PNG dimensions" );
+        }
+
+        using var space = SKColorSpace.CreateSrgb( );
+        var bitmap = new SKBitmap( new SKImageInfo( codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Premul, space ) );
+        if ( codec.GetPixels( bitmap.Info, bitmap.GetPixels( ) ) != SKCodecResult.Success )
+        {
+            bitmap.Dispose( );
+
+            throw new ArgumentException( "Export PNG did not decode completely" );
+        }
+
+        return bitmap;
+    }
+}

@@ -1,0 +1,31 @@
+Recover	Recover	恢复
+Discard	Discard	放弃
+Delete	Delete	删除
+Keep	Keep	保留
+Later	Later	稍后
+OpenSessions	Open sessions	打开会话
+DismissAll	Dismiss all	全部忽略
+Waiting	{0} waiting	{0} 条待处理
+Position	{0} of {1}	{0}/{1}
+SingleRecording	Unfinished screen recording · {0} · {1} · {2}	未完成的屏幕录制 · {0} · {1} · {2}
+MultipleRecordings	{0} unfinished recordings · {1} · {2}	{0} 个未完成的录制 · {1} · {2}
+DeleteRecording	Delete the {0}-minute recording?	删除这段 {0} 分钟的录制？
+DeleteRecordings	Delete {0} recordings ({1} minutes)?	删除 {0} 段录制（共 {1} 分钟）？
+Deleted	Recording deleted	录制已删除
+Fallback	Unfinished recording: press {0} for Recover recording or Discard recording	发现未完成的录制：按 {0}，选择恢复录制或丢弃录制
+Megabytes	{0:0.#} MB	{0:0.#} MB
+Minutes	{0} min	{0} 分钟
+UnknownRecording	Unfinished screen recording	未完成的屏幕录制
+FallbackUnbound	Unfinished recording: open the command palette for Recover recording or Discard recording	发现未完成的录制：打开命令面板，选择恢复录制或丢弃录制
+UnknownRecordingFacts	Unfinished screen recording · {0}	未完成的屏幕录制 · {0}
+UnknownRecordingsFacts	{0} unfinished recordings · {1}	{0} 个未完成的录制 · {1}
+DeleteUnknownRecording	Delete the unfinished recording?	删除未完成的录制？
+DeleteUnknownRecordings	Delete {0} unfinished recordings?	删除 {0} 个未完成的录制？
+ReviewCopies	Review copies	查看副本
+RecoveryCopies	{0} recovery copies found	找到 {0} 份恢复副本
+ConfigurationIssues	{0} · invalid values: {1} · first: {2}: {3}	{0} · {1} 个无效值 · 首项：{2}：{3}
+NamedProblem	{0} · {1}	{0} · {1}
+StorageWarning	Session images use {0} MiB · warning at {1} MiB	会话图像占用 {0} MiB · 警告阈值为 {1} MiB
+MissingImages	{0} session images missing · Restore their image files, then Retry	缺少 {0} 个会话图像 · 恢复图像文件后重试
+Retry	Retry	重试
+MissingFont	CJK font missing · Install Noto Sans CJK and restart Wayscriber. See --doctor for details, or change interface language in Settings.	CJK font missing · Install Noto Sans CJK and restart Wayscriber. 用 --doctor 查看详情，或在设置中更改界面语言。

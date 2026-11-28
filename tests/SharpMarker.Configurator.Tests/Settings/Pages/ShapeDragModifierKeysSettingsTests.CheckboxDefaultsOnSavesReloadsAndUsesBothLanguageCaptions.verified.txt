@@ -1,0 +1,2 @@
+en	Ctrl/Shift style keys
+zh-CN	Ctrl/Shift 样式键

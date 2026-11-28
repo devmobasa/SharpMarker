@@ -1,0 +1,8 @@
+CommandLabel	Toggle checkbox	切换复选框
+CommandCategory	Edit	编辑
+CommandKeywords	text notes checklist task tick check untick box	文本 便签 清单 任务 勾选 取消勾选 复选框
+NoText	Select text boxes or notes to toggle checkboxes	请选择文本框或便签以切换复选框
+TooLong	There is no room for a checkbox within the text limit	文本已接近字符上限，无法添加复选框
+TypingHelp	Type - or * then Space for bullets; [ ] or [x] then Space for checkboxes. Ctrl+Z restores the typed marker	输入 - 或 * 后按空格生成项目符号，输入 [ ] 或 [x] 后按空格生成复选框。Ctrl+Z 恢复原始标记
+ContinuationHelp	Shift+Enter continues a list, or ends an empty item. Enter finishes text. Plain text: no hanging indent or click to tick	Shift+Enter 继续列表，空项目则结束列表。Enter 完成文本。仅使用纯文本，不支持悬挂缩进或点击勾选
+ToggleHelp	Toggle the caret line's checkbox; selected text and notes toggle all boxes per shape, or add boxes to non-empty lines	切换光标所在行的复选框；选中文本框或便签时，按对象统一切换所有复选框，无复选框时为每个非空行添加复选框

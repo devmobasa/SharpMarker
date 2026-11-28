@@ -1,0 +1,362 @@
+using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
+using SharpMarker.Interaction.Boards;
+using SharpMarker.Interaction.Canvas;
+using SkiaSharp;
+
+namespace SharpMarker.Rendering.Painters;
+
+/// <summary>What lies beneath the drawing: a colour, a picture or a frozen desktop over an area of the scene, or nothing known.</summary>
+internal readonly record struct HaloGround( Rgba? Color, AssetId? Image, Rect2 Area )
+{
+    internal bool Known => Color is not null || Image is not null;
+}
+
+/// <summary>
+/// What halos look at beneath the drawing, for the painter that owns it: over a picture or a frozen desktop, the stretches of a shape or of
+/// pressure ink where its ink is hard to see, kept while the shape, its ink and the ground stay; and the colour under a text that its halo
+/// contrasts with in the background view. It reads the painter's colours, background, view and decoded background image, and draws nothing.
+/// </summary>
+internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegistry kinds, ShapeContext context ) : IDisposable
+{
+    /// <summary>
+    /// What auto found for a shape where it was drawn, <paramref name="Shift"/> from where it is stored, as while it is being moved: a halo along
+    /// all of it, along the stretches of <paramref name="Stretches"/>, or none.
+    /// </summary>
+    private sealed record HaloEntry( Shape Shape, Vector2 Shift, Rgba Ink, HaloGround Ground, bool Whole, SKPath? Stretches ) : IDisposable
+    {
+        public void Dispose( ) => Stretches?.Dispose( );
+    }
+
+
+    /// <summary>The stretches auto found for each shape over a picture or a frozen desktop, kept while the shape, its ink and the ground stay.</summary>
+    private readonly NativeCache<ShapeId, HaloEntry> _halos = new( 8L * 1024 * 1024 );
+
+    /// <summary>How far the shape being painted is drawn from where it is stored, as a selection being moved is; auto samples it there.</summary>
+    internal Vector2 Shift { get; set; }
+
+    /// <summary>The halo to draw for a shape: its whole path, the stretches of it where its ink is hard to see, or none.</summary>
+    internal SKPath? HaloPath( Shape shape, SKPath path, Rgba ink, InkVisual? livePressure = null )
+    {
+        if ( !painter.Colors.Rimmed || !ShapePainter.Haloed( shape ) )
+        {
+            return null;
+        }
+
+        var ground = Ground( );
+        if ( painter.Colors.RimmedEverywhere || !ground.Known )
+        {
+            return path;
+        }
+
+        if ( ground.Image is null )
+        {
+            return InkColors.Faint( ink, ground.Color!.Value ) ? path : null;
+        }
+
+        if ( livePressure is null && _halos.TryGet( shape.Id, out var cached ) &&
+             ReferenceEquals( cached.Shape, shape ) &&
+             cached.Shift == Shift &&
+             cached.Ink == ink &&
+             cached.Ground == ground )
+        {
+            return cached.Whole ? path : cached.Stretches;
+        }
+
+        // Without the picture's pixels in memory nothing is known beneath, so the halo goes everywhere, as over the live desktop.
+        using var pixels = Pixels( ground );
+        if ( pixels is null )
+        {
+            return path;
+        }
+
+        var (whole, stretches) = Stretches( shape, path, ink, ground, pixels, livePressure );
+        _halos.Put( shape.Id, new( shape, Shift, ink, ground, whole, stretches ), (stretches?.PointCount ?? 0) * 16L + 128 );
+
+        return whole ? path : stretches;
+    }
+
+
+    /// <summary>What the drawing is shown over now: a board or underlay colour, and a picture or the frozen desktop over its area.</summary>
+    internal HaloGround Ground( ) => Ground( painter.Background, painter.View.Frozen, painter.View.DesktopArea );
+
+    /// <summary>The ground of a backdrop as shown, over a live page the frozen desktop, if any, over its <paramref name="area"/> of the scene.</summary>
+    private static HaloGround Ground( Backdrop background, FrozenBackground? frozen, Rect2 area )
+    {
+        if ( background.Picture is { Frame: { } frame } picture )
+        {
+            return new( background.Color, picture.Asset, frame );
+        }
+
+        if ( background.IsLive && frozen is { } desktop )
+        {
+            return new( null, desktop.Asset, area );
+        }
+
+        return new( background.Color, null, default );
+    }
+
+    /// <summary>The pixels of the ground's image, when this painter has them decoded in memory; none, and so a halo everywhere, otherwise.</summary>
+    internal SKPixmap? Pixels( HaloGround ground ) => ground.Image is { } asset && painter.BackgroundImage( asset ) is { } image ? image.PeekPixels( ) : null;
+
+    /// <summary>
+    /// The stretches of a shape's path whose ink is hard to see over the picture beneath, as one path of segments, or none; a dot is whole or
+    /// none. The path is sampled every half stroke width, at least every 2 units and at most 4096 times a contour, where the shape is drawn;
+    /// each sample looks at the pixels on four sides of it, just beyond the stroke, and is faint when any of them is close to the ink.
+    /// </summary>
+    private (bool Whole, SKPath? Stretches) Stretches( Shape shape, SKPath path, Rgba ink, HaloGround ground, SKPixmap pixels, InkVisual? livePressure )
+    {
+        if ( livePressure is not null )
+        {
+            return PressureStretches( livePressure, ink, ground, pixels, live: true );
+        }
+
+        if ( shape is StrokeShape { Pressure: not null } pressure )
+        {
+            return PressureStretches( PressureInk.Visual( pressure ), ink, ground, pixels, live: false );
+        }
+
+        var toWorld = shape.Placement.Transform( kinds
+            .For( shape )
+            .LocalBounds( shape, context ) );
+
+        var shift = Shift;
+        var radius = shape.Style.Width / 2 + ShapePainter.HaloReach( shape.Style );
+        if ( shape is StrokeShape { Points.Length: 1 } dot )
+        {
+            return (Faint( toWorld.Transform( dot.Points[0] ) + shift, radius, ink, ground, pixels ), null);
+        }
+
+        using var measure = new SKPathMeasure( path, false );
+        using var builder = new SKPathBuilder( );
+        var any = false;
+        do
+        {
+            any |= Contour( measure, builder, Spacing( shape.Style ), point => Faint( toWorld.Transform( point ) + shift, radius, ink, ground, pixels ) );
+        } while ( measure.NextContour( ) );
+
+        return (false, any ? builder.Detach( ) : null);
+    }
+
+    /// <summary>How far apart auto looks along a stroke: half its width, at least every 2 units.</summary>
+    internal static float Spacing( Style style ) => MathF.Max( 2, style.Width / 2 );
+
+    /// <summary>
+    /// Adds the faint runs of the measured contour to <paramref name="builder"/>, each from half a step before its first faint sample to half a
+    /// step after its last.
+    /// </summary>
+    private static bool Contour( SKPathMeasure measure, SKPathBuilder builder, float step, Func<Point2, bool> faint )
+    {
+        var length = measure.Length;
+        if ( length <= 0 )
+        {
+            return false;
+        }
+
+        var count = Math.Clamp( ( int ) MathF.Ceiling( length / step ), 1, 4096 );
+        var spacing = length / count;
+        var any = false;
+        float? start = null;
+        for ( var index = 0; index <= count; index++ )
+        {
+            var distance = index * spacing;
+            var low = measure.GetPosition( distance, out var point ) && faint( new( point.X, point.Y ) );
+            if ( low && start is null )
+            {
+                start = MathF.Max( 0, distance - spacing / 2 );
+            }
+
+            if ( !low && start is { } from )
+            {
+                any |= measure.GetSegment( from, MathF.Min( length, distance - spacing / 2 ), builder, true );
+                start = null;
+            }
+        }
+
+        if ( start is { } open )
+        {
+            any |= measure.GetSegment( open, length, builder, true );
+        }
+
+        return any;
+    }
+
+    /// <summary>Whether ink at a scene point is hard to see over the pixels on four sides of it, <paramref name="radius"/> away.</summary>
+    internal static bool Faint( Point2 point, float radius, Rgba ink, HaloGround ground, SKPixmap pixels )
+    {
+        ReadOnlySpan<(float X, float Y)> sides = [(radius, 0), (-radius, 0), (0, radius), (0, -radius)];
+        foreach ( var (x, y) in sides )
+        {
+            if ( Beneath( new( point.X + x, point.Y + y ), ground, pixels ) is not { } under || InkColors.Faint( ink, under ) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// The colour beneath a scene point as shown: the picture's pixel laid over its underlay, as the renderer lays it, or past the picture the
+    /// underlay; none where nothing is known, as under a picture's translucent pixel with no underlay.
+    /// </summary>
+    private static Rgba? Beneath( Point2 point, HaloGround ground, SKPixmap pixels )
+    {
+        var area = ground.Area;
+        var x = ( int ) MathF.Floor( (point.X - area.Left) / MathF.Max( 1e-3f, area.Width ) * pixels.Width );
+        var y = ( int ) MathF.Floor( (point.Y - area.Top) / MathF.Max( 1e-3f, area.Height ) * pixels.Height );
+        if ( x < 0 || y < 0 || x >= pixels.Width || y >= pixels.Height )
+        {
+            return ground.Color;
+        }
+
+        var pixel = pixels.GetPixelColor( x, y );
+        if ( pixel.Alpha == 255 )
+        {
+            return new Rgba( pixel.Red, pixel.Green, pixel.Blue );
+        }
+
+        if ( ground.Color is not { } under )
+        {
+            return null;
+        }
+
+        var cover = pixel.Alpha / 255f;
+
+        return new Rgba( Over( pixel.Red, under.R, cover ), Over( pixel.Green, under.G, cover ), Over( pixel.Blue, under.B, cover ) );
+    }
+
+    internal static byte Over( byte top, byte bottom, float cover ) => ( byte ) MathF.Round( top * cover + bottom * (1 - cover) );
+
+    /// <summary>The text is sampled over a grid this many columns wide and rows high, as Wayscriber's probe averages an 8 × 4 surface.</summary>
+    private const int GroundColumns = 8;
+
+    private const int GroundRows = 4;
+
+    private const int GroundSamples = GroundColumns * GroundRows;
+
+    /// <summary>What one found background is charged in its cache, and how much the cache keeps before it lets the oldest go.</summary>
+    private const long TextGroundBytes = 64;
+
+    private const long TextGroundBudgetBytes = 64 * 1024;
+
+    /// <summary>
+    /// What the background under a text was found to be where it was drawn, <paramref name="Shift"/> from where it is stored, over the
+    /// ground it was looked at on; none where any of it was not opaque and known.
+    /// </summary>
+    private sealed record TextGround( Shape Shape, Vector2 Shift, HaloGround Ground, Rgba? Color ) : IDisposable
+    {
+        /// <summary>Nothing native is held; the cache keeps what was found for as long as it keeps the halos.</summary>
+        public void Dispose( )
+        {
+        }
+    }
+
+    private readonly NativeCache<ShapeId, TextGround> _textGrounds = new( TextGroundBudgetBytes );
+
+    /// <summary>
+    /// What text halos are shown over: the board the drawing was drawn on, for a picture taken off it, and what the screen shows under a
+    /// live page, for a picture made without the screen; otherwise what this painter paints over.
+    /// </summary>
+    private HaloGround TextHaloGround( )
+    {
+        var background = painter.Colors.DrawnOn is { } drawnOn ? painter.Colors.Shown( drawnOn ) : painter.Background;
+        if ( painter.Colors.Desktop is { } screen )
+        {
+            return Ground( background, screen.Frozen, screen.Area );
+        }
+
+        return Ground( background, painter.View.Frozen, painter.View.DesktopArea );
+    }
+
+    /// <summary>
+    /// The board colour under a text where it is opaque, or the average of the picture or frozen desktop pixels under it where every one of
+    /// them is opaque and known. Anything the desktop or nothing could show through is unknown, and the halo takes the text's colour.
+    /// </summary>
+    internal Rgba? GroundUnder( TextShape text, Rect2 frame )
+    {
+        var ground = TextHaloGround( );
+        if ( ground.Image is null )
+        {
+            return Opaque( ground.Color );
+        }
+
+        if ( _textGrounds.TryGet( text.Id, out var cached ) &&
+             ReferenceEquals( cached.Shape, text ) &&
+             cached.Shift == Shift &&
+             cached.Ground == ground )
+        {
+            return cached.Color;
+        }
+
+        // Without the picture's pixels in memory nothing is known beneath, as for the halo under ink.
+        using var pixels = Pixels( ground );
+        var found = pixels is null ? null : Average( text, frame, ground with { Color = Opaque( ground.Color ) }, pixels );
+        _textGrounds.Put( text.Id, new( text, Shift, ground, found ), TextGroundBytes );
+
+        return found;
+    }
+
+    /// <summary>
+    /// The mean of the colours at the centres of a grid over the text's frame, where the text is drawn, over a ground whose underlay is opaque or
+    /// none: a translucent pixel is then known only over an underlay. None unless every sample is known.
+    /// </summary>
+    private Rgba? Average( TextShape text, Rect2 frame, HaloGround ground, SKPixmap pixels )
+    {
+        var toWorld = text.Placement.Transform( kinds
+            .For( text )
+            .LocalBounds( text, context ) );
+
+        var red = 0L;
+        var green = 0L;
+        var blue = 0L;
+        for ( var row = 0; row < GroundRows; row++ )
+        {
+            for ( var column = 0; column < GroundColumns; column++ )
+            {
+                var local = new Point2( frame.Left + frame.Width * (column + 0.5f) / GroundColumns, frame.Top + frame.Height * (row + 0.5f) / GroundRows );
+                if ( Beneath( toWorld.Transform( local ) + Shift, ground, pixels ) is not { } color )
+                {
+                    return null;
+                }
+
+                red += color.R;
+                green += color.G;
+                blue += color.B;
+            }
+        }
+
+        return new Rgba( ( byte ) (red / GroundSamples), ( byte ) (green / GroundSamples), ( byte ) (blue / GroundSamples) );
+    }
+
+    /// <summary>A colour that hides what is behind it, or none for a colour that lets anything through.</summary>
+    private static Rgba? Opaque( Rgba? color ) => color is { A: byte.MaxValue } ? color : null;
+
+    /// <summary>Keeps the stretches and text grounds of the shapes still shown, and lets go of the rest.</summary>
+    internal void Retain( HashSet<ShapeId> ids )
+    {
+        _halos.Retain( ids );
+        _textGrounds.Retain( ids );
+    }
+
+    internal void Trim( )
+    {
+        _halos.Trim( );
+        _textGrounds.Trim( );
+    }
+
+    /// <summary>
+    /// Lets go of every stretch kept for a shape, as when the halo or the pixels beneath change; the live ink painter lets go of those of the
+    /// stroke being drawn.
+    /// </summary>
+    internal void ForgetHalos( ) => _halos.Dispose( );
+
+    /// <summary>Lets go of every ground found under a text, as when the pixels beneath change.</summary>
+    internal void ForgetTextGrounds( ) => _textGrounds.Dispose( );
+
+    public void Dispose( )
+    {
+        _halos.Dispose( );
+        _textGrounds.Dispose( );
+    }
+}

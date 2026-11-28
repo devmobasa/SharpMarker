@@ -1,0 +1,16 @@
+Slices[0] tool.pen enter_pen_mode	Pen	画笔
+Slices[1] tool.highlighter enter_highlighter_mode	Highlighter	荧光笔
+Slices[2] tools.shapes -	Shapes	形状
+Slices[2][0] tool.line enter_line_mode	Line	直线
+Slices[2][1] tool.rectangle enter_rectangle_mode	Rectangle	矩形
+Slices[2][2] tool.ellipse enter_ellipse_mode	Ellipse	椭圆
+Slices[2][3] tool.polygon enter_polygon_mode	Polygon	多边形
+Slices[2][4] tool.shape-pen toggle_shape_pen	Shape Pen	形状笔
+Slices[2][5] tool.redaction enter_redaction_mode	Redaction	遮盖
+Slices[3] tool.arrow enter_arrow_mode	Arrow	箭头
+Slices[4] tool.select enter_select_mode	Select	选择
+Slices[5] tool.sticky-note -	Notes	便签
+Slices[5][0] tool.callout enter_callout_mode	Callout	步骤标记
+Slices[5][1] tool.sticky-note enter_sticky_note_mode	Sticky note	便签
+Slices[6] tool.text enter_text_mode	Text	文本
+Slices[7] tool.eraser enter_object_eraser_mode	Eraser	橡皮擦

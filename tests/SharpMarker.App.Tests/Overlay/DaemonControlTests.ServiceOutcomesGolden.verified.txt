@@ -1,0 +1,67 @@
+Session New | Session created
+Session flags New (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags New (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags New (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session Open | Session opened
+Session flags Open (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Open (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags Open (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session SaveAs | Session saved as User 语言
+Session flags SaveAs (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags SaveAs (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags SaveAs (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session Rename | Session renamed to User 语言
+Session flags Rename (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Rename (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags Rename (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session ForgetRecent | Recent session removed
+Session flags ForgetRecent (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags ForgetRecent (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags ForgetRecent (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session Sanitized | Sanitized copy saved: User 语言.wayscriber · original still holds unredacted pixels
+Session flags Sanitized (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Sanitized (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags Sanitized (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session Home | Returned to Default session
+Session flags Home (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Home (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags Home (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session Info | Session User 语言: no saved file yet
+Session flags Info (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Info (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags Info (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session Clear | Cleared session User 语言; the recovery copy  keeps the previous drawing
+Session flags Clear (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Clear (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags Clear (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session RemoveDamagedCopies | The listed damaged copies were deleted. Unused images were collected.
+Session flags RemoveDamagedCopies (True, False) | Cleanup did not finish; some copies or images may remain. Review them again.
+Session flags RemoveDamagedCopies (False, True) | Cleanup did not finish; some copies or images may remain. Review them again.
+Session flags RemoveDamagedCopies (True, True) | Cleanup did not finish; some copies or images may remain. Review them again.
+Session RestoreRecent | Restored to recent sessions
+Session flags RestoreRecent (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags RestoreRecent (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
+Session flags RestoreRecent (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Load InvalidJson | Session operation failed: the file is not valid JSON
+Load WrongKind | Session operation failed: the file is not a Wayscriber session
+Load UnsupportedSchema | Session operation failed: the session requires a newer version
+Load UnsafeAssetsDirectory | Session operation failed: the session's image folder is unsafe
+Load InvalidGeometry | Session operation failed: the session contains invalid drawing data
+Load InvalidDocument | Session operation failed: the session contains invalid drawing data
+Load MissingAsset | Session operation failed: a session image is missing
+Load AssetLimit | Session operation failed: session images exceed the size limit
+Load Locked | Session operation failed: the session is open in another instance
+Load Io | Session operation failed: could not read session files
+Load NotFound | Session operation failed: the session file was not found
+Load TooLarge | Session operation failed: the session file is larger than the 128 MiB limit
+Save Locked | Session operation failed: the session is open in another instance
+Save Conflict | Session operation failed: the session changed on disk; reopen it before saving
+Save InvalidExisting | Session operation failed: the existing session is invalid; use Save As
+Save MissingAsset | Session operation failed: a session image is missing; retry it or remove it
+Save AssetLimit | Session operation failed: session images exceed the size limit
+Save InvalidDocument | Session operation failed: the drawing contains invalid data
+Save Io | Session operation failed: could not write session files
+Save TooLarge | Session operation failed: the session would exceed the 128 MiB file limit; move some pages to another session
+Save FileSizeCap | Session operation failed: the session file would exceed Max file size in Settings; raise it or move some pages to another session
+Compositor capture | The compositor offers no direct capture protocol
+Compositor missing output | No output is named missing-output

@@ -1,0 +1,34 @@
+Toolbar monitor
+Follows the pointer
+Include new monitors
+Across monitors, a monitor without a matching role joins the shared canvas while connected. No role is saved.
+Connected monitors
+DP-1
+Desk monitor
+Dell U2720Q · Size 1920 × 1080 · Scale 1× · Position -1920, 0
+Role: desk
+HDMI-A-1
+Projector
+Epson EB-W49 · Size 1280 × 720 · Scale 2× · Position 0, 0
+Joins while connected
+Give it a role
+DP-2
+No logical geometry
+Make and model unavailable · Size and position unavailable · Scale 1×
+Left out
+Give it a role
+Saved roles
+desk
+Dell U2720Q
+Remove
+Forget all monitors
+Toolbar monitor
+Follows the pointer
+Include new monitors
+Across monitors, a monitor without a matching role joins the shared canvas while connected. No role is saved.
+Monitor discovery is unavailable while Wayscriber is not running.
+Saved roles
+desk
+Dell U2720Q
+Remove
+Forget all monitors

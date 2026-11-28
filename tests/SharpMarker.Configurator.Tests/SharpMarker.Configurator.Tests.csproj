@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <IsAotCompatible>false</IsAotCompatible>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="../SharpMarker.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Catalogue.otf" Link="CatalogueFonts/NotoSansCJKsc-Catalogue.otf" />
+    <AvaloniaResource Include="../SharpMarker.TestSupport/Fixtures/InterfaceLanguages/NotoSansCJKsc-Spike.otf" Link="Fonts/NotoSansCJKsc-Spike.otf" />
+    <AvaloniaResource Include="../SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf" Link="Fonts/LiberationSans-Regular.ttf" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <Using Include="Xunit" />
+    <Using Include="SharpMarker.Configurator.Model" />
+    <ProjectReference Include="../../src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+  </ItemGroup>
+</Project>

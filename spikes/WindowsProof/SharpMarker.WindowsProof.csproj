@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SharpMarker.WindowsProof</AssemblyName>
+    <!-- The file description Task Manager shows for the running app; it matches BuildInfo.ProductName. -->
+    <AssemblyTitle>Wayscriber</AssemblyTitle>
+    <Version>$(SharpMarkerProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <!-- The proof references the Mac preview executable as a library; a self-contained proof publish carries it. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SharpMarker.WindowsProof.Tests" />
+    <ProjectReference Include="../DesktopPreview/SharpMarker.DesktopPreview.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+</Project>

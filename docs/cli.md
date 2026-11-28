@@ -1,0 +1,209 @@
+# Command line
+
+`wayscriber --help` lists every option. The commands used most:
+
+| Command | What it does |
+| --- | --- |
+| `wayscriber --daemon` | Stay in the background; `--toggle` or the activation signal shows and hides the overlay |
+| `wayscriber --toggle` | Show or hide the running daemon's overlay; `--daemon-toggle` is Wayscriber 0.9's name for it |
+| `wayscriber --toggle --frozen` | Show a hidden overlay frozen; hide it if it is already shown |
+| `wayscriber --active` | Show the overlay now; a running daemon in this profile shows it instead |
+| `wayscriber --passthrough` | Turn passthrough on or off |
+| `wayscriber --daemon-action NAME` | Run a bindable command in the running daemon |
+| `wayscriber --list-commands` | Print accepted names and labels; no daemon required |
+| `wayscriber --list-languages` | Print the interface languages, one per line: the code `ui.language` takes, a tab, and its name |
+| `wayscriber --stop` | Save and stop the running daemon |
+| `wayscriber --about` | Show the version and source commit |
+| `wayscriber --version` (`-V`) | Print the version; `-v` stays `--verbose` |
+| `wayscriber --check-update` | Ask the release feed for a newer version, or the recorded source checkout if the feed fails; never downloads |
+| `wayscriber --print-config` | Print the effective configuration as JSON |
+| `wayscriber --doctor` | Print what Wayscriber can use here: build, desktop, Wayland protocols, portals, tools, service, files and language; `--json` prints it as JSON; always exits 0 |
+
+Passthrough, hold-to-draw and binding commands are in [Hold to draw](features.md#hold-to-draw). Service, tray and update
+commands are in [install](install.md).
+
+[Diagnostics](#diagnostics) · [Daemon commands](#daemon-commands) · [Open frozen](#open-frozen) · [Wayscriber 0.9 names](#wayscriber-09-names) · [Session commands](#session-commands) ·
+[Launch overrides](#launch-overrides)
+
+## Diagnostics
+
+`wayscriber --doctor` prints a readable report of what Wayscriber can use on this system: the build, the desktop and compositor, every
+Wayland global it binds (present or missing, with the advertised version and the features that need it), the desktop portals it calls,
+`tesseract` and its languages, `wl-copy` and `wl-paste`, the tray host, the daemon and user service, the overlay shortcuts Hyprland takes
+first (command, chord and the Hyprland bind; binds that run Wayscriber show as yours), every file it owns and the interface language.
+The first text line summarizes what needs attention. The report also includes **Commands received**, the daemon's last 20 activation-socket,
+tray and portal-shortcut receipts. Doctor reads them through the private activation socket within one second. No daemon, unsupported
+older daemon, timeout and failure are reported separately. The read changes no drawings or command history. Settings can explicitly clear
+the ring. Copy debug info includes it.
+
+**Performance** reads the same owner-thread diagnostics channel. It includes up to 120 one-second buckets with frames drawn, p95 and
+maximum painting time in milliseconds, a refresh-rate budget, and two marks: process start → ready, and hide → first shown frame,
+which runs from a show request while hidden to the first frame drawn. Idle seconds have zero frames; polling does not ask for a
+drawing frame. The text report shows Now (p95), Mean (active seconds' p95), Peak (maximum), the budget and both marks. The JSON adds
+optional `performance` with `buckets`, `budgetMs`, `readyMs` and `firstShownMs`; each bucket has `second`, `frames`, `p95Ms` and
+`maximumMs`. Schema 1 remains unchanged. An older or stopped daemon has no buckets and reports performance
+as unavailable. The ring records 4096 exact frame timings per second; an overloaded second reports its maximum as a conservative p95.
+
+JSON adds `commandsReceived` with `state` and `entries`. Each entry has `time`, `source`, `command`, `refusal` (null when accepted), and
+`result` (`ran` or `refused`). Sources are `activation-socket`, `tray` and `portal-shortcut`. Schema 1 is retained for this additive optional
+field; a schema-1 report without it reads as unsupported.
+
+`wayscriber --doctor --json` prints the same report as JSON (schema 1, camel-case members, kebab-case values),
+which Settings › System › Diagnostics reads. Paths under the home directory are shown from `~`. It needs no display: without
+`WAYLAND_DISPLAY` the protocol section says so. It reads only, creates nothing, and exits 0 whatever it finds. `--json` requires
+`--doctor`, and `--doctor` takes no other option.
+
+```text
+Wayland protocols
+  ok       zwlr_layer_shell_v1                v5 · the overlay · the overlay needs layer-shell or xdg-shell
+  warn     ext_image_copy_capture_manager_v1  missing · freeze, zoom, eyedropper and screenshots with drawings
+```
+
+## Open frozen
+
+**Open frozen.** `wayscriber --toggle --frozen` shows the daemon's overlay frozen:
+its first frame is the desktop as it was, held as an explicit freeze, as
+Ctrl+Shift+F makes. Bind it to a compositor key for an "open frozen" shortcut,
+for example `hl.bind("SUPER + SHIFT + F", hl.dsp.exec_cmd("wayscriber --toggle --frozen"))`
+in Hyprland's Lua configuration. It hides an overlay already shown, as `--toggle` does. Plain
+`--toggle` and the activation signal never capture.
+
+## Daemon commands
+
+`wayscriber --daemon-action NAME` (or `--daemon-action=NAME`) runs a command in the running daemon,
+even when the overlay lacks keyboard focus. Bind Help in Hyprland's Lua configuration with
+`hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("wayscriber --daemon-action toggle_help"))`.
+Use `wayscriber --list-commands` to find accepted names and labels; it needs no running daemon.
+Commands requiring a value are excluded. Wayscriber 0.9's ten `--daemon-action` names also work; `--list-commands` marks the eight that
+are aliases, and the other two are shared command names:
+
+| Wayscriber 0.9 name | Wayscriber command or request |
+| --- | --- |
+| `toggle_freeze` | `toggle_freeze` (shared name) |
+| `capture_full` | `capture_full_screen` |
+| `capture_window` | `capture_active_window` |
+| `capture_region` | `capture_clipboard_region` when `capture.copyToClipboard` is on, `capture_file_region` otherwise |
+| `toggle_help` | `toggle_help` (shared name) |
+| `toggle_board_picker` | `toggle_scene_list` (Boards and pages) |
+| `toggle_light_mode` | The `--light-toggle` request |
+| `light_draw_toggle` | The `--light-draw-toggle` request |
+| `light_draw_on` | The `--light-draw-on` request |
+| `light_draw_off` | The `--light-draw-off` request |
+
+The daemon chooses the `capture_region` destination from its current settings, including live changes, as Wayscriber 0.9 does.
+
+A hidden overlay shows first, then runs the command once. Failed or cancelled shows discard pending commands.
+`exit` keeps a hidden overlay hidden and cancels a pending reopening when accepted.
+An open panel accepts commands its own keys would accept, such as closing itself, and refuses others with a notice.
+Help and text editing keep their shortcut restrictions.
+The overlay shows a notice when a panel or normal command availability prevents an action.
+Pointer commands (`zoom_in`, `zoom_out`, `toggle_radial_menu`) use the last known pointer position.
+Key-release commands such as `hold_eraser` simply switch tools: there is no held key or later release.
+
+Exit code 0 means the daemon received the request, even if a panel, text editing or another condition prevents it.
+Invalid names, conflicting flags, a missing daemon, an active-only instance, refused requests and connection failures exit 1.
+Timeouts say the daemon did not answer in time; a missing acknowledgement suggests restarting after an update.
+
+## Wayscriber 0.9 names
+
+Wayscriber also accepts Wayscriber 0.9's spellings, so its bindings and scripts keep working:
+
+- `--daemon-toggle` is `--toggle`. It takes `--frozen` too and is refused with another control request or overlay options.
+- `-V` is `--version`. Lowercase `-v` stays `--verbose`, the legacy short alias.
+- `--list-languages` prints the interface languages Settings offers, from the same registry, one per line:
+
+  ```text
+  en	English
+  zh-CN	简体中文
+  ```
+
+  The code is what `ui.language` and `WAYSCRIBER_LANGUAGE` take. It needs no daemon or profile and stands alone; Wayscriber 0.9 also
+  prints the configured language, which `wayscriber --print-config` shows here.
+- `--light-toggle` and the other passthrough names are in [Hold to draw](features.md#hold-to-draw); Wayscriber 0.9's `--daemon-action`
+  names are listed under [Daemon commands](#daemon-commands).
+
+`--check-update` asks the configured release feed (GitHub's latest release by default) whether a newer version exists. A build with a
+recorded source checkout compares with that checkout's `main` when the feed fails. It never downloads or installs anything; see
+[updates](install.md#updates).
+
+## Session commands
+
+Wayscriber writes and reads session schema 2 (boards with pages).
+
+**Session CLI.** These commands use the rewrite's XDG profile. They need no display:
+
+```sh
+wayscriber --session-info
+wayscriber --session-info --session-file ~/Documents/lecture.wayscriber
+wayscriber --clear-session --session ~/Documents/lecture.wayscriber
+wayscriber --clear-tool-state --session ~/Documents/lecture.wayscriber
+wayscriber --rename-session "Lecture notes" --session ~/Documents/lecture.wayscriber
+```
+
+`--session-info` prints English `Label: value` lines: paths, stored schema,
+boards, pages, shapes, history, revision and primary/backup status. Numbers use
+invariant formatting and timestamps use UTC. It reads the last saved snapshot,
+including beside a daemon, without changing files or verifying image assets.
+String values escape backslashes, newlines, carriage returns and tabs as `\\`,
+`\n`, `\r` and `\t`; other control characters and Unicode line/paragraph
+separators use lowercase `\uXXXX`. Each record stays on one physical line.
+Missing data exits 0; invalid or unreadable data exits 1 with its status.
+
+`--clear-session` prints the exact target and moves it to a recoverable
+`.recovery-<id>.wayscriber` with its images before removing the original root,
+rotation backup and owned image folder. Open the recovery normally to restore it.
+Other recovery/damaged copies and stable locks remain. No prompt is needed:
+the explicit command selects the target. Invalid roots/configuration or a
+running profile refuse the operation with exit 1. Stop the daemon first.
+Live ownership also protects named sessions shared across different XDG profiles.
+Session file operations and saves wait for ownership on workers, so contention
+keeps input, rendering and daemon controls responsive. A failed or cancelled
+switch releases its unused leases and preserves the live owner's saved data.
+If unfamiliar artifacts prevent cleanup, the source remains and the command
+reports failure with the recovery path. A missing session is a successful no-op.
+
+`--clear-tool-state` saves current configured drawing defaults and clears recent
+colours, keeping boards, pages and history. Its previous root remains in `.bak`.
+`--rename-session` changes only a known recent session's display name, never its
+path or file contents. These mutations also require the profile to be stopped.
+`--session`/`--session-file` override `session.path`, then the default is
+`$XDG_STATE_HOME/wayscriber/default.wayscriber` (normally under `~/.local/state`).
+Offline commands accept `--config PATH`; invalid session configuration never
+silently selects a different target. Path options expand as configured paths do: `$NAME`, `${NAME}` or
+`%NAME%` where set, then a leading `~`; without a home directory, a leading `~` is refused.
+
+Shutdown recovery copies are saved in the rewrite profile's state directory,
+even when the selected session is elsewhere. Invalid session settings are
+refused at startup; reloads with invalid session settings keep the accepted
+configuration and drawing.
+
+## Launch overrides
+
+Launch overrides apply for one run and do not change settings:
+
+| Option | Behaviour |
+| --- | --- |
+| `--resume-session` | With `--active`, `--daemon` or `--freeze`: enable restore and automatic saving. |
+| `--no-resume-session` | Start fresh without accessing the session target or automatically saving. Explicit file operations remain available. |
+| `--session-file PATH` | Select a named session and enable resume/saving for the launch. Existing `--session PATH` keeps configured behaviour. |
+| `--exit-after-capture` | Close the overlay after successful screenshot, PNG or PDF delivery, including review; a daemon stays running and hidden. |
+| `--no-exit-after-capture` | Keep the overlay open, including after clipboard-only screenshots. |
+| `--freeze` | Start an active overlay frozen, using the existing capture path. |
+| `--freeze-on-show` | With `--daemon`: start every activation frozen. |
+
+Opposing overrides are refused. `--no-resume-session` conflicts with an explicit
+session file. Launch overrides refuse an existing instance because the control
+socket cannot carry them; start the daemon with them, then use ordinary controls.
+Failed/cancelled captures and Board insertion never trigger the
+capture-exit override. Without flags, today's persistence and capture behaviour
+is unchanged.
+
+## Coming from Wayscriber 0.9
+
+`--import-wayscriber [--dry-run]` imports supported settings and saved work from Wayscriber 0.9's XDG directories and named-session
+catalogue. Dry run previews the import without creating files. Add `--verbose` (or `-v`) for every mapping, destination value and path.
+The default report groups skipped settings by section and lists imported sessions with shape counts. Paths inside your home folder use
+`~/`; `--verbose` keeps full paths. A repeated import keeps existing copies.
+`--language auto|en|zh-CN` overrides the interface language for this run, including the import report, without changing saved settings.
+Rust's private `--runtime-capabilities` protocol is refused with `--doctor --json` as its equivalent.
+See [the full compatibility matrix](wayscriber-compatibility.md).

@@ -1,0 +1,83 @@
+<Project>
+  <!-- A library initializer can run too late. Compile the guard into each test entry assembly before discovery. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)tests/SharpMarker.TestSupport/DesktopSessionIsolation.cs" Link="DesktopSessionIsolation.cs" />
+  </ItemGroup>
+  <!-- Portable Linux output serves our two glibc targets. Keep NuGet's graph and managed fallbacks intact; explicit RID builds
+       (including Native AOT and the Mac preview) and non-Linux hosts retain the SDK's normal asset selection. -->
+  <Target Name="SelectPortableLinuxNativeAssets" AfterTargets="ResolvePackageAssets"
+          Condition="$([MSBuild]::IsOSPlatform('Linux')) And ('$(RuntimeIdentifier)' == '' Or '$(RuntimeIdentifier)' == 'any')">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)"
+                                   Condition="'%(RuntimeTargetsCopyLocalItems.AssetType)' == 'native'
+                                              And '%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)' != ''
+                                              And '%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)' != 'linux-x64'
+                                              And '%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)' != 'linux-arm64'" />
+    </ItemGroup>
+  </Target>
+  <PropertyGroup>
+    <SharpMarkerLayoutDll>$(MSBuildThisFileDirectory)tools/SharpMarker.SourceLayout/bin/$(Configuration)/net11.0/SharpMarker.SourceLayout.dll</SharpMarkerLayoutDll>
+    <SharpMarkerIntermediateDirectory>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))</SharpMarkerIntermediateDirectory>
+    <SharpMarkerGeneratedDirectory>$(SharpMarkerIntermediateDirectory)/readable-generated</SharpMarkerGeneratedDirectory>
+    <SharpMarkerDotnet Condition="'$(DotNetHostPath)' == ''">dotnet</SharpMarkerDotnet>
+    <SharpMarkerDotnet Condition="'$(DotNetHostPath)' != ''">$(DotNetHostPath)</SharpMarkerDotnet>
+  </PropertyGroup>
+  <Target Name="RejectReadabilityBypasses" BeforeTargets="PrepareForBuild;CoreCompile">
+    <Error Condition="'$(SharpMarkerRepositoryRoot)' != '$(MSBuildThisFileDirectory)'"
+           Text="SharpMarkerRepositoryRoot must identify the repository containing this targets file." />
+    <Error Condition="'$(SharpMarkerGenerationPass)' == 'true' And !Exists('$(SharpMarkerInternalGeneration)')"
+           Text="SharpMarkerGenerationPass is internal to generated-source formatting." />
+    <ReadLinesFromFile File="$(SharpMarkerInternalGeneration)" Condition="'$(SharpMarkerGenerationPass)' == 'true'">
+      <Output TaskParameter="Lines" ItemName="SharpMarkerGenerationAdmission" />
+    </ReadLinesFromFile>
+    <Error Condition="'$(SharpMarkerGenerationPass)' == 'true' And '@(SharpMarkerGenerationAdmission)' != '$(MSBuildProjectFullPath)'"
+           Text="SharpMarkerGenerationPass requires this project's temporary generation admission." />
+    <Error Condition="'$(RunAnalyzers)' == 'false' Or '$(RunAnalyzersDuringBuild)' == 'false' Or '$(EnforceCodeStyleInBuild)' == 'false'"
+           Text="Readability analysis must remain enabled." />
+  </Target>
+  <Target Name="ForceGeneratorCompilation" BeforeTargets="CoreCompile" Condition="'$(SharpMarkerGenerationPass)' == 'true'">
+    <Delete Files="@(IntermediateAssembly)" />
+    <Exec Command="&quot;$(SharpMarkerDotnet)&quot; &quot;$(SharpMarkerLayoutDll)&quot; &quot;$(SharpMarkerIntermediateDirectory)/.&quot;"
+          Condition="Exists('$(SharpMarkerLayoutDll)')" />
+  </Target>
+  <!-- A file-based app has a virtual project. Its authored code still runs the same analyzers. -->
+  <Target Name="FormatCompilerGeneratedSources" BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true' And '$(SharpMarkerGenerationPass)' != 'true' And '$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(TargetFramework)' != 'netstandard2.0' And Exists('$(MSBuildProjectFullPath)')">
+    <RemoveDir Directories="$(SharpMarkerGeneratedDirectory)" />
+    <MakeDir Directories="$(SharpMarkerGeneratedDirectory)" />
+    <PropertyGroup>
+      <SharpMarkerGenerationPermit>$(SharpMarkerGeneratedDirectory)/permit-$([System.Guid]::NewGuid()).txt</SharpMarkerGenerationPermit>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(SharpMarkerGenerationPermit)" Lines="$(MSBuildProjectFullPath)" Overwrite="true" />
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Compile"
+             Properties="SharpMarkerGenerationPass=true;SharpMarkerInternalGeneration=$(SharpMarkerGenerationPermit);RunAnalyzersDuringBuild=true;EmitCompilerGeneratedFiles=true;CompilerGeneratedFilesOutputPath=$(SharpMarkerGeneratedDirectory);BuildProjectReferences=false" />
+    <Delete Files="$(SharpMarkerGenerationPermit)" />
+    <Exec Command="&quot;$(SharpMarkerDotnet)&quot; &quot;$(SharpMarkerLayoutDll)&quot; &quot;$(SharpMarkerIntermediateDirectory)/.&quot;"
+          Condition="Exists('$(SharpMarkerGeneratedDirectory)')" />
+    <ItemGroup>
+      <Compile Include="$(SharpMarkerGeneratedDirectory)/**/*.cs" />
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('Microsoft.Interop.')) Or '%(Filename)' == 'System.Text.Json.SourceGeneration' Or '%(Filename)' == 'Wayland.SourceGenerator'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RegisterReadabilitySourceInputs" BeforeTargets="CoreCompile" AfterTargets="FormatCompilerGeneratedSources">
+    <ItemGroup><AdditionalFiles Include="@(Compile)" /></ItemGroup>
+  </Target>
+  <!-- Architecture tests rebuild each semantic model from the exact compiler arguments of the project's last real compilation. -->
+  <PropertyGroup>
+    <ProvideCommandLineArgs>true</ProvideCommandLineArgs>
+    <SharpMarkerCompilerArgumentsFile>$(SharpMarkerIntermediateDirectory)/$(MSBuildProjectName).CompilerArguments.rsp</SharpMarkerCompilerArgumentsFile>
+  </PropertyGroup>
+  <Target Name="RecordCompilerArguments" AfterTargets="CoreCompile"
+          Condition="'$(SharpMarkerGenerationPass)' != 'true' And '$(DesignTimeBuild)' != 'true' And '@(CscCommandLineArgs)' != ''">
+    <WriteLinesToFile File="$(SharpMarkerCompilerArgumentsFile)" Lines="@(CscCommandLineArgs)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(SharpMarkerCompilerArgumentsFile)" />
+    </ItemGroup>
+  </Target>
+  <Target Name="AnalyzeTheAnalyzerProject" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectName)' == 'SharpMarker.CodeStyle' And Exists('$(TargetPath)')">
+    <ItemGroup>
+      <Analyzer Include="$(TargetPath)" />
+    </ItemGroup>
+  </Target>
+</Project>

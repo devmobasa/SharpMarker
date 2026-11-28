@@ -1,0 +1,21 @@
+Commands	Commands	命令
+Stamps	Stamps	印章
+Selection	Selection	选区
+Boards	Boards	画板
+Pages	Pages	页面
+Presets	Presets	预设
+Colours	Colours	颜色
+Sessions	Sessions	会话
+Fonts	Fonts	字体
+Profiles	Colour profiles	颜色配置
+Templates	Board templates	画板模板
+Layouts	Toolbar layouts	工具栏布局
+Themes	Interface theme	界面主题
+StatusPositions	Status bar position	状态栏位置
+ZoomPositions	Zoom pill position	缩放标签片位置
+HudPositions	Input HUD position	输入提示位置
+Landings	Palette landing	面板降落
+Languages	Interface language	界面语言
+TextWeights	Text weights	字重
+DrawingAreas	Drawing area	绘图范围
+CloseMatches	Close matches	相近结果

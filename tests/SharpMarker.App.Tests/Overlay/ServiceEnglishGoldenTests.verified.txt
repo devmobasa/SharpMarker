@@ -1,0 +1,108 @@
+Tray Hidden | Hidden · Transparent · Page 1/1 · Page 1
+2003 | Hidden · Transparent · page 1 of 1 | False |
+1 | Show overlay | True |
+2 | Turn on passthrough | True |
+3 | Freeze | False |
+11 | Capture | True |
+30 | Command palette… | True |
+15 | Help | True |
+100 | Transparent | True | True
+101 | Whiteboard | True | False
+102 | Blackboard | True | False
+5 | Settings… | True |
+16 | Session settings… | True |
+9 | Interface language… | True |
+17 | Open config file | True |
+18 | Open log folder | True |
+19 | Copy debug info | True |
+6 | About Wayscriber | True |
+8 | Check for updates | True |
+7 | Quit (save and stop) | True |
+Tray Shown | Shown · Transparent · Page 1/1 · Page 1
+2003 | Hidden · Transparent · page 1 of 1 | False |
+1 | Hide overlay | True |
+2 | Turn on passthrough | True |
+3 | Freeze | True |
+11 | Capture | True |
+30 | Command palette… | True |
+15 | Help | True |
+100 | Transparent | True | True
+101 | Whiteboard | True | False
+102 | Blackboard | True | False
+5 | Settings… | True |
+16 | Session settings… | True |
+9 | Interface language… | True |
+17 | Open config file | True |
+18 | Open log folder | True |
+19 | Copy debug info | True |
+6 | About Wayscriber | True |
+8 | Check for updates | True |
+7 | Quit (save and stop) | True |
+Tray Whiteboard | Shown · Whiteboard · Page 1/1 · Page 1
+2003 | Hidden · Transparent · page 1 of 1 | False |
+1 | Hide overlay | True |
+2 | Turn on passthrough | True |
+3 | Freeze | False |
+11 | Capture | True |
+30 | Command palette… | True |
+15 | Help | True |
+100 | Transparent | True | False
+101 | Whiteboard | True | True
+102 | Blackboard | True | False
+5 | Settings… | True |
+16 | Session settings… | True |
+9 | Interface language… | True |
+17 | Open config file | True |
+18 | Open log folder | True |
+19 | Copy debug info | True |
+6 | About Wayscriber | True |
+8 | Check for updates | True |
+7 | Quit (save and stop) | True |
+Tray Passthrough | Passthrough · Transparent · Page 1/1 · Page 1
+2003 | Hidden · Transparent · page 1 of 1 | False |
+1 | Hide overlay | True |
+2 | Turn off passthrough | True |
+3 | Freeze | True |
+11 | Capture | True |
+30 | Command palette… | True |
+15 | Help | True |
+100 | Transparent | True | True
+101 | Whiteboard | True | False
+102 | Blackboard | True | False
+5 | Settings… | True |
+16 | Session settings… | True |
+9 | Interface language… | True |
+17 | Open config file | True |
+18 | Open log folder | True |
+19 | Copy debug info | True |
+6 | About Wayscriber | True |
+8 | Check for updates | True |
+7 | Quit (save and stop) | True |
+Portal | draw-hold | Draw while held, in passthrough
+Portal | draw-stroke | Draw one stroke, in passthrough
+Portal | draw-toggle | Drawing on or off, in passthrough
+Portal | toggle-overlay | Show or hide overlay
+Portal | toggle-passthrough | Passthrough on or off
+Recognition Copied | No text found
+Recognition Empty | No text found
+Recognition NoPixels | That selection has no screen pixels
+Recognition EngineMissing | Install Tesseract to copy text from the screen
+Recognition LanguageMissing | Tesseract has no language data for eng+deu
+Recognition TimedOut | Text recognition timed out
+Recognition TooMuchText | That region has too much text to copy
+Recognition EngineFailed | Text recognition failed
+Recognition ClipboardFailed | The text was read, but copying it failed; copying needs wl-clipboard
+Update | Update check unavailable: this build has no recorded source revision.
+Update | Update check unavailable: the source checkout this build came from was not found.
+Delivery file | True | Saved sample.png
+Delivery clipboard | True | Copied screenshot
+Delivery both | True | Saved sample_1.png · Copied screenshot
+Delivery file | True | Saved sample_2.png
+Delivery clipboard | False | Clipboard copy failed; any saved file was retained
+Delivery both | False | Saved sample_3.png · Clipboard copy failed; any saved file was retained
+Empty png | The screenshot is empty
+Empty pdf | The PDF is empty
+Worker failure | Operation failed; the drawing was retained
+Worker timeout | Operation timed out
+Worker canceled | Operation canceled
+Worker admission | Too many operations are already in progress

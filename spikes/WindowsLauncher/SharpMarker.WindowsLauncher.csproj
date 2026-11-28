@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- BuildInfo.ProductName: the launcher's file names and the Task Manager name; tests check that they agree. -->
+    <AssemblyName>Wayscriber</AssemblyName>
+    <Version>$(SharpMarkerProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SharpMarker.WindowsProof.Tests" />
+    <ProjectReference Include="../../src/SharpMarker.Config/SharpMarker.Config.csproj" />
+  </ItemGroup>
+</Project>

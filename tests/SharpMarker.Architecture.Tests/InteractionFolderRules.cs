@@ -1,0 +1,313 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace SharpMarker.Architecture.Tests;
+
+/// <summary>Bound source edges, including constants, aliases, inferred receivers and surface construction.</summary>
+internal static class InteractionFolderRules
+{
+    internal const string RootNamespace = "SharpMarker.Interaction";
+
+    internal const string Core = "Runtime/Core";
+
+    internal const string Host = "Runtime/Host";
+
+    internal const string Reference = "reference";
+
+    internal const string Construction = "construction";
+
+    private const string SurfaceContract = "ISurface";
+
+    private const string ProjectRootFolder = ".";
+
+    private const string GlobalQualification = "global::";
+
+    internal const string BaselineFile = "tests/SharpMarker.Architecture.Tests/Baselines/interaction-folders.tsv";
+
+    internal sealed record Edge( string File, string Rule, string Target )
+    {
+        public override string ToString( ) => string.Join( '\t', File, Rule, Target );
+    }
+
+    internal static IEnumerable<Edge> Violations( Compilation compilation, SyntaxTree tree, string directory )
+    {
+        var file = RelativeFile( directory, tree );
+        var from = Folder( file );
+        if ( IsWithin( from, Host ) )
+        {
+            yield break;
+        }
+
+        var model = compilation.GetSemanticModel( tree );
+        var found = new HashSet<Edge>( );
+        foreach ( var node in tree
+                     .GetRoot( )
+                     .DescendantNodes( ) )
+        {
+            foreach ( var type in ReferencedTypes( node, model ) )
+            {
+                var target = TypeFolder( type );
+                if ( target is not null && target != from && !IsWithin( target, Core ) )
+                {
+                    found.Add( new( file, Reference, target ) );
+                }
+            }
+
+            if ( node is BaseObjectCreationExpressionSyntax && model.GetTypeInfo( node ).Type is { } created && IsSurfaceType( created ) )
+            {
+                found.Add( new( file, Construction, created.ToDisplayString( ) ) );
+            }
+        }
+
+        foreach ( var edge in found )
+        {
+            yield return edge;
+        }
+    }
+
+    internal static IEnumerable<string> NamespaceViolations( SyntaxTree tree, string directory )
+    {
+        var file = RelativeFile( directory, tree );
+        var folder = Folder( file );
+        var expected = folder == ProjectRootFolder ? RootNamespace : RootNamespace + "." + folder.Replace( '/', '.' );
+
+        foreach ( var declaration in tree
+                     .GetRoot( )
+                     .ChildNodes( )
+                     .Where( IsTypeDeclaration ) )
+        {
+            if ( folder != ProjectRootFolder || !IsFileLocal( declaration ) )
+            {
+                yield return $"{file}: type has no folder namespace";
+            }
+        }
+
+        foreach ( var declaration in tree
+                     .GetRoot( )
+                     .DescendantNodes( )
+                     .OfType<BaseNamespaceDeclarationSyntax>( ) )
+        {
+            var actual = declaration.Name.ToString( );
+            if ( actual != expected )
+            {
+                yield return $"{file}: namespace {actual}, expected {expected}";
+            }
+        }
+
+        foreach ( var directive in tree
+                     .GetRoot( )
+                     .DescendantNodes( )
+                     .OfType<UsingDirectiveSyntax>( ) )
+        {
+            if ( IsGlobalFeatureImport( directive ) )
+            {
+                yield return $"{file}: global feature imports hide folder edges";
+            }
+        }
+    }
+
+    internal static Edge[] ReadBaseline( string root ) => File
+        .ReadAllLines( Path.Combine( root, BaselineFile ) )
+        .Select( line => line.Split( '\t' ) )
+        .Select( parts => new Edge( parts[0], parts[1], parts[2] ) )
+        .ToArray( );
+
+    internal static Edge[] Unlisted( IEnumerable<Edge> actual, IEnumerable<Edge> baseline ) => actual
+        .Except( baseline )
+        .OrderBy( edge => edge.ToString( ), StringComparer.Ordinal )
+        .ToArray( );
+
+    internal static Edge[] Stale( IEnumerable<Edge> actual, IEnumerable<Edge> baseline ) => baseline
+        .Except( actual )
+        .OrderBy( edge => edge.ToString( ), StringComparer.Ordinal )
+        .ToArray( );
+
+    private static string RelativeFile( string directory, SyntaxTree tree )
+    {
+        var relative = Path.GetRelativePath( directory, tree.FilePath );
+
+        return relative.Replace( '\\', '/' );
+    }
+
+    private static string Folder( string file )
+    {
+        var folder = Path.GetDirectoryName( file );
+        if ( string.IsNullOrEmpty( folder ) )
+        {
+            return ProjectRootFolder;
+        }
+
+        return folder.Replace( '\\', '/' );
+    }
+
+    private static bool IsGlobalFeatureImport( UsingDirectiveSyntax directive )
+    {
+        if ( directive.GlobalKeyword.RawKind == 0 || directive.Name is null )
+        {
+            return false;
+        }
+
+        var name = ImportName( directive.Name );
+
+        return name == RootNamespace || name.StartsWith( RootNamespace + ".", StringComparison.Ordinal );
+    }
+
+    private static string ImportName( NameSyntax syntax )
+    {
+        var tokens = syntax
+            .DescendantTokens( )
+            .Select( token => token.ValueText );
+
+        var name = string.Concat( tokens );
+        if ( name.StartsWith( GlobalQualification, StringComparison.Ordinal ) )
+        {
+            return name[GlobalQualification.Length..];
+        }
+
+        return name;
+    }
+
+    private static bool IsWithin( string folder, string parent ) => folder == parent || folder.StartsWith( parent + "/", StringComparison.Ordinal );
+
+    private static bool IsTypeDeclaration( SyntaxNode node ) => node is BaseTypeDeclarationSyntax or DelegateDeclarationSyntax;
+
+    private static bool IsFileLocal( SyntaxNode node ) => node switch
+    {
+        BaseTypeDeclarationSyntax type => type.Modifiers.Any( SyntaxKind.FileKeyword ),
+        DelegateDeclarationSyntax type => type.Modifiers.Any( SyntaxKind.FileKeyword ),
+        _ => false
+    };
+
+    private static string? TypeFolder( INamedTypeSymbol type )
+    {
+        var name = type.ContainingNamespace.ToDisplayString( );
+        if ( name == RootNamespace )
+        {
+            return ProjectRootFolder;
+        }
+
+        if ( !name.StartsWith( RootNamespace + ".", StringComparison.Ordinal ) )
+        {
+            return null;
+        }
+
+        return name[(RootNamespace.Length + 1)..].Replace( '.', '/' );
+    }
+
+    private static IEnumerable<INamedTypeSymbol> ReferencedTypes( SyntaxNode node, SemanticModel model )
+    {
+        var pending = new Stack<ITypeSymbol>( ReferencedTypeRoots( node, model ) );
+        var seen = new HashSet<ITypeSymbol>( SymbolEqualityComparer.Default );
+        while ( pending.TryPop( out var type ) )
+        {
+            if ( !seen.Add( type ) )
+            {
+                continue;
+            }
+
+            if ( type is INamedTypeSymbol named )
+            {
+                yield return named;
+            }
+
+            foreach ( var component in ComponentTypes( type ) )
+            {
+                pending.Push( component );
+            }
+        }
+    }
+
+    private static IEnumerable<ITypeSymbol> ReferencedTypeRoots( SyntaxNode node, SemanticModel model )
+    {
+        var symbol = model.GetSymbolInfo( node ).Symbol;
+        if ( symbol is IAliasSymbol alias )
+        {
+            symbol = alias.Target;
+        }
+
+        var type = symbol as ITypeSymbol ?? symbol?.ContainingType;
+        if ( type is not null )
+        {
+            yield return type;
+        }
+
+        if ( node is ExpressionSyntax )
+        {
+            var info = model.GetTypeInfo( node );
+            if ( info.Type is not null )
+            {
+                yield return info.Type;
+            }
+
+            if ( info.ConvertedType is not null )
+            {
+                yield return info.ConvertedType;
+            }
+        }
+    }
+
+    private static IEnumerable<ITypeSymbol> ComponentTypes( ITypeSymbol type ) => type switch
+    {
+        IArrayTypeSymbol array => [array.ElementType],
+        IPointerTypeSymbol pointer => [pointer.PointedAtType],
+        IFunctionPointerTypeSymbol pointer => SignatureTypes( pointer.Signature ),
+        ITypeParameterSymbol parameter => parameter.ConstraintTypes,
+        INamedTypeSymbol named => NamedTypeComponents( named ),
+        _ => []
+    };
+
+    private static IEnumerable<ITypeSymbol> NamedTypeComponents( INamedTypeSymbol type )
+    {
+        if ( type.ContainingType is { } containing )
+        {
+            yield return containing;
+        }
+
+        foreach ( var argument in type.TypeArguments )
+        {
+            yield return argument;
+        }
+
+        if ( !type.IsTupleType )
+        {
+            yield break;
+        }
+
+        foreach ( var element in type.TupleElements )
+        {
+            yield return element.Type;
+        }
+    }
+
+    private static IEnumerable<ITypeSymbol> SignatureTypes( IMethodSymbol signature )
+    {
+        yield return signature.ReturnType;
+
+        foreach ( var parameter in signature.Parameters )
+        {
+            yield return parameter.Type;
+        }
+
+        var conventions = signature.UnmanagedCallingConventionTypes;
+        if ( conventions.IsDefaultOrEmpty )
+        {
+            yield break;
+        }
+
+        foreach ( var convention in conventions )
+        {
+            yield return convention;
+        }
+    }
+
+    private static bool IsSurfaceType( ITypeSymbol type ) => type switch
+    {
+        INamedTypeSymbol named => IsSurface( named ) || named.AllInterfaces.Any( IsSurface ),
+        ITypeParameterSymbol parameter => parameter.ConstraintTypes.Any( IsSurfaceType ),
+        _ => false
+    };
+
+    private static bool IsSurface( INamedTypeSymbol type ) =>
+        type.Name == SurfaceContract && type.ContainingNamespace.ToDisplayString( ) == RootNamespace + ".Runtime.Core";
+}

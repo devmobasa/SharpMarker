@@ -1,0 +1,7 @@
+Empty	There is no text to copy	没有可复制的文本
+CopiedOne	Copied {0} text item as Markdown	已将 {0} 个文本项复制为 Markdown
+CopiedMany	Copied {0} text items as Markdown	已将 {0} 个文本项复制为 Markdown
+Help	Copy selected text, or the whole page when nothing is selected; notes and attached callouts become lists	复制所选文本；未选择对象时复制整个页面。便签和通过箭头连接的编号标记转换为列表
+CommandLabel	Copy as Markdown	复制为 Markdown
+CommandCategory	Edit	编辑
+CommandKeywords	clipboard copy markdown text notes numbered list page selection	剪贴板 复制 Markdown 文本 便签 编号 列表 页面 选区

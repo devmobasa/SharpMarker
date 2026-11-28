@@ -1,0 +1,44 @@
+using Avalonia.Threading;
+using SharpMarker.Interaction;
+
+namespace SharpMarker.DesktopPreview;
+
+internal sealed partial class PreviewSession
+{
+    internal event Func<IDisposable>? AcquisitionRequested;
+
+    internal event Action? OperationChanged;
+
+    internal bool CanRestoreOperations => !_disposed && !_replacing;
+
+    internal bool IsDisposed => _disposed;
+
+    private bool _replacing;
+
+    internal Task RunOperation( OperationRequest request, Func<CancellationToken, Task<OperationCompletion>> worker, bool suppress = false,
+        Func<CancellationToken, Task<OperationCompletion?>>? prepare = null )
+    {
+        return _operations.Run( request, worker, suppress, prepare );
+    }
+
+    internal IDisposable? AcquireForOperation( ) => AcquisitionRequested?.Invoke( );
+
+    internal void NotifyOperationChanged( ) => OperationChanged?.Invoke( );
+
+    private Action<int, int> ReportOperationProgress( OperationId operation, CancellationToken stop )
+    {
+        var controller = Controller;
+
+        return ( done, total ) => Dispatcher.UIThread.Post( ( ) =>
+        {
+            if ( IsOperationCurrent( controller, operation, stop ) )
+            {
+                Handle( new OperationProgress( Now, operation, done, total ) );
+                NotifyOperationChanged( );
+            }
+        } );
+    }
+
+    internal bool IsOperationCurrent( InteractionController controller, OperationId operation, CancellationToken stop ) =>
+        !stop.IsCancellationRequested && ReferenceEquals( controller, Controller ) && controller.State.Operations.TrySlot( operation, out _ );
+}

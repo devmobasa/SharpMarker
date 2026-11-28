@@ -1,0 +1,16 @@
+namespace SharpMarker.Config;
+
+public static class SettingNames
+{
+    public const string SchemaVersion = "schemaVersion";
+
+    public const string Boards = "boards";
+
+    public const string Session = "session";
+
+    public const string FontSize = "fontSize";
+
+    public const string ToolbarLayout = "toolbar.layout";
+
+    public const string Pdf = "pdf";
+}

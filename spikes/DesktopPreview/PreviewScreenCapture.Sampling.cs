@@ -1,0 +1,89 @@
+using SharpMarker.Domain;
+using SharpMarker.Interaction;
+using SharpMarker.Platform.Mac;
+
+namespace SharpMarker.DesktopPreview;
+
+internal sealed partial class PreviewScreenCapture
+{
+    internal async Task<OperationCompletion<Rgba>> SampleAsync( MacCaptureTarget target, PreviewSampleLocation location,
+        TimeProvider time, CancellationToken stop )
+    {
+        stop.ThrowIfCancellationRequested( );
+        if ( !IsUsableLocation( location ) )
+        {
+            return OperationCompletion<Rgba>.Failed( WorkerNoticeId.ScreenColorUnavailable );
+        }
+
+        if ( !capture.HasAccess( ) )
+        {
+            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( MacCaptureFailure.PermissionDenied ) );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+        var display = PreviewCaptureLayout.Selected( ReadDesktop( ), target, location.Size );
+        if ( display is null )
+        {
+            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+        }
+
+        // The one-second direct-read budget starts after permission setup, matching Linux's bounded sampling read.
+        using var budget = new CancellationTokenSource( TimeSpan.FromSeconds( SamplingNames.ReadBudgetSeconds ), time );
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource( stop, budget.Token );
+        MacCaptureResult result;
+        try
+        {
+            var composite = target with { IncludeApplication = true, ExpectedDisplay = display };
+            result = await capture
+                .CaptureAuthorizedAsync( composite, linked.Token )
+                .ConfigureAwait( false );
+        }
+        catch ( OperationCanceledException ) when ( !stop.IsCancellationRequested )
+        {
+            return OperationCompletion<Rgba>.Failed( WorkerNoticeId.ScreenColorUnavailable );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+        if ( result.Frame is not { } frame )
+        {
+            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( result.Failure ) );
+        }
+
+        if ( !ReadAndValidateSampleDisplay( display ) )
+        {
+            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+        }
+
+        return OperationCompletion.Of( SamplePixel( frame, location ) );
+    }
+
+    private bool ReadAndValidateSampleDisplay( MacCaptureDisplay display )
+    {
+        if ( catalog is null )
+        {
+            return true;
+        }
+
+        var displays = catalog.Read( ).Displays;
+
+        return displays.Contains( display );
+    }
+
+    private static bool IsUsableLocation( PreviewSampleLocation location ) => float.IsFinite( location.Point.X ) &&
+        float.IsFinite( location.Point.Y ) && float.IsFinite( location.Size.Width ) && float.IsFinite( location.Size.Height ) &&
+        location.Size.Width > 0 && location.Size.Height > 0;
+
+    private static Rgba SamplePixel( MacCaptureFrame frame, PreviewSampleLocation location )
+    {
+        var x = Math.Clamp( ( int ) Math.Floor( location.Point.X * frame.Width / location.Size.Width ), 0, frame.Width - 1 );
+        var y = Math.Clamp( ( int ) Math.Floor( location.Point.Y * frame.Height / location.Size.Height ), 0, frame.Height - 1 );
+        var offset = (y * frame.Width + x) * PreviewSizes.BytesPerPixel;
+
+        return new( frame.Bgra[offset + 2], frame.Bgra[offset + 1], frame.Bgra[offset], byte.MaxValue );
+    }
+
+    private static class SamplingNames
+    {
+        internal const int ReadBudgetSeconds = 1;
+    }
+}

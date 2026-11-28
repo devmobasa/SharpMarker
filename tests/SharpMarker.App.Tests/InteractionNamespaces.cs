@@ -1,0 +1,12 @@
+global using SharpMarker.Interaction.Canvas;
+global using SharpMarker.Interaction.Capture;
+global using SharpMarker.Interaction.Commands;
+global using SharpMarker.Interaction.Input;
+global using SharpMarker.Interaction.Localization;
+global using SharpMarker.Interaction.Names;
+global using SharpMarker.Interaction.Notices;
+global using SharpMarker.Interaction.Operations;
+global using SharpMarker.Interaction.Presentation;
+global using SharpMarker.Interaction.Runtime.Core;
+global using SharpMarker.Interaction.Runtime.Host;
+global using SharpMarker.Interaction.Sessions;

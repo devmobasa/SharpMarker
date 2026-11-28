@@ -1,0 +1,2 @@
+﻿en | Highlight ring size | 56 | px | Enter apply · Esc cancel | Highlight ring size: 56 px
+zh-CN | 高亮圆环大小 | 56 | 像素 | Enter 应用 · Esc 取消 | 高亮圆环大小：56 像素

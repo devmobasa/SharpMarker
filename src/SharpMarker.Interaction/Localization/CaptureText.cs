@@ -1,0 +1,57 @@
+namespace SharpMarker.Interaction.Localization;
+
+/// <summary>Capture review and the region picker: buttons, hints and results.</summary>
+public abstract partial class CaptureText
+{
+    public abstract System.Collections.Immutable.ImmutableArray<string> ExportButtons { get; }
+
+    public abstract System.Collections.Immutable.ImmutableArray<string> RegionButtons { get; }
+
+    public abstract string CloseTheRegionPickerFirst { get; }
+
+    public abstract string FreezingTheScreen { get; }
+
+    public abstract string EnterCtrlCCopyCtrlSSaveRReset { get; }
+
+    public abstract string CloseReviewFirst { get; }
+
+    public abstract string CutPreviewTimedOut { get; }
+
+    public abstract string TimedOutRetryCopyOrSave { get; }
+
+    public abstract string CancellationRequestedAwaitingDeliveryOutcome { get; }
+
+    public abstract string DeliveringEscapeRequestsCancellation { get; }
+
+    public abstract string UpdatingCutPreview { get; }
+
+    public abstract string CutModeHint { get; }
+
+    public abstract string XCutCtrlZUndoCtrlYRedoR { get; }
+
+    public abstract string ThatCutWouldRemoveTheEntireRemainingImage { get; }
+
+    public abstract string Reset { get; }
+
+    public abstract string Copy { get; }
+
+    public abstract string Save { get; }
+
+    public abstract string Close { get; }
+
+    public abstract string Both { get; }
+
+    public abstract string Board { get; }
+
+    public abstract string Cancel { get; }
+
+    public abstract string Cut { get; }
+
+    public abstract string Undo { get; }
+
+    public abstract string Redo { get; }
+
+    public abstract string IncludeDrawings { get; }
+
+    public abstract string AddingImageEscapeRequestsCancellation { get; }
+}

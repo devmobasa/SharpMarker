@@ -1,0 +1,2 @@
+en	During a shape drag, Ctrl/Shift colour keys and +/- replace defaults when enabled. Your chords keep their commands.
+zh-CN	绘制形状时，启用该设置后，Ctrl/Shift 颜色键和 +/- 替代默认快捷键。自行绑定的组合键始终保留其命令。

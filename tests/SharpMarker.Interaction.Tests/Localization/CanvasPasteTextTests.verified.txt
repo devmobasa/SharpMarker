@@ -1,0 +1,9 @@
+Empty	The clipboard has no non-empty text to paste	剪贴板没有可粘贴的非空文本
+Unusable	The clipboard text cannot be pasted	无法粘贴剪贴板中的文本
+TextLimit	Text exceeds the limit of {0} characters per box; nothing was pasted	文本超过每个文本框 {0} 个字符的上限；未粘贴任何内容
+NoteLimit	Paste as notes accepts at most {0} notes; nothing was pasted	粘贴为便签最多接受 {0} 张便签；未粘贴任何内容
+PasteHelp	Paste objects, images or plain text; while typing, paste into the text box	粘贴对象、图像或纯文本；输入时粘贴到文本框中
+NotesHelp	One note per non-empty line; list markers are removed and checkboxes keep their state	每个非空行生成一张便签；移除列表标记，保留复选框状态
+CommandLabel	Paste as notes	粘贴为便签
+CommandCategory	Edit	编辑
+CommandKeywords	clipboard text list sticky notes markdown	剪贴板 文本 列表 便签 Markdown 粘贴

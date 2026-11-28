@@ -1,0 +1,15 @@
+{
+  "package": "wayscriber",
+  "binary": "wayscriber",
+  "configuratorBinary": "wayscriber-configurator",
+  "appId": "wayscriber",
+  "service": "wayscriber.service",
+  "desktopFile": "wayscriber.desktop",
+  "configuratorDesktopFile": "wayscriber-configurator.desktop",
+  "icon": "wayscriber",
+  "displayName": "Wayscriber",
+  "description": "Screen annotation for Wayland compositors",
+  "homepage": "https://wayscriber.com",
+  "releases": "https://github.com/devmobasa/sharpmarker-next/releases",
+  "maintainer": "devmobasa"
+}

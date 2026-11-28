@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../SharpMarker.Config/SharpMarker.Config.csproj" />
+
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+Light	Light	细体
+Regular	Regular	常规
+Medium	Medium	中等
+Semibold	Semibold	半粗体
+Bold	Bold	粗体
+Black	Black	特粗体
+Title	Text	文本
+Keys	Ctrl+B / Ctrl+I while typing	输入时 Ctrl+B / Ctrl+I
+Action	Bold / italic	粗体 / 斜体
+WholeBox	Style applies to the whole text box.	样式应用于整个文本框。

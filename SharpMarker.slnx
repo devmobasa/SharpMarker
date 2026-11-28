@@ -1,0 +1,53 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SharpMarker.Platform.Mac/SharpMarker.Platform.Mac.csproj" />
+    <Project Path="src/SharpMarker.App/SharpMarker.App.csproj" />
+    <Project Path="src/SharpMarker.Config/SharpMarker.Config.csproj" />
+    <Project Path="src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" />
+    <Project Path="src/SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <Project Path="src/SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
+    <Project Path="src/SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <Project Path="src/SharpMarker.Platform.Wayland/SharpMarker.Platform.Wayland.csproj" />
+    <Project Path="src/SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
+    <Project Path="src/SharpMarker.Services/SharpMarker.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SharpMarker.App.Tests/SharpMarker.App.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Architecture.Tests/SharpMarker.Architecture.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Config.Tests/SharpMarker.Config.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Configurator.Tests/SharpMarker.Configurator.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Domain.Tests/SharpMarker.Domain.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Foundation.Tests/SharpMarker.Foundation.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Interaction.Tests/SharpMarker.Interaction.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Platform.Tests/SharpMarker.Platform.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Proofs.Tests/SharpMarker.Proofs.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Rendering.Tests/SharpMarker.Rendering.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Services.Tests/SharpMarker.Services.Tests.csproj" />
+    <Project Path="tests/SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+    <Project Path="tests/SharpMarker.Tooling.Tests/SharpMarker.Tooling.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SharpMarker.CodeStyle/SharpMarker.CodeStyle.csproj" />
+    <Project Path="tools/SharpMarker.OverlayProbe/SharpMarker.OverlayProbe.csproj" />
+    <Project Path="tools/SharpMarker.Proofs/SharpMarker.Proofs.csproj" />
+    <Project Path="tools/SharpMarker.I18nSmoke/SharpMarker.I18nSmoke.csproj" />
+    <Project Path="tools/SharpMarker.SourceLayout/SharpMarker.SourceLayout.csproj" />
+    <Project Path="tools/SharpMarker.Tool/SharpMarker.Tool.csproj" />
+    <Project Path="tools/SharpMarker.Tooling/SharpMarker.Tooling.csproj" />
+    <Project Path="tools/SharpMarker.WatcherProbe/SharpMarker.WatcherProbe.csproj" />
+    <Project Path="tools/Wayland.SourceGenerator/Wayland.SourceGenerator.csproj" />
+  </Folder>
+  <Folder Name="/vendor/">
+    <Project Path="vendor/Avalonia.Unicode/Avalonia.Unicode.csproj" />
+    <Project Path="vendor/Tessera/Tessera.csproj" />
+    <Project Path="vendor/Tessera.Tokens/Tessera.Tokens.csproj" />
+  </Folder>
+  <Folder Name="/spikes/">
+    <Project Path="spikes/DesktopPreview/SharpMarker.DesktopPreview.csproj" />
+    <Project Path="spikes/DesktopPreview.Tests/SharpMarker.DesktopPreview.Tests.csproj" />
+    <Project Path="spikes/Phase0/Phase0.csproj" />
+    <Project Path="spikes/WindowsLauncher/SharpMarker.WindowsLauncher.csproj" />
+    <Project Path="spikes/WindowsProof/SharpMarker.WindowsProof.csproj" />
+    <Project Path="spikes/WindowsProof.Tests/SharpMarker.WindowsProof.Tests.csproj" />
+  </Folder>
+</Solution>

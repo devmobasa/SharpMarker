@@ -1,0 +1,80 @@
+namespace SharpMarker.Interaction.Localization;
+
+public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
+{
+    public SimplifiedChineseCommandPanelText( Func<string, string>? transform = null )
+        : base( transform, ResultGroupCaptions, TouchCaptions, FormattingCaptions, MonitorCaptions, PasteCaptions, MarkdownCaptions,
+            MarkdownExportCaptions, ListCaptions )
+    {
+        transform ??= static value => value;
+        NoMatches = transform( "无匹配命令，尝试减少词语" );
+        _filter = transform( "筛选：{0}" );
+        _escapeCloseScroll = transform( "{0} / Escape 关闭 · ↑↓ 滚动" );
+        CloseTheCommandPaletteFirst = transform( "先关闭命令面板" );
+        Drawing = transform( "绘图" );
+        Actions = transform( "操作" );
+        Navigation = transform( "导航" );
+        SearchCommands = transform( "搜索命令…" );
+        PaletteKeysHint = transform( "Enter 执行 · Ctrl+E 更改快捷键 · Ctrl+R 重置 · Escape 关闭" );
+        EnterToRunEscapeToClose = transform( "Enter 执行 · Escape 关闭" );
+        QuickHelp = transform( "快速帮助" );
+        KeyboardHelp = transform( "键盘帮助" );
+        UsefulKeys = transform( "常用按键" );
+        TypeToFilter = transform( "输入以筛选" );
+        NoShortcutsMatchEnterSearches = transform( "无匹配快捷键 · Enter 搜索所有命令 · Backspace" );
+        TypeToFilterScrollF1EscapeClose = transform( "输入以筛选 · ↑↓ 滚动 · F1 / Escape 关闭" );
+        NotBound = transform( "未绑定" );
+        Recent = transform( "最近" );
+        IncludeNewMonitors = transform( "包含新显示器" );
+        IncludeNewMonitorsHelp = transform( "连接期间加入共享画布" );
+        RecentPages = transform( "最近页面" );
+        CloseMatches = transform( "相近结果" );
+    }
+
+    public override string CloseTheCommandPaletteFirst { get; }
+
+    public override string Drawing { get; }
+
+    public override string Actions { get; }
+
+    public override string Navigation { get; }
+
+    public override string SearchCommands { get; }
+
+    public override string PaletteKeysHint { get; }
+
+    public override string EnterToRunEscapeToClose { get; }
+
+    public override string QuickHelp { get; }
+
+    public override string KeyboardHelp { get; }
+
+    public override string UsefulKeys { get; }
+
+    public override string TypeToFilter { get; }
+
+    public override string NoShortcutsMatchEnterSearches { get; }
+
+    public override string TypeToFilterScrollF1EscapeClose { get; }
+
+    public override string LandingName( SharpMarker.Config.PaletteLandingStyle? style ) => style switch
+    {
+        SharpMarker.Config.PaletteLandingStyle.Classic => "经典",
+        SharpMarker.Config.PaletteLandingStyle.Rocket => "火箭",
+        SharpMarker.Config.PaletteLandingStyle.BigRockets => "大型火箭",
+        _ => "关"
+    };
+
+
+    public override string NotBound { get; }
+
+    public override string Recent { get; }
+
+    public override string IncludeNewMonitors { get; }
+
+    public override string IncludeNewMonitorsHelp { get; }
+
+    public override string RecentPages { get; }
+
+    public override string CloseMatches { get; }
+}

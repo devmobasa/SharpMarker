@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Environment properties cannot enable instrumentation; an explicit global -p switch can. -->
+    <SharpMarkerDiagnostics>false</SharpMarkerDiagnostics>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SharpMarkerDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);WAYSCRIBER_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
+    <ProjectReference Include="../SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <ProjectReference Include="../SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
+
+  </ItemGroup>
+  <PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../tools/Wayland.SourceGenerator/Wayland.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;SelfContained;RuntimeIdentifier" PrivateAssets="all" />
+    <AdditionalFiles Include="../../wayland-protocols/*.xml" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" />
+  </ItemGroup>
+</Project>

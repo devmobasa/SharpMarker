@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
+  <!-- The types are internal: Rendering breaks lines with them, and the Phase 0 text spike measures them directly. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="SharpMarker.Rendering" />
+    <InternalsVisibleTo Include="SharpMarker.Rendering.Tests" />
+    <InternalsVisibleTo Include="Phase0" />
+  </ItemGroup>
+</Project>

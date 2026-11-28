@@ -1,0 +1,363 @@
+# canvas: tool=Pen chrome=None selection=0 preview=- surfaces=canvas,status-bar,zoom-pill,board-badge,presenter-timer,playback-guard,passthrough-chip,tour,input-hud,toolbar
+# pen=#FF4040/6/1/-; highlighter=#FFE646/16/0.35/-; text=Sans 20; polygon=Regular 5; arrow=Standard End; redaction=Secure Rectangle 12; stamp=Check; smoothing=3; fill=-; toolbar=Regular Full at 0.5,0; status=True; badge=True; zoom-pill=True; halo=Off; profile=normal; palette=0; preset=-; eraser=Object Round; view=1; spotlight=1; pointer=None; note=#FFF08C; timer=-
+command	handled	effects	notice	tool	chrome	surfaces	session	selection	preview	state
+open_session_panel	handled	-	-	Pen	None	+sessions	-	-	-	-
+toggle_toolbar	handled	SaveToolbar	-	Pen	None	+chrome-hidden	-	-	-	toolbar=Regular Full hidden at 0.5,0
+cycle_toolbar_display	handled	SaveToolbar	-	Pen	None	-	-	-	-	toolbar=Regular Micro at 0.5,0
+focus_toolbar	handled	SaveToolbar	-	Pen	None	-	-	-	-	-
+toolbar_layout_simple	handled	SaveToolbar	-	Pen	None	-	-	-	-	toolbar=Simple Full at 0.5,0
+toolbar_layout_regular	handled	SaveToolbar	-	Pen	None	-	-	-	-	-
+toolbar_layout_advanced	handled	SaveToolbar	-	Pen	None	-	-	-	-	toolbar=Advanced Full at 0.5,0
+reset_toolbar_position	handled	SaveToolbar	-	Pen	None	-	-	-	-	-
+save_session	handled	SaveSession	-	Pen	None	-	-	-	-	-
+set_drawing_color	handled	-	Choose a value first	Pen	None	-	-	-	-	-
+set_drawing_thickness	handled	-	Choose a value first	Pen	None	-	-	-	-	-
+set_drawing_fill	handled	-	-	Pen	None	-	tools	-	-	-
+set_drawing_opacity	handled	-	Choose a value first	Pen	None	-	-	-	-	-
+set_drawing_font_size	handled	-	Choose a value first	Pen	None	-	-	-	-	-
+review_canvas_png	handled	StartReviewPreparation	-	Pen	None	+review	-	-	-	-
+review_annotated_screen_png	handled	StartReviewPreparation	-	Pen	None	+review	-	-	-	-
+find_text	handled	-	-	Pen	None	+find-text	-	-	-	-
+open_command_palette	handled	-	-	Pen	None	+palette	-	-	-	-
+enter_pen_mode	handled	-	-	Pen	None	-	same	-	-	-
+toggle_shape_pen	handled	-	-	ShapePen	None	-	tools	-	-	-
+enter_line_mode	handled	-	-	Line	None	-	tools	-	-	-
+enter_rectangle_mode	handled	-	-	Rectangle	None	-	tools	-	-	-
+enter_ellipse_mode	handled	-	-	Ellipse	None	-	tools	-	-	-
+enter_arrow_mode	handled	-	-	Arrow	None	-	tools	-	-	-
+toggle_radial_menu	handled	-	-	Pen	None	+radial-menu	-	-	-	-
+hold_eraser	handled	-	-	Eraser	None	-	tools	-	-	-
+previous_scene	handled	-	Already at the first page	Pen	None	-	-	-	-	-
+next_scene	handled	-	Already at the last page	Pen	None	-	-	-	-	-
+back_to_last_page	handled	-	No page to go back to	Pen	None	-	-	-	-	-
+new_scene	handled	ClearFrozenAsset	-	Pen	None	-	page,history	-	-	-
+duplicate_scene	handled	ClearFrozenAsset	-	Pen	None	-	page,history	-	-	-
+rename_scene	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Pen	None	+rename	-	-	-	-
+move_scene_earlier	handled	-	Already at the first page	Pen	None	-	-	-	-	-
+move_scene_later	handled	-	Already at the last page	Pen	None	-	-	-	-	-
+delete_scene	handled	ClearFrozenAsset	-	Pen	None	+page-deleted	page,history	-	-	-
+restore_deleted_scene	handled	-	No deleted page	Pen	None	-	-	-	-	-
+toggle_scene_list	handled	-	-	Pen	None	+boards	-	-	-	-
+peek_boards	handled	-	-	Pen	None	+peek	-	-	-	-
+exit	handled	Exit	-	Pen	None	-	-	-	-	-
+toggle_help	handled	-	-	Pen	None	+help	-	-	-	-
+toggle_quick_help	handled	-	-	Pen	None	+help	-	-	-	-
+toggle_floating_badge	handled	SaveOverlayPreferences	Floating board/page badge off	Pen	None	-	-	-	-	badge=False
+toggle_zoom_chip	handled	SaveOverlayPreferences	Zoom pill off	Pen	None	-	-	-	-	zoom-pill=False
+toggle_presenter_timer	handled	-	-	Pen	None	-	-	-	-	timer=15:00 Counting
+pause_presenter_timer	handled	-	-	Pen	None	-	-	-	-	timer=15:00 Counting
+reset_presenter_timer	handled	-	-	Pen	None	-	-	-	-	-
+toggle_status_bar	handled	SaveOverlayPreferences	-	Pen	None	-	-	-	-	status=False
+toggle_laser_pointer	handled	-	-	Pen	None	-	-	-	-	pointer=Laser
+toggle_spotlight	handled	-	-	Pen	None	-	-	-	-	pointer=Spotlight
+toggle_highlight_pointer	handled	-	-	Pen	None	-	-	-	-	pointer=Highlight
+increase_spotlight_magnification	handled	-	Spotlight 1.25×	Pen	None	-	-	-	-	spotlight=1.25
+decrease_spotlight_magnification	handled	-	Spotlight 1×	Pen	None	-	-	-	-	-
+toggle_click_highlights	handled	SaveOverlayPreferences	-	Pen	None	-	-	-	-	-
+toggle_presenter_mode	handled	-	-	Pen	Presenter	+chrome-mode	-	-	-	-
+toggle_focus_mode	handled	-	-	Pen	Focus	+chrome-mode	-	-	-	-
+toggle_passthrough	handled	-	Passthrough needs a layer-shell compositor	Pen	None	-	-	-	-	-
+passthrough_draw_toggle	handled	-	Passthrough needs a layer-shell compositor	Pen	None	-	-	-	-	-
+passthrough_draw_stroke	handled	-	Passthrough needs a layer-shell compositor	Pen	None	-	-	-	-	-
+toggle_input_hud	handled	SaveOverlayPreferences	Input HUD on	Pen	None	-	-	-	-	-
+cycle_input_hud_position	handled	SaveOverlayPreferences	Input HUD position: Bottom left	Pen	None	-	-	-	-	-
+color_profile_normal	handled	-	Normal colours	Pen	None	-	-	-	-	-
+color_profile_print	handled	-	Print colours: the drawing as on white paper, and so exported	Pen	None	-	-	-	-	profile=print
+color_profile_high_contrast	handled	-	High-contrast colours: ink stands out from its board, and so exported	Pen	None	-	-	-	-	profile=high-contrast
+toggle_smart_guides	handled	SaveConfiguration	Smart guides off	Pen	None	-	-	-	-	-
+toggle_stroke_halo	handled	-	Halo around ink: where the ink is hard to see	Pen	None	-	-	-	-	halo=Auto
+toggle_measure	handled	SetCursor+ListWindows	-	Pen	None	+measure	-	-	-	-
+open_configurator	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_about	handled	LaunchAbout	-	Pen	None	+about	-	-	-	-
+check_updates	handled	CheckForUpdates	-	Pen	None	-	-	-	-	-
+replay_tour	handled	-	-	Pen	None	-	-	-	-	-
+toggle_whiteboard	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#000000/6/1/-
+toggle_blackboard	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#FFFFFF/6/1/-
+return_to_transparent	handled	-	-	Pen	None	-	-	-	-	-
+new_board	handled	ClearFrozenAsset	-	Pen	None	-	page,history,tools	-	-	pen=#000000/6/1/-
+edit_board	handled	-	-	Pen	None	+board-editor	-	-	-	-
+rename_board	handled	EnableTextInput	Name the board; Enter saves, Escape cancels.	Pen	None	+rename-board	-	-	-	-
+pin_board	handled	-	Pinned Transparent	Pen	None	-	document	-	-	-
+move_board_earlier	handled	-	Already the first board	Pen	None	-	-	-	-	-
+move_board_later	handled	-	-	Pen	None	-	document	-	-	-
+previous_board	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#FFFFFF/6/1/-
+next_board	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#000000/6/1/-
+use_board_look	handled	-	This page shows its board already	Pen	None	-	-	-	-	-
+duplicate_board	handled	-	The live desktop's board cannot be duplicated	Pen	None	-	-	-	-	-
+delete_board	handled	-	The live desktop's board stays	Pen	None	-	-	-	-	-
+restore_deleted_board	handled	-	No deleted board	Pen	None	-	-	-	-	-
+switch_board_1	handled	-	-	Pen	None	-	-	-	-	-
+switch_board_2	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#000000/6/1/-
+switch_board_3	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#FFFFFF/6/1/-
+switch_board_4	handled	-	No board 4	Pen	None	-	-	-	-	-
+switch_board_5	handled	-	No board 5	Pen	None	-	-	-	-	-
+switch_board_6	handled	-	No board 6	Pen	None	-	-	-	-	-
+switch_board_7	handled	-	No board 7	Pen	None	-	-	-	-	-
+switch_board_8	handled	-	No board 8	Pen	None	-	-	-	-	-
+switch_board_9	handled	-	No board 9	Pen	None	-	-	-	-	-
+switch_board	handled	-	-	Pen	None	-	-	-	-	-
+move_page_to_board	handled	-	Select an object first	Pen	None	-	-	-	-	-
+copy_page_to_board	handled	-	Select an object first	Pen	None	-	-	-	-	-
+clear_canvas	handled	-	(cleared)	Pen	None	+drawings-cleared	document,history	-	-	-
+undo	handled	-	-	Pen	None	-	document,history	-	-	-
+redo	handled	-	Nothing to redo	Pen	None	-	-	-	-	-
+undo_all	handled	-	-	Pen	None	-	document,history	-	-	-
+redo_all	handled	-	Nothing to redo	Pen	None	-	-	-	-	-
+undo_all_delayed	handled	-	Undoing 0 of 3 · any key stops	Pen	None	-	-	-	-	-
+redo_all_delayed	handled	-	Nothing to redo	Pen	None	-	-	-	-	-
+custom_undo	handled	-	Undoing 0 of 3 · any key stops	Pen	None	-	-	-	-	-
+custom_redo	handled	-	Nothing to redo	Pen	None	-	-	-	-	-
+replay_drawing	handled	-	-	Pen	None	+replay-bar	-	-	-	-
+record_screen	handled	-	-	Pen	None	+recording-start	-	-	-	-
+recover_recording	handled	-	No unfinished recording	Pen	None	-	-	-	-	-
+discard_recording	handled	-	No unfinished recording	Pen	None	-	-	-	-	-
+show_waiting_messages	handled	-	-	Pen	None	-	-	-	-	-
+mark_replay_start	handled	-	Replay start marked	Pen	None	-	history	-	-	-
+mark_replay_end	handled	-	Replay end marked	Pen	None	-	history	-	-	-
+clear_replay_marks	handled	-	No replay marks to clear	Pen	None	-	-	-	-	-
+enter_select_mode	handled	-	-	Select	None	-	tools	-	-	-
+select_all_objects	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+select_next_object	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+select_previous_object	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+delete_selected	handled	-	Select an object first	Pen	None	-	-	-	-	-
+duplicate_selected	handled	-	Select an object first	Pen	None	-	-	-	-	-
+open_selection_properties	handled	-	-	Pen	None	+menu	-	-	-	-
+nudge_selection_up	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+nudge_selection_down	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+nudge_selection_left	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+nudge_selection_right	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+nudge_selection_up_large	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+nudge_selection_down_large	handled	-	Choose the Select tool first	Pen	None	-	-	-	-	-
+bring_selection_forward	handled	-	Select an object first	Pen	None	-	-	-	-	-
+send_selection_backward	handled	-	Select an object first	Pen	None	-	-	-	-	-
+bring_selection_to_front	handled	-	Select an object first	Pen	None	-	-	-	-	-
+send_selection_to_back	handled	-	Select an object first	Pen	None	-	-	-	-	-
+align_left	handled	-	Select an object first	Pen	None	-	-	-	-	-
+align_center	handled	-	Select an object first	Pen	None	-	-	-	-	-
+align_right	handled	-	Select an object first	Pen	None	-	-	-	-	-
+align_top	handled	-	Select an object first	Pen	None	-	-	-	-	-
+align_middle	handled	-	Select an object first	Pen	None	-	-	-	-	-
+align_bottom	handled	-	Select an object first	Pen	None	-	-	-	-	-
+distribute_horizontally	handled	-	Select an object first	Pen	None	-	-	-	-	-
+distribute_vertically	handled	-	Select an object first	Pen	None	-	-	-	-	-
+move_selection_to_start	handled	-	Select an object first	Pen	None	-	-	-	-	-
+move_selection_to_end	handled	-	Select an object first	Pen	None	-	-	-	-	-
+move_selection_to_top	handled	-	Select an object first	Pen	None	-	-	-	-	-
+move_selection_to_bottom	handled	-	Select an object first	Pen	None	-	-	-	-	-
+group_selection	handled	-	Select an object first	Pen	None	-	-	-	-	-
+ungroup_selection	handled	-	Select an object first	Pen	None	-	-	-	-	-
+lock_selection	handled	-	Select an object first	Pen	None	-	-	-	-	-
+unlock_selection	handled	-	Select an object first	Pen	None	-	-	-	-	-
+increase_thickness	handled	-	-	Pen	None	-	tools	-	-	pen=#FF4040/8.45/1/-; highlighter=#FFE646/21.13/0.35/-
+decrease_thickness	handled	-	-	Pen	None	-	tools	-	-	pen=#FF4040/3.55/1/-
+increase_marker_opacity	handled	-	Highlighter opacity 40%	Pen	None	-	tools	-	-	highlighter=#FFE646/16/0.4/-
+decrease_marker_opacity	handled	-	Highlighter opacity 30%	Pen	None	-	tools	-	-	highlighter=#FFE646/16/0.3/-
+increase_font_size	handled	-	-	Pen	None	-	tools	-	-	text=Sans 22.45
+decrease_font_size	handled	-	-	Pen	None	-	tools	-	-	text=Sans 17.55
+toggle_text_bold	handled	-	Bold	Pen	None	-	tools	-	-	-
+toggle_text_italic	handled	-	Italic	Pen	None	-	tools	-	-	-
+toggle_text_halo	handled	-	Turn off text halo	Pen	None	-	tools	-	-	-
+set_text_weight	handled	-	-	Pen	None	-	-	-	-	-
+open_font_picker	handled	-	-	Pen	None	+fonts	-	-	-	-
+cycle_font_family	handled	-	Font catalogue is loading; try again shortly	Pen	None	-	-	-	-	-
+cycle_font_family_previous	handled	-	Font catalogue is loading; try again shortly	Pen	None	-	-	-	-	-
+set_font_family	handled	-	Choose a font family first	Pen	None	-	-	-	-	-
+enter_text_mode	handled	-	-	Text	None	-	tools	-	-	-
+enter_sticky_note_mode	handled	-	-	StickyNote	None	-	tools	-	-	-
+enter_stamp_mode	handled	-	-	Stamp	None	-	tools	-	-	-
+cycle_stamp_glyph	handled	-	-	Pen	None	-	tools	-	-	stamp=Cross
+enter_callout_mode	handled	-	-	Callout	None	-	tools	-	-	-
+enter_highlighter_mode	handled	-	-	Highlighter	None	-	tools	-	-	-
+enter_object_eraser_mode	handled	-	-	Eraser	None	-	tools	-	-	-
+eraser_mode_object	handled	-	-	Eraser	None	-	tools	-	-	-
+eraser_mode_pixel	handled	-	-	Eraser	None	-	tools	-	-	eraser=Pixel Round
+toggle_eraser_mode	handled	-	-	Eraser	None	-	tools	-	-	eraser=Pixel Round
+eraser_shape_round	handled	-	-	Eraser	None	-	tools	-	-	eraser=Pixel Round
+eraser_shape_rectangle	handled	-	-	Eraser	None	-	tools	-	-	eraser=Pixel Rectangle
+repeat_last_object_action	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_stroke_color	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_thickness	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_fill	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_background	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_opacity	handled	-	Select an object first	Pen	None	-	-	-	-	-
+edit_selection_text	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_font_size	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_callout_radius	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_arrow_head_length	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_arrow_head_angle	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_text	handled	-	Select an object first	Pen	None	-	-	-	-	-
+apply_style_preset	handled	-	Select an object first	Pen	None	-	-	-	-	-
+choose_style_preset	handled	-	Drawing preset: Highlighter	Pen	None	-	tools	-	-	pen=#FFE646/18/0.35/-; highlighter=#FFE646/45/0.35/-; preset=Highlighter
+save_style_preset	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Pen	None	+preset-name	-	-	-	-
+choose_palette	handled	-	Palette: Wayscriber 0.9	Pen	None	-	-	-	-	palette=1
+save_palette	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Pen	None	+palette-name	-	-	-	-
+set_color_red	handled	-	-	Pen	None	-	tools	-	-	-
+set_color_green	handled	-	-	Pen	None	-	tools	-	-	pen=#43D951/6/1/-
+set_color_blue	handled	-	-	Pen	None	-	tools	-	-	pen=#409CFF/6/1/-
+set_color_yellow	handled	-	-	Pen	None	-	tools	-	-	pen=#FFD60A/6/1/-
+set_color_orange	handled	-	-	Pen	None	-	tools	-	-	pen=#FF9500/6/1/-
+set_color_pink	handled	-	-	Pen	None	-	tools	-	-	pen=#FF40FF/6/1/-
+set_color_purple	handled	-	-	Pen	None	-	tools	-	-	pen=#AF52DE/6/1/-
+set_color_white	handled	-	-	Pen	None	-	tools	-	-	pen=#FFFFFF/6/1/-
+set_color_black	handled	-	-	Pen	None	-	tools	-	-	pen=#000000/6/1/-
+pick_screen_color	handled	SetCursor	-	Pen	None	+eyedropper	-	-	-	-
+save_annotated_screen_png	handled	ExportCanvas	-	Pen	None	+export	-	-	-	-
+copy_annotated_screen_png	handled	ExportCanvas	-	Pen	None	+export	-	-	-	-
+save_canvas_png	handled	ExportCanvas	-	Pen	None	+export	-	-	-	-
+copy_canvas_png	handled	ExportCanvas	-	Pen	None	+export	-	-	-	-
+save_scene_pdf	handled	SavePdf	-	Pen	None	+export	-	-	-	-
+save_board_pdf	handled	SavePdf	-	Pen	None	+export	-	-	-	-
+save_board_markdown	handled	SaveBoardMarkdown	-	Pen	None	+export	-	-	-	-
+save_all_scenes_pdf	handled	SavePdf	-	Pen	None	+export	-	-	-	-
+export_svg_page	handled	SaveSvg	-	Pen	None	+export	-	-	-	-
+export_svg_board	handled	SaveSvg	-	Pen	None	+export	-	-	-	-
+export_replay_mp4	handled	SaveOverlayPreferences	-	Pen	None	+replay-bar	-	-	-	-
+export_replay_gif	handled	SaveOverlayPreferences	-	Pen	None	+replay-bar	-	-	-	-
+capture_full_screen	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_active_window	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_selection	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_all_monitors	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+copy_text_from_screen	handled	SetCursor+ListWindows+ClearFrozenAsset+CaptureBackground	-	Pen	None	+region-picker	-	-	-	-
+capture_clipboard_full	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_file_full	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_clipboard_selection	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_file_selection	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_clipboard_region	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+capture_file_region	handled	CaptureScreen	-	Pen	None	+capture	-	-	-	-
+toggle_freeze	handled	ClearFrozenAsset+CaptureBackground	-	Pen	None	-	-	-	-	-
+toggle_freeze_monitor	handled	ClearFrozenAsset+CaptureBackground	-	Pen	None	-	-	-	-	-
+zoom_in	handled	ClearFrozenAsset+CaptureBackground	-	Pen	None	-	-	-	-	view=1.2
+zoom_out	handled	-	Only while zoomed	Pen	None	-	-	-	-	-
+reset_zoom	handled	-	Only while zoomed	Pen	None	-	-	-	-	-
+toggle_zoom_lock	handled	-	Only while zoomed	Pen	None	-	-	-	-	-
+refresh_zoom_capture	handled	-	Only while zoomed	Pen	None	-	-	-	-	-
+reset_canvas_position	handled	-	The board is where it started	Pen	None	-	-	-	-	-
+draw_freehand	handled	-	-	Pen	None	-	-	-	-	-
+draw_line	handled	-	-	Pen	None	-	-	-	-	-
+draw_rectangle	handled	-	-	Pen	None	-	-	-	-	-
+draw_ellipse	handled	-	-	Pen	None	-	-	-	-	-
+draw_arrow	handled	-	-	Pen	None	-	-	-	-	-
+adjust_thickness_scroll	handled	-	-	Pen	None	-	-	-	-	-
+adjust_font_size_scroll	handled	-	-	Pen	None	-	-	-	-	-
+adjust_zoom_scroll	handled	-	-	Pen	None	-	-	-	-	-
+radial_menu_click	handled	-	-	Pen	None	-	-	-	-	-
+move_board	handled	-	-	Pen	None	-	-	-	-	-
+import_pdf	handled	ImportPdfFile	-	Pen	None	+pdf-import	-	-	-	-
+import_image_scene	handled	OpenFileDialog	-	Pen	None	+import	-	-	-	-
+paste_image_scene	handled	ClipboardRead	-	Pen	None	+import	-	-	-	-
+retry_scene_image	handled	LoadImage	-	Pen	None	+import	-	-	-	-
+cycle_arrow_style	handled	-	Arrow style: Pointy	Pen	None	-	tools	-	-	arrow=Pointy End
+cycle_blur_style	handled	-	Redaction style: Black out	Pen	None	-	tools	-	-	redaction=BlackOut Rectangle 12
+arrow_style_standard	handled	-	-	Pen	None	-	same	-	-	-
+arrow_style_pointy	handled	-	-	Pen	None	-	tools	-	-	arrow=Pointy End
+arrow_style_curved	handled	-	-	Pen	None	-	tools	-	-	arrow=Curved End
+arrow_heads_end	handled	-	-	Pen	None	-	same	-	-	-
+arrow_heads_start	handled	-	-	Pen	None	-	tools	-	-	arrow=Standard Start
+arrow_heads_both	handled	-	-	Pen	None	-	tools	-	-	arrow=Standard Both
+toggle_numbered_arrows	handled	-	-	Pen	None	-	tools	-	-	arrow=Standard End numbered
+restart_arrow_labels	handled	-	-	Pen	None	-	-	-	-	-
+restart_callout_numbers	handled	-	-	Pen	None	-	-	-	-	-
+set_selection_arrowStyle	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_heads	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_bend	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_label	handled	-	Select an object first	Pen	None	-	-	-	-	-
+clear_arrow_label	handled	-	Select an object first	Pen	None	-	-	-	-	-
+set_selection_sides	handled	-	Select an object first	Pen	None	-	-	-	-	-
+enter_triangle_mode	handled	-	-	Polygon	None	-	tools	-	-	polygon=Triangle 5
+enter_parallelogram_mode	handled	-	-	Polygon	None	-	tools	-	-	polygon=Parallelogram 5
+enter_rhombus_mode	handled	-	-	Polygon	None	-	tools	-	-	polygon=Rhombus 5
+enter_polygon_mode	handled	-	-	Polygon	None	-	tools	-	-	-
+enter_freeform_polygon_mode	handled	-	-	Polygon	None	-	tools	-	-	polygon=Freeform 5
+set_selection_rotation	handled	-	Select an object first	Pen	None	-	-	-	-	-
+rotate_selection_clockwise	handled	-	Select an object first	Pen	None	-	-	-	-	-
+rotate_selection_counterclockwise	handled	-	Select an object first	Pen	None	-	-	-	-	-
+reset_selection_rotation	handled	-	Select an object first	Pen	None	-	-	-	-	-
+toggle_checkbox	handled	-	Select text boxes or notes to toggle checkboxes	Pen	None	-	-	-	-	-
+copy_shapes	handled	-	Select objects to copy	Pen	None	-	-	-	-	-
+copy_as_markdown	handled	-	There is no text to copy	Pen	None	-	-	-	-	-
+cut_shapes	handled	-	Select objects to copy	Pen	None	-	-	-	-	-
+paste_shapes	handled	ReadPaste	-	Pen	None	-	-	-	-	-
+paste_as_notes	handled	ReadPaste	-	Pen	None	-	-	-	-	-
+copy_shapes_image	handled	-	Select objects to copy	Pen	None	-	-	-	-	-
+crop_image	handled	-	Select one image	Pen	None	-	-	-	-	-
+reset_image_crop	handled	-	Select one image	Pen	None	-	-	-	-	-
+retry_image_object	handled	-	Select one image	Pen	None	-	-	-	-	-
+insert_image_object	handled	InsertImageFile	-	Pen	None	+shape-clipboard	-	-	-	-
+capture_region_object	handled	-	Capturing a region as an image needs direct capture of this output	Pen	None	-	-	-	-	-
+capture_region_interactive	handled	-	Region review needs direct capture of this output	Pen	None	-	-	-	-	-
+enter_redaction_mode	handled	-	-	Redaction	None	-	tools	-	-	-
+save_sanitized_copy	handled	-	Session file operations are unavailable	Pen	None	-	-	-	-	-
+redaction_secure	handled	-	-	Pen	None	-	same	-	-	-
+redaction_blackout	handled	-	-	Pen	None	-	tools	-	-	redaction=BlackOut Rectangle 12
+redaction_blur	handled	-	-	Pen	None	-	tools	-	-	redaction=Blur Rectangle 12
+redaction_pixelate	handled	-	-	Pen	None	-	tools	-	-	redaction=Pixelate Rectangle 12
+redaction_rectangle	handled	-	-	Pen	None	-	same	-	-	-
+redaction_ellipse	handled	-	-	Pen	None	-	tools	-	-	redaction=Secure Ellipse 12
+note_color_yellow	handled	-	-	StickyNote	None	-	tools	-	-	-
+note_color_orange	handled	-	-	StickyNote	None	-	tools	-	-	note=#FFD6A5
+note_color_pink	handled	-	-	StickyNote	None	-	tools	-	-	note=#FFC8DA
+note_color_purple	handled	-	-	StickyNote	None	-	tools	-	-	note=#DED0FF
+note_color_blue	handled	-	-	StickyNote	None	-	tools	-	-	note=#C4E2FF
+note_color_green	handled	-	-	StickyNote	None	-	tools	-	-	note=#C8EEBE
+apply_preset_1	handled	-	Preset 1 is empty — Shift+1 saves the current tool there	Pen	None	-	-	-	-	-
+save_preset_1	handled	SaveStyleLibrary	Saved preset 1: Pen · #FF4040 · 6 px	Pen	None	-	-	-	-	-
+clear_preset_1	handled	-	Preset 1 is already empty	Pen	None	-	-	-	-	-
+apply_preset_2	handled	-	Preset 2 is empty — Shift+2 saves the current tool there	Pen	None	-	-	-	-	-
+save_preset_2	handled	SaveStyleLibrary	Saved preset 2: Pen · #FF4040 · 6 px	Pen	None	-	-	-	-	-
+clear_preset_2	handled	-	Preset 2 is already empty	Pen	None	-	-	-	-	-
+apply_preset_3	handled	-	Preset 3 is empty — Shift+3 saves the current tool there	Pen	None	-	-	-	-	-
+save_preset_3	handled	SaveStyleLibrary	Saved preset 3: Pen · #FF4040 · 6 px	Pen	None	-	-	-	-	-
+clear_preset_3	handled	-	Preset 3 is already empty	Pen	None	-	-	-	-	-
+apply_preset_4	handled	-	Preset 4 is empty — Shift+4 saves the current tool there	Pen	None	-	-	-	-	-
+save_preset_4	handled	SaveStyleLibrary	Saved preset 4: Pen · #FF4040 · 6 px	Pen	None	-	-	-	-	-
+clear_preset_4	handled	-	Preset 4 is already empty	Pen	None	-	-	-	-	-
+apply_preset_5	handled	-	Preset 5 is empty — Shift+5 saves the current tool there	Pen	None	-	-	-	-	-
+save_preset_5	handled	SaveStyleLibrary	Saved preset 5: Pen · #FF4040 · 6 px	Pen	None	-	-	-	-	-
+clear_preset_5	handled	-	Preset 5 is already empty	Pen	None	-	-	-	-	-
+focus_next_output	handled	-	No other monitor is connected	Pen	None	-	-	-	-	-
+focus_prev_output	handled	-	No other monitor is connected	Pen	None	-	-	-	-	-
+board_switch_recent	handled	-	No recent board	Pen	None	-	-	-	-	-
+open_capture_folder	handled	OpenCaptureDirectory	-	Pen	None	-	-	-	-	-
+open_configurator_keybindings	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_configurator_boards	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_configurator_presets	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_configurator_onboarding_hints	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_input_hud_settings	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_click_highlight_settings	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_session_settings	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+open_interface_language	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
+clear_saved_tool_state	handled	-	Tool defaults reset to configuration defaults; drawings were preserved	Pen	None	-	tools	-	-	-
+increase_pen_smoothing	handled	SaveConfiguration	Smoothing: Strong (4/6)	Pen	None	-	tools	-	-	smoothing=4
+decrease_pen_smoothing	handled	SaveConfiguration	Smoothing: Light (2/6)	Pen	None	-	tools	-	-	smoothing=2
+increase_shape_recognition_sensitivity	handled	SaveConfiguration	Shape detection: Very forgiving (4/4)	Pen	None	-	-	-	-	-
+decrease_shape_recognition_sensitivity	handled	SaveConfiguration	Shape detection: Balanced (2/4)	Pen	None	-	-	-	-	-
+toggle_fill	handled	-	Fill applies to rectangles, ellipses, polygons, callouts and Shape Pen shapes	Pen	None	-	-	-	-	-
+copy_and_save_canvas_png	handled	ExportCanvas	-	Pen	None	+export	-	-	-	-
+show_activity	handled	-	-	Pen	None	+activity	-	-	-	-
+copy_debug_info	handled	CopyDebugInfo	-	Pen	None	-	-	-	-	-
+open_log_folder	ignored	-	-	Pen	None	-	-	-	-	-
+render_profile_next	handled	-	Render profile: print	Pen	None	-	-	-	-	profile=print
+render_profile_previous	handled	-	Render profile: high-contrast	Pen	None	-	-	-	-	profile=high-contrast
+render_profile_off	handled	-	Normal colours	Pen	None	-	-	-	-	-
+palette_board	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_stamp	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_colour	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_text_weight	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_font	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_template	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_session	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_page	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_preset	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_profile	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_theme	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_layout	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_zoom_position	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_status_position	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_hud_position	handled	-	-	Pen	None	+palette	-	-	-	-
+palette_landing_style	handled	-	-	Pen	None	+palette	-	-	-	-
+toggle_multi_monitor	handled	-	Needs a second monitor	Pen	None	-	-	-	-	-
+toggle_several_monitors	handled	-	Needs a second monitor	Pen	None	-	-	-	-	-
+toggle_page_per_monitor	handled	-	Needs a second monitor	Pen	None	-	-	-	-	-
+toggle_reduced_motion	handled	SaveConfiguration	-	Pen	None	-	same	-	-	-
+toggle_palette_landing	handled	SaveConfiguration	-	Pen	None	-	same	-	-	-
+toggle_palette_notices	handled	SaveConfiguration	-	Pen	None	-	same	-	-	-

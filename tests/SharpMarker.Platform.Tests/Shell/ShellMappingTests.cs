@@ -1,0 +1,165 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using SharpMarker.Platform.Wayland;
+using SharpMarker.TestSupport;
+using ProtocolNames = SharpMarker.Platform.Wayland.ProtocolNames;
+
+namespace SharpMarker.Platform.Tests;
+
+[Collection( "Native environment" )]
+public sealed class ShellMappingTests
+{
+    /// <summary>The app id and layer namespace on the wire; the owned-compositor proofs find the overlay's surface by this name.</summary>
+    [Fact]
+    public void TheOverlayNamesItselfWayscriber( ) => Assert.Equal( "wayscriber", ProtocolNames.AppId );
+
+    [Fact]
+    public void ConfigureIsPendingUntilApplyingTheFrameAndRemapIsBufferless( )
+    {
+        using var compositor = new FakeWaylandCompositor( FakeWaylandCompositor.OverlayGlobals( ) ) { SurfaceSize = (640, 480) };
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        Assert.True( WaylandConnection.TryCreate( NullLogger.Instance, compositor.SocketPath, out var connection, out var error ), error );
+        using var owner = connection!;
+        owner.Initialize( );
+        using var surface = new OverlaySurface( owner, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
+        owner.Display.Roundtrip( );
+        Assert.Equal( (640, 480), surface.Size );
+        Assert.DoesNotContain( compositor.Requests, line => line.StartsWith( "ack_configure", StringComparison.Ordinal ) );
+        surface.UnmapForDialog( );
+        owner.Display.Roundtrip( );
+        surface.RemapAfterDialog( );
+        owner.Display.Roundtrip( );
+        Assert.Contains( "zwlr_layer_surface_v1.set_keyboard_interactivity exclusive", compositor.Requests );
+        Assert.NotNull( surface.Claim.Deadline );
+        Assert.Null( compositor.Failure );
+    }
+
+    /// <summary>
+    /// A configure that arrives while a dialog holds the surface unmapped belongs to the mapping that ended, and one left from before the
+    /// unmap is not acknowledged either: the surface waits for the remap's own configure before it attaches a buffer.
+    /// </summary>
+    [Fact]
+    public void AConfigureDuringADialogIsLeftForTheRemapsOwn( )
+    {
+        using var compositor = new FakeWaylandCompositor( FakeWaylandCompositor.OverlayGlobals( ) ) { SurfaceSize = (640, 480) };
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        Assert.True( WaylandConnection.TryCreate( NullLogger.Instance, compositor.SocketPath, out var connection, out var error ), error );
+        using var owner = connection!;
+        owner.Initialize( );
+        using var surface = new OverlaySurface( owner, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
+        owner.Display.Roundtrip( );
+        Assert.True( surface.NeedsAttachment );
+
+        surface.UnmapForDialog( );
+        compositor.ConfigureLayer( 800, 600 );
+        owner.Display.Roundtrip( );
+
+        Assert.False( surface.Configured );
+        Assert.False( surface.NeedsAttachment );
+        surface.RemapAfterDialog( );
+        owner.Display.Roundtrip( );
+        Assert.True( surface.Configured );
+        Assert.True( surface.NeedsAttachment );
+        Assert.Equal( (640, 480), surface.Size );
+        Assert.Null( compositor.Failure );
+    }
+
+    [Fact]
+    public void ScalePublishesOnlyAtOutputDoneAndRemovalClosesTheTarget( )
+    {
+        using var compositor = new FakeWaylandCompositor( [
+            .. FakeWaylandCompositor.OverlayGlobals( ),
+            new( 105, "wl_output", 4, new( "TEST", 640, 480, 0, 0, 640,
+                480 ) )
+        ] );
+
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, compositor.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+        using var surface = new OverlaySurface( owner, Assert.Single( owner.Outputs ), new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
+        compositor.OutputScale( "TEST", 3, false );
+        owner.Display.Roundtrip( );
+        Assert.Equal( 2, surface.Scale );
+        compositor.OutputScale( "TEST", 3, true );
+        owner.Display.Roundtrip( );
+        Assert.Equal( 3, surface.Scale );
+        compositor.RemoveGlobal( 105 );
+        owner.Display.Roundtrip( );
+        Assert.True( surface.Closed );
+    }
+
+    [Fact]
+    public void EnterNewOutputBeforeLeavingOldOutputKeepsGnomeInputAndLastLeaveSuspends( )
+    {
+        using var server = new FakeWaylandCompositor( [
+            .. FakeWaylandCompositor.OverlayGlobals( ),
+            new( 105, "wl_output", 4, new( "A", 640, 480, 0, 0, 640,
+                480 ) ),
+            new( 106, "wl_output", 4, new( "B", 640, 480, 640, 0, 640,
+                480 ) )
+        ] );
+
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, server.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+        using var surface = new OverlaySurface( owner, null, new ConfirmedShell( ), NullLogger.Instance );
+        var outputs = owner.Outputs.ToArray( );
+        surface.KeyboardFocus( true );
+        surface.OnEnter( outputs[0].Output );
+        Assert.True( surface.AcceptsInput );
+        surface.OnEnter( outputs[1].Output );
+        surface.OnLeave( outputs[0].Output );
+        Assert.True( surface.AcceptsInput );
+        surface.OnLeave( outputs[1].Output );
+        Assert.False( surface.AcceptsInput );
+        surface.OnEnter( outputs[0].Output );
+        Assert.True( surface.AcceptsInput );
+    }
+
+    [Fact]
+    public void KeyboardReleaseCommitPrecedesDialogNullAttachment( )
+    {
+        using var server = new FakeWaylandCompositor( FakeWaylandCompositor.OverlayGlobals( ) );
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, server.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+        using var surface = new OverlaySurface( owner, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
+        owner.Display.Roundtrip( );
+        surface.UnmapForDialog( );
+        owner.Display.Roundtrip( );
+        var requests = server.Requests.ToList( );
+        var release = requests.LastIndexOf( "zwlr_layer_surface_v1.set_keyboard_interactivity none" );
+        var attach = requests.LastIndexOf( "wl_surface.attach null" );
+        Assert.Contains( "wl_surface.commit", requests
+            .Skip( release + 1 )
+            .Take( attach - release - 1 ) );
+    }
+
+    private sealed class ConfirmedShell : IWaylandShellAdapter
+    {
+        private readonly LayerShellAdapter _inner = new( NullLogger.Instance );
+
+        public string ProtocolName => "focus-test";
+
+        public bool RequiresFocusConfirmation => true;
+
+        public bool SupportsKeyboardClaim => false;
+
+        public bool TryAssignRole( WaylandConnection c, WaylandConnection.OutputHost? o, global::Wayland.WlSurface s, IWaylandShellEvents e ) =>
+            _inner.TryAssignRole( c, o, s, e );
+
+        public void AcknowledgeConfigure( uint serial, int width, int height ) => _inner.AcknowledgeConfigure( serial, width, height );
+
+        public void ReleaseKeyboard( ) => _inner.ReleaseKeyboard( );
+
+        public void PrepareRemap( ) => _inner.PrepareRemap( );
+
+        public void ShareKeyboard( ) => _inner.ShareKeyboard( );
+
+        public void ClaimKeyboard( ) => _inner.ClaimKeyboard( );
+
+        public void Dispose( ) => _inner.Dispose( );
+    }
+}

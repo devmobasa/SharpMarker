@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Code-first and trimming-safe: no XAML, no reflection bindings. The same file builds inside a consumer's vendor/ folder. -->
+  <PropertyGroup>
+    <RootNamespace>Tessera</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Tessera.Tokens/Tessera.Tokens.csproj" />
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+</Project>

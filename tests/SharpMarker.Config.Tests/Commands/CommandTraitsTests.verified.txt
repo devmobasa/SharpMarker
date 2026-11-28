@@ -1,0 +1,360 @@
+input.open-session-panel	open_session_panel	Palette, Menu, Toolbar, Help	Bindable	-
+toolbar.toggle-toolbar	toggle_toolbar	Palette, Menu, Toolbar, Help	Bindable NeedsToolbar	-
+toolbar.cycle-toolbar-display	cycle_toolbar_display	Palette, Menu, Toolbar, Help	Bindable NeedsToolbar	-
+toolbar.focus-toolbar	focus_toolbar	Palette, Menu, Toolbar, Help	Bindable NeedsToolbar	-
+toolbar.toolbar-layout-simple	toolbar_layout_simple	Palette, Menu, Toolbar, Help	Bindable NeedsToolbar	-
+toolbar.toolbar-layout-regular	toolbar_layout_regular	Palette, Menu, Toolbar, Help	Bindable NeedsToolbar	-
+toolbar.toolbar-layout-advanced	toolbar_layout_advanced	Palette, Menu, Toolbar, Help	Bindable NeedsToolbar	-
+toolbar.reset-toolbar-position	reset_toolbar_position	Palette, Menu, Toolbar, Help	Bindable NeedsToolbar	-
+session.save-session	save_session	Palette, Menu, Toolbar, Help	Bindable	-
+input.set-drawing-color	set_drawing_color	Menu, Toolbar	AllowDuringTextInput	-
+input.set-drawing-thickness	set_drawing_thickness	Menu, Toolbar	AllowDuringTextInput	-
+input.set-drawing-fill	set_drawing_fill	Menu, Toolbar	AllowDuringTextInput	-
+input.set-drawing-opacity	set_drawing_opacity	Menu, Toolbar	AllowDuringTextInput	-
+input.set-drawing-font-size	set_drawing_font_size	Menu, Toolbar	AllowDuringTextInput	-
+share.review-canvas-png	review_canvas_png	Palette, Menu, Toolbar, Help	Bindable	-
+share.review-annotated-screen-png	review_annotated_screen_png	Palette, Menu, Toolbar, Help	Bindable	-
+input.find-text	find_text	Palette, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+input.open-command-palette	open_command_palette	Menu, Toolbar, Help	AllowWhenHelpVisible Bindable	-
+tool.pen	enter_pen_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.shape-pen	toggle_shape_pen	Palette, Menu, Toolbar, Help	Bindable	-
+tool.line	enter_line_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.rectangle	enter_rectangle_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.ellipse	enter_ellipse_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.arrow	enter_arrow_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.radial-menu	toggle_radial_menu	Palette, Help	Bindable	-
+tool.hold-eraser	hold_eraser	Palette, Help	Bindable	-
+scene.previous	previous_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scene.next	next_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scene.back-to-last	back_to_last_page	Palette, Help	Bindable	-
+scene.new	new_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.duplicate-scene	duplicate_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.rename-scene	rename_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.move-scene-earlier	move_scene_earlier	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.move-scene-later	move_scene_later	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.delete-scene	delete_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.restore-deleted-scene	restore_deleted_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.toggle-scene-list	toggle_scene_list	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+scenes.peek-boards	peek_boards	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable Forwarded	-
+app.exit	exit	Palette, Menu, Toolbar, Help	AllowWhenHelpVisible Bindable	-
+present.toggle-help	toggle_help	Palette, Menu, Toolbar, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+present.toggle-quick-help	toggle_quick_help	Palette, Menu, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable Forwarded	-
+present.toggle-floating-badge	toggle_floating_badge	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded	-
+present.toggle-zoom-chip	toggle_zoom_chip	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded	-
+present.toggle-presenter-timer	toggle_presenter_timer	Palette, Menu, Help	AllowDuringTextInput Bindable	-
+present.pause-presenter-timer	pause_presenter_timer	Palette, Help	Bindable	-
+present.reset-presenter-timer	reset_presenter_timer	Palette, Help	Bindable	-
+present.toggle-status-bar	toggle_status_bar	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+present.toggle-laser-pointer	toggle_laser_pointer	Palette, Menu, Toolbar, Help	Bindable	-
+present.toggle-spotlight	toggle_spotlight	Palette, Menu, Toolbar, Help	Bindable	-
+present.toggle-highlight-pointer	toggle_highlight_pointer	Palette, Menu, Toolbar, Help	Bindable	-
+present.increase-spotlight-magnification	increase_spotlight_magnification	Palette, Help	Bindable Repeatable	-
+present.decrease-spotlight-magnification	decrease_spotlight_magnification	Palette, Help	Bindable Repeatable	-
+present.toggle-click-highlights	toggle_click_highlights	Palette, Menu, Toolbar, Help	Bindable	-
+present.toggle-presenter-mode	toggle_presenter_mode	Palette, Menu, Help	AllowWhenHelpVisible Bindable	-
+present.toggle-focus-mode	toggle_focus_mode	Palette, Menu, Help	AllowWhenHelpVisible Bindable	-
+present.toggle-passthrough	toggle_passthrough	Palette, Menu, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+present.passthrough-draw-toggle	passthrough_draw_toggle	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+present.passthrough-draw-stroke	passthrough_draw_stroke	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+present.toggle-input-hud	toggle_input_hud	Palette, Menu, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+present.cycle-input-hud-position	cycle_input_hud_position	Palette, Menu, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+present.color-profile-normal	color_profile_normal	Palette, Menu, Help	Bindable	-
+present.color-profile-print	color_profile_print	Palette, Menu, Help	Bindable	-
+present.color-profile-high-contrast	color_profile_high_contrast	Palette, Menu, Help	Bindable	-
+present.toggle-smart-guides	toggle_smart_guides	Palette, Menu, Help	AllowDuringTextInput Bindable	-
+present.toggle-stroke-halo	toggle_stroke_halo	Palette, Menu, Help	Bindable	-
+present.toggle-measure	toggle_measure	Palette, Menu, Help	Bindable	-
+app.open-configurator	open_configurator	Palette, Menu, Toolbar, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+app.open-about	open_about	Palette, Menu	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+app.check-updates	check_updates	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+app.replay-tour	replay_tour	Palette, Menu, Help	AllowWhenHelpVisible Bindable	-
+background.toggle-whiteboard	toggle_whiteboard	Palette, Menu, Toolbar, Help	Bindable	-
+background.toggle-blackboard	toggle_blackboard	Palette, Menu, Toolbar, Help	Bindable	-
+background.return-to-transparent	return_to_transparent	Palette, Menu, Toolbar, Help	Bindable	-
+boards.new-board	new_board	Palette, Menu, Help	Bindable	-
+boards.edit-board	edit_board	Palette, Menu, Help	Bindable	-
+boards.rename-board	rename_board	Palette, Menu, Help	Bindable	-
+boards.pin-board	pin_board	Palette, Menu, Help	Bindable	-
+boards.move-board-up	move_board_earlier	Palette, Menu, Help	Bindable	-
+boards.move-board-down	move_board_later	Palette, Menu, Help	Bindable	-
+boards.previous-board	previous_board	Palette, Menu, Help	Bindable	-
+boards.next-board	next_board	Palette, Menu, Help	Bindable	-
+boards.use-board-look	use_board_look	Palette, Menu, Help	Bindable	-
+boards.duplicate-board	duplicate_board	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded	-
+boards.delete-board	delete_board	Palette, Menu, Help	Bindable	-
+boards.restore-deleted-board	restore_deleted_board	Palette, Menu, Help	Bindable	-
+boards.switch-board-1	switch_board_1	Palette	Bindable	-
+boards.switch-board-2	switch_board_2	Palette	Bindable	-
+boards.switch-board-3	switch_board_3	Palette	Bindable	-
+boards.switch-board-4	switch_board_4	Palette	Bindable	-
+boards.switch-board-5	switch_board_5	Palette	Bindable	-
+boards.switch-board-6	switch_board_6	Palette	Bindable	-
+boards.switch-board-7	switch_board_7	Palette	Bindable	-
+boards.switch-board-8	switch_board_8	Palette	Bindable	-
+boards.switch-board-9	switch_board_9	Palette	Bindable	-
+boards.switch-board	switch_board	None	-	-
+pages.move-page-to-board	move_page_to_board	None	-	-
+pages.copy-page-to-board	copy_page_to_board	None	-	-
+edit.clear-canvas	clear_canvas	Palette, Menu, Toolbar, Help	Bindable	-
+edit.undo	undo	Palette, Menu, Toolbar, Help	Bindable	-
+edit.redo	redo	Palette, Menu, Toolbar, Help	Bindable	-
+edit.undo-all	undo_all	Palette, Menu, Help	Bindable	-
+edit.redo-all	redo_all	Palette, Menu, Help	Bindable	-
+edit.undo-all-delayed	undo_all_delayed	Palette, Menu, Help	Bindable	-
+edit.redo-all-delayed	redo_all_delayed	Palette, Menu, Help	Bindable	-
+edit.custom-undo	custom_undo	Palette, Menu, Help	Bindable	-
+edit.custom-redo	custom_redo	Palette, Menu, Help	Bindable	-
+edit.replay-drawing	replay_drawing	Palette, Menu, Help	Bindable	-
+present.record-screen	record_screen	Palette, Menu, Help	Bindable	-
+present.recover-recording	recover_recording	Palette, Menu, Help	Bindable	-
+present.discard-recording	discard_recording	Palette, Menu, Help	Bindable	-
+present.show-waiting-messages	show_waiting_messages	Palette, Menu, Help	Bindable	-
+edit.mark-replay-start	mark_replay_start	Palette, Help	Bindable	-
+edit.mark-replay-end	mark_replay_end	Palette, Help	Bindable	-
+edit.clear-replay-marks	clear_replay_marks	Palette, Help	Bindable	-
+tool.select	enter_select_mode	Palette, Menu, Toolbar, Help	Bindable	-
+edit.select-all-objects	select_all_objects	Palette, Menu, Toolbar, Help	Bindable	-
+input.select-next-object	select_next_object	Menu, Toolbar, Help	Bindable Repeatable	-
+input.select-previous-object	select_previous_object	Menu, Toolbar, Help	Bindable Repeatable	-
+edit.delete-selected	delete_selected	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.duplicate-selected	duplicate_selected	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.open-selection-properties	open_selection_properties	Palette, Menu, Toolbar, Help	Bindable	-
+input.nudge-selection-up	nudge_selection_up	Menu, Toolbar, Help	Bindable Repeatable NeedsSelection	-
+input.nudge-selection-down	nudge_selection_down	Menu, Toolbar, Help	Bindable Repeatable NeedsSelection	-
+input.nudge-selection-left	nudge_selection_left	Menu, Toolbar, Help	Bindable Repeatable NeedsSelection	-
+input.nudge-selection-right	nudge_selection_right	Menu, Toolbar, Help	Bindable Repeatable NeedsSelection	-
+input.nudge-selection-up-large	nudge_selection_up_large	Menu, Toolbar, Help	Bindable Repeatable NeedsSelection	-
+input.nudge-selection-down-large	nudge_selection_down_large	Menu, Toolbar, Help	Bindable Repeatable NeedsSelection	-
+edit.bring-selection-forward	bring_selection_forward	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.send-selection-backward	send_selection_backward	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.bring-selection-to-front	bring_selection_to_front	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.send-selection-to-back	send_selection_to_back	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.align-left	align_left	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.align-center	align_center	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.align-right	align_right	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.align-top	align_top	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.align-middle	align_middle	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.align-bottom	align_bottom	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.distribute-horizontally	distribute_horizontally	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.distribute-vertically	distribute_vertically	Palette, Menu, Help	Bindable NeedsSelection	-
+edit.move-selection-to-start	move_selection_to_start	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.move-selection-to-end	move_selection_to_end	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.move-selection-to-top	move_selection_to_top	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.move-selection-to-bottom	move_selection_to_bottom	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.group-selection	group_selection	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.ungroup-selection	ungroup_selection	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.lock-selection	lock_selection	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+edit.unlock-selection	unlock_selection	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+style.increase-thickness	increase_thickness	Palette, Menu, Toolbar, Help	Bindable Repeatable	-
+style.decrease-thickness	decrease_thickness	Palette, Menu, Toolbar, Help	Bindable Repeatable	-
+style.increase-marker-opacity	increase_marker_opacity	Palette, Menu, Toolbar, Help	Bindable Repeatable	-
+style.decrease-marker-opacity	decrease_marker_opacity	Palette, Menu, Toolbar, Help	Bindable Repeatable	-
+style.increase-font-size	increase_font_size	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable Repeatable	-
+style.decrease-font-size	decrease_font_size	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable Repeatable	-
+style.text-bold	toggle_text_bold	Palette, Menu	AllowDuringTextInput TextEditingShortcut Bindable	-
+style.text-italic	toggle_text_italic	Palette, Menu	AllowDuringTextInput TextEditingShortcut Bindable	-
+style.text-halo	toggle_text_halo	Palette, Menu	AllowDuringTextInput Bindable	-
+style.text-weight	set_text_weight	None	AllowDuringTextInput RequiresValue	-
+style.open-font-picker	open_font_picker	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+style.cycle-font-family	cycle_font_family	Palette, Menu, Toolbar, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+style.cycle-font-family-previous	cycle_font_family_previous	Palette, Menu, Toolbar, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+input.set-font-family	set_font_family	Menu, Toolbar	AllowDuringTextInput AllowWhenHelpVisible	-
+tool.text	enter_text_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.sticky-note	enter_sticky_note_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.stamp	enter_stamp_mode	Palette, Menu, Toolbar, Help	Bindable	-
+style.cycle-stamp-glyph	cycle_stamp_glyph	Palette, Menu	Bindable	-
+tool.callout	enter_callout_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.highlighter	enter_highlighter_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.eraser	enter_object_eraser_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.eraser-object	eraser_mode_object	Palette, Menu, Toolbar, Help	Bindable	-
+tool.eraser-pixel	eraser_mode_pixel	Palette, Menu, Toolbar, Help	Bindable	-
+tool.eraser-mode	toggle_eraser_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.eraser-round	eraser_shape_round	Palette, Menu, Toolbar, Help	Bindable	-
+tool.eraser-rectangle	eraser_shape_rectangle	Palette, Menu, Toolbar, Help	Bindable	-
+edit.repeat-last-object-action	repeat_last_object_action	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+input.set-selection-stroke-color	set_selection_stroke_color	Menu, Toolbar, Help	Bindable RequiresValue NeedsSelection	-
+input.set-selection-thickness	set_selection_thickness	Menu, Toolbar, Help	Bindable RequiresValue NeedsSelection	-
+input.set-selection-fill	set_selection_fill	Menu, Toolbar, Help	Bindable RequiresValue NeedsSelection	-
+input.set-selection-background	set_selection_background	Menu, Toolbar, Help	Bindable RequiresValue NeedsSelection	-
+input.set-selection-opacity	set_selection_opacity	Menu, Toolbar, Help	Bindable RequiresValue NeedsSelection	-
+edit.edit-selection-text	edit_selection_text	Palette, Menu, Toolbar	Bindable NeedsSelection	-
+input.set-selection-font-size	set_selection_font_size	Menu, Toolbar	Bindable RequiresValue NeedsSelection	-
+input.set-selection-callout-radius	set_selection_callout_radius	Menu, Toolbar	Bindable RequiresValue NeedsSelection	-
+input.set-selection-arrow-head-length	set_selection_arrow_head_length	Menu, Toolbar	Bindable RequiresValue NeedsSelection	-
+input.set-selection-arrow-head-angle	set_selection_arrow_head_angle	Menu, Toolbar	Bindable RequiresValue NeedsSelection	-
+input.set-selection-text	set_selection_text	Menu, Toolbar, Help	Bindable RequiresValue NeedsSelection	-
+style.apply-style-preset	apply_style_preset	Palette, Menu, Toolbar, Help	Bindable NeedsSelection	-
+style.choose-style-preset	choose_style_preset	Palette, Menu, Toolbar, Help	Bindable	-
+style.save-style-preset	save_style_preset	Palette, Menu, Toolbar, Help	Bindable	-
+style.choose-palette	choose_palette	Palette, Menu, Toolbar, Help	Bindable	-
+style.save-palette	save_palette	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-red	set_color_red	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-green	set_color_green	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-blue	set_color_blue	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-yellow	set_color_yellow	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-orange	set_color_orange	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-pink	set_color_pink	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-purple	set_color_purple	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-white	set_color_white	Palette, Menu, Toolbar, Help	Bindable	-
+style.set-color-black	set_color_black	Palette, Menu, Toolbar, Help	Bindable	-
+style.pick-screen-color	pick_screen_color	Palette, Menu, Toolbar, Help	Bindable	-
+share.save-annotated-screen-png	save_annotated_screen_png	Palette, Menu, Toolbar, Help	Bindable	-
+share.copy-annotated-screen-png	copy_annotated_screen_png	Palette, Menu, Toolbar, Help	Bindable	-
+share.save-canvas-png	save_canvas_png	Palette, Menu, Toolbar, Help	Bindable	-
+share.copy-canvas-png	copy_canvas_png	Palette, Menu, Toolbar, Help	Bindable	-
+share.save-scene-pdf	save_scene_pdf	Palette, Menu, Help	Bindable	-
+share.save-board-pdf	save_board_pdf	Palette, Menu, Help	Bindable	-
+share.save-board-markdown	save_board_markdown	Palette, Menu, Help	Bindable	-
+share.save-all-scenes-pdf	save_all_scenes_pdf	Palette, Menu, Help	Bindable	-
+share.export-svg-page	export_svg_page	Palette, Menu, Help	Bindable	-
+share.export-svg-board	export_svg_board	Palette, Menu, Help	Bindable	-
+share.export-replay-mp4	export_replay_mp4	Palette, Menu, Help	Bindable	-
+share.export-replay-gif	export_replay_gif	Palette, Menu, Help	Bindable	-
+share.capture-full-screen	capture_full_screen	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-active-window	capture_active_window	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-selection	capture_selection	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-all-monitors	capture_all_monitors	Palette, Menu, Help	Bindable	-
+capture.copy-text-from-screen	copy_text_from_screen	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-clipboard-full	capture_clipboard_full	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-file-full	capture_file_full	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-clipboard-selection	capture_clipboard_selection	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-file-selection	capture_file_selection	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-clipboard-region	capture_clipboard_region	Palette, Menu, Toolbar, Help	Bindable	-
+share.capture-file-region	capture_file_region	Palette, Menu, Toolbar, Help	Bindable	-
+zoom.toggle-freeze	toggle_freeze	Palette, Menu, Help	Bindable	-
+zoom.toggle-freeze-monitor	toggle_freeze_monitor	Palette, Help	Bindable	-
+zoom.zoom-in	zoom_in	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable Repeatable	-
+zoom.zoom-out	zoom_out	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable Repeatable	-
+zoom.reset-zoom	reset_zoom	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+zoom.toggle-zoom-lock	toggle_zoom_lock	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+zoom.refresh-zoom-capture	refresh_zoom_capture	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
+zoom.reset-canvas-position	reset_canvas_position	Palette, Menu, Help	AllowDuringTextInput Bindable	-
+input.draw-freehand	draw_freehand	Menu, Toolbar, Help	-	Drag
+input.draw-line	draw_line	Menu, Toolbar, Help	-	Shift+Drag
+input.draw-rectangle	draw_rectangle	Menu, Toolbar, Help	-	Ctrl+Drag
+input.draw-ellipse	draw_ellipse	Menu, Toolbar, Help	-	Tab+Drag
+input.draw-arrow	draw_arrow	Menu, Toolbar, Help	-	Ctrl+Shift+Drag
+input.adjust-thickness-scroll	adjust_thickness_scroll	Menu, Toolbar, Help	-	Scroll
+input.adjust-font-size-scroll	adjust_font_size_scroll	Menu, Toolbar, Help	-	Shift+Scroll
+input.adjust-zoom-scroll	adjust_zoom_scroll	Menu, Toolbar, Help	-	Ctrl+Scroll
+input.radial-menu-click	radial_menu_click	Menu, Toolbar, Help	-	Middle click
+input.move-board	move_board	Menu, Toolbar, Help	-	Space+Drag
+scenes.import-pdf	import_pdf	Palette, Menu, Help	Bindable	-
+scenes.import-image-scene	import_image_scene	Palette, Menu, Toolbar, Help	Bindable	-
+scenes.paste-image-scene	paste_image_scene	Palette, Menu, Toolbar, Help	Bindable	-
+scenes.retry-scene-image	retry_scene_image	Palette, Menu, Toolbar, Help	Bindable	-
+style.cycle-arrow-style	cycle_arrow_style	Palette, Menu, Help	Bindable	-
+style.cycle-blur-style	cycle_blur_style	Palette, Menu, Help	Bindable	-
+arrow.arrow-style-standard	arrow_style_standard	Palette, Menu	Bindable	-
+arrow.arrow-style-pointy	arrow_style_pointy	Palette, Menu	Bindable	-
+arrow.arrow-style-curved	arrow_style_curved	Palette, Menu	Bindable	-
+arrow.arrow-heads-end	arrow_heads_end	Palette, Menu	Bindable	-
+arrow.arrow-heads-start	arrow_heads_start	Palette, Menu	Bindable	-
+arrow.arrow-heads-both	arrow_heads_both	Palette, Menu	Bindable	-
+arrow.toggle-numbered-arrows	toggle_numbered_arrows	Palette, Menu	Bindable	-
+arrow.restart-arrow-labels	restart_arrow_labels	Palette, Menu	Bindable	-
+callout.restart-callout-numbers	restart_callout_numbers	Palette, Menu	Bindable	-
+selection.property.arrowstyle	set_selection_arrowStyle	None	AllowDuringTextInput NeedsSelection	-
+selection.property.heads	set_selection_heads	None	AllowDuringTextInput NeedsSelection	-
+selection.property.bend	set_selection_bend	None	AllowDuringTextInput NeedsSelection	-
+selection.property.label	set_selection_label	None	AllowDuringTextInput NeedsSelection	-
+selection.arrow.clear-label	clear_arrow_label	Palette, Menu	Bindable	-
+selection.property.sides	set_selection_sides	None	AllowDuringTextInput NeedsSelection	-
+tool.triangle	enter_triangle_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.parallelogram	enter_parallelogram_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.rhombus	enter_rhombus_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.polygon	enter_polygon_mode	Palette, Menu, Toolbar, Help	Bindable	-
+tool.freeform-polygon	enter_freeform_polygon_mode	Palette, Menu, Toolbar, Help	Bindable	-
+selection.rotation.set	set_selection_rotation	None	NeedsSelection	-
+selection.rotate.cw90	rotate_selection_clockwise	Palette, Menu	Bindable NeedsSelection	-
+selection.rotate.ccw90	rotate_selection_counterclockwise	Palette, Menu	Bindable NeedsSelection	-
+selection.rotate.reset	reset_selection_rotation	Palette, Menu	Bindable NeedsSelection	-
+edit.toggle-checkbox	toggle_checkbox	Palette, Menu, Help	AllowDuringTextInput Bindable	-
+edit.copy	copy_shapes	Palette, Menu, Help	Bindable	-
+edit.copy-as-markdown	copy_as_markdown	Palette, Menu, Help	Bindable	-
+edit.cut	cut_shapes	Palette, Menu, Help	Bindable	-
+edit.paste	paste_shapes	Palette, Menu, Help	Bindable	-
+edit.paste-as-notes	paste_as_notes	Palette, Menu, Help	Bindable	-
+edit.copyasimage	copy_shapes_image	Palette, Menu, Help	Bindable	-
+image.crop	crop_image	Palette, Menu, Help	Bindable	-
+image.resetcrop	reset_image_crop	Palette, Menu, Help	Bindable	-
+image.retry	retry_image_object	Palette, Menu, Help	Bindable	-
+image.insert	insert_image_object	Palette, Menu, Help	Bindable	-
+capture.region.object	capture_region_object	Palette, Menu, Help	Bindable	-
+capture.region.review	capture_region_interactive	Palette, Menu, Help	Bindable	-
+tool.redaction	enter_redaction_mode	Palette, Menu, Help	Bindable	-
+session.savesanitizedcopy	save_sanitized_copy	Palette, Menu, Help	Bindable	-
+redaction.secure	redaction_secure	Palette, Menu, Help	Bindable	-
+redaction.blackout	redaction_blackout	Palette, Menu, Help	Bindable	-
+redaction.blur	redaction_blur	Palette, Menu, Help	Bindable	-
+redaction.pixelate	redaction_pixelate	Palette, Menu, Help	Bindable	-
+redaction.rectangle	redaction_rectangle	Palette, Menu, Help	Bindable	-
+redaction.ellipse	redaction_ellipse	Palette, Menu, Help	Bindable	-
+note.color-yellow	note_color_yellow	Palette, Menu	AllowDuringTextInput Bindable	-
+note.color-orange	note_color_orange	Palette, Menu	AllowDuringTextInput Bindable	-
+note.color-pink	note_color_pink	Palette, Menu	AllowDuringTextInput Bindable	-
+note.color-purple	note_color_purple	Palette, Menu	AllowDuringTextInput Bindable	-
+note.color-blue	note_color_blue	Palette, Menu	AllowDuringTextInput Bindable	-
+note.color-green	note_color_green	Palette, Menu	AllowDuringTextInput Bindable	-
+style.apply-preset-1	apply_preset_1	Palette, Help	Bindable	-
+style.save-preset-1	save_preset_1	Palette, Help	Bindable	-
+style.clear-preset-1	clear_preset_1	Palette, Help	Bindable	-
+style.apply-preset-2	apply_preset_2	Palette, Help	Bindable	-
+style.save-preset-2	save_preset_2	Palette, Help	Bindable	-
+style.clear-preset-2	clear_preset_2	Palette, Help	Bindable	-
+style.apply-preset-3	apply_preset_3	Palette, Help	Bindable	-
+style.save-preset-3	save_preset_3	Palette, Help	Bindable	-
+style.clear-preset-3	clear_preset_3	Palette, Help	Bindable	-
+style.apply-preset-4	apply_preset_4	Palette, Help	Bindable	-
+style.save-preset-4	save_preset_4	Palette, Help	Bindable	-
+style.clear-preset-4	clear_preset_4	Palette, Help	Bindable	-
+style.apply-preset-5	apply_preset_5	Palette, Help	Bindable	-
+style.save-preset-5	save_preset_5	Palette, Help	Bindable	-
+style.clear-preset-5	clear_preset_5	Palette, Help	Bindable	-
+app.focus-next-output	focus_next_output	Palette, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable Forwarded	-
+app.focus-prev-output	focus_prev_output	Palette, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable Forwarded	-
+boards.switch-recent	board_switch_recent	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-capture-folder	open_capture_folder	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-configurator-keybindings	open_configurator_keybindings	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-configurator-boards	open_configurator_boards	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-configurator-presets	open_configurator_presets	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-configurator-onboarding-hints	open_configurator_onboarding_hints	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-input-hud-settings	open_input_hud_settings	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-click-highlight-settings	open_click_highlight_settings	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-session-settings	open_session_settings	Palette, Help	AllowDuringTextInput Bindable	-
+app.interface-language	open_interface_language	Palette, Help	AllowDuringTextInput Bindable ShowInHelpWithoutBinding	-
+tool.reset-defaults	clear_saved_tool_state	Palette, Help	Bindable	-
+style.increase-pen-smoothing	increase_pen_smoothing	Palette, Help	Bindable	-
+style.decrease-pen-smoothing	decrease_pen_smoothing	Palette, Help	Bindable	-
+style.increase-shape-recognition-sensitivity	increase_shape_recognition_sensitivity	Palette, Help	Bindable	-
+style.decrease-shape-recognition-sensitivity	decrease_shape_recognition_sensitivity	Palette, Help	Bindable	-
+style.toggle-fill	toggle_fill	Palette, Menu, Help	Bindable	-
+share.copy-and-save-canvas-png	copy_and_save_canvas_png	Palette, Menu, Help	Bindable	-
+app.show-activity	show_activity	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+app.copy-debug-info	copy_debug_info	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+app.open-log-folder	open_log_folder	Palette	AllowDuringTextInput	-
+present.render-profile-next	render_profile_next	Palette, Menu, Help	Bindable	-
+present.render-profile-previous	render_profile_previous	Palette, Menu, Help	Bindable	-
+present.render-profile-off	render_profile_off	Palette, Menu, Help	Bindable	-
+palette.palette-board	palette_board	Palette	AllowDuringTextInput Bindable	-
+palette.palette-stamp	palette_stamp	Palette	AllowDuringTextInput Bindable	-
+palette.palette-colour	palette_colour	Palette	AllowDuringTextInput Bindable	-
+palette.palette-text-weight	palette_text_weight	Palette	AllowDuringTextInput Bindable	-
+palette.palette-font	palette_font	Palette	AllowDuringTextInput Bindable	-
+palette.palette-template	palette_template	Palette	AllowDuringTextInput Bindable	-
+palette.palette-session	palette_session	Palette	AllowDuringTextInput Bindable	-
+palette.palette-page	palette_page	Palette	AllowDuringTextInput Bindable	-
+palette.palette-preset	palette_preset	Palette	AllowDuringTextInput Bindable	-
+palette.palette-profile	palette_profile	Palette	AllowDuringTextInput Bindable	-
+palette.palette-theme	palette_theme	Palette	AllowDuringTextInput Bindable	-
+palette.palette-layout	palette_layout	Palette	AllowDuringTextInput Bindable	-
+palette.palette-zoom-position	palette_zoom_position	Palette	AllowDuringTextInput Bindable	-
+palette.palette-status-position	palette_status_position	Palette	AllowDuringTextInput Bindable	-
+palette.palette-hud-position	palette_hud_position	Palette	AllowDuringTextInput Bindable	-
+palette.palette-landing-style	palette_landing_style	Palette	AllowDuringTextInput Bindable	-
+palette.toggle-multi-monitor	toggle_multi_monitor	Palette	AllowDuringTextInput Bindable	-
+palette.toggle-several-monitors	toggle_several_monitors	Palette	AllowDuringTextInput Bindable	-
+palette.toggle-page-per-monitor	toggle_page_per_monitor	Palette	AllowDuringTextInput Bindable	-
+palette.toggle-reduced-motion	toggle_reduced_motion	Palette	AllowDuringTextInput Bindable	-
+palette.toggle-palette-landing	toggle_palette_landing	Palette	AllowDuringTextInput Bindable	-
+palette.toggle-palette-notices	toggle_palette_notices	Palette	AllowDuringTextInput Bindable	-

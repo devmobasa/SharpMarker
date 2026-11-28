@@ -1,0 +1,67 @@
+{
+  "surface": 3,
+  "start": 66616.56429505348,
+  "end": 66616.71429505348,
+  "width": 3840,
+  "height": 2160,
+  "result": {
+    "duration_s": 0.15,
+    "commits": 9,
+    "commits_per_s": 60.0,
+    "frame_callbacks": 8,
+    "callbacks_per_s": 53.33,
+    "damage_median_px": 176261,
+    "damage_p95_px": 183136,
+    "damage_max_px": 183136,
+    "full_damage_commits": 0,
+    "commit_intervals": {
+      "samples": 8,
+      "p50_ms": 16.589,
+      "p95_ms": 16.911,
+      "max_ms": 16.911,
+      "over_1_5_frame_periods": 0
+    },
+    "callback_intervals": {
+      "samples": 7,
+      "p50_ms": 16.63,
+      "p95_ms": 16.798,
+      "max_ms": 16.798,
+      "over_1_5_frame_periods": 0
+    },
+    "render_times": {
+      "samples": 9,
+      "p50_ms": 0.836,
+      "p95_ms": 0.9071,
+      "max_ms": 0.9071
+    },
+    "input_cadence": {
+      "missed_vblanks": 0,
+      "idle_vblanks": 0,
+      "changed_input_events": 12,
+      "vblank_slots": 8
+    },
+    "document_repaints": 0,
+    "adaptive_sharp_frames": 0,
+    "transient_document_repaints": 0,
+    "document_repaint_pixels": 0,
+    "exposure_pixels": 0,
+    "exposure_refreshes": 0,
+    "cached_view_resamples": 0,
+    "transient_render_times": {
+      "samples": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "max_ms": null
+    },
+    "settle_render_times": {
+      "samples": 0,
+      "p50_ms": null,
+      "p95_ms": null,
+      "max_ms": null
+    },
+    "gc_collections": {
+      "gen0": 0,
+      "gen2": 0
+    }
+  }
+}

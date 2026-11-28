@@ -1,0 +1,8283 @@
+﻿Help | toolbar.toggle-toolbar | Toolbar | Toggle toolbar
+Help | toolbar.cycle-toolbar-display | Toolbar | Cycle toolbar display
+Help | toolbar.focus-toolbar | Toolbar | Focus toolbar
+Help | share.review-annotated-screen-png | Share | Review annotated screen PNG
+Help | input.find-text | Input | Find text…
+Help | input.open-command-palette | Input | Open command palette
+Help | tool.pen | Tools | Pen tool
+Help | tool.shape-pen | Tools | Shape Pen tool
+Help | tool.line | Tools | Line tool
+Help | tool.rectangle | Tools | Rectangle tool
+Help | tool.ellipse | Tools | Ellipse tool
+Help | tool.arrow | Tools | Arrow tool
+Help | tool.radial-menu | Tools | Radial menu
+Help | tool.hold-eraser | Tools | Erase while held
+Help | scene.previous | Pages | Previous page
+Help | scene.next | Pages | Next page
+Help | scene.new | Pages | New page
+Help | scenes.duplicate-scene | Pages | Duplicate page
+Help | scenes.rename-scene | Pages | Rename page
+Help | scenes.move-scene-earlier | Pages | Move page earlier
+Help | scenes.move-scene-later | Pages | Move page later
+Help | scenes.delete-scene | Pages | Delete page
+Help | scenes.toggle-scene-list | Pages | Boards and pages
+Help | scenes.peek-boards | Pages | Peek at boards
+Help | app.exit | App | Exit overlay
+Help | present.toggle-help | Present | Help
+Help | present.toggle-quick-help | Present | Quick help
+Help | present.toggle-status-bar | Present | Status bar
+Help | present.toggle-laser-pointer | Present | Laser pointer
+Help | present.toggle-spotlight | Present | Spotlight
+Help | present.toggle-highlight-pointer | Present | Highlight pointer
+Help | present.toggle-click-highlights | Present | Click highlights
+Help | present.toggle-presenter-mode | Present | Presenter mode
+Help | present.toggle-passthrough | Present | Passthrough
+Help | present.toggle-input-hud | Present | Input HUD
+Help | present.toggle-measure | Present | Measure
+Help | app.open-configurator | App | Open configurator
+Help | background.toggle-whiteboard | Boards | Whiteboard
+Help | background.toggle-blackboard | Boards | Blackboard
+Help | background.return-to-transparent | Boards | Live desktop
+Help | boards.new-board | Boards | New board
+Help | boards.previous-board | Boards | Previous board
+Help | boards.next-board | Boards | Next board
+Help | boards.duplicate-board | Boards | Duplicate board
+Help | boards.delete-board | Boards | Delete board
+Help | edit.clear-canvas | Edit | Clear drawings
+Help | edit.undo | Edit | Undo
+Help | edit.redo | Edit | Redo
+Help | tool.select | Tools | Select tool
+Help | edit.select-all-objects | Edit | Select all objects
+Help | input.select-next-object | Input | Select next object
+Help | input.select-previous-object | Input | Select previous object
+Help | edit.delete-selected | Edit | Delete selected objects
+Help | edit.duplicate-selected | Edit | Duplicate selected objects
+Help | edit.open-selection-properties | Edit | Context menu / selection properties
+Help | input.nudge-selection-up | Input | Nudge selection up
+Help | input.nudge-selection-down | Input | Nudge selection down
+Help | input.nudge-selection-left | Input | Nudge selection left
+Help | input.nudge-selection-right | Input | Nudge selection right
+Help | input.nudge-selection-up-large | Input | Nudge selection up (large)
+Help | input.nudge-selection-down-large | Input | Nudge selection down (large)
+Help | edit.bring-selection-to-front | Edit | Bring selection to front
+Help | edit.send-selection-to-back | Edit | Send selection to back
+Help | edit.move-selection-to-start | Edit | Move selection to left edge
+Help | edit.move-selection-to-end | Edit | Move selection to right edge
+Help | edit.move-selection-to-top | Edit | Move selection to top edge
+Help | edit.move-selection-to-bottom | Edit | Move selection to bottom edge
+Help | style.increase-thickness | Style | Increase thickness
+Help | style.decrease-thickness | Style | Decrease thickness
+Help | style.increase-marker-opacity | Style | Increase highlighter opacity
+Help | style.decrease-marker-opacity | Style | Decrease highlighter opacity
+Help | style.increase-font-size | Style | Increase font size
+Help | style.decrease-font-size | Style | Decrease font size
+Help | style.cycle-font-family | Style | Next font family
+Help | tool.text | Tools | Text tool
+Help | tool.sticky-note | Tools | Sticky note
+Help | tool.callout | Tools | Callout tool
+Help | tool.highlighter | Tools | Highlighter tool
+Help | tool.eraser | Tools | Object eraser tool
+Help | tool.eraser-mode | Input | Toggle pixel eraser
+Help | edit.repeat-last-object-action | Edit | Repeat last object action
+Help | style.apply-style-preset | Style | Apply style preset
+Help | style.choose-style-preset | Style | Next style preset
+Help | style.save-style-preset | Style | Save style preset
+Help | style.choose-palette | Style | Next colour palette
+Help | style.save-palette | Style | Save colour palette
+Help | style.set-color-red | Style | Colour: Red
+Help | style.set-color-green | Style | Colour: Green
+Help | style.set-color-blue | Style | Colour: Blue
+Help | style.set-color-yellow | Style | Colour: Yellow
+Help | style.set-color-orange | Style | Colour: Orange
+Help | style.set-color-pink | Style | Colour: Pink
+Help | style.set-color-white | Style | Colour: White
+Help | style.set-color-black | Style | Colour: Black
+Help | style.pick-screen-color | Style | Pick colour from screen
+Help | share.copy-annotated-screen-png | Share | Copy annotated screen PNG
+Help | share.save-canvas-png | Share | Save canvas PNG
+Help | share.copy-canvas-png | Share | Copy canvas PNG
+Help | share.capture-full-screen | Share | Screenshot: full screen
+Help | share.capture-active-window | Share | Screenshot: active window
+Help | share.capture-selection | Share | Screenshot: selection
+Help | capture.copy-text-from-screen | Edit | Copy text from screen
+Help | share.capture-clipboard-full | Share | Screenshot: full screen to clipboard
+Help | share.capture-file-full | Share | Screenshot: full screen to file
+Help | share.capture-file-selection | Share | Screenshot: selection to file
+Help | share.capture-clipboard-region | Share | Screenshot: region to clipboard
+Help | share.capture-file-region | Share | Screenshot: region to file
+Help | zoom.toggle-freeze | Zoom | Freeze screen
+Help | zoom.zoom-in | Zoom | Zoom in
+Help | zoom.zoom-out | Zoom | Zoom out
+Help | zoom.reset-zoom | Zoom | Reset zoom
+Help | zoom.toggle-zoom-lock | Zoom | Zoom lock
+Help | zoom.refresh-zoom-capture | Zoom | Refresh zoom background
+Help | input.draw-freehand | Input | Freehand pen
+Help | input.draw-line | Input | Straight line
+Help | input.draw-rectangle | Input | Rectangle
+Help | input.draw-ellipse | Input | Circle
+Help | input.draw-arrow | Input | Arrow
+Help | input.adjust-thickness-scroll | Input | Adjust pen thickness
+Help | input.adjust-font-size-scroll | Input | Adjust font size
+Help | input.adjust-zoom-scroll | Input | Adjust zoom
+Help | input.radial-menu-click | Input | Radial menu
+Help | input.move-board | Input | Move the board
+Help | scenes.import-image-scene | Pages | Import image as page…
+Help | scenes.paste-image-scene | Pages | Paste image as page
+Help | edit.toggle-checkbox | Edit | Toggle checkbox
+Help | edit.copy | Edit | Copy shapes
+Help | edit.cut | Edit | Cut shapes
+Help | edit.paste | Edit | Paste
+Help | image.insert | Edit | Insert image…
+Help | capture.region.review | Share | Capture region with review
+Help | style.apply-preset-1 | Style | Apply preset 1
+Help | style.save-preset-1 | Style | Save preset 1
+Help | style.clear-preset-1 | Style | Clear preset 1
+Help | style.apply-preset-2 | Style | Apply preset 2
+Help | style.save-preset-2 | Style | Save preset 2
+Help | style.clear-preset-2 | Style | Clear preset 2
+Help | style.apply-preset-3 | Style | Apply preset 3
+Help | style.save-preset-3 | Style | Save preset 3
+Help | style.clear-preset-3 | Style | Clear preset 3
+Help | style.apply-preset-4 | Style | Apply preset 4
+Help | style.save-preset-4 | Style | Save preset 4
+Help | style.clear-preset-4 | Style | Clear preset 4
+Help | style.apply-preset-5 | Style | Apply preset 5
+Help | style.save-preset-5 | Style | Save preset 5
+Help | style.clear-preset-5 | Style | Clear preset 5
+Help | app.focus-next-output | App | Next monitor
+Help | app.focus-prev-output | App | Previous monitor
+Help | app.open-capture-folder | App | Open capture folder
+Help | app.interface-language | App | Interface language…
+Palette  | input.open-session-panel | Input | Manage sessions
+Palette  | toolbar.toggle-toolbar | Toolbar | Toggle toolbar
+Palette  | toolbar.cycle-toolbar-display | Toolbar | Cycle toolbar display
+Palette  | toolbar.focus-toolbar | Toolbar | Focus toolbar
+Palette  | toolbar.toolbar-layout-simple | Toolbar | Simple toolbar
+Palette  | toolbar.toolbar-layout-regular | Toolbar | Regular toolbar
+Palette  | toolbar.toolbar-layout-advanced | Toolbar | Advanced toolbar
+Palette  | toolbar.reset-toolbar-position | Toolbar | Reset toolbar position
+Palette  | session.save-session | Session | Save session now
+Palette  | share.review-canvas-png | Share | Review canvas PNG
+Palette  | share.review-annotated-screen-png | Share | Review annotated screen PNG
+Palette  | input.find-text | Input | Find text…
+Palette  | tool.pen | Tools | Pen tool
+Palette  | tool.shape-pen | Tools | Shape Pen tool
+Palette  | tool.line | Tools | Line tool
+Palette  | tool.rectangle | Tools | Rectangle tool
+Palette  | tool.ellipse | Tools | Ellipse tool
+Palette  | tool.arrow | Tools | Arrow tool
+Palette  | tool.radial-menu | Tools | Radial menu
+Palette  | tool.hold-eraser | Tools | Erase while held
+Palette  | scene.previous | Pages | Previous page
+Palette  | scene.next | Pages | Next page
+Palette  | scene.back-to-last | Pages | Back to last page
+Palette  | scene.new | Pages | New page
+Palette  | scenes.duplicate-scene | Pages | Duplicate page
+Palette  | scenes.rename-scene | Pages | Rename page
+Palette  | scenes.move-scene-earlier | Pages | Move page earlier
+Palette  | scenes.move-scene-later | Pages | Move page later
+Palette  | scenes.delete-scene | Pages | Delete page
+Palette  | scenes.restore-deleted-scene | Pages | Restore deleted page
+Palette  | scenes.toggle-scene-list | Pages | Boards and pages
+Palette  | scenes.peek-boards | Pages | Peek at boards
+Palette  | app.exit | App | Exit overlay
+Palette  | present.toggle-help | Present | Help
+Palette  | present.toggle-quick-help | Present | Quick help
+Palette  | present.toggle-floating-badge | Present | Floating board/page badge
+Palette  | present.toggle-zoom-chip | Present | Zoom pill
+Palette  | present.toggle-presenter-timer | Present | Presenter timer
+Palette  | present.pause-presenter-timer | Present | Start or pause presenter timer
+Palette  | present.reset-presenter-timer | Present | Reset presenter timer
+Palette  | present.toggle-status-bar | Present | Status bar
+Palette  | present.toggle-laser-pointer | Present | Laser pointer
+Palette  | present.toggle-spotlight | Present | Spotlight
+Palette  | present.toggle-highlight-pointer | Present | Highlight pointer
+Palette  | present.increase-spotlight-magnification | Present | Increase spotlight magnification
+Palette  | present.decrease-spotlight-magnification | Present | Decrease spotlight magnification
+Palette  | present.toggle-click-highlights | Present | Click highlights
+Palette  | present.toggle-presenter-mode | Present | Presenter mode
+Palette  | present.toggle-focus-mode | Present | Focus mode
+Palette  | present.toggle-passthrough | Present | Passthrough
+Palette  | present.passthrough-draw-toggle | Present | Draw while passing through
+Palette  | present.passthrough-draw-stroke | Present | Draw one stroke while passing through
+Palette  | present.toggle-input-hud | Present | Input HUD
+Palette  | present.cycle-input-hud-position | Present | Next Input HUD position
+Palette  | present.color-profile-normal | Present | Normal colours
+Palette  | present.color-profile-print | Present | Print colours
+Palette  | present.color-profile-high-contrast | Present | High-contrast colours
+Palette  | present.toggle-smart-guides | Present | Smart guides
+Palette  | present.toggle-stroke-halo | Present | Halo around ink
+Palette  | present.toggle-measure | Present | Measure
+Palette  | app.open-configurator | App | Open configurator
+Palette  | app.open-about | App | About Wayscriber
+Palette  | app.check-updates | App | Check for updates
+Palette  | app.replay-tour | App | Replay the tour
+Palette  | background.toggle-whiteboard | Boards | Whiteboard
+Palette  | background.toggle-blackboard | Boards | Blackboard
+Palette  | background.return-to-transparent | Boards | Live desktop
+Palette  | boards.new-board | Boards | New board
+Palette  | boards.edit-board | Boards | Edit board…
+Palette  | boards.rename-board | Boards | Rename board
+Palette  | boards.pin-board | Boards | Pin board
+Palette  | boards.move-board-up | Boards | Move board up
+Palette  | boards.move-board-down | Boards | Move board down
+Palette  | boards.previous-board | Boards | Previous board
+Palette  | boards.next-board | Boards | Next board
+Palette  | boards.use-board-look | Boards | Use board appearance
+Palette  | boards.duplicate-board | Boards | Duplicate board
+Palette  | boards.delete-board | Boards | Delete board
+Palette  | boards.restore-deleted-board | Boards | Restore deleted board
+Palette  | boards.switch-board-1 | Boards | Go to board 1
+Palette  | boards.switch-board-2 | Boards | Go to board 2
+Palette  | boards.switch-board-3 | Boards | Go to board 3
+Palette  | boards.switch-board-4 | Boards | Go to board 4
+Palette  | boards.switch-board-5 | Boards | Go to board 5
+Palette  | boards.switch-board-6 | Boards | Go to board 6
+Palette  | boards.switch-board-7 | Boards | Go to board 7
+Palette  | boards.switch-board-8 | Boards | Go to board 8
+Palette  | boards.switch-board-9 | Boards | Go to board 9
+Palette  | edit.clear-canvas | Edit | Clear drawings
+Palette  | edit.undo | Edit | Undo
+Palette  | edit.redo | Edit | Redo
+Palette  | edit.undo-all | Edit | Undo all
+Palette  | edit.redo-all | Edit | Redo all
+Palette  | edit.undo-all-delayed | Edit | Undo all, step by step
+Palette  | edit.redo-all-delayed | Edit | Redo all, step by step
+Palette  | edit.custom-undo | Edit | Step undo
+Palette  | edit.custom-redo | Edit | Step redo
+Palette  | edit.replay-drawing | Edit | Replay drawing
+Palette  | present.record-screen | Present | Record screen
+Palette  | present.recover-recording | Present | Recover recording
+Palette  | present.discard-recording | Present | Discard recording
+Palette  | present.show-waiting-messages | Present | Show waiting messages
+Palette  | edit.mark-replay-start | Edit | Mark replay start
+Palette  | edit.mark-replay-end | Edit | Mark replay end
+Palette  | edit.clear-replay-marks | Edit | Clear replay marks
+Palette  | tool.select | Tools | Select tool
+Palette  | edit.select-all-objects | Edit | Select all objects
+Palette  | edit.delete-selected | Edit | Delete selected objects
+Palette  | edit.duplicate-selected | Edit | Duplicate selected objects
+Palette  | edit.open-selection-properties | Edit | Context menu / selection properties
+Palette  | edit.bring-selection-forward | Edit | Bring selection forward
+Palette  | edit.send-selection-backward | Edit | Send selection backward
+Palette  | edit.bring-selection-to-front | Edit | Bring selection to front
+Palette  | edit.send-selection-to-back | Edit | Send selection to back
+Palette  | edit.align-left | Edit | Align left
+Palette  | edit.align-center | Edit | Align centres
+Palette  | edit.align-right | Edit | Align right
+Palette  | edit.align-top | Edit | Align top
+Palette  | edit.align-middle | Edit | Align middles
+Palette  | edit.align-bottom | Edit | Align bottom
+Palette  | edit.distribute-horizontally | Edit | Distribute horizontally
+Palette  | edit.distribute-vertically | Edit | Distribute vertically
+Palette  | edit.move-selection-to-start | Edit | Move selection to left edge
+Palette  | edit.move-selection-to-end | Edit | Move selection to right edge
+Palette  | edit.move-selection-to-top | Edit | Move selection to top edge
+Palette  | edit.move-selection-to-bottom | Edit | Move selection to bottom edge
+Palette  | edit.group-selection | Edit | Group selection
+Palette  | edit.ungroup-selection | Edit | Ungroup selection
+Palette  | edit.lock-selection | Edit | Lock selection
+Palette  | edit.unlock-selection | Edit | Unlock selection
+Palette  | style.increase-thickness | Style | Increase thickness
+Palette  | style.decrease-thickness | Style | Decrease thickness
+Palette  | style.increase-marker-opacity | Style | Increase highlighter opacity
+Palette  | style.decrease-marker-opacity | Style | Decrease highlighter opacity
+Palette  | style.increase-font-size | Style | Increase font size
+Palette  | style.decrease-font-size | Style | Decrease font size
+Palette  | style.text-bold | Style | Bold
+Palette  | style.text-italic | Style | Italic
+Palette  | style.text-halo | Style | Text halo
+Palette  | style.open-font-picker | Style | Font picker
+Palette  | style.cycle-font-family | Style | Next font family
+Palette  | style.cycle-font-family-previous | Style | Previous font family
+Palette  | tool.text | Tools | Text tool
+Palette  | tool.sticky-note | Tools | Sticky note
+Palette  | tool.stamp | Tools | Stamp tool
+Palette  | style.cycle-stamp-glyph | Style | Next stamp glyph
+Palette  | tool.callout | Tools | Callout tool
+Palette  | tool.highlighter | Tools | Highlighter tool
+Palette  | tool.eraser | Tools | Object eraser tool
+Palette  | tool.eraser-object | Input | Object eraser
+Palette  | tool.eraser-pixel | Input | Pixel eraser
+Palette  | tool.eraser-mode | Input | Toggle pixel eraser
+Palette  | tool.eraser-round | Input | Round eraser brush
+Palette  | tool.eraser-rectangle | Input | Rectangle eraser brush
+Palette  | edit.repeat-last-object-action | Edit | Repeat last object action
+Palette  | edit.edit-selection-text | Edit | Edit selected text
+Palette  | style.apply-style-preset | Style | Apply style preset
+Palette  | style.choose-style-preset | Style | Next style preset
+Palette  | style.save-style-preset | Style | Save style preset
+Palette  | style.choose-palette | Style | Next colour palette
+Palette  | style.save-palette | Style | Save colour palette
+Palette  | style.set-color-red | Style | Colour: Red
+Palette  | style.set-color-green | Style | Colour: Green
+Palette  | style.set-color-blue | Style | Colour: Blue
+Palette  | style.set-color-yellow | Style | Colour: Yellow
+Palette  | style.set-color-orange | Style | Colour: Orange
+Palette  | style.set-color-pink | Style | Colour: Pink
+Palette  | style.set-color-purple | Style | Colour: Purple
+Palette  | style.set-color-white | Style | Colour: White
+Palette  | style.set-color-black | Style | Colour: Black
+Palette  | style.pick-screen-color | Style | Pick colour from screen
+Palette  | share.save-annotated-screen-png | Share | Save annotated screen PNG
+Palette  | share.copy-annotated-screen-png | Share | Copy annotated screen PNG
+Palette  | share.save-canvas-png | Share | Save canvas PNG
+Palette  | share.copy-canvas-png | Share | Copy canvas PNG
+Palette  | share.save-scene-pdf | Share | Save page as PDF
+Palette  | share.save-board-pdf | Share | Save board as PDF
+Palette  | share.save-board-markdown | Share | Save board as Markdown…
+Palette  | share.save-all-scenes-pdf | Share | Save all boards as PDF
+Palette  | share.export-svg-page | Share | Save page as SVG
+Palette  | share.export-svg-board | Share | Save board as SVG
+Palette  | share.export-replay-mp4 | Share | Save replay as MP4
+Palette  | share.export-replay-gif | Share | Save replay as GIF
+Palette  | share.capture-full-screen | Share | Screenshot: full screen
+Palette  | share.capture-active-window | Share | Screenshot: active window
+Palette  | share.capture-selection | Share | Screenshot: selection
+Palette  | share.capture-all-monitors | Share | Screenshot: all monitors
+Palette  | capture.copy-text-from-screen | Edit | Copy text from screen
+Palette  | share.capture-clipboard-full | Share | Screenshot: full screen to clipboard
+Palette  | share.capture-file-full | Share | Screenshot: full screen to file
+Palette  | share.capture-clipboard-selection | Share | Screenshot: selection to clipboard
+Palette  | share.capture-file-selection | Share | Screenshot: selection to file
+Palette  | share.capture-clipboard-region | Share | Screenshot: region to clipboard
+Palette  | share.capture-file-region | Share | Screenshot: region to file
+Palette  | zoom.toggle-freeze | Zoom | Freeze screen
+Palette  | zoom.toggle-freeze-monitor | Zoom | Freeze this monitor
+Palette  | zoom.zoom-in | Zoom | Zoom in
+Palette  | zoom.zoom-out | Zoom | Zoom out
+Palette  | zoom.reset-zoom | Zoom | Reset zoom
+Palette  | zoom.toggle-zoom-lock | Zoom | Zoom lock
+Palette  | zoom.refresh-zoom-capture | Zoom | Refresh zoom background
+Palette  | zoom.reset-canvas-position | Zoom | Reset canvas position
+Palette  | scenes.import-pdf | Pages | Import PDF as board…
+Palette  | scenes.import-image-scene | Pages | Import image as page…
+Palette  | scenes.paste-image-scene | Pages | Paste image as page
+Palette  | scenes.retry-scene-image | Pages | Retry page image
+Palette  | style.cycle-arrow-style | Style | Next arrow style
+Palette  | style.cycle-blur-style | Style | Next redaction style
+Palette  | arrow.arrow-style-standard | Style | Standard arrow
+Palette  | arrow.arrow-style-pointy | Style | Pointy arrow
+Palette  | arrow.arrow-style-curved | Style | Curved arrow
+Palette  | arrow.arrow-heads-end | Style | Arrow head at end
+Palette  | arrow.arrow-heads-start | Style | Arrow head at start
+Palette  | arrow.arrow-heads-both | Style | Arrow heads at both ends
+Palette  | arrow.toggle-numbered-arrows | Style | Numbered arrows
+Palette  | arrow.restart-arrow-labels | Style | Restart arrow labels
+Palette  | callout.restart-callout-numbers | Style | Restart callout numbers
+Palette  | selection.arrow.clear-label | Style | Clear arrow label
+Palette  | tool.triangle | Tools | Triangle
+Palette  | tool.parallelogram | Tools | Parallelogram
+Palette  | tool.rhombus | Tools | Rhombus
+Palette  | tool.polygon | Tools | Polygon
+Palette  | tool.freeform-polygon | Tools | Freeform polygon
+Palette  | selection.rotate.cw90 | Edit | Rotate clockwise 90°
+Palette  | selection.rotate.ccw90 | Edit | Rotate counterclockwise 90°
+Palette  | selection.rotate.reset | Edit | Reset rotation
+Palette  | edit.toggle-checkbox | Edit | Toggle checkbox
+Palette  | edit.copy | Edit | Copy shapes
+Palette  | edit.copy-as-markdown | Edit | Copy as Markdown
+Palette  | edit.cut | Edit | Cut shapes
+Palette  | edit.paste | Edit | Paste
+Palette  | edit.paste-as-notes | Edit | Paste as notes
+Palette  | edit.copyasimage | Edit | Copy selection as image
+Palette  | image.crop | Edit | Crop image
+Palette  | image.resetcrop | Edit | Reset image crop
+Palette  | image.retry | Edit | Retry image
+Palette  | image.insert | Edit | Insert image…
+Palette  | capture.region.object | Edit | Capture region as image object
+Palette  | capture.region.review | Share | Capture region with review
+Palette  | tool.redaction | Tools | Redaction
+Palette  | session.savesanitizedcopy | Session | Save sanitized copy…
+Palette  | redaction.secure | Style | Secure
+Palette  | redaction.blackout | Style | Black out
+Palette  | redaction.blur | Style | Blur · visual only
+Palette  | redaction.pixelate | Style | Pixelate · visual only
+Palette  | redaction.rectangle | Style | Rectangle redaction
+Palette  | redaction.ellipse | Style | Ellipse redaction
+Palette  | note.color-yellow | Style | Note colour: Yellow
+Palette  | note.color-orange | Style | Note colour: Orange
+Palette  | note.color-pink | Style | Note colour: Pink
+Palette  | note.color-purple | Style | Note colour: Purple
+Palette  | note.color-blue | Style | Note colour: Blue
+Palette  | note.color-green | Style | Note colour: Green
+Palette  | style.apply-preset-1 | Style | Apply preset 1
+Palette  | style.save-preset-1 | Style | Save preset 1
+Palette  | style.clear-preset-1 | Style | Clear preset 1
+Palette  | style.apply-preset-2 | Style | Apply preset 2
+Palette  | style.save-preset-2 | Style | Save preset 2
+Palette  | style.clear-preset-2 | Style | Clear preset 2
+Palette  | style.apply-preset-3 | Style | Apply preset 3
+Palette  | style.save-preset-3 | Style | Save preset 3
+Palette  | style.clear-preset-3 | Style | Clear preset 3
+Palette  | style.apply-preset-4 | Style | Apply preset 4
+Palette  | style.save-preset-4 | Style | Save preset 4
+Palette  | style.clear-preset-4 | Style | Clear preset 4
+Palette  | style.apply-preset-5 | Style | Apply preset 5
+Palette  | style.save-preset-5 | Style | Save preset 5
+Palette  | style.clear-preset-5 | Style | Clear preset 5
+Palette  | app.focus-next-output | App | Next monitor
+Palette  | app.focus-prev-output | App | Previous monitor
+Palette  | boards.switch-recent | Boards | Recent board
+Palette  | app.open-capture-folder | App | Open capture folder
+Palette  | app.open-configurator-keybindings | App | Edit shortcuts…
+Palette  | app.open-configurator-boards | App | Edit board defaults…
+Palette  | app.open-configurator-presets | App | Edit presets & colours…
+Palette  | app.open-configurator-onboarding-hints | App | Tip settings…
+Palette  | app.open-input-hud-settings | App | Input HUD settings…
+Palette  | app.open-click-highlight-settings | App | Click highlight settings…
+Palette  | app.open-session-settings | App | Session settings…
+Palette  | app.interface-language | App | Interface language…
+Palette  | tool.reset-defaults | Tools | Reset tool defaults
+Palette  | style.increase-pen-smoothing | Style | More pen smoothing
+Palette  | style.decrease-pen-smoothing | Style | Less pen smoothing
+Palette  | style.increase-shape-recognition-sensitivity | Style | More forgiving shape detection
+Palette  | style.decrease-shape-recognition-sensitivity | Style | Stricter shape detection
+Palette  | style.toggle-fill | Style | Fill
+Palette  | share.copy-and-save-canvas-png | Share | Copy and save canvas PNG
+Palette  | app.show-activity | App | Show activity
+Palette  | app.copy-debug-info | App | Copy debug info
+Palette  | app.open-log-folder | App | Open log folder
+Palette  | present.render-profile-next | Present | Next colour profile
+Palette  | present.render-profile-previous | Present | Previous colour profile
+Palette  | present.render-profile-off | Present | Colour profile off
+Palette  | palette.palette-board | App | Go to board ›
+Palette  | palette.palette-stamp | App | Stamp ›
+Palette  | palette.palette-colour | App | Colour ›
+Palette  | palette.palette-text-weight | App | Text weight ›
+Palette  | palette.palette-font | App | Font ›
+Palette  | palette.palette-template | App | New board from template ›
+Palette  | palette.palette-session | App | Open session ›
+Palette  | palette.palette-page | App | Go to page ›
+Palette  | palette.palette-preset | App | Apply preset ›
+Palette  | palette.palette-profile | App | Colour profile ›
+Palette  | palette.palette-theme | App | Interface theme ›
+Palette  | palette.palette-layout | App | Toolbar layout ›
+Palette  | palette.palette-zoom-position | App | Zoom pill position ›
+Palette  | palette.palette-status-position | App | Status bar position ›
+Palette  | palette.palette-hud-position | App | Input HUD position ›
+Palette  | palette.palette-landing-style | App | Palette landing ›
+Palette  | palette.toggle-multi-monitor | App | Disable monitor switching
+Palette  | palette.toggle-several-monitors | App | Drawing area ›
+Palette  | palette.toggle-page-per-monitor | App | Choose pages separately on each monitor
+Palette  | palette.toggle-reduced-motion | App | Reduce motion
+Palette  | palette.toggle-palette-landing | App | Turn off palette landing
+Palette  | palette.toggle-palette-notices | App | Turn off palette notices
+--- Palette 
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Search commands… |  | 
+Enter run · Ctrl+E change shortcut · Ctrl+Delete remove · Escape close |  | 
+SUGGESTED |  | 
+Capture region with review | Share | Ctrl+Shift+C
+Copy text from screen | Edit | Ctrl+Shift+X
+Go to whiteboard | Boards | Ctrl+W
+Enter presenter mode | Present | Ctrl+Shift+M
+Clear drawings | Edit | E
+ALL COMMANDS |  | 
+Manage sessions | Input | 
+Hide toolbar | Toolbar | F9 / Shift+F9
+Cycle toolbar display | Toolbar | F2 / Ctrl+F9
+Palette line | tool.line | Tools | Line tool
+Palette line | tool.shape-pen | Tools | Shape Pen tool
+Palette line | present.toggle-smart-guides | Present | Smart guides
+Palette line | boards.edit-board | Boards | Edit board…
+Palette line | edit.align-left | Edit | Align left
+Palette line | edit.align-center | Edit | Align centres
+Palette line | edit.align-right | Edit | Align right
+Palette line | edit.align-top | Edit | Align top
+Palette line | edit.align-middle | Edit | Align middles
+Palette line | edit.align-bottom | Edit | Align bottom
+--- Palette line
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+line |  | 
+Enter run · Ctrl+E change shortcut · Escape close |  | 
+COMMANDS |  | 
+Line tool | Tools | Shift + drag
+Shape Pen tool | Tools | S
+Turn off smart guides | Present | 
+Edit board… | Boards | 
+Align left | Edit | 
+All 10 commands › | Commands | 
+Palette save | session.save-session | Session | Save session now
+Palette save | style.save-style-preset | Style | Save style preset
+Palette save | style.save-palette | Style | Save colour palette
+Palette save | share.save-annotated-screen-png | Share | Save annotated screen PNG
+Palette save | share.save-canvas-png | Share | Save canvas PNG
+Palette save | share.save-scene-pdf | Share | Save page as PDF
+Palette save | share.save-board-pdf | Share | Save board as PDF
+Palette save | share.save-board-markdown | Share | Save board as Markdown…
+Palette save | share.save-all-scenes-pdf | Share | Save all boards as PDF
+Palette save | share.export-svg-page | Share | Save page as SVG
+Palette save | share.export-svg-board | Share | Save board as SVG
+Palette save | share.export-replay-mp4 | Share | Save replay as MP4
+Palette save | share.export-replay-gif | Share | Save replay as GIF
+Palette save | session.savesanitizedcopy | Session | Save sanitized copy…
+Palette save | style.save-preset-1 | Style | Save preset 1
+Palette save | style.save-preset-2 | Style | Save preset 2
+Palette save | style.save-preset-3 | Style | Save preset 3
+Palette save | style.save-preset-4 | Style | Save preset 4
+Palette save | style.save-preset-5 | Style | Save preset 5
+Palette save | share.copy-and-save-canvas-png | Share | Copy and save canvas PNG
+Palette save | input.open-session-panel | Input | Manage sessions
+Palette save | share.capture-file-full | Share | Screenshot: full screen to file
+Palette save | share.capture-file-selection | Share | Screenshot: selection to file
+Palette save | share.capture-file-region | Share | Screenshot: region to file
+Palette save | capture.region.review | Share | Capture region with review
+Palette save | app.open-capture-folder | App | Open capture folder
+Palette save | app.open-session-settings | App | Session settings…
+Palette save | tool.reset-defaults | Tools | Reset tool defaults
+--- Palette save
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+save |  | 
+Enter run · Ctrl+E change shortcut · Escape close |  | 
+COMMANDS |  | 
+Save session now | Session | 
+Save style preset | Style | Ctrl+Alt+S
+Save colour palette | Style | Ctrl+Shift+Alt+S
+Save annotated screen PNG | Share | 
+Save canvas PNG | Share | Ctrl+Alt+E
+All 28 commands › | Commands | 
+--- Help
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Keyboard help | Type to filter | 
+Search all commands…  Ctrl+K |  | 
+Type to filter · ↑↓ Scroll · F1 / Escape Close |  | 
+TOOLS |  | 
+Pen tool |  | F / Left + drag
+Shape Pen tool |  | S
+Line tool |  | Shift + drag
+Rectangle tool |  | Ctrl + drag
+Ellipse tool |  | Tab + drag
+Arrow tool |  | Ctrl+Shift + drag
+Radial menu |  | Stylus Primary
+Erase while held |  | Stylus Secondary
+Select tool |  | V
+Text tool |  | T
+Sticky note |  | N
+Callout tool |  | C
+Highlighter tool |  | H
+Object eraser tool |  | Shift+E / D
+TEXT |  | 
+Ctrl+B / Ctrl+I while typing | Bold / italic | 
+ | Style applies to the whole text box. | 
+STYLE |  | 
+Increase thickness |  | + / =
+Decrease thickness |  | - / _
+Increase highlighter opacity |  | Ctrl+Alt+ArrowUp
+Decrease highlighter opacity |  | Ctrl+Alt+ArrowDown
+Increase font size |  | Ctrl+Shift++
+Decrease font size |  | Ctrl+Shift+-
+Next font family |  | Shift+T
+Apply style preset |  | Ctrl+Alt+A
+Next style preset |  | Ctrl+Shift+Alt+P
+Save style preset |  | Ctrl+Alt+S
+Next colour palette |  | Ctrl+Shift+Alt+C
+Save colour palette |  | Ctrl+Shift+Alt+S
+Colour: Red |  | R
+Colour: Green |  | G
+Colour: Blue |  | B
+Colour: Yellow |  | Y
+Colour: Orange |  | O
+Colour: Pink |  | P
+Colour: White |  | W
+Colour: Black |  | K
+Pick colour from screen |  | I
+Apply preset 1 |  | 1
+Save preset 1 |  | Shift+1
+Clear preset 1 |  | Ctrl+1
+Apply preset 2 |  | 2
+Save preset 2 |  | Shift+2
+Clear preset 2 |  | Ctrl+2
+Apply preset 3 |  | 3
+Save preset 3 |  | Shift+3
+Clear preset 3 |  | Ctrl+3
+Apply preset 4 |  | 4
+Save preset 4 |  | Shift+4
+Clear preset 4 |  | Ctrl+4
+Apply preset 5 |  | 5
+Save preset 5 |  | Shift+5
+Clear preset 5 |  | Ctrl+5
+EDIT |  | 
+ | Save board as Markdown…: Save every page's picture and text in a new folder; uses PDF picture settings; Cancel removes unfinished files | 
+ | Copy as Markdown: Copy selected text, or the whole page when nothing is selected; notes and attached callouts become lists | 
+ | Paste as notes: One note per non-empty line; list markers are removed and checkboxes keep their state | 
+ | Paste: Paste objects, images or plain text; while typing, paste into the text box | 
+ | Text tool: Shift+Enter continues a list, or ends an empty item. Enter finishes text. Plain text: no hanging indent or click to tick | 
+ | Text tool: Type - or * then Space for bullets; [ ] or [x] then Space for checkboxes. Ctrl+Z restores the typed marker | 
+ | Toggle checkbox: Toggle the caret line's checkbox; selected text and notes toggle all boxes per shape, or add boxes to non-empty lines | 
+Clear drawings |  | E
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z / Ctrl+Y
+Select all objects |  | Ctrl+A
+Delete selected objects |  | Delete
+Duplicate selected objects |  | Ctrl+D
+Context menu / selection properties |  | Menu / Shift+F10 / Ctrl+Alt+P
+Bring selection to front |  | ]
+Send selection to back |  | [
+Move selection to left edge |  | Home
+Move selection to right edge |  | End
+Move selection to top edge |  | Ctrl+Home
+Move selection to bottom edge |  | Ctrl+End
+Repeat last object action |  | Ctrl+R
+Copy text from screen |  | Ctrl+Shift+X
+Toggle checkbox |  | Ctrl+Alt+X
+Copy shapes |  | Ctrl+C / Ctrl+Alt+C
+Cut shapes |  | Ctrl+X
+Paste |  | Ctrl+V / Ctrl+Alt+V
+Insert image… |  | Ctrl+Alt+I
+INPUT |  | 
+Shape drag | Ctrl/Shift colours, +/- replace defaults when on; your chords keep their commands. | 
+Find text… |  | Ctrl+F
+Open command palette |  | Ctrl+K / Ctrl+Shift+P
+Select next object |  | Tab
+Select previous object |  | Shift+Tab
+Nudge selection up |  | ArrowUp / Shift+ArrowUp
+Nudge selection down |  | ArrowDown / Shift+ArrowDown
+Nudge selection left |  | ArrowLeft / Shift+ArrowLeft / Shift+PageUp
+Nudge selection right |  | ArrowRight / Shift+ArrowRight / Shift+PageDown
+Nudge selection up (large) |  | PageUp
+Nudge selection down (large) |  | PageDown
+Toggle pixel eraser |  | Ctrl+Shift+E
+Freehand pen |  | Drag
+Straight line |  | Shift+Drag
+Rectangle |  | Ctrl+Drag
+Circle |  | Tab+Drag
+Arrow |  | Ctrl+Shift+Drag
+Adjust pen thickness |  | Scroll
+Adjust font size |  | Shift+Scroll
+Adjust zoom |  | Ctrl+Scroll
+Radial menu |  | Middle click
+Move the board |  | Space+Drag
+PRESENT |  | 
+Help |  | F1 / F10
+Quick help |  | Shift+F1
+Status bar |  | F12 / F4
+Laser pointer |  | L
+Spotlight |  | Shift+F
+Highlight pointer |  | Ctrl+Alt+H
+Click highlights |  | Ctrl+Shift+H
+Presenter mode |  | Ctrl+Shift+M
+Passthrough |  | F6
+Input HUD |  | Ctrl+Shift+K
+Measure |  | M
+BOARDS |  | 
+Whiteboard |  | Ctrl+W
+Blackboard |  | Ctrl+B
+Live desktop |  | Ctrl+Shift+T
+New board |  | Ctrl+Shift+N
+Previous board |  | Ctrl+Shift+ArrowLeft
+Next board |  | Ctrl+Shift+ArrowRight
+Duplicate board |  | Ctrl+Shift+D
+Delete board |  | Ctrl+Shift+Delete
+ZOOM |  | 
+Freeze screen |  | Ctrl+Shift+F
+Zoom in |  | Ctrl+Alt++ / Ctrl+Alt+=
+Zoom out |  | Ctrl+Alt+- / Ctrl+Alt+_
+Reset zoom |  | Ctrl+Alt+0
+Zoom lock |  | Ctrl+Alt+L
+Refresh zoom background |  | Ctrl+Alt+R
+PAGES |  | 
+--- Help empty
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Keyboard help | Filter: no-command-matches-this | 
+Search all commands…  Ctrl+K |  | 
+No shortcuts match · Enter searches all commands · Backspace |  | 
+--- Menu root
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Menu Shapes
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Menu Pen feel
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Menu Tool
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Select tool |  | V
+Pen tool |  | F
+Shape Pen tool |  | S
+Turn on numbered arrows |  | 
+Restart arrow labels |  | Ctrl+Shift+R
+Highlighter tool |  | H
+Callout tool |  | C
+Object eraser tool |  | Shift+E
+Use pixel eraser |  | Ctrl+Shift+E
+Text tool |  | T
+Sticky note |  | N
+Line tool |  | 
+Arrow tool |  | 
+Rectangle tool |  | 
+Ellipse tool |  | 
+Triangle |  | 
+Parallelogram |  | 
+Rhombus |  | 
+Polygon |  | 
+Freeform polygon |  | 
+Redaction |  | 
+Restart callout numbers |  | 
+Next arrow style |  | 
+Next redaction style |  | 
+Turn on fill |  | 
+--- Menu Selection
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Copy shapes |  | Ctrl+C
+Cut shapes |  | Ctrl+X
+Paste |  | Ctrl+V
+Copy selection as image |  | 
+Copy as Markdown |  | 
+Toggle checkbox |  | Ctrl+Alt+X
+Context menu / selection properties |  | Menu
+Rotate clockwise 90° |  | 
+Rotate counterclockwise 90° |  | 
+Reset rotation |  | 
+Align left |  | 
+Align centres |  | 
+Align right |  | 
+Align top |  | 
+Align middles |  | 
+Align bottom |  | 
+Distribute horizontally |  | 
+Distribute vertically |  | 
+--- Menu Board
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Transparent |  | 
+Whiteboard |  | 
+Blackboard |  | 
+ |  | 
+New board |  | 
+Edit board… |  | 
+Rename board |  | 
+Duplicate board |  | Ctrl+Shift+D
+Pin board |  | 
+Delete board |  | Ctrl+Shift+Delete
+Restore deleted board |  | 
+--- Menu Presentation
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Quick help |  | Shift+F1
+Turn on laser pointer |  | L
+Turn on spotlight |  | Shift+F
+Turn on highlight pointer |  | Ctrl+Alt+H
+Show click highlights |  | Ctrl+Shift+H
+Enter presenter mode |  | Ctrl+Shift+M
+Enter focus mode |  | 
+Turn on passthrough |  | F6
+Show input HUD |  | Ctrl+Shift+K
+Next Input HUD position |  | 
+Measure |  | M
+Replay drawing |  | 
+Normal colours |  | 
+Print colours |  | 
+High-contrast colours |  | 
+Next colour profile |  | 
+Previous colour profile |  | 
+Colour profile off |  | 
+Turn on halo around ink |  | 
+Hide status bar |  | F12
+Hide floating board/page badge |  | 
+Hide zoom pill |  | 
+Show presenter timer |  | 
+Turn off smart guides |  | 
+Record screen |  | 
+Recover recording |  | 
+Discard recording |  | 
+Show waiting messages |  | 
+--- Menu Zoom
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Freeze screen |  | Ctrl+Shift+F
+Zoom in |  | Ctrl+Alt++
+Zoom out |  | Ctrl+Alt+-
+Reset zoom |  | Ctrl+Alt+0
+Reset canvas position |  | 
+Lock zoom |  | Ctrl+Alt+L
+Refresh zoom background |  | Ctrl+Alt+R
+--- Menu Pages
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Previous page |  | Ctrl+Alt+ArrowLeft
+Next page |  | Ctrl+Alt+ArrowRight
+New page |  | Ctrl+Alt+N
+Duplicate page |  | Ctrl+Alt+D
+Rename page |  | Shift+F2
+Delete page |  | Ctrl+Alt+Delete
+Move page earlier |  | Ctrl+Shift+PageUp
+Move page later |  | Ctrl+Shift+PageDown
+Restore deleted page |  | 
+Move to board |  | 
+Copy to board |  | 
+Import image as page… |  | Ctrl+O
+Paste image as page |  | Ctrl+Shift+V
+Retry page image |  | 
+--- Menu Insert
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Sticky note |  | N
+Insert image… |  | Ctrl+Alt+I
+Capture region as image object |  | 
+Paste |  | Ctrl+V
+Paste as notes |  | 
+Paste image as page |  | Ctrl+Shift+V
+Import image as page… |  | Ctrl+O
+Import PDF as board… |  | 
+--- Menu Share
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Save canvas PNG |  | Ctrl+Alt+E
+Copy canvas PNG |  | Ctrl+Shift+Alt+E
+Copy and save canvas PNG |  | 
+Save annotated screen PNG |  | 
+Copy annotated screen PNG |  | Ctrl+Shift+Alt+D
+Save page as PDF |  | 
+Save board as PDF |  | 
+Save board as Markdown… |  | 
+Save all boards as PDF |  | 
+Save page as SVG |  | 
+Save board as SVG |  | 
+Save replay as MP4 |  | 
+Save replay as GIF |  | 
+Review canvas PNG |  | 
+Review annotated screen PNG |  | Ctrl+Shift+Alt+V
+Screenshot: full screen |  | Ctrl+Alt+F
+Screenshot: active window |  | Ctrl+Shift+O
+Screenshot: selection |  | Ctrl+Shift+I
+Capture region with review |  | Ctrl+Shift+C
+Copy text from screen |  | Ctrl+Shift+X
+Copy as Markdown |  | 
+--- Menu Sessions
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+ |  | 
+Manage sessions |  | 
+Save session now |  | 
+Save sanitized copy… |  | 
+--- Radial
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Pen | F
+Highlighter | H
+Shapes | 
+Arrow | 
+Select | V
+Notes | 
+Text | T
+Eraser | Shift+E
+--- Tool Select
+● Select · F1 Help | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Select
+● Select · F1 Help | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Select | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Select | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Pen
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Pen
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Highlighter
+● Highlighter · 16 px · F1 Help | 
+● | Colour: click to choose another
+Highlighter | Tool: click to choose another
+16 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Highlighter
+● Highlighter · 16 px · F1 Help | 
+● | Colour: click to choose another
+Highlighter | Tool: click to choose another
+16 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Highlighter | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Highlighter | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Line
+● Line · 6 px · F1 Help | 
+● | Colour: click to choose another
+Line | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Line
+● Line · 6 px · F1 Help | 
+● | Colour: click to choose another
+Line | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Line | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Line | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Arrow
+● Arrow · 6 px · F1 Help | 
+● | Colour: click to choose another
+Arrow | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Standard |  | 
+Pointy |  | 
+Curved |  | 
+End |  | 
+Start |  | 
+Both |  | 
+Numbered |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Arrow
+● Arrow · 6 px · F1 Help | 
+● | Colour: click to choose another
+Arrow | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Standard |  | 
+Pointy |  | 
+Curved |  | 
+End |  | 
+Start |  | 
+Both |  | 
+Numbered |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Arrow | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Arrow | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Rectangle
+● Rectangle · 6 px · F1 Help | 
+● | Colour: click to choose another
+Rectangle | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Rectangle
+● Rectangle · 6 px · F1 Help | 
+● | Colour: click to choose another
+Rectangle | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Rectangle | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Rectangle | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Ellipse
+● Ellipse · 6 px · F1 Help | 
+● | Colour: click to choose another
+Ellipse | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Ellipse
+● Ellipse · 6 px · F1 Help | 
+● | Colour: click to choose another
+Ellipse | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Ellipse | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Ellipse | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Callout
+● Callout · 2 px · F1 Help | 
+● | Colour: click to choose another
+Callout | Tool: click to choose another
+2 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+Restart at 1 |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Callout
+● Callout · 2 px · F1 Help | 
+● | Colour: click to choose another
+Callout | Tool: click to choose another
+2 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+Restart at 1 |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Callout | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Callout | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Text
+● Text · 20 px · F1 Help | 
+● | Colour: click to choose another
+Text | Tool: click to choose another
+20 px | Text size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Opacity |  | 
+Text size |  | 
+Sticky note |  | 
+Sans |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Text
+● Text · 20 px · F1 Help | 
+● | Colour: click to choose another
+Text | Tool: click to choose another
+20 px | Text size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Opacity |  | 
+Text size |  | 
+Sticky note |  | 
+Sans |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Text | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Text | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Eraser
+● Object eraser · F1 Help | 
+● | 
+Object eraser | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Object |  | 
+Pixel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Eraser
+● Object eraser · F1 Help | 
+● | 
+Object eraser | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Object |  | 
+Pixel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Object eraser | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Object eraser | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Laser
+● Laser · 6 px · F1 Help | 
+● | Colour: click to choose another
+Laser | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Laser
+● Laser · 6 px · F1 Help | 
+● | Colour: click to choose another
+Laser | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Laser | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Laser | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Spotlight
+● Spotlight · 6 px · F1 Help | 
+● | Colour: click to choose another
+Spotlight | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Spotlight
+● Spotlight · 6 px · F1 Help | 
+● | Colour: click to choose another
+Spotlight | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Spotlight | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Spotlight | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool ClickHighlights
+● ClickHighlights · 6 px · F1 Help | 
+● | Colour: click to choose another
+ClickHighlights | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties ClickHighlights
+● ClickHighlights · 6 px · F1 Help | 
+● | Colour: click to choose another
+ClickHighlights | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | ClickHighlights | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | ClickHighlights | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Image
+● Image · 6 px · F1 Help | 
+● | Colour: click to choose another
+Image | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Image
+● Image · 6 px · F1 Help | 
+● | Colour: click to choose another
+Image | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Image | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Image | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Polygon
+● Polygon · 6 px · F1 Help | 
+● | Colour: click to choose another
+Polygon | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+Sides |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Polygon
+● Polygon · 6 px · F1 Help | 
+● | Colour: click to choose another
+Polygon | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+Sides |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Polygon | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Polygon | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool ShapePen
+● Shape Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Shape Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties ShapePen
+● Shape Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Shape Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Shape Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Shape Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Redaction
+● Redaction · Strength 12 · F1 Help | 
+● | 
+Redaction | Tool: click to choose another
+Strength 12 | Strength: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Secure |  | 
+Black |  | 
+Blur |  | 
+Pixelate |  | 
+Rect |  | 
+Ellipse |  | 
+Strength |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Redaction
+● Redaction · Strength 12 · F1 Help | 
+● | 
+Redaction | Tool: click to choose another
+Strength 12 | Strength: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Secure |  | 
+Black |  | 
+Blur |  | 
+Pixelate |  | 
+Rect |  | 
+Ellipse |  | 
+Strength |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Redaction | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Redaction | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- Tool Stamp
+● Stamp · 5 px · F1 Help | 
+● | Colour: click to choose another
+Stamp | Tool: click to choose another
+5 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Check |  | 
+Size |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Tool Properties Stamp
+● Stamp · 5 px · F1 Help | 
+● | Colour: click to choose another
+Stamp | Tool: click to choose another
+5 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Check |  | 
+Size |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Stamp | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Stamp | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- toggle_laser_pointer
+● Laser · F1 Help | 
+● | 
+Laser | 
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- toggle_spotlight
+● Spotlight · 1× · F1 Help | 
+● | 
+Spotlight | 
+1× | Spotlight magnification: scroll on the canvas or adjust in the toolbar
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Magnification |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- toggle_passthrough
+● Pen · 6 px · F1 Help | Passthrough needs a layer-shell compositor
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- toggle_highlight_pointer
+● Highlight pointer · F1 Help | 
+● | 
+Highlight pointer | 
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Highlight ring size |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- toggle_toolbar
+● Pen · 6 px · Activity 1 ● · Toolbar hidden · Shift+F8 · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+Activity 1 ● | Activity
+Toolbar hidden · Shift+F8 | Show the toolbar again
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+Toolbar hidden. Everything is still in the palette: Ctrl+K |  | 
+Show again |  | 
+--- toggle_presenter_mode
+ |  | 
+Presenter mode · Ctrl+Shift+M to leave |  | 
+Exit |  | 
+--- toggle_input_hud
+● Pen · 6 px · F1 Help | Input HUD on
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Selection
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×100px · ● Select · F1 Help | 
+100×100px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- Passthrough
+ | Passthrough · input reaches the desktop until Draw
+ |  | 
+Clicks reach the desktop |  | 
+Draw |  | 
+× |  | 
+--- StrokeShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Pen stroke | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Opacity
+Property | Rotation
+--- StrokeShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Highlighter | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Opacity
+Property | Rotation
+--- LineShape
+rotate |  | 
+start |  | 
+end |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Line | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Opacity
+Property | Rotation
+--- ArrowShape
+rotate |  | 
+start |  | 
+end |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Opacity |  | 
+ARROW |  | 
+Style |  | 
+Standard |  | 
+Pointy |  | 
+Curved |  | 
+Heads |  | 
+End |  | 
+Start |  | 
+Both |  | 
+Head length |  | 
+Head angle |  | 
+Label |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Arrow | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Standard |  | 
+Pointy |  | 
+Curved |  | 
+End |  | 
+Start |  | 
+Both |  | 
+Numbered |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Opacity
+Property | Rotation
+Property | Style
+Choice | Standard | 
+Choice | Pointy | 
+Choice | Curved | 
+Property | Heads
+Choice | End | 
+Choice | Start | 
+Choice | Both | 
+Property | Head length
+Property | Head angle
+Property | Label
+--- RectangleShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Rectangle | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Rotation
+--- EllipseShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Ellipse | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Rotation
+--- CalloutShape
+radius |  | 
+36×36px · ● Select · F1 Help | 
+36×36px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+CALLOUT |  | 
+Radius |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Callout | 36 × 36 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+Restart at 1 |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Radius
+--- TextShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+70×20px · ● Select · F1 Help | 
+70×20px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Opacity |  | 
+TEXT |  | 
+Sans… |  | 
+Font size |  | 
+Weight · 400… |  | 
+Italic |  | 
+Text halo |  | 
+Edit text |  | 
+BACKGROUND |  | 
+Colour | None | 
+Add |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Purple |  | 
+Blue |  | 
+Green |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Text | 70 × 20 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Opacity |  | 
+Text size |  | 
+Sans |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Opacity
+Property | Rotation
+Property | Text
+Property | Font size
+Property | Font family
+Property | Weight
+Property | Italic
+Property | Text halo
+Property | Background
+--- TextShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+90×80px · ● Select · F1 Help | 
+90×80px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Opacity |  | 
+TEXT |  | 
+Sans… |  | 
+Font size |  | 
+Weight · 400… |  | 
+Italic |  | 
+Text halo |  | 
+Edit text |  | 
+BACKGROUND |  | 
+Colour | #FFF08C | 
+Remove |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Purple |  | 
+Blue |  | 
+Green |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Sticky note | 90 × 80 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Opacity |  | 
+Text size |  | 
+Note colour |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Purple |  | 
+Blue |  | 
+Green |  | 
+Sans |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Opacity
+Property | Rotation
+Property | Text
+Property | Font size
+Property | Font family
+Property | Weight
+Property | Italic
+Property | Text halo
+Property | Background
+--- ImageShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Opacity |  | 
+IMAGE |  | 
+Crop image |  | 
+Reset crop |  | 
+Retry image |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+Image | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Opacity
+Property | Rotation
+--- RedactionShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+REDACTION |  | 
+Mode |  | 
+Secure |  | 
+Black out |  | 
+Blur |  | 
+Pixelate |  | 
+Area |  | 
+Rectangle |  | 
+Ellipse |  | 
+Strength |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+Redaction | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Secure |  | 
+Black |  | 
+Blur |  | 
+Pixelate |  | 
+Rect |  | 
+Ellipse |  | 
+Strength |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Rotation
+Property | Strength
+Property | Mode
+Choice | Secure | 
+Choice | Black out | 
+Choice | Blur · visual only | Blur
+Choice | Pixelate · visual only | Pixelate
+Property | Area
+Choice | Rectangle | 
+Choice | Ellipse | 
+--- PolygonShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Triangle | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Rotation
+--- PolygonShape
+rotate |  | 
+skew |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Parallelogram | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Rotation
+--- PolygonShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Rhombus | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Rotation
+--- PolygonShape
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+POLYGON |  | 
+Sides |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Polygon | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+Sides |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Rotation
+Property | Sides
+--- PolygonShape
+rotate |  | 
+vertex:0 |  | 
+vertex:1 |  | 
+vertex:2 |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+100×60px · ● Select · F1 Help | 
+100×60px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Fill | None | 
+Add fill |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Freeform polygon | 100 × 60 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Fill |  | 
+Fill colour |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Property | Colour
+Property | Width
+Property | Fill
+Property | Opacity
+Property | Rotation
+--- Tour 0
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Tour · 1 of 5 | Draw, then undo | Next
+Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
+Draw something | 
+Undo it | Ctrl+Z
+--- Tour 1
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Tour · 2 of 5 | Colour and size | Next
+Pick both on the toolbar or in a menu, or press R for red and + or - for the size.
+Change the colour | 
+Change the size | 
+--- Tour 2
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Tour · 3 of 5 | Menus where you point | Next
+Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.
+Open a menu | 
+--- Tour 3
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Tour · 4 of 5 | Find anything | Next
+The command palette finds any command by name, and help lists every key.
+Open the command palette | Ctrl+K
+Open help | F1
+--- Tour 4
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Tour · 5 of 5 | Hide and come back | Finish
+Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette.
+Hide the overlay | Escape
+Tour complete | Tour complete · Replay the tour from the command palette
+--- Color picker
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+#FF4040 |  | 
+Revert |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Copy |  | 
+Paste |  | 
+Pick |  | 
+Done |  | 
+No recent colours |  | 
+--- edit_board
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+Name |  | 
+Transparent |  | 
+The live desktop's board stays clear, without paper. |  | 
+Pinned to the top |  | 
+Save its pages |  | 
+Cancel |  | 
+Done |  | 
+Transparent | This session's board | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+--- open_selection_properties
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Page 1 | Pen | 
+↑↓ Choose · Enter Run · Escape Close |  | 
+Undo |  | Ctrl+Z
+Redo |  | Ctrl+Shift+Z
+ |  | 
+Tool | Pen | 
+Selection | 0 selected | 
+Board | Transparent | 
+Presentation | Off | 
+Zoom | Off | 
+ |  | 
+Pages | 1 of 1 | 
+Insert |  | 
+Screenshot: selection to clipboard |  | 
+ |  | 
+Share | PNG | 
+Sessions |  | 
+ |  | 
+Help |  | F1
+Replay the tour |  | 
+Open configurator |  | F11
+About Wayscriber |  | 
+Search all commands… |  | Ctrl+K
+ |  | 
+Clear drawings |  | E
+ |  | 
+Exit overlay |  | Escape
+--- open_session_panel
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Sessions · Untitled |  | 
+1 page · not saved yet |  | 
+New… |  | 
+Open… |  | 
+Save |  | 
+Save As… |  | 
+Rename… |  | 
+Save sanitized copy… |  | 
+Session info |  | 
+Clear session |  | 
+Default session |  | 
+Session file operations are unavailable |  | 
+--- peek_boards
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+1. Page 1 |  | 
+TRANSPARENT |  | 
+No pages yet |  | 
+WHITEBOARD |  | 
+No pages yet |  | 
+BLACKBOARD |  | 
+Click a page, or ←→ and Enter · Esc Close |  | 
+All boards and pages ↓ |  | 
+--- replay_tour
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Tour · 1 of 5 | Draw, then undo | Next
+Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
+Draw something | 
+Undo it | Ctrl+Z
+--- Saved toast
+● Pen · 6 px · Activity 1 ● · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+Activity 1 ● | Activity
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+Saved sample.png |  | 
+Copy path |  | 
+Open folder |  | 
+--- Shortcut tip
+● Pen · 6 px · Ctrl+K Commands · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+Ctrl+K Commands | Search every command
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+ |  | 
+Tip: Ctrl+Z runs Undo |  | 
+Got it |  | 
+--- HUD Left
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Left click
+--- HUD Right
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+0×0px · ● Select · F1 Help | 
+0×0px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+STYLE |  | 
+Colour | #FF4040 | 
+#FF4040 |  | 
+#43D951 |  | 
+#409CFF |  | 
+#FFD60A |  | 
+#FF9500 |  | 
+#FF40FF |  | 
+Width |  | 
+Opacity |  | 
+TRANSFORM |  | 
+Rotation |  | 
+Rotate counterclockwise 90° |  | 
+Rotate clockwise 90° |  | 
+Reset rotation |  | 
+ARRANGE |  | 
+Send selection to back |  | 
+Send selection backward |  | 
+Bring selection forward |  | 
+Bring selection to front |  | 
+OBJECT |  | 
+Duplicate |  | 
+Lock |  | 
+Delete |  | 
+PRESETS |  | 
+Next preset |  | 
+Apply |  | 
+Save… |  | 
+Palette |  | 
+Choose a style preset first |  | 
+Pen stroke | 0 × 0 | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Left click
+Esc
+Right click
+--- HUD Middle
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+0×0px · ● Select · F1 Help | 
+0×0px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Left click
+Esc
+Right click
+Esc
+Middle click
+Pen | F
+Highlighter | H
+Shapes | 
+Arrow | 
+Select | V
+Notes | 
+Text | T
+Eraser | Shift+E
+--- HUD Back
+rotate |  | 
+nw |  | 
+ne |  | 
+se |  | 
+sw |  | 
+n |  | 
+e |  | 
+s |  | 
+w |  | 
+0×0px · ● Select · F1 Help | 
+0×0px | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Right click
+Esc
+Middle click
+Esc
+Back button
+--- HUD Forward
+● Select · F1 Help | 
+● | 
+Select | Tool: click to choose another
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Middle click
+Esc
+Back button
+Esc
+Forward button
+--- HUD Extra1
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Back button
+Esc
+Forward button
+Esc
+Extra 1 button
+--- HUD Extra2
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Forward button
+Esc
+Extra 1 button
+Esc
+Extra 2 button
+--- HUD Extra3
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Extra 1 button
+Esc
+Extra 2 button
+Esc
+Extra 3 button
+--- HUD Extra4
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Extra 2 button
+Esc
+Extra 3 button
+Esc
+Extra 4 button
+--- HUD StylusPrimary
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Extra 3 button
+Esc
+Extra 4 button
+Esc
+Stylus Primary button
+Pen | F
+Highlighter | H
+Shapes | 
+Arrow | 
+Select | V
+Notes | 
+Text | T
+Eraser | Shift+E
+--- HUD StylusSecondary
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Esc
+Extra 4 button
+Esc
+Stylus Primary button
+Esc
+Stylus Secondary button
+--- HUD wheel
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Stylus Primary button
+Esc
+Stylus Secondary button
+Esc
+Scroll ↑
+Scroll ↓
+--- Pen feel
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+Smoothing | Medium | Steadies a shaky hand
+--- Capture review
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+400 × 300 px of 400 × 300 · Canvas |  | 
+Reset |  | 
+Copy |  | 
+Save |  | 
+Close |  | 
+Enter/Ctrl+C: Copy · Ctrl+S: Save · R: Reset · Escape: Close |  | 
+undo | Nothing to undo
+redo | Nothing to redo
+copy_shapes | Select objects to copy
+delete_selected | Select an object first
+new_scene | 
+delete_scene |  | Page deleted: Page 1 | Undo
+increase_thickness | 
+toggle_whiteboard | 
+toggle_blackboard | 
+toggle_passthrough | Passthrough needs a layer-shell compositor
+redaction_blur | 
+save_canvas_png | 

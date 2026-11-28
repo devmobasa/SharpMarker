@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "failures": [],
+  "metrics": {
+    "anonymous_rss_kib": {
+      "slope_kib_per_cycle": 0.31978434130332867,
+      "last_20_minus_first_20_kib": 41.19999999999709,
+      "first_20_mean_kib": 107487.8,
+      "last_20_mean_kib": 107529
+    },
+    "managed_heap_kib": {
+      "slope_kib_per_cycle": 0.05561077048171589,
+      "last_20_minus_first_20_kib": -100.09804687499991,
+      "first_20_mean_kib": 2493.45078125,
+      "last_20_mean_kib": 2393.352734375
+    }
+  }
+}

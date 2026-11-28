@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Version>$(SharpMarkerProductVersion)</Version>
+    <!-- The overlay formats and sorts nothing in the user's culture, so it does not load ICU, which saves memory. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Project defaults override environment properties; an explicit global -p switch still wins. -->
+    <SharpMarkerDiagnostics>false</SharpMarkerDiagnostics>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SharpMarkerDiagnostics)' == 'true'">
+    <DefineConstants>$(DefineConstants);WAYSCRIBER_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
+    <ProjectReference Include="../SharpMarker.Config/SharpMarker.Config.csproj" />
+    <ProjectReference Include="../SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <ProjectReference Include="../SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
+    <ProjectReference Include="../SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../SharpMarker.Platform.Wayland/SharpMarker.Platform.Wayland.csproj" />
+
+  </ItemGroup>
+  <Import Project="../../licenses/Notices.props" />
+</Project>

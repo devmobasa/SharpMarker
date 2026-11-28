@@ -1,0 +1,192 @@
+name: Validate
+
+# Hosted runs cost the account's limited Actions minutes, so tools/check-ci.sh stays the gate and this workflow runs only on request:
+# - a push whose newest commit message contains [ci];
+# - adding the label "ci" to a pull request (remove and add it again for another run);
+# - Run workflow in the Actions tab (workflow_dispatch).
+# Every other push and pull request event still creates a run record, but its jobs are skipped and use no minutes.
+# Before relying on it, check: the Chinese interface fonts (fonts-noto-cjk) if Measurement tests are ever run here, the time limits
+# against today's test count. Directory.Build.targets filters portable Linux builds to linux-x64 and linux-arm64 native assets before
+# copying them; restore still resolves the cross-platform packages, and explicit RID publishes keep the SDK's normal asset selection.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    # Only on request: see the header.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'ci')
+    name: Release build, tests and formatting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Free runner disk space
+        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
+      - name: Restore
+        run: dotnet restore SharpMarker.slnx
+      - name: Release build
+        id: build
+        run: dotnet build SharpMarker.slnx -c Release --no-restore -warnaserror
+      - name: Headless tests
+        run: dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category!=Performance&Category!=Measurement'
+      - name: Isolated live-frame budget
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        # Shared runners vary in speed; log the measurements here and enforce the unchanged budgets in tools/check-ci.sh.
+        continue-on-error: true
+        run: dotnet test tests/SharpMarker.Rendering.Tests -c Release --no-build --no-restore --filter 'Category=Performance'
+      - name: Readability build negative controls
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate readability
+      - name: Interface text inventory
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll i18n inventory --root .
+          --allow-list tools/SharpMarker.Tooling/I18n/non-ui.allowlist.tsv
+          --baseline tools/SharpMarker.Tooling/I18n/inventory.baseline.tsv --check --output /dev/null
+      - name: Formatting
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          Configuration: Release
+        run: dotnet format SharpMarker.slnx --no-restore --verify-no-changes
+      - name: Whitespace
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        # The whole tree: a merge commit shows only the files that differ from both parents.
+        run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
+
+  windows:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'ci')
+    name: Windows preview and Configurator
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: Windows checkout
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        id: dotnet
+        with:
+          global-json-file: Windows checkout/global.json
+      - name: Windows profile and export storage
+        working-directory: Windows checkout
+        run: dotnet test tests/SharpMarker.Config.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileStorageTests|FullyQualifiedName~FilePublicationTests|FullyQualifiedName~BoundedReadTests|FullyQualifiedName~FileLockBudgetTests|FullyQualifiedName~WindowsPrivateStorageTests|FullyQualifiedName~WindowsPathAdmissionTests|FullyQualifiedName~UserFileOperationsTests'
+      - name: Windows proof tests
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: dotnet test spikes/WindowsProof.Tests -c Release
+      - name: Profile reload, recovery lease, companion launch and vector export files
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: dotnet test spikes/DesktopPreview.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~WindowsRecoveryLeaseTests|FullyQualifiedName~VectorExportFilesTests'
+      - name: Session start, recovery store and held session report
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: dotnet test spikes/DesktopPreview.Tests -c Release --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsRecoveryDiscardTests|FullyQualifiedName~WindowsRecoveryStoreTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~HeldSessionReportTests'
+      - name: Services run log
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: dotnet test tests/SharpMarker.Services.Tests -c Release --filter 'FullyQualifiedName~WindowsRunLogTests'
+      - name: Configurator headless tests
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests'
+      - name: Publish the Windows preview bundle
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: dotnet run --file tools/PublishWindowsPreview.cs -- (Join-Path $env:RUNNER_TEMP 'Wayscriber Windows Preview')
+
+  native:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'ci')
+    name: Native AOT publish and CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Free runner disk space
+        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Native build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev libfontconfig1 libfreetype6 fonts-noto-core fonts-noto-color-emoji
+      - name: Native AOT publish
+        env:
+          SharpMarkerDiagnostics: true # Environment must not enable stdin, cadence or seed diagnostics.
+        # Both publishes pass what install-local.sh and NativePublish pass, so the native compiler sees the release inputs.
+        run: >-
+          dotnet publish src/SharpMarker.App/SharpMarker.App.csproj
+          -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror
+          -o "${{ runner.temp }}/sharp-marker-native"
+      - name: Configurator Native AOT publish
+        run: |
+          dotnet publish src/SharpMarker.Configurator/SharpMarker.Configurator.csproj -c Release -r linux-x64 --self-contained true -p:PublishAot=true -p:DebugSymbols=false -p:DebugType=None -warnaserror -o "${{ runner.temp }}/sharp-marker-configurator"
+          "${{ runner.temp }}/sharp-marker-configurator/SharpMarker.Configurator" --version
+      - name: Release instruction set
+        # The native compiler's own arguments: nothing, from any property, condition or target, raised the default x86-64-v2 baseline.
+        run: |
+          for rsp in src/SharpMarker.App/obj/Release/net11.0/linux-x64/native/SharpMarker.App.ilc.rsp src/SharpMarker.Configurator/obj/Release/net11.0/linux-x64/native/SharpMarker.Configurator.ilc.rsp; do
+            if [ ! -f "$rsp" ] || grep -q -i -- '--instruction-set' "$rsp"; then
+              echo "$rsp is missing or raises the release instruction set" >&2
+              exit 1
+            fi
+          done
+      - name: Build tooling
+        run: dotnet build tools/SharpMarker.Tool -c Release --disable-build-servers -warnaserror
+      - name: Ordinary diagnostics channel exclusion
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
+      - name: Diagnostics binary positive control
+        run: |
+          dotnet publish src/SharpMarker.App/SharpMarker.App.csproj -c Release -r linux-x64 -p:PublishAot=true -p:SharpMarkerDiagnostics=true -warnaserror -o "${{ runner.temp }}/sharp-marker-diagnostics"
+          dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate diagnostics --ordinary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App" --diagnostics "${{ runner.temp }}/sharp-marker-diagnostics/SharpMarker.App"
+      - name: CLI smoke tests
+        run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
+      # Real installer transactions run only in temporary prefixes in the headless test lane.
+      - name: Native AOT design spikes
+        run: >-
+          dotnet publish spikes/Phase0/Phase0.csproj -c Release -r linux-x64
+          -p:PublishAot=true -warnaserror -o "${{ runner.temp }}/sharp-marker-spikes"
+      - name: Native persistence and rendering contracts
+        run: >-
+          "${{ runner.temp }}/sharp-marker-spikes/Phase0" --contracts
+          tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
+      - name: Native frame budgets
+        # Shared runners vary in speed; log the measurements here and enforce the budgets in tools/check-ci.sh --native.
+        continue-on-error: true
+        run: >-
+          "${{ runner.temp }}/sharp-marker-spikes/Phase0" --frame-budgets
+          tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf

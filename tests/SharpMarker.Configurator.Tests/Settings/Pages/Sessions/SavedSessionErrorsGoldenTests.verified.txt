@@ -1,0 +1,10 @@
+NotInCatalogue	The session is no longer in the recent list.	会话已不在最近列表中。
+InUse	Wayscriber has this session or its destination open; close it there first.	Wayscriber 正在使用此会话或其目标；请先在那里关闭。
+InvalidName	Use a name of 1–64 characters without control characters.	使用 1–64 个字符且不含控制字符的名称。
+InvalidTarget	Choose another destination, in a folder that exists.	请选择其他目标，并确保其文件夹已存在。
+DestinationExists	A session already exists at that destination.	该目标已存在会话。
+Missing	The session file is missing.	会话文件缺失。
+Unreadable	The saved session or one of its images is damaged or missing; it was left as it is.	已存会话或其图像已损坏或缺失；已保持原样。
+TooLarge	The session file would be larger than Max file size in the session settings.	会话文件将超出会话设置中的“最大文件大小”。
+Failed	The session files could not be changed.	无法更改会话文件。
+CatalogueFailed	The recent list could not be read or written.	无法读写最近列表。

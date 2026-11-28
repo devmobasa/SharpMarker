@@ -1,0 +1,30 @@
+using SharpMarker.Tooling;
+
+namespace SharpMarker.Tooling.Tests;
+
+public sealed class InventoryTests
+{
+    [Fact]
+    public async Task DisabledDaemonRefusesBeforeAcquiringItsLock( )
+    {
+        using var profile = new Workspace( );
+        var config = profile.Write( "settings.json", "{\"schemaVersion\":1,\"daemon\":{\"enabled\":false}}" );
+        var environment = new Dictionary<string, string>
+        {
+            ["PATH"] = "/usr/bin:/bin",
+            ["HOME"] = profile.Root,
+            ["XDG_CONFIG_HOME"] = profile.Root + "/config",
+            ["XDG_STATE_HOME"] = profile.Root + "/state",
+            ["XDG_DATA_HOME"] = profile.Root + "/data",
+            ["XDG_RUNTIME_DIR"] = profile.Root + "/runtime"
+        };
+
+        var result = await ToolProcess.Run( ToolProcess.Dotnet,
+            [Path.Combine( Workspace.Repository, "src/SharpMarker.App/bin/Release/net11.0/SharpMarker.App.dll" ), "--daemon", "--config", config],
+            environment: environment, timeout: TimeSpan.FromSeconds( 5 ), cancellation: TestContext.Current.CancellationToken );
+
+        Assert.Equal( 1, result.ExitCode );
+        Assert.Contains( "Daemon mode is disabled in config", result.Output + result.Error );
+        Assert.Empty( Directory.EnumerateFiles( profile.Root, "daemon.lock", SearchOption.AllDirectories ) );
+    }
+}

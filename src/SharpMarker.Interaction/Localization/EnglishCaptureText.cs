@@ -1,0 +1,99 @@
+namespace SharpMarker.Interaction.Localization;
+
+public sealed partial class EnglishCaptureText : CaptureText
+{
+    public override System.Collections.Immutable.ImmutableArray<string> ExportButtons { get; }
+
+    public override System.Collections.Immutable.ImmutableArray<string> RegionButtons { get; }
+
+    public EnglishCaptureText( Func<string, string>? transform = null )
+    {
+        transform ??= static value => value;
+        TextLegend = transform( "Drag over text to copy it · click a window · Ctrl+A whole screen · Esc cancels" );
+        ImageLegend = transform( "Drag a region or click a window to add it as an image · Esc cancels" );
+        RegionLegend = transform( "Drag a region or click a window · Ctrl+A whole screen · Esc cancels" );
+        RegionWindowsLegend = transform( "Drag a region or click a window · Ctrl+A whole screen · Space windows · Esc cancels" );
+        TextWindowsLegend = transform( "Drag over text or click a window · Ctrl+A whole screen · Space windows · Esc cancels" );
+        ImageWindowsLegend = transform( "Drag a region or click a window to add it as an image · Space windows · Esc cancels" );
+        WindowLegend = transform( "Click a window · Super+arrows choose · Enter picks · Space region · Esc cancels" );
+        DrawingsUnavailable = transform( "Drawings are unavailable; raw capture is still available" );
+        ImageNotAdded = transform( "Image was not added; retry Board or choose another destination" );
+        RegionHint = transform( "Ctrl+C Copy · Ctrl+S Save · Enter Both · B Board · X Cut · D Drawings · Ctrl+arrows trim · Esc Cancel" );
+        _cutPreviewFailed = transform( "Cut preview failed; Undo or Reset to recover. {0}" );
+        _pxOf = transform( "{0} × {1} px of {2} × {3} · {4}" );
+        CloseTheRegionPickerFirst = transform( "Close the region picker first" );
+        FreezingTheScreen = transform( "Freezing the screen…" );
+        EnterCtrlCCopyCtrlSSaveRReset = transform( "Enter/Ctrl+C: Copy · Ctrl+S: Save · R: Reset · Escape: Close" );
+        CloseReviewFirst = transform( "Close review first" );
+        CutPreviewTimedOut = transform( "Cut preview timed out; Undo or Reset to recover" );
+        TimedOutRetryCopyOrSave = transform( "Timed out; retry Copy or Save" );
+        CancellationRequestedAwaitingDeliveryOutcome = transform( "Cancellation requested; awaiting delivery outcome…" );
+        DeliveringEscapeRequestsCancellation = transform( "Delivering… Escape requests cancellation" );
+        UpdatingCutPreview = transform( "Updating cut preview…" );
+        CutModeHint = transform( "Drag to cut rows or columns · Ctrl+Z Undo · Ctrl+Y Redo · Esc leaves Cut" );
+        XCutCtrlZUndoCtrlYRedoR = transform( "X Cut · Ctrl+Z Undo · Ctrl+Y Redo · R Reset · Esc Cancel" );
+        ThatCutWouldRemoveTheEntireRemainingImage = transform( "That cut would remove the entire remaining image." );
+        Reset = transform( "Reset" );
+        Copy = transform( "Copy" );
+        Save = transform( "Save" );
+        Close = transform( "Close" );
+        Both = transform( "Both" );
+        Board = transform( "Board" );
+        Cancel = transform( "Cancel" );
+        Cut = transform( "Cut" );
+        Undo = transform( "Undo" );
+        Redo = transform( "Redo" );
+        IncludeDrawings = transform( "Include drawings" );
+        AddingImageEscapeRequestsCancellation = transform( "Adding image… Escape requests cancellation" );
+        ExportButtons = [Reset, Copy, Save, Close];
+        RegionButtons = [Copy, Save, Both, Board, Cancel, Cut, Undo, Redo, Reset, IncludeDrawings];
+    }
+
+    public override string CloseTheRegionPickerFirst { get; }
+
+    public override string FreezingTheScreen { get; }
+
+    public override string EnterCtrlCCopyCtrlSSaveRReset { get; }
+
+    public override string CloseReviewFirst { get; }
+
+    public override string CutPreviewTimedOut { get; }
+
+    public override string TimedOutRetryCopyOrSave { get; }
+
+    public override string CancellationRequestedAwaitingDeliveryOutcome { get; }
+
+    public override string DeliveringEscapeRequestsCancellation { get; }
+
+    public override string UpdatingCutPreview { get; }
+
+    public override string CutModeHint { get; }
+
+    public override string XCutCtrlZUndoCtrlYRedoR { get; }
+
+    public override string ThatCutWouldRemoveTheEntireRemainingImage { get; }
+
+    public override string Reset { get; }
+
+    public override string Copy { get; }
+
+    public override string Save { get; }
+
+    public override string Close { get; }
+
+    public override string Both { get; }
+
+    public override string Board { get; }
+
+    public override string Cancel { get; }
+
+    public override string Cut { get; }
+
+    public override string Undo { get; }
+
+    public override string Redo { get; }
+
+    public override string IncludeDrawings { get; }
+
+    public override string AddingImageEscapeRequestsCancellation { get; }
+}

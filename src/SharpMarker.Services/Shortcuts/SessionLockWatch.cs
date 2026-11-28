@@ -1,0 +1,143 @@
+using Microsoft.Extensions.Logging;
+using Tmds.DBus.Protocol;
+
+namespace SharpMarker.Services.Shortcuts;
+
+/// <summary>
+/// Watches logind for this session's lock: its <c>Lock</c> signal and its <c>LockedHint</c> turning true. Either retires held drawing, so
+/// a session lock never leaves a hold to come back after unlocking. <c>Lock</c> is a request and <c>LockedHint</c> is kept by the locker,
+/// so neither sees every lock the compositor makes itself; the hold binding's locked flag and the one-second deadline cover those.
+/// </summary>
+public sealed class SessionLockWatch : IDisposable
+{
+    private const string Login = "org.freedesktop.login1";
+
+    private readonly CancellationTokenSource _stop = new( );
+
+    private readonly Task _work;
+
+    private DBusConnection? _connection;
+
+    /// <param name="locked">Called on a bus thread whenever the session locks.</param>
+    /// <param name="address">The system bus; null for the environment's.</param>
+    /// <param name="session">The logind session id; null for <c>XDG_SESSION_ID</c>.</param>
+    public SessionLockWatch( Action locked, ILogger logger, string? address = null, string? session = null )
+    {
+        _work = Task.Run( async ( ) =>
+        {
+            try
+            {
+                await Watch( locked, address, session ?? Environment.GetEnvironmentVariable( LocalNames.XDGSESSIONID ) )
+                    .ConfigureAwait( false );
+            }
+            catch ( Exception error ) when ( error is DBusExceptionBase or IOException or TimeoutException or OperationCanceledException )
+            {
+                logger.LogInformation( "Session lock watch unavailable: {Reason}. Held drawing still ends at a locked release or its deadline.",
+                    error.Message );
+            }
+        } );
+    }
+
+    private async Task Watch( Action locked, string? address, string? session )
+    {
+        if ( string.IsNullOrEmpty( session ) )
+        {
+            throw new IOException( "this process has no logind session id" );
+        }
+
+        var connection = new DBusConnection( address ?? DBusAddress.System ?? throw new IOException( "No system bus." ) );
+        _connection = connection;
+        await connection
+            .ConnectAsync( )
+            .AsTask( )
+            .WaitAsync( TimeSpan.FromSeconds( 10 ), _stop.Token )
+            .ConfigureAwait( false );
+
+        var path = await connection
+            .CallMethodAsync( GetSession( connection, session ), static ( message, _ ) => message
+                .GetBodyReader( )
+                .ReadObjectPathAsString( ) )
+            .WaitAsync( TimeSpan.FromSeconds( 10 ), _stop.Token )
+            .ConfigureAwait( false );
+
+        await connection
+            .WatchSignalAsync<bool>( Login, path, Login + LocalNames.Session, "Lock", static ( _, _ ) => true, notification =>
+            {
+                if ( notification.HasValue )
+                {
+                    locked( );
+                }
+            }, ObserverFlags.None, emitOnCapturedContext: false )
+            .ConfigureAwait( false );
+
+        await connection
+            .WatchSignalAsync<bool>( Login, path, ProtocolNames.OrgFreedesktopDBusProperties, "PropertiesChanged",
+                static ( message, _ ) => LockedHint( message ), notification =>
+                {
+                    if ( notification is { HasValue: true, Value: true } )
+                    {
+                        locked( );
+                    }
+                }, ObserverFlags.None, emitOnCapturedContext: false )
+            .ConfigureAwait( false );
+    }
+
+    private static MessageBuffer GetSession( DBusConnection connection, string session )
+    {
+        using var writer = connection.GetMessageWriter( );
+        writer.WriteMethodCallHeader( Login, LocalNames.OrgFreedesktopLogin1, Login + LocalNames.Manager, "GetSession", ProtocolNames.S );
+        writer.WriteString( session );
+
+        return writer.CreateMessage( );
+    }
+
+    /// <summary>Whether a session's properties change reports <c>LockedHint</c> true.</summary>
+    internal static bool LockedHint( Message message )
+    {
+        var reader = message.GetBodyReader( );
+        if ( reader.ReadString( ) != Login + LocalNames.Session )
+        {
+            return false;
+        }
+
+        var changed = reader.ReadDictionaryOfStringToVariantValue( );
+
+        return changed.TryGetValue( LocalNames.LockedHint, out var hint ) && hint.Type == VariantValueType.Bool && hint.GetBool( );
+    }
+
+    private int _disposed;
+
+    public void Dispose( )
+    {
+        if ( Interlocked.Exchange( ref _disposed, 1 ) == 1 )
+        {
+            return;
+        }
+
+        _stop.Cancel( );
+        _connection?.Dispose( );
+        try
+        {
+            _work.Wait( TimeSpan.FromSeconds( 3 ) );
+        }
+        catch ( AggregateException )
+        {
+            // The watch logs its own failure.
+        }
+
+        _stop.Dispose( );
+    }
+}
+
+file static class LocalNames
+{
+    internal const string LockedHint = "LockedHint";
+
+    internal const string Manager = ".Manager";
+
+    internal const string OrgFreedesktopLogin1 = "/org/freedesktop/login1";
+
+    internal const string Session = ".Session";
+
+    internal const string XDGSESSIONID = "XDG_SESSION_ID";
+}

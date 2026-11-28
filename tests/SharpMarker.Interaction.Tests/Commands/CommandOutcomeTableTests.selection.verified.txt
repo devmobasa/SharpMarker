@@ -1,0 +1,363 @@
+# selection: tool=Select chrome=None selection=3 preview=- surfaces=canvas,status-bar,zoom-pill,board-badge,presenter-timer,playback-guard,passthrough-chip,tour,input-hud,toolbar
+# pen=#FF4040/6/1/-; highlighter=#FFE646/16/0.35/-; text=Sans 20; polygon=Regular 5; arrow=Standard End; redaction=Secure Rectangle 12; stamp=Check; smoothing=3; fill=-; toolbar=Regular Full at 0.5,0; status=True; badge=True; zoom-pill=True; halo=Off; profile=normal; palette=0; preset=-; eraser=Object Round; view=1; spotlight=1; pointer=None; note=#FFF08C; timer=-
+command	handled	effects	notice	tool	chrome	surfaces	session	selection	preview	state
+open_session_panel	handled	-	-	Select	None	+sessions	-	-	-	-
+toggle_toolbar	handled	SaveToolbar	-	Select	None	+chrome-hidden	-	-	-	toolbar=Regular Full hidden at 0.5,0
+cycle_toolbar_display	handled	SaveToolbar	-	Select	None	-	-	-	-	toolbar=Regular Micro at 0.5,0
+focus_toolbar	handled	SaveToolbar	-	Select	None	-	-	-	-	-
+toolbar_layout_simple	handled	SaveToolbar	-	Select	None	-	-	-	-	toolbar=Simple Full at 0.5,0
+toolbar_layout_regular	handled	SaveToolbar	-	Select	None	-	-	-	-	-
+toolbar_layout_advanced	handled	SaveToolbar	-	Select	None	-	-	-	-	toolbar=Advanced Full at 0.5,0
+reset_toolbar_position	handled	SaveToolbar	-	Select	None	-	-	-	-	-
+save_session	handled	SaveSession	-	Select	None	-	-	-	-	-
+set_drawing_color	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_drawing_thickness	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_drawing_fill	handled	-	-	Select	None	-	tools	-	-	-
+set_drawing_opacity	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_drawing_font_size	handled	-	Choose a value first	Select	None	-	-	-	-	-
+review_canvas_png	handled	StartReviewPreparation	-	Select	None	+review	-	-	-	-
+review_annotated_screen_png	handled	StartReviewPreparation	-	Select	None	+review	-	-	-	-
+find_text	handled	-	-	Select	None	+find-text	-	-	-	-
+open_command_palette	handled	-	-	Select	None	+palette	-	-	-	-
+enter_pen_mode	handled	-	-	Pen	None	-	tools	0	-	-
+toggle_shape_pen	handled	-	-	ShapePen	None	-	tools	0	-	-
+enter_line_mode	handled	-	-	Line	None	-	tools	0	-	-
+enter_rectangle_mode	handled	-	-	Rectangle	None	-	tools	0	-	-
+enter_ellipse_mode	handled	-	-	Ellipse	None	-	tools	0	-	-
+enter_arrow_mode	handled	-	-	Arrow	None	-	tools	0	-	-
+toggle_radial_menu	handled	-	-	Select	None	+radial-menu	-	-	-	-
+hold_eraser	handled	-	-	Eraser	None	-	tools	0	-	-
+previous_scene	handled	-	Already at the first page	Select	None	-	-	-	-	-
+next_scene	handled	-	Already at the last page	Select	None	-	-	-	-	-
+back_to_last_page	handled	-	No page to go back to	Select	None	-	-	-	-	-
+new_scene	handled	ClearFrozenAsset	-	Select	None	-	page,history	0	-	-
+duplicate_scene	handled	ClearFrozenAsset	-	Select	None	-	page,history	0	-	-
+rename_scene	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Select	None	+rename	-	-	-	-
+move_scene_earlier	handled	-	Already at the first page	Select	None	-	-	-	-	-
+move_scene_later	handled	-	Already at the last page	Select	None	-	-	-	-	-
+delete_scene	handled	ClearFrozenAsset	-	Select	None	+page-deleted	page,history	0	-	-
+restore_deleted_scene	handled	-	No deleted page	Select	None	-	-	-	-	-
+toggle_scene_list	handled	-	-	Select	None	+boards	-	-	-	-
+peek_boards	handled	-	-	Select	None	+peek	-	-	-	-
+exit	handled	Exit	-	Select	None	-	-	-	-	-
+toggle_help	handled	-	-	Select	None	+help	-	-	-	-
+toggle_quick_help	handled	-	-	Select	None	+help	-	-	-	-
+toggle_floating_badge	handled	SaveOverlayPreferences	Floating board/page badge off	Select	None	-	-	-	-	badge=False
+toggle_zoom_chip	handled	SaveOverlayPreferences	Zoom pill off	Select	None	-	-	-	-	zoom-pill=False
+toggle_presenter_timer	handled	-	-	Select	None	-	-	-	-	timer=15:00 Counting
+pause_presenter_timer	handled	-	-	Select	None	-	-	-	-	timer=15:00 Counting
+reset_presenter_timer	handled	-	-	Select	None	-	-	-	-	-
+toggle_status_bar	handled	SaveOverlayPreferences	-	Select	None	-	-	-	-	status=False
+toggle_laser_pointer	handled	-	-	Pen	None	-	tools	0	-	pointer=Laser
+toggle_spotlight	handled	-	-	Pen	None	-	tools	0	-	pointer=Spotlight
+toggle_highlight_pointer	handled	-	-	Select	None	-	-	-	-	pointer=Highlight
+increase_spotlight_magnification	handled	-	Spotlight 1.25×	Select	None	-	-	-	-	spotlight=1.25
+decrease_spotlight_magnification	handled	-	Spotlight 1×	Select	None	-	-	-	-	-
+toggle_click_highlights	handled	SaveOverlayPreferences	-	Select	None	-	-	-	-	-
+toggle_presenter_mode	handled	-	-	Select	Presenter	+chrome-mode	-	-	-	-
+toggle_focus_mode	handled	-	-	Select	Focus	+chrome-mode	-	-	-	-
+toggle_passthrough	handled	-	Passthrough needs a layer-shell compositor	Select	None	-	-	-	-	-
+passthrough_draw_toggle	handled	-	Passthrough needs a layer-shell compositor	Select	None	-	-	-	-	-
+passthrough_draw_stroke	handled	-	Passthrough needs a layer-shell compositor	Select	None	-	-	-	-	-
+toggle_input_hud	handled	SaveOverlayPreferences	Input HUD on	Select	None	-	-	-	-	-
+cycle_input_hud_position	handled	SaveOverlayPreferences	Input HUD position: Bottom left	Select	None	-	-	-	-	-
+color_profile_normal	handled	-	Normal colours	Select	None	-	-	-	-	-
+color_profile_print	handled	-	Print colours: the drawing as on white paper, and so exported	Select	None	-	-	-	-	profile=print
+color_profile_high_contrast	handled	-	High-contrast colours: ink stands out from its board, and so exported	Select	None	-	-	-	-	profile=high-contrast
+toggle_smart_guides	handled	SaveConfiguration	Smart guides off	Select	None	-	-	-	-	-
+toggle_stroke_halo	handled	-	Halo around ink: where the ink is hard to see	Select	None	-	-	-	-	halo=Auto
+toggle_measure	handled	SetCursor+ListWindows	-	Select	None	+measure	-	-	-	-
+open_configurator	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_about	handled	LaunchAbout	-	Select	None	+about	-	-	-	-
+check_updates	handled	CheckForUpdates	-	Select	None	-	-	-	-	-
+replay_tour	handled	-	-	Select	None	-	-	-	-	-
+toggle_whiteboard	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
+toggle_blackboard	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
+return_to_transparent	handled	-	-	Select	None	-	-	-	-	-
+new_board	handled	ClearFrozenAsset	-	Select	None	-	page,history,tools	0	-	pen=#000000/6/1/-
+edit_board	handled	-	-	Select	None	+board-editor	-	-	-	-
+rename_board	handled	EnableTextInput	Name the board; Enter saves, Escape cancels.	Select	None	+rename-board	-	-	-	-
+pin_board	handled	-	Pinned Transparent	Select	None	-	document	-	-	-
+move_board_earlier	handled	-	Already the first board	Select	None	-	-	-	-	-
+move_board_later	handled	-	-	Select	None	-	document	-	-	-
+previous_board	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
+next_board	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
+use_board_look	handled	-	This page shows its board already	Select	None	-	-	-	-	-
+duplicate_board	handled	-	The live desktop's board cannot be duplicated	Select	None	-	-	-	-	-
+delete_board	handled	-	The live desktop's board stays	Select	None	-	-	-	-	-
+restore_deleted_board	handled	-	No deleted board	Select	None	-	-	-	-	-
+switch_board_1	handled	-	-	Select	None	-	-	-	-	-
+switch_board_2	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
+switch_board_3	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
+switch_board_4	handled	-	No board 4	Select	None	-	-	-	-	-
+switch_board_5	handled	-	No board 5	Select	None	-	-	-	-	-
+switch_board_6	handled	-	No board 6	Select	None	-	-	-	-	-
+switch_board_7	handled	-	No board 7	Select	None	-	-	-	-	-
+switch_board_8	handled	-	No board 8	Select	None	-	-	-	-	-
+switch_board_9	handled	-	No board 9	Select	None	-	-	-	-	-
+switch_board	handled	-	-	Select	None	-	-	-	-	-
+move_page_to_board	handled	-	Select an object first	Select	None	-	-	-	-	-
+copy_page_to_board	handled	-	Select an object first	Select	None	-	-	-	-	-
+clear_canvas	handled	-	(cleared)	Select	None	+drawings-cleared	document,history	0	-	-
+undo	handled	-	-	Select	None	-	document,history	2	-	-
+redo	handled	-	Nothing to redo	Select	None	-	-	-	-	-
+undo_all	handled	-	-	Select	None	-	document,history	0	-	-
+redo_all	handled	-	Nothing to redo	Select	None	-	-	-	-	-
+undo_all_delayed	handled	-	Undoing 0 of 3 · any key stops	Select	None	-	-	-	-	-
+redo_all_delayed	handled	-	Nothing to redo	Select	None	-	-	-	-	-
+custom_undo	handled	-	Undoing 0 of 3 · any key stops	Select	None	-	-	-	-	-
+custom_redo	handled	-	Nothing to redo	Select	None	-	-	-	-	-
+replay_drawing	handled	-	-	Select	None	+replay-bar	-	0	-	-
+record_screen	handled	-	-	Select	None	+recording-start	-	-	-	-
+recover_recording	handled	-	No unfinished recording	Select	None	-	-	-	-	-
+discard_recording	handled	-	No unfinished recording	Select	None	-	-	-	-	-
+show_waiting_messages	handled	-	-	Select	None	-	-	-	-	-
+mark_replay_start	handled	-	Replay start marked	Select	None	-	history	-	-	-
+mark_replay_end	handled	-	Replay end marked	Select	None	-	history	-	-	-
+clear_replay_marks	handled	-	No replay marks to clear	Select	None	-	-	-	-	-
+enter_select_mode	handled	-	-	Select	None	-	same	-	-	-
+select_all_objects	handled	-	-	Select	None	-	-	-	-	-
+select_next_object	handled	-	-	Select	None	-	-	1	-	-
+select_previous_object	handled	-	-	Select	None	-	-	1	-	-
+delete_selected	handled	-	-	Select	None	-	document,history	0	-	-
+duplicate_selected	handled	-	-	Select	None	-	document,history	-	-	-
+open_selection_properties	handled	-	-	Select	None	+properties	-	-	-	-
+nudge_selection_up	handled	-	-	Select	None	-	document,history	-	-	-
+nudge_selection_down	handled	-	-	Select	None	-	document,history	-	-	-
+nudge_selection_left	handled	-	-	Select	None	-	document,history	-	-	-
+nudge_selection_right	handled	-	-	Select	None	-	document,history	-	-	-
+nudge_selection_up_large	handled	-	-	Select	None	-	document,history	-	-	-
+nudge_selection_down_large	handled	-	-	Select	None	-	document,history	-	-	-
+bring_selection_forward	handled	-	-	Select	None	-	-	-	-	-
+send_selection_backward	handled	-	-	Select	None	-	-	-	-	-
+bring_selection_to_front	handled	-	-	Select	None	-	-	-	-	-
+send_selection_to_back	handled	-	-	Select	None	-	-	-	-	-
+align_left	handled	-	-	Select	None	-	document,history	-	-	-
+align_center	handled	-	-	Select	None	-	document,history	-	-	-
+align_right	handled	-	-	Select	None	-	document,history	-	-	-
+align_top	handled	-	-	Select	None	-	-	-	-	-
+align_middle	handled	-	-	Select	None	-	-	-	-	-
+align_bottom	handled	-	-	Select	None	-	-	-	-	-
+distribute_horizontally	handled	-	-	Select	None	-	-	-	-	-
+distribute_vertically	handled	-	-	Select	None	-	-	-	-	-
+move_selection_to_start	handled	-	-	Select	None	-	document,history	-	-	-
+move_selection_to_end	handled	-	-	Select	None	-	document,history	-	-	-
+move_selection_to_top	handled	-	-	Select	None	-	document,history	-	-	-
+move_selection_to_bottom	handled	-	-	Select	None	-	document,history	-	-	-
+group_selection	handled	-	-	Select	None	-	document,history	-	-	-
+ungroup_selection	handled	-	Select a group first	Select	None	-	-	-	-	-
+lock_selection	handled	-	-	Select	None	-	document,history	-	-	-
+unlock_selection	handled	-	The selected objects cannot be changed in their current state.	Select	None	-	-	-	-	-
+increase_thickness	handled	-	-	Select	None	-	tools	-	-	pen=#FF4040/8.45/1/-; highlighter=#FFE646/21.13/0.35/-
+decrease_thickness	handled	-	-	Select	None	-	tools	-	-	pen=#FF4040/3.55/1/-
+increase_marker_opacity	handled	-	Highlighter opacity 40%	Select	None	-	tools	-	-	highlighter=#FFE646/16/0.4/-
+decrease_marker_opacity	handled	-	Highlighter opacity 30%	Select	None	-	tools	-	-	highlighter=#FFE646/16/0.3/-
+increase_font_size	handled	-	-	Select	None	-	tools	-	-	text=Sans 22.45
+decrease_font_size	handled	-	-	Select	None	-	tools	-	-	text=Sans 17.55
+toggle_text_bold	handled	-	Bold	Select	None	-	tools	-	-	-
+toggle_text_italic	handled	-	Italic	Select	None	-	tools	-	-	-
+toggle_text_halo	handled	-	Turn off text halo	Select	None	-	tools	-	-	-
+set_text_weight	handled	-	-	Select	None	-	-	-	-	-
+open_font_picker	handled	-	-	Select	None	+fonts	-	-	-	-
+cycle_font_family	handled	-	Font catalogue is loading; try again shortly	Select	None	-	-	-	-	-
+cycle_font_family_previous	handled	-	Font catalogue is loading; try again shortly	Select	None	-	-	-	-	-
+set_font_family	handled	-	Choose a font family first	Select	None	-	-	-	-	-
+enter_text_mode	handled	-	-	Text	None	-	tools	0	-	-
+enter_sticky_note_mode	handled	-	-	StickyNote	None	-	tools	0	-	-
+enter_stamp_mode	handled	-	-	Stamp	None	-	tools	0	-	-
+cycle_stamp_glyph	handled	-	-	Select	None	-	tools	-	-	stamp=Cross
+enter_callout_mode	handled	-	-	Callout	None	-	tools	0	-	-
+enter_highlighter_mode	handled	-	-	Highlighter	None	-	tools	0	-	-
+enter_object_eraser_mode	handled	-	-	Eraser	None	-	tools	0	-	-
+eraser_mode_object	handled	-	-	Eraser	None	-	tools	0	-	-
+eraser_mode_pixel	handled	-	-	Eraser	None	-	tools	0	-	eraser=Pixel Round
+toggle_eraser_mode	handled	-	-	Eraser	None	-	tools	0	-	eraser=Pixel Round
+eraser_shape_round	handled	-	-	Eraser	None	-	tools	0	-	eraser=Pixel Round
+eraser_shape_rectangle	handled	-	-	Eraser	None	-	tools	0	-	eraser=Pixel Rectangle
+repeat_last_object_action	handled	-	There is no repeatable object action for this selection.	Select	None	-	-	-	-	-
+set_selection_stroke_color	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_thickness	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_fill	handled	-	-	Select	None	-	-	-	-	-
+set_selection_background	handled	-	Select an object first	Select	None	-	-	-	-	-
+set_selection_opacity	handled	-	Choose a value first	Select	None	-	-	-	-	-
+edit_selection_text	handled	-	Select one text object	Select	None	-	-	-	-	-
+set_selection_font_size	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_callout_radius	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_arrow_head_length	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_arrow_head_angle	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_text	handled	-	Choose a value first	Select	None	-	-	-	-	-
+apply_style_preset	handled	-	Choose a style preset first	Select	None	-	-	-	-	-
+choose_style_preset	handled	-	Drawing preset: Highlighter	Select	None	-	tools	-	-	pen=#FFE646/18/0.35/-; highlighter=#FFE646/45/0.35/-; preset=Highlighter
+save_style_preset	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Select	None	+preset-name	-	-	-	-
+choose_palette	handled	-	Palette: Wayscriber 0.9	Select	None	-	-	-	-	palette=1
+save_palette	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Select	None	+palette-name	-	-	-	-
+set_color_red	handled	-	-	Select	None	-	tools	-	-	-
+set_color_green	handled	-	-	Select	None	-	tools	-	-	pen=#43D951/6/1/-
+set_color_blue	handled	-	-	Select	None	-	tools	-	-	pen=#409CFF/6/1/-
+set_color_yellow	handled	-	-	Select	None	-	tools	-	-	pen=#FFD60A/6/1/-
+set_color_orange	handled	-	-	Select	None	-	tools	-	-	pen=#FF9500/6/1/-
+set_color_pink	handled	-	-	Select	None	-	tools	-	-	pen=#FF40FF/6/1/-
+set_color_purple	handled	-	-	Select	None	-	tools	-	-	pen=#AF52DE/6/1/-
+set_color_white	handled	-	-	Select	None	-	tools	-	-	pen=#FFFFFF/6/1/-
+set_color_black	handled	-	-	Select	None	-	tools	-	-	pen=#000000/6/1/-
+pick_screen_color	handled	SetCursor	-	Select	None	+eyedropper	-	-	-	-
+save_annotated_screen_png	handled	ExportCanvas	-	Select	None	+export	-	-	-	-
+copy_annotated_screen_png	handled	ExportCanvas	-	Select	None	+export	-	-	-	-
+save_canvas_png	handled	ExportCanvas	-	Select	None	+export	-	-	-	-
+copy_canvas_png	handled	ExportCanvas	-	Select	None	+export	-	-	-	-
+save_scene_pdf	handled	SavePdf	-	Select	None	+export	-	-	-	-
+save_board_pdf	handled	SavePdf	-	Select	None	+export	-	-	-	-
+save_board_markdown	handled	SaveBoardMarkdown	-	Select	None	+export	-	-	-	-
+save_all_scenes_pdf	handled	SavePdf	-	Select	None	+export	-	-	-	-
+export_svg_page	handled	SaveSvg	-	Select	None	+export	-	-	-	-
+export_svg_board	handled	SaveSvg	-	Select	None	+export	-	-	-	-
+export_replay_mp4	handled	SaveOverlayPreferences	-	Select	None	+replay-bar	-	0	-	-
+export_replay_gif	handled	SaveOverlayPreferences	-	Select	None	+replay-bar	-	0	-	-
+capture_full_screen	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_active_window	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_selection	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_all_monitors	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+copy_text_from_screen	handled	SetCursor+ListWindows+ClearFrozenAsset+CaptureBackground	-	Select	None	+region-picker	-	-	-	-
+capture_clipboard_full	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_file_full	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_clipboard_selection	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_file_selection	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_clipboard_region	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+capture_file_region	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
+toggle_freeze	handled	ClearFrozenAsset+CaptureBackground	-	Select	None	-	-	-	-	-
+toggle_freeze_monitor	handled	ClearFrozenAsset+CaptureBackground	-	Select	None	-	-	-	-	-
+zoom_in	handled	ClearFrozenAsset+CaptureBackground	-	Select	None	-	-	-	-	view=1.2
+zoom_out	handled	-	Only while zoomed	Select	None	-	-	-	-	-
+reset_zoom	handled	-	Only while zoomed	Select	None	-	-	-	-	-
+toggle_zoom_lock	handled	-	Only while zoomed	Select	None	-	-	-	-	-
+refresh_zoom_capture	handled	-	Only while zoomed	Select	None	-	-	-	-	-
+reset_canvas_position	handled	-	The board is where it started	Select	None	-	-	-	-	-
+draw_freehand	handled	-	-	Select	None	-	-	-	-	-
+draw_line	handled	-	-	Select	None	-	-	-	-	-
+draw_rectangle	handled	-	-	Select	None	-	-	-	-	-
+draw_ellipse	handled	-	-	Select	None	-	-	-	-	-
+draw_arrow	handled	-	-	Select	None	-	-	-	-	-
+adjust_thickness_scroll	handled	-	-	Select	None	-	-	-	-	-
+adjust_font_size_scroll	handled	-	-	Select	None	-	-	-	-	-
+adjust_zoom_scroll	handled	-	-	Select	None	-	-	-	-	-
+radial_menu_click	handled	-	-	Select	None	-	-	-	-	-
+move_board	handled	-	-	Select	None	-	-	-	-	-
+import_pdf	handled	ImportPdfFile	-	Select	None	+pdf-import	-	-	-	-
+import_image_scene	handled	OpenFileDialog	-	Select	None	+import	-	-	-	-
+paste_image_scene	handled	ClipboardRead	-	Select	None	+import	-	-	-	-
+retry_scene_image	handled	LoadImage	-	Select	None	+import	-	-	-	-
+cycle_arrow_style	handled	-	Arrow style: Pointy	Select	None	-	tools	-	-	arrow=Pointy End
+cycle_blur_style	handled	-	Redaction style: Black out	Select	None	-	tools	-	-	redaction=BlackOut Rectangle 12
+arrow_style_standard	handled	-	-	Select	None	-	-	-	-	-
+arrow_style_pointy	handled	-	-	Select	None	-	-	-	-	-
+arrow_style_curved	handled	-	-	Select	None	-	-	-	-	-
+arrow_heads_end	handled	-	-	Select	None	-	-	-	-	-
+arrow_heads_start	handled	-	-	Select	None	-	-	-	-	-
+arrow_heads_both	handled	-	-	Select	None	-	-	-	-	-
+toggle_numbered_arrows	handled	-	-	Select	None	-	tools	-	-	arrow=Standard End numbered
+restart_arrow_labels	handled	-	-	Select	None	-	-	-	-	-
+restart_callout_numbers	handled	-	-	Select	None	-	-	-	-	-
+set_selection_arrowStyle	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_heads	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_bend	handled	-	Choose a value first	Select	None	-	-	-	-	-
+set_selection_label	handled	-	Choose a value first	Select	None	-	-	-	-	-
+clear_arrow_label	handled	-	Select an object first	Select	None	-	-	-	-	-
+set_selection_sides	handled	-	Choose a value first	Select	None	-	-	-	-	-
+enter_triangle_mode	handled	-	-	Polygon	None	-	tools	0	-	polygon=Triangle 5
+enter_parallelogram_mode	handled	-	-	Polygon	None	-	tools	0	-	polygon=Parallelogram 5
+enter_rhombus_mode	handled	-	-	Polygon	None	-	tools	0	-	polygon=Rhombus 5
+enter_polygon_mode	handled	-	-	Polygon	None	-	tools	0	-	-
+enter_freeform_polygon_mode	handled	-	-	Polygon	None	-	tools	0	-	polygon=Freeform 5
+set_selection_rotation	handled	-	The selected objects cannot be changed in their current state.	Select	None	-	-	-	-	-
+rotate_selection_clockwise	handled	-	-	Select	None	-	document,history	-	-	-
+rotate_selection_counterclockwise	handled	-	-	Select	None	-	document,history	-	-	-
+reset_selection_rotation	handled	-	-	Select	None	-	-	-	-	-
+toggle_checkbox	handled	-	Select text boxes or notes to toggle checkboxes	Select	None	-	-	-	-	-
+copy_shapes	handled	CopyShapes	-	Select	None	-	-	-	-	-
+copy_as_markdown	handled	-	There is no text to copy	Select	None	-	-	-	-	-
+cut_shapes	handled	CopyShapes	-	Select	None	-	-	-	-	-
+paste_shapes	handled	ReadPaste	-	Select	None	-	-	-	-	-
+paste_as_notes	handled	ReadPaste	-	Select	None	-	-	-	-	-
+copy_shapes_image	handled	CopyShapes	-	Select	None	-	-	-	-	-
+crop_image	handled	-	Select one image	Select	None	-	-	-	-	-
+reset_image_crop	handled	-	Select one image	Select	None	-	-	-	-	-
+retry_image_object	handled	-	Select one image	Select	None	-	-	-	-	-
+insert_image_object	handled	InsertImageFile	-	Select	None	+shape-clipboard	-	-	-	-
+capture_region_object	handled	-	Capturing a region as an image needs direct capture of this output	Select	None	-	-	-	-	-
+capture_region_interactive	handled	-	Region review needs direct capture of this output	Select	None	-	-	-	-	-
+enter_redaction_mode	handled	-	-	Redaction	None	-	tools	0	-	-
+save_sanitized_copy	handled	-	Session file operations are unavailable	Select	None	-	-	-	-	-
+redaction_secure	handled	-	-	Select	None	-	-	-	-	-
+redaction_blackout	handled	-	-	Select	None	-	-	-	-	-
+redaction_blur	handled	-	-	Select	None	-	-	-	-	-
+redaction_pixelate	handled	-	-	Select	None	-	-	-	-	-
+redaction_rectangle	handled	-	-	Select	None	-	-	-	-	-
+redaction_ellipse	handled	-	-	Select	None	-	-	-	-	-
+note_color_yellow	handled	-	-	StickyNote	None	-	tools	0	-	-
+note_color_orange	handled	-	-	StickyNote	None	-	tools	0	-	note=#FFD6A5
+note_color_pink	handled	-	-	StickyNote	None	-	tools	0	-	note=#FFC8DA
+note_color_purple	handled	-	-	StickyNote	None	-	tools	0	-	note=#DED0FF
+note_color_blue	handled	-	-	StickyNote	None	-	tools	0	-	note=#C4E2FF
+note_color_green	handled	-	-	StickyNote	None	-	tools	0	-	note=#C8EEBE
+apply_preset_1	handled	-	Preset 1 is empty — Shift+1 saves the current tool there	Select	None	-	-	-	-	-
+save_preset_1	handled	SaveStyleLibrary	Saved preset 1: Rectangle · #FF4040 · 6 px	Select	None	-	-	-	-	-
+clear_preset_1	handled	-	Preset 1 is already empty	Select	None	-	-	-	-	-
+apply_preset_2	handled	-	Preset 2 is empty — Shift+2 saves the current tool there	Select	None	-	-	-	-	-
+save_preset_2	handled	SaveStyleLibrary	Saved preset 2: Rectangle · #FF4040 · 6 px	Select	None	-	-	-	-	-
+clear_preset_2	handled	-	Preset 2 is already empty	Select	None	-	-	-	-	-
+apply_preset_3	handled	-	Preset 3 is empty — Shift+3 saves the current tool there	Select	None	-	-	-	-	-
+save_preset_3	handled	SaveStyleLibrary	Saved preset 3: Rectangle · #FF4040 · 6 px	Select	None	-	-	-	-	-
+clear_preset_3	handled	-	Preset 3 is already empty	Select	None	-	-	-	-	-
+apply_preset_4	handled	-	Preset 4 is empty — Shift+4 saves the current tool there	Select	None	-	-	-	-	-
+save_preset_4	handled	SaveStyleLibrary	Saved preset 4: Rectangle · #FF4040 · 6 px	Select	None	-	-	-	-	-
+clear_preset_4	handled	-	Preset 4 is already empty	Select	None	-	-	-	-	-
+apply_preset_5	handled	-	Preset 5 is empty — Shift+5 saves the current tool there	Select	None	-	-	-	-	-
+save_preset_5	handled	SaveStyleLibrary	Saved preset 5: Rectangle · #FF4040 · 6 px	Select	None	-	-	-	-	-
+clear_preset_5	handled	-	Preset 5 is already empty	Select	None	-	-	-	-	-
+focus_next_output	handled	-	No other monitor is connected	Select	None	-	-	-	-	-
+focus_prev_output	handled	-	No other monitor is connected	Select	None	-	-	-	-	-
+board_switch_recent	handled	-	No recent board	Select	None	-	-	-	-	-
+open_capture_folder	handled	OpenCaptureDirectory	-	Select	None	-	-	-	-	-
+open_configurator_keybindings	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_configurator_boards	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_configurator_presets	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_configurator_onboarding_hints	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_input_hud_settings	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_click_highlight_settings	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_session_settings	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_interface_language	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+clear_saved_tool_state	handled	-	Tool defaults reset to configuration defaults; drawings were preserved	Pen	None	-	tools	0	-	-
+increase_pen_smoothing	handled	SaveConfiguration	Smoothing: Strong (4/6)	Select	None	-	tools	-	-	smoothing=4
+decrease_pen_smoothing	handled	SaveConfiguration	Smoothing: Light (2/6)	Select	None	-	tools	-	-	smoothing=2
+increase_shape_recognition_sensitivity	handled	SaveConfiguration	Shape detection: Very forgiving (4/4)	Select	None	-	-	-	-	-
+decrease_shape_recognition_sensitivity	handled	SaveConfiguration	Shape detection: Balanced (2/4)	Select	None	-	-	-	-	-
+toggle_fill	handled	-	Fill on	Select	None	-	document,history,tools	-	-	fill=#FF4040
+copy_and_save_canvas_png	handled	ExportCanvas	-	Select	None	+export	-	-	-	-
+show_activity	handled	-	-	Select	None	+activity	-	-	-	-
+copy_debug_info	handled	CopyDebugInfo	-	Select	None	-	-	-	-	-
+open_log_folder	ignored	-	-	Select	None	-	-	-	-	-
+render_profile_next	handled	-	Render profile: print	Select	None	-	-	-	-	profile=print
+render_profile_previous	handled	-	Render profile: high-contrast	Select	None	-	-	-	-	profile=high-contrast
+render_profile_off	handled	-	Normal colours	Select	None	-	-	-	-	-
+palette_board	handled	-	-	Select	None	+palette	-	-	-	-
+palette_stamp	handled	-	-	Select	None	+palette	-	-	-	-
+palette_colour	handled	-	-	Select	None	+palette	-	-	-	-
+palette_text_weight	handled	-	-	Select	None	+palette	-	-	-	-
+palette_font	handled	-	-	Select	None	+palette	-	-	-	-
+palette_template	handled	-	-	Select	None	+palette	-	-	-	-
+palette_session	handled	-	-	Select	None	+palette	-	-	-	-
+palette_page	handled	-	-	Select	None	+palette	-	-	-	-
+palette_preset	handled	-	-	Select	None	+palette	-	-	-	-
+palette_profile	handled	-	-	Select	None	+palette	-	-	-	-
+palette_theme	handled	-	-	Select	None	+palette	-	-	-	-
+palette_layout	handled	-	-	Select	None	+palette	-	-	-	-
+palette_zoom_position	handled	-	-	Select	None	+palette	-	-	-	-
+palette_status_position	handled	-	-	Select	None	+palette	-	-	-	-
+palette_hud_position	handled	-	-	Select	None	+palette	-	-	-	-
+palette_landing_style	handled	-	-	Select	None	+palette	-	-	-	-
+toggle_multi_monitor	handled	-	Needs a second monitor	Select	None	-	-	-	-	-
+toggle_several_monitors	handled	-	Needs a second monitor	Select	None	-	-	-	-	-
+toggle_page_per_monitor	handled	-	Needs a second monitor	Select	None	-	-	-	-	-
+toggle_reduced_motion	handled	SaveConfiguration	-	Select	None	-	same	-	-	-
+toggle_palette_landing	handled	SaveConfiguration	-	Select	None	-	same	-	-	-
+toggle_palette_notices	handled	SaveConfiguration	-	Select	None	-	same	-	-	-

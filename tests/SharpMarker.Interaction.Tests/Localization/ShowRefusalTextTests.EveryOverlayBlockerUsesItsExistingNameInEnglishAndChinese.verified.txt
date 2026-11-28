@@ -1,0 +1,10 @@
+Capture	Finish the current operation first: Screenshot	请先完成当前操作：截图
+Export	Finish the current operation first: Image export	请先完成当前操作：导出图像
+Review	Finish the current operation first: Image review	请先完成当前操作：预览图像
+Import	Finish the current operation first: Image import	请先完成当前操作：导入图像
+SessionFile	Finish the current operation first: Session file	请先完成当前操作：会话文件
+Configurator	Finish the current operation first: Settings	请先完成当前操作：设置
+About	Finish the current operation first: About	请先完成当前操作：关于
+TrayLink	Finish the current operation first: Open link	请先完成当前操作：打开链接
+PdfImport	Finish the current operation first: PDF import	请先完成当前操作：导入 PDF
+RecordingStart	Finish the current operation first: Start recording	请先完成当前操作：开始录制

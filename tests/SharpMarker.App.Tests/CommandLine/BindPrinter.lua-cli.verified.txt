@@ -1,0 +1,20 @@
+-- Wayscriber passthrough bindings for Hyprland (command line, best effort).
+-- Separate processes: a press that arrives within 250 ms after its release is ignored; a later one draws until Escape.
+hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd("/opt/sm/wayscriber --passthrough"))
+hl.bind("Scroll_Lock", hl.dsp.exec_cmd("/opt/sm/wayscriber --draw-on"), {locked=true, ignore_mods=true})
+hl.bind("Scroll_Lock", hl.dsp.exec_cmd("/opt/sm/wayscriber --draw-off"), {locked=true, release=true, ignore_mods=true, transparent=true})
+-- Without Scroll Lock, replace the two Scroll_Lock lines with this guarded chord, so a bare H never starts a process:
+--[[
+local press, release
+press = hl.bind("SUPER + ALT + H", function()
+    hl.dispatch(hl.dsp.exec_cmd("/opt/sm/wayscriber --draw-on"))
+    press:set_enabled(false)
+    release:set_enabled(true)
+end, {locked=true})
+release = hl.bind("H", function()
+    hl.dispatch(hl.dsp.exec_cmd("/opt/sm/wayscriber --draw-off"))
+    release:set_enabled(false)
+    press:set_enabled(true)
+end, {locked=true, release=true, ignore_mods=true, transparent=true})
+release:set_enabled(false)
+]]

@@ -1,0 +1,8 @@
+﻿Background scene/0 Backdrop 0,0,800,600 color=#F8F9FC
+Document object:1/0 rectangle 200,200,300,260 stroke=#000000 width=6 fill= opacity=1 locked=False
+Chrome status/0 StatusVisual 8,568,479,592 text=Whiteboard · ● Rectangle · 6 px · Toolbar hidden · Shift+F8 · F1 Help notice=
+Overlay zoom-pill/0 Panel 568,568,792,592 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Overlay zoom-pill:out/0 Button 568,570,600,590 label=− enabled=False focus=False pressed=False hover=False checked= color= value= fraction=
+Overlay zoom-pill:value/0 Label 600,570,684,590 label=100% enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Overlay zoom-pill:in/0 Button 684,570,716,590 label=+ enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Overlay zoom-pill:reset/0 ActionButton 716,570,792,590 label=Reset enabled=False focus=False pressed=False hover=False checked= color= value= fraction=

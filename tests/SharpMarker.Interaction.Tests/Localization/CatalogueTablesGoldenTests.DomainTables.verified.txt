@@ -1,0 +1,62 @@
+PropertyLabels.arrowStyle	Style	样式
+PropertyLabels.background	Background	背景
+PropertyLabels.bend	Bend	弯曲
+PropertyLabels.fill	Fill	填充
+PropertyLabels.fontFamily	Font family	字体族
+PropertyLabels.fontItalic	Italic	斜体
+PropertyLabels.fontSize	Font size	字号
+PropertyLabels.fontWeight	Weight	字重
+PropertyLabels.headAngle	Head angle	箭头角度
+PropertyLabels.headLength	Head length	箭头长度
+PropertyLabels.heads	Heads	箭头端点
+PropertyLabels.label	Label	标签
+PropertyLabels.opacity	Opacity	不透明度
+PropertyLabels.radius	Radius	半径
+PropertyLabels.redactionArea	Area	区域
+PropertyLabels.redactionMode	Mode	模式
+PropertyLabels.rotation	Rotation	旋转
+PropertyLabels.sides	Sides	边数
+PropertyLabels.strength	Strength	强度
+PropertyLabels.stroke	Colour	颜色
+PropertyLabels.text	Text	文本
+PropertyLabels.textHalo	Text halo	文本光晕
+PropertyLabels.width	Width	宽度
+ShapeNames.arrow	Arrow	箭头
+ShapeNames.callout	Callout	步骤标记
+ShapeNames.ellipse	Ellipse	椭圆
+ShapeNames.image	Image	图像
+ShapeNames.line	Line	直线
+ShapeNames.polygon	Polygon	多边形
+ShapeNames.rectangle	Rectangle	矩形
+ShapeNames.redaction	Redaction	遮盖
+ShapeNames.stroke	Stroke	笔画
+ShapeNames.text	Text	文本
+PolygonNames.Triangle	Triangle	三角形
+PolygonNames.Parallelogram	Parallelogram	平行四边形
+PolygonNames.Rhombus	Rhombus	菱形
+PolygonNames.Regular	Polygon	多边形
+PolygonNames.Freeform	Freeform polygon	自由多边形
+Choices[arrowStyle/Curved] Curved - Caption	Curved	弯曲
+Choices[arrowStyle/Curved] Curved - ShortCaption	-	-
+Choices[arrowStyle/Pointy] Pointy - Caption	Pointy	尖头
+Choices[arrowStyle/Pointy] Pointy - ShortCaption	-	-
+Choices[arrowStyle/Standard] Standard - Caption	Standard	标准
+Choices[arrowStyle/Standard] Standard - ShortCaption	-	-
+Choices[heads/Both] Both - Caption	Both	两端
+Choices[heads/Both] Both - ShortCaption	-	-
+Choices[heads/End] End - Caption	End	终点
+Choices[heads/End] End - ShortCaption	-	-
+Choices[heads/Start] Start - Caption	Start	起点
+Choices[heads/Start] Start - ShortCaption	-	-
+Choices[redactionArea/Ellipse] Ellipse - Caption	Ellipse	椭圆
+Choices[redactionArea/Ellipse] Ellipse - ShortCaption	-	-
+Choices[redactionArea/Rectangle] Rectangle - Caption	Rectangle	矩形
+Choices[redactionArea/Rectangle] Rectangle - ShortCaption	-	-
+Choices[redactionMode/BlackOut] BlackOut Black out Caption	Black out	涂黑
+Choices[redactionMode/BlackOut] BlackOut Black out ShortCaption	-	-
+Choices[redactionMode/Blur] Blur Blur · visual only Caption	Blur · visual only	模糊 · 仅视觉效果
+Choices[redactionMode/Blur] Blur Blur · visual only ShortCaption	Blur	模糊
+Choices[redactionMode/Pixelate] Pixelate Pixelate · visual only Caption	Pixelate · visual only	像素化 · 仅视觉效果
+Choices[redactionMode/Pixelate] Pixelate Pixelate · visual only ShortCaption	Pixelate	像素化
+Choices[redactionMode/Secure] Secure - Caption	Secure	安全遮盖
+Choices[redactionMode/Secure] Secure - ShortCaption	-	-

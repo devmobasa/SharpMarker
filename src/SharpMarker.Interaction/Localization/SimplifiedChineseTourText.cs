@@ -1,0 +1,87 @@
+using System.Globalization;
+
+namespace SharpMarker.Interaction.Localization;
+
+public sealed partial class SimplifiedChineseTourText : TourText
+{
+    private readonly string _plain;
+
+    private readonly string _red;
+
+    private readonly string _size;
+
+    private readonly string _both;
+
+    private readonly string _position;
+
+    private readonly string _tip;
+
+    private readonly string _paletteTip;
+
+    public SimplifiedChineseTourText( Func<string, string>? transform = null ) : base( transform, TitleCaptions, GoalCaptions, BodyCaptions, DiscoveryCaptions )
+    {
+        transform ??= static value => value;
+        _plain = transform( "在工具栏或菜单中选择两者。" );
+        _red = transform( "在工具栏或菜单中选择两者，或按 {0} 选红色。" );
+        _size = transform( "在工具栏或菜单中选择两者，按 {0} 或 {1} 调整大小。" );
+        _both = transform( "在工具栏或菜单中选择两者，或按 {0} 选红色，按 {1} 或 {2} 调整大小。" );
+        _position = transform( "导览 · {0}/{1}" );
+        _tip = transform( "提示：{0} 执行 {1}" );
+        _paletteTip = transform( "提示：按 {0} 并输入 {1}" );
+        TouchTapUndo = transform( "双指轻点可撤销。" );
+        Completed = transform( "导览完成 · 可从命令面板重播导览" );
+        Skipped = transform( "已跳过导览 · 可从命令面板重播导览" );
+        Finish = transform( "完成" );
+        Next = transform( "下一步" );
+        Skip = transform( "跳过导览" );
+        GotIt = transform( "知道了" );
+        BackgroundStep = new( transform( "让 Wayscriber 随时就绪？" ), [], true );
+        BackgroundBody = transform( "登录时运行守护进程，用快捷键快速打开叠层。可稍后在设置 › 后台中更改。" );
+        BackgroundYes = transform( "是 (Y)" );
+        BackgroundNo = transform( "否 (N)" );
+        BackgroundLater = transform( "可稍后在设置 › 后台中设置后台模式。" );
+        BackgroundDaemonDisabled = transform( "守护进程模式已禁用。请先在设置 › 守护进程中启用。" );
+        _backgroundSucceeded = transform( "已启用后台模式，将于下次登录运行。服务文件：{0}" );
+        _backgroundFailed = transform( "无法启用后台模式：{0}" );
+    }
+
+    public override string TouchTapUndo { get; }
+
+    public override string Completed { get; }
+
+    public override string Skipped { get; }
+
+    public override string Finish { get; }
+
+    public override string Next { get; }
+
+    public override string Skip { get; }
+
+    public override string GotIt { get; }
+
+    public override string ColorAndSizeBody( string? red, string? larger, string? smaller )
+    {
+        if ( larger is not null && smaller is not null )
+        {
+            return SizeBody( red, larger, smaller );
+        }
+
+        return red is null ? _plain : string.Format( CultureInfo.InvariantCulture, _red, red );
+    }
+
+    private string SizeBody( string? red, string larger, string smaller )
+    {
+        if ( red is null )
+        {
+            return string.Format( CultureInfo.InvariantCulture, _size, larger, smaller );
+        }
+
+        return string.Format( CultureInfo.InvariantCulture, _both, red, larger, smaller );
+    }
+
+    public override string Position( int position, int count ) => string.Format( CultureInfo.InvariantCulture, _position, position, count );
+
+    public override string Tip( string key, string command ) => string.Format( CultureInfo.InvariantCulture, _tip, key, command );
+
+    public override string PaletteTip( string key, string command ) => string.Format( CultureInfo.InvariantCulture, _paletteTip, key, command );
+}

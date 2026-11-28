@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "files": {
+    ".sharpmarker-next-release": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sharpmarker-next": "8a8f60ecb09b7e64c6d5214a8043865e608507db8c3f61f995eae6d078875901",
+    "x/inner": "940a68104d3b690442453f4be394b0a14721a174127d84c1c2f834b7ad05d684",
+    "x/sub/deep": "64896f89fd11190013b70103e603a1c5826e56b7fb7d2197ab279b0690043599",
+    "x/sub-a/file": "90691897603185a072d143e7727e5226c1682a0d3c6d7f862254b43be27fe9ec",
+    "x/sub.b": "ce90cb64fe59bd222622f65b1f3fccaa3ca8d888016ad7b4f1bda40b098f7344",
+    "x y/file": "9d39745403e5faf662463b32d613eedf45037d0180983ae8bc87f538cf0c9653",
+    "x-dir/file": "9f3fdff1e067a4da4059637807629b02a649119e6cd82519f847cfcf3db9cfac",
+    "x-y": "f8359416cedbf4b44bd1cab71b791b4121e3b33748187c530e70207af87c3f39",
+    "x.z": "5ddbce254c08372e429a250112c6f4593868687ab01e9a126193e5a83560362b",
+    "x0/file": "ff9fb51036a15c5c92c8b80d3dac03262bfb9d081b1490f719ab4127e6069fce"
+  },
+  "directories": [
+    "x",
+    "x/sub",
+    "x/sub-a",
+    "x y",
+    "x-dir",
+    "x.d",
+    "x0"
+  ]
+}

@@ -1,0 +1,77 @@
+using SharpMarker.Interaction.Runtime.Core;
+namespace SharpMarker.Interaction.Notices;
+
+/// <summary>
+/// The notice the status line leads with: its text, what kind of notice it is and when it goes. A notice uses the configured lifetime unless its
+/// teller gives it another end, and none is told while a recording hides the chrome, as it would be in the video. Text, kind and end change
+/// together, and each change counts in <see cref="Revision"/>, so a caller can tell whether a notice was told while it worked.
+/// </summary>
+public sealed class NoticeBoard
+{
+    private readonly InteractionClock _clock;
+
+    private readonly Func<int> _duration;
+
+    /// <summary>A recording hides the chrome, so nothing is told.</summary>
+    private readonly Func<bool> _recording;
+
+    internal NoticeBoard( InteractionClock clock, Func<bool> recording, Func<int> duration )
+    {
+        _clock = clock;
+        _recording = recording;
+        _duration = duration;
+    }
+
+    /// <summary>The notice shown, or null for none.</summary>
+    public string? Text { get; private set; }
+
+    internal int WaitingMessages { get; set; }
+
+    internal NoticeKind Kind { get; private set; }
+
+    /// <summary>When the notice goes, as a clock timestamp; null while none is shown.</summary>
+    internal long? Deadline { get; private set; }
+
+    /// <summary>How many times a notice was told or taken away.</summary>
+    internal long Revision { get; private set; }
+
+    internal void Tell( string text ) => Tell( text, NoticeKind.General );
+
+    internal void Tell( string text, NoticeKind kind )
+    {
+        if ( _recording( ) )
+        {
+            return;
+        }
+
+        Show( text, kind, _clock.After( TimeSpan.FromMilliseconds( _duration( ) ) ) );
+    }
+
+    /// <summary>The notice told last goes at <paramref name="deadline"/> instead of after the configured lifetime.</summary>
+    internal void LastsUntil( long deadline ) => Deadline = deadline;
+
+    /// <summary>Takes the notice off the screen, as one still showing when a recording starts would be in the video.</summary>
+    internal void Clear( ) => Show( null, NoticeKind.General, null );
+
+    /// <summary>The notice goes once its end has come.</summary>
+    internal void Expire( long now )
+    {
+        if ( Deadline <= now )
+        {
+            Clear( );
+        }
+    }
+
+    /// <summary>The notice as it is, to be put back with <see cref="Restore"/> when what replaced it should not have.</summary>
+    internal (string? Text, NoticeKind Kind, long? Deadline) Save( ) => (Text, Kind, Deadline);
+
+    internal void Restore( (string? Text, NoticeKind Kind, long? Deadline) saved ) => Show( saved.Text, saved.Kind, saved.Deadline );
+
+    private void Show( string? text, NoticeKind kind, long? deadline )
+    {
+        Text = text;
+        Kind = kind;
+        Deadline = deadline;
+        Revision++;
+    }
+}

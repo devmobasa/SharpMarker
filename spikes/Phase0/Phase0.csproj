@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <!-- The moving-spotlight frames the Rendering tests time, so this AOT build times the same ones. -->
+  <ItemGroup>
+    <Compile Include="../../tests/SharpMarker.TestSupport/MovingSpotlight.cs" Link="Shared/MovingSpotlight.cs" />
+    <Compile Include="../../tests/SharpMarker.TestSupport/ScenePngBuilder.cs" Link="Shared/ScenePngBuilder.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../../vendor/Avalonia.Unicode/Avalonia.Unicode.csproj" />
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" />
+    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
+  </ItemGroup>
+</Project>

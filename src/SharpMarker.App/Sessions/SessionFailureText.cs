@@ -1,0 +1,186 @@
+using System.Collections.Frozen;
+using System.Globalization;
+using SharpMarker.Config.Storage;
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Sessions;
+using SharpMarker.Services.Persistence;
+
+namespace SharpMarker.App;
+
+/// <summary>Session load, save and file-operation refusals, with a separate invariant diagnostic entry point.</summary>
+internal abstract class SessionFailureText
+{
+    internal abstract IReadOnlyDictionary<LoadError, string> LoadErrors { get; }
+
+    internal abstract IReadOnlyDictionary<SaveError, string> SaveErrors { get; }
+
+    internal abstract IReadOnlyDictionary<SessionOperationError, string> OperationErrors { get; }
+
+    internal static string FormatOperation( SessionFileDelivery delivery, UiText text, SessionFailureText failures )
+    {
+        var result = delivery.Result;
+        if ( delivery.Action == SessionFileAction.RemoveDamagedCopies )
+        {
+            return SessionErrorNotices.DamagedCopyCleanup( result ).Format( text );
+        }
+
+        var notice = result.Success ? OperationSummary( delivery, text, failures ) : text.AppNotices.SessionFailed( failures.For( result ) );
+        if ( !result.Success && delivery is { Action: SessionFileAction.Clear, RecoveryPath: { } recovery } && result.Active?.Path == recovery )
+        {
+            return text.Sessions.ClearRefusedAtRecovery( notice, recovery );
+        }
+
+        var deferred = result is { CleanupPending: true } or { CatalogueDeferred: true };
+        if ( result.ConflictCopy && deferred )
+        {
+            return text.AppNotices.SessionConflictDeferredCleanup( notice );
+        }
+
+        if ( result.ConflictCopy )
+        {
+            return text.AppNotices.SessionConflictCopy( notice );
+        }
+
+        return deferred ? text.AppNotices.SessionDeferredCleanup( notice ) : notice;
+    }
+
+    private static string OperationSummary( SessionFileDelivery delivery, UiText text, SessionFailureText failures ) => delivery.Action switch
+    {
+        SessionFileAction.New => text.AppNotices.SessionCreated,
+        SessionFileAction.Open => text.AppNotices.SessionOpened,
+        SessionFileAction.SaveAs => text.AppNotices.SessionSavedAs( delivery.Result.Active?.Value.Session.Info.Name ),
+        SessionFileAction.Rename => text.AppNotices.SessionRenamed( delivery.Result.Active?.Value.Session.Info.Name ),
+        SessionFileAction.Sanitized => text.AppNotices.SanitizedCopySaved( Path.GetFileName( delivery.Result.Active?.Path ), VisualWarning( delivery, text ) ),
+        SessionFileAction.Home => text.Sessions.ReturnedTo( HomeName( delivery, text ) ),
+        SessionFileAction.Info => text.Sessions.Describe( Summary( delivery, failures ) ),
+        SessionFileAction.RestoreRecent when !delivery.RecentRestored => text.RuntimeNotices.NothingToUndo,
+        SessionFileAction.RestoreRecent => text.Feedback.Results[ResultTextKey.RecentRestored],
+        SessionFileAction.Clear => text.Sessions.Cleared( Path.GetFileNameWithoutExtension( delivery.Result.Active?.Path ) ?? "",
+            Path.GetFileName( delivery.RecoveryPath ) ?? "" ),
+        _ => text.AppNotices.RecentSessionRemoved
+    };
+
+    /// <summary>What Info read, with why the root could not be read in the selected language, or nothing saved when no file was read.</summary>
+    private static SessionFileSummary Summary( SessionFileDelivery delivery, SessionFailureText failures )
+    {
+        var summary = delivery.Summary ?? new( Path.GetFileNameWithoutExtension( delivery.Result.Active?.Path ) ?? "", null, null );
+
+        return delivery.SummaryError is { } error ? summary with { Reason = failures.LoadErrors[error] } : summary;
+    }
+
+    /// <summary>Home as Wayscriber names it: the session chosen at launch, or the default session.</summary>
+    private static string HomeName( SessionFileDelivery delivery, UiText text ) =>
+        delivery.HomeNamed ? Path.GetFileNameWithoutExtension( delivery.Result.Active?.Path ) ?? "" : text.Sessions.DefaultSession;
+
+    private static string VisualWarning( SessionFileDelivery delivery, UiText text )
+    {
+        if ( delivery.VisualOnlyModes.IsEmpty )
+        {
+            return "";
+        }
+
+        var modes = string.Join( ", ", delivery.VisualOnlyModes.Select( mode => text.Workers.Messages[
+            mode == RedactionMode.Blur ? WorkerNoticeId.VisualBlur : WorkerNoticeId.VisualPixelate] ) );
+
+        return text.AppNotices.VisualOnlyWarning( modes );
+    }
+
+    internal string For( SessionOperationResult result )
+    {
+        if ( result.Error == SessionOperationError.SavedNotFlushed )
+        {
+            return OperationErrors[SessionOperationError.SavedNotFlushed];
+        }
+
+        if ( result.SaveError is { } save )
+        {
+            return SaveErrors[save];
+        }
+
+        if ( result.LoadError is { } load )
+        {
+            return LoadErrors[load];
+        }
+
+        return OperationErrors[result.Error ?? SessionOperationError.Io];
+    }
+}
+
+internal sealed class EnglishSessionFailureText : SessionFailureText
+{
+    private const long RootMebibytes = StorageLimits.SessionRootBytes / (1024 * 1024);
+
+    internal EnglishSessionFailureText( Func<string, string>? transform = null )
+    {
+        transform ??= static value => value;
+        LoadErrors = BuildLoads( transform );
+        SaveErrors = BuildSaves( transform );
+        OperationErrors = BuildOperations( transform );
+    }
+
+    internal override IReadOnlyDictionary<LoadError, string> LoadErrors { get; }
+
+    internal override IReadOnlyDictionary<SaveError, string> SaveErrors { get; }
+
+    internal override IReadOnlyDictionary<SessionOperationError, string> OperationErrors { get; }
+
+    private static FrozenDictionary<LoadError, string> BuildLoads( Func<string, string> transform ) =>
+        new Dictionary<LoadError, string>
+        {
+            [LoadError.InvalidJson] = transform( "the file is not valid JSON" ),
+            [LoadError.WrongKind] = transform( "the file is not a Wayscriber session" ),
+            [LoadError.UnsupportedSchema] = transform( "the session requires a newer version" ),
+            [LoadError.UnsafeAssetsDirectory] = transform( "the session's image folder is unsafe" ),
+            [LoadError.InvalidGeometry] = transform( "the session contains invalid drawing data" ),
+            [LoadError.InvalidDocument] = transform( "the session contains invalid drawing data" ),
+            [LoadError.MissingAsset] = transform( "a session image is missing" ),
+            [LoadError.AssetLimit] = transform( "session images exceed the size limit" ),
+            [LoadError.Locked] = transform( "the session is open in another instance" ),
+            [LoadError.NotFound] = transform( "the session file was not found" ),
+            [LoadError.TooLarge] = LoadSizeLimit( transform ),
+            [LoadError.Io] = transform( "could not read session files" ),
+        }.ToFrozenDictionary( );
+
+    private static FrozenDictionary<SaveError, string> BuildSaves( Func<string, string> transform ) =>
+        new Dictionary<SaveError, string>
+        {
+            [SaveError.Locked] = transform( "the session is open in another instance" ),
+            [SaveError.Conflict] = transform( "the session changed on disk; reopen it before saving" ),
+            [SaveError.InvalidExisting] = transform( "the existing session is invalid; use Save As" ),
+            [SaveError.MissingAsset] = transform( "a session image is missing; retry it or remove it" ),
+            [SaveError.AssetLimit] = transform( "session images exceed the size limit" ),
+            [SaveError.InvalidDocument] = transform( "the drawing contains invalid data" ),
+            [SaveError.TooLarge] = SaveSizeLimit( transform ),
+            [SaveError.FileSizeCap] = transform( "the session file would exceed Max file size in Settings; raise it or move some pages to another session" ),
+            [SaveError.Io] = transform( "could not write session files" ),
+        }.ToFrozenDictionary( );
+
+    private static FrozenDictionary<SessionOperationError, string> BuildOperations( Func<string, string> transform ) =>
+        new Dictionary<SessionOperationError, string>
+        {
+            [SessionOperationError.DestinationExists] = transform( "that name already exists; choose another name" ),
+            [SessionOperationError.SourceChanged] = transform( "the original changed on disk; reopen it before renaming" ),
+            [SessionOperationError.Locked] = transform( "the session is open in another instance" ),
+            [SessionOperationError.InvalidName] = transform( "choose a valid session name" ),
+            [SessionOperationError.SaveFailed] = transform( "the session could not be saved" ),
+            [SessionOperationError.LoadFailed] = transform( "the session could not be opened" ),
+            [SessionOperationError.Io] = transform( "could not read or write session files" ),
+            [SessionOperationError.SavedNotFlushed] = transform( "publication could not be confirmed; check the saved copy before retrying" ),
+        }.ToFrozenDictionary( );
+
+    private static string LoadSizeLimit( Func<string, string> transform )
+    {
+        var format = transform( "the session file is larger than the {0} MiB limit" );
+
+        return string.Format( CultureInfo.InvariantCulture, format, RootMebibytes );
+    }
+
+    private static string SaveSizeLimit( Func<string, string> transform )
+    {
+        var format = transform( "the session would exceed the {0} MiB file limit; move some pages to another session" );
+
+        return string.Format( CultureInfo.InvariantCulture, format, RootMebibytes );
+    }
+}
