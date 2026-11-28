@@ -22,9 +22,10 @@ public sealed class DocumentRasterTests
                 .Style
         };
 
-        var scene = Scene.Create( "Export", new BoardBackground( new( 248, 249, 252 ) ) ) with { Shapes = [shape] };
+        var scene = Scene.Create( "Export" ) with { Shapes = [shape] };
+        var board = new Backdrop( new( 248, 249, 252 ), null );
         var viewport = new Viewport( new( 192, 108 ) ) { Zoom = 1.25f, Pan = new( -10, -5 ) };
-        var bytes = DocumentRaster.Render( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), viewport, 384, 216, _ => null,
+        var bytes = DocumentRaster.Render( scene, board, viewport, 384, 216, _ => null,
             _ => null, font, stop: TestContext.Current.CancellationToken );
 
         Assert.NotEmpty( bytes );
@@ -38,7 +39,7 @@ public sealed class DocumentRasterTests
 
         ImmutableArray<DisplayNode> nodes =
         [
-            new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 192, 108 ), NodeSpace.Screen, Backdrop.Of( BoardLook.Transparent, scene.Background ) ),
+            new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 192, 108 ), NodeSpace.Screen, board ),
             new( new( NodeLayer.Document, "document", 0 ), default, NodeSpace.World,
                 new DocumentVisual( [new( new( NodeLayer.Document, "shape", 0, shape.Id ), bounds, NodeSpace.World, shape )], null ) )
         ];

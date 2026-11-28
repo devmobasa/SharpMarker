@@ -26,16 +26,6 @@ public abstract class LabelText
 
     public abstract IReadOnlyDictionary<Rgba, string> Colors { get; }
 
-    public abstract string Image { get; }
-
-    public abstract string Whiteboard { get; }
-
-    public abstract string Blackboard { get; }
-
-    public abstract string Transparent { get; }
-
-    public abstract string Solid( string color );
-
     public abstract string PagePosition( int position, int count );
 }
 
@@ -49,19 +39,12 @@ public sealed class EnglishLabelText : LabelText
         [PresentationMode.Highlight] = "Highlight pointer"
     };
 
-    private readonly string _solid;
-
     private readonly string _position;
 
     public EnglishLabelText( Func<string, string>? transform = null ) : base( PresentationNames, transform ?? (static value => value) )
     {
         transform ??= static value => value;
         QuickColors = new SharpMarker.Domain.EnglishColorCaptionsText( transform );
-        Image = transform( "Image" );
-        Whiteboard = transform( "Whiteboard" );
-        Blackboard = transform( "Blackboard" );
-        Transparent = transform( "Transparent" );
-        _solid = transform( "Solid {0}" );
         _position = transform( "{0} of {1}" );
         var tools = Enum.GetValues<Tool>( ).ToDictionary( tool => tool, ToolCaptions.Name );
         tools[Tool.ShapePen] = "Shape Pen";
@@ -100,16 +83,6 @@ public sealed class EnglishLabelText : LabelText
     public override IReadOnlyDictionary<PaperKind, string> Papers { get; }
 
     public override IReadOnlyDictionary<Rgba, string> Colors { get; }
-
-    public override string Image { get; }
-
-    public override string Whiteboard { get; }
-
-    public override string Blackboard { get; }
-
-    public override string Transparent { get; }
-
-    public override string Solid( string color ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, _solid, color );
 
     public override string PagePosition( int position, int count ) => string.Format( System.Globalization.CultureInfo.InvariantCulture,
          _position, position, count );

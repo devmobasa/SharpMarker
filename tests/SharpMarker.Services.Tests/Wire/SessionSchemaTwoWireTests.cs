@@ -31,7 +31,7 @@ public sealed class SessionSchemaTwoWireTests
                                           "shapes": [], "nextCallout": 1, "nextArrowLabel": 1 }
                                       ],
                                       "deletedScenes": [
-                                        { "scene": { "id": "00000000-0000-7000-8000-000000000003", "board": "gone", "name": "Old", "background": { "type": "board", "color": "#F8F9FC" },
+                                        { "scene": { "id": "00000000-0000-7000-8000-000000000003", "board": "gone", "name": "Old", "background": { "type": "inherit" },
                                             "shapes": [], "nextCallout": 1, "nextArrowLabel": 1 },
                                           "originalIndex": 1, "deletedUtc": "1970-01-01T00:00:00+00:00" }
                                       ],
@@ -41,7 +41,7 @@ public sealed class SessionSchemaTwoWireTests
                                             "pen": { "color": null, "autoContrast": true }, "pinned": false, "persist": true },
                                           "originalIndex": 2,
                                           "pages": [
-                                            { "id": "00000000-0000-7000-8000-000000000004", "board": "cork", "name": "Notes", "background": { "type": "transparent" },
+                                            { "id": "00000000-0000-7000-8000-000000000004", "board": "cork", "name": "Notes", "background": { "type": "inherit" },
                                               "shapes": [], "nextCallout": 1, "nextArrowLabel": 1 }
                                           ],
                                           "deletedUtc": "1970-01-01T00:00:00+00:00" }

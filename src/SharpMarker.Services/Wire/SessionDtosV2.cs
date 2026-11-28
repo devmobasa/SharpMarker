@@ -57,22 +57,13 @@ public sealed record DeletedPageV2Dto( PageV2Dto Scene, int OriginalIndex, DateT
 /// <summary>A deleted board with its pages in order, restorable with them.</summary>
 public sealed record DeletedBoardV2Dto( BoardV2Dto Board, int OriginalIndex, PageV2Dto[] Pages, DateTimeOffset DeletedUtc );
 
-/// <summary>
-/// A page's own background. It normally shows its board (<c>inherit</c>); a picture page shows an image. A transparent or coloured
-/// override comes only from sessions saved before boards, until the page is set back to its board's look.
-/// </summary>
+/// <summary>A page's own background. It normally shows its board (<c>inherit</c>); a picture page shows an image.</summary>
 [JsonPolymorphic( TypeDiscriminatorPropertyName = "type" )]
 [JsonDerivedType( typeof( InheritV2Dto ), LocalNames.Inherit )]
-[JsonDerivedType( typeof( TransparentV2Dto ), DrawingKindNames.Transparent )]
-[JsonDerivedType( typeof( ColorV2Dto ), DrawingKindNames.Board )]
 [JsonDerivedType( typeof( PictureV2Dto ), DomainTokens.DrawingKindNames.Image )]
 public abstract record PageBackgroundV2Dto;
 
 public sealed record InheritV2Dto : PageBackgroundV2Dto;
-
-public sealed record TransparentV2Dto : PageBackgroundV2Dto;
-
-public sealed record ColorV2Dto( string Color ) : PageBackgroundV2Dto;
 
 /// <summary>A picture page: the image, its fit and frame, and the colour under it, none to show the board's.</summary>
 public sealed record PictureV2Dto( string Asset, ImageFit Fit, string? Underlay, RectDto Frame ) : PageBackgroundV2Dto;

@@ -80,7 +80,7 @@ internal static partial class StatusFormat
             return WithoutStatus( state, uiText );
         }
 
-        var parts = SceneSegments( state, labels, uiText );
+        var parts = SceneSegments( state, uiText );
         var options = state.StatusBarOptions;
         AddSelection( state, parts, uiText );
         if ( options.ShowActiveOutput && (state.OutputCount >= 2 || options.ShowActiveOutputAlways) && state.ActiveOutputName is { } output )
@@ -154,13 +154,13 @@ internal static partial class StatusFormat
     /// What the line says of the page: its board, unless that is the plain live desktop; its place among its board's pages when it has company
     /// or is a picture; an image; whether the board moved; and the colours it shows in.
     /// </summary>
-    private static List<StatusSegment> SceneSegments( AppState state, LabelText labels, UiText uiText )
+    private static List<StatusSegment> SceneSegments( AppState state, UiText uiText )
     {
         var parts = new List<StatusSegment>( );
         var document = state.Session.Document;
         if ( state.StatusBarOptions.ShowStatusBoard && (document.ActiveBoard.Id != BoardId.Overlay || !state.Backdrop.IsLive) )
         {
-            parts.Add( new( UiLabels.BoardName( document, state.Scene, labels ), StatusAction.Background, uiText.Status.BoardClickToChangeIt ) );
+            parts.Add( new( document.BoardOf( state.Scene ).Name, StatusAction.Background, uiText.Status.BoardClickToChangeIt ) );
         }
 
         var (index, count) = document.PagePlace( state.Scene );

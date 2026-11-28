@@ -63,57 +63,6 @@ public sealed class BoardKeyTests
         Assert.Equal( BoardId.Overlay, s.Scene.Board );
     }
 
-    /// <summary>
-    /// The live desktop's key always lands on it: a page that kept a colour from before boards turns live, as an edit that can be undone, and
-    /// keeps its drawings.
-    /// </summary>
-    [Fact]
-    public void TheLiveDesktopsKeyClearsAColourKeptFromBeforeBoards( )
-    {
-        var drawn = Scenario
-            .StartCanvas( )
-            .Press( 100, 100 )
-            .Move( 160, 140 )
-            .Release( );
-
-        var kinds = SharpMarker.Domain.Kinds.KindCatalog.Create( );
-        var coloured = DocumentEdits.SetBackground( drawn.Session, drawn.Scene.Id, new BoardBackground( new( 30, 60, 90 ) ), kinds ).Value;
-
-        var s = Scenario.Start( session: coloured );
-        Assert.False( s.App.State.Backdrop.IsLive );
-
-        s.Key( TestKeys.CtrlShiftT );
-
-        Assert.True( s.App.State.Backdrop.IsLive );
-        Assert.IsType<InheritBackground>( s.Scene.Background );
-        Assert.Single( s.Scene.Shapes );
-        Assert.Equal( "Go live", s
-            .Session.Histories[s.Scene.Id]
-            .Undo[^1].Label );
-
-        s.Command( CommandNames.Undo );
-        Assert.Equal( new BoardBackground( new( 30, 60, 90 ) ), s.Scene.Background );
-    }
-
-    /// <summary>Going back to the live desktop with a board's key is a plain switch: a page that kept a colour from before boards keeps it.</summary>
-    [Fact]
-    public void ABoardsKeyGoesBackToTheLiveDesktopWithoutChangingItsPage( )
-    {
-        var kinds = SharpMarker.Domain.Kinds.KindCatalog.Create( );
-        var start = Scenario.Start( );
-        var coloured = DocumentEdits.SetBackground( start.Session, start.Scene.Id, new BoardBackground( new( 30, 60, 90 ) ), kinds ).Value;
-
-        var s = Scenario.Start( session: coloured );
-        var page = s.Scene;
-
-        s
-            .Key( TestKeys.CtrlW )
-            .Key( TestKeys.CtrlW );
-
-        Assert.Same( page, s.Scene );
-        Assert.Single( s.Session.Histories[page.Id].Undo );
-    }
-
     /// <summary>The live desktop's key ends a freeze still being captured: the redaction waiting for it is kept as Secure, and none follows.</summary>
     [Fact]
     public void TheLiveDesktopsKeyEndsAFreezeStillBeingCaptured( )

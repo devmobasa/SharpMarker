@@ -188,7 +188,7 @@ public sealed class HistoryPlaybackTests
     [Fact]
     public void AReplayKeepsTheScenesBackgroundAndLeavesOutStepsThatOnlyChangedIt( )
     {
-        var s = Scenario.StartCanvas( Unanimated, session: Recoloured( ) );
+        var s = Scenario.StartCanvas( Unanimated, session: BackgroundSteps( ) );
 
         s.Command( CommandNames.ReplayDrawing );
 
@@ -205,7 +205,7 @@ public sealed class HistoryPlaybackTests
     [Fact]
     public void AReopenedSessionStillLeavesOutStepsThatOnlyChangedTheBackground( )
     {
-        var drawn = Recoloured( );
+        var drawn = BackgroundSteps( );
         var id = drawn.Document.ActiveScene;
         var history = drawn.Histories[id];
 
@@ -230,7 +230,7 @@ public sealed class HistoryPlaybackTests
     [Fact]
     public void StepsThatOnlyChangedTheBackgroundHaveNothingToReplay( )
     {
-        var s = Scenario.StartCanvas( session: Recoloured( drawn: false ) );
+        var s = Scenario.StartCanvas( session: BackgroundSteps( drawn: false ) );
 
         s
             .Command( CommandNames.ReplayDrawing )
@@ -390,13 +390,17 @@ public sealed class HistoryPlaybackTests
             .OfType<StatusVisual>( ) ).Text;
 
     /// <summary>
-    /// A page from before boards whose colour was changed around its drawings, white after the first and black after the second: its history
-    /// holds steps that only changed the background. Without drawings, it holds only those.
+    /// A Blackboard page given a picture after its first drawing that lost it again after the second: its history holds steps that only
+    /// changed the background. Without drawings, it holds only those.
     /// </summary>
-    private static Session Recoloured( bool drawn = true )
+    private static Session BackgroundSteps( bool drawn = true )
     {
         var kinds = SharpMarker.Domain.Kinds.KindCatalog.Create( );
-        var s = Scenario.StartCanvas( );
+        var (session, picture) = Session
+            .Create( start: BoardId.Blackboard )
+            .WithPicture( );
+
+        var s = Scenario.StartCanvas( session: session );
         if ( drawn )
         {
             s
@@ -405,9 +409,9 @@ public sealed class HistoryPlaybackTests
                 .Release( );
         }
 
-        var white = DocumentEdits.SetBackground( s.Session, s.Scene.Id, new BoardBackground( BoardColors.Whiteboard ), kinds ).Value;
+        var pictured = DocumentEdits.SetBackground( s.Session, s.Scene.Id, picture, kinds ).Value;
 
-        var t = Scenario.StartCanvas( session: white );
+        var t = Scenario.StartCanvas( session: pictured );
         if ( drawn )
         {
             t
@@ -416,7 +420,7 @@ public sealed class HistoryPlaybackTests
                 .Release( );
         }
 
-        return DocumentEdits.SetBackground( t.Session, t.Scene.Id, new BoardBackground( BoardColors.Blackboard ), kinds ).Value;
+        return DocumentEdits.SetBackground( t.Session, t.Scene.Id, new InheritBackground( ), kinds ).Value;
     }
 
     private static Scenario Drawn( int strokes, AppConfig? config = null )

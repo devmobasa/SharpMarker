@@ -8,8 +8,8 @@ namespace SharpMarker.Interaction.Commands;
 internal static partial class CommandAvailability
 {
     /// <summary>
-    /// What stops a board command, for the board its value names or else the shown one: the limits, the live desktop's board, an empty bin, a
-    /// page that shows its board already, or the ends of the boards listed beside it, the pinned or the others.
+    /// What stops a board command, for the board its value names or else the shown one: the limits, the live desktop's board, an empty bin, or
+    /// the ends of the boards listed beside it, the pinned or the others.
     /// </summary>
     private static Availability Boards( string name, CommandContext context )
     {
@@ -45,9 +45,6 @@ internal static partial class CommandAvailability
             CommandNames.DeleteBoard when board.Id == BoardId.Overlay => new( RefusalReason.InvalidValue, context.UiText.Refusals.TheLiveDesktopSBoardStays ),
             CommandNames.RestoreDeletedBoard when document.DeletedBoards.IsEmpty => new( RefusalReason.NoDeletedBoard,
                 context.UiText.Refusals.NoDeletedBoard ),
-            CommandNames.UseBoardLook when Page( context )
-                .Background is not (TransparentBackground or BoardBackground) => new( RefusalReason.InvalidValue,
-                context.UiText.Refusals.ThisPageShowsItsBoardAlready ),
             CommandNames.MoveBoardEarlier when place - places < 0 => new( RefusalReason.FirstBoard,
                 board.Pinned ? context.UiText.Refusals.AlreadyTheFirstPinnedBoard : context.UiText.Refusals.AlreadyTheFirstBoard ),
             CommandNames.MoveBoardLater when place + places > listed - 1 => new( RefusalReason.LastBoard,

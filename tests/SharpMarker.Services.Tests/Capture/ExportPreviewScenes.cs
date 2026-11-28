@@ -51,10 +51,10 @@ internal static class ExportPreviewScenes
     /// <summary>A blank 4K board, as the earlier export trace timed it.</summary>
     public static ExportPreviewScene BlankFourK( )
     {
-        var scene = Scene.Create( "Blank", new BoardBackground( BoardColor ) );
+        var scene = Scene.Create( "Blank" );
         var area = new Size2( FourKWidth, FourKHeight );
 
-        return new( "blank 4K board", scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( area ), FourKWidth, FourKHeight );
+        return new( "blank 4K board", scene, new Backdrop( BoardColor, null ), new( area ), FourKWidth, FourKHeight );
     }
 
     /// <summary>A 4K board on grid paper with many strokes, shapes and text, a photo and an image with transparency.</summary>

@@ -44,7 +44,7 @@ public sealed class EraserBrushPaintingTests
         var pixels = ComposerTests.Target( );
         var brush = new EraserBrushVisual( new( 200, 150 ), 40, shape );
         var node = new DisplayNode( new( NodeLayer.Presentation, "eraser-brush", 0 ), new( 158, 108, 242, 192 ), NodeSpace.Screen, brush );
-        composer.Render( pixels, ComposerTests.Frame( [], node, background: new BoardBackground( Grey ) ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( [], node, board: Grey ), new( new( 400, 300 ) ) );
 
         return pixels;
     }

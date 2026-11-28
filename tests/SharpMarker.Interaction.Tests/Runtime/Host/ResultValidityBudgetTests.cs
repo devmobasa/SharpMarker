@@ -15,7 +15,6 @@ public sealed class ResultValidityBudgetTests
     [InlineData( "frozen" )]
     [InlineData( "image" )]
     [InlineData( "live-board" )]
-    [InlineData( "live-board-override" )]
     [InlineData( "live-image" )]
     public void UnchangedResultValidityChecksAllocateNothing( string kind )
     {
@@ -52,7 +51,7 @@ public sealed class ResultValidityBudgetTests
         }
 
         var asset = new AssetId( new string( 'a', 64 ) );
-        if ( kind is "live-board" or "live-board-override" or "live-image" )
+        if ( kind is "live-board" or "live-image" )
         {
             return LiveDesktopResult( kind, asset );
         }
@@ -100,10 +99,6 @@ public sealed class ResultValidityBudgetTests
         if ( kind == "live-image" )
         {
             page = page with { Background = new ImageBackground( asset ) { Frame = new( 0, 0, 10, 10 ) } };
-        }
-        else if ( kind == "live-board-override" )
-        {
-            page = page with { Background = new BoardBackground( BoardColors.Whiteboard ) };
         }
 
         var document = session.Document with

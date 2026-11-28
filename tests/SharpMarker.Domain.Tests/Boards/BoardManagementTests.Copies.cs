@@ -34,25 +34,6 @@ public sealed partial class BoardManagementTests
             .Name );
     }
 
-    /// <summary>A page that keeps a colour from before boards goes back to its board's look, as an edit that can be undone.</summary>
-    [Fact]
-    public void UsingTheBoardsAppearanceClearsAnOverrideAsAnUndoableEdit( )
-    {
-        var session = Session.Create( );
-        var page = session.Document.ActiveScene;
-        var coloured = DocumentEdits.SetBackground( session, page, new BoardBackground( new( 9, 9, 9 ) ), Kinds ).Value;
-
-        var cleared = DocumentEdits.UseBoardLook( coloured, page, Kinds ).Value;
-
-        Assert.IsType<InheritBackground>( cleared.Document.Active.Background );
-        Assert.Equal( "Use board appearance", cleared
-            .Histories[page]
-            .Undo[^1].Label );
-
-        Assert.Equal( EditRefusal.NoChange, DocumentEdits.UseBoardLook( cleared, page, Kinds )
-            .Refusal );
-    }
-
     /// <summary>
     /// The editor keeps a board's name, look, pen, pin and saving at once and leaves the page it opens on; the live desktop's look stays,
     /// a name must be 1 to 64 characters, and paper must be valid.

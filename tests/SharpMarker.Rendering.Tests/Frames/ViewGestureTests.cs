@@ -88,7 +88,7 @@ public sealed class ViewGestureTests
         var status = new DisplayNode( new( NodeLayer.Chrome, TestNodeNames.Status, 0 ), new( 0, 1000, 1024, 1024 ), NodeSpace.Screen,
             new StatusVisual( "Zoom 1.0×", null ) );
 
-        var nodes = ComposerTests.Frame( [], status, background: new TransparentBackground( ) );
+        var nodes = ComposerTests.Frame( [], status, backdrop: Backdrop.Live );
         composer.Render( target, nodes, viewport, refreshHz: 1_000_000 );
         viewport = viewport.ZoomAt( 1.2f, new( 512, 512 ) );
         if ( changeStatus )
@@ -96,7 +96,7 @@ public sealed class ViewGestureTests
             status = status with { Payload = new StatusVisual( "Zoom 1.2×", null ) };
         }
 
-        var result = composer.Render( target, ComposerTests.Frame( [], status, background: new TransparentBackground( ) ), viewport, transientView: true,
+        var result = composer.Render( target, ComposerTests.Frame( [], status, backdrop: Backdrop.Live ), viewport, transientView: true,
             refreshHz: 1_000_000 );
 
         Assert.False( result.DocumentRepainted );
@@ -115,7 +115,7 @@ public sealed class ViewGestureTests
         using var painter = new FrameComposer( text, id => id == first ? blue : red );
         using var pixels = ComposerTests.Target( );
         var viewport = new Viewport( new( 400, 300 ) ) { Zoom = 2, Frozen = new( first, true ) };
-        var nodes = ComposerTests.Frame( [], background: new TransparentBackground( ) );
+        var nodes = ComposerTests.Frame( [], backdrop: Backdrop.Live );
         painter.Render( pixels, nodes, viewport, 1 );
         Assert.Equal( SKColors.Blue, pixels.GetPixel( 200, 150 ) );
         viewport = viewport with { Frozen = new( second, true ) };

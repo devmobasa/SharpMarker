@@ -176,7 +176,7 @@ public sealed class ArrowScalingTests
         using var composer = new FrameComposer( text );
         using var target = new SKBitmap( 960, 620, SKColorType.Bgra8888, SKAlphaType.Premul );
         var shapes = Sheet( width, 0.5f );
-        composer.Render( target, ComposerTests.Frame( shapes, background: new TransparentBackground( ) ), new( new( 960, 620 ) ) );
+        composer.Render( target, ComposerTests.Frame( shapes, backdrop: Backdrop.Live ), new( new( 960, 620 ) ) );
         var alpha = target
             .Bytes.Where( ( _, index ) => index % 4 == 3 )
             .ToArray( );
@@ -189,7 +189,7 @@ public sealed class ArrowScalingTests
         }
 
         // Owner-facing sheet: rows Standard, Pointy, Curved; columns End, Both at 50% opacity, and a short Start arrow.
-        composer.Render( target, ComposerTests.Frame( Sheet( width, 1 ), background: new BoardBackground( new( 250, 250, 248 ) ) ), new( new( 960, 620 ) ) );
+        composer.Render( target, ComposerTests.Frame( Sheet( width, 1 ), board: new( 250, 250, 248 ) ), new( new( 960, 620 ) ) );
         Directory.CreateDirectory( folder );
         using var encoded = target.Encode( SKEncodedImageFormat.Png, 100 );
         File.WriteAllBytes( Path.Combine( folder, $"width-{width}.png" ), encoded.ToArray( ) );

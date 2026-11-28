@@ -80,7 +80,6 @@ move_board_earlier	FirstBoard	FirstBoard	FirstBoard	FirstBoard	TextInput	FirstBo
 move_board_later	-	-	-	-	TextInput	-	-
 previous_board	-	-	-	-	TextInput	-	-
 next_board	-	-	-	-	TextInput	-	-
-use_board_look	InvalidValue	InvalidValue	InvalidValue	InvalidValue	TextInput	InvalidValue	InvalidValue
 duplicate_board	InvalidValue	InvalidValue	InvalidValue	InvalidValue	InvalidValue	InvalidValue	InvalidValue
 delete_board	InvalidValue	InvalidValue	InvalidValue	InvalidValue	TextInput	InvalidValue	InvalidValue
 restore_deleted_board	NoDeletedBoard	NoDeletedBoard	NoDeletedBoard	NoDeletedBoard	TextInput	NoDeletedBoard	NoDeletedBoard

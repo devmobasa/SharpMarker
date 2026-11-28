@@ -78,8 +78,8 @@ public sealed class EncodedImageTests
 
         var imported = ImageSceneEdits.Import( Session.Create( ), asset, "JPEG", SharpMarker.Domain.Kinds.KindCatalog.Create( ) );
         Assert.True( imported.Success );
-        var scene = Scene.Create( "Upright", new BoardBackground( new( 255, 255, 255 ) ) ) with { Shapes = [shape] };
-        var png = DocumentRaster.Render( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( new( 20, 40 ) ), 20, 40, _ => bytes,
+        var scene = Scene.Create( "Upright" ) with { Shapes = [shape] };
+        var png = DocumentRaster.Render( scene, new Backdrop( new( 255, 255, 255 ), null ), new( new( 20, 40 ) ), 20, 40, _ => bytes,
             _ => asset, stop: TestContext.Current.CancellationToken );
 
         using var output = SKBitmap.Decode( png );

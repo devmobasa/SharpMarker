@@ -224,11 +224,11 @@ public sealed class PainterBehaviorTests
             new InkVisual( stroke, block, stroke.Points[3..] ) );
 
         painter.Render( actual, ComposerTests
-            .Frame( [], background: new TransparentBackground( ) )
+            .Frame( [], backdrop: Backdrop.Live )
             .Add( live ), viewport );
 
         using var reference = new FrameComposer( text );
-        reference.Render( expected, ComposerTests.Frame( [stroke], background: new TransparentBackground( ) ), viewport, forceFull: true );
+        reference.Render( expected, ComposerTests.Frame( [stroke], backdrop: Backdrop.Live ), viewport, forceFull: true );
         Assert.Equal( expected.Bytes, actual.Bytes );
         Assert.InRange( actual.GetPixel( 120, 80 )
             .Alpha, ( byte ) 88, ( byte ) 90 );
@@ -264,10 +264,10 @@ public sealed class PainterBehaviorTests
         painter.Render( pixels, ComposerTests.Frame( [], background: image ), viewport );
         Assert.Equal( SKColors.Red, pixels.GetPixel( 200, 150 ) );
         Assert.Equal( fillsCorners ? SKColors.Red : new SKColor( 10, 20, 30 ), pixels.GetPixel( 10, 10 ) );
-        painter.Render( pixels, ComposerTests.Frame( [], background: new BoardBackground( new( 20, 180, 80 ) ) ), viewport );
+        painter.Render( pixels, ComposerTests.Frame( [], board: new( 20, 180, 80 ) ), viewport );
         Assert.Equal( new SKColor( 20, 180, 80 ), pixels.GetPixel( 200, 150 ) );
         Assert.Equal( new CacheUsage( 0, 0 ), painter.ImageUsage );
-        painter.Render( pixels, ComposerTests.Frame( [], background: new TransparentBackground( ) ), viewport );
+        painter.Render( pixels, ComposerTests.Frame( [], backdrop: Backdrop.Live ), viewport );
         Assert.Equal( SKColors.Red, pixels.GetPixel( 200, 150 ) );
     }
 

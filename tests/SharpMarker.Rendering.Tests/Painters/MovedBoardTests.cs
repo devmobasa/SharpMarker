@@ -16,7 +16,7 @@ public sealed class MovedBoardTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text );
         using var pixels = ComposerTests.Target( );
-        var frame = ComposerTests.Frame( [ComposerTests.Box( 500, 380, Ink )], background: new BoardBackground( Board ) );
+        var frame = ComposerTests.Frame( [ComposerTests.Box( 500, 380, Ink )], board: Board );
 
         composer.Render( pixels, frame, new Viewport( new( 400, 300 ) ) { Offset = new( 400, 300 ) } );
 
@@ -31,7 +31,7 @@ public sealed class MovedBoardTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text );
         using var pixels = ComposerTests.Target( );
-        var frame = ComposerTests.Frame( [ComposerTests.Box( 500, 380, Ink )], background: new BoardBackground( Board ) );
+        var frame = ComposerTests.Frame( [ComposerTests.Box( 500, 380, Ink )], board: Board );
         var viewport = new Viewport( new( 400, 300 ) ) { Offset = new( 400, 300 ) }.ZoomAt( 2, new( 0, 0 ) );
 
         composer.Render( pixels, frame, viewport );
@@ -45,7 +45,7 @@ public sealed class MovedBoardTests
     public void MovingTheBoardAgainPaintsWhatAFreshFrameWould( )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        var frame = ComposerTests.Frame( [ComposerTests.Box( 200, 150, Ink ), ComposerTests.Box( 260, 120 )], background: new BoardBackground( Board ) );
+        var frame = ComposerTests.Frame( [ComposerTests.Box( 200, 150, Ink ), ComposerTests.Box( 260, 120 )], board: Board );
         var start = new Viewport( new( 400, 300 ) ) { Offset = new( 30, 10 ) };
         var moved = start.MoveBoard( new( -12, 7 ) );
         using var reused = new FrameComposer( text );

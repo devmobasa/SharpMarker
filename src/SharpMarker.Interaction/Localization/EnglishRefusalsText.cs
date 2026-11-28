@@ -63,7 +63,6 @@ public sealed partial class EnglishRefusalsText : RefusalsText
         LiveDesktopBoardCannotBeDuplicated = transform( "The live desktop's board cannot be duplicated" );
         TheLiveDesktopSBoardStays = transform( "The live desktop's board stays" );
         NoDeletedBoard = transform( "No deleted board" );
-        ThisPageShowsItsBoardAlready = transform( "This page shows its board already" );
         AlreadyTheFirstPinnedBoard = transform( "Already the first pinned board" );
         AlreadyTheFirstBoard = transform( "Already the first board" );
         AlreadyTheLastPinnedBoard = transform( "Already the last pinned board" );
@@ -184,8 +183,6 @@ public sealed partial class EnglishRefusalsText : RefusalsText
     public override string TheLiveDesktopSBoardStays { get; }
 
     public override string NoDeletedBoard { get; }
-
-    public override string ThisPageShowsItsBoardAlready { get; }
 
     public override string AlreadyTheFirstPinnedBoard { get; }
 

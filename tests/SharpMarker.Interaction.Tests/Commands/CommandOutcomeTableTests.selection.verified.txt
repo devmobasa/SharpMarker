@@ -82,7 +82,6 @@ move_board_earlier	handled	-	Already the first board	Select	None	-	-	-	-	-
 move_board_later	handled	-	-	Select	None	-	document	-	-	-
 previous_board	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
 next_board	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
-use_board_look	handled	-	This page shows its board already	Select	None	-	-	-	-	-
 duplicate_board	handled	-	The live desktop's board cannot be duplicated	Select	None	-	-	-	-	-
 delete_board	handled	-	The live desktop's board stays	Select	None	-	-	-	-	-
 restore_deleted_board	handled	-	No deleted board	Select	None	-	-	-	-	-

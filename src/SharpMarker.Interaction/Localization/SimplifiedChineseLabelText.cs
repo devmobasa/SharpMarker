@@ -16,19 +16,12 @@ public sealed class SimplifiedChineseLabelText : LabelText
         [PresentationMode.Highlight] = "高亮指针"
     };
 
-    private readonly string _solid;
-
     private readonly string _position;
 
     public SimplifiedChineseLabelText( Func<string, string>? transform = null ) : base( PresentationNames, transform ?? (static value => value) )
     {
         transform ??= static value => value;
         QuickColors = new SharpMarker.Domain.SimplifiedChineseColorCaptionsText( transform );
-        Image = transform( "图像" );
-        Whiteboard = transform( "白板" );
-        Blackboard = transform( "黑板" );
-        Transparent = transform( "透明" );
-        _solid = transform( "纯色 {0}" );
         _position = transform( "{0}/{1}" );
 
         var captions = new SimplifiedChineseCaptionsText( );
@@ -119,16 +112,6 @@ public sealed class SimplifiedChineseLabelText : LabelText
     public override IReadOnlyDictionary<PaperKind, string> Papers { get; }
 
     public override IReadOnlyDictionary<Rgba, string> Colors { get; }
-
-    public override string Image { get; }
-
-    public override string Whiteboard { get; }
-
-    public override string Blackboard { get; }
-
-    public override string Transparent { get; }
-
-    public override string Solid( string color ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, _solid, color );
 
     public override string PagePosition( int position, int count ) => string.Format( System.Globalization.CultureInfo.InvariantCulture,
          _position, position, count );

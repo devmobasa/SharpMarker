@@ -88,6 +88,6 @@ public sealed partial class RenderProfilePaintingTests
         var control = new DisplayNode( new( NodeLayer.Chrome, "test-ui", 0 ), new( 250, 100, 350, 180 ), NodeSpace.Screen,
             ComposerTests.Box( 250, 100, Red ) );
 
-        return ComposerTests.Frame( [ComposerTests.Box( 100, 100, Red )], control, background: new BoardBackground( new( 255, 255, 255 ) ) );
+        return ComposerTests.Frame( [ComposerTests.Box( 100, 100, Red )], control, board: new( 255, 255, 255 ) );
     }
 }

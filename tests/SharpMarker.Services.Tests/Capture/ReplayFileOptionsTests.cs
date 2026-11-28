@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Processes;
+using SharpMarker.TestSupport;
 using SkiaSharp;
 
 namespace SharpMarker.Services.Tests;
@@ -118,7 +119,7 @@ public sealed class ReplayFileOptionsTests : IDisposable
     [Fact]
     public void EachPageShowsInItsOwnView( )
     {
-        var request = Request( ReplayFormat.Mp4, ReplayLivePage.White, new BoardBackground( new Rgba( 90, 120, 150 ) ) );
+        var request = Request( ReplayFormat.Mp4, ReplayLivePage.White, new Rgba( 90, 120, 150 ) );
         var page = request.Frames[0];
         var moved = page with { Id = SceneId.New( ) };
         var view = new Viewport( new( Width, Height ) ) { Offset = new( Width / 4f, 0 ) };
@@ -160,7 +161,7 @@ public sealed class ReplayFileOptionsTests : IDisposable
     [InlineData( ReplayPageTransition.FadeWhite, 255 )]
     public void AFileFadesAtAPageChange( ReplayPageTransition transition, byte shade )
     {
-        var request = Request( ReplayFormat.Mp4, ReplayLivePage.White, new BoardBackground( new Rgba( 90, 120, 150 ) ) );
+        var request = Request( ReplayFormat.Mp4, ReplayLivePage.White, new Rgba( 90, 120, 150 ) );
         var page = request.Frames[0];
         var options = Plain with { Transition = transition, HoldLastSeconds = 0 };
         var board = request with
@@ -188,7 +189,7 @@ public sealed class ReplayFileOptionsTests : IDisposable
     [Fact]
     public void AFadeLeavesTheFramesOnEitherSideClear( )
     {
-        var request = Request( ReplayFormat.Mp4, ReplayLivePage.White, new BoardBackground( new Rgba( 90, 120, 150 ) ) );
+        var request = Request( ReplayFormat.Mp4, ReplayLivePage.White, new Rgba( 90, 120, 150 ) );
         var page = request.Frames[0];
         var options = Plain with { Transition = ReplayPageTransition.FadeBlack, AnimateStrokes = true };
         var board = request with
@@ -241,7 +242,7 @@ public sealed class ReplayFileOptionsTests : IDisposable
     [Fact]
     public void ABoardIgnoresTheLivePageBackground( )
     {
-        var request = Request( ReplayFormat.Gif, ReplayLivePage.Transparent, new BoardBackground( new Rgba( 10, 20, 30 ) ) );
+        var request = Request( ReplayFormat.Gif, ReplayLivePage.Transparent, new Rgba( 10, 20, 30 ) );
         var plan = ReplayPlan.For( request.View.Size, request.StepMilliseconds, ReplayFormat.Gif, request.Options );
         using var written = new MemoryStream( );
 
@@ -273,11 +274,16 @@ public sealed class ReplayFileOptionsTests : IDisposable
         Assert.Equal( 255, first.GetPixel( Width / 2, Height / 2 ).Alpha );
     }
 
-    private static SaveReplay Request( ReplayFormat format, ReplayLivePage page, Background? background = null )
+    /// <summary>A replay of a box drawn twice on a page of the live desktop, or of a board of <paramref name="board"/>'s colour if one is given.</summary>
+    private static SaveReplay Request( ReplayFormat format, ReplayLivePage page, Rgba? board = null )
     {
         var session = Session.Create( );
-        var blank = session.Document.Scenes[0];
-        var scene = background is null ? blank : blank with { Background = background };
+        if ( board is { } color )
+        {
+            session = session.WithPageOnSolidBoard( session.Document.Active, color );
+        }
+
+        var scene = session.Document.Active;
         var box = new RectangleShape
         {
             Id = ShapeId.New( ),

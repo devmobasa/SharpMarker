@@ -41,15 +41,13 @@ public sealed partial class BoardTests
     }
 
     [Fact]
-    public void APageShowsItsBoardUnlessItKeepsAnOverrideOrIsAPicture( )
+    public void APageShowsItsBoardUnlessItIsAPicture( )
     {
         var blue = BoardLook.Solid( new( 10, 20, 200 ) );
         var picture = new ImageBackground( new( new string( 'c', 64 ) ) ) { Frame = new( 0, 0, 10, 10 ) };
 
         Assert.Equal( new Backdrop( new( 10, 20, 200 ), null ), Backdrop.Of( blue, new InheritBackground( ) ) );
         Assert.Same( Backdrop.Live, Backdrop.Of( BoardLook.Transparent, new InheritBackground( ) ) );
-        Assert.Same( Backdrop.Live, Backdrop.Of( blue, new TransparentBackground( ) ) );
-        Assert.Equal( new Backdrop( new( 1, 2, 3 ), null ), Backdrop.Of( blue, new BoardBackground( new( 1, 2, 3 ) ) ) );
         Assert.Equal( new Backdrop( new( 10, 20, 200 ), picture ), Backdrop.Of( blue, picture ) );
         Assert.Equal( new Backdrop( new( 4, 5, 6 ), picture with { Underlay = new( 4, 5, 6 ) } ),
             Backdrop.Of( blue, picture with { Underlay = new( 4, 5, 6 ) } ) );
@@ -71,8 +69,8 @@ public sealed partial class BoardTests
     }
 
     /// <summary>
-    /// A board's paper shows on its pages, and under a picture that takes the board's colour; a picture with an underlay of its own, a colour
-    /// kept from before boards and the live desktop show none.
+    /// A board's paper shows on its pages, and under a picture that takes the board's colour; a picture with an underlay of its own and the
+    /// live desktop show none.
     /// </summary>
     [Fact]
     public void APageShowsItsBoardsPaperWhereItShowsTheBoardsColour( )
@@ -88,9 +86,6 @@ public sealed partial class BoardTests
             .Paper );
 
         Assert.Same( Paper.Plain, Backdrop.Of( look, picture with { Underlay = new( 4, 5, 6 ) } )
-            .Paper );
-
-        Assert.Same( Paper.Plain, Backdrop.Of( look, new BoardBackground( new( 1, 2, 3 ) ) )
             .Paper );
 
         Assert.Same( Backdrop.Live, Backdrop.Of( BoardLook.Transparent with { Paper = grid }, new InheritBackground( ) ) );

@@ -4211,14 +4211,13 @@ keybindings | Name | Add a shortcut for Undo all
 keybindings | Name | Add a shortcut for Undo all, step by step
 keybindings | Name | Add a shortcut for Ungroup selection
 keybindings | Name | Add a shortcut for Unlock selection
-keybindings | Name | Add a shortcut for Use board appearance
 keybindings | Name | Add a shortcut for Whiteboard
 keybindings | Name | Add a shortcut for Zoom in
 keybindings | Name | Add a shortcut for Zoom lock
 keybindings | Name | Add a shortcut for Zoom out
 keybindings | Name | Add a shortcut for Zoom pill
 keybindings | Name | Add a shortcut for Zoom pill position ›
-keybindings | Name | All, 333
+keybindings | Name | All, 332
 keybindings | Name | ArrowDown, shortcut for Nudge selection down
 keybindings | Name | ArrowLeft, shortcut for Nudge selection left
 keybindings | Name | ArrowRight, shortcut for Nudge selection right
@@ -4665,7 +4664,6 @@ keybindings | Name | Edit Undo all, step by step shortcuts as text
 keybindings | Name | Edit Undo shortcuts as text
 keybindings | Name | Edit Ungroup selection shortcuts as text
 keybindings | Name | Edit Unlock selection shortcuts as text
-keybindings | Name | Edit Use board appearance shortcuts as text
 keybindings | Name | Edit Whiteboard shortcuts as text
 keybindings | Name | Edit Zoom in shortcuts as text
 keybindings | Name | Edit Zoom lock shortcuts as text
@@ -5239,7 +5237,6 @@ keybindings | Name | Reset Undo all, step by step to its default shortcut
 keybindings | Name | Reset Undo to its default shortcut
 keybindings | Name | Reset Ungroup selection to its default shortcut
 keybindings | Name | Reset Unlock selection to its default shortcut
-keybindings | Name | Reset Use board appearance to its default shortcut
 keybindings | Name | Reset Whiteboard to its default shortcut
 keybindings | Name | Reset Zoom in to its default shortcut
 keybindings | Name | Reset Zoom lock to its default shortcut
@@ -5280,7 +5277,7 @@ keybindings | Name | T, shortcut for Text tool
 keybindings | Name | Tab, shortcut for Select next object
 keybindings | Name | Tablet and touch, 0 changed
 keybindings | Name | Toolbar, 0 changed
-keybindings | Name | Unbound, 186
+keybindings | Name | Unbound, 185
 keybindings | Name | V, shortcut for Select tool
 keybindings | Name | W, shortcut for Colour: White
 keybindings | Name | Y, shortcut for Colour: Yellow
@@ -5294,10 +5291,10 @@ keybindings | Text | -
 keybindings | Text | <config>/config.json
 keybindings | Text | 0
 keybindings | Text | 1
-keybindings | Text | 186
+keybindings | Text | 185
 keybindings | Text | 2
 keybindings | Text | 3
-keybindings | Text | 333
+keybindings | Text | 332
 keybindings | Text | 4
 keybindings | Text | 5
 keybindings | Text | 6
@@ -5730,7 +5727,6 @@ keybindings | Text | Undo all
 keybindings | Text | Undo all, step by step
 keybindings | Text | Ungroup selection
 keybindings | Text | Unlock selection
-keybindings | Text | Use board appearance
 keybindings | Text | V
 keybindings | Text | W
 keybindings | Text | Wayscriber
@@ -6076,7 +6072,6 @@ keybindings | Tooltip | Add a shortcut for Undo all
 keybindings | Tooltip | Add a shortcut for Undo all, step by step
 keybindings | Tooltip | Add a shortcut for Ungroup selection
 keybindings | Tooltip | Add a shortcut for Unlock selection
-keybindings | Tooltip | Add a shortcut for Use board appearance
 keybindings | Tooltip | Add a shortcut for Whiteboard
 keybindings | Tooltip | Add a shortcut for Zoom in
 keybindings | Tooltip | Add a shortcut for Zoom lock
@@ -6134,7 +6129,6 @@ keybindings | Tooltip | Command ID: boards.switch-board-7
 keybindings | Tooltip | Command ID: boards.switch-board-8
 keybindings | Tooltip | Command ID: boards.switch-board-9
 keybindings | Tooltip | Command ID: boards.switch-recent
-keybindings | Tooltip | Command ID: boards.use-board-look
 keybindings | Tooltip | Command ID: callout.restart-callout-numbers
 keybindings | Tooltip | Command ID: capture.copy-text-from-screen
 keybindings | Tooltip | Command ID: capture.region.object
@@ -7789,7 +7783,6 @@ Search board | Keybindings | Command | boards.move-board-up | Move board up | Bo
 Search board | Keybindings | Command | boards.move-board-down | Move board down | Boards · unbound
 Search board | Keybindings | Command | boards.previous-board | Previous board | Boards · Ctrl+Shift+Left
 Search board | Keybindings | Command | boards.next-board | Next board | Boards · Ctrl+Shift+Right
-Search board | Keybindings | Command | boards.use-board-look | Use board appearance | Boards · unbound
 Search board | Keybindings | Command | boards.duplicate-board | Duplicate board | Boards · Ctrl+Shift+D
 Search board | Keybindings | Command | boards.delete-board | Delete board | Boards · Ctrl+Shift+Delete
 Search board | Keybindings | Command | boards.restore-deleted-board | Restore deleted board | Boards · unbound
@@ -8242,7 +8235,6 @@ Index | keybindings | Command | boards.move-board-up | Move board up | Boards ·
 Index | keybindings | Command | boards.move-board-down | Move board down | Boards · unbound
 Index | keybindings | Command | boards.previous-board | Previous board | Boards · Ctrl+Shift+Left
 Index | keybindings | Command | boards.next-board | Next board | Boards · Ctrl+Shift+Right
-Index | keybindings | Command | boards.use-board-look | Use board appearance | Boards · unbound
 Index | keybindings | Command | boards.duplicate-board | Duplicate board | Boards · Ctrl+Shift+D
 Index | keybindings | Command | boards.delete-board | Delete board | Boards · Ctrl+Shift+Delete
 Index | keybindings | Command | boards.restore-deleted-board | Restore deleted board | Boards · unbound
@@ -12634,14 +12626,13 @@ Shortcut text editor | Name | Add a shortcut for Undo all
 Shortcut text editor | Name | Add a shortcut for Undo all, step by step
 Shortcut text editor | Name | Add a shortcut for Ungroup selection
 Shortcut text editor | Name | Add a shortcut for Unlock selection
-Shortcut text editor | Name | Add a shortcut for Use board appearance
 Shortcut text editor | Name | Add a shortcut for Whiteboard
 Shortcut text editor | Name | Add a shortcut for Zoom in
 Shortcut text editor | Name | Add a shortcut for Zoom lock
 Shortcut text editor | Name | Add a shortcut for Zoom out
 Shortcut text editor | Name | Add a shortcut for Zoom pill
 Shortcut text editor | Name | Add a shortcut for Zoom pill position ›
-Shortcut text editor | Name | All, 333
+Shortcut text editor | Name | All, 332
 Shortcut text editor | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut text editor | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut text editor | Name | ArrowRight, shortcut for Nudge selection right
@@ -13077,7 +13068,6 @@ Shortcut text editor | Name | Edit Undo all, step by step shortcuts as text
 Shortcut text editor | Name | Edit Undo shortcuts as text
 Shortcut text editor | Name | Edit Ungroup selection shortcuts as text
 Shortcut text editor | Name | Edit Unlock selection shortcuts as text
-Shortcut text editor | Name | Edit Use board appearance shortcuts as text
 Shortcut text editor | Name | Edit Whiteboard shortcuts as text
 Shortcut text editor | Name | Edit Zoom in shortcuts as text
 Shortcut text editor | Name | Edit Zoom lock shortcuts as text
@@ -13640,7 +13630,6 @@ Shortcut text editor | Name | Reset Undo all, step by step to its default shortc
 Shortcut text editor | Name | Reset Undo to its default shortcut
 Shortcut text editor | Name | Reset Ungroup selection to its default shortcut
 Shortcut text editor | Name | Reset Unlock selection to its default shortcut
-Shortcut text editor | Name | Reset Use board appearance to its default shortcut
 Shortcut text editor | Name | Reset Whiteboard to its default shortcut
 Shortcut text editor | Name | Reset Zoom in to its default shortcut
 Shortcut text editor | Name | Reset Zoom lock to its default shortcut
@@ -13674,7 +13663,7 @@ Shortcut text editor | Name | Stylus Primary, shortcut for Radial menu
 Shortcut text editor | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut text editor | Name | T, shortcut for Text tool
 Shortcut text editor | Name | Tab, shortcut for Select next object
-Shortcut text editor | Name | Unbound, 186
+Shortcut text editor | Name | Unbound, 185
 Shortcut text editor | Name | V, shortcut for Select tool
 Shortcut text editor | Name | W, shortcut for Colour: White
 Shortcut text editor | Name | Y, shortcut for Colour: Yellow
@@ -13687,10 +13676,10 @@ Shortcut text editor | Text | +
 Shortcut text editor | Text | -
 Shortcut text editor | Text | 0
 Shortcut text editor | Text | 1
-Shortcut text editor | Text | 186
+Shortcut text editor | Text | 185
 Shortcut text editor | Text | 2
 Shortcut text editor | Text | 3
-Shortcut text editor | Text | 333
+Shortcut text editor | Text | 332
 Shortcut text editor | Text | 4
 Shortcut text editor | Text | 5
 Shortcut text editor | Text | 6
@@ -14101,7 +14090,6 @@ Shortcut text editor | Text | Undo all
 Shortcut text editor | Text | Undo all, step by step
 Shortcut text editor | Text | Ungroup selection
 Shortcut text editor | Text | Unlock selection
-Shortcut text editor | Text | Use board appearance
 Shortcut text editor | Text | V
 Shortcut text editor | Text | W
 Shortcut text editor | Text | Whiteboard
@@ -14445,7 +14433,6 @@ Shortcut text editor | Tooltip | Add a shortcut for Undo all
 Shortcut text editor | Tooltip | Add a shortcut for Undo all, step by step
 Shortcut text editor | Tooltip | Add a shortcut for Ungroup selection
 Shortcut text editor | Tooltip | Add a shortcut for Unlock selection
-Shortcut text editor | Tooltip | Add a shortcut for Use board appearance
 Shortcut text editor | Tooltip | Add a shortcut for Whiteboard
 Shortcut text editor | Tooltip | Add a shortcut for Zoom in
 Shortcut text editor | Tooltip | Add a shortcut for Zoom lock
@@ -14503,7 +14490,6 @@ Shortcut text editor | Tooltip | Command ID: boards.switch-board-7
 Shortcut text editor | Tooltip | Command ID: boards.switch-board-8
 Shortcut text editor | Tooltip | Command ID: boards.switch-board-9
 Shortcut text editor | Tooltip | Command ID: boards.switch-recent
-Shortcut text editor | Tooltip | Command ID: boards.use-board-look
 Shortcut text editor | Tooltip | Command ID: callout.restart-callout-numbers
 Shortcut text editor | Tooltip | Command ID: capture.copy-text-from-screen
 Shortcut text editor | Tooltip | Command ID: capture.region.object
@@ -15460,14 +15446,13 @@ Invalid shortcut text | Name | Add a shortcut for Undo all
 Invalid shortcut text | Name | Add a shortcut for Undo all, step by step
 Invalid shortcut text | Name | Add a shortcut for Ungroup selection
 Invalid shortcut text | Name | Add a shortcut for Unlock selection
-Invalid shortcut text | Name | Add a shortcut for Use board appearance
 Invalid shortcut text | Name | Add a shortcut for Whiteboard
 Invalid shortcut text | Name | Add a shortcut for Zoom in
 Invalid shortcut text | Name | Add a shortcut for Zoom lock
 Invalid shortcut text | Name | Add a shortcut for Zoom out
 Invalid shortcut text | Name | Add a shortcut for Zoom pill
 Invalid shortcut text | Name | Add a shortcut for Zoom pill position ›
-Invalid shortcut text | Name | All, 333
+Invalid shortcut text | Name | All, 332
 Invalid shortcut text | Name | ArrowDown, shortcut for Nudge selection down
 Invalid shortcut text | Name | ArrowLeft, shortcut for Nudge selection left
 Invalid shortcut text | Name | ArrowRight, shortcut for Nudge selection right
@@ -15903,7 +15888,6 @@ Invalid shortcut text | Name | Edit Undo all, step by step shortcuts as text
 Invalid shortcut text | Name | Edit Undo shortcuts as text
 Invalid shortcut text | Name | Edit Ungroup selection shortcuts as text
 Invalid shortcut text | Name | Edit Unlock selection shortcuts as text
-Invalid shortcut text | Name | Edit Use board appearance shortcuts as text
 Invalid shortcut text | Name | Edit Whiteboard shortcuts as text
 Invalid shortcut text | Name | Edit Zoom in shortcuts as text
 Invalid shortcut text | Name | Edit Zoom lock shortcuts as text
@@ -16466,7 +16450,6 @@ Invalid shortcut text | Name | Reset Undo all, step by step to its default short
 Invalid shortcut text | Name | Reset Undo to its default shortcut
 Invalid shortcut text | Name | Reset Ungroup selection to its default shortcut
 Invalid shortcut text | Name | Reset Unlock selection to its default shortcut
-Invalid shortcut text | Name | Reset Use board appearance to its default shortcut
 Invalid shortcut text | Name | Reset Whiteboard to its default shortcut
 Invalid shortcut text | Name | Reset Zoom in to its default shortcut
 Invalid shortcut text | Name | Reset Zoom lock to its default shortcut
@@ -16500,7 +16483,7 @@ Invalid shortcut text | Name | Stylus Primary, shortcut for Radial menu
 Invalid shortcut text | Name | Stylus Secondary, shortcut for Erase while held
 Invalid shortcut text | Name | T, shortcut for Text tool
 Invalid shortcut text | Name | Tab, shortcut for Select next object
-Invalid shortcut text | Name | Unbound, 186
+Invalid shortcut text | Name | Unbound, 185
 Invalid shortcut text | Name | V, shortcut for Select tool
 Invalid shortcut text | Name | W, shortcut for Colour: White
 Invalid shortcut text | Name | Y, shortcut for Colour: Yellow
@@ -16513,10 +16496,10 @@ Invalid shortcut text | Text | +
 Invalid shortcut text | Text | -
 Invalid shortcut text | Text | 0
 Invalid shortcut text | Text | 1
-Invalid shortcut text | Text | 186
+Invalid shortcut text | Text | 185
 Invalid shortcut text | Text | 2
 Invalid shortcut text | Text | 3
-Invalid shortcut text | Text | 333
+Invalid shortcut text | Text | 332
 Invalid shortcut text | Text | 4
 Invalid shortcut text | Text | 5
 Invalid shortcut text | Text | 6
@@ -16928,7 +16911,6 @@ Invalid shortcut text | Text | Undo all
 Invalid shortcut text | Text | Undo all, step by step
 Invalid shortcut text | Text | Ungroup selection
 Invalid shortcut text | Text | Unlock selection
-Invalid shortcut text | Text | Use board appearance
 Invalid shortcut text | Text | V
 Invalid shortcut text | Text | W
 Invalid shortcut text | Text | Whiteboard
@@ -17272,7 +17254,6 @@ Invalid shortcut text | Tooltip | Add a shortcut for Undo all
 Invalid shortcut text | Tooltip | Add a shortcut for Undo all, step by step
 Invalid shortcut text | Tooltip | Add a shortcut for Ungroup selection
 Invalid shortcut text | Tooltip | Add a shortcut for Unlock selection
-Invalid shortcut text | Tooltip | Add a shortcut for Use board appearance
 Invalid shortcut text | Tooltip | Add a shortcut for Whiteboard
 Invalid shortcut text | Tooltip | Add a shortcut for Zoom in
 Invalid shortcut text | Tooltip | Add a shortcut for Zoom lock
@@ -17330,7 +17311,6 @@ Invalid shortcut text | Tooltip | Command ID: boards.switch-board-7
 Invalid shortcut text | Tooltip | Command ID: boards.switch-board-8
 Invalid shortcut text | Tooltip | Command ID: boards.switch-board-9
 Invalid shortcut text | Tooltip | Command ID: boards.switch-recent
-Invalid shortcut text | Tooltip | Command ID: boards.use-board-look
 Invalid shortcut text | Tooltip | Command ID: callout.restart-callout-numbers
 Invalid shortcut text | Tooltip | Command ID: capture.copy-text-from-screen
 Invalid shortcut text | Tooltip | Command ID: capture.region.object
@@ -18288,14 +18268,13 @@ Shortcut conflict | Name | Add a shortcut for Undo all
 Shortcut conflict | Name | Add a shortcut for Undo all, step by step
 Shortcut conflict | Name | Add a shortcut for Ungroup selection
 Shortcut conflict | Name | Add a shortcut for Unlock selection
-Shortcut conflict | Name | Add a shortcut for Use board appearance
 Shortcut conflict | Name | Add a shortcut for Whiteboard
 Shortcut conflict | Name | Add a shortcut for Zoom in
 Shortcut conflict | Name | Add a shortcut for Zoom lock
 Shortcut conflict | Name | Add a shortcut for Zoom out
 Shortcut conflict | Name | Add a shortcut for Zoom pill
 Shortcut conflict | Name | Add a shortcut for Zoom pill position ›
-Shortcut conflict | Name | All, 333
+Shortcut conflict | Name | All, 332
 Shortcut conflict | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut conflict | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut conflict | Name | ArrowRight, shortcut for Nudge selection right
@@ -18731,7 +18710,6 @@ Shortcut conflict | Name | Edit Undo all, step by step shortcuts as text
 Shortcut conflict | Name | Edit Undo shortcuts as text
 Shortcut conflict | Name | Edit Ungroup selection shortcuts as text
 Shortcut conflict | Name | Edit Unlock selection shortcuts as text
-Shortcut conflict | Name | Edit Use board appearance shortcuts as text
 Shortcut conflict | Name | Edit Whiteboard shortcuts as text
 Shortcut conflict | Name | Edit Zoom in shortcuts as text
 Shortcut conflict | Name | Edit Zoom lock shortcuts as text
@@ -19294,7 +19272,6 @@ Shortcut conflict | Name | Reset Undo all, step by step to its default shortcut
 Shortcut conflict | Name | Reset Undo to its default shortcut
 Shortcut conflict | Name | Reset Ungroup selection to its default shortcut
 Shortcut conflict | Name | Reset Unlock selection to its default shortcut
-Shortcut conflict | Name | Reset Use board appearance to its default shortcut
 Shortcut conflict | Name | Reset Whiteboard to its default shortcut
 Shortcut conflict | Name | Reset Zoom in to its default shortcut
 Shortcut conflict | Name | Reset Zoom lock to its default shortcut
@@ -19328,7 +19305,7 @@ Shortcut conflict | Name | Stylus Primary, shortcut for Radial menu
 Shortcut conflict | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut conflict | Name | T, shortcut for Text tool
 Shortcut conflict | Name | Tab, shortcut for Select next object
-Shortcut conflict | Name | Unbound, 186
+Shortcut conflict | Name | Unbound, 185
 Shortcut conflict | Name | V, shortcut for Select tool
 Shortcut conflict | Name | W, shortcut for Colour: White
 Shortcut conflict | Name | Y, shortcut for Colour: Yellow
@@ -19340,10 +19317,10 @@ Shortcut conflict | Text | +
 Shortcut conflict | Text | -
 Shortcut conflict | Text | 0
 Shortcut conflict | Text | 1
-Shortcut conflict | Text | 186
+Shortcut conflict | Text | 185
 Shortcut conflict | Text | 2
 Shortcut conflict | Text | 3
-Shortcut conflict | Text | 333
+Shortcut conflict | Text | 332
 Shortcut conflict | Text | 4
 Shortcut conflict | Text | 5
 Shortcut conflict | Text | 6
@@ -19756,7 +19733,6 @@ Shortcut conflict | Text | Undo all
 Shortcut conflict | Text | Undo all, step by step
 Shortcut conflict | Text | Ungroup selection
 Shortcut conflict | Text | Unlock selection
-Shortcut conflict | Text | Use board appearance
 Shortcut conflict | Text | V
 Shortcut conflict | Text | W
 Shortcut conflict | Text | Whiteboard
@@ -20100,7 +20076,6 @@ Shortcut conflict | Tooltip | Add a shortcut for Undo all
 Shortcut conflict | Tooltip | Add a shortcut for Undo all, step by step
 Shortcut conflict | Tooltip | Add a shortcut for Ungroup selection
 Shortcut conflict | Tooltip | Add a shortcut for Unlock selection
-Shortcut conflict | Tooltip | Add a shortcut for Use board appearance
 Shortcut conflict | Tooltip | Add a shortcut for Whiteboard
 Shortcut conflict | Tooltip | Add a shortcut for Zoom in
 Shortcut conflict | Tooltip | Add a shortcut for Zoom lock
@@ -20158,7 +20133,6 @@ Shortcut conflict | Tooltip | Command ID: boards.switch-board-7
 Shortcut conflict | Tooltip | Command ID: boards.switch-board-8
 Shortcut conflict | Tooltip | Command ID: boards.switch-board-9
 Shortcut conflict | Tooltip | Command ID: boards.switch-recent
-Shortcut conflict | Tooltip | Command ID: boards.use-board-look
 Shortcut conflict | Tooltip | Command ID: callout.restart-callout-numbers
 Shortcut conflict | Tooltip | Command ID: capture.copy-text-from-screen
 Shortcut conflict | Tooltip | Command ID: capture.region.object

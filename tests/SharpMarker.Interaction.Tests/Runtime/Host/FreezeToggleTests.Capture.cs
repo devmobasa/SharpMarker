@@ -77,24 +77,12 @@ public sealed partial class FreezeToggleTests
     [InlineData( CommandNames.ToggleWhiteboard )]
     [InlineData( CommandNames.ToggleBlackboard )]
     [InlineData( "mode" )]
-    [InlineData( "undo-background" )]
     [InlineData( "hide" )]
     public void EndingTheFreezeClearsItsHoldSoTheNextZoomEndsNormally( string how )
     {
         var s = Scenario
             .Start( size: new( 1280, 800 ) )
             .Command( CommandNames.NewScene );
-
-        if ( how == "undo-background" )
-        {
-            // A page from before boards that was white until it went live again: undoing that shows the white board.
-            var kinds = SharpMarker.Domain.Kinds.KindCatalog.Create( );
-            var white = DocumentEdits.SetBackground( s.Session, s.Scene.Id, new BoardBackground( BoardColors.Whiteboard ), kinds ).Value;
-
-            var live = DocumentEdits.SetBackground( white, s.Scene.Id, new InheritBackground( ), kinds ).Value;
-
-            s = Scenario.Start( size: new( 1280, 800 ), session: live );
-        }
 
         Freeze( s );
         s.Effects.Clear( );
@@ -126,10 +114,6 @@ public sealed partial class FreezeToggleTests
             case "mode":
                 s.Effects.AddRange( s.App.ApplyStart( "whiteboard" )
                     .Effects );
-
-                break;
-            case "undo-background":
-                s.Command( CommandNames.Undo );
 
                 break;
             case "hide":

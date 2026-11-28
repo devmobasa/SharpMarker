@@ -1,19 +1,15 @@
 name: Validate
 
-# Hosted runs cost the account's limited Actions minutes, so tools/check-ci.sh stays the gate and this workflow runs only on request:
-# - a push whose newest commit message contains [ci];
-# - adding the label "ci" to a pull request (remove and add it again for another run);
-# - Run workflow in the Actions tab (workflow_dispatch).
-# Every other push and pull request event still creates a run record, but its jobs are skipped and use no minutes.
+# The repository is public, so GitHub-hosted runners cost nothing: every pull request and every push to main run all three jobs, and
+# Run workflow in the Actions tab (workflow_dispatch) runs them on any branch. tools/check-ci.sh stays the local gate before a push.
 # Before relying on it, check: the Chinese interface fonts (fonts-noto-cjk) if Measurement tests are ever run here, the time limits
 # against today's test count. Directory.Build.targets filters portable Linux builds to linux-x64 and linux-arm64 native assets before
 # copying them; restore still resolves the cross-platform packages, and explicit RID publishes keep the SDK's normal asset selection.
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
-    types: [labeled]
   workflow_dispatch:
 
 permissions:
@@ -25,11 +21,6 @@ concurrency:
 
 jobs:
   release:
-    # Only on request: see the header.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) ||
-      (github.event_name == 'pull_request' && github.event.label.name == 'ci')
     name: Release build, tests and formatting
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -80,10 +71,6 @@ jobs:
         run: git diff --check "$(git hash-object -t tree /dev/null)" HEAD
 
   windows:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) ||
-      (github.event_name == 'pull_request' && github.event.label.name == 'ci')
     name: Windows preview and Configurator
     runs-on: windows-2025
     timeout-minutes: 35
@@ -97,37 +84,41 @@ jobs:
           global-json-file: Windows checkout/global.json
       - name: Windows profile and export storage
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Config.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileStorageTests|FullyQualifiedName~FilePublicationTests|FullyQualifiedName~BoundedReadTests|FullyQualifiedName~FileLockBudgetTests|FullyQualifiedName~WindowsPrivateStorageTests|FullyQualifiedName~WindowsPathAdmissionTests|FullyQualifiedName~UserFileOperationsTests'
+        run: dotnet test tests/SharpMarker.Config.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileStorageTests|FullyQualifiedName~FilePublicationTests|FullyQualifiedName~BoundedReadTests|FullyQualifiedName~FileLockBudgetTests|FullyQualifiedName~WindowsPrivateStorageTests|FullyQualifiedName~WindowsPathAdmissionTests|FullyQualifiedName~UserFileOperationsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/config'
       - name: Windows proof tests
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test spikes/WindowsProof.Tests -c Release
+        run: dotnet test spikes/WindowsProof.Tests -c Release --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
       - name: Profile reload, recovery lease, companion launch and vector export files
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test spikes/DesktopPreview.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~WindowsRecoveryLeaseTests|FullyQualifiedName~VectorExportFilesTests'
+        run: dotnet test spikes/DesktopPreview.Tests -c Release --filter 'FullyQualifiedName~WindowsProfileReloadTests|FullyQualifiedName~ProfileReloadOrderingTests|FullyQualifiedName~CompanionCommandTests|FullyQualifiedName~WindowsRecoveryLeaseTests|FullyQualifiedName~VectorExportFilesTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-profile'
       - name: Session start, recovery store and held session report
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test spikes/DesktopPreview.Tests -c Release --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsRecoveryDiscardTests|FullyQualifiedName~WindowsRecoveryStoreTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~HeldSessionReportTests'
+        run: dotnet test spikes/DesktopPreview.Tests -c Release --filter 'FullyQualifiedName~WindowsBackgroundStartupTests|FullyQualifiedName~WindowsCustomSessionPathTests|FullyQualifiedName~WindowsRecoveryDiscardTests|FullyQualifiedName~WindowsRecoveryStoreTests|FullyQualifiedName~WindowsSessionStartupTests|FullyQualifiedName~HeldSessionReportTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/preview-session'
       - name: Services run log
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Services.Tests -c Release --filter 'FullyQualifiedName~WindowsRunLogTests'
+        run: dotnet test tests/SharpMarker.Services.Tests -c Release --filter 'FullyQualifiedName~WindowsRunLogTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/services'
       - name: Configurator headless tests
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests'
+        run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
       - name: Publish the Windows preview bundle
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
         run: dotnet run --file tools/PublishWindowsPreview.cs -- (Join-Path $env:RUNNER_TEMP 'Wayscriber Windows Preview')
+      - name: Keep the results and hang dumps of failed tests
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-test-results
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
   native:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && contains(github.event.head_commit.message, '[ci]')) ||
-      (github.event_name == 'pull_request' && github.event.label.name == 'ci')
     name: Native AOT publish and CLI
     runs-on: ubuntu-24.04
     timeout-minutes: 30

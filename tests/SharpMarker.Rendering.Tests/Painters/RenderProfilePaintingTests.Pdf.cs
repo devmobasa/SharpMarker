@@ -9,12 +9,12 @@ public sealed partial class RenderProfilePaintingTests
     [Fact]
     public void ACustomPdfEmbedsRemappedPixelsEvenForAPageWithoutFilters( )
     {
-        var scene = Scene.Create( "Custom PDF", new BoardBackground( new( 255, 255, 255 ) ) ) with
+        var scene = Scene.Create( "Custom PDF" ) with
         {
             Shapes = [ComposerTests.Box( 100, 100, Red )]
         };
 
-        var page = new PdfPage( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( new( 400, 300 ) ) );
+        var page = new PdfPage( scene, new Backdrop( new( 255, 255, 255 ), null ), new( new( 400, 300 ) ) );
         var pdf = DocumentPdf.Render( [page], "Custom PDF", 1, _ => null, _ => null, DateTimeOffset.UnixEpoch,
             ComposerTests.Font( ), TestContext.Current.CancellationToken, InkColors.Custom( Mapping( ), Config.StrokeHalo.Off ) );
 

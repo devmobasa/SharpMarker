@@ -26,7 +26,7 @@ public sealed class ComposerTests
         }, pixelsConsumed: _ => bytes = null );
 
         using var target = Target( );
-        Background background = frozen ? new TransparentBackground( ) : new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ) };
+        Background background = frozen ? new InheritBackground( ) : new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ) };
         var viewport = new Viewport( new( 400, 300 ) ) { Frozen = frozen ? new( id, true ) : null };
         var frame = Frame( [], background: background );
         composer.Render( target, frame, viewport );
@@ -48,7 +48,7 @@ public sealed class ComposerTests
         using var composer = new FrameComposer( text, decodedAssets: _ => null, backgroundPending: _ => true );
         using var target = Target( );
         Background background =
-            frozen ? new TransparentBackground( ) : new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ), Underlay = new( 248, 249, 252 ) };
+            frozen ? new InheritBackground( ) : new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ), Underlay = new( 248, 249, 252 ) };
 
         var viewport = new Viewport( new( 400, 300 ) ).ZoomAt( 2, new( 200, 150 ) ) with { Frozen = frozen ? new( id, true ) : null };
         var nodes = Frame( [], background: background );
@@ -104,7 +104,7 @@ public sealed class ComposerTests
         using var composer = new FrameComposer( text, decodedAssets: _ => null, backgroundPending: _ => pending );
         using var target = Target( );
         Background background =
-            frozen ? new TransparentBackground( ) : new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ), Underlay = new( 248, 249, 252 ) };
+            frozen ? new InheritBackground( ) : new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ), Underlay = new( 248, 249, 252 ) };
 
         var viewport = new Viewport( new( 400, 300 ) ) { Frozen = frozen ? new( id, true ) : null };
         var frame = Frame( [], background: background );
@@ -165,8 +165,15 @@ public sealed class ComposerTests
         }
     };
 
+    /// <summary>The board a frame shows when it is given no backdrop, background or board.</summary>
+    private static readonly Rgba DefaultBoard = new( 250, 250, 250 );
+
+    /// <summary>
+    /// A 400 by 300 frame of <paramref name="shapes"/> over <paramref name="backdrop"/>, or else over a page with <paramref name="background"/>
+    /// on a board of <paramref name="board"/>'s colour; see <see cref="Shown"/>.
+    /// </summary>
     internal static ImmutableArray<DisplayNode> Frame( ImmutableArray<Shape> shapes, DisplayNode? chrome = null, ShapePreviewVisual? preview = null,
-        Background? background = null, Backdrop? backdrop = null )
+        Background? background = null, Backdrop? backdrop = null, Rgba? board = null )
     {
         var nodes = shapes
             .Select( shape => new DisplayNode( new( NodeLayer.Document, "shape", 0, shape.Id ), default, NodeSpace.World, shape ) )
@@ -174,10 +181,26 @@ public sealed class ComposerTests
 
         var result = ImmutableArray.Create(
             new DisplayNode( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 400, 300 ), NodeSpace.Screen,
-                backdrop ?? Backdrop.Of( BoardLook.Transparent, background ?? new BoardBackground( new( 250, 250, 250 ) ) ) ),
+                backdrop ?? Shown( background, board ) ),
             new DisplayNode( new( NodeLayer.Document, "document", 0 ), default, NodeSpace.World, new DocumentVisual( nodes, preview ) ) );
 
         return chrome is null ? result : result.Add( chrome );
+    }
+
+    /// <summary>
+    /// What a page shows with <paramref name="background"/> on a board of <paramref name="board"/>'s colour, or on the live desktop without
+    /// one; a page given neither is a plain one on a light grey board.
+    /// </summary>
+    private static Backdrop Shown( Background? background, Rgba? board )
+    {
+        if ( background is null )
+        {
+            return Backdrop.Of( BoardLook.Solid( board ?? DefaultBoard ), new InheritBackground( ) );
+        }
+
+        var look = board is { } color ? BoardLook.Solid( color ) : BoardLook.Transparent;
+
+        return Backdrop.Of( look, background );
     }
 
     [Fact]

@@ -23,7 +23,7 @@ internal sealed partial class InteractionRuntime
             return null;
         }
 
-        return UiLabels.BoardName( State.Session.Document, State.Scene, UiText.Labels );
+        return State.Session.Document.BoardOf( State.Scene ).Name;
     }
 
     private Shape? PrimaryOfSelection( ) => State.Selection.IsEmpty ? null : State.PrimaryShape;

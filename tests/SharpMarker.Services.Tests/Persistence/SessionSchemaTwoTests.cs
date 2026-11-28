@@ -76,7 +76,7 @@ public sealed class SessionSchemaTwoTests
         var steps = session.Histories[corkPage.Id].Undo;
         Assert.Equal( ["Draw", "Background"], steps.Select( step => step.Label ) );
         Assert.All( steps, step => Assert.Equal( (Cork.Id, Cork.Id), (step.Before.Board, step.After.Board) ) );
-        Assert.Equal( new BoardBackground( new( 9, 9, 9 ) ), steps[1].After.Background );
+        Assert.Equal( Underlaid( ), steps[1].After.Background );
         Assert.Null( Assert.IsType<ImageBackground>( document
                 .PagesOf( BoardId.Whiteboard )
                 .Single( )
@@ -142,7 +142,7 @@ public sealed class SessionSchemaTwoTests
 
     /// <summary>
     /// The session the fixture was written from, with fixed ids and times: the built-in boards and two of its own, one pinned with its own pen
-    /// and paper; a picture page on Whiteboard over the board's colour; a page with a colour from before boards; a
+    /// and paper; a picture page on Whiteboard over the board's colour; a page given a picture over a colour of its own in its history; a
     /// deleted page; a deleted board with its page and history; and where two pages were moved to.
     /// </summary>
     private static Session Boards( )
@@ -164,8 +164,7 @@ public sealed class SessionSchemaTwoTests
         [
             Page( 1, BoardId.Overlay, "Scene 1" ),
             Page( 2, BoardId.Whiteboard, "Plan", new ImageBackground( Picture ) { Frame = new( 0, 0, 160, 100 ) } ),
-            Page( 3, Cork.Id, "Notes" ),
-            Page( 4, BoardId.Overlay, "Old colour", new BoardBackground( new( 1, 2, 3 ) ) )
+            Page( 3, Cork.Id, "Notes" )
         ];
 
         var kept = Page( 6, Slate.Id, "Kept" );
@@ -195,7 +194,7 @@ public sealed class SessionSchemaTwoTests
         var notes = pages[2] with { Shapes = [Box( 3 )] };
         session = HistoryEdits.Commit( session, notes.Id, notes, "Draw", Kinds ).Value;
 
-        session = HistoryEdits.Commit( session, notes.Id, notes with { Background = new BoardBackground( new( 9, 9, 9 ) ) }, "Background", Kinds ).Value;
+        session = HistoryEdits.Commit( session, notes.Id, notes with { Background = Underlaid( ) }, "Background", Kinds ).Value;
 
         return session with
         {
@@ -203,6 +202,9 @@ public sealed class SessionSchemaTwoTests
             Document = session.Document with { DeletedBoards = [deletedBoard with { Pages = [kept with { Shapes = [Box( 6 )] }] }] }
         };
     }
+
+    /// <summary>The picture over a colour of its own, as the history gives it to Notes.</summary>
+    private static ImageBackground Underlaid( ) => new( Picture ) { Frame = new( 0, 0, 160, 100 ), Underlay = new( 9, 9, 9 ) };
 
     private static Guid Id( int n ) => new( $"00000000-0000-7000-8000-{n:D12}" );
 }

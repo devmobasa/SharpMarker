@@ -46,7 +46,7 @@ public sealed class RedactionPaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text );
         using var target = new SKBitmap( 400, 300, SKColorType.Bgra8888, SKAlphaType.Premul );
-        composer.Render( target, ComposerTests.Frame( [Shape( RedactionMode.Secure )], background: new BoardBackground( new( red, green, blue ) ) ),
+        composer.Render( target, ComposerTests.Frame( [Shape( RedactionMode.Secure )], board: new( red, green, blue ) ),
             new( new( 400, 300 ) ) );
 
         Assert.Equal( new SKColor( 28, 31, 38, 255 ), target.GetPixel( 100, 100 ) );
@@ -63,7 +63,7 @@ public sealed class RedactionPaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text, _ => png );
         using var target = new SKBitmap( 400, 300, SKColorType.Bgra8888, SKAlphaType.Premul );
-        var frame = ComposerTests.Frame( [Box( new( 255, 0, 0 ), new( 62, 62 ), new( 10, 10 ) ), Shape( mode )], background: new TransparentBackground( ) );
+        var frame = ComposerTests.Frame( [Box( new( 255, 0, 0 ), new( 62, 62 ), new( 10, 10 ) ), Shape( mode )], backdrop: Backdrop.Live );
 
         composer.Render( target, frame, new( new( 400, 300 ) ) );
         Assert.Equal( new SKColor( 28, 31, 38, 255 ), target.GetPixel( 66, 66 ) );
@@ -83,7 +83,7 @@ public sealed class RedactionPaintingTests
         using var target = new SKBitmap( ( int ) MathF.Round( 400 * scale ), ( int ) MathF.Round( 300 * scale ), SKColorType.Bgra8888, SKAlphaType.Premul );
         var shape = Shape( RedactionMode.Secure ) with { Placement = new( new( -100, -100 ), 0 ) };
         var viewport = new Viewport( new( 400, 300 ) ) { Pan = new( 200, 200 ) };
-        composer.Render( target, ComposerTests.Frame( [shape], background: new BoardBackground( new( 255, 255, 255 ) ) ), viewport, scale );
+        composer.Render( target, ComposerTests.Frame( [shape], board: new( 255, 255, 255 ) ), viewport, scale );
         var pixel = target.GetPixel( ( int ) (130 * scale), ( int ) (130 * scale) );
         Assert.Equal( 28, pixel.Red );
         Assert.Equal( 31, pixel.Green );
@@ -108,7 +108,7 @@ public sealed class RedactionPaintingTests
             }
         };
 
-        composer.Render( target, ComposerTests.Frame( [redaction], background: new BoardBackground( new( 255, 255, 255 ) ) ), new( new( 400, 300 ) ) );
+        composer.Render( target, ComposerTests.Frame( [redaction], board: new( 255, 255, 255 ) ), new( new( 400, 300 ) ) );
         var color = target.GetPixel( 100, 100 );
         Assert.Equal( 255, color.Alpha );
         Assert.Equal( color, target.GetPixel( 120, 110 ) );
@@ -224,9 +224,10 @@ public sealed class RedactionPaintingTests
 
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         var viewport = new Viewport( new( 400, 300 ) );
-        foreach ( var background in new Background[]
+        foreach ( var backdrop in new[]
                  {
-                     new BoardBackground( new( 250, 250, 250 ) ), new TransparentBackground( ), new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ) }
+                     new Backdrop( new( 250, 250, 250 ), null ), Backdrop.Live,
+                     Backdrop.Of( BoardLook.Transparent, new ImageBackground( id ) { Frame = new( 0, 0, 400, 300 ) } )
                  } )
         {
             var image = new ImageShape
@@ -247,11 +248,11 @@ public sealed class RedactionPaintingTests
             using var expected = new SKBitmap( ( int ) MathF.Round( 400 * scale ), ( int ) MathF.Round( 300 * scale ), SKColorType.Bgra8888,
                 SKAlphaType.Premul );
 
-            var shapes = background is ImageBackground ? new Shape[] { redaction } : [image, redaction];
-            composer.Render( target, ComposerTests.Frame( [.. shapes], background: background ), viewport, scale );
+            var shapes = backdrop.Picture is not null ? new Shape[] { redaction } : [image, redaction];
+            composer.Render( target, ComposerTests.Frame( [.. shapes], backdrop: backdrop ), viewport, scale );
             redaction = redaction with { Placement = new( new( 75, 65 ), .4f ), Area = new( RedactionAreaKind.Ellipse, new( 110, 90 ) ) };
-            shapes = background is ImageBackground ? [redaction] : [image, redaction];
-            var frame = ComposerTests.Frame( [.. shapes], background: background );
+            shapes = backdrop.Picture is not null ? [redaction] : [image, redaction];
+            var frame = ComposerTests.Frame( [.. shapes], backdrop: backdrop );
             composer.Render( target, frame, viewport, scale );
             fresh.Render( expected, frame, viewport, scale, forceFull: true );
             Assert.Equal( expected.Bytes, target.Bytes );
@@ -352,9 +353,9 @@ public sealed class RedactionPaintingTests
         using var target = new SKBitmap( ( int ) MathF.Round( 400 * scale ), ( int ) MathF.Round( 300 * scale ), SKColorType.Bgra8888, SKAlphaType.Premul );
         var size = new Size2( 120.3f, 90.6f );
         var shape = Shape( RedactionMode.Pixelate ) with { Placement = new( new( 60.4f, 70.7f ), rotation ), Area = new( area, size ), Strength = 30 };
-        var transparentBoard = new BoardBackground( new Rgba( 0, 0, 0, 0 ) );
+        var transparentBoard = new Rgba( 0, 0, 0, 0 );
 
-        composer.Render( target, ComposerTests.Frame( [shape], background: transparentBoard ), new( new( 400, 300 ) ), scale );
+        composer.Render( target, ComposerTests.Frame( [shape], board: transparentBoard ), new( new( 400, 300 ) ), scale );
 
         Assert.Equal( 1, composer.RedactionUsage.Entries );
         Assert.True( shape

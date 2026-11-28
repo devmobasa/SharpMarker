@@ -64,7 +64,7 @@ public sealed class StrokeHaloPaintingTests
                 .Style
         };
 
-        var frame = ComposerTests.Frame( [Stroke( Yellow ), box, arrow], background: new BoardBackground( White ) );
+        var frame = ComposerTests.Frame( [Stroke( Yellow ), box, arrow], board: White );
 
         using var off = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.Off ), frame );
 
@@ -78,8 +78,8 @@ public sealed class StrokeHaloPaintingTests
     [Fact]
     public void OnRimsDarkInkInWhiteAndLightInkInBlackAndKeepsTheInk( )
     {
-        var dark = ComposerTests.Frame( [Stroke( Black )], background: new BoardBackground( new( 30, 30, 30 ) ) );
-        var light = ComposerTests.Frame( [Stroke( Yellow )], background: new BoardBackground( White ) );
+        var dark = ComposerTests.Frame( [Stroke( Black )], board: new( 30, 30, 30 ) );
+        var light = ComposerTests.Frame( [Stroke( Yellow )], board: White );
 
         using var rimmed = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.On ), dark );
         using var bright = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.On ), light );
@@ -104,7 +104,7 @@ public sealed class StrokeHaloPaintingTests
                 .Style
         };
 
-        var frame = ComposerTests.Frame( [marker, label], background: new BoardBackground( White ) );
+        var frame = ComposerTests.Frame( [marker, label], board: White );
 
         using var off = Paint( InkColors.AsDrawn, frame );
         using var on = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.On ), frame );
@@ -115,8 +115,8 @@ public sealed class StrokeHaloPaintingTests
     [Fact]
     public void AutoOnABoardRimsOnlyInkHardToSeeOnIt( )
     {
-        var faint = ComposerTests.Frame( [Stroke( Yellow )], background: new BoardBackground( White ) );
-        var clear = ComposerTests.Frame( [Stroke( Black )], background: new BoardBackground( White ) );
+        var faint = ComposerTests.Frame( [Stroke( Yellow )], board: White );
+        var clear = ComposerTests.Frame( [Stroke( Black )], board: White );
         var auto = InkColors.For( ColorProfile.Normal, StrokeHalo.Auto );
 
         using var yellow = Paint( auto, faint );
@@ -202,7 +202,7 @@ public sealed class StrokeHaloPaintingTests
     [Fact]
     public void TranslucentInkDoesNotShowTheRimThroughIt( )
     {
-        var frame = ComposerTests.Frame( [Stroke( Black, opacity: 0.5f )], background: new BoardBackground( White ) );
+        var frame = ComposerTests.Frame( [Stroke( Black, opacity: 0.5f )], board: White );
 
         using var off = Paint( InkColors.AsDrawn, frame );
         using var on = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.On ), frame );
@@ -231,8 +231,8 @@ public sealed class StrokeHaloPaintingTests
     [Fact]
     public void APdfFollowsTheHaloShown( )
     {
-        var scene = Scene.Create( "Board", new BoardBackground( White ) ) with { Shapes = [Stroke( Yellow )] };
-        var page = new PdfPage( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new Viewport( new( 400, 300 ) ) );
+        var scene = Scene.Create( "Board" ) with { Shapes = [Stroke( Yellow )] };
+        var page = new PdfPage( scene, new Backdrop( White, null ), new Viewport( new( 400, 300 ) ) );
 
         var off = PageContent( DocumentPdf.Render( [page], "Off", 1, _ => null, _ => null, DateTimeOffset.UnixEpoch,
             ComposerTests.Font( ), TestContext.Current.CancellationToken ) );
@@ -251,10 +251,10 @@ public sealed class StrokeHaloPaintingTests
         var half = Stroke( Black with { A = 128 } );
         var clear = Stroke( Black with { A = 0 } );
 
-        using var off = Paint( InkColors.AsDrawn, ComposerTests.Frame( [half], background: new BoardBackground( White ) ) );
-        using var on = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.On ), ComposerTests.Frame( [half], background: new BoardBackground( White ) ) );
+        using var off = Paint( InkColors.AsDrawn, ComposerTests.Frame( [half], board: White ) );
+        using var on = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.On ), ComposerTests.Frame( [half], board: White ) );
         using var invisible = Paint( InkColors.For( ColorProfile.Normal, StrokeHalo.On ),
-            ComposerTests.Frame( [clear], background: new BoardBackground( new( 30, 30, 30 ) ) ) );
+            ComposerTests.Frame( [clear], board: new( 30, 30, 30 ) ) );
 
         Assert.Equal( off.GetPixel( 200, 150 ), on.GetPixel( 200, 150 ) );
         Assert.Equal( new SKColor( 30, 30, 30 ), invisible.GetPixel( 200, 157 ) );
@@ -317,12 +317,11 @@ public sealed class StrokeHaloPaintingTests
             .Inflate( 5.5f ), NodeSpace.World, new InkVisual( prototype, null, [.. points] ) );
 
         var viewport = new Viewport( new( 400, 300 ) );
-        var board = new BoardBackground( White );
 
-        composer.Render( pixels, ComposerTests.Frame( [], Ink( new( 0, 0 ), new( 50, 50 ) ), background: board ), viewport );
-        composer.Render( pixels, ComposerTests.Frame( [], Ink( new( 0, 0 ), new( 50, 50 ), new( 100, 100 ) ), background: board ), viewport );
-        composer.Render( pixels, ComposerTests.Frame( [], background: board ), viewport );
-        using var fresh = Render( colors, null, null, board );
+        composer.Render( pixels, ComposerTests.Frame( [], Ink( new( 0, 0 ), new( 50, 50 ) ), board: White ), viewport );
+        composer.Render( pixels, ComposerTests.Frame( [], Ink( new( 0, 0 ), new( 50, 50 ), new( 100, 100 ) ), board: White ), viewport );
+        composer.Render( pixels, ComposerTests.Frame( [], board: White ), viewport );
+        using var fresh = Render( colors, null, null, board: White );
 
         Assert.Equal( fresh.Bytes, pixels.Bytes );
     }
@@ -411,13 +410,16 @@ public sealed class StrokeHaloPaintingTests
         Assert.InRange( Brightness( pixels.GetPixel( 200, 157 ) ), 80, 110 );
     }
 
-    /// <summary>A frame of one shape, or none, over a background, with a picture if one is given, rendered by a fresh composer.</summary>
-    private static SKBitmap Render( InkColors colors, byte[]? picture, Shape? shape, Background background )
+    /// <summary>
+    /// A frame of one shape, or none, over a page's background or a board, as <see cref="ComposerTests.Frame"/> takes them, with a picture
+    /// if one is given, rendered by a fresh composer.
+    /// </summary>
+    private static SKBitmap Render( InkColors colors, byte[]? picture, Shape? shape, Background? background = null, Rgba? board = null )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text, picture is null ? null : _ => picture, colors: ( ) => colors );
         var pixels = ComposerTests.Target( );
-        composer.Render( pixels, ComposerTests.Frame( shape is null ? [] : [shape], background: background ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( shape is null ? [] : [shape], background: background, board: board ), new( new( 400, 300 ) ) );
 
         return pixels;
     }

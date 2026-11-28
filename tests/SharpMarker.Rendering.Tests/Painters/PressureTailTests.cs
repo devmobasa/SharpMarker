@@ -24,10 +24,10 @@ public sealed class PressureTailTests
         var points = new List<Point2>( );
         var fractions = new List<float>( );
         var view = new Viewport( new( 400, 300 ) );
-        Background background = new BoardBackground( new( 0, 0, 0 ) );
+        var backdrop = new Backdrop( new( 0, 0, 0 ), null );
         if ( halo == StrokeHalo.Auto )
         {
-            background = new ImageBackground( new( new string( 'd', 64 ) ) ) { Frame = new( 0, 0, 400, 300 ) };
+            backdrop = Backdrop.Of( BoardLook.Transparent, new ImageBackground( new( new string( 'd', 64 ) ) ) { Frame = new( 0, 0, 400, 300 ) } );
         }
 
         foreach ( var count in new[] { 31, 32, 33, 63, 64, 65, 95, 96, 97 } )
@@ -42,7 +42,7 @@ public sealed class PressureTailTests
             {
                 fractions[^1] = fraction;
                 var ink = Visual( prototype, [.. points], [.. fractions] );
-                var frame = ComposerTests.Frame( [], PressurePaintingTests.LiveNode( ink ), background: background );
+                var frame = ComposerTests.Frame( [], PressurePaintingTests.LiveNode( ink ), backdrop: backdrop );
                 composer.Render( actual, frame, view, scale );
                 using var fresh = new FrameComposer( text, _ => image, colors: ( ) => InkColors.For( ColorProfile.Normal, halo ) );
                 fresh.Render( expected, frame, view, scale, forceFull: true );

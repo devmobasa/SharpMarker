@@ -82,7 +82,6 @@ move_board_earlier	handled	-	Finish typing first	Text	None	-	-	-	-	-
 move_board_later	handled	-	Finish typing first	Text	None	-	-	-	-	-
 previous_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
 next_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
-use_board_look	handled	-	Finish typing first	Text	None	-	-	-	-	-
 duplicate_board	handled	-	The live desktop's board cannot be duplicated	Text	None	-	-	-	-	-
 delete_board	handled	-	Finish typing first	Text	None	-	-	-	-	-
 restore_deleted_board	handled	-	Finish typing first	Text	None	-	-	-	-	-

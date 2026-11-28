@@ -27,7 +27,7 @@ public sealed class ArrowPainterTests
             Heads = ArrowHeads.End
         };
 
-        composer.Render( actual, ComposerTests.Frame( [arrow], background: new TransparentBackground( ) ), new( new( 400, 300 ) ), scale );
+        composer.Render( actual, ComposerTests.Frame( [arrow], backdrop: Backdrop.Live ), new( new( 400, 300 ) ), scale );
 
         // At the default 6 px width the 32 px minimum still sets the head: its corners sit 32 px from the tip at 28°.
         var angle = 28 * MathF.PI / 180;
@@ -76,7 +76,7 @@ public sealed class ArrowPainterTests
             Label = 2
         };
 
-        composer.Render( target, ComposerTests.Frame( [arrow], background: new TransparentBackground( ) ), new( new( 400, 300 ) ) );
+        composer.Render( target, ComposerTests.Frame( [arrow], backdrop: Backdrop.Live ), new( new( 400, 300 ) ) );
         Assert.Equal( alpha, target.GetPixel( 200, 160 )
             .Alpha );
     }
@@ -104,7 +104,7 @@ public sealed class ArrowPainterTests
             Label = 2
         };
 
-        composer.Render( target, ComposerTests.Frame( [arrow], background: new TransparentBackground( ) ), new( new( 400, 300 ) ) );
+        composer.Render( target, ComposerTests.Frame( [arrow], backdrop: Backdrop.Live ), new( new( 400, 300 ) ) );
         Assert.Equal( 255, target.GetPixel( 200, 160 )
             .Alpha );
 
@@ -137,7 +137,7 @@ public sealed class ArrowPainterTests
             Bend = 0.5f
         };
 
-        composer.Render( target, ComposerTests.Frame( [arrow], background: new TransparentBackground( ) ), new( new( 400, 300 ) ) );
+        composer.Render( target, ComposerTests.Frame( [arrow], backdrop: Backdrop.Live ), new( new( 400, 300 ) ) );
         if ( style == ArrowStyle.Curved )
         {
             Assert.True( target.GetPixel( 200, 150 )

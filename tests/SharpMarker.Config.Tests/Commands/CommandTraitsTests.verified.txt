@@ -79,7 +79,6 @@ boards.move-board-up	move_board_earlier	Palette, Menu, Help	Bindable	-
 boards.move-board-down	move_board_later	Palette, Menu, Help	Bindable	-
 boards.previous-board	previous_board	Palette, Menu, Help	Bindable	-
 boards.next-board	next_board	Palette, Menu, Help	Bindable	-
-boards.use-board-look	use_board_look	Palette, Menu, Help	Bindable	-
 boards.duplicate-board	duplicate_board	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded	-
 boards.delete-board	delete_board	Palette, Menu, Help	Bindable	-
 boards.restore-deleted-board	restore_deleted_board	Palette, Menu, Help	Bindable	-

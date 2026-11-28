@@ -164,7 +164,10 @@ public sealed class HistoryPersistenceTests
     [Fact]
     public void RemovedObjectsMetadataCountersAndRedoSurviveRestart( )
     {
-        var session = Session.Create( );
+        var (session, picture) = Session
+            .Create( )
+            .WithPicture( );
+
         var id = session.Document.ActiveScene;
         var start = session.Document.Scenes[0];
         var placed = SceneEdits.PlaceCallout( start, default, session.Tools.StyleFor( Tool.Callout ) ).Value;
@@ -174,7 +177,7 @@ public sealed class HistoryPersistenceTests
         session = HistoryEdits.Commit( session, id, SceneEdits.Remove( placed, [placed.Shapes[0].Id] )
                     .Value with
         {
-            Background = new BoardBackground( new Rgba( 1, 2, 3 ) )
+            Background = picture
         }, "Remove", Kinds ).Value;
 
         session = HistoryEdits.Undo( session, id, Kinds ).Value;
@@ -186,7 +189,7 @@ public sealed class HistoryPersistenceTests
         restored = HistoryEdits.Redo( restored, id, Kinds ).Value;
 
         Assert.Empty( restored.Document.Scenes[0].Shapes );
-        Assert.IsType<BoardBackground>( restored.Document.Scenes[0].Background );
+        Assert.Equal( picture, restored.Document.Scenes[0].Background );
         restored = HistoryEdits.Undo( restored, id, Kinds ).Value;
 
         Assert.True( SceneEquality.Equivalent( placed, restored.Document.Scenes[0], Kinds ) );

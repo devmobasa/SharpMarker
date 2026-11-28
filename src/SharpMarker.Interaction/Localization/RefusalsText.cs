@@ -101,8 +101,6 @@ public abstract partial class RefusalsText
 
     public abstract string NoDeletedBoard { get; }
 
-    public abstract string ThisPageShowsItsBoardAlready { get; }
-
     public abstract string AlreadyTheFirstPinnedBoard { get; }
 
     public abstract string AlreadyTheFirstBoard { get; }

@@ -51,7 +51,6 @@ internal sealed partial class SceneCommands
         (CommandNames.DeleteBoard, BoardChanging),
         (CommandNames.RestoreDeletedBoard, BoardChanging),
         (CommandNames.DuplicateBoard, BoardChanging),
-        (CommandNames.UseBoardLook, BoardChanging),
         (CommandNames.MovePageToBoard, BoardChanging),
         (CommandNames.CopyPageToBoard, BoardChanging),
         (CommandNames.BoardSwitchRecent, BoardOpening),
@@ -136,7 +135,6 @@ internal sealed partial class SceneCommands
         CommandNames.DuplicateBoard or
         CommandNames.DeleteBoard or
         CommandNames.RestoreDeletedBoard or
-        CommandNames.UseBoardLook or
         CommandNames.MovePageToBoard or
         CommandNames.FocusNextOutput or
         CommandNames.FocusPrevOutput;

@@ -82,7 +82,6 @@ move_board_earlier	handled	-	Already the first board	Pen	None	-	-	-	kept	-
 move_board_later	handled	-	-	Pen	None	-	document	-	ended	-
 previous_board	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	ended	pen=#FFFFFF/6/1/-
 next_board	handled	ClearFrozenAsset	-	Pen	None	+page-transition	page,history,tools	-	ended	pen=#000000/6/1/-
-use_board_look	handled	-	This page shows its board already	Pen	None	-	-	-	kept	-
 duplicate_board	handled	-	Finish the pointer interaction first	Pen	None	-	-	-	kept	-
 delete_board	handled	-	The live desktop's board stays	Pen	None	-	-	-	kept	-
 restore_deleted_board	handled	-	No deleted board	Pen	None	-	-	-	kept	-

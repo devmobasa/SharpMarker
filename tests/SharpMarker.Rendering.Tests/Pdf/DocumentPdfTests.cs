@@ -18,6 +18,9 @@ public sealed partial class DocumentPdfTests
 
     private static readonly Rgba Whiteboard = new( 248, 249, 252 );
 
+    /// <summary>The built-in boards, whose looks the pages on them are drawn with.</summary>
+    private static readonly Document BuiltIns = BoardTemplates.Seed( BoardId.Overlay );
+
     /// <summary>What a test reads of a PDF from its uncompressed dictionaries.</summary>
     private sealed record PdfText( string Text )
     {

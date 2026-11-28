@@ -1,13 +1,12 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Interaction.Tests;
 
 public sealed class TouchViewHistoryTests
 {
-    private static readonly BoardBackground Colour = new( new( 30, 60, 90 ) );
-
     [Theory]
     [InlineData( CommandNames.Undo, CommandNames.Redo, false )]
     [InlineData( CommandNames.Redo, CommandNames.Undo, true )]
@@ -21,8 +20,8 @@ public sealed class TouchViewHistoryTests
     {
         var touch = new TouchViewDriver( false, session: BackdropHistory( redoFirst ) );
         var page = touch.Scenario.Scene.Id;
-        Assert.Equal( BoardId.Overlay, touch.Scenario.Scene.Board );
-        Assert.Equal( Colour, touch.Scenario.Scene.Background );
+        Assert.Equal( BoardId.Whiteboard, touch.Scenario.Scene.Board );
+        Assert.IsType<InheritBackground>( touch.Scenario.Scene.Background );
         touch.Join( );
         touch.Move( 320, 520 );
         var moved = touch.App.State.Viewport.Offset;
@@ -35,8 +34,8 @@ public sealed class TouchViewHistoryTests
         Assert.False( touch.App.IsViewGestureActive );
         Assert.Equal( moved, touch.App.State.Session.PageOffsets[page] );
         touch.Scenario.Advance( touch.App.State.Config.Drawing.ReplayStepMs );
-        Assert.IsType<InheritBackground>( touch.Scenario.Scene.Background );
-        Assert.True( touch.App.State.Backdrop.IsLive );
+        Assert.IsType<ImageBackground>( touch.Scenario.Scene.Background );
+        Assert.Null( touch.App.State.Backdrop.Board );
         Assert.Equal( moved, touch.App.State.Session.PageOffsets[page] );
         Assert.Equal( default, touch.App.State.Viewport.Offset );
         var live = touch.App.State.Viewport;
@@ -49,7 +48,7 @@ public sealed class TouchViewHistoryTests
 
         touch.Scenario.Command( restore );
         touch.Scenario.Advance( touch.App.State.Config.Drawing.ReplayStepMs );
-        Assert.Equal( Colour, touch.Scenario.Scene.Background );
+        Assert.IsType<InheritBackground>( touch.Scenario.Scene.Background );
         Assert.Equal( moved, touch.App.State.Session.PageOffsets[page] );
         Assert.Equal( moved, touch.App.State.Viewport.Offset );
         var restored = touch.App.State.Viewport;
@@ -117,14 +116,22 @@ public sealed class TouchViewHistoryTests
         Assert.Empty( touch.Scenario.Scene.Shapes );
     }
 
+    /// <summary>
+    /// A Whiteboard page that shows its board, one undo, or with <paramref name="redo"/> one redo, away from showing a picture, which its
+    /// board does not move under.
+    /// </summary>
     private static Session BackdropHistory( bool redo )
     {
-        var session = Session.Create( );
-        Background after = Colour;
-        if ( redo )
+        var (session, picture) = Session
+            .Create( start: BoardId.Whiteboard )
+            .WithPicture( );
+
+        Background after = picture;
+        if ( !redo )
         {
-            var before = session.Document.Active with { Background = Colour };
-            session = session with { Document = session.Document with { Scenes = [before] } };
+            var before = session.Document.Active with { Background = picture };
+            var scenes = session.Document.Scenes.Replace( session.Document.Active, before );
+            session = session with { Document = session.Document with { Scenes = scenes } };
             after = new InheritBackground( );
         }
 

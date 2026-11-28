@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using CsCheck;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Domain.Tests;
 
@@ -29,10 +30,13 @@ public sealed class DocumentPageEditingTests
     [Fact]
     public void R5_BackgroundStepWithRenameAndDiff( )
     {
-        var session = Session.Create( );
+        var (session, picture) = Session
+            .Create( )
+            .WithPicture( );
+
         var id = session.Document.ActiveScene;
         var s0 = session.Document.Scenes[0];
-        session = DocumentEdits.SetBackground( session, id, new BoardBackground( new Rgba( 9, 9, 9 ) ), Kinds ).Value;
+        session = DocumentEdits.SetBackground( session, id, picture, Kinds ).Value;
 
         var s1 = session.Document.Scenes[0];
         var d = SceneDiff.Between( s0, s1, Kinds );
@@ -58,7 +62,10 @@ public sealed class DocumentPageEditingTests
     [Fact]
     public void R6_SetBackgroundValidatesOnlyItsScene( )
     {
-        var session = Session.Create( );
+        var (session, picture) = Session
+            .Create( )
+            .WithPicture( );
+
         var bad = Scene.Create( "Deleted" ) with
         {
             Shapes =
@@ -74,21 +81,23 @@ public sealed class DocumentPageEditingTests
         };
 
         session = session with { Document = session.Document with { DeletedScenes = [new( bad, 0, DateTimeOffset.UnixEpoch )] } };
-        var r = DocumentEdits.SetBackground( session, session.Document.ActiveScene, new BoardBackground( new Rgba( 1, 2, 3 ) ), Kinds );
+        var r = DocumentEdits.SetBackground( session, session.Document.ActiveScene, picture, Kinds );
         Assert.Null( r.Refusal );
     }
 
     [Fact]
     public void P8_BackgroundChangeKeepsUndo( )
     {
-        var session = Session.Create( );
+        var (session, picture) = Session
+            .Create( )
+            .WithPicture( );
+
         var s0 = session.Document.Scenes[0];
         var s1 = SceneEdits.Add( s0, [DocumentContractTests.Box( )] ).Value;
 
         session = HistoryEdits.Commit( session, s0.Id, s1, "Add", Kinds ).Value;
 
-        var board = session.Document.Scenes[0] with { Background = new BoardBackground( new Rgba( 1, 1, 1 ) ) };
-        session = DocumentEdits.SetBackground( session, s0.Id, board.Background, Kinds ).Value;
+        session = DocumentEdits.SetBackground( session, s0.Id, picture, Kinds ).Value;
 
         var undone = HistoryEdits.Undo( session, s0.Id, Kinds );
         Assert.Null( undone.Refusal );

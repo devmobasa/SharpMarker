@@ -254,9 +254,12 @@ public sealed class LiveInkKeyTests
 
         private ImmutableArray<DisplayNode> Frame( DisplayNode? ink )
         {
-            Background background = _overPicture ? new ImageBackground( _picture ) { Frame = new( 0, 0, 400, 300 ) } : new BoardBackground( _board );
+            if ( _overPicture )
+            {
+                return ComposerTests.Frame( [], ink, background: new ImageBackground( _picture ) { Frame = new( 0, 0, 400, 300 ) } );
+            }
 
-            return ComposerTests.Frame( [], ink, background: background );
+            return ComposerTests.Frame( [], ink, board: _board );
         }
 
         /// <summary>The ink's first points, sealed in blocks of 32 as they are drawn, with its pressures for pressure ink.</summary>
