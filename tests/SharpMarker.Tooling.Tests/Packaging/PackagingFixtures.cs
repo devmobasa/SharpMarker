@@ -121,10 +121,10 @@ internal static class PackagingFixtures
         [
             new( "bin", TarEntryType.Directory, Executable ),
             new( "bin/" + identity.Binary, TarEntryType.SymbolicLink, Executable, $"../{library}/{identity.Binary}" ),
-            new( "bin/" + identity.ConfiguratorBinary, TarEntryType.SymbolicLink, Executable, $"../{library}/configurator/SharpMarker.Configurator" ),
+            new( "bin/" + identity.ConfiguratorBinary, TarEntryType.SymbolicLink, Executable, $"../{library}/configurator/wayscriber-configurator" ),
             new( $"{library}/{identity.Binary}", TarEntryType.RegularFile, Executable ),
             new( $"{library}/libSkiaSharp.so", TarEntryType.RegularFile, Executable ),
-            new( $"{library}/configurator/SharpMarker.Configurator", TarEntryType.RegularFile, Executable ),
+            new( $"{library}/configurator/wayscriber-configurator", TarEntryType.RegularFile, Executable ),
             new( "lib/systemd/user/" + identity.Service, TarEntryType.RegularFile, Readable ),
             new( "share/applications/" + identity.DesktopFile, TarEntryType.RegularFile, Readable ),
             new( "share/applications/" + identity.ConfiguratorDesktopFile, TarEntryType.RegularFile, Readable ),

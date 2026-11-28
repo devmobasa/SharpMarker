@@ -22,7 +22,7 @@ public sealed partial class DaemonControlTests
     {
         using var companion =
             new StandInTool( "printf '{\"event\":\"ready\"}\\n'\ntouch \"$0.ready\"\n" + "while [ ! -e \"$0.close\" ]; do sleep .05; done\nexit 0\n",
-                "SharpMarker.Configurator" );
+                "wayscriber-configurator" );
 
         using var daemon = new Daemon( companionDirectory: companion.Folder );
         if ( activation == "queued-show" )

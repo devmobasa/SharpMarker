@@ -100,7 +100,7 @@ public static class OwnerChecks
             .ConfigureAwait( false );
 
         var ordinary = Path.Combine( output, PathNames.Ordinary, PathNames.SharpMarkerApp );
-        var companion = Path.Combine( output, PathNames.Ordinary, PathNames.Configurator, PathNames.SharpMarkerConfigurator );
+        var companion = Path.Combine( output, PathNames.Ordinary, PathNames.Configurator, ConfigTokens.ConfiguratorProfileNames.BundledExecutable );
         await BuildOrCopy( root, dotnet, ProtocolNames.SharpMarkerApp, ordinary, options.Optional( CliOptions.Ordinary ), cancellation )
             .ConfigureAwait( false );
 
@@ -137,18 +137,33 @@ public static class OwnerChecks
             .ConfigureAwait( false );
     }
 
-    private static Task BuildOrCopy( string root, string dotnet, string project, string binary, string? supplied, CancellationToken cancellation )
+    /// <summary>The prepared Configurator companion, at the release path the overlay starts it from.</summary>
+    private static string PreparedCompanion( string output ) =>
+        Path.Combine( output, PathNames.Ordinary, PathNames.Configurator, ConfigTokens.ConfiguratorProfileNames.BundledExecutable );
+
+    /// <summary>
+    /// Publishes <paramref name="project"/> as <paramref name="binary"/>, renaming its executable as a release does, or copies a supplied one.
+    /// </summary>
+    private static async Task BuildOrCopy( string root, string dotnet, string project, string binary, string? supplied, CancellationToken cancellation )
     {
-        if ( supplied is null )
+        if ( supplied is not null )
         {
-            // As a release installs them, the overlay and its Configurator companion are both Native AOT.
-            return HarnessPreparation.Publish( root, dotnet, $"src/{project}/{project}.csproj", Path.GetDirectoryName( binary )!, native: true,
-                diagnostics: false, cancellation );
+            HarnessPreparation.CopyBundle( supplied, binary );
+
+            return;
         }
 
-        HarnessPreparation.CopyBundle( supplied, binary );
+        // As a release installs them, the overlay and its Configurator companion are both Native AOT.
+        var folder = Path.GetDirectoryName( binary )!;
+        await HarnessPreparation
+            .Publish( root, dotnet, $"src/{project}/{project}.csproj", folder, native: true, diagnostics: false, cancellation )
+            .ConfigureAwait( false );
 
-        return Task.CompletedTask;
+        var published = Path.Combine( folder, project );
+        if ( published != binary )
+        {
+            File.Move( published, binary );
+        }
     }
 
     public static async Task<JsonObject> CompanionIdentity( string binary, string revision, CancellationToken cancellation )
@@ -223,8 +238,7 @@ public static class OwnerChecks
             .ConfigureAwait( false );
 
         identity[ProtocolNames.BinarySha256] = MeasurementProvenance.HashFile( binary );
-        var companion = await CompanionIdentity( Path.Combine( output, PathNames.Ordinary, PathNames.Configurator, PathNames.SharpMarkerConfigurator ),
-                revision, cancellation )
+        var companion = await CompanionIdentity( PreparedCompanion( output ), revision, cancellation )
             .ConfigureAwait( false );
 
         if ( !JsonNode.DeepEquals( identity, receipt[ProtocolNames.OrdinaryBinary] ) ||
@@ -235,7 +249,7 @@ public static class OwnerChecks
 
         if ( !JsonNode.DeepEquals( receipt[ProtocolNames.OrdinaryBundleSha256], HarnessPreparation.BundleHashes( binary ) ) ||
              !JsonNode.DeepEquals( receipt[ProtocolNames.CompanionBundleSha256],
-                 HarnessPreparation.BundleHashes( Path.Combine( output, PathNames.Ordinary, PathNames.Configurator, PathNames.SharpMarkerConfigurator ) ) ) )
+                 HarnessPreparation.BundleHashes( PreparedCompanion( output ) ) ) )
         {
             throw new ArgumentException( "Prepared companion or ordinary dependencies changed; do not reuse these receipts." );
         }

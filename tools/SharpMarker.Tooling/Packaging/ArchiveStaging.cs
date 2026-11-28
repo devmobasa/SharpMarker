@@ -153,7 +153,11 @@ public sealed class ArchiveStaging( PackageIdentity identity, string version, So
             Copy( native, Path.Combine( library, Path.GetFileName( native ) ), ReleaseTarball.ExecutableMode );
         }
 
-        CopyPayload( published.ConfiguratorFolder, Path.Combine( library, ArchivePaths.ConfiguratorFolder ) );
+        var configurator = Path.Combine( library, ArchivePaths.ConfiguratorFolder );
+        CopyPayload( published.ConfiguratorFolder, configurator );
+
+        var executable = Path.Combine( configurator, NativePublish.ConfiguratorExecutable );
+        File.Move( executable, Path.Combine( configurator, NativePublish.ReleaseConfiguratorExecutable ) );
     }
 
     /// <summary>The Configurator's published folder without its notices, which the release installs once in its licence folder.</summary>
@@ -181,7 +185,7 @@ public sealed class ArchiveStaging( PackageIdentity identity, string version, So
 
         File.CreateSymbolicLink( Path.Combine( bin, identity.Binary ), $"{library}/{identity.Binary}" );
         File.CreateSymbolicLink( Path.Combine( bin, identity.ConfiguratorBinary ),
-            $"{library}/{ArchivePaths.ConfiguratorFolder}/{NativePublish.ConfiguratorExecutable}" );
+            $"{library}/{ArchivePaths.ConfiguratorFolder}/{NativePublish.ReleaseConfiguratorExecutable}" );
     }
 
     private void Integration( string top )

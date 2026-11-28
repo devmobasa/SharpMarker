@@ -13,7 +13,7 @@ public sealed partial class DaemonControlTests
     {
         using var companion = new StandInTool(
             "printf '%s\\n' \"$@\" > \"$0.args\"\nprintf '{\"event\":\"ready\"}\\n{\"event\":\"cancelled\"}\\n'\n",
-            "SharpMarker.Configurator" );
+            "wayscriber-configurator" );
         var previous = Environment.GetEnvironmentVariable( "DBUS_SESSION_BUS_ADDRESS" );
         Environment.SetEnvironmentVariable( "DBUS_SESSION_BUS_ADDRESS", null );
         try

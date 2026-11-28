@@ -279,7 +279,7 @@ From a source build, install the unit first; this also enables and starts it:
 wayscriber --install-service
 ```
 
-Prefer a GUI? Open Settings, go to the **Background** page, and click **Install, enable and start service**. A package installs Settings as `wayscriber-configurator`; `install-local.sh` installs only the `wayscriber` command, so from a source build press <kbd>F11</kbd> in the overlay, choose **Settings** in the tray menu, or run `"$(dirname "$(readlink -f ~/.local/bin/wayscriber)")/configurator/SharpMarker.Configurator"`. Stop a daemon that you started yourself before you enable the service.
+Prefer a GUI? Open Settings, go to the **Background** page, and click **Install, enable and start service**. A package installs Settings as `wayscriber-configurator`; `install-local.sh` installs only the `wayscriber` command, so from a source build press <kbd>F11</kbd> in the overlay, choose **Settings** in the tray menu, or run `"$(dirname "$(readlink -f ~/.local/bin/wayscriber)")/configurator/wayscriber-configurator"`. Stop a daemon that you started yourself before you enable the service.
 
 `wayscriber --toggle` is the same command as `--daemon-toggle`, and `wayscriber --daemon-toggle --frozen` shows the overlay with the screen already frozen.
 
@@ -585,7 +585,7 @@ not a published release. The archive is `<package>-v<version>-linux-<arch>.tar.g
 | Path in the archive | Contents |
 | --- | --- |
 | `lib/<package>/<binary>`, `lib/<package>/*.so` | The overlay and its Skia and HarfBuzz libraries |
-| `lib/<package>/configurator/SharpMarker.Configurator`, `*.so` | The Configurator, under the name the overlay starts it by; the contract check requires exactly this path and the link to it |
+| `lib/<package>/configurator/wayscriber-configurator`, `*.so` | The Configurator, under the name the overlay starts it by; the contract check requires exactly this path and the link to it |
 | `lib/<package>/.wayscriber-release`, `.wayscriber-files.json` | The marker and file record of `smtool release record`, verified before packing; `smtool release verify --root /usr/lib/<package>` checks an installed copy |
 | `bin/<binary>`, `bin/<configurator-binary>` | Relative links into `lib/<package>/` |
 | `lib/systemd/user/<service>` | The application's own user service (`--install-service` writes the same unit), `ExecStart="/usr/bin/<binary>" --daemon` |

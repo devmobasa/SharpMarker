@@ -14,7 +14,7 @@ public sealed partial class DaemonControlTests
         try
         {
             // The bundle lookup needs an executable path, but the injected launcher never starts it.
-            File.WriteAllText( Path.Combine( root.FullName, "SharpMarker.Configurator" ), "" );
+            File.WriteAllText( Path.Combine( root.FullName, "wayscriber-configurator" ), "" );
             var called = new TaskCompletionSource<HelperCommand>( TaskCreationOptions.RunContinuationsAsynchronously );
             using var daemon = new Daemon( launcher: ( command, _ ) =>
             {

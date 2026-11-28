@@ -551,7 +551,7 @@ wayscriber-configurator   # from a package; or press F11 in the overlay
 
 ### 配置器 (GUI)
 
-`wayscriber-configurator` 是设置窗口，使用 Avalonia 构建，随主软件包提供。可随时从叠层按 <kbd>F11</kbd> 或在托盘菜单中选择**设置**打开；通过软件包安装时也可运行 `wayscriber-configurator`。[源码构建](#从源码构建)只安装 `wayscriber`，设置程序位于其发布文件夹中的 `configurator/SharpMarker.Configurator`。它在 Xwayland 下运行。
+`wayscriber-configurator` 是设置窗口，使用 Avalonia 构建，随主软件包提供。可随时从叠层按 <kbd>F11</kbd> 或在托盘菜单中选择**设置**打开；通过软件包安装时也可运行 `wayscriber-configurator`。[源码构建](#从源码构建)只安装 `wayscriber`，设置程序位于其发布文件夹中的 `configurator/wayscriber-configurator`。它在 Xwayland 下运行。
 
 它涵盖 `config.json` 和 `styles.json`：界面语言和主题、叠层、绘图和箭头默认值、工具栏、点击高亮、输入提示、穿透、截图与 PDF 导出、画板和模板、会话、数位板与触摸、颜色配置、预设和颜色，以及快捷键。其后台、守护进程和诊断页面用于设置服务、切换快捷键和系统检查。
 

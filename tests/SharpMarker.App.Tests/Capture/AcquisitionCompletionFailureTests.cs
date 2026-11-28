@@ -15,7 +15,7 @@ public sealed class AcquisitionCompletionFailureTests
     [SupportedOSPlatform( "linux" )]
     public void ARemapFailureCannotDropTheCompanionsCompletionAndKeepItsHold( )
     {
-        using var companion = new StandInTool( "exit 0\n", "SharpMarker.Configurator" );
+        using var companion = new StandInTool( "exit 0\n", "wayscriber-configurator" );
         var entered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var closed = new TaskCompletionSource<CompanionResult>( TaskCreationOptions.RunContinuationsAsynchronously );
         using var daemon = new DaemonControlTests.Daemon( companionDirectory: companion.Folder, launcher: ( _, stop ) =>

@@ -19,7 +19,7 @@ public sealed class ReleaseArchiveLayoutTests
     [Theory]
     [InlineData( "bin/wayscriber", "bin/wayscriber must be a relative link to lib/wayscriber/wayscriber" )]
     [InlineData( "bin/wayscriber-configurator",
-        "bin/wayscriber-configurator must be a relative link to lib/wayscriber/configurator/SharpMarker.Configurator" )]
+        "bin/wayscriber-configurator must be a relative link to lib/wayscriber/configurator/wayscriber-configurator" )]
     [InlineData( "lib/systemd/user/wayscriber.service", "Missing file: lib/systemd/user/wayscriber.service" )]
     [InlineData( "share/applications/wayscriber-configurator.desktop", "Missing file: share/applications/wayscriber-configurator.desktop" )]
     [InlineData( "share/licenses/wayscriber/licenses/SkiaSharp-MIT.txt", "Missing the third-party licence texts: share/licenses/wayscriber/licenses/" )]
@@ -84,15 +84,15 @@ public sealed class ReleaseArchiveLayoutTests
         using var folder = new Workspace( );
         var identity = PackagingFixtures.Default;
         var items = PackagingFixtures.Contract( identity );
-        items.RemoveAll( item => item.Path is "bin/wayscriber-configurator" or "lib/wayscriber/configurator/SharpMarker.Configurator" );
+        items.RemoveAll( item => item.Path is "bin/wayscriber-configurator" or "lib/wayscriber/configurator/wayscriber-configurator" );
         items.Add( new PackagingFixtures.Item( "lib/wayscriber/configurator/settings", TarEntryType.RegularFile, PackagingFixtures.Executable ) );
         items.Add( new PackagingFixtures.Item( "bin/wayscriber-configurator", TarEntryType.SymbolicLink, PackagingFixtures.Executable,
             "../lib/wayscriber/configurator/settings" ) );
 
         var problems = Problems( folder, identity, items );
 
-        Assert.Contains( "Missing executable: lib/wayscriber/configurator/SharpMarker.Configurator", problems );
-        Assert.Contains( "bin/wayscriber-configurator must be a relative link to lib/wayscriber/configurator/SharpMarker.Configurator", problems );
+        Assert.Contains( "Missing executable: lib/wayscriber/configurator/wayscriber-configurator", problems );
+        Assert.Contains( "bin/wayscriber-configurator must be a relative link to lib/wayscriber/configurator/wayscriber-configurator", problems );
     }
 
     [Fact]

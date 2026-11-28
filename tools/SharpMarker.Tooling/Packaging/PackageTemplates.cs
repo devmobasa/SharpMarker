@@ -36,7 +36,7 @@ public static class PackageTemplates
         values[VersionKey] = version;
         values[BuildKey] = BuildNote( version, source );
         values[ConfiguratorIconKey] = identity.ConfiguratorIcon;
-        values[ConfiguratorExecutableKey] = NativePublish.ConfiguratorExecutable;
+        values[ConfiguratorExecutableKey] = NativePublish.ReleaseConfiguratorExecutable;
         values[GlibcKey] = PackageDependencies.MaximumGlibc;
 
         return values;
