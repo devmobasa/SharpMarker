@@ -343,7 +343,7 @@ public static class ReleaseArchiveLayout
 
     /// <summary>The Configurator companion, at the path the overlay starts it from.</summary>
     private static string Companion( PackageIdentity identity ) =>
-        $"{LibraryFolder( identity )}/{ArchivePaths.ConfiguratorFolder}/{NativePublish.ConfiguratorExecutable}";
+        $"{LibraryFolder( identity )}/{ArchivePaths.ConfiguratorFolder}/{NativePublish.ReleaseConfiguratorExecutable}";
 
     private static string LicenceFolder( PackageIdentity identity ) => $"{LocalNames.Share}/licenses/{identity.Package}";
 

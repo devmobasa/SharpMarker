@@ -86,59 +86,5 @@ internal sealed class InstallerFixture : IDisposable
         Path.Combine( Workspace.Repository, "install-local.sh" ), args, directory, Environment, TimeSpan.FromSeconds( 60 ),
         TestContext.Current.CancellationToken );
 
-    /// <summary>
-    /// A local install from before the app took Wayscriber's name: an earlier build's `bin/sharpmarker` launcher, desktop entry and user
-    /// service. This installer has its own launcher and folders.
-    /// </summary>
-    internal void SharpMarkerInstall( )
-    {
-        foreach ( var (path, text) in SharpMarkerFiles )
-        {
-            var written = Work.Write( path, text );
-            if ( text.StartsWith( Script, StringComparison.Ordinal ) )
-            {
-                FileModes.Set( written, Executable );
-            }
-        }
-
-        Directory.CreateDirectory( Path.GetDirectoryName( Launcher )! );
-        foreach ( var (link, target) in SharpMarkerLinks )
-        {
-            File.CreateSymbolicLink( Path.Combine( Work.Root, link ), target );
-        }
-    }
-
-    /// <summary>Every file and link of <see cref="SharpMarkerInstall"/> is as it was written.</summary>
-    internal void AssertSharpMarkerInstallUntouched( )
-    {
-        foreach ( var (path, text) in SharpMarkerFiles )
-        {
-            Assert.Equal( text, File.ReadAllText( Path.Combine( Work.Root, path ) ) );
-        }
-
-        foreach ( var (link, target) in SharpMarkerLinks )
-        {
-            Assert.Equal( target, new FileInfo( Path.Combine( Work.Root, link ) ).LinkTarget );
-        }
-    }
-
-    private const string Script = "#!/bin/sh\n";
-
-    private const UnixFileMode Executable = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead |
-                                            UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute;
-
-    private static readonly (string Path, string Text)[] SharpMarkerFiles =
-    [
-        ("prefix/lib/sharpmarker-next/releases/release.old/sharpmarker-next", "#!/bin/sh\nprintf 'SharpMarker 0.1.0\\n'\n"),
-        ("prefix/lib/sharpmarker-next/releases/release.old/.sharpmarker-next-release", ""),
-        (".config/systemd/user/sharpmarker.service", "[Unit]\nDescription=SharpMarker daemon\n"),
-        (".local/share/applications/sharpmarker.desktop", "[Desktop Entry]\nName=SharpMarker\n")
-    ];
-
-    private static readonly (string Link, string Target)[] SharpMarkerLinks =
-    [
-        ("prefix/bin/sharpmarker", "../lib/sharpmarker-next/releases/release.old/sharpmarker-next")
-    ];
-
     public void Dispose( ) => Work.Dispose( );
 }

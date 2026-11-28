@@ -26,9 +26,9 @@ public sealed class ArchiveStagingTests
 
         Assert.Equal( TarEntryType.RegularFile, entries["lib/wayscriber/wayscriber"].Type );
         Assert.Equal( TarEntryType.RegularFile, entries["lib/wayscriber/libSkiaSharp.so"].Type );
-        Assert.Equal( TarEntryType.RegularFile, entries["lib/wayscriber/configurator/SharpMarker.Configurator"].Type );
+        Assert.Equal( TarEntryType.RegularFile, entries["lib/wayscriber/configurator/wayscriber-configurator"].Type );
         Assert.Equal( "../lib/wayscriber/wayscriber", entries["bin/wayscriber"].LinkTarget );
-        Assert.Equal( "../lib/wayscriber/configurator/SharpMarker.Configurator", entries["bin/wayscriber-configurator"].LinkTarget );
+        Assert.Equal( "../lib/wayscriber/configurator/wayscriber-configurator", entries["bin/wayscriber-configurator"].LinkTarget );
         Assert.DoesNotContain( "lib/wayscriber/configurator/LICENSE", entries.Keys );
         Assert.DoesNotContain( "lib/wayscriber/configurator/licenses", entries.Keys );
         Assert.Equal( "MIT License stand-in", entries["share/licenses/wayscriber/LICENSE"].Text );

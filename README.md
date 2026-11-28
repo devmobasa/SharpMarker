@@ -603,7 +603,7 @@ It covers the file format and backups, [drag-tool mappings](docs/configuration.m
 
 ### Configurator (GUI)
 
-`wayscriber-configurator` is the Settings window, built with Avalonia and shipped in the main package. Open it any time with <kbd>F11</kbd> from the overlay or **Settings** in the tray menu, or run `wayscriber-configurator` where a package installed it. A [source build](#from-source) installs only `wayscriber`, and keeps Settings in its release folder as `configurator/SharpMarker.Configurator`. It runs under Xwayland.
+`wayscriber-configurator` is the Settings window, built with Avalonia and shipped in the main package. Open it any time with <kbd>F11</kbd> from the overlay or **Settings** in the tray menu, or run `wayscriber-configurator` where a package installed it. A [source build](#from-source) installs only `wayscriber`, and keeps Settings in its release folder as `configurator/wayscriber-configurator`. It runs under Xwayland.
 
 It covers `config.json` and `styles.json`: interface language and theme, overlay, drawing and arrow defaults, toolbar, click highlights, input HUD, passthrough, capture and PDF export, boards and templates, sessions, tablet and touch, color profiles, presets and colors, and keybindings. Its Background, Daemon and Diagnostics pages set up the service, the toggle shortcut and the system check.
 

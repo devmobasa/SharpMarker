@@ -62,8 +62,6 @@ public static partial class PathNames
 
     public const string SharpMarkerApp = "SharpMarker.App";
 
-    public const string SharpMarkerConfigurator = "SharpMarker.Configurator";
-
     public const string SharpMarkerOverlayProbeDll = "SharpMarker.OverlayProbe.dll";
 
     public const string SmtoolOwnerChecks = "smtool-owner-checks-";

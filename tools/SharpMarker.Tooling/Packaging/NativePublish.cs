@@ -23,8 +23,11 @@ public static class NativePublish
 
     public const string AppExecutable = "SharpMarker.App";
 
-    /// <summary>The overlay starts its companion by this name in <c>configurator/</c> beside itself, so a release keeps it.</summary>
+    /// <summary>The name the Configurator publish gives its executable.</summary>
     public const string ConfiguratorExecutable = ConfigTokens.ConfiguratorProfileNames.Executable;
+
+    /// <summary>The overlay starts its companion by this name in <c>configurator/</c> beside itself, so a release renames it to this.</summary>
+    public const string ReleaseConfiguratorExecutable = ConfigTokens.ConfiguratorProfileNames.BundledExecutable;
 
     /// <summary>The MSBuild property that names the identity file the build reads; see <c>Directory.Build.props</c>.</summary>
     private const string IdentityProperty = "-p:SharpMarkerIdentityFile=";

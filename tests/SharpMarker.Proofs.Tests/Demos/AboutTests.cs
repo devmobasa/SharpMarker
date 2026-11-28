@@ -24,8 +24,8 @@ public sealed class AboutTests : IDisposable
 
     [Theory]
     [InlineData( "SharpMarker.App.dll", true, true, "SharpMarker.Configurator.dll" )]
-    [InlineData( "SharpMarker.App", true, true, "SharpMarker.Configurator" )]
-    [InlineData( "SharpMarker.App.dll", false, true, "SharpMarker.Configurator" )]
+    [InlineData( "SharpMarker.App", true, true, "wayscriber-configurator" )]
+    [InlineData( "SharpMarker.App.dll", false, true, "wayscriber-configurator" )]
     [InlineData( "SharpMarker.App", true, false, null )]
     public void TheProofHashesTheCompanionThatTheApplicationWillLaunch( string application, bool managed, bool native, string? expected )
     {
@@ -38,7 +38,7 @@ public sealed class AboutTests : IDisposable
 
         if ( native )
         {
-            File.WriteAllText( Path.Combine( bundle, "SharpMarker.Configurator" ), "native" );
+            File.WriteAllText( Path.Combine( bundle, "wayscriber-configurator" ), "native" );
         }
 
         if ( expected is null )

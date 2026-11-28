@@ -27,7 +27,7 @@ public sealed class AboutLifecycleTests
     {
         using var companion =
             new StandInTool( "printf '{\"event\":\"ready\"}\\n'\ntouch \"$0.ready\"\n" + "while [ ! -e \"$0.close\" ]; do sleep .05; done\nexit 0\n",
-                "SharpMarker.Configurator" );
+                "wayscriber-configurator" );
 
         using var host = new Host( companion.Folder );
         host.Hide( );
@@ -56,7 +56,7 @@ public sealed class AboutLifecycleTests
                 while [ ! -e "$0.close" ]; do sleep .05; done
                 exit 0
                 """,
-                "SharpMarker.Configurator" );
+                "wayscriber-configurator" );
 
         using var host = new Host( companion.Folder, language );
 
@@ -81,7 +81,7 @@ public sealed class AboutLifecycleTests
         using var companion =
             new StandInTool(
                 "printf '{\"event\":\"ready\"}\\n'\n" + "printf '{\"event\":\"clipboard\",\"text\":\"Wayscriber\\\\nVersion: 0.1.0\"}\\n'\nexit 0\n",
-                "SharpMarker.Configurator" );
+                "wayscriber-configurator" );
 
         using var host = new Host( companion.Folder );
 
@@ -97,7 +97,7 @@ public sealed class AboutLifecycleTests
     {
         using var companion =
             new StandInTool( "printf '{\"event\":\"ready\"}\\n'\ntouch \"$0.ready\"\nread line || true\n" + "touch \"$0.closed\"\nsleep .3\nexit 0\n",
-                "SharpMarker.Configurator" );
+                "wayscriber-configurator" );
 
         using var host = new Host( companion.Folder );
 
@@ -142,7 +142,7 @@ public sealed class AboutLifecycleTests
     [Fact]
     public void AWindowThatFailsToStartIsReportedAndTheOverlayReturns( )
     {
-        using var companion = new StandInTool( "printf '{\"event\":\"failed\",\"reason\":\"cannot open display\"}\\n'\nexit 1\n", "SharpMarker.Configurator" );
+        using var companion = new StandInTool( "printf '{\"event\":\"failed\",\"reason\":\"cannot open display\"}\\n'\nexit 1\n", "wayscriber-configurator" );
         using var host = new Host( companion.Folder );
 
         host.Open( );

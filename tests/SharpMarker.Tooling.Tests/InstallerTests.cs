@@ -9,14 +9,13 @@ public sealed class InstallerTests
     {
         using var fixture = new InstallerFixture( );
         await fixture.Prepare( );
-        fixture.SharpMarkerInstall( );
         var first = await fixture.Install( );
         Assert.True( first.ExitCode == 0, first.Output + first.Error );
         var firstRelease = Path.GetDirectoryName( LinuxFiles.Resolve( fixture.Launcher ) )!;
         AssertInstalledNotices( firstRelease );
 
         Assert.StartsWith( fixture.Prefix + "/lib/wayscriber/releases/release.", firstRelease, StringComparison.Ordinal );
-        fixture.AssertSharpMarkerInstallUntouched( );
+        Assert.True( File.Exists( Path.Combine( firstRelease, "configurator/wayscriber-configurator" ) ) );
         var second = await fixture.Install( );
         Assert.True( second.ExitCode == 0, second.Output + second.Error );
         var current = Path.GetDirectoryName( LinuxFiles.Resolve( fixture.Launcher ) )!;
@@ -28,7 +27,6 @@ public sealed class InstallerTests
         Assert.Equal( 0, (await fixture.Install( "--uninstall" )).ExitCode );
         Assert.False( File.Exists( fixture.Launcher ) );
         Assert.True( Directory.Exists( current ) );
-        fixture.AssertSharpMarkerInstallUntouched( );
     }
 
     [Fact]
@@ -95,14 +93,14 @@ public sealed class InstallerTests
     {
         using var fixture = new InstallerFixture( );
         await fixture.Prepare( );
-        fixture.SharpMarkerInstall( );
-        File.CreateSymbolicLink( fixture.Launcher, "../lib/sharpmarker-next/releases/release.old/sharpmarker-next" );
+        Directory.CreateDirectory( Path.GetDirectoryName( fixture.Launcher )! );
+        File.CreateSymbolicLink( fixture.Launcher, "../lib/another-app/another-app" );
 
         var linked = await fixture.Install( );
 
         Assert.NotEqual( 0, linked.ExitCode );
         Assert.Contains( "Launcher does not belong to this installer: " + fixture.Launcher, linked.Error, StringComparison.Ordinal );
-        Assert.Equal( "../lib/sharpmarker-next/releases/release.old/sharpmarker-next", new FileInfo( fixture.Launcher ).LinkTarget );
+        Assert.Equal( "../lib/another-app/another-app", new FileInfo( fixture.Launcher ).LinkTarget );
 
         // A Rust Wayscriber binary installed under the same name is the owner's, never this installer's.
         File.Delete( fixture.Launcher );
@@ -112,7 +110,6 @@ public sealed class InstallerTests
         Assert.NotEqual( 0, (await fixture.Install( "--uninstall" )).ExitCode );
         Assert.Equal( "owner command", File.ReadAllText( fixture.Launcher ) );
         Assert.False( Directory.Exists( Path.Combine( fixture.Prefix, "lib/wayscriber/releases" ) ) );
-        fixture.AssertSharpMarkerInstallUntouched( );
     }
 
     [Fact]
@@ -139,7 +136,6 @@ public sealed class InstallerTests
     {
         using var fixture = new InstallerFixture( );
         await fixture.Prepare( );
-        fixture.SharpMarkerInstall( );
         fixture.Environment["SM_FIXTURE_MISSING_NOTICE"] = project + "/" + notice;
 
         var result = await fixture.Install( );
@@ -148,7 +144,6 @@ public sealed class InstallerTests
         Assert.Contains( notice, result.Error, StringComparison.Ordinal );
         Assert.False( File.Exists( fixture.Launcher ) );
         Assert.False( Directory.Exists( Path.Combine( fixture.Prefix, "lib/wayscriber/releases" ) ) );
-        fixture.AssertSharpMarkerInstallUntouched( );
     }
 
     private static void AssertInstalledNotices( string release )

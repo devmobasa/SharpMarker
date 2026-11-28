@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Text.Json.Nodes;
+using ConfigTokens = global::SharpMarker.Config;
 using ToolingTokens = global::SharpMarker.Tooling;
 
 namespace SharpMarker.Proofs;
@@ -34,8 +35,8 @@ internal sealed record Proof(
     {
         var bundle = Path.Combine( Path.GetDirectoryName( application )!, LocalNames.Configurator );
         var names = application.EndsWith( StorageNames.Dll, StringComparison.Ordinal )
-            ? new[] { LocalNames.SharpMarkerConfiguratorDll, ToolingTokens.ProtocolNames.SharpMarkerConfigurator }
-            : [ToolingTokens.ProtocolNames.SharpMarkerConfigurator];
+            ? new[] { LocalNames.SharpMarkerConfiguratorDll, ConfigTokens.ConfiguratorProfileNames.BundledExecutable }
+            : [ConfigTokens.ConfiguratorProfileNames.BundledExecutable];
 
         var companion = names
             .Select( name => Path.Combine( bundle, name ) )

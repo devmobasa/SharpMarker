@@ -58,7 +58,7 @@ public sealed class DoctorReportReaderTests
         File.WriteAllText( path + ".json", JsonSerializer.Serialize( DoctorSamples.Report( ), DoctorJson.Default.DoctorReport ) );
         var companion = Directory.CreateDirectory( Path.Combine( release, "configurator" ) ).FullName;
 
-        var reader = DoctorReportReader.Beside( companion, "/opt/x/configurator/SharpMarker.Configurator" );
+        var reader = DoctorReportReader.Beside( companion, "/opt/x/configurator/wayscriber-configurator" );
         Assert.NotNull( reader );
 
         var report = await reader.ReadAsync( TestContext.Current.CancellationToken );

@@ -1566,7 +1566,7 @@ is one of them. Finding a shortcut, with "Find by shortcut" or a search that is 
 Hyprland bind that runs Wayscriber itself is shown as yours, never as a conflict. "Refresh Hyprland binds" reads them again; on other
 desktops none of this shows. Settings › Presets & colours edits the quick-colour palettes, the five
 preset slots and the named presets in `styles.json`, and a running overlay picks the change up. The standalone Configurator
-(`wayscriber-configurator`; in a local install, `SharpMarker.Configurator` in the release's `configurator` folder) also takes `--section SECTION`, a config key such as `drawing` or `keybindings`, or `presets`,
+(`wayscriber-configurator`; in a local install, `wayscriber-configurator` in the release's `configurator` folder) also takes `--section SECTION`, a config key such as `drawing` or `keybindings`, or `presets`,
 `background` or `diagnostics`, to open one page, and `--search TEXT` to open with the search filled in.
 
 Help and Quick help have an authored **Help overlay** style card in Settings › Overlay: font size,

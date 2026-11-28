@@ -73,7 +73,7 @@ public sealed class DaemonDiscoveryTests
         Entry( work, 103, binary, "--active" );
         Entry( work, 104, binary, "--active", "--", "--daemon" );
         Entry( work, 105, Path.Combine( work.Root, "legacy/release.old/wayscriber" ), "--daemon" );
-        Entry( work, 106, Path.Combine( releases, "release.old/SharpMarker.Configurator" ), "--daemon" );
+        Entry( work, 106, Path.Combine( releases, "release.old/wayscriber-configurator" ), "--daemon" );
         var proc = new ProcReader( Path.Combine( work.Root, "proc" ) );
         var found = proc.FindDaemons( releases );
         Assert.Equal( new[] { 101, 102 }, found.Select( daemon => daemon.Identity.Pid ) );

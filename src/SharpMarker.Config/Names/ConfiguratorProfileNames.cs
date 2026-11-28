@@ -7,12 +7,13 @@ public static class ConfiguratorProfileNames
 
     public const string CompanionDirectory = "companion";
 
-    /// <summary>The Settings companion's assembly, and its executable in a Linux release, which the Settings command links to.</summary>
+    /// <summary>The Settings companion's assembly, and the name `dotnet publish` gives its executable; every release renames that file.</summary>
     public const string Executable = "SharpMarker.Configurator";
 
     /// <summary>
-    /// The Settings executable in the Windows and macOS bundles, which Task Manager and Activity Monitor show: the command Linux packages
-    /// install for Settings. Their builds rename the published executable to it; the assembly it starts keeps its name.
+    /// The Settings executable in every release: the Linux release folder and package, where the overlay starts it and the Settings command
+    /// links to it, and the Windows and macOS bundles, whose Task Manager and Activity Monitor show it. Each build renames the published
+    /// executable to it; the assembly it starts keeps its name.
     /// </summary>
     public const string BundledExecutable = "wayscriber-configurator";
 

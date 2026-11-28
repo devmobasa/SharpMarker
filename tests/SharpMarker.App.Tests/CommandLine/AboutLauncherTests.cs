@@ -14,7 +14,7 @@ public sealed class AboutLauncherTests
     [InlineData( UiLanguageNames.SimplifiedChinese )]
     public async Task TheBundledWindowReceivesTheInvokingExecutablesBuildOverItsOwnerPipe( string language )
     {
-        using var companion = new StandInTool( "printf '%s\\n' \"$@\" > \"$0.args\"\nprintf '{\"event\":\"ready\"}\\n'\nexit 0\n", "SharpMarker.Configurator" );
+        using var companion = new StandInTool( "printf '%s\\n' \"$@\" > \"$0.args\"\nprintf '{\"event\":\"ready\"}\\n'\nexit 0\n", "wayscriber-configurator" );
         using var error = new StringWriter( );
 
         var exit = await AboutLauncher.RunAsync( companion.Folder, error, TimeProvider.System, TestContext.Current.CancellationToken,
@@ -36,7 +36,7 @@ public sealed class AboutLauncherTests
         using var companion =
             new StandInTool(
                 "printf '{\"event\":\"ready\"}\\n'\n" + "printf '{\"event\":\"clipboard\",\"text\":\"Wayscriber\\\\nVersion: 0.1.0\"}\\n'\nexit 0\n",
-                "SharpMarker.Configurator" );
+                "wayscriber-configurator" );
 
         using var writer = new StandInTool( "printf '%s' \"$2\" > \"$0.mime\"\ncat > \"$0.bytes\"\n" );
         using var error = new StringWriter( );
@@ -54,7 +54,7 @@ public sealed class AboutLauncherTests
     public async Task AClipboardThatCannotKeepTheTextIsReported( )
     {
         using var companion = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\nprintf '{\"event\":\"clipboard\",\"text\":\"0.1.0\"}\\n'\nexit 0\n",
-            "SharpMarker.Configurator" );
+            "wayscriber-configurator" );
 
         using var writer = new StandInTool( "cat > /dev/null\nexit 4\n" );
         using var error = new StringWriter( );
@@ -71,7 +71,7 @@ public sealed class AboutLauncherTests
     [Fact]
     public async Task AWindowThatCannotOpenIsReportedWithAFailureExit( )
     {
-        using var companion = new StandInTool( "printf '{\"event\":\"failed\",\"reason\":\"no display\"}\\n'\nexit 1\n", "SharpMarker.Configurator" );
+        using var companion = new StandInTool( "printf '{\"event\":\"failed\",\"reason\":\"no display\"}\\n'\nexit 1\n", "wayscriber-configurator" );
         using var error = new StringWriter( );
 
         var exit = await AboutLauncher.RunAsync( companion.Folder, error, TimeProvider.System, TestContext.Current.CancellationToken );

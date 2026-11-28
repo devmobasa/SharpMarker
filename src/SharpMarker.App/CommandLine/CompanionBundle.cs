@@ -14,12 +14,12 @@ internal static class CompanionBundle
 
     /// <summary>
     /// The companion in <paramref name="directory"/>: its managed assembly under the same <c>dotnet</c> host that runs this
-    /// managed build, otherwise its published executable, or null when the bundle has neither.
+    /// managed build, otherwise the executable a release installs, or null when the bundle has neither.
     /// </summary>
     internal static HelperCommand? Command( string directory, IReadOnlyList<string> arguments )
     {
         var assembly = Path.Combine( directory, LocalNames.SharpMarkerConfiguratorDll );
-        var executable = Path.Combine( directory, LocalNames.SharpMarkerConfigurator );
+        var executable = Path.Combine( directory, ProfileNames.BundledExecutable );
         var host = Environment.ProcessPath;
         if ( host is not null && Path.GetFileName( host ) == ConfigTokens.PathNames.Dotnet && File.Exists( assembly ) )
         {
@@ -51,8 +51,6 @@ file static class LocalNames
     internal const string AppBuild = "--app-build";
 
     internal const string Configurator = "configurator";
-
-    internal const string SharpMarkerConfigurator = "SharpMarker.Configurator";
 
     internal const string SharpMarkerConfiguratorDll = "SharpMarker.Configurator.dll";
 }

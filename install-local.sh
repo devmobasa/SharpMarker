@@ -173,11 +173,12 @@ if [ "$native_library_count" -eq 0 ]; then
 fi
 
 cp -a -- "$companion_dir" "$release_dir/configurator"
+mv -- "$release_dir/configurator/SharpMarker.Configurator" "$release_dir/configurator/wayscriber-configurator"
 cp -a -- "$publish_dir/licenses" "$release_dir/licenses"
 install -m 0644 "$publish_dir/THIRD-PARTY-NOTICES.md" "$release_dir/THIRD-PARTY-NOTICES.md"
 install -m 0644 "$publish_dir/LICENSE" "$release_dir/LICENSE"
 staged_version=$("$release_dir/wayscriber" --version)
-companion_version=$("$release_dir/configurator/SharpMarker.Configurator" --version)
+companion_version=$("$release_dir/configurator/wayscriber-configurator" --version)
 case "$staged_version" in
     "Wayscriber "*+"$source_commit") ;;
     *) echo "Native binary revision does not match the source checkout." >&2; exit 1 ;;

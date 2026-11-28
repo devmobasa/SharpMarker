@@ -16,7 +16,7 @@ public sealed class ConfiguratorDeepLinkTests
     public async Task TheBundledCompanionReceivesTheConfigPathAndSectionAsSeparateArguments( string section )
     {
         using var companion = new StandInTool( "printf '%s\\n' \"$@\" > \"$0.args\"\nprintf '{\"event\":\"ready\"}\\n'\n",
-            "SharpMarker.Configurator" );
+            "wayscriber-configurator" );
         var command = CompanionBundle.Command( companion.Folder, ConfiguratorLaunchArguments.For( "settings with spaces.json", section ) );
         Assert.NotNull( command );
 

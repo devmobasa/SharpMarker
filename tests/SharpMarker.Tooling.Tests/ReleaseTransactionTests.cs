@@ -73,7 +73,7 @@ public sealed class ReleaseTransactionTests
         foreach ( var folder in new[] { old, modified } )
         {
             Directory.CreateDirectory( folder + "/configurator" );
-            File.WriteAllText( folder + "/configurator/SharpMarker.Configurator", "companion" );
+            File.WriteAllText( folder + "/configurator/wayscriber-configurator", "companion" );
             ReleaseBundle.Record( folder );
         }
 
