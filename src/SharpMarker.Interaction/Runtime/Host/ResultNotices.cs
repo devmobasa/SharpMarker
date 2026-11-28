@@ -84,7 +84,7 @@ internal sealed partial class ResultNotices( InteractionRuntime owner )
     internal bool IsLiveDesktopUnavailable( ) => owner.State.Scene.Background switch
     {
         InheritBackground => owner.State.Session.Document.FindBoard( owner.State.Scene.Board )?.Look.Color is not null,
-        BoardBackground or ImageBackground => true,
+        ImageBackground => true,
         _ => false
     };
 

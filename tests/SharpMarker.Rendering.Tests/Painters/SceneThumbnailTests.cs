@@ -6,6 +6,9 @@ namespace SharpMarker.Rendering.Tests;
 
 public sealed class SceneThumbnailTests
 {
+    /// <summary>The board the thumbnails' pages are on, where a test gives them one.</summary>
+    private static readonly Rgba Green = new( 20, 120, 40 );
+
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
@@ -62,12 +65,11 @@ public sealed class SceneThumbnailTests
                 .Create( )
                 .Document.Scenes[0] with
         {
-            Background = new BoardBackground( new( 20, 120, 40 ) ),
             Shapes = [box with { Placement = new( new( 200, 0 ), 0 ) }]
         };
 
         var thumbnail = new DisplayNode( new( NodeLayer.Overlay, "scene-list:thumbnail", 0 ), new( 100, 100, 180, 160 ), NodeSpace.Screen,
-            new SceneThumbnailVisual( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( 400, 300 ) ) );
+            new SceneThumbnailVisual( scene, new Backdrop( Green, null ), new( 400, 300 ) ) );
 
         composer.Render( pixels, ComposerTests.Frame( [], thumbnail ), new( new( 400, 300 ) ) );
 
@@ -88,12 +90,11 @@ public sealed class SceneThumbnailTests
                 .Create( )
                 .Document.Scenes[0] with
         {
-            Background = new BoardBackground( new( 20, 120, 40 ) ),
             Shapes = [box with { Placement = new( new( 200, 0 ), 0 ) }]
         };
 
         var thumbnail = new DisplayNode( new( NodeLayer.Overlay, "palette:thumbnail", 0 ), new( 100, 100, 300, 250 ), NodeSpace.Screen,
-            new SceneThumbnailVisual( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( 400, 300 ) ) )
+            new SceneThumbnailVisual( scene, new Backdrop( Green, null ), new( 400, 300 ) ) )
         { CoordinateScale = 2.5f };
 
         composer.Render( pixels, ComposerTests.Frame( [], thumbnail ), new( new( 400, 300 ) ) );
@@ -115,7 +116,6 @@ public sealed class SceneThumbnailTests
                 .Create( )
                 .Document.Scenes[0] with
         {
-            Background = new BoardBackground( new( 220, 20, 20 ) ),
             Shapes =
                 [
                     new RedactionShape
@@ -131,7 +131,7 @@ public sealed class SceneThumbnailTests
                 ]
         };
 
-        composer.Render( pixels, ComposerTests.Frame( [], Thumbnail( red ), background: new BoardBackground( new( 20, 160, 40 ) ) ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( [], Thumbnail( red, new( 220, 20, 20 ) ), board: new( 20, 160, 40 ) ), new( new( 400, 300 ) ) );
 
         // Scene point (300, 225) lies under the redaction however its origin is read; it maps to (160, 145) in the thumbnail.
         var sample = pixels.GetPixel( 160, 145 );
@@ -238,15 +238,12 @@ public sealed class SceneThumbnailTests
         using var composer = new FrameComposer( text );
         using var pixels = ComposerTests.Target( );
         var scene = Session
-                .Create( )
-                .Document.Scenes[0] with
-        {
-            Background = new BoardBackground( new( 20, 120, 40 ) )
-        };
+            .Create( )
+            .Document.Scenes[0];
 
         var drawn = RenderWithABox( composer, pixels, scene );
 
-        composer.Render( pixels, ComposerTests.Frame( [], Thumbnail( scene ) ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( [], Thumbnail( scene, Green ) ), new( new( 400, 300 ) ) );
         GC.Collect( );
         GC.WaitForPendingFinalizers( );
         GC.Collect( );
@@ -258,7 +255,7 @@ public sealed class SceneThumbnailTests
     private static WeakReference RenderWithABox( FrameComposer composer, SkiaSharp.SKBitmap pixels, Scene scene )
     {
         var box = ComposerTests.Box( 100, 80 ) with { Size = new( 200, 150 ) };
-        composer.Render( pixels, ComposerTests.Frame( [], Thumbnail( scene with { Shapes = [box] } ) ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( [], Thumbnail( scene with { Shapes = [box] }, Green ) ), new( new( 400, 300 ) ) );
 
         return new( box );
     }
@@ -274,8 +271,14 @@ public sealed class SceneThumbnailTests
         Strength = 8
     };
 
-    private static DisplayNode Thumbnail( Scene scene ) => new( new( NodeLayer.Overlay, "scene-list:thumbnail", 0 ), new( 100, 100, 180, 160 ),
-        NodeSpace.Screen, new SceneThumbnailVisual( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( 400, 300 ) ) );
+    /// <summary>A scene list thumbnail of <paramref name="scene"/> on a board of <paramref name="board"/>'s colour, or on the live desktop with none.</summary>
+    private static DisplayNode Thumbnail( Scene scene, Rgba? board = null )
+    {
+        var look = board is { } color ? BoardLook.Solid( color ) : BoardLook.Transparent;
+        var visual = new SceneThumbnailVisual( scene, Backdrop.Of( look, scene.Background ), new( 400, 300 ) );
+
+        return new( new( NodeLayer.Overlay, "scene-list:thumbnail", 0 ), new( 100, 100, 180, 160 ), NodeSpace.Screen, visual );
+    }
 
     private static RasterPixels? Raster( SKColor color ) => RasterDecoder.Decode( ScenePngBuilder.Image( 400, 300, PngColor.Rgba, ( _, _ ) => color ),
         TestContext.Current.CancellationToken );

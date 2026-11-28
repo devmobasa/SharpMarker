@@ -36,8 +36,6 @@ public abstract class MenuText
 
     public abstract string MoveLater { get; }
 
-    public abstract string UseBoardAppearance { get; }
-
     public abstract string Delete { get; }
 
     public abstract string DeleteBoard( string name, int pages );
@@ -83,7 +81,6 @@ public sealed class EnglishMenuText : MenuText
         Duplicate = transform( "Duplicate" );
         MoveEarlier = transform( "Move earlier" );
         MoveLater = transform( "Move later" );
-        UseBoardAppearance = transform( "Use board appearance" );
         Delete = transform( "Delete" );
         _deleteEmpty = transform( "Delete {0}" );
         _deletePage = transform( "Delete {0} and its page" );
@@ -117,8 +114,6 @@ public sealed class EnglishMenuText : MenuText
     public override string MoveEarlier { get; }
 
     public override string MoveLater { get; }
-
-    public override string UseBoardAppearance { get; }
 
     public override string Delete { get; }
 

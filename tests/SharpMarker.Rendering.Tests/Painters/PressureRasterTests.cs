@@ -70,7 +70,7 @@ public sealed class PressureRasterTests
 
                 break;
             case "background":
-                background = Backdrop.Of( BoardLook.Transparent, new BoardBackground( new( 20, 20, 20 ) ) );
+                background = new Backdrop( new( 20, 20, 20 ), null );
 
                 break;
             default:
@@ -180,7 +180,7 @@ public sealed class PressureRasterTests
             Area = new( RedactionAreaKind.Rectangle, new( 300, 140 ) )
         };
 
-        painter.PaintOver( Backdrop.Of( BoardLook.Transparent, new BoardBackground( new( 250, 250, 250 ) ) ), PressureRepaintTests.View );
+        painter.PaintOver( new Backdrop( new( 250, 250, 250 ), null ), PressureRepaintTests.View );
         PaintDamaged( painter, output, Document( PressureRepaintTests.Ink( 1 ), blur ) );
 
         Assert.Equal( 1, painter.RedactionUsage.Entries );
@@ -368,7 +368,7 @@ public sealed class PressureRasterTests
         new( ( int ) MathF.Round( Screen.Size.Width * scale ), ( int ) MathF.Round( Screen.Size.Height * scale ), SKColorType.Bgra8888, SKAlphaType.Premul );
 
     private static ImmutableArray<DisplayNode> LongFrame( StrokeShape ink ) =>
-        ComposerTests.Frame( [ink], background: new BoardBackground( new( 75, 123, 240 ) ) );
+        ComposerTests.Frame( [ink], board: new( 75, 123, 240 ) );
 
     /// <summary>Black pressure ink along a wave of 2,000 points across most of the owner's output.</summary>
     private static StrokeShape LongInk( float opacity, float shift )

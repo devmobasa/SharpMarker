@@ -97,7 +97,7 @@ public sealed class PdfExportServiceTests
     {
         var session = Session.Create( );
         var first = session.Document.Scenes[0];
-        var second = Scene.Create( "Picture", new BoardBackground( new( 12, 13, 16 ) ) );
+        var second = Scene.Create( "Picture", board: BoardId.Blackboard );
 
         return (session with { Document = session.Document with { Scenes = [first, second] } }, first, second);
     }

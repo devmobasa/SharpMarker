@@ -190,27 +190,6 @@ public static class DocumentEdits
     }
 
     /// <summary>
-    /// Sets a page that keeps the desktop or a colour from before boards back to its board's look, as an edit that can be undone; its drawings
-    /// stay.
-    /// </summary>
-    public static EditResult<Session> UseBoardLook( Session session, SceneId id, ShapeKindRegistry kinds, int cap = HistoryEdits.DefaultSteps )
-    {
-        var page = session.Document.Scenes.FirstOrDefault( scene => scene.Id == id );
-        if ( page is null )
-        {
-            return new( session, EditRefusal.MissingTarget );
-        }
-
-        if ( page.Background is not (TransparentBackground or BoardBackground) )
-        {
-            return new( session, EditRefusal.NoChange );
-        }
-
-        return HistoryEdits.Commit( session, id, page with { Background = new InheritBackground( ) }, "Use board appearance", kinds,
-            cap: cap );
-    }
-
-    /// <summary>
     /// Moves a page <paramref name="places"/> places earlier, when negative, or later among the pages of its own board; one place swaps it
     /// with its neighbour.
     /// </summary>

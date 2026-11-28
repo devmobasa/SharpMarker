@@ -49,12 +49,15 @@ public sealed class HistoryScaleTests
     public void ACommitInspectsOnlyTheShapesItAddsOrChanges( string edit, int inspections )
     {
         var counting = new CountingKinds( );
-        var session = LargeSessions.Build( counting.Registry, pages: 2, shapes: Shapes, steps: 3 );
+        var (session, picture) = LargeSessions
+            .Build( counting.Registry, pages: 2, shapes: Shapes, steps: 3 )
+            .WithPicture( );
+
         var page = session.Document.Scenes[0];
 
         counting.Reset( );
         var committed = edit == "background"
-            ? DocumentEdits.SetBackground( session, page.Id, new BoardBackground( new( 10, 20, 30 ) ), counting.Registry )
+            ? DocumentEdits.SetBackground( session, page.Id, picture, counting.Registry )
             : HistoryEdits.Commit( session, page.Id, Edited( page, edit ), "Edit", counting.Registry );
 
         Assert.True( committed.Success, committed.Refusal.ToString( ) );

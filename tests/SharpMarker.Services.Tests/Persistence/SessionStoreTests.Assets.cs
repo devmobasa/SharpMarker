@@ -148,7 +148,7 @@ public sealed partial class SessionStoreTests
 
         var scene = session.Document.Scenes[0];
         var kinds = KindCatalog.Create( );
-        session = HistoryEdits.Commit( session, scene.Id, scene with { Background = new TransparentBackground( ) }, "Remove image", kinds ).Value;
+        session = HistoryEdits.Commit( session, scene.Id, scene with { Background = new InheritBackground( ) }, "Remove image", kinds ).Value;
 
         Assert.True( store.Save( session, 1 )
             .Success );
@@ -161,7 +161,7 @@ public sealed partial class SessionStoreTests
         File.Delete( Path.Combine( _root, "Demo.assets", id.Sha256Hex ) );
         loaded = store.Load( );
         Assert.True( loaded.Success, loaded.Error?.ToString( ) );
-        Assert.IsType<TransparentBackground>( loaded.Value!.Session.Document.Scenes[0].Background );
+        Assert.IsType<InheritBackground>( loaded.Value!.Session.Document.Scenes[0].Background );
         Assert.Empty( loaded.Value.Session.Histories[scene.Id].Undo );
         Assert.NotEmpty( loaded.HistoryWarnings );
     }

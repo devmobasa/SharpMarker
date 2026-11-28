@@ -49,19 +49,22 @@ public sealed partial class TextHaloExportTests
         }
     };
 
-    /// <summary>A session whose shown page has <paramref name="background"/> and the label.</summary>
-    private static Session Page( Background background )
+    /// <summary>A session whose shown page has the label, on a board of <paramref name="board"/>'s colour, or on the live desktop with none.</summary>
+    private static Session Page( Rgba? board )
     {
         var session = Session.Create( );
-        var active = session.Document.ActiveScene;
-        var scenes = session.Document.Scenes.Select( scene => scene.Id == active ? scene with { Background = background, Shapes = [Label( )] } : scene );
+        var page = Scene.CreateFirstPage( ) with { Shapes = [Label( )] };
+        if ( board is { } color )
+        {
+            return session.WithPageOnSolidBoard( page, color );
+        }
 
-        return session with { Document = session.Document with { Scenes = [.. scenes] } };
+        return session.WithPages( [page] );
     }
 
-    private static Session BlackBoard( ) => Page( new BoardBackground( new( 0, 0, 0 ) ) );
+    private static Session BlackBoard( ) => Page( new Rgba( 0, 0, 0 ) );
 
-    private static Session LivePage( ) => Page( new InheritBackground( ) );
+    private static Session LivePage( ) => Page( null );
 
     private static ReadOnlyMemory<byte>? Assets( AssetId id ) => id == Desktop ? BlackDesktop : null;
 

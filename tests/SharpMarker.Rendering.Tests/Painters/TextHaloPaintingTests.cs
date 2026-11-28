@@ -63,7 +63,7 @@ public sealed class TextHaloPaintingTests
     [Fact]
     public void RedTextOnAWhiteBoardTakesABlackHaloFromTheBoard( )
     {
-        var frame = ComposerTests.Frame( [Label( 40, 100, Red )], background: new BoardBackground( new( 255, 255, 255 ) ) );
+        var frame = ComposerTests.Frame( [Label( 40, 100, Red )], board: new( 255, 255, 255 ) );
 
         using var ink = Paint( Ink, frame );
         using var background = Paint( Background, frame );
@@ -88,7 +88,7 @@ public sealed class TextHaloPaintingTests
     [Fact]
     public void TextOnACardTakesItsHaloFromTheCard( )
     {
-        var card = ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 20, 20, 20 ) )], background: new BoardBackground( new( 128, 128, 128 ) ) );
+        var card = ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 20, 20, 20 ) )], board: new( 128, 128, 128 ) );
 
         using var background = Paint( Background, card );
         using var ink = Paint( Ink, card );
@@ -104,12 +104,12 @@ public sealed class TextHaloPaintingTests
     [Fact]
     public void ATranslucentCardIsLaidOverTheBoardBeforeTheHaloIsChosen( )
     {
-        var board = new BoardBackground( new( 0, 0, 0 ) );
+        var board = new Rgba( 0, 0, 0 );
 
-        using var bare = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow )], background: board ) );
-        using var clear = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 255, 255, 255, 0 ) )], background: board ) );
-        using var faint = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 255, 255, 255, 60 ) )], background: board ) );
-        using var opaque = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 255, 255, 255 ) )], background: board ) );
+        using var bare = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow )], board: board ) );
+        using var clear = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 255, 255, 255, 0 ) )], board: board ) );
+        using var faint = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 255, 255, 255, 60 ) )], board: board ) );
+        using var opaque = Paint( Background, ComposerTests.Frame( [Label( 40, 100, Yellow, new Rgba( 255, 255, 255 ) )], board: board ) );
 
         Assert.True( Whitish( bare, 0, 400 ) > 40, "A white halo round yellow text on a black board" );
         Assert.Equal( bare.Bytes, clear.Bytes );
@@ -124,7 +124,7 @@ public sealed class TextHaloPaintingTests
         var label = Label( 40, 100, Yellow, new Rgba( 255, 255, 255 ) );
         var faded = label with { Style = label.Style with { Opacity = 0.4f } };
 
-        using var pixels = Paint( Background, ComposerTests.Frame( [faded], background: new BoardBackground( new( 0, 0, 0 ) ) ) );
+        using var pixels = Paint( Background, ComposerTests.Frame( [faded], board: new( 0, 0, 0 ) ) );
 
         Assert.True( Count( pixels, 0, 400, color => Math.Min( color.Red, color.Blue ) > 130 ) > 40, "A white halo over the card's dark grey" );
     }
@@ -161,10 +161,10 @@ public sealed class TextHaloPaintingTests
     public void AReplayedTextHasTheHaloTheDrawingShows( )
     {
         var session = Session.Create( );
-        var page = session.Document.Active with { Background = new BoardBackground( new( 0, 0, 0 ) ) };
+        var onBlack = session.WithPageOnSolidBoard( session.Document.Active, new( 0, 0, 0 ) );
         var config = new AppConfig { Drawing = new( ) { TextHaloColor = TextHaloColor.Background } };
         var s = Scenario
-            .Start( config, session with { Document = session.Document with { Scenes = [page] } }, new( 400, 300 ) )
+            .Start( config, onBlack, new( 400, 300 ) )
             .Command( CommandNames.EnterTextMode )
             .Command( CommandNames.SetDrawingColor, Yellow )
             .Command( CommandNames.SetDrawingFontSize, 40f )

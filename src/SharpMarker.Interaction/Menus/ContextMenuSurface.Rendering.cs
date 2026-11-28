@@ -218,7 +218,7 @@ internal sealed partial class ContextMenuSurface
     private string PaneSummary( string pane ) => pane switch
     {
         TokenNames.Tool => _app.ToolName,
-        TokenNames.Background => UiLabels.BoardName( _app.Session.Document, _app.Scene, _app.UiText.Labels ),
+        TokenNames.Background => _app.Session.Document.BoardOf( _app.Scene ).Name,
         TokenNames.Present => PresentationSummary( ),
         TokenNames.Zoom => _app.Zoom <= 1 ? _app.UiText.ContextMenu.Off : FormattableString.Invariant( $"{_app.Zoom * 100:0}%" ),
         TokenNames.Scenes => UiLabels.PagePosition( _app.Session.Document, _app.Scene, _app.UiText.Labels ),

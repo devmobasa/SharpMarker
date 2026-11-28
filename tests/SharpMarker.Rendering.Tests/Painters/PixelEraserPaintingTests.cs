@@ -71,10 +71,7 @@ public sealed class PixelEraserPaintingTests
             }
         ];
 
-        return session with
-        {
-            Document = session.Document with { Scenes = [session.Document.Scenes[0] with { Shapes = shapes, Background = new BoardBackground( Board ) }] }
-        };
+        return session.WithPageOnSolidBoard( session.Document.Scenes[0] with { Shapes = shapes }, Board );
     }
 
     private static InteractionController Eraser( SkiaTextLayoutEngine text )

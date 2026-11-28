@@ -19,7 +19,7 @@ public sealed partial class DocumentPdfTests
     {
         var png = ScenePngBuilder.Image( 800, 10, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 70 ) );
         var (asset, shape) = ImageObject( png, 800, 10, new( 96, 10 ), new( 8, 1 ) );
-        var desktop = Scene.Create( "Desktop", new TransparentBackground( ) ) with { Shapes = [shape] };
+        var desktop = Scene.Create( "Desktop" ) with { Shapes = [shape] };
 
         var page = new PdfPage( desktop, Backdrop.Of( BoardLook.Transparent, desktop.Background ), new Viewport( new( 100.1f, 50 ) ) );
         var pdf = Pdf( DocumentPdf.Render( [page], "Fractional", 1, id => id == asset.Id ? png : null, id => id == asset.Id ? asset : null,
@@ -37,7 +37,7 @@ public sealed partial class DocumentPdfTests
         var png = ScenePngBuilder.Image( 64, 64, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 90 ) );
         var (asset, shape) = ImageObject( png, 64, 64, new( 100, 100 ), new( 64, 64 ) );
         var cover = Cover( new( 400, 400 ), new( 30, 30 ) );
-        var open = Scene.Create( "Open", new BoardBackground( Whiteboard ) ) with { Shapes = [shape] };
+        var open = Scene.Create( "Open", board: BoardId.Whiteboard ) with { Shapes = [shape] };
         var reads = 0;
 
         DocumentPdf.Render( [Page( open ), Page( open with { Shapes = [shape, cover] } ), Page( open )], "Shared", 1, id =>
@@ -59,7 +59,7 @@ public sealed partial class DocumentPdfTests
     {
         var png = ScenePngBuilder.Image( 400, 200, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 70 ) );
         var (asset, shape) = ImageObject( png, 400, 200, new( 100, 785 ), new( 20, 10 ) );
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with
         {
             Shapes = [ComposerTests.Box( 3_400_000, 100 ), shape with { Placement = shape.Placement with { Rotation = 0.1f } }]
         };
@@ -80,7 +80,7 @@ public sealed partial class DocumentPdfTests
         var png = ScenePngBuilder.Image( 64, 64, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 90 ) );
         var (asset, shape) = ImageObject( png, 64, 64, new( 100, 100 ), new( 64, 64 ) );
         var cover = Cover( new( 400, 400 ), new( 30, 30 ) );
-        var redacted = Scene.Create( "Redacted", new BoardBackground( Whiteboard ) ) with { Shapes = [shape, cover] };
+        var redacted = Scene.Create( "Redacted", board: BoardId.Whiteboard ) with { Shapes = [shape, cover] };
 
         byte[] Render( long budget ) => DocumentPdf.Render( [Page( redacted )], "Budget", 1, id => id == asset.Id ? png : null,
             id => id == asset.Id ? asset : null, DateTimeOffset.UnixEpoch, ComposerTests.Font( ), TestContext.Current.CancellationToken, budget );
@@ -122,7 +122,7 @@ public sealed partial class DocumentPdfTests
 
         (int Width, int Height) Picture( RedactionShape cover )
         {
-            var scene = Scene.Create( "Redacted", new BoardBackground( Whiteboard ) ) with { Shapes = [ComposerTests.Box( 100, 100 ), cover] };
+            var scene = Scene.Create( "Redacted", board: BoardId.Whiteboard ) with { Shapes = [ComposerTests.Box( 100, 100 ), cover] };
             var (width, height, _) = Assert.Single( Pdf( DocumentPdf.Render( [Page( scene )], "Filters", 1, _ => null, _ => null, DateTimeOffset.UnixEpoch,
                     ComposerTests.Font( ), TestContext.Current.CancellationToken, Budget ) )
                 .Images );
@@ -146,7 +146,7 @@ public sealed partial class DocumentPdfTests
     [Fact]
     public void APicturesWholePixelsAreFittedToTheBudget( )
     {
-        var scene = Scene.Create( "Redacted", new BoardBackground( Whiteboard ) ) with { Shapes = [Cover( new( 400, 400 ), new( 30, 30 ) )] };
+        var scene = Scene.Create( "Redacted", board: BoardId.Whiteboard ) with { Shapes = [Cover( new( 400, 400 ), new( 30, 30 ) )] };
 
         var (width, height, _) = Assert.Single( Pdf( DocumentPdf.Render( [Page( scene )], "Fitted", 1, _ => null, _ => null, DateTimeOffset.UnixEpoch,
                 ComposerTests.Font( ), TestContext.Current.CancellationToken, 30_100 ) )
@@ -164,7 +164,7 @@ public sealed partial class DocumentPdfTests
     {
         var png = ScenePngBuilder.Image( 64, 64, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 90 ) );
         var (asset, shape) = ImageObject( png, 64, 64, new( 100, 100 ), new( 64, 64 ) );
-        var board = Scene.Create( "Crops", new BoardBackground( Whiteboard ) ) with
+        var board = Scene.Create( "Crops", board: BoardId.Whiteboard ) with
         {
             Shapes =
             [
@@ -192,7 +192,7 @@ public sealed partial class DocumentPdfTests
     {
         var png = ScenePngBuilder.Image( 400, 200, PngColor.Rgba, ( x, y ) => new( ( byte ) x, ( byte ) y, 70 ) );
         var (asset, shape) = ImageObject( png, 400, 200, new( 1100, 100 ), new( 400, 200 ) );
-        var board = Scene.Create( "Desktop", new TransparentBackground( ) ) with
+        var board = Scene.Create( "Desktop" ) with
         {
             Shapes = [shape with { Placement = shape.Placement with { Rotation = 0.5f } }]
         };
@@ -224,13 +224,13 @@ public sealed partial class DocumentPdfTests
     {
         using var stop = new CancellationTokenSource( );
         stop.Cancel( );
-        var board = Scene.Create( "Board", new BoardBackground( Whiteboard ) ) with { Shapes = [ComposerTests.Box( 100, 100 )] };
+        var board = Scene.Create( "Board", board: BoardId.Whiteboard ) with { Shapes = [ComposerTests.Box( 100, 100 )] };
 
         Assert.ThrowsAny<OperationCanceledException>( ( ) => DocumentPdf.Render( [Page( board )], "Stopped", 1, _ => null, _ => null, DateTimeOffset.UnixEpoch,
             ComposerTests.Font( ), stop.Token ) );
     }
 
-    private static PdfPage Page( Scene scene ) => new( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new Viewport( Screen ) );
+    private static PdfPage Page( Scene scene ) => new( scene, BuiltIns.BackdropOf( scene ), new Viewport( Screen ) );
 
     private static RedactionShape Cover( Point2 at, Size2 size, RedactionMode mode = RedactionMode.BlackOut ) => new( )
     {

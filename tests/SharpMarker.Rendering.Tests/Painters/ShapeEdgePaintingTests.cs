@@ -72,7 +72,7 @@ public sealed class ShapeEdgePaintingTests
             Asset = new( new string( 'a', 64 ) )
         };
 
-        composer.Render( pixels, ComposerTests.Frame( [image], background: new BoardBackground( new( 255, 255, 255 ) ) ), new( new( 400, 300 ) ) );
+        composer.Render( pixels, ComposerTests.Frame( [image], board: new( 255, 255, 255 ) ), new( new( 400, 300 ) ) );
         Assert.Contains( Enumerable
             .Range( 80, 80 )
             .SelectMany( y => Enumerable

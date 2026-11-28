@@ -96,10 +96,11 @@ public sealed class ReplayBoardTests
     [Fact]
     public void AFrameShowsOnItsOwnPagesBackground( )
     {
-        var drawn = TwoPages( ).Session;
-        var black = new BoardBackground( new Rgba( 0, 0, 0 ) );
+        var (drawn, picture) = TwoPages( )
+            .Session.WithPicture( );
+
         var first = drawn.Document.Scenes[0];
-        var pages = drawn.Document.Scenes.SetItem( 0, first with { Background = black } );
+        var pages = drawn.Document.Scenes.SetItem( 0, first with { Background = picture } );
         var s = Scenario
             .StartCanvas( Unanimated, session: drawn with { Document = drawn.Document with { Scenes = pages } } )
             .Command( CommandNames.ReplayDrawing );
@@ -110,7 +111,7 @@ public sealed class ReplayBoardTests
         Click( s, Board );
 
         Assert.NotEqual( own, s.App.State.ShownBackdrop );
-        Assert.Equal( black.Color, s.App.State.ShownBackdrop.Board );
+        Assert.Equal( picture, s.App.State.ShownBackdrop.Picture );
     }
 
     /// <summary>A range between marks can cross pages, from the first start to the last end.</summary>

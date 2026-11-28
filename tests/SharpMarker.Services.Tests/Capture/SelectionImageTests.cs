@@ -46,7 +46,7 @@ public sealed class SelectionImageTests
             Style = new( yellow, 4, yellow, 1, LineCap.Round, LineJoin.Round )
         };
 
-        var whiteboard = Backdrop.Of( BoardLook.Transparent, new BoardBackground( BoardColors.Whiteboard ) );
+        var whiteboard = new Backdrop( BoardColors.Whiteboard, null );
 
         var bytes = SelectionImageExporter.Render( [shape], ImmutableDictionary<AssetId, AssetInfo>.Empty, _ => null, 1,
             stop: TestContext.Current.CancellationToken, colors: SharpMarker.Interaction.Canvas.InkColors.HighContrast.Over( whiteboard ) );

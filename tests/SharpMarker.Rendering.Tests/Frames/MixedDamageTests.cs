@@ -70,7 +70,7 @@ public sealed class MixedDamageTests
 
             var initialCount = shapes.Length;
             var viewport = new Viewport( new( ( float ) width / scale, ( float ) height / scale ) );
-            Background background = new BoardBackground( new( 245, 240, 230 ) );
+            var backdrop = new Backdrop( new( 245, 240, 230 ), null );
             var frameIndex = 0;
             foreach ( var operation in Enumerable
                          .Range( 0, 18 )
@@ -113,11 +113,12 @@ public sealed class MixedDamageTests
 
                         break;
                     case 7:
-                        background = new ImageBackground( new( new string( 'a', 64 ) ), ImageFit.Stretch ) { Frame = new( 0, 0, 400, 300 ) };
+                        backdrop = Backdrop.Of( BoardLook.Transparent,
+                            new ImageBackground( new( new string( 'a', 64 ) ), ImageFit.Stretch ) { Frame = new( 0, 0, 400, 300 ) } );
 
                         break;
                     case 8:
-                        background = new BoardBackground( new( 220, 240, 245 ) );
+                        backdrop = new( new( 220, 240, 245 ), null );
 
                         break;
                     case 9:
@@ -174,7 +175,7 @@ public sealed class MixedDamageTests
                     new( 0, viewport.Size.Height - 28, viewport.Size.Width, viewport.Size.Height ), NodeSpace.Screen,
                     new StatusVisual( $"Zoom {viewport.Zoom:F2} · Frame {frameIndex}", null ) );
 
-                var frame = ComposerTests.Frame( shapes, chrome, preview: preview, background: background );
+                var frame = ComposerTests.Frame( shapes, chrome, preview: preview, backdrop: backdrop );
                 if ( operation is 14 or 15 )
                 {
                     frame = frame.Add( Ink( operation, frameIndex ) );

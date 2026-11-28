@@ -65,7 +65,7 @@ public sealed class PressureFrameBudgetTests
             Kind = StrokeKind.Highlighter,
             Style = prototype.Style with { Width = 1, Stroke = new( 255, 0, 0 ) }
         };
-        Background background = new TransparentBackground( );
+        Background background = new InheritBackground( );
         if ( halo == StrokeHalo.Auto )
         {
             background = new ImageBackground( new( new string( 'd', 64 ) ) ) { Frame = new( 0, 0, 2304, 1296 ) };

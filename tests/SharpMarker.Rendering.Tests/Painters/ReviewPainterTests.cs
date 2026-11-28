@@ -198,9 +198,9 @@ public sealed class ReviewPainterTests
         };
 
         var exact = image with { Placement = new( new( 50, 50 ), 0 ) };
-        composer.Render( target, ComposerTests.Frame( [exact], background: new TransparentBackground( ) ), new( new( 400, 300 ) ) );
+        composer.Render( target, ComposerTests.Frame( [exact], backdrop: Backdrop.Live ), new( new( 400, 300 ) ) );
         Assert.Equal( new SKColor( 50, 50, 17 ), target.GetPixel( 55, 55 ) );
-        composer.Render( target, ComposerTests.Frame( [image], background: new TransparentBackground( ) ), new( new( 400, 300 ) ) );
+        composer.Render( target, ComposerTests.Frame( [image], backdrop: Backdrop.Live ), new( new( 400, 300 ) ) );
         Assert.InRange( target.GetPixel( 50, 55 )
             .Alpha, ( byte ) 1, ( byte ) 254 );
 

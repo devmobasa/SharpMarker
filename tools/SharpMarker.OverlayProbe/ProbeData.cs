@@ -18,7 +18,10 @@ internal static class ProbeData
             throw new ArgumentOutOfRangeException( nameof( count ) );
         }
 
-        var session = Session.Create( );
+        // A page of its own on a white board, shown.
+        var board = new Board( new( LocalNames.ProbeBoard ), LocalNames.ProbeBoardName, BoardLook.Solid( new( 255, 255, 255 ) ), null, BoardPen.Keep, false );
+        var session = DocumentEdits.Create( BoardEdits.Create( Session.Create( ), board ).Value, board.Id ).Value;
+
         var shapes = Enumerable
             .Range( 0, count )
             .Select( index => ( Shape ) new StrokeShape
@@ -30,13 +33,9 @@ internal static class ProbeData
             } )
             .ToImmutableArray( );
 
-        return session with
-        {
-            Document = session.Document with
-            {
-                Scenes = [session.Document.Scenes[0] with { Shapes = shapes, Background = new BoardBackground( new( 255, 255, 255 ) ) }]
-            }
-        };
+        var page = session.Document.Active with { Shapes = shapes };
+
+        return session with { Document = session.Document with { Scenes = session.Document.Scenes.Replace( session.Document.Active, page ) } };
     }
 
     internal static void WriteState( InteractionController controller, string path )
@@ -70,6 +69,10 @@ internal partial class ProbeJson : JsonSerializerContext;
 file static class LocalNames
 {
     internal const string ProbeAssets = "probe.assets";
+
+    internal const string ProbeBoard = "probe";
+
+    internal const string ProbeBoardName = "Probe";
 
     internal const string SessionJson = ".session.json";
 

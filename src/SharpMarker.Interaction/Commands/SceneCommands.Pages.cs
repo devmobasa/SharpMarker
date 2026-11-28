@@ -417,8 +417,7 @@ internal sealed partial class SceneCommands
 
     /// <summary>
     /// Always lands on the live desktop: any freeze ends, pending or held, even on Overlay, with a redaction still waiting for one kept as
-    /// Secure; Overlay's page is shown, and a colour that page kept from before boards is cleared, as an edit that can be undone. Its
-    /// drawings stay.
+    /// Secure, and Overlay's page is shown.
     /// </summary>
     private Outcome GoToOverlay( )
     {
@@ -430,19 +429,10 @@ internal sealed partial class SceneCommands
                      State.Viewport.Zoom != 1 ||
                      State.Freeze.Capturing;
 
-        var result = touch
+        return touch
             .Combine( pending )
             .Combine( frozen ? GoLive( ) : Outcome.Consumed )
             .Combine( SwitchBoard( BoardId.Overlay ) );
-
-        if ( State.Scene.Background is BoardBackground )
-        {
-            result = result
-                .Combine( _owner.Publisher.CommitScene( State.Scene with { Background = new InheritBackground( ) }, "Go live" ) )
-                .Combine( RefreshForScene( ) );
-        }
-
-        return result;
     }
 
     /// <summary>

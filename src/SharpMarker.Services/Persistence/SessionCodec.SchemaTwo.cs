@@ -106,8 +106,6 @@ public static partial class SessionCodec
     internal static PageBackgroundV2Dto Background( Background value ) => value switch
     {
         InheritBackground => new InheritV2Dto( ),
-        TransparentBackground => new TransparentV2Dto( ),
-        BoardBackground board => new ColorV2Dto( board.Color.ToHex( ) ),
         ImageBackground { Frame: { } frame } image => new PictureV2Dto( image.Asset.Sha256Hex, image.Fit, image.Underlay?.ToHex( ),
             new( frame.Left, frame.Top, frame.Right, frame.Bottom ) ),
         _ => throw new ArgumentException( "Unknown background." )
@@ -116,8 +114,6 @@ public static partial class SessionCodec
     internal static Background Background( PageBackgroundV2Dto value ) => value switch
     {
         InheritV2Dto => new InheritBackground( ),
-        TransparentV2Dto => new TransparentBackground( ),
-        ColorV2Dto board => new BoardBackground( ShapeWire.Color( board.Color ) ),
         PictureV2Dto image => new ImageBackground( new( image.Asset ), image.Fit )
         {
             Underlay = Color( image.Underlay ),

@@ -133,7 +133,7 @@ public sealed partial class SessionStoreTests
         using var first = store.Save( session, 0, new Dictionary<AssetId, byte[]> { [id] = bytes } )
             .Value!;
 
-        var edited = HistoryEdits.Commit( session, page.Id, page with { Background = new TransparentBackground( ) }, "Remove image", kinds )
+        var edited = HistoryEdits.Commit( session, page.Id, page with { Background = new InheritBackground( ) }, "Remove image", kinds )
             .Value;
 
         using var second = store.SaveRetained( first with { Session = edited }, null )
@@ -151,7 +151,7 @@ public sealed partial class SessionStoreTests
             .Value;
 
         Assert.All( loaded!.Session.Histories.Values, history => Assert.True( history is { Undo.IsEmpty: true, Redo.IsEmpty: true } ) );
-        Assert.IsType<TransparentBackground>( loaded.Session.Document.Active.Background );
+        Assert.IsType<InheritBackground>( loaded.Session.Document.Active.Background );
     }
 
     [Fact]

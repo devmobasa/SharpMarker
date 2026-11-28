@@ -7,6 +7,7 @@ using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 using SharpMarker.Services.Capture;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Services.Tests;
 
@@ -138,8 +139,8 @@ public sealed partial class MarkdownExportServiceTests
     public void PicturesUseThePdfPaperOrientationFitMarginsAndPageBackground( )
     {
         using var fixture = new ExportFixture( 1 );
-        var page = fixture.Request.Snapshot.Document.Active with { Background = new BoardBackground( new( 30, 100, 170 ) ) };
-        var session = fixture.Request.Snapshot with { Document = fixture.Request.Snapshot.Document with { Scenes = [page] } };
+        var snapshot = fixture.Request.Snapshot;
+        var session = snapshot.WithPageOnSolidBoard( snapshot.Document.Active, new( 30, 100, 170 ) );
         var request = fixture.Request with { Snapshot = session };
         var options = new PdfConfig
         {

@@ -117,7 +117,7 @@ public static class MovingSpotlight
             .Select( index => Box( index % ShapesPerRow * ShapeSpacing, index / ShapesPerRow * ShapeSpacing, style ) )
             .ToImmutableArray( );
 
-        var backdrop = frozen ? Backdrop.Live : Backdrop.Of( BoardLook.Transparent, new BoardBackground( Board ) );
+        var backdrop = frozen ? Backdrop.Live : new Backdrop( Board, null );
 
         return
         [

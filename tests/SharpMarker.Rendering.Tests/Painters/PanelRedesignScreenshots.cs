@@ -266,9 +266,10 @@ public sealed class PanelRedesignScreenshots
             ]
         };
 
-        var scene = session.Document.Scenes[0] with { Background = new BoardBackground( Board ), Shapes = shapes };
+        var scene = session.Document.Scenes[0] with { Shapes = shapes };
+        var pictured = session with { Document = session.Document with { Assets = assets } };
 
-        return session with { Document = session.Document with { Scenes = [scene], Assets = assets } };
+        return pictured.WithPageOnSolidBoard( scene, Board );
     }
 
     private static TextShape Text( ToolSettings tools, float x, string value, Rgba? background ) => new( )

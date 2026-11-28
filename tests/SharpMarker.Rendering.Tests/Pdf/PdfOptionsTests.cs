@@ -276,7 +276,7 @@ public sealed class PdfOptionsTests
 
     private static PdfPage Page( )
     {
-        var scene = Scene.Create( "Plan", new TransparentBackground( ) );
+        var scene = Scene.Create( "Plan" );
 
         return new( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), new( new( 1000, 500 ) ) );
     }

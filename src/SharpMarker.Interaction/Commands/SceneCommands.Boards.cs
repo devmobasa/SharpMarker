@@ -118,8 +118,8 @@ internal sealed partial class SceneCommands
     }
 
     /// <summary>
-    /// Adds, renames, pins, orders, deletes and restores boards, sets a page back to its board's look, and duplicates, deletes, orders, moves
-    /// or copies a page: the shown board or page, or one of the boards panel's, given as the value.
+    /// Adds, renames, pins, orders, deletes and restores boards, and duplicates, deletes, orders, moves or copies a page: the shown board or
+    /// page, or one of the boards panel's, given as the value.
     /// </summary>
     private Outcome ManageBoards( string name, object? value ) => Change( name, value, session => Managed( name, value, session ) );
 
@@ -216,8 +216,7 @@ internal sealed partial class SceneCommands
     /// <summary>A board change, or with a page command a page change, for the board or page the value names, else the shown one.</summary>
     private EditResult<Session> Managed( string name, object? value, Session session )
     {
-        if ( name is CommandNames.UseBoardLook
-            or CommandNames.DuplicateScene
+        if ( name is CommandNames.DuplicateScene
             or CommandNames.DeleteScene
             or CommandNames.MoveSceneEarlier
             or CommandNames.MoveSceneLater
@@ -283,7 +282,6 @@ internal sealed partial class SceneCommands
 
         return name switch
         {
-            CommandNames.UseBoardLook => DocumentEdits.UseBoardLook( session, page, State.Kinds, State.Config.Drawing.UndoLimit ),
             CommandNames.DuplicateScene => DocumentEdits.Duplicate( session, page ),
             CommandNames.DeleteScene => DocumentEdits.Delete( session, page, State.Clock.UtcNow ),
             CommandNames.MoveSceneEarlier or CommandNames.MoveSceneLater => DocumentEdits.Reorder( session, page,

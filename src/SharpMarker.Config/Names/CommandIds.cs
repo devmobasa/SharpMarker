@@ -78,8 +78,6 @@ public static partial class CommandIds
 
     public const string BoardsSwitchBoard9 = "boards.switch-board-9";
 
-    public const string BoardsUseBoardLook = "boards.use-board-look";
-
     public const string ToolStamp = "tool.stamp";
 
     public const string StyleCycleStampGlyph = "style.cycle-stamp-glyph";

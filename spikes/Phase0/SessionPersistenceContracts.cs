@@ -18,7 +18,7 @@ internal static class SessionPersistenceContracts
             Pressure = [0.2f, 0.8f]
         };
 
-        var scene = session.Document.Scenes[0] with { Shapes = [stroke], Background = new BoardBackground( new Rgba( 1, 2, 3 ) ) };
+        var scene = session.Document.Scenes[0] with { Shapes = [stroke] };
         session = HistoryEdits.Commit( session, scene.Id, scene, "Draw", KindCatalog.Create( ) ).Value;
 
         var bytes = SessionCodec.Encode( session, 7, "Native.assets", DateTimeOffset.UnixEpoch );

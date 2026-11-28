@@ -165,7 +165,6 @@ public sealed class SanitizedCopyTests : IDisposable
         var source = Session.Create( );
         var scene = source.Document.Scenes[0] with
         {
-            Background = new BoardBackground( new( 250, 250, 250 ) ),
             Shapes =
             [
                 new RectangleShape
@@ -194,7 +193,8 @@ public sealed class SanitizedCopyTests : IDisposable
         };
 
         var viewport = new Viewport( new( 200, 160 ) );
-        var png = DocumentRaster.Render( scene, Backdrop.Of( BoardLook.Transparent, scene.Background ), viewport, 200, 160, _ => null,
+        var board = new Backdrop( new( 250, 250, 250 ), null );
+        var png = DocumentRaster.Render( scene, board, viewport, 200, 160, _ => null,
             _ => null, stop: TestContext.Current.CancellationToken );
 
         using var exported = SKBitmap.Decode( png );
@@ -206,7 +206,7 @@ public sealed class SanitizedCopyTests : IDisposable
             .ToImmutableArray( );
 
         composer.Render( screen, [
-            new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 200, 160 ), NodeSpace.Screen, Backdrop.Of( BoardLook.Transparent, scene.Background ) ),
+            new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 200, 160 ), NodeSpace.Screen, board ),
             new( new( NodeLayer.Document, "document", 0 ), default, NodeSpace.World, new DocumentVisual( nodes, null ) )
         ], viewport );
 

@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using CsCheck;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Domain.Tests;
 
@@ -41,7 +42,10 @@ public sealed class SceneDiffRoundTripTests
             .Array[0, 60]
             .Sample( ops =>
             {
-                var session = Session.Create( );
+                var (session, picture) = Session
+                    .Create( )
+                    .WithPicture( );
+
                 var id = session.Document.ActiveScene;
                 foreach ( var op in ops )
                 {
@@ -95,7 +99,7 @@ public sealed class SceneDiffRoundTripTests
 
                     if ( op == 9 )
                     {
-                        var bg = DocumentEdits.SetBackground( session, id, new BoardBackground( new Rgba( ( byte ) cur.Shapes.Length, 0, 0 ) ), Kinds );
+                        var bg = DocumentEdits.SetBackground( session, id, picture with { Underlay = new( ( byte ) cur.Shapes.Length, 0, 0, 0 ) }, Kinds );
                         if ( bg.Success )
                         {
                             session = bg.Value;

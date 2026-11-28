@@ -38,7 +38,7 @@ public sealed class SessionCodecTests
     [Fact]
     public void SchemaTwoKeepsItsEnvelopeAndShapeDiscriminators( )
     {
-        var bytes = SessionCodec.Encode( Sample( 2 ), 1, "Frozen.assets", DateTimeOffset.UnixEpoch );
+        var bytes = SessionCodec.Encode( Sample( picture: true ), 1, "Frozen.assets", DateTimeOffset.UnixEpoch );
         var root = JsonNode.Parse( bytes )!.AsObject( );
         Assert.Equal( 2, root["schemaVersion"]!.GetValue<int>( ) );
         Assert.Equal( "wayscriber.session", root["kind"]!.GetValue<string>( ) );
@@ -115,7 +115,7 @@ public sealed class SessionCodecTests
 
     internal static readonly Style Style = new( new Rgba( 10, 20, 30, 40 ), 6, new Rgba( 9, 8, 7 ), 0.5f, LineCap.Square, LineJoin.Bevel );
 
-    internal static Session Sample( int background = 0 )
+    internal static Session Sample( bool picture = false )
     {
         var session = Session.Create( );
         var asset = new AssetId( new string( 'a', 64 ) );
@@ -223,13 +223,12 @@ public sealed class SessionCodecTests
         var group = GroupId.New( );
         shapes[0] = shapes[0] with { Placement = new( new Point2( -10, 20 ), 0.25f ), Group = group, Locked = true };
         shapes[1] = shapes[1] with { Group = group };
-        Background bg = background switch
+
+        Background bg = new InheritBackground( );
+        if ( picture )
         {
-            1 => new BoardBackground( new Rgba( 1, 2, 3 ) ),
-            2 => new ImageBackground( asset, ImageFit.Cover ) { Underlay = new Rgba( 3, 4, 5 ), Frame = new( -10, 20, 200, 140 ) },
-            3 => new TransparentBackground( ),
-            _ => new InheritBackground( )
-        };
+            bg = new ImageBackground( asset, ImageFit.Cover ) { Underlay = new Rgba( 3, 4, 5 ), Frame = new( -10, 20, 200, 140 ) };
+        }
 
         var page = session.Document.Scenes[0] with
         {
@@ -324,13 +323,11 @@ public sealed class SessionCodecTests
     }
 
     [Theory]
-    [InlineData( 0 )]
-    [InlineData( 1 )]
-    [InlineData( 2 )]
-    [InlineData( 3 )]
-    public void EveryKindAndBackgroundRoundTripsWithFlatPointsAndStrictEnvelope( int background )
+    [InlineData( false )]
+    [InlineData( true )]
+    public void EveryKindAndBackgroundRoundTripsWithFlatPointsAndStrictEnvelope( bool picture )
     {
-        var original = Sample( background );
+        var original = Sample( picture );
         var bytes = SessionCodec.Encode( original, 7, "Demo.assets", DateTimeOffset.UnixEpoch );
         var loaded = SessionCodec.Decode( bytes );
         Assert.True( loaded.Success, loaded.Error?.ToString( ) );

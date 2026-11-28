@@ -347,13 +347,8 @@ public sealed class TouchpadPinchTests
             Size = new( 200, 100 )
         };
 
-        return session with
-        {
-            Document = session.Document with
-            {
-                Assets = ImmutableDictionary<AssetId, AssetInfo>.Empty.Add( asset.Id, asset ),
-                Scenes = [session.Document.Scenes[0] with { Shapes = [image], Background = new BoardBackground( BoardColors.Whiteboard ) }]
-            }
-        };
+        var pictured = session with { Document = session.Document with { Assets = ImmutableDictionary<AssetId, AssetInfo>.Empty.Add( asset.Id, asset ) } };
+
+        return pictured.WithPageOnSolidBoard( session.Document.Scenes[0] with { Shapes = [image] }, BoardColors.Whiteboard );
     }
 }
