@@ -10,6 +10,6 @@
   "displayName": "Wayscriber",
   "description": "Screen annotation for Wayland compositors",
   "homepage": "https://wayscriber.com",
-  "releases": "https://github.com/devmobasa/sharpmarker-next/releases",
+  "releases": "https://github.com/devmobasa/SharpMarker/releases",
   "maintainer": "devmobasa"
 }

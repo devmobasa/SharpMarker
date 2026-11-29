@@ -55,7 +55,7 @@ let
   sources = {
     x86_64-linux = {
       arch = "x86_64";
-      hash = lib.fakeHash;
+      hash = "sha256-e0+Uyq8DMpZpoilun3aSSnuzimWkXVl69wn44ybarmk=";
     };
   };
   source =
@@ -67,7 +67,7 @@ stdenv.mkDerivation (finalAttrs: {
   version = "0.1.0";
 
   src = fetchurl {
-    url = "https://github.com/devmobasa/sharpmarker-next/releases/download/v${finalAttrs.version}/${package}-v${finalAttrs.version}-linux-${source.arch}.tar.gz";
+    url = "https://github.com/devmobasa/SharpMarker/releases/download/v${finalAttrs.version}/${package}-v${finalAttrs.version}-linux-${source.arch}.tar.gz";
     inherit (source) hash;
   };
 

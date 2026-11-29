@@ -45,8 +45,8 @@ optdepends=(
 provides=('wayscriber' 'wayscriber-configurator')
 conflicts=('wayscriber' 'wayscriber-configurator')
 options=('!strip' '!debug')
-source_x86_64=("${_package}-v${pkgver}-linux-x86_64.tar.gz::https://github.com/devmobasa/sharpmarker-next/releases/download/v${pkgver}/${_package}-v${pkgver}-linux-x86_64.tar.gz")
-sha256sums_x86_64=('SKIP')
+source_x86_64=("${_package}-v${pkgver}-linux-x86_64.tar.gz::https://github.com/devmobasa/SharpMarker/releases/download/v${pkgver}/${_package}-v${pkgver}-linux-x86_64.tar.gz")
+sha256sums_x86_64=('7b4f94caaf03329669a2296e9f76924a7bb38a65a45d597af709f8e326daae69')
 
 package() {
     local root="${srcdir}/${_package}-v${pkgver}-linux-${CARCH}"
