@@ -77,7 +77,6 @@ public sealed partial class DaemonControlTests
         using var daemon = UpdateDaemon( git, notifier, automatic: true );
         File.Delete( Path.Combine( notifier.Folder, UpdateCheck.CheckoutFile ) );
 
-        // The settings worker publishes the check record, and may finish after the notice has gone out.
         daemon.CheckUpdates( manual: true );
         daemon.DrainUntil( ( ) => !daemon.Desktop.CheckingUpdates && notifier.Calls( ).Length > 0 && daemon.SettingsWritten );
         var paths = ( AppPaths ) daemon.Field( "_paths" )!;
