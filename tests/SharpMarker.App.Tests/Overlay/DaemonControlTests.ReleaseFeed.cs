@@ -78,7 +78,7 @@ public sealed partial class DaemonControlTests
         File.Delete( Path.Combine( notifier.Folder, UpdateCheck.CheckoutFile ) );
 
         daemon.CheckUpdates( manual: true );
-        daemon.DrainUntil( ( ) => !daemon.Desktop.CheckingUpdates && notifier.Calls( ).Length > 0 );
+        daemon.DrainUntil( ( ) => !daemon.Desktop.CheckingUpdates && notifier.Calls( ).Length > 0 && daemon.SettingsWritten );
         var paths = ( AppPaths ) daemon.Field( "_paths" )!;
 
         Assert.Contains( "Update check skipped:", File.ReadAllText( notifier.Path + ".calls" ), StringComparison.Ordinal );

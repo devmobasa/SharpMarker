@@ -184,9 +184,10 @@ internal sealed class SpaceTestHost : IDisposable
 
     internal SpaceTestHost( )
     {
+        // Drawing readiness runs on a clock only a test moves, so a slow first frame cannot expire the showing and leave the canvas unfocused.
         var source = new MacWorkspaceLifecycleSource( Notifications );
         Panel = new( false, ( ) => { }, Session, settingsPath: _directory.File( "settings.json" ),
-            lifecycleSource: source, displays: Displays, composition: new ImmediateComposition( ) );
+            lifecycleSource: source, displays: Displays, composition: new ImmediateComposition( ), readinessTime: new ReadinessTestTime( ) );
 
         Panel.EnableMenuBar( );
         Panel.Show( );
