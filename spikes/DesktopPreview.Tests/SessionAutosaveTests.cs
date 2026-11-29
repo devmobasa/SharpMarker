@@ -59,14 +59,22 @@ public sealed class SessionAutosaveTests
         using var host = new AutosaveHost( );
         await host.InitializeAsync( );
         host.Configure( true, 2, SessionLimits.MinimumAutosaveTimingMs );
+        var before = File.ReadAllBytes( host.Path );
+        var work = host.Panel.SessionWork;
+
         host.Session.AddTestScene( );
         host.Session.Execute( CommandNames.EnterRectangleMode );
         host.Session.Handle( new PointerButton( host.Session.Now, new( 400, 350 ), MouseButton.Left, true, Modifiers.None ) );
         host.Time.Advance( 2000 );
 
-        // The one-shot deadline passes while the press holds the save back.
+        // Check the due save while the press still holds it back, even if the timer has yet to run.
         await RunDispatcherAsync( TimeSpan.FromMilliseconds( SessionLimits.MinimumAutosaveTimingMs + 300 ), ( ) => false );
+        var pending = host.Panel.CheckSessionAutosave( );
+
+        Assert.True( pending );
         Assert.True( host.Session.HasChanges );
+        Assert.Same( work, host.Panel.SessionWork );
+        Assert.Equal( before, File.ReadAllBytes( host.Path ) );
 
         host.Session.CancelInput( );
         await RunDispatcherAsync( TimeSpan.FromSeconds( 5 ), ( ) => !host.Session.HasChanges );
@@ -166,6 +174,10 @@ public sealed class SessionAutosaveTests
         {
             Panel.Show( );
             await Panel.InitializeRecoveryAsync( );
+
+            // Recovery hides the sample overlay. Deliver its queued deactivation before a test can start a gesture.
+            Dispatcher.UIThread.RunJobs( );
+
             Session.Execute( CommandNames.ClearCanvas );
             Session.AddTestScene( );
             await Panel.SaveDrawingAsync( );

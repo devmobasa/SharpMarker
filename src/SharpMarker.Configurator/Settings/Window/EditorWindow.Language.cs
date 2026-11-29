@@ -21,8 +21,15 @@ public sealed partial class EditorWindow
     /// After a reload or discard took new text: applies the settings' language when the settings hold no unsaved edit, so a language only
     /// drafted never applies, as when only the style library was discarded. Says whether that rebuilt the window.
     /// </summary>
-    private bool ApplySavedLanguage( ) =>
-        !_session.Document.Dirty && ApplyLanguage( _languages.Resolve( _session.Document.Config.Ui.Language, _languageEnvironment ), replayDrafts: false );
+    private bool ApplySavedLanguage( WaitFocus readFocus )
+    {
+        if ( _session.Document.Dirty )
+        {
+            return false;
+        }
+
+        return ApplyLanguage( _languages.Resolve( _session.Document.Config.Ui.Language, _languageEnvironment ), replayDrafts: false, readFocus );
+    }
 
     /// <summary>
     /// Rebuilds translated controls after the save batch completes, preserving raw editor drafts and navigation. A Reload or Discard that changes
@@ -30,7 +37,7 @@ public sealed partial class EditorWindow
     /// scroll, focus and keybinding search, so nothing it took back returns. The first load passes false too, as it has no drafts yet. Says
     /// whether it rebuilt the window: only a new language does.
     /// </summary>
-    internal bool ApplyLanguage( ConfiguratorText text, bool replayDrafts = true )
+    internal bool ApplyLanguage( ConfiguratorText text, bool replayDrafts = true, WaitFocus? readFocus = null )
     {
         if ( _text.Language == text.Language )
         {
@@ -38,7 +45,7 @@ public sealed partial class EditorWindow
         }
 
         var offset = _page.Offset;
-        var focus = (_session.Save as SaveSession.Saving)?.Focus ?? _languageSwitch.FocusIdentity( );
+        var focus = (_session.Save as SaveSession.Saving)?.Focus ?? _languageSwitch.FocusIdentity( ) ?? readFocus?.NameIfUnfocused;
         var drafts = replayDrafts ? _languageSwitch.Capture( ) : LanguageSwitch.Drafts.None;
         _languageSwitch.CloseFlyouts( );
         _text = text;
@@ -49,7 +56,8 @@ public sealed partial class EditorWindow
         _languageSwitch.Replay( drafts );
         UpdateLayout( );
         _page.Offset = offset;
-        Dispatcher.UIThread.Post( ( ) => RestoreLanguageFocus( focus ), DispatcherPriority.Loaded );
+        Dispatcher.UIThread.Post( ( ) => RestoreLanguageFocus( focus, fromRead: readFocus is not null ), DispatcherPriority.Loaded );
+        readFocus?.LeaveRestorationToRebuild( );
 
         return true;
     }

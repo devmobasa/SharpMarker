@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -55,16 +56,53 @@ public sealed class WaitFocusTests
         window.Close( );
     }
 
+    [AvaloniaFact]
+    public void AControlDoesNotTakeTheFocusBackInAnInactiveWindow( )
+    {
+        var (window, waiting, _) = Show( );
+        Assert.True( window.IsActive );
+        Assert.True( waiting.Focus( ) );
+
+        using ( WaitFocus.Keep( window ) )
+        {
+            waiting.IsEnabled = false;
+
+            // Keep the window visible after the headless backend delivers deactivation.
+            window.Hide( );
+            window.ShowActivated = false;
+            window.Show( );
+            Dispatcher.UIThread.RunJobs( );
+
+            waiting.IsEnabled = true;
+        }
+
+        Assert.False( window.IsActive );
+        Assert.True( window.IsVisible );
+        Assert.Null( window.FocusManager?.GetFocusedElement( ) );
+        window.Close( );
+    }
+
     private static (Window Window, Button Waiting, Button Other) Show( )
     {
-        var waiting = new Button( );
-        var other = new Button( );
+        // panel
         var panel = new StackPanel( );
+
+        // waiting control
+        var waiting = new Button( );
+
         panel.Children.Add( waiting );
+
+        // other focus target
+        var other = new Button( );
+
         panel.Children.Add( other );
 
+        // window
         var window = new Window { Content = panel };
+
         window.Show( );
+
+        Dispatcher.UIThread.RunJobs( );
 
         return (window, waiting, other);
     }

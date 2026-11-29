@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
@@ -17,25 +16,17 @@ public sealed partial class EditorWindow
     /// <summary>The drafts and the focus a language switch carries to the pages built in the new words.</summary>
     private readonly LanguageSwitch _languageSwitch;
 
-    private void RestoreLanguageFocus( string? name )
+    private void RestoreLanguageFocus( string? name, bool fromRead )
     {
-        if ( _section == UiLanguageNames.Section && !_search.IsSearching )
+        if ( fromRead && !IsActive )
         {
-            RevealSetting( UiLanguageNames.Section, UiLanguageNames.Language );
-
             return;
         }
 
-        var control = this.GetLogicalDescendants( ).OfType<Control>( ).FirstOrDefault( control => control.Name == name );
-        if ( control is not null )
-        {
-            if ( SettingFocus.Focus( control ) )
-            {
-                return;
-            }
-        }
+        var revealLanguage = _section == UiLanguageNames.Section && !_search.IsSearching;
+        Action fallback = revealLanguage ? ( ) => RevealSetting( UiLanguageNames.Section, UiLanguageNames.Language ) : _search.Focus;
 
-        _search.Focus( );
+        _languageSwitch.RestoreFocus( name, tryName: !revealLanguage || (fromRead && name is not null), fallback );
     }
 
     private void DetachShellControls( )
