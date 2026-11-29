@@ -55,7 +55,7 @@ let
   sources = {
     x86_64-linux = {
       arch = "x86_64";
-      hash = lib.fakeHash;
+      hash = "sha256-e0+Uyq8DMpZpoilun3aSSnuzimWkXVl69wn44ybarmk=";
     };
   };
   source =

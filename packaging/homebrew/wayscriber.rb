@@ -2,9 +2,9 @@
 # The tap devmobasa/homebrew-tap serves it as Casks/wayscriber.rb. Its checksum stays :no_check until a release pins it.
 cask "wayscriber" do
   version "0.1.0"
-  sha256 :no_check
+  sha256 "3bbb199e1704750786af335b82d56b4f2655cce97654728470c625827fa68063"
 
-  url "https://github.com/devmobasa/SharpMarker/releases/download/v#{version}/Wayscriber-v#{version}-macos-arm64.zip",
+  url "https://github.com/devmobasa/SharpMarker/releases/download/v#{version}/Wayscriber-v#{version}-macos-arm64-unsigned.zip",
       verified: "github.com/devmobasa/SharpMarker/"
   name "Wayscriber"
   desc "Real-time screen annotation tool"
@@ -26,4 +26,10 @@ cask "wayscriber" do
     "~/Library/Preferences/cs.wayscriber.mac.plist",
     "~/Library/Saved Application State/cs.wayscriber.mac.savedState",
   ]
+
+  caveats <<~EOS
+    This build of Wayscriber is signed ad hoc, not with a Developer ID, and is not notarized, so macOS
+    refuses to open it at first. Open it once, then choose Open Anyway in System Settings > Privacy & Security.
+    macOS asks for Screen Recording permission again after each update of an unsigned build.
+  EOS
 end
