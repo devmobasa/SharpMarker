@@ -7,7 +7,7 @@ public sealed class DoctorReportBuilderTests
 {
     private const int DeadlineMilliseconds = 3_600_000;
 
-    private const int AnsweringProbeCount = 8;
+    private const int SilentProbeTimerCount = 4;
 
     private static readonly TimeSpan Generous = TimeSpan.FromSeconds( 30 );
 
@@ -65,21 +65,11 @@ public sealed class DoctorReportBuilderTests
     {
         var sample = DoctorSamples.Report( );
         var time = new ManualTimeProvider( timestamp: 0, utcNow: DateTimeOffset.UnixEpoch, timers: ManualTimeProvider.TimerScheduling.Manual );
-        var remaining = AnsweringProbeCount;
-        var answered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var waylandStarted = new TaskCompletionSource<CancellationToken>( TaskCreationOptions.RunContinuationsAsynchronously );
         var toolStarted = new TaskCompletionSource<CancellationToken>( TaskCreationOptions.RunContinuationsAsynchronously );
 
-        void RecordAnswer( )
-        {
-            if ( Interlocked.Decrement( ref remaining ) == 0 )
-            {
-                answered.SetResult( );
-            }
-        }
-
         var silentTool = new DoctorToolProbe( "tesseract", [DoctorFeature.CopyTextFromScreen], stop => Never<DoctorTool>( stop, toolStarted ) );
-        var probes = Answering( sample, RecordAnswer ) with
+        var probes = Answering( sample ) with
         {
             Wayland = stop => Never<DoctorWayland>( stop, waylandStarted ),
             Tools = [silentTool]
@@ -87,9 +77,17 @@ public sealed class DoctorReportBuilderTests
 
         var work = DoctorReportBuilder.BuildAsync( sample.Build, probes, time, TimeSpan.FromMilliseconds( DeadlineMilliseconds ),
             TestContext.Current.CancellationToken );
-        await answered.Task.WaitAsync( Generous, TestContext.Current.CancellationToken );
+
         var waylandStop = await waylandStarted.Task.WaitAsync( Generous, TestContext.Current.CancellationToken );
         var toolStop = await toolStarted.Task.WaitAsync( Generous, TestContext.Current.CancellationToken );
+
+        // Each silent probe keeps a cancellation timer and a WaitAsync timer armed.
+        var stop = TestContext.Current.CancellationToken;
+        var settled = SpinWait.SpinUntil( ( ) => IsStoppedOrOnlySilentProbesArmed( stop, time ), Generous );
+        stop.ThrowIfCancellationRequested( );
+
+        Assert.True( settled, "Only the silent probes should still have armed timers." );
+
         Assert.False( work.IsCompleted );
         Assert.False( waylandStop.IsCancellationRequested );
         Assert.False( toolStop.IsCancellationRequested );
@@ -138,19 +136,19 @@ public sealed class DoctorReportBuilderTests
         Assert.Empty( report.Portals.Interfaces );
     }
 
-    private static DoctorProbes Answering( DoctorReport sample, Action? answered = null ) => new(
-        _ => Answer( sample.Desktop, answered ), _ => Answer( sample.Wayland, answered ), _ => Answer( sample.Portals, answered ),
-        [.. sample.Tools.Select( tool => new DoctorToolProbe( tool.Name, tool.Features, _ => Answer( tool, answered ) ) )],
-        _ => Answer( sample.Background.Tray, answered ), _ => Answer( sample.Background.Daemon, answered ),
-        _ => Answer( sample.Background.Service, answered ), _ => Answer( sample.HyprlandKeys, answered ),
-        _ => Answer( sample.Paths, answered ), _ => Answer( sample.Language, answered ) );
-
-    private static Task<T> Answer<T>( T answer, Action? answered )
+    private static bool IsStoppedOrOnlySilentProbesArmed( CancellationToken stop, ManualTimeProvider time )
     {
-        var completed = Task.FromResult( answer );
-        answered?.Invoke( );
+        return stop.IsCancellationRequested || time.ArmedTimers( ).Count == SilentProbeTimerCount;
+    }
 
-        return completed;
+    private static DoctorProbes Answering( DoctorReport sample )
+    {
+        return new(
+            _ => Task.FromResult( sample.Desktop ), _ => Task.FromResult( sample.Wayland ), _ => Task.FromResult( sample.Portals ),
+            [.. sample.Tools.Select( tool => new DoctorToolProbe( tool.Name, tool.Features, _ => Task.FromResult( tool ) ) )],
+            _ => Task.FromResult( sample.Background.Tray ), _ => Task.FromResult( sample.Background.Daemon ),
+            _ => Task.FromResult( sample.Background.Service ), _ => Task.FromResult( sample.HyprlandKeys ),
+            _ => Task.FromResult( sample.Paths ), _ => Task.FromResult( sample.Language ) );
     }
 
     private static Task<T> Never<T>( CancellationToken stop, TaskCompletionSource<CancellationToken> started )
