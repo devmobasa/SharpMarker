@@ -67,7 +67,7 @@ stdenv.mkDerivation (finalAttrs: {
   version = "0.1.0";
 
   src = fetchurl {
-    url = "https://github.com/devmobasa/sharpmarker-next/releases/download/v${finalAttrs.version}/${package}-v${finalAttrs.version}-linux-${source.arch}.tar.gz";
+    url = "https://github.com/devmobasa/SharpMarker/releases/download/v${finalAttrs.version}/${package}-v${finalAttrs.version}-linux-${source.arch}.tar.gz";
     inherit (source) hash;
   };
 

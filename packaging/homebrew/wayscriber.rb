@@ -4,8 +4,8 @@ cask "wayscriber" do
   version "0.1.0"
   sha256 :no_check
 
-  url "https://github.com/devmobasa/sharpmarker-next/releases/download/v#{version}/Wayscriber-v#{version}-macos-arm64.zip",
-      verified: "github.com/devmobasa/sharpmarker-next/"
+  url "https://github.com/devmobasa/SharpMarker/releases/download/v#{version}/Wayscriber-v#{version}-macos-arm64.zip",
+      verified: "github.com/devmobasa/SharpMarker/"
   name "Wayscriber"
   desc "Real-time screen annotation tool"
   homepage "https://wayscriber.com"

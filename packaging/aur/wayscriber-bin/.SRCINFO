@@ -38,7 +38,7 @@ pkgbase = wayscriber-bin
 	conflicts = wayscriber-configurator
 	options = !strip
 	options = !debug
-	source_x86_64 = wayscriber-v0.1.0-linux-x86_64.tar.gz::https://github.com/devmobasa/sharpmarker-next/releases/download/v0.1.0/wayscriber-v0.1.0-linux-x86_64.tar.gz
+	source_x86_64 = wayscriber-v0.1.0-linux-x86_64.tar.gz::https://github.com/devmobasa/SharpMarker/releases/download/v0.1.0/wayscriber-v0.1.0-linux-x86_64.tar.gz
 	sha256sums_x86_64 = SKIP
 
 pkgname = wayscriber-bin

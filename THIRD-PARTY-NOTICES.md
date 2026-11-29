@@ -4,7 +4,7 @@ The Linux release contains the components below. Native AOT links managed code a
 Both `SharpMarker.App` and `SharpMarker.Configurator` ship this index beside the executable and the full texts in `licenses/`.
 The release archive and its deb and rpm packages install the index and the texts once, in `share/licenses/<package>/`.
 The same native Skia and HarfBuzz libraries and notices are distributed in both directories.
-Repository paths below refer to the [Wayscriber source repository](https://github.com/devmobasa/sharpmarker-next).
+Repository paths below refer to the [Wayscriber source repository](https://github.com/devmobasa/SharpMarker).
 They are not included in binary releases; the linked license texts are included.
 System libraries and external desktop tools are supplied by the operating system, not bundled here.
 

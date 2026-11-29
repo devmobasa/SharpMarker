@@ -539,7 +539,7 @@ as the version both executables report, and its release page becomes the update 
 `wayscriber` (`wayscriber-configurator`, `wayscriber.service`, `wayscriber.desktop`), homepage `https://wayscriber.com`, so the
 packages take over the names of Wayscriber 0.9's packages and provide and conflict with them. Before 1.0.0 it has no `version`, so the
 release version is `SharpMarkerProductVersion`, 0.1.0, and its release page is this project's own
-(`https://github.com/devmobasa/sharpmarker-next/releases`): a 0.x build that read Wayscriber 0.9's release page would announce 0.9.x
+(`https://github.com/devmobasa/SharpMarker/releases`): a 0.x build that read Wayscriber 0.9's release page would announce 0.9.x
 as an update. The release commit sets `"version": "1.0.0"` and the release page `https://github.com/devmobasa/wayscriber/releases`
 together ([release order](release.md#release-order)); `smtool package identity --tag` refuses one without the other, and the tests
 check that the committed version and release page belong together rather than any one value.
