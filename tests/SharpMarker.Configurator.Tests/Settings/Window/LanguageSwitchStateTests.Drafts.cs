@@ -43,11 +43,12 @@ public sealed partial class LanguageSwitchStateTests
     }
 
     [AvaloniaTheory]
-    [InlineData( false )]
-    [InlineData( true )]
-    public async Task AReloadOrDiscardThatChangesTheLanguageShowsTheDocumentsWithoutReplayingDrafts( bool discard )
+    [InlineData( ConfiguratorSections.Session, false )]
+    [InlineData( ConfiguratorSections.Session, true )]
+    [InlineData( UiLanguageNames.Section, false )]
+    public async Task AReloadOrDiscardThatChangesTheLanguageShowsTheDocumentsWithoutReplayingDrafts( string section, bool discard )
     {
-        await Run( "session", async host =>
+        await Run( section, async host =>
         {
             await AboutWindowTests.Settle( );
             var external = host.Document.Config with
@@ -63,9 +64,21 @@ public sealed partial class LanguageSwitchStateTests
             }
 
             Assert.True( new ConfigurationStore( host.Paths ).Save( external ).Success );
-            host.Click( discard ? EditorNames.Discard : EditorNames.Reload );
-            await PresetsTestHost.UntilAsync( ( ) => host.Window.Title == "[!! Wayscriber · Settings !!]" );
-            await AboutWindowTests.Settle( );
+            var action = host.Find<Button>( discard ? EditorNames.Discard : EditorNames.Reload );
+            Assert.True( action.Focus( ) );
+
+            AboutWindowTests.Click( action );
+            await host.UntilIdleAsync( ( ) => host.Window.Title == "[!! Wayscriber · Settings !!]" );
+
+            if ( !discard )
+            {
+                Assert.Equal( action.Name, SettingsSearchWindowTests.Focused( host.Window ) );
+            }
+
+            if ( section != ConfiguratorSections.Session )
+            {
+                EditorTests.SelectSection( host.Window, ConfiguratorSections.Session );
+            }
 
             Assert.Equal( "/tmp/reloaded-sessions", host.Find<TextBox>( "session_path" ).Text );
             Assert.Equal( "/tmp/reloaded-sessions", host.Document.Config.Session.Path );

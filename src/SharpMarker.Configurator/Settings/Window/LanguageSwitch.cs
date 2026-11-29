@@ -89,6 +89,30 @@ internal sealed class LanguageSwitch
         return (owner ?? focused).Name;
     }
 
+    internal void RestoreFocus( string? name, bool tryName, Action fallback )
+    {
+        var restored = tryName ? TryFocusNamedControl( name ) : false;
+        if ( !restored )
+        {
+            fallback( );
+        }
+    }
+
+    private bool TryFocusNamedControl( string? name )
+    {
+        var control = _window
+            .GetLogicalDescendants( )
+            .OfType<Control>( )
+            .FirstOrDefault( control => control.Name == name );
+
+        if ( control is null )
+        {
+            return false;
+        }
+
+        return SettingFocus.Focus( control );
+    }
+
     private Dictionary<string, object> CapturePageDrafts( )
     {
         var drafts = new Dictionary<string, object>( StringComparer.Ordinal );

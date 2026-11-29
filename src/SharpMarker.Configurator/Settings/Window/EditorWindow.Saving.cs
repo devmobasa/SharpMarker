@@ -82,7 +82,7 @@ public sealed partial class EditorWindow
 
         try
         {
-            if ( await _session.ReadAgainAsync( scope, discard ) && !ApplySavedLanguage( ) )
+            if ( await _session.ReadAgainAsync( scope, discard ) && !ApplySavedLanguage( focus ) )
             {
                 Rebuild( );
             }

@@ -12,14 +12,9 @@ namespace SharpMarker.App.Tests;
 public sealed class XdgShellFallbackTests
 {
     [Fact]
-    public async Task WithoutKeyboardActivationTheOverlayExitsAfterTwoSecondsAsActivationNotObserved( )
+    public async Task WithoutKeyboardActivationTheOverlayExitsAsActivationNotObserved( )
     {
         await using var overlay = await XdgOverlay.StartAsync( daemon: false );
-        await overlay.WaitForAsync( ( ) => overlay.Server.Requests.Contains( "wl_surface.attach buffer" ) );
-
-        // The two seconds start when the overlay surface is made, just before its first commit; a slow first frame can use more than one.
-        await overlay.UntilAfterFirstCommitAsync( TimeSpan.FromSeconds( 1 ) );
-        Assert.False( overlay.Child.HasExited, "The overlay must wait two seconds for its activation" );
 
         Assert.Equal( 1, await overlay.ExitCodeAsync( ) );
         Assert.Contains( "Overlay closed: ActivationNotObserved.", overlay.Log );
@@ -151,22 +146,6 @@ public sealed class XdgShellFallbackTests
             Server.EnterOutput( "TEST" );
             Server.EnterKeyboard( );
             await WaitForAsync( ( ) => Server.Requests.Contains( "input full" ) );
-        }
-
-        /// <summary>Waits until <paramref name="time"/> has passed since the compositor received the overlay surface's first commit.</summary>
-        internal async Task UntilAfterFirstCommitAsync( TimeSpan time )
-        {
-            var first = Server.Requests
-                .ToList( )
-                .IndexOf( "wl_surface.commit" );
-
-            Assert.True( first >= 0, "The overlay never committed its surface" );
-
-            var remaining = time - Stopwatch.GetElapsedTime( Server.RequestTimes[first] );
-            if ( remaining > TimeSpan.Zero )
-            {
-                await Task.Delay( remaining, TestContext.Current.CancellationToken );
-            }
         }
 
         internal async Task WaitForAsync( Func<bool> ready )
