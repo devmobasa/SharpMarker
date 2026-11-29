@@ -204,8 +204,12 @@ public sealed class SaveSessionTests
         await AboutWindowTests.Settle( );
 
         Assert.Equal( loads + 1, document.Loads );
-        Assert.True( reload.IsFocused );
+        Assert.True( reload.IsFocused, FocusReport( window ) );
     }
+
+    /// <summary>What holds the focus instead of Reload, so a rare failure on a loaded machine says what took it.</summary>
+    private static string FocusReport( EditorWindow window ) =>
+        $"Focused: {(window.FocusManager?.GetFocusedElement( ) as Control)?.Name ?? "nothing"}; window active: {window.IsActive}";
 
     [AvaloniaFact]
     public async Task SavingEverythingWithCtrlSTakesTheCloseQuestionBack( )

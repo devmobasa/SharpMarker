@@ -7,12 +7,14 @@ internal static class PanelTestFactory
 {
     internal static PreviewPanel Create( bool windowed, Action quit, PreviewSession? session = null, IPreviewDialogs? dialogs = null,
         string? settingsPath = null, IPreviewLifecycleSource? lifecycleSource = null, IPreviewComposition? composition = null,
-        bool windowedSample = true )
+        bool windowedSample = true, TimeProvider? readinessTime = null )
     {
         var temporary = settingsPath is null ? new PreviewTemporaryDirectory( ) : null;
         var path = settingsPath ?? temporary!.File( "settings.json" );
+        // Drawing readiness runs on a clock only a test moves: on a loaded machine the real second it allows can pass before the first frame,
+        // and the expired showing hides the overlay and cancels the input a test holds.
         var panel = new PreviewPanel( windowed, quit, session, dialogs, path, lifecycleSource, new WindowedDisplays( ),
-            composition ?? new ImmediateComposition( ), windowedSample: windowedSample );
+            composition ?? new ImmediateComposition( ), readinessTime: readinessTime ?? new ReadinessTestTime( ), windowedSample: windowedSample );
         panel.Closed += ( _, _ ) => temporary?.Dispose( );
 
         return panel;

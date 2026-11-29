@@ -76,6 +76,7 @@ public sealed partial class EditorWindow
             return;
         }
 
+        using var focus = WaitFocus.Keep( this );
         _failure = null;
         RefreshStatus( );
 
@@ -111,6 +112,7 @@ public sealed partial class EditorWindow
         }
 
         _failure = null;
+        using var focus = WaitFocus.Keep( this );
         _session.StartSaving( request, _languageSwitch.FocusIdentity( ) );
         var completion = _ownerExit.SaveStarted( );
         RefreshStatus( );
@@ -196,10 +198,7 @@ public sealed partial class EditorWindow
         _stylesBroken.IsEnabled = !busy;
         _discardAndClose.IsEnabled = !busy;
         _saveAndClose.IsEnabled = !busy;
-        if ( _resetAll is not null )
-        {
-            _resetAll.View.IsEnabled = !busy;
-        }
+        _resetAll?.View.IsEnabled = !busy;
     }
 
     private void AddConflictChoices( WrapPanel panel, SaveScope scope )
