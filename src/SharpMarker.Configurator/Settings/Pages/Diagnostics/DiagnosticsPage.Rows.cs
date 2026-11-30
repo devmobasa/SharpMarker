@@ -26,6 +26,8 @@ internal sealed partial class DiagnosticsPage
 
     private const double CopySize = 3 * CompanionTheme.Unit;
 
+    private readonly Dictionary<Button, (object? Caption, IDisposable Reset)> _copyResets = [];
+
     private StackPanel Section( DoctorSection section )
     {
         var rows = new StackPanel( );
@@ -59,11 +61,11 @@ internal sealed partial class DiagnosticsPage
         Grid.SetColumn( label, 1 );
         grid.Children.Add( label );
 
-        var value = Value( section, index, row );
+        var value = Value( section, index, row, out var selectable );
         Grid.SetColumn( value, 2 );
         grid.Children.Add( value );
 
-        var copy = CopyButton( section, index, row );
+        var copy = CopyButton( section, index, row.Label, selectable );
         Grid.SetColumn( copy, 3 );
         grid.Children.Add( copy );
 
@@ -75,22 +77,23 @@ internal sealed partial class DiagnosticsPage
             BorderBrush = CompanionTheme.Brushes.BorderMuted,
             Child = grid
         };
-        _rows[(section, index)] = border;
+        _rows[(section, index)] = (border, selectable);
 
         return border;
     }
 
     /// <summary>The value, selectable, with its explanation in muted text below.</summary>
-    private static StackPanel Value( DoctorSectionId section, int index, DoctorRow row )
+    private static StackPanel Value( DoctorSectionId section, int index, DoctorRow row, out SelectableTextBlock selectable )
     {
-        var value = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-        value.Children.Add( new SelectableTextBlock
+        selectable = new SelectableTextBlock
         {
             Name = DiagnosticsNames.RowValue( section, index ),
             Text = row.Value,
             FontSize = CompanionTheme.Type.Body.Size,
             TextWrapping = TextWrapping.Wrap
-        } );
+        };
+
+        var value = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { selectable } };
 
         if ( !string.IsNullOrEmpty( row.Detail ) )
         {
@@ -131,9 +134,9 @@ internal sealed partial class DiagnosticsPage
         };
     }
 
-    private Button CopyButton( DoctorSectionId section, int index, DoctorRow row )
+    private Button CopyButton( DoctorSectionId section, int index, string rowLabel, SelectableTextBlock value )
     {
-        var label = _text.CopyValue( row.Label );
+        var label = _text.CopyValue( rowLabel );
         var button = new Button
         {
             Name = DiagnosticsNames.RowCopy( section, index ),
@@ -146,7 +149,7 @@ internal sealed partial class DiagnosticsPage
         button.Content = CopyGlyph( button );
         AutomationProperties.SetName( button, label );
         ToolTip.SetTip( button, label );
-        button.Click += async ( _, _ ) => await CopyAsync( row.Value, button );
+        button.Click += async ( _, _ ) => await CopyAsync( value.Text ?? "", button );
 
         return button;
     }
@@ -174,9 +177,21 @@ internal sealed partial class DiagnosticsPage
             return;
         }
 
-        var before = source.Content;
+        var caption = source.Content;
+        if ( _copyResets.Remove( source, out var previous ) )
+        {
+            previous.Reset.Dispose( );
+            caption = previous.Caption;
+        }
+
         source.Content = Copied( source );
-        DispatcherTimer.RunOnce( ( ) => source.Content = before, CopiedTime );
+        var reset = DispatcherTimer.RunOnce( ( ) =>
+        {
+            _copyResets.Remove( source );
+            source.Content = caption;
+        }, CopiedTime );
+
+        _copyResets[source] = (caption, reset);
     }
 
     /// <summary>Copy debug info says Copied in words; a row's copy button shows a check.</summary>
