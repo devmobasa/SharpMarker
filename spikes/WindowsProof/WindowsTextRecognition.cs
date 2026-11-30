@@ -11,11 +11,8 @@ internal sealed class WindowsTextRecognition( ScreenTextService service, HashSet
 
     internal static WindowsTextRecognition? Create( string? explicitEngine, string bundleDirectory )
     {
-        var engine = string.IsNullOrWhiteSpace( explicitEngine )
-            ? Path.Combine( bundleDirectory, BundleDirectory, EngineName )
-            : explicitEngine;
-        if ( !Path.IsPathFullyQualified( engine ) || engine.StartsWith( @"\\", StringComparison.Ordinal ) ||
-             !string.Equals( Path.GetFileName( engine ), EngineName, StringComparison.OrdinalIgnoreCase ) || !File.Exists( engine ) )
+        var engine = string.IsNullOrWhiteSpace( explicitEngine ) ? Path.Combine( bundleDirectory, BundleDirectory, EngineName ) : explicitEngine;
+        if ( !IsLocalEngine( engine ) )
         {
             return null;
         }
@@ -25,6 +22,12 @@ internal sealed class WindowsTextRecognition( ScreenTextService service, HashSet
 
         return new( new ScreenTextService( NullLogger.Instance, TimeProvider.System, engine: fullPath, tessdataDirectory: data ), ReadLanguages( data ) );
     }
+
+    private static bool IsLocalEngine( string path ) =>
+        Path.IsPathFullyQualified( path ) && !IsUncPath( path ) &&
+        string.Equals( Path.GetFileName( path ), EngineName, StringComparison.OrdinalIgnoreCase ) && File.Exists( path );
+
+    private static bool IsUncPath( string path ) => path is ['\\' or '/', '\\' or '/', ..];
 
     private static HashSet<string> ReadLanguages( string data )
     {

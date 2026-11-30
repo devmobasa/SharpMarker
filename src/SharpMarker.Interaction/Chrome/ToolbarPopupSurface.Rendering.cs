@@ -48,7 +48,7 @@ internal sealed partial class ToolbarPopupSurface
 
         if ( command.StartsWith( LocalNames.Pane, StringComparison.Ordinal ) )
         {
-            _pane = command[5..];
+            _pane = command[LocalNames.Pane.Length..];
             App.NoteToolbarPane( _pane );
             Refresh( );
             FocusFirst( );
@@ -60,14 +60,14 @@ internal sealed partial class ToolbarPopupSurface
         {
             App.Close( Id );
 
-            return App.OpenCanvasMenuPane( command[7..] );
+            return App.OpenCanvasMenuPane( command[LocalNames.Canvas.Length..] );
         }
 
         if ( command.StartsWith( LocalNames.Board, StringComparison.Ordinal ) )
         {
             App.Close( Id );
 
-            return App.Execute( CommandNames.SwitchBoard, new BoardId( command[6..] ) );
+            return App.Execute( CommandNames.SwitchBoard, new BoardId( command[LocalNames.Board.Length..] ) );
         }
 
         if ( command.StartsWith( ProtocolNames.Toolbar, StringComparison.Ordinal ) )

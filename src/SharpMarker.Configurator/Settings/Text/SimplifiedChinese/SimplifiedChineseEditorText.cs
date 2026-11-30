@@ -31,7 +31,7 @@ public sealed partial class SimplifiedChineseEditorText : EditorText
 
     public override string ResetPage => "重置此页";
 
-    public override string SearchPlaceholder => "搜索设置（Ctrl+F）";
+    protected override string SearchPlaceholderFormat => "搜索设置（{0}）";
 
     public override string WindowTitle => "Wayscriber · 设置";
 

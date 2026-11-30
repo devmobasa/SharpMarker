@@ -160,6 +160,11 @@ internal sealed class PresentationPainter( ChromeContext context ) : IDisposable
             _spotlight = null;
             var side = ( int ) MathF.Ceiling( visual.Radius * scale * 2 ) + SpotlightMask.PaddingPixels;
             using var surface = SKSurface.Create( new SKImageInfo( side, side, SKColorType.Bgra8888, SKAlphaType.Premul ) );
+            if ( surface is null )
+            {
+                throw new InvalidOperationException( "Unable to allocate a spotlight surface." );
+            }
+
             surface.Canvas.Clear( new SKColor( 0, 0, 0, alpha ) );
             if ( visual.Feather == 0 )
             {
@@ -200,7 +205,8 @@ internal sealed class PresentationPainter( ChromeContext context ) : IDisposable
         var key = (visual.Radius, visual.Opacity, visual.Feather);
         if ( _largeSpotlightFeather is null || _largeSpotlightKey != key )
         {
-            _largeSpotlightFeather?.Dispose( );
+            ForgetLargeSpotlightFeather( );
+
             var dim = new SKColor( 0, 0, 0, ( byte ) MathF.Round( visual.Opacity * 255 ) );
             _largeSpotlightFeather = SKShader.CreateRadialGradient( default, visual.Radius, [SKColors.Transparent, SKColors.Transparent, dim],
                 [0, 1 - visual.Feather, 1], SKShaderTileMode.Clamp );
@@ -213,6 +219,19 @@ internal sealed class PresentationPainter( ChromeContext context ) : IDisposable
         bounds.Offset( -visual.Position.X, -visual.Position.Y );
         canvas.DrawRect( bounds, _paint );
         _paint.Shader = null;
+    }
+
+    private void ForgetLargeSpotlightFeather( )
+    {
+        var previous = _largeSpotlightFeather;
+        if ( previous is null )
+        {
+            return;
+        }
+
+        _largeSpotlightFeather = null;
+        _paint.Shader = null;
+        previous.Dispose( );
     }
 
     /// <summary>
@@ -295,7 +314,7 @@ internal sealed class PresentationPainter( ChromeContext context ) : IDisposable
     public void Dispose( )
     {
         _spotlight?.Dispose( );
-        _largeSpotlightFeather?.Dispose( );
+        ForgetLargeSpotlightFeather( );
         _paint.Dispose( );
     }
 }

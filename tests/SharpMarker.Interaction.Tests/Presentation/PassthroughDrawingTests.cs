@@ -213,6 +213,31 @@ public sealed class PassthroughDrawingTests
         Assert.True( s.App.PassingThrough );
     }
 
+    [Theory]
+    [InlineData( CommandNames.ToggleFocusMode )]
+    [InlineData( CommandNames.TogglePresenterMode )]
+    [InlineData( CommandNames.FocusToolbar )]
+    public void LeavingPassthroughForChromeCommandsTurnsTextInputOff( string command )
+    {
+        var time = new ManualTimeProvider( );
+        var runtime = new InteractionRuntime( new( ), time, new TestTextLayout( ), new( 800, 600 ) );
+        runtime.Passthrough.Supported = true;
+
+        runtime.Execute( CommandNames.PassthroughDrawToggle );
+        runtime.Execute( CommandNames.EnterTextMode );
+        runtime.Text.BeginText( new( 300, 300 ) );
+        runtime.Handle( new TextCommit( time.GetTimestamp( ), "kept", 0, 0 ) );
+
+        Assert.Equal( ChromeMode.Passthrough, runtime.State.ChromeMode );
+        Assert.Equal( "kept", runtime.Router.TextInput?.Text );
+
+        // The typing gate refuses these commands, so exercise the handler dispatch directly.
+        var outcome = runtime.CanvasCommands.Run( runtime.Commands.Get( command ), null, Modifiers.None, null );
+
+        Assert.NotEqual( ChromeMode.Passthrough, runtime.State.ChromeMode );
+        Assert.Contains( outcome.Effects, effect => effect is EnableTextInput { CursorRect: null } );
+    }
+
     [Fact]
     public void DrawingSurfacesStayButOtherModalsStillEndPassthrough( )
     {

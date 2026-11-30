@@ -108,7 +108,8 @@ internal sealed class ReviewPainter( ChromeContext context ) : IDisposable
             return _checkerboard;
         }
 
-        _checkerboard?.Dispose( );
+        ForgetCheckerboard( );
+
         using var recorder = new SKPictureRecorder( );
         using var cell = new SKPaint { IsAntialias = _paint.IsAntialias };
         var canvas = recorder.BeginRecording( SKRect.Create( fit.Left, fit.Top, fit.Width + CheckerCell, fit.Height + CheckerCell ) );
@@ -126,6 +127,13 @@ internal sealed class ReviewPainter( ChromeContext context ) : IDisposable
         _checkerboardFit = fit;
 
         return _checkerboard;
+    }
+
+    private void ForgetCheckerboard( )
+    {
+        var previous = _checkerboard;
+        _checkerboard = null;
+        previous?.Dispose( );
     }
 
     private void DrawCutBand( SKCanvas canvas, ReviewVisual review )
@@ -156,7 +164,7 @@ internal sealed class ReviewPainter( ChromeContext context ) : IDisposable
     public void Dispose( )
     {
         _review?.Dispose( );
-        _checkerboard?.Dispose( );
+        ForgetCheckerboard( );
         _paint.Dispose( );
     }
 }

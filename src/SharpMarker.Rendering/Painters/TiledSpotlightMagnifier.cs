@@ -87,7 +87,8 @@ internal sealed class TiledSpotlightMagnifier : IDisposable
             return;
         }
 
-        _opening?.Dispose( );
+        ForgetOpening( );
+
         var solid = MathF.Min( 1 - feather, 1 - 1 / radius );
         _opening = SKShader.CreateRadialGradient( default, radius, [SKColors.White, SKColors.White, SKColors.Transparent],
             [0, solid, 1], SKShaderTileMode.Clamp );
@@ -96,12 +97,27 @@ internal sealed class TiledSpotlightMagnifier : IDisposable
         _key = (radius, feather);
     }
 
+    private void ForgetOpening( )
+    {
+        var previous = _opening;
+        if ( previous is null )
+        {
+            return;
+        }
+
+        _opening = null;
+        _mask.Shader = null;
+        _clear.Shader = null;
+        previous.Dispose( );
+    }
+
     public void Dispose( )
     {
+        ForgetOpening( );
+
         _mask.Dispose( );
         _clear.Dispose( );
         _add.Dispose( );
-        _opening?.Dispose( );
         _image.Dispose( );
         _canvas.Dispose( );
         _pixels.Dispose( );

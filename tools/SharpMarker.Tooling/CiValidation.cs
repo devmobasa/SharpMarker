@@ -58,8 +58,10 @@ public static class CiValidation
         }
     }
 
-    public static async Task NativeCli( string binary, CancellationToken cancellation = default )
+    public static async Task NativeCli( string root, string binary, CancellationToken cancellation = default )
     {
+        var versionPrefix = $"{ConfigTokens.BuildInfo.ProductName} {PackageIdentity.ReleaseVersionOf( root )}+";
+
         using var profile = new TemporaryDirectory( LocalNames.WayscriberCli );
         var environment = new Dictionary<string, string>( StringComparer.Ordinal )
         {
@@ -73,12 +75,12 @@ public static class CiValidation
         var cases = new (string[] Arguments, int Code, string Text)[]
         {
             ([], 0, LocalNames.Help), ([LocalNames.Help], 0, CliOptions.Version), ([LocalNames.Help, CliOptions.Active], 0, CliOptions.Version),
-            ([LocalNames.H], 0, CliOptions.Version), ([CliOptions.Version], 0, "Wayscriber 0.1.0"),
+            ([LocalNames.H], 0, CliOptions.Version), ([CliOptions.Version], 0, versionPrefix),
             ([LocalNames.Invalid, CliOptions.Version], 1, "Unknown argument"), ([LocalNames.Invalid], 1, "Unknown argument"),
             ([LocalNames.PrintConfig], 0, "# Source: built-in defaults"),
             ([CliOptions.C, "~/absent.json", LocalNames.PrintConfig], 0, "\"schemaVersion\": 1"), ([LocalNames.Toggle], 1, "Wayscriber is not running"),
             ([LocalNames.Signal], 1, "Wayscriber is not running"), ([LocalNames.A, "--", "extra"], 1, "after --"),
-            ([LocalNames.About, CliOptions.Active], 1, "--about cannot be combined"), ([LocalNames.About, CliOptions.Version], 0, "Wayscriber 0.1.0"),
+            ([LocalNames.About, CliOptions.Active], 1, "--about cannot be combined"), ([LocalNames.About, CliOptions.Version], 0, versionPrefix),
             ([LocalNames.About], 1, "About")
         };
 
@@ -88,7 +90,17 @@ public static class CiValidation
                 .Run( Path.GetFullPath( binary ), arguments, environment: environment, timeout: TimeSpan.FromSeconds( 10 ), cancellation: cancellation )
                 .ConfigureAwait( false );
 
-            Require( result.ExitCode == code && (result.Output + result.Error).Contains( text, StringComparison.Ordinal ),
+            bool matches;
+            if ( arguments is [CliOptions.Version] or [LocalNames.About, CliOptions.Version] )
+            {
+                matches = result.Output.StartsWith( text, StringComparison.Ordinal );
+            }
+            else
+            {
+                matches = (result.Output + result.Error).Contains( text, StringComparison.Ordinal );
+            }
+
+            Require( result.ExitCode == code && matches,
                 "CLI case failed: " + string.Join( ' ', arguments ) + "\n" + result.Output + result.Error );
 
             if ( arguments is [CliOptions.Version] )

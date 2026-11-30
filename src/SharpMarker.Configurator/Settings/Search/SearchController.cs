@@ -111,7 +111,7 @@ internal sealed partial class SearchController
     {
         var text = _host.Text( );
         _box.Name = EditorNames.SettingsSearch;
-        _box.PlaceholderText = text.Editor.SearchPlaceholder;
+        _box.PlaceholderText = text.Editor.SearchPlaceholder( SettingsShortcuts.FindHint( ) );
         _box.Margin = new Thickness( 1.5 * CompanionTheme.Unit, 0, 1.5 * CompanionTheme.Unit, CompanionTheme.Unit );
         var glyph = AboutIcons.Search( );
         glyph.Stroke = CompanionTheme.Brushes.TextFaint;

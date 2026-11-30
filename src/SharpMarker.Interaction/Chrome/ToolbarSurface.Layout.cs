@@ -388,7 +388,7 @@ internal sealed partial class ToolbarSurface
     {
         if ( widget is Button { Command: ProtocolNames.ToolbarOverflow or ProtocolNames.ToolbarLayout or ProtocolNames.ToolbarStyle } button )
         {
-            return App.OpenToolbarMenu( button.Command[8..], Shown( Layout.Find( button.Id )!.Bounds ) );
+            return App.OpenToolbarMenu( button.Command[ProtocolNames.Toolbar.Length..], Shown( Layout.Find( button.Id )!.Bounds ) );
         }
 
         if ( widget is Button { Command: StampNames.OpenMenu } stamp )

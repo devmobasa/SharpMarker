@@ -10,7 +10,7 @@ internal sealed partial class DiagnosticsPage
 {
     private readonly StackPanel _banner = new( ) { Spacing = CompanionTheme.Unit };
 
-    private readonly Dictionary<(DoctorSectionId Section, int Row), Control> _rows = [];
+    private readonly Dictionary<(DoctorSectionId Section, int Row), (Border Target, SelectableTextBlock Value)> _rows = [];
 
     private void ShowSummary( DoctorReport report )
     {
@@ -45,8 +45,8 @@ internal sealed partial class DiagnosticsPage
     {
         if ( _rows.TryGetValue( (section, index), out var row ) )
         {
-            PageScroll.BringIntoView( row );
-            RowSpotlight.Show( row );
+            PageScroll.BringIntoView( row.Target );
+            RowSpotlight.Show( row.Target );
         }
     }
 

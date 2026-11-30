@@ -9,6 +9,39 @@ namespace SharpMarker.Configurator.Tests;
 public sealed class DiagnosticsFeedbackTests
 {
     [AvaloniaFact]
+    public async Task RepeatedCopyClicksRestoreTheDebugInfoCaption( )
+    {
+        var copied = new List<string>( );
+        var page = new DiagnosticsPage( ConfiguratorText.English, _ => Task.FromResult<DoctorReport?>( DiagnosticsSamples.Report( ) ),
+            ( _, value ) =>
+            {
+                copied.Add( value );
+
+                return Task.CompletedTask;
+            } );
+
+        var window = Show( page );
+        try
+        {
+            await Ready( window );
+            var copy = AboutWindowTests.Find<Button>( window, DiagnosticsNames.CopyDebugInfo );
+            var caption = copy.Content;
+
+            AboutWindowTests.Click( copy );
+            AboutWindowTests.Click( copy );
+
+            Assert.Equal( ConfiguratorText.English.About.Copied, copy.Content );
+            Assert.Equal( 2, copied.Count );
+            Assert.Equal( copied[0], copied[1] );
+            await Until( ( ) => Equals( caption, copy.Content ) );
+        }
+        finally
+        {
+            window.Close( );
+        }
+    }
+
+    [AvaloniaFact]
     public async Task BannerLinksSpotlightTheirRowsAndInlineFixesUseTheirDestination( )
     {
         var opened = new List<DoctorFix>( );
@@ -257,6 +290,55 @@ public sealed class DiagnosticsFeedbackTests
             await Until( ( ) => Status( window ) == "Could not read the frame times." );
 
             Assert.True( AboutWindowTests.Find<Button>( window, DiagnosticsNames.Refresh ).IsEnabled );
+        }
+        finally
+        {
+            window.Close( );
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task PerformanceRefreshKeepsControlsAndCopiesTheCurrentValue( )
+    {
+        var copied = new List<string>( );
+        var report = DiagnosticsSamples.Report( ) with { Performance = new( [new( 0, 2, 3, 4 )], 16.67, 100, 80 ) };
+        var latest = new FramePerformance( [new( 1, 2, 6, 8 )], 16.67, 100, 80 );
+        var page = new DiagnosticsPage( ConfiguratorText.English, _ => Task.FromResult<DoctorReport?>( report ),
+            ( _, value ) =>
+            {
+                copied.Add( value );
+
+                return Task.CompletedTask;
+            }, performance: _ => Task.FromResult( latest ) );
+
+        var window = new Window { Width = 960, Height = 1400, Content = new ScrollViewer { Content = page.View } };
+        window.Show( );
+        try
+        {
+            await Ready( window );
+            var graph = AboutWindowTests.Find<Control>( window, DiagnosticsNames.PerformanceGraph );
+            graph.BringIntoView( );
+            window.UpdateLayout( );
+
+            var copyName = DiagnosticsNames.RowCopy( DoctorSectionId.Performance, 0 );
+            var valueName = DiagnosticsNames.RowValue( DoctorSectionId.Performance, 0 );
+            var copy = AboutWindowTests.Find<Button>( window, copyName );
+            var value = AboutWindowTests.Find<SelectableTextBlock>( window, valueName );
+
+            var focused = copy.Focus( );
+
+            Assert.True( focused );
+
+            value.SelectionEnd = 1;
+
+            await Until( ( ) => AboutWindowTests.Find<SelectableTextBlock>( window, valueName ).Text == "6.00 ms" );
+            AboutWindowTests.Click( copy );
+
+            Assert.Same( value, AboutWindowTests.Find<SelectableTextBlock>( window, valueName ) );
+            Assert.Same( copy, AboutWindowTests.Find<Button>( window, copyName ) );
+            Assert.True( copy.IsFocused );
+            Assert.Equal( 1, value.SelectionEnd );
+            Assert.Equal( "6.00 ms", Assert.Single( copied ) );
         }
         finally
         {

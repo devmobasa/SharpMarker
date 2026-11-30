@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -16,6 +17,8 @@ internal sealed partial class DiagnosticsPage
 
     private StackPanel? _performanceCard;
 
+    private int _performanceRowCount;
+
     private bool _readingPerformance;
 
     private Control PerformanceCard( DoctorSection section, FramePerformance performance )
@@ -24,6 +27,7 @@ internal sealed partial class DiagnosticsPage
         card.Children.Add( Section( section ) );
         card.Children.Add( Graph( performance ) );
         _performanceCard = card;
+        _performanceRowCount = section.Rows.Length;
 
         return card;
     }
@@ -86,10 +90,9 @@ internal sealed partial class DiagnosticsPage
             }
 
             Go( new DiagnosticsReportEvent.PerformanceRead( performance ) );
-            card.Children.Clear( );
-            card.Children.Add( Section( new( DoctorSectionId.Performance, _text.Report.Sections[DoctorSectionId.Performance],
-                DoctorRows.PerformanceRows( performance, _text.Report ) ) ) );
-            card.Children.Add( Graph( performance ) );
+
+            UpdatePerformanceRows( card, DoctorRows.PerformanceRows( performance, _text.Report ) );
+            (( PerformanceGraph ) card.Children[^1]).Update( performance );
         }
         catch ( OperationCanceledException ) when ( stop.IsCancellationRequested )
         {
@@ -112,6 +115,30 @@ internal sealed partial class DiagnosticsPage
         }
     }
 
+    private void UpdatePerformanceRows( StackPanel card, ImmutableArray<DoctorRow> rows )
+    {
+        // DoctorRows shows either the fixed metric rows or a single unavailable row.
+        var section = DoctorSectionId.Performance;
+        if ( _performanceRowCount != rows.Length )
+        {
+            for ( var index = rows.Length; index < _performanceRowCount; index++ )
+            {
+                _rows.Remove( (section, index) );
+            }
+
+            card.Children[0] = Section( new( section, _text.Report.Sections[section], rows ) );
+            _performanceRowCount = rows.Length;
+
+            return;
+        }
+
+        for ( var index = 0; index < rows.Length; index++ )
+        {
+            var control = _rows[(section, index)].Value;
+            control.Text = rows[index].Value;
+        }
+    }
+
     /// <summary>One point per second, p95 in blue, with the output's frame budget across the full two-minute width.</summary>
     private sealed class PerformanceGraph( FramePerformance performance ) : Control
     {
@@ -124,6 +151,13 @@ internal sealed partial class DiagnosticsPage
         private static readonly Pen Budget = new( Brushes.Gray, 1 );
 
         protected override Size MeasureOverride( Size availableSize ) => new( availableSize.Width, GraphHeight );
+
+        internal void Update( FramePerformance newest )
+        {
+            performance = newest;
+            IsVisible = !newest.Buckets.IsDefaultOrEmpty;
+            InvalidateVisual( );
+        }
 
         public override void Render( DrawingContext context )
         {

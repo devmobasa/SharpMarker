@@ -55,14 +55,7 @@ public sealed partial class SkiaTextLayoutEngine
                         var shaped = segment.Shaped;
                         directionalRuns?.Add( (segment, width) );
 
-                        using var builder = new SKTextBlobBuilder( );
-                        var glyphs = shaped
-                            .Codepoints.Select( glyph => ( ushort ) glyph )
-                            .ToArray( );
-
-                        builder.AddPositionedRun( glyphs, segment.Font, shaped.Points );
-                        runs.Add( new( builder.Build( ) ?? throw new InvalidOperationException( "Shaping produced no glyph run." ), width, baseline,
-                            GlyphInk( segment.Font, glyphs, shaped.Points ), Outline( segment.Font, glyphs, shaped.Points ) ) );
+                        AddRun( runs, segment, width, baseline );
 
                         for ( var index = 0; index < shaped.Clusters.Length; index++ )
                         {
@@ -129,6 +122,38 @@ public sealed partial class SkiaTextLayoutEngine
             {
                 run.Dispose( );
             }
+
+            throw;
+        }
+    }
+
+    private void AddRun( ImmutableArray<Run>.Builder runs, Segment segment, float width, float baseline )
+    {
+        using var builder = new SKTextBlobBuilder( );
+        var shaped = segment.Shaped;
+
+        var glyphs = shaped.Codepoints
+            .Select( glyph => ( ushort ) glyph )
+            .ToArray( );
+
+        builder.AddPositionedRun( glyphs, segment.Font, shaped.Points );
+        var blob = builder.Build( );
+        if ( blob is null )
+        {
+            throw new InvalidOperationException( "Shaping produced no glyph run." );
+        }
+
+        SKPath? outline = null;
+        try
+        {
+            var ink = GlyphInk( segment.Font, glyphs, shaped.Points );
+            outline = Outline( segment.Font, glyphs, shaped.Points );
+            runs.Add( new( blob, width, baseline, ink, outline ) );
+        }
+        catch
+        {
+            outline?.Dispose( );
+            blob.Dispose( );
 
             throw;
         }

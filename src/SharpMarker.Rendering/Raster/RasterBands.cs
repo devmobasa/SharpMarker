@@ -60,9 +60,9 @@ internal static class RasterBands
             if ( damage is not null )
             {
                 using var builder = new SKPathBuilder( );
-                foreach ( var box in damage )
+                for ( var index = 0; index < damage.Count; index++ )
                 {
-                    builder.AddRect( RenderPrimitives.Rect( box ) );
+                    builder.AddRect( RenderPrimitives.Rect( damage[index] ) );
                 }
 
                 using var path = builder.Detach( );
@@ -172,8 +172,9 @@ internal static class RasterBands
             }
             else
             {
-                foreach ( var box in damage )
+                for ( var index = 0; index < damage.Count; index++ )
                 {
+                    var box = damage[index];
                     var first = Math.Max( firstX, ( int ) box.Left );
                     var last = Math.Min( lastX, ( int ) box.Right );
                     var row = Math.Max( begin, ( int ) box.Top );
