@@ -21,4 +21,10 @@ internal static class WindowsSessionFixture
 
     internal static void SaveConfiguration( PreviewTemporaryDirectory directory, SessionConfig session ) =>
         new PreviewProfile( directory.Root ).PrepareConfig( PreviewProfile.DefaultConfig with { Session = session } )( );
+
+    internal static Task WaitForRecoveryAsync( IPreviewRecoveryHost host, PreviewSession session ) =>
+        PreviewTestDispatcher.WaitUntilAsync( ( ) => IsRecoveryReady( host, session ), "Windows session recovery to finish" );
+
+    private static bool IsRecoveryReady( IPreviewRecoveryHost host, PreviewSession session ) =>
+        !host.Busy && host.HasProfile && session.Preferences.DefaultSessionConfigReadable && host.SessionFiles.DefaultReady;
 }
