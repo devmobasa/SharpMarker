@@ -87,8 +87,12 @@ public sealed class WindowsCustomSessionPathTests
             using var panel = Panel( directory, session, new SessionFeatureTests.SessionDialogs { Decision = UnsavedDecision.Discard } );
             await panel.InitializeRecoveryAsync( );
             Assert.Empty( session.Snapshot.Document.Active.Shapes );
+
             SaveConfiguration( directory, new( ) );
             await panel.ReloadProfileAsync( );
+
+            await PreviewTestDispatcher.WaitUntilAsync( ( ) => session.Preferences.Authored.Session.Path is null, "the built-in session setting" );
+
             session.AddTestScene( );
             session.Execute( CommandNames.SaveSession );
             await panel.SessionWork;
@@ -144,6 +148,8 @@ public sealed class WindowsCustomSessionPathTests
 
             var live = session.Snapshot.Info.Id;
             await panel.ReloadProfileAsync( );
+            await WaitForRecoveryAsync( panel, session );
+
             Assert.Equal( live, session.Snapshot.Info.Id );
             Assert.Single( session.Snapshot.Document.Active.Shapes );
             Assert.True( session.HasChanges );

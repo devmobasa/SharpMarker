@@ -117,6 +117,7 @@ public sealed class WindowsSessionStartupTests
             if ( outlastStartup )
             {
                 await panel.ReloadProfileAsync( );
+                await WaitForRecoveryAsync( panel, session );
             }
 
             Assert.Single( session.Snapshot.Document.Active.Shapes );
@@ -152,6 +153,9 @@ public sealed class WindowsSessionStartupTests
         }
 
         using var session = new PreviewSession( );
+        // Match the saved preferences so a reload can resume recovery during the text gesture.
+        session.Profile.Preferences = new PreviewProfile( directory.Root ).Load( );
+
         using var panel = Panel( directory, session );
         const string typed = "Text entered while loading settings";
         try
@@ -160,20 +164,31 @@ public sealed class WindowsSessionStartupTests
             using ( var locked = new FileStream( path, FileMode.Open, FileAccess.ReadWrite, FileShare.None ) )
             {
                 await panel.InitializeRecoveryAsync( );
+
+                Assert.False( (( IPreviewRecoveryHost ) panel).HasProfile );
+
                 session.Execute( CommandNames.EnterTextMode );
                 session.Handle( new PointerButton( session.Now, new( 160, 450 ), MouseButton.Left, true, Modifiers.None ) );
                 session.Handle( new PointerButton( session.Now, new( 160, 450 ), MouseButton.Left, false, Modifiers.None ) );
                 session.Handle( new TextCommit( session.Now, typed, 0, 0 ) );
+
                 Assert.True( session.Controller.Router.AcceptsText );
                 Assert.Empty( session.Snapshot.Document.Active.Shapes );
             }
 
             await panel.ReloadProfileAsync( );
+            await WaitForRecoveryAsync( panel, session );
+
             Assert.True( session.Controller.Router.AcceptsText );
+            Assert.Empty( session.Snapshot.Document.Active.Shapes );
+
             session.Handle( new KeyEvent( session.Now, KeyCode.Enter, "", true, false, Modifiers.None ) );
+
             var text = Assert.IsType<TextShape>( Assert.Single( session.Snapshot.Document.Active.Shapes ) );
             Assert.Equal( typed, text.Text );
+
             await panel.ReloadProfileAsync( );
+
             Assert.True( await panel.FlushRecoveryAsync( ) );
             Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
         }
@@ -219,6 +234,12 @@ public sealed class WindowsSessionStartupTests
             }
 
             await panel.ReloadProfileAsync( );
+
+            // Allow the startup retry, the first debounce, and another retry interval for deferred reloads.
+            var retryDelay = TimeSpan.FromSeconds( ProfileReloadTiming.WindowsRetrySeconds );
+            var debounceDelay = TimeSpan.FromMilliseconds( ProfileReloadTiming.DebounceMilliseconds );
+            await PreviewTestDispatcher.RunAsync( retryDelay + debounceDelay + retryDelay, ( ) => false );
+
             Assert.True( session.Controller.HasGesture );
             Assert.NotEqual( configuredInterval, session.Controller.State.Config.Session.AutosaveSeconds );
             session.Handle( new PointerButton( session.Now, new( 220, 510 ), MouseButton.Left, false, Modifiers.None ) );
@@ -331,6 +352,8 @@ public sealed class WindowsSessionStartupTests
             File.Delete( paths.Config );
             SaveConfiguration( directory, new( ) );
             await panel.ReloadProfileAsync( );
+
+            await WaitForRecoveryAsync( panel, session );
 
             Assert.Equal( original.Snapshot.Info.Id, session.Snapshot.Info.Id );
             Assert.Single( session.Snapshot.Document.Active.Shapes );

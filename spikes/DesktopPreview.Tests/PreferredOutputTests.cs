@@ -16,18 +16,30 @@ public sealed class PreferredOutputTests
 
         host.Panel.SelectDisplay( Primary.Id );
         host.Draw( );
-        Save( host, External.OutputName, scale: 1.25f );
+        Save( host, External.OutputName, scale: ReloadedToolbarScale );
         await host.Panel.ReloadProfileAsync( );
+
+        await PreviewTestDispatcher.WaitUntilAsync( ( ) => host.Session.Preferences.Authored.Toolbar.Scale == ReloadedToolbarScale,
+            "the toolbar scale to load" );
+
         Assert.Equal( Primary, host.Panel.SelectedDisplay );
         Assert.True( host.Panel.IsDrawing );
 
         Save( host, MissingOutput );
         await host.Panel.ReloadProfileAsync( );
+
+        await PreviewTestDispatcher.WaitUntilAsync( ( ) => host.Session.Preferences.Authored.Overlay.PreferredOutput == MissingOutput,
+            "the missing preferred output to load" );
+
         Assert.Equal( Primary, host.Panel.SelectedDisplay );
         Assert.True( host.Panel.IsDrawing );
 
         Save( host, External.OutputName );
         await host.Panel.ReloadProfileAsync( );
+
+        await PreviewTestDispatcher.WaitUntilAsync( ( ) => host.Session.Preferences.Authored.Overlay.PreferredOutput == External.OutputName,
+            "the external preferred output to load" );
+
         Assert.Equal( External, host.Panel.SelectedDisplay );
         Assert.False( host.Panel.IsInkVisible );
         Assert.False( host.Displays.HasInput );
@@ -60,6 +72,10 @@ public sealed class PreferredOutputTests
 
         Save( host, null );
         await host.Panel.ReloadProfileAsync( );
+
+        await PreviewTestDispatcher.WaitUntilAsync( ( ) => host.Session.Preferences.Authored.Overlay.PreferredOutput is null,
+            "the preferred output to be cleared" );
+
         Assert.Equal( Primary, host.Panel.SelectedDisplay );
         await host.Panel.SettingsSaved;
     }
@@ -145,6 +161,10 @@ public sealed class PreferredOutputTests
         var confirmed = new WindowsDisplayPreference( TargetB, External.Name ).Encode( );
         Save( host, confirmed );
         await host.Panel.ReloadProfileAsync( );
+
+        await PreviewTestDispatcher.WaitUntilAsync( ( ) => host.Session.Preferences.Authored.Overlay.PreferredOutput == confirmed,
+            "the confirmed preferred output to load" );
+
         Assert.Equal( reconnected, host.Panel.SelectedDisplay );
         Assert.Equal( confirmed, store.Load( ).Config.Overlay.PreferredOutput );
     }
@@ -305,4 +325,6 @@ public sealed class PreferredOutputTests
     };
 
     private const string MissingOutput = @"\\.\DISPLAY99";
+
+    private const float ReloadedToolbarScale = 1.25f;
 }

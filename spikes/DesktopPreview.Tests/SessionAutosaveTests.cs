@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using SharpMarker.Config;
@@ -10,6 +9,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class SessionAutosaveTests
 {
+    private const int AutosaveTimerMarginMilliseconds = 300;
+
+    private const int AutosaveCompletionTimeoutSeconds = 5;
+
     [AvaloniaTheory]
     [InlineData( false, 2 )]
     [InlineData( true, 0 )]
@@ -68,7 +71,9 @@ public sealed class SessionAutosaveTests
         host.Time.Advance( 2000 );
 
         // Check the due save while the press still holds it back, even if the timer has yet to run.
-        await RunDispatcherAsync( TimeSpan.FromMilliseconds( SessionLimits.MinimumAutosaveTimingMs + 300 ), ( ) => false );
+        var timerWait = TimeSpan.FromMilliseconds( SessionLimits.MinimumAutosaveTimingMs + AutosaveTimerMarginMilliseconds );
+        await PreviewTestDispatcher.RunAsync( timerWait, ( ) => false );
+
         var pending = host.Panel.CheckSessionAutosave( );
 
         Assert.True( pending );
@@ -77,7 +82,7 @@ public sealed class SessionAutosaveTests
         Assert.Equal( before, File.ReadAllBytes( host.Path ) );
 
         host.Session.CancelInput( );
-        await RunDispatcherAsync( TimeSpan.FromSeconds( 5 ), ( ) => !host.Session.HasChanges );
+        await PreviewTestDispatcher.RunAsync( TimeSpan.FromSeconds( AutosaveCompletionTimeoutSeconds ), ( ) => !host.Session.HasChanges );
         await host.Panel.SessionWork;
         Assert.False( host.Session.HasChanges );
         using var store = new SessionStore( host.Path );
@@ -138,17 +143,6 @@ public sealed class SessionAutosaveTests
         Assert.True( session.HasChanges );
         Assert.Equal( first, File.ReadAllBytes( path ) );
         await panel.CloseRecoveryAsync( );
-    }
-
-    /// <summary>Runs the dispatcher, its timers included, until the condition holds or the time is up.</summary>
-    private static async Task RunDispatcherAsync( TimeSpan limit, Func<bool> done )
-    {
-        var started = Stopwatch.GetTimestamp( );
-        while ( !done( ) && Stopwatch.GetElapsedTime( started ) < limit )
-        {
-            Dispatcher.UIThread.RunJobs( );
-            await Task.Delay( 25, TestContext.Current.CancellationToken );
-        }
     }
 
     private sealed class AutosaveHost : IDisposable
