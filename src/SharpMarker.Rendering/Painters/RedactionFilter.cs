@@ -197,7 +197,7 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
         }
 
         var (normalized, primary, secondary, factor, width, height, pad) = Plan( shape, local.Width, local.Height, scale );
-        using var output = SKSurface.Create( new SKImageInfo( width, height, SKColorType.Bgra8888, SKAlphaType.Premul ) );
+        using var output = CreateSurface( width, height );
         using var source = RenderBelow( shape, local, factor, width, height, pad );
         var average = shape.Mode == RedactionMode.Blur ? Average( source, new( pad, pad, pad + width, pad + height ) ) : SKColors.Black;
         output.Canvas.Clear( SKColors.Black );
@@ -247,7 +247,7 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
 
     private SKImage RenderBelow( RedactionShape shape, Rect2 local, float factor, int width, int height, int pad )
     {
-        using var scratch = SKSurface.Create( new SKImageInfo( width + 2 * pad, height + 2 * pad, SKColorType.Bgra8888, SKAlphaType.Premul ) );
+        using var scratch = CreateSurface( width + 2 * pad, height + 2 * pad );
         var canvas = scratch.Canvas;
         canvas.Clear( SKColors.Transparent );
         canvas.Translate( pad, pad );
@@ -401,10 +401,21 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
     {
         var width = Math.Max( 1, ( int ) MathF.Ceiling( source.Width / divisor ) );
         var height = Math.Max( 1, ( int ) MathF.Ceiling( source.Height / divisor ) );
-        using var surface = SKSurface.Create( new SKImageInfo( width, height, SKColorType.Bgra8888, SKAlphaType.Premul ) );
+        using var surface = CreateSurface( width, height );
         surface.Canvas.DrawImage( source, SKRect.Create( width, height ), new SKSamplingOptions( SKFilterMode.Linear ) );
 
         return surface.Snapshot( );
+    }
+
+    private static SKSurface CreateSurface( int width, int height )
+    {
+        var surface = SKSurface.Create( new SKImageInfo( width, height, SKColorType.Bgra8888, SKAlphaType.Premul ) );
+        if ( surface is null )
+        {
+            throw new InvalidOperationException( "Unable to allocate a redaction surface." );
+        }
+
+        return surface;
     }
 
     private void PaintProcessed( SKCanvas canvas, SKImage source, RedactionMode mode, float normalized, float primary, float secondary, int pad, int width,

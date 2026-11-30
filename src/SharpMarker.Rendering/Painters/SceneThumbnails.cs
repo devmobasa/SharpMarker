@@ -174,6 +174,11 @@ internal sealed class SceneThumbnails : IDisposable
         _used.Clear( );
         _missing.Clear( );
         using var surface = SKSurface.Create( new SKImageInfo( width, height, SKImageInfo.PlatformColorType, SKAlphaType.Premul ) );
+        if ( surface is null )
+        {
+            throw new InvalidOperationException( "Unable to allocate a scene thumbnail surface." );
+        }
+
         var canvas = surface.Canvas;
         var scene = visual.Scene;
         var background = Colors.Shown( visual.Backdrop );
