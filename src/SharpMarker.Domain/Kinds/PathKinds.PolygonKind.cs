@@ -117,7 +117,7 @@ public sealed class PolygonKind( ) : ShapeKind<PolygonShape>( DrawingKindNames.P
         if ( polygon.Generator.Kind != PolygonGeneratorKind.Freeform ||
              polygon.Vertices.Length <= 3 ||
              !handle.Value.StartsWith( ProtocolNames.Vertex, StringComparison.Ordinal ) ||
-             !int.TryParse( handle.Value[7..], out var index ) ||
+             !int.TryParse( handle.Value[ProtocolNames.Vertex.Length..], out var index ) ||
              index < 0 ||
              index >= polygon.Vertices.Length )
         {
@@ -157,7 +157,7 @@ public sealed class PolygonKind( ) : ShapeKind<PolygonShape>( DrawingKindNames.P
         }
 
         if ( !handle.Value.StartsWith( ProtocolNames.Vertex, StringComparison.Ordinal ) ||
-             !int.TryParse( handle.Value[7..], out var index ) ||
+             !int.TryParse( handle.Value[ProtocolNames.Vertex.Length..], out var index ) ||
              index < 0 ||
              index >= polygon.Vertices.Length )
         {

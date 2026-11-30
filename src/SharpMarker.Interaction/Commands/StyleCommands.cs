@@ -88,7 +88,7 @@ internal sealed partial class StyleCommands
         var slot = QuickColorKeys.Slot( name );
         if ( slot < 0 )
         {
-            return DrawingColors.Named( name[10..] );
+            return DrawingColors.Named( name[ProtocolNames.SetColor.Length..] );
         }
 
         return QuickColorSlots.Keyed( State.StyleLibrary.Palettes[State.StyleLibrary.ChosenPalette], slot );
@@ -97,7 +97,7 @@ internal sealed partial class StyleCommands
     internal Outcome SetStyleValue( string name, object? value )
     {
         var selection = name.StartsWith( ProtocolNames.SetSelection, StringComparison.Ordinal );
-        var suffix = name[(selection ? 14 : 12)..];
+        var suffix = name[(selection ? ProtocolNames.SetSelection.Length : ProtocolNames.SetDrawing.Length)..];
         var property = suffix switch
         {
             TokenNames.Color or ProtocolNames.StrokeColor => "stroke",

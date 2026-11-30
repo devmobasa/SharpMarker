@@ -237,7 +237,7 @@ internal sealed class PropertiesSurface : WidgetSurface<IPropertiesContext>
         {
             var bounds = Layout.Find( widget.Id )?.Bounds;
 
-            return App.OpenPropertyColor( command[6..], bounds is { } row ? SurfaceCoordinates.Scale( row, CoordinateScale ) : null );
+            return App.OpenPropertyColor( command[LocalNames.Color.Length..], bounds is { } row ? SurfaceCoordinates.Scale( row, CoordinateScale ) : null );
         }
 
         if ( command == SharpMarker.Config.CommandNames.OpenFontPicker )

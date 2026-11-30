@@ -356,7 +356,7 @@ internal sealed partial class ToolbarPopupSurface
             rows.Add( new Toggle( command.Id.Value, name, App.IsChecked( name ) )
             {
                 Label = name.StartsWith( ProtocolNames.ProtocolNamesToolbarLayout, StringComparison.Ordinal )
-                    ? name[15..] switch
+                    ? name[ProtocolNames.ProtocolNamesToolbarLayout.Length..] switch
                     {
                         TokenNames.Simple => App.UiText.Popup.Simple,
                         TokenNames.Regular => App.UiText.Popup.Regular,

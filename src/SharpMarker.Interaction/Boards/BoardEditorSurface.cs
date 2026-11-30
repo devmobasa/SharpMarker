@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
@@ -130,10 +131,10 @@ internal sealed class BoardEditorSurface : WidgetSurface<IBoardEditorWidgetsCont
             ProtocolNames.BoardDone => Done( ),
             { } paper when paper.StartsWith( ProtocolNames.BoardPaper, StringComparison.Ordinal ) => Update( _draft with
             {
-                Look = look with { Paper = look.Paper with { Kind = Enum.Parse<PaperKind>( paper[12..] ) } }
+                Look = look with { Paper = look.Paper with { Kind = Enum.Parse<PaperKind>( paper[ProtocolNames.BoardPaper.Length..] ) } }
             } ),
             { } preset when preset.StartsWith( ProtocolNames.BoardColor, StringComparison.Ordinal ) => Update(
-                Colored( BoardColors.Presets[int.Parse( preset[12..], System.Globalization.CultureInfo.InvariantCulture )].Color ) ),
+                Colored( BoardColors.Presets[int.Parse( preset[ProtocolNames.BoardColor.Length..], CultureInfo.InvariantCulture )].Color ) ),
             _ => base.Activate( widget )
         };
     }
