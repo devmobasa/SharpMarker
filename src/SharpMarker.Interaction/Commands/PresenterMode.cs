@@ -93,7 +93,7 @@ internal sealed class PresenterMode( InteractionRuntime owner )
             return owner.Chrome.LeaveChromeMode( Notice( owner.UiText.ChromeNotices.PresenterModeOff ) );
         }
 
-        owner.Chrome.LeaveChromeMode( null );
+        var left = owner.Chrome.LeaveChromeMode( null );
         ForgetChoices( );
         owner.Chrome.StartPresenterTimer( );
         var result = ApplyOptions( options );
@@ -103,7 +103,9 @@ internal sealed class PresenterMode( InteractionRuntime owner )
 
         var entered = owner.Chrome.EnterChromeMode( ChromeMode.Presenter, name, CommandNames.TogglePresenterMode, exit, help, options.PresenterNotice );
 
-        return result.Combine( entered );
+        return left
+            .Combine( result )
+            .Combine( entered );
     }
 
     /// <summary>

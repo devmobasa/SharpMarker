@@ -57,9 +57,11 @@ internal sealed partial class ChromeCommands
                 .Combine( _owner.RememberOverlay( OverlayPreference.StatusBar, State.StatusVisible ) );
         }
 
-        LeaveChromeMode( null );
+        var left = LeaveChromeMode( null );
 
-        return EnterChromeMode( ChromeMode.Focus, _owner.UiText.ChromeNotices.FocusMode, CommandNames.ToggleFocusMode, _owner.UiText.Feedback.Restore );
+        var entered = EnterChromeMode( ChromeMode.Focus, _owner.UiText.ChromeNotices.FocusMode, CommandNames.ToggleFocusMode, _owner.UiText.Feedback.Restore );
+
+        return left.Combine( entered );
     }
 
     /// <summary>Leaves Presenter, Focus or Passthrough mode; the chrome shows as before. A null notice leaves silently.</summary>
@@ -158,8 +160,8 @@ internal sealed partial class ChromeCommands
     /// <summary>
     /// A command that shows a piece of chrome, given while a mode hides it, leaves the mode instead, and the piece it names shows even if
     /// it was hidden before: the status line, or the toolbar in full. Focus toolbar then runs as usual, showing the toolbar and focusing
-    /// it. With the toolbar disabled in the configuration, leaving is all a toolbar key does. Returns null when no mode hides the piece, so the
-    /// command runs as usual, as the status line's key does in Presenter mode set to keep the status line.
+    /// it and preserving the effects of leaving. With the toolbar disabled in the configuration, leaving is all a toolbar key does.
+    /// Returns null when no mode hides the piece, so the command runs as usual, as the status line's key does in Presenter mode set to keep it.
     /// </summary>
     private Outcome? ChromeCommandInMode( string name )
     {
@@ -180,7 +182,7 @@ internal sealed partial class ChromeCommands
 
         if ( name == CommandNames.FocusToolbar && State.Config.Toolbar.Enabled )
         {
-            return null;
+            return left.Combine( FocusToolbar( ) );
         }
 
         if ( State.Toolbar is { Visible: true, Display: ToolbarDisplay.Full } || !State.Config.Toolbar.Enabled )
