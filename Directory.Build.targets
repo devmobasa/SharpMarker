@@ -1,4 +1,4 @@
-<Project>
+<Project TreatAsLocalProperty="SharpMarkerFormattedGeneratorAssemblies">
   <!-- A library initializer can run too late. Compile the guard into each test entry assembly before discovery. -->
   <ItemGroup Condition="'$(IsTestProject)' == 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)tests/SharpMarker.TestSupport/DesktopSessionIsolation.cs" Link="DesktopSessionIsolation.cs" />
@@ -19,9 +19,17 @@
     <SharpMarkerLayoutDll>$(MSBuildThisFileDirectory)tools/SharpMarker.SourceLayout/bin/$(Configuration)/net11.0/SharpMarker.SourceLayout.dll</SharpMarkerLayoutDll>
     <SharpMarkerIntermediateDirectory>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))</SharpMarkerIntermediateDirectory>
     <SharpMarkerGeneratedDirectory>$(SharpMarkerIntermediateDirectory)/readable-generated</SharpMarkerGeneratedDirectory>
+    <SharpMarkerGeneratedSourcesStamp>$(SharpMarkerGeneratedDirectory)/sources.stamp</SharpMarkerGeneratedSourcesStamp>
+    <SharpMarkerGenerationInputsCache>$(SharpMarkerIntermediateDirectory)/readable-generated.inputs</SharpMarkerGenerationInputsCache>
+    <SharpMarkerGenerationIntermediatePath>$(SharpMarkerIntermediateDirectory)/generator-pass/</SharpMarkerGenerationIntermediatePath>
+    <!-- The analyzer reads the same assembly names from the compiler's generated editorconfig. -->
+    <SharpMarkerFormattedGeneratorAssemblies>Avalonia.Generators,Microsoft.Extensions.Configuration.Binder.SourceGeneration,Microsoft.Extensions.Logging.Generators,Microsoft.Extensions.Options.SourceGeneration,Microsoft.Interop.ComInterfaceGenerator,Microsoft.Interop.JavaScript.JSImportGenerator,Microsoft.Interop.LibraryImportGenerator,Microsoft.Interop.SourceGeneration,System.Text.Json.SourceGeneration,System.Text.RegularExpressions.Generator,Wayland.SourceGenerator,WinRT.SourceGenerator</SharpMarkerFormattedGeneratorAssemblies>
     <SharpMarkerDotnet Condition="'$(DotNetHostPath)' == ''">dotnet</SharpMarkerDotnet>
     <SharpMarkerDotnet Condition="'$(DotNetHostPath)' != ''">$(DotNetHostPath)</SharpMarkerDotnet>
   </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="SharpMarkerFormattedGeneratorAssemblies" />
+  </ItemGroup>
   <Target Name="RejectReadabilityBypasses" BeforeTargets="PrepareForBuild;CoreCompile">
     <Error Condition="'$(SharpMarkerRepositoryRoot)' != '$(MSBuildThisFileDirectory)'"
            Text="SharpMarkerRepositoryRoot must identify the repository containing this targets file." />
@@ -35,31 +43,110 @@
     <Error Condition="'$(RunAnalyzers)' == 'false' Or '$(RunAnalyzersDuringBuild)' == 'false' Or '$(EnforceCodeStyleInBuild)' == 'false'"
            Text="Readability analysis must remain enabled." />
   </Target>
-  <Target Name="ForceGeneratorCompilation" BeforeTargets="CoreCompile" Condition="'$(SharpMarkerGenerationPass)' == 'true'">
-    <Delete Files="@(IntermediateAssembly)" />
-    <Exec Command="&quot;$(SharpMarkerDotnet)&quot; &quot;$(SharpMarkerLayoutDll)&quot; &quot;$(SharpMarkerIntermediateDirectory)/.&quot;"
-          Condition="Exists('$(SharpMarkerLayoutDll)')" />
+  <Target Name="CollectSdkGeneratedSources">
+    <ItemGroup>
+      <!-- MakeRelative can return an absolute path for a file outside the project. Require the current obj directory prefix. -->
+      <SharpMarkerSdkGeneratedSources Include="@(Compile->'%(FullPath)')"
+                                      Condition="$([System.String]::Copy('%(Compile.FullPath)').StartsWith($([MSBuild]::EnsureTrailingSlash('$(SharpMarkerIntermediateDirectory)')), System.StringComparison.Ordinal))" />
+    </ItemGroup>
   </Target>
-  <!-- A file-based app has a virtual project. Its authored code still runs the same analyzers. -->
-  <Target Name="FormatCompilerGeneratedSources" BeforeTargets="CoreCompile"
-          Condition="'$(DesignTimeBuild)' != 'true' And '$(SharpMarkerGenerationPass)' != 'true' And '$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(TargetFramework)' != 'netstandard2.0' And Exists('$(MSBuildProjectFullPath)')">
-    <RemoveDir Directories="$(SharpMarkerGeneratedDirectory)" />
+  <Target Name="FormatGenerationPassInputs" BeforeTargets="CoreCompile" DependsOnTargets="CollectSdkGeneratedSources"
+          Condition="'$(SharpMarkerGenerationPass)' == 'true'">
+    <Exec Command="&quot;$(SharpMarkerDotnet)&quot; &quot;$(SharpMarkerLayoutDll)&quot; @(SharpMarkerSdkGeneratedSources->'&quot;%(Identity)&quot;', ' ')"
+          Condition="'@(SharpMarkerSdkGeneratedSources)' != '' And Exists('$(SharpMarkerLayoutDll)')" />
+  </Target>
+  <Target Name="RequireIsolatedCompilerOutput" Condition="'$(SharpMarkerGenerationPass)' == 'true'">
+    <Error Condition="'@(IntermediateAssembly->Exists())' == ''"
+           Text="The isolated compilation did not produce @(IntermediateAssembly)." />
+  </Target>
+  <!-- The SDK normally adds these configs via BeforeTargets=CoreCompile, after this file's targets. -->
+  <Target Name="CollectNetAnalyzerConfig" Condition="'$(EnableNETAnalyzers)' == 'true'"
+          DependsOnTargets="AddGlobalAnalyzerConfigForPackage_MicrosoftCodeAnalysisNetAnalyzers" />
+  <Target Name="CollectCompilerGeneratedSourceInputs"
+          DependsOnTargets="CollectNetAnalyzerConfig;_SetPathMapFromSourceRoots;_ComputeSkipAnalyzers;CollectSdkGeneratedSources">
+    <ReadLinesFromFile File="$(SharpMarkerGeneratedSourcesStamp)">
+      <Output TaskParameter="Lines" ItemName="SharpMarkerMissingGeneratedSources" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <SharpMarkerMissingGeneratedSources Remove="@(SharpMarkerMissingGeneratedSources->Exists())" />
+      <!-- MSBuildAllProjects can contain only the last import. Include the build files that control both passes. -->
+      <SharpMarkerBuildFiles Include="$(DirectoryBuildPropsPath);$(DirectoryBuildTargetsPath);$(DirectoryPackagesPropsPath);
+                                     $(CustomBeforeMicrosoftCommonTargets);$(CustomAfterMicrosoftCommonTargets);
+                                     $(MSBuildProjectFullPath);$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.props;
+                                     $(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.targets" />
+      <SharpMarkerGenerationInputs Include="$(MSBuildAllProjects);@(SharpMarkerBuildFiles->Exists());$(SharpMarkerIdentityFile);$(SharpMarkerLayoutDll);
+                                            @(Compile);@(ReferencePathWithRefAssemblies);@(Analyzer);@(AdditionalFiles);
+                                            @(EditorConfigFiles);@(AnalyzerConfigFiles);
+                                            @(CustomAdditionalCompileInputs);@(_CoreCompileResourceInputs);@(CompiledLicenseFile);@(AddModules);
+                                            @(LinkResource);@(EmbeddedFiles);@(EmbeddedDocumentation);$(ResolvedCodeAnalysisRuleSet);$(SourceLink);
+                                            $(ApplicationIcon);$(KeyOriginatorFile);$(Win32Resource);$(Win32Manifest);$(CompilerResponseFile);
+                                            $(AppConfigForCompiler)" />
+      <!-- A direct Compile can skip the SDK's dependency cache, so hash the relevant options here too. -->
+      <SharpMarkerGenerationOptions Include="PlatformTarget=$(PlatformTarget);Prefer32Bit=$(Prefer32Bit);Nullable=$(Nullable);
+                                             CustomBeforeMicrosoftCommonTargets=$(CustomBeforeMicrosoftCommonTargets);
+                                             CustomAfterMicrosoftCommonTargets=$(CustomAfterMicrosoftCommonTargets);
+                                             DefineConstants=$([MSBuild]::Escape($(DefineConstants)));LangVersion=$(LangVersion);Deterministic=$(Deterministic);
+                                             EnableSourceLink=$(EnableSourceLink);
+                                             AllowUnsafeBlocks=$(AllowUnsafeBlocks);Features=$(Features);CheckForOverflowUnderflow=$(CheckForOverflowUnderflow);
+                                             Optimize=$(Optimize);AssemblyName=$(AssemblyName);OutputType=$(OutputType);TargetFramework=$(TargetFramework);
+                                             PublishAot=$(PublishAot);SelfContained=$(SelfContained);DebugType=$(DebugType);DebugSymbols=$(DebugSymbols);
+                                             @(DocFileItem->'DocumentationFile=%(Identity)');PdbFile=$(PdbFile);ChecksumAlgorithm=$(ChecksumAlgorithm);CodePage=$(CodePage);
+                                             EmbedAllSources=$(EmbedAllSources);BaseAddress=$(BaseAddress);FileAlignment=$(FileAlignment);
+                                             HighEntropyVA=$(HighEntropyVA);SubsystemVersion=$(SubsystemVersion);RuntimeMetadataVersion=$(RuntimeMetadataVersion);
+                                             DelaySign=$(DelaySign);PublicSign=$(PublicSign);KeyContainerName=$(KeyContainerName);StartupObject=$(StartupObject);
+                                             ModuleAssemblyName=$(ModuleAssemblyName);NoCompilerStandardLib=$(NoCompilerStandardLib);
+                                             NoWin32Manifest=$(NoWin32Manifest);DisableSdkPath=$(DisableSdkPath);CscEnvironment=$(CscEnvironment);
+                                             ProduceOnlyReferenceAssembly=$(ProduceOnlyReferenceAssembly);ProduceReferenceAssembly=$(ProduceReferenceAssembly);
+                                             InterceptorsNamespaces=$(InterceptorsNamespaces);InterceptorsPreviewNamespaces=$(InterceptorsPreviewNamespaces);
+                                             WarningLevel=$(WarningLevel);NoWarn=$(NoWarn);TreatWarningsAsErrors=$(TreatWarningsAsErrors);
+                                             WarningsAsErrors=$(WarningsAsErrors);WarningsNotAsErrors=$(WarningsNotAsErrors);SkipAnalyzers=$(_SkipAnalyzers);
+                                             AdditionalLibPaths=$(AdditionalLibPaths);CscToolExe=$(CscToolExe);CscToolPath=$(CscToolPath);
+                                             RoslynTargetsPath=$(RoslynTargetsPath);NETCoreSdkVersion=$(NETCoreSdkVersion);Instrument=$(Instrument);
+                                             UseAppConfigForCompiler=$(UseAppConfigForCompiler);AppConfig=$(AppConfig);PathMap=$(PathMap)" />
+      <SharpMarkerReferenceOptions Include="@(ReferencePathWithRefAssemblies->'%(Identity)|%(Aliases)|%(EmbedInteropTypes)')" />
+      <FileWrites Include="$(SharpMarkerGenerationInputsCache)" />
+    </ItemGroup>
+    <!-- Timestamp checks alone miss removed items and changes to compiler options. -->
+    <Hash ItemsToHash="@(SharpMarkerGenerationInputs);@(SharpMarkerGenerationOptions);@(SharpMarkerReferenceOptions)" IgnoreCase="false">
+      <Output TaskParameter="HashResult" PropertyName="SharpMarkerGenerationInputsHash" />
+    </Hash>
+    <WriteLinesToFile File="$(SharpMarkerGenerationInputsCache)" Lines="$(SharpMarkerGenerationInputsHash)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+  <!-- The stamp also lists the emitted files so a missing file invalidates the whole generation pass. -->
+  <Target Name="FormatCompilerGeneratedSources" DependsOnTargets="CollectCompilerGeneratedSourceInputs"
+          Inputs="@(SharpMarkerGenerationInputs);$(SharpMarkerGenerationInputsCache)"
+          Outputs="$(SharpMarkerGeneratedSourcesStamp);@(SharpMarkerMissingGeneratedSources)">
+    <RemoveDir Directories="$(SharpMarkerGeneratedDirectory);$(SharpMarkerGenerationIntermediatePath)" />
     <MakeDir Directories="$(SharpMarkerGeneratedDirectory)" />
     <PropertyGroup>
       <SharpMarkerGenerationPermit>$(SharpMarkerGeneratedDirectory)/permit-$([System.Guid]::NewGuid()).txt</SharpMarkerGenerationPermit>
     </PropertyGroup>
     <WriteLinesToFile File="$(SharpMarkerGenerationPermit)" Lines="$(MSBuildProjectFullPath)" Overwrite="true" />
-    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Compile"
-             Properties="SharpMarkerGenerationPass=true;SharpMarkerInternalGeneration=$(SharpMarkerGenerationPermit);RunAnalyzersDuringBuild=true;EmitCompilerGeneratedFiles=true;CompilerGeneratedFilesOutputPath=$(SharpMarkerGeneratedDirectory);BuildProjectReferences=false" />
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Compile;RequireIsolatedCompilerOutput"
+             RemoveProperties="IntermediateOutputPath"
+             Properties="SharpMarkerGenerationPass=true;SharpMarkerInternalGeneration=$(SharpMarkerGenerationPermit);SharpMarkerGenerationProject=$(MSBuildProjectFullPath);SharpMarkerGenerationIntermediatePath=$(SharpMarkerGenerationIntermediatePath);RunAnalyzersDuringBuild=true;EmitCompilerGeneratedFiles=true;CompilerGeneratedFilesOutputPath=$(SharpMarkerGeneratedDirectory);BuildProjectReferences=false" />
     <Delete Files="$(SharpMarkerGenerationPermit)" />
-    <Exec Command="&quot;$(SharpMarkerDotnet)&quot; &quot;$(SharpMarkerLayoutDll)&quot; &quot;$(SharpMarkerIntermediateDirectory)/.&quot;"
-          Condition="Exists('$(SharpMarkerGeneratedDirectory)')" />
+    <RemoveDir Directories="$(SharpMarkerGenerationIntermediatePath)" />
     <ItemGroup>
-      <Compile Include="$(SharpMarkerGeneratedDirectory)/**/*.cs" />
-      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Filename)').StartsWith('Microsoft.Interop.')) Or '%(Filename)' == 'System.Text.Json.SourceGeneration' Or '%(Filename)' == 'Wayland.SourceGenerator'" />
+      <SharpMarkerGeneratedSources Include="$(SharpMarkerGeneratedDirectory)/**/*.cs" />
+    </ItemGroup>
+    <Exec Command="&quot;$(SharpMarkerDotnet)&quot; &quot;$(SharpMarkerLayoutDll)&quot; &quot;$(SharpMarkerGeneratedDirectory)&quot; @(SharpMarkerSdkGeneratedSources->'&quot;%(Identity)&quot;', ' ')" />
+    <WriteLinesToFile File="$(SharpMarkerGeneratedSourcesStamp)" Lines="@(SharpMarkerGeneratedSources)" Overwrite="true" />
+  </Target>
+  <!-- Attach cached sources on every build. File-based virtual projects still analyze their authored code directly. -->
+  <Target Name="UseFormattedCompilerGeneratedSources" BeforeTargets="CoreCompile" DependsOnTargets="FormatCompilerGeneratedSources"
+          Condition="'$(DesignTimeBuild)' != 'true' And '$(SkipCompilerExecution)' != 'true' And '$(SharpMarkerGenerationPass)' != 'true' And '$(MSBuildProjectName)' != 'SharpMarker.SourceLayout' And '$(TargetFramework)' != 'netstandard2.0' And Exists('$(MSBuildProjectFullPath)')">
+    <ItemGroup>
+      <SharpMarkerFormattedSources Include="$(SharpMarkerGeneratedDirectory)/**/*.cs" />
+      <Compile Include="@(SharpMarkerFormattedSources)" />
+      <!-- Csc loads generators and suppressors together. Removing Binder drops its suppressor, which no project uses today
+           because none calls the configuration-binding APIs. -->
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy(',$(SharpMarkerFormattedGeneratorAssemblies),').Contains(',%(Analyzer.Filename),'))" />
+      <CustomAdditionalCompileInputs Include="$(SharpMarkerGeneratedSourcesStamp)" />
+      <FileWrites Include="$(SharpMarkerGeneratedSourcesStamp);@(SharpMarkerFormattedSources)" />
     </ItemGroup>
   </Target>
-  <Target Name="RegisterReadabilitySourceInputs" BeforeTargets="CoreCompile" AfterTargets="FormatCompilerGeneratedSources">
+  <Target Name="RegisterReadabilitySourceInputs" BeforeTargets="CoreCompile" AfterTargets="UseFormattedCompilerGeneratedSources">
     <ItemGroup><AdditionalFiles Include="@(Compile)" /></ItemGroup>
   </Target>
   <!-- Architecture tests rebuild each semantic model from the exact compiler arguments of the project's last real compilation. -->
@@ -67,17 +154,33 @@
     <ProvideCommandLineArgs>true</ProvideCommandLineArgs>
     <SharpMarkerCompilerArgumentsFile>$(SharpMarkerIntermediateDirectory)/$(MSBuildProjectName).CompilerArguments.rsp</SharpMarkerCompilerArgumentsFile>
   </PropertyGroup>
-  <Target Name="RecordCompilerArguments" AfterTargets="CoreCompile"
-          Condition="'$(SharpMarkerGenerationPass)' != 'true' And '$(DesignTimeBuild)' != 'true' And '@(CscCommandLineArgs)' != ''">
-    <WriteLinesToFile File="$(SharpMarkerCompilerArgumentsFile)" Lines="@(CscCommandLineArgs)" Overwrite="true" WriteOnlyWhenDifferent="true" />
-    <ItemGroup>
-      <FileWrites Include="$(SharpMarkerCompilerArgumentsFile)" />
+  <Target Name="EnsureCompilerArguments" BeforeTargets="CoreCompile">
+    <PropertyGroup Condition="'$(SkipCompilerExecution)' == 'true' And '$(ProvideCommandLineArgs)' == 'true'">
+      <!-- Use the SDK's missing CoreCompile output to request arguments even when the DLL is current. -->
+      <NonExistentFile>__NonExistentSubDir__\__NonExistentFile__</NonExistentFile>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(SharpMarkerGenerationPass)' != 'true' And '$(DesignTimeBuild)' != 'true' And '$(SkipCompilerExecution)' != 'true'">
+      <CustomAdditionalCompileOutputs Include="$(SharpMarkerCompilerArgumentsFile)" Condition="!Exists('$(SharpMarkerCompilerArgumentsFile)')" />
     </ItemGroup>
   </Target>
+  <Target Name="RecordCompilerArguments" AfterTargets="CoreCompile"
+          Condition="'$(SharpMarkerGenerationPass)' != 'true' And '$(DesignTimeBuild)' != 'true' And '$(SkipCompilerExecution)' != 'true'">
+    <WriteLinesToFile File="$(SharpMarkerCompilerArgumentsFile)" Lines="@(CscCommandLineArgs)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Condition="'@(CscCommandLineArgs)' != ''" />
+    <ItemGroup>
+      <FileWrites Include="$(SharpMarkerCompilerArgumentsFile)" Condition="Exists('$(SharpMarkerCompilerArgumentsFile)')" />
+    </ItemGroup>
+  </Target>
+  <!-- Pass the previous analyzer to Csc without making the project's own output a timestamp input to CoreCompile. -->
   <Target Name="AnalyzeTheAnalyzerProject" BeforeTargets="CoreCompile"
           Condition="'$(MSBuildProjectName)' == 'SharpMarker.CodeStyle' And Exists('$(TargetPath)')">
+    <PropertyGroup>
+      <SharpMarkerSelfAnalysisResponseFile>$(SharpMarkerIntermediateDirectory)/self-analysis.rsp</SharpMarkerSelfAnalysisResponseFile>
+      <CompilerResponseFile>$(CompilerResponseFile);$(SharpMarkerSelfAnalysisResponseFile)</CompilerResponseFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(SharpMarkerSelfAnalysisResponseFile)" Lines="/analyzer:&quot;$(TargetPath)&quot;" Overwrite="true" WriteOnlyWhenDifferent="true" />
     <ItemGroup>
-      <Analyzer Include="$(TargetPath)" />
+      <FileWrites Include="$(SharpMarkerSelfAnalysisResponseFile)" />
     </ItemGroup>
   </Target>
 </Project>

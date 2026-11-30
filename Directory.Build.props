@@ -30,8 +30,15 @@
     <Authors>devmobasa</Authors>
     <Copyright>Copyright (c) 2025-2026 devmobasa</Copyright>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(IsTestProject)' != 'true' And '$(TargetFramework)' != 'netstandard2.0'">
+  <!-- The project name is available before the project sets its framework and test properties. -->
+  <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
+    <IsAotCompatible Condition="$(MSBuildProjectName.EndsWith('.Tests')) Or '$(MSBuildProjectName)' == 'SharpMarker.TestSupport'">false</IsAotCompatible>
+  </PropertyGroup>
+  <!-- Keep the nested compiler's outputs and caches separate from the analyzed compilation. -->
+  <PropertyGroup Condition="'$(SharpMarkerGenerationPass)' == 'true' And '$(SharpMarkerGenerationProject)' == '$(MSBuildProjectFullPath)'">
+    <IntermediateOutputPath>$(SharpMarkerGenerationIntermediatePath)</IntermediateOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);$([MSBuild]::NormalizePath('$(SharpMarkerGenerationIntermediatePath)', '..'))/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <CompilerVisibleProperty Include="SharpMarkerRepositoryRoot" />

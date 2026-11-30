@@ -3,10 +3,12 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
-foreach ( var file in Directory.EnumerateFiles( args[0], "*.cs", SearchOption.AllDirectories ) )
+foreach ( var file in args.SelectMany( EnumerateSourceFiles ) )
 {
+    var original = File.ReadAllText( file );
+
     var root = CSharpSyntaxTree
-        .ParseText( File.ReadAllText( file ) )
+        .ParseText( original )
         .GetRoot( );
 
     root = new Braces( ).Visit( new StringChunks( ).Visit( root )! )!.NormalizeWhitespace( );
@@ -116,7 +118,11 @@ foreach ( var file in Directory.EnumerateFiles( args[0], "*.cs", SearchOption.Al
         .WithChanges( spacing.Select( position => new TextChange( new TextSpan( position, 0 ), "\n" ) ) )
         .ToString( );
 
-    File.WriteAllText( file, output );
+    // Preserve conforming SDK files that the SDK would otherwise rewrite on the next build.
+    if ( NormalizeLineEndingsAndTrailingWhitespace( original ) != NormalizeLineEndingsAndTrailingWhitespace( output ) )
+    {
+        File.WriteAllText( file, output );
+    }
 
     void SpaceAfter( SyntaxNode before, SyntaxNode after )
     {
@@ -140,6 +146,23 @@ foreach ( var file in Directory.EnumerateFiles( args[0], "*.cs", SearchOption.Al
         spacing.Add( lines.Lines.GetLineFromPosition( first.RawKind == 0 ? after.SpanStart : first.SpanStart )
             .Start );
     }
+}
+
+static IEnumerable<string> EnumerateSourceFiles( string path )
+{
+    if ( Directory.Exists( path ) )
+    {
+        return Directory.EnumerateFiles( path, "*.cs", SearchOption.AllDirectories );
+    }
+
+    return [path];
+}
+
+static string NormalizeLineEndingsAndTrailingWhitespace( string source )
+{
+    return source
+        .ReplaceLineEndings( )
+        .TrimEnd( );
 }
 
 internal sealed class Braces : CSharpSyntaxRewriter
