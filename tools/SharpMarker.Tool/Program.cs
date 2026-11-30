@@ -196,7 +196,7 @@ internal static class Program
                 return 0;
             case ToolOperation.NativeCli:
                 await CiValidation
-                    .NativeCli( options.Require( LocalNames.Binary ) )
+                    .NativeCli( root, options.Require( LocalNames.Binary ) )
                     .ConfigureAwait( false );
 
                 Console.WriteLine( "15 CLI cases passed" );

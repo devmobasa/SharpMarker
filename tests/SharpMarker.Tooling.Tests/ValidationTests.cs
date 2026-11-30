@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
@@ -79,19 +80,29 @@ public sealed class ValidationTests
     [Fact]
     public async Task NativeCliValidatorRefusesAnExecutableWithIncorrectCliBehaviour( )
     {
-        await Assert.ThrowsAsync<InvalidDataException>( ( ) => CiValidation.NativeCli( "/bin/true", cancellation: TestContext.Current.CancellationToken ) );
+        await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
+            CiValidation.NativeCli( Workspace.Repository, "/bin/true", TestContext.Current.CancellationToken ) );
     }
 
     [Theory]
-    [InlineData( "Wayscriber", true )]
-    [InlineData( "SharpMarker", false )]
-    public async Task NativeCliValidatorAcceptsOnlyAVersionLineThatNamesWayscriber( string product, bool accepted )
+    [InlineData( "Wayscriber", "1.0.0", "", false, true )]
+    [InlineData( "Wayscriber", "0.1.0", "", false, false )]
+    [InlineData( "Wayscriber", "1.0.01", "", false, false )]
+    [InlineData( "SharpMarker", "1.0.0", "", false, false )]
+    [InlineData( "Wayscriber", "2.0.0", "Wayscriber 1.0.0+", false, false )]
+    [InlineData( "Wayscriber", "2.0.0", "Wayscriber 1.0.0+", true, false )]
+    public async Task NativeCliValidatorRequiresTheProductNameAndIdentityVersion(
+        string product, string version, string versionError, bool aboutOnly, bool accepted )
     {
         using var work = new Workspace( );
-        var cli = work.Write( "cli", CliStandIn( product ) );
+        var identity = PackagingFixtures.Wayscriber with { Version = "1.0.0" };
+        var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+        work.Write( PackageIdentity.DefaultPath, JsonSerializer.Serialize( identity, options ) );
+
+        var cli = work.Write( "cli", CliStandIn( product, version, versionError, aboutOnly ) );
         FileModes.Set( cli, PackagingFixtures.Executable );
 
-        var validation = CiValidation.NativeCli( cli, cancellation: TestContext.Current.CancellationToken );
+        var validation = CiValidation.NativeCli( work.Root, cli, TestContext.Current.CancellationToken );
 
         if ( accepted )
         {
@@ -103,17 +114,20 @@ public sealed class ValidationTests
         }
     }
 
-    /// <summary>A command line that answers every case of the native CLI smoke test, reporting <paramref name="product"/> as its name.</summary>
-    private static string CliStandIn( string product )
+    /// <summary>A command line that answers every case of the native CLI smoke test with the supplied product and version.</summary>
+    private static string CliStandIn( string product, string version, string versionError, bool aboutOnly )
     {
-        var version = product + " 0.1.0+" + PackagingFixtures.Commit;
+        var versionLine = $"{product} {version}+{PackagingFixtures.Commit}";
+        var plainVersion = aboutOnly ? $"Wayscriber 1.0.0+{PackagingFixtures.Commit}" : versionLine;
+        var plainError = aboutOnly ? "" : versionError;
 
         return $$"""
             #!/bin/sh
             case "$*" in
                 "") echo "Usage: --help"; exit 0 ;;
                 "--help" | "--help --active" | "-h") echo "--version"; exit 0 ;;
-                "--version" | "--about --version") echo "{{version}}"; exit 0 ;;
+                "--version") echo "{{plainVersion}}"; echo "{{plainError}}" >&2; exit 0 ;;
+                "--about --version") echo "{{versionLine}}"; echo "{{versionError}}" >&2; exit 0 ;;
                 "--print-config" | "-c ~/absent.json --print-config") echo "# Source: built-in defaults" >&2; echo '{"schemaVersion": 1}'; exit 0 ;;
                 "--toggle" | "--signal") echo "Wayscriber is not running." >&2; exit 1 ;;
                 "-a -- extra") echo "Nothing may follow after --" >&2; exit 1 ;;
