@@ -45,8 +45,9 @@
   </Target>
   <Target Name="CollectSdkGeneratedSources">
     <ItemGroup>
+      <!-- MakeRelative can return an absolute path for a file outside the project. Require the current obj directory prefix. -->
       <SharpMarkerSdkGeneratedSources Include="@(Compile->'%(FullPath)')"
-                                      Condition="$([MSBuild]::MakeRelative('$(SharpMarkerIntermediateDirectory)', '%(Compile.FullPath)').StartsWith('..')) == 'false'" />
+                                      Condition="$([System.String]::Copy('%(Compile.FullPath)').StartsWith($([MSBuild]::EnsureTrailingSlash('$(SharpMarkerIntermediateDirectory)')), System.StringComparison.Ordinal))" />
     </ItemGroup>
   </Target>
   <Target Name="FormatGenerationPassInputs" BeforeTargets="CoreCompile" DependsOnTargets="CollectSdkGeneratedSources"
@@ -70,16 +71,20 @@
       <SharpMarkerMissingGeneratedSources Remove="@(SharpMarkerMissingGeneratedSources->Exists())" />
       <!-- MSBuildAllProjects can contain only the last import. Include the build files that control both passes. -->
       <SharpMarkerBuildFiles Include="$(DirectoryBuildPropsPath);$(DirectoryBuildTargetsPath);$(DirectoryPackagesPropsPath);
+                                     $(CustomBeforeMicrosoftCommonTargets);$(CustomAfterMicrosoftCommonTargets);
                                      $(MSBuildProjectFullPath);$(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.props;
                                      $(MSBuildProjectExtensionsPath)$(MSBuildProjectFile).nuget.g.targets" />
       <SharpMarkerGenerationInputs Include="$(MSBuildAllProjects);@(SharpMarkerBuildFiles->Exists());$(SharpMarkerIdentityFile);$(SharpMarkerLayoutDll);
-                                            @(Compile);@(ReferencePathWithRefAssemblies);@(Analyzer);@(AdditionalFiles);@(EditorConfigFiles);
+                                            @(Compile);@(ReferencePathWithRefAssemblies);@(Analyzer);@(AdditionalFiles);
+                                            @(EditorConfigFiles);@(AnalyzerConfigFiles);
                                             @(CustomAdditionalCompileInputs);@(_CoreCompileResourceInputs);@(CompiledLicenseFile);@(AddModules);
                                             @(LinkResource);@(EmbeddedFiles);@(EmbeddedDocumentation);$(ResolvedCodeAnalysisRuleSet);$(SourceLink);
                                             $(ApplicationIcon);$(KeyOriginatorFile);$(Win32Resource);$(Win32Manifest);$(CompilerResponseFile);
                                             $(AppConfigForCompiler)" />
-      <!-- A direct Compile can skip the SDK's dependency cache, so hash these compiler options here too. -->
+      <!-- A direct Compile can skip the SDK's dependency cache, so hash the relevant options here too. -->
       <SharpMarkerGenerationOptions Include="PlatformTarget=$(PlatformTarget);Prefer32Bit=$(Prefer32Bit);Nullable=$(Nullable);
+                                             CustomBeforeMicrosoftCommonTargets=$(CustomBeforeMicrosoftCommonTargets);
+                                             CustomAfterMicrosoftCommonTargets=$(CustomAfterMicrosoftCommonTargets);
                                              DefineConstants=$([MSBuild]::Escape($(DefineConstants)));LangVersion=$(LangVersion);Deterministic=$(Deterministic);
                                              EnableSourceLink=$(EnableSourceLink);
                                              AllowUnsafeBlocks=$(AllowUnsafeBlocks);Features=$(Features);CheckForOverflowUnderflow=$(CheckForOverflowUnderflow);
