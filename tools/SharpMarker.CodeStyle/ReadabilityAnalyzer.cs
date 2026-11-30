@@ -70,10 +70,35 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static bool IsCompilerEmission( string path ) =>
-        path.Contains( LocalNames.MicrosoftInterop ) ||
-        path.Contains( LocalNames.SystemTextJsonSourceGeneration ) ||
-        path.Contains( LocalNames.WaylandSourceGenerator );
+    private static bool IsCompilerEmission( string path, string? generatorAssemblies )
+    {
+        if ( generatorAssemblies is null )
+        {
+            return false;
+        }
+
+        // With emitted files enabled, Roslyn reports absolute paths under the compiler output directory.
+        var segments = path.Split( '/' );
+
+        return generatorAssemblies
+            .Split( LocalNames.GeneratorAssemblySeparator )
+            .Any( assembly => segments.Contains( assembly, System.StringComparer.Ordinal ) );
+    }
+
+    private static bool ShouldDeferLayout( SyntaxTreeAnalysisContext context, string path )
+    {
+        var options = context.Options.AnalyzerConfigOptionsProvider.GlobalOptions;
+        options.TryGetValue( LocalNames.BuildPropertySharpMarkerGenerationPass, out var generation );
+        if ( generation != LocalNames.True )
+        {
+            return false;
+        }
+
+        options.TryGetValue( LocalNames.BuildPropertySharpMarkerFormattedGeneratorAssemblies, out var generatorAssemblies );
+
+        return IsCompilerEmission( path, generatorAssemblies ) &&
+               !context.Options.AdditionalFiles.Any( file => file.Path.Replace( '\\', '/' ) == path );
+    }
 
     private static void Analyze( SyntaxTreeAnalysisContext context )
     {
@@ -84,10 +109,7 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        context.Options.AnalyzerConfigOptionsProvider.GlobalOptions.TryGetValue( LocalNames.BuildPropertySharpMarkerGenerationPass, out var generation );
-        if ( generation == LocalNames.True &&
-             !context.Options.AdditionalFiles.Any( file => file.Path.Replace( '\\', '/' ) == path ) &&
-             IsCompilerEmission( path ) )
+        if ( ShouldDeferLayout( context, path ) )
         {
             // Only raw in-memory compiler emissions defer layout checks to the formatted final compilation.
             // Handwritten sources and every physical emitted source remain analyzed in both passes.
@@ -214,11 +236,13 @@ public sealed class ReadabilityAnalyzer : DiagnosticAnalyzer
 
 file static class LocalNames
 {
+    internal const string BuildPropertySharpMarkerFormattedGeneratorAssemblies = "build_property.SharpMarkerFormattedGeneratorAssemblies";
+
     internal const string BuildPropertySharpMarkerGenerationPass = "build_property.SharpMarkerGenerationPass";
 
     internal const string BuildPropertySharpMarkerRepositoryRoot = "build_property.SharpMarkerRepositoryRoot";
 
-    internal const string MicrosoftInterop = "Microsoft.Interop.";
+    internal const char GeneratorAssemblySeparator = ',';
 
     internal const string Readability = "Readability";
 
@@ -237,13 +261,9 @@ file static class LocalNames
     internal const string SystemDiagnosticsCodeAnalysisUnconditionalSuppressMessageAttribute =
         "System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute";
 
-    internal const string SystemTextJsonSourceGeneration = "System.Text.Json.SourceGeneration/";
-
     internal const string ToolsWaylandSourceGenerator = "tools/Wayland.SourceGenerator/";
 
     internal const string True = "true";
 
     internal const string VendorAvaloniaUnicode = "vendor/Avalonia.Unicode/";
-
-    internal const string WaylandSourceGenerator = "Wayland.SourceGenerator/";
 }

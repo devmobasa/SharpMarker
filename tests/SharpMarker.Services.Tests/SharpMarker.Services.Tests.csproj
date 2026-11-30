@@ -2,7 +2,6 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
-    <IsAotCompatible>false</IsAotCompatible>
     <OutputType>Exe</OutputType>
     <!-- Synchronous control clients block pool threads while their in-process holder needs one to answer; a two-core runner must not
          wait for thread injection inside a request's three-second reply budget. -->

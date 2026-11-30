@@ -2,7 +2,6 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
-    <IsAotCompatible>false</IsAotCompatible>
     <OutputType>Exe</OutputType>
     <!-- Background GC can charge unused allocation-context bytes to the measured thread (dotnet/runtime#134855).
          Keep the exact allocation gates deterministic under parallel tests without relaxing their budgets. -->

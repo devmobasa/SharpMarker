@@ -2,7 +2,6 @@
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
-    <IsAotCompatible>false</IsAotCompatible>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <!-- Production models must bind with the compiler that built them; the Roslyn package lags the SDK's language version. -->
