@@ -179,15 +179,15 @@ public sealed partial class EditorWindow
         return _pages[section].Reveal( key );
     }
 
-    /// <summary>Ctrl+F focuses the search; Ctrl+S saves when there are unsaved edits that can be saved; Escape withdraws the question asked.</summary>
+    /// <summary>The platform's command modifier with F focuses search, with S saves eligible edits. Escape withdraws the question asked.</summary>
     private void OnShortcut( object? sender, KeyEventArgs args )
     {
-        if ( args is { KeyModifiers: KeyModifiers.Control, Key: Key.F } )
+        if ( SettingsShortcuts.IsCommandShortcut( args, SettingsShortcuts.FindKey ) )
         {
             args.Handled = true;
             _search.Focus( );
         }
-        else if ( args is { KeyModifiers: KeyModifiers.Control, Key: Key.S } )
+        else if ( SettingsShortcuts.IsCommandShortcut( args, Key.S ) )
         {
             args.Handled = true;
             SaveWithShortcut( );
@@ -207,4 +207,15 @@ public sealed partial class EditorWindow
             _ = SaveAsync( new SaveRequest( ) );
         }
     }
+}
+
+internal static class SettingsShortcuts
+{
+    internal const Key FindKey = Key.F;
+
+    private static KeyModifiers? CommandModifier => Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers;
+
+    internal static bool IsCommandShortcut( KeyEventArgs args, Key key ) => args.Key == key && args.KeyModifiers == CommandModifier;
+
+    internal static string FindHint( ) => $"{(CommandModifier == KeyModifiers.Meta ? "Cmd" : "Ctrl")}+{FindKey}";
 }

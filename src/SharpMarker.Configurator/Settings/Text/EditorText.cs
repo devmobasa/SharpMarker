@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Globalization;
 
 namespace SharpMarker.Configurator;
 
@@ -28,7 +29,9 @@ public abstract partial class EditorText
 
     public abstract string ResetPage { get; }
 
-    public abstract string SearchPlaceholder { get; }
+    public string SearchPlaceholder( string shortcut ) => string.Format( CultureInfo.InvariantCulture, SearchPlaceholderFormat, shortcut );
+
+    protected abstract string SearchPlaceholderFormat { get; }
 
     public abstract string WindowTitle { get; }
 
@@ -109,7 +112,7 @@ public sealed partial class EnglishEditorText : EditorText
         ResetAll = transform( "Reset to defaults" );
         ResetAllHelp = transform( "Set every setting to its default. Nothing changes on disk until you save." );
         ResetPage = transform( "Reset this page" );
-        SearchPlaceholder = transform( "Search settings (Ctrl+F)" );
+        SearchPlaceholderFormat = transform( "Search settings ({0})" );
         WindowTitle = transform( "Wayscriber · Settings" );
         AutosaveNote = transform( "Autosave 0 disables automatic saves. Otherwise, save once editing pauses for Autosave idle or unsaved work reaches the " +
                                   "Autosave age, whichever comes first." );
@@ -183,7 +186,7 @@ public sealed partial class EnglishEditorText : EditorText
 
     public override string ResetPage { get; }
 
-    public override string SearchPlaceholder { get; }
+    protected override string SearchPlaceholderFormat { get; }
 
     public override string WindowTitle { get; }
 
