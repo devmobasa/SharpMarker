@@ -39,7 +39,36 @@ public sealed class WindowsTextRecognitionTests
     [Fact]
     public void AnExplicitEngineDoesNotResolveFromTheSearchPath( )
     {
-        Assert.Null( WindowsTextRecognition.Create( "tesseract.exe", AppContext.BaseDirectory ) );
-        Assert.Null( WindowsTextRecognition.Create( @"\\server\share\tesseract.exe", AppContext.BaseDirectory ) );
+        var relative = WindowsTextRecognition.Create( "tesseract.exe", AppContext.BaseDirectory );
+
+        var backslashUnc = WindowsTextRecognition.Create( @"\\server\share\tesseract.exe", AppContext.BaseDirectory );
+
+        var forwardSlashUnc = WindowsTextRecognition.Create( "//server/share/tesseract.exe", AppContext.BaseDirectory );
+
+        Assert.Null( relative );
+        Assert.Null( backslashUnc );
+        Assert.Null( forwardSlashUnc );
+    }
+
+    [Fact]
+    public void AnExistingEngineWithAForwardSlashUncPrefixIsRefused( )
+    {
+        Assert.SkipWhen( OperatingSystem.IsWindows( ), "The fixture uses a Unix file that is reachable through a double leading slash." );
+        var directory = Directory.CreateTempSubdirectory( "sm-ocr-engine-" );
+        try
+        {
+            var engine = Path.Combine( directory.FullName, "tesseract.exe" );
+            File.WriteAllText( engine, "" );
+            var unc = $"/{engine}";
+            Assert.True( File.Exists( unc ) );
+
+            var recognized = WindowsTextRecognition.Create( unc, directory.FullName );
+
+            Assert.Null( recognized );
+        }
+        finally
+        {
+            directory.Delete( true );
+        }
     }
 }
