@@ -8,6 +8,7 @@ namespace SharpMarker.Services.Tests;
 public sealed class MissingNotificationHelperTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AnInstalledNonExecutableNotifierKeepsItsStartFailure( )
     {
         using var helper = new StandInTool( "exit 0\n" );
@@ -21,6 +22,7 @@ public sealed class MissingNotificationHelperTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task MissingNotifierNamesItsPurpose( )
     {
         var result = await DesktopNotification.ShowAsync( "Test", "Test", TestContext.Current.CancellationToken,
@@ -30,6 +32,7 @@ public sealed class MissingNotificationHelperTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task ReplacingNotificationsReportTheMissingHelperToTheirOwner( )
     {
         WorkerNotice? feedback = null;

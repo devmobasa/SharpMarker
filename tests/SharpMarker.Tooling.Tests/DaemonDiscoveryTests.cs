@@ -3,6 +3,7 @@ using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class DaemonDiscoveryTests
 {
     private static void Entry( Workspace work, int pid, string executable, params string[] arguments )

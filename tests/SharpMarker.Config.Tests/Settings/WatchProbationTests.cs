@@ -8,6 +8,7 @@ namespace SharpMarker.Config.Tests;
 
 /// <summary>A folder whose watch came back is on probation; when it fails again in that time, it waits for its own retry.</summary>
 [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+[Trait( "Category", "Linux" )]
 public sealed class WatchProbationTests : IDisposable
 {
     private const UnixFileMode Listable = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;

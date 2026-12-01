@@ -7,6 +7,7 @@ using SkiaSharp;
 namespace SharpMarker.Rendering.Tests;
 
 /// <summary>Real command panels, input, frame construction and Skia painting; no compositor or desktop connection.</summary>
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class InterfaceLanguageMeasurements( ITestOutputHelper output )
 {
     [Fact]

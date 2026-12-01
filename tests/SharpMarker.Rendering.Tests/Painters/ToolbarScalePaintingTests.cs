@@ -26,6 +26,7 @@ public sealed class ToolbarScalePaintingTests
     [InlineData( 0.5f, 5f / 3f )]
     [InlineData( 1.5f, 5f / 3f )]
     [InlineData( 2f, 5f / 3f )]
+    [Trait( "Category", "Linux" )]
     public void ToolbarAndSettingsHaveStablePixelsOnTopOfOutputScaling( float scale, float outputScale )
     {
         PaintGolden( scale, outputScale, "settings" );
@@ -38,6 +39,7 @@ public sealed class ToolbarScalePaintingTests
     [InlineData( 0.5f, "feel" )]
     [InlineData( 1.5f, "feel" )]
     [InlineData( 2f, "feel" )]
+    [Trait( "Category", "Linux" )]
     public void ColorAndPenFeelPopoversHaveStableScaledPixels( float scale, string pane ) => PaintGolden( scale, 1, pane );
 
     [Theory]

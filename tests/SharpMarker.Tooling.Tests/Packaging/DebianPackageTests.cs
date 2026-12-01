@@ -5,6 +5,7 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class DebianPackageTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task TheControlFileNamesTheIdentityItsRelationsAndTheConfiguratorItReplaces( )
     {
         using var folder = new Workspace( );
@@ -49,6 +50,7 @@ public sealed class DebianPackageTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AnArchiveThatDiffersFromItsChecksumIsNotPackaged( )
     {
         using var folder = new Workspace( );

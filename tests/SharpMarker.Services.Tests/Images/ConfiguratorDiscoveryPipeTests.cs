@@ -5,6 +5,7 @@ using SharpMarker.TestSupport;
 namespace SharpMarker.Services.Tests;
 
 [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class ConfiguratorDiscoveryPipeTests
 {
     [Fact( Timeout = 15_000 )]

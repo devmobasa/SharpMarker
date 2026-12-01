@@ -7,6 +7,7 @@ using SharpMarker.Config;
 
 namespace SharpMarker.Configurator.Tests;
 
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class MonitorListGoldenTests
 {
     [AvaloniaTheory]

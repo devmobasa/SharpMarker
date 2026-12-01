@@ -234,6 +234,7 @@ public sealed partial class SavedSessionsCardTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task ActionsWriteFilesAsTheSavedSessionSettingsAsk( )
     {
         var compressed = new AppConfig { Session = new( ) { Compress = SessionCompression.On } };
@@ -249,6 +250,7 @@ public sealed partial class SavedSessionsCardTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task DuplicateMoveAndATwoStepClearChangeFilesAndRefuseASessionInUse( )
     {
         await Run( async ( host, path ) =>

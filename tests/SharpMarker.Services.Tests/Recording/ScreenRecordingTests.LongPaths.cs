@@ -13,6 +13,7 @@ public sealed partial class ScreenRecordingTests
     private string DeepRoot => Path.Combine( _folder, new string( 'd', SocketPathBytes ), "takes" );
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AStopThatCannotReachADeepTakesSocketEndsTheRecorderAndFreesTheNextStart( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -27,6 +28,7 @@ public sealed partial class ScreenRecordingTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ClosingEndsARecorderWhoseDeepTakesSocketCannotBeReached( )
     {
         var stop = TestContext.Current.CancellationToken;

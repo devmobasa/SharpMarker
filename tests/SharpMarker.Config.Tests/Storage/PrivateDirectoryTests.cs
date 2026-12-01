@@ -4,6 +4,7 @@ using SharpMarker.Config.Storage;
 namespace SharpMarker.Config.Tests;
 
 [SupportedOSPlatform( "linux" )]
+[Trait( "Category", "Unix" )]
 public sealed class PrivateDirectoryTests
 {
     [Fact]

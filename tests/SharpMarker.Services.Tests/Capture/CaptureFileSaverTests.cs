@@ -11,6 +11,7 @@ public sealed class CaptureFileSaverTests : IDisposable
     private static CancellationToken Stop => TestContext.Current.CancellationToken;
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void NamingIsPrivateAndCollisionSafeWithoutTruncatingEarlierCaptures( )
     {
         var saver = new CaptureFileSaver( );

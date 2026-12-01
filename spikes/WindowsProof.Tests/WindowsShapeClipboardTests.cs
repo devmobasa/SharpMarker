@@ -15,6 +15,7 @@ namespace SharpMarker.WindowsProof.Tests;
 public sealed class WindowsShapeClipboardTests
 {
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task SeparateClipboardWorkersRoundTripEditableGeometryStyleAndImageBytes( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -60,6 +61,7 @@ public sealed class WindowsShapeClipboardTests
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task WindowsPngCreatesAnImageObjectOrPage( bool scene )
     {
         using var bitmap = new SKBitmap( 4, 3 );

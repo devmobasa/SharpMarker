@@ -66,6 +66,7 @@ public sealed class BoardsPageTests
     /// and the start board follows its id.
     /// </summary>
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ATemplateIsWrittenOnlyWhileItCanBeUsed( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>
@@ -96,6 +97,7 @@ public sealed class BoardsPageTests
     /// them, and the focus goes to the next card.
     /// </summary>
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AddTemplateAddsOneAndRemoveKeepsTheOtherCardsAsTheyAre( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>
@@ -159,6 +161,7 @@ public sealed class BoardsPageTests
     /// contrasting pen cannot be set without one. The problem is the help of the field edited last only.
     /// </summary>
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task APenColourWaitsForABoardColour( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>

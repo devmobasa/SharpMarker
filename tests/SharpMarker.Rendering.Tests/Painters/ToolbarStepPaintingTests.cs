@@ -18,6 +18,7 @@ public sealed class ToolbarStepPaintingTests
     [Theory]
     [InlineData( 1 )]
     [InlineData( 2 )]
+    [Trait( "Category", "Linux" )]
     public void CanvasWithStepRowsAndPaceHasStablePixels( int scale )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );

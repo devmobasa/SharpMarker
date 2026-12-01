@@ -3,6 +3,7 @@ using SharpMarker.Tooling;
 
 namespace SharpMarker.Proofs.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class OwnedSessionGuardTests
 {
     [Theory]

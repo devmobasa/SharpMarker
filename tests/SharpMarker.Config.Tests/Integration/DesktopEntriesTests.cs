@@ -3,6 +3,7 @@ namespace SharpMarker.Config.Tests;
 public sealed class DesktopEntriesTests
 {
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void TheUsersEntryWinsAndAPackagesEntryIsFoundOnTheDataPath( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-desktop-entries-" );

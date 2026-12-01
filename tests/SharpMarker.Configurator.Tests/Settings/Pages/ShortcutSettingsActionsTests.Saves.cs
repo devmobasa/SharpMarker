@@ -16,6 +16,7 @@ public sealed partial class ShortcutSettingsActionsTests
     /// The window once remembered the failed save until a reload, and Apply stopped without a word.
     /// </summary>
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ApplyGoesAheadAfterAFailedSaveWhoseEditWasUndoneByHand( )
     {
         var desktop = new FakeShortcutDesktop( );

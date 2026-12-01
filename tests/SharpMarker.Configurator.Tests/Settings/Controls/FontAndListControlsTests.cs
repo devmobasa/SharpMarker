@@ -59,6 +59,7 @@ public sealed class FontAndListControlsTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task TheFamilyBoxEditsResetsAndFlagsAMissingFamilyOnItsRow( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>
@@ -155,6 +156,7 @@ public sealed class FontAndListControlsTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AFontThatIsNotInstalledGetsANoteOnItsListRow( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>

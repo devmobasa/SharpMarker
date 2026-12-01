@@ -19,6 +19,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     public WayscriberImportTests( ) => Directory.CreateDirectory( Source );
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void DryRunThenImportBacksUpConfigAndRepeatingImportWritesNothing( )
     {
         var configPath = Path.Combine( Source, "config.toml" );
@@ -76,6 +77,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     [InlineData( 6, true )]
     [InlineData( 7, false )]
     [InlineData( 8, true )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void ImportsSupportedVersionsPlainOrGzipAndContinuesPastCorruptAndEmptyFiles( int version, bool gzip )
     {
         var path = Path.Combine( Source, "session-wayland-1-DP-1.json" );
@@ -101,6 +103,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void InvalidConfigDoesNotReplaceDestinationAndSourceSymlinksAreRefused( )
     {
         var path = Path.Combine( Source, "config.toml" );
@@ -119,6 +122,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void DestinationSymlinksCannotWriteIntoSourceStorage( )
     {
         Directory.CreateDirectory( Destination.StateDirectory );
@@ -136,6 +140,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     /// reads, leaves the 0.9 files as they are, and a second run finds its copies instead of writing again.
     /// </summary>
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void ASourceFolderSharedWithTheDestinationImportsNewCopiesBesideItsSessions( )
     {
         var source = Destination.SessionsDirectory;
@@ -156,6 +161,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void FutureSessionVersionsAreReportedAndNeverPublished( )
     {
         var source = Path.Combine( Source, "future.wayscriber-session" );
@@ -170,6 +176,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     [Theory]
     [InlineData( "v0.9.25.json", 1 )]
     [InlineData( "v0.9.25.json.gz", 4 )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void ImportsRealReleaseCompatibilityFixtures( string fixture, int expectedShapes )
     {
         File.Copy( ReleaseFixture( fixture ), Path.Combine( Source, "release.wayscriber-session" ) );
@@ -181,6 +188,7 @@ public sealed partial class WayscriberImportTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void DiscoveryRespectsXdgCustomStorageAndCataloguedNamedSessions( )
     {
         var configHome = Path.Combine( _root, "config" );

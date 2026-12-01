@@ -11,6 +11,7 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class ScreenRecordingTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ATakeBeingSavedIsNeitherOfferedNorDiscarded( )
     {
         var stop = TestContext.Current.CancellationToken;

@@ -432,6 +432,7 @@ public sealed partial class KeybindingsPageTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AnEditInTheSettingsWindowReachesTheSaveBarAndAFileConflictShowsInItsSummary( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>

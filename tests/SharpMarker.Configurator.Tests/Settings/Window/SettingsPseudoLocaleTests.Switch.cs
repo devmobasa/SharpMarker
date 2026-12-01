@@ -17,6 +17,7 @@ public partial class SettingsPseudoLocaleTests
         } );
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task SuccessfulSwitchKeepsUnappliedKeybindingTextInItsTranslatedEditor( )
     {
         await PresetsTestHost.Run( async host =>
@@ -40,6 +41,7 @@ public partial class SettingsPseudoLocaleTests
     [InlineData( "ui", null )]
     [InlineData( SettingsCatalogNames.Drawing, null )]
     [InlineData( SettingsCatalogNames.Drawing, "pen" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task SuccessfulSaveRetextsTheWholeWindowAndKeepsNavigation( string section, string? query )
     {
         await PresetsTestHost.Run( async host =>
@@ -91,6 +93,7 @@ public partial class SettingsPseudoLocaleTests
     [AvaloniaTheory]
     [InlineData( true )]
     [InlineData( false )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ConflictOrPartialSaveKeepsTextAndRawDraftsUntilTheWholeBatchSucceeds( bool configConflict )
     {
         await PresetsTestHost.Run( async host =>

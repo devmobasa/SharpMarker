@@ -14,6 +14,7 @@ public sealed partial class SavedSessionsCardTests
     [InlineData( "duplicate", true )]
     [InlineData( "move", true )]
     [InlineData( "clear", true )]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task AnUnflushedPublicationNamesTheDestinationAndShowsItInTheList( string action, bool chinese )
     {
         var text = chinese ? SimplifiedChineseEditorTests.Text( ) : ConfiguratorText.English;

@@ -6,6 +6,7 @@ using SharpMarker.TestSupport;
 namespace SharpMarker.Services.Tests;
 
 [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+[Trait( "Category", "Linux" )]
 public sealed class IntegrationServiceWaitTests
 {
     [Theory]

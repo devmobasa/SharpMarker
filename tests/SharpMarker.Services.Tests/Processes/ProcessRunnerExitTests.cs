@@ -75,6 +75,7 @@ public sealed class ProcessRunnerExitTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void APipeHasEndedOnceEveryWriterClosesItEvenWithBytesUnread( )
     {
         using var writer = new AnonymousPipeServerStream( PipeDirection.Out, HandleInheritability.None );
@@ -93,6 +94,7 @@ public sealed class ProcessRunnerExitTests
 
     /// <summary>The probe reads the helper's real pipes, so the runner's own streams must be pipes for it to see their end.</summary>
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task AnExitedHelpersOutputPipeHasEndedWithItsBytesStillUnread( )
     {
         using var tool = new StandInTool( "printf 'written before exit'\n" );

@@ -62,6 +62,7 @@ public sealed class FontDiagnosticTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task SettingsDistinguishesFileLocationsFromTheEditableListAndRefreshesAfterSave( )
     {
         var store = Store( "[\"Sans\",\"\",\"sans\",\"Wayscriber missing test font 8109\"]" );

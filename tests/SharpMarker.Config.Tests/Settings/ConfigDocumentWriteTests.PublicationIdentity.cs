@@ -8,6 +8,7 @@ namespace SharpMarker.Config.Tests;
 public sealed partial class ConfigDocumentWriteTests
 {
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void BackupPermissionsStayOnTheOpenedFileAfterAPathSwap( )
     {
         const string original = "{\"drawing\":{\"fontSize\":20}}";
@@ -45,6 +46,7 @@ public sealed partial class ConfigDocumentWriteTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void PublicationPermissionsNeverFollowAReplacedTemporaryPath( )
     {
         const UnixFileMode sentinelMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;

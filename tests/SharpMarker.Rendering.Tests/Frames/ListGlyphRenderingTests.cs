@@ -84,6 +84,7 @@ public sealed class ListGlyphRenderingTests
     [InlineData( FontSource.Default )]
     [InlineData( FontSource.MissingBoxes )]
     [InlineData( FontSource.Owner )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void PngPdfAndSvgExportEachSymbolUsingCoveredGlyphs( FontSource source )
     {
         var primary = PrimaryFont( source );

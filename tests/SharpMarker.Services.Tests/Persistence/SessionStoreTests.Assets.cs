@@ -11,6 +11,7 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class SessionStoreTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task LockHeldByAnotherProcessRefusesLoadAndSaveAndCanBeReacquired( )
     {
         var path = PathFor( );
@@ -116,6 +117,7 @@ public sealed partial class SessionStoreTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void DanglingLockSymlinkDoesNotCreateItsTargetAndFifoDoesNotBlock( )
     {
         var path = PathFor( );

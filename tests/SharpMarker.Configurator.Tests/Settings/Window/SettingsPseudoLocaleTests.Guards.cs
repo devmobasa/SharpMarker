@@ -14,6 +14,7 @@ public partial class SettingsPseudoLocaleTests
     [InlineData( "Tooltip" )]
     [InlineData( "Name" )]
     [InlineData( "Help" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ProbeRejectsAnEnglishLeakInEveryCapturedChannel( string channel )
     {
         await WithWindow( async host =>

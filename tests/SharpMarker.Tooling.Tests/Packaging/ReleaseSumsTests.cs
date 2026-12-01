@@ -75,6 +75,7 @@ public sealed class ReleaseSumsTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task TheCommandWritesTheSumsIntoTheReleaseFolder( )
     {
         using var folder = new Workspace( );

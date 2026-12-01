@@ -14,6 +14,7 @@ public sealed class ReplacingDesktopNotificationTests
     [InlineData( "--print-id", 0 )]
     [InlineData( "--replace-id", 0 )]
     [InlineData( "--print-id", 1.5 )]
+    [Trait( "Category", "Linux" )]
     public async Task AnUnsupportedReplacementOptionFallsBackAndIsNotRetried( string option, double rejectionDelaySeconds )
     {
         var delay = rejectionDelaySeconds.ToString( CultureInfo.InvariantCulture );
@@ -37,6 +38,7 @@ public sealed class ReplacingDesktopNotificationTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ABurstWaitsForEachReturnedIdBeforeReplacingTheSameNotification( )
     {
         using var helper = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" +
@@ -61,6 +63,7 @@ public sealed class ReplacingDesktopNotificationTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AFailedSendRetainsTheLastIdentityForTheNextUpdate( )
     {
         using var helper = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" +
@@ -81,6 +84,7 @@ public sealed class ReplacingDesktopNotificationTests
     /// fails with the earlier send's exception.
     /// </summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ASendThatFailsDoesNotStopTheSendsAfterIt( )
     {
         using var helper = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\nprintf '73\\n'\n" );

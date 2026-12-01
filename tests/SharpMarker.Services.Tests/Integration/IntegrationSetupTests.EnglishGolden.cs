@@ -8,6 +8,7 @@ public sealed partial class IntegrationSetupTests
 {
     /// <summary>CLI setup results captured from unmodified main in a disposable integration prefix.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task SetupEnglishRemainsUnchanged( )
     {
         using var work = new SetupWorkspace( );

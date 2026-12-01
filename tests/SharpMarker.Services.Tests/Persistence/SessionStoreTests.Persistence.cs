@@ -266,6 +266,7 @@ public sealed partial class SessionStoreTests
     [InlineData( "backup" )]
     [InlineData( "publish" )]
     [InlineData( "directory" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void InterruptedSaveAlwaysLeavesACompleteRecoverableRevision( string stage )
     {
         var session = Session.Create( );

@@ -5,6 +5,7 @@ using SkiaSharp;
 
 namespace SharpMarker.Rendering.Tests;
 
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class StatusBarGoldenTests
 {
     private const int Width = 800;

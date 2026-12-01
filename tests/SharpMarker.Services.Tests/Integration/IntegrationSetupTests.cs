@@ -10,6 +10,7 @@ public sealed partial class IntegrationSetupTests
     [Theory]
     [InlineData( true )]
     [InlineData( false )]
+    [Trait( "Category", "Linux" )]
     public async Task ServiceInstallUsesReleaseUnitAndUndoRemovesItAcrossRepeatedInstalls( bool enable )
     {
         using var work = new SetupWorkspace( );
@@ -30,6 +31,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( "enabled", "active", "--user enable wayscriber.service", "--user start wayscriber.service" )]
     [InlineData( "enabled-runtime", "inactive", "--user enable --runtime wayscriber.service", "--user enable --runtime wayscriber.service" )]
     [InlineData( "disabled", "active", "--user start wayscriber.service", "--user start wayscriber.service" )]
+    [Trait( "Category", "Linux" )]
     public async Task UndoRestoresPriorEnabledAndRunningState( string enabled, string active, string expected, string last )
     {
         using var work = new SetupWorkspace( );
@@ -53,6 +55,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( "enable" )]
     [InlineData( "disable" )]
     [InlineData( "start" )]
+    [Trait( "Category", "Linux" )]
     public async Task PartialFailureRetainsUndoAndCanBeRetried( string failedAction )
     {
         using var work = new SetupWorkspace( );
@@ -92,6 +95,7 @@ public sealed partial class IntegrationSetupTests
     [Theory]
     [InlineData( SetupAction.InstallService, SetupAction.RemoveService )]
     [InlineData( SetupAction.InstallDesktopEntry, SetupAction.RemoveDesktopEntry )]
+    [Trait( "Category", "Linux" )]
     public async Task ChangedFilesRefuseReinstallAndUndoWithoutOverwritingEitherCopy( SetupAction install, SetupAction remove )
     {
         using var work = new SetupWorkspace( );
@@ -115,6 +119,7 @@ public sealed partial class IntegrationSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task DesktopInstallAndUndoNeedNoSystemdAndPreserveForeignFile( )
     {
         using var work = new SetupWorkspace( );
@@ -130,6 +135,7 @@ public sealed partial class IntegrationSetupTests
     [Theory]
     [InlineData( SetupAction.InstallService, SetupAction.RemoveService )]
     [InlineData( SetupAction.InstallDesktopEntry, SetupAction.RemoveDesktopEntry )]
+    [Trait( "Category", "Linux" )]
     public async Task NewFilesAreRemovedAndRepeatedRemovalIsHarmless( SetupAction install, SetupAction remove )
     {
         using var work = new SetupWorkspace( );
@@ -143,6 +149,7 @@ public sealed partial class IntegrationSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task UnownedRemovalAndIncompleteOrUnexpectedBackupsRefuse( )
     {
         using var work = new SetupWorkspace( );
@@ -161,6 +168,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( "target" )]
     [InlineData( "parent" )]
     [InlineData( "backup" )]
+    [Trait( "Category", "Unix" )]
     public async Task LinksAreNeverTraversed( string kind )
     {
         using var work = new SetupWorkspace( );
@@ -194,6 +202,7 @@ public sealed partial class IntegrationSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task LinkedHigherFoldersStillAllowSetup( )
     {
         using var work = new SetupWorkspace( );
@@ -212,6 +221,7 @@ public sealed partial class IntegrationSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task UnavailableSystemdAndMissingBundleNeverChangeExistingFiles( )
     {
         using var work = new SetupWorkspace( );
@@ -231,6 +241,7 @@ public sealed partial class IntegrationSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task StatusIsReadOnlyAndDistinguishesExistingManagedAndChangedEntries( )
     {
         using var work = new SetupWorkspace( );
@@ -250,6 +261,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( "masked", "inactive" )]
     [InlineData( "linked", "active" )]
     [InlineData( "disabled", "activating" )]
+    [Trait( "Category", "Linux" )]
     public async Task UnrestorableOrUnsettledServiceStateRefusesBeforePublication( string enabled, string active )
     {
         using var work = new SetupWorkspace( );
@@ -263,6 +275,7 @@ public sealed partial class IntegrationSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task ConcurrentMutationRefusesWithoutChangingTheInstalledFile( )
     {
         using var work = new SetupWorkspace( );
@@ -277,6 +290,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( "fifo" )]
     [InlineData( "oversize" )]
     [InlineData( "broken-link" )]
+    [Trait( "Category", "Unix" )]
     public async Task InvalidTargetsNeverBlockOrLoseTheirContents( string kind )
     {
         using var work = new SetupWorkspace( );
@@ -321,6 +335,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( "enabled\nactive\nextra" )]
     [InlineData( "unknown\nactive" )]
     [InlineData( null )]
+    [Trait( "Category", "Linux" )]
     public async Task InvalidSavedServiceStateRefusesBeforeStoppingOrReplacingTheUnit( string? state )
     {
         using var work = new SetupWorkspace( );
@@ -343,6 +358,7 @@ public sealed partial class IntegrationSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AnEditWhileSystemdStopsTheServiceRefusesUndoAndRetainsBothVersions( )
     {
         using var work = new SetupWorkspace( );
@@ -355,6 +371,7 @@ public sealed partial class IntegrationSetupTests
 
     /// <summary>A package ships its own desktop entry and no template: setup reports that entry as installed, and writes nothing.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task APackagesDesktopEntryCountsAsInstalledWithoutATemplate( )
     {
         using var work = new SetupWorkspace( );

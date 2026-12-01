@@ -30,6 +30,7 @@ public sealed class LifecycleFilesTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task OrdinaryDialogFocusLossStillAllowsASuccessfulOpenToReveal( )
     {
         var dialogs = new LifecycleDialogs( );
@@ -80,6 +81,7 @@ public sealed class LifecycleFilesTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task SleepDuringSaveRetainsTheSnapshotAndDoesNotRevealAfterWake( )
     {
         var dialogs = new LifecycleDialogs( );

@@ -18,6 +18,7 @@ public sealed class DocumentStatusIdentityTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ConfigurationStatusCarriesReadAndBindingDiagnostics( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-status-identity-" );

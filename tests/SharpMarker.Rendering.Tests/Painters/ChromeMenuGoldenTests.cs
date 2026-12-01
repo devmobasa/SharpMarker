@@ -6,6 +6,7 @@ using SkiaSharp;
 namespace SharpMarker.Rendering.Tests;
 
 /// <summary>Every chrome menu in both shipped languages at the two integer device scales, through the real input router.</summary>
+[Trait( "Category", "Linux" )]
 public sealed class ChromeMenuGoldenTests
 {
     private const int Width = 1200;

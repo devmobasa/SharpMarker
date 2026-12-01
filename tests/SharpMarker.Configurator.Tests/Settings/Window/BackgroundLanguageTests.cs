@@ -10,6 +10,7 @@ using static SharpMarker.Configurator.Tests.SelectedTextAssertions;
 
 namespace SharpMarker.Configurator.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class BackgroundLanguageTests
 {
     private const double CaptionToleranceDips = 0.5;

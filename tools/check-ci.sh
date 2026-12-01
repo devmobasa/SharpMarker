@@ -32,7 +32,7 @@ step 'Restore'
 step 'Release build'
 "$sm_dotnet" build SharpMarker.slnx -c Release --no-restore -warnaserror --disable-build-servers -p:UseSharedCompilation=false $sm_nodes
 step 'Headless tests'
-"$sm_dotnet" test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category!=Performance&Category!=Measurement'
+"$sm_dotnet" test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
 step 'Isolated live-frame budget'
 "$sm_dotnet" test tests/SharpMarker.Rendering.Tests -c Release --no-build --no-restore --filter 'Category=Performance'
 step 'Readability build negative controls'

@@ -10,6 +10,7 @@ public sealed class ClipboardServiceTests
     [InlineData( "text", "text/plain;charset=utf-8" )]
     [InlineData( "jpg", "image/jpeg" )]
     [InlineData( ".png", "image/png" )]
+    [Trait( "Category", "Linux" )]
     public async Task WriterTransmitsExactBytesWithTheDeclaredMime( string format, string mime )
     {
         using var tool = new StandInTool( "printf '%s' \"$2\" > \"$0.mime\"\ncat > \"$0.bytes\"\n" );
@@ -24,6 +25,7 @@ public sealed class ClipboardServiceTests
     [Theory]
     [InlineData( 8 )]
     [InlineData( 1024 )]
+    [Trait( "Category", "Linux" )]
     public async Task TextCopySupportsUsefulTextAndStartsTheOwnerInItsOwnSession( int characters )
     {
         using var tool = new StandInTool( "ps -o pid=,sid= -p $$ > \"$0.session\"\ncat > \"$0.bytes\"\n" );
@@ -51,6 +53,7 @@ public sealed class ClipboardServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task NegotiationAndPayloadShareOneFiveSecondBudget( )
     {
         using var tool = new StandInTool( "sleep 3\nif [ \"$1\" = --list-types ]; then echo image/png; else printf png; fi\n" );
@@ -61,6 +64,7 @@ public sealed class ClipboardServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ReaderNegotiatesThenReadsOnePreferredMime( )
     {
         using var tool = new StandInTool( "echo \"$*\" >> \"$0.calls\"\n" +
@@ -78,6 +82,7 @@ public sealed class ClipboardServiceTests
     [Theory]
     [InlineData( "printf '#123456'", "#123456" )]
     [InlineData( "printf ''", "" )]
+    [Trait( "Category", "Linux" )]
     public async Task ColorReadPreservesACompleteTextOrAnEmptyClipboard( string command, string expected )
     {
         using var tool = new StandInTool( command + "\n" );
@@ -88,6 +93,7 @@ public sealed class ClipboardServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ColorReadStopsAt256Bytes( )
     {
         using var tool = new StandInTool( "exec cat /dev/zero\n" );
@@ -98,6 +104,7 @@ public sealed class ClipboardServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ColorReadHasATwoSecondDeadline( )
     {
         using var tool = new StandInTool( "exec sleep 60\n" );
@@ -107,6 +114,7 @@ public sealed class ClipboardServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task PngReadKillsAProducerAt32MiB( )
     {
         using var tool = new StandInTool( "if [ \"$1\" = --list-types ]; then echo image/png; else exec cat /dev/zero; fi\n" );

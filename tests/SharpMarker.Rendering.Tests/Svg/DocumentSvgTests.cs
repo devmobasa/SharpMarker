@@ -21,6 +21,7 @@ public sealed class DocumentSvgTests
     [Theory]
     [InlineData( "Hello SVG" )]
     [InlineData( "中文" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void TextIsOutlinedSoAFileNeedsNoFont( string content )
     {
         var scene = Scene.Create( "Text" ) with

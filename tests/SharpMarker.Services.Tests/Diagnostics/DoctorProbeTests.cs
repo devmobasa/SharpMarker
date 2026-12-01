@@ -99,12 +99,14 @@ public sealed class DoctorProbeTests : IDisposable
     [InlineData( "/home/ada", "~" )]
     [InlineData( "/home/adam/x", "/home/adam/x" )]
     [InlineData( "/etc/x", "/etc/x" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void PathsUnderHomeAreShownFromTilde( string path, string shown )
     {
         Assert.Equal( shown, PathProbe.Shown( path, "/home/ada/" ) );
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void EveryOwnedPathIsListedWithItsSizeAndNothingIsCreated( )
     {
         var paths = new AppPaths( Folder( "state" ), Folder( "config" ), _root.FullName, Folder( "data" ) );

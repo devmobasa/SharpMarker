@@ -145,6 +145,7 @@ public sealed partial class TextHaloExportTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void CopyAsImageStaysTransparentWithTheHaloTheScreenShows( bool live )
     {
         var (session, view) = live ? (LivePage( ), Frozen) : (BlackBoard( ), Live);

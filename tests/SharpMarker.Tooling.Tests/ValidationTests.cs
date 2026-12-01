@@ -23,6 +23,7 @@ public sealed class ValidationTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task DiagnosticsCannotBeEnabledByTheEnvironmentButExplicitPropertyWorks( )
     {
         await CiValidation.Diagnostics( Workspace.Repository, ToolProcess.Dotnet, cancellation: TestContext.Current.CancellationToken );
@@ -31,6 +32,7 @@ public sealed class ValidationTests
     [Theory]
     [InlineData( "error", true )]
     [InlineData( "warning", false )]
+    [Trait( "Category", "Linux" )]
     public async Task ForgedPermitControlOmitsWarningsAsErrorsSoADowngradedDiagnosticIsCaught( string severity, bool accepted )
     {
         using var work = new Workspace( );
@@ -78,6 +80,7 @@ public sealed class ValidationTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task NativeCliValidatorRefusesAnExecutableWithIncorrectCliBehaviour( )
     {
         await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
@@ -91,6 +94,7 @@ public sealed class ValidationTests
     [InlineData( "SharpMarker", "1.0.0", "", false, false )]
     [InlineData( "Wayscriber", "2.0.0", "Wayscriber 1.0.0+", false, false )]
     [InlineData( "Wayscriber", "2.0.0", "Wayscriber 1.0.0+", true, false )]
+    [Trait( "Category", "Linux" )]
     public async Task NativeCliValidatorRequiresTheProductNameAndIdentityVersion(
         string product, string version, string versionError, bool aboutOnly, bool accepted )
     {

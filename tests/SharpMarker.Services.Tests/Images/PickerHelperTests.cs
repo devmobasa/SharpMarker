@@ -7,6 +7,7 @@ namespace SharpMarker.Services.Tests;
 public sealed class PickerHelperTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task FragmentedReadyAndUtf8SelectionSurviveNoisyOutput( )
     {
         using var tool = new StandInTool(
@@ -21,6 +22,7 @@ public sealed class PickerHelperTests
     [InlineData( "printf '{\"event\":\"selected\",\"path\":\"/tmp/image.png\"}\\n'\n" )]
     [InlineData( "printf '{\"event\":\"ready\"}\\n{\"event\":\"selected\",\"path\":\"relative.png\"}\\n'\n" )]
     [InlineData( "head -c 17000 /dev/zero\n" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task InvalidOrOversizedAnswersCannotSelectAFile( string body )
     {
         using var tool = new StandInTool( body );
@@ -28,6 +30,7 @@ public sealed class PickerHelperTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task CancelReapsAHelperWaitingForItsParent( )
     {
         using var tool = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\nread line\n" );

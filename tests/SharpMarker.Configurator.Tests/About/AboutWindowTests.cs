@@ -19,6 +19,7 @@ public sealed class AboutWindowTests
     internal static BuildInfo Build => BuildInfo.Parse( "0.1.0+" + Revision );
 
     [AvaloniaFact]
+    [Trait( "Category", "Linux" )]
     public void TheCardShowsTheProductVersionAndTheEmphasizedShortCommit( )
     {
         var window = Open( new AboutWindow( Build, text: ConfiguratorText.English ) );

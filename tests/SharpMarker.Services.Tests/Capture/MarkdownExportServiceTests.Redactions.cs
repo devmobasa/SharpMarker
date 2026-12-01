@@ -16,6 +16,7 @@ public sealed partial class MarkdownExportServiceTests
     [InlineData( RedactionMode.Secure )]
     [InlineData( RedactionMode.Blur )]
     [InlineData( RedactionMode.Pixelate )]
+    [Trait( "Category", "Linux" )]
     public void MarkdownPictureHasExactlyThePixelsPdfEmbedsAndNeverTheCoveredSource( RedactionMode mode )
     {
         using var fixture = new ExportFixture( 1 );

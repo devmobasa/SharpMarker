@@ -22,6 +22,7 @@ public sealed partial class LanguageLayoutTests
     [InlineData( true, true )]
     [InlineData( null, false )]
     [InlineData( null, true )]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task EverySectionAndSearchRendersWithoutTextOverlap( bool? pseudo, bool minimum )
     {
         var text = ConfiguratorTestText.ForScenario( pseudo, lengthened: true );

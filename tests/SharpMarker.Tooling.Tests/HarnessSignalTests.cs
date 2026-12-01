@@ -8,6 +8,7 @@ public sealed class HarnessSignalTests
     [InlineData( HarnessSignal.Hangup, 129 )]
     [InlineData( HarnessSignal.Interrupt, 130 )]
     [InlineData( HarnessSignal.Terminate, 143 )]
+    [Trait( "Category", "Linux" )]
     public async Task CliSignalInterruptsPreparationAndCleansOwnedWorkers( HarnessSignal signal, int expectedCode )
     {
         using var fixture = new PreparedOwnerFixture( );

@@ -4,6 +4,7 @@ namespace SharpMarker.Config.Tests;
 
 /// <summary>A directory that leaves the watched chain, as a link's old target does, drops what the watch knew about its health.</summary>
 [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+[Trait( "Category", "Linux" )]
 public sealed class WatchedChainTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory( "sm-watched-chain-" ).FullName;

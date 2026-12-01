@@ -113,12 +113,10 @@ public sealed class PathAndSliderControlsTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task WindowsDefaultSessionPickerReportsTheLocationAndValidatesBeforeSaving( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         var directory = Directory.CreateTempSubdirectory( "windows-session-settings-" );
         try
@@ -188,12 +186,10 @@ public sealed class PathAndSliderControlsTests
     /// preview withdraws the report; a file another instance holds is refused all along.
     /// </summary>
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task WindowsSettingsGoesBackToTheSessionFileThePreviewReportsItHolds( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         var directory = Directory.CreateTempSubdirectory( "windows-session-owner-" );
         try

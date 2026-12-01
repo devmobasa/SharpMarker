@@ -12,6 +12,7 @@ public sealed partial class SettingsEnglishGoldenTests
 {
     [AvaloniaFact]
     [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+    [Trait( "Category", "Linux" )]
     public async Task AdditionalSettingsEnglishRemainsUnchanged( )
     {
         var rows = new StringBuilder( );

@@ -31,6 +31,7 @@ public sealed class FolderRevealTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AnUnavailablePortalFallsBackToTheHelperWithTheFoldersUri( )
     {
         using var helper = new StandInTool( "printf '%s\\n' \"$#\" \"$1\" > \"$0.args\"\n" );
@@ -79,6 +80,7 @@ public sealed class FolderRevealTests : IDisposable
     /// opened, as for the capture folder and the tray.
     /// </summary>
     [Fact( Timeout = 10_000 )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AFileManagerThatDoesNotForkIsLeftOpenAndTheFolderCountsAsOpened( )
     {
         using var helper = new StandInTool( "echo $$ > \"$0.pid\"\nexec sleep 30\n" );

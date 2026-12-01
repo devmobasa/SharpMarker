@@ -19,6 +19,7 @@ public sealed class SavedFileClipboardTests
     private const string Recorder = "printf '%s' \"$2\" > \"$0.mime\"\ncat > \"$0.bytes\"\n";
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void TheReferenceIsAnEscapedFileAddressOnALineOfItsOwn( )
     {
         var list = SavedFileClipboard.UriList( "/home/user/Pictures/Whiteboard - Page 1.mp4" );
@@ -27,6 +28,7 @@ public sealed class SavedFileClipboardTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AnUntouchedClipboardTakesTheFile( )
     {
         using var reader = new StandInTool( Unchanged );
@@ -43,6 +45,7 @@ public sealed class SavedFileClipboardTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AClipboardChangedMeanwhileIsLeftAlone( )
     {
         using var reader = new StandInTool( Changing );

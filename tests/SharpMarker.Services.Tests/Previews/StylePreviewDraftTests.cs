@@ -4,6 +4,7 @@ using SharpMarker.Services.Previews;
 namespace SharpMarker.Services.Tests;
 
 /// <summary>Every drawing default the sample displays reaches the real raster, including text and arrow effects.</summary>
+[Trait( "Category", "Linux" )]
 public sealed class StylePreviewDraftTests
 {
     [Theory]

@@ -80,6 +80,7 @@ public sealed class DecisionCardPaintingTests
     [Theory]
     [InlineData( 1 )]
     [InlineData( 2 )]
+    [Trait( "Category", "Linux" )]
     public void TheDarkProblemCardHasStablePixels( int scale )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );

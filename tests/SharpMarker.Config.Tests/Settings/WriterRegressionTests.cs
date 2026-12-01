@@ -86,6 +86,7 @@ public sealed class WriterRegressionTests : IDisposable
     /// before the backup and before publication. It no longer reads the file back after publishing it.
     /// </summary>
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void ASaveReadsTheFileOnceToAdmitItAndOnlyRechecksItBeforeReplacingIt( )
     {
         var reads = 0;

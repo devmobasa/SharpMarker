@@ -5,6 +5,7 @@ using SkiaSharp;
 
 namespace SharpMarker.Rendering.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class FeedbackGoldenTests
 {
     [Theory]

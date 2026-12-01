@@ -13,6 +13,7 @@ public sealed class UpdateCheckTests : IDisposable
     private readonly string _checkout = Directory.CreateTempSubdirectory( "sm-update-checkout-" ).FullName;
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task MatchingMainIsUpToDate( )
     {
         using var git = Git( $"printf '{Build}\\trefs/heads/main\\n'" );
@@ -26,6 +27,7 @@ public sealed class UpdateCheckTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task DifferentMainNamesTheRevisionAndTheCheckoutToInstallFrom( )
     {
         using var git = Git( $"printf '{Newer}\\trefs/heads/main\\n'" );
@@ -39,6 +41,7 @@ public sealed class UpdateCheckTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task TheCheckAsksOnlyForMainWithPromptsOff( )
     {
         using var git = Git( $"printf '%s|%s|%s\\n' \"$*\" \"$GIT_TERMINAL_PROMPT\" \"$GIT_ASKPASS\" > \"$0.args\"; printf '{Build}\\trefs/heads/main\\n'" );
@@ -55,6 +58,7 @@ public sealed class UpdateCheckTests : IDisposable
     [InlineData( "echo 'fatal: Could not read from remote repository.' >&2; exit 128", "Update check failed: fatal: Could not read from remote repository." )]
     [InlineData( "exit 0", "Update check failed: the repository has no main branch." )]
     [InlineData( "printf 'not-a-revision\\trefs/heads/main\\n'", "Update check failed: the repository has no main branch." )]
+    [Trait( "Category", "Linux" )]
     public async Task FailuresAreReportedNotThrown( string script, string message )
     {
         using var git = Git( script );
@@ -84,6 +88,7 @@ public sealed class UpdateCheckTests : IDisposable
     [InlineData( "/home/someone/wayscriber\n", "/home/someone/wayscriber" )]
     [InlineData( "relative/checkout", null )]
     [InlineData( "", null )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void TheRecordedCheckoutMustBeAnAbsolutePath( string text, string? expected )
     {
         File.WriteAllText( Path.Combine( _checkout, UpdateCheck.CheckoutFile ), text );

@@ -11,6 +11,7 @@ public sealed class MissingClipboardHelperTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public async Task AnInstalledNonExecutableClipboardHelperIsNotReportedAsMissing( bool writing )
     {
         using var helper = new StandInTool( "exit 0\n" );
@@ -25,6 +26,7 @@ public sealed class MissingClipboardHelperTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task MissingReaderKeepsItsTypedFailureThroughPasteNegotiation( )
     {
         var service = new ClipboardService( TimeProvider.System, reader: "/nonexistent-wayscriber-test-wl-paste" );
@@ -42,6 +44,7 @@ public sealed class MissingClipboardHelperTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task SavedFilesPreserveTheMissingHelperOutcome( )
     {
         var service = new ClipboardService( TimeProvider.System, writer: "/nonexistent-wayscriber-test-wl-copy",

@@ -10,6 +10,7 @@ public sealed class ReleaseBundleTests
     [InlineData( "directory" )]
     [InlineData( "symlink" )]
     [InlineData( "manifest-link" )]
+    [Trait( "Category", "Linux" )]
     public void UnexpectedFilesDirectoriesAndLinksPreventPruning( string extra )
     {
         using var work = new Workspace( );
@@ -42,6 +43,7 @@ public sealed class ReleaseBundleTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void IntegrationQuotesBothParsingLayersWithoutInstallingAnything( )
     {
         using var work = new Workspace( );
@@ -62,6 +64,7 @@ public sealed class ReleaseBundleTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ManifestIsByteIdenticalToTheRecordedPythonReleaseAndStillVerifiesIt( )
     {
         using var work = new Workspace( );
@@ -80,6 +83,7 @@ public sealed class ReleaseBundleTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void NestedPathsSortByComponentLikePythonPathlibBeforeDashDotAndSpaceSiblings( )
     {
         using var work = new Workspace( );

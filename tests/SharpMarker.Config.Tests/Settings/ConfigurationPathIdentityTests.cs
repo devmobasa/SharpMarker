@@ -46,6 +46,7 @@ public sealed class ConfigurationPathIdentityTests : IDisposable
     [Theory]
     [InlineData( "644" )]
     [InlineData( "640" )]
+    [Trait( "Category", "Unix" )]
     public void SavePreservesExistingMode( string octal )
     {
         var path = WritePrimary( "{}" );

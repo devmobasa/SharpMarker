@@ -10,6 +10,7 @@ namespace SharpMarker.Configurator.Tests;
 public sealed partial class SimplifiedChineseEditorTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "Linux" )]
     public async Task AboutShowsChineseCopyFeedbackAndKeepsVersionAndCommitVerbatim( )
     {
         var revision = new string( 'a', BuildInfo.RevisionLength );

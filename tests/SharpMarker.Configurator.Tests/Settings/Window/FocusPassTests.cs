@@ -34,6 +34,7 @@ public sealed class FocusPassTests
     [InlineData( "background" )]
     [InlineData( "performance" )]
     [InlineData( "logging" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task EveryStopOnASettingsPageIsUsableAndShowsFocus( string page )
     {
         await SettingsWindowTests.With( async ( window, _, _ ) =>

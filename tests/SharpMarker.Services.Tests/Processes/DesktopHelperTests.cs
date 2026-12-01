@@ -25,6 +25,7 @@ public sealed class DesktopHelperTests
     [InlineData( "", "executable", false )]
     [InlineData( "0123", "absent", false )]
     [InlineData( "0123", "not executable", false )]
+    [Trait( "Category", "Linux" )]
     public void OnlyAServiceWithSystemdRunOnItsSearchPathStartsTheHelperInAScope( string? invocation, string systemdRun, bool scoped )
     {
         using var earlier = new StandInTool( "exit 0\n" );
@@ -46,6 +47,7 @@ public sealed class DesktopHelperTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AScopedHelperStartsThroughSystemdRunWithTheUriAsItsOneArgument( )
     {
         using var systemdRun = new StandInTool( SystemdRun, "systemd-run" );
@@ -59,6 +61,7 @@ public sealed class DesktopHelperTests
 
     /// <summary>systemd-run expands <c>$VAR</c> in its command, so each <c>$</c> of the helper and the URI reaches it doubled, which it reads as one.</summary>
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AScopedHelpersDollarSignsAreDoubledForSystemdRun( )
     {
         using var systemdRun = new StandInTool( "printf '%s\\n' \"$@\" > \"$0.args\"\n", "systemd-run" );
@@ -72,6 +75,7 @@ public sealed class DesktopHelperTests
     [Theory]
     [InlineData( null, true )]
     [InlineData( "0123", false )]
+    [Trait( "Category", "Linux" )]
     public void WithoutAScopeTheHelperStartsInASessionOfItsOwnWhenSetsidIsThere( string? invocation, bool session )
     {
         using var systemdRun = new StandInTool( SystemdRun, "systemd-run" );
@@ -103,6 +107,7 @@ public sealed class DesktopHelperTests
 
     /// <summary>A helper still running after its start, such as an editor that does not fork, is opened, and never killed.</summary>
     [Fact( Timeout = 10_000 )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AHelperStillRunningAfterItsStartIsLeftRunning( )
     {
         using var helper = new StandInTool( "echo $$ > \"$0.pid\"\nexec sleep 30\n" );
@@ -122,6 +127,7 @@ public sealed class DesktopHelperTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AHelperThatFailsSaysHowItExited( )
     {
         using var helper = new StandInTool( "exit 4\n" );

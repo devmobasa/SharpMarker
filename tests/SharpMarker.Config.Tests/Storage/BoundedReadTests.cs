@@ -63,6 +63,7 @@ public sealed class BoundedReadTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void FailedDescriptorReadsReportTheNativeErrorAndOpenedPath( )
     {
         var path = Path.Combine( _root, "write-only" );

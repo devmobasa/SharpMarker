@@ -7,6 +7,7 @@ namespace SharpMarker.Tooling.Tests;
 /// The later switch to Wayscriber 1.0.0 is a change of <c>packaging/identity.json</c> alone: the identity may carry the release version,
 /// the recipes take it from there, and the build embeds that version and the identity's release page in the executables.
 /// </summary>
+[Trait( "Category", "Linux" )]
 public sealed class IdentitySwitchTests
 {
     private const string WayscriberReleases = "https://github.com/devmobasa/wayscriber/releases";

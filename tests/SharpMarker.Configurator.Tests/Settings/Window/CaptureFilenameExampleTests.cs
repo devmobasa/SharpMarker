@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 
 namespace SharpMarker.Configurator.Tests;
 
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class CaptureFilenameExampleTests
 {
     [AvaloniaFact]

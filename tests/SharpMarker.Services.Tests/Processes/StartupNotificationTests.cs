@@ -5,6 +5,7 @@ namespace SharpMarker.Services.Tests;
 
 [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
 [Collection( ReceivedCommandSocketCollection.Name )]
+[Trait( "Category", "Linux" )]
 public sealed class StartupNotificationTests
 {
     [Fact]

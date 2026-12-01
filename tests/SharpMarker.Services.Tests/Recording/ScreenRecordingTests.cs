@@ -124,6 +124,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARefusalGivesTheRecordersReason( )
     {
         var failure = await StartAsync( Recorder( Script( Refuses ) ), false, ( ) => { }, TestContext.Current.CancellationToken );
@@ -134,6 +135,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>Closing the screen chooser is a choice, not a failure, and leaves nothing behind.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ClosingTheChooserCancelsQuietly( )
     {
         var failure = await StartAsync( Recorder( Script( "#!/bin/sh\nexit 60\n" ) ), false, ( ) => { }, TestContext.Current.CancellationToken );
@@ -144,6 +146,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>Without a working muxer the take is still saved, as Matroska: a recording must not be lost to a missing helper.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task StoppingSavesTheTakeAndClearsItsFolder( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -165,6 +168,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     /// replaced the running take's recorder, which then outlived the app, as it is started to survive its parent.
     /// </summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ASecondStartIsRefusedAndTheRunningTakeKept( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -186,6 +190,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     /// discard leaves it, and it records and saves. The scan once read the phase first, so it listed the new folder as left behind.
     /// </summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ATakeStartingDuringALeftoverScanIsNotALeftover( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -214,6 +219,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     [Theory]
     [InlineData( false, "no" )]
     [InlineData( true, "yes" )]
+    [Trait( "Category", "Linux" )]
     public async Task AScreenIsOnlyRememberedWhenAskedTo( bool remember, string restore )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -238,6 +244,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>A recorder nothing can reach is ended at once, not after a wait, and what it wrote is still saved.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARecorderThatCannotBeToldToStopIsEndedAndItsTakeKept( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -252,6 +259,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>What an earlier run left lies beside the take under way, which neither Discard nor the search for leftovers may touch.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task TheTakeUnderWayIsNotALeftover( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -272,6 +280,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>A take has its folder while it waits for the chooser, long before it has a recorder, and cleaning up must not take it for a leftover.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ATakeStillStartingIsNotALeftover( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -296,6 +305,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>A recorder that is there but says nothing may still be writing, so its take is neither offered nor deleted.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARecorderThatSaysNothingIsLeftAlone( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -322,6 +332,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>A closing app ends its recorder, as it would otherwise go on recording, and the take is there on the next start.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ClosingEndsTheRecorderAndKeepsTheTake( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -340,6 +351,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>A start that was given up on leaves no recorder running and nothing on disk, and giving up twice does no harm.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AbandoningATakeEndsItAndDeletesIt( )
     {
         var recording = Recorder( Script( StandIn ) );
@@ -354,6 +366,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>A recorder that outlived a crash is told to finish, and its take can be recovered.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ATakeLeftByACrashIsFoundAndRecovered( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -373,6 +386,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task DiscardDeletesWhatACrashLeft( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -388,6 +402,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARecorderThatEndsByItselfSaysSo( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -403,6 +418,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task NothingRecordedIsNotSaved( )
     {
         var saved = await Recorder( Script( StandIn ) ).StopAsync( Capture, TestContext.Current.CancellationToken );
@@ -413,6 +429,7 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     /// <summary>The MP4 is the real streams copied across, checked with the real tools where they are installed.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARealMuxerMakesAnMp4WithoutEncodingAgain( )
     {
         var stop = TestContext.Current.CancellationToken;

@@ -7,6 +7,7 @@ namespace SharpMarker.Proofs.Tests;
 /// The input-method helper the IME proofs spawn runs only for an owned probe: it accepts the ownership variable the proofs pass and
 /// refuses to start without it.
 /// </summary>
+[Trait( "Category", "Linux" )]
 public sealed class ImeHelperTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory( "sm-proof-ime-" ).FullName;

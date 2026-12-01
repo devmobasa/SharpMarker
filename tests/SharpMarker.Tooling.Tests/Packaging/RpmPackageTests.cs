@@ -5,6 +5,7 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class RpmPackageTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task TheSpecDeclaresItsOwnDependenciesAndObsoletesTheConfiguratorPackage( )
     {
         using var folder = new Workspace( );
@@ -20,6 +21,7 @@ public sealed class RpmPackageTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ThePackageOwnsItsFoldersButNotTheSystemsOnes( )
     {
         using var folder = new Workspace( );

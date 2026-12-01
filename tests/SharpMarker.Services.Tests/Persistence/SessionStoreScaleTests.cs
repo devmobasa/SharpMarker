@@ -117,6 +117,7 @@ public sealed class SessionStoreScaleTests : IDisposable
     [InlineData( "backup" )]
     [InlineData( "publish" )]
     [InlineData( "flush" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void AnInterruptedLinkedBackupLeavesACompleteRevision( string stage )
     {
         var kinds = KindCatalog.Create( );
@@ -286,6 +287,7 @@ public sealed class SessionStoreScaleTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void TheSavedSessionsListReadsEachRootsEnvelopeNotTheWholeRoot( )
     {
         var kinds = KindCatalog.Create( );

@@ -7,12 +7,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class WindowsProfileReloadTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task ACommittedEditorSaveSurvivesASharingViolationWhileTheCompanionIsOpen( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var paths = AppPaths.ForProfile( directory.Root );

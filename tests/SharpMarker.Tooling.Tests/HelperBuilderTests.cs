@@ -14,6 +14,7 @@ public sealed class HelperBuilderTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task BothNativeHelpersBuildAsExecutablesWithoutConnectingToADisplay( )
     {
         using var work = new Workspace( );

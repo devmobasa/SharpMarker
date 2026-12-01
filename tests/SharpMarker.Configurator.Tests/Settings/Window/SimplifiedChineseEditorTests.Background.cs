@@ -11,6 +11,7 @@ public sealed partial class SimplifiedChineseEditorTests
 {
     [AvaloniaFact]
     [SupportedOSPlatform( "linux" )]
+    [Trait( "Category", "Linux" )]
     public async Task BackgroundResultsAreChineseAndKeepPathsAndExternalProcessDetail( )
     {
         using var tool = new StandInTool( """

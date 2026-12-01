@@ -13,6 +13,7 @@ public sealed class DesktopNotificationTests
     public void TheProductBudgetIsOneSecond( ) => Assert.Equal( 1, DesktopNotification.DefaultTimeoutSeconds );
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AHelperThatExceedsTheTimeoutCountsAsAFailure( )
     {
         using var helper = new StandInTool( "exec sleep 30\n" );

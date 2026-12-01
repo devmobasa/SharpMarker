@@ -48,14 +48,14 @@ jobs:
         # Every test project but App, side by side as dotnet test runs a solution.
         run: >-
           dotnet test SharpMarker.slnx -c Release --no-build --no-restore
-          --filter 'Category!=Performance&Category!=Measurement&FullyQualifiedName!~SharpMarker.App.Tests'
+          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&FullyQualifiedName!~SharpMarker.App.Tests'
       - name: App tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # The App tests start real overlay and daemon processes and give each state a few seconds; beside every other test project on the
         # runner's four cores they missed those waits now and then, so they run on their own.
         run: >-
           dotnet test tests/SharpMarker.App.Tests -c Release --no-build --no-restore
-          --filter 'Category!=Performance&Category!=Measurement' -- RunConfiguration.TreatNoTestsAsError=true
+          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement' -- RunConfiguration.TreatNoTestsAsError=true
       - name: Isolated live-frame budget
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # Shared runners vary in speed; log the measurements here and enforce the unchanged budgets in tools/check-ci.sh.

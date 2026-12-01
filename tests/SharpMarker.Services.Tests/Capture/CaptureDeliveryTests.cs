@@ -22,6 +22,7 @@ public sealed class CaptureDeliveryTests : IDisposable
     [InlineData( "file", true, false, false )]
     [InlineData( "both", false, true, true )]
     [InlineData( "both", true, false, false )]
+    [Trait( "Category", "Linux" )]
     public async Task LaunchExitOverridesWinOverClipboardAndConfigurationDefaults( string sink, bool configured, bool? requested, bool exits )
     {
         using var copy = new StandInTool( "cat > \"$0.bytes\"\n" );
@@ -45,6 +46,7 @@ public sealed class CaptureDeliveryTests : IDisposable
     [InlineData( "both", true, true, true )]
     [InlineData( "file", true, true, false )]
     [InlineData( "clipboard", true, false, true )]
+    [Trait( "Category", "Linux" )]
     public async Task ExplicitReviewDestinationsIgnoreTheDefaultClipboardSetting( string sink, bool copyDefault, bool saved, bool copied )
     {
         using var copy = new StandInTool( "cat > \"$0.bytes\"\n" );
@@ -81,6 +83,7 @@ public sealed class CaptureDeliveryTests : IDisposable
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public async Task FileFailureStillCopiesAndWithholdsSavedActionsEvenWhenTheFileWasPublished( bool published )
     {
         using var copy = new StandInTool( "cat > \"$0.bytes\"\n" );
@@ -208,6 +211,7 @@ public sealed class CaptureDeliveryTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ClipboardOnlySuccessExitsWithoutWritingAFile( )
     {
         var direct = Red( );

@@ -18,6 +18,7 @@ public sealed class InterfaceLanguageNoticeTests
     [InlineData( "clipboard", true )]
     [InlineData( "both", false )]
     [InlineData( "both", true )]
+    [Trait( "Category", "Linux" )]
     public async Task DeliveryOutcomesReachTheOverlayInItsCompletionLanguage( string sink, bool fails )
     {
         var root = Directory.CreateTempSubdirectory( "sm-localized-delivery-" );

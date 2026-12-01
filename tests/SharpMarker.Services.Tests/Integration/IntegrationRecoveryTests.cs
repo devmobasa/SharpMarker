@@ -11,6 +11,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( "custom.target.requires/wayscriber.service", "../missing/wayscriber.service", true, true )]
     [InlineData( "annotation.service", "wayscriber.service", true, true )]
     [InlineData( "default.target.wants/other.service", "../other.service", false, true )]
+    [Trait( "Category", "Linux" )]
     public async Task DanglingServiceLinksRefuseInitialSetupEvenWhenTheManagerReportsNotFound( string name, string destination, bool refuse, bool enable )
     {
         using var work = new SetupWorkspace( );
@@ -40,6 +41,7 @@ public sealed partial class IntegrationSetupTests
     [Theory]
     [InlineData( true )]
     [InlineData( false )]
+    [Trait( "Category", "Linux" )]
     public async Task ForeignServiceRefusesBeforeAnyMutationIncludingManualEnablementLinks( bool localUnit )
     {
         using var work = new SetupWorkspace( );
@@ -73,6 +75,7 @@ public sealed partial class IntegrationSetupTests
     [InlineData( SetupAction.InstallService, SetupAction.RemoveService, true )]
     [InlineData( SetupAction.InstallDesktopEntry, SetupAction.RemoveDesktopEntry, false )]
     [InlineData( SetupAction.InstallDesktopEntry, SetupAction.RemoveDesktopEntry, true )]
+    [Trait( "Category", "Linux" )]
     public async Task ReinstallSkipsIdenticalPublicationAndRefusesChangedTemplatesBeforeEitherWrite( SetupAction install, SetupAction remove, bool changed )
     {
         using var work = new SetupWorkspace( );
@@ -115,6 +118,7 @@ public sealed partial class IntegrationSetupTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public async Task RemovalRetriesAfterDeletionAndReloadFailureWithoutStoppingAMissingUnit( bool cached )
     {
         using var work = new SetupWorkspace( );
@@ -139,6 +143,7 @@ public sealed partial class IntegrationSetupTests
     [Theory]
     [InlineData( "show" )]
     [InlineData( "disable" )]
+    [Trait( "Category", "Linux" )]
     public async Task MissingUnitDoesNotHideQueryFailuresOrAStillRunningServicesStopFailure( string failure )
     {
         using var work = new SetupWorkspace( );

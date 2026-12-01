@@ -29,6 +29,7 @@ public sealed partial class PaperPaintingTests
 
     [Theory]
     [MemberData( nameof( CompositingCases ) )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void OpaquePaperMatchesPaperCompositedOverTheBoardsColour( PaperKind kind, float scale )
     {
         using var tiles = new PaperTiles( );

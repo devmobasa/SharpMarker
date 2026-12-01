@@ -37,6 +37,7 @@ public sealed class FindTextPaintingTests( ITestOutputHelper output )
     [InlineData( false, 2 )]
     [InlineData( true, 1 )]
     [InlineData( true, 2 )]
+    [Trait( "Category", "Linux" )]
     public void FindBarAndCurrentAndOtherMatchesHaveStablePixels( bool chinese, int scale )
     {
         using var text = Engine( );

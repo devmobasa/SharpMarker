@@ -16,6 +16,7 @@ public sealed class ConfigurationWatcherSubscriptionsTests : IDisposable
     private AppPaths Paths => new( Path.Combine( _root, "state" ), Path.Combine( _root, "config" ), _root, Path.Combine( _root, "data" ) );
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task WatcherSubscriptionsStayBoundedWithThousandsOfUnrelatedFolders( )
     {
         var configuration = typeof( ConfigurationWatcherSubscriptionsTests )

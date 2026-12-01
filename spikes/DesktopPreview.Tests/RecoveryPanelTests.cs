@@ -206,6 +206,7 @@ public sealed class RecoveryPanelTests
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task SaveSessionKeepsAReopenedNamedDrawingOnScreenAndRefusesItWhileBusy( bool busy )
     {
         using var directory = new PreviewTemporaryDirectory( );

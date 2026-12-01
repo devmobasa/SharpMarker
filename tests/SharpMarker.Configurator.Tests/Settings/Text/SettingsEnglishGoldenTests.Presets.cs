@@ -11,6 +11,7 @@ namespace SharpMarker.Configurator.Tests;
 public sealed partial class SettingsEnglishGoldenTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task PresetAndDocumentEnglishRemainsUnchanged( )
     {
         var rows = new StringBuilder( );

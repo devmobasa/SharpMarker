@@ -25,6 +25,7 @@ public sealed class ConfigPathsTests
     [InlineData( "${" + Variable + "}/shots", "/srv/marker/shots" )]
     [InlineData( "%" + Variable + "%/shots", "/srv/marker/shots" )]
     [InlineData( "$" + Variable, "/srv/marker" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void VariablesAndALeadingTildeExpand( string path, string expected ) => Assert.Equal( expected, ConfigPaths.Expand( path, Home ) );
 
     [Theory]
@@ -38,6 +39,7 @@ public sealed class ConfigPathsTests
 
     /// <summary>A variable's value is not expanded again, as one pass reads every form.</summary>
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void AVariablesValueIsNotExpandedAgain( )
     {
         const string nested = "WAYSCRIBER_CONFIG_PATHS_TEST_NESTED";

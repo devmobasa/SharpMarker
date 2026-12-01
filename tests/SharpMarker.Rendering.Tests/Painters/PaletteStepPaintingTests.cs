@@ -12,6 +12,7 @@ public sealed class PaletteStepPaintingTests
     [InlineData( false, 2 )]
     [InlineData( true, 1 )]
     [InlineData( true, 2 )]
+    [Trait( "Category", "Linux" )]
     public void ChipsPreviewsAndCreateRowsHaveStablePixelsInBothLanguages( bool chinese, int scale )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ), fallbackFont: ChineseChromeFixture.Font( ) );

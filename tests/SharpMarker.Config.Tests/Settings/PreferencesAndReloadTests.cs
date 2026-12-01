@@ -146,6 +146,7 @@ public sealed class PreferencesAndReloadTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void PathsExpandHomeAndEnvironmentWithoutCreatingCaptureDirectoriesOnConfigRead( )
     {
         var path = ConfigPaths.Expand( " ~/Pictures ", "/home/example" );

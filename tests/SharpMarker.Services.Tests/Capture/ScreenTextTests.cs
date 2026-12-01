@@ -40,6 +40,7 @@ public sealed class ScreenTextTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task TesseractReadsTheCropFromStdinAndOnlyTheTrimmedTextReachesTheClipboard( )
     {
         using var engine = new StandInTool( "printf '%s\\n' \"$@\" > \"$0.args\"\ncat > \"$0.png\"\nprintf '  Hello world \\n'\n" );
@@ -67,6 +68,7 @@ public sealed class ScreenTextTests
     [InlineData( "echo \"Failed loading language 'deu'\" >&2\necho 'Read with eng alone'\n", ScreenTextOutcome.LanguageMissing )]
     [InlineData( "printf '  \\n'\n", ScreenTextOutcome.Empty )]
     [InlineData( "head -c 1100000 /dev/zero | tr '\\0' a\n", ScreenTextOutcome.TooMuchText )]
+    [Trait( "Category", "Linux" )]
     public async Task EachFailureIsNamedAndNothingReachesTheClipboard( string script, ScreenTextOutcome expected )
     {
         using var engine = new StandInTool( "cat > /dev/null\n" + script );
@@ -80,6 +82,7 @@ public sealed class ScreenTextTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task InvalidBytesAreReplacedAndReported( )
     {
         using var engine = new StandInTool( "cat > /dev/null\nprintf '\\377 abc\\n'\n" );
@@ -93,6 +96,7 @@ public sealed class ScreenTextTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AFailedCopyIsReportedWithoutLoggingTheText( )
     {
         using var engine = new StandInTool( "cat > /dev/null\nprintf 'Secret words\\n'\n" );
@@ -121,6 +125,7 @@ public sealed class ScreenTextTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARegionOffTheScreenStartsNothing( )
     {
         using var engine = new StandInTool( "touch \"$0.started\"\n" );
@@ -134,6 +139,7 @@ public sealed class ScreenTextTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ABareNameIsFoundOnTheSearchPathOnlyWhenExecutable( )
     {
         using var engine = new StandInTool( "exit 0\n", "tesseract" );

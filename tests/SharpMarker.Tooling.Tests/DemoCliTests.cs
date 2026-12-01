@@ -1,5 +1,6 @@
 namespace SharpMarker.Tooling.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class DemoCliTests
 {
     [Fact]

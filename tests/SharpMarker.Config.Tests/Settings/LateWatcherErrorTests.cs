@@ -5,6 +5,7 @@ using SharpMarker.TestSupport;
 
 namespace SharpMarker.Config.Tests;
 
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class LateWatcherErrorTests
 {
     [Fact]

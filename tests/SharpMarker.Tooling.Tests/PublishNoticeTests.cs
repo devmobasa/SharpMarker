@@ -4,6 +4,7 @@ using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class PublishNoticeTests
 {
     [Theory]

@@ -6,6 +6,7 @@ namespace SharpMarker.Configurator.Tests;
 public partial class SettingsPseudoLocaleTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task EverySaveFooterAndClosePromptUsesTheSelectedSnapshot( )
     {
         await WithWindow( async host =>

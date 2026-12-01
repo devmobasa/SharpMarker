@@ -208,6 +208,7 @@ public sealed class ToolbarLayoutsCardTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>

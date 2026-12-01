@@ -47,6 +47,7 @@ public sealed partial class ChromeThemePaintingTests
 
     [Theory]
     [MemberData( nameof( LightPanels ) )]
+    [Trait( "Category", "Linux" )]
     public void TheLightThemeHasStablePixels( string name, int scale )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );

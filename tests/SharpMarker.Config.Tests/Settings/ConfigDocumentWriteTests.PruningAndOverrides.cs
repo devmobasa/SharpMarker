@@ -7,6 +7,7 @@ namespace SharpMarker.Config.Tests;
 public sealed partial class ConfigDocumentWriteTests
 {
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void RefusingALinkNeverPrunesItsPatternNamedTarget( )
     {
         const string original = "{\"drawing\":{\"fontSize\":20}}";
@@ -44,6 +45,7 @@ public sealed partial class ConfigDocumentWriteTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void PatternNamedDirectoriesAndSymlinksAreNeverPruned( bool symbolicLink )
     {
         var store = Authored( "{\"drawing\":{\"fontSize\":20}}" );

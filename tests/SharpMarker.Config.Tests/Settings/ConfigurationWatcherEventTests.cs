@@ -12,6 +12,7 @@ public sealed class ConfigurationWatcherEventTests : IDisposable
     private AppPaths Paths => new( Path.Combine( _root, "state" ), Path.Combine( _root, "config" ), _root, Path.Combine( _root, "data" ) );
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task UnwatchableFolderReportsOnceAndUnchangedContentDoesNotReload( )
     {
         var folder = Directory.CreateDirectory( Path.Combine( _root, "unwatchable" ) ).FullName;
@@ -58,6 +59,7 @@ public sealed class ConfigurationWatcherEventTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task HealthyWatcherIsEventDrivenWithoutAnyIdleTimer( )
     {
         var store = new ConfigurationStore( Paths );

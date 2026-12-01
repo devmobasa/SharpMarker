@@ -6,6 +6,7 @@ using SkiaSharp;
 namespace SharpMarker.Rendering.Tests;
 
 /// <summary>The Shapes fly-out with each tool's icon, and the replay bar with its Copy button, pixel for pixel.</summary>
+[Trait( "Category", "Linux" )]
 public sealed class ShapesAndCopyGoldenTests
 {
     private const int Width = 1280;

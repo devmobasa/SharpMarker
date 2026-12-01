@@ -3,6 +3,7 @@ using SharpMarker.Tooling;
 namespace SharpMarker.Tooling.Tests;
 
 [Collection( "Tooling process resources" )]
+[Trait( "Category", "Linux" )]
 public sealed class ProcessBoundTests
 {
     [Fact]

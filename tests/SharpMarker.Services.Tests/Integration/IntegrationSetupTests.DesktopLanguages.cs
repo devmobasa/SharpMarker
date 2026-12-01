@@ -7,6 +7,7 @@ public sealed partial class IntegrationSetupTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Unix" )]
     public async Task DesktopRemovalRecognisesSavedEntriesFromBeforeAndAfterChineseMetadata( bool legacy )
     {
         using var work = new SetupWorkspace( );

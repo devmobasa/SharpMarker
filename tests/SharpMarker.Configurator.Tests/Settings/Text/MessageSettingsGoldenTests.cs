@@ -3,6 +3,7 @@ using System.Text;
 
 namespace SharpMarker.Configurator.Tests;
 
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class MessageSettingsGoldenTests
 {
     [Fact]

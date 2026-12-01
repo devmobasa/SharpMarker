@@ -10,6 +10,7 @@ namespace SharpMarker.Interaction.Tests;
 /// Select tool, the toolbar disabled with and without a chrome mode holding it, typing, cropping an image and Presenter mode's locked tool.
 /// The table was captured before the catalogue read the specifications directly and before command names stopped deciding behaviour.
 /// </summary>
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class CommandAvailabilityTableTests
 {
     private const string Header = "command\tpen\tselect\ttoolbar-off\tchrome-holds-toolbar\ttyping\tcropping\ttool-locked";

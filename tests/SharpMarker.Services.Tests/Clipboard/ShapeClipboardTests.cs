@@ -141,6 +141,7 @@ public sealed class ShapeClipboardTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void ExactlyOneLocalCopiedFileCanBeImportedButRemoteAndMultipleUrisAreRefused( )
     {
         var path = Path.Combine( AppContext.BaseDirectory, "Fixtures", "ImageScenes", "alpha-grid.png" );

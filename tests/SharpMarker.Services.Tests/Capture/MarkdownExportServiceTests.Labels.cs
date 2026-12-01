@@ -12,6 +12,7 @@ public sealed partial class MarkdownExportServiceTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public void ExportedPageHeadingsAndEscapedAltTextHaveEnglishAndChineseGoldens( bool chinese )
     {
         using var fixture = new ExportFixture( 3 );
@@ -54,6 +55,7 @@ public sealed partial class MarkdownExportServiceTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public void TheLastPageEndsWithOneLineFeedWhetherItHasTextOrIsEmpty( bool empty )
     {
         using var fixture = new ExportFixture( 1 );

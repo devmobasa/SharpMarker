@@ -179,6 +179,7 @@ public sealed partial class PresetsAndDocumentsLanguageTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task FontListPathAndSliderEditorsUseSelectedNamesAndReadouts( )
     {
         await SettingsWindowTests.WithText( ConfiguratorTestText.Pseudo( ), ( window, document, paths ) =>
