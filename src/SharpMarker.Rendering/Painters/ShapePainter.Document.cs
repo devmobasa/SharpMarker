@@ -34,6 +34,13 @@ public sealed partial class ShapePainter
     internal void PaintBackgroundImage( SKCanvas canvas, AssetId asset, SKRect destination ) =>
         DrawImage( canvas, BackgroundImage( asset ), null, destination, 1 );
 
+    /// <summary>
+    /// Paints another monitor's frozen tile where that monitor stands, for a filter near the seam. It is held as the images of shapes are, in
+    /// their cache and budget: through the background slot it would let go of this monitor's own frozen desktop, which the next retain then
+    /// leaves waiting for pixels that have already come.
+    /// </summary>
+    internal void PaintNeighbourTile( SKCanvas canvas, AssetId asset, SKRect destination ) => DrawImage( canvas, Image( asset ), null, destination, 1 );
+
     internal SKImage? BackgroundImage( AssetId asset )
     {
         if ( _source.Lends )
