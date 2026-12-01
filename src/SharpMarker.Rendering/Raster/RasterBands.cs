@@ -134,6 +134,7 @@ internal static class RasterBands
             return;
         }
 
+        var sourceWidth = source.Width;
         var sourceHeight = source.Height;
         var sourcePixels = source.GetPixels( );
         var targetPixels = target.GetPixels( );
@@ -146,12 +147,14 @@ internal static class RasterBands
 
             void CopyRegion( int first, int last, int beginRow, int endRow )
             {
+                // At 1:1 a row is one copy, unless a half-pixel shift leaves its last pixels past the source's edge: they repeat the edge pixel.
+                var copiesRows = ratio == 1 && indices[first] + (last - first) <= sourceWidth;
                 for ( var y = beginRow; y < endRow; y++ )
                 {
                     var sourceY = Math.Clamp( ( int ) ((y + 0.5f - top) / ratio), 0, sourceHeight - 1 );
                     var input = ( int* ) (sourcePixels + ( nint ) sourceY * sourceStride);
                     var output = ( int* ) (targetPixels + ( nint ) y * targetStride);
-                    if ( ratio == 1 )
+                    if ( copiesRows )
                     {
                         var length = (last - first) * sizeof( int );
                         Buffer.MemoryCopy( input + indices[first], output + first, length, length );
