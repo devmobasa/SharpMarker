@@ -77,10 +77,48 @@ public sealed class PointerFreeReadTests
         Assert.True( shape > requests.IndexOf( "wl_pointer.set_cursor null" ) );
     }
 
-    /// <summary>An overlay with the crosshair over it and ext capture, as while the eyedropper picks.</summary>
-    private static RuntimeFixture Crosshair( )
+    /// <summary>
+    /// With frame callbacks off, the callback of an earlier read's frame that comes after the next read's commit does not start that read:
+    /// the compositor may not have drawn its frame without the pointer yet. The read once started on any callback after its commit.
+    /// </summary>
+    [Fact]
+    public void AnOlderFramesCallbackDoesNotStartTheRead( )
     {
-        var fixture = new RuntimeFixture( cursorShapes: true, capture: ["ext"] );
+        using var fixture = Crosshair( callbacks: false );
+        fixture.Server.SendFrameCallbacks = false;
+        var results = new List<DesktopCaptureResult>( );
+        Assert.True( fixture.Runtime.CaptureDesktopWithoutPointer( Budget, results.Add ) );
+        fixture.Pump( );
+        fixture.Clock.Advance( TimeSpan.FromMilliseconds( 200 ) );
+        fixture.Pump( );
+        Assert.True( fixture.Runtime.CaptureDesktopWithoutPointer( Budget, results.Add ) );
+        fixture.Pump( );
+
+        fixture.Server.AnswerOldestFrameCallback( );
+        fixture.Flush( );
+        fixture.Flush( );
+        var startedAfterOlder = Captures( fixture );
+        fixture.Server.AnswerOldestFrameCallback( );
+        fixture.Flush( );
+        fixture.Flush( );
+
+        Assert.Equal( 1, startedAfterOlder );
+        Assert.Equal( 2, Captures( fixture ) );
+        Assert.Equal( 2, results.Count );
+        using var first = Assert.IsType<DesktopFrame>( results[0].Frame );
+        using var second = Assert.IsType<DesktopFrame>( results[1].Frame );
+    }
+
+    /// <summary>
+    /// How many direct reads have started: each opens a capture session at once, before the compositor's answer lets it capture. The second
+    /// roundtrip of each step makes sure a session asked for while the first was pumped has reached the compositor.
+    /// </summary>
+    private static int Captures( RuntimeFixture fixture ) => fixture.Server.Requests.Count( request => request == "ext.create_session" );
+
+    /// <summary>An overlay with the crosshair over it and ext capture, as while the eyedropper picks.</summary>
+    private static RuntimeFixture Crosshair( bool callbacks = true )
+    {
+        var fixture = new RuntimeFixture( cursorShapes: true, capture: ["ext"], callbacks: callbacks );
         fixture.Server.EnterPointer( 40, 40 );
         fixture.Pump( );
         fixture.Runtime.SetCursor( "crosshair" );

@@ -24,5 +24,5 @@ tests/SharpMarker.App.Tests:SharpMarker.App.Tests.CommandLineTests	1495	13	4
 tests/SharpMarker.App.Tests:SharpMarker.App.Tests.DaemonControlTests	3352	30	0
 tests/SharpMarker.App.Tests:SharpMarker.App.Tests.SessionFileWorkTests	1571	11	0
 tests/SharpMarker.Interaction.Tests:SharpMarker.Interaction.Tests.OnboardingTests	1916	9	0
-tests/SharpMarker.TestSupport:SharpMarker.TestSupport.FakeWaylandCompositor	1457	8	41
+tests/SharpMarker.TestSupport:SharpMarker.TestSupport.FakeWaylandCompositor	1456	8	40
 tools/SharpMarker.Proofs:SharpMarker.Proofs.Showcases.Showcase	1996	13	3

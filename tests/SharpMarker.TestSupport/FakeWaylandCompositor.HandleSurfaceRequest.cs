@@ -189,21 +189,26 @@ internal sealed partial class FakeWaylandCompositor
         }
 
         state.Attached = SurfaceAttachment.Unchanged;
-        if ( !SendFrameCallbacks )
+        if ( SendFrameCallbacks )
         {
-            AnswerFeedback( state );
-
-            return;
+            AnswerFrameCallbacks( state.FrameCallbacks, state.FrameCallbacks.Count );
         }
 
-        foreach ( var callback in state.FrameCallbacks )
+        AnswerFeedback( state );
+    }
+
+    /// <summary>Answers the overlay surface's oldest held frame callback, as a compositor answers an older frame's after a newer commit.</summary>
+    public void AnswerOldestFrameCallback( ) => _posted.Enqueue( ( ) => AnswerFrameCallbacks( _surfaces[RequireOverlaySurface( )].FrameCallbacks, 1 ) );
+
+    private void AnswerFrameCallbacks( List<uint> callbacks, int count )
+    {
+        foreach ( var callback in callbacks.Take( count ) )
         {
             Send( callback, 0, U32( 0 ) );
             Destroy( callback );
         }
 
-        state.FrameCallbacks.Clear( );
-        AnswerFeedback( state );
+        callbacks.RemoveRange( 0, count );
     }
 
     /// <summary>Answers the feedback requested for the committed content, after its frame callbacks, as compositors usually do.</summary>
