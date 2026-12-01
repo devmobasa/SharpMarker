@@ -32,9 +32,9 @@ internal sealed class StorageFolderPicker : IFolderPicker
         }
 
         var options = new FolderPickerOpenOptions { Title = title, AllowMultiple = false };
-        if ( start is { Length: > 0 } )
+        if ( StartPath( start ) is { } folder )
         {
-            options.SuggestedStartLocation = await storage.TryGetFolderFromPathAsync( ConfigPaths.Expand( start, HomePaths.Home( ) ) );
+            options.SuggestedStartLocation = await storage.TryGetFolderFromPathAsync( folder );
         }
 
         var folders = await storage.OpenFolderPickerAsync( options );
@@ -63,9 +63,9 @@ internal sealed class StorageFolderPicker : IFolderPicker
             ShowOverwritePrompt = !selectingLocation
         };
 
-        if ( start is { Length: > 0 } )
+        var path = selectingLocation ? start : StartPath( start );
+        if ( path is { Length: > 0 } )
         {
-            var path = selectingLocation ? start : ConfigPaths.Expand( start, HomePaths.Home( ) );
             options.SuggestedFileName = Path.GetFileName( path ) is { Length: > 0 } name ? name : suggestedName;
             options.SuggestedStartLocation = await storage.TryGetFolderFromPathAsync( Path.GetDirectoryName( path ) ?? path );
         }
@@ -73,5 +73,26 @@ internal sealed class StorageFolderPicker : IFolderPicker
         var file = await storage.SaveFilePickerAsync( options );
 
         return file?.TryGetLocalPath( );
+    }
+
+    /// <summary>
+    /// The path a box's text names, expanded, for the dialog to open at; none when the text names no usable path, such as only spaces or a
+    /// variable that is empty, so the dialog still opens.
+    /// </summary>
+    internal static string? StartPath( string? start )
+    {
+        if ( string.IsNullOrWhiteSpace( start ) )
+        {
+            return null;
+        }
+
+        try
+        {
+            return ConfigPaths.Expand( start, HomePaths.Home( ) );
+        }
+        catch ( ArgumentException )
+        {
+            return null;
+        }
     }
 }
