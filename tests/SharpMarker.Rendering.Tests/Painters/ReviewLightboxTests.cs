@@ -58,6 +58,29 @@ public sealed class ReviewLightboxTests
             .Blue, 90, 120 );
     }
 
+    /// <summary>
+    /// Behind transparent pixels the checkerboard is opaque light and dark grey, from a light cell at the image's top left, whatever the scrim
+    /// around it.
+    /// </summary>
+    [Fact]
+    public void TheCheckerboardBehindTransparentPixelsIsOpaqueFromTheImagesCorner( )
+    {
+        var png = ScenePngBuilder.Image( 20, 20, PngColor.Rgba, ( _, _ ) => SKColors.Transparent );
+        using var text = new SkiaTextLayoutEngine( );
+        using var composer = new FrameComposer( text, _ => null );
+        using var pixels = new SKBitmap( 200, 150, SKColorType.Bgra8888, SKAlphaType.Premul );
+        var visual = new ReviewVisual( png, new( 20, 20, 120, 120 ), new( 20, 20, 120, 120 ) );
+
+        composer.Render( pixels, [
+            new( new( NodeLayer.Background, "scene", 0 ), new( 0, 0, 200, 150 ), NodeSpace.Screen,
+                new Backdrop( new( 255, 255, 255 ), null ) ),
+            new( new( NodeLayer.Overlay, "review:image", 0 ), new( 0, 0, 200, 150 ), NodeSpace.Screen, visual )
+        ], new( new( 200, 150 ) ) );
+
+        Assert.Equal( new SKColor( 200, 200, 200 ), pixels.GetPixel( 24, 36 ) );
+        Assert.Equal( new SKColor( 160, 160, 160 ), pixels.GetPixel( 32, 36 ) );
+    }
+
     [Fact]
     public void ReviewPaintsThePreparedPixelsWithAnUnexportedCheckerboardAndCropBorder( )
     {

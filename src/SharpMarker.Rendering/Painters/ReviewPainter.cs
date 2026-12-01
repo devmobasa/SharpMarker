@@ -8,6 +8,10 @@ internal sealed class ReviewPainter( ChromeContext context ) : IDisposable
 {
     private const int CheckerCell = 8;
 
+    private static readonly SKColor LightCell = new( 200, 200, 200 );
+
+    private static readonly SKColor DarkCell = new( 160, 160, 160 );
+
     private static readonly SKColor CutBandFill = new( 13, 20, 36, 122 );
 
     private static readonly SKColor CutBandEdge = new( 255, 255, 255, 235 );
@@ -19,10 +23,10 @@ internal sealed class ReviewPainter( ChromeContext context ) : IDisposable
 
     private ReadOnlyMemory<byte>? _reviewBytes;
 
-    /// <summary>The checkerboard under the capture, recorded for where it lies so that a repaint draws it in one call.</summary>
-    private SKPicture? _checkerboard;
+    /// <summary>The checkerboard under the capture, from where it lies, so that a repaint fills it in one draw.</summary>
+    private SKShader? _checkerboard;
 
-    private SKRect _checkerboardFit;
+    private SKPoint _checkerboardOrigin;
 
     internal void Retain( ReadOnlyMemory<byte>? bytes )
     {
@@ -56,10 +60,12 @@ internal sealed class ReviewPainter( ChromeContext context ) : IDisposable
         using ( var scope = new CanvasScope( canvas ) )
         {
             canvas.ClipRect( fit );
-            canvas.DrawPicture( Checkerboard( fit ) );
+            _paint.Color = SKColors.White;
+            _paint.Shader = Checkerboard( fit );
+            canvas.DrawRect( fit, _paint );
+            _paint.Shader = null;
             if ( _review is not null )
             {
-                _paint.Color = SKColors.White;
                 canvas.DrawImage( _review, fit, new SKSamplingOptions( SKFilterMode.Linear ), _paint );
             }
         }
@@ -98,33 +104,33 @@ internal sealed class ReviewPainter( ChromeContext context ) : IDisposable
     }
 
     /// <summary>
-    /// The light and dark cells behind a capture's transparent pixels, from the top left of <paramref name="fit"/>, recorded once for where the
-    /// capture lies: a repaint replays the same cells in one call instead of one call for each.
+    /// The light and dark cells behind a capture's transparent pixels, a light one at the top left of <paramref name="fit"/>: one tile of two
+    /// cells each way, repeated, so a repaint fills the capture's area in one draw however many cells it holds. Cell edges stay sharp: where
+    /// one falls between two pixels, the antialiased cells this replaces blended it.
     /// </summary>
-    private SKPicture Checkerboard( SKRect fit )
+    private SKShader Checkerboard( SKRect fit )
     {
-        if ( _checkerboard is not null && _checkerboardFit == fit )
+        if ( _checkerboard is not null && _checkerboardOrigin == fit.Location )
         {
             return _checkerboard;
         }
 
         ForgetCheckerboard( );
 
-        using var recorder = new SKPictureRecorder( );
-        using var cell = new SKPaint { IsAntialias = _paint.IsAntialias };
-        var canvas = recorder.BeginRecording( SKRect.Create( fit.Left, fit.Top, fit.Width + CheckerCell, fit.Height + CheckerCell ) );
-        for ( var y = fit.Top; y < fit.Bottom; y += CheckerCell )
+        using var tile = new SKBitmap( 2 * CheckerCell, 2 * CheckerCell );
+        using ( var canvas = new SKCanvas( tile ) )
         {
-            for ( var x = fit.Left; x < fit.Right; x += CheckerCell )
-            {
-                var light = ((( int ) ((x - fit.Left) / CheckerCell) + ( int ) ((y - fit.Top) / CheckerCell)) & 1) == 0;
-                cell.Color = light ? new( 200, 200, 200 ) : new( 160, 160, 160 );
-                canvas.DrawRect( SKRect.Create( x, y, CheckerCell, CheckerCell ), cell );
-            }
+            using var dark = new SKPaint { Color = DarkCell };
+            canvas.Clear( LightCell );
+            canvas.DrawRect( SKRect.Create( CheckerCell, 0, CheckerCell, CheckerCell ), dark );
+            canvas.DrawRect( SKRect.Create( 0, CheckerCell, CheckerCell, CheckerCell ), dark );
         }
 
-        _checkerboard = recorder.EndRecording( );
-        _checkerboardFit = fit;
+        using var image = SKImage.FromBitmap( tile );
+        _checkerboard = image.ToShader( SKShaderTileMode.Repeat, SKShaderTileMode.Repeat, new SKSamplingOptions( SKFilterMode.Nearest ),
+            SKMatrix.CreateTranslation( fit.Left, fit.Top ) );
+
+        _checkerboardOrigin = fit.Location;
 
         return _checkerboard;
     }
