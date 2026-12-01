@@ -156,7 +156,8 @@ internal sealed class XdgShellAdapter( ILogger logger, bool isGnomeDesktop, stri
         }
         else
         {
-            toplevel.SetFullscreen( _targetOutput?.Output );
+            // An output unplugged since the role was assigned has released its proxy: fullscreen then goes where the compositor puts it.
+            toplevel.SetFullscreen( _targetOutput is { IsRemoved: false } target ? target.Output : null );
         }
     }
 
