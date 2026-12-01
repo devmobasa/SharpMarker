@@ -65,6 +65,27 @@ public sealed class InstalledLauncherTests
         }
     }
 
+    /// <summary>A home launcher left as a link to a release that is gone suggests the command name instead of failing.</summary>
+    [Fact]
+    public void AHomeLauncherLinkingNowhereSuggestsTheCommandName( )
+    {
+        var folder = Directory.CreateTempSubdirectory( "sm-shortcut-dangling-" );
+        try
+        {
+            var home = folder.FullName;
+            var bin = Directory.CreateDirectory( Path.Combine( home, ".local/bin" ) ).FullName;
+            File.CreateSymbolicLink( Path.Combine( bin, "wayscriber" ), Path.Combine( home, ".local/lib/wayscriber/releases/release.gone/wayscriber" ) );
+
+            var actual = HyprlandBindText.InstalledLauncher( Path.Combine( home, "checkout", "configurator" ), home );
+
+            Assert.Equal( "wayscriber", actual );
+        }
+        finally
+        {
+            folder.Delete( true );
+        }
+    }
+
     [Fact]
     public void WithoutAnInstalledExecutableSuggestionsKeepTheCommandName( )
     {

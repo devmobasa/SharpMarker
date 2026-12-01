@@ -129,6 +129,7 @@ public static partial class HyprlandBindText
         return FindLauncherWithin( wrapped, library ) is null ? null : launcher;
     }
 
+    /// <summary>The launcher while it leads into <paramref name="directory"/>; none when it does not, or it is a link that leads nowhere.</summary>
     private static string? FindLauncherWithin( string launcher, string directory )
     {
         if ( !File.Exists( launcher ) )
@@ -136,7 +137,16 @@ public static partial class HyprlandBindText
             return null;
         }
 
-        var target = NativeFiles.ResolvePath( launcher );
+        // File.Exists answers yes for a link whose target is gone, which then cannot be resolved.
+        string target;
+        try
+        {
+            target = NativeFiles.ResolvePath( launcher );
+        }
+        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
+        {
+            return null;
+        }
 
         return target.StartsWith( directory + Path.DirectorySeparatorChar, StringComparison.Ordinal ) ? launcher : null;
     }
