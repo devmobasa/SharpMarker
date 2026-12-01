@@ -60,7 +60,6 @@ public static partial class DocumentPdf
         // The painter borrows the document's images, which outlive each page, so a picture several pages share is embedded once.
         using var images = new PdfImages( assets, stop, budget );
         using var painter = new ShapePainter( text, new ImageSource( assets, borrowed: images.Decoded ), stop: stop ) { Pdf = images, Colors = colors };
-        var kinds = KindCatalog.Create( );
         var document = SKDocument.CreatePdf( stream, new SKDocumentPdfMetadata
         {
             Title = title,
@@ -79,16 +78,7 @@ public static partial class DocumentPdf
 
         try
         {
-            // The page after which each image is shown no more, so its pixels go once the PDF holds what it needs of them.
-            var last = new Dictionary<AssetId, int>( );
-            for ( var index = 0; index < pages.Count; index++ )
-            {
-                foreach ( var asset in Shown( pages[index], kinds, colors ) )
-                {
-                    last[asset] = index;
-                }
-            }
-
+            var last = LastPages( pages, colors, stop );
             for ( var index = 0; index < pages.Count; index++ )
             {
                 var page = pages[index];
@@ -99,9 +89,7 @@ public static partial class DocumentPdf
 
                 document.EndPage( );
                 progress?.Invoke( index + 1, pages.Count );
-                images.Retire( last
-                    .Where( pair => pair.Value == index )
-                    .Select( pair => pair.Key ) );
+                RetireAfter( images, last, index );
             }
 
             document.Close( );
@@ -121,6 +109,28 @@ public static partial class DocumentPdf
 
         return stream.ToArray( );
     }
+
+    /// <summary>The page after which each image is shown no more, so its pixels go once the file holds what it needs of them.</summary>
+    internal static Dictionary<AssetId, int> LastPages( IReadOnlyList<PdfPage> pages, InkColors colors, CancellationToken stop )
+    {
+        var kinds = KindCatalog.Create( );
+        var last = new Dictionary<AssetId, int>( );
+        for ( var index = 0; index < pages.Count; index++ )
+        {
+            stop.ThrowIfCancellationRequested( );
+            foreach ( var asset in Shown( pages[index], kinds, colors ) )
+            {
+                last[asset] = index;
+            }
+        }
+
+        return last;
+    }
+
+    /// <summary>Lets go of the images that no page after the one at <paramref name="index"/> shows.</summary>
+    internal static void RetireAfter( PdfImages images, Dictionary<AssetId, int> last, int index ) => images.Retire( last
+        .Where( pair => pair.Value == index )
+        .Select( pair => pair.Key ) );
 
     /// <summary>Shared vector export path, flattening before serialization whenever source pixels must be hidden.</summary>
     internal static void PaintPage( SKCanvas canvas, PdfPage page, float rasterScale, ShapePainter painter, PdfImages images,

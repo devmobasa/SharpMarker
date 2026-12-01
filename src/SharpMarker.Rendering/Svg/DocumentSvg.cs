@@ -17,20 +17,27 @@ public static class DocumentSvg
 {
     public static IReadOnlyList<byte[]> Render( IReadOnlyList<PdfPage> pages, float rasterScale, Func<AssetId, ReadOnlyMemory<byte>?> assets,
         Func<AssetId, AssetInfo?> metadata, ReadOnlyMemory<byte>? primaryFont = null, CancellationToken stop = default, InkColors? colors = null,
+        Action<int, int>? progress = null ) => Render( pages, rasterScale, assets, metadata, primaryFont, stop, PdfImages.DefaultBudget, colors, progress );
+
+    /// <param name="budget">The most decoded and raster bytes the export holds at once.</param>
+    internal static IReadOnlyList<byte[]> Render( IReadOnlyList<PdfPage> pages, float rasterScale, Func<AssetId, ReadOnlyMemory<byte>?> assets,
+        Func<AssetId, AssetInfo?> metadata, ReadOnlyMemory<byte>? primaryFont, CancellationToken stop, long budget, InkColors? colors = null,
         Action<int, int>? progress = null )
     {
         colors ??= InkColors.AsDrawn;
         var files = new List<byte[]>( pages.Count );
         using var text = new SkiaTextLayoutEngine( primaryFont ) { OutlinesText = true };
 
-        // As in a PDF, the pages share decoded images, so a picture several pages show is decoded once.
-        using var images = new PdfImages( assets, stop );
+        // As in a PDF, the pages share decoded images, so a picture several pages show is decoded once, and goes after the last page that shows it.
+        using var images = new PdfImages( assets, stop, budget );
         using var painter = new ShapePainter( text, new ImageSource( assets, borrowed: images.Decoded ), stop: stop ) { Pdf = images, Colors = colors };
-        foreach ( var page in pages )
+        var last = DocumentPdf.LastPages( pages, colors, stop );
+        for ( var index = 0; index < pages.Count; index++ )
         {
             stop.ThrowIfCancellationRequested( );
-            files.Add( Page( page, rasterScale, painter, images, metadata, text, stop, colors ) );
+            files.Add( Page( pages[index], rasterScale, painter, images, metadata, text, stop, colors ) );
             progress?.Invoke( files.Count, pages.Count );
+            DocumentPdf.RetireAfter( images, last, index );
         }
 
         return files;
