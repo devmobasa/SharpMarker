@@ -210,10 +210,12 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
             throw;
         }
 
+        // The take is held before the phase lets it go, so no leftover scan in between can offer it, or a discard delete it, while it is saved.
         running.Kill.Dispose( );
+        TryHold( running.Take );
         Finish( claim, TakePhase.Idle.Instance );
 
-        return await SaveAsync( running.Take, capture, stop )
+        return await SaveHeldAsync( running.Take, capture, stop )
             .ConfigureAwait( false );
     }
 
@@ -299,7 +301,10 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
             }
         }
 
-        return stopped.ToImmutable( );
+        // A take that a save or a discard took hold of while the recorders were asked is no longer left behind.
+        var held = Volatile.Read( ref _held );
+
+        return [.. stopped.Where( take => !IsHeld( held, take ) )];
     }
 
     public async Task<RecordingSaved> RecoverAsync( CaptureConfig capture, CancellationToken stop )
@@ -310,7 +315,12 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
         RecordingSaved saved = new( null, new FixedWorkerNotice( WorkerNoticeId.RecordingFinishedEmpty ) );
         foreach ( var take in takes )
         {
-            saved = await SaveAsync( take, capture, stop )
+            if ( !TryHold( take ) )
+            {
+                continue;
+            }
+
+            saved = await SaveHeldAsync( take, capture, stop )
                 .ConfigureAwait( false );
         }
 
@@ -360,15 +370,17 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
     }
 
     /// <summary>
-    /// What earlier runs left: never the take starting, running or ending, which lies in the same folder. The folders are listed before the
-    /// phase is read: a start marks its take as under way before it makes the folder, so a take whose folder was listed is in the phase.
+    /// What earlier runs left: never the take starting, running or ending, which lies in the same folder, nor one being saved or deleted. The
+    /// folders are listed before the phase is read: a start marks its take as under way before it makes the folder, so a take whose folder
+    /// was listed is in the phase. The phase is read before the held takes: a stop holds its take before the phase lets it go.
     /// </summary>
     private ImmutableArray<RecordingTake> LeftBehind( )
     {
         var found = _find( root );
         var current = TakeOf( Volatile.Read( ref _phase ) );
+        var held = Volatile.Read( ref _held );
 
-        return [.. found.Where( take => !take.IsSameAs( current ) )];
+        return [.. found.Where( take => !take.IsSameAs( current ) && !IsHeld( held, take ) )];
     }
 
     /// <summary>Ends a take nobody will finish, as when the start was given up on, and deletes what it wrote. It does nothing with no take running.</summary>

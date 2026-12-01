@@ -376,7 +376,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
     }
 
     private sealed class FrameEvents( WaylandOverlayRuntime owner, HostPresenter presenter, OverlayHost host, WlCallback callback, long token,
-        OperationId? captureOperation, Action<bool>? restored, Action? shown ) : WlCallback.IEvents
+        OperationId? captureOperation, Action<bool>? restored, Action? shown, long commit ) : WlCallback.IEvents
     {
         public void OnDone( uint callbackData )
         {
@@ -389,7 +389,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
                 owner._capture.FrameCallback( operation );
             }
 
-            owner._capture.DrawnWithoutPointer( );
+            owner._capture.DrawnWithoutPointer( commit );
             presenter.Complete( host, token );
             if ( restored is not null )
             {
@@ -402,7 +402,6 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
             }
         }
     }
-
 }
 
 file static class LocalNames

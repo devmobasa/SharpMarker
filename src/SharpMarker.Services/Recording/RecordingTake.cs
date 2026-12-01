@@ -26,7 +26,16 @@ public sealed partial class RecordingTake
     /// <summary>The recorder writes this beside the video when the first frame arrives.</summary>
     internal string FirstFrame => Video + LocalNames.FirstFrameSuffix;
 
-    internal bool HasVideo => File.Exists( Video ) && new FileInfo( Video ).Length > 0;
+    /// <summary>Whether the video has anything in it, from one look at the file: a take deleted meanwhile has none, rather than failing the look.</summary>
+    internal bool HasVideo
+    {
+        get
+        {
+            var video = new FileInfo( Video );
+
+            return video.Exists && video.Length > 0;
+        }
+    }
 
     /// <summary>A new take in <paramref name="root"/>. Its folder comes separately, so that it can be known as under way before anything can find it.</summary>
     internal static RecordingTake For( string root )

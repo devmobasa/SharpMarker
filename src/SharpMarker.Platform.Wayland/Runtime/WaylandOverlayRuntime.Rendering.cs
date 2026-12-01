@@ -98,7 +98,8 @@ public sealed partial class WaylandOverlayRuntime
         protected override bool WantsCallback( bool transparent ) => owner.NeedsFrameCallback( transparent, _shown );
 
         protected override WlCallback.IEvents CallbackEvents( OverlayHost host, WlCallback callback, long token, bool transparent ) =>
-            new FrameEvents( owner, this, host, callback, token, _hiding, transparent ? null : owner._capture.PendingRestore, _shown );
+            new FrameEvents( owner, this, host, callback, token, _hiding, transparent ? null : owner._capture.PendingRestore, _shown,
+                owner._capture.NextCommit );
 
         /// <summary>The transparent commit's feedback gates the acquisition; a restore commit's only feeds the capture trace.</summary>
         protected override void Committing( )
@@ -116,7 +117,7 @@ public sealed partial class WaylandOverlayRuntime
         protected override void Submitted( OverlayHost host, BufferChain.Slot slot, FrameResult result, bool transparent )
         {
             owner.TracePhase( LocalNames.Commit );
-            owner._capture.CommittedWithoutPointer( );
+            owner._capture.ToolbarCommitted( );
             if ( _hiding is { } operation )
             {
                 owner.TraceCapture( LocalNames.HiddenCommit, operation );

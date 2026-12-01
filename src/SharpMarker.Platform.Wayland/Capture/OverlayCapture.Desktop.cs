@@ -21,6 +21,9 @@ internal sealed partial class OverlayCapture
     /// <summary>Whether a read holds the pointer hidden, from the request until the read ends.</summary>
     private bool _pointerHiddenForRead;
 
+    /// <summary>How many toolbar frames have been committed: each frame callback knows its commit's number.</summary>
+    private long _commits;
+
     private DesktopCapture Desktop => _desktop ??= new( connection, time, logger, captureBackend );
 
     /// <summary>The direct capture protocols in the order they are tried; empty when the compositor offers none or the portal is forced.</summary>
@@ -37,6 +40,9 @@ internal sealed partial class OverlayCapture
 
     /// <summary>The read waiting for its frame without the pointer has not had that frame committed yet.</summary>
     internal bool AwaitsPointerFreeCommit => _pointerFreeRead is { Committed: false };
+
+    /// <summary>The number the toolbar commit being made will have, which its frame callback carries.</summary>
+    internal long NextCommit => _commits + 1;
 
     /// <summary>
     /// Captures the toolbar's output, or the output named <paramref name="outputName"/>, in process, as the compositor shows it now, within
@@ -104,23 +110,31 @@ internal sealed partial class OverlayCapture
         }
     }
 
-    /// <summary>Marks the frame without the pointer as committed; the next frame callback starts the read.</summary>
-    internal void CommittedWithoutPointer( )
+    /// <summary>Counts a toolbar commit, and marks the first after a read's request as its frame without the pointer.</summary>
+    internal void ToolbarCommitted( )
     {
-        if ( _pointerFreeRead is { } read )
+        _commits++;
+        if ( _pointerFreeRead is { Committed: false } read )
         {
-            read.Committed = true;
+            read.Commit = _commits;
         }
     }
 
-    /// <summary>Starts the waiting read once its frame was drawn.</summary>
-    internal void DrawnWithoutPointer( )
+    /// <summary>
+    /// Starts the waiting read once the toolbar frame of commit <paramref name="commit"/> was drawn, when that is its frame without the
+    /// pointer or a later one. An older frame's callback can come after that commit, as commits not paced by frame callbacks allow, and the
+    /// compositor may not have drawn the frame without the pointer by then. A later frame also shows no pointer, so its callback will do,
+    /// as when the frame without the pointer was abandoned before it was drawn or its surface was replaced.
+    /// </summary>
+    internal void DrawnWithoutPointer( long commit )
     {
-        if ( _pointerFreeRead is { Committed: true } )
+        if ( IsDrawnWithoutPointer( commit ) )
         {
             StartPointerFreeRead( );
         }
     }
+
+    private bool IsDrawnWithoutPointer( long commit ) => _pointerFreeRead is { Committed: true } read && commit >= read.Commit;
 
     /// <summary>Ends a read still waiting for its frame, as a cancelled capture ends; false when none waits.</summary>
     internal bool TryCancelPointerFreeRead( WorkerNotice reason )
@@ -178,8 +192,11 @@ internal sealed partial class OverlayCapture
 
         internal long Deadline { get; } = deadline;
 
-        /// <summary>Whether the frame drawn without the pointer is committed, so its callback means the compositor drew it.</summary>
-        internal bool Committed { get; set; }
+        /// <summary>The number of the commit of the frame without the pointer; 0 until it is committed.</summary>
+        internal long Commit { get; set; }
+
+        /// <summary>Whether the frame without the pointer is committed, so its callback, or a later frame's, means the compositor drew it.</summary>
+        internal bool Committed => Commit != 0;
     }
 }
 

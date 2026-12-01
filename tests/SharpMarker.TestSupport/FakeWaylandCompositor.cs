@@ -124,14 +124,8 @@ internal sealed partial class FakeWaylandCompositor : IDisposable
     /// <summary>The size a layer surface is configured at, in surface coordinates.</summary>
     public (int Width, int Height) SurfaceSize { get; init; } = (1920, 1080);
 
-    /// <summary>The globals an overlay session needs: compositor, shared memory, layer shell and a seat.</summary>
-    private volatile bool _sendFrameCallbacks = true;
-
-    public bool SendFrameCallbacks
-    {
-        get => _sendFrameCallbacks;
-        set => _sendFrameCallbacks = value;
-    }
+    /// <summary>Whether a commit answers the frame callbacks asked for so far; while false they are held, as by a compositor that does not draw.</summary>
+    public bool SendFrameCallbacks { get => Volatile.Read( ref field ); set => Volatile.Write( ref field, value ); } = true;
 
     /// <summary>How the next commits answer presentation feedback; <c>wp_presentation</c> is offered only when a test adds its global.</summary>
     public FakePresentation Presentation
