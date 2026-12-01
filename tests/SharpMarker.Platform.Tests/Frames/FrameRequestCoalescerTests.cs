@@ -1,9 +1,78 @@
+using System.Runtime.CompilerServices;
+using global::Wayland;
+using Microsoft.Extensions.Logging.Abstractions;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Platform.Tests;
 
+[Collection( "Native environment" )]
 public class FrameRequestCoalescerTests
 {
+    /// <summary>
+    /// Without frame callback pacing a commit can ask for a callback while the last one is still to come. The one it replaces stays held,
+    /// though the proxy registry holds it only weakly, so its done still arrives; abandoning the surface destroys both proxies.
+    /// </summary>
+    [Fact]
+    public void ACallbackReplacedBeforeItCameIsKeptUntilTheSurfaceIsAbandoned( )
+    {
+        using var server = new FakeWaylandCompositor( new FakeGlobal( 101, "wl_compositor", 4 ) );
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, server.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+        var surface = owner.Compositor!.CreateSurface( );
+        var frames = new FrameRequestCoalescer( useFrameCallbacks: false );
+
+        var replaced = TrackReplaced( frames, surface );
+        var latest = surface.Frame( );
+        frames.Track( latest, false );
+        GC.Collect( );
+        GC.WaitForPendingFinalizers( );
+        GC.Collect( );
+
+        Assert.True( replaced.TryGetTarget( out var kept ) );
+        frames.Abandon( );
+        Assert.Throws<WaylandException>( ( ) => kept!.DestroyProxy( ) );
+        Assert.Throws<WaylandException>( ( ) => latest.DestroyProxy( ) );
+    }
+
+    /// <summary>
+    /// A capture abandoning its transparent frame lets go of that frame's callback only: a shown frame's callback it replaced still comes,
+    /// with the action it carries.
+    /// </summary>
+    [Fact]
+    public void AbandoningAHidingFrameKeepsTheShownFrameItReplaced( )
+    {
+        using var server = new FakeWaylandCompositor( new FakeGlobal( 101, "wl_compositor", 4 ) );
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, server.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+        var surface = owner.Compositor!.CreateSurface( );
+        var frames = new FrameRequestCoalescer( useFrameCallbacks: false );
+        var shown = surface.Frame( );
+        var hiding = surface.Frame( );
+
+        frames.Track( shown, false );
+        frames.Track( hiding, true );
+        frames.AbandonHiding( );
+
+        Assert.Throws<WaylandException>( ( ) => hiding.DestroyProxy( ) );
+        frames.Release( shown );
+        Assert.False( frames.HasCallback );
+    }
+
+    /// <summary>Asks for a frame callback and tracks it, leaving the caller only a weak reference to it.</summary>
+    [MethodImpl( MethodImplOptions.NoInlining )]
+    private static WeakReference<WlCallback> TrackReplaced( FrameRequestCoalescer frames, WlSurface surface )
+    {
+        var callback = surface.Frame( );
+        frames.Track( callback, false );
+
+        return new( callback );
+    }
+
     [Fact]
     public void ExceptionAfterCallbackCreationAbandonsTheSubmissionAndAllowsAnotherFrame( )
     {
