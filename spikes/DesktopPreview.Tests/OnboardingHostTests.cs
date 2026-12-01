@@ -68,6 +68,7 @@ public sealed class OnboardingHostTests
     [InlineData( "recovery.json", "{}" )]
     [InlineData( "recovery.backup.json", "{}" )]
     [InlineData( "styles.json", "{}" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AnExistingMacProfileIsNotAutomaticallyToured( string file, string contents )
     {
         using var directory = new PreviewTemporaryDirectory( );

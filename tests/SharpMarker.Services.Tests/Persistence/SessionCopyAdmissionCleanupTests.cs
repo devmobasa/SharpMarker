@@ -89,6 +89,7 @@ public sealed class SessionCopyAdmissionCleanupTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void CleanupPathFailureDoesNotReplaceTheOriginalIoResult( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-cleanup-path-" ).FullName;

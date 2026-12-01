@@ -9,6 +9,7 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class AssetDescriptorLifetimeTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void PublishedSaveSurvivesRetiringTheVerificationCache( )
     {
         var (session, bytes) = Images( 10 );
@@ -50,6 +51,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public void TwoNearCapSessionsReturnTypedLimitsAndKeepTheirAssetsOwned( bool copy )
     {
         var (one, oneBytes) = Images( 1 );

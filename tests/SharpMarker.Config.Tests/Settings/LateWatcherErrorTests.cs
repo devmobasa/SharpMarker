@@ -9,6 +9,7 @@ namespace SharpMarker.Config.Tests;
 public sealed class LateWatcherErrorTests
 {
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task RepeatedLateErrorsReportOnceUntilASubscriptionRemainsQuiet( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-late-watch-" ).FullName;

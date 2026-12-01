@@ -19,6 +19,7 @@ public sealed class ShortcutSetupTests
     [Theory]
     [InlineData( "/opt/wayscriber" )]
     [InlineData( "/opt/My App/mark'er's/wayscriber" )]
+    [Trait( "Category", "Unix" )]
     public async Task GnomeAppliesAndReadsBackWithoutDuplicatingAnExistingEntryOrLosingOtherBindings( string launcher )
     {
         var state = new Dictionary<string, string>
@@ -56,6 +57,7 @@ public sealed class ShortcutSetupTests
     [Theory]
     [InlineData( "@as []" )]
     [InlineData( "[]" )]
+    [Trait( "Category", "Unix" )]
     public async Task NewGnomeBindingIsRegisteredOnlyAfterItsFieldsAreWritten( string empty )
     {
         var calls = new List<IReadOnlyList<string>>( );
@@ -131,6 +133,7 @@ public sealed class ShortcutSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task FailureAndMalformedReadbackStopBeforeAnyWrite( )
     {
         var calls = 0;

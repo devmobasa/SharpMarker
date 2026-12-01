@@ -8,6 +8,7 @@ namespace SharpMarker.Services.Tests;
 public sealed class ProcessRunnerTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task InteractiveHelpersKeepTheLivenessPipeOpenUntilCancellation( )
     {
         using var tool = new StandInTool( "printf 'ready\\n'\nread line || printf 'eof'\n" );
@@ -43,6 +44,7 @@ public sealed class ProcessRunnerTests
     [Theory]
     [InlineData( 0 )]
     [InlineData( 7 )]
+    [Trait( "Category", "Linux" )]
     public async Task AHelperThatClosesInputBeforeReadingReturnsItsExitWithoutThrowing( int exitCode )
     {
         using var tool = new StandInTool( "exec 0<&-\nexit " + exitCode + "\n" );
@@ -55,6 +57,7 @@ public sealed class ProcessRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task NoisyErrorPipeIsDrainedWhileOutputAndNonzeroExitArePreserved( )
     {
         using var tool = new StandInTool( "head -c 1000000 /dev/zero >&2\nprintf 'ready'\nexit 7\n" );
@@ -68,6 +71,7 @@ public sealed class ProcessRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task OutputCapStopsAnInfiniteProducer( )
     {
         using var tool = new StandInTool( "exec cat /dev/zero\n" );
@@ -82,6 +86,7 @@ public sealed class ProcessRunnerTests
     [InlineData( false, 3000 )]
     [InlineData( false, 350 )]
     [InlineData( true, 350 )]
+    [Trait( "Category", "Linux" )]
     public async Task ExitedHelperDoesNotWaitForInheritedPipes( bool detached, int deadlineMilliseconds )
     {
         using var tool = new StandInTool( "sleep 60 &\necho $! > \"$0.pid\"\nprintf 'ready'\nexit 0\n" );
@@ -102,6 +107,7 @@ public sealed class ProcessRunnerTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public async Task TimeoutAndCancellationStopTheParentAndItsRunningChild( bool cancel )
     {
         using var tool = new StandInTool( "sleep 60 &\necho $$ $!\nwait\n" );
@@ -154,6 +160,7 @@ public sealed class ProcessRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AReapedProcessHasNoStatusEvenThroughAnAlreadyOpenedProcFile( )
     {
         using var child = System.Diagnostics.Process.Start( new System.Diagnostics.ProcessStartInfo( "/bin/sleep", "60" ) { UseShellExecute = false } )!;
@@ -208,6 +215,7 @@ public sealed class ProcessRunnerTests
     [InlineData( "timeout" )]
     [InlineData( "cancel" )]
     [InlineData( "cap" )]
+    [Trait( "Category", "Linux" )]
     public async Task FiftyRunsLeaveNoNewRedirectedPipes( string mode )
     {
         using var tool = new StandInTool( mode switch

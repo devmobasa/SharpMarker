@@ -9,6 +9,7 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class AssetDescriptorLifetimeTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void StoresShareDescriptorsForTheSameVerifiedAssets( )
     {
         var (session, bytes) = Images( 50 );
@@ -27,6 +28,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void CopyRetryRecoversItsIdentityAfterRestart( )
     {
         var (session, bytes) = Images( 1 );
@@ -62,6 +64,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void LastSnapshotReleaseClosesUnlinkedDescriptorsWithoutGarbageCollection( )
     {
         var (session, bytes) = Images( 50 );
@@ -87,6 +90,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void OversizedSessionsAreRefusedBeforeOpeningAnyAssetDescriptors( )
     {
         var (session, bytes) = Images( 2000 );
@@ -98,6 +102,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void FailedCopyCleanupReleasesAdmissionForADifferentSource( )
     {
         var (session, bytes) = Images( 1 );
@@ -132,6 +137,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void SwitchDisposesItsIntermediateSaveWithoutGarbageCollection( )
     {
         var (session, bytes) = Images( 5 );
@@ -149,6 +155,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void LoadDoesNotKeepAssetsOnlyReferencedByAnUnusedBackup( )
     {
         var (session, bytes) = Images( 5 );
@@ -172,6 +179,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     [Theory]
     [InlineData( "rename" )]
     [InlineData( "save" )]
+    [Trait( "Category", "Linux" )]
     public void FailedBackupReadDoesNotLeakPrimaryDescriptors( string operation )
     {
         var (session, bytes) = Images( 5 );
@@ -197,6 +205,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void FailedCreateDoesNotReserveTheNameForItsNextAttempt( )
     {
         var path = Path.Combine( _root, "Created.wayscriber" );
@@ -224,6 +233,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void CreateAdoptsARootPublishedBeforeItsDirectoryFlushFailed( )
     {
         var (session, bytes) = Images( 3 );
@@ -257,6 +267,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void CreateThatFailsBeforePublicationReleasesItsAssetsImmediately( )
     {
         var (session, bytes) = Images( 3 );
@@ -283,6 +294,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void CreateReportsAnAdmissionRecordThatCouldNotBeRemoved( )
     {
         var path = Path.Combine( _root, "Journal.wayscriber" );
@@ -336,6 +348,7 @@ public sealed partial class AssetDescriptorLifetimeTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void CacheChurnStaysBoundedAndEverySavedImageReopens( )
     {
         var (initial, initialBytes) = Images( SessionStore.MaximumRetainedAssets );

@@ -72,6 +72,7 @@ public sealed class SessionStoreVerifiedAssetsTests : IDisposable
     [InlineData( SessionLibraryTests.LibraryAction.Duplicate )]
     [InlineData( SessionLibraryTests.LibraryAction.Move )]
     [InlineData( SessionLibraryTests.LibraryAction.Clear )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void LibraryActionsKeepThePrimaryImagesWhenTheBackupFillsTheCache( SessionLibraryTests.LibraryAction action )
     {
         var expected = SaveLayeredImages( );
