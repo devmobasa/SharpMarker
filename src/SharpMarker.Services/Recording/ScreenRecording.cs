@@ -332,6 +332,9 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
         }
 
         await running.ConfigureAwait( false );
+
+        // A stop given up on while the recorder was let go is still a stop given up on: its take is kept to be offered.
+        stop.ThrowIfCancellationRequested( );
     }
 
     /// <summary>The app is closing, and the recorder must not go on without it. There is no time to save, so the take stays for the next start.</summary>
@@ -409,12 +412,15 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
             .RunAsync( muxer, copy, new( MuxDeadline, Lifetime: ChildLifetime.Owned ), cancellationToken: stop )
             .ConfigureAwait( false );
 
+        // Nobody waits any more to hear where the recording went: the take stays to be offered rather than publishing its Matroska file unsaid.
+        stop.ThrowIfCancellationRequested( );
+
         var (file, suffix) = muxed.Success ? (take.Muxed, TokenNames.Mp4) : (take.Video, LocalNames.Matroska);
         var name = new CaptureName( LocalNames.RecordingName, LocalNames.RecordingName, LocalNames.RecordingName );
         var unconfirmed = new FixedWorkerNotice( Unconfirmed( muxed.Success ) );
         var recorded = take.Inspect( );
         var started = (recorded?.Started ?? recorded?.Modified ?? DateTimeOffset.Now).ToLocalTime( );
-        var saved = (saver ?? new( )).Publish( directory, capture.PdfFilenameTemplate, name, suffix, file, started, unconfirmed );
+        var saved = (saver ?? new( )).Publish( directory, capture.PdfFilenameTemplate, name, suffix, file, started, unconfirmed, stop );
 
         return saved switch
         {

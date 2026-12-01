@@ -127,10 +127,11 @@ public sealed class CaptureFileSaver( FileOperations? files = null )
     /// fails, the file is published all the same and comes back with <paramref name="unconfirmed"/>, as a screenshot comes back with its
     /// warning.
     /// </summary>
+    /// <param name="stop">Checked before the move, which is the point of no return: once the file is in place it stays published.</param>
     public CaptureFileResult Publish( string directory, string template, CaptureName name, string suffix, string temporary, DateTimeOffset now,
-        WorkerNotice unconfirmed )
+        WorkerNotice unconfirmed, CancellationToken stop = default )
     {
-        var path = MoveToFreeName( directory, CaptureFilename.Format( template, name, now ), suffix, temporary, CancellationToken.None );
+        var path = MoveToFreeName( directory, CaptureFilename.Format( template, name, now ), suffix, temporary, stop );
         if ( path is null )
         {
             return new CaptureFileResult.NotPublished( WorkerNoticeId.ScreenshotNamesExhausted );
