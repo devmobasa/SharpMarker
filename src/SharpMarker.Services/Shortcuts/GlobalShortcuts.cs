@@ -466,7 +466,8 @@ public sealed partial class GlobalShortcuts : IDisposable
             // The loop logs its own failures; a stop never waits on them.
         }
 
-        _stop.Dispose( );
+        // A loop still running past the wait may still read the token: it goes once the loop ends.
+        _ = _work.ContinueWith( _ => _stop.Dispose( ), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default );
     }
 }
 
