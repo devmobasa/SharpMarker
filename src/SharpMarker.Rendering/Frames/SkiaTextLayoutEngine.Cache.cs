@@ -333,19 +333,22 @@ public sealed partial class SkiaTextLayoutEngine
                 .Append( text.Length )
                 .ToArray( );
 
+            // Lines only move forward, so the break opportunities before a line's start are passed once, not scanned again for every line.
+            var next = 0;
             while ( start < text.Length )
             {
                 var end = text.Length;
                 if ( key.Wrap is { } maximum && advances[^1] - advances[start] > maximum )
                 {
                     end = start;
-                    foreach ( var opportunity in opportunities )
+                    while ( next < opportunities.Count && opportunities[next].PositionWrap <= start )
                     {
-                        if ( opportunity.PositionWrap <= start )
-                        {
-                            continue;
-                        }
+                        next++;
+                    }
 
+                    for ( var index = next; index < opportunities.Count; index++ )
+                    {
+                        var opportunity = opportunities[index];
                         if ( advances[opportunity.PositionMeasure] - advances[start] > maximum )
                         {
                             break;

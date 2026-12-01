@@ -26,6 +26,16 @@ public sealed class PathAndSliderControlsTests
         Assert.Equal( expected, HomePaths.Abbreviate( path, home ) );
     }
 
+    /// <summary>Text that names no usable path opens the dialog without a start folder rather than failing; a usable one is expanded.</summary>
+    [Theory]
+    [InlineData( "   " )]
+    [InlineData( "a\0b" )]
+    public void TextThatNamesNoUsablePathOpensTheDialogWithoutAStartFolder( string text )
+    {
+        Assert.Null( StorageFolderPicker.StartPath( text ) );
+        Assert.Equal( Path.Combine( Home, "Shots" ), StorageFolderPicker.StartPath( "~/Shots" ) );
+    }
+
     [AvaloniaFact]
     public async Task BrowseWritesTheChosenFolderAndKeepsTheTextEditable( )
     {

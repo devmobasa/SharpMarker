@@ -32,6 +32,11 @@ public sealed class SessionLockWatch : IDisposable
             }
             catch ( Exception error ) when ( error is DBusExceptionBase or IOException or TimeoutException or OperationCanceledException )
             {
+                // A watch that could not start holds no bus connection open until shutdown, nor one made after a dispose that came first.
+                Volatile
+                    .Read( ref _connection )
+                    ?.Dispose( );
+
                 logger.LogInformation( "Session lock watch unavailable: {Reason}. Held drawing still ends at a locked release or its deadline.",
                     error.Message );
             }
@@ -46,7 +51,9 @@ public sealed class SessionLockWatch : IDisposable
         }
 
         var connection = new DBusConnection( address ?? DBusAddress.System ?? throw new IOException( "No system bus." ) );
-        _connection = connection;
+        // Published with a full fence, then the stop read: a dispose that read no connection has cancelled by now, and the failure path closes it.
+        Interlocked.Exchange( ref _connection, connection );
+        _stop.Token.ThrowIfCancellationRequested( );
         await connection
             .ConnectAsync( )
             .AsTask( )
@@ -115,7 +122,10 @@ public sealed class SessionLockWatch : IDisposable
         }
 
         _stop.Cancel( );
-        _connection?.Dispose( );
+        Volatile
+            .Read( ref _connection )
+            ?.Dispose( );
+
         try
         {
             _work.Wait( TimeSpan.FromSeconds( 3 ) );
@@ -125,7 +135,8 @@ public sealed class SessionLockWatch : IDisposable
             // The watch logs its own failure.
         }
 
-        _stop.Dispose( );
+        // A watch still running past the wait may still read the token: it goes once the watch ends.
+        _ = _work.ContinueWith( _ => _stop.Dispose( ), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default );
     }
 }
 

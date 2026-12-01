@@ -23,6 +23,12 @@ internal sealed class FrameRequestCoalescer( bool useFrameCallbacks )
     /// <summary>Whether <see cref="_callback"/> belongs to a capture's transparent frame.</summary>
     private bool _callbackHides;
 
+    /// <summary>
+    /// Callbacks still to come that a later commit's callback replaced, as commits not paced by frame callbacks can. The proxy registry
+    /// holds proxies weakly, so these are what keeps each one, and its done, alive until it comes or the surface is abandoned.
+    /// </summary>
+    private readonly List<(WlCallback Callback, bool Hides)> _replaced = [];
+
     /// <summary>A frame callback is still to come: the pacing waits for one, or a commit asked for one outside the pacing.</summary>
     internal bool IsAwaitingFrameCallback => _awaitingFrameCallback || _callback is not null;
 
@@ -79,14 +85,21 @@ internal sealed class FrameRequestCoalescer( bool useFrameCallbacks )
     /// <summary>The commit asked for <paramref name="callback"/>; <paramref name="hides"/> when its frame is a capture's transparent one.</summary>
     internal void Track( WlCallback callback, bool hides )
     {
+        if ( _callback is not null )
+        {
+            _replaced.Add( (_callback, _callbackHides) );
+        }
+
         _callback = callback;
         _callbackHides = hides;
     }
 
-    /// <summary>A frame callback came: its proxy goes, and the outstanding one is forgotten when it is this one.</summary>
+    /// <summary>A frame callback came: its proxy goes, and the outstanding or replaced one it was is forgotten.</summary>
     internal void Release( WlCallback callback )
     {
         callback.DestroyProxy( );
+        ForgetReplaced( callback );
+
         if ( _callback == callback )
         {
             _callback = null;
@@ -104,23 +117,50 @@ internal sealed class FrameRequestCoalescer( bool useFrameCallbacks )
     {
         if ( _callbackHides )
         {
-            Abandon( );
+            Forget( keepShown: true );
         }
     }
 
     /// <summary>
     /// Forgets a frame callback that may never arrive, because the surface was unmapped, and any render waiting for
-    /// it. The outstanding callback's proxy goes, and a callback for the forgotten frame is ignored as stale.
+    /// it. The outstanding callback's proxy goes with those it replaced, and a callback for the forgotten frame is ignored as stale.
     /// </summary>
-    public void Abandon( )
+    public void Abandon( ) => Forget( keepShown: false );
+
+    /// <param name="keepShown">Keep the replaced callbacks of frames that show, whose done still carries their actions, as a capture
+    /// abandoning its transparent frame does; the surface going leaves none.</param>
+    private void Forget( bool keepShown )
     {
         _callback?.DestroyProxy( );
+        foreach ( var replaced in _replaced )
+        {
+            if ( Goes( replaced, keepShown ) )
+            {
+                replaced.Callback.DestroyProxy( );
+            }
+        }
+
+        _replaced.RemoveAll( replaced => Goes( replaced, keepShown ) );
         _callback = null;
         _callbackHides = false;
         _awaitingFrameCallback = false;
         _pendingRender = false;
         _activeCallbackToken = 0;
     }
+
+    /// <summary>Forgets a replaced callback that came, by index, so the done of every frame allocates nothing.</summary>
+    private void ForgetReplaced( WlCallback callback )
+    {
+        for ( var index = _replaced.Count - 1; index >= 0; index-- )
+        {
+            if ( _replaced[index].Callback == callback )
+            {
+                _replaced.RemoveAt( index );
+            }
+        }
+    }
+
+    private static bool Goes( (WlCallback Callback, bool Hides) replaced, bool keepShown ) => !keepShown || replaced.Hides;
 
     public FrameCallbackCompletion CompleteFrameCallback( long callbackToken )
     {

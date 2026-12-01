@@ -243,9 +243,9 @@ internal sealed class PresentationPainter( ChromeContext context ) : IDisposable
         _paint.Style = SKPaintStyle.Stroke;
         _paint.StrokeCap = SKStrokeCap.Round;
         _paint.StrokeJoin = SKStrokeJoin.Round;
-        BuildLaserPaths( visual );
         try
         {
+            BuildLaserPaths( visual );
             InkLayer( canvas, visual, visual.InkWidth * LaserInkValues.GlowScale, 0.3f );
             InkLayer( canvas, visual, visual.InkWidth, 1 );
         }

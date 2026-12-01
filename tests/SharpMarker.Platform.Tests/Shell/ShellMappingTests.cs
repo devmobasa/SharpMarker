@@ -88,6 +88,40 @@ public sealed class ShellMappingTests
         Assert.True( surface.Closed );
     }
 
+    /// <summary>
+    /// A fullscreen toplevel asked for on one output, shown on another, and remapped after a dialog once the first output is unplugged asks
+    /// for fullscreen on no particular output, rather than naming the output whose proxy is released with its removal. The output is marked
+    /// removed with its proxy still valid, as the removal does just before it releases it, so the old request would name it.
+    /// </summary>
+    [Fact]
+    public void RemappingAfterTheRequestedOutputIsUnpluggedAsksForNoParticularOutput( )
+    {
+        using var server = new FakeWaylandCompositor( new FakeGlobal( 101, "wl_compositor", 4 ), new( 102, "wl_shm", 1 ), new( 103, "xdg_wm_base", 7 ),
+            new( 105, "wl_output", 4, new( "A", 640, 480, 0, 0, 640, 480 ) ), new( 106, "wl_output", 4, new( "B", 640, 480, 640, 0, 640, 480 ) ) );
+
+        using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
+        WaylandConnection.TryCreate( NullLogger.Instance, server.SocketPath, out var connection, out _ );
+        using var owner = connection!;
+        owner.Initialize( );
+        var outputs = owner.Outputs.ToArray( );
+        using var surface = new OverlaySurface( owner, outputs[0], new XdgShellAdapter( NullLogger.Instance, false, null ), NullLogger.Instance );
+        owner.Display.Roundtrip( );
+        using var buffer = new ShmBuffer( owner.Shm!, 640, 480, false, NullLogger.Instance );
+        surface.OnConfigured( 42, 640, 480 );
+        surface.Attach( buffer.Buffer, [new( 0, 0, 640, 480 )] );
+        surface.OnEnter( outputs[1].Output );
+        owner.Display.Roundtrip( );
+
+        outputs[0].NotifyRemoval( );
+        surface.UnmapForDialog( );
+        surface.RemapAfterDialog( );
+        owner.Display.Roundtrip( );
+
+        Assert.False( surface.Closed );
+        Assert.Equal( "fullscreen output null", server.Requests.Last( request => request.StartsWith( "fullscreen output ", StringComparison.Ordinal ) ) );
+        Assert.Null( server.Failure );
+    }
+
     [Fact]
     public void EnterNewOutputBeforeLeavingOldOutputKeepsGnomeInputAndLastLeaveSuspends( )
     {

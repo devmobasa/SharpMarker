@@ -14,6 +14,28 @@ public sealed class RasterBandsTests
         Assert.Equal( 1, RasterBands.BandCount( target, [new( 3, 4, 23, 44 )] ) );
     }
 
+    /// <summary>A half-pixel shift at 1:1 repeats a row's edge pixel at its end rather than reading past the row into the next one.</summary>
+    [Fact]
+    public void AHalfPixelShiftAtOneToOneStaysInsideEachRow( )
+    {
+        using var source = new SKBitmap( 4, 2, SKColorType.Bgra8888, SKAlphaType.Premul );
+        for ( var y = 0; y < source.Height; y++ )
+        {
+            for ( var x = 0; x < source.Width; x++ )
+            {
+                source.SetPixel( x, y, new( ( byte ) (10 + x), ( byte ) (100 * y), 0 ) );
+            }
+        }
+
+        source.SetImmutable( );
+        using var image = SKImage.FromBitmap( source );
+        using var target = new SKBitmap( source.Info );
+
+        RasterBands.Draw( image, target, -0.5f, 0, 1, SKFilterMode.Nearest );
+
+        Assert.Equal( source.GetPixel( 3, 0 ), target.GetPixel( 3, 0 ) );
+    }
+
     [Theory]
     [InlineData( 1, -17, 9, false )]
     [InlineData( 2, -19, 11, false )]

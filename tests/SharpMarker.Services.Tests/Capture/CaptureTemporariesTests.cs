@@ -48,7 +48,7 @@ public sealed class CaptureTemporariesTests : IDisposable
         var saver = new CaptureFileSaver( );
         var work = WriteFile( "finished-work" );
         var warning = new FixedWorkerNotice( WorkerNoticeId.ReplaySavedUnconfirmed );
-        var first = saver.Publish( _root, template, new( "Board" ), suffix, work, Now, warning );
+        var first = saver.Publish( _root, template, new( "Board" ), suffix, work, Now, warning, TestContext.Current.CancellationToken );
         var file = Assert.IsType<CaptureFileResult.Published>( first );
 
         var published = file.Path;

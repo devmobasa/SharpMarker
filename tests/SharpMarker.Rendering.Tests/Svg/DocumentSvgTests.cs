@@ -200,6 +200,30 @@ public sealed class DocumentSvgTests
         Assert.Equal( [(1, 2), (2, 2)], steps );
     }
 
+    /// <summary>
+    /// Each picture goes after the last page that shows it, so pages that each show their own picture export under a budget that holds one
+    /// picture's decoding at a time.
+    /// </summary>
+    [Fact]
+    public void EachPictureGoesAfterTheLastPageThatShowsIt( )
+    {
+        var red = ScenePngBuilder.Image( 64, 64, PngColor.Rgba, ( _, _ ) => SKColors.Red );
+        var blue = ScenePngBuilder.Image( 64, 64, PngColor.Rgba, ( _, _ ) => SKColors.Blue );
+        var (redAsset, redShape) = Picture( red, 64, 64, new( 10, 10 ), new( 64, 64 ) );
+        var (blueAsset, blueShape) = Picture( blue, 64, 64, new( 10, 10 ), new( 64, 64 ) );
+        var pngs = new Dictionary<AssetId, ReadOnlyMemory<byte>> { [redAsset.Id] = red, [blueAsset.Id] = blue };
+        var infos = new Dictionary<AssetId, AssetInfo> { [redAsset.Id] = redAsset, [blueAsset.Id] = blueAsset };
+        PdfPage[] pages = [Page( Scene.Create( "Red" ) with { Shapes = [redShape] } ), Page( Scene.Create( "Blue" ) with { Shapes = [blueShape] } )];
+
+        // One picture decoding holds three copies of its pixels and keeps one; a second decoding beside a kept picture needs four.
+        const long OnePictureAtATime = 64 * 64 * 4 * 7 / 2;
+        var files = DocumentSvg.Render( pages, 1, id => pngs.TryGetValue( id, out var png ) ? png : null, infos.GetValueOrDefault, ComposerTests.Font( ),
+            TestContext.Current.CancellationToken, OnePictureAtATime );
+
+        Assert.Equal( 2, files.Count );
+        Assert.All( files, file => Assert.Single( Embedded( Parse( file ) ) ) );
+    }
+
     [Fact]
     public void ACancelledExportStops( )
     {

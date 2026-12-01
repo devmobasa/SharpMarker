@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+
 namespace SharpMarker.App;
 
 /// <summary>Owner-thread refresh admission and generations; workers read captured values and post their stamped completion.</summary>
@@ -46,6 +48,34 @@ internal sealed class ConditionRefresh( Task startup )
 
     private long Advance( ) => ++_revision;
 
+    /// <summary>
+    /// Runs a job once the work before it has ended. Work that failed, such as the startup scan, does not stop it; the failure is passed on
+    /// after the job, together with the job's own when it fails too, so whoever waits for the work, as shutdown does, sees every one.
+    /// </summary>
+    private static async Task RunAfterAsync( Task preceding, ConditionRefreshJob active )
+    {
+        await Task.WhenAny( preceding )
+            .ConfigureAwait( false );
+
+        try
+        {
+            await active.Run( )
+                .ConfigureAwait( false );
+        }
+        catch ( Exception error ) when ( preceding.Exception is { } earlier )
+        {
+            throw new AggregateException( [.. earlier.InnerExceptions, error] );
+        }
+
+        // All of them: work joined from several tasks can hold more than one failure, and awaiting it would pass on only the first.
+        if ( preceding.Exception is { } failed )
+        {
+            ExceptionDispatchInfo.Throw( failed.InnerExceptions.Count == 1 ? failed.InnerExceptions[0] : failed );
+        }
+
+        await preceding.ConfigureAwait( false );
+    }
+
     private void Change( ConditionRefreshEvent change )
     {
         var previous = _stage.Active;
@@ -53,12 +83,7 @@ internal sealed class ConditionRefresh( Task startup )
         if ( _stage.Active is { } active && active != previous )
         {
             var preceding = Work;
-            Work = Task.Run( async ( ) =>
-            {
-                await preceding.ConfigureAwait( false );
-                await active.Run( )
-                    .ConfigureAwait( false );
-            } );
+            Work = Task.Run( ( ) => RunAfterAsync( preceding, active ) );
         }
     }
 }

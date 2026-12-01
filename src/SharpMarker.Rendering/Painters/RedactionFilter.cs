@@ -341,7 +341,7 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
             var area = tile.Area.Translate( shift );
             if ( tile.Asset != shown.Asset && area.Intersect( sample ) is not null )
             {
-                painter.PaintBackgroundImage( canvas, tile.Asset, RenderPrimitives.Rect( area ) );
+                painter.PaintNeighbourTile( canvas, tile.Asset, RenderPrimitives.Rect( area ) );
             }
         }
     }
