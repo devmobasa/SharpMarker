@@ -133,6 +133,68 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  macos:
+    name: macOS build and tests (advisory)
+    # Advisory until five clean, reconciled runs on main or 14 days, whichever comes first (cross-platform plan, L2).
+    runs-on: macos-26
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore SharpMarker.slnx
+      - name: Release build
+        run: dotnet build SharpMarker.slnx -c Release --no-restore
+      - name: Tests
+        run: >-
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
+          --filter 'Category!=Linux&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=MacKnownFailure'
+          --logger trx --results-directory '${{ runner.temp }}/test-results/macos'
+          --blame-hang-timeout 5m --blame-hang-dump-type none
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-test-results
+          path: ${{ runner.temp }}/test-results/macos
+
+  windows-lane:
+    name: Windows build and tests (advisory)
+    # The whole solution under the Windows trait filter. Advisory, beside the name-filtered Windows job, until five clean,
+    # reconciled runs on main (cross-platform plan, L3).
+    runs-on: windows-2025
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: Windows checkout
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: Windows checkout/global.json
+      - name: Restore
+        working-directory: Windows checkout
+        run: dotnet restore SharpMarker.slnx
+      - name: Release build
+        working-directory: Windows checkout
+        run: dotnet build SharpMarker.slnx -c Release --no-restore
+      - name: Tests
+        working-directory: Windows checkout
+        run: >-
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
+          --filter 'Category!=Linux&Category!=Unix&Category!=Mac&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=WindowsKnownFailure'
+          --logger trx --results-directory '${{ runner.temp }}/test-results/windows-lane'
+          --blame-hang-timeout 5m --blame-hang-dump-type none
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-lane-test-results
+          path: ${{ runner.temp }}/test-results/windows-lane
+
   native:
     name: Native AOT publish and CLI
     runs-on: ubuntu-24.04
