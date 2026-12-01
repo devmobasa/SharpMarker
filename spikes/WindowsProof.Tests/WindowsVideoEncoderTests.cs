@@ -110,13 +110,20 @@ public sealed class WindowsVideoEncoderTests
 
         try
         {
-            var file = await StorageFile.GetFileFromPathAsync( path ).AsTask( stop );
-            using ( var scratch = await file.OpenAsync( FileAccessMode.ReadWrite ).AsTask( stop ) )
-            {
-                await encode( scratch, stop );
-            }
+            var file = await StepAsync( "file lookup", ( ) => StorageFile
+                .GetFileFromPathAsync( path )
+                .AsTask( stop ) );
 
-            var clip = await MediaClip.CreateFromFileAsync( file ).AsTask( stop );
+            var scratch = await StepAsync( "file open", ( ) => file
+                .OpenAsync( FileAccessMode.ReadWrite )
+                .AsTask( stop ) );
+
+            await EncodeIntoAsync( scratch, encode, stop );
+
+            var clip = await StepAsync( "clip open", ( ) => MediaClip
+                .CreateFromFileAsync( file )
+                .AsTask( stop ) );
+
             var video = clip.GetVideoEncodingProperties( );
             Assert.Equal( MediaEncodingSubtypes.H264, video.Subtype );
             Assert.Equal( (( uint ) Width, ( uint ) Height), (video.Width, video.Height) );
@@ -125,16 +132,178 @@ public sealed class WindowsVideoEncoderTests
             var composition = new MediaComposition( );
             composition.Clips.Add( clip );
 
-            var early = await DecodeFrameAsync( composition, TimeSpan.FromMilliseconds( 75 ), stop );
-            var late = await DecodeFrameAsync( composition, TimeSpan.FromMilliseconds( 475 ), stop );
+            var early = await StepAsync( "early frame decode", ( ) => DecodeFrameAsync( composition, TimeSpan.FromMilliseconds( 75 ), stop ) );
+            var late = await StepAsync( "late frame decode", ( ) => DecodeFrameAsync( composition, TimeSpan.FromMilliseconds( 475 ), stop ) );
             AssertChannels( early, 12, red: true, green: false );
             AssertChannels( early, Height - 12, red: false, green: false );
             AssertChannels( late, 12, red: false, green: true );
         }
         finally
         {
+            DeleteScratch( path );
+        }
+    }
+
+    /// <summary>
+    /// Encodes into the scratch stream and closes it, each within the step limit. When encoding fails, the stream is closed quietly, so
+    /// the encoding failure is the one reported.
+    /// </summary>
+    private static async Task EncodeIntoAsync( IRandomAccessStream scratch, Func<IRandomAccessStream, CancellationToken, Task> encode,
+        CancellationToken stop )
+    {
+        try
+        {
+            await StepAsync( "encoding", ( ) => encode( scratch, stop ) );
+        }
+        catch ( Exception )
+        {
+            await CloseQuietlyAsync( scratch );
+
+            throw;
+        }
+
+        await StepAsync( "scratch close", ( ) => Task.Run( scratch.Dispose ) );
+    }
+
+    /// <summary>
+    /// Runs one step of the clip's round trip, starting it on the thread pool so that a call that stalls before it returns its task is
+    /// bounded too, and names the step when it does not end. The deadline's cancellation asks the Windows operation to stop, which a
+    /// stuck Media Foundation operation can ignore: once, on a shared runner, the encoding test then hung until the blame collector killed
+    /// the test host after five minutes, and the log could not say which step had stuck.
+    /// </summary>
+    private static Task<T> StepAsync<T>( string step, Func<Task<T>> start ) => StepAsync( step, start, StepLimit );
+
+    private static async Task<T> StepAsync<T>( string step, Func<Task<T>> start, TimeSpan limit )
+    {
+        var work = Task.Run( start );
+        await StepAsync( step, work, limit );
+
+        return await work;
+    }
+
+    private static Task StepAsync( string step, Func<Task> start ) => StepAsync( step, start, StepLimit );
+
+    private static Task StepAsync( string step, Func<Task> start, TimeSpan limit ) => StepAsync( step, Task.Run( start ), limit );
+
+    /// <summary>
+    /// Waits for <paramref name="work"/> at most <paramref name="limit"/>. Only the limit running out is reported as the step not ending;
+    /// a failure of the step itself, its own timeout included, goes on as it is.
+    /// </summary>
+    private static async Task StepAsync( string step, Task work, TimeSpan limit )
+    {
+        using var timer = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
+        var ended = await Task.WhenAny( work, Task.Delay( limit, timer.Token ) );
+        await timer.CancelAsync( );
+
+        if ( ended != work )
+        {
+            TestContext.Current.CancellationToken.ThrowIfCancellationRequested( );
+
+            throw new TimeoutException( $"The clip's {step} did not end within {limit.TotalSeconds} seconds." );
+        }
+
+        await work;
+    }
+
+    /// <summary>
+    /// Closes the scratch stream within the step limit and ignores how that goes, observing a failed close so it is not reported later:
+    /// a stuck encoder may still hold the stream, and the encoding failure is the one that matters.
+    /// </summary>
+    private static async Task CloseQuietlyAsync( IRandomAccessStream scratch )
+    {
+        using var timer = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
+        var closing = Task.Run( scratch.Dispose );
+        _ = closing.ContinueWith( static closed => _ = closed.Exception, CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default );
+
+        await Task.WhenAny( closing, Task.Delay( StepLimit, timer.Token ) );
+        await timer.CancelAsync( );
+    }
+
+    /// <summary>Deletes the scratch file; a stuck step may still hold it, and the failure that got here matters more than the file.</summary>
+    private static void DeleteScratch( string path )
+    {
+        try
+        {
             File.Delete( path );
         }
+        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
+        {
+            // The temporary folder keeps it.
+        }
+    }
+
+    /// <summary>
+    /// A step that never ends stays pending, then fails once its limit runs out and names itself, rather than holding the test host until
+    /// it is killed. The watchdog keeps this test from hanging if the helper ever waits for the step itself.
+    /// </summary>
+    [Fact]
+    public async Task AStepThatNeverEndsFailsNamingItOnceItsLimitRunsOut( )
+    {
+        var never = new TaskCompletionSource( );
+
+        var failing = StepAsync( "encoding", never.Task, TestStepLimit );
+        var pendingAtStart = !failing.IsCompleted;
+        var ended = await Task.WhenAny( failing, Task.Delay( TestWatchdog, TestContext.Current.CancellationToken ) );
+
+        Assert.True( pendingAtStart );
+        Assert.Same( failing, ended );
+        var thrown = await Assert.ThrowsAsync<TimeoutException>( ( ) => failing );
+        Assert.Contains( "encoding", thrown.Message, StringComparison.Ordinal );
+    }
+
+    /// <summary>
+    /// A step whose start blocks before it even returns its task is bounded too, because each kind of step starts on the thread pool: a
+    /// stalled Windows call that never returns its operation cannot hold the test past the limit. The watchdog is armed and the steps are
+    /// called from the thread pool first, so a helper that started steps inline would fail this test instead of hanging it.
+    /// </summary>
+    [Fact]
+    public async Task StepsWhoseStartBlocksFailNamingThemselvesOnceTheirLimitRunsOut( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var release = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var watchdog = Task.Delay( TestWatchdog, stop );
+
+        try
+        {
+            var operation = Task.Run( ( ) => StepAsync( "file open", ( ) => BlockThenReturn( release, 1 ), TestStepLimit ), stop );
+            var action = Task.Run( ( ) => StepAsync( "encoding", ( ) => BlockThenReturn( release, 1 ) as Task, TestStepLimit ), stop );
+            var both = Task.WhenAll( Settled( operation ), Settled( action ) );
+            var ended = await Task.WhenAny( both, watchdog );
+
+            Assert.Same( both, ended );
+            var operationFailure = await Assert.ThrowsAsync<TimeoutException>( ( ) => operation );
+            var actionFailure = await Assert.ThrowsAsync<TimeoutException>( ( ) => action );
+            Assert.Contains( "file open", operationFailure.Message, StringComparison.Ordinal );
+            Assert.Contains( "encoding", actionFailure.Message, StringComparison.Ordinal );
+        }
+        finally
+        {
+            release.TrySetResult( );
+        }
+    }
+
+    /// <summary>Blocks the calling thread until <paramref name="release"/> completes, as a stalled Windows call would, then returns.</summary>
+    private static Task<int> BlockThenReturn( TaskCompletionSource release, int value )
+    {
+        release.Task.Wait( TestContext.Current.CancellationToken );
+
+        return Task.FromResult( value );
+    }
+
+    /// <summary>Completes when <paramref name="work"/> ends, however it ends.</summary>
+    private static Task Settled( Task work ) => work.ContinueWith( static _ => { }, CancellationToken.None,
+        TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default );
+
+    /// <summary>A step that fails with its own timeout is reported as that failure, not as the step limit running out.</summary>
+    [Fact]
+    public async Task AStepsOwnTimeoutIsNotReportedAsTheStepLimit( )
+    {
+        var own = new TimeoutException( "the operation's own timeout" );
+
+        var thrown = await Assert.ThrowsAsync<TimeoutException>( ( ) => StepAsync( "encoding", Task.FromException( own ), TestStepLimit ) );
+
+        Assert.Same( own, thrown );
     }
 
     [Fact]
@@ -276,4 +445,16 @@ public sealed class WindowsVideoEncoderTests
     private static readonly WindowsVideoFormat Format = new( Width, Height, 20, 400_000 );
 
     private static readonly TimeSpan Origin = TimeSpan.FromSeconds( 10 );
+
+    /// <summary>
+    /// How long one step may take before the test fails naming it: past the clip's 20-second deadline, so a step that honours its
+    /// cancellation ends first.
+    /// </summary>
+    private static readonly TimeSpan StepLimit = TimeSpan.FromSeconds( 30 );
+
+    /// <summary>The step limit the helper's own tests use.</summary>
+    private static readonly TimeSpan TestStepLimit = TimeSpan.FromMilliseconds( 200 );
+
+    /// <summary>How long the helper's tests wait for it before they call it stuck.</summary>
+    private static readonly TimeSpan TestWatchdog = TimeSpan.FromSeconds( 10 );
 }
