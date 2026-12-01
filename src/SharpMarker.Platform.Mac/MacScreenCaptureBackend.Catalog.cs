@@ -13,7 +13,7 @@ public sealed partial class MacScreenCaptureBackend : IMacCaptureCatalog
         {
             var workspace = Get( Class( "NSWorkspace" ), Sel( "sharedWorkspace" ) );
             var application = Get( workspace, Sel( "frontmostApplication" ) );
-            var process = checked(( int ) GetInteger( application, Sel( "processIdentifier" ) ));
+            var process = unchecked(( int ) GetUInt( application, Sel( "processIdentifier" ) ));
             snapshot = new( ReadDisplays( ), Preflight( ) ? ReadWindows( ) : [], process );
         } );
         if ( snapshot is null )

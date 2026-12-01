@@ -88,8 +88,12 @@ internal static partial class MacWindow
         var key = GetString( GetClass( "NSString" ), Selector( "stringWithUTF8String:" ), "NSScreenNumber" );
         var number = GetObject( description, Selector( "objectForKey:" ), key );
 
-        return GetInteger( number, Selector( "unsignedIntValue" ) );
+        return ( nint ) GetUnsigned( number, Selector( "unsignedIntValue" ) );
     }
+
+    /// <summary>A method that returns a 32-bit unsigned value: only the low half of the return register is defined.</summary>
+    [LibraryImport( ObjectiveC, EntryPoint = "objc_msgSend" )]
+    private static partial uint GetUnsigned( nint receiver, nint selector );
 
     [LibraryImport( ObjectiveC, EntryPoint = "objc_msgSend" )]
     private static partial nint GetObject( nint receiver, nint selector, nint argument );
