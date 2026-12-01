@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
@@ -65,7 +66,8 @@ internal static class SettingsClipboard
                 await clipboard.SetTextAsync( text );
             }
         }
-        catch ( Exception error ) when ( error is InvalidOperationException or IOException or NotSupportedException )
+        // Windows reports a clipboard another program holds as a COM error once its own retries give up.
+        catch ( Exception error ) when ( error is InvalidOperationException or IOException or NotSupportedException or ExternalException or TimeoutException )
         {
             if ( owner is not null )
             {
