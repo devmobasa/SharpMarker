@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 
 namespace SharpMarker.Platform.Mac;
@@ -54,7 +53,7 @@ public sealed partial class MacScreenCaptureBackend
             DrawImage( target, image, ( nint ) data );
         }
 
-        return new( target.DisplayId, target.PixelWidth, target.PixelHeight, bytes.ToImmutableArray( ) );
+        return new( target.DisplayId, target.PixelWidth, target.PixelHeight, ImmutableCollectionsMarshal.AsImmutableArray( bytes ) );
     }
 
     private static void DrawImage( MacCaptureTarget target, nint image, nint data )

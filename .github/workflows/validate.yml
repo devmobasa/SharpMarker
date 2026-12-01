@@ -110,7 +110,7 @@ jobs:
       - name: Services run log
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test tests/SharpMarker.Services.Tests -c Release --filter 'FullyQualifiedName~WindowsRunLogTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/services'
+        run: dotnet test tests/SharpMarker.Services.Tests -c Release --filter 'FullyQualifiedName~WindowsRunLogTests|FullyQualifiedName~ACompressedRecoveryCopyIsStillDiscoveredFromItsHeader' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/services'
       - name: Configurator headless tests
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout

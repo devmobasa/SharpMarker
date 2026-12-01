@@ -62,7 +62,9 @@ public static class SessionFileCodec
             return ReadRaw( handle, limit );
         }
 
+        // On Windows a synchronous handle's offset moves with every read, the one at an offset above too, and a stream starts where it stands.
         using var file = new FileStream( handle, FileAccess.Read );
+        file.Position = 0;
         using var gzip = new GZipStream( file, CompressionMode.Decompress );
 
         return ReadBounded( gzip, limit, path, refuseOverflow: false );
