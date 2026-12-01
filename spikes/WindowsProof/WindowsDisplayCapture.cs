@@ -67,7 +67,7 @@ internal sealed class WindowsDisplayCapture : IPreviewDisplayCapture, IWindowsDi
             deadline.CancelAfter( budget );
         }
 
-        return Task.Run( ( ) =>
+        var capture = Task.Run( ( ) =>
         {
             try
             {
@@ -79,6 +79,13 @@ internal sealed class WindowsDisplayCapture : IPreviewDisplayCapture, IWindowsDi
                 Volatile.Write( ref _busy, 0 );
             }
         } );
+
+        // A capture whose waiter gives up, at a budget or a cancel, still ends on its own by its cancellation; that fault is observed
+        // here, or the unobserved-task handler would end the preview over it. A waiter that stays still sees it.
+        _ = capture.ContinueWith( static ended => _ = ended.Exception, CancellationToken.None,
+            TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default );
+
+        return capture;
     }
 
     private static WindowsDisplayFramesResult Capture( PreviewDisplayCaptureTarget target, TimeSpan interval,
