@@ -89,6 +89,7 @@ public sealed class ShortcutSetupTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task PortalReadUsesTheOwnersObservedBindingAndDoesNotExecuteOrClearAnything( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-shortcut-read-" );

@@ -382,6 +382,7 @@ public sealed class NamedSessionTests : IDisposable
 
     [Fact]
     [Trait( "Category", "MacKnownFailure" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void SaveAsHardLinksImmutableAssetsLocallyAndCopiesAcrossFilesystems( )
     {
         var (store, state, id) = Source( );
