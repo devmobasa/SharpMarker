@@ -53,11 +53,14 @@ public sealed class PanelDialogModeTests
         using var directory = new PreviewTemporaryDirectory( );
         using var panel = new PreviewPanel( false, ( ) => { }, settingsPath: directory.File( "settings.json" ), displays: new FakeDisplays( ) );
         IPreviewDisplays portable = new PreviewDisplays( ( ) => panel );
-        var topmost = panel.Topmost;
+        panel.Topmost = true;
 
         portable.SetPanelDialogMode( panel, true );
+        var during = panel.Topmost;
+        portable.SetPanelDialogMode( panel, false );
 
-        Assert.Equal( topmost, panel.Topmost );
+        Assert.True( during );
+        Assert.True( panel.Topmost );
         Assert.False( portable.IsValid( panel, DisplayTestHost.BuiltIn, windowed: false ) );
     }
 
