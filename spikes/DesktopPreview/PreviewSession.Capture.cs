@@ -9,7 +9,7 @@ internal sealed partial class PreviewSession
 {
     internal PreviewScreenCapture? ScreenCapture { get; }
 
-    internal Func<MacCaptureTarget?>? CaptureTargetRequested { get; set; }
+    internal Func<PreviewCaptureTarget?>? CaptureTargetRequested { get; set; }
 
     private PreviewSessionDisplayCapture Display { get; }
 
@@ -61,7 +61,7 @@ internal sealed partial class PreviewSession
             if ( !granted )
             {
                 CapturePermissionDenied = true;
-                TellHostNotice( new MacCaptureNotice( MacCaptureFailure.PermissionDenied ).Format( controller.UiText ) );
+                TellHostNotice( new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ).Format( controller.UiText ) );
 
                 return;
             }
@@ -89,7 +89,7 @@ internal sealed partial class PreviewSession
         {
             if ( !_disposed && ReferenceEquals( controller, Controller ) )
             {
-                var permission = new MacCaptureNotice( MacCaptureFailure.PermissionDenied ).Format( controller.UiText );
+                var permission = new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ).Format( controller.UiText );
                 TellHostNotice( permission + " Open these settings manually: " + error.Message );
             }
         }
@@ -140,11 +140,11 @@ internal sealed partial class PreviewSession
             }
             else if ( capture is null )
             {
-                result = request.Fail( new MacCaptureNotice( MacCaptureFailure.Unavailable ) );
+                result = request.Fail( PreviewCaptureNotice.Unavailable );
             }
             else if ( target is null )
             {
-                result = request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+                result = request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
             }
             else
             {
@@ -154,7 +154,7 @@ internal sealed partial class PreviewSession
 
             if ( IsOperationCurrent( controller, request.Operation, stop ) )
             {
-                CapturePermissionDenied = result.Failure?.Feedback is MacCaptureNotice { Reason: MacCaptureFailure.PermissionDenied };
+                CapturePermissionDenied = result.Failure?.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
                 TellHostNotice( CaptureDescription( result, controller.UiText ) );
             }
 
@@ -162,11 +162,11 @@ internal sealed partial class PreviewSession
         }, authorize: CanAuthorizeScreenshot( request, capture, target, config.Format ) );
     }
 
-    private static bool CanAuthorizeScreenshot( CaptureScreen request, PreviewScreenCapture? capture, MacCaptureTarget? target, string format ) =>
+    private static bool CanAuthorizeScreenshot( CaptureScreen request, PreviewScreenCapture? capture, PreviewCaptureTarget? target, string format ) =>
         request.Area != CaptureNames.RegionArea && capture is not null && target is not null &&
         format is ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg;
 
-    private MacCaptureTarget? ReadCaptureTarget( )
+    private PreviewCaptureTarget? ReadCaptureTarget( )
     {
         try
         {

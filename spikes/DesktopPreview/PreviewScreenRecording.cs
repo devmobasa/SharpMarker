@@ -26,7 +26,7 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         return backend.RequestAccessExplicit( );
     }
 
-    internal async Task<OperationCompletion<RecordingBegun>> StartAsync( bool remember, Func<uint?, CancellationToken, Task<MacCaptureTarget?>> choose,
+    internal async Task<OperationCompletion<RecordingBegun>> StartAsync( bool remember, Func<uint?, CancellationToken, Task<PreviewCaptureTarget?>> choose,
         Action ended, CancellationToken stop )
     {
         await _gate.WaitAsync( stop );
@@ -41,11 +41,11 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
                 return new OperationFailure( WorkerNoticeId.RecordingCancelled );
             }
 
-            return await Task.Run( ( ) => BeginAsync( target with { IncludeApplication = true }, remember, ended, stop ), stop );
+            return await Task.Run( ( ) => BeginAsync( target.ToMac( ) with { IncludeApplication = true }, remember, ended, stop ), stop );
         }
         catch ( MacRecordingException error )
         {
-            return new OperationFailure( new MacCaptureNotice( error.Reason ) );
+            return new OperationFailure( error.Reason.Notice( ) );
         }
         finally
         {

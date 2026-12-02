@@ -12,7 +12,7 @@ public sealed class CanvasPreparationPermissionTests
     [Fact]
     public async Task PreparationRetainsTheExactTypedDirectCaptureNotice( )
     {
-        var notice = new MacCaptureNotice( MacCaptureFailure.PermissionDenied );
+        var notice = new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied );
         var desktop = new RefusedDesktop( notice );
         var prepared = await new ExportPreparationService( desktop ).PrepareAsync( Scene.Create( "Live" ), Backdrop.Live,
             new( new( 8, 6 ) ), new( 8, 6, 1, null, null ), new Dictionary<AssetId, AssetInfo>( ), _ => null, true,
@@ -74,7 +74,7 @@ public sealed class CanvasPreparationPermissionTests
         var clipboard = new ExportTestClipboard( );
         var launcher = new PreviewLauncher( ( _, _ ) => Task.CompletedTask );
         var session = new PreviewSession( imageClipboard: clipboard, launcher: launcher, screenCapture: new( new( backend ), clipboard ) );
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( 8, 6 ), 1 );
         Assert.True( session.Snapshot.Document.BackdropOf( session.Snapshot.Document.Active ).IsLive );

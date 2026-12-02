@@ -19,7 +19,7 @@ internal static class PreviewCaptureLayout
             checked(( int ) bounds.Width), checked(( int ) bounds.Height), display.PixelWidth, display.PixelHeight );
     }
 
-    internal static MacCaptureDisplay? Selected( MacDesktopSnapshot? desktop, MacCaptureTarget target, Size2 viewport )
+    internal static MacCaptureDisplay? Selected( MacDesktopSnapshot? desktop, PreviewCaptureTarget target, Size2 viewport )
     {
         var display = desktop?.Displays.SingleOrDefault( item => item.Id == target.DisplayId );
         if ( desktop is null )

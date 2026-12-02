@@ -20,7 +20,7 @@ public sealed class CaptureDiagnosticsTests
         using var session = new PreviewSession( screenCapture: capture )
         {
             ScreenRecording = new( files.File( "takes" ), new RecordingTestBackend( ), files.Root ),
-            RecordingDisplayRequested = ( _, _ ) => Task.FromResult<SharpMarker.Platform.Mac.MacCaptureTarget?>( ScreenCaptureTests.Target )
+            RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget )
         };
 
         var config = PreviewProfile.DefaultConfig with { Capture = ScreenRecordingServiceTests.Capture( files ) };

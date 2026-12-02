@@ -134,18 +134,18 @@ internal sealed partial class PreviewSession
         }, suppress: fresh, authorize: fresh );
     }
 
-    private ExportDesktop PrepareExportDesktop( MacCaptureTarget? target, Viewport viewport, CancellationToken stop )
+    private ExportDesktop PrepareExportDesktop( PreviewCaptureTarget? target, Viewport viewport, CancellationToken stop )
     {
         if ( ScreenCapture is not { } capture || target is null )
         {
-            return new( null, new MacCaptureNotice( MacCaptureFailure.Unavailable ) );
+            return new( null, PreviewCaptureNotice.Unavailable );
         }
 
         var granted = capture.HasAccess;
         stop.ThrowIfCancellationRequested( );
         if ( !granted )
         {
-            var notice = new MacCaptureNotice( MacCaptureFailure.PermissionDenied );
+            var notice = new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied );
             ReportExportCapture( notice );
 
             return new( null, notice );
@@ -154,12 +154,12 @@ internal sealed partial class PreviewSession
         var desktop = capture.CreateDesktop( target, viewport.Size, capture.ReadDesktop( ) );
         stop.ThrowIfCancellationRequested( );
 
-        return desktop is null ? new( null, new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) ) : new( desktop, null );
+        return desktop is null ? new( null, new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) ) : new( desktop, null );
     }
 
     private void ReportExportCapture( WorkerNotice? failure )
     {
-        CapturePermissionDenied = failure is MacCaptureNotice { Reason: MacCaptureFailure.PermissionDenied };
+        CapturePermissionDenied = failure is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
         TellHostNotice( failure?.Format( Controller.UiText ) ?? "" );
     }
 

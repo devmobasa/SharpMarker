@@ -18,7 +18,7 @@ public sealed class ScreenCaptureLifetimeTests
             session.Restore( session.Snapshot );
             session.Controller.State.Operations.Admit( OperationSlot.Capture, UiText.English.Operations );
 
-            return ScreenCaptureTests.Target;
+            return ScreenCaptureTests.PreviewTarget;
         };
         session.Execute( CommandNames.CaptureFileFull );
         await session.CaptureWork;
@@ -73,7 +73,7 @@ public sealed class ScreenCaptureLifetimeTests
         stop.Cancel( );
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>( ( ) =>
-            service.RunAsync( ScreenCaptureTests.Target, "both", files.Config, new( "Page" ), stop.Token ) );
+            service.RunAsync( ScreenCaptureTests.PreviewTarget, "both", files.Config, new( "Page" ), stop.Token ) );
         Assert.Equal( 0, backend.Requests );
         Assert.Equal( 0, backend.Captures );
         Assert.Empty( Directory.GetFiles( files.Path ) );
@@ -96,7 +96,7 @@ public sealed class ScreenCaptureLifetimeTests
         }
 
         var service = new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard );
-        using var result = await service.RunAsync( ScreenCaptureTests.Target, "both", config, new( "Page", "Board", "Page" ), CancellationToken.None );
+        using var result = await service.RunAsync( ScreenCaptureTests.PreviewTarget, "both", config, new( "Page", "Board", "Page" ), CancellationToken.None );
         Assert.NotNull( result.Failure );
         Assert.Equal( !failClipboard, clipboard.Bytes is not null );
         Assert.Equal( failClipboard, File.Exists( Path.Combine( files.Path, "Page.png" ) ) );

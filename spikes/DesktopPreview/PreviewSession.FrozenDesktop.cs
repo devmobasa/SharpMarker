@@ -47,11 +47,11 @@ internal sealed partial class PreviewSession
             OperationCompletion<FrozenCaptured> result;
             if ( capture is null )
             {
-                result = request.Fail( new MacCaptureNotice( MacCaptureFailure.Unavailable ) );
+                result = request.Fail( PreviewCaptureNotice.Unavailable );
             }
             else if ( target is null )
             {
-                result = request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+                result = request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
             }
             else if ( request.KeptAsset is not null && kept is null )
             {
@@ -67,7 +67,7 @@ internal sealed partial class PreviewSession
             {
                 if ( result.Failure is not null )
                 {
-                    CapturePermissionDenied = result.Failure.Feedback is MacCaptureNotice { Reason: MacCaptureFailure.PermissionDenied };
+                    CapturePermissionDenied = result.Failure.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
                     TellHostNotice( result.Describe( controller.UiText ) );
                 }
             }
@@ -76,16 +76,16 @@ internal sealed partial class PreviewSession
         }, suppress: true );
     }
 
-    private static OperationCompletion<FrozenCaptured> BackgroundResult( CaptureBackground request, MacCaptureResult result, RasterPixels? kept )
+    private static OperationCompletion<FrozenCaptured> BackgroundResult( CaptureBackground request, PreviewCaptureResult result, RasterPixels? kept )
     {
-        if ( result.Frame is not { } frame )
+        if ( result.Pixels is not { } captured )
         {
-            return request.Fail( new MacCaptureNotice( result.Failure ) );
+            return request.Fail( new PreviewCaptureNotice( result.Failure ) );
         }
 
         // One canvas participates on Mac. EveryMonitor therefore has no other participating output to capture.
         var asset = request.KeptAsset ?? NewFrozenAsset( );
-        var pixels = kept ?? new RasterPixels( frame.Width, frame.Height, frame.Bgra.AsMemory( ) );
+        var pixels = kept ?? captured;
 
         return new FrozenCaptured( request.Scene, new( asset, true ), ReadOnlyMemory<byte>.Empty, pixels );
     }

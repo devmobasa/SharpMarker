@@ -15,14 +15,14 @@ public sealed class DefaultServiceSafetyTests
         using var session = new PreviewSession( );
         Assert.Null( session.ScreenCapture );
 
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Execute( CommandNames.CaptureClipboardFull );
         await session.CaptureWork;
 
         Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
         Assert.False( session.CapturePermissionDenied );
-        Assert.Equal( new MacCaptureNotice( MacCaptureFailure.Unavailable ).Format( session.Controller.UiText ), session.Notice );
+        Assert.Equal( new PreviewCaptureNotice( PreviewCaptureFailure.Unavailable ).Format( session.Controller.UiText ), session.Notice );
         Assert.Empty( Directory.GetFiles( files.Path ) );
     }
 

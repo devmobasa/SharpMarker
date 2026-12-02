@@ -10,7 +10,7 @@ internal sealed partial class PreviewSession
 {
     internal Func<CancellationToken, Task>? SampleFrameRequested { get; set; }
 
-    internal Func<Point2, MacCaptureTarget, PreviewSampleLocation?>? SampleLocationRequested { get; set; }
+    internal Func<Point2, PreviewCaptureTarget, PreviewSampleLocation?>? SampleLocationRequested { get; set; }
 
     private Task RunScreenSample( SampleScreen request )
     {
@@ -58,7 +58,7 @@ internal sealed partial class PreviewSession
                 result = OperationCompletion.Of( opaque );
             }
 
-            CapturePermissionDenied = result.Failure?.Feedback is MacCaptureNotice { Reason: MacCaptureFailure.PermissionDenied };
+            CapturePermissionDenied = result.Failure?.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
             if ( result.Failure is not null )
             {
                 TellHostNotice( result.Describe( controller.UiText ) );
@@ -71,7 +71,7 @@ internal sealed partial class PreviewSession
     private bool IsSampleCurrent( InteractionController controller, OperationId operation, SKBitmap? renderedTarget, CancellationToken stop ) =>
         ReferenceEquals( renderedTarget, Target ) && IsOperationCurrent( controller, operation, stop );
 
-    private PreviewSampleLocation? LocateSample( Point2 point, MacCaptureTarget? target )
+    private PreviewSampleLocation? LocateSample( Point2 point, PreviewCaptureTarget? target )
     {
         if ( target is not null && SampleLocationRequested is { } locate )
         {
@@ -81,22 +81,22 @@ internal sealed partial class PreviewSession
         return new( point, Controller.State.Viewport.Size );
     }
 
-    private async Task<OperationCompletion<Rgba>> ReadScreenSampleAsync( SampleScreen request, MacCaptureTarget? target,
+    private async Task<OperationCompletion<Rgba>> ReadScreenSampleAsync( SampleScreen request, PreviewCaptureTarget? target,
         PreviewSampleLocation? location, bool requestAccess, CancellationToken stop )
     {
         if ( ScreenCapture is not { } capture )
         {
-            return request.Fail( new MacCaptureNotice( MacCaptureFailure.Unavailable ) );
+            return request.Fail( PreviewCaptureNotice.Unavailable );
         }
 
         if ( target is null || location is null )
         {
-            return request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+            return request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
         }
 
         if ( requestAccess && !await ResolveCaptureAccessAsync( stop: stop ) )
         {
-            return request.Fail( new MacCaptureNotice( MacCaptureFailure.PermissionDenied ) );
+            return request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ) );
         }
 
         stop.ThrowIfCancellationRequested( );

@@ -92,7 +92,7 @@ public sealed class WindowCatalogTests
         var clipboard = new ExportTestClipboard( );
         using var session = new PreviewSession( imageClipboard: clipboard,
             screenCapture: new( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         RegionCaptureTests.Configure( session, files, review: false );
         session.Execute( CommandNames.CaptureClipboardRegion );

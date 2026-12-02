@@ -132,8 +132,8 @@ internal sealed partial class PreviewSmokeScenario
         };
         session.ApplyPreferences( session.Preferences with { Authored = config with { Capture = capture } } );
         session.Resize( new( PreviewSizes.Width, PreviewSizes.Height ), 1 );
-        session.CaptureTargetRequested = ( ) => target;
-        session.RecordingDisplayRequested = ( _, _ ) => Task.FromResult<MacCaptureTarget?>( target );
+        session.CaptureTargetRequested = ( ) => target.ToPreview( );
+        session.RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( target.ToPreview( ) );
     }
 
     private static void DragScreenRegion( PreviewSession session )

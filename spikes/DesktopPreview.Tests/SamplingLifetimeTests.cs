@@ -17,11 +17,11 @@ public sealed class SamplingLifetimeTests
         using var files = new ExportTestDirectory( );
         var backend = new FakeMacCaptureBackend( );
         var service = new PreviewScreenCapture( new( backend ), new ExportTestClipboard( ) );
-        using var sample = await service.SampleAsync( ScreenCaptureTests.Target, new( new( 200, 150 ), new( 400, 300 ) ),
+        using var sample = await service.SampleAsync( ScreenCaptureTests.PreviewTarget, new( new( 200, 150 ), new( 400, 300 ) ),
             TimeProvider.System, CancellationToken.None );
         Assert.True( backend.Target!.IncludeApplication );
 
-        using var screenshot = await service.RunAsync( ScreenCaptureTests.Target, "clipboard", files.Config, new( "Page" ), CancellationToken.None );
+        using var screenshot = await service.RunAsync( ScreenCaptureTests.PreviewTarget, "clipboard", files.Config, new( "Page" ), CancellationToken.None );
 
         Assert.False( backend.Target.IncludeApplication );
         Assert.Equal( ScreenCaptureTests.Target, backend.Target );
@@ -77,7 +77,7 @@ public sealed class SamplingLifetimeTests
             {
                 Replace( );
 
-                return ScreenCaptureTests.Target;
+                return ScreenCaptureTests.PreviewTarget;
             };
         }
 
@@ -105,7 +105,7 @@ public sealed class SamplingLifetimeTests
             Displays = selectedChanged ? [selected with { Rotation = 90 }, AreaCaptureCatalog.Other] : [selected]
         };
         using var session = new PreviewSession( imageClipboard: clipboard, screenCapture: new( new( backend ), clipboard, catalog ) );
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( 400, 300 ), 2 );
         var before = ScreenSamplingTests.Colour( session );
