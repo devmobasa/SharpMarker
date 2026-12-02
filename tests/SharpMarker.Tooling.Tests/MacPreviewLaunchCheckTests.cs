@@ -19,7 +19,7 @@ public sealed class MacPreviewLaunchCheckTests
         bool expected )
     {
         var output = said ? $"Wayscriber 0.1\n{MacPreviewProtocol.LaunchReady}\n" : "Wayscriber 0.1\n";
-        var attempt = new MacPreviewLaunchCheck.LaunchAttempt( code, output, errors, timedOut, failure );
+        var attempt = new MacPreviewLaunchCheck.LaunchAttempt( code, output, errors, timedOut, failure, true );
 
         var ready = MacPreviewLaunchCheck.IsReady( attempt );
 
@@ -29,7 +29,7 @@ public sealed class MacPreviewLaunchCheckTests
     [Fact]
     public void TheReadyLineMustStandAlone( )
     {
-        var attempt = new MacPreviewLaunchCheck.LaunchAttempt( 0, $"echo {MacPreviewProtocol.LaunchReady} later\n", "", false, null );
+        var attempt = new MacPreviewLaunchCheck.LaunchAttempt( 0, $"echo {MacPreviewProtocol.LaunchReady} later\n", "", false, null, true );
 
         var ready = MacPreviewLaunchCheck.IsReady( attempt );
 

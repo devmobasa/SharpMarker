@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform;
-using Avalonia.Rendering.Composition;
 using Avalonia.Themes.Fluent;
 using SharpMarker.Config;
 using SharpMarker.Platform.Mac;
@@ -87,22 +86,12 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
 
         if ( launchCheck )
         {
-            panel.Opened += async ( _, _ ) => await FinishLaunchCheckAsync( recovery, shortcuts, panel );
+            panel.Opened += async ( _, _ ) => await PreviewLaunchCheck.FinishAsync( recovery, shortcuts, panel, code =>
+            {
+                approvedShutdown = true;
+                desktop.Shutdown( code );
+            } );
         }
-    }
-
-    /// <summary>
-    /// The launch check ends once the normally composed panel has opened, finished its recovery and shortcut setup and rendered a frame,
-    /// through the same quit a person asks for.
-    /// </summary>
-    private static async Task FinishLaunchCheckAsync( Task recovery, Task shortcuts, PreviewPanel panel )
-    {
-        await recovery;
-        await shortcuts;
-        await PanelRenderedAsync( panel );
-        Console.WriteLine( MacPreviewProtocol.LaunchReady );
-
-        await panel.RequestQuitAsync( );
     }
 
     private static PreviewSession CreateSession( IPlatformSettings? platformSettings )
@@ -156,20 +145,4 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
 
         return null;
     }
-
-    /// <summary>A frame of the panel window that the compositor rendered, so the check proves the real panel drew.</summary>
-    private static Task PanelRenderedAsync( PreviewPanel panel )
-    {
-        var visual = ElementComposition.GetElementVisual( panel );
-        if ( visual is null )
-        {
-            throw new InvalidOperationException( "The panel has no composition visual." );
-        }
-
-        var frame = visual.Compositor.RequestCompositionBatchCommitAsync( );
-
-        return frame.Rendered.WaitAsync( TimeSpan.FromSeconds( PanelRenderTimeoutSeconds ) );
-    }
-
-    private const int PanelRenderTimeoutSeconds = 10;
 }

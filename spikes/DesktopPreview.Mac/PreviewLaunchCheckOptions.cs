@@ -9,13 +9,16 @@ namespace SharpMarker.DesktopPreview;
 /// </summary>
 internal static class PreviewLaunchCheckOptions
 {
-    /// <summary>Accepts <c>--launch-check ROOT</c>, optionally with <c>--software</c>, when <paramref name="home"/> is ROOT's home.</summary>
-    internal static void Validate( string[] args, string home )
+    /// <summary>
+    /// Accepts <c>--launch-check ROOT</c>, optionally with <c>--software</c>, when <paramref name="home"/> is ROOT's home, exists, and is
+    /// the <paramref name="profile"/> folder the app reads its profile from.
+    /// </summary>
+    internal static void Validate( string[] args, string home, string profile )
     {
         var root = ReadRoot( args );
-        if ( !IsRootsHome( root, home ) )
+        if ( !IsRootsHome( root, home ) || !IsEffectiveProfile( home, profile ) )
         {
-            throw new ArgumentException( "The launch check runs only in its isolated root: HOME must be ROOT/home." );
+            throw new ArgumentException( "The launch check runs only in its isolated root: HOME must be ROOT/home and must exist." );
         }
     }
 
@@ -35,6 +38,9 @@ internal static class PreviewLaunchCheckOptions
 
         return Path.GetFullPath( args[index + 1] );
     }
+
+    /// <summary>.NET reads the profile folder from an existing home only; for a missing one it falls back to a relative path.</summary>
+    private static bool IsEffectiveProfile( string home, string profile ) => Directory.Exists( home ) && Path.GetFullPath( home ) == profile;
 
     private static bool IsRootsHome( string root, string home ) =>
         Path.IsPathFullyQualified( home ) && Path.GetFullPath( home ) == Path.Combine( root, MacSmokeProtocol.HomeDirectory );

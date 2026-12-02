@@ -3,28 +3,53 @@ using SharpMarker.Config;
 namespace SharpMarker.DesktopPreview.Tests;
 
 /// <summary>The launch check runs only in the isolated root it names, never against the owner's home.</summary>
-public sealed class PreviewLaunchCheckOptionsTests
+public sealed class PreviewLaunchCheckOptionsTests : IDisposable
 {
-    private const string Root = "/tmp/wayscriber-launch-test";
+    private readonly string _root = Directory.CreateTempSubdirectory( "wayscriber-launch-test-" ).FullName;
+
+    private string Home => Path.Combine( _root, "home" );
 
     [Fact]
-    public void TheRootsOwnHomeIsAccepted( ) =>
-        PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, Root, MacPreviewProtocol.SoftwareOption], $"{Root}/home" );
-
-    [Theory]
-    [InlineData( "/Users/owner" )]
-    [InlineData( "" )]
-    [InlineData( "/tmp/wayscriber-launch-test" )]
-    public void AnyOtherHomeIsRefused( string home )
+    public void TheRootsOwnExistingHomeIsAccepted( )
     {
-        var error = Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, Root], home ) );
+        Directory.CreateDirectory( Home );
 
-        Assert.Equal( "The launch check runs only in its isolated root: HOME must be ROOT/home.", error.Message );
+        PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root, MacPreviewProtocol.SoftwareOption], Home, Home );
     }
 
-    [Theory]
-    [InlineData( "--launch-check" )]
-    [InlineData( "--launch-check", "/tmp/wayscriber-launch-test", "--windowed" )]
-    public void ARootIsRequiredAndOnlySoftwareMayBeAdded( params string[] args ) =>
-        Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( args, $"{Root}/home" ) );
+    [Fact]
+    public void AMissingHomeIsRefusedBecauseTheProfileWouldFallBackToARelativePath( )
+    {
+        var error = Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root], Home, "" ) );
+
+        Assert.Equal( "The launch check runs only in its isolated root: HOME must be ROOT/home and must exist.", error.Message );
+    }
+
+    [Fact]
+    public void AnotherHomeIsRefused( )
+    {
+        var other = Path.Combine( Path.GetTempPath( ), "owner" );
+
+        Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root], other, other ) );
+    }
+
+    [Fact]
+    public void AProfileFolderOtherThanTheHomeIsRefused( )
+    {
+        Directory.CreateDirectory( Home );
+
+        Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root], Home, _root ) );
+    }
+
+    [Fact]
+    public void ARootIsRequiredAndOnlySoftwareMayBeAdded( )
+    {
+        Directory.CreateDirectory( Home );
+
+        Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption], Home, Home ) );
+        Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root, "--windowed"], Home,
+            Home ) );
+    }
+
+    public void Dispose( ) => Directory.Delete( _root, recursive: true );
 }

@@ -33,7 +33,8 @@ internal static class Program
             }
             else if ( args.Contains( MacPreviewProtocol.LaunchCheckOption ) )
             {
-                PreviewLaunchCheckOptions.Validate( args, Environment.GetEnvironmentVariable( "HOME" ) ?? "" );
+                PreviewLaunchCheckOptions.Validate( args, Environment.GetEnvironmentVariable( "HOME" ) ?? "",
+                    Environment.GetFolderPath( Environment.SpecialFolder.UserProfile ) );
             }
             else if ( !args.All( IsKnownOption ) )
             {
