@@ -95,6 +95,9 @@ The failure column is the first failure the hosted runner showed (2026-12-01), s
 | --- | --- | --- | --- |
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read was not reported (Assert.True() Failure) |
 | DesktopPreview | WindowsRecoveryLeaseTests | DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave | Deleting recovery.lock failed in the full run: the fixture's recovery retry runs on the system clock and can race cleanup |
+| Config | WriterRegressionTests | ConcurrentAuthoredSavesQueueUntilEarlierPublicationFinishes | Intermittent: failed in two runs on 2026-12-02 and passed in the others (System.TimeoutException once, Assert.True() Failure once) |
+| Config | ConfigurationWatcherSubscriptionsTests | WatcherResubscribesAfterDirectoryRecreation | Intermittent: failed in one run on 2026-12-02 and passed in the others (System.IO.IOException: the recreated config folder was in use) |
+| WindowsProof | CaptureFrameWakeTests | StoppingTheCaptureEndsAWait | Intermittent: failed in two runs, the second on main on 2026-12-02, and passed in the others (Assert.True() Failure) |
 | Config | ConfigDocumentWriteTests | PatternNamedDirectoriesAndSymlinksAreNeverPruned | Assert.Equal() Failure: Values differ |
 | Config | ConfigDocumentWriteTests | RefusingALinkNeverPrunesItsPatternNamedTarget | Assert.Equal() Failure: Values differ |
 | Config | ConfigurationWatcherEventTests | HealthyWatcherIsEventDrivenWithoutAnyIdleTimer | 7 timers were created before the watcher settled |

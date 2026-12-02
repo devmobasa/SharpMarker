@@ -71,6 +71,7 @@ public sealed class ConfigurationWatcherSubscriptionsTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task WatcherResubscribesAfterDirectoryRecreation( )
     {
         var dir = Path.GetDirectoryName( Paths.Config )!;
