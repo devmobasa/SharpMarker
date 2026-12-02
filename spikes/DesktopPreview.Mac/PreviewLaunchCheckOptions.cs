@@ -1,0 +1,41 @@
+using SharpMarker.Config;
+using SharpMarker.Diagnostics;
+
+namespace SharpMarker.DesktopPreview;
+
+/// <summary>
+/// The launch check starts the app as a person would, so the app reads and writes a profile under its home. The check names its isolated
+/// root and runs only when that home is the root's: started by hand against the owner's home, it refuses.
+/// </summary>
+internal static class PreviewLaunchCheckOptions
+{
+    /// <summary>Accepts <c>--launch-check ROOT</c>, optionally with <c>--software</c>, when <paramref name="home"/> is ROOT's home.</summary>
+    internal static void Validate( string[] args, string home )
+    {
+        var root = ReadRoot( args );
+        if ( !IsRootsHome( root, home ) )
+        {
+            throw new ArgumentException( "The launch check runs only in its isolated root: HOME must be ROOT/home." );
+        }
+    }
+
+    private static string ReadRoot( string[] args )
+    {
+        var index = Array.IndexOf( args, MacPreviewProtocol.LaunchCheckOption );
+        if ( index < 0 || index + 1 >= args.Length )
+        {
+            throw new ArgumentException( "The launch check requires its isolated root: --launch-check ROOT." );
+        }
+
+        var others = args.Where( ( _, position ) => position != index && position != index + 1 );
+        if ( others.Any( arg => arg != MacPreviewProtocol.SoftwareOption ) )
+        {
+            throw new ArgumentException( "The launch check takes only its root; --software may be added." );
+        }
+
+        return Path.GetFullPath( args[index + 1] );
+    }
+
+    private static bool IsRootsHome( string root, string home ) =>
+        Path.IsPathFullyQualified( home ) && Path.GetFullPath( home ) == Path.Combine( root, MacSmokeProtocol.HomeDirectory );
+}

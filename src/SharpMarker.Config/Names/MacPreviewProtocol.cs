@@ -10,7 +10,10 @@ public static class MacPreviewProtocol
 
     public const string BackendPrefix = "Active rendering backend: ";
 
-    /// <summary>Starts the app as a person would, with its real panel and adapters, and quits once the panel is ready.</summary>
+    /// <summary>
+    /// Starts the app as a person would, with its real panel and adapters, and quits once the panel has rendered and is ready. It takes the
+    /// isolated root whose home the app must run in.
+    /// </summary>
     public const string LaunchCheckOption = "--launch-check";
 
     public const string LaunchReady = "Wayscriber Mac launch check: panel ready";

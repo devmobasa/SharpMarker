@@ -3,21 +3,37 @@ using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
 
-/// <summary>The launch check passes only an app that said its panel was ready, wrote no error and quit with success.</summary>
+/// <summary>
+/// The launch check passes only an app that quit by itself with success, wrote no error and wrote the ready line on a line of its own.
+/// </summary>
 public sealed class MacPreviewLaunchCheckTests
 {
     [Theory]
-    [InlineData( 0, true, "", true )]
-    [InlineData( 1, true, "", false )]
-    [InlineData( 0, false, "", false )]
-    [InlineData( 0, true, "Unhandled exception", false )]
-    public void ReadinessNeedsTheReadyLineACleanExitAndNoErrors( int code, bool said, string errors, bool expected )
+    [InlineData( 0, true, false, "", null, true )]
+    [InlineData( 1, true, false, "", null, false )]
+    [InlineData( 0, false, false, "", null, false )]
+    [InlineData( 0, true, false, "Unhandled exception", null, false )]
+    [InlineData( 0, true, true, "", null, false )]
+    [InlineData( 0, true, false, "", "The app could not start.", false )]
+    public void ReadinessNeedsTheReadyLineACleanExitNoErrorsAndNoTimeout( int code, bool said, bool timedOut, string errors, string? failure,
+        bool expected )
     {
         var output = said ? $"Wayscriber 0.1\n{MacPreviewProtocol.LaunchReady}\n" : "Wayscriber 0.1\n";
+        var attempt = new MacPreviewLaunchCheck.LaunchAttempt( code, output, errors, timedOut, failure );
 
-        var ready = MacPreviewLaunchCheck.IsReady( code, output, errors );
+        var ready = MacPreviewLaunchCheck.IsReady( attempt );
 
         Assert.Equal( expected, ready );
+    }
+
+    [Fact]
+    public void TheReadyLineMustStandAlone( )
+    {
+        var attempt = new MacPreviewLaunchCheck.LaunchAttempt( 0, $"echo {MacPreviewProtocol.LaunchReady} later\n", "", false, null );
+
+        var ready = MacPreviewLaunchCheck.IsReady( attempt );
+
+        Assert.False( ready );
     }
 
     [Fact]
