@@ -73,7 +73,8 @@ public sealed class CanvasPreparationPermissionTests
     {
         var clipboard = new ExportTestClipboard( );
         var launcher = new PreviewLauncher( ( _, _ ) => Task.CompletedTask );
-        var session = new PreviewSession( imageClipboard: clipboard, launcher: launcher, screenCapture: new PreviewScreenCapture( new( backend ), clipboard ) );
+        var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard, launcher: launcher,
+            screenCapture: new PreviewScreenCapture( new( backend ), clipboard ) );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( 8, 6 ), 1 );

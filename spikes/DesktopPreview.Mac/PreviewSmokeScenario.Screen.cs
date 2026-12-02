@@ -111,7 +111,7 @@ internal sealed partial class PreviewSmokeScenario
         }
     }
 
-    private PreviewSession CreateScreenSession( PreviewScreenCapture capture ) => new( screenCapture: capture,
+    private PreviewSession CreateScreenSession( PreviewScreenCapture capture ) => new( _time, screenCapture: capture,
         launcher: new PreviewLauncher( ( _, _ ) => Task.CompletedTask ) )
     {
         TextRecognizer = _recognizer ?? new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),

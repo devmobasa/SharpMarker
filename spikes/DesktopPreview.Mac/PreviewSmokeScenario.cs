@@ -24,16 +24,19 @@ internal sealed partial class PreviewSmokeScenario : IAsyncDisposable
 
     private readonly IPreviewTextRecognizer? _recognizer;
 
+    private readonly TimeProvider? _time;
+
     internal PreviewSmokeScenario( PreviewSmokeOptions options, Action<MacSmokeEvent> report, PreviewSession? session = null,
-        PreviewSmokeScreen? screen = null, IPreviewTextRecognizer? recognizer = null )
+        PreviewSmokeScreen? screen = null, IPreviewTextRecognizer? recognizer = null, TimeProvider? time = null )
     {
         _options = options;
         _report = report;
         _screen = screen;
         _recognizer = recognizer;
+        _time = time;
         Directory.CreateDirectory( options.Output );
         Directory.CreateDirectory( options.Profile );
-        Session = session ?? new( ) { PdfImporter = new( MacPdfDocument.Open ) };
+        Session = session ?? new( time ) { PdfImporter = new( MacPdfDocument.Open ) };
         _ownsSession = session is null;
         _profile = new( options.Profile );
         _files = new( options.Profile, ( ) => Session.ImageAssets );

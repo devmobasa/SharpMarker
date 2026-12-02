@@ -126,7 +126,8 @@ public sealed class FrozenDesktopLifetimeTests
     public async Task InstalledFreezeIsRetiredWithItsComposerImage( string transition )
     {
         using var files = new ExportTestDirectory( );
-        using var session = ScreenCaptureTests.Session( new( ), files );
+        var time = new ReadinessTestTime( );
+        using var session = ScreenCaptureTests.Session( new( ), files, time: time );
         session.Resize( FrozenDesktopTests.CanvasSize, 1 );
         session.Execute( CommandNames.ToggleFreeze );
         await session.CaptureWork;
@@ -135,7 +136,7 @@ public sealed class FrozenDesktopLifetimeTests
         session.Render( );
         Assert.True( session.HoldsImage( frozen.Asset ) );
 
-        Retire( session, new( ), transition );
+        Retire( session, time, transition );
         Assert.False( session.HoldsImage( frozen.Asset ) );
         Assert.Null( session.Controller.State.Viewport.Frozen );
     }

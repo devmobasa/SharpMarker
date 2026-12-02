@@ -12,13 +12,15 @@ public sealed class WindowCatalogTests
     [InlineData( "none" )]
     [InlineData( "hide" )]
     [InlineData( "dispose" )]
-    public void EngineInitiatedDrawRemembersTheTargetAndHonorsRetirementDuringTheRead( string retire )
+    public async Task EngineInitiatedDrawRemembersTheTargetAndHonorsRetirementDuringTheRead( string retire )
     {
         using var directory = new PreviewTemporaryDirectory( );
+        using var files = new ExportTestDirectory( );
         var clipboard = new ExportTestClipboard( );
+        var backend = new AreaCaptureBackend( );
         var catalog = new AreaCaptureCatalog( );
-        using var session = new PreviewSession( imageClipboard: clipboard,
-            screenCapture: new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
+        catalog.Snapshot = catalog.Snapshot with { FrontmostProcessId = Environment.ProcessId, Windows = [] };
+        using var session = CaptureAreaTests.Session( files, clipboard, backend, catalog );
         var composition = new DeferredComposition( );
         var displays = new FakeDisplays( );
         using var panel = new PreviewPanel( false, ( ) => { }, session, settingsPath: directory.File( "settings.json" ),
@@ -31,6 +33,9 @@ public sealed class WindowCatalogTests
             CompleteShowing( composition );
             Assert.True( panel.IsDrawing );
             panel.PassThrough( );
+
+            var selected = AreaCaptureCatalog.External;
+            catalog.Snapshot = catalog.Snapshot with { FrontmostProcessId = selected.ProcessId, Windows = [selected] };
             var reads = 0;
             catalog.Reading = ( ) =>
             {
@@ -50,6 +55,12 @@ public sealed class WindowCatalogTests
             Assert.Equal( retire == "none", panel.IsDrawing );
             Assert.Equal( retire == "none", displays.HasInput );
             Assert.True( reads > 0 );
+
+            if ( retire == "none" )
+            {
+                catalog.Reading = null;
+                await AssertRememberedWindowCaptured( session, catalog, backend, clipboard );
+            }
         }
         finally
         {
@@ -91,7 +102,7 @@ public sealed class WindowCatalogTests
         using var files = new ExportTestDirectory( );
         using var catalog = new DelayedWindowCatalog( );
         var clipboard = new ExportTestClipboard( );
-        using var session = new PreviewSession( imageClipboard: clipboard,
+        using var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard,
             screenCapture: new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
@@ -127,6 +138,21 @@ public sealed class WindowCatalogTests
             var visual = Assert.Single( session.Controller.Build( ).Select( node => node.Payload ).OfType<ScreenRegionVisual>( ) );
             Assert.Equal( new Rect2( 200, 150, 300, 250 ), visual.Region );
         }
+    }
+
+    private static async Task AssertRememberedWindowCaptured( PreviewSession session, AreaCaptureCatalog catalog, AreaCaptureBackend backend,
+        ExportTestClipboard clipboard )
+    {
+        var selected = AreaCaptureCatalog.External;
+        var other = selected with { Id = OtherWindowId, Bounds = AreaCaptureCatalog.Other.Bounds };
+        catalog.Snapshot = catalog.Snapshot with { FrontmostProcessId = Environment.ProcessId, Windows = [other, selected] };
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
+
+        session.Execute( CommandNames.CaptureActiveWindow );
+        await session.CaptureWork;
+
+        Assert.NotNull( clipboard.Bytes );
+        Assert.Equal( AreaCaptureCatalog.Main.Id, Assert.Single( backend.Reads ) );
     }
 
     private sealed class DelayedWindowCatalog : IMacCaptureCatalog, IDisposable
@@ -172,4 +198,6 @@ public sealed class WindowCatalogTests
     }
 
     private const int ListingTimeoutSeconds = 10;
+
+    private const uint OtherWindowId = 23;
 }
