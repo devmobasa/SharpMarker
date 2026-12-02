@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.DesktopPreview;
@@ -65,6 +66,30 @@ public sealed class ProofImportTests
         Assert.Throws<InvalidDataException>( ( ) => transport.ConvertTiffToPng( new byte[] { 73, 73, 42, 0 } ) );
     }
 
+    /// <summary>
+    /// Around a file dialog the overlay panel opens, the proof's displays host leaves the panel's window level as it was configured: Windows
+    /// needs nothing there, where macOS lowers the panel.
+    /// </summary>
+    [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    public async Task TheOverlayPanelKeepsItsWindowLevelAroundAFileDialog( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        var dialogs = new PdfPicker( );
+        using var proof = new ProofHost( "wayscriber-proof-dialog", windowed: false, dialogs: dialogs );
+        dialogs.Panel = proof.Panel;
+        proof.Panel.Show( );
+        var configured = proof.Panel.Topmost;
+
+        proof.Session.Execute( CommandNames.ImportPdf );
+        await proof.Session.PdfWork;
+
+        Assert.True( configured );
+        Assert.Equal( [true], dialogs.TopmostDuringPicks );
+        Assert.True( proof.Panel.Topmost );
+    }
+
     private static byte[] Png( )
     {
         using var bitmap = new SKBitmap( 8, 6 );
@@ -75,6 +100,28 @@ public sealed class ProofImportTests
     }
 
     private const int PngQuality = 100;
+
+    /// <summary>A PDF picker that notes the panel's window level while it is open, then chooses nothing.</summary>
+    private sealed class PdfPicker : IPreviewDialogs, IPreviewPdfPicker
+    {
+        internal Window? Panel { get; set; }
+
+        internal List<bool> TopmostDuringPicks { get; } = [];
+
+        public Task<string?> OpenPdfAsync( Window owner )
+        {
+            TopmostDuringPicks.Add( Panel!.Topmost );
+
+            return Task.FromResult<string?>( null );
+        }
+
+        public Task<string?> OpenDrawingAsync( Window owner ) => throw new InvalidOperationException( );
+
+        public Task<string?> SaveFileAsync( Window owner, string title, string extension, string suggestedPath ) =>
+            throw new InvalidOperationException( );
+
+        public Task<UnsavedDecision> ConfirmUnsavedAsync( Window owner ) => throw new InvalidOperationException( );
+    }
 
     /// <summary>A system clipboard holding one PNG image and nothing else.</summary>
     private sealed class PngClipboard( byte[] png ) : IWindowsClipboard

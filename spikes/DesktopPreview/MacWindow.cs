@@ -7,6 +7,9 @@ namespace SharpMarker.DesktopPreview;
 
 internal static partial class MacWindow
 {
+    /// <summary>The platform handle descriptor of a CoreGraphics display.</summary>
+    internal const string NativeDisplayHandle = "CGDirectDisplayID";
+
     // AppKit handles are borrowed from Avalonia. All messages run on the UI thread; this host never retains or releases them.
     internal static void Configure( Window window, bool panel, bool passThrough )
     {
@@ -68,7 +71,7 @@ internal static partial class MacWindow
     {
         var handle = screen.TryGetPlatformHandle( );
 
-        return handle is { HandleDescriptor: PreviewDisplays.NativeDisplayHandle } && DisplayIsBuiltIn( ( uint ) handle.Handle ) != 0;
+        return handle is { HandleDescriptor: NativeDisplayHandle } && DisplayIsBuiltIn( ( uint ) handle.Handle ) != 0;
     }
 
     private static nint Selector( string name ) => RegisterSelector( name );
