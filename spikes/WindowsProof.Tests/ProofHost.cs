@@ -3,8 +3,8 @@ using SharpMarker.DesktopPreview;
 namespace SharpMarker.WindowsProof.Tests;
 
 /// <summary>
-/// The Windows proof's panel and session, composed with the proof's own clipboard, displays and display capture as
-/// <c>ProofApplication</c> composes them, with the panel's settings in a temporary folder.
+/// The Windows proof's panel and session, composed with the proof's own clipboard, displays, display capture and display text recognition
+/// as <c>ProofApplication</c> composes them, with the panel's settings in a temporary folder.
 /// </summary>
 internal sealed class ProofHost : IDisposable
 {
@@ -21,7 +21,11 @@ internal sealed class ProofHost : IDisposable
 
         PreviewPanel? panel = null;
         Session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ), shapeClipboard: _clipboard,
-            displayCapture: new WindowsDisplayCapture( ) );
+            displayCapture: new WindowsDisplayCapture( ) )
+        {
+            DisplayTextRecognizer = WindowsTextRecognition.Create( Environment.GetEnvironmentVariable( WindowsTextRecognition.EngineEnvironment ),
+                AppContext.BaseDirectory )
+        };
 
         _displays = new WindowsDisplays( ( ) => panel, ProofPassthrough.Window, ( ) => Session.Target, ( ) => Session.Controller.PassingThrough,
             _ => { } );

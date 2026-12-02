@@ -203,7 +203,7 @@ public sealed class ScreenRecordingLifetimeTests
         using var files = new PreviewTemporaryDirectory( );
         var blocked = files.File( "blocked" );
         File.WriteAllText( blocked, "file" );
-        using var session = new PreviewSession( ) { ScreenRecording = new( blocked, new RecordingTestBackend( ), files.Root ) };
+        using var session = new PreviewSession( ) { ScreenRecording = new PreviewScreenRecording( blocked, new RecordingTestBackend( ), files.Root ) };
         session.Apply( Outcome.With( new DiscardScreenRecording( ) ) );
         var work = session.RecordingWork;
         session.Restore( session.Snapshot );
@@ -245,7 +245,7 @@ public sealed class ScreenRecordingLifetimeTests
     {
         var session = new PreviewSession( time: time, launcher: new PreviewLauncher( ( _, _ ) => Task.CompletedTask ) )
         {
-            ScreenRecording = new( files.File( "takes" ), native, files.Root ),
+            ScreenRecording = new PreviewScreenRecording( files.File( "takes" ), native, files.Root ),
             RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget )
         };
         var config = PreviewProfile.DefaultConfig with { Capture = ScreenRecordingServiceTests.Capture( files ) };

@@ -233,11 +233,11 @@ public sealed class TextRecognitionTests
         }
     }
 
-    private static MacTextRecognitionResult FailureResult( string outcome ) => outcome switch
+    private static PreviewTextRecognitionResult FailureResult( string outcome ) => outcome switch
     {
         "empty" => new( " \n " ),
-        "failed" => new( Failure: MacTextRecognitionFailure.Failed ),
-        "language" => new( Failure: MacTextRecognitionFailure.LanguageUnavailable ),
+        "failed" => new( Failure: PreviewTextRecognitionFailure.Failed ),
+        "language" => new( Failure: PreviewTextRecognitionFailure.LanguageUnavailable ),
         "large" => new( new string( '界', OversizeTextCharacters ) ),
         _ => new( "Hello" )
     };
@@ -273,11 +273,11 @@ public sealed class TextRecognitionTests
     private const int ZoomSteps = 4;
 }
 
-internal sealed class TestTextRecognizer : IMacTextRecognizer
+internal sealed class TestTextRecognizer : IPreviewTextRecognizer
 {
-    internal MacTextRecognitionResult Result { get; init; } = new( "Hello" );
+    internal PreviewTextRecognitionResult Result { get; init; } = new( "Hello" );
 
-    internal TaskCompletionSource<MacTextRecognitionResult>? Pending { get; init; }
+    internal TaskCompletionSource<PreviewTextRecognitionResult>? Pending { get; init; }
 
     internal TaskCompletionSource Entered { get; } = new( TaskCreationOptions.RunContinuationsAsynchronously );
 
@@ -289,7 +289,7 @@ internal sealed class TestTextRecognizer : IMacTextRecognizer
 
     internal int Calls { get; private set; }
 
-    public Task<MacTextRecognitionResult> RecognizeAsync( ImmutableArray<byte> png, string languages, CancellationToken stop )
+    public Task<PreviewTextRecognitionResult> RecognizeAsync( ImmutableArray<byte> png, string languages, CancellationToken stop )
     {
         Calls++;
         Png = png;

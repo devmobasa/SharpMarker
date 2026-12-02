@@ -114,8 +114,8 @@ internal sealed partial class PreviewSmokeScenario
     private PreviewSession CreateScreenSession( PreviewScreenCapture capture ) => new( screenCapture: capture,
         launcher: new PreviewLauncher( ( _, _ ) => Task.CompletedTask ) )
     {
-        TextRecognizer = _recognizer ?? new MacVisionTextRecognizer( ),
-        ScreenRecording = new( Path.Combine( _options.Profile, RecordingFiles.Directory ), _screen! )
+        TextRecognizer = _recognizer ?? new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
+        ScreenRecording = new PreviewScreenRecording( Path.Combine( _options.Profile, RecordingFiles.Directory ), _screen! )
     };
 
     private void ConfigureScreenSession( PreviewSession session, MacCaptureTarget target )

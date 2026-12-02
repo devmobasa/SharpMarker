@@ -19,7 +19,7 @@ public sealed class CaptureDiagnosticsTests
         // session
         using var session = new PreviewSession( screenCapture: capture )
         {
-            ScreenRecording = new( files.File( "takes" ), new RecordingTestBackend( ), files.Root ),
+            ScreenRecording = new PreviewScreenRecording( files.File( "takes" ), new RecordingTestBackend( ), files.Root ),
             RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget )
         };
 
