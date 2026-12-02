@@ -18,7 +18,7 @@ internal sealed class PreviewShortcuts : IDisposable
 
     private readonly string _settingsPath;
 
-    private readonly PreviewShortcutRegister _registerShortcut;
+    private readonly PreviewShortcutRegister? _registerShortcut;
 
     private readonly Dictionary<PreviewShortcutAction, IPreviewShortcutRegistration> _registrations = [];
 
@@ -44,7 +44,7 @@ internal sealed class PreviewShortcuts : IDisposable
         _host = host;
         _session = session;
         _settingsPath = settingsPath;
-        _registerShortcut = shortcutRegister ?? RegisterUnavailableShortcut;
+        _registerShortcut = shortcutRegister;
         _readinessTime = readinessTime;
     }
 
@@ -113,7 +113,7 @@ internal sealed class PreviewShortcuts : IDisposable
         var registration = RegisterShortcut( action, gesture.Value, out var status );
         if ( registration is null )
         {
-            return $"{ShortcutCaption( action )} · {DisplayShortcut( gesture )} unavailable ({ShortcutError( status )}).";
+            return $"{ShortcutCaption( action )} · {DisplayShortcut( gesture )} unavailable ({ShortcutFailure( status )}).";
         }
 
         _registrations.Add( action, registration );
@@ -149,7 +149,8 @@ internal sealed class PreviewShortcuts : IDisposable
                 candidate = RegisterShortcut( action, chosen, out var status );
                 if ( candidate is null )
                 {
-                    _host.ShowShortcutStatus( $"{DisplayShortcut( chosen )} is unavailable ({ShortcutError( status )}). The previous shortcut is unchanged." );
+                    var reason = ShortcutFailure( status );
+                    _host.ShowShortcutStatus( $"{DisplayShortcut( chosen )} is unavailable ({reason}). The previous shortcut is unchanged." );
 
                     return false;
                 }
@@ -397,17 +398,17 @@ internal sealed class PreviewShortcuts : IDisposable
         ? OperatingSystem.IsWindows( ) ? shortcut.WindowsDisplay : shortcut.Display
         : "not set";
 
-    /// <summary>The status a build without global shortcuts reports: no system call was made.</summary>
-    internal const int UnavailableStatus = int.MinValue;
+    internal static string ShortcutError( int status ) => OperatingSystem.IsWindows( ) ? $"Windows error {status}" : $"OSStatus {status}";
 
-    internal static string ShortcutError( int status )
+    /// <summary>Why a shortcut could not be registered: the system's own error, or that this build was composed without global shortcuts.</summary>
+    private string ShortcutFailure( int status )
     {
-        if ( status == UnavailableStatus )
+        if ( _registerShortcut is null )
         {
             return $"global shortcuts are not available yet in {PreviewBuild.BuildName}";
         }
 
-        return OperatingSystem.IsWindows( ) ? $"Windows error {status}" : $"OSStatus {status}";
+        return ShortcutError( status );
     }
 
     private bool TryValidateShortcut( PreviewShortcutAction action, PreviewShortcut? gesture )
@@ -429,19 +430,19 @@ internal sealed class PreviewShortcuts : IDisposable
         return true;
     }
 
+    /// <summary>Registers the shortcut through the platform's registrar; a build composed without one registers nothing.</summary>
     private IPreviewShortcutRegistration? RegisterShortcut( PreviewShortcutAction action, PreviewShortcut gesture, out int status )
     {
+        if ( _registerShortcut is not { } register )
+        {
+            status = 0;
+
+            return null;
+        }
+
         Action? release = action == PreviewShortcutAction.Hold ? ReleaseHoldShortcut : null;
 
-        return _registerShortcut( gesture, ( ) => PressShortcut( action ), out status, release );
-    }
-
-    /// <summary>Without a platform's registrar, a global shortcut cannot be registered.</summary>
-    private static IPreviewShortcutRegistration? RegisterUnavailableShortcut( PreviewShortcut gesture, Action pressed, out int status, Action? released )
-    {
-        status = UnavailableStatus;
-
-        return null;
+        return register( gesture, ( ) => PressShortcut( action ), out status, release );
     }
 
     private static string ShortcutRecordingHint => OperatingSystem.IsWindows( )

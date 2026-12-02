@@ -108,6 +108,36 @@ public sealed class ProofImportTests
             StringComparison.Ordinal );
     }
 
+    /// <summary>
+    /// With the proof's hotkeys on a deterministic backend, the panel registers its drawing shortcut through them; a refusal names the
+    /// Windows error rather than the build's lack of shortcuts.
+    /// </summary>
+    [AvaloniaTheory]
+    [Trait( "Category", "Windows" )]
+    [InlineData( 0 )]
+    [InlineData( 1409 )]
+    public async Task ThePanelRegistersItsDrawingShortcutThroughTheProofsHotkeys( int answer )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        var registrations = new List<int>( );
+        using var hotkeys = new WindowsHotkeys( ( id, _, _ ) => Answer( registrations, id, answer ), _ => 0, _ => false );
+        using var proof = new ProofHost( "wayscriber-proof-hotkeys", shortcutRegister: hotkeys.TryRegister );
+
+        await proof.Panel.Shortcuts.InitializeShortcutAsync( readSaved: false );
+
+        Assert.Single( registrations );
+        Assert.DoesNotContain( "not available yet", proof.Panel.ShortcutStatus, StringComparison.Ordinal );
+        Assert.Equal( answer != 0, proof.Panel.ShortcutStatus.Contains( $"Windows error {answer}", StringComparison.Ordinal ) );
+    }
+
+    private static int Answer( List<int> registrations, int id, int answer )
+    {
+        registrations.Add( id );
+
+        return answer;
+    }
+
     private static byte[] Png( )
     {
         using var bitmap = new SKBitmap( 8, 6 );

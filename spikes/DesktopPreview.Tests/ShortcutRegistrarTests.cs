@@ -17,12 +17,14 @@ public sealed class ShortcutRegistrarTests
             StringComparison.Ordinal );
     }
 
-    [Fact]
-    public void ASystemsOwnStatusStillNamesItsError( )
+    [Theory]
+    [InlineData( -9878 )]
+    [InlineData( int.MinValue )]
+    public void ASystemsOwnStatusStillNamesItsError( int status )
     {
-        var error = PreviewShortcuts.ShortcutError( -9878 );
+        var error = PreviewShortcuts.ShortcutError( status );
 
         Assert.DoesNotContain( "not available yet", error, StringComparison.Ordinal );
-        Assert.EndsWith( "-9878", error, StringComparison.Ordinal );
+        Assert.EndsWith( status.ToString( System.Globalization.CultureInfo.InvariantCulture ), error, StringComparison.Ordinal );
     }
 }

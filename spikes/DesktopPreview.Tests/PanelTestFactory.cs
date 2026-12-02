@@ -16,6 +16,7 @@ internal static class PanelTestFactory
         var panel = new PreviewPanel( windowed, quit, session, dialogs, path, lifecycleSource, new WindowedDisplays( ),
             composition ?? new ImmediateComposition( ), readinessTime: new ReadinessTestTime( ), windowedSample: windowedSample,
             shortcutRegister: shortcutRegister );
+
         panel.Closed += ( _, _ ) => temporary?.Dispose( );
 
         return panel;

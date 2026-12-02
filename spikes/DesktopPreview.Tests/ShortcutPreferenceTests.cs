@@ -48,6 +48,7 @@ public sealed class ShortcutPreferenceTests
         using var directory = new PreviewTemporaryDirectory( );
         using var panel = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: directory.Root,
             shortcutRegister: MacDrawingShortcut.TryRegister );
+
         try
         {
             await panel.Shortcuts.InitializeShortcutAsync( );
