@@ -42,12 +42,10 @@ public sealed class WorkspaceObserverTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Mac" )]
     public void NativeWorkspaceRegistersSevenNotificationsAndDisposesWithoutSleepingOrOpeningWindows( )
     {
-        if ( !OperatingSystem.IsMacOS( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         var notifications = new MacWorkspaceNotifications( );
         using var source = new MacWorkspaceLifecycleSource( notifications );

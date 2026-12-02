@@ -22,6 +22,7 @@ public sealed class ProfileStoreTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void ProfileUsesSharedUiFingerprintAndPreservesDamagedBytesBeforeRepair( )
     {
         using var directory = new PreviewTemporaryDirectory( );

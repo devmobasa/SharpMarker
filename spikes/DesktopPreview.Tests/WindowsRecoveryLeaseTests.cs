@@ -12,12 +12,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class WindowsRecoveryLeaseTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task AReleasedRecoveryLeaseRestartsAutosaveWithoutReplacingTheCurrentDrawing( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         SaveConfiguration( directory, new( ) { AutosaveIdleMs = 1000 } );
@@ -62,12 +60,10 @@ public sealed class WindowsRecoveryLeaseTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task AnOwnedNamedDrawingCanAutosaveWhileRecoveryWaitsForTheLease( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         SaveConfiguration( directory, new( ) { AutosaveIdleMs = 1000 } );
@@ -137,12 +133,11 @@ public sealed class WindowsRecoveryLeaseTests
     private const int FirstRetryMilliseconds = 1000;
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var custom = directory.File( "Working.wayscriber" );

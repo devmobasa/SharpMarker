@@ -69,6 +69,7 @@ public sealed class CaptureTemporariesTests : IDisposable
     [InlineData( ".capture.tmp-0123456789abcdef0123456789abcdef", true )]
     [InlineData( ".replay.tmp-0123456789abcdef0123456789abcdef", true )]
     [InlineData( ".markdown.tmp-0123456789abcdef0123456789abcdef", false )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void ASaveKeepsNamesAndEntryKindsThatNoTemporaryUses( string name, bool directory )
     {
         var entry = directory ? WriteFolder( name, "keep.txt" ) : WriteFile( name );

@@ -11,6 +11,7 @@ public sealed class DoctorReportReaderTests
     // The local release and the packages name the overlay the same, so only a publish folder can hold a leftover installed name.
     [Theory]
     [InlineData( "SharpMarker.App" )]
+    [Trait( "Category", "Linux" )]
     public async Task APublishFolderIgnoresALeftoverInstalledName( string name )
     {
         using var executable = new StandInTool( "cat \"$0.json\"\n", name );
@@ -50,6 +51,7 @@ public sealed class DoctorReportReaderTests
     [Theory]
     [InlineData( "wayscriber" )]
     [InlineData( "SharpMarker.App" )]
+    [Trait( "Category", "Linux" )]
     public async Task TheExecutableBesideTheCompanionIsAskedForJsonAndItsReportIsRead( string name )
     {
         using var executable = new StandInTool( "printf '%s\\n' \"$@\" > \"$0.args\"\ncat \"$0.json\"\n", name );
@@ -69,6 +71,7 @@ public sealed class DoctorReportReaderTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AMarkedLocalReleaseUsesItsInstalledName( )
     {
         using var executable = new StandInTool( "cat \"$0.json\"\n", "wayscriber" );
@@ -86,6 +89,7 @@ public sealed class DoctorReportReaderTests
     [Theory]
     [InlineData( true )]
     [InlineData( false )]
+    [Trait( "Category", "Linux" )]
     public async Task TheDotnetHostUsesTheAssemblyWhenPresentAndOtherwiseTheInstalledExecutable( bool assemblyPresent )
     {
         using var host = new StandInTool( "printf '%s\\n' \"$@\" > \"$0.args\"\ncat \"$1\"\n", "dotnet" );
@@ -118,6 +122,7 @@ public sealed class DoctorReportReaderTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ALinkToAnEntrypointInsideThePublishFolderIsAllowed( )
     {
         using var executable = new StandInTool( "cat \"$0.json\"\n", "actual" );
@@ -172,6 +177,7 @@ public sealed class DoctorReportReaderTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task AFailingExecutableGivesNoReport( )
     {
         using var executable = new StandInTool( "echo '{}'\nexit 1\n", "SharpMarker.App" );

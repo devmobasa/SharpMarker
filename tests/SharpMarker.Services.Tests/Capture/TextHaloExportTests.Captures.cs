@@ -74,6 +74,7 @@ public sealed partial class TextHaloExportTests
 
     /// <summary>Print shows a black board as paper, so on screen and in every picture made in Print the text takes a black halo.</summary>
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task APageShownInPrintHasTheSameHaloOnScreenInAnExportAndInACopy( )
     {
         var session = BlackBoard( );

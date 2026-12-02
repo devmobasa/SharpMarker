@@ -16,6 +16,7 @@ public sealed class ShapeClipboardChannelTests
     private static readonly TimeSpan Guard = TimeSpan.FromSeconds( 30 );
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ConcurrentCopiesSerializePublicationAndLeaveTheNewestFallback( )
     {
         using var reader = new StandInTool( "if [ \"$1\" = --list-types ]; then echo text/plain; else echo original; fi\n" );
@@ -62,6 +63,7 @@ public sealed class ShapeClipboardChannelTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task FailedPublishingUsesLocalShapesOnlyUntilTheExternalClipboardChanges( )
     {
         using var reader = new StandInTool( "if [ \"$1\" = --list-types ]; then echo text/plain; else cat \"$0.value\"; fi\n" );
@@ -82,6 +84,7 @@ public sealed class ShapeClipboardChannelTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AnotherProcessCanReadTheSystemPayloadWithoutAnyLocalClipboard( )
     {
         using var tool = new StandInTool( "if [ \"$1\" = --list-types ]; then echo application/x-wayscriber-shapes; " + "else cat \"$0.value\"; fi\n" );
@@ -95,6 +98,7 @@ public sealed class ShapeClipboardChannelTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task FallbackDetectsClipboardChangesBeyondTheFirstFourKilobytes( )
     {
         using var reader = new StandInTool( "if [ \"$1\" = --list-types ]; then echo text/plain; else cat \"$0.value\"; fi\n" );
@@ -108,6 +112,7 @@ public sealed class ShapeClipboardChannelTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task SuccessfulCopyDoesNotWaitForASlowClipboardFingerprint( )
     {
         using var reader = new StandInTool( "touch \"$0.called\"\nsleep 2\necho text/plain\n" );

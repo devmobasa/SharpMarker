@@ -6,6 +6,7 @@ using SharpMarker.Services.Processes;
 namespace SharpMarker.Services.Tests;
 
 [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+[Trait( "Category", "MacKnownFailure" )]
 public sealed class ProcessLifetimeTests
 {
     [Theory]

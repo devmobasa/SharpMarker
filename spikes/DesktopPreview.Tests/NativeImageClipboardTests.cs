@@ -7,12 +7,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class NativeImageClipboardTests
 {
     [Fact]
+    [Trait( "Category", "Mac" )]
     public async Task TiffClipboardPixelsConvertToAdmittedPngWithoutAPasteboard( )
     {
-        if ( !OperatingSystem.IsMacOS( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         var png = await Task.Run( ( ) => MacImagePasteboard.PreparePng( MacImagePasteboard.PrepareTiff( CanvasExportTests.Png( ) ) ) );
         using var bitmap = SKBitmap.Decode( png );
@@ -22,12 +20,10 @@ public sealed class NativeImageClipboardTests
     }
 
     [Fact]
+    [Trait( "Category", "Mac" )]
     public void OversizedTiffHeaderIsRefusedBeforeBitmapConversion( )
     {
-        if ( !OperatingSystem.IsMacOS( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         var tiff = MacImagePasteboard.PrepareTiff( CanvasExportTests.Png( ) );
         SetTiffDimension( tiff, TiffFields.WidthTag, TiffFields.OversizedAxis );
@@ -37,12 +33,10 @@ public sealed class NativeImageClipboardTests
     }
 
     [Fact]
+    [Trait( "Category", "Mac" )]
     public async Task WorkerPreparesTiffWithoutAccessingThePasteboardServer( )
     {
-        if ( !OperatingSystem.IsMacOS( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         var png = CanvasExportTests.Png( );
         var tiff = await Task.Run( ( ) => MacImagePasteboard.PrepareTiff( png ) );
@@ -51,12 +45,10 @@ public sealed class NativeImageClipboardTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Mac" )]
     public async Task NamedPasteboardPublishesPngTiffAndEditableData( )
     {
-        if ( !OperatingSystem.IsMacOS( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         var board = new MacImagePasteboard( "cs.wayscriber.tests." + Guid.NewGuid( ) );
         var png = CanvasExportTests.Png( );

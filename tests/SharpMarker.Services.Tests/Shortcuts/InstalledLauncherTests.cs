@@ -10,6 +10,7 @@ public sealed class InstalledLauncherTests
     private static readonly TimeSpan ProcessDeadline = TimeSpan.FromSeconds( 5 );
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ACustomPrefixSuggestionSurvivesAnUpdateAndPruningItsOriginalRelease( )
     {
         using var first = new StandInTool( "printf 'first\\n'\n", "wayscriber" );
@@ -128,6 +129,7 @@ public sealed class InstalledLauncherTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void TheHomeInstallersLauncherWinsOverTheCompanionsRelease( )
     {
         var folder = Directory.CreateTempSubdirectory( "sm-shortcut-launcher-" );
@@ -151,6 +153,7 @@ public sealed class InstalledLauncherTests
 
     /// <summary>A home launcher that is not the home installer's, such as Wayscriber 0.9's binary, never wins over a package's own launcher.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void APackagedInstallationSuggestsItsOwnLauncherOverAForeignHomeLauncher( )
     {
         var folder = Directory.CreateTempSubdirectory( "sm-shortcut-launcher-" );
@@ -180,6 +183,7 @@ public sealed class InstalledLauncherTests
     /// Shortcuts run the script, never the program behind it.
     /// </summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ANixPackageSuggestsItsWrapperScriptOverTheProgramItRuns( )
     {
         var folder = Directory.CreateTempSubdirectory( "sm-shortcut-launcher-" );
@@ -204,6 +208,7 @@ public sealed class InstalledLauncherTests
 
     /// <summary>A script in the package's bin that runs nothing inside the package is not taken for its wrapper.</summary>
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void AScriptWithoutTheWrappedLinkIsNotTakenForAPackagesWrapper( )
     {
         var folder = Directory.CreateTempSubdirectory( "sm-shortcut-launcher-" );

@@ -25,6 +25,7 @@ public sealed partial class ConfigDocumentWriteTests
     [Theory]
     [InlineData( UnixFileMode.UserRead | UnixFileMode.UserWrite )]
     [InlineData( UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead )]
+    [Trait( "Category", "Unix" )]
     public void BackupCopiesPermissionsAndFlushesBeforePublishing( UnixFileMode mode )
     {
         const string original = "{\"drawing\":{\"fontSize\":20}}";
@@ -156,6 +157,7 @@ public sealed partial class ConfigDocumentWriteTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ReadOnlyBackupDirectoryRefusesSaveWithoutChangingTheConfig( )
     {
         Assert.SkipWhen( LinuxFileStatus.OfLink( _root )?.UserId == 0, "Root bypasses directory write permissions." );

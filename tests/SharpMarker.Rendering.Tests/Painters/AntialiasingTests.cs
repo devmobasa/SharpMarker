@@ -4,6 +4,7 @@ using SkiaSharp;
 
 namespace SharpMarker.Rendering.Tests;
 
+[Trait( "Category", "MacKnownFailure" )]
 public sealed class AntialiasingTests
 {
     [Fact]

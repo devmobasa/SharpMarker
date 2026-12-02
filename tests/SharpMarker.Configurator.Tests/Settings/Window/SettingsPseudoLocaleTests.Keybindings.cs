@@ -9,6 +9,7 @@ namespace SharpMarker.Configurator.Tests;
 public partial class SettingsPseudoLocaleTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task BindingRecorderConflictsFiltersAndResetPromptsUseTheSelectedSnapshot( )
     {
         await WithWindow( host =>
@@ -109,6 +110,7 @@ public partial class SettingsPseudoLocaleTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ToolbarLayoutsAndUnknownItemsUseTheSelectedSnapshot( )
     {
         await WithWindow( host =>

@@ -12,6 +12,7 @@ public sealed class FontPreviewTests
     private const string ZoomSample = "zoom";
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void PickerPreviewUsesTheRequestedFaceInsteadOfTheUiFace( )
     {
         using var text = new SkiaTextLayoutEngine( );
@@ -33,6 +34,7 @@ public sealed class FontPreviewTests
     [InlineData( StatusSample )]
     [InlineData( StatusPartsSample )]
     [InlineData( ZoomSample )]
+    [Trait( "Category", "Linux" )]
     public void StatusAndZoomTextPaintInTheirRequestedFamilyWithUnchangedBounds( string component )
     {
         using var text = new SkiaTextLayoutEngine( );

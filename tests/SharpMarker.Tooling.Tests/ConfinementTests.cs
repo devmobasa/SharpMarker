@@ -5,6 +5,7 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class ConfinementTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void OnlyPrivateProfileDirectoriesAreWritableAndSymlinksCannotEscape( )
     {
         using var space = new Workspace( );
@@ -30,6 +31,7 @@ public sealed class ConfinementTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void OnlyARequestForTheGpuBindsItsDevices( )
     {
         using var space = new Workspace( );

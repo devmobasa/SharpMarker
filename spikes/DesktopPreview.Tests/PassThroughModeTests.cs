@@ -143,6 +143,7 @@ public sealed class PassThroughModeTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void AnInvalidSettingsValueKeepsTheOtherFilesAndACopyOfTheDamagedOne( )
     {
         using var directory = new PreviewTemporaryDirectory( );
@@ -188,6 +189,7 @@ public sealed class PassThroughModeTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void AnUnreadableFileThatCannotBeCopiedAsideIsNeverReplaced( )
     {
         using var directory = new PreviewTemporaryDirectory( );

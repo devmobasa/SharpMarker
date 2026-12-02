@@ -39,6 +39,7 @@ public sealed class TextHaloPaintingTests
     [Theory]
     [InlineData( TextHaloColor.Ink, "text-halo-ink.png" )]
     [InlineData( TextHaloColor.Background, "text-halo-background.png" )]
+    [Trait( "Category", "Linux" )]
     public void EachModeHasStablePixelsOverAFrozenDesktop( TextHaloColor mode, string golden )
     {
         using var pixels = OverFrozenDesktop( InkColors.AsDrawn.WithTextHalo( mode ) );

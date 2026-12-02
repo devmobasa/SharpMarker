@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Interaction.Localization;
@@ -102,6 +103,7 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ExhaustedSuffixesReportTheTranslatedReasonAndRemoveStaging( )
     {
         using var fixture = new ExportFixture( 1 );
@@ -192,12 +194,11 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
+    [UnsupportedOSPlatform( "windows" )]
     public void UnwritableOutputReportsFailureWithoutPublishing( )
     {
-        if ( OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipWhen( OperatingSystem.IsWindows( ), "The folder is made unwritable through Unix file modes." );
 
         using var fixture = new ExportFixture( 1 );
         var blocked = Path.Combine( fixture.Root, "blocked" );
@@ -219,6 +220,7 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ProgressCountsAllPagesAndFlushFailureDistinguishesAnAlreadyPublishedFolder( )
     {
         using var fixture = new ExportFixture( 3 );
@@ -250,6 +252,7 @@ public sealed partial class MarkdownExportServiceTests
     /// It once named nothing, as if the export had failed.
     /// </summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AFolderPublishedBeforeItsFlushFailedIsReturnedWithTheWarning( )
     {
         using var fixture = new ExportFixture( 1 );

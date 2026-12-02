@@ -38,6 +38,7 @@ public sealed partial class SimplifiedChineseChromeTests
 
     [Theory]
     [MemberData( nameof( SurfaceCases ) )]
+    [Trait( "Category", "Linux" )]
     public void CompleteCatalogueSurfacesFitAndRenderAtEveryScale( string name, float scale )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ), fallbackFont: ChineseChromeFixture.Font( ) );

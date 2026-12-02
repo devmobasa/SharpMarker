@@ -18,6 +18,7 @@ public sealed class SessionOperationsRecoveryTests : IDisposable
 
     // the next save then forks a spurious conflict copy and moves the active path.
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void FlushFailureReportsPublishedRevisionAndRetryStaysAtSamePath( )
     {
         var path = PathFor( "Flush" );
@@ -171,6 +172,7 @@ public sealed class SessionOperationsRecoveryTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void InterruptedCopyCanRetryOwnedOrphanFolder( )
     {
         var (session, id, bytes) = SessionStoreTests.ImageSession( );

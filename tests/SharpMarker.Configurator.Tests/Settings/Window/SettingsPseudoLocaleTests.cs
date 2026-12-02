@@ -65,6 +65,7 @@ public partial class SettingsPseudoLocaleTests
     private const string InputPattern = @"\A(?:Nonsense|unknown\.command)\z";
 
     [AvaloniaFact]
+    [Trait( "Category", "Linux" )]
     public async Task EverySectionAndSearchResultUsesTheSelectedSnapshot( )
     {
         await WithWindow( host =>

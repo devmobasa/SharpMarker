@@ -253,6 +253,7 @@ public sealed class ReplayFileOptionsTests : IDisposable
 
     /// <summary>The real encoder keeps what shows through: an empty corner stays clear and the drawing stays solid.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARealTransparentGifIsClearBehindTheDrawing( )
     {
         var version = await new ProcessRunner( )

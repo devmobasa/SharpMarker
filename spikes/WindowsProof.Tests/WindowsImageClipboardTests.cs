@@ -8,6 +8,7 @@ using SkiaSharp;
 
 namespace SharpMarker.WindowsProof.Tests;
 
+[Trait( "Category", "MacKnownFailure" )]
 public sealed class WindowsImageClipboardTests
 {
     [AvaloniaFact]

@@ -18,6 +18,7 @@ public sealed partial class MarkdownExportServiceTests
     [Theory]
     [InlineData( 1 )]
     [InlineData( 3 )]
+    [Trait( "Category", "Linux" )]
     public void FolderContainsEveryPageIncludingUnnamedAndEmptyWithRelativeLinksAndTheUnchangedCopyBody( int count )
     {
         using var fixture = new ExportFixture( count );
@@ -69,6 +70,7 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ExistingFolderAndFileGetSuffixesAndKeepTheirContents( )
     {
         using var fixture = new ExportFixture( 1 );
@@ -86,6 +88,7 @@ public sealed partial class MarkdownExportServiceTests
     [Theory]
     [InlineData( ".markdown.tmp-my-kept-export" )]
     [InlineData( ".markdown.tmp-0123456789abcdef0123456789abcdef" )]
+    [Trait( "Category", "Linux" )]
     public void ALaterCaptureKeepsPublishedMarkdownFoldersEvenWithAnExactTemporaryName( string template )
     {
         using var fixture = new ExportFixture( 1 );
@@ -110,6 +113,7 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AnEntirelyEmptySinglePageStillGetsItsHeadingAndPicture( )
     {
         using var fixture = new ExportFixture( 1 );
@@ -124,6 +128,7 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void FolderUsesTheConfiguredPdfTemplateAndBoardWidePlaceholders( )
     {
         using var fixture = new ExportFixture( 1 );
@@ -136,6 +141,7 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void PicturesUseThePdfPaperOrientationFitMarginsAndPageBackground( )
     {
         using var fixture = new ExportFixture( 1 );

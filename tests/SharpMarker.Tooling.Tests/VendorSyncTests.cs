@@ -19,6 +19,7 @@ public sealed class VendorSyncTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task OneCommandSyncsBothLibrariesAndTheirDistributedLicences( )
     {
         using var workspace = new Workspace( );
@@ -48,6 +49,7 @@ public sealed class VendorSyncTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task CopyingWritesTheFilesAndAManifestThatCatchesEditsAndStrays( )
     {
         using var workspace = new Workspace( );
@@ -70,6 +72,7 @@ public sealed class VendorSyncTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task CopyingAgainRemovesFilesTheCheckoutDroppedAndKeepsTheReadme( )
     {
         using var workspace = new Workspace( );

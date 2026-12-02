@@ -20,11 +20,11 @@ public sealed class CommandAvailabilityTableTests
         var catalog = new CommandCatalog( new AppConfig( ), UiText.English.Commands, UiText.English.Drag );
         var situations = Situations( );
         var rows = new StringBuilder( );
-        rows.AppendLine( Header );
+        rows.Append( Header + '\n' );
         foreach ( var command in catalog.All )
         {
             var reasons = situations.Select( context => Reason( command.CanRun( context ) ) );
-            rows.AppendLine( command.Name + '\t' + string.Join( '\t', reasons ) );
+            rows.Append( command.Name + '\t' + string.Join( '\t', reasons ) + '\n' );
         }
 
         Verify( rows.ToString( ) );

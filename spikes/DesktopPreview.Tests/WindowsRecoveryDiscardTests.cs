@@ -11,12 +11,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class WindowsRecoveryDiscardTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task DisabledRestoreArchivesEarlierRecoveryAndCheckpointsNewWork( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         SaveConfiguration( directory, new( ) { RestoreOnStart = false, AutosaveIdleMs = 1000 } );
@@ -69,12 +67,10 @@ public sealed class WindowsRecoveryDiscardTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task ArchiveFailurePreservesOldRootsAndNewCheckpointCanRetry( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var (drawing, images) = SessionAssetTests.ImageDrawing( );
@@ -104,12 +100,10 @@ public sealed class WindowsRecoveryDiscardTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task DiscardedUntitledWorkDoesNotReopenFromAnOlderAutosave( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         using ( var drawing = new PreviewSession( ) )
@@ -150,12 +144,10 @@ public sealed class WindowsRecoveryDiscardTests
     [InlineData( false, false )]
     [InlineData( false, true )]
     [InlineData( true, false )]
+    [Trait( "Category", "Windows" )]
     public async Task DiscardWithSavingDisabledClearsOnlyTheCurrentDrawingsCheckpoint( bool priorDrawingDeferred, bool wroteLocally )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         SaveConfiguration( directory, new( ) { RestoreOnStart = !priorDrawingDeferred } );
@@ -207,12 +199,10 @@ public sealed class WindowsRecoveryDiscardTests
     [InlineData( true, false, false )]
     [InlineData( true, true, false )]
     [InlineData( true, true, true )]
+    [Trait( "Category", "Windows" )]
     public async Task ReplacementDiscardHonorsSavingAndKeepsEarlierDeferredWork( bool namedAction, bool priorDrawingDeferred, bool save )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         SaveConfiguration( directory, new( ) { Save = save, RestoreOnStart = !priorDrawingDeferred } );

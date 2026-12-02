@@ -5,6 +5,7 @@ using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Services.Tests;
 
+[Trait( "Category", "MacKnownFailure" )]
 public sealed class ProcessRecoveryTests
 {
     [Fact]

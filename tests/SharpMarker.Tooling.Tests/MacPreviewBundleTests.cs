@@ -93,6 +93,7 @@ public sealed class MacPreviewBundleTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task CapturedSourcePatchAppliesTextAndBinaryChangesWithItsFinalNewline( )
     {
         using var folder = new TemporaryDirectory( );
@@ -116,6 +117,7 @@ public sealed class MacPreviewBundleTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task CapturedOutputKeepsDiagnosticsOutAndPreservesTrailingBytes( )
     {
         using var folder = new TemporaryDirectory( );
@@ -125,6 +127,7 @@ public sealed class MacPreviewBundleTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task FailedPatchWriteStopsTheCommandInsteadOfWaitingOnAFullPipe( )
     {
         using var folder = new TemporaryDirectory( );
@@ -136,12 +139,10 @@ public sealed class MacPreviewBundleTests
     }
 
     [Fact]
+    [Trait( "Category", "Mac" )]
     public async Task Arm64InTheFolderNameCannotMakeAnX64LibraryPass( )
     {
-        if ( !OperatingSystem.IsMacOS( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         using var folder = new TemporaryDirectory( "mac-arm64-" );
         var path = Path.Combine( folder.Root, "test.dylib" );

@@ -51,6 +51,7 @@ public sealed class WindowsSessionLocationTests
 
     /// <summary>A session file other than the preview's own and the saved one is checked for another instance's live lease, as before.</summary>
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void AnotherSessionFileIsStillCheckedForAnotherInstancesLease( )
     {
         WithProfile( ( paths, folder ) =>

@@ -79,6 +79,7 @@ public sealed partial class MotionLookGoldenTests
     [InlineData( UiLanguageNames.English, 2 )]
     [InlineData( UiLanguageNames.SimplifiedChinese, 1 )]
     [InlineData( UiLanguageNames.SimplifiedChinese, 2 )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void AMovingSnapshotHasStablePixelsAndLeavesNoPixelsInTheRetainedDrawing( string language, int scale )
     {
         var words = TestLanguages.TextFor( language );

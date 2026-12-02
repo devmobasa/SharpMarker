@@ -9,6 +9,7 @@ namespace SharpMarker.Services.Tests;
 public sealed class DaemonTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AnUnconnectedSocketCannotAuthenticateAsALocalControlPeer( )
     {
         using var socket = new Socket( AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified );
@@ -21,6 +22,7 @@ public sealed class DaemonTests
     [InlineData( DaemonControl.Stop )]
     [InlineData( DaemonControl.ToggleFrozen )]
     [InlineData( DaemonControl.TogglePassthrough )]
+    [Trait( "Category", "Linux" )]
     public void OneByteControlsReachOnlyThePrivateDaemonHolder( DaemonControl command )
     {
         var root = Directory.CreateTempSubdirectory( "sm-daemon-controls-" );
@@ -50,6 +52,7 @@ public sealed class DaemonTests
     [Theory]
     [InlineData( DaemonControl.Toggle )]
     [InlineData( DaemonControl.Stop )]
+    [Trait( "Category", "Linux" )]
     public void ControlClientsCannotToggleOrStopAnActiveInstance( DaemonControl command )
     {
         var root = Directory.CreateTempSubdirectory( "sm-active-controls-" );
@@ -74,6 +77,7 @@ public sealed class DaemonTests
     [InlineData( "empty profile" )]
     [InlineData( "released lock" )]
     [InlineData( "stale socket" )]
+    [Trait( "Category", "Linux" )]
     public void ControlRequestsWithoutAProfileHolderReportNotRunningAtOnce( string profile )
     {
         var root = Directory.CreateTempSubdirectory( "sm-not-running-" );
@@ -129,6 +133,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AForwardedLaunchTakesTheLockWhenTheHolderLeavesWithoutAnswering( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-activation-leave-" );
@@ -181,6 +186,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AnExistingOwnedStateDirectoryIsTightenedBeforePublishingTheSocket( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-activation-mode-" );
@@ -205,6 +211,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AnUnexpectedActivationFailureIsNeverResentAndDoesNotEndTheAcceptLoop( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-activation-retry-" );
@@ -236,6 +243,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AnExitingHolderBetweenLockAndActivationAllowsOneLockRetry( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-activation-exit-" );
@@ -268,6 +276,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AnUnrelatedSymlinkTargetIsNeverChmoddedForStateStorage( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-unrelated-link-" );
@@ -289,6 +298,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AUserOwnedStateDirectorySymlinkIsAcceptedAndMadePrivate( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-activation-link-" );
@@ -310,6 +320,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ActivationSupportsLongStateProfilePathsIncludingMultibyteNames( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-daemon-long-control-" );
@@ -332,6 +343,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ActivationAddressesTheLiveDaemonSocketWithoutAToggleOrPidFile( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-daemon-control-" );
@@ -354,6 +366,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task FailingActivationRequestsAreRateLimitedButTheListenerKeepsAccepting( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-activation-failure-" );
@@ -390,6 +403,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AnActiveHolderReturnsAnAccurateRefusalAndCannotBeSignaledByTheControlClient( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-active-control-" );
@@ -408,6 +422,7 @@ public sealed class DaemonTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void ProfileLockRefusesAnotherDaemonAndIsReleasedAfterDisposal( )
     {
         var directory = Directory.CreateTempSubdirectory( "sm-next-daemon-" );

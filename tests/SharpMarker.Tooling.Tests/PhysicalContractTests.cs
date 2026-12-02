@@ -22,6 +22,7 @@ public sealed class PhysicalContractTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task PhysicalCliRequiresExplicitOptInBeforeCreatingArtifacts( )
     {
         using var work = new Workspace( );

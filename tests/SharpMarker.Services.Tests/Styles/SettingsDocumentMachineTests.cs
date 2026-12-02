@@ -10,6 +10,7 @@ namespace SharpMarker.Services.Tests;
 /// state, run against both documents: the step's result, the status, whether edits are left unsaved, the conflict flag, the broken-file
 /// flag and whether the file changed. Both documents follow every cell.
 /// </summary>
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed partial class SettingsDocumentMachineTests
 {
     public enum Document

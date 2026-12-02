@@ -33,6 +33,7 @@ public sealed class ConfigurationFileSafetyTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void PermissionFailureIsIo( )
     {
         Assert.SkipWhen( LinuxFileStatus.OfLink( _root )?.UserId == 0, "Root bypasses directory execute permissions." );
@@ -73,6 +74,7 @@ public sealed class ConfigurationFileSafetyTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void NewConfigFilesAreCreatedWithSixHundredMode( )
     {
         var store = new ConfigurationStore( Paths );

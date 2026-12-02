@@ -8,6 +8,7 @@ namespace SharpMarker.Configurator.Tests;
 /// <summary>Runtime retirement runs between headless dispatches, without another test using Avalonia's global services.</summary>
 [CollectionDefinition( nameof( WindowLifetimeTests ), DisableParallelization = true )]
 [Collection( nameof( WindowLifetimeTests ) )]
+[Trait( "Category", "MacKnownFailure" )]
 public sealed class WindowLifetimeTests
 {
     private const int RetiredRuntimes = 3;

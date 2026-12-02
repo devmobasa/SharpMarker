@@ -10,6 +10,7 @@ public sealed class ConfiguratorRunnerTests
     [InlineData( "printf '{\"event\":\"ready\"}\\n'\nexit 0\n", true )]
     [InlineData( "exit 0\n", false )]
     [InlineData( "printf '{\"event\":\"ready\"}\\n'\nexit 2\n", false )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ASuccessfulEditorMustReportReadyAndExitCleanly( string body, bool success )
     {
         using var tool = new StandInTool( body );
@@ -18,6 +19,7 @@ public sealed class ConfiguratorRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task OwnerCancellationClosesTheLivenessPipeAndAllowsTheEditorToExit( )
     {
         using var tool = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\ntouch \"$0.ready\"\nread line || true\nsleep .1\ntouch \"$0.closed\"\n" );
@@ -47,6 +49,7 @@ public sealed class ConfiguratorRunnerTests
     [InlineData( "printf '{\"event\":\"failed\",\"reason\":\"no display\"}\\n'\nexit 1\n", "About window failed: no display" )]
     [InlineData( "exit 0\n", "About window could not complete: exit 0" )]
     [InlineData( "printf '{\"event\":\"ready\"}\\n'\nexit 3\n", "About window could not complete: exit 3" )]
+    [Trait( "Category", "Linux" )]
     public async Task AboutResultsNameTheAboutWindow( string body, string expected )
     {
         using var tool = new StandInTool( body );
@@ -57,6 +60,7 @@ public sealed class ConfiguratorRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ACompanionThatNeverReportsReadyIsStoppedAtItsStartupDeadline( )
     {
         using var tool = new StandInTool( "sleep 30\n" );
@@ -70,6 +74,7 @@ public sealed class ConfiguratorRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AReadyAboutWindowIsWaitedForWithoutTheStartupDeadline( )
     {
         // Long enough for a loaded machine to start the window and the runner to read its ready line; the window then outlives it.
@@ -95,6 +100,7 @@ public sealed class ConfiguratorRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task CancelingAnOpenAboutWindowClosesItsOwnerPipeAndSaysSo( )
     {
         using var tool = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\ntouch \"$0.ready\"\nread line || true\ntouch \"$0.closed\"\n" );
@@ -115,6 +121,7 @@ public sealed class ConfiguratorRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ClipboardTextTheWindowStillOwnedIsHandedBackAfterANormalClose( )
     {
         using var tool = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\n" +
@@ -126,6 +133,7 @@ public sealed class ConfiguratorRunnerTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AFailedWindowHandsNothingBack( )
     {
         using var tool = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\nprintf '{\"event\":\"clipboard\",\"text\":\"0.1.0\"}\\n'\nexit 1\n" );

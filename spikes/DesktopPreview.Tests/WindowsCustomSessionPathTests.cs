@@ -11,12 +11,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class WindowsCustomSessionPathTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task AChangedDefaultRestoresItsOwnRootAndOffersTheFormerCheckpointWithImages( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         using var destinations = new PreviewTemporaryDirectory( );
@@ -65,12 +63,10 @@ public sealed class WindowsCustomSessionPathTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task DefaultPathChangesTakeEffectOnlyOnRestartAndDiscardFollowsItsFile( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         using var destinations = new PreviewTemporaryDirectory( );
@@ -114,12 +110,10 @@ public sealed class WindowsCustomSessionPathTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task UnreadableDefaultBlocksManualAndDialogSavesAndRetainsLiveEdits( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var paths = AppPaths.ForProfile( directory.Root );
@@ -163,12 +157,10 @@ public sealed class WindowsCustomSessionPathTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task AReappearingDefaultFolderResumesRecoveryWithoutReloadingSettingsManually( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var parent = directory.File( "Unavailable" );
@@ -203,12 +195,10 @@ public sealed class WindowsCustomSessionPathTests
     }
 
     [Fact]
+    [Trait( "Category", "Windows" )]
     public void ResolvesExpandedLocationsAndRejectsUnsupportedPaths( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var profile = AppPaths.ForProfile( directory.Root );

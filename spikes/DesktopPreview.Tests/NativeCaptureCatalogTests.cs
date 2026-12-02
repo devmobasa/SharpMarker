@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text;
 using SharpMarker.Platform.Mac;
 
@@ -9,12 +10,11 @@ public sealed partial class NativeCaptureCatalogTests
     [Theory]
     [InlineData( true )]
     [InlineData( false )]
+    [Trait( "Category", "Mac" )]
+    [SupportedOSPlatform( "macos14.0" )]
     public unsafe void SyntheticWindowDictionaryCopiesGlobalPointBoundsAndIdentity( bool hasBounds )
     {
-        if ( !OperatingSystem.IsMacOSVersionAtLeast( 14 ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOSVersionAtLeast( 14 ), "The capture code under test needs macOS 14." );
 
         var pool = Get( Class( "NSAutoreleasePool" ), Sel( "new" ) );
         try

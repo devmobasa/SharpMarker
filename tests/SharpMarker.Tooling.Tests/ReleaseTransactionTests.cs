@@ -2,6 +2,7 @@ using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class ReleaseTransactionTests
 {
     private static Task<CommandResult> Helper( Workspace work, string script ) => ToolProcess.Run( "/bin/sh", [

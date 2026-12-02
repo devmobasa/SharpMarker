@@ -110,6 +110,7 @@ public sealed partial class ScreenRecordingTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task TeardownEndsAnOwnedRecorderAfterATestStageFails( )
     {
         var fixture = new ScreenRecordingTests( );

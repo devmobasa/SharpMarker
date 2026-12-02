@@ -12,6 +12,7 @@ namespace SharpMarker.Services.Tests;
 /// </summary>
 [SupportedOSPlatform( "linux" )]
 [Collection( ReceivedCommandSocketCollection.Name )]
+[Trait( "Category", "Linux" )]
 public sealed partial class ControlFrameTests : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-control-frames-" );

@@ -160,6 +160,7 @@ public sealed class SanitizedCopyTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void NativeExportMatchesTheScreenDocumentWithProcessedAndAboveObjects( )
     {
         var source = Session.Create( );
@@ -328,6 +329,7 @@ public sealed class SanitizedCopyTests : IDisposable
     [Theory]
     [InlineData( "asset" )]
     [InlineData( "document" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void InterruptedSanitizedPublicationPreservesTheSourceAndCanBeRetried( string stage )
     {
         var source = Session.Create( );

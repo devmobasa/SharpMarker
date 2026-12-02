@@ -124,6 +124,7 @@ public sealed class ReplayExportTests : IDisposable
 
     /// <summary>The samples never show: the file has its own frames and starts on the first drawing, not on one of them.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARealGifHasEveryFrameAndNoneOfItsSamples( )
     {
         if ( !await IsInstalled( "ffmpeg" ) )
@@ -266,6 +267,7 @@ public sealed class ReplayExportTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ARealEncoderMakesAFileWithEveryFrameAndRemovesItsTemporaryFile( )
     {
         if ( !await IsInstalled( "ffmpeg" ) )
@@ -296,6 +298,7 @@ public sealed class ReplayExportTests : IDisposable
 
     /// <summary>A pipe that fills must not move rendering to another thread: frames this size fill it many times over.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ALongReplayThatFillsThePipeStillFinishes( )
     {
         if ( !await IsInstalled( "ffmpeg" ) )
@@ -320,6 +323,7 @@ public sealed class ReplayExportTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task AMissingEncoderSaysSoAndLeavesNothing( )
     {
         var frames = Steps( [], [Box( Secret, 10, 10 )] );
@@ -335,6 +339,7 @@ public sealed class ReplayExportTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task ACancelledSaveLeavesNothing( )
     {
         using var stop = new CancellationTokenSource( );

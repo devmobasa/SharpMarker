@@ -12,6 +12,7 @@ namespace SharpMarker.Configurator.Tests;
 public sealed class SimplifiedChineseSettingsWindowTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task EverySectionShowsChineseMetadataOnEverySettingRow( )
     {
         var text = ChineseSettings( );

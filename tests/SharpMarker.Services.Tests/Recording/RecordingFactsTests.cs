@@ -9,6 +9,7 @@ public sealed class RecordingFactsTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory( "sm-take-facts" ).FullName;
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task TheTimestampFileOwnsTheFactsAndTheRecoveredFileDate( )
     {
         var started = new DateTimeOffset( 2026, 11, 1, 10, 7, 0, TimeSpan.Zero );

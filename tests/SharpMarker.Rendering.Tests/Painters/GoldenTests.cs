@@ -6,6 +6,7 @@ using SkiaSharp;
 
 namespace SharpMarker.Rendering.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed partial class GoldenTests
 {
     public static TheoryData<string, int> Cases

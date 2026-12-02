@@ -83,6 +83,7 @@ public sealed class CampaignTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task BinaryIdentityRefusesAnotherRevisionAndCleanlinessIncludesUntrackedFiles( )
     {
         using var work = new Workspace( );

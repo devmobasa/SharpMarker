@@ -64,6 +64,7 @@ public sealed class MacPreviewSmokeTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void ProcessIsolationOverridesInheritedHomeAndProfileLocations( )
     {
         var start = MacPreviewSmokeCheck.CreateStart( "/tmp/app", "/tmp/owned", "prepare", software: true );

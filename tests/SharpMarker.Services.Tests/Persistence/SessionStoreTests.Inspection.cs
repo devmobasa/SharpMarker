@@ -8,6 +8,7 @@ public sealed partial class SessionStoreTests
 {
     [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
     [Fact]
+    [Trait( "Category", "Unix" )]
     public void InspectionKeepsTheReadableSummaryWhenTheImageFolderCannotBeRead( )
     {
         Assert.SkipWhen( Environment.UserName == "root", "Root ignores directory permissions." );

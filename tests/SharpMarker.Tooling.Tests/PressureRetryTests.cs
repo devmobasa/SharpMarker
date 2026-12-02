@@ -35,6 +35,7 @@ public sealed class PressureRetryTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void RealSampleIncludesAllPressureKindsAndPositiveCpuCount( )
     {
         var sample = MachinePressure.Sample( );

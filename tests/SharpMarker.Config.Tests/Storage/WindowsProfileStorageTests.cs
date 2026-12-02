@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Microsoft.Win32.SafeHandles;
@@ -9,12 +10,11 @@ namespace SharpMarker.Config.Tests;
 public sealed class WindowsProfileStorageTests
 {
     [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
     public void ADirectoryPinPreventsRenameUntilReleased( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new WindowsTestProfile( );
         var profile = Directory.CreateDirectory( Path.Combine( directory.Paths.StateDirectory, "profile" ) ).FullName;
@@ -29,12 +29,11 @@ public sealed class WindowsProfileStorageTests
     }
 
     [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
     public void WindowsStorageRejectsCaseSensitiveDirectoriesAndTheirDescendants( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new WindowsTestProfile( );
         var path = Directory.CreateDirectory( Path.Combine( directory.Paths.StateDirectory, "CaseSensitive" ) ).FullName;
@@ -57,12 +56,11 @@ public sealed class WindowsProfileStorageTests
     }
 
     [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
     public void AReadThatChangesSizeIsReportedAsAConflict( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new WindowsTestProfile( );
         File.WriteAllText( directory.Paths.Config, "{}" );
@@ -75,12 +73,11 @@ public sealed class WindowsProfileStorageTests
     }
 
     [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
     public void FirstSaveRefusesAFileCreatedDuringPublication( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new WindowsTestProfile( );
         var paths = directory.Paths;
@@ -104,12 +101,11 @@ public sealed class WindowsProfileStorageTests
     }
 
     [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
     public void SecondSaveBacksUpPreviousBytesAndRejectsAStaleEditor( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new WindowsTestProfile( );
         var store = new ConfigurationStore( directory.Paths );
@@ -129,12 +125,11 @@ public sealed class WindowsProfileStorageTests
     }
 
     [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
     public void ReplacementChecksForAnExternalEditAfterStaging( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new WindowsTestProfile( );
         var paths = directory.Paths;
@@ -161,12 +156,11 @@ public sealed class WindowsProfileStorageTests
     }
 
     [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
     public void ReplacementRetainsThePreviousAclAndItsBackupStartsPrivate( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new WindowsTestProfile( );
         var paths = directory.Paths;

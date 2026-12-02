@@ -1,3 +1,5 @@
+# Text files keep LF in every checkout, Windows included, so golden text compares the same on every lane.
+* text=auto eol=lf
 # Preserve this pinned upstream protocol byte-for-byte, including its whitespace.
 tools/protocols/input-method-unstable-v2.xml -whitespace
 # Third-party license copies retain upstream line endings and whitespace verbatim.

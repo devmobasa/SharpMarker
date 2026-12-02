@@ -11,6 +11,7 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class ScreenRecordingTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ACancelledStopEndsTheRecorderAndLeavesItsTakeToOffer( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -41,6 +42,7 @@ public sealed partial class ScreenRecordingTests
     /// nobody waits to hear where it went.
     /// </summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AStopCancelledWhileCopyingKeepsTheTakeAndPublishesNothing( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -68,6 +70,7 @@ public sealed partial class ScreenRecordingTests
     /// never starts saving it: no folder is prepared for it.
     /// </summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AStopCancelledWhileTheRecorderExitsKeepsTheTakeAndNeverSaves( )
     {
         var stop = TestContext.Current.CancellationToken;

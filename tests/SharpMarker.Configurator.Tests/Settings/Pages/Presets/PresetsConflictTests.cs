@@ -14,6 +14,7 @@ public sealed class PresetsConflictTests
     private static bool Offered( PresetsTestHost host, string name ) => host.Find<Button>( name ).IsEffectivelyVisible;
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AStyleConflictIsNamedAndOffersBothResolutionsForThatDocumentOnly( )
     {
         await PresetsTestHost.Run( async host =>

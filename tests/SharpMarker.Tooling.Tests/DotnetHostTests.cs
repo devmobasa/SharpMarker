@@ -9,6 +9,7 @@ public sealed class DotnetHostTests : IDisposable
     private static string? Read( Dictionary<string, string> values, string name ) => values.GetValueOrDefault( name );
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void AnExplicitDotnetVariableWinsAndIsResolvedToAnAbsolutePath( )
     {
         var pinned = Host( "pinned" );
@@ -33,6 +34,7 @@ public sealed class DotnetHostTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void ARunningDotnetHostOrTheFirstPathEntryGivesAnAbsoluteHostNeverTheBareName( )
     {
         var running = Host( "running" );

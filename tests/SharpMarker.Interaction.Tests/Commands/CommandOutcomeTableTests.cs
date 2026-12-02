@@ -39,11 +39,11 @@ public sealed partial class CommandOutcomeTableTests
 
         var timer = TimerOf( Arrange( situation, out _ ) );
         var rows = new StringBuilder( );
-        rows.AppendLine( Baseline( situation, timer ) );
-        rows.AppendLine( Header );
+        rows.Append( Baseline( situation, timer ) + '\n' );
+        rows.Append( Header + '\n' );
         foreach ( var name in names )
         {
-            rows.AppendLine( name + '\t' + Run( situation, name, timer ) );
+            rows.Append( name + '\t' + Run( situation, name, timer ) + '\n' );
         }
 
         Verify( rows.ToString( ), situation );

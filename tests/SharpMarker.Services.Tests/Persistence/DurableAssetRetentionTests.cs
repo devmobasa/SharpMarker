@@ -57,6 +57,7 @@ public sealed class DurableAssetRetentionTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void NestedSymlinkCanonicalizesAndSharesPins( )
     {
         var real = Directory.CreateDirectory( Path.Combine( _root, "d", "c" ) ).FullName;

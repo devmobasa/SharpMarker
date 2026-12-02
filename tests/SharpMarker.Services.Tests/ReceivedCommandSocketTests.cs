@@ -16,6 +16,7 @@ public sealed class ReceivedCommandSocketCollection
 
 [Collection( ReceivedCommandSocketCollection.Name )]
 [SupportedOSPlatform( "linux" )]
+[Trait( "Category", "Linux" )]
 public sealed class ReceivedCommandSocketTests
 {
     /// <summary>A null performance is read as none, as from a daemon that sends no timings, rather than as an unhandled exception.</summary>

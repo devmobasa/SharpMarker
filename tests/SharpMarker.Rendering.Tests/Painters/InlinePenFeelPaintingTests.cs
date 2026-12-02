@@ -7,6 +7,7 @@ using SkiaSharp;
 namespace SharpMarker.Rendering.Tests;
 
 [Collection( "Rendering frame budgets" )]
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class InlinePenFeelPaintingTests
 {
     private const int WarmupPaints = 100;

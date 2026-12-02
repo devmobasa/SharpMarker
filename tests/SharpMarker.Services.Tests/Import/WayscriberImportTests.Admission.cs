@@ -20,6 +20,7 @@ public sealed partial class WayscriberImportTests
     [InlineData( "view_offset", "[]" )]
     [InlineData( "view_offset", "[1]" )]
     [InlineData( "view_offset", "[1,2,3]" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void MalformedTuplesAreInvalidAndALaterValidFileStillImports( string field, string tuple )
     {
         var payload = ReleasePayload( );
@@ -106,6 +107,7 @@ public sealed partial class WayscriberImportTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void LinkedSourceDirectoriesAreReportedBeforeEnumeration( )
     {
         var target = Path.Combine( _root, "real-empty-source" );

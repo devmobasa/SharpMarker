@@ -5,6 +5,7 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class IntegrationSetupTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task BackgroundSetupPublishesPortalIdentityAndEnablesAtLoginWithoutStartingASecondInstance( )
     {
         using var work = new SetupWorkspace( );

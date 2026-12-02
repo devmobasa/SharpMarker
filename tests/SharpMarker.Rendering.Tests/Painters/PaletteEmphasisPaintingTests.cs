@@ -89,6 +89,7 @@ public sealed class PaletteEmphasisPaintingTests( ITestOutputHelper output )
     [InlineData( UiLanguageNames.English, 2 )]
     [InlineData( UiLanguageNames.SimplifiedChinese, 1 )]
     [InlineData( UiLanguageNames.SimplifiedChinese, 2 )]
+    [Trait( "Category", "Linux" )]
     public void TheRealPaletteEmphasisesMatchesInBothLanguagesWithStablePixels( string language, int scale )
     {
         var chinese = language == UiLanguageNames.SimplifiedChinese;
@@ -107,6 +108,7 @@ public sealed class PaletteEmphasisPaintingTests( ITestOutputHelper output )
     [InlineData( UiLanguageNames.English, 2, "shpen" )]
     [InlineData( UiLanguageNames.SimplifiedChinese, 1, "shpen" )]
     [InlineData( UiLanguageNames.SimplifiedChinese, 2, "shpen" )]
+    [Trait( "Category", "Linux" )]
     public void TheRealPaletteMarksItsCloseMatchesWithStablePixels( string language, int scale, string query )
     {
         using var actual = RenderPalette( language, scale, query, out var rows );

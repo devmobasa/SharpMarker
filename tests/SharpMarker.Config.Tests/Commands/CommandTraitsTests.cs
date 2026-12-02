@@ -18,7 +18,7 @@ public sealed class CommandTraitsTests
         var rows = new StringBuilder( );
         foreach ( var command in CommandSpecifications.All )
         {
-            rows.AppendLine( Row( command ) );
+            rows.Append( Row( command ) + '\n' );
         }
 
         Verify( rows.ToString( ) );

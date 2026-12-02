@@ -35,6 +35,7 @@ public sealed partial class RenderProfilePaintingTests
     [InlineData( true, false )]
     [InlineData( false, true )]
     [InlineData( true, true )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void MovingChromeAndAlternatingBuffersMatchFreshPixels( bool canvas, bool ui )
     {
         var colors = InkColors.Custom( Mapping( ), StrokeHalo.Off, canvas, ui );

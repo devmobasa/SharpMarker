@@ -27,6 +27,7 @@ public sealed partial class MotionLookGoldenTests
 
     [Theory]
     [MemberData( nameof( ChromeMotionCases ) )]
+    [Trait( "Category", "Linux" )]
     public void MovingChromeHasStablePixelsAtBothScalesAndInBothLanguages( string state, string language, int scale )
     {
         var words = TestLanguages.TextFor( language );

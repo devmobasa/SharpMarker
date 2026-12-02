@@ -18,6 +18,7 @@ public sealed class NativeLockReleaseTests : IDisposable
     public void Dispose( ) => _root.Delete( true );
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void ReleasingALockFreesItWhileAnotherCopyOfItsDescriptorIsStillOpen( )
     {
         var path = Path.Combine( _root.FullName, "held.lock" );

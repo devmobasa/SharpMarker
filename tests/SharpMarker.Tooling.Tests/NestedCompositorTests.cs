@@ -6,6 +6,7 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class NestedCompositorTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void PreparationDoesNotInheritOrConnectToTheOwnerCompositor( )
     {
         using var output = new TemporaryDirectory( );
@@ -27,6 +28,7 @@ public sealed class NestedCompositorTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task FailedStartupRemovesThePrivateProfileAndRetainsItsLogs( )
     {
         using var output = new TemporaryDirectory( );
@@ -45,6 +47,7 @@ public sealed class NestedCompositorTests
     [InlineData( "X12", "12", false )]
     [InlineData( "X12_", "12", false )]
     [InlineData( "X12", "12", true )]
+    [Trait( "Category", "Linux" )]
     public async Task AnUnlockedXDisplayRefusesStartupWithoutChangingItsSocketOrStartingChildren( string name, string display, bool lockedNeighbor )
     {
         using var output = new TemporaryDirectory( );
@@ -91,6 +94,7 @@ public sealed class NestedCompositorTests
     [InlineData( "X", null )]
     [InlineData( "X12__", null )]
     [InlineData( null, null )]
+    [Trait( "Category", "Linux" )]
     public async Task LockedDisplaysAndUnrelatedEntriesPassTheGuardWithoutChanges( string? name, string? lockName )
     {
         using var output = new TemporaryDirectory( );

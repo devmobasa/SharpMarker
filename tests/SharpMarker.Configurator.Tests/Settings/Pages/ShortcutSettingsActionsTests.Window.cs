@@ -23,6 +23,7 @@ public sealed partial class ShortcutSettingsActionsTests
     [InlineData( "Super+Page_Up" )]
     [InlineData( "Super+F35" )]
     [InlineData( "Super+bracketright" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task TypedSyntaxSavesOneGtkPreferenceAndAppliesItToTheDesktop( string draft )
     {
         var desktop = new FakeShortcutDesktop( );
@@ -57,6 +58,7 @@ public sealed partial class ShortcutSettingsActionsTests
     [InlineData( true, "Super+XF86Select" )]
     [InlineData( false, "Super+XF86AudioPlay" )]
     [InlineData( true, "Super+XF86AudioPlay" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task MalformedDraftShowsInlineErrorAndRefusesBothSavePathsWithoutWriting( bool chinese, string draft )
     {
         var desktop = new FakeShortcutDesktop( );
@@ -104,6 +106,7 @@ public sealed partial class ShortcutSettingsActionsTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ApplyCompletesLanguageAndPaletteSaveBeforeTouchingTheDesktop( )
     {
         var desktop = new FakeShortcutDesktop( );

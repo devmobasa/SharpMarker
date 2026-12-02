@@ -24,6 +24,7 @@ public sealed class InstalledShortcutSetupTests
     [InlineData( LauncherLayout.ForeignPrefix )]
     [InlineData( LauncherLayout.DefaultHome )]
     [InlineData( LauncherLayout.LocalRelease )]
+    [Trait( "Category", "Linux" )]
     public async Task LookupSuppliesGnomeApplyWithTheStableAbsoluteLauncher( LauncherLayout layout )
     {
         var root = Directory.CreateTempSubdirectory( "sm-installed-shortcut-" );

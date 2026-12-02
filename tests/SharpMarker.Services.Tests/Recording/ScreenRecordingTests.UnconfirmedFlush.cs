@@ -23,6 +23,7 @@ public sealed partial class ScreenRecordingTests
     private static FileOperations Unflushed => FileOperations.Durable with { FlushDirectory = _ => throw new IOException( "Flush failed" ) };
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AMuxedTakeWhoseFolderFlushFailedIsSavedAndKeptToOfferAgain( )
     {
         var stop = TestContext.Current.CancellationToken;
@@ -41,6 +42,7 @@ public sealed partial class ScreenRecordingTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ATakeNotMuxedWhoseFolderFlushFailedIsSavedAndItsEmptyFolderRemoved( )
     {
         var stop = TestContext.Current.CancellationToken;

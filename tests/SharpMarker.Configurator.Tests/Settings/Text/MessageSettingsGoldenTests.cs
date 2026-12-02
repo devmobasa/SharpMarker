@@ -15,12 +15,12 @@ public sealed class MessageSettingsGoldenTests
         {
             var en = english.Settings[key];
             var zh = chinese.Settings[key];
-            rows.AppendLine( $"{key}\t{en.Label}\t{en.Description}\t{en.Unit}\t{zh.Label}\t{zh.Description}\t{zh.Unit}".TrimEnd( ) );
+            rows.Append( $"{key}\t{en.Label}\t{en.Description}\t{en.Unit}\t{zh.Label}\t{zh.Description}\t{zh.Unit}".TrimEnd( ) + '\n' );
         }
 
         foreach ( var key in english.Choices.Keys.Order( StringComparer.Ordinal ) )
         {
-            rows.AppendLine( $"{key}\t{english.Choices[key]}\t{chinese.Choices[key]}" );
+            rows.Append( $"{key}\t{english.Choices[key]}\t{chinese.Choices[key]}" + '\n' );
         }
 
         Verify( rows.ToString( ) );

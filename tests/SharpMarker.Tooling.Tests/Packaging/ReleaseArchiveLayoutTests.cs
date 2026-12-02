@@ -8,6 +8,7 @@ public sealed class ReleaseArchiveLayoutTests
     private const string Architecture = "x86_64";
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void AnArchiveLaidOutAsTheContractSaysHasNoProblems( )
     {
         using var folder = new Workspace( );
@@ -96,6 +97,7 @@ public sealed class ReleaseArchiveLayoutTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void LicenceTextsNamedAfterAnotherProjectAreInsideTheIdentitysOwnFolder( )
     {
         using var folder = new Workspace( );

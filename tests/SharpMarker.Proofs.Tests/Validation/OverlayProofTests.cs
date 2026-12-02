@@ -10,6 +10,7 @@ public sealed class OverlayProofTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory( "sm-proof-overlay-" ).FullName;
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task ARejectedPointerCommandFailsTheStepEvenWhenTheHelperExitsCleanly( )
     {
         var trace = Path.Combine( _root, "pointer-1.trace" );
@@ -25,6 +26,7 @@ public sealed class OverlayProofTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
     public async Task AHelperThatFailsWithoutRejectingACommandStillFailsTheStep( )
     {
         var trace = Path.Combine( _root, "pointer-1.trace" );

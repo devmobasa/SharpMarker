@@ -10,6 +10,7 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class WayscriberImportTests
 {
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void ConvertsEverySupportedKindAndReportsUnsupportedObjectsAndHistory( )
     {
         const string shapes = """
@@ -84,6 +85,7 @@ public sealed partial class WayscriberImportTests
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void ChangedSourceMakesAnotherCopyAndKeepsEditedImportedWork( )
     {
         var source = Path.Combine( Source, "session-wayland-1.json" );

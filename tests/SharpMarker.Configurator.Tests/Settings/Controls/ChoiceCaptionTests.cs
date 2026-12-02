@@ -49,6 +49,7 @@ public sealed class ChoiceCaptionTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task NoChoiceOnAnyPageShowsARawLowercaseValue( )
     {
         await SettingsWindowTests.With( async ( window, _, _ ) =>

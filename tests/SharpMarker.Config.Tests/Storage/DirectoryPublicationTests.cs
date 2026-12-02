@@ -18,6 +18,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     [InlineData( 22, true )]
     [InlineData( 38, true )]
     [InlineData( 95, true )]
+    [Trait( "Category", "Linux" )]
     public void UnsupportedDirectoryFlagsPublishEveryFileWithOrWithoutFileFlagSupport( int unsupported, bool filesAlsoUnsupported )
     {
         var source = Stage( );
@@ -37,6 +38,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public void UnsupportedFlagsLeaveExistingFoldersIntactAndAllowTheNextSuffix( bool occupied )
     {
         var source = Stage( );
@@ -64,6 +66,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public void MidMoveFailureRemovesOnlyPublishedFilesAndKeepsForeignEntries( bool foreignEntry )
     {
         var source = Stage( );
@@ -110,6 +113,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Linux" )]
     public void ExclusiveReservationNeverReplacesAFileOrDanglingLink( bool link )
     {
         var source = Stage( );
@@ -139,6 +143,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     [InlineData( 5 )]
     [InlineData( 13 )]
     [InlineData( 18 )]
+    [Trait( "Category", "Linux" )]
     public void OtherRenameErrorsFailWithoutReservingAFolder( int error )
     {
         var source = Stage( );
@@ -160,6 +165,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void AFileCreatedDuringPublicationIsNeitherReplacedNorRemoved( )
     {
         var source = Stage( );
@@ -187,6 +193,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void RollbackKeepsAReplacementForAnExportedFile( )
     {
         var source = Stage( );
@@ -223,6 +230,7 @@ public sealed class DirectoryPublicationTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void NativeCollisionStillReturnsFalseWithoutFallback( )
     {
         var source = Stage( );
@@ -234,6 +242,7 @@ public sealed class DirectoryPublicationTests : IDisposable
 
     [Fact]
     [SupportedOSPlatform( "linux" )]
+    [Trait( "Category", "Unix" )]
     public void FailedSourceUnlinkRollsBackTheNewLinkAndKeepsTheSource( )
     {
         var source = Stage( );

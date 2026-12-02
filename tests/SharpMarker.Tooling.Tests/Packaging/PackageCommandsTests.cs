@@ -7,6 +7,7 @@ public sealed class PackageCommandsTests
     private const string Archive = "wayscriber-v1.2.3-linux-x86_64.tar.gz";
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AurPinsTheRecipeAfterCheckingTheArchiveAgainstItsChecksum( )
     {
         using var folder = new Workspace( );
@@ -74,6 +75,7 @@ public sealed class PackageCommandsTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AReleaseNamesItsTagAndRepositoryAndReadsItsFileNames( )
     {
         using var folder = new Workspace( );
@@ -96,6 +98,7 @@ public sealed class PackageCommandsTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AReleaseOfOneZeroOnThisProjectsOwnPageIsRefused( )
     {
         using var folder = new Workspace( );

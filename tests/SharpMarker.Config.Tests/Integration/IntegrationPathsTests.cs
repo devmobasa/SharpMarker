@@ -2,6 +2,7 @@ using SharpMarker.Config;
 
 namespace SharpMarker.Config.Tests;
 
+[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class IntegrationPathsTests
 {
     [Theory]

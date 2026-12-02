@@ -2,6 +2,7 @@ using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class ServiceRestartTests
 {
     private const int PreviousPid = 2147483000;

@@ -35,6 +35,7 @@ public sealed class StatisticsTests
         Assert.Equal( expected, FractionalScale.Dimension( logical, units ) );
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task FractionalRoundingAlsoMatchesTheRetainedCInputHelperHeader( )
     {
         using var work = new Workspace( );

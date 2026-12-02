@@ -83,6 +83,7 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void SaveAsCreatesIndependentPairAndNewIdAndRefusesExistingDestination( )
     {
         var (store, state, id) = Source( );
@@ -125,6 +126,7 @@ public sealed class NamedSessionTests : IDisposable
     [Theory]
     [InlineData( "publication" )]
     [InlineData( "cleanup" )]
+    [Trait( "Category", "MacKnownFailure" )]
     public void RenameFaultLosesNoDrawing( string stage )
     {
         var (store, state, _) = Source( );
@@ -171,6 +173,7 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void ConcurrentlyChangedSourceIsKeptAfterRenamePublication( )
     {
         var (store, state, _) = Source( );
@@ -257,6 +260,7 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void DefaultPathsUseOnlyRewriteDirectoriesAndIgnoreRelativeXdgRoots( )
     {
         var paths = new AppPaths( "/state", "/config", "/home/example" );
@@ -268,6 +272,7 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public void CreatingAndOpeningUpdatesCatalogueWithoutLosingOpenedTimeOnSave( )
     {
         var catalogue = new SessionCatalogue( Path.Combine( _root, "sessions.json" ) );
@@ -376,6 +381,7 @@ public sealed class NamedSessionTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void SaveAsHardLinksImmutableAssetsLocallyAndCopiesAcrossFilesystems( )
     {
         var (store, state, id) = Source( );

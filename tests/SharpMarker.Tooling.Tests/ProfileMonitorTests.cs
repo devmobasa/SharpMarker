@@ -7,6 +7,7 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class ProfileMonitorTests
 {
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void RuntimeLeavesRoomForHyprlandsInstanceSignatureAndBothSocketNames( )
     {
         using var profile = new IsolatedProfile( new Dictionary<string, string>( ) );
@@ -15,6 +16,7 @@ public sealed class ProfileMonitorTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void PrivateProfileDropsHostDisplayAndBusAndUsesSevenOwnerOnlyDirectories( )
     {
         var inherited = new Dictionary<string, string>
@@ -51,6 +53,7 @@ public sealed class ProfileMonitorTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task BridgeUsesShortOwnedSocketAliasesAndRejectsARegularFileOrMalformedSignature( )
     {
         using var work = new Workspace( );

@@ -6,6 +6,7 @@ using SkiaSharp;
 namespace SharpMarker.Rendering.Tests;
 
 /// <summary>The pill keeps its existing style and order, with localized tooltip text and disabled arrows at a desktop edge.</summary>
+[Trait( "Category", "Linux" )]
 public sealed class ZoomPillPanGoldenTests
 {
     private const int Width = 1000;

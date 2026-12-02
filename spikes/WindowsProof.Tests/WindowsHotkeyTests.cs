@@ -5,6 +5,7 @@ using SharpMarker.DesktopPreview;
 namespace SharpMarker.WindowsProof.Tests;
 
 /// <summary>The holder against the shared delivery rules, with the chord's keys read from a field instead of the keyboard.</summary>
+[Trait( "Category", "MacKnownFailure" )]
 public sealed class WindowsHotkeyTests
 {
     private bool _down = true;

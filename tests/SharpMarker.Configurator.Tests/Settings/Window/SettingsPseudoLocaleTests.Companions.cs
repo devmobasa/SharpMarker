@@ -12,6 +12,7 @@ namespace SharpMarker.Configurator.Tests;
 public partial class SettingsPseudoLocaleTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AboutAndBothPickerWindowsUseTheSelectedSnapshot( )
     {
         var text = SelectedText;

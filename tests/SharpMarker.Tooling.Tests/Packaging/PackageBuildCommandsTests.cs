@@ -20,6 +20,7 @@ public sealed class PackageBuildCommandsTests
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AModifiedTreeIsRefusedWithoutADevelopmentBuild( )
     {
         using var folder = new Workspace( );

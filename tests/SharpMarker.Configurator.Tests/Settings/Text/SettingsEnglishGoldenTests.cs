@@ -15,6 +15,7 @@ namespace SharpMarker.Configurator.Tests;
 public sealed partial class SettingsEnglishGoldenTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "Linux" )]
     public async Task SettingsEnglishRemainsUnchanged( )
     {
         var rows = new StringBuilder( );

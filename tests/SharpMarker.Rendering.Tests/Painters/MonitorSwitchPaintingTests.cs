@@ -4,6 +4,7 @@ using SkiaSharp;
 
 namespace SharpMarker.Rendering.Tests;
 
+[Trait( "Category", "Linux" )]
 public sealed class MonitorSwitchPaintingTests
 {
     private const int Width = 1000;

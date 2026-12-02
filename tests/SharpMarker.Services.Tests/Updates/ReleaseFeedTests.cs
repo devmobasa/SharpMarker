@@ -265,6 +265,7 @@ public sealed class ReleaseFeedTests : IDisposable
     [InlineData( "{\"tag_name\":\"v0.2.0\",\"draft\":true}", null, false )]
     [InlineData( "broken", "2222222222222222222222222222222222222222", true )]
     [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+    [Trait( "Category", "Linux" )]
     public async Task SourceInstallsUseGitOnlyWhenTheFeedFails( string json, string? available, bool gitCalled )
     {
         using var git = new StandInTool( "printf 'call' > \"$0.calls\"\nprintf '2222222222222222222222222222222222222222\\trefs/heads/main\\n'" );

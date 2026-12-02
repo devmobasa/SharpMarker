@@ -7,6 +7,7 @@ public sealed partial class LanguageLayoutTests
     private List<string>? _exportNames;
 
     [AvaloniaFact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task EveryLayoutAuditScenarioExportsUniqueImageNames( )
     {
         _exportNames = [];

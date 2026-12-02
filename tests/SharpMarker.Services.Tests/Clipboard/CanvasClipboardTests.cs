@@ -7,6 +7,7 @@ using SharpMarker.TestSupport;
 namespace SharpMarker.Services.Tests;
 
 [SupportedOSPlatform( "linux" )]
+[Trait( "Category", "Linux" )]
 public sealed class CanvasClipboardTests
 {
     [Theory]

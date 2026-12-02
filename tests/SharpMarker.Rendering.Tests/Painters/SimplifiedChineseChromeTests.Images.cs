@@ -10,6 +10,7 @@ public sealed partial class SimplifiedChineseChromeTests
     private List<string>? _exportNames;
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public void EveryAuditScenarioExportsUniqueImageNames( )
     {
         _exportNames = [];

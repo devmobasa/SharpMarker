@@ -100,6 +100,7 @@ public sealed partial class SettingsWindowTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task FontCycleEditsKeepCommasAndReportUnknownFamiliesAsTypedIssues( )
     {
         await With( async ( window, document, _ ) =>

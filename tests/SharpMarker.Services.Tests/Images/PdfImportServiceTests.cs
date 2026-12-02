@@ -65,6 +65,7 @@ public sealed class PdfImportServiceTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task EveryPageComesBackAsAnAdmittedImageWithProgressAndNothingLeftBehind( )
     {
         await SkipWithoutPoppler( );
@@ -82,6 +83,7 @@ public sealed class PdfImportServiceTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task PagesPastTheRoomAreCounted( )
     {
         await SkipWithoutPoppler( );
@@ -93,6 +95,7 @@ public sealed class PdfImportServiceTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task RenderingStopsAtTheRoomForImagesAndCountsTheRest( )
     {
         await SkipWithoutPoppler( );
@@ -106,6 +109,7 @@ public sealed class PdfImportServiceTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task ADamagedFileIsRefusedPlainly( )
     {
         await SkipWithoutPoppler( );
@@ -119,6 +123,7 @@ public sealed class PdfImportServiceTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task AMissingPopplerSaysSo( )
     {
         var service = new PdfImportService( new ProcessRunner( ), "wayscriber-no-such-program" );

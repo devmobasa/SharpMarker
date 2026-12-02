@@ -11,12 +11,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class WindowsSessionStartupTests
 {
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task ExplicitSavePublishesAConflictCopyForNamedRecoveryWhileTheTimerLeavesBothPathsAlone( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Drawing.wayscriber" );
@@ -69,12 +67,10 @@ public sealed class WindowsSessionStartupTests
     [InlineData( false, false )]
     [InlineData( true, false )]
     [InlineData( true, true )]
+    [Trait( "Category", "Windows" )]
     public async Task RecoveryResumesWhenTheProfileSharingLockClears( bool outlastStartup, bool drawWhileWaiting )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         SaveConfiguration( directory, new( ) );
@@ -135,12 +131,10 @@ public sealed class WindowsSessionStartupTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task ProfileRecoveryLeavesTextBeingEditedIntact( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         SaveConfiguration( directory, new( ) );
@@ -199,12 +193,10 @@ public sealed class WindowsSessionStartupTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task ProfileRecoveryDefersChangedSettingsUntilTheActiveStrokeFinishes( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         const int configuredInterval = 17;
@@ -263,12 +255,10 @@ public sealed class WindowsSessionStartupTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task TheProfileAutosaveUsesConfiguredIdleTimeHistoryAndCompressionAndReopens( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var paths = AppPaths.ForProfile( directory.Root );
@@ -327,12 +317,10 @@ public sealed class WindowsSessionStartupTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
     public async Task RepairingUnreadableSettingsResolvesAnUnchangedBuiltInDefault( )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var paths = AppPaths.ForProfile( directory.Root );
@@ -367,12 +355,10 @@ public sealed class WindowsSessionStartupTests
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]
+    [Trait( "Category", "Windows" )]
     public async Task DuplicateSessionSectionsOnlyBlockRecoveryWhenThePathIsAmbiguous( bool twoPaths )
     {
-        if ( !OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var directory = new PreviewTemporaryDirectory( );
         var paths = AppPaths.ForProfile( directory.Root );

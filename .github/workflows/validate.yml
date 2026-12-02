@@ -1,9 +1,9 @@
 name: Validate
 
-# The repository is public, so GitHub-hosted runners cost nothing: every pull request and every push to main run all three jobs, and
+# The repository is public, so GitHub-hosted runners cost nothing: every pull request and every push to main run every job, and
 # Run workflow in the Actions tab (workflow_dispatch) runs them on any branch. tools/check-ci.sh stays the local gate before a push.
 # Before relying on it, check: the Chinese interface fonts (fonts-noto-cjk) if Measurement tests are ever run here, the time limits
-# against today's test count. Directory.Build.targets filters portable Linux builds to linux-x64 and linux-arm64 native assets before
+# against today's test count. The macOS job and the full Windows job are advisory until their lanes have run clean on main. Directory.Build.targets filters portable Linux builds to linux-x64 and linux-arm64 native assets before
 # copying them; restore still resolves the cross-platform packages, and explicit RID publishes keep the SDK's normal asset selection.
 
 on:
@@ -48,14 +48,14 @@ jobs:
         # Every test project but App, side by side as dotnet test runs a solution.
         run: >-
           dotnet test SharpMarker.slnx -c Release --no-build --no-restore
-          --filter 'Category!=Performance&Category!=Measurement&FullyQualifiedName!~SharpMarker.App.Tests'
+          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&FullyQualifiedName!~SharpMarker.App.Tests'
       - name: App tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # The App tests start real overlay and daemon processes and give each state a few seconds; beside every other test project on the
         # runner's four cores they missed those waits now and then, so they run on their own.
         run: >-
           dotnet test tests/SharpMarker.App.Tests -c Release --no-build --no-restore
-          --filter 'Category!=Performance&Category!=Measurement' -- RunConfiguration.TreatNoTestsAsError=true
+          --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement' -- RunConfiguration.TreatNoTestsAsError=true
       - name: Isolated live-frame budget
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         # Shared runners vary in speed; log the measurements here and enforce the unchanged budgets in tools/check-ci.sh.
@@ -132,6 +132,106 @@ jobs:
           path: ${{ runner.temp }}/test-results
           if-no-files-found: ignore
           retention-days: 7
+
+  macos:
+    name: macOS build and tests (advisory)
+    # Advisory until five clean, reconciled runs on main or 14 days, whichever comes first (cross-platform plan, L2).
+    runs-on: macos-26
+    timeout-minutes: 90
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Restore
+        run: dotnet restore SharpMarker.slnx
+      - name: Release build
+        run: dotnet build SharpMarker.slnx -c Release --no-restore
+      - name: Tests
+        run: >-
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
+          --filter 'Category!=Linux&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=MacKnownFailure'
+          --logger trx --results-directory '${{ runner.temp }}/test-results/macos'
+          --blame-hang-timeout 5m --blame-hang-dump-type none
+      - name: Every expected test project ran
+        if: always()
+        run: >-
+          dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/macos'
+          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.DesktopPreview.Tests,SharpMarker.WindowsProof.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+      - name: Known macOS failures, run so their state stays visible
+        # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
+        if: always()
+        continue-on-error: true
+        run: >-
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=MacKnownFailure&Category!=Performance&Category!=Measurement'
+          --logger trx --results-directory '${{ runner.temp }}/test-results/macos-known-failures'
+          --blame-hang-timeout 5m --blame-hang-dump-type none
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-test-results
+          path: ${{ runner.temp }}/test-results
+
+  windows-lane:
+    name: Windows build and tests (advisory)
+    # The whole solution under the Windows trait filter. Advisory, beside the name-filtered Windows job, until five clean,
+    # reconciled runs on main (cross-platform plan, L3).
+    runs-on: windows-2025
+    timeout-minutes: 90
+    continue-on-error: true
+    env:
+      # The runner's D: drive, which holds the checkout, is ReFS; profile storage admits only NTFS, so test files go to C:.
+      TEMP: C:\wayscriber-test-temp
+      TMP: C:\wayscriber-test-temp
+    steps:
+      - name: Test files on NTFS
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:TEMP | Out-Null
+          $volume = Get-Volume -DriveLetter $env:TEMP.Substring( 0, 1 )
+          if ( $volume.FileSystem -ne 'NTFS' ) { throw "Test files must be on NTFS, not $($volume.FileSystem)." }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: Windows checkout
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: Windows checkout/global.json
+      - name: Restore
+        working-directory: Windows checkout
+        run: dotnet restore SharpMarker.slnx
+      - name: Release build
+        working-directory: Windows checkout
+        run: dotnet build SharpMarker.slnx -c Release --no-restore
+      - name: Tests
+        working-directory: Windows checkout
+        run: >-
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore
+          --filter 'Category!=Linux&Category!=Unix&Category!=Mac&Category!=Interactive&Category!=Performance&Category!=Measurement&Category!=WindowsKnownFailure'
+          --logger trx --results-directory '${{ runner.temp }}/test-results/windows-lane'
+          --blame-hang-timeout 5m --blame-hang-dump-type none
+      - name: Every expected test project ran
+        if: always()
+        working-directory: Windows checkout
+        run: >-
+          dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/windows-lane'
+          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.DesktopPreview.Tests,SharpMarker.WindowsProof.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+      - name: Known Windows failures, run so their state stays visible
+        # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
+        if: always()
+        continue-on-error: true
+        working-directory: Windows checkout
+        run: >-
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=WindowsKnownFailure&Category!=Performance&Category!=Measurement'
+          --logger trx --results-directory '${{ runner.temp }}/test-results/windows-known-failures'
+          --blame-hang-timeout 5m --blame-hang-dump-type none
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-lane-test-results
+          path: ${{ runner.temp }}/test-results
 
   native:
     name: Native AOT publish and CLI

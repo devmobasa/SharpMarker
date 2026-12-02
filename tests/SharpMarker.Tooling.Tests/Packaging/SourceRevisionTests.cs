@@ -3,6 +3,7 @@ using SharpMarker.Tooling;
 namespace SharpMarker.Tooling.Tests;
 
 /// <summary>A release archive comes only from a clean tree that is tagged or named; anything else is a marked development build.</summary>
+[Trait( "Category", "Linux" )]
 public sealed class SourceRevisionTests
 {
     [Fact]

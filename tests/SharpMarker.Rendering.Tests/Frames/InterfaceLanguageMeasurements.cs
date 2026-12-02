@@ -30,6 +30,7 @@ public sealed class InterfaceLanguageMeasurements( ITestOutputHelper output )
     [InlineData( true, false )]
     [InlineData( false, true )]
     [InlineData( true, true )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void TenFurtherLanguagePairsRetainTheSameCacheEntriesAndAccountedBytes( bool fixture, bool help )
     {
         using var panel = new LanguagePanelWorkload( fixture, help );

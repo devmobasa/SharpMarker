@@ -13,12 +13,10 @@ public sealed partial class MarkdownExportServiceTests
 
     [Fact]
     [SupportedOSPlatform( "linux" )]
+    [Trait( "Category", "Linux" )]
     public void ACompetingEmptyDirectoryIsNeverReplacedDuringPublication( )
     {
-        if ( !OperatingSystem.IsLinux( ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsLinux( ), "This test exercises Linux behaviour." );
 
         using var fixture = new ExportFixture( 1 );
         using var stop = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
