@@ -10,7 +10,6 @@ namespace SharpMarker.Interaction.Tests;
 /// Select tool, the toolbar disabled with and without a chrome mode holding it, typing, cropping an image and Presenter mode's locked tool.
 /// The table was captured before the catalogue read the specifications directly and before command names stopped deciding behaviour.
 /// </summary>
-[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class CommandAvailabilityTableTests
 {
     private const string Header = "command\tpen\tselect\ttoolbar-off\tchrome-holds-toolbar\ttyping\tcropping\ttool-locked";
@@ -21,11 +20,11 @@ public sealed class CommandAvailabilityTableTests
         var catalog = new CommandCatalog( new AppConfig( ), UiText.English.Commands, UiText.English.Drag );
         var situations = Situations( );
         var rows = new StringBuilder( );
-        rows.AppendLine( Header );
+        rows.Append( Header + '\n' );
         foreach ( var command in catalog.All )
         {
             var reasons = situations.Select( context => Reason( command.CanRun( context ) ) );
-            rows.AppendLine( command.Name + '\t' + string.Join( '\t', reasons ) );
+            rows.Append( command.Name + '\t' + string.Join( '\t', reasons ) + '\n' );
         }
 
         Verify( rows.ToString( ) );

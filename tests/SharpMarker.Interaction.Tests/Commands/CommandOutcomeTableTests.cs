@@ -16,7 +16,6 @@ namespace SharpMarker.Interaction.Tests;
 /// it changed, the selection it left, whether the style preview lasted and the other values it changed, as <see cref="Values"/> lists them.
 /// The tables were captured before the command chain became ordered steps and before the handlers looked commands up by id.
 /// </summary>
-[Trait( "Category", "WindowsKnownFailure" )]
 public sealed partial class CommandOutcomeTableTests
 {
     private const string Header = "command\thandled\teffects\tnotice\ttool\tchrome\tsurfaces\tsession\tselection\tpreview\tstate";
@@ -40,11 +39,11 @@ public sealed partial class CommandOutcomeTableTests
 
         var timer = TimerOf( Arrange( situation, out _ ) );
         var rows = new StringBuilder( );
-        rows.AppendLine( Baseline( situation, timer ) );
-        rows.AppendLine( Header );
+        rows.Append( Baseline( situation, timer ) + '\n' );
+        rows.Append( Header + '\n' );
         foreach ( var name in names )
         {
-            rows.AppendLine( name + '\t' + Run( situation, name, timer ) );
+            rows.Append( name + '\t' + Run( situation, name, timer ) + '\n' );
         }
 
         Verify( rows.ToString( ), situation );

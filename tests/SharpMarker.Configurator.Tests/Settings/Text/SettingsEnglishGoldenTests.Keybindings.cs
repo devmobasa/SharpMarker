@@ -10,7 +10,6 @@ namespace SharpMarker.Configurator.Tests;
 public sealed partial class SettingsEnglishGoldenTests
 {
     [AvaloniaFact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task KeybindingAndLayoutEnglishRemainsUnchanged( )
     {
         var rows = new StringBuilder( );
@@ -191,7 +190,7 @@ public sealed partial class SettingsEnglishGoldenTests
             ExtraPage( rows, "Several layouts hidden", window, paths );
             foreach ( var result in ToolbarLayoutsSearch.Items( ConfiguratorText.English ) )
             {
-                rows.AppendLine( $"Layout search | {result.Key} | {result.Label} | {result.Description}".TrimEnd( ) );
+                rows.Append( $"Layout search | {result.Key} | {result.Label} | {result.Description}".TrimEnd( ) + '\n' );
             }
 
             await Task.CompletedTask;

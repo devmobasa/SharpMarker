@@ -7,7 +7,6 @@ using SharpMarker.Config;
 
 namespace SharpMarker.Configurator.Tests;
 
-[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class MonitorListGoldenTests
 {
     [AvaloniaTheory]
@@ -43,7 +42,7 @@ public sealed class MonitorListGoldenTests
     {
         foreach ( var text in card.Rows.GetVisualDescendants( ).OfType<TextBlock>( ).Where( text => text.IsEffectivelyVisible ) )
         {
-            rows.AppendLine( text.Text );
+            rows.Append( text.Text + '\n' );
         }
     }
 

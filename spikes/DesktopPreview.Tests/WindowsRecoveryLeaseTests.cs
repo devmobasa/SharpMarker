@@ -133,7 +133,6 @@ public sealed class WindowsRecoveryLeaseTests
     private const int FirstRetryMilliseconds = 1000;
 
     [AvaloniaFact]
-    [Trait( "Category", "WindowsKnownFailure" )]
     [Trait( "Category", "Windows" )]
     public async Task DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave( )
     {

@@ -10,7 +10,6 @@ namespace SharpMarker.Config.Tests;
 /// shows that no refusal changed with them. Forwarded joined it when it replaced the runtime's list of the seven commands a forwarding
 /// panel runs without closing.
 /// </summary>
-[Trait( "Category", "WindowsKnownFailure" )]
 public sealed class CommandTraitsTests
 {
     [Fact]
@@ -19,7 +18,7 @@ public sealed class CommandTraitsTests
         var rows = new StringBuilder( );
         foreach ( var command in CommandSpecifications.All )
         {
-            rows.AppendLine( Row( command ) );
+            rows.Append( Row( command ) + '\n' );
         }
 
         Verify( rows.ToString( ) );

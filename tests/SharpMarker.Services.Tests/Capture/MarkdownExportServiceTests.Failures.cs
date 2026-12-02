@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Interaction.Localization;
@@ -193,12 +194,11 @@ public sealed partial class MarkdownExportServiceTests
     }
 
     [Fact]
+    [Trait( "Category", "Unix" )]
+    [UnsupportedOSPlatform( "windows" )]
     public void UnwritableOutputReportsFailureWithoutPublishing( )
     {
-        if ( OperatingSystem.IsWindows( ) )
-        {
-            return;
-        }
+        Assert.SkipWhen( OperatingSystem.IsWindows( ), "The folder is made unwritable through Unix file modes." );
 
         using var fixture = new ExportFixture( 1 );
         var blocked = Path.Combine( fixture.Root, "blocked" );

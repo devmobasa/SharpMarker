@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview.Tests;
@@ -6,12 +7,11 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed partial class NativeCapturePixelsTests
 {
     [Fact]
+    [Trait( "Category", "Mac" )]
+    [SupportedOSPlatform( "macos14.0" )]
     public unsafe void QuartzCopyPreservesRowsAndChannelsFlattensAlphaAndOwnsItsBytes( )
     {
-        if ( !OperatingSystem.IsMacOSVersionAtLeast( 14 ) )
-        {
-            return;
-        }
+        Assert.SkipUnless( OperatingSystem.IsMacOSVersionAtLeast( 14 ), "The capture code under test needs macOS 14." );
 
         // Padded source rows: translucent red and green, then blue and white.
         byte[] source = [0, 0, 128, 128, 0, 255, 0, 255, 9, 9, 9, 9, 0, 0, 0, 0,
