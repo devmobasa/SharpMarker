@@ -18,7 +18,9 @@ internal sealed class ProofHost : IDisposable
     private const int ClipboardTimeoutSeconds = 2;
 
     /// <param name="nativeClipboard">The system clipboard the proof's clipboard transport talks to; the real one when null.</param>
-    internal ProofHost( string folderPrefix, Func<IWindowsClipboard>? nativeClipboard = null )
+    /// <param name="windowed">False shows the panel over the drawing overlay, as the proof starts by default.</param>
+    /// <param name="dialogs">The file pickers the panel opens; the system's when null.</param>
+    internal ProofHost( string folderPrefix, Func<IWindowsClipboard>? nativeClipboard = null, bool windowed = true, IPreviewDialogs? dialogs = null )
     {
         _folder = Directory.CreateTempSubdirectory( folderPrefix );
         _clipboard = StartClipboard( nativeClipboard );
@@ -34,7 +36,7 @@ internal sealed class ProofHost : IDisposable
         _displays = new WindowsDisplays( ( ) => panel, ProofPassthrough.Window, ( ) => Session.Target, ( ) => Session.Controller.PassingThrough,
             _ => { } );
 
-        panel = new PreviewPanel( true, ( ) => { }, Session, settingsPath: Path.Combine( _folder.FullName, ProofNames.SettingsFile ), displays: _displays,
+        panel = new PreviewPanel( windowed, ( ) => { }, Session, dialogs, Path.Combine( _folder.FullName, ProofNames.SettingsFile ), displays: _displays,
             clipboard: _clipboard, profileAvailable: false );
         Panel = panel;
     }
@@ -42,8 +44,6 @@ internal sealed class ProofHost : IDisposable
     internal PreviewSession Session { get; }
 
     internal PreviewPanel Panel { get; }
-
-    internal IPreviewDisplays Displays => _displays;
 
     internal string Folder => _folder.FullName;
 

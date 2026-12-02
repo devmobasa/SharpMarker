@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 
@@ -28,6 +29,24 @@ public sealed class PanelDialogModeTests
         Assert.Equal( windowed ? [] : [true, false], displays.DialogModes );
     }
 
+    /// <summary>A platform host built on the portable one receives the dialog mode through the displays interface.</summary>
+    [AvaloniaFact]
+    public async Task AHostBuiltOnThePortableOneReceivesTheDialogMode( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        PreviewPanel? owner = null;
+        var displays = new DialogModeDisplays( ( ) => owner );
+        using var panel = new PreviewPanel( false, ( ) => { }, session, new PdfImportTests.PdfDialogs( ), directory.File( "settings.json" ),
+            displays: displays, composition: new ImmediateComposition( ) );
+
+        owner = panel;
+        session.Execute( CommandNames.ImportPdf );
+        await session.PdfWork;
+
+        Assert.Equal( [true, false], displays.DialogModes );
+    }
+
     [AvaloniaFact]
     public void ThePortableDisplaysHostLeavesTheDialogModeAlone( )
     {
@@ -40,5 +59,13 @@ public sealed class PanelDialogModeTests
 
         Assert.Equal( topmost, panel.Topmost );
         Assert.False( portable.IsValid( panel, DisplayTestHost.BuiltIn, windowed: false ) );
+    }
+
+    /// <summary>A platform host on the portable one, as the Mac host is, that records the dialog mode instead of setting a window level.</summary>
+    private sealed class DialogModeDisplays( Func<TopLevel?> owner ) : PreviewDisplays( owner )
+    {
+        internal List<bool> DialogModes { get; } = [];
+
+        public override void SetPanelDialogMode( Window panel, bool active ) => DialogModes.Add( active );
     }
 }

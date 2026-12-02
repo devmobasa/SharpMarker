@@ -43,6 +43,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             approvedShutdown = true;
             desktop.Shutdown( );
         }, session, lifecycleSource: CreateLifecycleSource( ), displays: CreateDisplays( ( ) => owner ), clipboard: clipboard );
+
         owner = panel;
         desktop.MainWindow = panel;
         panel.Opened += ( _, _ ) => _ = panel.InitializeRecoveryAsync( );

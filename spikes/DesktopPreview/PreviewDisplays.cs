@@ -112,6 +112,10 @@ internal class PreviewDisplays( Func<TopLevel?> owner ) : IPreviewDisplays
     {
     }
 
+    public virtual void SetPanelDialogMode( Window panel, bool active )
+    {
+    }
+
     /// <summary>A screen's backing scale and whether it is built in; null leaves the screen out.</summary>
     protected virtual (double Scale, bool BuiltIn)? ReadScale( Screen screen, IPlatformHandle? handle ) => (screen.Scaling, false);
 

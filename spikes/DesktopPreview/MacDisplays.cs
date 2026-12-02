@@ -9,8 +9,6 @@ namespace SharpMarker.DesktopPreview;
 /// </summary>
 internal sealed class MacDisplays( Func<TopLevel?> owner ) : PreviewDisplays( owner )
 {
-    internal const string NativeDisplayHandle = "CGDirectDisplayID";
-
     public override void Place( Window window, PreviewDisplay display, bool windowed )
     {
         if ( !windowed )
@@ -39,11 +37,11 @@ internal sealed class MacDisplays( Func<TopLevel?> owner ) : PreviewDisplays( ow
 
     public override void ConfigurePanel( Window window ) => MacWindow.Configure( window, panel: true, passThrough: false );
 
-    public void SetPanelDialogMode( Window panel, bool active ) => MacWindow.SetPanelDialogMode( panel, active );
+    public override void SetPanelDialogMode( Window panel, bool active ) => MacWindow.SetPanelDialogMode( panel, active );
 
     protected override (double Scale, bool BuiltIn)? ReadScale( Screen screen, IPlatformHandle? handle )
     {
-        if ( handle is not { HandleDescriptor: NativeDisplayHandle } )
+        if ( handle is not { HandleDescriptor: MacWindow.NativeDisplayHandle } )
         {
             return null;
         }
