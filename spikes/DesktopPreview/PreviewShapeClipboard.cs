@@ -14,6 +14,15 @@ internal interface IPreviewShapeClipboard
 
     Task<string?> FingerprintAsync( CancellationToken stop );
 
+    /// <summary>
+    /// Converts an image this transport handed over as TIFF to PNG. The session calls it on a worker; a transport that never hands over
+    /// TIFF refuses it.
+    /// </summary>
+    byte[] ConvertTiffToPng( ReadOnlyMemory<byte> tiff )
+    {
+        throw new InvalidDataException( "This clipboard does not convert TIFF images." );
+    }
+
     /// <summary>Native transports override this to compare and publish in one owner-thread dispatch.</summary>
     async Task<ClipboardFileResult> WriteIfUnchangedAsync( PreviewClipboardData data, string before, CancellationToken stop )
     {

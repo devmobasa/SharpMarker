@@ -9,6 +9,9 @@ internal sealed class MacShapeClipboard( MacImagePasteboard? pasteboard = null )
 {
     private readonly MacImagePasteboard _pasteboard = pasteboard ?? new( );
 
+    /// <summary>AppKit converts the TIFF on the worker that asks; the conversion needs no pasteboard access.</summary>
+    public byte[] ConvertTiffToPng( ReadOnlyMemory<byte> tiff ) => MacImagePasteboard.PreparePng( tiff );
+
     public async Task<PreviewClipboardData?> ReadAsync( IReadOnlyList<string> types, CancellationToken stop )
     {
         return await Dispatcher.UIThread.InvokeAsync( ( ) =>

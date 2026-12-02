@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
+using SharpMarker.DesktopPreview;
 
 namespace SharpMarker.WindowsProof.Tests;
 
@@ -25,5 +26,18 @@ public sealed class ProofImportTests
 
         Assert.Equal( $"PDF import is not available yet in {BuildInfo.ProductName} for Windows.", session.Controller.State.Notices.Text );
         Assert.Equal( boards, session.Snapshot.Document.Boards );
+    }
+
+    /// <summary>The proof's clipboard never hands over a TIFF, and refuses to convert one rather than reaching for AppKit.</summary>
+    [Fact]
+    [Trait( "Category", "Windows" )]
+    public void TheProofsClipboardRefusesToConvertTiff( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        using var clipboard = WindowsClipboard.Start( );
+        IPreviewShapeClipboard transport = clipboard;
+
+        Assert.Throws<InvalidDataException>( ( ) => transport.ConvertTiffToPng( new byte[] { 73, 73, 42, 0 } ) );
     }
 }
