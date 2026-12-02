@@ -72,7 +72,7 @@ public static class MacPreviewLaunchCheck
 
     private static async Task<LaunchAttempt> Launch( string executable, string root )
     {
-        foreach ( var name in new[] { MacSmokeProtocol.HomeDirectory, TemporaryDirectory } )
+        foreach ( var name in new[] { MacSmokeProtocol.HomeDirectory, MacPreviewSmokeCheck.TemporaryDirectory } )
         {
             Directory.CreateDirectory( Path.Combine( root, name ) );
         }
@@ -208,8 +208,6 @@ public static class MacPreviewLaunchCheck
     private const int LaunchTimeoutSeconds = 60;
 
     private const int DrainTimeoutSeconds = 5;
-
-    private const string TemporaryDirectory = "tmp";
 
     private const string TemporaryPrefix = "wayscriber-launch-";
 
