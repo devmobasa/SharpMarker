@@ -108,7 +108,7 @@ public sealed class SamplingPresentationTests
         host.Panel.SelectDisplay( DisplayTestHost.External.Id );
         host.Draw( );
         Assert.NotNull( host.Session.SampleLocationRequested );
-        var target = new MacCaptureTarget( 20, 800, 600, Environment.ProcessId );
+        var target = new PreviewCaptureTarget( 20, 800, 600, Environment.ProcessId );
 
         var location = host.Session.SampleLocationRequested( new( x, y ), target );
 

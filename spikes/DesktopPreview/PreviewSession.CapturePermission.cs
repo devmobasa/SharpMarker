@@ -1,5 +1,4 @@
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -92,7 +91,7 @@ internal sealed partial class PreviewSession
             }
 
             CapturePermissionDenied = true;
-            var notice = new MacCaptureNotice( MacCaptureFailure.PermissionDenied );
+            var notice = new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied );
             TellHostNotice( notice.Format( Controller.UiText ) );
 
             return request.Fail( notice );

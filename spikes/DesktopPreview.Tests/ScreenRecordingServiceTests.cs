@@ -49,7 +49,8 @@ public sealed class ScreenRecordingServiceTests
         using var files = new PreviewTemporaryDirectory( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         var recorder = new PreviewScreenRecording( files.Root, native, files.Root );
-        using var cancelled = await recorder.StartAsync( false, ( _, _ ) => Task.FromResult<MacCaptureTarget?>( null ), ( ) => { }, CancellationToken.None );
+        using var cancelled = await recorder.StartAsync( false, ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( null ), ( ) => { },
+            CancellationToken.None );
         Assert.NotNull( cancelled.Failure );
         Assert.Null( native.Target );
 
@@ -162,7 +163,7 @@ public sealed class ScreenRecordingServiceTests
         {
             remembered = id;
 
-            return Task.FromResult<MacCaptureTarget?>( ScreenCaptureTests.Target );
+            return Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget );
         }, ( ) => { }, CancellationToken.None );
         Assert.Equal( ScreenCaptureTests.Target.DisplayId, remembered );
         await next.AbandonAsync( );
@@ -171,7 +172,7 @@ public sealed class ScreenRecordingServiceTests
         {
             Assert.Null( id );
 
-            return Task.FromResult<MacCaptureTarget?>( null );
+            return Task.FromResult<PreviewCaptureTarget?>( null );
         }, ( ) => { }, CancellationToken.None );
         Assert.False( File.Exists( files.File( "display" ) ) );
         await next.ShutdownAsync( );
@@ -199,14 +200,14 @@ public sealed class ScreenRecordingServiceTests
         var native = new RecordingTestBackend { FailStart = true };
         var recorder = new PreviewScreenRecording( files.Root, native, files.Root );
         using var result = await Start( recorder, stop: TestContext.Current.CancellationToken );
-        Assert.Equal( MacCaptureFailure.PermissionDenied, Assert.IsType<MacCaptureNotice>( result.Failure!.Feedback ).Reason );
+        Assert.Equal( PreviewCaptureFailure.PermissionDenied, Assert.IsType<PreviewCaptureNotice>( result.Failure!.Feedback ).Reason );
         Assert.Empty( Directory.GetDirectories( files.Root ) );
         await recorder.ShutdownAsync( );
     }
 
     internal static Task<OperationCompletion<RecordingBegun>> Start( PreviewScreenRecording recorder, bool remember = false, CancellationToken stop = default )
     {
-        return recorder.StartAsync( remember, ( _, _ ) => Task.FromResult<MacCaptureTarget?>( ScreenCaptureTests.Target ), ( ) => { }, stop );
+        return recorder.StartAsync( remember, ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget ), ( ) => { }, stop );
     }
 
     internal static CaptureConfig Capture( PreviewTemporaryDirectory files ) => new( )

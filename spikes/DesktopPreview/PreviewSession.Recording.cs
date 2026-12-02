@@ -1,7 +1,6 @@
 using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -9,7 +8,7 @@ internal sealed partial class PreviewSession
 {
     internal PreviewScreenRecording? ScreenRecording { get; init; }
 
-    internal Func<uint?, CancellationToken, Task<MacCaptureTarget?>>? RecordingDisplayRequested { get; set; }
+    internal Func<uint?, CancellationToken, Task<PreviewCaptureTarget?>>? RecordingDisplayRequested { get; set; }
 
     internal Task RecordingWork { get; private set; } = Task.CompletedTask;
 
@@ -51,7 +50,7 @@ internal sealed partial class PreviewSession
         var recorder = ScreenRecording;
         if ( recorder is null )
         {
-            return RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( new MacCaptureNotice( MacCaptureFailure.Unavailable ) ) ) );
+            return RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( PreviewCaptureNotice.Unavailable ) ) );
         }
 
         return RunAuthorizedCapture( request, async stop =>
@@ -82,7 +81,7 @@ internal sealed partial class PreviewSession
             } ), stop );
             if ( IsOperationCurrent( controller, request.Operation, stop ) )
             {
-                CapturePermissionDenied = result.Failure?.Feedback is MacCaptureNotice { Reason: MacCaptureFailure.PermissionDenied };
+                CapturePermissionDenied = result.Failure?.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
                 TellHostNotice( result.Describe( controller.UiText ) );
             }
 
@@ -100,7 +99,7 @@ internal sealed partial class PreviewSession
         {
             if ( ScreenRecording is not { } recorder )
             {
-                return request.Fail( new MacCaptureNotice( MacCaptureFailure.Unavailable ) );
+                return request.Fail( PreviewCaptureNotice.Unavailable );
             }
 
             try

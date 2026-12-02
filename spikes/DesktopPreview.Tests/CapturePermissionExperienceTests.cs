@@ -225,7 +225,7 @@ public sealed class CapturePermissionExperienceTests
         } );
         var clipboard = new ExportTestClipboard( );
         var session = new PreviewSession( imageClipboard: clipboard, launcher: opening, screenCapture: new( new( backend ), clipboard ) );
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( TestValues.CanvasWidthPoints, TestValues.CanvasHeightPoints ), 1 );
 

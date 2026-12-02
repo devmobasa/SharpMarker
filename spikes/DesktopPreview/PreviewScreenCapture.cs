@@ -32,15 +32,15 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
         _ => CommandNames.CaptureFullScreen
     };
 
-    internal async Task<OperationCompletion<OperationMessage>> RunAsync( MacCaptureTarget target, string sink, CaptureConfig config, CaptureName name,
+    internal async Task<OperationCompletion<OperationMessage>> RunAsync( PreviewCaptureTarget target, string sink, CaptureConfig config, CaptureName name,
         CancellationToken stop )
     {
         var result = await capture
-            .CaptureAuthorizedAsync( target, stop )
+            .CaptureAuthorizedAsync( target.ToMac( ), stop )
             .ConfigureAwait( false );
         if ( result.Frame is not { } frame )
         {
-            return new OperationFailure( new MacCaptureNotice( result.Failure ) );
+            return new OperationFailure( result.Failure.Notice( ) );
         }
 
         return await Task.Run( async ( ) =>
@@ -68,7 +68,14 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
         return capture.RequestAccessExplicit( );
     }
 
-    internal Task<MacCaptureResult> CaptureBackgroundAsync( MacCaptureTarget target, CancellationToken stop ) => capture.CaptureAuthorizedAsync( target, stop );
+    internal async Task<PreviewCaptureResult> CaptureBackgroundAsync( PreviewCaptureTarget target, CancellationToken stop )
+    {
+        var result = await capture
+            .CaptureAuthorizedAsync( target.ToMac( ), stop )
+            .ConfigureAwait( false );
+
+        return result.ToPreview( );
+    }
 
     internal Task<OperationCompletion<OperationMessage>> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name,
         CancellationToken stop )
@@ -105,19 +112,4 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
     {
         internal const int PngQuality = 100;
     }
-}
-
-internal sealed record MacCaptureNotice( MacCaptureFailure Reason ) : WorkerNotice
-{
-    public override string Format( UiText text ) => Reason switch
-    {
-        MacCaptureFailure.PermissionDenied =>
-            "Screen Recording access is denied. Open System Settings > Privacy & Security > Screen Recording, " +
-            $"enable {BuildInfo.ProductName}, then quit and reopen the app. macOS requires a relaunch before access takes effect. " +
-            "After reopening, use Retry capture.",
-        MacCaptureFailure.DisplayChanged => "The selected display changed or its device pixels could not be verified. Retry the capture.",
-        MacCaptureFailure.OverlayUnavailable => "The overlay window could not be excluded. Retry after showing the drawing once.",
-        MacCaptureFailure.Unavailable => $"Screen capture requires macOS {MacCaptureSupport.MinimumMacMajorVersion} or later.",
-        _ => "ScreenCaptureKit could not capture the selected display. Retry the capture."
-    };
 }

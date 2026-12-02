@@ -46,7 +46,7 @@ public sealed class ScreenRecordingTests
         {
             session.Restore( session.Snapshot );
 
-            return Task.FromResult<MacCaptureTarget?>( ScreenCaptureTests.Target );
+            return Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget );
         };
         ScreenRecordingLifetimeTests.Begin( session );
         await session.RecordingWork;

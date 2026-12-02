@@ -67,7 +67,7 @@ public sealed class CaptureAreaLifetimeTests
         catalog.Snapshot = catalog.Snapshot with { Windows = [] };
         var service = new PreviewScreenCapture( new( backend ), clipboard, catalog );
         using var session = new PreviewSession( imageClipboard: clipboard, screenCapture: service );
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         RegionCaptureTests.Configure( session, files, review: false );
         session.ScreenCapture!.RememberActiveWindow( );
@@ -95,7 +95,7 @@ public sealed class CaptureAreaLifetimeTests
         var backend = new FakeMacCaptureBackend { Pending = pending, Capturing = ( ) => started.TrySetResult( ) };
         var service = new PreviewScreenCapture( new( backend ), clipboard, new AreaCaptureCatalog( ) );
         using var session = new PreviewSession( time, imageClipboard: clipboard, screenCapture: service );
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.Target;
+        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         RegionCaptureTests.Configure( session, files, review: false );
         session.Execute( CommandNames.CaptureAllMonitors );

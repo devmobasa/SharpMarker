@@ -41,14 +41,14 @@ internal sealed partial class PreviewScreenCapture
         }
     }
 
-    internal PreviewDesktopCapture? CreateDesktop( MacCaptureTarget target, Size2 viewport, MacDesktopSnapshot? desktop )
+    internal PreviewDesktopCapture? CreateDesktop( PreviewCaptureTarget target, Size2 viewport, MacDesktopSnapshot? desktop )
     {
         var display = PreviewCaptureLayout.Selected( desktop, target, viewport );
 
-        return display is null ? null : new( capture, catalog, target, display, desktop );
+        return display is null ? null : new( capture, catalog, target.ToMac( ), display, desktop );
     }
 
-    internal async Task<OperationCompletion<OperationMessage>> RunAreaAsync( MacCaptureTarget target, CaptureScreen request, PreviewCaptureJob job,
+    internal async Task<OperationCompletion<OperationMessage>> RunAreaAsync( PreviewCaptureTarget target, CaptureScreen request, PreviewCaptureJob job,
         PreviewCaptureAssets assets, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
@@ -60,13 +60,13 @@ internal sealed partial class PreviewScreenCapture
 
         if ( !capture.HasAccess( ) )
         {
-            return request.Fail( new MacCaptureNotice( MacCaptureFailure.PermissionDenied ) );
+            return request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ) );
         }
 
         stop.ThrowIfCancellationRequested( );
         if ( catalog is null && request.Area is CaptureNames.MonitorsArea or CaptureNames.WindowArea )
         {
-            return request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+            return request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
         }
 
         var desktop = ReadDesktop( );
@@ -81,7 +81,7 @@ internal sealed partial class PreviewScreenCapture
         var direct = CreateDesktop( target, job.Viewport.Size, desktop );
         if ( direct is null )
         {
-            return request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+            return request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
         }
 
         return await Task
@@ -108,7 +108,7 @@ internal sealed partial class PreviewScreenCapture
 
         if ( !direct.ReadAndValidateLayout( ) || !ReadAndValidateWindow( window ) )
         {
-            return request.Fail( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+            return request.Fail( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
         }
 
         stop.ThrowIfCancellationRequested( );

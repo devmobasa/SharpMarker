@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using SharpMarker.Domain;
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -27,7 +26,7 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private MacCaptureTarget? CaptureTarget( )
+    private PreviewCaptureTarget? CaptureTarget( )
     {
         RefreshDisplays( );
         if ( _screen is not { } screen )
@@ -49,7 +48,7 @@ internal sealed partial class PreviewPanel
         return _captureAccess;
     }
 
-    private PreviewSampleLocation? SampleLocation( Point2 point, MacCaptureTarget target )
+    private PreviewSampleLocation? SampleLocation( Point2 point, PreviewCaptureTarget target )
     {
         if ( _screen is not { } screen || screen.Id != target.DisplayId || !_overlay.IsVisible )
         {

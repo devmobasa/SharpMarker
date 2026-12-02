@@ -6,7 +6,7 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewScreenCapture
 {
-    internal async Task<OperationCompletion<Rgba>> SampleAsync( MacCaptureTarget target, PreviewSampleLocation location,
+    internal async Task<OperationCompletion<Rgba>> SampleAsync( PreviewCaptureTarget target, PreviewSampleLocation location,
         TimeProvider time, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
@@ -17,14 +17,14 @@ internal sealed partial class PreviewScreenCapture
 
         if ( !capture.HasAccess( ) )
         {
-            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( MacCaptureFailure.PermissionDenied ) );
+            return OperationCompletion<Rgba>.Failed( new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ) );
         }
 
         stop.ThrowIfCancellationRequested( );
         var display = PreviewCaptureLayout.Selected( ReadDesktop( ), target, location.Size );
         if ( display is null )
         {
-            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+            return OperationCompletion<Rgba>.Failed( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
         }
 
         // The one-second direct-read budget starts after permission setup, matching Linux's bounded sampling read.
@@ -33,7 +33,7 @@ internal sealed partial class PreviewScreenCapture
         MacCaptureResult result;
         try
         {
-            var composite = target with { IncludeApplication = true, ExpectedDisplay = display };
+            var composite = target.ToMac( ) with { IncludeApplication = true, ExpectedDisplay = display };
             result = await capture
                 .CaptureAuthorizedAsync( composite, linked.Token )
                 .ConfigureAwait( false );
@@ -46,12 +46,12 @@ internal sealed partial class PreviewScreenCapture
         stop.ThrowIfCancellationRequested( );
         if ( result.Frame is not { } frame )
         {
-            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( result.Failure ) );
+            return OperationCompletion<Rgba>.Failed( result.Failure.Notice( ) );
         }
 
         if ( !ReadAndValidateSampleDisplay( display ) )
         {
-            return OperationCompletion<Rgba>.Failed( new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+            return OperationCompletion<Rgba>.Failed( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
         }
 
         return OperationCompletion.Of( SamplePixel( frame, location ) );

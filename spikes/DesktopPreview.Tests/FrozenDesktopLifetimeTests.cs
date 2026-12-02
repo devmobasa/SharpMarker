@@ -166,7 +166,7 @@ public sealed class FrozenDesktopLifetimeTests
             session.Restore( session.Snapshot );
             session.Controller.State.Operations.Admit( OperationSlot.ZoomFreeze, UiText.English.Operations );
 
-            return ScreenCaptureTests.Target;
+            return ScreenCaptureTests.PreviewTarget;
         };
         session.Execute( CommandNames.ToggleFreeze );
         await session.CaptureWork;

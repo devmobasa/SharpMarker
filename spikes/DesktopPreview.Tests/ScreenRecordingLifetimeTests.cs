@@ -246,7 +246,7 @@ public sealed class ScreenRecordingLifetimeTests
         var session = new PreviewSession( time: time, launcher: new PreviewLauncher( ( _, _ ) => Task.CompletedTask ) )
         {
             ScreenRecording = new( files.File( "takes" ), native, files.Root ),
-            RecordingDisplayRequested = ( _, _ ) => Task.FromResult<SharpMarker.Platform.Mac.MacCaptureTarget?>( ScreenCaptureTests.Target )
+            RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget )
         };
         var config = PreviewProfile.DefaultConfig with { Capture = ScreenRecordingServiceTests.Capture( files ) };
         session.ApplyPreferences( PreviewPreferences.Defaults with { Authored = config } );

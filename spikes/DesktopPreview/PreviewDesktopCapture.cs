@@ -47,7 +47,7 @@ internal sealed class PreviewDesktopCapture( MacScreenCapture capture, IMacCaptu
         stop.ThrowIfCancellationRequested( );
         if ( result.Frame is not { } frame )
         {
-            return new( null, false, new MacCaptureNotice( result.Failure ) );
+            return new( null, false, result.Failure.Notice( ) );
         }
 
         if ( !ReadAndValidateLayout( ) )
@@ -59,5 +59,5 @@ internal sealed class PreviewDesktopCapture( MacScreenCapture capture, IMacCaptu
             Output: PreviewCaptureLayout.Geometry( targetDisplay ) );
     }
 
-    private static DirectCaptureResult Changed( ) => new( null, false, new MacCaptureNotice( MacCaptureFailure.DisplayChanged ) );
+    private static DirectCaptureResult Changed( ) => new( null, false, new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
 }

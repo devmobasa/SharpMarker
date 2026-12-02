@@ -1,10 +1,9 @@
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewPanel
 {
-    private async Task<MacCaptureTarget?> ChooseRecordingDisplayAsync( uint? remembered, CancellationToken stop )
+    private async Task<PreviewCaptureTarget?> ChooseRecordingDisplayAsync( uint? remembered, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
         var displays = _displayHost.Read( );

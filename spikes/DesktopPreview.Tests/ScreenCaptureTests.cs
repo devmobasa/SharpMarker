@@ -85,7 +85,7 @@ public sealed class ScreenCaptureTests
         var clipboard = new ExportTestClipboard( );
         var backend = new FakeMacCaptureBackend( );
         var service = new PreviewScreenCapture( new( backend ), clipboard );
-        using var result = await service.RunAsync( Target, sink, files.Config, new( "Page" ), CancellationToken.None );
+        using var result = await service.RunAsync( PreviewTarget, sink, files.Config, new( "Page" ), CancellationToken.None );
 
         Assert.Null( result.Failure );
         Assert.True( result.TryGetValue( out var message ) );
@@ -114,8 +114,8 @@ public sealed class ScreenCaptureTests
         var clipboard = new ExportTestClipboard( );
         var service = new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard );
         var config = files.Config with { Format = "jpeg" };
-        using var first = await service.RunAsync( Target, "both", config, new( "Page" ), CancellationToken.None );
-        using var next = await service.RunAsync( Target, "file", config, new( "Page" ), CancellationToken.None );
+        using var first = await service.RunAsync( PreviewTarget, "both", config, new( "Page" ), CancellationToken.None );
+        using var next = await service.RunAsync( PreviewTarget, "file", config, new( "Page" ), CancellationToken.None );
 
         Assert.True( first.TryGetValue( out var message ) );
         Assert.EndsWith( ".jpg", message.SavedPath, StringComparison.Ordinal );
@@ -200,13 +200,16 @@ public sealed class ScreenCaptureTests
 
     internal static readonly MacCaptureTarget Target = new( 7, 8, 6, Environment.ProcessId );
 
+    /// <summary>The same target in the preview's own terms, for shared code.</summary>
+    internal static readonly PreviewCaptureTarget PreviewTarget = Target.ToPreview( );
+
     internal static PreviewSession Session( FakeMacCaptureBackend backend, ExportTestDirectory files, ExportTestClipboard? clipboard = null,
         TimeProvider? time = null )
     {
         var images = clipboard ?? new ExportTestClipboard( );
         var launcher = new PreviewLauncher( ( _, _ ) => Task.CompletedTask );
         var session = new PreviewSession( time, imageClipboard: images, launcher: launcher, screenCapture: new( new( backend ), images ) );
-        session.CaptureTargetRequested = ( ) => Target;
+        session.CaptureTargetRequested = ( ) => PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
 
         return session;
