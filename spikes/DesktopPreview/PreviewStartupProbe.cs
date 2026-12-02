@@ -9,7 +9,7 @@ namespace SharpMarker.DesktopPreview;
 /// <summary>A short-lived ordinary window for smtool's native startup checks. It owns no preferences, recovery files or hotkey.</summary>
 internal sealed class PreviewStartupProbe : IDisposable
 {
-    private readonly PreviewSession _session = new( );
+    private readonly PreviewSession _session = new( ) { PdfImporter = new( MacPdfDocument.Open ) };
 
     private readonly PreviewCanvas _canvas;
 

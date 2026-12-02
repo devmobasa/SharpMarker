@@ -23,6 +23,7 @@ internal sealed class PreviewPdfImporter( Func<string, IPreviewPdfDocument>? ope
         Action<int, int>? progress, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
+
         if ( open is null )
         {
             return OperationCompletion<ImportedPdf>.Failed( $"PDF import is not available yet in {PreviewBuild.BuildName}." );
