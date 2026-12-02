@@ -15,8 +15,8 @@ internal interface IPreviewShapeClipboard
     Task<string?> FingerprintAsync( CancellationToken stop );
 
     /// <summary>
-    /// Converts an image this transport handed over as TIFF to PNG. The session calls it on a worker; a transport that never hands over
-    /// TIFF refuses it.
+    /// Converts an image this transport handed over as TIFF to PNG; the session calls it on a worker. By default it throws
+    /// <see cref="InvalidDataException"/>; a transport that can convert TIFF overrides it.
     /// </summary>
     byte[] ConvertTiffToPng( ReadOnlyMemory<byte> tiff )
     {

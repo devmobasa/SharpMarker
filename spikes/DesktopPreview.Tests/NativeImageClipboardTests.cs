@@ -8,6 +8,9 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class NativeImageClipboardTests
 {
+    /// <summary>Named pasteboards the tests create, apart from the general one.</summary>
+    private const string TestPasteboardPrefix = "cs.wayscriber.tests.";
+
     [Fact]
     [Trait( "Category", "Mac" )]
     public async Task TiffClipboardPixelsConvertToAdmittedPngWithoutAPasteboard( )
@@ -53,7 +56,7 @@ public sealed class NativeImageClipboardTests
     {
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
-        var board = new MacImagePasteboard( "cs.wayscriber.tests." + Guid.NewGuid( ) );
+        var board = new MacImagePasteboard( $"{TestPasteboardPrefix}{Guid.NewGuid( )}" );
         var tiff = MacImagePasteboard.PrepareTiff( CanvasExportTests.Png( ) );
         using var session = new PreviewSession( shapeClipboard: new MacShapeClipboard( board ) );
         var published = false;
@@ -90,7 +93,7 @@ public sealed class NativeImageClipboardTests
     {
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
-        var board = new MacImagePasteboard( "cs.wayscriber.tests." + Guid.NewGuid( ) );
+        var board = new MacImagePasteboard( $"{TestPasteboardPrefix}{Guid.NewGuid( )}" );
         var png = CanvasExportTests.Png( );
         var published = false;
         try
