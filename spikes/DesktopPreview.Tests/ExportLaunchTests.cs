@@ -29,7 +29,7 @@ public sealed class ExportLaunchTests
     {
         using var files = new ExportTestDirectory( );
         var path = Path.Combine( files.Path, "a 'quoted' $(name).png" );
-        File.WriteAllBytes( path, CanvasExportTests.Png( ) );
+        File.WriteAllBytes( path, TestImages.Png( ) );
         IReadOnlyList<string>? arguments = null;
         var launcher = new PreviewLauncher( ( args, _ ) =>
         {

@@ -13,7 +13,7 @@ public sealed class ImageImportTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Chosen.png" );
-        File.WriteAllBytes( path, CanvasExportTests.Png( ) );
+        File.WriteAllBytes( path, TestImages.Png( ) );
         using var host = new DisplayTestHost( );
         var picker = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         host.Session.ImageFileRequested = _ => picker.Task;
@@ -40,7 +40,7 @@ public sealed class ImageImportTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Chosen.png" );
-        File.WriteAllBytes( path, CanvasExportTests.Png( ) );
+        File.WriteAllBytes( path, TestImages.Png( ) );
         using var session = new PreviewSession( );
         session.ImageFileRequested = _ => Task.FromResult<string?>( path );
         session.Resize( new( 320, 240 ), 2 );
@@ -112,7 +112,7 @@ public sealed class ImageImportTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Chosen.png" );
-        File.WriteAllBytes( path, CanvasExportTests.Png( ) );
+        File.WriteAllBytes( path, TestImages.Png( ) );
         var picker = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         using var session = new PreviewSession( );
         session.ImageFileRequested = _ => picker.Task;

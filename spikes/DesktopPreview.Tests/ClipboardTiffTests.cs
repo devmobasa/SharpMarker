@@ -60,7 +60,7 @@ public sealed class ClipboardTiffTests
             Converted = tiff.ToArray( );
             ConvertedOn = Environment.CurrentManagedThreadId;
 
-            return CanvasExportTests.Png( );
+            return TestImages.Png( );
         }
     }
 }

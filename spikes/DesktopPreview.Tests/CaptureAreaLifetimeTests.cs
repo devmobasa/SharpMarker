@@ -69,7 +69,7 @@ public sealed class CaptureAreaLifetimeTests
         using var session = new PreviewSession( imageClipboard: clipboard, screenCapture: service );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
-        RegionCaptureTests.Configure( session, files, review: false );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );
         session.ScreenCapture!.RememberActiveWindow( );
         catalog.Snapshot = catalog.Snapshot with { FrontmostProcessId = Environment.ProcessId, Windows = [AreaCaptureCatalog.External] };
         session.Execute( CommandNames.CaptureActiveWindow );
@@ -97,7 +97,7 @@ public sealed class CaptureAreaLifetimeTests
         using var session = new PreviewSession( time, imageClipboard: clipboard, screenCapture: service );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
-        RegionCaptureTests.Configure( session, files, review: false );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );
         session.Execute( CommandNames.CaptureAllMonitors );
         var work = session.CaptureWork;
         await started.Task.WaitAsync( TimeSpan.FromSeconds( CaptureStartSeconds ) );

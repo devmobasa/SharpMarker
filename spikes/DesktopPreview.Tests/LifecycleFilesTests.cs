@@ -86,7 +86,7 @@ public sealed class LifecycleFilesTests
     {
         var dialogs = new LifecycleDialogs( );
         using var host = new LifecycleTestHost( dialogs );
-        LifecycleTests.BeginText( host.Session );
+        PreviewTestSteps.BeginText( host.Session );
         var saving = host.Panel.SaveDrawingAsync( );
         host.Source.Send( PreviewLifecycleSignal.DisplaysSleep );
         host.Source.Send( PreviewLifecycleSignal.DisplaysWake );

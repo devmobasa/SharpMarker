@@ -13,7 +13,7 @@ public sealed class ImageClipboardTests
     [AvaloniaFact]
     public async Task PendingNotesPasteCannotInsertAnImageInPlaceOfNotes( )
     {
-        var clipboard = new ShapeTransport { Data = new( "image/png", CanvasExportTests.Png( ) ) };
+        var clipboard = new ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
         using var session = new PreviewSession( shapeClipboard: clipboard );
         var policy = session.Controller.State.Operations;
         var admission = policy.Admit( OperationSlot.ShapeClipboard, UiText.English.Operations );
@@ -34,7 +34,7 @@ public sealed class ImageClipboardTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Clipboard.png" );
-        File.WriteAllBytes( path, CanvasExportTests.Png( ) );
+        File.WriteAllBytes( path, TestImages.Png( ) );
         var uri = remote ? "file://remote.invalid/Shared/Clipboard.png" : new Uri( path ).AbsoluteUri;
         var clipboard = new ShapeTransport { Data = new( "public.file-url", Encoding.UTF8.GetBytes( uri ) ) };
         using var session = new PreviewSession( shapeClipboard: clipboard );
@@ -52,7 +52,7 @@ public sealed class ImageClipboardTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "Object.png" );
-        File.WriteAllBytes( path, CanvasExportTests.Png( ) );
+        File.WriteAllBytes( path, TestImages.Png( ) );
         var clipboard = new ShapeTransport( );
         using var source = new PreviewSession( shapeClipboard: clipboard );
         source.ImageFileRequested = _ => Task.FromResult<string?>( path );
@@ -136,7 +136,7 @@ public sealed class ImageClipboardTests
     [InlineData( true )]
     public async Task ClipboardPngCreatesObjectOrScene( bool scene )
     {
-        var clipboard = new ShapeTransport { Data = new( "image/png", CanvasExportTests.Png( ) ) };
+        var clipboard = new ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
         using var session = new PreviewSession( shapeClipboard: clipboard );
 
         session.Execute( scene ? CommandNames.PasteImageScene : CommandNames.PasteShapes );

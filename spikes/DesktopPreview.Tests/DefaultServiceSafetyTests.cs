@@ -36,7 +36,7 @@ public sealed class DefaultServiceSafetyTests
         Assert.IsType<PreviewMemoryClipboard>( shapes );
 
         var stop = TestContext.Current.CancellationToken;
-        var png = CanvasExportTests.Png( );
+        var png = TestImages.Png( );
         await images.WritePngAsync( png, stop );
         var read = await shapes.ReadAsync( PreviewClipboardTypes.Images, stop );
         Assert.NotNull( read );

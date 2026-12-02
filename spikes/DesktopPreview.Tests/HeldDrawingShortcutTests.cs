@@ -16,7 +16,7 @@ public sealed class HeldDrawingShortcutTests
         using var host = new HeldShortcutHost( );
         host.BeginHold( );
         host.Complete( );
-        LifecycleTests.BeginText( host.Session );
+        PreviewTestSteps.BeginText( host.Session );
         var before = host.Session.Snapshot;
         host.Source.Send( Enum.Parse<PreviewLifecycleSignal>( signal ) );
         EditingTestHost.Pump( );

@@ -17,7 +17,7 @@ public sealed class NativeImageClipboardTests
     {
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
-        var png = await Task.Run( ( ) => MacImagePasteboard.PreparePng( MacImagePasteboard.PrepareTiff( CanvasExportTests.Png( ) ) ) );
+        var png = await Task.Run( ( ) => MacImagePasteboard.PreparePng( MacImagePasteboard.PrepareTiff( TestImages.Png( ) ) ) );
         using var bitmap = SKBitmap.Decode( png );
         Assert.Equal( 8, bitmap.Width );
         Assert.Equal( 6, bitmap.Height );
@@ -30,7 +30,7 @@ public sealed class NativeImageClipboardTests
     {
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
-        var tiff = MacImagePasteboard.PrepareTiff( CanvasExportTests.Png( ) );
+        var tiff = MacImagePasteboard.PrepareTiff( TestImages.Png( ) );
         SetTiffDimension( tiff, TiffFields.WidthTag, TiffFields.OversizedAxis );
         SetTiffDimension( tiff, TiffFields.HeightTag, TiffFields.OversizedAxis );
 
@@ -43,7 +43,7 @@ public sealed class NativeImageClipboardTests
     {
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
-        var png = CanvasExportTests.Png( );
+        var png = TestImages.Png( );
         var tiff = await Task.Run( ( ) => MacImagePasteboard.PrepareTiff( png ) );
         Assert.Equal( 8u, TiffDimension( tiff, TiffFields.WidthTag ) );
         Assert.Equal( 6u, TiffDimension( tiff, TiffFields.HeightTag ) );
@@ -57,7 +57,7 @@ public sealed class NativeImageClipboardTests
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         var board = new MacImagePasteboard( $"{TestPasteboardPrefix}{Guid.NewGuid( )}" );
-        var tiff = MacImagePasteboard.PrepareTiff( CanvasExportTests.Png( ) );
+        var tiff = MacImagePasteboard.PrepareTiff( TestImages.Png( ) );
         using var session = new PreviewSession( shapeClipboard: new MacShapeClipboard( board ) );
         var published = false;
         try
@@ -94,7 +94,7 @@ public sealed class NativeImageClipboardTests
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
         var board = new MacImagePasteboard( $"{TestPasteboardPrefix}{Guid.NewGuid( )}" );
-        var png = CanvasExportTests.Png( );
+        var png = TestImages.Png( );
         var published = false;
         try
         {

@@ -20,7 +20,7 @@ public sealed class RegionReviewTests
         var backend = new FakeMacCaptureBackend { Granted = false, GrantOnRequest = true };
         using var session = ScreenCaptureTests.Session( backend, files, clipboard );
         session.Resize( new( 400, 300 ), 2 );
-        RegionCaptureTests.Configure( session, files, review: false );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );
         session.Execute( command );
         await session.CaptureWork;
         Assert.True( session.CapturePermissionDenied );
@@ -29,7 +29,7 @@ public sealed class RegionReviewTests
         session.RetryScreenCapture( );
         await session.CaptureWork;
         Assert.Contains( session.Controller.State.Surfaces.Items, surface => surface.Id.Value == "region-picker" );
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
 
         var bytes = clipboard.Bytes;
@@ -56,7 +56,7 @@ public sealed class RegionReviewTests
         session.Resize( new( 800, 600 ), 1 );
         session.Execute( CommandNames.CaptureRegionInteractive );
         await session.CaptureWork;
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
         var before = session.Snapshot;
         var original = Visual( session );
@@ -98,12 +98,12 @@ public sealed class RegionReviewTests
         session.Execute( CommandNames.SetDrawingColor, new Rgba( 0, 255, 0, 255 ) );
         session.AddTestScene( );
         Assert.Equal( 0, backend.Captures );
-        RegionCaptureTests.Configure( session, files, review: true );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: true );
         var before = session.Snapshot;
         session.Execute( CommandNames.CaptureRegionInteractive );
         await session.CaptureWork;
         Assert.Equal( 1, backend.Captures );
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
         Assert.Equal( 1, backend.Captures );
         var raw = Visual( session ).Preview
@@ -139,13 +139,13 @@ public sealed class RegionReviewTests
         } );
         session.Execute( CommandNames.CaptureFileRegion );
         await session.CaptureWork;
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
         var jpeg = Assert.Single( Directory.GetFiles( files.Path ) );
         Assert.EndsWith( ".jpg", jpeg, StringComparison.Ordinal );
         session.Execute( CommandNames.CaptureRegionInteractive );
         await session.CaptureWork;
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
         var hides = 0;
         session.HideRequested += ( ) => hides++;

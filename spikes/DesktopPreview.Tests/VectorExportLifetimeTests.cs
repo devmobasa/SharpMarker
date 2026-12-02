@@ -22,7 +22,7 @@ public sealed class VectorExportLifetimeTests
         var dialogs = new VectorExportTests.ExportDialogs { Pending = pending };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        VectorExportTests.ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         VectorExportTests.Populate( session );
         Assert.True( panel.IsDrawing );
@@ -71,7 +71,7 @@ public sealed class VectorExportLifetimeTests
         var dialogs = new VectorExportTests.ExportDialogs { Pending = pending };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        VectorExportTests.ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         session.AddTestScene( );
 
@@ -103,7 +103,7 @@ public sealed class VectorExportLifetimeTests
         var dialogs = new VectorExportTests.ExportDialogs { Pending = pending };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        VectorExportTests.ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         session.Execute( CommandNames.SaveScenePdf );
         Assert.Equal( 1, dialogs.Calls );

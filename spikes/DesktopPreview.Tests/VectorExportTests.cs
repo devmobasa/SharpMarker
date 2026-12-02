@@ -41,7 +41,7 @@ public sealed class VectorExportTests
         var dialogs = new ExportDialogs { Path = directory.File( "Chosen.pdf" ) };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         Populate( session );
         var snapshot = session.Snapshot;
@@ -71,7 +71,7 @@ public sealed class VectorExportTests
         var dialogs = new ExportDialogs { Path = directory.File( "Chosen.svg" ) };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         Populate( session );
         var snapshot = session.Snapshot;
@@ -102,7 +102,7 @@ public sealed class VectorExportTests
         var dialogs = new ExportDialogs( );
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         session.AddTestScene( );
         var snapshot = session.Snapshot;
@@ -127,7 +127,7 @@ public sealed class VectorExportTests
         var dialogs = new ExportDialogs { Path = directory.File( "Picture." + extension ) };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         ImageFeatureTests.ImportScene( session );
 
@@ -157,7 +157,7 @@ public sealed class VectorExportTests
         var dialogs = new ExportDialogs { Path = path };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         session.Execute( command );
         await WaitForExport( session );
@@ -211,12 +211,6 @@ public sealed class VectorExportTests
         session.AddTestScene( );
         session.Execute( CommandNames.PreviousScene );
         session.Execute( CommandNames.PreviousScene );
-    }
-
-    internal static void ShowPanel( PreviewPanel panel )
-    {
-        panel.Show( );
-        EditingTestHost.Pump( );
     }
 
     private static void AssertDrawingUnchanged( SharpMarker.Domain.Session snapshot, PreviewSession session )

@@ -14,7 +14,7 @@ public sealed class ExportCancellationTests
         var clipboard = new MacImageClipboard( _ => publications++ );
         var worker = Task.Run( ( ) =>
         {
-            var pending = clipboard.WritePngAsync( CanvasExportTests.Png( ), stop.Token );
+            var pending = clipboard.WritePngAsync( TestImages.Png( ), stop.Token );
             queued.Set( );
 
             return pending;

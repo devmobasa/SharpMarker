@@ -30,7 +30,7 @@ public sealed class PdfImportTests
     public async Task DpiIsCapturedBeforeTheChooserAndPagesRenderOnAWorker( )
     {
         using var session = new PreviewSession( );
-        using var document = new PdfImportAdmissionTests.PdfDocumentFake( );
+        using var document = new PdfDocumentFake( );
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         session.PdfFileRequested = _ => pending.Task;
         session.PdfImporter = new( _ => document );
@@ -62,7 +62,7 @@ public sealed class PdfImportTests
         using var session = new PreviewSession( ) { PdfImporter = new( MacPdfDocument.Open ) };
         var dialogs = new PdfDialogs { Path = PdfImportNativeTests.WritePdf( directory ) };
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        VectorExportTests.ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
         session.AddTestScene( );
         var before = session.Snapshot.Document;
 
@@ -156,7 +156,7 @@ public sealed class PdfImportTests
         using var host = new DisplayTestHost( );
         var started = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         using var release = new ManualResetEventSlim( );
-        using var document = new PdfImportAdmissionTests.PdfDocumentFake
+        using var document = new PdfDocumentFake
         {
             Rendering = _ =>
             {
@@ -210,26 +210,6 @@ public sealed class PdfImportTests
             .Range( 0, history.Count )
             .Select( index => history[index] )
             .Single( entry => entry.Kind == OperationSlot.PdfImport );
-    }
-
-    internal sealed class PdfDialogs : IPreviewDialogs, IPreviewPdfPicker
-    {
-        internal string? Path { get; init; }
-
-        internal int Calls { get; private set; }
-
-        public Task<string?> OpenPdfAsync( Window owner )
-        {
-            Calls++;
-
-            return Task.FromResult( Path );
-        }
-
-        public Task<string?> OpenDrawingAsync( Window owner ) => throw new InvalidOperationException( );
-
-        public Task<string?> SaveFileAsync( Window owner, string title, string extension, string suggestedPath ) => throw new InvalidOperationException( );
-
-        public Task<UnsavedDecision> ConfirmUnsavedAsync( Window owner ) => throw new InvalidOperationException( );
     }
 
     private static class Timing

@@ -26,13 +26,13 @@ public sealed class RegionCaptureTests
         var clipboard = new ExportTestClipboard( );
         using var session = ScreenCaptureTests.Session( backend, files, clipboard );
         session.Resize( new( 400, 300 ), 2 );
-        Configure( session, files, review: false );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );
         var before = session.Snapshot;
         session.Execute( insert ? CommandNames.CaptureRegionObject : CommandNames.CaptureClipboardRegion );
         await session.CaptureWork;
 
         Assert.NotNull( session.Controller.State.Viewport.Frozen );
-        Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
         await session.ImageWork;
         Assert.Equal( 1, backend.Captures );
@@ -68,11 +68,11 @@ public sealed class RegionCaptureTests
         var backend = new FakeMacCaptureBackend( );
         using var session = ScreenCaptureTests.Session( backend, files, clipboard );
         session.Resize( new( 400, 300 ), 2 );
-        Configure( session, files, review: true );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: true );
         var before = session.Snapshot;
         session.Execute( CommandNames.CaptureRegionInteractive );
         await session.CaptureWork;
-        Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
         session.Handle( new KeyEvent( session.Now, KeyCode.C, "c", true, false, Modifiers.Ctrl ) );
         await DrainReviewDelivery( session );
@@ -103,21 +103,6 @@ public sealed class RegionCaptureTests
         using var png = SKBitmap.Decode( clipboard.Bytes );
         Assert.Equal( SKColors.Red, png.GetPixel( 0, 0 ) );
         Assert.Equal( 1, backend.Captures );
-    }
-
-    internal static void Configure( PreviewSession session, ExportTestDirectory files, bool review )
-    {
-        session.ApplyPreferences( session.Preferences with
-        {
-            Authored = session.Preferences.Authored with { Capture = files.Config with { RegionReview = review, IncludeDrawings = false } }
-        } );
-    }
-
-    internal static void Choose( PreviewSession session )
-    {
-        session.Handle( new PointerButton( session.Now, new( 100, 100 ), MouseButton.Left, true, Modifiers.None ) );
-        session.Handle( new PointerMoved( session.Now, new( 300, 250 ), PointerButtons.Left, Modifiers.None ) );
-        session.Handle( new PointerButton( session.Now, new( 300, 250 ), MouseButton.Left, false, Modifiers.None ) );
     }
 
     private static Task DrainReviewDelivery( PreviewSession session ) => session.CaptureWork;

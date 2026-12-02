@@ -19,7 +19,7 @@ public sealed class VectorExportSnapshotTests
         var dialogs = new VectorExportTests.ExportDialogs { Pending = pending };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        VectorExportTests.ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         var config = PreviewProfile.DefaultConfig;
         var capture = config.Capture with { ScreenshotDirectory = directory.Root, PdfFilenameTemplate = "{board}-{page}" };
@@ -59,7 +59,7 @@ public sealed class VectorExportSnapshotTests
         var dialogs = new VectorExportTests.ExportDialogs { Pending = pending };
 
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        VectorExportTests.ShowPanel( panel );
+        PreviewTestSteps.ShowPanel( panel );
 
         session.Restore( saved.Session );
         session.RetainAssetsRequested = snapshot => saved.Retain( ) with { Session = snapshot };

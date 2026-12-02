@@ -29,7 +29,7 @@ public sealed class CanvasReviewTests
         Assert.False( policy.IsBusy( OperationSlot.Review ) );
         Assert.Contains( session.Controller.State.Surfaces.Items, surface => surface.Id.Value == "review" );
 
-        var source = ExportPixels.Prepare( CanvasExportTests.Png( ), new FixedWorkerNotice( WorkerNoticeId.ReviewCanvasNative ) );
+        var source = ExportPixels.Prepare( TestImages.Png( ), new FixedWorkerNotice( WorkerNoticeId.ReviewCanvasNative ) );
         var delivery = policy.Admit( OperationSlot.ReviewDelivery, UiText.English.Operations );
         await session.RunCanvasEffect( new DeliverReview( delivery.Id, source.Png, new( 2, 1, 6, 5 ), true ) );
         Assert.False( policy.IsBusy( OperationSlot.ReviewDelivery ) );
