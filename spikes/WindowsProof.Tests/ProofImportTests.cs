@@ -90,6 +90,24 @@ public sealed class ProofImportTests
         Assert.True( proof.Panel.Topmost );
     }
 
+    /// <summary>
+    /// The proof composes its own hotkey registrar; a panel composed without one, as this host is, says that global shortcuts are not
+    /// available yet in the Windows build, where it used to call macOS's hotkey API.
+    /// </summary>
+    [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    public async Task WithoutARegistrarTheWindowsBuildSaysGlobalShortcutsAreNotAvailableYet( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        using var proof = new ProofHost( "wayscriber-proof-shortcut" );
+
+        await proof.Panel.Shortcuts.InitializeShortcutAsync( readSaved: false );
+
+        Assert.Contains( $"global shortcuts are not available yet in {BuildInfo.ProductName} for Windows", proof.Panel.ShortcutStatus,
+            StringComparison.Ordinal );
+    }
+
     private static byte[] Png( )
     {
         using var bitmap = new SKBitmap( 8, 6 );

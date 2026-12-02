@@ -43,7 +43,8 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         {
             approvedShutdown = true;
             desktop.Shutdown( );
-        }, session, lifecycleSource: CreateLifecycleSource( ), displays: CreateDisplays( ( ) => owner ), clipboard: clipboard );
+        }, session, lifecycleSource: CreateLifecycleSource( ), displays: CreateDisplays( ( ) => owner ), clipboard: clipboard,
+            shortcutRegister: CreateShortcutRegister( ) );
 
         owner = panel;
         desktop.MainWindow = panel;
@@ -107,6 +108,16 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         if ( OperatingSystem.IsMacOS( ) )
         {
             return new MacDisplays( owner );
+        }
+
+        return null;
+    }
+
+    private static PreviewShortcutRegister? CreateShortcutRegister( )
+    {
+        if ( OperatingSystem.IsMacOS( ) )
+        {
+            return MacDrawingShortcut.TryRegister;
         }
 
         return null;

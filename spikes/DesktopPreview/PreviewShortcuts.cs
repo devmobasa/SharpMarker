@@ -44,7 +44,7 @@ internal sealed class PreviewShortcuts : IDisposable
         _host = host;
         _session = session;
         _settingsPath = settingsPath;
-        _registerShortcut = shortcutRegister ?? RegisterNativeShortcut;
+        _registerShortcut = shortcutRegister ?? RegisterUnavailableShortcut;
         _readinessTime = readinessTime;
     }
 
@@ -397,7 +397,18 @@ internal sealed class PreviewShortcuts : IDisposable
         ? OperatingSystem.IsWindows( ) ? shortcut.WindowsDisplay : shortcut.Display
         : "not set";
 
-    internal static string ShortcutError( int status ) => OperatingSystem.IsWindows( ) ? $"Windows error {status}" : $"OSStatus {status}";
+    /// <summary>The status a build without global shortcuts reports: no system call was made.</summary>
+    internal const int UnavailableStatus = int.MinValue;
+
+    internal static string ShortcutError( int status )
+    {
+        if ( status == UnavailableStatus )
+        {
+            return $"global shortcuts are not available yet in {PreviewBuild.BuildName}";
+        }
+
+        return OperatingSystem.IsWindows( ) ? $"Windows error {status}" : $"OSStatus {status}";
+    }
 
     private bool TryValidateShortcut( PreviewShortcutAction action, PreviewShortcut? gesture )
     {
@@ -425,8 +436,13 @@ internal sealed class PreviewShortcuts : IDisposable
         return _registerShortcut( gesture, ( ) => PressShortcut( action ), out status, release );
     }
 
-    private static IPreviewShortcutRegistration? RegisterNativeShortcut( PreviewShortcut gesture, Action pressed, out int status, Action? released ) =>
-        MacDrawingShortcut.TryRegister( gesture, pressed, out status, released );
+    /// <summary>Without a platform's registrar, a global shortcut cannot be registered.</summary>
+    private static IPreviewShortcutRegistration? RegisterUnavailableShortcut( PreviewShortcut gesture, Action pressed, out int status, Action? released )
+    {
+        status = UnavailableStatus;
+
+        return null;
+    }
 
     private static string ShortcutRecordingHint => OperatingSystem.IsWindows( )
         ? "Use a letter with Ctrl or Win, optionally Shift and Alt."

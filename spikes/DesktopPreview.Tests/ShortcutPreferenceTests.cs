@@ -11,7 +11,7 @@ public sealed class ShortcutPreferenceTests
         RequireMac( );
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "settings.json" );
-        using var panel = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: path );
+        using var panel = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: path, shortcutRegister: MacDrawingShortcut.TryRegister );
         var chosen = new PreviewShortcut( Key.J, KeyModifiers.Meta | KeyModifiers.Alt );
         var taken = new PreviewShortcut( Key.K, KeyModifiers.Control | KeyModifiers.Alt );
         try
@@ -36,7 +36,7 @@ public sealed class ShortcutPreferenceTests
             panel.Close( );
         }
 
-        using var reopened = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: path );
+        using var reopened = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: path, shortcutRegister: MacDrawingShortcut.TryRegister );
         await reopened.Shortcuts.InitializeShortcutAsync( );
         Assert.Equal( chosen, reopened.Shortcuts.DrawingShortcut );
     }
@@ -46,7 +46,8 @@ public sealed class ShortcutPreferenceTests
     {
         RequireMac( );
         using var directory = new PreviewTemporaryDirectory( );
-        using var panel = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: directory.Root );
+        using var panel = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: directory.Root,
+            shortcutRegister: MacDrawingShortcut.TryRegister );
         try
         {
             await panel.Shortcuts.InitializeShortcutAsync( );
@@ -75,7 +76,7 @@ public sealed class ShortcutPreferenceTests
         using var directory = new PreviewTemporaryDirectory( );
         var path = directory.File( "settings.json" );
         File.WriteAllText( path, "null" );
-        using var panel = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: path );
+        using var panel = PanelTestFactory.Create( windowed: false, ( ) => { }, settingsPath: path, shortcutRegister: MacDrawingShortcut.TryRegister );
         await panel.Shortcuts.InitializeShortcutAsync( );
         Assert.Equal( "null", File.ReadAllText( path ) );
         Assert.True( await panel.Shortcuts.ApplyShortcutAsync( PreviewShortcut.Default ) );
