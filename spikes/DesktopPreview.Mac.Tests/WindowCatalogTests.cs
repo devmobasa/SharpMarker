@@ -22,7 +22,8 @@ public sealed class WindowCatalogTests
         var composition = new DeferredComposition( );
         var displays = new FakeDisplays( );
         using var panel = new PreviewPanel( false, ( ) => { }, session, settingsPath: directory.File( "settings.json" ),
-            displays: displays, composition: composition );
+            displays: displays, composition: composition, readinessTime: new ReadinessTestTime( ) );
+
         try
         {
             panel.Show( );
