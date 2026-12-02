@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
@@ -225,15 +226,31 @@ public sealed class WindowsSessionStartupTests
                 Assert.Empty( session.Snapshot.Document.Active.Shapes );
             }
 
-            await panel.ReloadProfileAsync( );
+            // The reload must read the changed settings and put them off for the held stroke: a slow read times out here, within one
+            // deadline that starts before the reload, rather than letting the checks below pass unchecked.
+            var limit = TimeSpan.FromSeconds( DeferralTimeoutSeconds );
+            var waited = Stopwatch.StartNew( );
+            PreviewPreferences? deferred = null;
+            TimeSpan? deferredAfter = null;
 
-            // Allow the startup retry, the first debounce, and another retry interval for deferred reloads.
-            var retryDelay = TimeSpan.FromSeconds( ProfileReloadTiming.WindowsRetrySeconds );
-            var debounceDelay = TimeSpan.FromMilliseconds( ProfileReloadTiming.DebounceMilliseconds );
-            await PreviewTestDispatcher.RunAsync( retryDelay + debounceDelay + retryDelay, ( ) => false );
+            panel.ProfileReloadDeferred += preferences =>
+            {
+                deferred ??= preferences;
+                deferredAfter ??= waited.Elapsed;
+            };
 
+            await panel
+                .ReloadProfileAsync( )
+                .WaitAsync( limit, TestContext.Current.CancellationToken );
+
+            await PreviewTestDispatcher.RunAsync( limit - waited.Elapsed, ( ) => deferred is not null );
+
+            Assert.NotNull( deferred );
+            Assert.InRange( deferredAfter!.Value, TimeSpan.Zero, limit );
+            Assert.Equal( configuredInterval, deferred.Authored.Session.AutosaveSeconds );
             Assert.True( session.Controller.HasGesture );
             Assert.NotEqual( configuredInterval, session.Controller.State.Config.Session.AutosaveSeconds );
+
             session.Handle( new PointerButton( session.Now, new( 220, 510 ), MouseButton.Left, false, Modifiers.None ) );
 
             using var deadline = new CancellationTokenSource( TimeSpan.FromSeconds( 6 ) );
@@ -242,15 +259,24 @@ public sealed class WindowsSessionStartupTests
                 await Task.Delay( 25, deadline.Token );
             }
 
-            await panel.InitializeRecoveryAsync( );
+            await panel
+                .InitializeRecoveryAsync( )
+                .WaitAsync( limit, TestContext.Current.CancellationToken );
+
             Assert.Equal( currentId, session.Snapshot.Info.Id );
             Assert.IsType<StrokeShape>( Assert.Single( session.Snapshot.Document.Active.Shapes ) );
-            Assert.True( await panel.FlushRecoveryAsync( ) );
+
+            Assert.True( await panel
+                .FlushRecoveryAsync( )
+                .WaitAsync( limit, TestContext.Current.CancellationToken ) );
+
             Assert.Single( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
         }
         finally
         {
-            await panel.CloseRecoveryAsync( );
+            await panel
+                .CloseRecoveryAsync( )
+                .WaitAsync( TimeSpan.FromSeconds( DeferralTimeoutSeconds ), TestContext.Current.CancellationToken );
         }
     }
 
@@ -389,4 +415,7 @@ public sealed class WindowsSessionStartupTests
             await panel.CloseRecoveryAsync( );
         }
     }
+
+    /// <summary>How long the held-stroke test waits at each step: for its reload to put the changed settings off, then for recovery.</summary>
+    private const int DeferralTimeoutSeconds = 20;
 }

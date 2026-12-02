@@ -1,8 +1,4 @@
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using Avalonia.Threading;
-using SharpMarker.Config;
-using SharpMarker.Services.Styles;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -15,6 +11,9 @@ internal sealed partial class PreviewPanel
     private long _profileRevision;
 
     private long _profileReloadRequest;
+
+    /// <summary>Raised on the owner thread with the preferences a reload read and then put off, because a stroke was held.</summary>
+    internal event Action<PreviewPreferences>? ProfileReloadDeferred;
 
     private void RequestProfileReload( ) => RequestProfileReload( TimeSpan.FromMilliseconds( ProfileReloadTiming.DebounceMilliseconds ) );
 
@@ -56,10 +55,11 @@ internal sealed partial class PreviewPanel
             }
 
             var preferences = loaded.Preferences;
-            var changed = !SamePreferences( preferences, _session.Preferences );
+            var changed = !PreviewPreferenceComparison.AreSame( preferences, _session.Preferences );
             if ( changed && _recovery.Start == RecoveryStart.AwaitingProfile && _session.Controller.HasGesture )
             {
                 RequestProfileReload( );
+                ProfileReloadDeferred?.Invoke( preferences );
 
                 return;
             }
@@ -108,17 +108,6 @@ internal sealed partial class PreviewPanel
             }
         }
     }
-
-    private static bool SamePreferences( PreviewPreferences left, PreviewPreferences right ) =>
-        left.DefaultSessionConfigReadable == right.DefaultSessionConfigReadable &&
-        ConfigurationStore.Format( left.Authored ) == ConfigurationStore.Format( right.Authored ) &&
-        SameValue( left.Toolbar, right.Toolbar, ConfigJson.Default.ToolbarConfig ) &&
-        SameValue( left.Overlay, right.Overlay, ConfigJson.Default.OverlayPreferences ) &&
-        SameValue( left.Onboarding, right.Onboarding, OnboardingJson.Default.OnboardingDocument ) &&
-        SameValue( left.Styles, right.Styles, StyleLibraryJson.Default.StyleLibrary );
-
-    private static bool SameValue<T>( T left, T right, JsonTypeInfo<T> type ) =>
-        JsonSerializer.Serialize( left, type ) == JsonSerializer.Serialize( right, type );
 }
 
 internal static class ProfileReloadTiming
