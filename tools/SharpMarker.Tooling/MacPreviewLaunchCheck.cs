@@ -64,9 +64,9 @@ public static class MacPreviewLaunchCheck
             return await Launch( executable, root )
                 .ConfigureAwait( false );
         }
-        catch ( Exception error ) when ( error is Win32Exception or InvalidOperationException or IOException )
+        catch ( Exception error ) when ( error is Win32Exception or InvalidOperationException or IOException or AggregateException )
         {
-            return new( null, "", "", false, error.Message );
+            return new( null, "", "", false, error.Message, true );
         }
     }
 
@@ -91,49 +91,40 @@ public static class MacPreviewLaunchCheck
         child.BeginOutputReadLine( );
         child.BeginErrorReadLine( );
 
-        var exited = await WaitForExitAsync( child )
+        // The timed wait watches the process alone; the parameterless wait would also wait for a descendant holding the pipes.
+        var exited = await Task
+            .Run( ( ) => child.WaitForExit( TimeSpan.FromSeconds( LaunchTimeoutSeconds ) ) )
             .ConfigureAwait( false );
-        await DrainAsync( output, errors )
+        var failure = exited ? null : StopTree( child );
+        var drained = await DrainAsync( output, errors )
             .ConfigureAwait( false );
 
-        return new( exited ? child.ExitCode : null, output.Text, errors.Text, !exited, null );
+        return new( exited ? child.ExitCode : null, output.Text, errors.Text, !exited, failure, drained );
     }
 
-    /// <summary>Waits for the app to quit by itself; one that outlives the limit is killed, with everything it started.</summary>
-    private static async Task<bool> WaitForExitAsync( Process child )
-    {
-        using var timeout = new CancellationTokenSource( TimeSpan.FromSeconds( LaunchTimeoutSeconds ) );
-        try
-        {
-            await child
-                .WaitForExitAsync( timeout.Token )
-                .ConfigureAwait( false );
-
-            return true;
-        }
-        catch ( OperationCanceledException )
-        {
-            StopTree( child );
-
-            return false;
-        }
-    }
-
-    /// <summary>Kills the app and its descendants; one that quit in the meantime needs nothing more.</summary>
-    private static void StopTree( Process child )
+    /// <summary>Kills the app that outlived the limit, with everything it started; returns why that failed, if it did.</summary>
+    private static string? StopTree( Process child )
     {
         try
         {
             child.Kill( entireProcessTree: true );
+            child.WaitForExit( TimeSpan.FromSeconds( DrainTimeoutSeconds ) );
+
+            return null;
         }
         catch ( InvalidOperationException )
         {
             // The app quit between the limit and the kill.
+            return null;
+        }
+        catch ( Exception error ) when ( error is AggregateException or Win32Exception )
+        {
+            return "The app could not be stopped: " + error.Message;
         }
     }
 
     /// <summary>Waits a bounded time for both streams to close; a descendant holding one open cannot stall the check.</summary>
-    private static async Task DrainAsync( CapturedStream output, CapturedStream errors )
+    private static async Task<bool> DrainAsync( CapturedStream output, CapturedStream errors )
     {
         try
         {
@@ -141,10 +132,13 @@ public static class MacPreviewLaunchCheck
                 .WhenAll( output.Closed, errors.Closed )
                 .WaitAsync( TimeSpan.FromSeconds( DrainTimeoutSeconds ) )
                 .ConfigureAwait( false );
+
+            return true;
         }
         catch ( TimeoutException )
         {
-            // What arrived is kept; the verdict does not depend on a stream a descendant still holds.
+            // What arrived is kept, and the receipt says the output may be incomplete.
+            return false;
         }
     }
 
@@ -155,7 +149,8 @@ public static class MacPreviewLaunchCheck
             .ConfigureAwait( false );
 
         var ready = IsReady( attempt );
-        var receipt = new LaunchReceipt( ready, RuntimeInformation.OSDescription, attempt.ExitCode, attempt.TimedOut, attempt.Failure, LogFile );
+        var receipt = new LaunchReceipt( ready, RuntimeInformation.OSDescription, attempt.ExitCode, attempt.TimedOut, attempt.Failure, attempt.Drained,
+            LogFile );
         await File
             .WriteAllTextAsync( Path.Combine( output, ResultFile ), JsonSerializer.Serialize( receipt, ReceiptJson ) )
             .ConfigureAwait( false );
@@ -165,9 +160,10 @@ public static class MacPreviewLaunchCheck
         return ready ? 0 : 1;
     }
 
-    internal sealed record LaunchAttempt( int? ExitCode, string Output, string Errors, bool TimedOut, string? Failure );
+    /// <summary>One start of the app. <paramref name="Drained"/> is false when a stream was still open after the drain limit.</summary>
+    internal sealed record LaunchAttempt( int? ExitCode, string Output, string Errors, bool TimedOut, string? Failure, bool Drained );
 
-    private sealed record LaunchReceipt( bool Ready, string Os, int? ExitCode, bool TimedOut, string? Failure, string Log );
+    private sealed record LaunchReceipt( bool Ready, string Os, int? ExitCode, bool TimedOut, string? Failure, bool Drained, string Log );
 
     /// <summary>One redirected stream, read line by line as it arrives, and whether it has closed.</summary>
     private sealed class CapturedStream
