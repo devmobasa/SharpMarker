@@ -1,12 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Headless;
-using Avalonia.Headless.XUnit;
-using Avalonia.Input;
-using Avalonia.Input.TextInput;
-using SharpMarker.Config;
-using SharpMarker.Domain;
-using SharpMarker.Interaction;
-using MouseButton = Avalonia.Input.MouseButton;
 
 namespace SharpMarker.DesktopPreview.Tests;
 

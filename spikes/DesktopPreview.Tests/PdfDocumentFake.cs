@@ -1,5 +1,3 @@
-using SharpMarker.Interaction;
-
 namespace SharpMarker.DesktopPreview.Tests;
 
 /// <summary>

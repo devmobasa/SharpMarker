@@ -1,5 +1,3 @@
-using Avalonia.Headless.XUnit;
-
 namespace SharpMarker.DesktopPreview.Tests;
 
 /// <summary>Workspace notifications a test publishes by hand, in place of AppKit's.</summary>

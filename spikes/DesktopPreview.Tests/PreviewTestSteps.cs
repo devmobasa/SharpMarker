@@ -1,6 +1,4 @@
 using SharpMarker.Config;
-using SharpMarker.Domain;
-using SharpMarker.Interaction;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
