@@ -1,17 +1,31 @@
 namespace SharpMarker.DesktopPreview.Tests;
 
-/// <summary>One-shot timers can fire before their queued owner-thread callbacks are delivered.</summary>
+/// <summary>
+/// One-shot timers can fire before their queued owner-thread callbacks are delivered. Timers are created, changed and disposed from
+/// the owner thread and from workers, so the list of scheduled timers is only touched under a lock; callbacks run outside it.
+/// </summary>
 internal sealed class ReadinessTestTime : TimeProvider
 {
+    private readonly Lock _gate = new( );
+
     private readonly List<Timer> _timers = [];
 
     private long _milliseconds;
 
-    internal int ActiveTimers => _timers.Count;
+    internal int ActiveTimers
+    {
+        get
+        {
+            lock ( _gate )
+            {
+                return _timers.Count;
+            }
+        }
+    }
 
     public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
-    public override long GetTimestamp( ) => TimeSpan.FromMilliseconds( _milliseconds ).Ticks;
+    public override long GetTimestamp( ) => TimeSpan.FromMilliseconds( Interlocked.Read( ref _milliseconds ) ).Ticks;
 
     public override ITimer CreateTimer( TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period )
     {
@@ -23,10 +37,7 @@ internal sealed class ReadinessTestTime : TimeProvider
 
     internal void Advance( int milliseconds )
     {
-        _milliseconds += milliseconds;
-        var ready = _timers
-            .Where( timer => timer.Due <= _milliseconds )
-            .ToArray( );
+        var ready = AdvanceAndCollectDueTimers( milliseconds );
 
         foreach ( var timer in ready )
         {
@@ -37,13 +48,29 @@ internal sealed class ReadinessTestTime : TimeProvider
 
     internal Action CaptureDeadlineCallback( )
     {
-        var timer = _timers.MaxBy( timer => timer.Due );
-        if ( timer is null )
+        lock ( _gate )
         {
-            throw new InvalidOperationException( "No readiness deadline is scheduled." );
-        }
+            var timer = _timers.MaxBy( timer => timer.Due );
+            if ( timer is null )
+            {
+                throw new InvalidOperationException( "No readiness deadline is scheduled." );
+            }
 
-        return timer.Fire;
+            return timer.Fire;
+        }
+    }
+
+    /// <summary>Moves the clock on and returns the timers now due, in the order they were scheduled.</summary>
+    private Timer[] AdvanceAndCollectDueTimers( int milliseconds )
+    {
+        lock ( _gate )
+        {
+            _milliseconds += milliseconds;
+
+            return _timers
+                .Where( timer => timer.Due <= _milliseconds )
+                .ToArray( );
+        }
     }
 
     private sealed class Timer( ReadinessTestTime owner, TimerCallback callback, object? state ) : ITimer
@@ -57,11 +84,14 @@ internal sealed class ReadinessTestTime : TimeProvider
                 throw new ArgumentException( "Readiness uses one-shot timers." );
             }
 
-            owner._timers.Remove( this );
-            if ( dueTime != Timeout.InfiniteTimeSpan )
+            lock ( owner._gate )
             {
-                Due = owner._milliseconds + ( long ) dueTime.TotalMilliseconds;
-                owner._timers.Add( this );
+                owner._timers.Remove( this );
+                if ( dueTime != Timeout.InfiniteTimeSpan )
+                {
+                    Due = owner._milliseconds + ( long ) dueTime.TotalMilliseconds;
+                    owner._timers.Add( this );
+                }
             }
 
             return true;
@@ -69,7 +99,13 @@ internal sealed class ReadinessTestTime : TimeProvider
 
         internal void Fire( ) => callback( state );
 
-        public void Dispose( ) => owner._timers.Remove( this );
+        public void Dispose( )
+        {
+            lock ( owner._gate )
+            {
+                owner._timers.Remove( this );
+            }
+        }
 
         public ValueTask DisposeAsync( )
         {
