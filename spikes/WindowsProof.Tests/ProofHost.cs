@@ -20,7 +20,9 @@ internal sealed class ProofHost : IDisposable
     /// <param name="nativeClipboard">The system clipboard the proof's clipboard transport talks to; the real one when null.</param>
     /// <param name="windowed">False shows the panel over the drawing overlay, as the proof starts by default.</param>
     /// <param name="dialogs">The file pickers the panel opens; the system's when null.</param>
-    internal ProofHost( string folderPrefix, Func<IWindowsClipboard>? nativeClipboard = null, bool windowed = true, IPreviewDialogs? dialogs = null )
+    /// <param name="shortcutRegister">The global shortcut registrar, as the proof composes its hotkeys; none when null.</param>
+    internal ProofHost( string folderPrefix, Func<IWindowsClipboard>? nativeClipboard = null, bool windowed = true, IPreviewDialogs? dialogs = null,
+        PreviewShortcutRegister? shortcutRegister = null )
     {
         _folder = Directory.CreateTempSubdirectory( folderPrefix );
         _clipboard = StartClipboard( nativeClipboard );
@@ -37,7 +39,8 @@ internal sealed class ProofHost : IDisposable
             _ => { } );
 
         panel = new PreviewPanel( windowed, ( ) => { }, Session, dialogs, Path.Combine( _folder.FullName, ProofNames.SettingsFile ), displays: _displays,
-            clipboard: _clipboard, profileAvailable: false );
+            clipboard: _clipboard, shortcutRegister: shortcutRegister, profileAvailable: false );
+
         Panel = panel;
     }
 
