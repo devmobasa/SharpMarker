@@ -243,7 +243,7 @@ public sealed class ScreenRecordingLifetimeTests
 
     internal static PreviewSession Session( PreviewTemporaryDirectory files, RecordingTestBackend native, TimeProvider? time = null )
     {
-        var session = new PreviewSession( time: time, launcher: new PreviewLauncher( ( _, _ ) => Task.CompletedTask ) )
+        var session = new PreviewSession( time ?? new ReadinessTestTime( ), launcher: new PreviewLauncher( ( _, _ ) => Task.CompletedTask ) )
         {
             ScreenRecording = new PreviewScreenRecording( files.File( "takes" ), native, files.Root ),
             RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget )

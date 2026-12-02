@@ -19,7 +19,7 @@ public sealed class PdfImportNativeTests
         }
 
         using var directory = new PreviewTemporaryDirectory( );
-        using var session = new PreviewSession( ) { PdfImporter = new( MacPdfDocument.Open ) };
+        using var session = new PreviewSession( new ReadinessTestTime( ) ) { PdfImporter = new( MacPdfDocument.Open ) };
         var dialogs = new PdfDialogs { Path = WritePdf( directory ) };
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
         PreviewTestSteps.ShowPanel( panel );

@@ -12,7 +12,7 @@ public sealed class FrozenDesktopAssetTests
     [AvaloniaFact]
     public void TilesRemainReadableAfterConsumptionAndSwitchAndAreReleasedTogether( )
     {
-        using var session = new PreviewSession( );
+        using var session = new PreviewSession( new ReadinessTestTime( ) );
         session.Resize( FrozenDesktopTests.CanvasSize, 1 );
         var outcome = session.Controller.Execute( CommandNames.ToggleFreeze );
         var request = Assert.Single( outcome.Effects.OfType<CaptureBackground>( ) );
