@@ -1,27 +1,27 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 using SharpMarker.Services.Capture;
 
 namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewScreenCapture
 {
-    private MacCaptureWindow? _activeWindow;
+    private PreviewCaptureWindow? _activeWindow;
 
     private int? _activeProcessId;
 
     /// <summary>Remember the external target before Draw activates the overlay. No permission prompt or pixel acquisition.</summary>
-    internal void RememberActiveWindow( )
+    public void RememberActiveWindow( )
     {
         if ( catalog is { } source )
         {
-            UpdateActiveWindow( source.Read( ), beforeActivation: true );
+            var desktop = source.Read( );
+            UpdateActiveWindow( desktop.ToPreview( ), beforeActivation: true );
         }
     }
 
-    private void UpdateActiveWindow( MacDesktopSnapshot desktop, bool beforeActivation = false )
+    private void UpdateActiveWindow( PreviewDesktopSnapshot desktop, bool beforeActivation = false )
     {
         if ( desktop.FrontmostProcessId != Environment.ProcessId )
         {
@@ -41,14 +41,17 @@ internal sealed partial class PreviewScreenCapture
         }
     }
 
-    internal PreviewDesktopCapture? CreateDesktop( PreviewCaptureTarget target, Size2 viewport, MacDesktopSnapshot? desktop )
+    internal PreviewDesktopCapture? CreateDesktop( PreviewCaptureTarget target, Size2 viewport, PreviewDesktopSnapshot? desktop )
     {
-        var display = PreviewCaptureLayout.Selected( desktop, target, viewport );
+        var display = PreviewCaptureLayout.Selected( desktop?.Displays, target, viewport );
 
-        return display is null ? null : new( capture, catalog, target.ToMac( ), display, desktop );
+        return display is null ? null : new( capture, catalog, target, display, desktop );
     }
 
-    internal async Task<OperationCompletion<OperationMessage>> RunAreaAsync( PreviewCaptureTarget target, CaptureScreen request, PreviewCaptureJob job,
+    IPreviewDesktopCapture? IPreviewScreenCapture.CreateDesktop( PreviewCaptureTarget target, Size2 viewport, PreviewDesktopSnapshot? desktop ) =>
+        CreateDesktop( target, viewport, desktop );
+
+    public async Task<OperationCompletion<OperationMessage>> RunAreaAsync( PreviewCaptureTarget target, CaptureScreen request, PreviewCaptureJob job,
         PreviewCaptureAssets assets, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
@@ -90,7 +93,7 @@ internal sealed partial class PreviewScreenCapture
     }
 
     private async Task<OperationCompletion<OperationMessage>> CaptureAreaImageAsync( PreviewDesktopCapture direct, CaptureScreen request,
-        PreviewCaptureJob job, PreviewCaptureAssets assets, MacCaptureWindow? window, CancellationToken stop )
+        PreviewCaptureJob job, PreviewCaptureAssets assets, PreviewCaptureWindow? window, CancellationToken stop )
     {
         IDesktopCapture source = direct;
         if ( job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot ) )
@@ -122,7 +125,7 @@ internal sealed partial class PreviewScreenCapture
             .ConfigureAwait( false );
     }
 
-    private void UpdateWindowForCapture( string area, MacDesktopSnapshot? desktop )
+    private void UpdateWindowForCapture( string area, PreviewDesktopSnapshot? desktop )
     {
         if ( area == CaptureNames.WindowArea && desktop is not null )
         {
@@ -130,7 +133,7 @@ internal sealed partial class PreviewScreenCapture
         }
     }
 
-    private MacCaptureWindow? FindActiveWindow( string area, MacDesktopSnapshot? desktop )
+    private PreviewCaptureWindow? FindActiveWindow( string area, PreviewDesktopSnapshot? desktop )
     {
         if ( area != CaptureNames.WindowArea || desktop is null )
         {
@@ -146,19 +149,19 @@ internal sealed partial class PreviewScreenCapture
         return desktop.Windows.FirstOrDefault( window => window.ProcessId == _activeProcessId && PreviewCaptureLayout.IsSelectableWindow( window ) );
     }
 
-    private bool ReadAndValidateWindow( MacCaptureWindow? window )
+    private bool ReadAndValidateWindow( PreviewCaptureWindow? window )
     {
         if ( window is null )
         {
             return true;
         }
 
-        var desktop = catalog?.Read( );
+        var desktop = ReadDesktop( );
 
         return desktop?.Windows.Contains( window ) == true;
     }
 
-    private static async Task<AreaPixels> ReadAreaAsync( IDesktopCapture source, PreviewDesktopCapture desktop, string area, MacCaptureWindow? window,
+    private static async Task<AreaPixels> ReadAreaAsync( IDesktopCapture source, PreviewDesktopCapture desktop, string area, PreviewCaptureWindow? window,
         CancellationToken stop )
     {
         var geometry = desktop.Geometry;
@@ -207,7 +210,7 @@ internal sealed partial class PreviewScreenCapture
         return new( CapturePixels.Stitch( region, scale, sources ), null );
     }
 
-    private static Rect2 CaptureArea( PreviewDesktopCapture desktop, string area, MacCaptureWindow? window )
+    private static Rect2 CaptureArea( PreviewDesktopCapture desktop, string area, PreviewCaptureWindow? window )
     {
         if ( window is not null )
         {
@@ -254,5 +257,3 @@ internal sealed partial class PreviewScreenCapture
         internal const long MaximumWorkingBytes = 1L << 30;
     }
 }
-
-internal sealed record PreviewCaptureJob( Session Snapshot, Viewport Viewport, CaptureConfig Config, CaptureName Name, bool Antialiasing, InkColors Colors );

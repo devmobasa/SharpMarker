@@ -5,32 +5,23 @@ using SharpMarker.Interaction;
 using SharpMarker.Platform.Mac;
 using SharpMarker.Services.Capture;
 using SkiaSharp;
-using ConfigTokens = SharpMarker.Config.TokenNames;
 using ImageFormats = SharpMarker.Services.TokenNames;
 
 namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IPreviewImageClipboard clipboard, IMacCaptureCatalog? catalog = null )
+    : IPreviewScreenCapture
 {
     private readonly PreviewExportService _delivery = new( clipboard );
 
-    internal bool HasAccess => capture.HasAccess( );
+    public bool HasAccess => capture.HasAccess( );
 
-    internal MacDesktopSnapshot? ReadDesktop( ) => catalog?.Read( );
-
-    internal static string RetryCommand( CaptureScreen request ) => request.Area switch
+    public PreviewDesktopSnapshot? ReadDesktop( )
     {
-        CaptureNames.WindowArea => CommandNames.CaptureActiveWindow,
-        CaptureNames.MonitorsArea => CommandNames.CaptureAllMonitors,
-        _ => RetrySinkCommand( request.Sink )
-    };
+        var desktop = catalog?.Read( );
 
-    private static string RetrySinkCommand( string sink ) => sink switch
-    {
-        ConfigTokens.Clipboard => CommandNames.CaptureClipboardFull,
-        PreviewExportNames.FileSink => CommandNames.CaptureFileFull,
-        _ => CommandNames.CaptureFullScreen
-    };
+        return desktop?.ToPreview( );
+    }
 
     internal async Task<OperationCompletion<OperationMessage>> RunAsync( PreviewCaptureTarget target, string sink, CaptureConfig config, CaptureName name,
         CancellationToken stop )
@@ -61,14 +52,14 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
             .ConfigureAwait( false );
     }
 
-    internal bool AuthorizeBackgroundCapture( )
+    public bool AuthorizeBackgroundCapture( )
     {
         Dispatcher.UIThread.VerifyAccess( );
 
         return capture.RequestAccessExplicit( );
     }
 
-    internal async Task<PreviewCaptureResult> CaptureBackgroundAsync( PreviewCaptureTarget target, CancellationToken stop )
+    public async Task<PreviewCaptureResult> CaptureBackgroundAsync( PreviewCaptureTarget target, CancellationToken stop )
     {
         var result = await capture
             .CaptureAuthorizedAsync( target.ToMac( ), stop )
@@ -77,7 +68,7 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
         return result.ToPreview( );
     }
 
-    internal Task<OperationCompletion<OperationMessage>> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name,
+    public Task<OperationCompletion<OperationMessage>> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name,
         CancellationToken stop )
     {
         var png = ClipboardPng( bytes, config.Format );

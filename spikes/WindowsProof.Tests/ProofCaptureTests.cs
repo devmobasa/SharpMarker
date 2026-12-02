@@ -1,6 +1,7 @@
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.DesktopPreview;
+using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Operations;
 
 namespace SharpMarker.WindowsProof.Tests;
@@ -18,7 +19,9 @@ public sealed class ProofCaptureTests
     [InlineData( CommandNames.RecordScreen )]
     [InlineData( CommandNames.ToggleFreeze )]
     [InlineData( CommandNames.CopyAnnotatedScreenPng )]
-    public void TheProofRefusesTheEyedropperRecordingFreezeAndAnnotatedScreenAsUnavailable( string command )
+    [InlineData( CommandNames.CaptureActiveWindow )]
+    [InlineData( CommandNames.CaptureAllMonitors )]
+    public void TheProofRefusesWhatItsDisplayCaptureCannotServeAsUnavailable( string command )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
@@ -31,6 +34,30 @@ public sealed class ProofCaptureTests
         var notices = session.Controller.State.Notices.Text;
         Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
         Assert.Contains( unavailable, notices, StringComparison.Ordinal );
+        Assert.DoesNotContain( "macOS", notices, StringComparison.Ordinal );
+    }
+
+    /// <summary>
+    /// A region screenshot needs the drawing overlay shown full screen on its display, where the proof's display capture can align the
+    /// region; the shared window picker, which lists windows through the screen capture, never runs.
+    /// </summary>
+    [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    public void TheProofAsksForTheFullDrawingOverlayBeforeARegionScreenshot( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        using var proof = new ProofHost( "wayscriber-proof-region" );
+        var session = proof.Session;
+        var alignment = session.Controller.UiText.Workers.Messages[WorkerNoticeId.CaptureRegionAlignmentRequired];
+
+        session.Execute( CommandNames.CaptureClipboardRegion );
+
+        var notices = session.Controller.State.Notices.Text;
+        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
+        Assert.Null( session.Controller.State.Viewport.Frozen );
+        Assert.Empty( RegionVisuals( session ) );
+        Assert.Contains( alignment, notices, StringComparison.Ordinal );
         Assert.DoesNotContain( "macOS", notices, StringComparison.Ordinal );
     }
 
@@ -60,6 +87,12 @@ public sealed class ProofCaptureTests
         Assert.DoesNotContain( "macOS", notices, StringComparison.Ordinal );
         Assert.Empty( Directory.GetFiles( proof.Folder, "*.png" ) );
     }
+
+    private static ScreenRegionVisual[] RegionVisuals( PreviewSession session ) => session.Controller
+        .Build( )
+        .Select( node => node.Payload )
+        .OfType<ScreenRegionVisual>( )
+        .ToArray( );
 
     private static string ExpectedScreenshotNotice( PreviewSession session )
     {

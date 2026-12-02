@@ -41,7 +41,7 @@ internal sealed partial class PreviewSession : IDisposable
     private readonly int _owner = Environment.CurrentManagedThreadId;
 
     internal PreviewSession( TimeProvider? time = null, IPreviewImageClipboard? imageClipboard = null, IPreviewLauncher? launcher = null,
-        IPreviewShapeClipboard? shapeClipboard = null, PreviewImageCodec? imageCodec = null, PreviewScreenCapture? screenCapture = null,
+        IPreviewShapeClipboard? shapeClipboard = null, PreviewImageCodec? imageCodec = null, IPreviewScreenCapture? screenCapture = null,
         IPlatformSettings? platformSettings = null, Func<string, string?>? readEnvironment = null, IPreviewDisplayCapture? displayCapture = null,
         string? logFolder = null )
     {

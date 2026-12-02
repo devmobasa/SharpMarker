@@ -24,6 +24,33 @@ public sealed class CaptureTargetConversionTests
     }
 
     [Fact]
+    public void ADesktopSnapshotKeepsEveryDisplayAndWindowInOrder( )
+    {
+        var other = new MacCaptureDisplay( 3, new( -1440, 0, 1440, 900 ), 2880, 1800 );
+        var front = new MacCaptureWindow( 41, 4242, 0, 0.5, new( -100, 20, 300, 200 ) );
+        var back = new MacCaptureWindow( 42, 4243, 3, 1, new( 10, 30, 640, 480 ) );
+        var desktop = new MacDesktopSnapshot( [Selected, other], [front, back], 4242 );
+
+        var converted = desktop.ToPreview( );
+
+        Assert.Equal( [Selected, other], converted.Displays.Select( display => display.ToMac( ) ) );
+        Assert.Equal( [new( 41, 4242, 0, 0.5, new( -100, 20, 300, 200 ) ), new PreviewCaptureWindow( 42, 4243, 3, 1, new( 10, 30, 640, 480 ) )],
+            converted.Windows );
+        Assert.Equal( 4242, converted.FrontmostProcessId );
+    }
+
+    [Fact]
+    public void AnUninitializedWindowListStaysUninitialized( )
+    {
+        var desktop = new MacDesktopSnapshot( [Selected], default, 4242 );
+
+        var converted = desktop.ToPreview( );
+
+        Assert.Equal( [Selected], converted.Displays.Select( display => display.ToMac( ) ) );
+        Assert.True( converted.Windows.IsDefault );
+    }
+
+    [Fact]
     public async Task ABackgroundCaptureGivesTheBackendTheExpectedDisplay( )
     {
         var backend = new FakeMacCaptureBackend( );

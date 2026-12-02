@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Mac;
 
@@ -10,40 +11,45 @@ internal static class MacCaptureConversion
         target.ExcludedProcessId )
     {
         IncludeApplication = target.IncludeApplication,
-        ExpectedDisplay = Display( target.ExpectedGeometry )
+        ExpectedDisplay = target.ExpectedDisplay?.ToMac( )
     };
 
     internal static PreviewCaptureTarget ToPreview( this MacCaptureTarget target ) => new( target.DisplayId, target.PixelWidth, target.PixelHeight,
         target.ExcludedProcessId )
     {
         IncludeApplication = target.IncludeApplication,
-        ExpectedGeometry = Geometry( target.ExpectedDisplay )
+        ExpectedDisplay = target.ExpectedDisplay?.ToPreview( )
     };
 
-    /// <summary>The display a Mac capture expects, rebuilt from the target's expected geometry; null when it expects none.</summary>
-    private static MacCaptureDisplay? Display( PreviewDisplayGeometry? geometry )
+    internal static PreviewDesktopSnapshot ToPreview( this MacDesktopSnapshot desktop ) => new( desktop.Displays.ToPreview( ),
+        Converted( desktop.Windows, ToPreview ), desktop.FrontmostProcessId );
+
+    /// <summary>The displays alone, for checks that never look at the windows.</summary>
+    internal static ImmutableArray<PreviewCaptureDisplay> ToPreview( this ImmutableArray<MacCaptureDisplay> displays ) => Converted( displays, ToPreview );
+
+    /// <summary>Converts each item in order. An uninitialized array stays uninitialized, so a read that never touches it still does not fail.</summary>
+    private static ImmutableArray<TPreview> Converted<TMac, TPreview>( ImmutableArray<TMac> items, Func<TMac, TPreview> convert )
     {
-        if ( geometry is null )
+        if ( items.IsDefault )
         {
-            return null;
+            return default;
         }
 
-        var bounds = new MacCaptureBounds( geometry.X, geometry.Y, geometry.Width, geometry.Height );
-
-        return new( geometry.DisplayId, bounds, geometry.PixelWidth, geometry.PixelHeight, geometry.Rotation );
+        return [.. items.Select( convert )];
     }
 
-    private static PreviewDisplayGeometry? Geometry( MacCaptureDisplay? display )
-    {
-        if ( display is null )
-        {
-            return null;
-        }
+    internal static PreviewCaptureDisplay ToPreview( this MacCaptureDisplay display ) => new( display.Id, display.Bounds.ToPreview( ), display.PixelWidth,
+        display.PixelHeight, display.Rotation );
 
-        var bounds = display.Bounds;
+    internal static MacCaptureDisplay ToMac( this PreviewCaptureDisplay display ) => new( display.Id, display.Bounds.ToMac( ), display.PixelWidth,
+        display.PixelHeight, display.Rotation );
 
-        return new( display.Id, bounds.X, bounds.Y, bounds.Width, bounds.Height, display.PixelWidth, display.PixelHeight, display.Rotation );
-    }
+    internal static PreviewCaptureWindow ToPreview( this MacCaptureWindow window ) => new( window.Id, window.ProcessId, window.Layer, window.Alpha,
+        window.Bounds.ToPreview( ) );
+
+    internal static PreviewCaptureBounds ToPreview( this MacCaptureBounds bounds ) => new( bounds.X, bounds.Y, bounds.Width, bounds.Height );
+
+    internal static MacCaptureBounds ToMac( this PreviewCaptureBounds bounds ) => new( bounds.X, bounds.Y, bounds.Width, bounds.Height );
 
     internal static PreviewCaptureFailure ToPreview( this MacCaptureFailure failure ) => failure switch
     {
