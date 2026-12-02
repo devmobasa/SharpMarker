@@ -39,11 +39,35 @@ internal sealed class ProofHost : IDisposable
 
     public void Dispose( )
     {
-        Panel.Dispose( );
-        Panel.Close( );
-        _folder.Delete( recursive: true );
-        _displays.Dispose( );
-        Session.Dispose( );
-        _clipboard.Dispose( );
+        try
+        {
+            Panel.Dispose( );
+            Panel.Close( );
+            _folder.Delete( recursive: true );
+        }
+        finally
+        {
+            ReleaseServices( );
+        }
+    }
+
+    /// <summary>Releases the services in reverse order of creation, each one even when releasing an earlier one throws.</summary>
+    private void ReleaseServices( )
+    {
+        try
+        {
+            _displays.Dispose( );
+        }
+        finally
+        {
+            try
+            {
+                Session.Dispose( );
+            }
+            finally
+            {
+                _clipboard.Dispose( );
+            }
+        }
     }
 }
