@@ -3,6 +3,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="SharpMarker.DesktopPreview.Tests" />
+    <InternalsVisibleTo Include="SharpMarker.DesktopPreview.Mac.Tests" />
   </ItemGroup>
 </Project>

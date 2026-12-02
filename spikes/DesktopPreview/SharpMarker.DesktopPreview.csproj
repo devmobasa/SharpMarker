@@ -4,8 +4,6 @@
     <Version>$(SharpMarkerProductVersion)</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
-    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
-    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
   </PropertyGroup>
   <ItemGroup>
     <!-- The shared preview: no platform's native code. The Mac app and the Windows proof compose their own adapters. -->

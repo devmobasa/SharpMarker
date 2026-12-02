@@ -18,7 +18,7 @@ public sealed class LifecycleTests
     {
         using var host = new LifecycleTestHost( );
         var before = host.Session.Snapshot;
-        BeginRectangle( host.Session );
+        PreviewTestSteps.BeginRectangle( host.Session );
         host.Source.Send( Enum.Parse<PreviewLifecycleSignal>( sleep ) );
         host.Source.Send( Enum.Parse<PreviewLifecycleSignal>( sleep ) );
         EditingTestHost.Pump( );
@@ -56,22 +56,6 @@ public sealed class LifecycleTests
         host.Panel.ToggleDrawing( );
         EditingTestHost.Pump( );
         Assert.True( host.Panel.IsDrawing );
-    }
-
-    [AvaloniaFact]
-    public void SelectedDisplayInvalidationHidesAndFocusOrSpaceCannotRevealIt( )
-    {
-        using var host = new SpaceTestHost( );
-        var before = host.Session.Snapshot;
-        BeginRectangle( host.Session );
-        host.LoseSelectedDisplay( );
-        host.Notifications.Publish!( PreviewLifecycleSignal.SpaceChanged );
-        host.Notifications.Publish!( PreviewLifecycleSignal.FocusLost );
-        EditingTestHost.Pump( );
-        Assert.False( host.Panel.IsInkVisible );
-        Assert.False( host.Session.Controller.HasGesture );
-        Assert.Same( before.Document, host.Session.Snapshot.Document );
-        Assert.Same( before.Histories, host.Session.Snapshot.Histories );
     }
 
     [AvaloniaTheory]
@@ -202,12 +186,6 @@ public sealed class LifecycleTests
         Assert.Equal( "typed", Assert.Single( host.Session.Snapshot.Document.Active.Shapes.OfType<TextShape>( ) ).Text );
     }
 
-    private static void BeginRectangle( PreviewSession session )
-    {
-        session.Execute( CommandNames.EnterRectangleMode );
-        session.Handle( new PointerButton( session.Now, new( 400, 350 ), MouseButton.Left, true, Modifiers.None ) );
-        session.Handle( new PointerMoved( session.Now, new( 500, 450 ), PointerButtons.Left, Modifiers.None ) );
-    }
 }
 
 internal sealed class LifecycleSource : IPreviewLifecycleSource

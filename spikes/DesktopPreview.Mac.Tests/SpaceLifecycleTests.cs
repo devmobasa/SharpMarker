@@ -176,4 +176,20 @@ public sealed class SpaceLifecycleTests
     }
 
     private const string SelectedDisplayLoss = "SelectedDisplayLoss";
+
+    [AvaloniaFact]
+    public void SelectedDisplayInvalidationHidesAndFocusOrSpaceCannotRevealIt( )
+    {
+        using var host = new SpaceTestHost( );
+        var before = host.Session.Snapshot;
+        PreviewTestSteps.BeginRectangle( host.Session );
+        host.LoseSelectedDisplay( );
+        host.Notifications.Publish!( PreviewLifecycleSignal.SpaceChanged );
+        host.Notifications.Publish!( PreviewLifecycleSignal.FocusLost );
+        EditingTestHost.Pump( );
+        Assert.False( host.Panel.IsInkVisible );
+        Assert.False( host.Session.Controller.HasGesture );
+        Assert.Same( before.Document, host.Session.Snapshot.Document );
+        Assert.Same( before.Histories, host.Session.Snapshot.Histories );
+    }
 }

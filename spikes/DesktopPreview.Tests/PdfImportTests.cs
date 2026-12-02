@@ -47,40 +47,9 @@ public sealed class PdfImportTests
         Assert.Equal( 72, document.Dpi );
         Assert.NotEqual( owner, document.RenderThread );
         Assert.Equal( 3, session.Snapshot.Document.PagesOf( session.Snapshot.Document.ActiveBoard.Id ).Count( ) );
-        Assert.Equal( 3, ImportActivity( session ).Done );
+        Assert.Equal( 3, PreviewTestSteps.PdfImportActivity( session ).Done );
     }
 
-    [AvaloniaFact]
-    public async Task NativePickerImportsANewBoardAndRetainsItsPixels( )
-    {
-        if ( !OperatingSystem.IsMacOS( ) )
-        {
-            Assert.Skip( "CoreGraphics requires macOS." );
-        }
-
-        using var directory = new PreviewTemporaryDirectory( );
-        using var session = new PreviewSession( ) { PdfImporter = new( MacPdfDocument.Open ) };
-        var dialogs = new PdfDialogs { Path = PdfImportNativeTests.WritePdf( directory ) };
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        PreviewTestSteps.ShowPanel( panel );
-        session.AddTestScene( );
-        var before = session.Snapshot.Document;
-
-        session.Execute( CommandNames.ImportPdf );
-        await session.PdfWork;
-        EditingTestHost.Pump( );
-
-        Assert.Equal( 1, dialogs.Calls );
-        Assert.Equal( before.Boards.Length + 1, session.Snapshot.Document.Boards.Length );
-        Assert.Equal( "-chosen ü", session.Snapshot.Document.ActiveBoard.Name );
-        Assert.Equal( "Page 1", session.Snapshot.Document.Active.Name );
-        Assert.IsType<ImageBackground>( session.Snapshot.Document.Active.Background );
-        Assert.Single( session.ImageAssets );
-        Assert.True( session.HasChanges );
-        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.PdfImport ) );
-        Assert.Equal( 1, ImportActivity( session ).Done );
-        Assert.True( panel.IsDrawing );
-    }
 
     [AvaloniaTheory]
     [InlineData( false )]
@@ -202,15 +171,6 @@ public sealed class PdfImportTests
         }
     }
 
-    private static ActivityEntry ImportActivity( PreviewSession session )
-    {
-        var history = session.Controller.State.Operations.History;
-
-        return Enumerable
-            .Range( 0, history.Count )
-            .Select( index => history[index] )
-            .Single( entry => entry.Kind == OperationSlot.PdfImport );
-    }
 
     private static class Timing
     {

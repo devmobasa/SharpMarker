@@ -46,6 +46,7 @@
     <Project Path="spikes/DesktopPreview/SharpMarker.DesktopPreview.csproj" />
     <Project Path="spikes/DesktopPreview.Mac/SharpMarker.DesktopPreview.Mac.csproj" />
     <Project Path="spikes/DesktopPreview.Tests/SharpMarker.DesktopPreview.Tests.csproj" />
+    <Project Path="spikes/DesktopPreview.Mac.Tests/SharpMarker.DesktopPreview.Mac.Tests.csproj" />
     <Project Path="spikes/Phase0/Phase0.csproj" />
     <Project Path="spikes/WindowsLauncher/SharpMarker.WindowsLauncher.csproj" />
     <Project Path="spikes/WindowsProof/SharpMarker.WindowsProof.csproj" />
