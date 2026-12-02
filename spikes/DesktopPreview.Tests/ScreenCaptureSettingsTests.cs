@@ -12,7 +12,7 @@ public sealed class ScreenCaptureSettingsTests
 
             return Task.CompletedTask;
         } );
-        await launcher.OpenAsync( CaptureNames.SettingsTarget, PreviewOpenKind.ScreenCaptureSettings, CancellationToken.None );
+        await launcher.OpenAsync( CaptureNames.MacScreenRecordingSettings, PreviewOpenKind.ScreenCaptureSettings, CancellationToken.None );
         Assert.Equal( new[] { "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture" }, arguments );
         await Assert.ThrowsAsync<ArgumentException>( ( ) =>
             launcher.OpenAsync( "x-apple.systempreferences:other", PreviewOpenKind.ScreenCaptureSettings, CancellationToken.None ) );

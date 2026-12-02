@@ -167,7 +167,7 @@ internal sealed partial class PreviewSession
     private static OperationCompletion<TextRecognized>? RecognitionFailure( RecognizeText request, PreviewTextRecognitionResult read ) => read.Failure switch
     {
         PreviewTextRecognitionFailure.None => null,
-        PreviewTextRecognitionFailure.LanguageUnavailable => request.Fail( new MacTextLanguageNotice( request.Languages ) ),
+        PreviewTextRecognitionFailure.LanguageUnavailable => request.Fail( read.LanguageNotice ?? new FixedWorkerNotice( WorkerNoticeId.RecognitionFailed ) ),
         PreviewTextRecognitionFailure.TooMuchText => request.Fail( WorkerNoticeId.RecognitionTooMuchText ),
         PreviewTextRecognitionFailure.TimedOut => request.Fail( WorkerNoticeId.RecognitionTimeout ),
         _ => request.Fail( WorkerNoticeId.RecognitionFailed )
@@ -179,10 +179,4 @@ internal sealed partial class PreviewSession
 
         internal const int ClipboardTimeoutSeconds = 5;
     }
-}
-
-internal sealed record MacTextLanguageNotice( string Languages ) : WorkerNotice
-{
-    public override string Format( UiText text ) =>
-        $"Apple Vision cannot recognize the configured languages ({Languages}). Choose supported Text languages in Settings.";
 }

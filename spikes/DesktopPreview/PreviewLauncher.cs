@@ -28,7 +28,7 @@ internal sealed class PreviewLauncher( Func<IReadOnlyList<string>, CancellationT
     {
         if ( kind == PreviewOpenKind.ScreenCaptureSettings )
         {
-            if ( target != CaptureNames.SettingsTarget )
+            if ( target != CaptureNames.MacScreenRecordingSettings )
             {
                 throw new ArgumentException( "Only Screen Recording settings can be opened by this action." );
             }

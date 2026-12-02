@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using SharpMarker.Config;
+using SharpMarker.Interaction.Operations;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
@@ -12,7 +14,10 @@ internal sealed class PreviewVisionTextRecognizer( IMacTextRecognizer recognizer
             .RecognizeAsync( png, languages, stop )
             .ConfigureAwait( false );
 
-        return new( result.Text, Failure( result.Failure ) );
+        var failure = Failure( result.Failure );
+        var notice = failure == PreviewTextRecognitionFailure.LanguageUnavailable ? new MacTextLanguageNotice( languages ) : null;
+
+        return new( result.Text, failure, notice );
     }
 
     internal static PreviewTextRecognitionFailure Failure( MacTextRecognitionFailure failure ) => failure switch
@@ -24,4 +29,11 @@ internal sealed class PreviewVisionTextRecognizer( IMacTextRecognizer recognizer
         MacTextRecognitionFailure.TimedOut => PreviewTextRecognitionFailure.TimedOut,
         _ => PreviewTextRecognitionFailure.Failed
     };
+}
+
+/// <summary>Apple Vision's account of languages it cannot recognize.</summary>
+internal sealed record MacTextLanguageNotice( string Languages ) : WorkerNotice
+{
+    public override string Format( UiText text ) =>
+        $"Apple Vision cannot recognize the configured languages ({Languages}). Choose supported Text languages in Settings.";
 }

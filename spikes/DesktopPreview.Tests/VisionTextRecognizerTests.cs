@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Config;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview.Tests;
@@ -21,9 +22,23 @@ public sealed class VisionTextRecognizerTests
 
         var result = await recognizer.RecognizeAsync( [1, 2, 3], "eng", TestContext.Current.CancellationToken );
 
-        Assert.Equal( new PreviewTextRecognitionResult( "Hello", reason ), result );
+        Assert.Equal( "Hello", result.Text );
+        Assert.Equal( reason, result.Failure );
         Assert.Equal( [1, 2, 3], native.Png );
         Assert.Equal( "eng", native.Languages );
+    }
+
+    [Fact]
+    public async Task ALanguageFailureNamesTheLanguagesAppleVisionCannotRecognize( )
+    {
+        var native = new NativeRecognizer( new( Failure: MacTextRecognitionFailure.LanguageUnavailable ) );
+        var recognizer = new PreviewVisionTextRecognizer( native );
+
+        var result = await recognizer.RecognizeAsync( [1], "eng+deu", TestContext.Current.CancellationToken );
+
+        var notice = Assert.IsType<MacTextLanguageNotice>( result.LanguageNotice );
+        Assert.Equal( "Apple Vision cannot recognize the configured languages (eng+deu). Choose supported Text languages in Settings.",
+            notice.Format( UiText.English ) );
     }
 
     [Fact]

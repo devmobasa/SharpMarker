@@ -69,6 +69,7 @@ public sealed class TextRecognitionTests
     [InlineData( "empty" )]
     [InlineData( "failed" )]
     [InlineData( "language" )]
+    [InlineData( "unexplained-language" )]
     [InlineData( "large" )]
     [InlineData( "clipboard" )]
     public async Task EmptyOrFailedRecognitionPreservesClipboardAndRetiresBusyState( string outcome )
@@ -237,7 +238,8 @@ public sealed class TextRecognitionTests
     {
         "empty" => new( " \n " ),
         "failed" => new( Failure: PreviewTextRecognitionFailure.Failed ),
-        "language" => new( Failure: PreviewTextRecognitionFailure.LanguageUnavailable ),
+        "language" => new( Failure: PreviewTextRecognitionFailure.LanguageUnavailable, LanguageNotice: new MacTextLanguageNotice( "eng" ) ),
+        "unexplained-language" => new( Failure: PreviewTextRecognitionFailure.LanguageUnavailable ),
         "large" => new( new string( '界', OversizeTextCharacters ) ),
         _ => new( "Hello" )
     };
