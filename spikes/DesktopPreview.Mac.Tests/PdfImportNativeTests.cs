@@ -1,8 +1,8 @@
-using SharpMarker.Domain;
-using SharpMarker.Config;
-using Avalonia.Headless.XUnit;
 using System.Globalization;
 using System.Text;
+using Avalonia.Headless.XUnit;
+using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SkiaSharp;
 
