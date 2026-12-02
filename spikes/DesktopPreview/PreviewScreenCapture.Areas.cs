@@ -14,9 +14,10 @@ internal sealed partial class PreviewScreenCapture
     /// <summary>Remember the external target before Draw activates the overlay. No permission prompt or pixel acquisition.</summary>
     public void RememberActiveWindow( )
     {
-        if ( ReadDesktop( ) is { } desktop )
+        if ( catalog is { } source )
         {
-            UpdateActiveWindow( desktop, beforeActivation: true );
+            var desktop = source.Read( );
+            UpdateActiveWindow( desktop.ToPreview( ), beforeActivation: true );
         }
     }
 
