@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
@@ -18,10 +19,11 @@ internal static class PreviewCaptureLayout
             checked(( int ) bounds.Width), checked(( int ) bounds.Height), display.PixelWidth, display.PixelHeight );
     }
 
-    internal static PreviewCaptureDisplay? Selected( PreviewDesktopSnapshot? desktop, PreviewCaptureTarget target, Size2 viewport )
+    /// <summary>The target's display among the desktop's displays, or the viewport's own when there is no list; null when its pixels differ.</summary>
+    internal static PreviewCaptureDisplay? Selected( ImmutableArray<PreviewCaptureDisplay>? displays, PreviewCaptureTarget target, Size2 viewport )
     {
-        var display = desktop?.Displays.SingleOrDefault( item => item.Id == target.DisplayId );
-        if ( desktop is null )
+        var display = displays?.SingleOrDefault( item => item.Id == target.DisplayId );
+        if ( displays is null )
         {
             display = new( target.DisplayId, new( 0, 0, viewport.Width, viewport.Height ), target.PixelWidth, target.PixelHeight );
         }

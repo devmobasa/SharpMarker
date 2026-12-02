@@ -202,7 +202,7 @@ internal sealed partial class PreviewSession
         {
             var desktop = await Task.Run( service.ReadDesktop, _links.Lifetime );
             if ( !_disposed && ReferenceEquals( controller, Controller ) && desktop is not null &&
-                 PreviewCaptureLayout.Selected( desktop, target, viewport ) is { } display )
+                 PreviewCaptureLayout.Selected( desktop.Displays, target, viewport ) is { } display )
             {
                 Apply( controller.ShowPickerWindows( request.Picker, PreviewCaptureLayout.PickerWindows( desktop, display, viewport ) ) );
                 NotifyOperationChanged( );

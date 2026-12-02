@@ -1,6 +1,7 @@
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.DesktopPreview;
+using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Operations;
 
 namespace SharpMarker.WindowsProof.Tests;
@@ -54,7 +55,8 @@ public sealed class ProofCaptureTests
 
         var notices = session.Controller.State.Notices.Text;
         Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
-        Assert.Same( Task.CompletedTask, session.WindowWork );
+        Assert.Null( session.Controller.State.Viewport.Frozen );
+        Assert.Empty( RegionVisuals( session ) );
         Assert.Contains( alignment, notices, StringComparison.Ordinal );
         Assert.DoesNotContain( "macOS", notices, StringComparison.Ordinal );
     }
@@ -85,6 +87,12 @@ public sealed class ProofCaptureTests
         Assert.DoesNotContain( "macOS", notices, StringComparison.Ordinal );
         Assert.Empty( Directory.GetFiles( proof.Folder, "*.png" ) );
     }
+
+    private static ScreenRegionVisual[] RegionVisuals( PreviewSession session ) => session.Controller
+        .Build( )
+        .Select( node => node.Payload )
+        .OfType<ScreenRegionVisual>( )
+        .ToArray( );
 
     private static string ExpectedScreenshotNotice( PreviewSession session )
     {

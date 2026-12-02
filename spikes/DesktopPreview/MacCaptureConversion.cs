@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Mac;
 
@@ -20,8 +21,11 @@ internal static class MacCaptureConversion
         ExpectedDisplay = target.ExpectedDisplay?.ToPreview( )
     };
 
-    internal static PreviewDesktopSnapshot ToPreview( this MacDesktopSnapshot desktop ) => new( [.. desktop.Displays.Select( ToPreview )],
+    internal static PreviewDesktopSnapshot ToPreview( this MacDesktopSnapshot desktop ) => new( desktop.Displays.ToPreview( ),
         [.. desktop.Windows.Select( ToPreview )], desktop.FrontmostProcessId );
+
+    /// <summary>The displays alone, for checks that never look at the windows.</summary>
+    internal static ImmutableArray<PreviewCaptureDisplay> ToPreview( this ImmutableArray<MacCaptureDisplay> displays ) => [.. displays.Select( ToPreview )];
 
     internal static PreviewCaptureDisplay ToPreview( this MacCaptureDisplay display ) => new( display.Id, display.Bounds.ToPreview( ), display.PixelWidth,
         display.PixelHeight, display.Rotation );

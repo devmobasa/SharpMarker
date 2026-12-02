@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Platform.Mac;
@@ -21,7 +22,7 @@ internal sealed partial class PreviewScreenCapture
         }
 
         stop.ThrowIfCancellationRequested( );
-        var display = PreviewCaptureLayout.Selected( ReadDesktop( ), target, location.Size );
+        var display = PreviewCaptureLayout.Selected( ReadDisplays( ), target, location.Size );
         if ( display is null )
         {
             return OperationCompletion<Rgba>.Failed( new PreviewCaptureNotice( PreviewCaptureFailure.DisplayChanged ) );
@@ -55,6 +56,21 @@ internal sealed partial class PreviewScreenCapture
         }
 
         return OperationCompletion.Of( SamplePixel( frame, location ) );
+    }
+
+    /// <summary>The displays now, without converting the windows the eyedropper never looks at; null when there is no catalog.</summary>
+    private ImmutableArray<PreviewCaptureDisplay>? ReadDisplays( )
+    {
+        if ( catalog is null )
+        {
+            return null;
+        }
+
+        var displays = catalog
+            .Read( )
+            .Displays;
+
+        return displays.ToPreview( );
     }
 
     private bool ReadAndValidateSampleDisplay( PreviewCaptureDisplay display )

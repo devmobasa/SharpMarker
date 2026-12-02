@@ -16,7 +16,17 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
 
     public bool HasAccess => capture.HasAccess( );
 
-    public PreviewDesktopSnapshot? ReadDesktop( ) => catalog?.Read( ).ToPreview( );
+    public PreviewDesktopSnapshot? ReadDesktop( )
+    {
+        if ( catalog is null )
+        {
+            return null;
+        }
+
+        return catalog
+            .Read( )
+            .ToPreview( );
+    }
 
     internal async Task<OperationCompletion<OperationMessage>> RunAsync( PreviewCaptureTarget target, string sink, CaptureConfig config, CaptureName name,
         CancellationToken stop )

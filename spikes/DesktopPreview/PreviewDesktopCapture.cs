@@ -21,9 +21,12 @@ internal sealed class PreviewDesktopCapture( MacScreenCapture capture, IMacCaptu
             return true;
         }
 
-        var current = catalog.Read( ).ToPreview( );
+        var current = catalog
+            .Read( )
+            .Displays
+            .ToPreview( );
 
-        return current.Displays.Length == layout.Displays.Length && layout.Displays.All( current.Displays.Contains );
+        return current.Length == layout.Displays.Length && layout.Displays.All( current.Contains );
     }
 
     public async Task<DirectCaptureResult> CaptureAsync( TimeSpan budget, CancellationToken stop, string? output = null )
