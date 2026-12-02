@@ -37,7 +37,7 @@ internal sealed class ReadinessTestTime : TimeProvider
 
     internal void Advance( int milliseconds )
     {
-        var ready = DueTimers( milliseconds );
+        var ready = AdvanceAndCollectDueTimers( milliseconds );
 
         foreach ( var timer in ready )
         {
@@ -48,22 +48,20 @@ internal sealed class ReadinessTestTime : TimeProvider
 
     internal Action CaptureDeadlineCallback( )
     {
-        Timer? timer;
         lock ( _gate )
         {
-            timer = _timers.MaxBy( timer => timer.Due );
-        }
+            var timer = _timers.MaxBy( timer => timer.Due );
+            if ( timer is null )
+            {
+                throw new InvalidOperationException( "No readiness deadline is scheduled." );
+            }
 
-        if ( timer is null )
-        {
-            throw new InvalidOperationException( "No readiness deadline is scheduled." );
+            return timer.Fire;
         }
-
-        return timer.Fire;
     }
 
     /// <summary>Moves the clock on and returns the timers now due, in the order they were scheduled.</summary>
-    private Timer[] DueTimers( int milliseconds )
+    private Timer[] AdvanceAndCollectDueTimers( int milliseconds )
     {
         lock ( _gate )
         {
