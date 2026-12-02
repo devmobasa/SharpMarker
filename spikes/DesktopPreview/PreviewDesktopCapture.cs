@@ -21,10 +21,8 @@ internal sealed class PreviewDesktopCapture( MacScreenCapture capture, IMacCaptu
             return true;
         }
 
-        var current = catalog
-            .Read( )
-            .Displays
-            .ToPreview( );
+        var displays = catalog.Read( ).Displays;
+        var current = displays.ToPreview( );
 
         return current.Length == layout.Displays.Length && layout.Displays.All( current.Contains );
     }

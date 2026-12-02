@@ -61,16 +61,9 @@ internal sealed partial class PreviewScreenCapture
     /// <summary>The displays now, without converting the windows the eyedropper never looks at; null when there is no catalog.</summary>
     private ImmutableArray<PreviewCaptureDisplay>? ReadDisplays( )
     {
-        if ( catalog is null )
-        {
-            return null;
-        }
+        var desktop = catalog?.Read( );
 
-        var displays = catalog
-            .Read( )
-            .Displays;
-
-        return displays.ToPreview( );
+        return desktop?.Displays.ToPreview( );
     }
 
     private bool ReadAndValidateSampleDisplay( PreviewCaptureDisplay display )

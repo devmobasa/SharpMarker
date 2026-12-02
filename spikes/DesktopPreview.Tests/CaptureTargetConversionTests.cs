@@ -40,6 +40,17 @@ public sealed class CaptureTargetConversionTests
     }
 
     [Fact]
+    public void AnUninitializedWindowListStaysUninitialized( )
+    {
+        var desktop = new MacDesktopSnapshot( [Selected], default, 4242 );
+
+        var converted = desktop.ToPreview( );
+
+        Assert.Equal( [Selected], converted.Displays.Select( display => display.ToMac( ) ) );
+        Assert.True( converted.Windows.IsDefault );
+    }
+
+    [Fact]
     public async Task ABackgroundCaptureGivesTheBackendTheExpectedDisplay( )
     {
         var backend = new FakeMacCaptureBackend( );

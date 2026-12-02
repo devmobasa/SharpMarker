@@ -22,10 +22,21 @@ internal static class MacCaptureConversion
     };
 
     internal static PreviewDesktopSnapshot ToPreview( this MacDesktopSnapshot desktop ) => new( desktop.Displays.ToPreview( ),
-        [.. desktop.Windows.Select( ToPreview )], desktop.FrontmostProcessId );
+        Converted( desktop.Windows, ToPreview ), desktop.FrontmostProcessId );
 
     /// <summary>The displays alone, for checks that never look at the windows.</summary>
-    internal static ImmutableArray<PreviewCaptureDisplay> ToPreview( this ImmutableArray<MacCaptureDisplay> displays ) => [.. displays.Select( ToPreview )];
+    internal static ImmutableArray<PreviewCaptureDisplay> ToPreview( this ImmutableArray<MacCaptureDisplay> displays ) => Converted( displays, ToPreview );
+
+    /// <summary>Converts each item in order. An uninitialized array stays uninitialized, so a read that never touches it still does not fail.</summary>
+    private static ImmutableArray<TPreview> Converted<TMac, TPreview>( ImmutableArray<TMac> items, Func<TMac, TPreview> convert )
+    {
+        if ( items.IsDefault )
+        {
+            return default;
+        }
+
+        return [.. items.Select( convert )];
+    }
 
     internal static PreviewCaptureDisplay ToPreview( this MacCaptureDisplay display ) => new( display.Id, display.Bounds.ToPreview( ), display.PixelWidth,
         display.PixelHeight, display.Rotation );
