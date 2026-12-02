@@ -10,21 +10,27 @@ internal interface IPreviewLauncher
     Task OpenAsync( string target, PreviewOpenKind kind, CancellationToken stop );
 }
 
-/// <summary>Opens validated targets through the host, including capture folders in Windows Explorer.</summary>
+/// <summary>Opens validated targets through the host: on Windows through its shell, elsewhere through macOS's <c>open</c>.</summary>
 internal sealed class PreviewLauncher( Func<IReadOnlyList<string>, CancellationToken, Task>? run = null ) : IPreviewLauncher
 {
     public async Task OpenAsync( string target, PreviewOpenKind kind, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
-        var windowsFolder = OperatingSystem.IsWindows( ) && kind is PreviewOpenKind.Folder or PreviewOpenKind.RevealFile;
-        var arguments = Arguments( target, kind, windowsFolder );
-        var launch = run ?? (windowsFolder ? OpenWindowsFolderAsync : RunOpenAsync);
+        var windowsShell = OpensThroughWindowsShell( kind, OperatingSystem.IsWindows( ) );
+        var arguments = Arguments( target, kind, windowsShell );
+        var launch = run ?? (windowsShell ? OpenWithWindowsShellAsync : RunOpenAsync);
 
         await launch( arguments, stop )
             .ConfigureAwait( false );
     }
 
-    private static string[] Arguments( string target, PreviewOpenKind kind, bool windowsFolder )
+    /// <summary>
+    /// Windows has no <c>open</c> program, so its shell opens folders, files and pages. The Mac's Screen Recording settings page has no
+    /// Windows counterpart, and its own validation refuses any other target.
+    /// </summary>
+    internal static bool OpensThroughWindowsShell( PreviewOpenKind kind, bool windows ) => windows && kind is not PreviewOpenKind.ScreenCaptureSettings;
+
+    private static string[] Arguments( string target, PreviewOpenKind kind, bool windowsShell )
     {
         if ( kind == PreviewOpenKind.ScreenCaptureSettings )
         {
@@ -66,7 +72,7 @@ internal sealed class PreviewLauncher( Func<IReadOnlyList<string>, CancellationT
 
         if ( kind == PreviewOpenKind.RevealFile )
         {
-            return windowsFolder ? [Path.GetDirectoryName( full )!] : ["-R", full];
+            return windowsShell ? [Path.GetDirectoryName( full )!] : ["-R", full];
         }
 
         return [full];
@@ -75,7 +81,7 @@ internal sealed class PreviewLauncher( Func<IReadOnlyList<string>, CancellationT
     private static bool IsWebPage( string target ) => Uri.TryCreate( target, UriKind.Absolute, out var uri ) &&
         uri.Scheme is LaunchNames.HttpsScheme && uri.Host.Length > 0 && uri.UserInfo.Length == 0;
 
-    private static Task OpenWindowsFolderAsync( IReadOnlyList<string> arguments, CancellationToken stop )
+    private static Task OpenWithWindowsShellAsync( IReadOnlyList<string> arguments, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
         using var process = Process.Start( new ProcessStartInfo( arguments[0] ) { UseShellExecute = true } );
