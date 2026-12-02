@@ -194,7 +194,8 @@ public static partial class MacPreviewSmokeCheck
 
     private const string ArtifactDirectory = MacSmokeProtocol.ArtifactDirectory;
 
-    private const string TemporaryDirectory = "tmp";
+    /// <summary>The temporary folder inside an isolated root, which <see cref="IsolatedStart"/> names as the app's TMPDIR.</summary>
+    internal const string TemporaryDirectory = "tmp";
 
     private const string TemporaryPrefix = "wayscriber-smoke-";
 
