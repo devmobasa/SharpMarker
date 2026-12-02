@@ -7,7 +7,9 @@ make portable; when it is fixed, its trait and its row here go.
 
 Tests that need Linux or Unix by design carry `Linux` or `Unix` instead and are not listed here.
 
-The failure column is the first failure the hosted runner showed (2026-12-01), shortened.
+The failure column is the first failure the hosted runner showed (2026-12-01), shortened. `SettingsChineseLocaleTests` inherits the
+`SettingsPseudoLocaleTests` methods listed here and appears under its own name in the results. Where only some rows of a theory fail,
+those rows skip at run time on that system and the row here says which.
 
 ## macOS (`MacKnownFailure`)
 
@@ -65,8 +67,8 @@ The failure column is the first failure the hosted runner showed (2026-12-01), s
 | Services | SessionLibraryTests | MoveTakesTheFilesAndImagesToTheTargetKeepingTheIdentityAndLabel | Assert.Equal() Failure: Strings differ |
 | Services | SessionOperationsRecoveryTests | FlushFailureReportsPublishedRevisionAndRetryStaysAtSamePath | Assert.Equal() Failure: Values differ |
 | Services | SessionOperationsRecoveryTests | InterruptedCopyCanRetryOwnedOrphanFolder | Assert.False() Failure |
-| Services | SessionStoreScaleTests | AnInterruptedLinkedBackupLeavesACompleteRevision | Assert.Equal() Failure: Values differ |
-| Services | SessionStoreTests | InterruptedSaveAlwaysLeavesACompleteRecoverableRevision | Assert.False() Failure |
+| Services | SessionStoreScaleTests | AnInterruptedLinkedBackupLeavesACompleteRevision | rows backup and publish only, skipped at run time on macOS; Assert.Equal() Failure: Values differ |
+| Services | SessionStoreTests | InterruptedSaveAlwaysLeavesACompleteRecoverableRevision | rows publish and directory only, skipped at run time on macOS; Assert.False() Failure |
 | Services | SessionStoreVerifiedAssetsTests | LibraryActionsKeepThePrimaryImagesWhenTheBackupFillsTheCache | Assert.Equal() Failure: Strings differ |
 | Services | WayscriberImportTests | ASourceFolderSharedWithTheDestinationImportsNewCopiesBesideItsSessions | System.ArgumentException : destination |
 | Services | WayscriberImportTests | ChangedSourceMakesAnotherCopyAndKeepsEditedImportedWork | System.ArgumentException : destination |
@@ -89,6 +91,7 @@ The failure column is the first failure the hosted runner showed (2026-12-01), s
 
 | Project | Class | Test | Failure |
 | --- | --- | --- | --- |
+| DesktopPreview | WindowsRecoveryLeaseTests | DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave | Deleting recovery.lock failed in the full run: the fixture's recovery retry runs on the system clock and can race cleanup |
 | Config | ConfigDocumentWriteTests | PatternNamedDirectoriesAndSymlinksAreNeverPruned | Assert.Equal() Failure: Values differ |
 | Config | ConfigDocumentWriteTests | RefusingALinkNeverPrunesItsPatternNamedTarget | Assert.Equal() Failure: Values differ |
 | Config | ConfigurationWatcherEventTests | HealthyWatcherIsEventDrivenWithoutAnyIdleTimer | 7 timers were created before the watcher settled |
@@ -139,7 +142,7 @@ The failure column is the first failure the hosted runner showed (2026-12-01), s
 | DesktopPreview | ProfileStoreTests | ProfileUsesSharedUiFingerprintAndPreservesDamagedBytesBeforeRepair | System.IO.FileNotFoundException : Could not find file '<temp path> |
 | DesktopPreview | SessionAutosaveTests | ADueSaveHeldBackByAGestureRunsOnItsOwnOnceTheGestureEndsWithoutAnEdit | Assert.False() Failure |
 | Rendering | InlinePenFeelPaintingTests | (whole class) | pen-feel-inline-Meter-True.png: 1044 pixels outside channel tolerance 3; expected/actual/diff: <temp path> |
-| Rendering | InterfaceLanguageMeasurements | (whole class) | Assert.True() Failure |
+| Rendering | InterfaceLanguageMeasurements | TenFurtherLanguagePairsRetainTheSameCacheEntriesAndAccountedBytes | Assert.True() Failure |
 | Rendering | MotionLookGoldenTests | AMovingSnapshotHasStablePixelsAndLeavesNoPixelsInTheRetainedDrawing | page-slide-zh-CN-1.png: 855 pixels outside channel tolerance 3; expected/actual/diff: <temp path> |
 | Rendering | StatusBarGoldenTests | (whole class) | status-styled.png: 323 pixels outside channel tolerance 3; expected/actual/diff: <temp path> ch |
 | Rendering | ZoomPillGoldenTests | (whole class) | chrome-styled-1.png: 542 pixels outside channel tolerance 3; expected/actual/diff: <temp path>  |

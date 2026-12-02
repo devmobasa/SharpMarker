@@ -164,7 +164,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=MacKnownFailure'
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=MacKnownFailure&Category!=Performance&Category!=Measurement'
           --logger trx --results-directory '${{ runner.temp }}/test-results/macos-known-failures'
           --blame-hang-timeout 5m --blame-hang-dump-type none
       - name: Keep the results
@@ -223,7 +223,7 @@ jobs:
         continue-on-error: true
         working-directory: Windows checkout
         run: >-
-          dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=WindowsKnownFailure'
+          dotnet test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category=WindowsKnownFailure&Category!=Performance&Category!=Measurement'
           --logger trx --results-directory '${{ runner.temp }}/test-results/windows-known-failures'
           --blame-hang-timeout 5m --blame-hang-dump-type none
       - name: Keep the results

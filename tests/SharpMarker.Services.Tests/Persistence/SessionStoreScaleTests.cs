@@ -117,9 +117,10 @@ public sealed class SessionStoreScaleTests : IDisposable
     [InlineData( "backup" )]
     [InlineData( "publish" )]
     [InlineData( "flush" )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void AnInterruptedLinkedBackupLeavesACompleteRevision( string stage )
     {
+        Assert.SkipWhen( IsKnownMacLinkedInterruption( stage ), "A known macOS failure, listed in tests/known-failures.md." );
+
         var kinds = KindCatalog.Create( );
         var (session, images) = LongSession( kinds );
         var path = Path.Combine( _directory.FullName, "Interrupted.wayscriber" );
@@ -404,4 +405,7 @@ public sealed class SessionStoreScaleTests : IDisposable
     }
 
     public void Dispose( ) => _directory.Delete( true );
+
+    /// <summary>The interrupted linked-backup rows that fail on the hosted macOS runner, listed in tests/known-failures.md.</summary>
+    private static bool IsKnownMacLinkedInterruption( string stage ) => OperatingSystem.IsMacOS( ) && stage is "backup" or "publish";
 }

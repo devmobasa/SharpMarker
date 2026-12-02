@@ -134,6 +134,7 @@ public sealed class WindowsRecoveryLeaseTests
 
     [AvaloniaFact]
     [Trait( "Category", "Windows" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );

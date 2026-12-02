@@ -173,7 +173,7 @@ public sealed partial class SettingsEnglishGoldenTests
         foreach ( var value in values.Order( StringComparer.Ordinal ) )
         {
             var normalized = path.Length == 0 ? value : value.Replace( path, "<config>", StringComparison.Ordinal );
-            rows.AppendLine( (scope + " | " + normalized).TrimEnd( ) );
+            rows.Append( (scope + " | " + normalized).TrimEnd( ) + '\n' );
         }
     }
 }
