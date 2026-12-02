@@ -107,6 +107,7 @@ public sealed class ConfigurationWatcherSubscriptionsTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task SelfWriteProducesReload( )
     {
         var store = new ConfigurationStore( Paths );

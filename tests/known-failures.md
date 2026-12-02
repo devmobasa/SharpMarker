@@ -89,6 +89,7 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | WindowsProof | WindowsShapeClipboardTests | WindowsPngCreatesAnImageObjectOrPage | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsShapeClipboardTests.WindowsPngCreatesAnImageObjectOrPa |
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read's retry was cancelled after 2 seconds |
 | Configurator | ToolbarLayoutsCardTests | EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack | Intermittent: passed in three runs, then the draft text differed (Strings differ) |
+| Config | ConfigurationWatcherSubscriptionsTests | SelfWriteProducesReload | Intermittent: failed in 1 of the 15 macOS lane runs on 2026-12-02 (OperationCanceledException waiting for the reload) |
 
 ## Windows (`WindowsKnownFailure`)
 
