@@ -153,23 +153,30 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       ARCHIVE: ${{ needs.plan.outputs.windows-archive }}
       FOLDER: ${{ needs.plan.outputs.windows-folder }}
+      # The bundle is checked to be on a local NTFS drive. The runner's D: drive, which holds RUNNER_TEMP, is ReFS, so it goes to C:.
+      BUNDLES: C:\wayscriber-release
       # Azure Artifact Signing signs the release only when every one of its secrets exists; without them it ships unsigned.
       SIGNING: >-
         ${{ secrets.AZURE_TENANT_ID != '' && secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_CLIENT_SECRET != '' &&
         secrets.ARTIFACT_SIGNING_ENDPOINT != '' && secrets.ARTIFACT_SIGNING_ACCOUNT != '' && secrets.ARTIFACT_SIGNING_PROFILE != '' }}
     steps:
+      - name: Bundle folder on NTFS
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:BUNDLES | Out-Null
+          $volume = Get-Volume -DriveLetter $env:BUNDLES.Substring( 0, 1 )
+          if ( $volume.FileSystem -ne 'NTFS' ) { throw "The bundle folder must be on NTFS, not $($volume.FileSystem)." }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           global-json-file: global.json
       - name: Publish the bundle unsealed
         # A signature changes the file sizes the sealed inventory records, so the bundle is sealed after it is signed.
-        run: dotnet run --file tools/PublishWindowsPreview.cs -- --unsealed (Join-Path $env:RUNNER_TEMP $env:FOLDER)
+        run: dotnet run --file tools/PublishWindowsPreview.cs -- --unsealed (Join-Path $env:BUNDLES $env:FOLDER)
       - name: Both executables start and report this release
         # Without a window: wayscriber.exe prints its usage before it needs Windows 11, and Settings prints its version and commit.
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          $bundle = Join-Path $env:RUNNER_TEMP $env:FOLDER
+          $bundle = Join-Path $env:BUNDLES $env:FOLDER
           & (Join-Path $bundle 'wayscriber.exe') --help
           $reported = & (Join-Path $bundle 'companion\wayscriber-configurator.exe') --version
           if (-not "$reported".Trim().EndsWith("$env:VERSION+$env:GITHUB_SHA")) {
@@ -181,7 +188,7 @@ jobs:
         # The .NET runtime's files arrive signed by Microsoft and keep that signature; everything else is signed here.
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          $files = dotnet run --file tools/PublishWindowsPreview.cs -- --unsigned (Join-Path $env:RUNNER_TEMP $env:FOLDER) |
+          $files = dotnet run --file tools/PublishWindowsPreview.cs -- --unsigned (Join-Path $env:BUNDLES $env:FOLDER) |
             Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
           Write-Host "$($files.Count) files to sign"
           $delimiter = [guid]::NewGuid().ToString('N')
@@ -213,7 +220,7 @@ jobs:
             return
           }
 
-          $bundle = Join-Path $env:RUNNER_TEMP $env:FOLDER
+          $bundle = Join-Path $env:BUNDLES $env:FOLDER
           $invalid = Get-ChildItem -LiteralPath $bundle -Recurse -File -Include *.exe, *.dll | Get-AuthenticodeSignature |
             Where-Object Status -ne 'Valid'
           if ($invalid) {
@@ -223,14 +230,14 @@ jobs:
 
           'signed=true' >> $env:GITHUB_OUTPUT
       - name: Seal the bundle
-        run: dotnet run --file tools/PublishWindowsPreview.cs -- --seal (Join-Path $env:RUNNER_TEMP $env:FOLDER)
+        run: dotnet run --file tools/PublishWindowsPreview.cs -- --seal (Join-Path $env:BUNDLES $env:FOLDER)
       - name: Install the sealed bundle into a private folder and start its launcher
         # The installer's own checks: the bundle matches its inventory, the launcher is a single-file GUI executable and the installed
         # copy is private to the runner's user. The launcher starts wayscriber.exe --help in the installed bundle; --background keeps a
         # launch error out of a message box that nobody could close on a hosted runner.
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          $bundle = Join-Path $env:RUNNER_TEMP $env:FOLDER
+          $bundle = Join-Path $env:BUNDLES $env:FOLDER
           $root = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Release Check'
           dotnet run --file tools/InstallWindowsPreview.cs -- install $bundle --root $root
           dotnet run --file tools/InstallWindowsPreview.cs -- active --root $root
@@ -242,7 +249,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $files = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'windows-files')
-          dotnet run --file tools/PublishWindowsPreview.cs -- --archive (Join-Path $env:RUNNER_TEMP $env:FOLDER) (Join-Path $files $env:ARCHIVE)
+          dotnet run --file tools/PublishWindowsPreview.cs -- --archive (Join-Path $env:BUNDLES $env:FOLDER) (Join-Path $files $env:ARCHIVE)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-files

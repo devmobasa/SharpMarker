@@ -116,9 +116,14 @@ jobs:
         working-directory: Windows checkout
         run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
       - name: Publish the Windows preview bundle
+        # The bundle is checked to be on a local NTFS drive. The runner's D: drive, which holds RUNNER_TEMP, is ReFS, so it goes to C:.
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet run --file tools/PublishWindowsPreview.cs -- (Join-Path $env:RUNNER_TEMP 'Wayscriber Windows Preview')
+        run: |
+          $bundles = 'C:\wayscriber-preview'
+          New-Item -ItemType Directory -Force -Path $bundles | Out-Null
+          if ( (Get-Volume -DriveLetter 'C').FileSystem -ne 'NTFS' ) { throw 'The bundle folder must be on NTFS.' }
+          dotnet run --file tools/PublishWindowsPreview.cs -- (Join-Path $bundles 'Wayscriber Windows Preview')
       - name: Keep the results and hang dumps of failed tests
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
