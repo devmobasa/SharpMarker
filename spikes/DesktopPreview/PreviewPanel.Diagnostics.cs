@@ -43,7 +43,7 @@ internal sealed partial class PreviewPanel
             ? $"Display refresh: {hertz} Hz ({1000d / hertz:0.00} ms per refresh)"
             : "Display refresh: unavailable";
 
-        return string.Join( Environment.NewLine, Program.Identity, DescribeDiagnostics( ), refresh,
+        return string.Join( Environment.NewLine, PreviewBuild.Identity, DescribeDiagnostics( ), refresh,
             $"Last composed frame: {_metrics.DescribeLastFrame( )}", _session.DescribeDisplayTextRecognition( ) );
     }
 

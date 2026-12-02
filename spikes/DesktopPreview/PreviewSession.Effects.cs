@@ -171,7 +171,7 @@ internal sealed partial class PreviewSession
 
                 break;
             case CheckForUpdates:
-                TellHostNotice( $"Update checks are unavailable in {Program.BuildName}. Obtain a new build from its source checkout." );
+                TellHostNotice( $"Update checks are unavailable in {PreviewBuild.BuildName}. Obtain a new build from its source checkout." );
 
                 break;
             case CopyDebugInfo:

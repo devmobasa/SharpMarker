@@ -55,7 +55,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _displayHost = displays ?? new PreviewDisplays( this );
         _composition = composition ?? new PreviewComposition( );
         _readinessTime = readinessTime ?? TimeProvider.System;
-        Title = $"{Program.AppName} — controls";
+        Title = $"{PreviewBuild.AppName} — controls";
         Width = PanelWidth;
         MaxHeight = PanelMaximumHeight;
         SizeToContent = SizeToContent.Height;
@@ -159,7 +159,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
     private Control Controls( )
     {
         var content = new StackPanel { Margin = new Thickness( PanelMargin ), Spacing = ControlSpacing };
-        content.Children.Add( new TextBlock { Text = Program.Identity, TextWrapping = TextWrapping.Wrap } );
+        content.Children.Add( new TextBlock { Text = PreviewBuild.Identity, TextWrapping = TextWrapping.Wrap } );
         content.Children.Add( new TextBlock
         {
             Text = OperatingSystem.IsWindows( )

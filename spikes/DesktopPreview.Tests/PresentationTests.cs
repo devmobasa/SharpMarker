@@ -73,7 +73,7 @@ public sealed class PresentationTests
         session.Execute( CommandNames.CheckUpdates );
         Assert.Contains( "unavailable", session.Notice );
         session.Execute( CommandNames.CheckUpdates );
-        Assert.Contains( Program.BuildName, session.Notice );
+        Assert.Contains( PreviewBuild.BuildName, session.Notice );
         DrawRectangle( session );
         Assert.Single( session.Controller.State.Scene.Shapes );
     }

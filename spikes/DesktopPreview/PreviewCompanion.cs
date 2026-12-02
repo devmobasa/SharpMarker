@@ -1,4 +1,3 @@
-using System.Reflection;
 using SharpMarker.Config;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Images;
@@ -53,7 +52,7 @@ internal sealed class PreviewCompanion( string profile, string? directory = null
         List<string> arguments = [ConfiguratorProfileNames.Argument, Path.GetFullPath( profile ), ConfiguratorProfileNames.OwnerPipeArgument];
         if ( request is LaunchAbout )
         {
-            var build = typeof( Program ).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>( )?.InformationalVersion;
+            var build = PreviewBuild.Version;
             arguments.AddRange( [ConfiguratorProfileNames.AboutArgument, ConfiguratorProfileNames.BuildArgument, build ?? BuildInfo.UnknownVersion] );
         }
         else if ( request is LaunchConfigurator settings )

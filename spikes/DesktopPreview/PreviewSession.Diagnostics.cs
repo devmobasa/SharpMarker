@@ -91,14 +91,14 @@ internal sealed partial class PreviewSession
 
         string[] lines =
         [
-            Program.Identity,
+            PreviewBuild.Identity,
             $"Avalonia: {avalonia}",
             $"Render scale: {Scale}",
             context,
             ScreenCapture is not null || HasDisplayCapture ? "Desktop acquisition: available" : "Desktop acquisition: unavailable",
             DescribeCapturePermission( ),
             DescribeScreenRecording( ),
-            $"Update checks: unavailable in {Program.BuildName}"
+            $"Update checks: unavailable in {PreviewBuild.BuildName}"
         ];
 
         return string.Join( Environment.NewLine, lines );
