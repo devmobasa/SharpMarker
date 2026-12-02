@@ -49,6 +49,19 @@ public sealed class ExportLaunchTests
             launcher.OpenAsync( path + ".missing", PreviewOpenKind.RevealFile, CancellationToken.None ) );
     }
 
+    /// <summary>Windows has no <c>open</c> program, so its shell opens everything but the Mac's Screen Recording settings.</summary>
+    [Fact]
+    public void WindowsOpensFoldersFilesAndPagesThroughItsShell( )
+    {
+        var kinds = Enum.GetValues<PreviewOpenKind>( );
+
+        var windows = kinds.Where( kind => PreviewLauncher.OpensThroughWindowsShell( kind, windows: true ) );
+        var elsewhere = kinds.Where( kind => PreviewLauncher.OpensThroughWindowsShell( kind, windows: false ) );
+
+        Assert.Equal( new[] { PreviewOpenKind.Folder, PreviewOpenKind.File, PreviewOpenKind.RevealFile, PreviewOpenKind.Page }, windows );
+        Assert.Empty( elsewhere );
+    }
+
     [AvaloniaFact]
     public async Task FolderAndTrayEffectsUseNativeLauncherAndRetireBusyState( )
     {
