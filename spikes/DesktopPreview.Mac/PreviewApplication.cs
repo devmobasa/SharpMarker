@@ -3,11 +3,13 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform;
 using Avalonia.Themes.Fluent;
+using SharpMarker.Config;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 
-internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null ) : Application
+internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null, bool launchCheck = false )
+    : Application
 {
     public override void Initialize( ) => Styles.Add( new FluentTheme( ) );
 
@@ -49,7 +51,8 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         owner = panel;
         desktop.MainWindow = panel;
 
-        panel.Opened += ( _, _ ) => _ = panel.InitializeRecoveryAsync( );
+        var recovery = Task.CompletedTask;
+        panel.Opened += ( _, _ ) => recovery = panel.InitializeRecoveryAsync( );
         PreviewMenu? menu = null;
         desktop.Exit += ( _, _ ) =>
         {
@@ -74,11 +77,30 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             args.Cancel = true;
             _ = panel.RequestQuitAsync( );
         };
+        var shortcuts = Task.CompletedTask;
         if ( OperatingSystem.IsMacOS( ) )
         {
             menu = new PreviewMenu( this, panel );
-            _ = panel.Shortcuts.InitializeShortcutAsync( );
+            shortcuts = panel.Shortcuts.InitializeShortcutAsync( );
         }
+
+        if ( launchCheck )
+        {
+            panel.Opened += async ( _, _ ) => await FinishLaunchCheckAsync( recovery, shortcuts, panel );
+        }
+    }
+
+    /// <summary>
+    /// The launch check ends once the normally composed panel has opened and finished its recovery and shortcut setup, through the same
+    /// quit a person asks for.
+    /// </summary>
+    private static async Task FinishLaunchCheckAsync( Task recovery, Task shortcuts, PreviewPanel panel )
+    {
+        await recovery;
+        await shortcuts;
+        Console.WriteLine( MacPreviewProtocol.LaunchReady );
+
+        await panel.RequestQuitAsync( );
     }
 
     private static PreviewSession CreateSession( IPlatformSettings? platformSettings )

@@ -37,7 +37,7 @@ internal static class ArchitectureRules
         ["Rendering"] = ["SharpMarker.Rendering.Tests", "smproof"],
         ["Services"] = ["SharpMarker.Services.Tests"],
         ["Platform.Wayland"] = ["SharpMarker.Platform.Tests"],
-        ["Platform.Mac"] = ["SharpMarker.DesktopPreview.Tests"],
+        ["Platform.Mac"] = ["SharpMarker.DesktopPreview.Mac.Tests"],
         ["Configurator"] = ["SharpMarker.Configurator.Tests"],
         ["App"] = ["SharpMarker.App.Tests"]
     };

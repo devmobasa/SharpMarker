@@ -58,7 +58,7 @@ public sealed class DesktopSessionIsolationTests
     {
         var root = ProjectModel.RepositoryRoot( );
         var unsafeCalls = new List<string>( );
-        foreach ( var folder in new[] { "tests", "spikes/DesktopPreview.Tests" } )
+        foreach ( var folder in new[] { "tests", "spikes/DesktopPreview.Tests", "spikes/DesktopPreview.Mac.Tests" } )
         {
             foreach ( var file in Directory.EnumerateFiles( Path.Combine( root, folder ), "*.cs", SearchOption.AllDirectories ) )
             {
