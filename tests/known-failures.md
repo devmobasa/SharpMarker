@@ -9,8 +9,7 @@ make portable; when it is fixed, its trait and its row here go.
 Tests that need Linux or Unix by design carry `Linux` or `Unix` instead and are not listed here.
 
 The failure column is the first failure the hosted runner showed (2026-12-01), shortened. `SettingsChineseLocaleTests` inherits the
-`SettingsPseudoLocaleTests` methods listed here and appears under its own name in the results. Where only some rows of a theory fail,
-those rows skip at run time on that system and the row here says which.
+`SettingsPseudoLocaleTests` methods listed here and appears under its own name in the results.
 
 ## macOS (`MacKnownFailure`)
 
