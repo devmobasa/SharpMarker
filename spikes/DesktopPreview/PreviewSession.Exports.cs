@@ -1,6 +1,5 @@
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 using SharpMarker.Services.Capture;
 
 namespace SharpMarker.DesktopPreview;

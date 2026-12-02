@@ -1,6 +1,5 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 using ImageFormats = SharpMarker.Services.TokenNames;
 
 namespace SharpMarker.DesktopPreview;

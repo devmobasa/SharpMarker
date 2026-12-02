@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using SharpMarker.Domain;
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 

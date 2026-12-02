@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 

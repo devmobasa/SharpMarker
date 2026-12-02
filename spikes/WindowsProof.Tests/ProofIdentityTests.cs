@@ -16,31 +16,12 @@ public sealed class ProofIdentityTests
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
-        var folder = Directory.CreateTempSubdirectory( "wayscriber-proof-identity" );
-        using var clipboard = WindowsClipboard.Start( );
-        PreviewPanel? panel = null;
-        using var session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ), shapeClipboard: clipboard,
-            displayCapture: new WindowsDisplayCapture( ) );
+        using var proof = new ProofHost( "wayscriber-proof-identity" );
 
-        using var displays = new WindowsDisplays( ( ) => panel, ProofPassthrough.Window, ( ) => session.Target, ( ) => session.Controller.PassingThrough,
-            _ => { } );
+        proof.Session.Execute( CommandNames.CheckUpdates );
 
-        panel = new PreviewPanel( true, ( ) => { }, session, settingsPath: Path.Combine( folder.FullName, "settings.json" ), displays: displays,
-            clipboard: clipboard, profileAvailable: false );
-
-        try
-        {
-            session.Execute( CommandNames.CheckUpdates );
-
-            Assert.Equal( $"{BuildInfo.ProductName} — controls", panel.Title );
-            Assert.StartsWith( PreviewBuild.Identity, panel.DescribeWindowsPreviewReport( ), StringComparison.Ordinal );
-            Assert.Contains( $"{BuildInfo.ProductName} for Windows", session.Notice, StringComparison.Ordinal );
-        }
-        finally
-        {
-            panel.Dispose( );
-            panel.Close( );
-            folder.Delete( recursive: true );
-        }
+        Assert.Equal( $"{BuildInfo.ProductName} — controls", proof.Panel.Title );
+        Assert.StartsWith( PreviewBuild.Identity, proof.Panel.DescribeWindowsPreviewReport( ), StringComparison.Ordinal );
+        Assert.Contains( $"{BuildInfo.ProductName} for Windows", proof.Session.Notice, StringComparison.Ordinal );
     }
 }

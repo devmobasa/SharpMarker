@@ -6,11 +6,42 @@ namespace SharpMarker.DesktopPreview;
 /// <summary>Converts between the preview's capture types and ScreenCaptureKit's, at the edge of the Mac capture adapters.</summary>
 internal static class MacCaptureConversion
 {
-    internal static MacCaptureTarget ToMac( this PreviewCaptureTarget target ) =>
-        new( target.DisplayId, target.PixelWidth, target.PixelHeight, target.ExcludedProcessId ) { IncludeApplication = target.IncludeApplication };
+    internal static MacCaptureTarget ToMac( this PreviewCaptureTarget target ) => new( target.DisplayId, target.PixelWidth, target.PixelHeight,
+        target.ExcludedProcessId )
+    {
+        IncludeApplication = target.IncludeApplication,
+        ExpectedDisplay = ExpectedDisplay( target )
+    };
 
-    internal static PreviewCaptureTarget ToPreview( this MacCaptureTarget target ) =>
-        new( target.DisplayId, target.PixelWidth, target.PixelHeight, target.ExcludedProcessId ) { IncludeApplication = target.IncludeApplication };
+    internal static PreviewCaptureTarget ToPreview( this MacCaptureTarget target ) => new( target.DisplayId, target.PixelWidth, target.PixelHeight,
+        target.ExcludedProcessId )
+    {
+        IncludeApplication = target.IncludeApplication,
+        ExpectedGeometry = Geometry( target.ExpectedDisplay )
+    };
+
+    /// <summary>The display a Mac capture expects, rebuilt from the target's expected geometry; null when it expects none.</summary>
+    private static MacCaptureDisplay? ExpectedDisplay( PreviewCaptureTarget target )
+    {
+        if ( target.ExpectedGeometry is not { } geometry )
+        {
+            return null;
+        }
+
+        var bounds = new MacCaptureBounds( geometry.X, geometry.Y, geometry.Width, geometry.Height );
+
+        return new( target.DisplayId, bounds, target.PixelWidth, target.PixelHeight, geometry.Rotation );
+    }
+
+    private static PreviewDisplayGeometry? Geometry( MacCaptureDisplay? display )
+    {
+        if ( display is null )
+        {
+            return null;
+        }
+
+        return new( display.Bounds.X, display.Bounds.Y, display.Bounds.Width, display.Bounds.Height, display.Rotation );
+    }
 
     internal static PreviewCaptureFailure ToPreview( this MacCaptureFailure failure ) => failure switch
     {

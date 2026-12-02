@@ -1,7 +1,6 @@
 using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 

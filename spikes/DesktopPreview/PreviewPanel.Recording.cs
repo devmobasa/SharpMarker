@@ -1,4 +1,3 @@
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 

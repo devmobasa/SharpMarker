@@ -12,7 +12,16 @@ internal sealed record PreviewCaptureTarget( uint DisplayId, int PixelWidth, int
 {
     /// <summary>Eyedropper reads and recordings include the preview's own ink and chrome; clean screenshots leave the app out.</summary>
     internal bool IncludeApplication { get; init; }
+
+    /// <summary>
+    /// The display's place and rotation when the target was chosen. A capture refuses the display if they changed since, even when its
+    /// pixel size stayed the same; null leaves that check out.
+    /// </summary>
+    internal PreviewDisplayGeometry? ExpectedGeometry { get; init; }
 }
+
+/// <summary>A display's bounds on the desktop, in points, and its rotation in degrees.</summary>
+internal sealed record PreviewDisplayGeometry( double X, double Y, double Width, double Height, double Rotation );
 
 /// <summary>Why a capture produced no pixels.</summary>
 internal enum PreviewCaptureFailure
