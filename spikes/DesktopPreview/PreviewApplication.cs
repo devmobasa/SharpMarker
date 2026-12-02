@@ -38,6 +38,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
 
         var approvedShutdown = false;
         PreviewPanel? owner = null;
+
         var panel = new PreviewPanel( windowed, ( ) =>
         {
             approvedShutdown = true;
@@ -46,6 +47,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
 
         owner = panel;
         desktop.MainWindow = panel;
+
         panel.Opened += ( _, _ ) => _ = panel.InitializeRecoveryAsync( );
         PreviewMenu? menu = null;
         desktop.Exit += ( _, _ ) =>

@@ -79,13 +79,15 @@ public sealed class ProofImportTests
         var dialogs = new PdfPicker( );
         using var proof = new ProofHost( "wayscriber-proof-dialog", windowed: false, dialogs: dialogs );
         dialogs.Panel = proof.Panel;
-        var topmost = proof.Panel.Topmost;
+        proof.Panel.Show( );
+        var configured = proof.Panel.Topmost;
 
         proof.Session.Execute( CommandNames.ImportPdf );
         await proof.Session.PdfWork;
 
-        Assert.Equal( [topmost], dialogs.TopmostDuringPicks );
-        Assert.Equal( topmost, proof.Panel.Topmost );
+        Assert.True( configured );
+        Assert.Equal( [true], dialogs.TopmostDuringPicks );
+        Assert.True( proof.Panel.Topmost );
     }
 
     private static byte[] Png( )
