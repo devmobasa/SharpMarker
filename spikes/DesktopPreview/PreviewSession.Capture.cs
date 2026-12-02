@@ -82,7 +82,7 @@ internal sealed partial class PreviewSession
         var controller = Controller;
         try
         {
-            await _links.OpenAsync( CaptureNames.SettingsTarget, PreviewOpenKind.ScreenCaptureSettings );
+            await _links.OpenAsync( PreviewCaptureAccess.SettingsTarget( ScreenCapture ), PreviewOpenKind.ScreenCaptureSettings );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
@@ -223,5 +223,6 @@ internal static class CaptureNames
 
     internal const string RegionPickerSurface = "region-picker";
 
-    internal const string SettingsTarget = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture";
+    /// <summary>macOS's Screen Recording privacy settings: the one settings page the launcher opens, and the one the Mac capture names.</summary>
+    internal const string MacScreenRecordingSettings = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture";
 }

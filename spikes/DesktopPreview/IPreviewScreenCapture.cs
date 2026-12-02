@@ -16,6 +16,9 @@ internal interface IPreviewScreenCapture
 {
     bool HasAccess { get; }
 
+    /// <summary>The system settings page where the person grants capture access; the session opens it after a denial.</summary>
+    string AccessSettingsTarget { get; }
+
     /// <summary>Asks for capture access from the UI thread; true when it is granted.</summary>
     bool AuthorizeBackgroundCapture( );
 
@@ -44,6 +47,21 @@ internal interface IPreviewScreenCapture
 internal interface IPreviewDesktopCapture : IDesktopCapture
 {
     CaptureGeometry Geometry { get; }
+}
+
+/// <summary>Where the session sends the person to grant capture access.</summary>
+internal static class PreviewCaptureAccess
+{
+    /// <summary>The screen capture's own settings page. A build without screen capture has none to open.</summary>
+    internal static string SettingsTarget( IPreviewScreenCapture? capture )
+    {
+        if ( capture is null )
+        {
+            throw new InvalidOperationException( "This build has no screen capture whose access settings could be opened." );
+        }
+
+        return capture.AccessSettingsTarget;
+    }
 }
 
 /// <summary>What an area screenshot captures from: the session's drawing, view and capture settings when it was asked for.</summary>

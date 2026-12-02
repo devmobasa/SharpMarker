@@ -88,11 +88,49 @@ public sealed class ProofCaptureTests
         Assert.Empty( Directory.GetFiles( proof.Folder, "*.png" ) );
     }
 
+    /// <summary>
+    /// Text capture goes to the proof's display text recognition, which needs its engine, the engine's language data and the full drawing
+    /// overlay. The session's own recognizer, which Windows does not have, never runs.
+    /// </summary>
+    [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    public void TextCaptureGoesToTheProofsDisplayTextRecognition( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        using var proof = new ProofHost( "wayscriber-proof-text" );
+        var session = proof.Session;
+        var expected = ExpectedTextNotice( session );
+
+        session.Execute( CommandNames.CopyTextFromScreen );
+
+        var notices = session.Controller.State.Notices.Text;
+        Assert.Null( session.TextRecognizer );
+        Assert.Contains( expected, notices, StringComparison.Ordinal );
+        Assert.DoesNotContain( "Apple Vision", notices, StringComparison.Ordinal );
+    }
+
     private static ScreenRegionVisual[] RegionVisuals( PreviewSession session ) => session.Controller
         .Build( )
         .Select( node => node.Payload )
         .OfType<ScreenRegionVisual>( )
         .ToArray( );
+
+    private static string ExpectedTextNotice( PreviewSession session )
+    {
+        var messages = session.Controller.UiText.Workers.Messages;
+        if ( session.DisplayTextRecognizer is not { } engine )
+        {
+            return messages[WorkerNoticeId.RecognitionEngineMissing];
+        }
+
+        if ( !engine.HasLanguages( session.Controller.State.Config.Capture.OcrLanguages ) )
+        {
+            return messages[WorkerNoticeId.RecognitionLanguageDataUnavailable];
+        }
+
+        return messages[WorkerNoticeId.CaptureRegionAlignmentRequired];
+    }
 
     private static string ExpectedScreenshotNotice( PreviewSession session )
     {

@@ -16,6 +16,8 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
 
     public bool HasAccess => capture.HasAccess( );
 
+    public string AccessSettingsTarget => CaptureNames.MacScreenRecordingSettings;
+
     public PreviewDesktopSnapshot? ReadDesktop( )
     {
         var desktop = catalog?.Read( );

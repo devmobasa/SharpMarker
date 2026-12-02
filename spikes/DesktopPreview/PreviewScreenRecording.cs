@@ -9,7 +9,7 @@ using SharpMarker.Services.Capture;
 namespace SharpMarker.DesktopPreview;
 
 /// <summary>Serializes native ownership and private takes independently of the document and controller lifetime.</summary>
-internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend backend, string? home = null )
+internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend backend, string? home = null ) : IPreviewScreenRecording
 {
     private readonly SemaphoreSlim _gate = new( 1 );
 
@@ -19,14 +19,14 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
 
     private string? _active;
 
-    internal bool AuthorizeExplicit( )
+    public bool AuthorizeExplicit( )
     {
         Dispatcher.UIThread.VerifyAccess( );
 
         return backend.RequestAccessExplicit( );
     }
 
-    internal async Task<OperationCompletion<RecordingBegun>> StartAsync( bool remember, Func<uint?, CancellationToken, Task<PreviewCaptureTarget?>> choose,
+    public async Task<OperationCompletion<RecordingBegun>> StartAsync( bool remember, Func<uint?, CancellationToken, Task<PreviewCaptureTarget?>> choose,
         Action ended, CancellationToken stop )
     {
         await _gate.WaitAsync( stop );
@@ -94,7 +94,7 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         }
     }
 
-    internal async Task<OperationCompletion<OperationMessage>> FinishAsync( bool recover, CaptureConfig capture, CancellationToken stop )
+    public async Task<OperationCompletion<OperationMessage>> FinishAsync( bool recover, CaptureConfig capture, CancellationToken stop )
     {
         await _gate.WaitAsync( stop );
         try
@@ -191,7 +191,7 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         }
     }
 
-    internal async Task<bool> FindAsync( )
+    public async Task<bool> FindAsync( )
     {
         await _gate.WaitAsync( );
         try
@@ -216,7 +216,7 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         return FindTakes( ).Length != 0;
     }
 
-    internal async Task DiscardAsync( )
+    public async Task DiscardAsync( )
     {
         await _gate.WaitAsync( );
         try
@@ -236,7 +236,7 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         }
     }
 
-    internal async Task AbandonAsync( )
+    public async Task AbandonAsync( )
     {
         await _gate.WaitAsync( );
         try
@@ -249,7 +249,7 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         }
     }
 
-    internal async Task ShutdownAsync( )
+    public async Task ShutdownAsync( )
     {
         await _gate.WaitAsync( );
         try

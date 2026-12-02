@@ -22,10 +22,10 @@ internal sealed partial class PreviewSmokeScenario : IAsyncDisposable
 
     private Task _settings = Task.CompletedTask;
 
-    private readonly IMacTextRecognizer? _recognizer;
+    private readonly IPreviewTextRecognizer? _recognizer;
 
     internal PreviewSmokeScenario( PreviewSmokeOptions options, Action<MacSmokeEvent> report, PreviewSession? session = null,
-        PreviewSmokeScreen? screen = null, IMacTextRecognizer? recognizer = null )
+        PreviewSmokeScreen? screen = null, IPreviewTextRecognizer? recognizer = null )
     {
         _options = options;
         _report = report;

@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 using SharpMarker.Services.Capture;
 using SkiaSharp;
 
@@ -10,7 +9,7 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewSession
 {
-    internal IMacTextRecognizer? TextRecognizer { get; set; }
+    internal IPreviewTextRecognizer? TextRecognizer { get; set; }
 
     internal Func<string, CancellationToken, Task>? RecognitionTextRequested { get; set; }
 
@@ -74,7 +73,7 @@ internal sealed partial class PreviewSession
         return IsOperationCurrent( controller, operation, stop );
     }
 
-    private async Task<MacTextRecognitionResult> RecognizeWithinBudgetAsync( IMacTextRecognizer recognizer, ImmutableArray<byte> png,
+    private async Task<PreviewTextRecognitionResult> RecognizeWithinBudgetAsync( IPreviewTextRecognizer recognizer, ImmutableArray<byte> png,
         string languages, CancellationToken stop )
     {
         using var recognition = CancellationTokenSource.CreateLinkedTokenSource( stop );
@@ -86,11 +85,11 @@ internal sealed partial class PreviewSession
         }
         catch ( TimeoutException )
         {
-            return new( Failure: MacTextRecognitionFailure.TimedOut );
+            return new( Failure: PreviewTextRecognitionFailure.TimedOut );
         }
         catch ( Exception error ) when ( error is not (OutOfMemoryException or OperationCanceledException) )
         {
-            return new( Failure: MacTextRecognitionFailure.Failed );
+            return new( Failure: PreviewTextRecognitionFailure.Failed );
         }
         finally
         {
@@ -121,7 +120,7 @@ internal sealed partial class PreviewSession
             .ToImmutableArray( );
     }
 
-    private async Task<OperationCompletion<TextRecognized>> DeliverRecognizedTextAsync( RecognizeText request, MacTextRecognitionResult result,
+    private async Task<OperationCompletion<TextRecognized>> DeliverRecognizedTextAsync( RecognizeText request, PreviewTextRecognitionResult result,
         Func<string, CancellationToken, Task>? write, CancellationToken stop )
     {
         CheckOwner( );
@@ -131,7 +130,7 @@ internal sealed partial class PreviewSession
             return failure;
         }
 
-        if ( Encoding.UTF8.GetByteCount( result.Text ) > MacTextRecognitionLimits.MaximumTextBytes )
+        if ( Encoding.UTF8.GetByteCount( result.Text ) > PreviewTextRecognitionLimits.MaximumTextBytes )
         {
             return request.Fail( WorkerNoticeId.RecognitionTooMuchText );
         }
@@ -165,12 +164,12 @@ internal sealed partial class PreviewSession
         return new TextRecognized( new StringInfo( text ).LengthInTextElements, false );
     }
 
-    private static OperationCompletion<TextRecognized>? RecognitionFailure( RecognizeText request, MacTextRecognitionResult result ) => result.Failure switch
+    private static OperationCompletion<TextRecognized>? RecognitionFailure( RecognizeText request, PreviewTextRecognitionResult read ) => read.Failure switch
     {
-        MacTextRecognitionFailure.None => null,
-        MacTextRecognitionFailure.LanguageUnavailable => request.Fail( new MacTextLanguageNotice( request.Languages ) ),
-        MacTextRecognitionFailure.TooMuchText => request.Fail( WorkerNoticeId.RecognitionTooMuchText ),
-        MacTextRecognitionFailure.TimedOut => request.Fail( WorkerNoticeId.RecognitionTimeout ),
+        PreviewTextRecognitionFailure.None => null,
+        PreviewTextRecognitionFailure.LanguageUnavailable => request.Fail( read.LanguageNotice ?? new FixedWorkerNotice( WorkerNoticeId.RecognitionFailed ) ),
+        PreviewTextRecognitionFailure.TooMuchText => request.Fail( WorkerNoticeId.RecognitionTooMuchText ),
+        PreviewTextRecognitionFailure.TimedOut => request.Fail( WorkerNoticeId.RecognitionTimeout ),
         _ => request.Fail( WorkerNoticeId.RecognitionFailed )
     };
 
@@ -180,10 +179,4 @@ internal sealed partial class PreviewSession
 
         internal const int ClipboardTimeoutSeconds = 5;
     }
-}
-
-internal sealed record MacTextLanguageNotice( string Languages ) : WorkerNotice
-{
-    public override string Format( UiText text ) =>
-        $"Apple Vision cannot recognize the configured languages ({Languages}). Choose supported Text languages in Settings.";
 }
