@@ -2,7 +2,8 @@
 
 These tests fail on one hosted runner although the code they test is meant to run there. Each carries a `Category` trait,
 `MacKnownFailure` or `WindowsKnownFailure`, which leaves it out of that lane's required run; the lane still runs them in a separate
-step whose result is kept with the job's artifacts, so a test that starts passing shows up. Each one is a defect to fix or a fixture to
+step whose result is kept with the job's artifacts, so a test that starts passing shows up. The exception is a theory that fails
+only on some rows: those rows skip at run time on that system, the rest stay in the required run, and the row here says which. Each one is a defect to fix or a fixture to
 make portable; when it is fixed, its trait and its row here go.
 
 Tests that need Linux or Unix by design carry `Linux` or `Unix` instead and are not listed here.
@@ -86,11 +87,14 @@ those rows skip at run time on that system and the row here says which.
 | WindowsProof | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |
 | WindowsProof | WindowsShapeClipboardTests | SeparateClipboardWorkersRoundTripEditableGeometryStyleAndImageBytes | System.TypeInitializationException : The type initializer for 'SkiaSharp.SKImageInfo' threw an exception. |
 | WindowsProof | WindowsShapeClipboardTests | WindowsPngCreatesAnImageObjectOrPage | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsShapeClipboardTests.WindowsPngCreatesAnImageObjectOrPa |
+| Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read's retry was cancelled after 2 seconds |
+| Configurator | ToolbarLayoutsCardTests | EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack | Intermittent: passed in three runs, then the draft text differed (Strings differ) |
 
 ## Windows (`WindowsKnownFailure`)
 
 | Project | Class | Test | Failure |
 | --- | --- | --- | --- |
+| Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read was not reported (Assert.True() Failure) |
 | DesktopPreview | WindowsRecoveryLeaseTests | DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave | Deleting recovery.lock failed in the full run: the fixture's recovery retry runs on the system clock and can race cleanup |
 | Config | ConfigDocumentWriteTests | PatternNamedDirectoriesAndSymlinksAreNeverPruned | Assert.Equal() Failure: Values differ |
 | Config | ConfigDocumentWriteTests | RefusingALinkNeverPrunesItsPatternNamedTarget | Assert.Equal() Failure: Values differ |

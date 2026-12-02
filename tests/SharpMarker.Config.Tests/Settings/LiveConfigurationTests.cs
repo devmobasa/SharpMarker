@@ -7,6 +7,8 @@ namespace SharpMarker.Config.Tests;
 public sealed class LiveConfigurationTests
 {
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ARejectedReadCanBeRequestedAgainWithoutChangingTheFile( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-watch-republish-" );
