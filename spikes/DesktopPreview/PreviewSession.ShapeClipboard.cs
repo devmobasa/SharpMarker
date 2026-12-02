@@ -111,10 +111,10 @@ internal sealed partial class PreviewSession
 
     private Task<ImageAdmission> ReadClipboardImage( PreviewClipboardData? data, CancellationToken stop )
     {
-        return Task.Run( ( ) => _imageCodec.Run( stop, ( ) => AdmitClipboardImage( data, stop ) ), stop );
+        return Task.Run( ( ) => _imageCodec.Run( stop, ( ) => AdmitClipboardImage( _shapeTransport, data, stop ) ), stop );
     }
 
-    private static ImageAdmission AdmitClipboardImage( PreviewClipboardData? data, CancellationToken stop )
+    private static ImageAdmission AdmitClipboardImage( IPreviewShapeClipboard transport, PreviewClipboardData? data, CancellationToken stop )
     {
         if ( data is null )
         {
@@ -135,7 +135,7 @@ internal sealed partial class PreviewSession
         var bytes = data.Bytes;
         if ( data.Type == PreviewClipboardTypes.Tiff )
         {
-            bytes = MacImagePasteboard.PreparePng( bytes );
+            bytes = transport.ConvertTiffToPng( bytes );
         }
 
         return ImageImporter.Admit( bytes, stop );

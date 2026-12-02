@@ -1,11 +1,16 @@
 using System.Buffers.Binary;
 using Avalonia.Headless.XUnit;
+using SharpMarker.Config;
+using SharpMarker.Domain;
 using SkiaSharp;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class NativeImageClipboardTests
 {
+    /// <summary>Named pasteboards the tests create, apart from the general one.</summary>
+    private const string TestPasteboardPrefix = "cs.wayscriber.tests.";
+
     [Fact]
     [Trait( "Category", "Mac" )]
     public async Task TiffClipboardPixelsConvertToAdmittedPngWithoutAPasteboard( )
@@ -44,13 +49,51 @@ public sealed class NativeImageClipboardTests
         Assert.Equal( 6u, TiffDimension( tiff, TiffFields.HeightTag ) );
     }
 
+    /// <summary>A clipboard holding only a TIFF pastes as an image: the Mac transport converts it to PNG on the session's worker.</summary>
+    [AvaloniaFact]
+    [Trait( "Category", "Mac" )]
+    public async Task ATiffOnlyClipboardPastesAsAnImageThroughTheMacTransport( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
+
+        var board = new MacImagePasteboard( $"{TestPasteboardPrefix}{Guid.NewGuid( )}" );
+        var tiff = MacImagePasteboard.PrepareTiff( CanvasExportTests.Png( ) );
+        using var session = new PreviewSession( shapeClipboard: new MacShapeClipboard( board ) );
+        var published = false;
+        try
+        {
+            try
+            {
+                board.WriteRepresentation( "public.tiff", tiff );
+                published = true;
+            }
+            catch ( InvalidOperationException error ) when ( error.Message == "The native image clipboard is unavailable." )
+            {
+                Assert.Skip( "The sandbox cannot reach the macOS pasteboard server; native clipboard acceptance remains pending." );
+            }
+
+            session.Execute( CommandNames.PasteShapes );
+            await session.ImageWork;
+
+            var image = Assert.IsType<ImageShape>( Assert.Single( session.Snapshot.Document.Active.Shapes ) );
+            Assert.Equal( new Size2( 8, 6 ), image.Size );
+        }
+        finally
+        {
+            if ( published )
+            {
+                board.ReleaseTemporary( );
+            }
+        }
+    }
+
     [AvaloniaFact]
     [Trait( "Category", "Mac" )]
     public async Task NamedPasteboardPublishesPngTiffAndEditableData( )
     {
         Assert.SkipUnless( OperatingSystem.IsMacOS( ), "This test exercises macOS behaviour." );
 
-        var board = new MacImagePasteboard( "cs.wayscriber.tests." + Guid.NewGuid( ) );
+        var board = new MacImagePasteboard( $"{TestPasteboardPrefix}{Guid.NewGuid( )}" );
         var png = CanvasExportTests.Png( );
         var published = false;
         try

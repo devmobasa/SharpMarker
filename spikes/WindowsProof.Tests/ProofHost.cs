@@ -14,10 +14,14 @@ internal sealed class ProofHost : IDisposable
 
     private readonly WindowsDisplays _displays;
 
-    internal ProofHost( string folderPrefix )
+    /// <summary>How long a controlled clipboard transfer may take, as long as the real clipboard's.</summary>
+    private const int ClipboardTimeoutSeconds = 2;
+
+    /// <param name="nativeClipboard">The system clipboard the proof's clipboard transport talks to; the real one when null.</param>
+    internal ProofHost( string folderPrefix, Func<IWindowsClipboard>? nativeClipboard = null )
     {
         _folder = Directory.CreateTempSubdirectory( folderPrefix );
-        _clipboard = WindowsClipboard.Start( );
+        _clipboard = StartClipboard( nativeClipboard );
 
         PreviewPanel? panel = null;
         Session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ), shapeClipboard: _clipboard,
@@ -40,6 +44,16 @@ internal sealed class ProofHost : IDisposable
     internal PreviewPanel Panel { get; }
 
     internal string Folder => _folder.FullName;
+
+    private static WindowsClipboard StartClipboard( Func<IWindowsClipboard>? native )
+    {
+        if ( native is null )
+        {
+            return WindowsClipboard.Start( );
+        }
+
+        return new( native, TimeSpan.FromSeconds( ClipboardTimeoutSeconds ) );
+    }
 
     public void Dispose( )
     {
