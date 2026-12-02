@@ -126,7 +126,9 @@ public sealed class ProofImportTests
 
         await proof.Panel.Shortcuts.InitializeShortcutAsync( readSaved: false );
 
+        var registered = proof.Panel.Shortcuts.RegisteredShortcut( PreviewShortcutAction.Toggle );
         Assert.Single( registrations );
+        Assert.Equal( answer == 0 ? PreviewShortcut.Default : null, registered );
         Assert.DoesNotContain( "not available yet", proof.Panel.ShortcutStatus, StringComparison.Ordinal );
         Assert.Equal( answer != 0, proof.Panel.ShortcutStatus.Contains( $"Windows error {answer}", StringComparison.Ordinal ) );
     }

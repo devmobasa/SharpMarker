@@ -25,6 +25,6 @@ public sealed class ShortcutRegistrarTests
         var error = PreviewShortcuts.ShortcutError( status );
 
         Assert.DoesNotContain( "not available yet", error, StringComparison.Ordinal );
-        Assert.EndsWith( status.ToString( System.Globalization.CultureInfo.InvariantCulture ), error, StringComparison.Ordinal );
+        Assert.EndsWith( status.ToString( System.Globalization.CultureInfo.CurrentCulture ), error, StringComparison.Ordinal );
     }
 }

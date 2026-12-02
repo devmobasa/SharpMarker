@@ -40,6 +40,7 @@ internal sealed class ProofHost : IDisposable
 
         panel = new PreviewPanel( windowed, ( ) => { }, Session, dialogs, Path.Combine( _folder.FullName, ProofNames.SettingsFile ), displays: _displays,
             clipboard: _clipboard, shortcutRegister: shortcutRegister, profileAvailable: false );
+
         Panel = panel;
     }
 
