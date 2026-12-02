@@ -22,7 +22,7 @@ public sealed class PreviewLaunchCheckOptionsTests : IDisposable
     {
         var error = Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root], Home, "" ) );
 
-        Assert.Equal( "The launch check runs only in its isolated root: HOME must be ROOT/home and must exist.", error.Message );
+        Assert.Equal( "The launch check runs only in its isolated root: HOME must be ROOT/home, a new empty folder.", error.Message );
     }
 
     [Fact]
@@ -39,6 +39,25 @@ public sealed class PreviewLaunchCheckOptionsTests : IDisposable
         Directory.CreateDirectory( Home );
 
         Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root], Home, _root ) );
+    }
+
+    [Fact]
+    public void AHomeThatAlreadyHoldsFilesIsRefused( )
+    {
+        Directory.CreateDirectory( Path.Combine( Home, ".wayscriber" ) );
+
+        Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root], Home, Home ) );
+    }
+
+    [Fact]
+    public void AHomeThatLinksElsewhereIsRefused( )
+    {
+        Assert.SkipWhen( OperatingSystem.IsWindows( ), "Creating a directory link needs a privilege the Windows runner lacks." );
+
+        var owner = Directory.CreateDirectory( Path.Combine( _root, "owner" ) ).FullName;
+        Directory.CreateSymbolicLink( Home, owner );
+
+        Assert.Throws<ArgumentException>( ( ) => PreviewLaunchCheckOptions.Validate( [MacPreviewProtocol.LaunchCheckOption, _root], Home, Home ) );
     }
 
     [Fact]

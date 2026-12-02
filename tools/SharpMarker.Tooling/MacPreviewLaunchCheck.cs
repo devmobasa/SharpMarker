@@ -51,10 +51,10 @@ public static class MacPreviewLaunchCheck
     }
 
     /// <summary>
-    /// The app quit by itself with success, wrote no error, and wrote the ready line on a line of its own, which it does only after its
-    /// panel rendered.
+    /// The app quit by itself with success, both its streams closed so all it wrote was read, it wrote no error, and it wrote the ready
+    /// line on a line of its own, which it does only after its panel drew.
     /// </summary>
-    internal static bool IsReady( LaunchAttempt attempt ) => attempt is { TimedOut: false, Failure: null, ExitCode: 0 } &&
+    internal static bool IsReady( LaunchAttempt attempt ) => attempt is { TimedOut: false, Failure: null, ExitCode: 0, Drained: true } &&
         string.IsNullOrWhiteSpace( attempt.Errors ) && attempt.Output.Split( '\n' ).Any( line => line.TrimEnd( '\r' ) == MacPreviewProtocol.LaunchReady );
 
     private static async Task<LaunchAttempt> TryLaunch( string executable, string root )

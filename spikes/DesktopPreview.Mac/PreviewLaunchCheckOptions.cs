@@ -10,15 +10,15 @@ namespace SharpMarker.DesktopPreview;
 internal static class PreviewLaunchCheckOptions
 {
     /// <summary>
-    /// Accepts <c>--launch-check ROOT</c>, optionally with <c>--software</c>, when <paramref name="home"/> is ROOT's home, exists, and is
-    /// the <paramref name="profile"/> folder the app reads its profile from.
+    /// Accepts <c>--launch-check ROOT</c>, optionally with <c>--software</c>, when <paramref name="home"/> is ROOT's home, is the
+    /// <paramref name="profile"/> folder the app reads its profile from, and is a fresh, empty folder of its own rather than a link.
     /// </summary>
     internal static void Validate( string[] args, string home, string profile )
     {
         var root = ReadRoot( args );
-        if ( !IsRootsHome( root, home ) || !IsEffectiveProfile( home, profile ) )
+        if ( !IsRootsHome( root, home ) || !IsEffectiveProfile( home, profile ) || !IsFreshFolder( home ) )
         {
-            throw new ArgumentException( "The launch check runs only in its isolated root: HOME must be ROOT/home and must exist." );
+            throw new ArgumentException( "The launch check runs only in its isolated root: HOME must be ROOT/home, a new empty folder." );
         }
     }
 
@@ -41,6 +41,14 @@ internal static class PreviewLaunchCheckOptions
 
     /// <summary>.NET reads the profile folder from an existing home only; for a missing one it falls back to a relative path.</summary>
     private static bool IsEffectiveProfile( string home, string profile ) => Directory.Exists( home ) && Path.GetFullPath( home ) == profile;
+
+    /// <summary>An empty folder that is not a link cannot be, or lead to, the owner's home with its profile.</summary>
+    private static bool IsFreshFolder( string home )
+    {
+        var folder = new DirectoryInfo( home );
+
+        return folder.LinkTarget is null && !folder.EnumerateFileSystemInfos( ).Any( );
+    }
 
     private static bool IsRootsHome( string root, string home ) =>
         Path.IsPathFullyQualified( home ) && Path.GetFullPath( home ) == Path.Combine( root, MacSmokeProtocol.HomeDirectory );

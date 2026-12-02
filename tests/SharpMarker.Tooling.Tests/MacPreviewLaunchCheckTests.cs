@@ -26,6 +26,17 @@ public sealed class MacPreviewLaunchCheckTests
         Assert.Equal( expected, ready );
     }
 
+    /// <summary>An error still held in an open stream would be missed, so an incomplete drain fails the check.</summary>
+    [Fact]
+    public void AnIncompleteDrainIsNotReady( )
+    {
+        var attempt = new MacPreviewLaunchCheck.LaunchAttempt( 0, $"{MacPreviewProtocol.LaunchReady}\n", "", false, null, false );
+
+        var ready = MacPreviewLaunchCheck.IsReady( attempt );
+
+        Assert.False( ready );
+    }
+
     [Fact]
     public void TheReadyLineMustStandAlone( )
     {
