@@ -18,7 +18,7 @@ internal sealed partial class PreviewPanel
     {
         var overlay = new Window
         {
-            Title = $"{Program.AppName} — canvas",
+            Title = $"{PreviewBuild.AppName} — canvas",
             Width = PreviewSizes.Width,
             Height = PreviewSizes.Height,
             Content = _canvas,

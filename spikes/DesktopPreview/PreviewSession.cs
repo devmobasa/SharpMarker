@@ -288,7 +288,7 @@ internal sealed partial class PreviewSession : IDisposable
 
     private void Refuse( string action )
     {
-        Notice = $"{action} is unavailable in {Program.BuildName}.";
+        Notice = $"{action} is unavailable in {PreviewBuild.BuildName}.";
         Controller.Tell( Notice );
         Console.WriteLine( Notice );
     }

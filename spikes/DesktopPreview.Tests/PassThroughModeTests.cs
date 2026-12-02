@@ -138,7 +138,7 @@ public sealed class PassThroughModeTests
 
         Assert.False( session.Controller.State.Config.Daemon.Enabled );
         Assert.Equal( ToolbarLayout.Advanced, session.Controller.State.Toolbar.Layout );
-        Assert.Contains( $"not available in {Program.BuildName}", session.Controller.State.Notices.Text, StringComparison.Ordinal );
+        Assert.Contains( $"not available in {PreviewBuild.BuildName}", session.Controller.State.Notices.Text, StringComparison.Ordinal );
         Assert.Equal( new AppConfig( ).Session.Save, Assert.IsType<PreviewConfigChange>( saved ).Authored.Session.Save );
     }
 

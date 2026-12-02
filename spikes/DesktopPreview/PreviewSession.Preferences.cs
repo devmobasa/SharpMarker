@@ -173,7 +173,7 @@ internal sealed partial class PreviewSession
         return effective.Daemon == fixedValues.Daemon && effective.Passthrough == fixedValues.Passthrough;
     }
 
-    private static string FixedSettingNotice => $"The daemon and the passthrough chip are not available in {Program.BuildName}.";
+    private static string FixedSettingNotice => $"The daemon and the passthrough chip are not available in {PreviewBuild.BuildName}.";
 
     private void ChangeLanguage( AppConfig effective )
     {

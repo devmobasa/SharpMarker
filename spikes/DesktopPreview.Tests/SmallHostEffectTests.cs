@@ -49,7 +49,7 @@ public sealed class SmallHostEffectTests
         session.Execute( CommandNames.CheckUpdates );
 
         Assert.Contains( "Update checks are unavailable", session.Notice, StringComparison.Ordinal );
-        Assert.Contains( Program.BuildName, session.Notice, StringComparison.Ordinal );
+        Assert.Contains( PreviewBuild.BuildName, session.Notice, StringComparison.Ordinal );
         Assert.Equal( 0, session.Controller.State.Operations.History.Count );
         Assert.Same( snapshot, session.Snapshot );
     }

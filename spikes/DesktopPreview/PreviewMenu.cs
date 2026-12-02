@@ -19,7 +19,7 @@ internal sealed class PreviewMenu : IDisposable
     internal PreviewMenu( Application application, PreviewPanel panel )
     {
         _panel = panel;
-        _icon = new( ) { Icon = CreateIcon( ), ToolTipText = Program.AppName, Menu = CreateMenu( ) };
+        _icon = new( ) { Icon = CreateIcon( ), ToolTipText = PreviewBuild.AppName, Menu = CreateMenu( ) };
         TrayIcon.SetIcons( application, new TrayIcons { _icon } );
         if ( OperatingSystem.IsMacOS( ) )
         {
@@ -62,7 +62,7 @@ internal sealed class PreviewMenu : IDisposable
         menu.Items.Add( Item( "Export PNG…", ( ) => _ = _panel.ExportPngAsync( ) ) );
         menu.Items.Add( new NativeMenuItemSeparator( ) );
         menu.Items.Add( Item( "Drawing shortcut…", _panel.ShowControls ) );
-        var quit = Item( $"Quit {Program.AppName}", ( ) => _ = _panel.RequestQuitAsync( ) );
+        var quit = Item( $"Quit {PreviewBuild.AppName}", ( ) => _ = _panel.RequestQuitAsync( ) );
         quit.Gesture = new KeyGesture( Key.Q, KeyModifiers.Meta );
         menu.Items.Add( quit );
 
