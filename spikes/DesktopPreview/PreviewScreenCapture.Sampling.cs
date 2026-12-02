@@ -6,7 +6,7 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewScreenCapture
 {
-    internal async Task<OperationCompletion<Rgba>> SampleAsync( PreviewCaptureTarget target, PreviewSampleLocation location,
+    public async Task<OperationCompletion<Rgba>> SampleAsync( PreviewCaptureTarget target, PreviewSampleLocation location,
         TimeProvider time, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
@@ -33,9 +33,9 @@ internal sealed partial class PreviewScreenCapture
         MacCaptureResult result;
         try
         {
-            var composite = target.ToMac( ) with { IncludeApplication = true, ExpectedDisplay = display };
+            var composite = target with { IncludeApplication = true, ExpectedDisplay = display };
             result = await capture
-                .CaptureAuthorizedAsync( composite, linked.Token )
+                .CaptureAuthorizedAsync( composite.ToMac( ), linked.Token )
                 .ConfigureAwait( false );
         }
         catch ( OperationCanceledException ) when ( !stop.IsCancellationRequested )
@@ -57,7 +57,7 @@ internal sealed partial class PreviewScreenCapture
         return OperationCompletion.Of( SamplePixel( frame, location ) );
     }
 
-    private bool ReadAndValidateSampleDisplay( MacCaptureDisplay display )
+    private bool ReadAndValidateSampleDisplay( PreviewCaptureDisplay display )
     {
         if ( catalog is null )
         {
@@ -66,7 +66,7 @@ internal sealed partial class PreviewScreenCapture
 
         var displays = catalog.Read( ).Displays;
 
-        return displays.Contains( display );
+        return displays.Contains( display.ToMac( ) );
     }
 
     private static bool IsUsableLocation( PreviewSampleLocation location ) => float.IsFinite( location.Point.X ) &&

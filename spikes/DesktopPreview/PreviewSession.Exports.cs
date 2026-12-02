@@ -78,7 +78,7 @@ internal sealed partial class PreviewSession
 
         return RunRetainedCapture( request, assets, async stop =>
         {
-            PreviewDesktopCapture? direct = null;
+            IPreviewDesktopCapture? direct = null;
             if ( fresh )
             {
                 var desktop = PrepareExportDesktop( target, viewport, stop );
@@ -162,5 +162,5 @@ internal sealed partial class PreviewSession
         TellHostNotice( failure?.Format( Controller.UiText ) ?? "" );
     }
 
-    private sealed record ExportDesktop( PreviewDesktopCapture? Desktop, WorkerNotice? Failure );
+    private sealed record ExportDesktop( IPreviewDesktopCapture? Desktop, WorkerNotice? Failure );
 }

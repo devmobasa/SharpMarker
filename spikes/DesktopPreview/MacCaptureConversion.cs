@@ -10,40 +10,31 @@ internal static class MacCaptureConversion
         target.ExcludedProcessId )
     {
         IncludeApplication = target.IncludeApplication,
-        ExpectedDisplay = Display( target.ExpectedGeometry )
+        ExpectedDisplay = target.ExpectedDisplay?.ToMac( )
     };
 
     internal static PreviewCaptureTarget ToPreview( this MacCaptureTarget target ) => new( target.DisplayId, target.PixelWidth, target.PixelHeight,
         target.ExcludedProcessId )
     {
         IncludeApplication = target.IncludeApplication,
-        ExpectedGeometry = Geometry( target.ExpectedDisplay )
+        ExpectedDisplay = target.ExpectedDisplay?.ToPreview( )
     };
 
-    /// <summary>The display a Mac capture expects, rebuilt from the target's expected geometry; null when it expects none.</summary>
-    private static MacCaptureDisplay? Display( PreviewDisplayGeometry? geometry )
-    {
-        if ( geometry is null )
-        {
-            return null;
-        }
+    internal static PreviewDesktopSnapshot ToPreview( this MacDesktopSnapshot desktop ) => new( [.. desktop.Displays.Select( ToPreview )],
+        [.. desktop.Windows.Select( ToPreview )], desktop.FrontmostProcessId );
 
-        var bounds = new MacCaptureBounds( geometry.X, geometry.Y, geometry.Width, geometry.Height );
+    internal static PreviewCaptureDisplay ToPreview( this MacCaptureDisplay display ) => new( display.Id, display.Bounds.ToPreview( ), display.PixelWidth,
+        display.PixelHeight, display.Rotation );
 
-        return new( geometry.DisplayId, bounds, geometry.PixelWidth, geometry.PixelHeight, geometry.Rotation );
-    }
+    internal static MacCaptureDisplay ToMac( this PreviewCaptureDisplay display ) => new( display.Id, display.Bounds.ToMac( ), display.PixelWidth,
+        display.PixelHeight, display.Rotation );
 
-    private static PreviewDisplayGeometry? Geometry( MacCaptureDisplay? display )
-    {
-        if ( display is null )
-        {
-            return null;
-        }
+    internal static PreviewCaptureWindow ToPreview( this MacCaptureWindow window ) => new( window.Id, window.ProcessId, window.Layer, window.Alpha,
+        window.Bounds.ToPreview( ) );
 
-        var bounds = display.Bounds;
+    internal static PreviewCaptureBounds ToPreview( this MacCaptureBounds bounds ) => new( bounds.X, bounds.Y, bounds.Width, bounds.Height );
 
-        return new( display.Id, bounds.X, bounds.Y, bounds.Width, bounds.Height, display.PixelWidth, display.PixelHeight, display.Rotation );
-    }
+    internal static MacCaptureBounds ToMac( this PreviewCaptureBounds bounds ) => new( bounds.X, bounds.Y, bounds.Width, bounds.Height );
 
     internal static PreviewCaptureFailure ToPreview( this MacCaptureFailure failure ) => failure switch
     {

@@ -17,12 +17,8 @@ internal sealed record PreviewCaptureTarget( uint DisplayId, int PixelWidth, int
     /// The display as it was when the target was chosen. A capture refuses the display if its place or rotation changed since, even when
     /// its pixel size stayed the same; null leaves that check out.
     /// </summary>
-    internal PreviewDisplayGeometry? ExpectedGeometry { get; init; }
+    internal PreviewCaptureDisplay? ExpectedDisplay { get; init; }
 }
-
-/// <summary>A display's id, its bounds on the desktop in points, its size in pixels and its rotation in degrees.</summary>
-internal sealed record PreviewDisplayGeometry( uint DisplayId, double X, double Y, double Width, double Height, int PixelWidth, int PixelHeight,
-    double Rotation );
 
 /// <summary>Why a capture produced no pixels.</summary>
 internal enum PreviewCaptureFailure

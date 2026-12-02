@@ -18,7 +18,7 @@ public sealed class WindowCatalogTests
         var clipboard = new ExportTestClipboard( );
         var catalog = new AreaCaptureCatalog( );
         using var session = new PreviewSession( imageClipboard: clipboard,
-            screenCapture: new( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
+            screenCapture: new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
         var composition = new DeferredComposition( );
         var displays = new FakeDisplays( );
         using var panel = new PreviewPanel( false, ( ) => { }, session, settingsPath: directory.File( "settings.json" ),
@@ -60,8 +60,8 @@ public sealed class WindowCatalogTests
     [Fact]
     public void ListingClipsNegativeDesktopCoordinatesPreservesZOrderAndRejectsUnusableWindows( )
     {
-        var display = new MacCaptureDisplay( 9, new( -400, -300, 400, 300 ), 800, 600 );
-        MacCaptureWindow[] excluded =
+        var display = new PreviewCaptureDisplay( 9, new( -400, -300, 400, 300 ), 800, 600 );
+        PreviewCaptureWindow[] excluded =
         [
             new( 10, Environment.ProcessId, 0, 1, new( -400, -300, 400, 300 ) ),
             new( 11, 4242, 20, 1, new( -400, -300, 400, 300 ) ),
@@ -70,9 +70,9 @@ public sealed class WindowCatalogTests
             new( 14, 4242, 0, 1, new( -400, -300, 0, 100 ) ),
             new( 15, 4242, 0, 1, new( 200, 100, 200, 100 ) )
         ];
-        var first = new MacCaptureWindow( 22, 4242, 0, 1, new( -500, -350, 300, 200 ) );
-        var second = new MacCaptureWindow( 23, 4243, 0, 1, new( -200, -150, 100, 100 ) );
-        var desktop = new MacDesktopSnapshot( [display], [.. excluded, first, second], 4242 );
+        var first = new PreviewCaptureWindow( 22, 4242, 0, 1, new( -500, -350, 300, 200 ) );
+        var second = new PreviewCaptureWindow( 23, 4243, 0, 1, new( -200, -150, 100, 100 ) );
+        var desktop = new PreviewDesktopSnapshot( [display], [.. excluded, first, second], 4242 );
         var windows = PreviewCaptureLayout.PickerWindows( desktop, display, new( 800, 600 ) );
 
         Assert.Equal( 2, windows.Length );
@@ -91,7 +91,7 @@ public sealed class WindowCatalogTests
         using var catalog = new DelayedWindowCatalog( );
         var clipboard = new ExportTestClipboard( );
         using var session = new PreviewSession( imageClipboard: clipboard,
-            screenCapture: new( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
+            screenCapture: new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         RegionCaptureTests.Configure( session, files, review: false );
