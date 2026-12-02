@@ -13,6 +13,20 @@ public sealed class PdfImportTests
         Assert.NotEqual( MacEffectHandler.Pending, PreviewEffectExecutor.Coverage[typeof( ImportPdfFile )].Handler );
 
     [AvaloniaFact]
+    public async Task ASessionWithoutAPdfOpenerAnswersThatImportIsNotAvailable( )
+    {
+        using var session = new PreviewSession( );
+        session.PdfFileRequested = _ => Task.FromResult<string?>( "Chosen.pdf" );
+        var boards = session.Snapshot.Document.Boards;
+
+        session.Execute( CommandNames.ImportPdf );
+        await session.PdfWork;
+
+        Assert.Equal( $"PDF import is not available yet in {PreviewBuild.BuildName}.", session.Controller.State.Notices.Text );
+        Assert.Equal( boards, session.Snapshot.Document.Boards );
+    }
+
+    [AvaloniaFact]
     public async Task DpiIsCapturedBeforeTheChooserAndPagesRenderOnAWorker( )
     {
         using var session = new PreviewSession( );
