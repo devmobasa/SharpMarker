@@ -1,19 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
     <AssemblyName>SharpMarker.DesktopPreview</AssemblyName>
     <Version>$(SharpMarkerProductVersion)</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <InvariantGlobalization>true</InvariantGlobalization>
     <IsPackable>false</IsPackable>
-    <!-- The pinned 12.2.0 bootstrap selects a managed clock through its resolver before native compositor construction. -->
     <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
     <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../tools/SharpMarker.Tooling/MacSmokeProtocol.cs" Link="MacSmokeProtocol.cs" />
-    <Compile Include="../../src/SharpMarker.Configurator/Companion/ManagedRenderServices.cs" Link="ManagedRenderServices.cs" />
+    <!-- The shared preview: no platform's native code. The Mac app and the Windows proof compose their own adapters. -->
+    <InternalsVisibleTo Include="SharpMarker.DesktopPreview.Mac" />
     <InternalsVisibleTo Include="SharpMarker.DesktopPreview.Tests" />
+    <InternalsVisibleTo Include="SharpMarker.DesktopPreview.Mac.Tests" />
     <!-- The Windows feasibility proof hosts the real panel and canvas; the grant ends with the proof. -->
     <InternalsVisibleTo Include="SharpMarker.WindowsProof" />
     <InternalsVisibleTo Include="SharpMarker.WindowsProof.Tests" />
@@ -22,16 +20,8 @@
     <ProjectReference Include="../../src/SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
     <ProjectReference Include="../../src/SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
     <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
-    <ProjectReference Include="../../src/SharpMarker.Platform.Mac/SharpMarker.Platform.Mac.csproj" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
   </ItemGroup>
-  <!-- SourceLayout is a build-only executable injected by the repository props. Keep its host files out of this app bundle. -->
-  <Target Name="ExcludeBuildToolFromPreviewPublish" AfterTargets="ComputeResolvedFilesToPublishList">
-    <ItemGroup>
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
-                             Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('SharpMarker.SourceLayout'))" />
-    </ItemGroup>
-  </Target>
 </Project>
