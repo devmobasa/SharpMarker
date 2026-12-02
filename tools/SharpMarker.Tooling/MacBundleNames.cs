@@ -21,7 +21,7 @@ public static class MacBundleNames
     /// The executable the publish writes, named after the app's assembly. The bundle renames it to <see cref="Executable"/>; the
     /// executable still starts the assembly whose name was built into it.
     /// </summary>
-    public const string PublishedExecutable = "SharpMarker.DesktopPreview";
+    public const string PublishedExecutable = "SharpMarker.DesktopPreview.Mac";
 
     /// <summary>The bundle's top folder, which holds Info.plist, the code and the resources.</summary>
     public const string Contents = "Contents";

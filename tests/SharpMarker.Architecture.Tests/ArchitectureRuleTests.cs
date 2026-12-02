@@ -178,7 +178,7 @@ public sealed class ArchitectureRuleTests
     [InlineData( "Config", "SharpMarker.Config.Tests" )]
     [InlineData( "Platform.Wayland", "SharpMarker.Platform.Tests" )]
     [InlineData( "Rendering", "smproof" )]
-    [InlineData( "Platform.Mac", "SharpMarker.DesktopPreview.Tests" )]
+    [InlineData( "Platform.Mac", "SharpMarker.DesktopPreview.Mac.Tests" )]
     public void InternalsShownToTheProjectsTestsAreAccepted( string project, string grant ) =>
         Assert.Empty( ArchitectureRules.InternalsViolations( project, [grant] ) );
 

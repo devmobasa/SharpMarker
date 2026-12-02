@@ -101,6 +101,8 @@ internal static class Program
             options.Require( ToolingTokens.CliOptions.Output ), options.Optional( ToolingTokens.CliOptions.Runs ) ),
         ToolOperation.Smoke => MacPreviewSmokeCheck.Run( options.Require( ToolingTokens.CliOptions.App ),
             options.Require( ToolingTokens.CliOptions.Output ), options.Has( ToolingTokens.CliOptions.WithScreen ) ),
+        ToolOperation.Launch => MacPreviewLaunchCheck.Run( options.Require( ToolingTokens.CliOptions.App ),
+            options.Require( ToolingTokens.CliOptions.Output ) ),
         _ => throw new ArgumentOutOfRangeException( nameof( operation ) )
     };
 

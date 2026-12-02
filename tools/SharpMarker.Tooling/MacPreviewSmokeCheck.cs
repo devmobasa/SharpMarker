@@ -74,7 +74,8 @@ public static partial class MacPreviewSmokeCheck
         return start;
     }
 
-    private static ProcessStartInfo IsolatedStart( string executable, string root )
+    /// <summary>A start of the app whose home, temporary and XDG folders are under <paramref name="root"/>, away from the owner's.</summary>
+    internal static ProcessStartInfo IsolatedStart( string executable, string root )
     {
         var home = Path.Combine( root, HomeDirectory );
         var temporary = Path.Combine( root, TemporaryDirectory ) + Path.DirectorySeparatorChar;

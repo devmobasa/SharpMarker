@@ -115,15 +115,46 @@ jobs:
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
         run: dotnet test tests/SharpMarker.Configurator.Tests -c Release --filter 'FullyQualifiedName~CompanionLaunchTests|FullyQualifiedName~WindowsEditorTests|FullyQualifiedName~PathAndSliderControlsTests' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/configurator'
-      - name: Publish the Windows preview bundle
-        # The bundle is checked to be on a local NTFS drive. The runner's D: drive, which holds RUNNER_TEMP, is ReFS, so it goes to C:.
+      - name: Publish, seal, install and archive the Windows preview as a release does
+        # The release's Windows path without its signing secrets. The bundle is checked to be on a local NTFS drive: the runner's D:
+        # drive, which holds RUNNER_TEMP, is ReFS, so it goes to C:. The installed launcher runs wayscriber.exe --help, which returns
+        # before the proof is composed; the proof-composition tests on the Windows lane cover the composed app.
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           $bundles = 'C:\wayscriber-preview'
           New-Item -ItemType Directory -Force -Path $bundles | Out-Null
           if ( (Get-Volume -DriveLetter 'C').FileSystem -ne 'NTFS' ) { throw 'The bundle folder must be on NTFS.' }
-          dotnet run --file tools/PublishWindowsPreview.cs -- (Join-Path $bundles 'Wayscriber Windows Preview')
+          $bundle = Join-Path $bundles 'Wayscriber Windows Preview'
+          dotnet run --file tools/PublishWindowsPreview.cs -- --unsealed $bundle
+          dotnet run --file tools/PublishWindowsPreview.cs -- --seal $bundle
+          $root = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Validate Check'
+          dotnet run --file tools/InstallWindowsPreview.cs -- install $bundle --root $root
+          dotnet run --file tools/InstallWindowsPreview.cs -- active --root $root
+          $launcher = Start-Process -FilePath (Join-Path $root 'Wayscriber.exe') -ArgumentList '--help', '--background' -Wait -PassThru
+          if ( $launcher.ExitCode -ne 0 ) { throw "The installed launcher exited $($launcher.ExitCode)." }
+          dotnet run --file tools/PublishWindowsPreview.cs -- --archive $bundle (Join-Path $bundles 'wayscriber-preview.zip')
+      - name: The Windows preview carries no Mac assembly
+        # Neither the bundle, its installed copy, its zip nor the proof's dependency manifest names the Mac preview's assemblies.
+        if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
+        run: |
+          $mac = 'SharpMarker.Platform.Mac.dll', 'SharpMarker.DesktopPreview.Mac.dll'
+          $bundle = 'C:\wayscriber-preview\Wayscriber Windows Preview'
+          $installed = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Validate Check'
+          $found = Get-ChildItem -LiteralPath $bundle, $installed -Recurse -File | Where-Object { $mac -contains $_.Name }
+          if ( $found ) { throw "Mac assemblies in the Windows preview: $($found.FullName -join ', ')" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead( 'C:\wayscriber-preview\wayscriber-preview.zip' )
+          try { $entries = @( $zip.Entries | Where-Object { $mac -contains $_.Name } ) } finally { $zip.Dispose( ) }
+          if ( $entries.Count -gt 0 ) { throw "Mac assemblies in the Windows zip: $($entries.FullName -join ', ')" }
+          $deps = Get-ChildItem -LiteralPath $bundle -Recurse -File -Filter 'SharpMarker.WindowsProof.deps.json'
+          if ( -not $deps ) { throw 'The Windows preview has no SharpMarker.WindowsProof.deps.json.' }
+          foreach ( $file in $deps ) {
+            if ( Select-String -LiteralPath $file.FullName -Pattern 'SharpMarker.Platform.Mac', 'SharpMarker.DesktopPreview.Mac' -SimpleMatch -Quiet ) {
+              throw "$($file.FullName) names a Mac assembly."
+            }
+          }
       - name: Keep the results and hang dumps of failed tests
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -158,7 +189,26 @@ jobs:
         if: always()
         run: >-
           dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/macos'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.DesktopPreview.Tests,SharpMarker.WindowsProof.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.DesktopPreview.Tests,SharpMarker.DesktopPreview.Mac.Tests,SharpMarker.WindowsProof.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+      - name: Build the Mac app and start it from its extracted archive
+        # The unsigned bundle builds; the startup check renders a frame in its own window, and the launch check starts the app as a
+        # person would and reaches panel readiness. A hosted display may not render, so the evidence is kept without deciding the job.
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          smtool=tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll
+          dotnet "$smtool" mac-preview build --root . --output "$RUNNER_TEMP/mac"
+          app="$RUNNER_TEMP/mac/archive-check/Wayscriber.app"
+          dotnet "$smtool" mac-preview startup --app "$app" --output "$RUNNER_TEMP/mac-checks/startup" --runs 1
+          dotnet "$smtool" mac-preview launch --app "$app" --output "$RUNNER_TEMP/mac-checks/launch"
+      - name: Keep the Mac app checks
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-app-checks
+          path: ${{ runner.temp }}/mac-checks
+          if-no-files-found: ignore
       - name: Known macOS failures, run so their state stays visible
         # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
         if: always()
@@ -216,7 +266,7 @@ jobs:
         working-directory: Windows checkout
         run: >-
           dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/windows-lane'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.DesktopPreview.Tests,SharpMarker.WindowsProof.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.DesktopPreview.Tests,SharpMarker.DesktopPreview.Mac.Tests,SharpMarker.WindowsProof.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
       - name: Known Windows failures, run so their state stays visible
         # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
         if: always()
