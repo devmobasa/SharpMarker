@@ -72,7 +72,7 @@ public sealed class CanvasExportTests
         var clipboard = new ExportTestClipboard( );
         var service = new PreviewExportService( clipboard );
         var config = files.Config with { CopyToClipboard = configuredCopy, Format = "jpeg", ExitAfterCapture = true };
-        using var result = await service.DeliverAsync( Png( ), sink, config, new( "Page", "Board", "Page" ), CancellationToken.None );
+        using var result = await service.DeliverAsync( TestImages.Png( ), sink, config, new( "Page", "Board", "Page" ), CancellationToken.None );
         Assert.Null( result.Failure );
         Assert.True( result.TryGetValue( out var message ) );
         Assert.False( message.Exit );
@@ -82,7 +82,7 @@ public sealed class CanvasExportTests
         if ( message.SavedPath is { } path )
         {
             Assert.EndsWith( "Page.png", path, StringComparison.Ordinal );
-            Assert.Equal( Png( ), File.ReadAllBytes( path ) );
+            Assert.Equal( TestImages.Png( ), File.ReadAllBytes( path ) );
         }
     }
 
@@ -100,7 +100,7 @@ public sealed class CanvasExportTests
         }
 
         using var result = await new PreviewExportService( clipboard )
-            .DeliverAsync( Png( ), "both", config, new( "Page", "Board", "Page" ), CancellationToken.None );
+            .DeliverAsync( TestImages.Png( ), "both", config, new( "Page", "Board", "Page" ), CancellationToken.None );
         Assert.NotNull( result.Failure );
         Assert.Equal( !failClipboard, clipboard.Bytes is not null );
         Assert.Equal( failClipboard, File.Exists( Path.Combine( files.Path, "Page.png" ) ) );
@@ -114,7 +114,7 @@ public sealed class CanvasExportTests
         var clipboard = new ExportTestClipboard( );
         var config = files.Config with { ScreenshotDirectory = Path.Combine( files.Path, "invalid\0path" ) };
         using var result = await new PreviewExportService( clipboard )
-            .DeliverAsync( Png( ), "both", config, new( "Page" ), CancellationToken.None );
+            .DeliverAsync( TestImages.Png( ), "both", config, new( "Page" ), CancellationToken.None );
         Assert.NotNull( result.Failure );
         Assert.NotNull( clipboard.Bytes );
     }
@@ -128,12 +128,12 @@ public sealed class CanvasExportTests
         using var stop = new CancellationTokenSource( );
         stop.Cancel( );
         await Assert.ThrowsAnyAsync<OperationCanceledException>( async ( ) =>
-            await service.DeliverAsync( Png( ), "both", files.Config, new( "Page", "Board", "Page" ), stop.Token ) );
+            await service.DeliverAsync( TestImages.Png( ), "both", files.Config, new( "Page", "Board", "Page" ), stop.Token ) );
         Assert.Empty( Directory.GetFiles( files.Path ) );
         Assert.Null( clipboard.Bytes );
 
-        using var first = await service.DeliverAsync( Png( ), "file", files.Config, new( "Page", "Board", "Page" ), CancellationToken.None );
-        using var second = await service.DeliverAsync( Png( ), "file", files.Config, new( "Page", "Board", "Page" ), CancellationToken.None );
+        using var first = await service.DeliverAsync( TestImages.Png( ), "file", files.Config, new( "Page", "Board", "Page" ), CancellationToken.None );
+        using var second = await service.DeliverAsync( TestImages.Png( ), "file", files.Config, new( "Page", "Board", "Page" ), CancellationToken.None );
         Assert.Null( first.Failure );
         Assert.Null( second.Failure );
         Assert.Equal( 2, Directory.GetFiles( files.Path ).Length );
@@ -153,7 +153,7 @@ public sealed class CanvasExportTests
         File.WriteAllBytes( oldTemporary, [2] );
         File.SetLastWriteTimeUtc( oldTemporary, DateTime.UtcNow.AddDays( -2 ) );
 
-        var png = Png( );
+        var png = TestImages.Png( );
         using var result = await new PreviewExportService( new ExportTestClipboard( ) ).DeliverAsync( png, "file",
             files.Config with { ScreenshotDirectory = directory }, new( "Page", "Board", "Page" ), TestContext.Current.CancellationToken );
 
@@ -248,44 +248,4 @@ public sealed class CanvasExportTests
         Assert.False( reviewed.Preview.IsEmpty );
         Assert.Equal( reviewed.Png.ToArray( ), delivered.Png.ToArray( ) );
     }
-
-    internal static byte[] Png( )
-    {
-        using var bitmap = new SKBitmap( 8, 6 );
-        bitmap.Erase( SKColors.Red );
-        using var data = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
-
-        return data.ToArray( );
-    }
-}
-
-internal sealed class ExportTestClipboard : IPreviewImageClipboard
-{
-    internal byte[]? Bytes { get; private set; }
-
-    internal bool Fail { get; init; }
-
-    public Task WritePngAsync( ReadOnlyMemory<byte> png, CancellationToken stop )
-    {
-        stop.ThrowIfCancellationRequested( );
-        if ( Fail )
-        {
-            throw new InvalidOperationException( "Clipboard test failure" );
-        }
-
-        Bytes = png.ToArray( );
-
-        return Task.CompletedTask;
-    }
-}
-
-internal sealed class ExportTestDirectory : IDisposable
-{
-    internal string Path { get; } = System.IO.Path.Combine( System.IO.Path.GetTempPath( ), "sharpmarker-a1-" + Guid.NewGuid( ) );
-
-    internal CaptureConfig Config => new( ) { ScreenshotDirectory = Path, FilenameTemplate = "{page}", CopyToClipboard = false };
-
-    internal ExportTestDirectory( ) => Directory.CreateDirectory( Path );
-
-    public void Dispose( ) => Directory.Delete( Path, recursive: true );
 }

@@ -142,7 +142,7 @@ public sealed class ToolbarKeyboardTests
         window.Show( );
         canvas.Resume( );
         Dispatcher.UIThread.RunJobs( );
-        var toolbar = ToolbarTests.FindToolbar( session );
+        var toolbar = EditingTestHost.FindToolbar( session );
         var box = toolbar.Layout.Find( "width" )!;
         var slider = Assert.IsType<Slider>( box.Widget );
         var entry = slider.EntryIn( box.Bounds ).Center + toolbar.Shift;

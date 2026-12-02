@@ -81,7 +81,7 @@ public sealed class LifecycleTests
     {
         using var host = new LifecycleTestHost( );
         host.Session.Execute( CommandNames.ToggleWhiteboard );
-        BeginText( host.Session );
+        PreviewTestSteps.BeginText( host.Session );
         var before = host.Session.Snapshot;
         var changes = 0;
         host.Panel.StateChanged += ( ) => changes++;
@@ -127,7 +127,7 @@ public sealed class LifecycleTests
     public void SuspensionCommitsTypedTextExactlyOnceAndDropsPreedit( )
     {
         using var host = new LifecycleTestHost( );
-        BeginText( host.Session );
+        PreviewTestSteps.BeginText( host.Session );
         var before = host.Session.Snapshot.Histories[host.Session.Snapshot.Document.ActiveScene].Undo.Length;
         host.Source.Send( PreviewLifecycleSignal.MachineSleep );
         host.Source.Send( PreviewLifecycleSignal.DisplaysSleep );
@@ -181,7 +181,7 @@ public sealed class LifecycleTests
     public void SuspensionInsideAModeChangeCannotBeUndoneByItsSynchronousEngineEcho( )
     {
         using var host = new LifecycleTestHost( );
-        BeginText( host.Session );
+        PreviewTestSteps.BeginText( host.Session );
         var suspended = false;
         host.Session.DrawingChanged += ( ) =>
         {
@@ -200,15 +200,6 @@ public sealed class LifecycleTests
         Assert.True( suspended );
         Assert.False( host.Panel.IsInkVisible );
         Assert.Equal( "typed", Assert.Single( host.Session.Snapshot.Document.Active.Shapes.OfType<TextShape>( ) ).Text );
-    }
-
-    internal static void BeginText( PreviewSession session )
-    {
-        session.Execute( CommandNames.EnterTextMode );
-        session.Handle( new PointerButton( session.Now, new( 160, 450 ), MouseButton.Left, true, Modifiers.None ) );
-        session.Handle( new PointerButton( session.Now, new( 160, 450 ), MouseButton.Left, false, Modifiers.None ) );
-        session.Handle( new TextCommit( session.Now, "typed", 0, 0 ) );
-        session.Handle( new TextPreedit( session.Now, "未確定", 3, 3 ) );
     }
 
     private static void BeginRectangle( PreviewSession session )

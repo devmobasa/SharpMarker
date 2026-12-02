@@ -16,14 +16,14 @@ public sealed class RegionSourceTests
         var clipboard = new ExportTestClipboard( );
         using var session = ScreenCaptureTests.Session( backend, files, clipboard );
         session.Resize( new( 400, 300 ), 2 );
-        RegionCaptureTests.Configure( session, files, review: false );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );
         var outcome = session.Controller.Execute( CommandNames.ToggleFreeze );
         var request = Assert.Single( outcome.Effects.OfType<CaptureBackground>( ) );
         var asset = new AssetId( new string( 'a', AssetIdCharacters ) );
-        using var completion = OperationCompletion.Of( new FrozenCaptured( request.Scene, new( asset, true ), CanvasExportTests.Png( ) ) );
+        using var completion = OperationCompletion.Of( new FrozenCaptured( request.Scene, new( asset, true ), TestImages.Png( ) ) );
         session.Handle( new Completed( session.Now, request.Operation, completion ) );
         session.Execute( CommandNames.CaptureClipboardRegion );
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.CaptureWork;
 
         Assert.NotNull( clipboard.Bytes );
@@ -68,7 +68,7 @@ public sealed class RegionSourceTests
         await session.CaptureWork;
         if ( review )
         {
-            RegionCaptureTests.Choose( session );
+            PreviewTestSteps.ChooseRegion( session );
             await session.CaptureWork;
         }
 

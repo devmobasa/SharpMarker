@@ -44,7 +44,7 @@ public sealed class TextRecognitionTests
         var before = session.Snapshot;
         session.Execute( CommandNames.CopyTextFromScreen );
         await session.CaptureWork;
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
         await session.RecognitionWork;
 
         Assert.Equal( 1, backend.Captures );
@@ -147,7 +147,7 @@ public sealed class TextRecognitionTests
         await session.CaptureWork;
         if ( recognizing )
         {
-            RegionCaptureTests.Choose( session );
+            PreviewTestSteps.ChooseRegion( session );
             await recognizer.Entered.Task.WaitAsync( TimeSpan.FromSeconds( TestTimeoutSeconds ) );
         }
 
@@ -192,7 +192,7 @@ public sealed class TextRecognitionTests
         session.Resize( new( 400, 300 ), 2 );
         session.Execute( CommandNames.CopyTextFromScreen );
         await session.CaptureWork;
-        RegionCaptureTests.Choose( session );
+        PreviewTestSteps.ChooseRegion( session );
     }
 
     private static void BeginTextPicker( PreviewSession session, string entry )

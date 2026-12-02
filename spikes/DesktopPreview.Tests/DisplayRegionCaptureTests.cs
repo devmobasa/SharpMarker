@@ -25,7 +25,7 @@ public sealed class DisplayRegionCaptureTests
             Assert.True( session.Controller.State.Viewport.Frozen?.Verified );
             Assert.True( lease.Released );
 
-            RegionCaptureTests.Choose( session );
+            PreviewTestSteps.ChooseRegion( session );
             await session.CaptureWork;
             if ( review )
             {
@@ -77,7 +77,7 @@ public sealed class DisplayRegionCaptureTests
             Assert.NotNull( session.Controller.State.Viewport.Frozen );
 
             session.DisplayCaptureTargetRequested = ( ) => Target with { Revision = Target.Revision + 1 };
-            RegionCaptureTests.Choose( session );
+            PreviewTestSteps.ChooseRegion( session );
             await session.CaptureWork;
             if ( review )
             {
@@ -111,7 +111,7 @@ public sealed class DisplayRegionCaptureTests
 
             session.Execute( CommandNames.CopyTextFromScreen );
             await session.CaptureWork;
-            RegionCaptureTests.Choose( session );
+            PreviewTestSteps.ChooseRegion( session );
 
             var crop = await recognizer.Crop.Task.WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
             using var decoded = SKBitmap.Decode( crop );
@@ -161,7 +161,7 @@ public sealed class DisplayRegionCaptureTests
             DisplayTextRecognizer = recognizer
         };
         session.Resize( new( NativeWidth / Scale, NativeHeight / Scale ), Scale );
-        RegionCaptureTests.Configure( session, files, review );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review );
 
         return (session, lease);
     }

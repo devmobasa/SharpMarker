@@ -94,7 +94,7 @@ public sealed class WindowCatalogTests
             screenCapture: new PreviewScreenCapture( new( new FakeMacCaptureBackend( ) ), clipboard, catalog ) );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
-        RegionCaptureTests.Configure( session, files, review: false );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );
         session.Execute( CommandNames.CaptureClipboardRegion );
         var oldListing = session.WindowWork;
         await catalog.Started.Task.WaitAsync( TimeSpan.FromSeconds( ListingTimeoutSeconds ) );

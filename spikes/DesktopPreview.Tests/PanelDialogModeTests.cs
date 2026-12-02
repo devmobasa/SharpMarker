@@ -18,7 +18,7 @@ public sealed class PanelDialogModeTests
         using var directory = new PreviewTemporaryDirectory( );
         using var session = new PreviewSession( );
         var displays = new FakeDisplays( );
-        var dialogs = new PdfImportTests.PdfDialogs( );
+        var dialogs = new PdfDialogs( );
         using var panel = new PreviewPanel( windowed, ( ) => { }, session, dialogs, directory.File( "settings.json" ), displays: displays,
             composition: new ImmediateComposition( ) );
 
@@ -37,7 +37,7 @@ public sealed class PanelDialogModeTests
         using var session = new PreviewSession( );
         PreviewPanel? owner = null;
         var displays = new DialogModeDisplays( ( ) => owner );
-        using var panel = new PreviewPanel( false, ( ) => { }, session, new PdfImportTests.PdfDialogs( ), directory.File( "settings.json" ),
+        using var panel = new PreviewPanel( false, ( ) => { }, session, new PdfDialogs( ), directory.File( "settings.json" ),
             displays: displays, composition: new ImmediateComposition( ) );
 
         owner = panel;

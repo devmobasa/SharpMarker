@@ -53,7 +53,7 @@ public sealed class WorkspaceLifecycleTests
         {
             panel.Show( );
             EditingTestHost.Pump( );
-            LifecycleTests.BeginText( session );
+            PreviewTestSteps.BeginText( session );
             source.Send( Enum.Parse<PreviewLifecycleSignal>( unavailable ) );
             EditingTestHost.Pump( );
             Assert.False( panel.IsInkVisible );

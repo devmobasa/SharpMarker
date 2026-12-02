@@ -132,7 +132,7 @@ public sealed class CaptureAreaTests
         var session = new PreviewSession( imageClipboard: clipboard, screenCapture: new PreviewScreenCapture( new( backend ), clipboard, catalog ) );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
-        RegionCaptureTests.Configure( session, files, review: false );
+        PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );
         // The capture tests use a clipboard sink even for the shared default-sink commands.
         session.ApplyPreferences( session.Preferences with
         {

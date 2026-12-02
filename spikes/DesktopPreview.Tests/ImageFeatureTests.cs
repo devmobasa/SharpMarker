@@ -66,7 +66,7 @@ public sealed class ImageFeatureTests
 
     internal static void ImportScene( PreviewSession session )
     {
-        var image = ImageImporter.Admit( CanvasExportTests.Png( ), CancellationToken.None );
+        var image = ImageImporter.Admit( TestImages.Png( ), CancellationToken.None );
         Assert.NotNull( image.Asset );
         var admission = session.Controller.State.Operations.Admit( OperationSlot.Import, UiText.English.Operations );
         Assert.True( admission.Accepted );

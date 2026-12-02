@@ -11,7 +11,7 @@ public sealed class ImageDecodeTests
     public async Task DueRetryWaitsForTheBusyObjectSlotWithoutPolling( )
     {
         var time = new ReadinessTestTime( );
-        var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", CanvasExportTests.Png( ) ) };
+        var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
         using var session = new PreviewSession( time, shapeClipboard: clipboard );
         session.Resize( new( 320, 240 ), 1 );
         session.Execute( CommandNames.PasteShapes );
@@ -39,7 +39,7 @@ public sealed class ImageDecodeTests
     {
         var time = new ReadinessTestTime( );
         var codec = new PreviewImageCodec( );
-        var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", CanvasExportTests.Png( ) ) };
+        var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
         using var session = new PreviewSession( time, shapeClipboard: clipboard, imageCodec: codec );
         session.Resize( new( 320, 240 ), 1 );
         session.Handle( new PointerMoved( session.Now, new( 160, 120 ), PointerButtons.None, Modifiers.None ) );
