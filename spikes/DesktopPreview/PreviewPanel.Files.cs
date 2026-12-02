@@ -158,9 +158,9 @@ internal sealed partial class PreviewPanel
 
     private void SetDialogMode( bool active )
     {
-        if ( OperatingSystem.IsMacOS( ) && !_windowed )
+        if ( !_windowed )
         {
-            MacWindow.SetPanelDialogMode( this, active );
+            _displayHost.SetPanelDialogMode( this, active );
         }
     }
 

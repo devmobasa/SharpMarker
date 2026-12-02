@@ -68,7 +68,7 @@ internal static partial class MacWindow
     {
         var handle = screen.TryGetPlatformHandle( );
 
-        return handle is { HandleDescriptor: PreviewDisplays.NativeDisplayHandle } && DisplayIsBuiltIn( ( uint ) handle.Handle ) != 0;
+        return handle is { HandleDescriptor: MacDisplays.NativeDisplayHandle } && DisplayIsBuiltIn( ( uint ) handle.Handle ) != 0;
     }
 
     private static nint Selector( string name ) => RegisterSelector( name );

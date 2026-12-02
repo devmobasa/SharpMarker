@@ -65,6 +65,22 @@ public sealed class ProofImportTests
         Assert.Throws<InvalidDataException>( ( ) => transport.ConvertTiffToPng( new byte[] { 73, 73, 42, 0 } ) );
     }
 
+    /// <summary>The proof's displays host leaves the panel's window level alone around a file dialog, as Windows needs nothing there.</summary>
+    [AvaloniaFact]
+    [Trait( "Category", "Windows" )]
+    public void TheProofsDisplaysLeaveThePanelAloneAroundAFileDialog( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
+
+        using var proof = new ProofHost( "wayscriber-proof-dialog" );
+        var topmost = proof.Panel.Topmost;
+
+        proof.Displays.SetPanelDialogMode( proof.Panel, true );
+        proof.Displays.SetPanelDialogMode( proof.Panel, false );
+
+        Assert.Equal( topmost, proof.Panel.Topmost );
+    }
+
     private static byte[] Png( )
     {
         using var bitmap = new SKBitmap( 8, 6 );

@@ -52,7 +52,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _windowed = windowed;
         _profileAvailable = profileAvailable;
         _windowedSample = windowedSample;
-        _displayHost = displays ?? new PreviewDisplays( this );
+        _displayHost = displays ?? new PreviewDisplays( ( ) => this );
         _composition = composition ?? new PreviewComposition( );
         _readinessTime = readinessTime ?? TimeProvider.System;
         Title = $"{PreviewBuild.AppName} — controls";

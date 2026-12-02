@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform;
 using Avalonia.Themes.Fluent;
@@ -36,11 +37,13 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var clipboard = new PreviewClipboard( ( ) => desktop.MainWindow?.Clipboard );
 
         var approvedShutdown = false;
+        PreviewPanel? owner = null;
         var panel = new PreviewPanel( windowed, ( ) =>
         {
             approvedShutdown = true;
             desktop.Shutdown( );
-        }, session, lifecycleSource: CreateLifecycleSource( ), clipboard: clipboard );
+        }, session, lifecycleSource: CreateLifecycleSource( ), displays: CreateDisplays( ( ) => owner ), clipboard: clipboard );
+        owner = panel;
         desktop.MainWindow = panel;
         panel.Opened += ( _, _ ) => _ = panel.InitializeRecoveryAsync( );
         PreviewMenu? menu = null;
@@ -94,6 +97,16 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             CaptureActivationRequested = MacWindow.ActivateCaptureApplicationAsync,
             ScreenRecording = recording
         };
+    }
+
+    private static IPreviewDisplays? CreateDisplays( Func<TopLevel?> owner )
+    {
+        if ( OperatingSystem.IsMacOS( ) )
+        {
+            return new MacDisplays( owner );
+        }
+
+        return null;
     }
 
     private static IPreviewLifecycleSource? CreateLifecycleSource( )

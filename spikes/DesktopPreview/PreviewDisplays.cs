@@ -51,28 +51,31 @@ internal interface IPreviewDisplays
     bool OwnsForeground( Window window ) => false;
 
     bool IsClickThrough( Window window ) => false;
+
+    /// <summary>
+    /// Lets a file dialog the panel opens come in front of it while <paramref name="active"/>, and puts the panel back above the drawing
+    /// afterwards. Nothing by default.
+    /// </summary>
+    void SetPanelDialogMode( Window panel, bool active )
+    {
+    }
 }
 
-internal sealed class PreviewDisplays( Window owner ) : IPreviewDisplays
+/// <summary>
+/// Reads Avalonia's screens and leaves windows where Avalonia puts them. A platform's host adds its native rules for which screens count,
+/// their backing scale, and where the drawing and the panel go.
+/// </summary>
+internal class PreviewDisplays( Func<TopLevel?> owner ) : IPreviewDisplays
 {
     public IReadOnlyList<PreviewDisplay> Read( )
     {
         var displays = new List<PreviewDisplay>( );
-        foreach ( var screen in owner.Screens.All )
+        foreach ( var screen in Screens( ) )
         {
             var handle = screen.TryGetPlatformHandle( );
-            var id = handle?.Handle ?? 0;
-            var scale = screen.Scaling;
-            var builtIn = false;
-            if ( OperatingSystem.IsMacOS( ) )
+            if ( ReadScale( screen, handle ) is not (var scale, var builtIn ) )
             {
-                if ( handle is not { HandleDescriptor: NativeDisplayHandle } )
-                {
-                    continue;
-                }
-
-                scale = MacWindow.BackingScale( id );
-                builtIn = MacWindow.IsBuiltIn( screen );
+                continue;
             }
 
             if ( !double.IsFinite( scale ) || scale <= 0 )
@@ -80,7 +83,8 @@ internal sealed class PreviewDisplays( Window owner ) : IPreviewDisplays
                 continue;
             }
 
-            var display = new PreviewDisplay( id, screen.DisplayName ?? "Display", screen.Bounds, screen.Scaling, scale, screen.IsPrimary, builtIn )
+            var display = new PreviewDisplay( handle?.Handle ?? 0, screen.DisplayName ?? "Display", screen.Bounds, screen.Scaling, scale, screen.IsPrimary,
+                builtIn )
             {
                 WorkingArea = screen.WorkingArea
             };
@@ -91,41 +95,27 @@ internal sealed class PreviewDisplays( Window owner ) : IPreviewDisplays
         return displays;
     }
 
-    public void Place( Window window, PreviewDisplay display, bool windowed )
+    public virtual void Place( Window window, PreviewDisplay display, bool windowed )
     {
-        if ( OperatingSystem.IsMacOS( ) && !windowed )
-        {
-            MacWindow.Place( window, display );
-        }
     }
 
-    public bool IsValid( Window window, PreviewDisplay display, bool windowed )
+    public virtual bool IsValid( Window window, PreviewDisplay display, bool windowed )
     {
-        if ( windowed )
-        {
-            return window.ClientSize.Width > 0 && window.ClientSize.Height > 0 && window.RenderScaling > 0;
-        }
-
-        return OperatingSystem.IsMacOS( ) && MacWindow.IsValid( window, display );
+        return windowed && window.ClientSize.Width > 0 && window.ClientSize.Height > 0 && window.RenderScaling > 0;
     }
 
-    public void SetInput( Window window, bool drawing, bool windowed )
+    public virtual void SetInput( Window window, bool drawing, bool windowed )
     {
-        if ( OperatingSystem.IsMacOS( ) && !windowed )
-        {
-            MacWindow.Configure( window, panel: false, passThrough: !drawing );
-        }
     }
 
-    public void ConfigurePanel( Window window )
+    public virtual void ConfigurePanel( Window window )
     {
-        if ( OperatingSystem.IsMacOS( ) )
-        {
-            MacWindow.Configure( window, panel: true, passThrough: false );
-        }
     }
 
-    internal const string NativeDisplayHandle = "CGDirectDisplayID";
+    /// <summary>A screen's backing scale and whether it is built in; null leaves the screen out.</summary>
+    protected virtual (double Scale, bool BuiltIn)? ReadScale( Screen screen, IPlatformHandle? handle ) => (screen.Scaling, false);
+
+    private IReadOnlyList<Screen> Screens( ) => owner( )?.Screens?.All ?? [];
 }
 
 internal interface IPreviewComposition

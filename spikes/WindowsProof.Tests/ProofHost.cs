@@ -43,6 +43,8 @@ internal sealed class ProofHost : IDisposable
 
     internal PreviewPanel Panel { get; }
 
+    internal IPreviewDisplays Displays => _displays;
+
     internal string Folder => _folder.FullName;
 
     private static WindowsClipboard StartClipboard( Func<IWindowsClipboard>? native )

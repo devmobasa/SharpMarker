@@ -107,6 +107,11 @@ internal sealed class FakeDisplays : IPreviewDisplays
     {
     }
 
+    /// <summary>Each dialog mode the panel asked for, in order.</summary>
+    internal List<bool> DialogModes { get; } = [];
+
+    public void SetPanelDialogMode( Window panel, bool active ) => DialogModes.Add( active );
+
     public void Place( Window window, PreviewDisplay display, bool windowed )
     {
         Window = window;
