@@ -18,6 +18,7 @@ public sealed class CaptureFrameWakeTests
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public void StoppingTheCaptureEndsAWait( )
     {
         using var stop = new CancellationTokenSource( TimeSpan.FromMilliseconds( 50 ) );

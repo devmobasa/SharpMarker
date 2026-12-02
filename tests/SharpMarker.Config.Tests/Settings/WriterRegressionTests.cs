@@ -39,6 +39,7 @@ public sealed class WriterRegressionTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task ConcurrentAuthoredSavesQueueUntilEarlierPublicationFinishes( )
     {
         using var entered = new ManualResetEventSlim( );

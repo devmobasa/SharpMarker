@@ -98,7 +98,7 @@ jobs:
       - name: Windows proof tests
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout
-        run: dotnet test spikes/WindowsProof.Tests -c Release --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
+        run: dotnet test spikes/WindowsProof.Tests -c Release --filter 'Category!=WindowsKnownFailure' --blame-hang-timeout 5m --blame-hang-dump-type mini --results-directory '${{ runner.temp }}/test-results/windows-proof'
       - name: Profile reload, recovery lease, companion launch and vector export files
         if: ${{ !cancelled() && steps.dotnet.outcome == 'success' }}
         working-directory: Windows checkout

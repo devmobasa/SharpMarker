@@ -8,7 +8,8 @@ make portable; when it is fixed, its trait and its row here go.
 
 Tests that need Linux or Unix by design carry `Linux` or `Unix` instead and are not listed here.
 
-The failure column is the first failure the hosted runner showed (2026-12-01), shortened. `SettingsChineseLocaleTests` inherits the
+For the tests the initial sweep found (2026-12-01), the failure column is the first failure the hosted runner showed, shortened; for
+an intermittent test, it counts the lane runs it failed in. `SettingsChineseLocaleTests` inherits the
 `SettingsPseudoLocaleTests` methods listed here and appears under its own name in the results.
 
 ## macOS (`MacKnownFailure`)
@@ -88,6 +89,7 @@ The failure column is the first failure the hosted runner showed (2026-12-01), s
 | WindowsProof | WindowsShapeClipboardTests | WindowsPngCreatesAnImageObjectOrPage | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsShapeClipboardTests.WindowsPngCreatesAnImageObjectOrPa |
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read's retry was cancelled after 2 seconds |
 | Configurator | ToolbarLayoutsCardTests | EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack | Intermittent: passed in three runs, then the draft text differed (Strings differ) |
+| Config | ConfigurationWatcherSubscriptionsTests | SelfWriteProducesReload | Intermittent: failed in 1 of the 15 macOS lane runs on 2026-12-02 (OperationCanceledException waiting for the reload) |
 
 ## Windows (`WindowsKnownFailure`)
 
@@ -95,6 +97,9 @@ The failure column is the first failure the hosted runner showed (2026-12-01), s
 | --- | --- | --- | --- |
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read was not reported (Assert.True() Failure) |
 | DesktopPreview | WindowsRecoveryLeaseTests | DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave | Deleting recovery.lock failed in the full run: the fixture's recovery retry runs on the system clock and can race cleanup |
+| Config | WriterRegressionTests | ConcurrentAuthoredSavesQueueUntilEarlierPublicationFinishes | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02 (System.TimeoutException once, Assert.True() Failure once) |
+| Config | ConfigurationWatcherSubscriptionsTests | WatcherResubscribesAfterDirectoryRecreation | Intermittent: failed in 1 of the 14 Windows lane runs on 2026-12-02 (System.IO.IOException: the recreated config folder was in use) |
+| WindowsProof | CaptureFrameWakeTests | StoppingTheCaptureEndsAWait | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02, one of them on main (Assert.True() Failure) |
 | Config | ConfigDocumentWriteTests | PatternNamedDirectoriesAndSymlinksAreNeverPruned | Assert.Equal() Failure: Values differ |
 | Config | ConfigDocumentWriteTests | RefusingALinkNeverPrunesItsPatternNamedTarget | Assert.Equal() Failure: Values differ |
 | Config | ConfigurationWatcherEventTests | HealthyWatcherIsEventDrivenWithoutAnyIdleTimer | 7 timers were created before the watcher settled |

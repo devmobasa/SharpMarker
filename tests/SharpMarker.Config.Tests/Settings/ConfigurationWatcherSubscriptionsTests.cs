@@ -71,6 +71,7 @@ public sealed class ConfigurationWatcherSubscriptionsTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task WatcherResubscribesAfterDirectoryRecreation( )
     {
         var dir = Path.GetDirectoryName( Paths.Config )!;
@@ -106,6 +107,7 @@ public sealed class ConfigurationWatcherSubscriptionsTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "MacKnownFailure" )]
     public async Task SelfWriteProducesReload( )
     {
         var store = new ConfigurationStore( Paths );
