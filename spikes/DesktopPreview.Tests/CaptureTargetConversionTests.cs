@@ -8,7 +8,8 @@ namespace SharpMarker.DesktopPreview.Tests;
 /// </summary>
 public sealed class CaptureTargetConversionTests
 {
-    private static readonly MacCaptureDisplay Selected = new( 7, new( 10, 20, 8, 6 ), 8, 6, 90 );
+    /// <summary>Every field differs from the target's own, so a conversion that fills one from the target shows.</summary>
+    private static readonly MacCaptureDisplay Selected = new( 9, new( 10, 20, 8, 6 ), 16, 12, 90 );
 
     private static readonly MacCaptureTarget Chosen = ScreenCaptureTests.Target with { ExpectedDisplay = Selected, IncludeApplication = true };
 
@@ -40,10 +41,18 @@ public sealed class CaptureTargetConversionTests
         var native = new RecordingTestBackend( );
         var recorder = new PreviewScreenRecording( files.Root, native, files.Root );
 
-        using var started = await recorder.StartAsync( false, ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( Chosen.ToPreview( ) ), ( ) => { },
-            TestContext.Current.CancellationToken );
+        try
+        {
+            using var started = await recorder.StartAsync( false, ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( Chosen.ToPreview( ) ), ( ) => { },
+                TestContext.Current.CancellationToken );
 
-        await recorder.AbandonAsync( );
+            await recorder.AbandonAsync( );
+        }
+        finally
+        {
+            await recorder.ShutdownAsync( );
+        }
+
         Assert.Equal( Selected, native.Target!.ExpectedDisplay );
     }
 }

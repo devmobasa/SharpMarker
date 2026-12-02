@@ -12,8 +12,6 @@ namespace SharpMarker.WindowsProof.Tests;
 /// </summary>
 public sealed class ProofCaptureTests
 {
-    private const string DirectCaptureUnavailable = "Direct capture is unavailable";
-
     [AvaloniaTheory]
     [Trait( "Category", "Windows" )]
     [InlineData( CommandNames.PickScreenColor )]
@@ -25,18 +23,24 @@ public sealed class ProofCaptureTests
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
         using var proof = new ProofHost( "wayscriber-proof-capture" );
+        var session = proof.Session;
+        var unavailable = session.Controller.UiText.Workers.Messages[WorkerNoticeId.DirectCaptureUnavailable];
 
-        proof.Session.Execute( command );
+        session.Execute( command );
 
-        var notices = proof.Session.Controller.State.Notices.Text;
-        Assert.False( proof.Session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
-        Assert.Contains( DirectCaptureUnavailable, notices, StringComparison.Ordinal );
+        var notices = session.Controller.State.Notices.Text;
+        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
+        Assert.Contains( unavailable, notices, StringComparison.Ordinal );
         Assert.DoesNotContain( "macOS", notices, StringComparison.Ordinal );
     }
 
+    /// <summary>
+    /// The panel is never opened, so it has chosen no display. Where Windows offers display capture, the proof's display capture path
+    /// answers that the display is gone; where it does not, the command is refused as unavailable. The shared screen capture never runs.
+    /// </summary>
     [AvaloniaFact]
     [Trait( "Category", "Windows" )]
-    public async Task AScreenshotGoesToTheProofsDisplayCaptureNotToTheSharedScreenCapture( )
+    public async Task AScreenshotGoesToTheProofsDisplayCaptureWhichNeedsAChosenDisplay( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );
 
@@ -44,7 +48,7 @@ public sealed class ProofCaptureTests
         var session = proof.Session;
         var capture = session.Preferences.Authored.Capture with { ScreenshotDirectory = proof.Folder };
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = capture } } );
-        var unavailable = PreviewCaptureNotice.Unavailable.Format( session.Controller.UiText );
+        var expected = ExpectedScreenshotNotice( session );
 
         session.Execute( CommandNames.CaptureFileFull );
         await session.CaptureWork;
@@ -52,7 +56,19 @@ public sealed class ProofCaptureTests
         var notices = session.Controller.State.Notices.Text;
         Assert.Null( session.ScreenCapture );
         Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.Capture ) );
-        Assert.DoesNotContain( unavailable, notices, StringComparison.Ordinal );
+        Assert.Contains( expected, notices, StringComparison.Ordinal );
         Assert.DoesNotContain( "macOS", notices, StringComparison.Ordinal );
+        Assert.Empty( Directory.GetFiles( proof.Folder, "*.png" ) );
+    }
+
+    private static string ExpectedScreenshotNotice( PreviewSession session )
+    {
+        var messages = session.Controller.UiText.Workers.Messages;
+        if ( session.HasDisplayCapture )
+        {
+            return messages[WorkerNoticeId.CaptureDisplayChanged];
+        }
+
+        return messages[WorkerNoticeId.DirectCaptureUnavailable];
     }
 }

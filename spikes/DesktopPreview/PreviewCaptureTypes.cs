@@ -14,14 +14,15 @@ internal sealed record PreviewCaptureTarget( uint DisplayId, int PixelWidth, int
     internal bool IncludeApplication { get; init; }
 
     /// <summary>
-    /// The display's place and rotation when the target was chosen. A capture refuses the display if they changed since, even when its
-    /// pixel size stayed the same; null leaves that check out.
+    /// The display as it was when the target was chosen. A capture refuses the display if its place or rotation changed since, even when
+    /// its pixel size stayed the same; null leaves that check out.
     /// </summary>
     internal PreviewDisplayGeometry? ExpectedGeometry { get; init; }
 }
 
-/// <summary>A display's bounds on the desktop, in points, and its rotation in degrees.</summary>
-internal sealed record PreviewDisplayGeometry( double X, double Y, double Width, double Height, double Rotation );
+/// <summary>A display's id, its bounds on the desktop in points, its size in pixels and its rotation in degrees.</summary>
+internal sealed record PreviewDisplayGeometry( uint DisplayId, double X, double Y, double Width, double Height, int PixelWidth, int PixelHeight,
+    double Rotation );
 
 /// <summary>Why a capture produced no pixels.</summary>
 internal enum PreviewCaptureFailure

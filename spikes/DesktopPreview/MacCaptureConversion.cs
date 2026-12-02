@@ -10,7 +10,7 @@ internal static class MacCaptureConversion
         target.ExcludedProcessId )
     {
         IncludeApplication = target.IncludeApplication,
-        ExpectedDisplay = ExpectedDisplay( target )
+        ExpectedDisplay = Display( target.ExpectedGeometry )
     };
 
     internal static PreviewCaptureTarget ToPreview( this MacCaptureTarget target ) => new( target.DisplayId, target.PixelWidth, target.PixelHeight,
@@ -21,16 +21,16 @@ internal static class MacCaptureConversion
     };
 
     /// <summary>The display a Mac capture expects, rebuilt from the target's expected geometry; null when it expects none.</summary>
-    private static MacCaptureDisplay? ExpectedDisplay( PreviewCaptureTarget target )
+    private static MacCaptureDisplay? Display( PreviewDisplayGeometry? geometry )
     {
-        if ( target.ExpectedGeometry is not { } geometry )
+        if ( geometry is null )
         {
             return null;
         }
 
         var bounds = new MacCaptureBounds( geometry.X, geometry.Y, geometry.Width, geometry.Height );
 
-        return new( target.DisplayId, bounds, target.PixelWidth, target.PixelHeight, geometry.Rotation );
+        return new( geometry.DisplayId, bounds, geometry.PixelWidth, geometry.PixelHeight, geometry.Rotation );
     }
 
     private static PreviewDisplayGeometry? Geometry( MacCaptureDisplay? display )
@@ -40,7 +40,9 @@ internal static class MacCaptureConversion
             return null;
         }
 
-        return new( display.Bounds.X, display.Bounds.Y, display.Bounds.Width, display.Bounds.Height, display.Rotation );
+        var bounds = display.Bounds;
+
+        return new( display.Id, bounds.X, bounds.Y, bounds.Width, bounds.Height, display.PixelWidth, display.PixelHeight, display.Rotation );
     }
 
     internal static PreviewCaptureFailure ToPreview( this MacCaptureFailure failure ) => failure switch

@@ -26,7 +26,7 @@ internal sealed class ProofHost : IDisposable
         _displays = new WindowsDisplays( ( ) => panel, ProofPassthrough.Window, ( ) => Session.Target, ( ) => Session.Controller.PassingThrough,
             _ => { } );
 
-        panel = new PreviewPanel( true, ( ) => { }, Session, settingsPath: Path.Combine( _folder.FullName, "settings.json" ), displays: _displays,
+        panel = new PreviewPanel( true, ( ) => { }, Session, settingsPath: Path.Combine( _folder.FullName, ProofNames.SettingsFile ), displays: _displays,
             clipboard: _clipboard, profileAvailable: false );
         Panel = panel;
     }
