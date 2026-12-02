@@ -10,6 +10,10 @@ using MouseButton = Avalonia.Input.MouseButton;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
+/// <summary>
+/// An overlay panel showing the drawing, with workspace notifications a test publishes and fake displays, for macOS Space and focus
+/// transitions.
+/// </summary>
 internal sealed class SpaceTestHost : IDisposable
 {
     private readonly PreviewTemporaryDirectory _directory = new( );
@@ -65,6 +69,7 @@ internal sealed class SpaceTestHost : IDisposable
     {
         Panel.StateChanged -= CountModeChange;
         Panel.StateChanged += CountModeChange;
+
         if ( focusFirst )
         {
             Window.PlatformImpl!.Deactivated!( );
@@ -73,6 +78,7 @@ internal sealed class SpaceTestHost : IDisposable
         Notifications.Publish!( PreviewLifecycleSignal.SpaceChanged );
         Notifications.Publish!( PreviewLifecycleSignal.SpaceChanged );
         EditingTestHost.Pump( );
+
         if ( !focusFirst )
         {
             Window.PlatformImpl!.Deactivated!( );

@@ -2,7 +2,10 @@ using SharpMarker.Interaction;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
-/// <summary>A PDF document whose pages, lock and failures a test sets.</summary>
+/// <summary>
+/// A three-page PDF document that renders each page as the test PNG. A test sets whether it is unlocked, whether the second page fails to
+/// render or renders no PNG, and what happens while a page renders; the document notes its renders, DPI, render thread and disposal.
+/// </summary>
 internal sealed class PdfDocumentFake : IPreviewPdfDocument
 {
     internal byte[] Png { get; } = TestImages.Png( );
@@ -31,6 +34,7 @@ internal sealed class PdfDocumentFake : IPreviewPdfDocument
         Rendered++;
         Dpi = dpi;
         RenderThread = Environment.CurrentManagedThreadId;
+
         if ( DamageSecond && number == 2 )
         {
             throw new InvalidDataException( "The PDF page could not be read." );

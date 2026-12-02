@@ -39,7 +39,7 @@ internal sealed class EditingTestHost : IDisposable
 
     internal Window Window { get; }
 
-    internal WidgetSurface Toolbar => ToolbarTests.FindToolbar( Session );
+    internal WidgetSurface Toolbar => FindToolbar( Session );
 
     internal void Click( string id )
     {
@@ -109,4 +109,14 @@ internal sealed class EditingTestHost : IDisposable
     private const int CanvasWidth = 1200;
 
     private const int CanvasHeight = 800;
+
+    /// <summary>The session's toolbar surface, after building and settling the controller's visuals.</summary>
+    internal static WidgetSurface FindToolbar( PreviewSession session )
+    {
+        session.Controller.Build( );
+        session.Controller.SettleVisualTransitions( );
+
+        return Assert.IsAssignableFrom<WidgetSurface>( Assert.Single( session.Controller.State.Surfaces.Items, surface => surface.Id.Value == "toolbar" ) );
+    }
+
 }

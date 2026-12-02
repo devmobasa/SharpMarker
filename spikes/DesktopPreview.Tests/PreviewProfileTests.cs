@@ -56,7 +56,7 @@ public sealed class PreviewProfileTests
             Assert.Equal( PassthroughChip.Hidden, restored.Controller.State.Config.Passthrough.Chip );
             Assert.Equal( written.Session, restored.Controller.State.Config.Session );
             Assert.Equal( RenamedPalette, restored.Controller.State.StyleLibrary.Palettes[0].Name );
-            Assert.NotNull( ToolbarTests.FindToolbar( restored ).Layout.Find( "tool.rectangle" ) );
+            Assert.NotNull( EditingTestHost.FindToolbar( restored ).Layout.Find( "tool.rectangle" ) );
         }
         finally
         {

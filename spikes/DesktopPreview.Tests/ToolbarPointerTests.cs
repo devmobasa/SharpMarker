@@ -32,7 +32,7 @@ public sealed class ToolbarPointerTests
             window.Show( );
             canvas.Resume( );
             Dispatcher.UIThread.RunJobs( );
-            var toolbar = ToolbarTests.FindToolbar( session );
+            var toolbar = EditingTestHost.FindToolbar( session );
             var pen = toolbar.Layout.Find( "tool.pen" )!.Bounds.Center + toolbar.Shift;
             var padding = new Point( pen.X, pen.Y );
             window.MouseDown( padding, MouseButton.Left );
@@ -101,7 +101,7 @@ public sealed class ToolbarPointerTests
             window.Show( );
             canvas.Resume( );
             Dispatcher.UIThread.RunJobs( );
-            var toolbar = ToolbarTests.FindToolbar( session );
+            var toolbar = EditingTestHost.FindToolbar( session );
             var box = toolbar.Layout.Find( "width" )!;
             var slider = Assert.IsType<Slider>( box.Widget );
             var entry = slider.EntryIn( box.Bounds ).Center;
@@ -136,7 +136,7 @@ public sealed class ToolbarPointerTests
     {
         using var session = new PreviewSession( );
         session.Resize( new( 1600, 900 ), 1 );
-        var toolbar = ToolbarTests.FindToolbar( session );
+        var toolbar = EditingTestHost.FindToolbar( session );
         session.Render( );
         var before = toolbar.ScreenBounds;
         var grip = toolbar.Layout.Find( "grip" )!.Bounds.Center + toolbar.Shift;

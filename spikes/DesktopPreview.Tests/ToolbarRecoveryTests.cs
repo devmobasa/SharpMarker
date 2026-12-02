@@ -19,7 +19,7 @@ public sealed class ToolbarRecoveryTests
         session.MarkSaved( session.Snapshot );
         panel.ToggleDrawing( );
         EditingTestHost.Pump( );
-        var toolbar = ToolbarTests.FindToolbar( session );
+        var toolbar = EditingTestHost.FindToolbar( session );
         var grip = toolbar.Layout.Find( "grip" )!.Bounds.Center + toolbar.Shift;
         session.Handle( new PointerButton( session.Now, grip, MouseButton.Left, true, Modifiers.None ) );
         session.Handle( new PointerMoved( session.Now, grip + new Vector2( 60, 100 ), PointerButtons.Left, Modifiers.None ) );
@@ -54,7 +54,7 @@ public sealed class ToolbarRecoveryTests
             Assert.False( reopened.IsDrawing );
             reopened.ToggleDrawing( );
             EditingTestHost.Pump( );
-            Assert.NotEmpty( ToolbarTests.FindToolbar( restored ).Layout.Boxes );
+            Assert.NotEmpty( EditingTestHost.FindToolbar( restored ).Layout.Boxes );
         }
         finally
         {

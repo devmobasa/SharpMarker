@@ -10,6 +10,7 @@ internal sealed class ExportTestClipboard : IPreviewImageClipboard
     public Task WritePngAsync( ReadOnlyMemory<byte> png, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
+
         if ( Fail )
         {
             throw new InvalidOperationException( "Clipboard test failure" );

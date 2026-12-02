@@ -18,7 +18,7 @@ public sealed class ToolbarTests
             panel.Show( );
             EditingTestHost.Pump( );
             var drawing = session.Snapshot.Document;
-            var toolbar = FindToolbar( session );
+            var toolbar = EditingTestHost.FindToolbar( session );
             Assert.NotEmpty( toolbar.Layout.Boxes );
             session.Resize( new( 960, 640 ), 1 );
             session.Render( );
@@ -34,7 +34,7 @@ public sealed class ToolbarTests
             Assert.True( session.Controller.Passthrough );
             Assert.False( panel.IsDrawing );
             Assert.True( panel.IsInkVisible );
-            Assert.Null( FindToolbar( session ).Layout.Find( "tool.arrow" ) );
+            Assert.Null( EditingTestHost.FindToolbar( session ).Layout.Find( "tool.arrow" ) );
             Assert.Same( drawing, session.Snapshot.Document );
 
             panel.ToggleDrawing( );
@@ -42,7 +42,7 @@ public sealed class ToolbarTests
             EditingTestHost.Pump( );
             Assert.False( session.Controller.Passthrough );
             Assert.True( panel.IsDrawing );
-            Assert.NotEmpty( FindToolbar( session ).Layout.Boxes );
+            Assert.NotEmpty( EditingTestHost.FindToolbar( session ).Layout.Boxes );
         }
         finally
         {
@@ -80,7 +80,7 @@ public sealed class ToolbarTests
     {
         var session = new PreviewSession( );
         session.Resize( new( 1600, 900 ), 1 );
-        var toolbar = FindToolbar( session );
+        var toolbar = EditingTestHost.FindToolbar( session );
         var expected = ToolbarCatalog
             .LayoutTools( session.Controller.State.Toolbar.Layout )
             .Concat( ToolbarCatalog.History )
@@ -91,14 +91,6 @@ public sealed class ToolbarTests
         {
             Assert.NotNull( toolbar.Layout.Find( id ) );
         }
-    }
-
-    internal static WidgetSurface FindToolbar( PreviewSession session )
-    {
-        session.Controller.Build( );
-        session.Controller.SettleVisualTransitions( );
-
-        return Assert.IsAssignableFrom<WidgetSurface>( Assert.Single( session.Controller.State.Surfaces.Items, surface => surface.Id.Value == "toolbar" ) );
     }
 
     internal static void Click( PreviewSession session, WidgetSurface toolbar, string id )
