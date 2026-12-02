@@ -35,6 +35,7 @@ public sealed class SaveSessionTests
     }
 
     [AvaloniaFact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task AskingToCloseAndContinuingToEditWhileSavingKeepsSaveOff( )
     {
         await WithHeldWrites( async ( window, document, held ) =>

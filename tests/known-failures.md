@@ -100,6 +100,8 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Config | WriterRegressionTests | ConcurrentAuthoredSavesQueueUntilEarlierPublicationFinishes | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02 (System.TimeoutException once, Assert.True() Failure once) |
 | Config | ConfigurationWatcherSubscriptionsTests | WatcherResubscribesAfterDirectoryRecreation | Intermittent: failed in 1 of the 14 Windows lane runs on 2026-12-02 (System.IO.IOException: the recreated config folder was in use) |
 | WindowsProof | CaptureFrameWakeTests | StoppingTheCaptureEndsAWait | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02, one of them on main (Assert.True() Failure) |
+| Configurator | SaveSessionTests | AskingToCloseAndContinuingToEditWhileSavingKeepsSaveOff | Intermittent: failed in 1 of the 23 Windows lane runs on 2026-12-02 (the wait for the released save to finish and editing to resume ran out) |
+| WindowsProof | WindowsVideoEncoderTests | SelectedDisplayFrameStreamProducesAPlayableBoundedClip | Intermittent: failed in 2 of the 23 Windows lane runs on 2026-12-02, both on main (TaskCanceledException while decoding a frame of the clip) |
 | Config | ConfigDocumentWriteTests | PatternNamedDirectoriesAndSymlinksAreNeverPruned | Assert.Equal() Failure: Values differ |
 | Config | ConfigDocumentWriteTests | RefusingALinkNeverPrunesItsPatternNamedTarget | Assert.Equal() Failure: Values differ |
 | Config | ConfigurationWatcherEventTests | HealthyWatcherIsEventDrivenWithoutAnyIdleTimer | 7 timers were created before the watcher settled |

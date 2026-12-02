@@ -17,6 +17,7 @@ public sealed class WindowsVideoEncoderTests
             WindowsVideoEncoder.EncodeAsync( scratch, Format, Frames( ), Origin + TimeSpan.FromMilliseconds( 550 ), stop ) );
 
     [Fact]
+    [Trait( "Category", "WindowsKnownFailure" )]
     public Task SelectedDisplayFrameStreamProducesAPlayableBoundedClip( ) => VerifyClipAsync( async ( scratch, stop ) =>
     {
         var frames = Frames( );
