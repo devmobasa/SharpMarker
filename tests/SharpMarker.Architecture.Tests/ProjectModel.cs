@@ -16,6 +16,8 @@ internal static class ProjectModel
 
     internal const string DesktopPreview = "DesktopPreview";
 
+    internal const string DesktopPreviewMac = "DesktopPreview.Mac";
+
     public static string Configuration => typeof( ProjectModel ).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>( )!.Configuration;
 
     public static string RepositoryRoot( )
@@ -31,8 +33,8 @@ internal static class ProjectModel
         throw new DirectoryNotFoundException( "Run architecture checks in the repository checkout." );
     }
 
-    public static string ProjectDirectory( string root, string project ) => project == DesktopPreview
-        ? Path.Combine( root, "spikes", DesktopPreview )
+    public static string ProjectDirectory( string root, string project ) => project is DesktopPreview or DesktopPreviewMac
+        ? Path.Combine( root, "spikes", project )
         : Path.Combine( root, "src", "SharpMarker." + project );
 
     public static string[] RecordedArguments( string root, string project )

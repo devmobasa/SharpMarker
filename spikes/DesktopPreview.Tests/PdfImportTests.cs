@@ -50,7 +50,6 @@ public sealed class PdfImportTests
         Assert.Equal( 3, PreviewTestSteps.PdfImportActivity( session ).Done );
     }
 
-
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]
@@ -170,7 +169,6 @@ public sealed class PdfImportTests
             Assert.False( host.Session.Controller.State.Operations.IsBusy( OperationSlot.PdfImport ) );
         }
     }
-
 
     private static class Timing
     {

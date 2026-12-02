@@ -31,6 +31,10 @@ internal static class Program
             {
                 smoke = PreviewSmokeOptions.Parse( args, Environment.GetEnvironmentVariable( "HOME" ) ?? "" );
             }
+            else if ( args.Contains( MacPreviewProtocol.LaunchCheckOption ) )
+            {
+                PreviewLaunchCheckOptions.Validate( args, Environment.GetEnvironmentVariable( "HOME" ) ?? "" );
+            }
             else if ( !args.All( IsKnownOption ) )
             {
                 throw new ArgumentException( "Unknown option. Use --help." );
@@ -78,9 +82,9 @@ internal static class Program
         }
     }
 
-    /// <summary>The options a launch accepts besides the smoke check's own.</summary>
+    /// <summary>The options a launch accepts besides the smoke check's and the launch check's own.</summary>
     private static bool IsKnownOption( string arg ) =>
-        arg is SoftwareOption or WindowedOption or MacPreviewProtocol.StartupProbeOption or MacPreviewProtocol.LaunchCheckOption;
+        arg is SoftwareOption or WindowedOption or MacPreviewProtocol.StartupProbeOption;
 
     internal const int MinimumMacVersion = 26;
 }
