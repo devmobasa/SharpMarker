@@ -90,6 +90,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture, platformSettings: platformSettings )
         {
             TextRecognizer = new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
+            PdfImporter = new( MacPdfDocument.Open ),
             CaptureActivationRequested = MacWindow.ActivateCaptureApplicationAsync,
             ScreenRecording = recording
         };

@@ -6,7 +6,7 @@ internal sealed partial class PreviewSession
 {
     internal Func<CancellationToken, Task<string?>>? PdfFileRequested { get; set; }
 
-    internal MacPdfImporter PdfImporter { get; set; } = new( );
+    internal PreviewPdfImporter PdfImporter { get; set; } = new( );
 
     internal Task PdfWork { get; private set; } = Task.CompletedTask;
 

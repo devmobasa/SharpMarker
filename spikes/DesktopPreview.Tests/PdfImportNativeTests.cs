@@ -36,7 +36,9 @@ public sealed class PdfImportNativeTests
             pdf.Close( );
         }
 
-        using var result = new MacPdfImporter( ).Import( path, 72, mostPages, long.MaxValue, null, CancellationToken.None );
+        var importer = new PreviewPdfImporter( MacPdfDocument.Open );
+
+        using var result = importer.Import( path, 72, mostPages, long.MaxValue, null, CancellationToken.None );
 
         Assert.True( result.TryGetValue( out var imported ), result.Describe( UiText.English ) );
         Assert.Equal( mostPages, imported.Pages.Length );
@@ -72,8 +74,9 @@ public sealed class PdfImportNativeTests
         using var directory = new PreviewTemporaryDirectory( );
         var path = WritePdf( directory, rotation, dpi == 300 ? 10 : 1 );
         var progress = new List<int>( );
+        var importer = new PreviewPdfImporter( MacPdfDocument.Open );
 
-        using var result = new MacPdfImporter( ).Import( path, dpi, 10, long.MaxValue, ( done, _ ) => progress.Add( done ), CancellationToken.None );
+        using var result = importer.Import( path, dpi, 10, long.MaxValue, ( done, _ ) => progress.Add( done ), CancellationToken.None );
 
         Assert.True( result.TryGetValue( out var imported ), result.Describe( UiText.English ) );
         var page = Assert.Single( imported.Pages );
@@ -112,7 +115,9 @@ public sealed class PdfImportNativeTests
             File.WriteAllText( path, "not a PDF" );
         }
 
-        using var result = new MacPdfImporter( ).Import( path, 72, 10, long.MaxValue, null, CancellationToken.None );
+        var importer = new PreviewPdfImporter( MacPdfDocument.Open );
+
+        using var result = importer.Import( path, 72, 10, long.MaxValue, null, CancellationToken.None );
 
         Assert.False( result.TryGetValue( out _ ) );
         var notice = Assert.IsType<FixedWorkerNotice>( result.Failure!.Feedback );

@@ -13,19 +13,25 @@ internal interface IPreviewPdfDocument : IDisposable
     byte[] RenderPage( int number, int dpi, CancellationToken stop );
 }
 
-/// <summary>Admits ordered page images under the engine's budgets; no native object crosses the worker boundary.</summary>
-internal sealed class MacPdfImporter( Func<string, IPreviewPdfDocument>? open = null )
+/// <summary>
+/// Admits ordered page images under the engine's budgets; no native object crosses the worker boundary. The platform composes the opener
+/// that reads a PDF; without one, import answers that it is not available yet.
+/// </summary>
+internal sealed class PreviewPdfImporter( Func<string, IPreviewPdfDocument>? open = null )
 {
-    private readonly Func<string, IPreviewPdfDocument> _open = open ?? MacPdfDocument.Open;
-
     internal OperationCompletion<ImportedPdf> Import( string path, int dpi, int mostPages, long mostBytes,
         Action<int, int>? progress, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
 
+        if ( open is null )
+        {
+            return OperationCompletion<ImportedPdf>.Failed( $"PDF import is not available yet in {PreviewBuild.BuildName}." );
+        }
+
         try
         {
-            using var document = _open( Path.GetFullPath( path ) );
+            using var document = open( Path.GetFullPath( path ) );
             if ( !document.IsUnlocked )
             {
                 return OperationCompletion<ImportedPdf>.Failed( WorkerNoticeId.PdfPasswordProtected );

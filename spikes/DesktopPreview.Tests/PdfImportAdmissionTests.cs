@@ -12,7 +12,7 @@ public sealed class PdfImportAdmissionTests
     {
         using var document = new PdfDocumentFake( );
         var progress = new List<(int, int)>( );
-        var importer = new MacPdfImporter( _ => document );
+        var importer = new PreviewPdfImporter( _ => document );
 
         using var result = importer.Import( "Chosen.pdf", 72, mostPages, mostBytes, ( done, total ) => progress.Add( (done, total) ), CancellationToken.None );
 
@@ -29,7 +29,7 @@ public sealed class PdfImportAdmissionTests
     public void AggregateBudgetIncludesEachPageAndAcceptsTheExactBoundary( )
     {
         using var document = new PdfDocumentFake( );
-        var importer = new MacPdfImporter( _ => document );
+        var importer = new PreviewPdfImporter( _ => document );
 
         using var result = importer.Import( "Chosen.pdf", 72, 3, document.Png.Length * 2, null, CancellationToken.None );
 
@@ -45,7 +45,7 @@ public sealed class PdfImportAdmissionTests
     public void LockedOrDamagedLaterPageReturnsNoPartialBoard( bool locked, bool damaged, string message )
     {
         using var document = new PdfDocumentFake { IsUnlocked = !locked, DamageSecond = damaged };
-        var importer = new MacPdfImporter( _ => document );
+        var importer = new PreviewPdfImporter( _ => document );
 
         using var result = importer.Import( "Chosen.pdf", 72, 3, long.MaxValue, null, CancellationToken.None );
 
@@ -59,7 +59,7 @@ public sealed class PdfImportAdmissionTests
     {
         using var document = new PdfDocumentFake( );
         using var cancellation = new CancellationTokenSource( );
-        var importer = new MacPdfImporter( _ => document );
+        var importer = new PreviewPdfImporter( _ => document );
 
         Assert.Throws<OperationCanceledException>( ( ) => importer.Import( "Chosen.pdf", 72, 3, long.MaxValue,
             ( _, _ ) => cancellation.Cancel( ), cancellation.Token ) );
@@ -72,7 +72,7 @@ public sealed class PdfImportAdmissionTests
     public void InvalidRenderedPngUsesTheSharedAdmissionFailure( )
     {
         using var document = new PdfDocumentFake { CorruptSecondPng = true };
-        var importer = new MacPdfImporter( _ => document );
+        var importer = new PreviewPdfImporter( _ => document );
 
         using var result = importer.Import( "Chosen.pdf", 72, 3, long.MaxValue, null, CancellationToken.None );
 

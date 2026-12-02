@@ -13,6 +13,20 @@ public sealed class PdfImportTests
         Assert.NotEqual( MacEffectHandler.Pending, PreviewEffectExecutor.Coverage[typeof( ImportPdfFile )].Handler );
 
     [AvaloniaFact]
+    public async Task ASessionWithoutAPdfOpenerAnswersThatImportIsNotAvailable( )
+    {
+        using var session = new PreviewSession( );
+        session.PdfFileRequested = _ => Task.FromResult<string?>( "Chosen.pdf" );
+        var boards = session.Snapshot.Document.Boards;
+
+        session.Execute( CommandNames.ImportPdf );
+        await session.PdfWork;
+
+        Assert.Equal( $"PDF import is not available yet in {PreviewBuild.BuildName}.", session.Controller.State.Notices.Text );
+        Assert.Equal( boards, session.Snapshot.Document.Boards );
+    }
+
+    [AvaloniaFact]
     public async Task DpiIsCapturedBeforeTheChooserAndPagesRenderOnAWorker( )
     {
         using var session = new PreviewSession( );
@@ -45,7 +59,7 @@ public sealed class PdfImportTests
         }
 
         using var directory = new PreviewTemporaryDirectory( );
-        using var session = new PreviewSession( );
+        using var session = new PreviewSession( ) { PdfImporter = new( MacPdfDocument.Open ) };
         var dialogs = new PdfDialogs { Path = PdfImportNativeTests.WritePdf( directory ) };
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
         VectorExportTests.ShowPanel( panel );
@@ -78,7 +92,9 @@ public sealed class PdfImportTests
         File.WriteAllText( path, "broken" );
         using var session = new PreviewSession( );
         session.PdfFileRequested = _ => Task.FromResult( damaged ? path : null );
+        session.PdfImporter = new( OpenDamaged );
         var before = session.Snapshot;
+        var damage = session.Controller.UiText.Workers.Messages[WorkerNoticeId.PdfDamaged];
 
         session.Execute( CommandNames.ImportPdf );
         await session.PdfWork;
@@ -89,7 +105,14 @@ public sealed class PdfImportTests
         Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.PdfImport ) );
         var history = session.Controller.State.Operations.History;
         Assert.Equal( damaged ? ActivityState.Failed : ActivityState.Cancelled, history[0].State );
-        Assert.DoesNotContain( "unavailable", session.Controller.State.Notices.Text, StringComparison.OrdinalIgnoreCase );
+        Assert.Equal( damaged, session.Controller.State.Notices.Text?.Contains( damage, StringComparison.Ordinal ) == true );
+        Assert.DoesNotContain( "available", session.Controller.State.Notices.Text, StringComparison.OrdinalIgnoreCase );
+    }
+
+    /// <summary>An opener that finds no PDF in the file, as the native one does for a damaged file.</summary>
+    private static IPreviewPdfDocument OpenDamaged( string path )
+    {
+        throw new InvalidDataException( $"{path} is not a PDF." );
     }
 
     [AvaloniaTheory]
