@@ -286,6 +286,8 @@ public sealed partial class AboutWindow
         return footer;
     }
 
+    internal Action<Action, TimeSpan> ScheduleCopyFeedback { get; init; } = ( callback, delay ) => DispatcherTimer.RunOnce( callback, delay );
+
     /// <summary>Copies exactly <paramref name="text"/>; success shows a brief confirmation and failure stays visible.</summary>
     internal async Task<bool> CopyAsync( string text, Button? source )
     {
@@ -303,7 +305,8 @@ public sealed partial class AboutWindow
 
         _copied = text;
         ShowCopied( source );
-        DispatcherTimer.RunOnce( ( ) =>
+
+        ScheduleCopyFeedback( ( ) =>
         {
             if ( generation == _feedback )
             {
@@ -352,7 +355,8 @@ public sealed partial class AboutWindow
         RestoreCopyGlyphs( );
         _confirmation.Opacity = 0;
         var generation = _feedback;
-        DispatcherTimer.RunOnce( ( ) =>
+
+        ScheduleCopyFeedback( ( ) =>
         {
             if ( generation == _feedback )
             {
