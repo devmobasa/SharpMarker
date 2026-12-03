@@ -30,5 +30,6 @@ internal sealed class SimplifiedChineseWayscriberText( ) : WayscriberText( new D
     [WayscriberCaption.ShapeCount] = "{0} 个形状",
     [WayscriberCaption.TranslatedColor] = "已读取本地化颜色名称：{0}",
     [WayscriberCaption.FileAccess] = "无法读写此文件或目录。请检查权限和文件类型。",
-    [WayscriberCaption.InvalidData] = "源数据不受支持、格式错误或超出范围。"
+    [WayscriberCaption.InvalidData] = "源数据不受支持、格式错误或超出范围。",
+    [WayscriberCaption.ShutdownUnconfirmed] = "无法确认 Wayscriber 是否已关闭。"
 } );

@@ -51,51 +51,86 @@ public sealed class DaemonInstance : IDisposable
 {
     internal const string LockFileName = "daemon.lock";
 
+    private static readonly TimeSpan ActivationCloseBudget = TimeSpan.FromSeconds( 2 );
+
     private readonly IDisposable _lease;
 
     private ActivationListener? _activation;
 
-    private DaemonInstance( IDisposable lease ) => _lease = lease;
+    private readonly string _stateDirectory;
+
+    private DaemonInstance( string stateDirectory, IDisposable lease )
+    {
+        _stateDirectory = stateDirectory;
+        _lease = lease;
+    }
 
     public static DaemonInstance Acquire( string stateDirectory )
     {
-        FileOperations.Durable.CreatePrivateDirectory( stateDirectory );
-        var lease = NativeFiles.TryLock( Path.Combine( stateDirectory, LockFileName ) );
-        if ( lease is null )
+        var instance = TryAcquireLease( stateDirectory );
+        if ( instance is null )
         {
             throw new InvalidOperationException( "A Wayscriber daemon is already running in this state profile." );
         }
 
-        return new( lease );
+        return instance;
     }
 
-    public static DaemonInstance? TryAcquire( string stateDirectory, bool daemon )
+    public static DaemonInstance? TryAcquireLease( string stateDirectory )
     {
         FileOperations.Durable.CreatePrivateDirectory( stateDirectory );
+
         var lease = NativeFiles.TryLock( Path.Combine( stateDirectory, LockFileName ) );
-        if ( lease is null )
+
+        return lease is null ? null : new( stateDirectory, lease );
+    }
+
+    public static DaemonInstance? TryAcquire( string stateDirectory, bool daemon ) => Publish( TryAcquireLease( stateDirectory ), daemon );
+
+    private static DaemonInstance? Publish( DaemonInstance? instance, bool daemon )
+    {
+        if ( instance is null )
         {
             return null;
         }
 
-        using var guard = new FailureGuard<IDisposable>( lease );
-        var instance = new DaemonInstance( lease ) { _activation = new( stateDirectory, daemon ) };
+        using var guard = new FailureGuard<DaemonInstance>( instance );
+        instance.BindActivation( daemon );
+        instance._activation!.ListenForActiveInstance( );
         guard.Keep( );
 
         return instance;
     }
+
+    /// <summary>Binds the endpoint after startup validation. Requests wait until the owner registers dispatch.</summary>
+    public void BindActivation( bool daemon ) => _activation ??= new( _stateDirectory, daemon );
 
     public void RegisterControls( Action<DaemonControl> control, Action<Exception>? report = null ) =>
         RegisterRequests( request => control( request.Control ), report );
 
     /// <summary>Receives every request with its payload, such as a held-drawing request's client time.</summary>
     public void RegisterRequests( Action<ControlRequest> control, Action<Exception>? report = null, Action<CommandHistoryRequest>? diagnostics = null,
-        Action<ControlRequest>? refused = null ) =>
-        _activation?.Ready( control, report, diagnostics, refused );
-
-    public static DaemonInstance? AcquireOrActivate( string stateDirectory, bool daemon, bool active )
+        Action<ControlRequest>? refused = null ) => _activation?.Ready( ( request, _ ) =>
     {
-        var instance = TryAcquire( stateDirectory, daemon );
+        control( request );
+
+        return Task.FromResult( true );
+    }, report, diagnostics, refused );
+
+    /// <summary>
+    /// Starts serving the owner. Ordinary requests report enqueue immediately, or return false if stopping.
+    /// The callback must observe the deadline until the owner claims Stop. A claimed Stop is acknowledged after the endpoint closes.
+    /// </summary>
+    public void RegisterDispatch( Func<ControlRequest, ControlDispatchDeadline, Task<bool>> control, TimeProvider clock, Action<Exception>? report = null,
+        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null ) =>
+        _activation?.Ready( control, report, diagnostics, refused, clock );
+
+    public static DaemonInstance? AcquireOrActivate( string stateDirectory, bool daemon, bool active ) =>
+        Publish( AcquireLeaseOrActivate( stateDirectory, active ), daemon );
+
+    public static DaemonInstance? AcquireLeaseOrActivate( string stateDirectory, bool active, Action? waiting = null )
+    {
+        var instance = TryAcquireLease( stateDirectory );
         if ( instance is not null )
         {
             return instance;
@@ -105,7 +140,7 @@ public sealed class DaemonInstance : IDisposable
         {
             try
             {
-                if ( RequestShow( stateDirectory ) )
+                if ( RequestControl( stateDirectory, DaemonControl.Show, 0, null, waiting ) )
                 {
                     return null;
                 }
@@ -113,7 +148,7 @@ public sealed class DaemonInstance : IDisposable
             catch ( InvalidOperationException error ) when ( error.InnerException is OperationCanceledException )
             {
                 // The previous holder may have exited before its endpoint could answer. Retry the lock once.
-                instance = TryAcquire( stateDirectory, daemon );
+                instance = TryAcquireLease( stateDirectory );
                 if ( instance is not null )
                 {
                     return instance;
@@ -123,7 +158,7 @@ public sealed class DaemonInstance : IDisposable
             }
 
             // The previous holder released the profile before it could answer. Retry the lock once.
-            instance = TryAcquire( stateDirectory, daemon );
+            instance = TryAcquireLease( stateDirectory );
             if ( instance is not null )
             {
                 return instance;
@@ -139,10 +174,15 @@ public sealed class DaemonInstance : IDisposable
     /// <returns><see langword="false"/> without waiting when no instance holds the profile.</returns>
     /// <exception cref="InvalidOperationException">An active holder refused the request, or the holder did not answer in time.</exception>
     public static bool RequestControl( string stateDirectory, DaemonControl control, long clientTime = 0, string? commandName = null )
-        => RequestControl( stateDirectory, control, clientTime, commandName, null );
+        => RequestControl( stateDirectory, control, clientTime, commandName, waiting: null );
+
+    /// <summary>Sends one request. A supplied Stop reply budget starts once the client connects.</summary>
+    public static bool RequestControl( string stateDirectory, DaemonControl control, long clientTime, string? commandName, TimeSpan? stopReplyBudget )
+        => RequestControl( stateDirectory, control, clientTime, commandName, waiting: null, stopReplyBudget: stopReplyBudget );
 
     /// <summary>Observes a refused startup connection at its retry wait; tests use a nonblocking callback.</summary>
-    internal static bool RequestControl( string stateDirectory, DaemonControl control, long clientTime, string? commandName, Action? waiting )
+    internal static bool RequestControl( string stateDirectory, DaemonControl control, long clientTime, string? commandName, Action? waiting,
+        TimeSpan? stopReplyBudget = null )
     {
         try
         {
@@ -151,7 +191,7 @@ public sealed class DaemonInstance : IDisposable
                 throw new ArgumentOutOfRangeException( nameof( control ) );
             }
 
-            return ActivationListener.Request( stateDirectory, new( control, clientTime, commandName ), waiting );
+            return ActivationListener.Request( stateDirectory, new( control, clientTime, commandName ), waiting, stopReplyBudget );
         }
         catch ( OperationCanceledException error )
         {
@@ -165,11 +205,22 @@ public sealed class DaemonInstance : IDisposable
         }
     }
 
+    /// <summary>Closes the endpoint immediately and returns any listener work still finishing. The profile lease stays held.</summary>
+    public Task? StopActivation( )
+    {
+        var activation = _activation;
+        _activation = null;
+
+        return activation?.Close( );
+    }
+
+    public void CloseActivation( TimeSpan? timeout = null ) => ShutdownWait.For( StopActivation( ), timeout ?? ActivationCloseBudget );
+
     public void Dispose( )
     {
         try
         {
-            _activation?.Dispose( );
+            CloseActivation( );
         }
         finally
         {

@@ -280,7 +280,7 @@ public sealed partial class DaemonControlTests
             Assert.False( _app.Sessions.SaveFailed );
         }
 
-        internal int RunLoop( ) => ( int ) typeof( ActiveApplication ).GetMethod( "RunLoop", Flags )!.Invoke( _app, null )!;
+        internal int RunLoop( ) => _app.RunLoop( );
 
         internal object? Field( string name ) => typeof( ActiveApplication ).GetField( name, Flags )!.GetValue( _app );
 

@@ -173,7 +173,7 @@ public sealed class SessionPathSafetyTests
             Assert.True( controller.State.Config.Session.Save );
             queue.Post( new StopRequested( ) );
 
-            Assert.Equal( 1, ( int ) type.GetMethod( "RunLoop", flags )!.Invoke( app, null )! );
+            Assert.Equal( 1, app.RunLoop( ) );
 
             var recovery = Assert.Single( Directory.GetFiles( paths.StateDirectory, "*.recovery-*.wayscriber" ) );
             AssertDrawing( recovery, image );

@@ -215,7 +215,7 @@ internal sealed partial class ActiveApplication
             // Each wait that times out or fails is logged, as a shutdown step is, so the disposal after it still runs.
             ShutdownStep( ( ) => ShutdownWait.For( Showing?.OutputLookups ?? Task.CompletedTask, OutputLookupShutdownTimeout ) );
 
-            // The onboarding load may still be writing a new profile's state; it finishes before the profile is let go.
+            // The onboarding load may still be writing a new profile's state. Give it a bounded chance to finish.
             ShutdownStep( ( ) => ShutdownWait.For( _onboardingWork, TimeSpan.FromSeconds( 5 ) ) );
             ShutdownStep( ( ) => Desktop?.Stop( ) );
             Showing?.DisposeOverlay( );

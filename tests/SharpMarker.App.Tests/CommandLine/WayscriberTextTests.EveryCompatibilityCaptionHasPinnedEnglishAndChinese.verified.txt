@@ -77,3 +77,6 @@ Cannot access this file or directory. Check permissions and file type.
 InvalidData
 Unsupported, malformed or out-of-range source data.
 源数据不受支持、格式错误或超出范围。
+ShutdownUnconfirmed
+Wayscriber shutdown could not be confirmed.
+无法确认 Wayscriber 是否已关闭。

@@ -133,9 +133,9 @@ public sealed partial class CommandLineTests
     {
         WriteConfig( _paths.Config, """{"schemaVersion":1,"overlay":{"preferredOutput":"TEST"},"session":{"path":15}}""" );
         WriteConfig( _paths.DefaultSession, "preserve the unrelated default root" );
-        var before = Directory
+        var expected = Directory
             .GetFiles( _paths.StateDirectory, "*", SearchOption.AllDirectories )
-            .Order( )
+            .Append( Path.Combine( _paths.StateDirectory, "daemon.lock" ) )
             .ToArray( );
 
         var result = await Run( "--daemon" );
@@ -143,7 +143,7 @@ public sealed partial class CommandLineTests
         Assert.Equal( 1, result.ExitCode );
         Assert.Contains( "refusing to select a fallback session target", result.Error );
         Assert.Equal( "preserve the unrelated default root", File.ReadAllText( _paths.DefaultSession ) );
-        Assert.Equal( before, Directory
+        Assert.Equal( expected.Order( ), Directory
             .GetFiles( _paths.StateDirectory, "*", SearchOption.AllDirectories )
             .Order( ) );
     }

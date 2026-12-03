@@ -1,4 +1,8 @@
 # SHA-256 key<TAB>reason. Keys exclude line numbers; removing or changing a reviewed literal makes this entry stale.
+032772beb1df01e0baae0af9487bb94f7713b37e55a160c0d738cd9af745d6ff	Invariant cleanup operation name used in the startup failure diagnostic.
+4e5c3dfe8581f9c58aac773a40f1d04ef2ecaa77f4de7133b752d896102946cd	Invariant daemon listener diagnostic written directly to stderr.
+c2907c528afcfbd423c426a229c8eeb1341e3e3b1d77d823cebaa6ada39e1be5	Invariant cleanup operation name used in the startup failure diagnostic.
+db782d56c0dd8a0f43b155aa223f1a2416b83c68331aebf54456f857d0dd0ceb	Invariant startup failure diagnostic that includes the cleanup exception.
 0ada43cd514b55359cdffb20caa536cfdf6786b3cb274dc5ea9cf3f2e1b32da7	Stable Highlight toolbar row identity in ToolbarStyles.Spotlight; the text catalogue supplies its caption.
 ea37ceaecc8b6b81a0e3838a2bff3649f579cb50dedac7e416c6144bcb4f8942	Shared property ID for the Highlight ring-size slider and style edits; the text catalogue supplies its caption.
 07892a1e207f1f29d7f54db28918741fd15a9096115d0ff1ec95b63cd93f4f38	Canonical English toggle caption in CommandSpecifications.Toggles; SimplifiedChineseCommandText supplies its localized caption.
@@ -1107,7 +1111,6 @@ fd84eff81cd7271bcf630ec588947699024af97d6603647901825074c5abdedf	Runtime cancell
 67e874a5d50d2cd696b978e35660a604dc6055190f1d0e29f71a7f89738f495b	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Recording/ScreenRecording.cs: "-portal-session-token-filepath"
 67fa3a0e1e0763374eca87303a202f0a354d43b2ea60eca6a628375c7fe771df	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Edit selected text"
 67ff5b55ce5827e118057e5511e5288c1c5df2619ca446a19a2b8d54de226efc	Stored choice value or historical ControlId: the translated caption must not change this identity. Reviewed occurrence in src/SharpMarker.Domain/Shapes/DrawingChoices.cs: "Start"
-68166405d6cf0e00f315f88049dc8b22c25221663dee6db14c3da4cef16a5ced	Invariant startup/command-line diagnostic. Reviewed occurrence in src/SharpMarker.App/Overlay/ActiveApplication.Loop.cs: "Activation request failed; listener retained."
 681cbed73ed05bf439d5fc256dc63f3462e726ecbbf1cf552e1a314429a73bd4	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Recording/ScreenRecording.cs: "error"
 682bf4d7a5a3286456a323616e4d2bb54a9a5304d1944f593bdacfe96661c194	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Capture region as image object"
 6831b5ab2c6f3bcc80e12b09c7b61495c9ee7db041419d671879863388815efd	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "erase brush partial ink pen highlighter strokes eraser mode"
@@ -1785,7 +1788,6 @@ a7a7865aa7b5e9e01c3145f5422e321f14a15a3db67ea2ac4662c7af1ffd2ba5	Canonical comma
 a7ba859e575fcf14ba7e280956d013e39dde46d5386c6519db31895d3145cf01	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Tray/TrayMenuHandler.cs: "GetLayout"
 45d7e490f87fe08a300656b88d65313147cdd307de9cb2a8e4c0a7f33dc225dc	Runtime cancellation/exit diagnostic, history label, persisted default name, unit token or binding separator; not new chrome prose. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Host/SurfaceContexts.OperationContext.cs: "Open folder"
 a7ed8554a15cc1727478f52cfc632c20eb1335b6116ed9f0dfba491b4e9c2f66	Canonical command label/keyword metadata (D1); EnglishCommandText owns English display and SimplifiedChineseCommandText supplies each translated caption.
-a80cd805bb4f8073b2465861c4c94c620667025ce513fe57922e502cd970418f	Invariant activation-client CLI/protocol diagnostic. Reviewed occurrence in src/SharpMarker.Services/ActivationListener.cs: "\"Activation request failed: \" + error"
 a849331e5269caa0b65fa685f45c6b231c1dd6ccaebb7bdc9a721c5c50b3b6ff	Hyprland configuration syntax, physical key name, shell/Lua escaping or preserved print-binds CLI output; byte-pinned by CLI goldens.
 a8615b7b223b39c11f26f6190788601b9be2c4d456a3bd5c1495b01cd9eb83c1	Gesture history/cancellation name, cursor protocol token, node ID, or invariant numeric/symbol readout; not a display caption. Reviewed occurrence in src/SharpMarker.Interaction/Canvas/ImageCropSurface.cs: "n"
 a5d561772fa653399995ec4b38610c5284ddb065666f6fca6365c562e4f74895	Native capture backend/environment identity. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Capture/DesktopCapture.cs: "WAYSCRIBER_CAPTURE"

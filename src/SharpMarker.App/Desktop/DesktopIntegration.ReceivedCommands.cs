@@ -8,6 +8,13 @@ internal sealed partial class DesktopIntegration
 {
     private void HandleActivation( ActivationRequested received )
     {
+        // A queued socket Stop can expire before the owner reaches it. Claim it before changing the showing.
+        var stopped = _host.Stopped;
+        if ( received.DispatchDecision?.TryDecide( !stopped ) == false )
+        {
+            return;
+        }
+
         var request = received.Request;
         _receipts.Receive( ReceivedCommandSource.ActivationSocket, request.CommandName ?? ControlName( request.Control ) );
         try
@@ -19,7 +26,7 @@ internal sealed partial class DesktopIntegration
                 return;
             }
 
-            if ( _host.Stopped )
+            if ( stopped )
             {
                 _receipts.RefuseReceipt( ReceivedCommandRefusal.Stopping );
 
