@@ -6,6 +6,7 @@ using SharpMarker.DesktopPreview;
 
 namespace SharpMarker.WindowsProof.Tests;
 
+[Trait( "Category", "MacKnownFailure" )]
 public sealed class ProofStartupTests
 {
     [AvaloniaTheory]
