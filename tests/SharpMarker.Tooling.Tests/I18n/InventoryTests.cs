@@ -1,3 +1,4 @@
+using SharpMarker.Config.Storage;
 using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
@@ -6,7 +7,7 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class InventoryTests
 {
     [Fact]
-    public async Task DisabledDaemonRefusesBeforeAcquiringItsLock( )
+    public async Task DisabledDaemonRefusesAndReleasesItsProfileLock( )
     {
         using var profile = new Workspace( );
         var config = profile.Write( "settings.json", "{\"schemaVersion\":1,\"daemon\":{\"enabled\":false}}" );
@@ -26,6 +27,9 @@ public sealed class InventoryTests
 
         Assert.Equal( 1, result.ExitCode );
         Assert.Contains( "Daemon mode is disabled in config", result.Output + result.Error );
-        Assert.Empty( Directory.EnumerateFiles( profile.Root, "daemon.lock", SearchOption.AllDirectories ) );
+
+        var lockPath = Assert.Single( Directory.EnumerateFiles( profile.Root, "daemon.lock", SearchOption.AllDirectories ) );
+        Assert.False( NativeFiles.IsLocked( lockPath ) );
+        Assert.Empty( Directory.EnumerateFiles( profile.Root, "activation.sock", SearchOption.AllDirectories ) );
     }
 }
