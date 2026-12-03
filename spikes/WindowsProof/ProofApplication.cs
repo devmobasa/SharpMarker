@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Runtime.Versioning;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
@@ -22,6 +21,8 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
     private IClassicDesktopStyleApplicationLifetime? _desktop;
 
     private bool _approvedShutdown;
+
+    private bool _normalQuitApproved;
 
     private bool _faulted;
 
@@ -119,7 +120,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
 
     private void StartOwner( PreviewPanel panel )
     {
-        var ready = panel.InitializeWindowsOwnerAsync( );
+        var ready = ObserveStartupAsync( panel.InitializeWindowsOwnerAsync( ), panel, Fault );
         if ( instance is not null )
         {
             var activation = instance.StartAccepting( request =>
@@ -127,17 +128,44 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
             Observe( activation, "activation listener" );
         }
 
-        Observe( ready, "profile start" );
+        Observe( ready, StartupFaultSource );
         if ( options.OpenSettings )
         {
             Observe( ActivateAsync( panel, ready, options.Activation ), "activation" );
         }
     }
 
-    private async Task ActivateAsync( PreviewPanel panel, Task ready, PreviewActivation request )
+    internal async Task<bool> ObserveStartupAsync( Task startup, PreviewPanel panel, Action<string, Exception> fault )
     {
-        await ready;
-        if ( _approvedShutdown )
+        try
+        {
+            await startup;
+
+            return true;
+        }
+        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        {
+            IPreviewRecoveryHost host = panel;
+            while ( !_normalQuitApproved && host.QuitPending )
+            {
+                // Both calls run on the owner thread, so RequestQuitAsync joins the pending request.
+                await panel
+                    .RequestQuitAsync( )
+                    .ConfigureAwait( ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing );
+            }
+
+            if ( !_normalQuitApproved )
+            {
+                fault( StartupFaultSource, error );
+            }
+
+            return false;
+        }
+    }
+
+    private async Task ActivateAsync( PreviewPanel panel, Task<bool> ready, PreviewActivation request )
+    {
+        if ( !await ready || _approvedShutdown )
         {
             return;
         }
@@ -182,13 +210,14 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
     /// <summary>Records a failure that nothing awaits as its event and the error's type; the message can name a path, so the log omits it.</summary>
     private void RecordFailure( string name, Exception error ) => log?.Record( LogLevel.Error, name, error.GetType( ).Name );
 
-    private void Quit( )
+    internal void Quit( )
     {
+        _normalQuitApproved = true;
         _approvedShutdown = true;
         _desktop?.Shutdown( );
     }
 
-    private void Fault( string where, Exception error )
+    internal void Fault( string where, Exception error )
     {
         log?.Record( LogLevel.Error, "preview.fault", $"{where}: {error.GetType( ).Name}" );
         if ( _faulted )
@@ -212,4 +241,6 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
     }
 
     private const int FaultExitCode = 1;
+
+    private const string StartupFaultSource = "profile start";
 }
