@@ -104,28 +104,44 @@ public sealed class AboutWindowTests
     }
 
     [AvaloniaFact]
-    public async Task TheCopiedConfirmationRevertsAfterItsDelay( )
+    public void TheCopiedConfirmationRevertsAfterItsDelay( )
     {
-        var window = Open( new AboutWindow( Build, null, TimeSpan.FromMilliseconds( 150 ), text: ConfiguratorText.English ) );
+        var confirmationTime = TimeSpan.FromMilliseconds( 150 );
+        var scheduled = new Queue<(Action Callback, TimeSpan Delay)>( );
+        var window = Open( new AboutWindow( Build, _ => Task.CompletedTask, confirmationTime, text: ConfiguratorText.English )
+        {
+            ScheduleCopyFeedback = ( callback, delay ) => scheduled.Enqueue( (callback, delay) )
+        } );
+
         try
         {
             var copy = Find<Button>( window, AboutNames.CopyVersion );
-            Click( copy );
-            await Settle( );
-            Assert.True( Find<Border>( window, AboutNames.Confirmation )
-                .IsVisible );
+            var confirmation = Find<Border>( window, AboutNames.Confirmation );
 
+            Click( copy );
+
+            Assert.True( confirmation.IsVisible );
             Assert.Same( AboutIcons.CheckGeometry, Assert.IsType<Avalonia.Controls.Shapes.Path>( copy.Content )
                 .Data );
 
-            await Task.Delay( 700, TestContext.Current.CancellationToken );
-            await Settle( );
+            var (startFade, displayDelay) = Assert.Single( scheduled );
+            Assert.Equal( confirmationTime, displayDelay );
+            scheduled.Dequeue( );
 
-            Assert.False( Find<Border>( window, AboutNames.Confirmation )
-                .IsVisible );
+            startFade( );
 
+            Assert.True( confirmation.IsVisible );
             Assert.Same( AboutIcons.CopyGeometry, Assert.IsType<Avalonia.Controls.Shapes.Path>( copy.Content )
                 .Data );
+
+            var (finishFade, fadeDelay) = Assert.Single( scheduled );
+            Assert.Equal( TimeSpan.FromMilliseconds( 180 ), fadeDelay );
+            scheduled.Dequeue( );
+
+            finishFade( );
+
+            Assert.False( confirmation.IsVisible );
+            Assert.Empty( scheduled );
         }
         finally
         {
