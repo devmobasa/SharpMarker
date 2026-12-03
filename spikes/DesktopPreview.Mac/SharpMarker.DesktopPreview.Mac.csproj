@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SharpMarker.DesktopPreview.Mac</AssemblyName>
+    <RootNamespace>SharpMarker.DesktopPreview</RootNamespace>
+    <Version>$(SharpMarkerProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+    <!-- The pinned 12.2.0 bootstrap selects a managed clock through its resolver before native compositor construction. -->
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The Mac preview app: the shared preview composed with ScreenCaptureKit, Apple Vision, AppKit and Carbon adapters. -->
+    <Compile Include="../DesktopPreview/GlobalUsings.cs" Link="GlobalUsings.cs" />
+    <Compile Include="../../tools/SharpMarker.Tooling/MacSmokeProtocol.cs" Link="MacSmokeProtocol.cs" />
+    <Compile Include="../../src/SharpMarker.Configurator/Companion/ManagedRenderServices.cs" Link="ManagedRenderServices.cs" />
+    <InternalsVisibleTo Include="SharpMarker.DesktopPreview.Mac.Tests" />
+    <ProjectReference Include="../DesktopPreview/SharpMarker.DesktopPreview.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Platform.Mac/SharpMarker.Platform.Mac.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+  <!-- SourceLayout is a build-only executable injected by the repository props. Keep its host files out of this app bundle. -->
+  <Target Name="ExcludeBuildToolFromPreviewPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('SharpMarker.SourceLayout'))" />
+    </ItemGroup>
+  </Target>
+</Project>

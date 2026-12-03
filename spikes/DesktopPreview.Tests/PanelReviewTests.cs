@@ -211,9 +211,6 @@ public sealed class PanelReviewTests
     }
 
     [Fact]
-    public void WithoutAQuitAppleEventThereIsNoSystemShutdown( ) => Assert.False( MacWindow.IsSystemShutdown( ) );
-
-    [Fact]
     public async Task FailedWritesDoNotPoisonLaterSettingsSavesOrTheQuitWait( )
     {
         var failures = new List<string>( );

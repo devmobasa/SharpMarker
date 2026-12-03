@@ -17,7 +17,7 @@ public sealed class CaptureDiagnosticsTests
         var capture = new PreviewScreenCapture( new( backend ), new ExportTestClipboard( ) );
 
         // session
-        using var session = new PreviewSession( screenCapture: capture )
+        using var session = new PreviewSession( new ReadinessTestTime( ), screenCapture: capture )
         {
             ScreenRecording = new PreviewScreenRecording( files.File( "takes" ), new RecordingTestBackend( ), files.Root ),
             RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget )

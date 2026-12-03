@@ -1,5 +1,8 @@
 using System.Globalization;
 using System.Text;
+using Avalonia.Headless.XUnit;
+using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SkiaSharp;
 
@@ -7,6 +10,38 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class PdfImportNativeTests
 {
+    [AvaloniaFact]
+    public async Task NativePickerImportsANewBoardAndRetainsItsPixels( )
+    {
+        if ( !OperatingSystem.IsMacOS( ) )
+        {
+            Assert.Skip( "CoreGraphics requires macOS." );
+        }
+
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( new ReadinessTestTime( ) ) { PdfImporter = new( MacPdfDocument.Open ) };
+        var dialogs = new PdfDialogs { Path = WritePdf( directory ) };
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
+        PreviewTestSteps.ShowPanel( panel );
+        session.AddTestScene( );
+        var before = session.Snapshot.Document;
+
+        session.Execute( CommandNames.ImportPdf );
+        await session.PdfWork;
+        EditingTestHost.Pump( );
+
+        Assert.Equal( 1, dialogs.Calls );
+        Assert.Equal( before.Boards.Length + 1, session.Snapshot.Document.Boards.Length );
+        Assert.Equal( "-chosen ü", session.Snapshot.Document.ActiveBoard.Name );
+        Assert.Equal( "Page 1", session.Snapshot.Document.Active.Name );
+        Assert.IsType<ImageBackground>( session.Snapshot.Document.Active.Background );
+        Assert.Single( session.ImageAssets );
+        Assert.True( session.HasChanges );
+        Assert.False( session.Controller.State.Operations.IsBusy( OperationSlot.PdfImport ) );
+        Assert.Equal( 1, PreviewTestSteps.PdfImportActivity( session ).Done );
+        Assert.True( panel.IsDrawing );
+    }
+
     [Theory]
     [InlineData( 1, 1 )]
     [InlineData( 2, 0 )]

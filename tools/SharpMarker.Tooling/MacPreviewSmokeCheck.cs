@@ -74,7 +74,8 @@ public static partial class MacPreviewSmokeCheck
         return start;
     }
 
-    private static ProcessStartInfo IsolatedStart( string executable, string root )
+    /// <summary>A start of the app whose home, temporary and XDG folders are under <paramref name="root"/>, away from the owner's.</summary>
+    internal static ProcessStartInfo IsolatedStart( string executable, string root )
     {
         var home = Path.Combine( root, HomeDirectory );
         var temporary = Path.Combine( root, TemporaryDirectory ) + Path.DirectorySeparatorChar;
@@ -193,7 +194,8 @@ public static partial class MacPreviewSmokeCheck
 
     private const string ArtifactDirectory = MacSmokeProtocol.ArtifactDirectory;
 
-    private const string TemporaryDirectory = "tmp";
+    /// <summary>The temporary folder inside an isolated root, which <see cref="IsolatedStart"/> names as the app's TMPDIR.</summary>
+    internal const string TemporaryDirectory = "tmp";
 
     private const string TemporaryPrefix = "wayscriber-smoke-";
 

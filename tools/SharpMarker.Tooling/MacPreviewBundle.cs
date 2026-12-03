@@ -28,10 +28,10 @@ public static partial class MacPreviewBundle
             throw new ArgumentException( "Choose a new output folder; packaging never overwrites an existing artifact." );
         }
 
-        var project = Path.Combine( root, "spikes", "DesktopPreview", "SharpMarker.DesktopPreview.csproj" );
+        var project = Path.Combine( root, "spikes", "DesktopPreview.Mac", "SharpMarker.DesktopPreview.Mac.csproj" );
         if ( !File.Exists( project ) )
         {
-            throw new ArgumentException( "The root must contain the DesktopPreview project." );
+            throw new ArgumentException( "The root must contain the DesktopPreview.Mac project." );
         }
 
         var version = PackageIdentity.ReleaseVersionOf( root );
@@ -121,7 +121,7 @@ public static partial class MacPreviewBundle
     {
         var destination = Path.Combine( resources, "licenses" );
         Directory.CreateDirectory( destination );
-        CopyPackageLicenses( Path.Combine( root, "spikes", "DesktopPreview", "obj", "project.assets.json" ), destination );
+        CopyPackageLicenses( Path.Combine( root, "spikes", "DesktopPreview.Mac", "obj", "project.assets.json" ), destination );
         foreach ( var file in Directory.EnumerateFiles( Path.Combine( root, LicensesDirectory ) ) )
         {
             File.Copy( file, Path.Combine( destination, Path.GetFileName( file ) ) );

@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SharpMarker.DesktopPreview.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="Fixtures/recording-fragments.mp4" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../DesktopPreview.Mac/SharpMarker.DesktopPreview.Mac.csproj" />
+    <ProjectReference Include="../../tests/SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+  </ItemGroup>
+  <!-- The Mac preview's tests share the portable suite's bootstrap and fixtures, compiled into this assembly. -->
+  <ItemGroup>
+    <Compile Include="../DesktopPreview.Tests/GlobalUsings.cs" Link="Shared/GlobalUsings.cs" />
+    <Compile Include="../DesktopPreview.Tests/TestApplicationBuilder.cs" Link="Shared/TestApplicationBuilder.cs" />
+    <Compile Include="../DesktopPreview.Tests/PreviewTemporaryDirectory.cs" Link="Shared/PreviewTemporaryDirectory.cs" />
+    <Compile Include="../DesktopPreview.Tests/ReadinessTestTime.cs" Link="Shared/ReadinessTestTime.cs" />
+    <Compile Include="../DesktopPreview.Tests/EditingTestHost.cs" Link="Shared/EditingTestHost.cs" />
+    <Compile Include="../DesktopPreview.Tests/PanelTestFactory.cs" Link="Shared/PanelTestFactory.cs" />
+    <Compile Include="../DesktopPreview.Tests/DisplayTestHost.cs" Link="Shared/DisplayTestHost.cs" />
+    <Compile Include="../DesktopPreview.Tests/SavedDrawings.cs" Link="Shared/SavedDrawings.cs" />
+    <Compile Include="../DesktopPreview.Tests/ExportTestClipboard.cs" Link="Shared/ExportTestClipboard.cs" />
+    <Compile Include="../DesktopPreview.Tests/ExportTestDirectory.cs" Link="Shared/ExportTestDirectory.cs" />
+    <Compile Include="../DesktopPreview.Tests/TestImages.cs" Link="Shared/TestImages.cs" />
+    <Compile Include="../DesktopPreview.Tests/PdfDocumentFake.cs" Link="Shared/PdfDocumentFake.cs" />
+    <Compile Include="../DesktopPreview.Tests/PdfDialogs.cs" Link="Shared/PdfDialogs.cs" />
+    <Compile Include="../DesktopPreview.Tests/PreviewTestSteps.cs" Link="Shared/PreviewTestSteps.cs" />
+    <Compile Include="../DesktopPreview.Tests/PreviewRepository.cs" Link="Shared/PreviewRepository.cs" />
+  </ItemGroup>
+</Project>

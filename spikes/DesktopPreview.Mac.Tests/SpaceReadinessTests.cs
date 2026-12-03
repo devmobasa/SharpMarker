@@ -15,7 +15,7 @@ public sealed class SpaceReadinessTests
         var displays = new FakeDisplays( );
         var composition = new DeferredComposition( );
         using var panel = new PreviewPanel( false, ( ) => { }, settingsPath: directory.File( "settings.json" ),
-            lifecycleSource: source, displays: displays, composition: composition );
+            lifecycleSource: source, displays: displays, composition: composition, readinessTime: new ReadinessTestTime( ) );
 
         try
         {
