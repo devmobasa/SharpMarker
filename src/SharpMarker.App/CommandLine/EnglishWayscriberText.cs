@@ -31,5 +31,6 @@ internal sealed class EnglishWayscriberText( ) : WayscriberText( new Dictionary<
     [WayscriberCaption.ShapeCount] = "{0} shapes",
     [WayscriberCaption.TranslatedColor] = "Translated colour name: {0}",
     [WayscriberCaption.FileAccess] = "Cannot access this file or directory. Check permissions and file type.",
-    [WayscriberCaption.InvalidData] = "Unsupported, malformed or out-of-range source data."
+    [WayscriberCaption.InvalidData] = "Unsupported, malformed or out-of-range source data.",
+    [WayscriberCaption.ShutdownUnconfirmed] = "Wayscriber shutdown could not be confirmed."
 } );

@@ -1,34 +1,59 @@
-using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
-using SharpMarker.App.Logging;
 using SharpMarker.Config;
 using SharpMarker.Foundation;
-using SharpMarker.Platform.Wayland;
-using SharpMarker.Rendering;
 using SharpMarker.Services;
-using SharpMarker.Services.Portals;
-using LoggingLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace SharpMarker.App;
 
 internal sealed partial class ActiveApplication
 {
-    internal static int Run( LaunchOptions options )
+    // The OS releases this lease on exit, after any writers that outlasted shutdown have been abandoned.
+    private static DaemonInstance? _processProfile;
+
+    internal static int Run( LaunchOptions options ) => Run( options, new AppPaths( ) );
+
+    internal static int Run( LaunchOptions options, AppPaths paths, Func<ConfigurationStore, ConfigLoadResult, ActiveApplication>? create = null,
+        Action? waiting = null, TimeSpan? stopReplyBudget = null, TextWriter? errors = null )
     {
-        var paths = new AppPaths( );
         if ( options.Control is { } control )
         {
-            if ( DaemonInstance.RequestControl( paths.StateDirectory, control, Program.Started, options.CommandName ) )
+            return SendControl( options, paths, control, stopReplyBudget, errors ?? Console.Error );
+        }
+
+        var instance = AcquireProfile( options, paths.StateDirectory, waiting );
+        if ( instance is null )
+        {
+            return 0;
+        }
+
+        return RunProfile( options, paths, instance, create );
+    }
+
+    private static int SendControl( LaunchOptions options, AppPaths paths, DaemonControl control, TimeSpan? stopReplyBudget, TextWriter errors )
+    {
+        try
+        {
+            if ( DaemonInstance.RequestControl( paths.StateDirectory, control, Program.Started, options.CommandName, stopReplyBudget ) )
             {
                 return 0;
             }
 
-            Console.Error.WriteLine( "Wayscriber is not running." );
-
-            return 1;
+            errors.WriteLine( "Wayscriber is not running." );
+        }
+        catch ( InvalidOperationException error ) when ( control == DaemonControl.Stop && error.InnerException is OperationCanceledException )
+        {
+            errors.WriteLine( WayscriberText.For( options.Language ).Caption( WayscriberCaption.ShutdownUnconfirmed ) );
         }
 
+        return 1;
+    }
+
+    /// <summary>Takes ownership of the acquired profile before reading any settings.</summary>
+    private static int RunProfile( LaunchOptions options, AppPaths paths, DaemonInstance instance,
+        Func<ConfigurationStore, ConfigLoadResult, ActiveApplication>? create )
+    {
+        using var startup = new FailureGuard<DaemonInstance>( instance );
         var configStore = new ConfigurationStore( paths, options.Config );
         var loaded = configStore.Load( );
         SessionConfigPolicy.RefuseInvalidConfiguration( loaded );
@@ -38,7 +63,34 @@ internal sealed partial class ActiveApplication
             throw new ArgumentException( "Daemon mode is disabled in config; enable it in the Configurator first." );
         }
 
-        var allocator = GlibcMallocTuning.FixMmapThreshold( );
+        instance.BindActivation( options.Daemon );
+
+        // Construction can queue profile writes before it finishes. Keep the lease even if that startup fails.
+        _processProfile = instance;
+        startup.Keep( );
+
+        return RunOwned( options, paths, configStore, loaded, _processProfile, create );
+    }
+
+    private static DaemonInstance? AcquireProfile( LaunchOptions options, string stateDirectory, Action? waiting )
+    {
+        if ( !options.HasRuntimeOverrides && options.Language is null )
+        {
+            return DaemonInstance.AcquireLeaseOrActivate( stateDirectory, options.Active, waiting );
+        }
+
+        var instance = DaemonInstance.TryAcquireLease( stateDirectory );
+        if ( instance is null )
+        {
+            throw new DaemonAlreadyRunningException( "Launch overrides cannot change a running instance; stop it before launching with overrides." );
+        }
+
+        return instance;
+    }
+
+    private static int RunOwned( LaunchOptions options, AppPaths paths, ConfigurationStore configStore, ConfigLoadResult loaded,
+        DaemonInstance instance, Func<ConfigurationStore, ConfigLoadResult, ActiveApplication>? create )
+    {
         ActiveApplication? app = null;
         UnhandledExceptionEventHandler unhandled = ( _, args ) =>
         {
@@ -66,33 +118,37 @@ internal sealed partial class ActiveApplication
 
         AppDomain.CurrentDomain.UnhandledException += unhandled;
         TaskScheduler.UnobservedTaskException += unobserved;
+        var failed = false;
         try
         {
-            using var instance = options.HasRuntimeOverrides || options.Language is not null
-                ? DaemonInstance.TryAcquire( paths.StateDirectory, options.Daemon ) ??
-                  throw new DaemonAlreadyRunningException( "Launch overrides cannot change a running instance; stop it before launching with overrides." )
-                : DaemonInstance.AcquireOrActivate( paths.StateDirectory, options.Daemon, options.Active );
-
-            if ( instance is null )
-            {
-                return 0;
-            }
-
-            app = new ActiveApplication( options, paths, configStore, loaded );
-            instance.RegisterRequests( request => app._completions.Post( new ActivationRequested( request ) ),
-                error => app._logger.LogWarning( error, "Activation request failed; listener retained." ),
-                request => app._completions.Post( new CommandHistoryAsked( request ) ),
-                request => app._completions.Post( new ActivationRequested( request, Rejected: true ) ) );
+            var allocator = GlibcMallocTuning.FixMmapThreshold( );
+            app = create is null ? new ActiveApplication( options, paths, configStore, loaded ) : create( configStore, loaded );
 
             app._logger.LogInformation( "Allocator tuning: {Outcome}.", allocator );
 
-            return app.RunLoop( );
+            return app.RunLoop( instance );
+        }
+        catch
+        {
+            failed = true;
+
+            throw;
         }
         finally
         {
             try
             {
-                app?.Dispose( );
+                try
+                {
+                    FinishOwnerCleanup( ( ) => instance.CloseActivation( ), failed, "Closing the activation endpoint" );
+                }
+                finally
+                {
+                    if ( app is not null )
+                    {
+                        FinishOwnerCleanup( app.Dispose, failed, "Disposing the application" );
+                    }
+                }
             }
             finally
             {
@@ -102,7 +158,62 @@ internal sealed partial class ActiveApplication
         }
     }
 
-    private int RunLoop( )
+    private static void FinishOwnerCleanup( Action cleanup, bool preservingFailure, string operation )
+    {
+        try
+        {
+            cleanup( );
+        }
+        catch ( Exception error ) when ( preservingFailure )
+        {
+            try
+            {
+                Console.Error.WriteLine( $"{operation} failed: {error}" );
+            }
+            catch
+            {
+                // A failed error report must also leave the original exception intact.
+            }
+        }
+    }
+
+    internal void RegisterActivation( DaemonInstance instance )
+    {
+        instance.RegisterDispatch( RequestActivation, _time,
+            diagnostics: request => _completions.Post( new CommandHistoryAsked( request ) ),
+            refused: request => _completions.Post( new ActivationRequested( request, Rejected: true ) ) );
+    }
+
+    private Task<bool> RequestActivation( ControlRequest request, ControlDispatchDeadline deadline )
+    {
+        lock ( Showing.StopGate )
+        {
+            var stopped = Showing.Stopped;
+            if ( request.Control == DaemonControl.Stop && !stopped )
+            {
+                return PostStop( request, deadline );
+            }
+
+            var queued = _completions.Post( new ActivationRequested( request ) );
+
+            return Task.FromResult( queued && !stopped );
+        }
+    }
+
+    private async Task<bool> PostStop( ControlRequest request, ControlDispatchDeadline deadline )
+    {
+        var decision = new ActivationDispatch( deadline );
+        using var expiry = deadline.Token.Register( decision.Cancel );
+        if ( !_completions.Post( new ActivationRequested( request, DispatchDecision: decision ) ) )
+        {
+            return false;
+        }
+
+        return await decision.Task
+            .ConfigureAwait( false );
+    }
+
+    internal int RunLoop( DaemonInstance? instance = null )
     {
         _performance.Ready( SharpMarker.Services.Diagnostics.DoctorReadings.ProcessAgeMs( ) );
         StartDiagnostics( );
@@ -160,6 +271,11 @@ internal sealed partial class ActiveApplication
                 _logger.LogWarning( "Configuration issue: {Error} at {Key}.", issue.Error, issue.Key );
             }
 
+            if ( instance is not null && !Showing.Stopped )
+            {
+                RegisterActivation( instance );
+            }
+
             while ( !Showing.Stopped )
             {
                 if ( watchTask.IsFaulted )
@@ -203,6 +319,12 @@ internal sealed partial class ActiveApplication
 
             // A loop that ended with an exception never stopped the showing: results its drains take must not show or open anything.
             ShutdownStep( Showing.Stop );
+            Task? activationClosed = null;
+            if ( instance is not null )
+            {
+                ShutdownStep( ( ) => activationClosed = instance.StopActivation( ) );
+            }
+
             ShutdownStep( Showing.UnmapForShutdown );
             ShutdownStep( Desktop.EndForShutdown );
             ShutdownStep( ( ) => activation?.Dispose( ) );
@@ -255,6 +377,9 @@ internal sealed partial class ActiveApplication
 
                 ShutdownStep( ( ) => ShutdownWait.For( Settings.Work, Remaining( ) ) );
                 ShutdownStep( ( ) => _completions.Drain( Handle ) );
+
+                // A slow reply or error report must leave the final saves their full budget.
+                ShutdownStep( ( ) => ShutdownWait.For( activationClosed, Remaining( ) ) );
             }
             finally
             {

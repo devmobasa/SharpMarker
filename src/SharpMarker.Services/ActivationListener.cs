@@ -1,16 +1,25 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Net.Sockets;
+using System.Text;
 using SharpMarker.Config.Storage;
 using SharpMarker.Foundation;
 
 namespace SharpMarker.Services;
 
 /// <summary>A private socket addresses the lock holder directly, without PID files or toggle signals.</summary>
-internal sealed partial class ActivationListener : IDisposable
+internal sealed partial class ActivationListener
 {
+    private const byte StoppingReply = ( byte ) 'X';
+
+    /// <summary>How long a connected Stop client waits for the daemon to dispatch Stop and close its endpoint.</summary>
+    private static readonly TimeSpan StopReplyBudget = TimeSpan.FromSeconds( 60 );
+
     private readonly Socket _listener = new( AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified );
 
     private readonly CancellationTokenSource _stop = new( );
+
+    private readonly TaskCompletionSource _endpointClosed = new( TaskCreationOptions.RunContinuationsAsynchronously );
 
     /// <summary>How long a client keeps connecting to a holder that is still starting.</summary>
     private static readonly TimeSpan StartupBudget = TimeSpan.FromSeconds( 10 );
@@ -18,13 +27,17 @@ internal sealed partial class ActivationListener : IDisposable
     /// <summary>How long a holder that accepted the connection has to acknowledge the request.</summary>
     private static readonly TimeSpan ReplyBudget = TimeSpan.FromSeconds( 3 );
 
+    private static readonly TimeSpan ClientBudget = TimeSpan.FromSeconds( 2 );
+
     private readonly bool _daemon;
 
-    private Action<ControlRequest>? _control;
+    private Func<ControlRequest, ControlDispatchDeadline, Task<bool>>? _control;
+
+    private TimeProvider? _dispatchClock;
 
     private Action<ControlRequest>? _refused;
 
-    private Task _work = Task.CompletedTask;
+    private Task? _work;
 
     private readonly string _path;
 
@@ -39,6 +52,7 @@ internal sealed partial class ActivationListener : IDisposable
 
         _daemon = daemon;
         _path = Path.Combine( directory, LocalNames.ActivationSock );
+        var bound = false;
         try
         {
             File.Delete( _path ); // Only the current lock holder can retire the previous endpoint.
@@ -46,12 +60,8 @@ internal sealed partial class ActivationListener : IDisposable
 
             // Resolve the same private inode through a short descriptor path, even for long UTF-8 profiles.
             _listener.Bind( Endpoint( _profile ) );
+            bound = true;
             File.SetUnixFileMode( _path, UnixFileMode.UserRead | UnixFileMode.UserWrite );
-            if ( !daemon )
-            {
-                // An active instance only answers that it is running, which needs nothing from its startup.
-                Listen( );
-            }
         }
         catch
         {
@@ -59,33 +69,62 @@ internal sealed partial class ActivationListener : IDisposable
             _profile?.Dispose( );
             _stop.Dispose( );
 
+            if ( bound )
+            {
+                File.Delete( _path );
+            }
+
             throw;
         }
     }
 
     private long _lastFailure;
 
-    private Action<Exception> _report = error => Console.Error.WriteLine( "Activation request failed: " + error );
+    private Action<Exception> _report = ReportFailure;
 
-    internal void Ready( Action<ControlRequest> control, Action<Exception>? report = null, Action<CommandHistoryRequest>? diagnostics = null,
-        Action<ControlRequest>? refused = null )
+    private static void ReportFailure( Exception error )
+    {
+        // A stalled listener must never hold the application's logger or the synchronized Console.Error writer.
+        using var stderr = Console.OpenStandardError( );
+        var message = Encoding.UTF8.GetBytes( $"Activation request failed: {error}{Environment.NewLine}" );
+        stderr.Write( message );
+    }
+
+    internal void Ready( Func<ControlRequest, ControlDispatchDeadline, Task<bool>> control, Action<Exception>? report = null,
+        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null, TimeProvider? dispatchClock = null )
     {
         if ( report is not null )
         {
             _report = report;
         }
 
-        if ( !_daemon || Interlocked.CompareExchange( ref _control, control, null ) is not null )
+        if ( !_daemon )
+        {
+            ListenForActiveInstance( );
+
+            return;
+        }
+
+        if ( Interlocked.CompareExchange( ref _control, control, null ) is not null )
         {
             return;
         }
 
         _diagnostics = diagnostics;
         _refused = refused;
+        _dispatchClock = dispatchClock;
 
         // A daemon listens only once it can act. Until then its bound endpoint refuses connections and clients retry within their startup
         // budget, so a request sent while the daemon starts is delivered when it is ready instead of being accepted and then dropped.
         Listen( );
+    }
+
+    internal void ListenForActiveInstance( )
+    {
+        if ( !_daemon && _work is null )
+        {
+            Listen( );
+        }
     }
 
     private void Listen( )
@@ -118,8 +157,8 @@ internal sealed partial class ActivationListener : IDisposable
             }
             catch ( Exception error ) when ( !IsOutOfMemory( error ) )
             {
-                var now = System.Diagnostics.Stopwatch.GetTimestamp( );
-                if ( _lastFailure == 0 || System.Diagnostics.Stopwatch.GetElapsedTime( _lastFailure, now ) >= TimeSpan.FromSeconds( 5 ) )
+                var now = Stopwatch.GetTimestamp( );
+                if ( _lastFailure == 0 || Stopwatch.GetElapsedTime( _lastFailure, now ) >= TimeSpan.FromSeconds( 5 ) )
                 {
                     _lastFailure = now;
                     _report( error );
@@ -146,29 +185,37 @@ internal sealed partial class ActivationListener : IDisposable
             return;
         }
 
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource( _stop.Token );
-        deadline.CancelAfter( TimeSpan.FromSeconds( 2 ) );
+        var clock = _dispatchClock;
+        var started = clock?.GetTimestamp( ) ?? 0;
+        using var deadline = clock is null ? new CancellationTokenSource( ClientBudget ) : new CancellationTokenSource( ClientBudget, clock );
+        using var reading = CancellationTokenSource.CreateLinkedTokenSource( deadline.Token, _stop.Token );
+
         // The whole frame arrives under the deadline before anything is posted: a truncated one changes nothing.
         var first = new byte[1];
-        if ( !await ReceiveAll( client, first, deadline.Token ).ConfigureAwait( false ) )
+        if ( !await ReceiveAll( client, first, reading.Token )
+                .ConfigureAwait( false ) )
         {
             return;
         }
 
         if ( first[0] == CommandHistoryProtocol.Request )
         {
-            await ServeDiagnostics( client, daemon, deadline.Token ).ConfigureAwait( false );
+            await ServeDiagnostics( client, daemon, reading.Token, deadline.Token )
+                .ConfigureAwait( false );
 
             return;
         }
 
-        var request = await ReadFrame( client, first[0], deadline.Token )
+        var request = await ReadFrame( client, first[0], reading.Token )
             .ConfigureAwait( false );
 
         if ( request is not { } complete )
         {
             return;
         }
+
+        _stop.Token.ThrowIfCancellationRequested( );
+        reading.Token.ThrowIfCancellationRequested( );
 
         if ( daemon && complete.Control == DaemonControl.ExecuteCommand && !DaemonCommands.IsCommand( complete.CommandName ) )
         {
@@ -180,14 +227,41 @@ internal sealed partial class ActivationListener : IDisposable
             return;
         }
 
-        if ( daemon )
+        var waitForClose = clock is not null && complete.Control == DaemonControl.Stop;
+        var dispatchDeadline = new ControlDispatchDeadline( deadline.Token, clock, started, ClientBudget );
+
+        var reply = await ReplyFor( complete, daemon, dispatchDeadline, waitForClose )
+            .ConfigureAwait( false );
+
+        // A claimed Stop must be acknowledged even if closing the endpoint outlasts the dispatch deadline.
+        await client
+            .SendAsync( new byte[] { reply }, SocketFlags.None, waitForClose ? CancellationToken.None : deadline.Token )
+            .ConfigureAwait( false );
+    }
+
+    private async Task<byte> ReplyFor( ControlRequest request, bool daemon, ControlDispatchDeadline deadline, bool waitForClose )
+    {
+        if ( !daemon )
         {
-            _control!( complete );
+            return ( byte ) 'A';
         }
 
-        await client
-            .SendAsync( new byte[] { daemon ? ( byte ) complete.Control : ( byte ) 'A' }, SocketFlags.None, deadline.Token )
+        var dispatched = await _control!( request, deadline )
+            .WaitAsync( waitForClose ? CancellationToken.None : deadline.Token )
             .ConfigureAwait( false );
+
+        if ( !dispatched )
+        {
+            return StoppingReply;
+        }
+
+        if ( waitForClose )
+        {
+            await _endpointClosed.Task
+                .ConfigureAwait( false );
+        }
+
+        return ( byte ) request.Control;
     }
 
     private static bool IsOutOfMemory( Exception error ) => error is OutOfMemoryException ||
@@ -249,11 +323,11 @@ internal sealed partial class ActivationListener : IDisposable
         return true;
     }
 
-    internal static bool Request( string directory, ControlRequest request, Action? waiting = null )
+    internal static bool Request( string directory, ControlRequest request, Action? waiting, TimeSpan? stopReplyBudget )
     {
         using var budget = new CancellationTokenSource( StartupBudget );
 
-        return RequestAsync( directory, request, budget, waiting )
+        return RequestAsync( directory, request, budget, waiting, stopReplyBudget ?? StopReplyBudget )
             .GetAwaiter( )
             .GetResult( );
     }
@@ -263,7 +337,8 @@ internal sealed partial class ActivationListener : IDisposable
     /// Connecting is retried while the holder may still be starting, but never once a byte is written: a resent request could act twice.
     /// Partial writes are finished instead.
     /// </remarks>
-    private static async Task<bool> RequestAsync( string directory, ControlRequest request, CancellationTokenSource budget, Action? waiting )
+    private static async Task<bool> RequestAsync( string directory, ControlRequest request, CancellationTokenSource budget, Action? waiting,
+        TimeSpan stopReplyBudget )
     {
         var lockPath = Path.Combine( directory, DaemonInstance.LockFileName );
         while ( true )
@@ -288,11 +363,15 @@ internal sealed partial class ActivationListener : IDisposable
 
             using ( client )
             {
-                // A holder accepts connections once it can act, so the rest of the request has its own short reply budget.
-                budget.CancelAfter( ReplyBudget );
+                using var stopReply = request.Control == DaemonControl.Stop ? new CancellationTokenSource( stopReplyBudget ) : null;
+                if ( stopReply is null )
+                {
+                    budget.CancelAfter( ReplyBudget );
+                }
+
                 try
                 {
-                    return await Exchange( client, request, budget.Token )
+                    return await Exchange( client, request, stopReply?.Token ?? budget.Token )
                         .ConfigureAwait( false );
                 }
                 catch ( SocketException error )
@@ -354,6 +433,11 @@ internal sealed partial class ActivationListener : IDisposable
             return true;
         }
 
+        if ( received == 1 && reply[0] == StoppingReply )
+        {
+            throw new InvalidOperationException( "The running Wayscriber instance is closing. Try again after it exits." );
+        }
+
         throw new InvalidOperationException( received == 1 && reply[0] == ( byte ) 'A'
             ? "A Wayscriber active instance is already running in this state profile."
             : RequestFailure( request, "The running Wayscriber instance did not acknowledge its request." ) );
@@ -362,22 +446,28 @@ internal sealed partial class ActivationListener : IDisposable
     private static UnixDomainSocketEndPoint Endpoint( Microsoft.Win32.SafeHandles.SafeFileHandle profile ) =>
         new( LocalNames.ProcSelfFd + profile.DangerousGetHandle( ) + LocalNames.PathNamesActivationSock );
 
-    public void Dispose( )
+    internal Task Close( )
     {
-        _stop.Cancel( );
-        _listener.Dispose( );
+        var finished = Task.WhenAll( _stop.CancelAsync( ), _work ?? Task.CompletedTask );
+        _ = finished.ContinueWith( task =>
+        {
+            _ = task.Exception;
+            _stop.Dispose( );
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default );
+
         try
         {
-            _work
-                .GetAwaiter( )
-                .GetResult( );
+            _listener.Dispose( );
+            File.Delete( _path );
+            _endpointClosed.TrySetResult( );
         }
         finally
         {
-            File.Delete( _path );
+            _endpointClosed.TrySetCanceled( );
             _profile?.Dispose( );
-            _stop.Dispose( );
         }
+
+        return finished;
     }
 }
 

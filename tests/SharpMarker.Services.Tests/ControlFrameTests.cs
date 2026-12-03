@@ -109,6 +109,89 @@ public sealed partial class ControlFrameTests : IDisposable
         Assert.False( await sent.WaitAsync( TimeSpan.FromSeconds( 2 ), TestContext.Current.CancellationToken ) );
     }
 
+    [Fact]
+    public async Task ADispatchedStopIsAcknowledgedAfterTheEndpointCloses( )
+    {
+        using var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
+        Assert.NotNull( holder );
+        var entered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var dispatched = new TaskCompletionSource<bool>( TaskCreationOptions.RunContinuationsAsynchronously );
+        holder.RegisterDispatch( ( _, _ ) =>
+        {
+            entered.SetResult( );
+
+            return dispatched.Task;
+        }, TimeProvider.System );
+
+        var cancel = TestContext.Current.CancellationToken;
+        var timeout = TimeSpan.FromSeconds( 5 );
+        var replyProbe = TimeSpan.FromSeconds( 4 );
+        var sent = Task.Run( ( ) => DaemonInstance.RequestControl( _root.FullName, DaemonControl.Stop ), cancel );
+        await entered.Task.WaitAsync( timeout, cancel );
+        dispatched.SetResult( true );
+
+        await Assert.ThrowsAsync<TimeoutException>( ( ) => sent.WaitAsync( replyProbe, cancel ) );
+
+        holder.CloseActivation( );
+        var acknowledged = await sent.WaitAsync( timeout, cancel );
+
+        Assert.False( File.Exists( Path.Combine( _root.FullName, "activation.sock" ) ) );
+        Assert.True( acknowledged );
+    }
+
+    [Fact]
+    public void AForwardedLaunchReportsAnExplicitStoppingRefusalWithoutResending( )
+    {
+        using var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
+        Assert.NotNull( holder );
+        var requests = new ConcurrentQueue<ControlRequest>( );
+        holder.RegisterDispatch( ( request, _ ) =>
+        {
+            requests.Enqueue( request );
+            holder.StopActivation( );
+
+            return Task.FromResult( false );
+        }, TimeProvider.System );
+
+        var error = Record.Exception( ( ) => DaemonInstance.AcquireLeaseOrActivate( _root.FullName, active: true ) );
+
+        Assert.Contains( "instance is closing", Assert.IsType<InvalidOperationException>( error ).Message );
+        Assert.Equal( DaemonControl.Show, Assert.Single( requests ).Control );
+    }
+
+    [Fact]
+    public async Task ClosingTheEndpointDoesNotWaitPastTheBudgetForAStalledErrorReporter( )
+    {
+        using var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
+        Assert.NotNull( holder );
+        var reporting = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var release = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        holder.RegisterControls( _ => throw new IOException( "Injected activation failure." ), _ =>
+        {
+            reporting.SetResult( );
+            release.Task.GetAwaiter( ).GetResult( );
+        } );
+
+        using var client = Connect( );
+        var cancel = TestContext.Current.CancellationToken;
+        var timeout = TimeSpan.FromSeconds( 5 );
+        try
+        {
+            client.Send( new byte[] { ( byte ) DaemonControl.Show } );
+            await reporting.Task.WaitAsync( timeout, cancel );
+            var close = Task.Run( ( ) => Record.Exception( ( ) => holder.CloseActivation( TimeSpan.Zero ) ), cancel );
+            var error = await close.WaitAsync( timeout, cancel );
+
+            Assert.IsType<TimeoutException>( error );
+            Assert.False( File.Exists( Path.Combine( _root.FullName, "activation.sock" ) ) );
+            Assert.IsType<InvalidOperationException>( Record.Exception( ( ) => DaemonInstance.Acquire( _root.FullName ).Dispose( ) ) );
+        }
+        finally
+        {
+            release.TrySetResult( );
+        }
+    }
+
     public void Dispose( ) => _root.Delete( true );
 
     private Socket Connect( )

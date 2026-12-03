@@ -87,8 +87,17 @@ internal sealed partial class ShowingLifecycle(
 
     private readonly Func<int, bool> _containsGlyph = setup.ContainsGlyph;
 
-    /// <summary>Where the showing stands; <see cref="Transition"/> is its one writer.</summary>
-    internal ShowingState State { get; private set; } = new ShowingState.Hidden( );
+    // The activation listener holds this across its stopping check and enqueue. The owner holds it when it enters Stopped.
+    internal object StopGate { get; } = new( );
+
+    // Only Transition writes this state. The activation listener reads it to refuse requests during shutdown.
+    private volatile ShowingState _state = new ShowingState.Hidden( );
+
+    internal ShowingState State
+    {
+        get => _state;
+        private set => _state = value;
+    }
 
     /// <summary>The overlay shown now; null while hidden.</summary>
     internal WaylandOverlayRuntime? Overlay => State.Overlay;
@@ -239,7 +248,18 @@ internal sealed partial class ShowingLifecycle(
     private void Transition( ShowingEvent change )
     {
         var before = Current;
-        State = State.After( change );
+        if ( change is ShowingEvent.StopAsked )
+        {
+            lock ( StopGate )
+            {
+                State = State.After( change );
+            }
+        }
+        else
+        {
+            State = State.After( change );
+        }
+
         if ( before is ShowingState.FindingOutput finding && !ReferenceEquals( Current, finding ) )
         {
             finding.Stop.Cancel( );

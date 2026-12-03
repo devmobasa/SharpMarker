@@ -7,7 +7,7 @@ internal enum WayscriberCaption
 {
     Help, InvalidLanguage, Capabilities, ImportOptions, DryRunOnly, Summary, Preview, Failure,
     Mapped, Skipped, Unknown, Invalid, Existing, Details, ControlOverrides, SessionFile,
-    Missing, MissingSummary, Settings, Keybindings, Sessions, ShapeCount, TranslatedColor, FileAccess, InvalidData
+    Missing, MissingSummary, Settings, Keybindings, Sessions, ShapeCount, TranslatedColor, FileAccess, InvalidData, ShutdownUnconfirmed
 }
 
 internal abstract class WayscriberText( IReadOnlyDictionary<WayscriberCaption, string> captions )

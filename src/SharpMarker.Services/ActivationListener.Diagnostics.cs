@@ -9,13 +9,17 @@ internal sealed partial class ActivationListener
 {
     private Action<CommandHistoryRequest>? _diagnostics;
 
-    private async Task ServeDiagnostics( Socket client, bool daemon, CancellationToken stop )
+    private async Task ServeDiagnostics( Socket client, bool daemon, CancellationToken reading, CancellationToken stop )
     {
         var header = new byte[CommandHistoryProtocol.HeaderBytes];
-        if ( !await ReceiveAll( client, header, stop ).ConfigureAwait( false ) )
+        if ( !await ReceiveAll( client, header, reading )
+                 .ConfigureAwait( false ) )
         {
             return;
         }
+
+        _stop.Token.ThrowIfCancellationRequested( );
+        reading.ThrowIfCancellationRequested( );
 
         var response = new ReceivedCommandsReport( daemon ? ReceivedCommandsState.Unsupported : ReceivedCommandsState.DaemonNotRunning, [] );
         if ( daemon && header[0] == CommandHistoryProtocol.Version && header[1] <= CommandHistoryProtocol.Shortcut && _diagnostics is { } ask )
