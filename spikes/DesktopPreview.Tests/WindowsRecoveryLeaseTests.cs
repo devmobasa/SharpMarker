@@ -1,4 +1,3 @@
-using System.Reflection;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using SharpMarker.Config;
@@ -78,9 +77,14 @@ public sealed class WindowsRecoveryLeaseTests
         using var panel = Panel( directory, session, dialogs, retries );
         await panel.InitializeRecoveryAsync( );
         Assert.Equal( 1, retries.ActiveTimers );
-        var recovery = RecoveryOf( panel );
+        var recovery = PanelTestFactory.RecoveryOf( panel );
         var opens = 0;
-        recovery.OpeningStore = ( ) => opens++;
+        recovery.OpeningStore = ( ) =>
+        {
+            opens++;
+
+            return Task.CompletedTask;
+        };
 
         // The positive control: while the panel is live, a retry tick tries to open the store, which the held lease refuses.
         retries.Advance( FirstRetryMilliseconds );
@@ -118,23 +122,11 @@ public sealed class WindowsRecoveryLeaseTests
         Assert.NotNull( released );
     }
 
-    /// <summary>The panel's recovery, which the panel keeps private; its open attempts and lease retries are what these tests observe.</summary>
-    private static PreviewRecovery RecoveryOf( PreviewPanel panel )
-    {
-        var field = typeof( PreviewPanel ).GetField( RecoveryField, BindingFlags.Instance | BindingFlags.NonPublic );
-        Assert.NotNull( field );
-
-        return Assert.IsType<PreviewRecovery>( field.GetValue( panel ) );
-    }
-
-    private const string RecoveryField = "_recovery";
-
     /// <summary>The first lease retry waits one second.</summary>
     private const int FirstRetryMilliseconds = 1000;
 
     [AvaloniaFact]
     [Trait( "Category", "Windows" )]
-    [Trait( "Category", "WindowsKnownFailure" )]
     public async Task DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave( )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test exercises Windows behaviour." );

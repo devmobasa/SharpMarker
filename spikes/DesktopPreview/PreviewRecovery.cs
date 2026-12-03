@@ -34,6 +34,8 @@ internal sealed partial class PreviewRecovery : IDisposable
 
     private Task<bool>? _recoveryWrite;
 
+    private Task? _closing;
+
     private long _recoveryRevision;
 
     private RecoveryStart _recoveryStart;
@@ -73,7 +75,7 @@ internal sealed partial class PreviewRecovery : IDisposable
     internal RecoveryStart Start => _recoveryStart;
 
     /// <summary>Waits for a busy action, then reopens the last recovery copy and toolbar position. Only unsaved ink shows, in Pass through.</summary>
-    internal Task InitializeAsync( ) => _host.RunWhenIdleAsync( RestoreRecoveryAsync );
+    internal Task InitializeAsync( ) => _host.RunWhenIdleAsync( StartRecoveryAsync );
 
     internal async Task<bool> FlushAsync( bool discardPrevious = false, bool discardCurrentDrawing = false )
     {
@@ -108,7 +110,7 @@ internal sealed partial class PreviewRecovery : IDisposable
     internal void Schedule( )
     {
         _host.ScheduleSessionAutosave( );
-        if ( _store is null || _host.Busy || _host.Quitting || !_session.Controller.State.Config.Session.Save ||
+        if ( _recoveryClosed || _store is null || _host.Busy || _host.Quitting || !_session.Controller.State.Config.Session.Save ||
              !CanCheckpointRecovery || OperatingSystem.IsWindows( ) && !ChangedSinceStartup )
         {
             return;
@@ -147,34 +149,50 @@ internal sealed partial class PreviewRecovery : IDisposable
         }
     }
 
-    internal async Task CloseAsync( )
+    internal Task CloseAsync( bool forQuit = false )
+    {
+        var closing = _closing ??= DrainAndCloseAsync( );
+
+        return forQuit ? WaitForQuitDrainAsync( closing ) : closing;
+    }
+
+    private async Task WaitForQuitDrainAsync( Task closing )
+    {
+        try
+        {
+            await closing.WaitAsync( TimeSpan.FromSeconds( RecoveryShutdownTiming.DrainSeconds ), _time );
+        }
+        catch ( TimeoutException )
+        {
+            // Quit can proceed while an in-flight recovery read finishes and releases its lease.
+        }
+    }
+
+    private async Task DrainAndCloseAsync( )
     {
         StopRecoveryLeaseRetry( );
         StopRecoveryTimer( );
         _pendingRecovery = null;
+
+        // A worker can hold the lease before its store reaches the UI thread. The attempt tasks still carry their own outcomes.
+        await Task
+            .WhenAll( _startup, LeaseRetry )
+            .ConfigureAwait( ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing );
+
         if ( _store is { } recovery )
         {
-            await recovery.DisposeAsync( );
             _store = null;
+            await CloseWithDiagnosticsAsync( recovery, _diagnosticLog );
         }
     }
 
-    public void Dispose( )
-    {
-        StopRecoveryLeaseRetry( );
-        StopRecoveryTimer( );
-        if ( _store is { } recovery )
-        {
-            _ = CloseUnawaitedAsync( recovery, _diagnosticLog );
-        }
-    }
+    public void Dispose( ) => _ = CloseAsync( );
 
     /// <summary>
-    /// Closes a store that nothing waits for, as disposal and a failed start do. The close starts at once, as an unawaited one does. A
-    /// failure goes to the host's diagnostic log, since an installed Windows launch has no console, or else to <paramref name="console"/>
-    /// or standard error, instead of being lost in an unobserved task.
+    /// Closes a store during shutdown or after a failed open. A failure goes to the host's diagnostic log, since an installed Windows
+    /// launch has no console, or else to <paramref name="console"/> or standard error.
     /// </summary>
-    internal static async Task CloseUnawaitedAsync( IAsyncDisposable store, PreviewDiagnosticLog? log, TextWriter? console = null )
+    internal static async Task CloseWithDiagnosticsAsync( IAsyncDisposable store, PreviewDiagnosticLog? log, TextWriter? console = null )
     {
         try
         {
@@ -193,9 +211,10 @@ internal sealed partial class PreviewRecovery : IDisposable
         }
     }
 
-    /// <summary>Checkpoints the drawing and closes the store without awaiting, for a logout or restart that cannot wait for Quit.</summary>
+    /// <summary>Checkpoints and closes the adopted store synchronously before logout or restart.</summary>
     internal void CloseForSystemShutdown( )
     {
+        // The dispatcher is inside the native shutdown callback. Pending attempts need it to finish and cannot be drained here.
         StopRecoveryLeaseRetry( );
         StopRecoveryTimer( );
         _pendingRecovery = null;
@@ -425,12 +444,17 @@ internal sealed partial class PreviewRecovery : IDisposable
     internal static bool IsSameDrawing( Session? left, Session right ) =>
         left is not null && ReferenceEquals( left.Document, right.Document ) && ReferenceEquals( left.Histories, right.Histories );
 
-    /// <summary>The diagnostic log's event for a recovery store close that failed while nothing awaited it.</summary>
+    /// <summary>The diagnostic event for a store close that failed during shutdown or cleanup after a failed open.</summary>
     internal const string CloseFailureEvent = "preview.recovery-close";
 
     private const int RecoveryDelaySeconds = 1;
 
     private const string BusySaveRefusal = "Could not save the session: finish the open file action or dialog first, then try again.";
+}
+
+internal static class RecoveryShutdownTiming
+{
+    internal const int DrainSeconds = 2;
 }
 
 /// <summary>Startup holds the panel while restoring and can wait for a temporarily unreadable profile before trying again.</summary>

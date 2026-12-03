@@ -5,13 +5,25 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewRecovery
 {
-    private async Task RestoreRecoveryAsync( )
+    private Task _startup = Task.CompletedTask;
+
+    private Task StartRecoveryAsync( )
     {
-        if ( _recoveryClosed || _recoveryStart is not (RecoveryStart.NotStarted or RecoveryStart.AwaitingProfile) || _host.Quitting )
+        if ( !CanStartRecovery )
         {
-            return;
+            return Task.CompletedTask;
         }
 
+        _startup = RestoreRecoveryAsync( );
+
+        return _startup;
+    }
+
+    private bool CanStartRecovery =>
+        !_recoveryClosed && !_host.Quitting && _recoveryStart is RecoveryStart.NotStarted or RecoveryStart.AwaitingProfile;
+
+    private async Task RestoreRecoveryAsync( )
+    {
         if ( !_profileAvailable )
         {
             _recoveryStart = RecoveryStart.Finished;
@@ -37,6 +49,7 @@ internal sealed partial class PreviewRecovery
         var revealEpoch = _lifecycle.Epoch;
         Status = "Restoring last drawing…";
         var showInk = false;
+
         try
         {
             await _host.LoadProfileAsync( );
@@ -48,7 +61,7 @@ internal sealed partial class PreviewRecovery
             }
 
             await _session.OfferRecordingRecoveryAsync( );
-            if ( _host.Quitting )
+            if ( _host.Quitting || _recoveryClosed )
             {
                 return;
             }
@@ -56,8 +69,7 @@ internal sealed partial class PreviewRecovery
             var ready = await ReadStartupRecoveryAsync( );
             if ( _host.Quitting || _recoveryClosed )
             {
-                await ready.Store.DisposeAsync( );
-                ready.DefaultOwnership?.Dispose( );
+                await ReleaseUnadoptedRecoveryAsync( ready );
 
                 return;
             }
@@ -119,18 +131,28 @@ internal sealed partial class PreviewRecovery
         }
     }
 
-    /// <summary>Runs on the UI thread as each attempt to open the recovery store starts; a test counts the attempts with it.</summary>
-    internal Action? OpeningStore { get; set; }
+    /// <summary>Runs on the UI thread before each attempt to open the recovery store, so tests can observe or hold an attempt.</summary>
+    internal Func<Task>? OpeningStore { get; set; }
 
-    private Task<StartupRecovery> ReadStartupRecoveryAsync( )
+    /// <summary>Runs on the worker with the recovery lease held, before the worker opens the default session or reads recovery.</summary>
+    internal Func<Task>? StoreOpened { get; set; }
+
+    private async Task<StartupRecovery> ReadStartupRecoveryAsync( )
     {
-        OpeningStore?.Invoke( );
+        if ( OpeningStore is { } opening )
+        {
+            await opening( );
+        }
+
         var root = _host.StateDirectory;
         var policy = RecoveryHistoryPolicy;
         var defaultPath = OperatingSystem.IsWindows( ) ? _host.SessionFiles.DefaultPath : null;
         var log = _diagnosticLog;
+        var storeOpened = StoreOpened;
 
-        return Task.Run( ( ) => OpenRecovery( root, policy, defaultPath, log ) );
+        return await Task
+            .Run( ( ) => OpenRecoveryAsync( root, policy, defaultPath, log, storeOpened ) )
+            .ConfigureAwait( false );
     }
 
     private async Task<bool> AdoptRecoveryAsync( StartupRecovery ready, bool keepCurrentDrawing )
@@ -321,12 +343,20 @@ internal sealed partial class PreviewRecovery
         }
     }
 
-    private static StartupRecovery OpenRecovery( string root, SessionStorePolicy? historyPolicy, string? defaultPath, PreviewDiagnosticLog? log )
+    private static async Task<StartupRecovery> OpenRecoveryAsync( string root, SessionStorePolicy? historyPolicy, string? defaultPath,
+        PreviewDiagnosticLog? log, Func<Task>? storeOpened )
     {
         var store = PreviewRecoveryStore.Open( root );
         IDisposable? defaultOwnership = null;
+
         try
         {
+            if ( storeOpened is not null )
+            {
+                await storeOpened( )
+                    .ConfigureAwait( false );
+            }
+
             if ( defaultPath is not null )
             {
                 defaultOwnership = AcquireDefaultOwnership( defaultPath );
@@ -337,8 +367,22 @@ internal sealed partial class PreviewRecovery
         catch
         {
             defaultOwnership?.Dispose( );
-            _ = CloseUnawaitedAsync( store, log );
+            await CloseWithDiagnosticsAsync( store, log )
+                .ConfigureAwait( false );
+
             throw;
+        }
+    }
+
+    private async Task ReleaseUnadoptedRecoveryAsync( StartupRecovery ready )
+    {
+        try
+        {
+            await CloseWithDiagnosticsAsync( ready.Store, _diagnosticLog );
+        }
+        finally
+        {
+            ready.DefaultOwnership?.Dispose( );
         }
     }
 

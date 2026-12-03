@@ -8,6 +8,49 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class RecoveryPanelTests
 {
     [AvaloniaFact]
+    public async Task ClosingRecoveryWaitsForAnOpeningStoreToReleaseItsLease( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ) );
+
+        var opening = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var resume = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        PanelTestFactory.RecoveryOf( panel ).OpeningStore = ( ) =>
+        {
+            opening.SetResult( );
+
+            return resume.Task;
+        };
+
+        var startup = panel.InitializeRecoveryAsync( );
+
+        try
+        {
+            var first = await Task
+                .WhenAny( opening.Task, startup )
+                .WaitAsync( TestContext.Current.CancellationToken );
+
+            Assert.Same( opening.Task, first );
+
+            var closing = panel.CloseRecoveryAsync( );
+
+            Assert.False( closing.IsCompleted );
+
+            resume.SetResult( );
+            await closing;
+
+            await using var reopened = PreviewRecoveryStore.Open( directory.Root );
+        }
+        finally
+        {
+            resume.TrySetResult( );
+            await startup;
+            await panel.CloseRecoveryAsync( );
+        }
+    }
+
+    [AvaloniaFact]
     public async Task RecoveryReopensUnsavedDrawingAndHistoryWithoutClaimingTheNamedFileWasSaved( )
     {
         using var directory = new PreviewTemporaryDirectory( );

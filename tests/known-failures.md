@@ -96,7 +96,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Project | Class | Test | Failure |
 | --- | --- | --- | --- |
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read was not reported (Assert.True() Failure) |
-| DesktopPreview | WindowsRecoveryLeaseTests | DefaultOwnershipWaitRejectsItsCaseAliasButAllowsADistinctNamedSave | Deleting recovery.lock failed in the full run: the fixture's recovery retry runs on the system clock and can race cleanup |
 | Config | WriterRegressionTests | ConcurrentAuthoredSavesQueueUntilEarlierPublicationFinishes | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02 (System.TimeoutException once, Assert.True() Failure once) |
 | Config | ConfigurationWatcherSubscriptionsTests | WatcherResubscribesAfterDirectoryRecreation | Intermittent: failed in 1 of the 14 Windows lane runs on 2026-12-02 (System.IO.IOException: the recreated config folder was in use) |
 | WindowsProof | CaptureFrameWakeTests | StoppingTheCaptureEndsAWait | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02, one of them on main (Assert.True() Failure) |
