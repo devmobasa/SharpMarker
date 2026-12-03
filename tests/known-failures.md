@@ -83,6 +83,7 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | WayscriberImportTests | InvalidConfigDoesNotReplaceDestinationAndSourceSymlinksAreRefused | System.ArgumentException : destination |
 | Services | WayscriberImportTests | LinkedSourceDirectoriesAreReportedBeforeEnumeration | System.ArgumentException : destination |
 | Services | WayscriberImportTests | MalformedTuplesAreInvalidAndALaterValidFileStillImports | System.ArgumentException : destination |
+| WindowsProof | ProofStartupTests | (whole class) | [Test Case Cleanup Failure] System.TypeInitializationException : The type initializer for 'SkiaSharp.SkiaApi' threw an exception (libSkiaSharp is not loaded for the Windows target on macOS) |
 | WindowsProof | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
 | WindowsProof | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |
 | WindowsProof | WindowsShapeClipboardTests | SeparateClipboardWorkersRoundTripEditableGeometryStyleAndImageBytes | System.TypeInitializationException : The type initializer for 'SkiaSharp.SKImageInfo' threw an exception. |
