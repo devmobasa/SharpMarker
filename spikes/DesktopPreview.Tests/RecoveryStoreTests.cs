@@ -144,7 +144,7 @@ public sealed class RecoveryStoreTests
         var store = new PendingClose( );
         await using var console = new StringWriter( );
 
-        var closing = PreviewRecovery.CloseUnawaitedAsync( store, log: null, console );
+        var closing = PreviewRecovery.CloseWithDiagnosticsAsync( store, log: null, console );
         Assert.True( store.Started );
         store.Fail( new IOException( "The recovery lock could not be released." ) );
         await closing;
@@ -160,7 +160,7 @@ public sealed class RecoveryStoreTests
         var recorded = new List<(string Name, Exception Error)>( );
         var failure = new IOException( "The recovery lock could not be released." );
 
-        var closing = PreviewRecovery.CloseUnawaitedAsync( store, ( name, error ) => recorded.Add( (name, error) ), console );
+        var closing = PreviewRecovery.CloseWithDiagnosticsAsync( store, ( name, error ) => recorded.Add( (name, error) ), console );
         Assert.True( store.Started );
         store.Fail( failure );
         await closing;

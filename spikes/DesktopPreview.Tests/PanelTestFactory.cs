@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia.Controls;
 
 namespace SharpMarker.DesktopPreview.Tests;
@@ -5,21 +6,32 @@ namespace SharpMarker.DesktopPreview.Tests;
 /// <summary>Headless windows have no CGDirectDisplayID or native compositor. Other panel tests use immediate framework acknowledgements.</summary>
 internal static class PanelTestFactory
 {
+    private const string RecoveryField = "_recovery";
+
     internal static PreviewPanel Create( bool windowed, Action quit, PreviewSession? session = null, IPreviewDialogs? dialogs = null,
         string? settingsPath = null, IPreviewLifecycleSource? lifecycleSource = null, IPreviewComposition? composition = null,
-        bool windowedSample = true, PreviewShortcutRegister? shortcutRegister = null )
+        bool windowedSample = true, PreviewShortcutRegister? shortcutRegister = null, TimeProvider? readinessTime = null )
     {
         var temporary = settingsPath is null ? new PreviewTemporaryDirectory( ) : null;
         var path = settingsPath ?? temporary!.File( "settings.json" );
         // Drawing readiness runs on a clock only a test moves: on a loaded machine the real second it allows can pass before the first frame,
         // and the expired showing hides the overlay and cancels the input a test holds.
         var panel = new PreviewPanel( windowed, quit, session, dialogs, path, lifecycleSource, new WindowedDisplays( ),
-            composition ?? new ImmediateComposition( ), readinessTime: new ReadinessTestTime( ), windowedSample: windowedSample,
+            composition ?? new ImmediateComposition( ), readinessTime: readinessTime ?? new ReadinessTestTime( ), windowedSample: windowedSample,
             shortcutRegister: shortcutRegister );
 
         panel.Closed += ( _, _ ) => temporary?.Dispose( );
 
         return panel;
+    }
+
+    /// <summary>Exposes the recovery attempts that panel tests need to observe.</summary>
+    internal static PreviewRecovery RecoveryOf( PreviewPanel panel )
+    {
+        var field = typeof( PreviewPanel ).GetField( RecoveryField, BindingFlags.Instance | BindingFlags.NonPublic );
+        Assert.NotNull( field );
+
+        return Assert.IsType<PreviewRecovery>( field.GetValue( panel ) );
     }
 
     private sealed class WindowedDisplays : IPreviewDisplays

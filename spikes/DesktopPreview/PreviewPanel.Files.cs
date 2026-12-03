@@ -104,9 +104,8 @@ internal sealed partial class PreviewPanel
             return;
         }
 
-        // Settings can rely on the default session file's lease until it ends, so it closes before CloseRecoveryAsync releases that lease.
-        await CloseWindowsCompanionAsync( );
-        await CloseRecoveryAsync( );
+        await CloseWindowsCompanionAsync( ); // Keep the default session file's lease until Settings closes.
+        await CloseRecoveryAsync( forQuit: true );
         await SettingsSaved;
         await PrepareRecordingQuitAsync( );
         Dispose( );

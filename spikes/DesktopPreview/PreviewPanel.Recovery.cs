@@ -20,10 +20,11 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
     internal Task<bool> FlushRecoveryAsync( bool discardPrevious = false, bool discardCurrentDrawing = false ) =>
         _recovery.FlushAsync( discardPrevious, discardCurrentDrawing );
 
-    internal async Task CloseRecoveryAsync( )
+    internal async Task CloseRecoveryAsync( bool forQuit = false )
     {
-        await _recovery.CloseAsync( );
+        await _recovery.CloseAsync( forQuit );
         await _sessionWriter.WaitAsync( );
+
         try
         {
             _sessionFiles?.ReleaseDefaultOwnership( );

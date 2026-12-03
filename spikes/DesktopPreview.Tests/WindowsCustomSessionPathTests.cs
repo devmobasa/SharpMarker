@@ -177,12 +177,9 @@ public sealed class WindowsCustomSessionPathTests
             SaveDrawing( custom, Session.Create( ) );
             var previous = File.ReadAllBytes( custom );
 
-            using var deadline = new CancellationTokenSource( TimeSpan.FromSeconds( 8 ) );
-            while ( !panel.DrawingStatus.Contains( "Working.wayscriber", StringComparison.Ordinal ) )
-            {
-                await Task.Delay( 25, deadline.Token );
-            }
+            await WaitForRecoveryAsync( panel, session );
 
+            Assert.Contains( "Working.wayscriber", panel.DrawingStatus );
             Assert.Single( session.Snapshot.Document.Active.Shapes );
             Assert.Equal( live, session.Snapshot.Info.Id );
             Assert.Equal( previous, File.ReadAllBytes( custom ) );

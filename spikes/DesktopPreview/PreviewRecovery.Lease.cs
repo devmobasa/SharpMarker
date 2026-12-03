@@ -10,7 +10,7 @@ internal sealed partial class PreviewRecovery
 
     private bool _recoveryClosed;
 
-    /// <summary>The lease retry that the newest timer tick started; a test awaits it to see everything that tick did.</summary>
+    /// <summary>The lease retry that the newest timer tick started, including any store it has to release.</summary>
     internal Task LeaseRetry { get; private set; } = Task.CompletedTask;
 
     private bool CanRetryRecoveryLease => !_recoveryClosed && !_host.Quitting && _recoveryStart == RecoveryStart.AwaitingLease;
@@ -40,6 +40,7 @@ internal sealed partial class PreviewRecovery
         }
 
         StartupRecovery? opened = null;
+
         try
         {
             opened = await ReadStartupRecoveryAsync( );
@@ -61,8 +62,7 @@ internal sealed partial class PreviewRecovery
         {
             if ( opened is not null && !ReferenceEquals( opened.Store, _store ) )
             {
-                await opened.Store.DisposeAsync( );
-                opened.DefaultOwnership?.Dispose( );
+                await ReleaseUnadoptedRecoveryAsync( opened );
             }
 
             ScheduleRecoveryLeaseRetry( );
