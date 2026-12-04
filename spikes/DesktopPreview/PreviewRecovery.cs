@@ -44,6 +44,8 @@ internal sealed partial class PreviewRecovery : IDisposable
 
     private string? _windowsStartupPath;
 
+    private Session? _discardedDefaultDrawing;
+
     private bool _reportedArchivedCheckpoint;
 
     private bool _restoredDirtyCheckpoint;
@@ -343,13 +345,20 @@ internal sealed partial class PreviewRecovery : IDisposable
         Status = "Recovery copy saved automatically. Save drawing updates your named file.";
     }
 
-    private PreviewRecoverySnapshot CurrentRecoverySnapshot( ) =>
-        RecoverySnapshot( _session.Snapshot, _host.DrawingPath, _session.HasChanges );
+    private PreviewRecoverySnapshot CurrentRecoverySnapshot( )
+    {
+        var drawing = _session.Snapshot;
+        var path = _host.DrawingPath;
+        var hasChanges = _session.HasChanges;
+        var discarded = path is null && !hasChanges && IsSameDrawing( _discardedDefaultDrawing, drawing );
+
+        return RecoverySnapshot( drawing, path, hasChanges, discarded );
+    }
 
     private PreviewRecoverySnapshot RecoverySnapshot( Session drawing, string? path, bool hasChanges, bool discarded = false )
     {
         var revision = checked(++_recoveryRevision);
-        if ( !OperatingSystem.IsWindows( ) )
+        if ( !OperatingSystem.IsWindows( ) && !discarded )
         {
             return new( revision, drawing, path, hasChanges );
         }
@@ -394,9 +403,13 @@ internal sealed partial class PreviewRecovery : IDisposable
         }
 
         var previousPath = _host.DrawingPath;
+        var windows = OperatingSystem.IsWindows( );
+
         var retained = await DrawingAfterDiscardAsync( );
-        var snapshot = RecoverySnapshot( retained.Drawing, OperatingSystem.IsWindows( ) ? previousPath : retained.Path,
-            hasChanges: false, discarded: true );
+
+        var snapshot = RecoverySnapshot( retained.Drawing, windows ? previousPath : retained.Path,
+            hasChanges: false, discarded: windows || previousPath is null );
+
         await WriteRecoveryAsync( snapshot, discardPrevious: true );
     }
 

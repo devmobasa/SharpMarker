@@ -5,6 +5,8 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewRecovery
 {
+    private const string RecoveryReadyStatus = "Automatic recovery is ready.";
+
     private Task _startup = Task.CompletedTask;
 
     private Task StartRecoveryAsync( )
@@ -166,9 +168,23 @@ internal sealed partial class PreviewRecovery
         var snapshot = ready.Load.Snapshot;
         _recoveryRevision = snapshot?.Revision ?? 0;
         var restore = !keepCurrentDrawing && _session.Controller.State.Config.Session.RestoreOnStart;
-        var mismatchedDefault = OperatingSystem.IsWindows( ) && snapshot is not null && IsMismatchedDefault( snapshot );
+        var windows = OperatingSystem.IsWindows( );
+        var mismatchedDefault = windows && snapshot is not null && IsMismatchedDefault( snapshot );
+        var discardedDefault = !windows && SuppressesSavedDefault( snapshot );
         var showInk = RestoreCheckpoint( ready.Store, snapshot, restore && !mismatchedDefault );
-        if ( restore )
+
+        if ( discardedDefault )
+        {
+            // Keep suppressing the stale autosave when a clean quit checkpoints the same untitled drawing again.
+            _discardedDefaultDrawing = _session.Snapshot;
+        }
+
+        if ( restore && discardedDefault )
+        {
+            // Adopt the saved revision so the next autosave can replace the discarded file.
+            await OpenStartupSessionAsync( _host.SessionFiles.DefaultPath, restoreDrawing: false );
+        }
+        else if ( restore )
         {
             await RestoreSavedSessionAsync( mismatchedDefault ? null : snapshot );
         }
@@ -229,20 +245,20 @@ internal sealed partial class PreviewRecovery
             }
             else
             {
-                Status = "Automatic recovery is ready.";
+                Status = RecoveryReadyStatus;
             }
 
             return false;
         }
 
         var windows = OperatingSystem.IsWindows( );
-        if ( windows && !snapshot.HasChanges && IsDefaultCheckpoint( snapshot ) && !SuppressesSavedDefault( snapshot ) )
+        if ( windows && snapshot is { HasChanges: false, IsDefault: true, Discarded: false } )
         {
-            Status = "Automatic recovery is ready.";
+            Status = RecoveryReadyStatus;
             return false;
         }
 
-        _host.DrawingPath = windows && IsDefaultCheckpoint( snapshot ) ? null : snapshot.FilePath;
+        _host.DrawingPath = IsDefaultCheckpoint( snapshot ) ? null : snapshot.FilePath;
         _session.Restore( WithRestoreTools( snapshot.Drawing ), snapshot.HasChanges );
         if ( windows || snapshot.Retained is not null )
         {
@@ -255,18 +271,26 @@ internal sealed partial class PreviewRecovery
             _host.MarkSessionAutosaved( );
         }
 
+        if ( !windows && SuppressesSavedDefault( snapshot ) )
+        {
+            Status = RecoveryReadyStatus;
+
+            return false;
+        }
+
         Status = snapshot.HasChanges ? "Recovered unsaved drawing." : "Reopened last drawing. Choose Draw to show it.";
 
         return snapshot.HasChanges && !_session.Controller.State.Scene.Shapes.IsEmpty;
     }
 
-    /// <summary>Whether the Windows writer recorded the checkpoint for the default session; it records every checkpoint's role and path.</summary>
+    /// <summary>Whether the checkpoint was recorded for the default session.</summary>
     private static bool IsDefaultCheckpoint( PreviewRecoverySnapshot snapshot ) => snapshot.IsDefault is true;
 
     private bool IsMismatchedDefault( PreviewRecoverySnapshot snapshot ) =>
         IsDefaultCheckpoint( snapshot ) && !_host.SessionFiles.IsDefault( snapshot.FilePath );
 
-    private static bool SuppressesSavedDefault( PreviewRecoverySnapshot snapshot ) => snapshot is { HasChanges: false, Discarded: true };
+    private static bool SuppressesSavedDefault( PreviewRecoverySnapshot? snapshot ) =>
+        snapshot is { HasChanges: false, IsDefault: true, Discarded: true };
 
     private async Task OfferMismatchedRecoveryAsync( PreviewRecoveryStore store )
     {
@@ -321,26 +345,39 @@ internal sealed partial class PreviewRecovery
 
     private async Task RestoreSavedSessionAsync( PreviewRecoverySnapshot? recovery )
     {
-        if ( recovery is { HasChanges: true } ||
-             OperatingSystem.IsWindows( ) && recovery is not null && IsDefaultCheckpoint( recovery ) && SuppressesSavedDefault( recovery ) )
+        if ( recovery is { HasChanges: true } || SuppressesSavedDefault( recovery ) )
         {
             return;
         }
 
+        var path = recovery?.FilePath ?? _host.SessionFiles.DefaultPath;
+
+        await OpenStartupSessionAsync( path, restoreDrawing: true );
+    }
+
+    private async Task OpenStartupSessionAsync( string path, bool restoreDrawing )
+    {
         var files = _host.SessionFiles;
-        var path = recovery?.FilePath ?? files.DefaultPath;
         using var captured = files.Capture( _session.Snapshot );
         var policy = SessionStorePolicy.From( _session.Controller.State.Config );
         var work = files.Prepare( captured, SessionFileAction.Open, path, null, policy, CancellationToken.None, startup: true );
+
         using var delivery = await Task.Run( work );
-        if ( !_host.Quitting && delivery.Result.Success && delivery.Result.Active is { } active )
+        if ( _host.Quitting || !delivery.Result.Success || delivery.Result.Active is not { } active )
         {
-            files.Adopt( delivery );
-            var drawing = OperatingSystem.IsWindows( ) ? policy.LimitHistory( active.Value.Session ) : active.Value.Session;
-            _session.Restore( WithRestoreTools( drawing ) );
-            _host.DrawingPath = files.IsDefault( active.Path ) ? null : active.Path;
-            Status = "Reopened saved session. Choose Draw to show it.";
+            return;
         }
+
+        files.Adopt( delivery );
+        if ( !restoreDrawing )
+        {
+            return;
+        }
+
+        var drawing = OperatingSystem.IsWindows( ) ? policy.LimitHistory( active.Value.Session ) : active.Value.Session;
+        _session.Restore( WithRestoreTools( drawing ) );
+        _host.DrawingPath = files.IsDefault( active.Path ) ? null : active.Path;
+        Status = "Reopened saved session. Choose Draw to show it.";
     }
 
     private static async Task<StartupRecovery> OpenRecoveryAsync( string root, SessionStorePolicy? historyPolicy, string? defaultPath,

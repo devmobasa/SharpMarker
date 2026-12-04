@@ -11,8 +11,8 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed record PreviewRecoverySnapshot( long Revision, Session Drawing, string? FilePath, bool HasChanges )
 {
-    // The Windows writer records every checkpoint's role and path. The Mac writer records no role, and no path for a drawing not saved
-    // to a file.
+    // The Windows writer records every checkpoint's role and path. The Mac writer records the role and default path for discarded
+    // untitled drawings, and records the drawing's own path for named drawings.
     internal bool? IsDefault { get; init; }
 
     internal bool Discarded { get; init; }

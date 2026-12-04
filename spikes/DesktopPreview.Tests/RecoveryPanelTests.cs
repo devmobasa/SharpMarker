@@ -5,7 +5,7 @@ using SharpMarker.Interaction;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
-public sealed class RecoveryPanelTests
+public sealed partial class RecoveryPanelTests
 {
     [AvaloniaFact]
     public async Task ClosingRecoveryWaitsForAnOpeningStoreToReleaseItsLease( )
@@ -170,37 +170,6 @@ public sealed class RecoveryPanelTests
             await panel.CloseRecoveryAsync( );
             panel.Dispose( );
             panel.Close( );
-        }
-    }
-
-    [AvaloniaFact]
-    public async Task DiscardingAnUntitledDrawingLeavesNoInkInEitherRecoveryCopy( )
-    {
-        using var directory = new PreviewTemporaryDirectory( );
-        var session = new PreviewSession( );
-        var dialogs = new RecoveryDialogs { Decision = UnsavedDecision.Discard };
-        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
-        panel.Show( );
-        EditingTestHost.Pump( );
-        await panel.InitializeRecoveryAsync( );
-        Assert.True( await panel.FlushRecoveryAsync( ) );
-        await panel.RequestQuitAsync( );
-        panel.Close( );
-        foreach ( var name in new[] { "recovery.json", "recovery.backup.json" } )
-        {
-            var recovered = PreviewRecoveryCodec.Decode( File.ReadAllBytes( directory.File( name ) ) );
-            Assert.Empty( recovered.Drawing.Document.Active.Shapes );
-            Assert.False( recovered.HasChanges );
-            if ( OperatingSystem.IsWindows( ) )
-            {
-                Assert.Equal( AppPaths.ForProfile( directory.Root ).DefaultSession, recovered.FilePath, ignoreCase: true );
-                Assert.True( recovered.IsDefault );
-                Assert.True( recovered.Discarded );
-            }
-            else
-            {
-                Assert.Null( recovered.FilePath );
-            }
         }
     }
 
