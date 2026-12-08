@@ -1477,7 +1477,8 @@ shortcut coaching. The discovery tips and optional background-mode step are desc
 On macOS, the tour offers Screen Recording setup when access is missing.
 The card and the first capture that needs access explain why Wayscriber reads
 the screen. **Allow** opens System Settings, and a small helper shows what
-to grant. Wayscriber comes back when macOS reports that access is ready.
+to grant. If you keep the helper open and stay in System Settings, Wayscriber
+comes back when macOS reports that access is ready.
 See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
 On Linux, Wayscriber explains why it needs the screen before the desktop asks
 you to share it for a screenshot or recording. The recording notice disappears

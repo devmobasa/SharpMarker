@@ -25,6 +25,13 @@ internal sealed class PreviewPermissionHelper : IDisposable
 
     private readonly Window _window;
 
+    internal event EventHandler? Closed
+    {
+        add => _window.Closed += value;
+
+        remove => _window.Closed -= value;
+    }
+
     private PreviewPermissionHelper( Window owner, MacCapturePermissionText text, string? bundle, Func<Task> relaunch )
     {
         var content = new StackPanel { Margin = new( Margin ), Spacing = Margin };

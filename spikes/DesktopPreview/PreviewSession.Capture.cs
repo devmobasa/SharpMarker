@@ -83,7 +83,7 @@ internal sealed partial class PreviewSession
         var epoch = _capturePermissionEpoch;
         _captureSettingsOpened = true;
 
-        return PreviewCaptureSettings.OpenAsync( this, ( ) => CanResolveCaptureAccess( controller, epoch ), CaptureGrantSeen );
+        return CaptureSettings.OpenAsync( this, ( ) => CanResolveCaptureAccess( controller, epoch ), CaptureGrantSeen );
     }
 
     private bool CaptureGrantSeen( )

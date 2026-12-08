@@ -11,7 +11,7 @@ internal sealed partial class PreviewSession
 
     internal bool IsCaptureAccessMissing => ScreenCapture is { } capture ? !capture.HasAccess : CapturePermissionDenied;
 
-    internal Func<MacCapturePermissionText, IDisposable?>? CaptureSettingsHelper { get; set; }
+    internal PreviewCaptureSettings CaptureSettings { get; } = new( );
 
     private bool _captureSettingsOpened;
 

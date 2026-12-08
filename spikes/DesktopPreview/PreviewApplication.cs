@@ -52,7 +52,8 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var bundle = PreviewPermissionHelper.BundlePath( Environment.ProcessPath );
         if ( OperatingSystem.IsMacOS( ) )
         {
-            session.CaptureSettingsHelper = text =>
+            session.CaptureSettings.MayReturnFocus = MacWindow.CaptureSettingsInForeground;
+            session.CaptureSettings.ShowHelper = text =>
             {
                 permissionHelper?.Dispose( );
                 permissionHelper = PreviewPermissionHelper.Show( panel, text, async ( ) =>

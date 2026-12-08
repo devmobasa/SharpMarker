@@ -112,8 +112,9 @@ opening the desktop prompt. You can accept or cancel in that prompt.
 If capture needs access, choose **Allow** in Wayscriber. In System Settings,
 go to **Privacy & Security › Screen Recording** and turn on Wayscriber.
 If Wayscriber is missing from the list, drag its icon from the helper into
-the list. Wayscriber comes back when macOS reports the grant. If macOS asks
-for a restart, use **Relaunch Wayscriber** in the helper. Then retry capture.
+the list. Keep the helper open and stay in System Settings if you want
+Wayscriber to come back when macOS reports the grant. If macOS asks for a
+restart, use **Relaunch Wayscriber** in the helper. Then retry capture.
 
 ## Environment variables
 
