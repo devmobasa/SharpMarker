@@ -30,7 +30,7 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
         internal override SaveState After( SaveEvent change ) => change switch
         {
             SaveEvent.Edited edited => new Dirty( edited.At, edited.At, Failure ),
-            SaveEvent.Started { Forced: true } started => new InFlight( started.At, LastEditAt, null, false, Failure ),
+            SaveEvent.Started { Forced: true } started => new InFlight( started.At, LastEditAt, null, false, Failure ) { Completion = started.Report },
             SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = new( completed.At, notice ) },
             SaveEvent.Completed => this,
             SaveEvent.Adopted => new Clean( LastEditAt, null ),
@@ -44,7 +44,7 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
         internal override SaveState After( SaveEvent change ) => change switch
         {
             SaveEvent.Edited edited => this with { LastEditAt = edited.At },
-            SaveEvent.Started => new InFlight( FirstUnsavedAt, LastEditAt, null, false, Failure ),
+            SaveEvent.Started started => new InFlight( FirstUnsavedAt, LastEditAt, null, false, Failure ) { Completion = started.Report },
             SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = new( completed.At, notice ) },
             SaveEvent.Completed => this,
             SaveEvent.Adopted => new Clean( LastEditAt, null ),
@@ -60,10 +60,14 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
     internal sealed record InFlight( long FirstUnsavedAt, long LastEditAt, long? FirstEditSinceStart, bool ExplicitQueued, SaveFailure? Failure )
         : SaveState( LastEditAt, Failure )
     {
+        internal TaskCompletionSource<WorkerNotice?>? Completion { get; init; }
+
+        internal TaskCompletionSource<WorkerNotice?>? QueuedCompletion { get; init; }
+
         internal override SaveState After( SaveEvent change ) => change switch
         {
             SaveEvent.Edited edited => this with { LastEditAt = edited.At, FirstEditSinceStart = FirstEditSinceStart ?? edited.At },
-            SaveEvent.ExplicitRequested => this with { ExplicitQueued = true },
+            SaveEvent.ExplicitRequested requested => this with { ExplicitQueued = true, QueuedCompletion = QueuedCompletion ?? requested.Report },
             SaveEvent.Completed { Failure: { } notice } completed => new Dirty( FirstUnsavedAt, LastEditAt, new( completed.At, notice ) ),
             SaveEvent.Completed { Covered: true } => new Clean( LastEditAt, null ),
             SaveEvent.Completed completed => new Dirty( FirstEditSinceStart ?? completed.At, LastEditAt, null ),
@@ -79,10 +83,10 @@ internal abstract record SaveEvent
     internal sealed record Edited( long At ) : SaveEvent;
 
     /// <summary>A save started at <paramref name="At"/>; <paramref name="Forced"/> when it was asked for with every edit saved.</summary>
-    internal sealed record Started( long At, bool Forced ) : SaveEvent;
+    internal sealed record Started( long At, bool Forced, TaskCompletionSource<WorkerNotice?>? Report = null ) : SaveEvent;
 
     /// <summary>An explicit save was asked for while one ran.</summary>
-    internal sealed record ExplicitRequested : SaveEvent;
+    internal sealed record ExplicitRequested( TaskCompletionSource<WorkerNotice?>? Report = null ) : SaveEvent;
 
     /// <summary>
     /// The save ended at <paramref name="At"/>. <paramref name="Covered"/> when it carried every edit made so far; <paramref name="Failure"/>

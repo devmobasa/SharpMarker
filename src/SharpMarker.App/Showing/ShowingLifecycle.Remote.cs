@@ -94,6 +94,14 @@ internal sealed partial class ShowingLifecycle
             Transition( new ShowingEvent.ReopenDropped( ) );
         }
 
+        var save = received.Request.Wait ? result.Outcome.Effects.OfType<SaveSession>( ).FirstOrDefault( ) : null;
+        if ( save is not null )
+        {
+            RunRemoteSave( received, result.Outcome, save );
+
+            return;
+        }
+
         _host.Run( result.Outcome );
         FinishOrWait( received, result.Outcome );
     }
@@ -157,6 +165,36 @@ internal sealed partial class ShowingLifecycle
                 _remoteWaits.RemoveAt( index );
                 wait.Received.Complete( reply );
             }
+        }
+    }
+
+    private void RunRemoteSave( RemoteAsked received, Outcome outcome, SaveSession save )
+    {
+        foreach ( var effect in outcome.Effects )
+        {
+            if ( ReferenceEquals( effect, save ) )
+            {
+                _ = ReportRemoteSave( received, save );
+            }
+            else
+            {
+                _host.Effects( effect );
+            }
+        }
+
+        Overlay?.RequestFrame( );
+    }
+
+    private async Task ReportRemoteSave( RemoteAsked received, SaveSession save )
+    {
+        try
+        {
+            var reply = await _hooks.SaveAndReport( save.Snapshot, received.Stop ).ConfigureAwait( false );
+            received.Complete( reply );
+        }
+        catch ( OperationCanceledException ) when ( received.Stop.IsCancellationRequested )
+        {
+            received.Abandon( );
         }
     }
 }

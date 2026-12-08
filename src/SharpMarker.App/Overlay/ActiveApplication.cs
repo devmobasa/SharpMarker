@@ -193,7 +193,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             Content = new( context, _persistence, new( ( ) => Capture!.FrozenAsset, operation => Capture!.Acquisition( operation ), ( ) => PickerCommand( ) ) );
             Sessions = new( context, _persistence, _failures, home, startupScan, Content.Codec, ( ) => PickerCommand( session: true ), languages );
             Showing = new( context, _failures, receipts, new( CreateOverlay, _performance, announceRestore, activationToken, languages.ContainsGlyph ),
-                new( OverlayHidden, Sessions.Observe, CreateShowRefusalNotifier( desktopTools ), RefreshDecisionConditions ) );
+                new( OverlayHidden, Sessions.Observe, CreateShowRefusalNotifier( desktopTools ), RefreshDecisionConditions, Sessions.SaveAndReport ) );
 
             var report = debugInfo ?? (stop => AppDoctor.BuildAsync( _time, stop ));
             Desktop = new( context, Showing,

@@ -184,7 +184,7 @@ If Wayscriber refuses a command, the reply gives the reason. An unknown command 
 An out-of-range selection value or an attempt to apply or clear an empty preset slot returns a refusal.
 If you turn off remote control in Settings, the command list and compositor activation flags still work.
 
-Add `--wait` to wait for an operation started by the command, such as a screen capture.
+Add `--wait` to wait for an operation started by the command, such as a screen capture or an explicit session save.
 The reply reports whether that operation finished, failed, or was canceled.
 
 The `--daemon-action` alias also accepts values. All ten names from Wayscriber 0.9 still work.

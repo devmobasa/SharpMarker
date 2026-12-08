@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Platform.Wayland;
@@ -26,7 +27,8 @@ internal sealed record ShowingSetup(
 /// decodes, with whether a showing owned the session; a board chosen in the tray makes the session the one to save; and a show refused
 /// while no overlay shows is told on the desktop.
 /// </summary>
-internal sealed record ShowingHooks( Action<bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened );
+internal sealed record ShowingHooks( Action<bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened,
+    Func<Session, CancellationToken, Task<RemoteCommandReply>> SaveAndReport );
 
 /// <summary>
 /// The overlay's showing lifecycle on the owner thread: the requests that show and hide it, the daemon policy that debounces them, the
