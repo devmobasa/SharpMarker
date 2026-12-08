@@ -2,7 +2,6 @@ using System.Reflection;
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.Interaction;
-using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
@@ -15,7 +14,7 @@ public sealed class DefaultServiceSafetyTests
         using var session = new PreviewSession( );
         Assert.Null( session.ScreenCapture );
 
-        session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
+        session.CaptureTargetRequested = ( ) => new PreviewCaptureTarget( 7, 8, 6, Environment.ProcessId );
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Execute( CommandNames.CaptureClipboardFull );
         await session.CaptureWork;

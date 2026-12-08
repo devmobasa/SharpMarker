@@ -18,7 +18,7 @@ public sealed class SamplingLifetimeTests
         var backend = new FakeMacCaptureBackend( );
         var service = new PreviewScreenCapture( new( backend ), new ExportTestClipboard( ) );
         using var sample = await service.SampleAsync( ScreenCaptureTests.PreviewTarget, new( new( 200, 150 ), new( 400, 300 ) ),
-            TimeProvider.System, CancellationToken.None );
+            new ReadinessTestTime( ), CancellationToken.None );
         Assert.True( backend.Target!.IncludeApplication );
 
         using var screenshot = await service.RunAsync( ScreenCaptureTests.PreviewTarget, "clipboard", files.Config, new( "Page" ), CancellationToken.None );
@@ -104,7 +104,8 @@ public sealed class SamplingLifetimeTests
         {
             Displays = selectedChanged ? [selected with { Rotation = 90 }, AreaCaptureCatalog.Other] : [selected]
         };
-        using var session = new PreviewSession( imageClipboard: clipboard, screenCapture: new PreviewScreenCapture( new( backend ), clipboard, catalog ) );
+        using var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard,
+            screenCapture: new PreviewScreenCapture( new( backend ), clipboard, catalog ) );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( 400, 300 ), 2 );

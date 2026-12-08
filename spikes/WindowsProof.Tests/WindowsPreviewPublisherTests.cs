@@ -125,6 +125,22 @@ public sealed class WindowsPreviewPublisherTests
         Assert.False( Path.Exists( fixture.Destination ) );
     }
 
+    [Theory]
+    [InlineData( "SharpMarker.Platform.Mac.dll" )]
+    [InlineData( "SharpMarker.DesktopPreview.Mac.dll" )]
+    public void RefusesABundleThatCarriesAMacAssemblyBeforeSealingIt( string assembly )
+    {
+        using var fixture = new PublishFixture( );
+        var sealedStage = false;
+
+        var error = Assert.Throws<IOException>( ( ) =>
+            fixture.Publisher( seal: _ => sealedStage = true, extra: assembly ).Publish( fixture.Destination ) );
+
+        Assert.Equal( $"The Wayscriber Windows bundle must not carry {assembly}.", error.Message );
+        Assert.False( sealedStage );
+        Assert.False( Path.Exists( fixture.Destination ) );
+    }
+
     [Fact]
     public void KeepsABundleThatFailsValidationOutOfTheDestination( )
     {
@@ -158,7 +174,7 @@ public sealed class WindowsPreviewPublisherTests
         internal string Destination => Path.Combine( _root.FullName, "Programs", "Wayscriber Build" );
 
         /// <summary>A publisher whose host writes each app's executables, except <paramref name="missing"/>.</summary>
-        internal WindowsPreviewPublisher Publisher( string? failing = null, string? missing = null, Action<string>? seal = null ) =>
+        internal WindowsPreviewPublisher Publisher( string? failing = null, string? missing = null, Action<string>? seal = null, string? extra = null ) =>
             new( Repository, Dotnet, start =>
             {
                 Runs.Add( start );
@@ -172,6 +188,11 @@ public sealed class WindowsPreviewPublisherTests
                 foreach ( var file in Outputs[project].Where( file => file != missing ) )
                 {
                     File.WriteAllText( Path.Combine( output, file ), project );
+                }
+
+                if ( extra is not null && project == PreviewProject )
+                {
+                    File.WriteAllText( Path.Combine( output, extra ), project );
                 }
 
                 return 0;

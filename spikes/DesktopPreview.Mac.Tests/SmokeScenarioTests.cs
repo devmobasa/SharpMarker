@@ -25,7 +25,7 @@ public sealed class SmokeScenarioTests
     public async Task DiagnosticDrawingUsesInputAndRestoresAllThreeKindsThroughHistory( )
     {
         using var directory = new PreviewTemporaryDirectory( );
-        await using var scenario = new PreviewSmokeScenario( Options( directory, "prepare" ), _ => { } );
+        await using var scenario = new PreviewSmokeScenario( Options( directory, "prepare" ), _ => { }, time: new ReadinessTestTime( ) );
         await scenario.RunAsync( );
 
         var shapes = scenario.Session.Controller.State.Scene.Shapes;
@@ -74,7 +74,7 @@ public sealed class SmokeScenarioTests
 
     private static async Task RunPhase( PreviewTemporaryDirectory directory, string phase, List<MacSmokeEvent> events )
     {
-        await using var scenario = new PreviewSmokeScenario( Options( directory, phase ), events.Add );
+        await using var scenario = new PreviewSmokeScenario( Options( directory, phase ), events.Add, time: new ReadinessTestTime( ) );
         await scenario.RunAsync( );
     }
 

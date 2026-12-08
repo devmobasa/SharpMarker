@@ -224,7 +224,8 @@ public sealed class CapturePermissionExperienceTests
             return Task.CompletedTask;
         } );
         var clipboard = new ExportTestClipboard( );
-        var session = new PreviewSession( imageClipboard: clipboard, launcher: opening, screenCapture: new PreviewScreenCapture( new( backend ), clipboard ) );
+        var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard, launcher: opening,
+            screenCapture: new PreviewScreenCapture( new( backend ), clipboard ) );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( TestValues.CanvasWidthPoints, TestValues.CanvasHeightPoints ), 1 );

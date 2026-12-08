@@ -86,7 +86,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _profileMonitor?.Dispose( );
         _profileReloadTimer?.Dispose( );
         _metrics.Dispose( );
-        if ( OperatingSystem.IsWindows( ) && !_settingsSaves.Saved.IsCompleted )
+        if ( !_settingsSaves.Saved.IsCompleted )
         {
             DrainProfileWritesForShutdown( );
         }

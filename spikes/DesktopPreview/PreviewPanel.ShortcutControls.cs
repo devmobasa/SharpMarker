@@ -56,7 +56,7 @@ internal sealed partial class PreviewPanel
         {
             return Row( ("Record shortcut…", ( ) => Shortcuts.StartRecordingShortcut( action )),
                 ("Apply shortcut", ( ) => _ = Shortcuts.ApplyShortcutAsync( action, Shortcuts.PendingShortcut( action ) )),
-                ("Use Ctrl+Shift+D", ( ) => _ = Shortcuts.ApplyShortcutAsync( PreviewShortcut.Default )) );
+                ($"Use {Shortcuts.DisplayShortcut( PreviewShortcut.Default )}", ( ) => _ = Shortcuts.ApplyShortcutAsync( PreviewShortcut.Default )) );
         }
 
         var label = PreviewShortcuts.ShortcutLabel( action );

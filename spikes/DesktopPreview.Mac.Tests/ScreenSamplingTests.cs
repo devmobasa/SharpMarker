@@ -91,7 +91,7 @@ public sealed class ScreenSamplingTests
     public async Task MissingBackendStillSamplesAnOpaqueBoard( )
     {
         using var files = new ExportTestDirectory( );
-        using var session = new PreviewSession( );
+        using var session = new PreviewSession( new ReadinessTestTime( ) );
         session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = files.Config } } );
         session.Resize( new( 400, 300 ), 1 );
         session.Target!.Erase( new SKColor( 11, 22, 33 ) );

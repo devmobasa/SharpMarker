@@ -66,7 +66,7 @@ public sealed class CaptureAreaLifetimeTests
         var catalog = new AreaCaptureCatalog( );
         catalog.Snapshot = catalog.Snapshot with { Windows = [] };
         var service = new PreviewScreenCapture( new( backend ), clipboard, catalog );
-        using var session = new PreviewSession( imageClipboard: clipboard, screenCapture: service );
+        using var session = new PreviewSession( new ReadinessTestTime( ), imageClipboard: clipboard, screenCapture: service );
         session.CaptureTargetRequested = ( ) => ScreenCaptureTests.PreviewTarget;
         session.Resize( new( 400, 300 ), 2 );
         PreviewTestSteps.ConfigureRegionCapture( session, files, review: false );

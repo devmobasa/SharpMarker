@@ -28,14 +28,14 @@ public sealed class WindowsKeysTests
     [Fact]
     public void ModifiersMapToRegisterHotKeyBitsWithoutRepeats( )
     {
-        Assert.Equal( 0x4006u, WindowsKeys.Modifiers( PreviewShortcut.Default ) );
+        Assert.Equal( 0x4006u, WindowsKeys.Modifiers( PreviewShortcut.WindowsDefault ) );
         Assert.Equal( 0x400Bu, WindowsKeys.Modifiers( new PreviewShortcut( Key.D, KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta ) ) );
     }
 
     [Fact]
     public void TheChordIsDownOnlyWhileTheLetterAndEveryRequiredModifierAreDown( )
     {
-        var gesture = PreviewShortcut.Default;
+        var gesture = PreviewShortcut.WindowsDefault;
 
         Assert.True( WindowsKeys.IsChordDown( gesture, Down( 0x44, 0x11, 0x10 ) ) );
         Assert.False( WindowsKeys.IsChordDown( gesture, Down( 0x44, 0x11 ) ) );

@@ -43,7 +43,7 @@ public sealed class SmokeScreenScenarioTests
         var recognizer = new TestTextRecognizer { Result = new( "synthetic private text" ) };
         var events = new List<MacSmokeEvent>( );
         var options = new PreviewSmokeOptions( "screen", files.File( "profile" ), files.File( "artifacts" ) );
-        await using var scenario = new PreviewSmokeScenario( options, events.Add, screen: screen, recognizer: recognizer );
+        await using var scenario = new PreviewSmokeScenario( options, events.Add, screen: screen, recognizer: recognizer, time: new ReadinessTestTime( ) );
         await scenario.RunAsync( );
 
         Assert.Equal( ["screen-capture", "screen-text", "screen-colour", "screen-recording"], events.Select( item => item.Step ) );
