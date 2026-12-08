@@ -29,6 +29,15 @@ public static class MacBundleNames
     /// <summary>The bundle's code folder inside <see cref="Contents"/>, which holds every Mach-O file.</summary>
     public const string Code = "MacOS";
 
+    /// <summary>
+    /// The app icon in the bundle's resources, which <c>CFBundleIconFile</c> names. Finder, the Dock and System Settings show it; without
+    /// it macOS shows a blank placeholder.
+    /// </summary>
+    public const string Icon = "AppIcon.icns";
+
+    /// <summary>The icon's source, rendered from the application artwork by <c>tools/RenderMacAppIcon.cs</c>.</summary>
+    public const string IconSource = $"{ArchiveStaging.IconFolder}/{ArchiveStaging.ApplicationIcons}.icns";
+
     /// <summary>The main executable of the bundle at <paramref name="app"/>.</summary>
     public static string ExecutableIn( string app ) => Path.Combine( app, Contents, Code, Executable );
 }

@@ -109,6 +109,7 @@ public static partial class MacPreviewBundle
 
         StageCompanion( companion, code, resources );
         WriteManifest( Path.Combine( contents, "Info.plist" ), root );
+        StageIcon( root, resources );
         CopyLicenses( root, resources );
         CopyPackageLicenses( Path.Combine( root, "src", ConfiguratorProfileNames.Executable, "obj", "project.assets.json" ),
             Path.Combine( resources, LicensesDirectory ) );
@@ -116,6 +117,17 @@ public static partial class MacPreviewBundle
 
     /// <summary>The app's executable takes the product name Activity Monitor and the Dock show; its other files keep theirs.</summary>
     private static string AppFileName( string name ) => name == MacBundleNames.PublishedExecutable ? MacBundleNames.Executable : name;
+
+    private static void StageIcon( string root, string resources )
+    {
+        var source = Path.Combine( root, MacBundleNames.IconSource );
+        if ( !File.Exists( source ) )
+        {
+            throw new InvalidOperationException( $"Missing {MacBundleNames.IconSource}. Render it with tools/RenderMacAppIcon.cs." );
+        }
+
+        File.Copy( source, Path.Combine( resources, MacBundleNames.Icon ) );
+    }
 
     private static void CopyLicenses( string root, string resources )
     {
@@ -298,6 +310,7 @@ public static partial class MacPreviewBundle
             Entry( "CFBundleName", BuildInfo.ProductName ),
             Entry( "CFBundleDisplayName", BuildInfo.ProductName ),
             Entry( "CFBundleExecutable", MacBundleNames.Executable ),
+            Entry( "CFBundleIconFile", MacBundleNames.Icon ),
             Entry( "CFBundlePackageType", "APPL" ),
             Entry( "CFBundleShortVersionString", version ),
             Entry( "CFBundleVersion", "1" ),

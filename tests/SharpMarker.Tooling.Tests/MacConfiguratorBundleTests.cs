@@ -29,6 +29,8 @@ public sealed class MacConfiguratorBundleTests
         File.WriteAllText( Path.Combine( folder.Root, "Directory.Build.props" ),
             "<Project><PropertyGroup><SharpMarkerProductVersion>0.1.0</SharpMarkerProductVersion></PropertyGroup></Project>" );
         Directory.CreateDirectory( Path.Combine( folder.Root, "licenses" ) );
+        Directory.CreateDirectory( Path.Combine( folder.Root, "packaging/icons" ) );
+        File.WriteAllText( Path.Combine( folder.Root, "packaging/icons/application.icns" ), "icon" );
         foreach ( var project in new[] { "spikes/DesktopPreview.Mac", "src/SharpMarker.Configurator" } )
         {
             var obj = Path.Combine( folder.Root, project, "obj" );
@@ -46,6 +48,7 @@ public sealed class MacConfiguratorBundleTests
         Assert.Equal( executable, File.ReadAllBytes( Path.Combine( bundle, "Contents/MacOS/companion/wayscriber-configurator" ) ) );
         Assert.False( File.Exists( Path.Combine( bundle, "Contents/MacOS/companion/SharpMarker.Configurator" ) ) );
         Assert.Equal( executable, File.ReadAllBytes( Path.Combine( bundle, "Contents/MacOS/companion/libAvaloniaNative.dylib" ) ) );
+        Assert.Equal( "icon", File.ReadAllText( Path.Combine( bundle, "Contents/Resources/AppIcon.icns" ) ) );
         Assert.Equal( "Companion notices", File.ReadAllText( Path.Combine( bundle, "Contents/Resources/companion/THIRD-PARTY-NOTICES.md" ) ) );
         if ( publishedLicenses )
         {
