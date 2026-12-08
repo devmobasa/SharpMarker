@@ -20,9 +20,41 @@ internal sealed partial class Onboarding
 
     private ImmutableArray<TourStep> _steps;
 
+    private Func<string?>? _showHideKey;
+
+    private int _integrationParts;
+
+    internal string? ShowHideKey => _showHideKey?.Invoke( );
+
+    internal bool ReadyStep => Touring && _saved.Step >= Steps.Length - 1;
+
+    internal void ConfigureDesktop( Func<string?> getKey, int integrationParts )
+    {
+        _showHideKey = getKey;
+        _integrationParts = integrationParts;
+    }
+
+    internal ImmutableArray<TourTaskVisual> ReadyKeys( string? showHide ) =>
+    [
+        new( UiText.Tour.ShowHideOverlay, showHide ?? UiText.Tour.Unbound, false ) { ShowCheck = false },
+        ReadyKey( CommandNames.OpenCommandPalette ),
+        ReadyKey( CommandNames.Undo )
+    ];
+
+    private TourTaskVisual ReadyKey( string command ) =>
+        new( Commands.Get( command ).Label, Key( command ) ?? UiText.Tour.Unbound, false ) { ShowCheck = false };
+
+    internal string IntegrationTitle( string? toggle ) => UiText.Tour.IntegrationProgress( _integrationParts + (toggle is null ? 0 : 1) );
+
+    internal bool StartsAtLogin => _saved.BackgroundEnabled;
+
+    internal string ReadyBody => StartsAtLogin ? UiText.Tour.ReadyAtLogin : UiText.Tour.ReadyBody;
+
     internal bool BackgroundStep => Touring && CanOfferBackground && _saved.Step == UiText.Tour.Steps.Length;
 
-    private bool CanOfferBackground => _backgroundAvailable && !_saved.BackgroundAnswered;
+    private bool CanOfferBackground => _backgroundAvailable && !_saved.BackgroundAnswered && !HasCompleteIntegration;
+
+    private bool HasCompleteIntegration => _integrationParts == TourText.IntegrationPartCount - 1 && ShowHideKey is not null;
 
     internal ImmutableArray<TourStep> Steps
     {
@@ -34,7 +66,8 @@ internal sealed partial class Onboarding
             {
                 _stepsText = text;
                 _stepsBackground = background;
-                _steps = background ? text.Steps.Add( text.BackgroundStep ) : text.Steps;
+                var setup = background ? text.Steps.Add( text.BackgroundStep ) : text.Steps;
+                _steps = setup.Add( new TourStep( text.ReadyTitle, [], true ) );
             }
 
             return _steps;
@@ -46,6 +79,8 @@ internal sealed partial class Onboarding
 
     internal bool CanAnswerBackground( KeyEvent key ) => BackgroundStep && CanNavigate( key ) && key.Key is KeyCode.Y or KeyCode.N;
 
+    internal Outcome OpenIntegrationSettings( ) => owner.Chrome.OpenConfigurator( ConfiguratorSections.Background );
+
     internal Outcome AnswerBackground( bool enable )
     {
         if ( !BackgroundStep )
@@ -55,7 +90,7 @@ internal sealed partial class Onboarding
 
         _saved = _saved with { BackgroundAnswered = true, BackgroundEnabled = false };
         _dirty = true;
-        Finish( TourProgress.Completed );
+        Advance( _saved.Step );
         if ( enable )
         {
             return Outcome.With( new SetupBackgroundMode( ) );

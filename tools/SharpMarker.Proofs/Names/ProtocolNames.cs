@@ -360,7 +360,7 @@ internal static partial class ProtocolNames
 
     internal const string HidePresentMs = "hide_present_ms";
 
-    internal const string HidingOnTheLastStepFinishesIt = "hiding_on_the_last_step_finishes_it";
+    internal const string HidingReturnsToTheFinalCards = "hiding_returns_to_the_final_cards";
 
     internal const string HolderState = "holder-state";
 

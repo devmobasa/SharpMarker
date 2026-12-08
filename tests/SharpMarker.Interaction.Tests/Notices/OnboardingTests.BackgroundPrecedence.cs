@@ -31,7 +31,7 @@ public sealed partial class OnboardingTests
 
         s.Key( answer );
 
-        Assert.Null( Card( s ) );
+        Assert.Equal( "Wayscriber is ready", Card( s )!.Title );
         Assert.True( Saved( s ).BackgroundAnswered );
         Assert.Equal( answer == "Y" ? 1 : 0, s.Effects.OfType<SetupBackgroundMode>( ).Count( ) );
     }

@@ -30,7 +30,8 @@ internal sealed record ServiceCompleted : OwnerResult
 }
 
 /// <summary>The saved tour and tip state, read off the owner thread.</summary>
-internal sealed record OnboardingFound( OnboardingDocument Document, bool BackgroundInstalled = false ) : OwnerResult;
+internal sealed record OnboardingFound( OnboardingDocument Document, bool BackgroundInstalled = false, bool DesktopEntryInstalled = false,
+    string? ToggleKey = null ) : OwnerResult;
 
 /// <summary>The compositor's windows on the overlay's output, in the viewport's coordinates, for the region picker that asked.</summary>
 internal sealed record WindowsFound( int Picker, IReadOnlyList<PickerWindow> Windows ) : OwnerResult;

@@ -13,6 +13,8 @@ internal enum TourStepId
 
 public abstract partial class TourText
 {
+    internal const int IntegrationPartCount = 3;
+
     /// <summary>Each step in order, with the goals that finish it and the command whose key a goal shows beside it.</summary>
     private static readonly (TourStepId Step, (TourGoal Goal, string? Command)[] Goals)[] StepGoals =
     [
@@ -59,6 +61,22 @@ public abstract partial class TourText
     public abstract string Next { get; }
 
     public abstract string Back { get; }
+
+    public abstract string ReadyTitle { get; }
+
+    public abstract string ReadyBody { get; }
+
+    public abstract string ReadyAtLogin { get; }
+
+    public abstract string ShowHideOverlay { get; }
+
+    public abstract string Unbound { get; }
+
+    public abstract string TryAgain { get; }
+
+    public abstract string SetupPosition { get; }
+
+    public abstract string IntegrationProgress( int done );
 
     public abstract string PracticeBoard { get; }
 

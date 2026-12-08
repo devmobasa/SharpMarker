@@ -60,6 +60,8 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     internal int Step => _saved.Step;
 
+    internal ImmutableArray<string> CompletedGoals => _saved.Goals;
+
     /// <summary>The card shows: the tour runs and nothing covers the chrome, as a modal panel or Presenter, Focus or passthrough would.</summary>
     internal bool CardShown => Touring && _showing && !State.ChromeHidden && !ModalOpen;
 
@@ -199,6 +201,11 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>What the step says, with the keys the configuration gives the commands it names.</summary>
     internal string Body( int step )
     {
+        if ( ReadyStep )
+        {
+            return ReadyBody;
+        }
+
         if ( step == UiText.Tour.Steps.Length )
         {
             return UiText.Tour.BackgroundBody;

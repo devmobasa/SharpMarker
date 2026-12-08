@@ -35,9 +35,10 @@ public sealed partial class OnboardingTests
             .Key( TestKeys.F1 )
             .Key( TestKeys.F1 );
 
-        Assert.Equal( ("Hide and come back", "Finish · Space"), (Card( s )!.Title, Card( s )!.NextLabel) );
+        Assert.Equal( ("Hide and come back", "Next · Space"), (Card( s )!.Title, Card( s )!.NextLabel) );
 
         s.Command( CommandNames.Exit );
+        Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
 
         Assert.Null( Card( s ) );
         Assert.StartsWith( "Tour complete", s.App.State.Notices.Text );
@@ -68,24 +69,6 @@ public sealed partial class OnboardingTests
         Assert.Equal( "Hide and come back", Card( s )!.Title );
         Assert.Equal( 4, Saved( s )
             .Step );
-    }
-
-    [Fact]
-    public void NextPassesAStepUnfinishedAndFinishOnTheLastEndsTheTour( )
-    {
-        var s = Toured( );
-
-        for ( var step = 2; step <= 5; step++ )
-        {
-            Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
-            Assert.Equal( $"Tour · {step} of 5", Card( s )!.Eyebrow );
-        }
-
-        Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
-
-        Assert.Null( Card( s ) );
-        Assert.Equal( TourProgress.Completed, Saved( s )
-            .Tour );
     }
 
     [Fact]
@@ -172,18 +155,6 @@ public sealed partial class OnboardingTests
     }
 
     /// <summary>Hiding the overlay meets the last step's goal, and the saved state goes out with the hide.</summary>
-    [Fact]
-    public void HidingOnTheLastStepFinishesTheTour( )
-    {
-        var s = Scenario.Start( size: Screen );
-        s.App.ConfigureOnboarding( new( ) { Step = 4 } );
-
-        var hidden = s.App.Suspend( );
-
-        Assert.Equal( TourProgress.Completed, Assert.Single( hidden.Effects.OfType<SaveOnboarding>( ) )
-            .Document.Tour );
-    }
-
     [Fact]
     public void ThreeRunsTheLongWayInARowSuggestTheKeyAndGotItEndsTips( )
     {

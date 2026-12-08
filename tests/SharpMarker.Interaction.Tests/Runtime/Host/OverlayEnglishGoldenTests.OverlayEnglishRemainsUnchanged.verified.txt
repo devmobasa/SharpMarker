@@ -6863,9 +6863,69 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 5 of 5 | Hide and come back | Finish · Space
-Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette.
+Tour · 5 of 5 | Hide and come back | Next · Space
+Press Escape to hide the overlay. Open it again to see your shortcuts.
 Hide the overlay | Escape
+--- Tour 5
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette… |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+First run | Wayscriber is ready | Done · Space
+Open the command palette to find more tools.
+Show or hide overlay | No shortcut
+Open command palette… | Ctrl+K
+Undo | Ctrl+Z
 Tour complete | Tour complete · Replay the tour from the command palette
 --- Color picker
 ● Pen · 6 px · F1 Help | 

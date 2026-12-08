@@ -3950,3 +3950,6 @@ efe1f8ccba829a18ffbb82105644e08fb0ed9571b7ff2aa9008910329a4be4d7	Stable activati
 d217690cb62f0bb14ecc765e9cf23b8d9cf745ff43a3da348877e76e2cd32316	Tour card action identity for Next. The visible caption comes from TourText.
 db9ec4143fca2f311a07284b8fbac20d994be13e173ace3c35fa6ce5e14d23f7	Tour card action identity for Back. The visible caption comes from TourText.
 8fc704ab9b9c8a261af5b4631312931500267d6c683e15957a1d57285ce3dcab	Tour card action identity for declining setup. The visible caption comes from TourText.
+14653d67e4aa3a75307aa683bed198964ca1fe9faab1b5c0f6de498fbeb960fe	Intermediate Hyprland chord spelling passed to the existing key parser. The display uses the parsed chord.
+2fa82c7f85bdf9c2e6f4729bb1246e93382be02449836ea886bb7dfee1fa6ebe	Separator in the enum representation of a modifier mask.
+41271ef17a17bf9b3538d7b7cad028b67c45f0dbc89c7ad4fa11824ab15b64fb	Modifier separator expected by the key parser.

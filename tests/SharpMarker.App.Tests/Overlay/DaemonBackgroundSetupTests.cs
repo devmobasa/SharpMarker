@@ -38,7 +38,7 @@ public sealed class DaemonBackgroundSetupTests
         daemon.DrainUntil<OnboardingFound>( _ => true );
         daemon.Run( daemon.Controller.BeginOnboardingShowing( ) );
 
-        Assert.Equal( chinese ? "让 Wayscriber 随时就绪？" : "Keep Wayscriber ready?", BackgroundCard( daemon )!.Title );
+        Assert.Equal( chinese ? "桌面集成 · 已完成 0/3 项" : "Desktop integration · 0 of 3 done", BackgroundCard( daemon )!.Title );
 
         daemon.Run( daemon.Controller.Handle( new KeyEvent( 0, KeyCode.Y, "", true, false, Modifiers.None ) ) );
         daemon.Run( daemon.Controller.Handle( new KeyEvent( 1, KeyCode.Y, "", true, false, Modifiers.None ) ) );
@@ -75,10 +75,9 @@ public sealed class DaemonBackgroundSetupTests
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
 
-        daemon.Handle( new OnboardingFound( new( ) { Step = 5 }, installed ) );
+        daemon.Handle( new OnboardingFound( new( ) { Step = 5 }, installed, installed, installed ? "Super+G" : null ) );
 
-        Assert.Null( BackgroundCard( daemon ) );
-        Assert.Contains( "Tour complete", daemon.Controller.State.Notices.Text );
+        Assert.Equal( "Wayscriber is ready", BackgroundCard( daemon )!.Title );
     }
 
     [Fact]
@@ -91,7 +90,7 @@ public sealed class DaemonBackgroundSetupTests
         daemon.Handle( new OnboardingFound( new( ) { Step = 5 } ) );
         daemon.Run( daemon.Controller.Handle( new KeyEvent( 0, KeyCode.N, "", true, false, Modifiers.None ) ) );
 
-        Assert.Null( BackgroundCard( daemon ) );
+        Assert.Equal( "Wayscriber is ready", BackgroundCard( daemon )!.Title );
         Assert.Contains( "Settings › Background", BackgroundMessage( daemon ) );
     }
 

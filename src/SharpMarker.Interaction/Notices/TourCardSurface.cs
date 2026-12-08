@@ -115,7 +115,8 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     private string? _pressed;
 
-    private (int Step, int Goals, Rect2 Free, CommandCatalog Keys, string Language, TourCardVisual Visual)? _laid;
+    private (int Step, TourStep Definition, bool StartsAtLogin, ImmutableArray<string> Goals, Rect2 Free, string? Toggle, CommandCatalog Keys,
+        string Language, TourCardVisual Visual)? _laid;
 
     public SurfaceId Id { get; } = new( Name );
 
@@ -127,7 +128,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     public bool WantsKey( KeyEvent key ) => app.CanAnswerBackground( key ) || CanContinue( key );
 
-    private bool CanContinue( KeyEvent key ) => !app.BackgroundStep && key.Key == KeyCode.Space && app.CanNavigate( key );
+    private bool CanContinue( KeyEvent key ) => key.Key == KeyCode.Space && app.CanNavigate( key );
 
     public bool GuardsInput( InputEvent input ) =>
         input is KeyEvent { Pressed: true, Repeat: false, Key: KeyCode.Escape, Mods: Modifiers.Shift } && app.CardShown;
@@ -223,9 +224,9 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
                 app.Back( );
                 break;
             case TourCardButtons.Later:
-                return app.AnswerBackground( false );
+                return app.ReadyStep ? app.ReplayTour( ) : app.OpenIntegrationSettings( );
             default:
-                return app.BackgroundStep ? app.AnswerBackground( true ) : app.Continue( );
+                return app.Continue( );
         }
 
         return Outcome.Consumed;
@@ -257,51 +258,61 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
     private TourCardVisual Visual( )
     {
         var step = Math.Clamp( app.Step, 0, app.Steps.Length - 1 );
-        var goals = app
-            .Steps[step]
-            .Tasks.Count( task => app.Met( task.Goal ) );
+        var definition = app.Steps[step];
+        var goals = app.CompletedGoals;
 
         var free = app.FreeArea;
-        if ( _laid is { } laid && laid.Step == step && laid.Goals == goals && laid.Free == free &&
+        var toggle = app.ReadyStep || app.BackgroundStep ? app.ShowHideKey : null;
+        if ( _laid is { } laid && laid.Step == step && ReferenceEquals( laid.Definition, definition ) && laid.StartsAtLogin == app.StartsAtLogin &&
+             laid.Goals == goals && laid.Free == free && laid.Toggle == toggle &&
              laid.Language == app.UiText.Language && ReferenceEquals( laid.Keys, app.Commands ) )
         {
             return laid.Visual;
         }
 
-        var definition = app.Steps[step];
         var lines = app
             .TextLayout.Layout( app.Body( step ), TourCardLayout.BodyFont, TourCardLayout.TextWidth( free ), app.UiText.Language )
             .Lines.Select( line => line.Text.TrimEnd( ) )
             .ToImmutableArray( );
 
-        var tasks = definition
-            .Tasks.Select( task => new TourTaskVisual( task.Label, task.Command is { } command ? app.Key( command ) : null, app.Met( task.Goal ) ) )
-            .ToImmutableArray( );
+        var tasks = app.ReadyStep ? app.ReadyKeys( toggle ) : Checklist( definition );
 
         // On a short output the text gives way first, so the tasks and the buttons stay.
         lines = lines[..TourCardLayout.Fitting( free, lines.Length, tasks.Length )];
         var text = app.UiText.Tour;
-        var visual = new TourCardVisual( TourCardLayout.Panel( free, lines.Length, tasks.Length ), text.Position( step + 1, app.Steps.Length ),
-            definition.Title, lines, tasks, NextCaption( text, step ) )
+        var eyebrow = step < text.Steps.Length ? text.Position( step + 1, text.Steps.Length ) : text.SetupPosition;
+        var title = app.BackgroundStep ? app.IntegrationTitle( toggle ) : definition.Title;
+
+        var visual = new TourCardVisual( TourCardLayout.Panel( free, lines.Length, tasks.Length ), eyebrow,
+            title, lines, tasks, NextCaption( text ) )
         {
             SkipLabel = text.Skip,
             BackLabel = step > 0 ? text.Back : null,
-            LaterLabel = app.BackgroundStep ? text.BackgroundNo : null
+            LaterLabel = SecondaryCaption( text )
         };
 
-        _laid = (step, goals, free, app.Commands, app.UiText.Language, visual);
+        _laid = (step, definition, app.StartsAtLogin, goals, free, toggle, app.Commands, app.UiText.Language, visual);
 
         return visual;
     }
 
-    private string NextCaption( TourText text, int step )
+    private ImmutableArray<TourTaskVisual> Checklist( TourStep definition ) => definition.Tasks
+        .Select( task => new TourTaskVisual( task.Label, task.Command is { } command ? app.Key( command ) : null, app.Met( task.Goal ) ) )
+        .ToImmutableArray( );
+
+    private string? SecondaryCaption( TourText text )
     {
         if ( app.BackgroundStep )
         {
-            return text.BackgroundYes;
+            return text.IntegrationSetup;
         }
 
-        return text.ContinueHint( step == app.Steps.Length - 1 ? text.Finish : text.Next );
+        return app.ReadyStep ? text.TryAgain : null;
+    }
+
+    private string NextCaption( TourText text )
+    {
+        return text.ContinueHint( app.ReadyStep ? text.Finish : text.Next );
     }
 
     public void Build( DisplayListBuilder
@@ -312,7 +323,8 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
             return;
         }
 
-        var visual = Visual( ) with { Pressed = _pressed };
+        var laid = Visual( );
+        var visual = _pressed is null ? laid : laid with { Pressed = _pressed };
         builder.Add( new( new( NodeLayer.Overlay, Name, 0 ), visual.Panel, NodeSpace.Screen, visual ) );
     }
 

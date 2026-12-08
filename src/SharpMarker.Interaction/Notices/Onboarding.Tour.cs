@@ -15,7 +15,7 @@ internal sealed partial class Onboarding
 
     private Outcome SettlePractice( )
     {
-        var wanted = _showing && Touring && (_saved.Step < PracticeStepCount || SessionBeforePractice is not null);
+        var wanted = _showing && Touring && !ReadyStep && (_saved.Step < PracticeStepCount || SessionBeforePractice is not null);
 
         return _practice.Settle( wanted, wanted && _practice.DocumentForSave is null && Quiet && !ModalOpen && !ChromeHidden );
     }
@@ -41,12 +41,14 @@ internal sealed partial class Onboarding
     /// <summary>Starts the tour over from its first step; Replay the tour runs it even with hints off.</summary>
     internal Outcome ReplayTour( )
     {
+        var previous = _practice.Restore( );
+
         Load( OnboardingLoadEvent.TourReplayed );
         _saved = _saved with { Tour = TourProgress.Pending, Step = 0, Goals = [] };
         _dirty = true;
         Start( replayed: true );
 
-        return Outcome.Consumed;
+        return previous.Combine( Outcome.Consumed );
     }
 
     /// <summary>The tour starts, by itself or replayed, from the tools as they are now; a tip waiting or showing gives way to it.</summary>
@@ -59,13 +61,18 @@ internal sealed partial class Onboarding
         _compared = null;
         _tip = null;
         State.Surfaces.Remove( ShortcutTipSurface.SurfaceId );
-        Advance( _saved.Step );
+        Advance( Math.Min( _saved.Step, Steps.Length - 1 ) );
     }
 
-    internal void Back( ) => Move( Math.Max( 0, _saved.Step - 1 ) );
+    internal void Back( ) => Move( Math.Max( 0, Math.Min( _saved.Step, Steps.Length - 1 ) - 1 ) );
 
     internal Outcome Continue( )
     {
+        if ( BackgroundStep )
+        {
+            return AnswerBackground( false );
+        }
+
         Advance( _saved.Step + 1 );
 
         return Outcome.Consumed;

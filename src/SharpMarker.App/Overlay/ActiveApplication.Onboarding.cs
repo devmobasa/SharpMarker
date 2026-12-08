@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App;
 
@@ -23,19 +24,48 @@ internal sealed partial class ActiveApplication
 
         var store = new OnboardingStore( _paths.Onboarding );
         _onboarding = store;
-        _onboardingWork = Task.Run( ( ) => _completions.Post( new OnboardingFound( store.Load( existing ), File.Exists( _paths.ServiceUnit ) ) ) );
+        _onboardingWork = Task.Run( async ( ) =>
+        {
+            var document = store.Load( existing );
+            var installed = File.Exists( _paths.ServiceUnit );
+            var desktop = DesktopEntries.Find( _paths.DesktopEntry, _paths.DataDirectories ) is not null;
+            var binds = await HyprlandBinds.ReadAsync( )
+                .ConfigureAwait( false );
+
+            _completions.Post( new OnboardingFound( document, installed, desktop, TourToggleBinding( binds ) ) );
+        } );
     }
 
     /// <summary>The saved state arrives; a save of what a tour replayed meanwhile did goes out with it.</summary>
     private void ConfigureOnboarding( OnboardingFound found )
     {
-        var offer = !_daemonMode && !found.BackgroundInstalled;
+        var installed = (found.BackgroundInstalled ? 1 : 0) + (found.DesktopEntryInstalled ? 1 : 0);
+        _controller.ConfigureTourDesktop( ( ) => Desktop.Shortcuts?.ToggleState.TriggerDescription ?? found.ToggleKey, installed );
+        var offer = !_daemonMode;
         foreach ( var effect in _controller.ConfigureOnboarding( found.Document, offer, _failures.OpeningFinished )
                      .Effects )
         {
             Effects( effect );
         }
     }
+
+    internal static string? TourToggleBinding( HyprlandBindsReading reading )
+    {
+        foreach ( var bind in reading.Binds )
+        {
+            if ( !IsToggleBinding( bind ) )
+            {
+                continue;
+            }
+
+            return bind.Modifiers == HyprlandModifiers.None ? bind.Key : $"{bind.Modifiers}+{bind.Key}".Replace( ", ", "+", StringComparison.Ordinal );
+        }
+
+        return null;
+    }
+
+    private static bool IsToggleBinding( HyprlandBind bind ) =>
+        bind.Key.Length > 0 && bind.TakesKeyFirst && bind.RunsSharpMarker && bind.Arg.EndsWith( CommandLineNames.DaemonToggle, StringComparison.Ordinal );
 
     private void SaveOnboarding( OnboardingDocument document )
     {

@@ -32,7 +32,7 @@ public sealed partial class EnglishTourText : TourText
         [TourStepId.Menus] = "Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.",
         [TourStepId.FindAnything] = "The command palette finds any command by name, and help lists every key.",
         [TourStepId.HideAndComeBack] =
-            "Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette."
+            "Press Escape to hide the overlay. Open it again to see your shortcuts."
     };
 
     private static readonly Dictionary<DiscoveryTip, string> DiscoveryCaptions = new( )

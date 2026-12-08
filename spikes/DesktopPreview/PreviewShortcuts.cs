@@ -391,8 +391,16 @@ internal sealed class PreviewShortcuts : IDisposable
 
     internal void StopRecording( ) => _recordingAction = null;
 
-    private void RefreshShortcutChoice( PreviewShortcutAction action ) =>
+    private void RefreshShortcutChoice( PreviewShortcutAction action )
+    {
+        if ( action == PreviewShortcutAction.Toggle )
+        {
+            var registered = RegisteredShortcut( action );
+            _session.Profile.RegisteredToggle = registered is null ? null : DisplayShortcut( registered );
+        }
+
         _host.ShowChoice( action, $"{ShortcutCaption( action )} · {DisplayShortcut( _pendingShortcuts[action] )}" );
+    }
 
     internal string DisplayShortcut( PreviewShortcut? gesture ) => gesture is { } shortcut
         ? OperatingSystem.IsWindows( ) ? shortcut.WindowsDisplay : shortcut.Display

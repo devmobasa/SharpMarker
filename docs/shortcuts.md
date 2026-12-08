@@ -302,7 +302,9 @@ A daemon with its desktop entry installed requests `toggle-overlay`, preferring 
 ## Guidance keys
 
 Press **Space** to continue through the tour or **Shift+Escape** to skip it.
-The optional background setup card offers **Y** to start Wayscriber at login
-and **N** to leave setup for later. Space, Y and N work while their card is
+The Linux setup card offers **Y** to start Wayscriber at login.
+Press **N** or **Space** to continue with your current setup. Space, Y and N work while their card is
 visible and no panel, text editor or drawing gesture owns input. Discovery tips
 use the current shortcuts for Help, the palette, the context menu, zoom and the toolbar.
+The final card shows the show or hide shortcut that Wayscriber finds and your
+effective shortcuts for the command palette and Undo.

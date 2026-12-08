@@ -1667,7 +1667,16 @@ Board/page tips require an interactive segment that is actually drawn. The plain
 spends no appearance. Canvas tips require a visible More button, including on narrow outputs. Using a feature through its keys,
 toolbar, status controls, menus or palette records learning; wheel zoom and the zoom menu count too.
 
-A standalone launch with no prepared service gets a final **Keep Wayscriber ready?** tour card. **Yes (Y)** installs the prepared desktop entry and user unit, enables the service for the next login and reports the service path. **No (N)** points to Settings › Background. The answer, including an unsuccessful setup, is remembered; a failure gives its reason. A daemon launch, an existing service or an answered question omits this step.
+On Linux, the **Desktop integration** card counts the service, desktop entry
+and show or hide shortcut that Wayscriber finds. **Set up** opens Settings.
+Press Y to install the
+prepared desktop entry and user service for the next login. **Next**, N or Space
+continues. Manage the service and desktop entry in Settings › Background.
+Manage your shortcut in Settings › Keybindings.
+
+The final card shows your shortcuts for showing or hiding the overlay, opening
+the command palette, and Undo. **Try again** starts a new practice round.
+**Done** closes the tour.
 
 ## Inline Pen feel controls
 

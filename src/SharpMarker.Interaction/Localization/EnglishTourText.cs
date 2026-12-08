@@ -33,18 +33,25 @@ public sealed partial class EnglishTourText : TourText
         TouchTapUndo = transform( "Tap with two fingers to undo." );
         Completed = transform( "Tour complete · Replay the tour from the command palette" );
         Skipped = transform( "Tour skipped · Replay the tour from the command palette" );
-        Finish = transform( "Finish" );
+        Finish = transform( "Done" );
         Next = transform( "Next" );
         Back = transform( "Back" );
+        ReadyTitle = transform( "Wayscriber is ready" );
+        ReadyBody = transform( "Open the command palette to find more tools." );
+        ReadyAtLogin = transform( "Wayscriber starts at login. Open the command palette to find more tools." );
+        ShowHideOverlay = transform( "Show or hide overlay" );
+        Unbound = transform( "No shortcut" );
+        TryAgain = transform( "Try again" );
+        SetupPosition = transform( "First run" );
+        _integrationProgress = transform( "Desktop integration · {0} of {1} done" );
         PracticeBoard = transform( "Practice board" );
         PracticeSample = transform( "4 + 3 = 8" );
         _continueHint = transform( "{0} · Space" );
         Skip = transform( "Skip tour" );
         GotIt = transform( "Got it" );
-        BackgroundStep = new( transform( "Keep Wayscriber ready?" ), [], true );
-        BackgroundBody = transform( "Run the daemon at login so your shortcut opens the overlay quickly. You can change this later in Settings › Background." );
-        BackgroundYes = transform( "Yes (Y)" );
-        BackgroundNo = transform( "No (N)" );
+        BackgroundStep = new( IntegrationProgress( 0 ), [], true );
+        BackgroundBody = transform( "Set up the service, desktop entry and shortcut. Press Y to install the service and desktop entry now." );
+        IntegrationSetup = transform( "Set up…" );
         BackgroundLater = transform( "Set up background mode later in Settings › Background." );
         BackgroundDaemonDisabled = transform( "Daemon mode is disabled. Enable it in Settings › Daemon first." );
         _backgroundSucceeded = transform( "Background mode enabled for the next login. Service file: {0}" );
@@ -62,6 +69,24 @@ public sealed partial class EnglishTourText : TourText
     public override string Next { get; }
 
     public override string Back { get; }
+
+    public override string ReadyTitle { get; }
+
+    public override string ReadyBody { get; }
+
+    public override string ReadyAtLogin { get; }
+
+    public override string ShowHideOverlay { get; }
+
+    public override string Unbound { get; }
+
+    public override string TryAgain { get; }
+
+    public override string SetupPosition { get; }
+
+    private readonly string _integrationProgress;
+
+    public override string IntegrationProgress( int done ) => string.Format( CultureInfo.InvariantCulture, _integrationProgress, done, IntegrationPartCount );
 
     public override string PracticeBoard { get; }
 

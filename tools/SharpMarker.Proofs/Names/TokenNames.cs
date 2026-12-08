@@ -18,6 +18,8 @@ internal static partial class TokenNames
 
     internal const string Completed = "Completed";
 
+    internal const string Pending = "Pending";
+
     internal const string DaemonCopy = "Daemon copy";
 
     internal const string Deactivated = "Deactivated";

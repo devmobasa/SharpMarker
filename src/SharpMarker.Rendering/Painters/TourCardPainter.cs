@@ -88,12 +88,34 @@ internal sealed class TourCardPainter( ChromeContext context ) : IDisposable
 
     private void TourTask( SKCanvas canvas, TourTaskVisual task, SKRect row )
     {
+        if ( task.ShowCheck )
+        {
+            ChecklistMark( canvas, task.Done, row );
+        }
+
+        _paint.Style = SKPaintStyle.Fill;
+        var right = row.Right;
+        if ( task.Key is { Length: > 0 } key )
+        {
+            var width = context.Measure( key, 11, 400 ) + 14;
+            var chip = new SKRect( row.Right - width, row.MidY - 10, row.Right, row.MidY + 10 );
+            ChromeContext.Plate( canvas, _paint, chip, KeyChip, 4 );
+            context.Text( canvas, _paint, key, chip, Soft, 11, LabelAlign.Center );
+            right = chip.Left - 8;
+        }
+
+        var left = task.ShowCheck ? row.Left + 26 : row.Left;
+        context.Text( canvas, _paint, task.Label, new SKRect( left, row.Top, right, row.Bottom ), task.Done ? Muted : Ink, 13 );
+    }
+
+    private void ChecklistMark( SKCanvas canvas, bool done, SKRect row )
+    {
         var center = new SKPoint( row.Left + 9, row.MidY );
-        _paint.Style = task.Done ? SKPaintStyle.Fill : SKPaintStyle.Stroke;
+        _paint.Style = done ? SKPaintStyle.Fill : SKPaintStyle.Stroke;
         _paint.StrokeWidth = 1.5f;
-        _paint.Color = task.Done ? Accent : Muted;
+        _paint.Color = done ? Accent : Muted;
         canvas.DrawCircle( center, 8, _paint );
-        if ( task.Done )
+        if ( done )
         {
             using var builder = new SKPathBuilder( );
             builder.MoveTo( center.X - 4, center.Y );
@@ -109,19 +131,6 @@ internal sealed class TourCardPainter( ChromeContext context ) : IDisposable
             _paint.StrokeCap = SKStrokeCap.Butt;
             _paint.StrokeJoin = SKStrokeJoin.Miter;
         }
-
-        _paint.Style = SKPaintStyle.Fill;
-        var right = row.Right;
-        if ( task.Key is { Length: > 0 } key )
-        {
-            var width = context.Measure( key, 11, 400 ) + 14;
-            var chip = new SKRect( row.Right - width, row.MidY - 10, row.Right, row.MidY + 10 );
-            ChromeContext.Plate( canvas, _paint, chip, KeyChip, 4 );
-            context.Text( canvas, _paint, key, chip, Soft, 11, LabelAlign.Center );
-            right = chip.Left - 8;
-        }
-
-        context.Text( canvas, _paint, task.Label, new SKRect( row.Left + 26, row.Top, right, row.Bottom ), task.Done ? Muted : Ink, 13 );
     }
 
     public void Dispose( ) => _paint.Dispose( );

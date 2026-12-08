@@ -346,7 +346,10 @@ public sealed record TourCardVisual(
 }
 
 /// <summary>A task on the tour card: what to do, the key for it when it has one, and whether it is done.</summary>
-public sealed record TourTaskVisual( string Label, string? Key, bool Done );
+public sealed record TourTaskVisual( string Label, string? Key, bool Done )
+{
+    public bool ShowCheck { get; init; } = true;
+}
 
 /// <summary>
 /// One Pen feel setting: its name, the chosen level's name and hint, the level, which lights the Off stop and that many bars, the

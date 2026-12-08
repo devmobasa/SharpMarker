@@ -36,15 +36,22 @@ public sealed partial class SimplifiedChineseTourText : TourText
         Finish = transform( "完成" );
         Next = transform( "下一步" );
         Back = transform( "返回" );
+        ReadyTitle = transform( "Wayscriber 已就绪" );
+        ReadyBody = transform( "打开命令面板，查找更多工具。" );
+        ReadyAtLogin = transform( "登录时，Wayscriber 会在后台启动。打开命令面板，查找更多工具。" );
+        ShowHideOverlay = transform( "显示或隐藏叠层" );
+        Unbound = transform( "无快捷键" );
+        TryAgain = transform( "再试一次" );
+        SetupPosition = transform( "首次运行" );
+        _integrationProgress = transform( "桌面集成 · 已完成 {0}/{1} 项" );
         PracticeBoard = transform( "示例白板" );
         PracticeSample = transform( "示例：4 + 3 = 8" );
         _continueHint = transform( "{0} · 空格" );
         Skip = transform( "跳过导览" );
         GotIt = transform( "知道了" );
-        BackgroundStep = new( transform( "让 Wayscriber 随时就绪？" ), [], true );
-        BackgroundBody = transform( "登录时运行守护进程，用快捷键快速打开叠层。可稍后在设置 › 后台中更改。" );
-        BackgroundYes = transform( "是 (Y)" );
-        BackgroundNo = transform( "否 (N)" );
+        BackgroundStep = new( IntegrationProgress( 0 ), [], true );
+        BackgroundBody = transform( "设置服务、桌面入口和快捷键。按 Y 立即安装服务和桌面入口。" );
+        IntegrationSetup = transform( "设置…" );
         BackgroundLater = transform( "可稍后在设置 › 后台中设置后台模式。" );
         BackgroundDaemonDisabled = transform( "守护进程模式已禁用。请先在设置 › 守护进程中启用。" );
         _backgroundSucceeded = transform( "已启用后台模式，将于下次登录运行。服务文件：{0}" );
@@ -62,6 +69,24 @@ public sealed partial class SimplifiedChineseTourText : TourText
     public override string Next { get; }
 
     public override string Back { get; }
+
+    public override string ReadyTitle { get; }
+
+    public override string ReadyBody { get; }
+
+    public override string ReadyAtLogin { get; }
+
+    public override string ShowHideOverlay { get; }
+
+    public override string Unbound { get; }
+
+    public override string TryAgain { get; }
+
+    public override string SetupPosition { get; }
+
+    private readonly string _integrationProgress;
+
+    public override string IntegrationProgress( int done ) => string.Format( CultureInfo.InvariantCulture, _integrationProgress, done, IntegrationPartCount );
 
     public override string PracticeBoard { get; }
 

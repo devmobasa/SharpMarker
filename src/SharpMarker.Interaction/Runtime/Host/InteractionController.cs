@@ -317,12 +317,20 @@ public sealed partial class InteractionController
     /// The saved tour and tip state, read off the owner thread; until it arrives neither shows. What a tour replayed meanwhile did comes back
     /// to be saved.
     /// </summary>
-    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true )
+    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true, Func<string?>? showHideKey = null )
     {
+        if ( showHideKey is not null )
+        {
+            _runtime.Onboarding.ConfigureDesktop( showHideKey, 0 );
+        }
+
         _runtime.Onboarding.Configure( document, offerBackground, showing );
 
         return _runtime.SettleAfterChange( Outcome.Ignored );
     }
+
+    public void ConfigureTourDesktop( Func<string?> showHideKey, int integrationParts = 0 ) =>
+        _runtime.Onboarding.ConfigureDesktop( showHideKey, integrationParts );
 
     public Outcome BeginOnboardingShowing( )
     {

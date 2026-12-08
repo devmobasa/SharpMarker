@@ -1,6 +1,7 @@
 using System.Reflection;
 using SharpMarker.Config;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App.Tests;
 
@@ -11,6 +12,21 @@ namespace SharpMarker.App.Tests;
 public sealed class OnboardingStartupTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    [Fact]
+    public void AHyprlandToggleComesFromTheCompositorInsteadOfThePreferredTrigger( )
+    {
+        var binds = HyprlandBinds.Parse( """
+            [
+              {"modmask":64,"key":"D","dispatcher":"exec","arg":"wayscriber --active"},
+              {"modmask":65,"key":"G","dispatcher":"exec","arg":"wayscriber --daemon-toggle"}
+            ]
+            """ );
+
+        var key = ActiveApplication.TourToggleBinding( binds );
+
+        Assert.Equal( "Shift+Super+G", key );
+    }
 
     [Theory]
     [InlineData( false )]
