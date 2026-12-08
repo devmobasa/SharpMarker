@@ -44,7 +44,18 @@ public readonly record struct ControlRequest( DaemonControl Control, long Client
 }
 
 /// <summary>A launch refused because another instance holds its state profile.</summary>
-public sealed class DaemonAlreadyRunningException( string message ) : InvalidOperationException( message );
+public sealed class DaemonAlreadyRunningException( string message ) : InvalidOperationException( message )
+{
+    public bool HasLaunchOverrides { get; init; }
+}
+
+public enum DaemonControlRefusal { ActiveOnly, Stopping }
+
+/// <summary>A control request refused by the running instance.</summary>
+public sealed class DaemonControlRefusedException( DaemonControlRefusal refusal, string message ) : InvalidOperationException( message )
+{
+    public DaemonControlRefusal Refusal { get; } = refusal;
+}
 
 /// <summary>One daemon per state profile. The stable lock inode is never removed while another process may use it.</summary>
 public sealed class DaemonInstance : IDisposable

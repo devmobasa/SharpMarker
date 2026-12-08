@@ -298,9 +298,9 @@ public sealed partial class CommandLineTests : IDisposable
         info.Environment["PATH"] = helpers + ":" + Environment.GetEnvironmentVariable( "PATH" );
 
         info.Environment["LANG"] = "C.UTF-8";
-        if ( _interfaceLanguage is not null )
+        if ( InterfaceLanguage is { } language )
         {
-            info.Environment["WAYSCRIBER_LANGUAGE"] = _interfaceLanguage;
+            info.Environment["WAYSCRIBER_LANGUAGE"] = language;
         }
 
         foreach ( var variable in ProfileVariables )

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using SharpMarker.Config;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
@@ -59,19 +60,36 @@ public sealed partial class CliMannersTests
     }
 
     [Theory]
-    [InlineData( false )]
-    [InlineData( true )]
-    public async Task CompetingDaemonReturnsTheServicesNonRestartableExitCode( bool overrides )
+    [InlineData( null, "already running", "Close the active overlay, or run wayscriber --stop if a daemon holds the profile. Then retry." )]
+    [InlineData( "--no-tray", "Launch overrides", "Close the active overlay, or run wayscriber --stop if a daemon holds the profile. Then retry." )]
+    [InlineData( "--language=zh-CN", "启动选项无法更改运行中的实例。", "如果是活动叠层，请关闭它。如果后台实例占用此配置，请运行 wayscriber --stop。然后重试。" )]
+    public async Task CompetingDaemonExplainsHowToReleaseTheProfileAndReturnsTheNonRestartableExitCode( string? option, string reason, string advice )
     {
         using var holder = SharpMarker.Services.DaemonInstance.Acquire( _cli.Paths.StateDirectory );
         CommandLineTests.WriteConfig( _cli.Paths.Config,
             """{"schemaVersion":1,"overlay":{"preferredOutput":"TEST"},"session":{"save":false,"restoreOnStart":false}}""" );
 
-        var result = await _cli.Run( overrides ? ["--daemon", "--no-tray"] : ["--daemon"] );
+        var result = await _cli.Run( option is null ? ["--daemon"] : ["--daemon", option] );
 
         Assert.Equal( 75, result.ExitCode );
-        Assert.Contains( overrides ? "Launch overrides" : "already running", result.Error );
+        Assert.Contains( reason, result.Error, StringComparison.Ordinal );
+        Assert.EndsWith( advice, result.Error.Trim( ), StringComparison.Ordinal );
+        Assert.DoesNotContain( "stop it before launching", result.Error, StringComparison.Ordinal );
         Assert.Empty( result.Output );
+    }
+
+    [Fact]
+    public async Task DaemonLeaseRefusalUsesTheLanguageFromTheEnvironment( )
+    {
+        using var holder = SharpMarker.Services.DaemonInstance.Acquire( _cli.Paths.StateDirectory );
+        _cli.InterfaceLanguage = UiLanguageNames.SimplifiedChinese;
+
+        var result = await _cli.Run( "--daemon" );
+
+        Assert.Equal( 75, result.ExitCode );
+        Assert.Empty( result.Output );
+        Assert.Equal( ["此状态配置中已有 Wayscriber 实例。", "如果是活动叠层，请关闭它。如果后台实例占用此配置，请运行 wayscriber --stop。然后重试。"],
+            result.Error.Trim( ).Split( '\n' ) );
     }
 
     [Fact]

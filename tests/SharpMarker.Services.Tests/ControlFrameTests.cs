@@ -18,6 +18,18 @@ public sealed partial class ControlFrameTests : IDisposable
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-control-frames-" );
 
     [Theory]
+    [InlineData( ( byte ) 'A', DaemonControlRefusal.ActiveOnly )]
+    [InlineData( ( byte ) 'X', DaemonControlRefusal.Stopping )]
+    public void ControlReplyBytesPreserveTheRefusalReason( byte reply, DaemonControlRefusal refusal )
+    {
+        var request = new ControlRequest( DaemonControl.Toggle, 0 );
+
+        var error = Assert.Throws<DaemonControlRefusedException>( ( ) => ActivationListener.ReadReply( reply, request ) );
+
+        Assert.Equal( refusal, error.Refusal );
+    }
+
+    [Theory]
     [InlineData( DaemonControl.DrawOn, 123456789L )]
     [InlineData( DaemonControl.DrawOff, -5L )]
     [InlineData( DaemonControl.DrawToggle, 0L )]
@@ -155,7 +167,7 @@ public sealed partial class ControlFrameTests : IDisposable
 
         var error = Record.Exception( ( ) => DaemonInstance.AcquireLeaseOrActivate( _root.FullName, active: true ) );
 
-        Assert.Contains( "instance is closing", Assert.IsType<InvalidOperationException>( error ).Message );
+        Assert.Equal( DaemonControlRefusal.Stopping, Assert.IsType<DaemonControlRefusedException>( error ).Refusal );
         Assert.Equal( DaemonControl.Show, Assert.Single( requests ).Control );
     }
 

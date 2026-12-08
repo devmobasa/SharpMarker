@@ -11,6 +11,12 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.NoDaemon] = "Wayscriber is not running. Run wayscriber --daemon, or set up the service with wayscriber --install-service.",
     [CliCaption.StopUnconfirmed] = "Run wayscriber --doctor to check if the instance is still running.",
     [CliCaption.StopBeforeRetry] = "Run wayscriber --stop before trying again.",
+    [CliCaption.ActiveOnlyControl] =
+        "A Wayscriber active instance is already running in this state profile.\nClose the active overlay to release this profile.",
+    [CliCaption.StoppingControl] = "The running Wayscriber instance is closing.\nWait for it to exit before trying again.",
+    [CliCaption.ProfileInUse] = "A Wayscriber instance is already running in this state profile.",
+    [CliCaption.ReleaseProfileBeforeRetry] = "Close the active overlay, or run wayscriber --stop if a daemon holds the profile. Then retry.",
+    [CliCaption.LaunchOverridesRunning] = "Launch overrides cannot change a running instance.",
     [CliCaption.SeeDoctor] = "Run wayscriber --doctor for details.",
     [CliCaption.CheckConfiguration] = "Run wayscriber --check-config to find the configuration problem.",
     [CliCaption.SetupNext] = "Run wayscriber --doctor or open Settings › System › Background to inspect setup.",

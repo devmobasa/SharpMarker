@@ -37,7 +37,6 @@ public sealed partial class CommandLineTests
 
         Assert.Equal( 0, result.ExitCode );
         Assert.Empty( result.Error );
-        var request = Assert.Single( requests );
         var name = arguments.Last( );
         var expected = name switch
         {
@@ -46,7 +45,7 @@ public sealed partial class CommandLineTests
             _ => "toggle_help"
         };
 
-        Assert.Equal( expected, request.CommandName );
+        Assert.Equal( expected, Assert.Single( requests ).CommandName );
     }
 
     [Theory]
@@ -77,36 +76,37 @@ public sealed partial class CommandLineTests
     }
 
     [Theory]
-    [InlineData( false, "Wayscriber is not running." )]
-    [InlineData( true, "active instance is already running" )]
-    public async Task CommandActionsReportAMissingDaemonOrAnActiveHolder( bool active, string message )
+    [InlineData( false, "wayscriber --install-service." )]
+    [InlineData( true, "Close the active overlay to release this profile." )]
+    public async Task DaemonRequestsExplainAMissingDaemonOrAnActiveHolder( bool active, string next )
     {
         using var holder = active ? DaemonInstance.TryAcquire( _paths.StateDirectory, daemon: false ) : null;
 
-        var result = await Run( "--daemon-action=toggle_help" );
+        var result = await Run( active ? "--toggle" : "--daemon-action=toggle_help" );
 
         Assert.Equal( active ? 1 : 3, result.ExitCode );
-        Assert.Contains( message, result.Error );
+        Assert.EndsWith( next, result.Error.Trim( ), StringComparison.Ordinal );
     }
 
-    [Fact]
-    public async Task ARefusedCommandExitsNonzeroAndExplainsHowToUpdateTheDaemon( )
+    [Theory( Timeout = 10_000 )]
+    [InlineData( 'R', "en", "did not accept command 'toggle_help'", "Run wayscriber --stop before trying again." )]
+    [InlineData( 'X', "en", "instance is closing", "Wait for it to exit before trying again." )]
+    [InlineData( 'X', "zh-CN", "正在退出", "请等待实例退出后重试。" )]
+    public async Task RefusedDaemonRequestsGiveAdviceForTheReply( char reply, string language, string reason, string next )
     {
         using var holder = DaemonInstance.Acquire( _paths.StateDirectory );
         using var listener = new Socket( AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified );
         listener.Bind( new UnixDomainSocketEndPoint( Path.Combine( _paths.StateDirectory, "activation.sock" ) ) );
         listener.Listen( 1 );
-        var running = Run( "--daemon-action=toggle_help" );
+        var running = Run( reply == 'R' ? "--daemon-action=toggle_help" : "--toggle", $"--language={language}" );
         using var peer = await listener.AcceptAsync( TestContext.Current.CancellationToken );
-        var payload = new byte[64];
-        Assert.True( await peer.ReceiveAsync( payload, SocketFlags.None, TestContext.Current.CancellationToken ) > 0 );
-        await peer.SendAsync( new byte[] { ( byte ) 'R' }, SocketFlags.None, TestContext.Current.CancellationToken );
+        Assert.True( await peer.ReceiveAsync( new byte[64], SocketFlags.None, TestContext.Current.CancellationToken ) > 0 );
+        await peer.SendAsync( new byte[] { ( byte ) reply }, SocketFlags.None, TestContext.Current.CancellationToken );
 
         var result = await running;
 
         Assert.Equal( 1, result.ExitCode );
-        Assert.Contains( "did not accept command 'toggle_help'", result.Error );
-        Assert.Contains( "Restart the daemon after an update", result.Error );
+        Assert.Contains( reason, result.Error, StringComparison.Ordinal );
+        Assert.EndsWith( next, result.Error.Trim( ), StringComparison.Ordinal );
     }
-
 }

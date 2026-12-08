@@ -61,9 +61,9 @@ public sealed class DaemonTests
             using var holder = DaemonInstance.TryAcquire( root.FullName, daemon: false );
             var requests = new System.Collections.Concurrent.ConcurrentQueue<DaemonControl>( );
             holder!.RegisterControls( requests.Enqueue );
-            Assert.Contains( "active instance", Assert.Throws<InvalidOperationException>( ( ) => DaemonInstance.RequestControl( root.FullName, command ) )
-                .Message );
+            var error = Assert.Throws<DaemonControlRefusedException>( ( ) => DaemonInstance.RequestControl( root.FullName, command ) );
 
+            Assert.Equal( DaemonControlRefusal.ActiveOnly, error.Refusal );
             Assert.Empty( requests );
         }
         finally
@@ -412,8 +412,8 @@ public sealed class DaemonTests
             using var holder = DaemonInstance.TryAcquire( root.FullName, daemon: false );
             Assert.NotNull( holder );
             holder.RegisterControls( _ => throw new InvalidOperationException( "An active holder must never receive a daemon activation" ) );
-            var failure = Assert.Throws<InvalidOperationException>( ( ) => DaemonInstance.RequestShow( root.FullName ) );
-            Assert.Contains( "active instance", failure.Message );
+            var failure = Assert.Throws<DaemonControlRefusedException>( ( ) => DaemonInstance.RequestShow( root.FullName ) );
+            Assert.Equal( DaemonControlRefusal.ActiveOnly, failure.Refusal );
         }
         finally
         {

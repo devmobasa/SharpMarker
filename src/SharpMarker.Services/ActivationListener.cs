@@ -12,6 +12,8 @@ internal sealed partial class ActivationListener
 {
     private const byte StoppingReply = ( byte ) 'X';
 
+    private const byte ActiveOnlyReply = ( byte ) 'A';
+
     /// <summary>How long a connected Stop client waits for the daemon to dispatch Stop and close its endpoint.</summary>
     private static readonly TimeSpan StopReplyBudget = TimeSpan.FromSeconds( 60 );
 
@@ -243,7 +245,7 @@ internal sealed partial class ActivationListener
     {
         if ( !daemon )
         {
-            return ( byte ) 'A';
+            return ActiveOnlyReply;
         }
 
         var dispatched = await _control!( request, deadline )
@@ -428,19 +430,29 @@ internal sealed partial class ActivationListener
             .ReceiveAsync( reply, SocketFlags.None, stop )
             .ConfigureAwait( false );
 
-        if ( received == 1 && reply[0] == ( byte ) request.Control )
+        return ReadReply( received == 1 ? reply[0] : null, request );
+    }
+
+    internal static bool ReadReply( byte? reply, ControlRequest request )
+    {
+        if ( reply == ( byte ) request.Control )
         {
             return true;
         }
 
-        if ( received == 1 && reply[0] == StoppingReply )
+        if ( reply == StoppingReply )
         {
-            throw new InvalidOperationException( "The running Wayscriber instance is closing. Try again after it exits." );
+            throw new DaemonControlRefusedException( DaemonControlRefusal.Stopping,
+                "The running Wayscriber instance is closing. Try again after it exits." );
         }
 
-        throw new InvalidOperationException( received == 1 && reply[0] == ( byte ) 'A'
-            ? "A Wayscriber active instance is already running in this state profile."
-            : RequestFailure( request, "The running Wayscriber instance did not acknowledge its request." ) );
+        if ( reply == ActiveOnlyReply )
+        {
+            throw new DaemonControlRefusedException( DaemonControlRefusal.ActiveOnly,
+                "A Wayscriber active instance is already running in this state profile." );
+        }
+
+        throw new InvalidOperationException( RequestFailure( request, "The running Wayscriber instance did not acknowledge its request." ) );
     }
 
     private static UnixDomainSocketEndPoint Endpoint( Microsoft.Win32.SafeHandles.SafeFileHandle profile ) =>

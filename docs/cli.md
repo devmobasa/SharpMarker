@@ -120,6 +120,9 @@ in Hyprland's Lua configuration. It hides an overlay already shown, as `--toggle
 
 ## Daemon commands
 
+If an overlay launched with `--active` holds the profile, close that overlay from its window. If the daemon is closing, wait for it to exit before retrying.
+If `--daemon` reports that the profile is already in use, close the active overlay or run `wayscriber --stop` if a daemon holds it.
+
 `wayscriber --daemon-action NAME` (or `--daemon-action=NAME`) runs a command in the running daemon,
 even when the overlay lacks keyboard focus. Bind Help in Hyprland's Lua configuration with
 `hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("wayscriber --daemon-action toggle_help"))`.

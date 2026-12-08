@@ -63,7 +63,9 @@ internal sealed partial class ActiveApplication
         var instance = DaemonInstance.TryAcquireLease( stateDirectory );
         if ( instance is null )
         {
-            throw new DaemonAlreadyRunningException( "Launch overrides cannot change a running instance; stop it before launching with overrides." );
+            var message = CliText.For( options.Language ).Captions[CliCaption.LaunchOverridesRunning];
+
+            throw new DaemonAlreadyRunningException( message ) { HasLaunchOverrides = true };
         }
 
         return instance;

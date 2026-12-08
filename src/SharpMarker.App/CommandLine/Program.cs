@@ -34,6 +34,12 @@ internal static class Program
 
             return CliOutput.Fail( json, CliErrorCode.Usage, CliOutput.WithNextStep( error.Message, text.Captions[CliCaption.UsageNext] ), CliExit.Usage );
         }
+        catch ( DaemonControlRefusedException error )
+        {
+            var message = CliText.For( options?.Language ).ControlRefusal( error.Refusal );
+
+            return CliOutput.Fail( options?.Json == true, CliErrorCode.Refused, message, CliExit.Failed );
+        }
         catch ( Exception error ) when ( error is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException )
         {
             if ( error is SessionRestoreException restore )
@@ -47,8 +53,9 @@ internal static class Program
             var text = CliText.For( options?.Language );
             var next = text.Captions[FailureNextStep( options, error )];
             var exit = error is DaemonAlreadyRunningException ? CliExit.AlreadyRunning : CliExit.Failed;
+            var reason = error is DaemonAlreadyRunningException { HasLaunchOverrides: false } ? text.Captions[CliCaption.ProfileInUse] : error.Message;
 
-            return CliOutput.Fail( options?.Json == true, ErrorCode( error ), CliOutput.WithNextStep( error.Message, next ), exit );
+            return CliOutput.Fail( options?.Json == true, ErrorCode( error ), CliOutput.WithNextStep( reason, next ), exit );
         }
     }
 
@@ -171,7 +178,12 @@ internal static class Program
 
     private static CliCaption FailureNextStep( LaunchOptions? options, Exception error )
     {
-        if ( error is DaemonAlreadyRunningException || options?.Control is not null )
+        if ( error is DaemonAlreadyRunningException )
+        {
+            return CliCaption.ReleaseProfileBeforeRetry;
+        }
+
+        if ( options?.Control is not null )
         {
             return CliCaption.StopBeforeRetry;
         }

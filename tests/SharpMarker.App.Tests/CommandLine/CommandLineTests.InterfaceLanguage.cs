@@ -7,7 +7,7 @@ namespace SharpMarker.App.Tests;
 
 public sealed partial class CommandLineTests
 {
-    private string? _interfaceLanguage;
+    internal string? InterfaceLanguage { get; set; }
 
     [Fact]
     public async Task ACommandProcessOverrideCannotReplaceTheRunningOwnersLanguageOrSavedChoice( )
@@ -19,7 +19,7 @@ public sealed partial class CommandLineTests
         holder!.RegisterRequests( requests.Enqueue );
         var owner = Scenario.Start( );
         owner.App.ApplyConfiguration( owner.App.State.Config, PseudoLocale.Text );
-        _interfaceLanguage = UiLanguageNames.English;
+        InterfaceLanguage = UiLanguageNames.English;
         var result = await Run( "--daemon-action=undo" );
         Assert.Equal( 0, result.ExitCode );
         Assert.Empty( result.Error );
