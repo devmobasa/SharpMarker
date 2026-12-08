@@ -169,6 +169,10 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
                 Shortcut( result );
 
                 return true;
+            case TourDesktopFound desktop:
+                ConfigureTourDesktop( desktop.BackgroundInstalled, desktop.DesktopEntryInstalled, desktop.ToggleKey );
+
+                return true;
             default:
                 return false;
         }

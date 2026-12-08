@@ -121,8 +121,8 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     private string? _pressed;
 
-    private (int Step, TourStep Definition, bool StartsAtLogin, ImmutableArray<string> Goals, Rect2 Free, string? Toggle, CommandCatalog Keys,
-        string Language, TourCardVisual Visual)? _laid;
+    private (int Step, TourStep Definition, bool StartsAtLogin, int IntegrationParts, ImmutableArray<string> Goals, Rect2 Free, string? Toggle,
+        CommandCatalog Keys, string Language, TourCardVisual Visual)? _laid;
 
     public SurfaceId Id { get; } = new( Name );
 
@@ -270,7 +270,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
         return visual.LaterLabel is not null && TourCardLayout.LaterBox( panel ).Contains( point ) ? TourCardButtons.Later : null;
     }
 
-    /// <summary>The card as it stands, laid out again only when the step, the goals met, the free area or the keys change.</summary>
+    /// <summary>Lays out the card again when its content or available space changes.</summary>
     private TourCardVisual Visual( )
     {
         var step = Math.Clamp( app.Step, 0, app.Steps.Length - 1 );
@@ -280,7 +280,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
         var free = app.FreeArea;
         var toggle = app.ReadyStep || app.BackgroundStep ? app.ShowHideKey : null;
         if ( _laid is { } laid && laid.Step == step && ReferenceEquals( laid.Definition, definition ) && laid.StartsAtLogin == app.StartsAtLogin &&
-             laid.Goals == goals && laid.Free == free && laid.Toggle == toggle &&
+             laid.IntegrationParts == app.IntegrationParts && laid.Goals == goals && laid.Free == free && laid.Toggle == toggle &&
              laid.Language == app.UiText.Language && ReferenceEquals( laid.Keys, app.Commands ) )
         {
             return laid.Visual;
@@ -309,7 +309,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
             SkipImportLabel = import ? text.ContinueHint( text.ImportSkip ) : null
         };
 
-        _laid = (step, definition, app.StartsAtLogin, goals, free, toggle, app.Commands, app.UiText.Language, visual);
+        _laid = (step, definition, app.StartsAtLogin, app.IntegrationParts, goals, free, toggle, app.Commands, app.UiText.Language, visual);
 
         return visual;
     }

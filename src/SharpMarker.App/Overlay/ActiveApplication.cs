@@ -142,7 +142,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
                     languageText.Services.StartupFailureTitle );
             }
 
-            LoadOnboarding( restored.Value is not null );
+            LoadOnboarding( restored.Value is not null, desktopTools.DetectShortcutSetup );
             var announceRestore = !_daemonMode && restored.Value is not null;
             var recoveryDirectory = Path.GetDirectoryName( _persistence.ActivePath )!;
             var cataloguePath = _paths.Catalogue;

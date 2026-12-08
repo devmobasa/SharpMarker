@@ -1683,6 +1683,8 @@ toolbar, status controls, menus or palette records learning; wheel zoom and the 
 
 On Linux, the **Desktop integration** card counts the service, desktop entry
 and show or hide shortcut that Wayscriber finds. **Set up** opens Settings.
+When Settings closes, Wayscriber updates that count and the shortcut on the
+final card.
 Press Y to install the
 prepared desktop entry and user service for the next login. **Next**, N or Space
 continues. Manage the service and desktop entry in Settings › Background.
@@ -1694,7 +1696,9 @@ agent, or choose **Skip import**. If copying fails, the card stays open so you
 can try again. See [Coming from Wayscriber 0.9](cli.md#coming-from-wayscriber-09).
 
 The final card shows your shortcuts for showing or hiding the overlay, opening
-the command palette, and Undo. **Try again** starts a new practice round.
+the command palette, and Undo. On Linux it reads the desktop shortcut,
+including a GNOME custom shortcut or a Hyprland binding for either
+`--daemon-toggle` or `--toggle`. **Try again** starts a new practice round.
 **Done** closes the tour.
 
 ## Inline Pen feel controls

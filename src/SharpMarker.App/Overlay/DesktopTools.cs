@@ -1,3 +1,4 @@
+using SharpMarker.Services.Integration;
 using SharpMarker.Services.Processes;
 using SharpMarker.Services.Updates;
 using ConfigTokens = global::SharpMarker.Config;
@@ -19,6 +20,8 @@ internal sealed record DesktopTools( string Git, string Notifier, string UpdateB
 
     /// <summary>The notifier's process budget; stand-in helpers use a generous budget in logic tests.</summary>
     public double NotificationTimeoutSeconds { get; init; } = DesktopNotification.DefaultTimeoutSeconds;
+
+    public Func<string, CancellationToken, Task<ShortcutSetup>> DetectShortcutSetup { get; init; } = ShortcutSetup.DetectAsync;
 
     /// <summary>The real ones, for this process.</summary>
     public static DesktopTools ForThisProcess( ) => new( GitProgram, ServicesTokens.ProtocolNames.NotifySend, AppContext.BaseDirectory,

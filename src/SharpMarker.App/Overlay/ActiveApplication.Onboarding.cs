@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Services.Integration;
 using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App;
@@ -15,7 +16,7 @@ internal sealed partial class ActiveApplication
     /// A profile used before the tour existed counts as toured: one with a session, toolbar state, a style library or a session list. They
     /// are looked for here, before this run writes any of them.
     /// </summary>
-    private void LoadOnboarding( bool restoredSession )
+    private void LoadOnboarding( bool restoredSession, Func<string, CancellationToken, Task<ShortcutSetup>> detectShortcutSetup )
     {
         var existing = restoredSession ||
                        File.Exists( _paths.DefaultSession ) ||
@@ -28,22 +29,19 @@ internal sealed partial class ActiveApplication
         _onboardingWork = Task.Run( async ( ) =>
         {
             var document = store.Load( existing );
-            var installed = File.Exists( _paths.ServiceUnit );
-            var desktop = DesktopEntries.Find( _paths.DesktopEntry, _paths.DataDirectories ) is not null;
-            var binds = await HyprlandBinds.ReadAsync( )
+            var desktop = await ReadTourDesktopAsync( _paths, detectShortcutSetup, CancellationToken.None )
                 .ConfigureAwait( false );
 
             var import = document is { Tour: TourProgress.Pending, ImportAnswered: false } ? ReadTourImport( ) : null;
 
-            _completions.Post( new OnboardingFound( document, installed, desktop, TourToggleBinding( binds ), import ) );
+            _completions.Post( new OnboardingFound( document, desktop.BackgroundInstalled, desktop.DesktopEntryInstalled, desktop.ToggleKey, import ) );
         } );
     }
 
     /// <summary>The saved state arrives; a save of what a tour replayed meanwhile did goes out with it.</summary>
     private void ConfigureOnboarding( OnboardingFound found )
     {
-        var installed = (found.BackgroundInstalled ? 1 : 0) + (found.DesktopEntryInstalled ? 1 : 0);
-        _controller.ConfigureTourDesktop( ( ) => Desktop.Shortcuts?.ToggleState.TriggerDescription ?? found.ToggleKey, installed );
+        Desktop.ConfigureTourDesktop( found.BackgroundInstalled, found.DesktopEntryInstalled, found.ToggleKey );
         if ( found.Import is { } import )
         {
             _controller.ConfigureTourImport( import );
@@ -61,6 +59,44 @@ internal sealed partial class ActiveApplication
         Environment.GetFolderPath( Environment.SpecialFolder.UserProfile ), Environment.GetEnvironmentVariable( EnvironmentNames.XDGCONFIGHOME ),
         Environment.GetEnvironmentVariable( EnvironmentNames.XDGDATAHOME ) );
 
+    internal static async Task<TourDesktopFound> ReadTourDesktopAsync( AppPaths paths,
+        Func<string, CancellationToken, Task<ShortcutSetup>> detectShortcutSetup, CancellationToken stop )
+    {
+        var installed = File.Exists( paths.ServiceUnit );
+        var desktop = DesktopEntries.Find( paths.DesktopEntry, paths.DataDirectories ) is not null;
+
+        var setup = await detectShortcutSetup( HyprlandBindText.InstalledLauncher( ), stop )
+            .ConfigureAwait( false );
+
+        var toggleKey = await TourToggleBindingAsync( setup, stop )
+            .ConfigureAwait( false );
+
+        return new( installed, desktop, toggleKey );
+    }
+
+    internal static async Task<string?> TourToggleBindingAsync( ShortcutSetup setup, CancellationToken stop = default )
+    {
+        if ( setup.Backend == ShortcutBackend.Manual )
+        {
+            var binds = await HyprlandBinds.ReadAsync( stop )
+                .ConfigureAwait( false );
+
+            return TourToggleBinding( binds );
+        }
+
+        try
+        {
+            var readback = await setup.ReadAsync( stop )
+                .ConfigureAwait( false );
+
+            return readback.Binding;
+        }
+        catch ( IOException )
+        {
+            return null;
+        }
+    }
+
     internal static string? TourToggleBinding( HyprlandBindsReading reading )
     {
         foreach ( var bind in reading.Binds )
@@ -77,7 +113,15 @@ internal sealed partial class ActiveApplication
     }
 
     private static bool IsToggleBinding( HyprlandBind bind ) =>
-        bind.Key.Length > 0 && bind.TakesKeyFirst && bind.RunsSharpMarker && bind.Arg.EndsWith( CommandLineNames.DaemonToggle, StringComparison.Ordinal );
+        bind.Key.Length > 0 && bind.TakesKeyFirst && bind.RunsSharpMarker && EndsWithToggle( bind.Arg );
+
+    private static bool EndsWithToggle( string command )
+    {
+        var words = command.AsSpan( ).TrimEnd( );
+        var last = words.LastIndexOfAny( ' ', '\t' ) + 1;
+
+        return words[last..] is CommandLineNames.DaemonToggle or CliOptions.Toggle;
+    }
 
     private void SaveOnboarding( OnboardingDocument document )
     {

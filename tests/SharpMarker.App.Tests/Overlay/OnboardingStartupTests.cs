@@ -1,7 +1,12 @@
 using System.Reflection;
+using System.Text;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services.Images;
 using SharpMarker.Services.Import;
+using SharpMarker.Services.Integration;
+using SharpMarker.Services.Processes;
 using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App.Tests;
@@ -42,19 +47,127 @@ public sealed class OnboardingStartupTests
         }
     }
 
-    [Fact]
-    public void AHyprlandToggleComesFromTheCompositorInsteadOfThePreferredTrigger( )
+    [Theory]
+    [InlineData( "--daemon-toggle" )]
+    [InlineData( "--toggle" )]
+    public void AHyprlandToggleComesFromTheCompositorInsteadOfThePreferredTrigger( string option )
     {
-        var binds = HyprlandBinds.Parse( """
+        var binds = HyprlandBinds.Parse( $$"""
             [
               {"modmask":64,"key":"D","dispatcher":"exec","arg":"wayscriber --active"},
-              {"modmask":65,"key":"G","dispatcher":"exec","arg":"wayscriber --daemon-toggle"}
+              {"modmask":65,"key":"G","dispatcher":"exec","arg":"wayscriber {{option}}"}
             ]
             """ );
 
         var key = ActiveApplication.TourToggleBinding( binds );
 
         Assert.Equal( "Shift+Super+G", key );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task TheTourReadsTheGnomeBindingWithoutApplyingOne( bool installed )
+    {
+        var setup = GnomeSetup( ( ) => installed );
+
+        var key = await ActiveApplication.TourToggleBindingAsync( setup, TestContext.Current.CancellationToken );
+
+        Assert.Equal( installed ? "<Super>x" : null, key );
+    }
+
+    [Theory]
+    [InlineData( false, "Desktop integration · 1 of 3 done", "No shortcut" )]
+    [InlineData( true, "Desktop integration · 2 of 3 done", "<Super>x" )]
+    public void ClosingSettingsUpdatesTheIntegrationCountAndReadyShortcutInTheSameRun( bool applyShortcut, string title, string shortcut )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-onboarding-settings-" );
+        try
+        {
+            var paths = Paths( root );
+            Assert.True( new OnboardingStore( paths.Onboarding ).Save( new( ) { Step = 5, ImportAnswered = true } ).Success );
+            File.WriteAllText( Path.Combine( paths.StateDirectory, ConfiguratorProfileNames.BundledExecutable ), "" );
+            using var app = StartWithShortcutSetup( paths, applyShortcut );
+            var work = ( Task ) typeof( ActiveApplication ).GetField( "_onboardingWork", Flags )!.GetValue( app )!;
+            Assert.True( SpinWait.SpinUntil( ( ) => work.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", Flags )!.GetValue( app )!;
+            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", Flags )!.GetValue( app )!;
+            queue.Drain( app.Handle );
+            controller.BeginOnboardingShowing( );
+            var before = TourCard( controller );
+            Assert.Equal( "Desktop integration · 0 of 3 done", before.Title );
+
+            app.Effects( Assert.Single( Click( controller, TourCardLayout.LaterBox( before.Panel ) ).Effects.OfType<LaunchConfigurator>( ) ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => DrainAndCheckSettingsClosed( app, controller, queue ), TimeSpan.FromSeconds( 5 ) ) );
+
+            var updated = TourCard( controller );
+            Assert.Equal( title, updated.Title );
+
+            Click( controller, TourCardLayout.NextBox( updated.Panel ) );
+
+            var ready = TourCard( controller );
+            Assert.Equal( "Wayscriber is ready", ready.Title );
+            Assert.Equal( shortcut, ready.Tasks[0].Key );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
+    private static bool DrainAndCheckSettingsClosed( ActiveApplication app, InteractionController controller, OwnerCompletionQueue<OwnerResult> queue )
+    {
+        queue.Drain( app.Handle );
+
+        return !controller.State.Operations.IsBusy( OperationSlot.Configurator );
+    }
+
+    private static ActiveApplication StartWithShortcutSetup( AppPaths paths, bool applyShortcut )
+    {
+        var installed = false;
+        var setup = GnomeSetup( ( ) => installed );
+
+        Task<CompanionResult> ApplySettings( HelperCommand _, CancellationToken stop )
+        {
+            stop.ThrowIfCancellationRequested( );
+            installed = applyShortcut;
+            Directory.CreateDirectory( Path.GetDirectoryName( paths.ServiceUnit )! );
+            File.WriteAllText( paths.ServiceUnit, "prepared unit" );
+
+            return Task.FromResult( new CompanionResult( null ) );
+        }
+
+        var config = new ConfigurationStore( paths );
+        Assert.True( config.Save( new( ) { Session = new( ) { Save = false }, Ui = new( ) { Language = UiLanguageNames.English } } ).Success );
+        var launch = LaunchOptions.Parse( ["--active"] );
+        var tools = TestDesktopTools.Create( ) with { DetectShortcutSetup = ( _, _ ) => Task.FromResult( setup ) };
+
+        return new( launch, paths, config, config.Load( ), ApplicationLanguages.Shipped.ForLaunch( launch.Language ), ApplySettings, paths.StateDirectory,
+            tools );
+    }
+
+    private static ShortcutSetup GnomeSetup( Func<bool> installed ) => new( ShortcutBackend.Gnome, "/opt/wayscriber", ( args, _ ) =>
+    {
+        Assert.Equal( "get", args[0] );
+        var value = args[2] switch
+        {
+            "custom-keybindings" => installed( ) ? "['/test/']" : "[]",
+            "command" => "'/opt/wayscriber --daemon-toggle'",
+            _ => "'<Super>x'"
+        };
+
+        return Task.FromResult( new ProcessResult( 0, Encoding.UTF8.GetBytes( value ), "" ) );
+    } );
+
+    private static TourCardVisual TourCard( InteractionController controller ) => Assert.Single( controller.Build( ).Select( node => node.Payload )
+        .OfType<TourCardVisual>( ) );
+
+    private static Outcome Click( InteractionController controller, Rect2 bounds )
+    {
+        var now = TimeProvider.System.GetTimestamp( );
+        controller.Handle( new PointerButton( now, bounds.Center, MouseButton.Left, true, Modifiers.None ) );
+
+        return controller.Handle( new PointerButton( now, bounds.Center, MouseButton.Left, false, Modifiers.None ) );
     }
 
     [Theory]

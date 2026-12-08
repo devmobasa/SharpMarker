@@ -81,6 +81,8 @@ internal sealed partial class Onboarding
 
     internal string? ShowHideKey => _showHideKey?.Invoke( );
 
+    internal int IntegrationParts => _integrationParts;
+
     internal bool ReadyStep => Touring && _saved.Step >= Steps.Length - 1;
 
     internal void ConfigureDesktop( Func<string?> getKey, int integrationParts )
