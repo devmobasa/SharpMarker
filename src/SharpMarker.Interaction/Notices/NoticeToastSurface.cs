@@ -172,6 +172,12 @@ internal sealed class NoticeToastSurface : IDodging
     {
         if ( input is Tick tick && _lifetime is ToastRunning running && tick.Timestamp >= running.Deadline )
         {
+            if ( _stands is { } stands && stands( ) )
+            {
+                var second = _actions.Length > 1 ? _actions[1] : null;
+                _app.RememberNotice( new( Id, _message, _actions[0], second, stands ) );
+            }
+
             _app.Close( Id );
 
             return Outcome.Consumed;

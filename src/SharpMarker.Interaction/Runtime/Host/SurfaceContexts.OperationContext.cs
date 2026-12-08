@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 
@@ -31,6 +32,8 @@ internal sealed class OperationContext
     internal void FillToastRestingObstacles( List<Rect2> obstacles ) => _owner.ChromeLayout.FillToastRestingObstacles( obstacles );
 
     internal void Close( SurfaceId id ) => _owner.State.Surfaces.Remove( id );
+
+    internal void RememberNotice( ClosedNotice.Result result ) => _owner.State.Notices.Remember( result );
 
     internal Outcome Cancel( OperationSlot slot ) => _owner.CancelSlot( slot );
 

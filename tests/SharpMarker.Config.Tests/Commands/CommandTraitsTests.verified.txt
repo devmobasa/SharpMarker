@@ -108,6 +108,7 @@ present.record-screen	record_screen	Palette, Menu, Help	Bindable	-
 present.recover-recording	recover_recording	Palette, Menu, Help	Bindable	-
 present.discard-recording	discard_recording	Palette, Menu, Help	Bindable	-
 present.show-waiting-messages	show_waiting_messages	Palette, Menu, Help	Bindable	-
+present.show-last-notice	show_last_notice	Palette, Help	Bindable ShowInHelpWithoutBinding	-
 input.inspect-shortcut	inspect_shortcut	Palette, Help	Bindable ShowInHelpWithoutBinding	-
 edit.mark-replay-start	mark_replay_start	Palette, Help	Bindable	-
 edit.mark-replay-end	mark_replay_end	Palette, Help	Bindable	-

@@ -164,6 +164,8 @@ public static partial class CommandIds
 
     public const string PresentShowWaitingMessages = "present.show-waiting-messages";
 
+    public const string PresentShowLastNotice = "present.show-last-notice";
+
     public const string InputInspectShortcut = "input.inspect-shortcut";
 
     public const string PresentDiscardRecording = "present.discard-recording";

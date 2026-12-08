@@ -63,6 +63,8 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string UnboundKey => "没有命令使用此快捷键";
 
+    public override string NoLastNotice => "没有可重新显示的通知";
+
     public override string DefaultBinding => "默认";
 
     public override string ConfiguredBinding => $"来自 {PathNames.ConfigJson}";

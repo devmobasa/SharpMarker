@@ -111,6 +111,7 @@ record_screen	handled	-	-	Select	None	+recording-start	-	-	-	-
 recover_recording	handled	-	No unfinished recording	Select	None	-	-	-	-	-
 discard_recording	handled	-	No unfinished recording	Select	None	-	-	-	-	-
 show_waiting_messages	handled	-	-	Select	None	-	-	-	-	-
+show_last_notice	handled	-	No closed notice to show	Select	None	-	-	-	-	-
 inspect_shortcut	handled	-	-	Select	None	+palette	-	-	-	-
 mark_replay_start	handled	-	Replay start marked	Select	None	-	history	-	-	-
 mark_replay_end	handled	-	Replay end marked	Select	None	-	history	-	-	-

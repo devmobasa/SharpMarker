@@ -64,6 +64,8 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
 
     public override string UnboundKey => _discoveryTransform( "No command uses this shortcut" );
 
+    public override string NoLastNotice => _discoveryTransform( "No closed notice to show" );
+
     public override string DefaultBinding => _discoveryTransform( "Default" );
 
     public override string ConfiguredBinding => _discoveryTransform( $"From {PathNames.ConfigJson}" );

@@ -287,6 +287,8 @@ public static partial class CommandSpecifications
             "video unfinished crash delete", [], CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
         new( new( CommandIds.PresentShowWaitingMessages ), CommandNames.ShowWaitingMessages, "Show waiting messages", CommandGroups.Present,
             "notice decision later recovery unfinished", [], CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
+        new( new( CommandIds.PresentShowLastNotice ), CommandNames.ShowLastNotice, "Show last notice", CommandGroups.Present,
+            "message notification reopen recent", [], CommandVisibility.Palette | CommandVisibility.Help ) { ShowInHelpWithoutBinding = true },
         new( new( CommandIds.InputInspectShortcut ), CommandNames.InspectShortcut, "What does this key do?…", CommandGroups.Input,
             "key chord shortcut inspect binding conflict", [], CommandVisibility.Palette | CommandVisibility.Help ) { ShowInHelpWithoutBinding = true },
         new( new( CommandIds.EditMarkReplayStart ), CommandNames.MarkReplayStart, "Mark replay start", CommandGroups.Edit,

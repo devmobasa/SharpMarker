@@ -36,6 +36,7 @@ internal sealed partial class ChromeCommands
         (CommandNames.RecoverRecording, Recorded),
         (CommandNames.DiscardRecording, Recorded),
         (CommandNames.ShowWaitingMessages, static ( chrome, _ ) => chrome._owner.Decisions.Show( )),
+        (CommandNames.ShowLastNotice, static ( chrome, _ ) => chrome._owner.Results.Reopen( )),
 
         // pointer
         (CommandNames.ToggleLaserPointer, static ( chrome, _ ) => chrome.TogglePointer( PresentationMode.Laser )),

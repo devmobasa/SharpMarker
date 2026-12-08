@@ -111,6 +111,7 @@ record_screen	handled	-	Finish typing first	Text	None	-	-	-	-	-
 recover_recording	handled	-	Finish typing first	Text	None	-	-	-	-	-
 discard_recording	handled	-	Finish typing first	Text	None	-	-	-	-	-
 show_waiting_messages	handled	-	Finish typing first	Text	None	-	-	-	-	-
+show_last_notice	handled	-	Finish typing first	Text	None	-	-	-	-	-
 inspect_shortcut	handled	-	Finish typing first	Text	None	-	-	-	-	-
 mark_replay_start	handled	-	Finish typing first	Text	None	-	-	-	-	-
 mark_replay_end	handled	-	Finish typing first	Text	None	-	-	-	-	-

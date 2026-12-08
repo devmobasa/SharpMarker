@@ -37,6 +37,8 @@ public abstract partial class CommandPanelText
 
     public abstract string UnboundKey { get; }
 
+    public abstract string NoLastNotice { get; }
+
     public abstract string DefaultBinding { get; }
 
     public abstract string ConfiguredBinding { get; }

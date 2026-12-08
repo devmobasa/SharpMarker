@@ -8,6 +8,8 @@ counter brings deferred cards back. Recover and Discard on unfinished recordings
 before deleting. Recovery copies offer Open sessions and Dismiss all; dismissing keeps the files.
 
 Settings › Overlay › Palette & help › Messages controls Info and Result lifetimes, hover pause, the card's position and Later.
+Choose **Show last notice** in the command palette to reopen the latest closed Info message or a timed-out Result with a valid action.
+The command skips decisions and actions that Wayscriber can no longer verify.
 
 Results retain their buttons in the activity panel after the toast expires. Clear drawings offers Undo for that exact clear and names
 the configured Undo key; a later edit makes that button inactive. Forget recent offers Undo with the entry's original dates and place.

@@ -35,6 +35,8 @@ public sealed class NoticeBoard
     /// <summary>How many times a notice was told or taken away.</summary>
     internal long Revision { get; private set; }
 
+    internal ClosedNotice LastClosed { get; private set; }
+
     internal void Tell( string text ) => Tell( text, NoticeKind.General );
 
     internal void Tell( string text, NoticeKind kind )
@@ -44,14 +46,19 @@ public sealed class NoticeBoard
             return;
         }
 
-        Show( text, kind, _clock.After( TimeSpan.FromMilliseconds( _duration( ) ) ) );
+        RememberInfo( );
+        ShowInfo( text, kind );
     }
 
     /// <summary>The notice told last goes at <paramref name="deadline"/> instead of after the configured lifetime.</summary>
     internal void LastsUntil( long deadline ) => Deadline = deadline;
 
     /// <summary>Takes the notice off the screen, as one still showing when a recording starts would be in the video.</summary>
-    internal void Clear( ) => Show( null, NoticeKind.General, null );
+    internal void Clear( )
+    {
+        RememberInfo( );
+        Show( null, NoticeKind.General, null );
+    }
 
     /// <summary>The notice goes once its end has come.</summary>
     internal void Expire( long now )
@@ -67,6 +74,20 @@ public sealed class NoticeBoard
 
     internal void Restore( (string? Text, NoticeKind Kind, long? Deadline) saved ) => Show( saved.Text, saved.Kind, saved.Deadline );
 
+    internal void Remember( ClosedNotice notice ) => LastClosed = notice;
+
+    internal void Reopen( string text ) => ShowInfo( text, NoticeKind.General );
+
+    private void ShowInfo( string text, NoticeKind kind ) => Show( text, kind, _clock.After( TimeSpan.FromMilliseconds( _duration( ) ) ) );
+
+    private void RememberInfo( )
+    {
+        if ( Kind == NoticeKind.General && Text is { } text )
+        {
+            Remember( text );
+        }
+    }
+
     private void Show( string? text, NoticeKind kind, long? deadline )
     {
         Text = text;
@@ -74,4 +95,10 @@ public sealed class NoticeBoard
         Deadline = deadline;
         Revision++;
     }
+}
+
+/// <summary>The last eligible notice, keeping Info's existing string directly so replacements do not allocate.</summary>
+internal union ClosedNotice( string, ClosedNotice.Result )
+{
+    internal sealed record Result( SurfaceId Id, string Text, NoticeAction Action, NoticeAction? Second, Func<bool> Stands );
 }

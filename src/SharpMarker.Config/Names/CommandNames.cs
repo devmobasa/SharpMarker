@@ -328,6 +328,8 @@ public static partial class CommandNames
 
     public const string ShowWaitingMessages = "show_waiting_messages";
 
+    public const string ShowLastNotice = "show_last_notice";
+
     public const string InspectShortcut = "inspect_shortcut";
 
     public const string DiscardRecording = "discard_recording";
