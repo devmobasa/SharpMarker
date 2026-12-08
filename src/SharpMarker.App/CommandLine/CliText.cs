@@ -1,0 +1,22 @@
+using System.Globalization;
+using SharpMarker.Config;
+
+namespace SharpMarker.App;
+
+internal enum CliCaption
+{
+    UsageNext, NoDaemon, StopUnconfirmed, StopBeforeRetry,
+    SeeDoctor, CheckConfiguration, SetupNext, SettingsBackground, SessionNotFound, SessionNext, UpdateFailed, SessionInfoFailed
+}
+
+internal abstract class CliText( IReadOnlyDictionary<CliCaption, string> captions )
+{
+    internal static CliText For( string? language ) => ApplicationLanguages.Shipped
+        .ForLaunch( language )
+        .Resolve( UiLanguageNames.Automatic ).Text.Cli;
+
+    internal IReadOnlyDictionary<CliCaption, string> Captions { get; } = captions;
+
+    internal string Format( CliCaption caption, params object?[] arguments ) =>
+        string.Format( CultureInfo.InvariantCulture, Captions[caption], arguments );
+}

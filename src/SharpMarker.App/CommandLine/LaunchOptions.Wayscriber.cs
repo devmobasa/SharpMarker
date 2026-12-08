@@ -21,7 +21,7 @@ internal sealed partial record LaunchOptions
         return language;
     }
 
-    private static string? RequestedLanguage( string[] arguments )
+    internal static string? RequestedLanguage( string[] arguments )
     {
         for ( var index = 0; index < arguments.Length; index++ )
         {

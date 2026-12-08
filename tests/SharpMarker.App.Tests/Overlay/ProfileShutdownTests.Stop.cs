@@ -39,7 +39,8 @@ public sealed partial class ProfileShutdownTests
             Assert.Equal( ( byte ) 'Q', Assert.Single( request.ToArray( ) ) );
             Assert.False( listener.Poll( TimeSpan.Zero, SelectMode.SelectRead ) );
             Assert.Equal( 1, exitCode );
-            Assert.Equal( $"无法确认 Wayscriber 是否已关闭。{Environment.NewLine}", errors.ToString( ) );
+            Assert.Contains( "无法确认 Wayscriber 是否已关闭。", errors.ToString( ) );
+            Assert.Contains( "wayscriber --doctor", errors.ToString( ) );
         }
         finally
         {

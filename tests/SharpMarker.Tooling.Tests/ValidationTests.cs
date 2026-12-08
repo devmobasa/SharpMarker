@@ -133,11 +133,11 @@ public sealed class ValidationTests
                 "--version") echo "{{plainVersion}}"; echo "{{plainError}}" >&2; exit 0 ;;
                 "--about --version") echo "{{versionLine}}"; echo "{{versionError}}" >&2; exit 0 ;;
                 "--print-config" | "-c ~/absent.json --print-config") echo "# Source: built-in defaults" >&2; echo '{"schemaVersion": 1}'; exit 0 ;;
-                "--toggle" | "--signal") echo "Wayscriber is not running." >&2; exit 1 ;;
-                "-a -- extra") echo "Nothing may follow after --" >&2; exit 1 ;;
-                "--about --active") echo "--about cannot be combined" >&2; exit 1 ;;
+                "--toggle" | "--signal") echo "Wayscriber is not running." >&2; exit 3 ;;
+                "-a -- extra") echo "Nothing may follow after --" >&2; exit 2 ;;
+                "--about --active") echo "--about cannot be combined" >&2; exit 2 ;;
                 "--about") echo "About needs a display" >&2; exit 1 ;;
-                *) echo "Unknown argument" >&2; exit 1 ;;
+                *) echo "Unknown argument" >&2; exit 2 ;;
             esac
 
             """;

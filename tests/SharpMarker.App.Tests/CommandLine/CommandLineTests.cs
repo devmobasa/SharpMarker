@@ -101,6 +101,7 @@ public sealed partial class CommandLineTests : IDisposable
         Assert.Equal( 1, result.ExitCode );
         Assert.Contains( "Configuration issue: UnknownKey at drawing.brush in " + _paths.Config + ".", result.Error );
         Assert.Contains( "Configuration issue: InvalidValue at daemon.enabled in " + _paths.Config + ".", result.Error );
+        Assert.Contains( "Open Settings", result.Error );
         using var printed = JsonDocument.Parse( result.Output );
         Assert.Equal( 30, printed
             .RootElement.GetProperty( "drawing" )
@@ -171,8 +172,8 @@ public sealed partial class CommandLineTests : IDisposable
     {
         var result = await Run( control );
 
-        Assert.Equal( 1, result.ExitCode );
-        Assert.Equal( "Wayscriber is not running.", result.Error.Trim( ) );
+        Assert.Equal( 3, result.ExitCode );
+        Assert.Contains( "wayscriber --daemon", result.Error );
         Assert.False( Directory.Exists( _paths.StateDirectory ), "A control client must not create the state profile" );
     }
 
@@ -219,8 +220,8 @@ public sealed partial class CommandLineTests : IDisposable
     {
         var result = await Run( arguments );
 
-        Assert.Equal( 1, result.ExitCode );
-        Assert.Equal( "--about cannot be combined with launch, control or configuration options.", result.Error.Trim( ) );
+        Assert.Equal( 2, result.ExitCode );
+        Assert.StartsWith( "--about cannot be combined with launch, control or configuration options.", result.Error.Trim( ) );
         Assert.False( Directory.Exists( _paths.StateDirectory ) );
     }
 
@@ -234,7 +235,8 @@ public sealed partial class CommandLineTests : IDisposable
         var result = custom ? await Run( "--check-update", "--config", config ) : await Run( "--check-update" );
 
         Assert.Equal( 1, result.ExitCode );
-        Assert.Equal( "Update check skipped: configuration could not be read.", result.Error.Trim( ) );
+        Assert.Contains( "Update check skipped: configuration could not be read.", result.Error );
+        Assert.Contains( "Open Settings", result.Error );
         Assert.Empty( result.Output );
         Assert.False( Directory.Exists( _paths.StateDirectory ) );
     }
@@ -248,8 +250,8 @@ public sealed partial class CommandLineTests : IDisposable
     {
         var result = await Run( arguments );
 
-        Assert.Equal( 1, result.ExitCode );
-        Assert.Equal( "--check-update cannot be combined with other actions or options.", result.Error.Trim( ) );
+        Assert.Equal( 2, result.ExitCode );
+        Assert.StartsWith( "--check-update cannot be combined with other actions or options.", result.Error.Trim( ) );
         Assert.False( Directory.Exists( _paths.StateDirectory ) );
     }
 
@@ -267,7 +269,11 @@ public sealed partial class CommandLineTests : IDisposable
 
     internal string Profile( string variable ) => Path.Combine( _root.Folder, variable );
 
-    private static void WriteConfig( string path, string json )
+    internal AppPaths Paths => _paths;
+
+    internal string? HelperPath { set => _helperPath = value; }
+
+    internal static void WriteConfig( string path, string json )
     {
         Directory.CreateDirectory( Path.GetDirectoryName( path )! );
         File.WriteAllText( path, json );

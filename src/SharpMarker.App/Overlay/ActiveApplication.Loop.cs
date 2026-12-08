@@ -18,7 +18,7 @@ internal sealed partial class ActiveApplication
     {
         if ( options.Control is { } control )
         {
-            return SendControl( options, paths, control, stopReplyBudget, errors ?? Console.Error );
+            return DaemonControlCommand.Run( options, paths, control, stopReplyBudget, errors ?? Console.Error );
         }
 
         var instance = AcquireProfile( options, paths.StateDirectory, waiting );
@@ -28,25 +28,6 @@ internal sealed partial class ActiveApplication
         }
 
         return RunProfile( options, paths, instance, create );
-    }
-
-    private static int SendControl( LaunchOptions options, AppPaths paths, DaemonControl control, TimeSpan? stopReplyBudget, TextWriter errors )
-    {
-        try
-        {
-            if ( DaemonInstance.RequestControl( paths.StateDirectory, control, Program.Started, options.CommandName, stopReplyBudget ) )
-            {
-                return 0;
-            }
-
-            errors.WriteLine( "Wayscriber is not running." );
-        }
-        catch ( InvalidOperationException error ) when ( control == DaemonControl.Stop && error.InnerException is OperationCanceledException )
-        {
-            errors.WriteLine( WayscriberText.For( options.Language ).Caption( WayscriberCaption.ShutdownUnconfirmed ) );
-        }
-
-        return 1;
     }
 
     /// <summary>Takes ownership of the acquired profile before reading any settings.</summary>
@@ -60,7 +41,7 @@ internal sealed partial class ActiveApplication
 
         if ( options.Daemon && !loaded.Config.Daemon.Enabled )
         {
-            throw new ArgumentException( "Daemon mode is disabled in config; enable it in the Configurator first." );
+            throw new InvalidOperationException( CliText.For( options.Language ).Captions[CliCaption.SettingsBackground] );
         }
 
         instance.BindActivation( options.Daemon );

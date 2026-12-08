@@ -51,7 +51,7 @@ public sealed partial class CommandLineTests
     {
         var result = await Run( "--json" );
 
-        Assert.Equal( 1, result.ExitCode );
-        Assert.Equal( "--json requires --doctor.", result.Error.Trim( ) );
+        Assert.Equal( 2, result.ExitCode );
+        Assert.StartsWith( "--json requires --doctor.", result.Error.Trim( ) );
     }
 }

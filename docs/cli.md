@@ -25,6 +25,16 @@ commands are in [install](install.md).
 [Diagnostics](#diagnostics) · [Daemon commands](#daemon-commands) · [Open frozen](#open-frozen) · [Wayscriber 0.9 names](#wayscriber-09-names) · [Session commands](#session-commands) ·
 [Launch overrides](#launch-overrides)
 
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Done, or there was nothing to change |
+| 1 | The request failed or was refused |
+| 2 | The options or their values were invalid |
+| 3 | Wayscriber was not running, or the requested target was missing |
+| 75 | Another instance already owns this profile |
+
 ## Diagnostics
 
 `wayscriber --doctor` prints a readable report of what Wayscriber can use on this system: the build, the desktop and compositor, every
@@ -101,8 +111,10 @@ The overlay shows a notice when a panel or normal command availability prevents 
 Pointer commands (`zoom_in`, `zoom_out`, `toggle_radial_menu`) use the last known pointer position.
 Key-release commands such as `hold_eraser` simply switch tools: there is no held key or later release.
 
-Exit code 0 means the daemon received the request, even if a panel, text editing or another condition prevents it.
-Invalid names, conflicting flags, a missing daemon, an active-only instance, refused requests and connection failures exit 1.
+Exit code 0 means the daemon received the request. A panel, text editing or another condition can still prevent the command
+from running. The activation socket confirms receipt before the overlay decides whether to run it.
+Invalid names and conflicting flags exit 2. An absent daemon exits 3.
+An active-only instance, a request refused by the socket and connection failures exit 1.
 Timeouts say the daemon did not answer in time; a missing acknowledgement suggests restarting after an update.
 
 ## Wayscriber 0.9 names

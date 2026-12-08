@@ -13,7 +13,19 @@ namespace SharpMarker.App;
 /// <summary>Offline session commands use the same profile admission and durable file operations as the application.</summary>
 internal static class SessionCli
 {
-    internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output )
+    private static LoadError? InfoError( SessionInspection inspection ) =>
+        Failure( inspection.Primary.Error ) ?? Failure( inspection.Backup.Error );
+
+    private static string FailureMessage( string? language, LoadError error )
+    {
+        var faults = ApplicationLanguages.Shipped.ForLaunch( language ).Resolve( UiLanguageNames.Automatic ).Text.Sessions;
+
+        return CliText.For( language ).Format( CliCaption.SessionInfoFailed, faults.LoadErrors[error] );
+    }
+
+    private static LoadError? Failure( LoadError? error ) => error == LoadError.NotFound ? null : error;
+
+    internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output, TextWriter? errors = null )
     {
         var loaded = new ConfigurationStore( paths, options.Config ).Load( );
         SessionConfigPolicy.RefuseInvalidConfiguration( loaded );
@@ -23,7 +35,16 @@ internal static class SessionCli
         using var store = new SessionStore( target, policy: policy );
         if ( options.SessionAction == SessionCommand.Info )
         {
-            return PrintInfo( store, loaded.Config.Session, output );
+            using var inspection = store.InspectSaved( );
+            PrintInfo( store, loaded.Config.Session, inspection, output );
+            if ( InfoError( inspection ) is { } failure )
+            {
+                (errors ?? Console.Error).WriteLine( FailureMessage( options.Language, failure ) );
+
+                return CliExit.Failed;
+            }
+
+            return CliExit.Done;
         }
 
         output.WriteLine( "Session file: " + EscapeValue( store.Path ) );
@@ -44,6 +65,13 @@ internal static class SessionCli
         if ( options.SessionAction == SessionCommand.Rename )
         {
             var result = new SessionCatalogue( paths.Catalogue ).RenameDisplayName( store.Path, options.SessionName! );
+            if ( result.Error == CatalogueError.NotFound )
+            {
+                (errors ?? Console.Error).WriteLine( CliText.For( options.Language ).Captions[CliCaption.SessionNotFound] );
+
+                return CliExit.NotFound;
+            }
+
             if ( !result.Success )
             {
                 throw new InvalidOperationException( "Session label was not renamed: " + result.Error + ConfigTokens.StorageNames.CurrentDirectory );
@@ -90,7 +118,7 @@ internal static class SessionCli
         }
     }
 
-    private static int PrintInfo( SessionStore store, SessionConfig config, TextWriter output )
+    private static void PrintInfo( SessionStore store, SessionConfig config, SessionInspection inspection, TextWriter output )
     {
         output.WriteLine( "Session persistence status:" );
         output.WriteLine( "Save: " +
@@ -104,7 +132,6 @@ internal static class SessionCli
                               .ToLowerInvariant( ) );
 
         output.WriteLine( "Session file: " + EscapeValue( store.Path ) );
-        using var inspection = store.InspectSaved( );
         var primary = inspection.Primary;
         var backup = inspection.Backup;
         var summary = inspection.FromBackup ? backup : primary;
@@ -153,8 +180,6 @@ internal static class SessionCli
 
         output.WriteLine( "Backup file: " + EscapeValue( store.Path + ServicesTokens.StorageNames.BackupSuffix ) );
         output.WriteLine( "Backup status: " + (backup.Success ? "saved" : backup.Error!.Value.ToString( )) );
-
-        return (primary.Error is null or LoadError.NotFound) && (backup.Error is null or LoadError.NotFound) ? 0 : 1;
     }
 
     /// <summary>The saved state as one word or phrase, the classification the overlay's Session info reports too.</summary>

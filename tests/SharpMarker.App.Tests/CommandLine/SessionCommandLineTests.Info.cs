@@ -54,6 +54,11 @@ public sealed partial class CommandLineTests
 
         Assert.Equal( exitCode, result.ExitCode );
         Assert.Contains( "State: " + token + "\n", result.Output, StringComparison.Ordinal );
+        if ( exitCode == 1 )
+        {
+            Assert.Contains( "Settings › System › Session", result.Error );
+        }
+
         if ( source is null )
         {
             Assert.DoesNotContain( "Summary source:", result.Output, StringComparison.Ordinal );

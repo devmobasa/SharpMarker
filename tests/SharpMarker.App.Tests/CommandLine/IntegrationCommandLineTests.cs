@@ -39,16 +39,46 @@ public sealed partial class CommandLineTests
         Assert.False( Directory.Exists( Profile( "XDG_DATA_HOME" ) ) );
         Assert.False( Directory.Exists( Profile( "XDG_STATE_HOME" ) ) );
     }
+}
+
+public sealed partial class CliMannersTests
+{
+    [Fact]
+    public async Task InstallServiceReturnsFailureWhenTheUserServiceManagerRejectsTheInstall( )
+    {
+        using var systemctl = new StandInTool( "echo 'test service manager refusal' >&2\nexit 1\n", "systemctl" );
+        _cli.HelperPath = systemctl.Folder;
+
+        var result = await _cli.Run( "--install-service" );
+
+        Assert.Equal( 1, result.ExitCode );
+        Assert.Contains( "test service manager refusal", result.Error );
+        Assert.Empty( result.Output );
+    }
+
+    [Fact]
+    public async Task RemoveDesktopEntryReturnsFailureForAnUnownedFile( )
+    {
+        var entry = Path.Combine( _cli.Profile( "XDG_DATA_HOME" ), "applications", "wayscriber.desktop" );
+        CommandLineTests.WriteConfig( entry, "[Desktop Entry]" );
+
+        var result = await _cli.Run( "--remove-desktop-entry" );
+
+        Assert.Equal( 1, result.ExitCode );
+        Assert.Contains( entry, result.Error );
+        Assert.Empty( result.Output );
+        Assert.Equal( "[Desktop Entry]", File.ReadAllText( entry ) );
+    }
 
     [Fact]
     public async Task ServiceStatusReportsSystemdFailureOnStandardErrorWithFailureExit( )
     {
         using var systemctl = new StandInTool( "echo private-manager-unavailable >&2\nexit 1\n", "systemctl" );
-        _helperPath = systemctl.Folder;
-        var result = await Run( "--service-status" );
+        _cli.HelperPath = systemctl.Folder;
+        var result = await _cli.Run( "--service-status" );
         Assert.Equal( 1, result.ExitCode );
         Assert.Empty( result.Output );
         Assert.Contains( "private-manager-unavailable", result.Error );
-        Assert.False( Directory.Exists( Profile( "XDG_STATE_HOME" ) ) );
+        Assert.False( Directory.Exists( _cli.Profile( "XDG_STATE_HOME" ) ) );
     }
 }

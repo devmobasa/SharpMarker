@@ -3,7 +3,6 @@ using SharpMarker.Services;
 using SharpMarker.Services.Integration;
 using SharpMarker.Services.Processes;
 using SharpMarker.Services.Shortcuts;
-using ServicesTokens = global::SharpMarker.Services;
 
 namespace SharpMarker.App;
 
@@ -88,117 +87,26 @@ internal static class Program
     {
         // A held-drawing request is ordered by when its process started, so the time is read before anything else.
         Started = System.Diagnostics.Stopwatch.GetTimestamp( );
+        LaunchOptions? options = null;
         try
         {
             if ( args.Length == 0 )
             {
-                Console.WriteLine( Usage );
-                Console.WriteLine( WayscriberText.For( null ).Caption( WayscriberCaption.Help ) );
-
-                return 0;
+                return PrintHelp( null );
             }
 
-            var options = LaunchOptions.Parse( args );
-            if ( options.Version )
-            {
-                Console.WriteLine( $"Wayscriber {AppBuild.InformationalVersion ?? "unknown"}" );
+            options = LaunchOptions.Parse( args );
 
-                return 0;
-            }
+            return Run( options );
+        }
+        catch ( ArgumentException error ) when ( options is null )
+        {
+            var text = CliText.For( LaunchOptions.RequestedLanguage( args ) );
 
-            if ( options.Help )
-            {
-                Console.WriteLine( Usage );
-                Console.WriteLine( WayscriberText.For( options.Language ).Caption( WayscriberCaption.Help ) );
-
-                return 0;
-            }
-
-            if ( options.ListCommands )
-            {
-                return CommandListing.Print( Console.Out );
-            }
-
-            if ( options.ListLanguages )
-            {
-                return LanguageListing.Print( Console.Out );
-            }
-
-            if ( options.About )
-            {
-                var configured = new ConfigurationStore( new AppPaths( ) ).Load( ).Config.Ui.Language;
-                var environment = UiLanguageEnvironment.Read( Environment.GetEnvironmentVariable );
-                var language = UiLanguages.Resolve( configured, environment with { Override = options.Language ?? environment.Override } );
-                if ( language.Diagnostic is { } diagnostic )
-                {
-                    Console.Error.WriteLine( diagnostic );
-                }
-
-                return AboutLauncher
-                    .RunAsync( CompanionBundle.Directory, Console.Error, TimeProvider.System, CancellationToken.None, language: language.Language )
-                    .GetAwaiter( )
-                    .GetResult( );
-            }
-
-            if ( options.PrintBinds is { } syntax )
-            {
-                var commit = Environment.GetEnvironmentVariable( LocalNames.HYPRLANDINSTANCESIGNATURE ) is { Length: > 0 }
-                    ? HyprlandEvents
-                        .CompositorCommitAsync( )
-                        .GetAwaiter( )
-                        .GetResult( )
-                    : null;
-
-                return BindPrinter.Print( syntax, options.CliBinds, BindPrinter.Launcher( ), commit, Console.Out );
-            }
-
-            if ( options.ImportWayscriber )
-            {
-                return WayscriberImportCommand.Run( options, new AppPaths( ), Environment.GetFolderPath( Environment.SpecialFolder.UserProfile ),
-                    Environment.GetEnvironmentVariable( "XDG_CONFIG_HOME" ), Environment.GetEnvironmentVariable( "XDG_DATA_HOME" ), Console.Out );
-            }
-
-            if ( options.Doctor )
-            {
-                return DoctorCommand.Run( options, Console.Out, TimeProvider.System );
-            }
-
-            if ( options.CheckUpdate )
-            {
-                return UpdateCheckCommand.Run( options, TimeProvider.System );
-            }
-
-            if ( options.PrintConfig )
-            {
-                return ConfigurationPrinter
-                    .PrintAsync( new AppPaths( ), options.Config, Console.Out, Console.Error )
-                    .GetAwaiter( )
-                    .GetResult( );
-            }
-
-            if ( options.SessionAction is not null )
-            {
-                return SessionCli.Run( options, new AppPaths( ), Console.Out );
-            }
-
-            if ( options.Setup is { } action )
-            {
-                var setup = new IntegrationSetup( new AppPaths( ), AppContext.BaseDirectory );
-                var result = setup
-                    .RunAsync( action, !options.NoEnable )
-                    .GetAwaiter( )
-                    .GetResult( );
-
-                Console.WriteLine( SetupDiagnostics.FormatInvariant( result ) );
-
-                return 0;
-            }
-
-            return ActiveApplication.Run( options );
+            return CliOutput.Fail( CliOutput.WithNextStep( error.Message, text.Captions[CliCaption.UsageNext] ), CliExit.Usage );
         }
         catch ( Exception error ) when ( error is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException )
         {
-            Console.Error.WriteLine( error.Message );
             if ( error is SessionRestoreException restore )
             {
                 StartupFailureNotification
@@ -207,8 +115,126 @@ internal static class Program
                     .GetResult( );
             }
 
-            return error is DaemonAlreadyRunningException ? 75 : 1;
+            var text = CliText.For( options?.Language );
+            var next = text.Captions[FailureNextStep( options, error )];
+            var exit = error is DaemonAlreadyRunningException ? CliExit.AlreadyRunning : CliExit.Failed;
+
+            return CliOutput.Fail( CliOutput.WithNextStep( error.Message, next ), exit );
         }
+    }
+
+    private static int Run( LaunchOptions options ) => options switch
+    {
+        { Version: true } => PrintVersion( ),
+        { Help: true } => PrintHelp( options.Language ),
+        { ListCommands: true } => CommandListing.Print( Console.Out ),
+        { ListLanguages: true } => LanguageListing.Print( Console.Out ),
+        { About: true } => About( options ),
+        { PrintBinds: { } syntax } => PrintBinds( syntax, options.CliBinds ),
+        { ImportWayscriber: true } => Import( options ),
+        { Doctor: true } => DoctorCommand.Run( options, Console.Out, TimeProvider.System ),
+        { CheckUpdate: true } => UpdateCheckCommand.Run( options, TimeProvider.System ),
+        { PrintConfig: true } => PrintConfiguration( options ),
+        { SessionAction: not null } => SessionCli.Run( options, new AppPaths( ), Console.Out ),
+        { Setup: { } action } => RunSetup( action, options ),
+        _ => ActiveApplication.Run( options )
+    };
+
+    private static int PrintHelp( string? language )
+    {
+        Console.WriteLine( Usage );
+        Console.WriteLine( WayscriberText.For( language ).Caption( WayscriberCaption.Help ) );
+
+        return CliExit.Done;
+    }
+
+    private static int PrintVersion( )
+    {
+        Console.WriteLine( $"Wayscriber {AppBuild.InformationalVersion ?? "unknown"}" );
+
+        return CliExit.Done;
+    }
+
+    private static int About( LaunchOptions options )
+    {
+        var configured = new ConfigurationStore( new AppPaths( ) ).Load( ).Config.Ui.Language;
+        var environment = UiLanguageEnvironment.Read( Environment.GetEnvironmentVariable );
+        var language = UiLanguages.Resolve( configured, environment with { Override = options.Language ?? environment.Override } );
+        if ( language.Diagnostic is { } diagnostic )
+        {
+            Console.Error.WriteLine( diagnostic );
+        }
+
+        return AboutLauncher
+            .RunAsync( CompanionBundle.Directory, Console.Error, TimeProvider.System, CancellationToken.None, language: language.Language )
+            .GetAwaiter( )
+            .GetResult( );
+    }
+
+    private static int PrintBinds( string syntax, bool cliBinds )
+    {
+        string? commit = null;
+        if ( Environment.GetEnvironmentVariable( LocalNames.HYPRLANDINSTANCESIGNATURE ) is { Length: > 0 } )
+        {
+            commit = HyprlandEvents
+                .CompositorCommitAsync( )
+                .GetAwaiter( )
+                .GetResult( );
+        }
+
+        return BindPrinter.Print( syntax, cliBinds, BindPrinter.Launcher( ), commit, Console.Out );
+    }
+
+    private static int Import( LaunchOptions options ) =>
+        WayscriberImportCommand.Run( options, new AppPaths( ), Environment.GetFolderPath( Environment.SpecialFolder.UserProfile ),
+            Environment.GetEnvironmentVariable( "XDG_CONFIG_HOME" ), Environment.GetEnvironmentVariable( "XDG_DATA_HOME" ), Console.Out );
+
+    private static int PrintConfiguration( LaunchOptions options )
+    {
+        var exit = ConfigurationPrinter
+            .PrintAsync( new AppPaths( ), options.Config, Console.Out, Console.Error )
+            .GetAwaiter( )
+            .GetResult( );
+
+        if ( exit != CliExit.Done )
+        {
+            Console.Error.WriteLine( CliText.For( options.Language ).Captions[CliCaption.CheckConfiguration] );
+        }
+
+        return exit;
+    }
+
+    private static int RunSetup( SetupAction action, LaunchOptions options )
+    {
+        var setup = new IntegrationSetup( new AppPaths( ), AppContext.BaseDirectory );
+        var result = setup
+            .RunAsync( action, !options.NoEnable )
+            .GetAwaiter( )
+            .GetResult( );
+
+        Console.WriteLine( SetupDiagnostics.FormatInvariant( result ) );
+
+        return CliExit.Done;
+    }
+
+    private static CliCaption FailureNextStep( LaunchOptions? options, Exception error )
+    {
+        if ( error is DaemonAlreadyRunningException || options?.Control is not null )
+        {
+            return CliCaption.StopBeforeRetry;
+        }
+
+        if ( options?.Setup is not null )
+        {
+            return CliCaption.SetupNext;
+        }
+
+        if ( options?.SessionAction is not null )
+        {
+            return CliCaption.SessionNext;
+        }
+
+        return CliCaption.SeeDoctor;
     }
 }
 

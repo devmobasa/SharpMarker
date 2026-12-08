@@ -18,7 +18,7 @@ internal static class ApplicationTestLanguages
     private static ApplicationText CreatePseudo( ) => new( PseudoLocale.Text with { Language = UiLanguageNames.SimplifiedChinese },
         new EnglishTrayText( PseudoLocale.Expand ), new EnglishServiceText( PseudoLocale.Expand ),
         new EnglishSessionFailureText( PseudoLocale.Expand ), new EnglishSettingsWriteText( PseudoLocale.Expand ),
-        new EnglishDoctorText( PseudoLocale.Expand ), CreateWayscriberPseudo( ) );
+        new EnglishDoctorText( PseudoLocale.Expand ), CreateWayscriberPseudo( ), new EnglishCliText( ) );
 
     private static WayscriberText CreateWayscriberPseudo( )
     {

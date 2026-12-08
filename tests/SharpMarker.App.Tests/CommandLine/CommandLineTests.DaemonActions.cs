@@ -66,7 +66,7 @@ public sealed partial class CommandLineTests
 
         var result = await Run( arguments );
 
-        Assert.Equal( 1, result.ExitCode );
+        Assert.Equal( 2, result.ExitCode );
         Assert.NotEmpty( result.Error );
         Assert.Empty( requests );
         if ( arguments.Contains( "unknown", StringComparer.Ordinal ) )
@@ -85,7 +85,7 @@ public sealed partial class CommandLineTests
 
         var result = await Run( "--daemon-action=toggle_help" );
 
-        Assert.Equal( 1, result.ExitCode );
+        Assert.Equal( active ? 1 : 3, result.ExitCode );
         Assert.Contains( message, result.Error );
     }
 

@@ -26,7 +26,7 @@ public sealed class InventoryTests
             environment: environment, timeout: TimeSpan.FromSeconds( 5 ), cancellation: TestContext.Current.CancellationToken );
 
         Assert.Equal( 1, result.ExitCode );
-        Assert.Contains( "Daemon mode is disabled in config", result.Output + result.Error );
+        Assert.Contains( "Daemon mode is disabled. Enable it in Settings", result.Output + result.Error );
 
         var lockPath = Assert.Single( Directory.EnumerateFiles( profile.Root, "daemon.lock", SearchOption.AllDirectories ) );
         Assert.False( NativeFiles.IsLocked( lockPath ) );

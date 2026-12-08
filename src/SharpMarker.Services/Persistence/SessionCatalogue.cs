@@ -24,7 +24,7 @@ public sealed record CatalogueRemoval( CatalogueEntry Entry, int Index )
 
 public enum CatalogueError
 {
-    Locked, InvalidDocument, Io
+    Locked, InvalidDocument, Io, NotFound
 }
 
 public sealed record CatalogueResult( ImmutableArray<RecentSession> Entries, CatalogueError? Error = null )
@@ -151,7 +151,7 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
         var fullPath = System.IO.Path.GetFullPath( path );
         if ( !entries.Any( entry => entry.Path == fullPath ) )
         {
-            throw new ArgumentException( "Session is not in the recent-session catalogue." );
+            throw new CatalogueEntryMissingException( );
         }
 
         return entries
@@ -217,6 +217,10 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
                 .Select( entry => new RecentSession( entry, IsMissing( entry.Path ) ) )
                 .ToImmutableArray( ) )
             { RecoveredFromDamage = recovered, Revision = revision, Changed = changed };
+        }
+        catch ( CatalogueEntryMissingException )
+        {
+            return new( [], CatalogueError.NotFound );
         }
         catch ( CatalogueSchemaException )
         {
@@ -336,3 +340,5 @@ file static class LocalNames
 
     internal const string WayscriberCatalogue = "wayscriber.catalogue";
 }
+
+file sealed class CatalogueEntryMissingException : Exception;
