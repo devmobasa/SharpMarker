@@ -125,6 +125,22 @@ public sealed class ExternalCommandTests
     }
 
     [Fact]
+    public void NumericTargetsCollectDistinctPositionLabelAndSuffixMatches( )
+    {
+        var suffix = new CommandTarget( "board-id-ending-2", "Suffix", 10 );
+        var position = new CommandTarget( "second-id", "2", 20 );
+        var label = new CommandTarget( "third-id", "2", 30 );
+        var exact = new CommandTarget( "2", "Full ID", 40 );
+        CommandTarget[] targets = [suffix, position, label, label];
+
+        var ambiguous = CommandArguments.MatchTargets( targets, "2" );
+        var authoritative = CommandArguments.MatchTargets( [.. targets, exact], "2" );
+
+        Assert.Equal( [suffix, position, label], ambiguous );
+        Assert.Equal( exact, Assert.Single( authoritative ) );
+    }
+
+    [Fact]
     public void ARecentSessionSharingTheCurrentLabelRemainsASeparateTarget( )
     {
         var app = Create( );

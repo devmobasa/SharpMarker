@@ -175,6 +175,7 @@ wayscriber --do palette.palette-preset value=2 --origin agent
 ```
 
 Use a full ID, label, ID suffix or position for a board, page, recent session or preset. Positions start at 1.
+A full ID takes priority. Otherwise, Wayscriber checks labels, positions and ID suffixes together.
 If several targets match, the reply lists their IDs and labels. Use a full ID to choose one.
 Quote a value that contains spaces. The page list starts with the active board's pages.
 

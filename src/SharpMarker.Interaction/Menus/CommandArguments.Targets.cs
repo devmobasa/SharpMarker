@@ -19,21 +19,16 @@ public static partial class CommandArguments
             return exact;
         }
 
-        var named = targets.Where( target => SameTarget( target.Label, selector ) ).ToArray( );
-        if ( named.Length > 0 )
-        {
-            return named;
-        }
+        _ = int.TryParse( selector, NumberStyles.None, CultureInfo.InvariantCulture, out var position );
+        var matches = targets
+            .Where( ( target, index ) => index + 1 == position || MatchesLabelOrSuffix( target, selector ) )
+            .DistinctBy( target => target.Id, StringComparer.OrdinalIgnoreCase );
 
-        if ( int.TryParse( selector, NumberStyles.None, CultureInfo.InvariantCulture, out var position ) && IsTargetPosition( position, targets.Length ) )
-        {
-            return [targets[position - 1]];
-        }
-
-        return [.. targets.Where( target => target.Id.EndsWith( selector, StringComparison.OrdinalIgnoreCase ) )];
+        return [.. matches];
     }
 
     private static bool SameTarget( string name, string selector ) => name.Equals( selector, StringComparison.OrdinalIgnoreCase );
 
-    private static bool IsTargetPosition( int position, int count ) => position > 0 && position <= count;
+    private static bool MatchesLabelOrSuffix( CommandTarget target, string selector ) =>
+        SameTarget( target.Label, selector ) || target.Id.EndsWith( selector, StringComparison.OrdinalIgnoreCase );
 }
