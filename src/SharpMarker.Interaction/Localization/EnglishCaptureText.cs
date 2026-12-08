@@ -45,6 +45,7 @@ public sealed partial class EnglishCaptureText : CaptureText
         Redo = transform( "Redo" );
         IncludeDrawings = transform( "Include drawings" );
         AddingImageEscapeRequestsCancellation = transform( "Adding image… Escape requests cancellation" );
+        BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
         ExportButtons = [Reset, Copy, Save, Close];
         RegionButtons = [Copy, Save, Both, Board, Cancel, Cut, Undo, Redo, Reset, IncludeDrawings];
     }
@@ -96,4 +97,6 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string IncludeDrawings { get; }
 
     public override string AddingImageEscapeRequestsCancellation { get; }
+
+    public override string BundleReadingGuide { get; }
 }

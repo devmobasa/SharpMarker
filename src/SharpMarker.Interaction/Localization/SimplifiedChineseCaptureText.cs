@@ -96,4 +96,6 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public override string IncludeDrawings { get; }
 
     public override string AddingImageEscapeRequestsCancellation { get; }
+
+    public override string BundleReadingGuide => "先打开图像 image.png，再按标记编号回答。";
 }

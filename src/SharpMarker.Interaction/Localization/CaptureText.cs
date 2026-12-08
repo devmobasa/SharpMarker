@@ -54,4 +54,6 @@ public abstract partial class CaptureText
     public abstract string IncludeDrawings { get; }
 
     public abstract string AddingImageEscapeRequestsCancellation { get; }
+
+    public abstract string BundleReadingGuide { get; }
 }

@@ -1,0 +1,140 @@
+using System.Text.Json;
+using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
+using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Services.Capture;
+using SkiaSharp;
+
+namespace SharpMarker.Services.Tests;
+
+public sealed class CaptureBundleWriterTests : IDisposable
+{
+    private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-question-" );
+
+    [Fact]
+    public void TheSameCropContainsOnlyDesktopPixelsAndCommittedMarks( )
+    {
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var session = Sample( );
+        var viewport = new Viewport( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) };
+
+        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, session, viewport, new( 10, 10, 80, 70 ), _ => null,
+            UiText.English.Capture, TestContext.Current.CancellationToken );
+
+        Assert.Equal( Path.Combine( _root.FullName, "capture-bundles" ), Path.GetDirectoryName( bundle.Bundle ) );
+        Assert.True( File.Exists( Path.Combine( bundle.Bundle, "ready" ) ) );
+        using var clean = SKBitmap.Decode( Path.Combine( bundle.Bundle, "image-clean.png" ) );
+        using var image = SKBitmap.Decode( bundle.Image );
+        Assert.Equal( (140, 120), (clean.Width, clean.Height) );
+        Assert.Equal( (clean.Width, clean.Height), (image.Width, image.Height) );
+        Assert.All( clean.Pixels, pixel => Assert.Equal( SKColors.Blue, pixel ) );
+        Assert.Equal( SKColors.Red, image.GetPixel( 56, 56 ) );
+        // The offscreen writer has only the scene and raw desktop. Toolbar, notice and palette areas stay desktop pixels.
+        Assert.Equal( SKColors.Blue, image.GetPixel( 0, 0 ) );
+        Assert.Equal( SKColors.Blue, image.GetPixel( 139, 0 ) );
+        Assert.Equal( SKColors.Blue, image.GetPixel( 139, 119 ) );
+
+        using var manifest = JsonDocument.Parse( File.ReadAllBytes( bundle.Marks ) );
+        Assert.Equal( 1, manifest.RootElement.GetProperty( "formatVersion" ).GetInt32( ) );
+        var marks = manifest.RootElement.GetProperty( "marks" );
+        Assert.Equal( 4, marks.GetArrayLength( ) );
+        Assert.Equal( 1, marks[0].GetProperty( "number" ).GetInt32( ) );
+        Assert.Equal( "rectangle", marks[0].GetProperty( "kind" ).GetString( ) );
+        Assert.Equal( "#FF0000", marks[0].GetProperty( "color" ).GetString( ) );
+        var left = marks[0].GetProperty( "pixels" ).GetProperty( "left" ).GetSingle( );
+        Assert.InRange( left, 39, 40 );
+        Assert.Equal( left / image.Width, marks[0].GetProperty( "fractions" ).GetProperty( "left" ).GetSingle( ) );
+        Assert.Equal( "wrong\ncolor", marks[1].GetProperty( "text" ).GetString( ) );
+        Assert.Equal( 7, marks[2].GetProperty( "callout" ).GetInt32( ) );
+        Assert.Equal( 1, marks[3].GetProperty( "arrowTarget" ).GetInt32( ) );
+
+        var summary = File.ReadAllText( Path.Combine( bundle.Bundle, "summary.md" ) );
+        Assert.StartsWith( "Which button?\n", summary );
+        Assert.Contains( "Open image.png first", summary, StringComparison.Ordinal );
+        Assert.Contains( "#4 arrow", summary, StringComparison.Ordinal );
+        Assert.Contains( "→ #1", summary, StringComparison.Ordinal );
+    }
+
+    [Fact]
+    public void CancellationBeforePublicationLeavesNoBundle( )
+    {
+        var desktop = FakeDesktopCapture.Solid( 100, 80, 255, 0, 0 );
+
+        Assert.Throws<OperationCanceledException>( ( ) => new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, Sample( ),
+            new( new( 100, 80 ) ), null, _ => null, UiText.English.Capture, new( true ) ) );
+
+        Assert.Empty( _root.EnumerateFileSystemInfos( ) );
+    }
+
+    [Fact]
+    public void AFailedWriteNeverLeavesAReadyBundle( )
+    {
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var writes = new List<string>( );
+        var files = SharpMarker.Config.Storage.FileOperations.Exports;
+        var broken = files with
+        {
+            WriteNewFile = ( path, write ) =>
+        {
+            writes.Add( Path.GetFileName( path ) );
+            if ( writes.Count == 4 )
+            {
+                throw new IOException( "Disk full" );
+            }
+
+            files.WriteNewFile( path, write );
+        }
+        };
+
+        Assert.Throws<IOException>( ( ) => new CaptureBundleWriter( broken ).Save( Folder( ), "Which button?", desktop, Sample( ),
+            new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null, _ => null, UiText.English.Capture, TestContext.Current.CancellationToken ) );
+
+        Assert.Equal( ["image.png", "image-clean.png", "marks.json", "summary.md"], writes );
+        Assert.Empty( Directory.EnumerateFileSystemEntries( Path.Combine( _root.FullName, "capture-bundles" ) ) );
+    }
+
+    private string Folder( ) => Path.Combine( _root.FullName, "screenshots" );
+
+    private static Session Sample( )
+    {
+        var session = Session.Create( );
+        var box = new RectangleShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 130, 30 ), 0 ),
+            Size = new( 20, 20 ),
+            Style = session.Tools.StyleFor( Tool.Rectangle ) with { Stroke = new( 255, 0, 0 ), Fill = new( 255, 0, 0 ), Width = 1 }
+        };
+
+        var note = StickyNotes.Create( session.Tools, StickyNotes.DefaultColor ) with
+        {
+            Text = "wrong\ncolor",
+            TextStyle = session.Tools.Text with { Size = 6, Background = StickyNotes.DefaultColor },
+            WrapWidth = 22,
+            Placement = new( new( 152, 22 ), 0 )
+        };
+
+        var callout = new CalloutShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 120, 60 ), 0 ),
+            Style = session.Tools.StyleFor( Tool.Callout ),
+            Number = 7,
+            Radius = 4
+        };
+
+        var arrow = new ArrowShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 112, 15 ), 0 ),
+            End = new( 18, 15 ),
+            Style = session.Tools.StyleFor( Tool.Arrow ),
+            EndAttachment = box.Id
+        };
+
+        return session with { Document = session.Document with { Scenes = [session.Document.Active with { Shapes = [box, note, callout, arrow] }] } };
+    }
+
+    public void Dispose( ) => _root.Delete( recursive: true );
+}
