@@ -1,4 +1,5 @@
 using Avalonia.Input;
+using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 
 namespace SharpMarker.DesktopPreview.Tests;
@@ -50,6 +51,41 @@ public sealed class PreviewShortcutTests
         Assert.Equal( nativeKey, gesture.NativeKeyCode );
         Assert.Equal( nativeModifiers, gesture.NativeModifiers );
     }
+
+    [Fact]
+    public void TheMacDefaultIsControlOptionWAndWindowsKeepsCtrlShiftD( )
+    {
+        var mac = PreviewShortcut.MacDefault;
+        var windows = PreviewShortcut.WindowsDefault;
+
+        Assert.True( mac.IsValid );
+        Assert.Equal( 0x0du, mac.NativeKeyCode );
+        Assert.Equal( (1u << 12) | (1u << 11), mac.NativeModifiers );
+        Assert.Equal( "Ctrl+Option+W", mac.Display );
+        Assert.Equal( "Ctrl+Shift+D", windows.WindowsDisplay );
+        Assert.Equal( OperatingSystem.IsMacOS( ) ? mac : windows, PreviewShortcut.Default );
+    }
+
+    // The canvas's commands use logical Control on the Mac too, and a registered global hotkey reaches the toggle before the canvas.
+    [Theory]
+    [InlineData( "Ctrl+Alt+W", false )]
+    [InlineData( "Ctrl+Alt+D", true )]
+    [InlineData( "Ctrl+Shift+D", true )]
+    public void OnlyTheMacDrawingToggleLeavesEveryCanvasCommandItsDefaultKeys( string chord, bool taken )
+    {
+        Assert.True( KeybindingSyntax.TryParse( chord, out var toggle, out _ ) );
+
+        var commands = CommandsBoundByDefaultTo( toggle.Chord );
+
+        Assert.Equal( taken, commands.Count > 0 );
+    }
+
+    private static List<string> CommandsBoundByDefaultTo( BindingChord chord ) => CommandSpecifications.All
+        .Where( command => command.DefaultBindings.Any( binding => IsChord( binding, chord ) ) )
+        .Select( command => command.Name )
+        .ToList( );
+
+    private static bool IsChord( string binding, BindingChord chord ) => KeybindingSyntax.TryParse( binding, out var parsed, out _ ) && parsed.Chord == chord;
 
     [Theory]
     [InlineData( Key.D, KeyModifiers.None )]

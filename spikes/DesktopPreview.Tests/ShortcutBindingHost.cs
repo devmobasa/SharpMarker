@@ -19,6 +19,9 @@ internal sealed class ShortcutBindingHost : IDisposable
 
     internal static PreviewShortcut F6 => new( Key.F6, KeyModifiers.None );
 
+    /// <summary>The default drawing toggle as the panel names it on the system running the test.</summary>
+    internal static string DefaultLabel => OperatingSystem.IsMacOS( ) ? "Ctrl+Option+W" : "Ctrl+Shift+D";
+
     private bool TwoWayF6 { get; }
 
     internal string Path { get; }

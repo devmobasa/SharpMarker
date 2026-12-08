@@ -4,7 +4,18 @@ namespace SharpMarker.DesktopPreview;
 
 internal readonly record struct PreviewShortcut( Key Key, KeyModifiers Modifiers )
 {
-    internal static PreviewShortcut Default => new( Key.D, KeyModifiers.Control | KeyModifiers.Shift );
+    /// <summary>The drawing toggle a new profile registers on this system.</summary>
+    internal static PreviewShortcut Default => OperatingSystem.IsMacOS( ) ? MacDefault : WindowsDefault;
+
+    /// <summary>
+    /// Control+Option+W on macOS. macOS 15 and later refuse global hotkeys with only Option or Option+Shift, Command+Shift letters belong
+    /// to other apps (Safari, Finder, Mail), and the canvas's own Control chords take Control+Shift+D (Duplicate board) and
+    /// Control+Option+D (Duplicate page).
+    /// </summary>
+    internal static PreviewShortcut MacDefault => new( Key.W, KeyModifiers.Control | KeyModifiers.Alt );
+
+    /// <summary>Ctrl+Shift+D on Windows, where Ctrl+Alt is AltGr on many keyboard layouts and types characters.</summary>
+    internal static PreviewShortcut WindowsDefault => new( Key.D, KeyModifiers.Control | KeyModifiers.Shift );
 
     internal bool IsValid => Key is >= Key.A and <= Key.Z && HasPrimaryModifier( ) && (Modifiers & ~AllowedModifiers) == 0;
 

@@ -21,7 +21,7 @@ public sealed class ForegroundReturnTests
         EnterPassthrough( host );
         Assert.True( armedWhileDrawing );
         Assert.Contains( ShortcutBindingHost.F6, host.Registrar.Active.Keys );
-        Assert.Contains( "F6 or Ctrl+Shift+D", host.Panel.ReturnToDrawInstruction );
+        Assert.Contains( $"F6 or {ShortcutBindingHost.DefaultLabel}", host.Panel.ReturnToDrawInstruction );
         host.Deliver( ShortcutBindingHost.F6, true );
 
         Assert.False( host.Displays.HasInput );
@@ -43,7 +43,7 @@ public sealed class ForegroundReturnTests
 
         EnterPassthrough( host );
         Assert.Contains( "F6 is unavailable", host.Panel.DisplayStatus );
-        Assert.Contains( "Ctrl+Shift+D", host.Panel.ReturnToDrawInstruction );
+        Assert.Contains( ShortcutBindingHost.DefaultLabel, host.Panel.ReturnToDrawInstruction );
         Assert.DoesNotContain( ShortcutBindingHost.F6, host.Registrar.Active.Keys );
 
         host.Deliver( PreviewShortcut.Default, true );
