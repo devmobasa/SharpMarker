@@ -9,7 +9,7 @@ internal static class DaemonControlCommand
     {
         try
         {
-            if ( DaemonInstance.RequestControl( paths.StateDirectory, control, Program.Started, options.CommandName, stopReplyBudget ) )
+            if ( DaemonInstance.RequestControl( paths.StateDirectory, control, Program.Started, null, stopReplyBudget ) )
             {
                 if ( options.Json )
                 {

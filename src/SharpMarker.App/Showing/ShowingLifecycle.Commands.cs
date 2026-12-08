@@ -42,12 +42,18 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
+        QueueCommand( name );
+    }
+
+    private void QueueCommand( string name, RemoteAsked? remote = null )
+    {
         if ( Overlay is null && Current is not ShowingState.FindingOutput )
         {
             Show( );
             if ( Current is not ShowingState.ShowQueued )
             {
                 _receipts.RefuseReceipt( OperationBusyReason( ) );
+                remote?.Complete( new( RemoteReplyCode.Refused, OperationBusyReason( ) ) );
 
                 return;
             }
@@ -60,6 +66,7 @@ internal sealed partial class ShowingLifecycle
         if ( _pending.Commands.Length >= MaximumPendingCommands )
         {
             _receipts.RefuseReceipt( ReceivedCommandRefusal.QueueFull );
+            remote?.Complete( new( RemoteReplyCode.Refused, _receipts.RefusalText( ReceivedCommandRefusal.QueueFull ) ) );
             if ( !_pending.QueueReported )
             {
                 _pending = _pending with { QueueReported = true };
@@ -69,7 +76,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        _pending = _pending with { Commands = _pending.Commands.Add( new( name, _receipts.Receiving ) ) };
+        _pending = _pending with { Commands = _pending.Commands.Add( new( name, _receipts.Receiving, remote ) ) };
     }
 
     private void ExitFromDaemonCommand( )
@@ -122,6 +129,7 @@ internal sealed partial class ShowingLifecycle
         foreach ( var command in commands )
         {
             _receipts.RefuseReceipt( command.Receipt, reason );
+            command.Remote?.Complete( new( RemoteReplyCode.Refused, reason ) );
         }
     }
 
@@ -130,6 +138,18 @@ internal sealed partial class ShowingLifecycle
 
     /// <summary>Why an opening that ended in a stop or a hide drops the commands it had yet to run.</summary>
     private string OpeningEndedRefusal => Stopped ? _receipts.RefusalText( ReceivedCommandRefusal.Stopping ) : HiddenRefusal;
+
+    private void RunQueuedCommand( QueuedCommand command )
+    {
+        if ( command.Remote is { } remote )
+        {
+            RunRemoteCommand( command.Name, remote );
+        }
+        else
+        {
+            RunDaemonCommand( command.Name );
+        }
+    }
 
     private void OpenCommands( )
     {
@@ -149,7 +169,7 @@ internal sealed partial class ShowingLifecycle
             _receipts.Receiving = commands[index].Receipt;
             try
             {
-                RunDaemonCommand( commands[index].Name );
+                RunQueuedCommand( commands[index] );
             }
             finally
             {

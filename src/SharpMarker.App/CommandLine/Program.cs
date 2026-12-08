@@ -63,7 +63,8 @@ internal static class Program
     {
         { Version: true } => PrintVersion( ),
         { Help: true } => PrintHelp( options.Language ),
-        { ListCommands: true } => CommandListing.Print( options, new AppPaths( ), Console.Out ),
+        { ListCommands: true } => CommandListing.Print( options, new AppPaths( ), Console.Out, TimeProvider.System ),
+        { RemoteCommand: not null } => RemoteCommands.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
         { ListLanguages: true } => LanguageListing.Print( Console.Out, options.Json ),
         { About: true } => About( options ),
         { PrintBinds: { } syntax } => PrintBinds( syntax, options.CliBinds ),

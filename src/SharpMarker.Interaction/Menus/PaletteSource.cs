@@ -68,7 +68,29 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
             _ => command
         };
 
-        return runtime.Availability( target, value );
+        var available = runtime.Availability( target, value );
+        if ( available.Available && EmptySlotRefusal( target ) is { } refusal )
+        {
+            return new( RefusalReason.NoPreset, refusal );
+        }
+
+        return available;
+    }
+
+    private string? EmptySlotRefusal( string name )
+    {
+        if ( !PresetSlotCommands.TryParse( name, out var index ) || state.StyleLibrary.PresetSlots[index] is not null )
+        {
+            return null;
+        }
+
+        var number = index + 1;
+        if ( name.StartsWith( PresetSlotCommands.ApplyPrefix, StringComparison.Ordinal ) )
+        {
+            return PresetSlotLabels.Hint( Commands, number, null, UiText.Labels, UiText.Popup );
+        }
+
+        return name.StartsWith( PresetSlotCommands.ClearPrefix, StringComparison.Ordinal ) ? UiText.StyleNotices.PresetIsAlreadyEmpty( number ) : null;
     }
 
     internal static string LayoutCommand( ToolbarLayout layout ) => layout switch
@@ -196,16 +218,9 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         {
             var slot = state.StyleLibrary.PresetSlots[index];
             var name = PresetSlotCommands.Apply( index + 1 );
-            var available = runtime.Availability( name );
-            if ( slot is null && available.Available )
-            {
-                var reason = PresetSlotLabels.Hint( Commands, index + 1, slot, UiText.Labels, UiText.Popup );
-                available = new( RefusalReason.NoPreset, reason );
-            }
-
             rows.Add( new( PaletteKind.Presets, Commands.Get( name ).Label, name, slot )
             {
-                Availability = available,
+                Availability = RowAvailability( name ),
                 Current = IsCurrentSlot( slot )
             } );
         }

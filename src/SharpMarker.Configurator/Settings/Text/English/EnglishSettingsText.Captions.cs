@@ -16,6 +16,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         ["activationSignal"] = "Activation signal",
         ["active"] = "Active",
         ["allowPortalFallback"] = "Allow portal fallback",
+        [SettingsCatalogNames.DaemonAllowRemoteControlKey] = "Allow remote control",
         ["rememberRecordingScreen"] = "Remember recording screen",
         ["animatePalette"] = "Animate palette",
         ["paletteLanding"] = "Palette landing",

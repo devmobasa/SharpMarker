@@ -15,6 +15,8 @@ public abstract class FeedbackText
 
     public IReadOnlyDictionary<ResultTextKey, string> Results { get; }
 
+    internal string Format( ResultTextKey key, string value ) => string.Format( CultureInfo.InvariantCulture, Results[key], value );
+
     public abstract string CopyPath { get; }
 
     public abstract string OpenFolder { get; }
@@ -56,6 +58,14 @@ public sealed class EnglishFeedbackText : FeedbackText
 
     public EnglishFeedbackText( Func<string, string>? transform = null ) : base( new Dictionary<ResultTextKey, string>
     {
+        [ResultTextKey.ExternalCli] = "From the command line: {0}",
+        [ResultTextKey.ExternalAgent] = "From an agent: {0}",
+        [ResultTextKey.RemoteControlDisabled] = "Turn on Allow scripts and agents to control Wayscriber in Settings › System › Daemon.",
+        [ResultTextKey.CommandValueRequired] = "This command needs a value. Pass value=… after the command name.",
+        [ResultTextKey.CommandValueUnexpected] = "This command does not take a value.",
+        [ResultTextKey.InvalidCommandValue] = "Invalid command value: {0}",
+        [ResultTextKey.CommandTargetMissing] = "No target matched {0}.",
+        [ResultTextKey.CommandTargetAmbiguous] = "Several targets matched {0}. Use one of the IDs below.",
         [ResultTextKey.ShowAgain] = "Show again",
         [ResultTextKey.SetupCheck] = "Setup check",
         [ResultTextKey.OpenRecovery] = "Open recovery copy",

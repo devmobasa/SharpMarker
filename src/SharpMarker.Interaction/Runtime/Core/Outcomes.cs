@@ -284,14 +284,20 @@ public sealed record Outcome( bool Handled, ImmutableArray<Effect> Effects )
     /// <summary>Whether the host should repaint after this input, independently of whether routing consumed it.</summary>
     public bool RequestsFrame { get; init; } = Handled;
 
+    internal string? Refusal { get; init; }
+
+    private bool HasResult => !Effects.IsEmpty || Refusal is not null;
+
     public static Outcome With( params Effect[] effects ) => new( true, [.. effects] );
+
+    internal static Outcome Refused( string reason ) => Consumed with { Refusal = reason };
 
     /// <summary>Both outcomes' effects, handled if either was; when one side adds nothing, the other side is the answer and nothing is made.</summary>
     public Outcome Combine( Outcome other )
     {
         var handled = Handled || other.Handled;
         var repaint = RequestsFrame || other.RequestsFrame;
-        if ( Effects.IsEmpty && other.Effects.IsEmpty )
+        if ( !HasResult && !other.HasResult )
         {
             return (handled, repaint) switch
             {
@@ -302,17 +308,17 @@ public sealed record Outcome( bool Handled, ImmutableArray<Effect> Effects )
             };
         }
 
-        if ( other.Effects.IsEmpty && Handled == handled && RequestsFrame == repaint )
+        if ( !other.HasResult && Handled == handled && RequestsFrame == repaint )
         {
             return this;
         }
 
-        if ( Effects.IsEmpty && other.Handled == handled && other.RequestsFrame == repaint )
+        if ( !HasResult && other.Handled == handled && other.RequestsFrame == repaint )
         {
             return other;
         }
 
-        return new( handled, Effects.AddRange( other.Effects ) ) { RequestsFrame = repaint };
+        return new( handled, Effects.AddRange( other.Effects ) ) { RequestsFrame = repaint, Refusal = Refusal ?? other.Refusal };
     }
 }
 

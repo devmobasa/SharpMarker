@@ -12,7 +12,10 @@ using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.Interaction.Sessions;
 
-public sealed record RecentSessionItem( string Name, string Token, bool Missing = false );
+public sealed record RecentSessionItem( string Name, string Token, bool Missing = false )
+{
+    public Guid? Id { get; init; }
+}
 
 /// <summary>
 /// What the owner tells the session panel. <paramref name="HomeName"/> names the session the overlay started with when it was chosen at
@@ -28,6 +31,8 @@ public sealed record SessionPanelInfo(
     string? HomeName = null,
     bool AtHome = true )
 {
+    public string? ActiveToken { get; init; }
+
     public DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
 }
 

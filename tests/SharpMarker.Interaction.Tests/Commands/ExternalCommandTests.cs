@@ -1,0 +1,121 @@
+using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Menus;
+using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Interaction.Sessions;
+using SharpMarker.TestSupport;
+
+namespace SharpMarker.Interaction.Tests;
+
+public sealed class ExternalCommandTests
+{
+    [Theory]
+    [InlineData( ExternalCommandOrigin.Cli, "From the command line: " )]
+    [InlineData( ExternalCommandOrigin.Agent, "From an agent: " )]
+    public void HexColourUsesThePaletteValueAndNamesItsOrigin( ExternalCommandOrigin origin, string prefix )
+    {
+        var app = Create( );
+
+        var result = app.ExecuteExternalCommand( app.Commands.Get( PaletteCommandNames.Colour ), "#ff0000", origin );
+
+        Assert.Null( result.Reason );
+        Assert.Equal( new Rgba( 255, 0, 0 ), app.State.Session.Tools.StyleFor( Tool.Pen ).Stroke );
+        Assert.StartsWith( prefix, app.State.Notices.Text );
+    }
+
+    [Fact]
+    public void RefusalMatchesThePaletteAvailability( )
+    {
+        var app = Create( );
+        var command = app.Commands.Get( CommandNames.SetSelectionStrokeColor );
+        var availability = app.Availability( command.Name, new Rgba( 255, 0, 0 ) );
+
+        var result = app.ExecuteExternalCommand( command, "#ff0000", ExternalCommandOrigin.Cli );
+
+        Assert.False( availability.Available );
+        Assert.Equal( availability.Text ?? app.UiText.Refusals.Reasons[availability.Reason], result.Reason );
+    }
+
+    [Fact]
+    public void InvalidSelectionThicknessReportsTheOverlayRefusal( )
+    {
+        var scenario = Scenario.Start( )
+            .Command( CommandNames.EnterRectangleMode )
+            .Press( 100, 300 )
+            .Move( 200, 350 )
+            .Release( )
+            .Command( CommandNames.EnterSelectMode )
+            .Press( 150, 325 )
+            .Release( );
+
+        var app = scenario.App;
+        var command = app.Commands.Get( CommandNames.SetSelectionThickness );
+        var scene = scenario.Scene;
+        Assert.Single( app.State.Selection );
+
+        var result = app.ExecuteExternalCommand( command, "-1", ExternalCommandOrigin.Cli );
+
+        Assert.Equal( ExternalCommandError.Refused, result.Error );
+        Assert.Equal( app.UiText.RuntimeNotices.SelectionCannotChangeInCurrentState, result.Reason );
+        Assert.Equal( result.Reason, app.State.Notices.Text );
+        Assert.Equal( scene, scenario.Scene );
+    }
+
+    [Theory]
+    [InlineData( "apply_preset_1" )]
+    [InlineData( "clear_preset_1" )]
+    public void EmptyPresetSlotsHaveTheSameRefusalInTheCatalogueAndDispatch( string name )
+    {
+        var app = Create( );
+        var command = app.Commands.Get( name );
+
+        var listed = app.ExternalCommandRefusal( name );
+        var result = app.ExecuteExternalCommand( command, null, ExternalCommandOrigin.Cli );
+
+        Assert.NotNull( listed );
+        Assert.Equal( ExternalCommandError.Refused, result.Error );
+        Assert.Equal( listed, result.Reason );
+    }
+
+    [Theory]
+    [InlineData( "second-id", "second-id" )]
+    [InlineData( "second", "second-id" )]
+    [InlineData( "nd-id", "second-id" )]
+    [InlineData( "2", "second-id" )]
+    public void ATargetMatchesByIdLabelSuffixOrOneBasedPosition( string selector, string id )
+    {
+        CommandTarget[] targets = [new( "first-id", "First", 10 ), new( "second-id", "Second", 20 )];
+
+        var matched = CommandArguments.MatchTargets( targets, selector );
+
+        Assert.Equal( id, Assert.Single( matched ).Id );
+    }
+
+    [Fact]
+    public void TargetMatchesReturnEveryCandidateAndMissingTargetsReturnNone( )
+    {
+        CommandTarget[] targets = [new( "one-id", "Same", 10 ), new( "two-id", "Same", 20 )];
+
+        Assert.Equal( targets, CommandArguments.MatchTargets( targets, "same" ) );
+        Assert.Equal( targets, CommandArguments.MatchTargets( targets, "-id" ) );
+        Assert.Empty( CommandArguments.MatchTargets( targets, "3" ) );
+        Assert.Empty( CommandArguments.MatchTargets( targets, "" ) );
+    }
+
+    [Fact]
+    public void ARecentSessionSharingTheCurrentLabelRemainsASeparateTarget( )
+    {
+        var app = Create( );
+        var other = Guid.NewGuid( );
+        app.ConfigureSessions( new( "Talk", FileOperationsAvailable: true,
+            Recent: [new( "Talk", "/sessions/other.wayscriber" ) { Id = other }] )
+        { ActiveToken = "/sessions/current.wayscriber" } );
+
+        var result = app.ExecuteExternalCommand( app.Commands.Get( PaletteCommandNames.Session ), "Talk", ExternalCommandOrigin.Cli );
+
+        Assert.Equal( ExternalCommandError.MatchedSeveral, result.Error );
+        Assert.Equal( ["/sessions/current.wayscriber", other.ToString( )], result.Candidates!.Select( candidate => candidate.Id ) );
+    }
+
+    private static InteractionController Create( ) => new( new( ), new ManualTimeProvider( ), new TestTextLayout( ), new( 800, 600 ) );
+}

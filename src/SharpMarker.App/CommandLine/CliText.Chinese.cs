@@ -3,6 +3,12 @@ namespace SharpMarker.App;
 internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
     [CliCaption.Help] = HelpText,
+    [CliCaption.RemoteOptions] = "单独运行 --do 或 --daemon-action。可以加上 --origin、--language 和 --json。",
+    [CliCaption.RemoteValue] = "请在命令名后加上一个 value=… 参数。",
+    [CliCaption.RemoteOrigin] = "请为 --origin 选择 key、palette、cli 或 agent。",
+    [CliCaption.RemoteDone] = "已完成。",
+    [CliCaption.RemoteInvalid] = "Wayscriber 无法读取请求。运行 wayscriber --help 查看帮助。",
+    [CliCaption.RemoteUnavailable] = "Wayscriber 没有应答。请先确认当前状态，再重试。",
     [CliCaption.HelpNext] = "运行 wayscriber --list-commands 查看所有命令。如有问题，请运行 wayscriber --doctor。",
     [CliCaption.UsageNext] = "运行 wayscriber --help 查看帮助和可用选项。",
     [CliCaption.UnknownOption] = "未知参数“{0}”。",
@@ -103,7 +109,9 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --draw-off        结束 --draw-on
               --draw-toggle     在透传时切换绘图
               --draw-stroke     绘制一次，然后恢复透传
-              --daemon-action NAME  请求后台实例运行命令
+              --do ID [value=…] 执行命令并报告结果
+              --daemon-action NAME  --do 的别名
+              --origin key|palette|cli|agent  指明 --do 的来源
               --list-commands   列出可用的命令名称
               --light-toggle、--light-draw-on、--light-draw-off、--light-draw-toggle  旧版选项
 
@@ -144,7 +152,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
 
         示例
           wayscriber --active --mode whiteboard
-          wayscriber --daemon-action toggle_freeze
+          wayscriber --do palette.palette-colour value=#ff0000
           wayscriber --session-info --session ~/talk.wayscriber
           wayscriber --print-keymap --config ~/custom.json --json
           wayscriber --doctor --json

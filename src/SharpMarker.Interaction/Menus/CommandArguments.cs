@@ -8,7 +8,7 @@ public enum CommandValueKind
 }
 
 /// <summary>The values a command can take from an external caller.</summary>
-public static class CommandArguments
+public static partial class CommandArguments
 {
     public static CommandValueKind? Kind( string name ) => name switch
     {

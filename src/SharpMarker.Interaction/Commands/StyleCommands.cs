@@ -149,9 +149,9 @@ internal sealed partial class StyleCommands
 
         if ( !ValidProperty( id, value, State.Scene.Shapes.Where( shape => applicable.Contains( shape.Id ) ) ) )
         {
-            _owner.Publisher.TellRefusal( EditRefusal.InvalidValue );
+            var reason = _owner.Publisher.TellRefusal( EditRefusal.InvalidValue );
 
-            return Outcome.Consumed;
+            return Outcome.Refused( reason );
         }
 
         var result = SceneEdits.Transform( State.Scene, applicable, shape => applicable.Contains( shape.Id )

@@ -324,7 +324,8 @@ internal sealed partial class SessionCoordinator
         new( Path.GetFileNameWithoutExtension( _persistence.ActivePath ), savedAtUtc, Recent: recent, FileOperationsAvailable: true,
             HomeName: _home.Named ? Path.GetFileNameWithoutExtension( _home.Path ) : null, AtHome: _persistence.ActivePath == _home.Path )
         {
-            DamagedCopies = _persistence.DamagedCopies
+            DamagedCopies = _persistence.DamagedCopies,
+            ActiveToken = _persistence.ActivePath
         };
 
     /// <summary>

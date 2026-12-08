@@ -137,8 +137,13 @@ public sealed class DaemonInstance : IDisposable
     /// The callback must observe the deadline until the owner claims Stop. A claimed Stop is acknowledged after the endpoint closes.
     /// </summary>
     public void RegisterDispatch( Func<ControlRequest, ControlDispatchDeadline, Task<bool>> control, TimeProvider clock, Action<Exception>? report = null,
-        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null ) =>
-        _activation?.Ready( control, report, diagnostics, refused, clock );
+        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null,
+        Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? remote = null ) =>
+        _activation?.Ready( control, report, diagnostics, refused, clock, remote );
+
+    public static Task<RemoteCommandReply> RequestRemoteAsync( string stateDirectory, RemoteCommandRequest request, TimeProvider clock,
+        CancellationToken stop ) =>
+        ActivationListener.RequestRemoteAsync( stateDirectory, request, clock, stop );
 
     public static DaemonInstance? AcquireOrActivate( string stateDirectory, bool daemon, bool active ) =>
         Publish( AcquireLeaseOrActivate( stateDirectory, active ), daemon );

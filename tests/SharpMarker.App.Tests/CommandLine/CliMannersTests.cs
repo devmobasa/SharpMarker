@@ -11,8 +11,8 @@ public sealed partial class CliMannersTests : IDisposable
 
     [Theory]
     [InlineData( "--toogle", "--toggle" )]
+    [InlineData( "--doo", "--do" )]
     [InlineData( "--print-keymp", "--print-keymap" )]
-    [InlineData( "--daemon-action=freez", "toggle_freeze" )]
     public async Task ASpellingMistakeSuggestsAnAcceptedName( string argument, string suggestion )
     {
         var result = await _cli.Run( argument );

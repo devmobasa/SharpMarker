@@ -2509,7 +2509,7 @@ e6b65a20ac000455da9cf074359f1c6be77bbc6658e9006bd1fdfad3442a3a2f	Canonical physi
 f10181def21a9cfe69f958324572374cc8869418b4ca5ef30d4d0b9adca2b697	Stable per-button field identity separator, never a display-label separator (D6). Reviewed occurrence in src/SharpMarker.Configurator/Settings/Fields/DragToolsField.cs: "."
 e6e993d01c5cb1ed187b6e11cba3c4a37975053e0baea94ff22833a96bbd69b4	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Restore deleted board"
 e70aabc5aa1a2a6afc529a7f410598cd18f8b8f8fb158bbea7d04245481f3695	Persisted built-in palette name or authored colour label; library content is not translated. Reviewed occurrence in src/SharpMarker.Domain/Shapes/Styles.cs: Green
-e71cf300ae9da2036a78d094a722898de1d5693b302d44248daccdec300b0120	POSIX activation signal spelling. Reviewed occurrence in src/SharpMarker.Config/Settings/AppConfig.cs: "SIGUSR1"
+2c3f29c418b35648118a36ee8d37386f7c11dad293a1e1a93418391794574002	POSIX activation signal spelling. Reviewed occurrence in src/SharpMarker.Config/Settings/DaemonConfig.cs: "SIGUSR1"
 e733f85e2071602563ded0b01051f87b1d201dd98a86e7746c8377f98115d638	Systemd/setup command or persistent integration-backup format identity. Reviewed occurrence in src/SharpMarker.Services/Integration/IntegrationSetup.cs: "--property=LoadState,UnitFileState,ActiveState"
 e75126de3190c2855b7c1c21fe7ef717fcb3396600b4347cc2fa622de6e3cc1e	Overlay painter identity, font family or invariant repeat-count notation for a rendered sample.
 e760eaf52b9d5b37e4bd869193428113490c2ff6f89e1b32062263762700740c	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Reset zoom"
@@ -3927,7 +3927,6 @@ dab8c4ba61cb93f9887136ab29c86c666ef3e2e78a4e2e91da5582b4cf9c80aa	Shell argument 
 7429c79bcc73a9e3e0407a3cd47e34e8b98e61bf3231d78bbdcbc14998cfcf9d	Shell argument tokens and executable completion-script syntax.
 be7da3462c307774e8091143968e252686ccf786a051ebf2b7a589f2a33f3434	Shell argument tokens and executable completion-script syntax.
 f736144dc1018e08ae5f99b5ad18723a19a3b4acb1ee0e674d35d044b320e40d	Shell argument tokens and executable completion-script syntax.
-054f5fef037c3a1700bd1b648e3e19ba2e1d78bda97b28565ea81047bd7db24f	Shell argument tokens and executable completion-script syntax.
 934c4a339b624ad8fd1e73e1bfefe537a5ae6c254abb38b450c549adbc466457	Shell argument tokens and executable completion-script syntax.
 bfeda3f0cd9a7cdea2fc72099b8a121cc2c0e0854a9973d41372bfc427222ff5	Shell argument tokens and executable completion-script syntax.
 9083473df8c79efdb36e7cf2359e7bdda1ce8f5ede956968c4a5f68c67df375d	Shell argument tokens and executable completion-script syntax.
@@ -3952,3 +3951,5 @@ ad701f72563ba5739c0f871cb7206c9f804595c5ef115f90d9ba22784ba9e262	Identifier sepa
 21ae394a907cb62f5fbe70ba0d9099432f813a1403672eb8a85005d44854185b	Identifier separators removed when scoring CLI command names and switches.
 39a01b2a65296634fbde6242698fe207fd0a7c03df9bd268d3f4c62973122919	Linux descriptor path used to address the activation socket without resolving the profile again.
 efe1f8ccba829a18ffbb82105644e08fb0ed9571b7ff2aa9008910329a4be4d7	Stable activation socket filename shared by the listener, clients and profile diagnostics.
+502504407e47797d605869d54b2a23ecce0a1d210c8734ed4aad3c813ed5d595	Configuration key for remote command permission. Settings supplies the localized caption.
+311e2cc304db15d22fd85909462a01f6e0cdc2d73065aec5fcb7812697d07a70	Settings field key for remote permission. The Settings catalogue supplies its caption.

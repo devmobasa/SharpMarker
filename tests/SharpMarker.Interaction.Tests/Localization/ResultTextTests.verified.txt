@@ -1,3 +1,11 @@
+ExternalCli	From the command line: {0}	来自命令行：{0}
+ExternalAgent	From an agent: {0}	来自代理：{0}
+RemoteControlDisabled	Turn on Allow scripts and agents to control Wayscriber in Settings › System › Daemon.	请在设置 › 系统 › 守护进程中开启“允许脚本和代理控制 Wayscriber”。
+CommandValueRequired	This command needs a value. Pass value=… after the command name.	此命令需要一个值。请在命令名后加上 value=… 。
+CommandValueUnexpected	This command does not take a value.	此命令不接受值。
+InvalidCommandValue	Invalid command value: {0}	无效的命令值：{0}
+CommandTargetMissing	No target matched {0}.	没有与 {0} 匹配的目标。
+CommandTargetAmbiguous	Several targets matched {0}. Use one of the IDs below.	有多个目标与 {0} 匹配。请使用下列 ID 之一。
 ShowAgain	Show again	重新显示
 SetupCheck	Setup check	检查安装
 OpenRecovery	Open recovery copy	打开恢复副本

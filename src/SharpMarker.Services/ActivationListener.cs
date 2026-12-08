@@ -93,8 +93,11 @@ internal sealed partial class ActivationListener
     }
 
     internal void Ready( Func<ControlRequest, ControlDispatchDeadline, Task<bool>> control, Action<Exception>? report = null,
-        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null, TimeProvider? dispatchClock = null )
+        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null, TimeProvider? dispatchClock = null,
+        Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? remote = null )
     {
+        _remote = remote;
+
         if ( report is not null )
         {
             _report = report;
@@ -197,6 +200,13 @@ internal sealed partial class ActivationListener
         if ( !await ReceiveAll( client, first, reading.Token )
                 .ConfigureAwait( false ) )
         {
+            return;
+        }
+
+        if ( first[0] == RemoteFrame.Request )
+        {
+            await ServeRemote( client, reading.Token ).ConfigureAwait( false );
+
             return;
         }
 
@@ -342,49 +352,54 @@ internal sealed partial class ActivationListener
     private static async Task<bool> RequestAsync( string directory, ControlRequest request, CancellationTokenSource budget, Action? waiting,
         TimeSpan stopReplyBudget )
     {
-        var lockPath = Path.Combine( directory, DaemonInstance.LockFileName );
-        while ( true )
+        using var client = await ConnectWhileStarting( directory, budget.Token, clock: null, waiting )
+            .ConfigureAwait( false );
+
+        if ( client is null )
         {
-            if ( !NativeFiles.IsLocked( lockPath ) )
-            {
-                return false;
-            }
-
-            if ( await ConnectAsync( directory, budget.Token )
-                    .ConfigureAwait( false ) is not { } client )
-            {
-                // The holder may still be starting. Retry only within the startup budget: once it is spent, the delay below ends the
-                // request as unanswered, also when the last connect failed just as the budget ran out.
-                waiting?.Invoke( );
-                await Task
-                    .Delay( 25, budget.Token )
-                    .ConfigureAwait( false );
-
-                continue;
-            }
-
-            using ( client )
-            {
-                using var stopReply = request.Control == DaemonControl.Stop ? new CancellationTokenSource( stopReplyBudget ) : null;
-                if ( stopReply is null )
-                {
-                    budget.CancelAfter( ReplyBudget );
-                }
-
-                try
-                {
-                    return await Exchange( client, request, stopReply?.Token ?? budget.Token )
-                        .ConfigureAwait( false );
-                }
-                catch ( SocketException error )
-                {
-                    // Written bytes are never sent again, so a connection lost now ends the request unanswered.
-                    var message = RequestFailure( request, "The running Wayscriber instance closed its request unanswered." );
-
-                    throw new InvalidOperationException( message, error );
-                }
-            }
+            return false;
         }
+
+        using var stopReply = request.Control == DaemonControl.Stop ? new CancellationTokenSource( stopReplyBudget ) : null;
+        if ( stopReply is null )
+        {
+            budget.CancelAfter( ReplyBudget );
+        }
+
+        try
+        {
+            return await Exchange( client, request, stopReply?.Token ?? budget.Token )
+                .ConfigureAwait( false );
+        }
+        catch ( SocketException error )
+        {
+            // Written bytes are never sent again, so a connection lost now ends the request unanswered.
+            var message = RequestFailure( request, "The running Wayscriber instance closed its request unanswered." );
+
+            throw new InvalidOperationException( message, error );
+        }
+    }
+
+    private static readonly TimeSpan StartupRetryInterval = TimeSpan.FromMilliseconds( 25 );
+
+    private static async Task<Socket?> ConnectWhileStarting( string directory, CancellationToken stop, TimeProvider? clock, Action? waiting = null )
+    {
+        var lockPath = Path.Combine( directory, DaemonInstance.LockFileName );
+        while ( NativeFiles.IsLocked( lockPath ) )
+        {
+            var client = await ConnectAsync( directory, stop ).ConfigureAwait( false );
+            if ( client is not null )
+            {
+                return client;
+            }
+
+            waiting?.Invoke( );
+            var retry = clock is null ? Task.Delay( StartupRetryInterval, stop ) : Task.Delay( StartupRetryInterval, clock, stop );
+
+            await retry.ConfigureAwait( false );
+        }
+
+        return null;
     }
 
     private static async Task<Socket?> ConnectAsync( string directory, CancellationToken stop )

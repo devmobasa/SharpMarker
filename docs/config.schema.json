@@ -1617,6 +1617,9 @@
         "tray": {
           "type": "boolean"
         },
+        "allowRemoteControl": {
+          "type": "boolean"
+        },
         "toggleShortcut": {
           "type": [
             "string",

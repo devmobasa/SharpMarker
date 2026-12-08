@@ -15,6 +15,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         ["activationSignal"] = "激活信号",
         ["active"] = "当前",
         ["allowPortalFallback"] = "允许门户回退",
+        [SettingsCatalogNames.DaemonAllowRemoteControlKey] = "允许远程控制",
         ["rememberRecordingScreen"] = "记住录制屏幕",
         ["animatePalette"] = "命令面板动画",
         ["paletteLanding"] = "面板降落",

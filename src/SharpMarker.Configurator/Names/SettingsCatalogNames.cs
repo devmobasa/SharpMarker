@@ -69,6 +69,10 @@ internal static class SettingsCatalogNames
 
     internal const string DaemonTray = "daemon.tray";
 
+    internal const string DaemonAllowRemoteControl = "daemon.allowRemoteControl";
+
+    internal const string DaemonAllowRemoteControlKey = "allowRemoteControl";
+
     internal const string DaemonUpdateCheck = "daemon.updateCheck";
 
     internal const string DaemonUpdateCheckHours = "daemon.updateCheckHours";

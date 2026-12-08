@@ -9,7 +9,8 @@
 | `wayscriber --toggle --frozen` | Show a hidden overlay frozen; hide it if it is already shown |
 | `wayscriber --active` | Show the overlay now; a running daemon in this profile shows it instead |
 | `wayscriber --passthrough` | Turn passthrough on or off |
-| `wayscriber --daemon-action NAME` | Run a bindable command in the running daemon |
+| `wayscriber --do ID [value=…] [--json]` | Run a command in the running Linux instance and report its result |
+| `wayscriber --daemon-action NAME` | Alias for `--do` |
 | `wayscriber --list-commands` | Print accepted names and labels; no daemon required |
 | `wayscriber --list-languages` | Print the interface languages, one per line: the code `ui.language` takes, a tab, and its name |
 | `wayscriber --stop` | Save and stop the running daemon |
@@ -55,12 +56,13 @@ standard output contains one object with a `version`, a `message` and a `code`. 
 at a terminal and one line in a pipe or file. Doctor keeps its existing report format and `schema` field.
 
 The JSON command list includes stable IDs, labels, categories, keywords, default and effective shortcuts, and the type of value a command takes.
+While Wayscriber is running, it also reports `available` and the reason a command is unavailable. Without a running instance, both fields are null.
 
 ## Shell completions
 
 The Linux packages install completions for Bash, Zsh and Fish in the usual system locations. If you install by hand,
 run `wayscriber --completions bash`, `wayscriber --completions zsh` or `wayscriber --completions fish` to get the script.
-The scripts complete options, command names after `--daemon-action` and language codes after `--language`.
+The scripts complete options, command IDs and names after `--do` and `--daemon-action`, origins after `--origin`, and languages after `--language`.
 The import option keeps the spelling `--import-wayscriber` in all three shells.
 For example, save the Fish script to `~/.config/fish/completions/wayscriber.fish`.
 
@@ -159,13 +161,29 @@ in Hyprland's Lua configuration. It hides an overlay already shown, as `--toggle
 If an overlay launched with `--active` holds the profile, close that overlay from its window. If the daemon is closing, wait for it to exit before retrying.
 If `--daemon` reports that the profile is already in use, close the active overlay or run `wayscriber --stop` if a daemon holds it.
 
-`wayscriber --daemon-action NAME` (or `--daemon-action=NAME`) runs a command in the running daemon,
-even when the overlay lacks keyboard focus. Bind Help in Hyprland's Lua configuration with
-`hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("wayscriber --daemon-action toggle_help"))`.
-Use `wayscriber --list-commands` to find accepted names and labels; it needs no running daemon.
-The list uses the same command labels as the overlay. An ellipsis marks commands that open a picker, panel or dialog.
-Commands requiring a value are excluded. Wayscriber 0.9's ten `--daemon-action` names also work; `--list-commands` marks the eight that
-are aliases, and the other two are shared command names:
+`wayscriber --do ID` runs a command in the running Linux instance. A hidden daemon shows the overlay first if the command needs it.
+During daemon startup, the command waits up to 10 seconds for its socket.
+Bind Help in Hyprland's Lua configuration with `hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("wayscriber --do toggle_help"))`.
+Run `wayscriber --list-commands --json` for command IDs, names and value types. You can use either an ID or a name.
+
+```sh
+wayscriber --do palette.palette-board value=3 --json
+wayscriber --do palette.palette-colour 'value=#ff0000'
+wayscriber --do palette.palette-preset value=2 --origin agent
+```
+
+Use a full ID, label, ID suffix or position for a board, page, recent session or preset. Positions start at 1.
+If several targets match, the reply lists their IDs and labels. Use a full ID to choose one.
+Quote a value that contains spaces. The page list starts with the active board's pages.
+
+Use `--origin key|palette|cli|agent` to name the source. The default is `cli`.
+The status line names outside commands and uses different wording for `agent`.
+If Wayscriber refuses a command, the reply gives the reason. An unknown command or missing target exits 3.
+An out-of-range selection value or an attempt to apply or clear an empty preset slot returns a refusal.
+If you turn off remote control in Settings, the command list and compositor activation flags still work.
+
+The `--daemon-action` alias also accepts values. All ten names from Wayscriber 0.9 still work.
+The list marks the eight aliases. Two names are shared with the current catalogue.
 
 | Wayscriber 0.9 name | Wayscriber command or request |
 | --- | --- |
@@ -184,17 +202,11 @@ The daemon chooses the `capture_region` destination from its current settings, i
 
 A hidden overlay shows first, then runs the command once. Failed or cancelled shows discard pending commands.
 `exit` keeps a hidden overlay hidden and cancels a pending reopening when accepted.
-An open panel accepts commands its own keys would accept, such as closing itself, and refuses others with a notice.
+An open panel can accept its own commands, such as closing itself. The reply gives the reason when a panel blocks a command.
 Help and text editing keep their shortcut restrictions.
-The overlay shows a notice when a panel or normal command availability prevents an action.
 Pointer commands (`zoom_in`, `zoom_out`, `toggle_radial_menu`) use the last known pointer position.
 Key-release commands such as `hold_eraser` simply switch tools: there is no held key or later release.
 
-Exit code 0 means the daemon received the request. A panel, text editing or another condition can still prevent the command
-from running. The activation socket confirms receipt before the overlay decides whether to run it.
-Invalid names and conflicting flags exit 2. An absent daemon exits 3.
-An active-only instance, a request refused by the socket and connection failures exit 1.
-Timeouts say the daemon did not answer in time; a missing acknowledgement suggests restarting after an update.
 
 ## Wayscriber 0.9 names
 

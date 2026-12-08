@@ -5,25 +5,12 @@ namespace SharpMarker.App;
 
 internal sealed partial record LaunchOptions
 {
-    internal string? CommandName { get; init; }
 
     internal bool ListCommands { get; init; }
 
     /// <summary><c>--list-languages</c>: print the interface languages Settings offers; no daemon, profile or configuration.</summary>
     internal bool ListLanguages { get; init; }
 
-    private LaunchOptions WithDaemonAction( string name, string? language )
-    {
-        var command = DaemonCommands.Resolve( name );
-        if ( command is null )
-        {
-            var names = DaemonCommands.All.Select( entry => entry.Name );
-
-            throw new ArgumentException( CliSuggestions.Describe( language, CliCaption.UnknownCommand, name, name, names ) );
-        }
-
-        return WithControl( command.Control ) with { CommandName = command.CommandName };
-    }
 
     /// <summary>A listing prints and exits, so it stands alone: with another action or option it is refused.</summary>
     private void ValidateListings( bool overlayOptions )

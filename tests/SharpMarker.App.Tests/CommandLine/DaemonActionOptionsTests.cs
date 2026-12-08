@@ -20,8 +20,8 @@ public sealed class DaemonActionOptionsTests
     {
         var options = LaunchOptions.Parse( ["--daemon-action", name] );
 
-        Assert.Equal( control, options.Control );
-        Assert.Equal( command, options.CommandName );
+        Assert.Equal( control, DaemonCommands.Resolve( options.RemoteCommand! )!.Control );
+        Assert.Equal( command, DaemonCommands.Resolve( options.RemoteCommand! )!.CommandName );
         Assert.Equal( options, LaunchOptions.Parse( ["--daemon-action=" + name] ) );
     }
 

@@ -24,7 +24,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
     }.ToFrozenDictionary( StringComparer.Ordinal );
 
     private static readonly FrozenSet<string> ValueOptions = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Mode, CliOptions.Session, CliOptions.Config,
-        CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Language,
+        CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Do, CliOptions.Origin, CliOptions.Language,
         CliOptions.Lines, CliOptions.Completions );
 
     private static readonly FrozenSet<string> Flags = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Active, CliOptions.Daemon, CliOptions.Verbose,
@@ -124,6 +124,13 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
                 throw new ArgumentException( name + " requires a value." );
             }
 
+            if ( name is CliOptions.Do or CliOptions.DaemonAction )
+            {
+                options = options.WithRemoteCommand( value, args, ref index, language );
+
+                continue;
+            }
+
             options = options.WithValue( name, value, home, language );
             if ( namedSession )
             {
@@ -133,6 +140,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
 
         options.ValidateWayscriber( seen.Count );
         options.ValidateDiagnosticOptions( seen );
+        options.ValidateRemoteOptions( seen );
 
         return options
             .WithNamedSession( )
@@ -243,7 +251,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Config => this with { Config = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.LogFile => this with { LogFile = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.RenameSession => WithSessionCommand( SessionCommand.Rename ) with { SessionName = value },
-        CliOptions.DaemonAction => WithDaemonAction( value, language ),
+        CliOptions.Origin => this with { RemoteOrigin = ParseRemoteOrigin( value, language ) },
         CliOptions.PrintBinds => this with { PrintBinds = ParseBinds( value ) },
         CliOptions.Lines => this with { LogLines = ParseLogLines( value, language ) },
         CliOptions.Completions => this with { Completions = ShellCompletions.Parse( value, language ) },
@@ -342,6 +350,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         Freeze ||
         Daemon ||
         Control is not null ||
+        RemoteCommand is not null ||
         PrintConfig ||
         About ||
         CheckUpdate ||

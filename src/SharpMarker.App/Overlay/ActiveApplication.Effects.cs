@@ -55,6 +55,14 @@ internal sealed partial class ActiveApplication
             return true;
         }
 
+        if ( result is RemoteAsked remote )
+        {
+            HandleRemote( remote );
+            Overlay?.RequestFrame( );
+
+            return true;
+        }
+
         if ( result is OnboardingFound found )
         {
             ConfigureOnboarding( found );

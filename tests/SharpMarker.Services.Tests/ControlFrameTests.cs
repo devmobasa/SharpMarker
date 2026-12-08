@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
 using SharpMarker.Services;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Services.Tests;
 
@@ -107,6 +108,31 @@ public sealed partial class ControlFrameTests : IDisposable
         Assert.True( await sent.WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken ) );
         Assert.Equal( DaemonControl.Toggle, Assert.Single( requests )
             .Control );
+    }
+
+    [Fact]
+    public async Task AFramedCommandWaitsForStartupAndDispatchesOnce( )
+    {
+        using var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
+        var requests = new ConcurrentQueue<RemoteCommandRequest>( );
+        var clock = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
+        var stop = TestContext.Current.CancellationToken;
+        var timeout = TimeSpan.FromSeconds( 5 );
+        var request = new RemoteCommandRequest( RemoteRequestKind.Command, "toggle_freeze" );
+
+        var sent = DaemonInstance.RequestRemoteAsync( _root.FullName, request, clock, stop );
+        Assert.True( SpinWait.SpinUntil( ( ) => clock.ArmedTimers( ).Count == 2 || sent.IsCompleted, timeout ) );
+        Assert.False( sent.IsCompleted );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), TimeProvider.System, remote: ( command, _ ) =>
+        {
+            requests.Enqueue( command );
+
+            return Task.FromResult( new RemoteCommandReply( RemoteReplyCode.Done ) );
+        } );
+        clock.Advance( TimeSpan.FromSeconds( 1 ) );
+
+        Assert.Equal( RemoteReplyCode.Done, (await sent.WaitAsync( timeout, stop )).Code );
+        Assert.Equal( request, Assert.Single( requests ) );
     }
 
     [Fact]

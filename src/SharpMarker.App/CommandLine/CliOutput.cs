@@ -62,6 +62,7 @@ internal sealed record CliError( string Code, string Message )
 [JsonSerializable( typeof( CliSuccess ) )]
 [JsonSerializable( typeof( CliError ) )]
 [JsonSerializable( typeof( CommandList ) )]
+[JsonSerializable( typeof( RemoteCommandReport ) )]
 [JsonSerializable( typeof( LanguageList ) )]
 [JsonSerializable( typeof( KeymapReport ) )]
 [JsonSerializable( typeof( ServiceListing ) )]

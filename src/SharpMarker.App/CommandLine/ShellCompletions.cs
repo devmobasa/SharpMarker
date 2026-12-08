@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Commands;
 using SharpMarker.Services;
 
 namespace SharpMarker.App;
@@ -47,7 +48,8 @@ internal static class ShellCompletions
 
     private static string ValuesFor( string option ) => option switch
     {
-        CliOptions.DaemonAction => string.Join( ' ', DaemonCommands.All.Select( command => command.Name ) ),
+        CliOptions.Do or CliOptions.DaemonAction => string.Join( ' ', RemoteCommands.Names( ).Order( StringComparer.Ordinal ) ),
+        CliOptions.Origin => string.Join( ' ', Enum.GetValues<SharpMarker.Interaction.Runtime.Host.ExternalCommandOrigin>( ).Select( CliOutput.Token ) ),
         CliOptions.Language => string.Join( ' ', UiLanguages.Interface.Select( language => language.Code ).Prepend( UiLanguageNames.Automatic ) ),
         CliOptions.Completions => $"{BashName} {ZshName} {FishName}",
         _ => ""
@@ -59,6 +61,7 @@ internal static class ShellCompletions
         var commands = ValuesFor( CliOptions.DaemonAction );
         var languages = ValuesFor( CliOptions.Language );
         var shells = ValuesFor( CliOptions.Completions );
+        var origins = ValuesFor( CliOptions.Origin );
         output.WriteLine( $$"""
             _{{Launcher}}() {
                 local word=${COMP_WORDS[COMP_CWORD]} before=${COMP_WORDS[COMP_CWORD-1]} prefix=
@@ -74,8 +77,9 @@ internal static class ShellCompletions
                 fi
                 local choices
                 case "$before" in
-                    {{CliOptions.DaemonAction}}) choices='{{commands}}' ;;
+                    {{CliOptions.Do}}|{{CliOptions.DaemonAction}}) choices='{{commands}}' ;;
                     {{CliOptions.Language}}) choices='{{languages}}' ;;
+                    {{CliOptions.Origin}}) choices='{{origins}}' ;;
                     {{CliOptions.Completions}}) choices='{{shells}}' ;;
                     *) choices='{{flags}}' ;;
                 esac

@@ -27,11 +27,11 @@ public sealed partial class CommandLineTests
     [InlineData( "--daemon-action=toggle_help" )]
     [InlineData( "--daemon-action", "capture_full" )]
     [InlineData( "--daemon-action", "capture_region" )]
-    public async Task CommandActionsDeliverTheCanonicalName( params string[] arguments )
+    public async Task CommandAliasesReachTheFramedRequestHandler( params string[] arguments )
     {
         using var holder = DaemonInstance.TryAcquire( _paths.StateDirectory, daemon: true );
-        var requests = new ConcurrentQueue<ControlRequest>( );
-        holder!.RegisterRequests( requests.Enqueue );
+        var requests = new ConcurrentQueue<RemoteCommandRequest>( );
+        RegisterRemoteRequests( holder!, requests );
 
         var result = await Run( arguments );
 
@@ -45,14 +45,12 @@ public sealed partial class CommandLineTests
             _ => "toggle_help"
         };
 
-        Assert.Equal( expected, Assert.Single( requests ).CommandName );
+        Assert.Equal( expected, DaemonCommands.Resolve( Assert.Single( requests ).Command! )!.CommandName );
     }
 
     [Theory]
     [InlineData( "--daemon-action" )]
     [InlineData( "--daemon-action=" )]
-    [InlineData( "--daemon-action", "unknown" )]
-    [InlineData( "--daemon-action", "set_drawing_color" )]
     [InlineData( "--daemon-action", "toggle_help", "--toggle" )]
     [InlineData( "--stop", "--daemon-action=toggle_help" )]
     [InlineData( "--daemon-action=toggle_help", "--active" )]
@@ -60,20 +58,23 @@ public sealed partial class CommandLineTests
     public async Task InvalidCommandActionsFailBeforeContactingTheHolder( params string[] arguments )
     {
         using var holder = DaemonInstance.TryAcquire( _paths.StateDirectory, daemon: true );
-        var requests = new ConcurrentQueue<ControlRequest>( );
-        holder!.RegisterRequests( requests.Enqueue );
+        var requests = new ConcurrentQueue<RemoteCommandRequest>( );
+        RegisterRemoteRequests( holder!, requests );
 
         var result = await Run( arguments );
 
         Assert.Equal( 2, result.ExitCode );
         Assert.NotEmpty( result.Error );
         Assert.Empty( requests );
-        if ( arguments.Contains( "unknown", StringComparer.Ordinal ) )
-        {
-            Assert.Contains( "Unknown command 'unknown'", result.Error );
-            Assert.Contains( "--list-commands", result.Error );
-        }
     }
+
+    private static void RegisterRemoteRequests( DaemonInstance holder, ConcurrentQueue<RemoteCommandRequest> requests ) =>
+        holder.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), TimeProvider.System, remote: ( request, _ ) =>
+        {
+            requests.Enqueue( request );
+
+            return Task.FromResult( new RemoteCommandReply( RemoteReplyCode.Done ) );
+        } );
 
     [Theory]
     [InlineData( false, "wayscriber --install-service." )]
@@ -89,7 +90,6 @@ public sealed partial class CommandLineTests
     }
 
     [Theory( Timeout = 10_000 )]
-    [InlineData( 'R', "en", "did not accept command 'toggle_help'", "Run wayscriber --stop before trying again." )]
     [InlineData( 'X', "en", "instance is closing", "Wait for it to exit before trying again." )]
     [InlineData( 'X', "zh-CN", "正在退出", "请等待实例退出后重试。" )]
     public async Task RefusedDaemonRequestsGiveAdviceForTheReply( char reply, string language, string reason, string next )
@@ -98,7 +98,7 @@ public sealed partial class CommandLineTests
         using var listener = new Socket( AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified );
         listener.Bind( new UnixDomainSocketEndPoint( Path.Combine( _paths.StateDirectory, "activation.sock" ) ) );
         listener.Listen( 1 );
-        var running = Run( reply == 'R' ? "--daemon-action=toggle_help" : "--toggle", $"--language={language}" );
+        var running = Run( "--toggle", $"--language={language}" );
         using var peer = await listener.AcceptAsync( TestContext.Current.CancellationToken );
         Assert.True( await peer.ReceiveAsync( new byte[64], SocketFlags.None, TestContext.Current.CancellationToken ) > 0 );
         await peer.SendAsync( new byte[] { ( byte ) reply }, SocketFlags.None, TestContext.Current.CancellationToken );

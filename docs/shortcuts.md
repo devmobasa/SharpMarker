@@ -299,6 +299,9 @@ Press Ctrl+E to rebind the command or Escape to go back.
 
 ## Global overlay toggle
 
+On Linux, existing compositor bindings for `--toggle` and the activation signal still work when remote command control is off.
+Use `--list-commands --json` to inspect default and effective overlay shortcuts or find command IDs for compositor bindings.
+
 A daemon with its desktop entry installed requests `toggle-overlay`, preferring **Ctrl+Shift+G**. Settings › Daemon can read or apply the desktop shortcut. A portal may choose a different key or ask to confirm it. GNOME runs the installed executable's full path with `--daemon-toggle`. For Hyprland, automatic application is unavailable; for the default key add `bind = CTRL SHIFT, G, exec, wayscriber --daemon-toggle` to your configuration.
 
 ## Guidance keys

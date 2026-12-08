@@ -17,6 +17,8 @@ public sealed partial class CliMannersTests
         Assert.Contains( "daemon-action", result.Output );
         Assert.Contains( "toggle_freeze", result.Output );
         Assert.Contains( "capture_full", result.Output );
+        Assert.Contains( " input.set-drawing-color ", result.Output );
+        Assert.Contains( " set_drawing_color ", result.Output );
         Assert.Contains( "language", result.Output );
         Assert.Contains( "zh-CN", result.Output );
         Assert.Contains( "daemon-toggle", result.Output );

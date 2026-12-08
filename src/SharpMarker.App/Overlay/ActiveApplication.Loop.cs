@@ -164,7 +164,7 @@ internal sealed partial class ActiveApplication
     {
         instance.RegisterDispatch( RequestActivation, _time,
             diagnostics: request => _completions.Post( new CommandHistoryAsked( request ) ),
-            refused: request => _completions.Post( new ActivationRequested( request, Rejected: true ) ) );
+            refused: request => _completions.Post( new ActivationRequested( request, Rejected: true ) ), remote: RequestRemote );
     }
 
     private Task<bool> RequestActivation( ControlRequest request, ControlDispatchDeadline deadline )

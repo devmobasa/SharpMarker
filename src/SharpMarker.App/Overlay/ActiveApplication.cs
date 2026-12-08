@@ -169,7 +169,8 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
                 var catalogue = new SessionCatalogue( cataloguePath );
                 var recent = catalogue
                     .Load( )
-                    .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing ) )
+                    .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing )
+                    { Id = item.Entry.Id } )
                     .ToImmutableArray( );
 
                 _completions.Post( new RecentSessionsFound( recent ) );

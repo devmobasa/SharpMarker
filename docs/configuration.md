@@ -903,6 +903,12 @@ Shift+F10) with nothing selected tells "The context menu is off in Settings" ins
 context key still opens Properties. A right button mapped to a tool in `drawing.dragTools.right` keeps drawing. The toolbar's More menu
 and the boards panel's own menus stay.
 
+## Remote control
+
+The **Allow scripts and agents to control Wayscriber** switch is in Settings › System › Daemon. It is on by default.
+Set `daemon.allowRemoteControl` to `false` to turn it off. Changes apply to the running Linux instance.
+While it is off, command listings and compositor activation flags still work.
+
 ## Palette notice
 
 `overlay.paletteNoticeMs` names a command run from the command palette in the status line for that many milliseconds, as Wayscriber 0.9's

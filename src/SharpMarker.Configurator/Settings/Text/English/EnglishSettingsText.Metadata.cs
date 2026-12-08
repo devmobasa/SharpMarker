@@ -329,6 +329,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.PdfLabelMargin] = new( $"Distance of labels from paper edges, {SettingRangeText.Margin} points; tiny pages omit labels.", "pt" ),
         [LocalNames.DaemonEnabled] = new( "Allow Wayscriber to wait in the background." ),
         [LocalNames.DaemonTray] = new( "Show the system tray icon in daemon mode. Requires a tray host and a daemon restart.", null, "System tray icon" ),
+        [LocalNames.DaemonAllowRemoteControl] = new( "Let scripts and agents run commands on Linux.", Label: "Allow scripts and agents to control Wayscriber" ),
         [SharpMarker.Config.ToggleShortcut.Path] = new(
             "GTK accelerator preference, for example <Super>g; blank uses <Ctrl><Shift>g. Read shortcut shows the desktop binding.",
             Label: "Show or hide overlay" ),

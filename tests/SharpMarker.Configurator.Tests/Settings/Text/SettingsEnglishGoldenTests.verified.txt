@@ -6946,6 +6946,7 @@ daemon | Help | Overlay: expanded
 daemon | Help | Shortcuts: expanded
 daemon | Help | System: expanded
 daemon | Name | About Wayscriber
+daemon | Name | Allow scripts and agents to control Wayscriber
 daemon | Name | Background, 0 changed
 daemon | Name | Boards, 0 changed
 daemon | Name | Capture, 0 changed
@@ -6996,6 +6997,7 @@ daemon | Text | Advanced · 3
 daemon | Text | All changes saved
 daemon | Text | Allow Wayscriber to wait in the background.
 daemon | Text | Allow pre-releases supplied by the feed. GitHub latest returns stable releases only.
+daemon | Text | Allow scripts and agents to control Wayscriber
 daemon | Text | Apply shortcut
 daemon | Text | Background
 daemon | Text | Boards
@@ -7016,6 +7018,7 @@ daemon | Text | Include pre-releases
 daemon | Text | Input HUD
 daemon | Text | Interface
 daemon | Text | Keybindings
+daemon | Text | Let scripts and agents run commands on Linux.
 daemon | Text | Logging
 daemon | Text | Notify about updates
 daemon | Text | Output
@@ -8531,6 +8534,7 @@ Index | daemon | Group | advanced | Advanced | Less frequently changed options.
 Index | daemon | Group | updates | Updates | Automatic checks, notifications and pre-releases.
 Index | daemon | Setting | enabled | Enabled | Allow Wayscriber to wait in the background.
 Index | daemon | Setting | tray | System tray icon | Show the system tray icon in daemon mode. Requires a tray host and a daemon restart.
+Index | daemon | Setting | allowRemoteControl | Allow scripts and agents to control Wayscriber | Let scripts and agents run commands on Linux.
 Index | daemon | Setting | toggleShortcut | Show or hide overlay | GTK accelerator preference, for example <Super>g; blank uses <Ctrl><Shift>g. Read shortcut shows the desktop binding.
 Index | daemon | Setting | activationSignal | Activation signal | Signal that shows or hides the overlay.
 Index | daemon | Setting | activationDebounceMs | Activation debounce | Repeated signals within this time are ignored.

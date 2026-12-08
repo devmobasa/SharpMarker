@@ -15,6 +15,8 @@ SharpMarker.App.ConditionRefreshStage	src/SharpMarker.App/Work/ConditionRefreshS
 SharpMarker.App.Logging.FileLoggerProvider.FileLoggerWriter.LogFileState	src/SharpMarker.App/Logging/FileLoggerProvider.cs	src/SharpMarker.App/Logging/FileLoggerProvider.cs
 SharpMarker.App.SaveState	src/SharpMarker.App/Sessions/SaveState.cs	src/SharpMarker.App/Sessions/SessionPersistence.cs
 SharpMarker.App.SessionFileStage	src/SharpMarker.App/Sessions/SessionFileStage.cs	src/SharpMarker.App/Sessions/SessionCoordinator.Files.cs
+# RemoteAsked follows PendingShowing while opening. Its task ends when a command runs or the opening drops it.
+SharpMarker.App.RemoteAsked	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs;src/SharpMarker.App/Showing/ShowingLifecycle.Commands.cs
 SharpMarker.App.ShowingState	src/SharpMarker.App/Showing/ShowingState.cs	src/SharpMarker.App/Showing/ShowingLifecycle.cs
 SharpMarker.Config.DefaultEraserMode	src/SharpMarker.Config/Settings/DrawingConfig.Defaults.cs	not a machine
 # DirectoryWatch is compiler-closed; its three value readers deliberately cover every state.

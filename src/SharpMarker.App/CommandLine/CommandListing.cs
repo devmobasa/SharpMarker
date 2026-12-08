@@ -8,10 +8,18 @@ namespace SharpMarker.App;
 
 internal static class CommandListing
 {
-    internal static int Print( LaunchOptions options, AppPaths paths, TextWriter output )
+    internal static int Print( LaunchOptions options, AppPaths paths, TextWriter output, TimeProvider time )
     {
         if ( options.Json )
         {
+            var live = RemoteCommands.Request( paths, new( RemoteRequestKind.ListCommands ), time );
+            if ( live is { Code: RemoteReplyCode.Done, Data: { } data } )
+            {
+                CliOutput.Write( output, data, context => context.JsonElement );
+
+                return CliExit.Done;
+            }
+
             var config = new ConfigurationStore( paths ).Load( ).Config;
             var text = ApplicationLanguages.Shipped
                 .ForLaunch( options.Language )

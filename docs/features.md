@@ -1253,10 +1253,11 @@ another page shows. There is no setting for it; `session.restoreOnStart` decides
 
 ## Commands from compositor bindings
 
-`wayscriber --daemon-action NAME` runs a bindable command without a value in the running daemon, showing a hidden overlay first.
-An open panel accepts commands its own keys would accept, such as closing itself, and refuses others with a notice; Help and text editing keep their shortcut restrictions.
-Use `--list-commands` to find names, including Wayscriber 0.9's ten names, and see [Command line](cli.md#daemon-commands) for a Hyprland binding.
-Add `--json` when a script needs the list. If you misspell a command name, Wayscriber suggests close matches.
+`wayscriber --do ID` runs a command in the running Linux instance. If the command needs the overlay, a hidden daemon shows it first.
+The command line reports what happened. If an open panel blocks the command, the reply gives the reason.
+The existing status line names commands from the command line and from agents.
+Use `--list-commands --json` for command IDs, values and current availability. The `--daemon-action` alias still works.
+See [Daemon commands](cli.md#daemon-commands) for a Hyprland binding and examples with values.
 The Linux packages also install shell completions for Bash, Zsh and Fish.
 
 ## Toolbar, menus and help

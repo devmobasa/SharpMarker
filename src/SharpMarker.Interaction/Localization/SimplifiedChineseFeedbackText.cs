@@ -8,6 +8,14 @@ public sealed class SimplifiedChineseFeedbackText : FeedbackText
 
     public SimplifiedChineseFeedbackText( Func<string, string>? transform = null ) : base( new Dictionary<ResultTextKey, string>
     {
+        [ResultTextKey.ExternalCli] = "来自命令行：{0}",
+        [ResultTextKey.ExternalAgent] = "来自代理：{0}",
+        [ResultTextKey.RemoteControlDisabled] = "请在设置 › 系统 › 守护进程中开启“允许脚本和代理控制 Wayscriber”。",
+        [ResultTextKey.CommandValueRequired] = "此命令需要一个值。请在命令名后加上 value=… 。",
+        [ResultTextKey.CommandValueUnexpected] = "此命令不接受值。",
+        [ResultTextKey.InvalidCommandValue] = "无效的命令值：{0}",
+        [ResultTextKey.CommandTargetMissing] = "没有与 {0} 匹配的目标。",
+        [ResultTextKey.CommandTargetAmbiguous] = "有多个目标与 {0} 匹配。请使用下列 ID 之一。",
         [ResultTextKey.ShowAgain] = "重新显示",
         [ResultTextKey.SetupCheck] = "检查安装",
         [ResultTextKey.OpenRecovery] = "打开恢复副本",

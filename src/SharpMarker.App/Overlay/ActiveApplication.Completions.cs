@@ -1,3 +1,5 @@
+using System.Text.Json;
+using SharpMarker.Services;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
@@ -37,5 +39,37 @@ internal sealed partial class ActiveApplication
         {
             Effects( effect );
         }
+    }
+
+    private Task<RemoteCommandReply> RequestRemote( RemoteCommandRequest request, CancellationToken stop )
+    {
+        var received = new RemoteAsked( request, stop );
+        if ( !_completions.Post( received ) )
+        {
+            received.Abandon( );
+        }
+
+        return received.Reply;
+    }
+
+    private void HandleRemote( RemoteAsked received )
+    {
+        if ( received.Stop.IsCancellationRequested || Showing.Stopped )
+        {
+            received.Abandon( );
+
+            return;
+        }
+
+        if ( received.Request.Kind == RemoteRequestKind.ListCommands )
+        {
+            var catalogue = CommandListing.Describe( _controller.Commands, _controller.UiText, _controller.ExternalCommandRefusal );
+            var data = JsonSerializer.SerializeToElement( catalogue, CliJson.Default.CommandList );
+            received.Complete( new( RemoteReplyCode.Done, Data: data ) );
+
+            return;
+        }
+
+        Showing.RequestRemoteCommand( received );
     }
 }

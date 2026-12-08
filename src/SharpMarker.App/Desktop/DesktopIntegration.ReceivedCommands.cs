@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
 
@@ -46,7 +47,15 @@ internal sealed partial class DesktopIntegration
         switch ( request.Control )
         {
             case DaemonControl.ExecuteCommand:
-                _showing.RequestCommand( request.CommandName! );
+                if ( _host.Config.Daemon.AllowRemoteControl )
+                {
+                    _showing.RequestCommand( request.CommandName! );
+                }
+                else
+                {
+                    var feedback = _host.LanguageText.Runtime.Feedback;
+                    _receipts.RefuseReceipt( feedback.Results[ResultTextKey.RemoteControlDisabled] );
+                }
 
                 break;
             case DaemonControl.Stop:

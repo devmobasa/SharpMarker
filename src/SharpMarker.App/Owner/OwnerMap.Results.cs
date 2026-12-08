@@ -44,6 +44,7 @@ internal static partial class OwnerMap
         [typeof( DiagnosticRequest )] = EffectOwner.Application,
 #endif
         [typeof( OnboardingFound )] = EffectOwner.Application,
+        [typeof( RemoteAsked )] = EffectOwner.Application,
         [typeof( PortalLayoutRequest )] = EffectOwner.Application,
         [typeof( ServiceCompleted )] = EffectOwner.Application,
         [typeof( ServiceProgress )] = EffectOwner.Application

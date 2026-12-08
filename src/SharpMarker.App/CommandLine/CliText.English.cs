@@ -3,6 +3,12 @@ namespace SharpMarker.App;
 internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
     [CliCaption.Help] = HelpText,
+    [CliCaption.RemoteOptions] = "Run --do or --daemon-action on its own. You can add --origin, --language and --json.",
+    [CliCaption.RemoteValue] = "Pass a single value=… argument after the command name.",
+    [CliCaption.RemoteOrigin] = "Choose key, palette, cli or agent for --origin.",
+    [CliCaption.RemoteDone] = "Done.",
+    [CliCaption.RemoteInvalid] = "Wayscriber could not read the request. Run wayscriber --help for the available options.",
+    [CliCaption.RemoteUnavailable] = "Wayscriber did not answer. Check the current state before retrying.",
     [CliCaption.HelpNext] = "Run wayscriber --list-commands for every command. Run wayscriber --doctor if something does not work.",
     [CliCaption.UsageNext] = "Run wayscriber --help for the available options.",
     [CliCaption.UnknownOption] = "Unknown argument '{0}'.",
@@ -105,7 +111,9 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --draw-off        End --draw-on
               --draw-toggle     Toggle drawing during passthrough
               --draw-stroke     Draw once, then pass input through again
-              --daemon-action NAME  Send a command to the daemon
+              --do ID [value=…] Run a command and report the result
+              --daemon-action NAME  Alias for --do
+              --origin key|palette|cli|agent  Identify who called --do
               --list-commands   List accepted command names
               --light-toggle, --light-draw-on, --light-draw-off, --light-draw-toggle  Legacy spellings
 
@@ -146,7 +154,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
 
         Examples
           wayscriber --active --mode whiteboard
-          wayscriber --daemon-action toggle_freeze
+          wayscriber --do palette.palette-colour value=#ff0000
           wayscriber --session-info --session ~/talk.wayscriber
           wayscriber --print-keymap --config ~/custom.json --json
           wayscriber --doctor --json
