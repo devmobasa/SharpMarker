@@ -39,6 +39,7 @@ SharpMarker.Interaction.Commands.Ownership	src/SharpMarker.Interaction/Commands/
 SharpMarker.Interaction.Input.TouchPhase	src/SharpMarker.Interaction/Input/TouchEvent.cs	not a machine
 SharpMarker.Interaction.Input.TouchRecognitionState	src/SharpMarker.Interaction/Input/TouchRecognizer.cs	src/SharpMarker.Interaction/Input/TouchRecognizer.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.LongPress.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Sequence.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Taps.cs
 SharpMarker.Interaction.Notices.OnboardingLoad	src/SharpMarker.Interaction/Notices/OnboardingLoad.cs	src/SharpMarker.Interaction/Notices/Onboarding.cs
+# The tour persists whether the optional Wayscriber 0.9 import has been answered.
 SharpMarker.Interaction.Notices.TourRun	src/SharpMarker.Interaction/Notices/TourRun.cs	src/SharpMarker.Interaction/Notices/Onboarding.Tour.cs
 SharpMarker.Interaction.Operations.ActivityState	src/SharpMarker.Interaction/Operations/ActivityHistory.cs	src/SharpMarker.Interaction/Operations/ActivityHistory.cs
 SharpMarker.Interaction.Operations.OperationEntryState	src/SharpMarker.Interaction/Operations/OperationEntryState.cs	src/SharpMarker.Interaction/Operations/OperationTable.cs

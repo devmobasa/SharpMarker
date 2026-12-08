@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App;
@@ -32,7 +33,9 @@ internal sealed partial class ActiveApplication
             var binds = await HyprlandBinds.ReadAsync( )
                 .ConfigureAwait( false );
 
-            _completions.Post( new OnboardingFound( document, installed, desktop, TourToggleBinding( binds ) ) );
+            var import = document is { Tour: TourProgress.Pending, ImportAnswered: false } ? ReadTourImport( ) : null;
+
+            _completions.Post( new OnboardingFound( document, installed, desktop, TourToggleBinding( binds ), import ) );
         } );
     }
 
@@ -41,6 +44,11 @@ internal sealed partial class ActiveApplication
     {
         var installed = (found.BackgroundInstalled ? 1 : 0) + (found.DesktopEntryInstalled ? 1 : 0);
         _controller.ConfigureTourDesktop( ( ) => Desktop.Shortcuts?.ToggleState.TriggerDescription ?? found.ToggleKey, installed );
+        if ( found.Import is { } import )
+        {
+            _controller.ConfigureTourImport( import );
+        }
+
         var offer = !_daemonMode;
         foreach ( var effect in _controller.ConfigureOnboarding( found.Document, offer, _failures.OpeningFinished )
                      .Effects )
@@ -48,6 +56,10 @@ internal sealed partial class ActiveApplication
             Effects( effect );
         }
     }
+
+    private TourImportPreview? ReadTourImport( ) => OnboardingImport.Find( _paths,
+        Environment.GetFolderPath( Environment.SpecialFolder.UserProfile ), Environment.GetEnvironmentVariable( EnvironmentNames.XDGCONFIGHOME ),
+        Environment.GetEnvironmentVariable( EnvironmentNames.XDGDATAHOME ) );
 
     internal static string? TourToggleBinding( HyprlandBindsReading reading )
     {

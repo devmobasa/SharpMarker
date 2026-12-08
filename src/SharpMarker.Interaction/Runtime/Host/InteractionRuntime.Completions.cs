@@ -118,7 +118,7 @@ internal sealed partial class InteractionRuntime
             _clipboardNotice = null;
             if ( completion.TryGetValue( out _ ) )
             {
-                message = message with { Text = notice.Format( UiText ), Feedback = null };
+                message = message with { Text = notice.OnSuccess( UiText ), Feedback = null };
             }
         }
 

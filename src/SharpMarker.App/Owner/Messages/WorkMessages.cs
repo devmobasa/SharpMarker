@@ -2,6 +2,7 @@ using SharpMarker.Config;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services.Capture;
 
 namespace SharpMarker.App;
@@ -31,7 +32,7 @@ internal sealed record ServiceCompleted : OwnerResult
 
 /// <summary>The saved tour and tip state, read off the owner thread.</summary>
 internal sealed record OnboardingFound( OnboardingDocument Document, bool BackgroundInstalled = false, bool DesktopEntryInstalled = false,
-    string? ToggleKey = null ) : OwnerResult;
+    string? ToggleKey = null, TourImportPreview? Import = null ) : OwnerResult;
 
 /// <summary>The compositor's windows on the overlay's output, in the viewport's coordinates, for the region picker that asked.</summary>
 internal sealed record WindowsFound( int Picker, IReadOnlyList<PickerWindow> Windows ) : OwnerResult;

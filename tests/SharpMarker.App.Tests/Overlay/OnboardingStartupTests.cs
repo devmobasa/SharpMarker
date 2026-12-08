@@ -1,6 +1,7 @@
 using System.Reflection;
 using SharpMarker.Config;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services.Import;
 using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App.Tests;
@@ -12,6 +13,34 @@ namespace SharpMarker.App.Tests;
 public sealed class OnboardingStartupTests
 {
     private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+
+    [Fact]
+    public void FindingLegacySettingsPreviewsTheirImportWithoutWritingTheProfile( )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-onboarding-import-" );
+        try
+        {
+            var paths = AppPaths.ForProfile( Path.Combine( root.FullName, "destination" ) );
+            var config = WayscriberSources.ConfigFile( root.FullName, null );
+            var missing = OnboardingImport.Find( paths, root.FullName, configHome: null, dataHome: null );
+            Directory.CreateDirectory( Path.GetDirectoryName( config )! );
+            const string source = "[drawing]\ndefault_thickness = 7.5\n";
+            File.WriteAllText( config, source );
+
+            var preview = OnboardingImport.Find( paths, root.FullName, configHome: null, dataHome: null );
+
+            Assert.Null( missing );
+            Assert.NotNull( preview );
+            Assert.Equal( 1, preview.Settings );
+            Assert.Equal( "wayscriber --import-wayscriber", preview.Command );
+            Assert.False( Directory.Exists( paths.StateDirectory ) );
+            Assert.Equal( source, File.ReadAllText( config ) );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
 
     [Fact]
     public void AHyprlandToggleComesFromTheCompositorInsteadOfThePreferredTrigger( )

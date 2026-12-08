@@ -24,6 +24,47 @@ internal sealed partial class Onboarding
 
     private int _integrationParts;
 
+    private TourImportPreview? _import;
+
+    private bool _stepsImport;
+
+    private bool CanOfferImport => _import is not null && !_saved.ImportAnswered;
+
+    internal bool ImportStep => Touring && CanOfferImport && _saved.Step == UiText.Tour.Steps.Length + (CanOfferBackground ? 1 : 0);
+
+    internal void ConfigureImport( TourImportPreview preview ) => _import = preview;
+
+    private string ImportBody => _import is { } preview ? UiText.Tour.ImportPreview( preview.Settings, preview.Drawings ) : "";
+
+    internal Outcome CopyImport( bool prompt )
+    {
+        if ( _import is not { } preview )
+        {
+            return Outcome.Consumed;
+        }
+
+        var content = prompt ? UiText.Tour.ImportPrompt( preview.Command, preview.DryRunCommand ) : preview.Command;
+        var run = _tour;
+
+        return owner.WriteClipboardText( content, text => CompleteImportCopy( run, text ), UiText.Tour.ImportTitle );
+    }
+
+    private string CompleteImportCopy( TourRun run, UiText text )
+    {
+        if ( ReferenceEquals( _tour, run ) && ImportStep )
+        {
+            AnswerImport( );
+        }
+
+        return text.Tour.ImportCopied;
+    }
+
+    private void AnswerImport( )
+    {
+        _saved = _saved with { ImportAnswered = true };
+        _dirty = true;
+    }
+
     internal string? ShowHideKey => _showHideKey?.Invoke( );
 
     internal bool ReadyStep => Touring && _saved.Step >= Steps.Length - 1;
@@ -62,11 +103,18 @@ internal sealed partial class Onboarding
         {
             var text = UiText.Tour;
             var background = CanOfferBackground;
-            if ( !ReferenceEquals( _stepsText, text ) || _stepsBackground != background )
+            var import = CanOfferImport;
+            if ( !ReferenceEquals( _stepsText, text ) || _stepsBackground != background || _stepsImport != import )
             {
                 _stepsText = text;
                 _stepsBackground = background;
+                _stepsImport = import;
                 var setup = background ? text.Steps.Add( text.BackgroundStep ) : text.Steps;
+                if ( import )
+                {
+                    setup = setup.Add( new TourStep( text.ImportTitle, [], true ) );
+                }
+
                 _steps = setup.Add( new TourStep( text.ReadyTitle, [], true ) );
             }
 

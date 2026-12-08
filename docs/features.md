@@ -1679,6 +1679,11 @@ prepared desktop entry and user service for the next login. **Next**, N or Space
 continues. Manage the service and desktop entry in Settings › Background.
 Manage your shortcut in Settings › Keybindings.
 
+If the Linux tour finds Wayscriber 0.9 settings, it shows what the importer
+can bring over. Copy the command to run it yourself, copy a prompt for your
+agent, or choose **Skip import**. If copying fails, the card stays open so you
+can try again. See [Coming from Wayscriber 0.9](cli.md#coming-from-wayscriber-09).
+
 The final card shows your shortcuts for showing or hiding the overlay, opening
 the command palette, and Undo. **Try again** starts a new practice round.
 **Done** closes the tour.

@@ -73,6 +73,13 @@ internal sealed partial class Onboarding
             return AnswerBackground( false );
         }
 
+        if ( ImportStep )
+        {
+            AnswerImport( );
+
+            return Outcome.Consumed;
+        }
+
         Advance( _saved.Step + 1 );
 
         return Outcome.Consumed;

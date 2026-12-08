@@ -43,7 +43,7 @@ internal sealed class PickerContext
 
     internal Outcome BeginEyedropper( ) => _owner.ToolbarCommands.BeginEyedropper( );
 
-    internal Outcome WriteClipboard( string text ) => _owner.WriteColorClipboard( text );
+    internal Outcome WriteClipboard( string text ) => _owner.WriteClipboardText( text );
 
     internal Outcome ReadClipboard( ) => _owner.ReadColorClipboard( );
 

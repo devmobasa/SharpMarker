@@ -47,7 +47,7 @@ internal sealed class OperationContext
     /// <summary>Where the pointer is now, so a surface opened by a key starts where the pointer already is.</summary>
     internal Point2 Pointer => _owner.Held.Pointer;
 
-    internal Outcome CopyPath( string path ) => _owner.WriteColorClipboard( path, static text => text.Feedback.PathCopied, UiText.Feedback.CopyPath );
+    internal Outcome CopyPath( string path ) => _owner.WriteClipboardText( path, static text => text.Feedback.PathCopied, UiText.Feedback.CopyPath );
 
     internal Outcome OpenFolder( string path ) => Outcome.With( new OpenFolder( path ) );
 }

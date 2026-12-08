@@ -302,6 +302,7 @@ A daemon with its desktop entry installed requests `toggle-overlay`, preferring 
 ## Guidance keys
 
 Press **Space** to continue through the tour or **Shift+Escape** to skip it.
+On the Wayscriber 0.9 import card, **Space** skips the import and continues the tour.
 The Linux setup card offers **Y** to start Wayscriber at login.
 Press **N** or **Space** to continue with your current setup. Space, Y and N work while their card is
 visible and no panel, text editor or drawing gesture owns input. Discovery tips

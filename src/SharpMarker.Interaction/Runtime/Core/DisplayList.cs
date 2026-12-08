@@ -341,11 +341,15 @@ public sealed record TourCardVisual(
 
     public string? LaterLabel { get; init; }
 
+    public string? SkipImportLabel { get; init; }
+
     /// <summary>The button held down, if any.</summary>
     public string? Pressed { get; init; }
 }
 
 /// <summary>A task on the tour card: what to do, the key for it when it has one, and whether it is done.</summary>
+public sealed record TourImportPreview( int Settings, int Drawings, string Command, string DryRunCommand );
+
 public sealed record TourTaskVisual( string Label, string? Key, bool Done )
 {
     public bool ShowCheck { get; init; } = true;

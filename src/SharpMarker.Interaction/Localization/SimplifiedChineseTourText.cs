@@ -43,6 +43,13 @@ public sealed partial class SimplifiedChineseTourText : TourText
         Unbound = transform( "无快捷键" );
         TryAgain = transform( "再试一次" );
         SetupPosition = transform( "首次运行" );
+        ImportTitle = transform( "从 Wayscriber 0.9 导入" );
+        ImportCopied = transform( "已复制导入说明。" );
+        ImportCopyCommand = transform( "复制命令" );
+        ImportCopyPrompt = transform( "复制请求" );
+        ImportSkip = transform( "跳过导入" );
+        _importPreview = transform( "预览发现 {0} 项设置和 {1} 个绘图。保留源文件。请手动设置自定义白板和旧工具栏布局。" );
+        _importPrompt = transform( "请运行 {1} 预览 Wayscriber 0.9 导入，显示报告并等我确认后再运行 {0}。" );
         _integrationProgress = transform( "桌面集成 · 已完成 {0}/{1} 项" );
         PracticeBoard = transform( "示例白板" );
         PracticeSample = transform( "示例：4 + 3 = 8" );
@@ -83,6 +90,25 @@ public sealed partial class SimplifiedChineseTourText : TourText
     public override string TryAgain { get; }
 
     public override string SetupPosition { get; }
+
+    public override string ImportTitle { get; }
+
+    public override string ImportCopied { get; }
+
+    public override string ImportCopyCommand { get; }
+
+    public override string ImportCopyPrompt { get; }
+
+    public override string ImportSkip { get; }
+
+    private readonly string _importPreview;
+
+    private readonly string _importPrompt;
+
+    public override string ImportPreview( int settings, int drawings ) => string.Format( CultureInfo.InvariantCulture, _importPreview, settings, drawings );
+
+    public override string ImportPrompt( string command, string dryRun ) =>
+        string.Format( CultureInfo.InvariantCulture, _importPrompt, command, dryRun );
 
     private readonly string _integrationProgress;
 

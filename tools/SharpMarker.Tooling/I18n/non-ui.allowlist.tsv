@@ -3953,3 +3953,6 @@ db9ec4143fca2f311a07284b8fbac20d994be13e173ace3c35fa6ce5e14d23f7	Tour card actio
 14653d67e4aa3a75307aa683bed198964ca1fe9faab1b5c0f6de498fbeb960fe	Intermediate Hyprland chord spelling passed to the existing key parser. The display uses the parsed chord.
 2fa82c7f85bdf9c2e6f4729bb1246e93382be02449836ea886bb7dfee1fa6ebe	Separator in the enum representation of a modifier mask.
 41271ef17a17bf9b3538d7b7cad028b67c45f0dbc89c7ad4fa11824ab15b64fb	Modifier separator expected by the key parser.
+a5b791b14e0971879a882c2aaec0cc8df6c77de2ed50296cd1aad96176a73117	Invariant shell command assembled from the shipped executable and import flag.
+50967a17df58cbc4c61bca57e1d73b0a87fc69ee220b276f85f637b4fc221a3f	Invariant shell command with the importer's dry-run flag for the copied prompt.
+78ad52333caf158c979d2f93ab866e67fb9a5398840389a622acb3ec4fb2dcc4	Tour hit-test action identity, displayed through the selected tour text catalogue.

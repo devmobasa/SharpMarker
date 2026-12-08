@@ -69,6 +69,11 @@ internal sealed class TourCardPainter( ChromeContext context ) : IDisposable
             QuietButton( canvas, later, TourCardLayout.LaterBox( panel ), visual.Pressed == TourCardButtons.Later );
         }
 
+        if ( visual.SkipImportLabel is { } skip )
+        {
+            QuietButton( canvas, skip, TourCardLayout.SkipImportBox( panel ), visual.Pressed == TourCardButtons.SkipImport );
+        }
+
         var next = RenderPrimitives.Rect( TourCardLayout.NextBox( panel ) );
         var pressed = visual.Pressed == TourCardButtons.Next;
         ChromeContext.Plate( canvas, _paint, next, pressed ? PressedPlate : Accent );

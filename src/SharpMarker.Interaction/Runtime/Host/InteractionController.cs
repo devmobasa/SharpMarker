@@ -329,6 +329,8 @@ public sealed partial class InteractionController
         return _runtime.SettleAfterChange( Outcome.Ignored );
     }
 
+    public void ConfigureTourImport( TourImportPreview preview ) => _runtime.Onboarding.ConfigureImport( preview );
+
     public void ConfigureTourDesktop( Func<string?> showHideKey, int integrationParts = 0 ) =>
         _runtime.Onboarding.ConfigureDesktop( showHideKey, integrationParts );
 

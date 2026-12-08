@@ -43,6 +43,14 @@ public sealed partial class EnglishTourText : TourText
         Unbound = transform( "No shortcut" );
         TryAgain = transform( "Try again" );
         SetupPosition = transform( "First run" );
+        ImportTitle = transform( "Bring your Wayscriber 0.9 work" );
+        ImportCopied = transform( "Copied the import instructions." );
+        ImportCopyCommand = transform( "Copy command" );
+        ImportCopyPrompt = transform( "Copy prompt" );
+        ImportSkip = transform( "Skip import" );
+        _importPreview = transform(
+            "Dry run found {0} settings and {1} drawings. Your 0.9 files stay in place. Set up custom boards and old toolbar layouts by hand." );
+        _importPrompt = transform( "Preview my Wayscriber 0.9 import with {1}. Show me the report and wait for my approval before running {0}." );
         _integrationProgress = transform( "Desktop integration · {0} of {1} done" );
         PracticeBoard = transform( "Practice board" );
         PracticeSample = transform( "4 + 3 = 8" );
@@ -83,6 +91,25 @@ public sealed partial class EnglishTourText : TourText
     public override string TryAgain { get; }
 
     public override string SetupPosition { get; }
+
+    public override string ImportTitle { get; }
+
+    public override string ImportCopied { get; }
+
+    public override string ImportCopyCommand { get; }
+
+    public override string ImportCopyPrompt { get; }
+
+    public override string ImportSkip { get; }
+
+    private readonly string _importPreview;
+
+    private readonly string _importPrompt;
+
+    public override string ImportPreview( int settings, int drawings ) => string.Format( CultureInfo.InvariantCulture, _importPreview, settings, drawings );
+
+    public override string ImportPrompt( string command, string dryRun ) =>
+        string.Format( CultureInfo.InvariantCulture, _importPrompt, command, dryRun );
 
     private readonly string _integrationProgress;
 

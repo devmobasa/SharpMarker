@@ -201,6 +201,11 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>What the step says, with the keys the configuration gives the commands it names.</summary>
     internal string Body( int step )
     {
+        if ( ImportStep )
+        {
+            return ImportBody;
+        }
+
         if ( ReadyStep )
         {
             return ReadyBody;
