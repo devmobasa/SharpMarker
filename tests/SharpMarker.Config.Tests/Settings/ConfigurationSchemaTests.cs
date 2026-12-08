@@ -27,6 +27,28 @@ public sealed class ConfigurationSchemaTests
         Assert.Equal( "array", properties["keybindings"]!["additionalProperties"]!["type"]!.GetValue<string>( ) );
     }
 
+    [Fact]
+    public void TheOptionalSchemaVersionOnlyAllowsVersionOne( )
+    {
+        var schema = JsonNode.Parse( ConfigurationSchema.Format( ) );
+        var version = schema!["properties"]!["schemaVersion"]!;
+
+        Assert.Null( schema["required"] );
+        Assert.Equal( "integer", version["type"]!.GetValue<string>( ) );
+        Assert.Equal( 1, version["const"]?.GetValue<int>( ) );
+    }
+
+    [Fact]
+    public void StrokeControlsOnlyAllowsTheStringsAcceptedByItsConverter( )
+    {
+        var schema = JsonNode.Parse( ConfigurationSchema.Format( ) );
+        var strokeControls = Assert.IsType<JsonObject>( schema!["properties"]!["toolbar"]!["properties"]!["strokeControls"] );
+        var tokens = strokeControls["enum"]!.AsArray( );
+
+        Assert.Equal( "string", strokeControls["type"]!.GetValue<string>( ) );
+        Assert.Equal( ["panel", "meter", "meters", "stepper", "steppers"], tokens.Select( token => token!.GetValue<string>( ) ) );
+    }
+
     private static string PublishedPath( [CallerFilePath] string source = "" ) =>
         Path.GetFullPath( Path.Combine( Path.GetDirectoryName( source )!, "../../../docs/config.schema.json" ) );
 }

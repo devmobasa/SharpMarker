@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 
 namespace SharpMarker.Config;
@@ -16,6 +17,17 @@ public static class ConfigurationSchema
         var schema = ConfigJson.Default.AppConfig.GetJsonSchemaAsNode( options ).AsObject( );
         schema.Insert( 0, Schema, Draft );
 
+        var properties = schema["properties"]!;
+        properties[SettingNames.SchemaVersion]!["const"] = SettingNames.CurrentSchemaVersion;
+        properties[ConfiguratorSections.Toolbar]!["properties"]![StrokeControlNames.Key] = StrokeControlsSchema( );
+
         return $"{schema.ToJsonString( new JsonSerializerOptions { WriteIndented = true } )}\n";
     }
+
+    private static JsonObject StrokeControlsSchema( ) => new( )
+    {
+        ["type"] = "string",
+        ["enum"] = new JsonArray( StrokeControlNames.Panel, StrokeControlNames.Meter, StrokeControlNames.MetersAlias,
+            StrokeControlNames.Stepper, StrokeControlNames.SteppersAlias )
+    };
 }

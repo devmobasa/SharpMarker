@@ -73,7 +73,7 @@ public enum BadgePosition
 
 public sealed record AppConfig
 {
-    public int SchemaVersion { get; init; } = 1;
+    public int SchemaVersion { get; init; } = SettingNames.CurrentSchemaVersion;
 
     public UiConfig Ui { get; init; } = new( );
 
@@ -116,7 +116,7 @@ public sealed record AppConfig
 
     public AppConfig Normalize( )
     {
-        if ( SchemaVersion != 1 )
+        if ( SchemaVersion != SettingNames.CurrentSchemaVersion )
         {
             throw new ArgumentException( "Unsupported configuration schema." );
         }

@@ -4,6 +4,8 @@ public static class SettingNames
 {
     public const string SchemaVersion = "schemaVersion";
 
+    internal const int CurrentSchemaVersion = 1;
+
     public const string Boards = "boards";
 
     public const string Session = "session";

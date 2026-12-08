@@ -1,6 +1,6 @@
 # Configuration contracts
 
-`config.json` uses JSON with camel-case keys, and allows comments and trailing commas. A bad value or an unknown key is reported and falls back on its own; only malformed JSON makes Wayscriber ignore the whole file. The running overlay and daemon reload the file when it changes. Wayscriber never changes it on its own. Two things write it: the configurator's **Save**, and overlay editors such as shortcut changes. Each save writes only what changed, keeps your comments, key order and unknown keys, and copies the previous file to a timestamped `config.json.YYYYMMDD_HHMMSS.bak` first; the five newest backups are kept.
+`config.json` uses JSON with camel-case keys, and allows comments and trailing commas. A bad value or an unknown key is reported and falls back on its own. Malformed JSON or an unsupported schema version makes Wayscriber ignore the whole file. The running overlay and daemon reload the file when it changes. Wayscriber never changes it on its own. Two things write it: the configurator's **Save**, and overlay editors such as shortcut changes. Each save writes only what changed, keeps your comments, key order and unknown keys, and copies the previous file to a timestamped `config.json.YYYYMMDD_HHMMSS.bak` first; the five newest backups are kept.
 
 Preset slots, named style presets and quick-color palettes live in `~/.local/state/wayscriber/styles.json`. The configurator's Presets & colours page edits them, and a running overlay picks up the change.
 
@@ -17,6 +17,7 @@ If an explicit shortcut is invalid or loses a conflict, the report shows the sho
 Use `--config PATH` to inspect a different file.
 
 The schema in `docs/config.schema.json` describes setting names and value types. Associate it with `config.json` in your editor.
+If you include `schemaVersion`, use `1`.
 Use `wayscriber --check-config` for rules that depend on other settings, for example shortcut conflicts.
 
 ## Key sections

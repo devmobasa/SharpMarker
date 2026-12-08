@@ -3,7 +3,8 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "type": "integer"
+      "type": "integer",
+      "const": 1
     },
     "ui": {
       "type": "object",
@@ -504,7 +505,16 @@
         "quickColors": {
           "type": "boolean"
         },
-        "strokeControls": true,
+        "strokeControls": {
+          "type": "string",
+          "enum": [
+            "panel",
+            "meter",
+            "meters",
+            "stepper",
+            "steppers"
+          ]
+        },
         "presets": {
           "type": "boolean"
         },

@@ -50,12 +50,13 @@ public sealed class ConfigurationStore
     {
         files ??= FileOperations.Durable;
         _primary = new( paths.Config, ConfigJson.Default.AppConfig, config => config.Normalize( ), files, StorageLimits.ConfigBytes, ConfigReader.Read,
-            ConfigReader.Write, editConfig: ConfigDocumentEdit.Write, preserveMode: true );
+            ConfigReader.Write, maximumSchemaVersion: SettingNames.CurrentSchemaVersion, editConfig: ConfigDocumentEdit.Write, preserveMode: true );
 
         _selected = string.IsNullOrWhiteSpace( customPath )
             ? _primary
             : new( Path.GetFullPath( customPath ), ConfigJson.Default.AppConfig, config => config.Normalize( ), files, StorageLimits.ConfigBytes,
-                ConfigReader.Read, ConfigReader.Write, editConfig: ConfigDocumentEdit.Write, preserveMode: true );
+                ConfigReader.Read, ConfigReader.Write, maximumSchemaVersion: SettingNames.CurrentSchemaVersion, editConfig: ConfigDocumentEdit.Write,
+                preserveMode: true );
     }
 
     /// <summary>Read and validate installed families on workers, without blocking the Settings UI.</summary>
