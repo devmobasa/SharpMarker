@@ -14,7 +14,8 @@ internal enum CliCaption
     ConfigBinding, ConfigUnknownCommand, ConfigCollision, ConfigInvalidBinding, ConfigNoBinding, ConfigFontKept,
     KeymapOptions, KeymapReadFailed, KeymapRow, KeymapDefault, KeymapConfigured, KeymapConflicts, KeymapProblems,
     KeymapTextEditing, KeymapShapeDrag, KeymapOutsideShapeDrag, KeymapSelectTool, KeymapSelection, KeymapCanvas, KeymapCanvasConflict,
-    KeymapCheckSelectedConfiguration, RemoteOptions, RemoteValue, RemoteOrigin, RemoteDone, RemoteInvalid, RemoteUnavailable
+    KeymapCheckSelectedConfiguration, RemoteOptions, RemoteValue, RemoteOrigin, RemoteDone, RemoteInvalid, RemoteUnavailable, StatusOptions,
+    StatusShown, StatusHidden, StatusOverview, StatusTool, StatusCanvas, StatusSession, StatusProcess, StatusCapabilities, StatusYes, StatusNo
 }
 
 internal abstract class CliText( IReadOnlyDictionary<CliCaption, string> captions )

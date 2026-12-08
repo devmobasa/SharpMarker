@@ -11,6 +11,7 @@
 | `wayscriber --passthrough` | Turn passthrough on or off |
 | `wayscriber --do ID [value=…] [--json]` | Run a command in the running Linux instance and report its result |
 | `wayscriber --daemon-action NAME` | Alias for `--do` |
+| `wayscriber --status [--json]` | Show the running instance, active tools and desktop capabilities on Linux |
 | `wayscriber --list-commands` | Print accepted names and labels; no daemon required |
 | `wayscriber --list-languages` | Print the interface languages, one per line: the code `ui.language` takes, a tab, and its name |
 | `wayscriber --stop` | Save and stop the running daemon |
@@ -57,6 +58,7 @@ at a terminal and one line in a pipe or file. Doctor keeps its existing report f
 
 The JSON command list includes stable IDs, labels, categories, keywords, default and effective shortcuts, and the type of value a command takes.
 While Wayscriber is running, it also reports `available` and the reason a command is unavailable. Without a running instance, both fields are null.
+The `--do --json` reply includes `code`, `message`, and any matching target candidates. Success uses `done`.
 
 ## Shell completions
 
@@ -182,6 +184,9 @@ If Wayscriber refuses a command, the reply gives the reason. An unknown command 
 An out-of-range selection value or an attempt to apply or clear an empty preset slot returns a refusal.
 If you turn off remote control in Settings, the command list and compositor activation flags still work.
 
+Add `--wait` to wait for an operation started by the command, such as a screen capture.
+The reply reports whether that operation finished, failed, or was canceled.
+
 The `--daemon-action` alias also accepts values. All ten names from Wayscriber 0.9 still work.
 The list marks the eight aliases. Two names are shared with the current catalogue.
 
@@ -207,6 +212,14 @@ Help and text editing keep their shortcut restrictions.
 Pointer commands (`zoom_in`, `zoom_out`, `toggle_radial_menu`) use the last known pointer position.
 Key-release commands such as `hold_eraser` simply switch tools: there is no held key or later release.
 
+### Read the running state
+
+Run `wayscriber --status` to see whether the overlay is shown and which tool, board, page and session are in use.
+The report includes the process ID, memory, build version, configuration, log and socket paths.
+Add `--json` for a report with `version: 1` and a `capabilities` object.
+For these flags, Wayscriber runs only the desktop, Wayland and portal checks from `--doctor`.
+If Wayscriber is stopped, the command exits 3 and gives one line about how to start it.
+Plain-text status and command replies display control characters in labels as escapes such as `\n`. JSON keeps the original values.
 
 ## Wayscriber 0.9 names
 

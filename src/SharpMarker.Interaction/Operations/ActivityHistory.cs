@@ -106,6 +106,8 @@ public sealed class ActivityHistory( InteractionClock clock )
         }
     }
 
+    public ActivityEntry? Entry( OperationId id ) => Find( id ) is { } index ? _entries[index] : null;
+
     internal void Describe( OperationId id, string? name, string? retry = null )
     {
         if ( Find( id ) is { } index )

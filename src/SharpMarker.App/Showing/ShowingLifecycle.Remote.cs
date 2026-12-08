@@ -1,5 +1,7 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Presentation;
@@ -12,6 +14,8 @@ namespace SharpMarker.App;
 
 internal sealed partial class ShowingLifecycle
 {
+    private readonly List<RemoteCommandWait> _remoteWaits = [];
+
     internal void RequestRemoteCommand( RemoteAsked received )
     {
         var request = received.Request;
@@ -91,7 +95,7 @@ internal sealed partial class ShowingLifecycle
         }
 
         _host.Run( result.Outcome );
-        received.Complete( new( RemoteReplyCode.Done ) );
+        FinishOrWait( received, result.Outcome );
     }
 
     private void RunRemoteControlAlias( RemoteAsked received, DaemonControl control )
@@ -112,6 +116,47 @@ internal sealed partial class ShowingLifecycle
         };
 
         Control( result );
+        var text = _controller.UiText;
+        var label = CommandListing.ControlLabel( text, _controller.Commands, control );
+        _controller.Tell( text.Feedback.OutsideCommand( label, received.Request.Origin == ExternalCommandOrigin.Agent ) );
         received.Complete( new( RemoteReplyCode.Done ) );
+    }
+
+    private void FinishOrWait( RemoteAsked received, Outcome outcome )
+    {
+        if ( received.Request.Wait )
+        {
+            var operations = outcome.Effects
+                .OfType<OperationRequest>( )
+                .Select( request => request.Operation )
+                .Distinct( )
+                .ToArray( );
+
+            if ( operations.Length > 0 )
+            {
+                var history = _controller.State.Operations.History;
+                _remoteWaits.Add( new( received, operations, history.Entry ) );
+
+                return;
+            }
+        }
+
+        received.Complete( new( RemoteReplyCode.Done ) );
+    }
+
+    private void FinishRemoteWaits( )
+    {
+        for ( var index = _remoteWaits.Count - 1; index >= 0; index-- )
+        {
+            var wait = _remoteWaits[index];
+            var cancelled = _controller.UiText.Workers.Messages[WorkerNoticeId.OperationCanceled];
+            var isEnded = wait.Received.Stop.IsCancellationRequested || Stopped;
+            var reply = isEnded ? new RemoteCommandReply( RemoteReplyCode.Unavailable ) : wait.Result( cancelled );
+            if ( reply is not null )
+            {
+                _remoteWaits.RemoveAt( index );
+                wait.Received.Complete( reply );
+            }
+        }
     }
 }

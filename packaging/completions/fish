@@ -57,10 +57,12 @@ complete --command wayscriber --long-option session --require-parameter
 complete --command wayscriber --long-option session-file --require-parameter
 complete --command wayscriber --long-option session-info
 complete --command wayscriber --long-option signal
+complete --command wayscriber --long-option status
 complete --command wayscriber --long-option stop
 complete --command wayscriber --long-option toggle
 complete --command wayscriber --long-option verbose
 complete --command wayscriber --long-option version
+complete --command wayscriber --long-option wait
 complete --command wayscriber --short-option V
 complete --command wayscriber --short-option a
 complete --command wayscriber --short-option c --require-parameter

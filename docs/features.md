@@ -1258,6 +1258,7 @@ The command line reports what happened. If an open panel blocks the command, the
 The existing status line names commands from the command line and from agents.
 Use `--list-commands --json` for command IDs, values and current availability. The `--daemon-action` alias still works.
 See [Daemon commands](cli.md#daemon-commands) for a Hyprland binding and examples with values.
+Use `--status` to inspect the running instance. Add `--wait` to a command that starts a capture to receive its final result.
 The Linux packages also install shell completions for Bash, Zsh and Fish.
 
 ## Toolbar, menus and help

@@ -1,5 +1,9 @@
 using System.Runtime.Versioning;
 using System.Text.Json;
+using SharpMarker.App;
+using SharpMarker.Config;
+using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Localization;
 
 namespace SharpMarker.App.Tests;
 
@@ -33,5 +37,20 @@ public sealed class CommandListingTests : IDisposable
         Assert.NotEmpty( freeze.GetProperty( "defaultKeys" ).EnumerateArray( ) );
         Assert.Equal( "Ctrl+F12", Assert.Single( freeze.GetProperty( "currentKeys" ).EnumerateArray( ) ).GetString( ) );
         Assert.False( Directory.Exists( _cli.Paths.StateDirectory ) );
+    }
+
+    [Fact]
+    public void RegionAliasReportsTheLiveDestinationAndItsRefusal( )
+    {
+        var config = new AppConfig { Capture = new( ) { CopyToClipboard = false } };
+        var text = UiText.English;
+        var catalogue = new CommandCatalog( config, text.Commands, text.Drag );
+
+        var listing = CommandListing.Describe( catalogue, text, config, name => name == CommandNames.CaptureFileRegion ? "Busy" : null );
+
+        var region = Assert.Single( listing.Commands, command => command.Name == "capture_region" );
+        Assert.Equal( catalogue.Get( CommandNames.CaptureFileRegion ).Id.Value, region.Id );
+        Assert.False( region.Available );
+        Assert.Equal( "Busy", region.Reason );
     }
 }

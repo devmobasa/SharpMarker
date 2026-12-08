@@ -15,6 +15,7 @@ If a file fails to load, use `wayscriber --check-config` with the same `--config
 If `--do` says that remote control is off, open Settings › System › Daemon.
 Turn on **Allow scripts and agents to control Wayscriber**.
 If a target matches several items, use one of the full IDs in the reply.
+If a command times out, run `wayscriber --status` to check the current state before you retry.
 
 Enabled user services start when you log in. The service waits up to ten seconds for the Wayland socket, so your graphical session must pass `WAYLAND_DISPLAY` to the systemd user manager. Most desktops do; with a bare compositor, run this from its autostart:
 ```bash

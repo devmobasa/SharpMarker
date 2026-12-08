@@ -97,6 +97,7 @@ internal sealed partial class ActivationListener
         Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? remote = null )
     {
         _remote = remote;
+        _dispatchClock = dispatchClock;
 
         if ( report is not null )
         {
@@ -117,7 +118,6 @@ internal sealed partial class ActivationListener
 
         _diagnostics = diagnostics;
         _refused = refused;
-        _dispatchClock = dispatchClock;
 
         // A daemon listens only once it can act. Until then its bound endpoint refuses connections and clients retry within their startup
         // budget, so a request sent while the daemon starts is delivered when it is ready instead of being accepted and then dropped.
@@ -144,7 +144,7 @@ internal sealed partial class ActivationListener
         {
             try
             {
-                using var client = await _listener
+                var client = await _listener
                     .AcceptAsync( _stop.Token )
                     .ConfigureAwait( false );
 
@@ -185,6 +185,8 @@ internal sealed partial class ActivationListener
 
     private async Task ServeClient( Socket client, bool daemon )
     {
+        using var ownership = new FailureGuard<Socket>( client );
+
         if ( !LocalSocketPeer.SameUser( client ) )
         {
             return;
@@ -205,7 +207,7 @@ internal sealed partial class ActivationListener
 
         if ( first[0] == RemoteFrame.Request )
         {
-            await ServeRemote( client, reading.Token ).ConfigureAwait( false );
+            await StartRemote( client, ownership, reading.Token ).ConfigureAwait( false );
 
             return;
         }
@@ -249,31 +251,6 @@ internal sealed partial class ActivationListener
         await client
             .SendAsync( new byte[] { reply }, SocketFlags.None, waitForClose ? CancellationToken.None : deadline.Token )
             .ConfigureAwait( false );
-    }
-
-    private async Task<byte> ReplyFor( ControlRequest request, bool daemon, ControlDispatchDeadline deadline, bool waitForClose )
-    {
-        if ( !daemon )
-        {
-            return ActiveOnlyReply;
-        }
-
-        var dispatched = await _control!( request, deadline )
-            .WaitAsync( waitForClose ? CancellationToken.None : deadline.Token )
-            .ConfigureAwait( false );
-
-        if ( !dispatched )
-        {
-            return StoppingReply;
-        }
-
-        if ( waitForClose )
-        {
-            await _endpointClosed.Task
-                .ConfigureAwait( false );
-        }
-
-        return ( byte ) request.Control;
     }
 
     private static bool IsOutOfMemory( Exception error ) => error is OutOfMemoryException ||

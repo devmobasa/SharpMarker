@@ -2,36 +2,85 @@ using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Text.Json;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Services;
 
 internal sealed partial class ActivationListener
 {
+    private static readonly TimeSpan StatusReplyBudget = TimeSpan.FromSeconds( 8 );
+
     private Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? _remote;
 
-    private async Task ServeRemote( Socket client, CancellationToken stop )
+    private int _remoteClients;
+
+    private async Task StartRemote( Socket client, FailureGuard<Socket> ownership, CancellationToken reading )
     {
-        var request = await ReadRemote( client, RemoteCommandJson.Default.RemoteCommandRequest, RemoteFrame.MaximumRequestBytes, stop )
+        var request = await ReadRemote( client, RemoteCommandJson.Default.RemoteCommandRequest, RemoteFrame.MaximumRequestBytes, reading )
             .ConfigureAwait( false );
 
         var handler = _remote;
-        var reply = new RemoteCommandReply( RemoteReplyCode.InvalidRequest );
-        if ( IsValidRemoteRequest( request ) && handler is not null )
+        var clock = _dispatchClock;
+        if ( !IsValidRemoteRequest( request ) || handler is null || clock is null )
         {
-            reply = await handler( request!, stop )
-                .WaitAsync( stop )
-                .ConfigureAwait( false );
+            return;
         }
 
-        var payload = JsonSerializer.SerializeToUtf8Bytes( reply, RemoteCommandJson.Default.RemoteCommandReply );
-        await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, stop )
-            .ConfigureAwait( false );
+        if ( Interlocked.Increment( ref _remoteClients ) > RemoteFrame.MaximumClients )
+        {
+            Interlocked.Decrement( ref _remoteClients );
+
+            return;
+        }
+
+        _ = ReplyToRemote( client, request!, handler, clock, _stop.Token );
+        ownership.Keep( );
     }
+
+    private async Task ReplyToRemote( Socket client, RemoteCommandRequest request,
+        Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>> handler, TimeProvider clock, CancellationToken stop )
+    {
+        using var connection = client;
+        var replyBudget = request.Wait ? Timeout.InfiniteTimeSpan : ReplyTime( request );
+        using var budget = new CancellationTokenSource( replyBudget, clock );
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource( stop, budget.Token );
+
+        try
+        {
+            var disconnected = client.ReceiveAsync( new byte[1].AsMemory( ), SocketFlags.None, deadline.Token ).AsTask( );
+            var answer = handler( request, deadline.Token );
+            var first = await Task.WhenAny( answer, disconnected ).WaitAsync( deadline.Token )
+                .ConfigureAwait( false );
+
+            if ( first == disconnected )
+            {
+                await disconnected.ConfigureAwait( false );
+
+                return;
+            }
+
+            var reply = await answer.ConfigureAwait( false );
+            var payload = JsonSerializer.SerializeToUtf8Bytes( reply, RemoteCommandJson.Default.RemoteCommandReply );
+            await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, deadline.Token )
+                .ConfigureAwait( false );
+        }
+        catch ( Exception error ) when ( error is OperationCanceledException or IOException or SocketException or ObjectDisposedException )
+        {
+            // A disconnected client no longer needs its answer. The owner still retires any operation already started.
+        }
+        finally
+        {
+            await deadline.CancelAsync( ).ConfigureAwait( false );
+            Interlocked.Decrement( ref _remoteClients );
+        }
+    }
+
+    private static TimeSpan ReplyTime( RemoteCommandRequest request ) => request.Kind == RemoteRequestKind.Status ? StatusReplyBudget : ReplyBudget;
 
     private static bool IsValidRemoteRequest( RemoteCommandRequest? request ) => request switch
     {
         { Kind: RemoteRequestKind.Command, Command.Length: > 0 } => Enum.IsDefined( request.Origin ),
-        { Kind: RemoteRequestKind.ListCommands, Command: null, Value: null } => true,
+        { Kind: RemoteRequestKind.ListCommands or RemoteRequestKind.Status, Command: null, Value: null, Wait: false } => true,
         _ => false
     };
 
@@ -61,7 +110,11 @@ internal sealed partial class ActivationListener
                 return new( RemoteReplyCode.NotRunning );
             }
 
-            return await ExchangeRemote( client, payload, deadline.Token )
+            var replyBudget = request.Wait ? Timeout.InfiniteTimeSpan : ReplyTime( request );
+            using var replyTimeout = new CancellationTokenSource( replyBudget, clock );
+            using var reply = CancellationTokenSource.CreateLinkedTokenSource( stop, replyTimeout.Token );
+
+            return await ExchangeRemote( client, payload, reply.Token )
                 .ConfigureAwait( false );
         }
         catch ( OperationCanceledException ) when ( !stop.IsCancellationRequested )
@@ -130,6 +183,8 @@ internal static class RemoteFrame
     internal const byte Request = ( byte ) 'R';
 
     internal const int MaximumRequestBytes = 16 * 1024;
+
+    internal const int MaximumClients = 16;
 
     internal const int MaximumReplyBytes = 2 * 1024 * 1024;
 }

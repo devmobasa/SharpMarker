@@ -59,10 +59,12 @@ _arguments \
   '--session-file:value:_files' \
   '--session-info' \
   '--signal' \
+  '--status' \
   '--stop' \
   '--toggle' \
   '--verbose' \
   '--version' \
+  '--wait' \
   '-V' \
   '-a' \
   '-c:value:_files' \

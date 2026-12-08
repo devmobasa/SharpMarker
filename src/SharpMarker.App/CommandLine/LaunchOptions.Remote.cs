@@ -35,12 +35,13 @@ internal sealed partial record LaunchOptions
 
     private void ValidateRemoteOptions( HashSet<string> seen )
     {
-        if ( RemoteCommand is null && !seen.Contains( CliOptions.Origin ) )
+        if ( RemoteCommand is null && !Wait && !seen.Contains( CliOptions.Origin ) )
         {
             return;
         }
 
-        if ( RemoteCommand is null || !seen.IsSubsetOf( [CliOptions.Do, CliOptions.DaemonAction, CliOptions.Json, CliOptions.Language, CliOptions.Origin] ) )
+        string[] allowed = [CliOptions.Do, CliOptions.DaemonAction, CliOptions.Json, CliOptions.Language, CliOptions.Origin, CliOptions.Wait];
+        if ( RemoteCommand is null || !seen.IsSubsetOf( allowed ) )
         {
             throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.RemoteOptions] );
         }

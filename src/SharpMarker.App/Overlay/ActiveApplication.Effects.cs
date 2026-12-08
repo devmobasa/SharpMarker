@@ -58,7 +58,10 @@ internal sealed partial class ActiveApplication
         if ( result is RemoteAsked remote )
         {
             HandleRemote( remote );
-            Overlay?.RequestFrame( );
+            if ( remote.Request.Kind == RemoteRequestKind.Command )
+            {
+                Overlay?.RequestFrame( );
+            }
 
             return true;
         }

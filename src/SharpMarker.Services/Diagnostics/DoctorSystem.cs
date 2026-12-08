@@ -28,12 +28,21 @@ public sealed record DoctorSystem(
     /// <summary>Runs the helper programs whose versions the doctor reads; tests answer for them.</summary>
     public IProcessRunner Runner { get; init; } = new ProcessRunner( );
 
-    public DoctorProbes Probes( ) => new( ReadDesktop, Wayland, ReadPortals, Tools( ), ReadTray, ReadDaemon, ReadService, ReadHyprlandKeys, ReadPaths,
-        ReadLanguage )
+    public DoctorProbes Probes( ) => new( ReadDesktop, Wayland, stop => ReadPortals( Environment, stop ), Tools( ), ReadTray, ReadDaemon, ReadService,
+        ReadHyprlandKeys, ReadPaths, ReadLanguage )
     {
         CommandsReceived = stop => DaemonCommandHistory.ReadAsync( Paths.StateDirectory, false, stop ),
         UnfinishedRecordings = _ => Task.FromResult( ReadRecordings( ) )
     };
+
+    public static Task<(DoctorDesktop Desktop, DoctorWayland Wayland, DoctorPortals Portals)> ReadCaptureEnvironmentAsync( Func<string, string?> environment,
+        Func<CancellationToken, Task<DoctorWayland>> wayland, TimeProvider time, CancellationToken stop )
+    {
+        var runner = new ProcessRunner( );
+
+        return DoctorReportBuilder.ReadCaptureEnvironmentAsync( token => DesktopProbe.ReadAsync( environment, runner, HelperDeadline, token ),
+            wayland, token => ReadPortals( environment, token ), time, DoctorReportBuilder.ProbeTimeout, stop );
+    }
 
     private string? Bus => Environment( ConfigTokens.EnvironmentNames.DBUSSESSIONBUSADDRESS );
 
@@ -42,7 +51,8 @@ public sealed record DoctorSystem(
 
     private Task<DoctorDesktop> ReadDesktop( CancellationToken stop ) => DesktopProbe.ReadAsync( Environment, Runner, HelperDeadline, stop );
 
-    private Task<DoctorPortals> ReadPortals( CancellationToken stop ) => BusReadings.PortalsAsync( Bus, stop );
+    private static Task<DoctorPortals> ReadPortals( Func<string, string?> environment, CancellationToken stop ) =>
+        BusReadings.PortalsAsync( environment( ConfigTokens.EnvironmentNames.DBUSSESSIONBUSADDRESS ), stop );
 
     private Task<DoctorTray> ReadTray( CancellationToken stop ) => BusReadings.TrayAsync( Bus, stop );
 

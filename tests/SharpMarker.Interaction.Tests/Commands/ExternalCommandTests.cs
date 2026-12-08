@@ -103,6 +103,28 @@ public sealed class ExternalCommandTests
     }
 
     [Fact]
+    public void AValueCanSelectABoardInPaletteOrder( )
+    {
+        var app = Create( );
+        var expected = app.State.Session.Document.ListedBoards( ).ElementAt( 1 ).Id;
+
+        var result = app.ExecuteExternalCommand( app.Commands.Get( PaletteCommandNames.Board ), "2", ExternalCommandOrigin.Cli );
+
+        Assert.Null( result.Reason );
+        Assert.Equal( expected, app.State.Session.Document.ActiveBoard.Id );
+    }
+
+    [Fact]
+    public void AShortenedNumericIdCanMatchWhenItIsOutsideThePositionRange( )
+    {
+        CommandTarget[] targets = [new( "abbdf77", "First", 10 )];
+
+        var matched = CommandArguments.MatchTargets( targets, "77" );
+
+        Assert.Equal( targets, matched );
+    }
+
+    [Fact]
     public void ARecentSessionSharingTheCurrentLabelRemainsASeparateTarget( )
     {
         var app = Create( );

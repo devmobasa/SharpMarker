@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -24,6 +26,25 @@ internal static class CliOutput
 
     internal static string WithNextStep( string message, string next ) => $"{message}{Environment.NewLine}{next}";
 
+    internal static string EscapeValue( string value )
+    {
+        var escaped = new StringBuilder( value.Length );
+        foreach ( var ch in value )
+        {
+            escaped.Append( ch switch
+            {
+                '\\' => "\\\\",
+                '\n' => "\\n",
+                '\r' => "\\r",
+                '\t' => "\\t",
+                _ when char.IsControl( ch ) || ch is '\u2028' or '\u2029' => $"\\u{(( int ) ch).ToString( UnicodeEscapeHex, CultureInfo.InvariantCulture )}",
+                _ => ch.ToString( )
+            } );
+        }
+
+        return escaped.ToString( );
+    }
+
     internal static int Fail( bool json, string code, string message, int exit, TextWriter? errors = null, TextWriter? output = null )
     {
         if ( json )
@@ -45,6 +66,8 @@ internal static class CliOutput
     }
 
     internal static string Token<T>( T value ) where T : Enum => JsonNamingPolicy.KebabCaseLower.ConvertName( value.ToString( ) );
+
+    private const string UnicodeEscapeHex = "x4";
 }
 
 internal sealed record CliSuccess
@@ -63,6 +86,8 @@ internal sealed record CliError( string Code, string Message )
 [JsonSerializable( typeof( CliError ) )]
 [JsonSerializable( typeof( CommandList ) )]
 [JsonSerializable( typeof( RemoteCommandReport ) )]
+[JsonSerializable( typeof( StatusReport ) )]
+[JsonSerializable( typeof( StatusStopped ) )]
 [JsonSerializable( typeof( LanguageList ) )]
 [JsonSerializable( typeof( KeymapReport ) )]
 [JsonSerializable( typeof( ServiceListing ) )]

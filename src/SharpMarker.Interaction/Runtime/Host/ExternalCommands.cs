@@ -79,8 +79,7 @@ internal sealed class ExternalCommands( InteractionRuntime runtime )
         refusal ??= result.Refusal;
         if ( refusal is null )
         {
-            var key = origin == ExternalCommandOrigin.Agent ? ResultTextKey.ExternalAgent : ResultTextKey.ExternalCli;
-            runtime.State.Notices.Tell( UiText.Feedback.Format( key, label ) );
+            runtime.State.Notices.Tell( UiText.Feedback.OutsideCommand( label, origin == ExternalCommandOrigin.Agent ) );
         }
 
         return new( runtime.SettleAfterChange( result ), refusal is null ? ExternalCommandError.None : ExternalCommandError.Refused, refusal );

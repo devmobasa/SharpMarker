@@ -26,7 +26,7 @@ internal static class CommandListing
                 .Resolve( config.Ui.Language ).Text.Runtime;
 
             var catalogue = new CommandCatalog( config, text.Commands, text.Drag );
-            CliOutput.Write( output, Describe( catalogue, text ), context => context.CommandList );
+            CliOutput.Write( output, Describe( catalogue, text, config ), context => context.CommandList );
 
             return CliExit.Done;
         }
@@ -40,7 +40,7 @@ internal static class CommandListing
         return CliExit.Done;
     }
 
-    internal static CommandList Describe( CommandCatalog catalogue, UiText text, Func<string, string?>? refusal = null )
+    internal static CommandList Describe( CommandCatalog catalogue, UiText text, AppConfig config, Func<string, string?>? refusal = null )
     {
         var defaults = new CommandCatalog( new AppConfig( ), text.Commands, text.Drag );
         var commands = catalogue.All
@@ -49,7 +49,7 @@ internal static class CommandListing
 
         var aliases = DaemonCommands.All
             .Where( command => command.WayscriberAlias )
-            .Select( command => Alias( catalogue, defaults, command, refusal ) );
+            .Select( command => Alias( catalogue, defaults, command, text, config, refusal ) );
 
         return new( [.. commands.Concat( aliases ).OrderBy( command => command.Name, StringComparer.Ordinal )] );
     }
@@ -76,17 +76,40 @@ internal static class CommandListing
         };
     }
 
-    private static CommandListEntry Alias( CommandCatalog catalogue, CommandCatalog defaults, DaemonCommand alias, Func<string, string?>? refusal )
+    private static CommandListEntry Alias( CommandCatalog catalogue, CommandCatalog defaults, DaemonCommand alias, UiText text, AppConfig config,
+        Func<string, string?>? refusal )
     {
-        var target = DaemonCommands.ResolveInDaemon( alias.CommandName ?? alias.Name, new AppConfig( ) );
+        var target = alias.Control switch
+        {
+            DaemonControl.TogglePassthrough => CommandNames.TogglePassthrough,
+            DaemonControl.DrawToggle => CommandNames.PassthroughDrawToggle,
+            _ => DaemonCommands.ResolveInDaemon( alias.CommandName ?? alias.Name, config )
+        };
+
         if ( CommandSpecifications.ByName.ContainsKey( target ) )
         {
             return Row( catalogue, defaults, catalogue.Get( target ), refusal ) with
             { Name = alias.Name, CommandName = alias.CommandName, WayscriberAlias = true };
         }
 
-        return new( alias.Name, alias.Label, alias.CommandName, true ) { Id = alias.Name };
+        var allowed = config.Daemon.AllowRemoteControl;
+        var label = ControlLabel( text, catalogue, alias.Control );
+
+        return new( alias.Name, label, alias.CommandName, true )
+        {
+            Category = catalogue.Get( CommandNames.TogglePassthrough ).Category,
+            Available = refusal is null ? null : allowed,
+            Reason = refusal is not null && !allowed ? text.Feedback.Results[ResultTextKey.RemoteControlDisabled] : null
+        };
     }
+
+    internal static string ControlLabel( UiText text, CommandCatalog catalogue, DaemonControl control ) => control switch
+    {
+        DaemonControl.DrawOn => text.Passthrough.DrawingHeld,
+        DaemonControl.DrawOff => text.Passthrough.PassThrough,
+        DaemonControl.DrawToggle => catalogue.Get( CommandNames.PassthroughDrawToggle ).Label,
+        _ => catalogue.Get( CommandNames.TogglePassthrough ).Label
+    };
 }
 
 internal sealed record CommandList( CommandListEntry[] Commands )

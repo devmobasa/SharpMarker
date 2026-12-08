@@ -3,7 +3,18 @@ namespace SharpMarker.App;
 internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
     [CliCaption.Help] = HelpText,
-    [CliCaption.RemoteOptions] = "Run --do or --daemon-action on its own. You can add --origin, --language and --json.",
+    [CliCaption.StatusOptions] = "Run --status on its own. You can add --language and --json.",
+    [CliCaption.StatusShown] = "shown",
+    [CliCaption.StatusHidden] = "hidden",
+    [CliCaption.StatusOverview] = "Wayscriber is running ({0}, {1}). Mode: {2}. Recording: {3}.",
+    [CliCaption.StatusTool] = "Tool: {0}. Colour: {1}. Size: {2}.",
+    [CliCaption.StatusCanvas] = "Board: {0}. Page: {1}.",
+    [CliCaption.StatusSession] = "Session file: {0}",
+    [CliCaption.StatusProcess] = "PID: {0}. Memory: {1} bytes. Version: {2}.",
+    [CliCaption.StatusCapabilities] = "Freeze: {0}. Screencopy: {1}. Portal: {2}. Window picking: {3}.",
+    [CliCaption.StatusYes] = "yes",
+    [CliCaption.StatusNo] = "no",
+    [CliCaption.RemoteOptions] = "Run --do or --daemon-action on its own. You can add --origin, --wait, --language and --json.",
     [CliCaption.RemoteValue] = "Pass a single value=… argument after the command name.",
     [CliCaption.RemoteOrigin] = "Choose key, palette, cli or agent for --origin.",
     [CliCaption.RemoteDone] = "Done.",
@@ -114,6 +125,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --do ID [value=…] Run a command and report the result
               --daemon-action NAME  Alias for --do
               --origin key|palette|cli|agent  Identify who called --do
+              --wait            Wait for an operation started by --do to finish
               --list-commands   List accepted command names
               --light-toggle, --light-draw-on, --light-draw-off, --light-draw-toggle  Legacy spellings
 
@@ -139,6 +151,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --check-update    Look for a newer version without downloading it
 
         Diagnostics
+              --status [--json]  Read the running instance and its capabilities
               --about           Print profile paths and open the About window
               --print-config    Print the effective configuration as JSON
               --check-config    Find configuration and shortcut problems

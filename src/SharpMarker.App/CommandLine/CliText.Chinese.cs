@@ -3,7 +3,18 @@ namespace SharpMarker.App;
 internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
     [CliCaption.Help] = HelpText,
-    [CliCaption.RemoteOptions] = "单独运行 --do 或 --daemon-action。可以加上 --origin、--language 和 --json。",
+    [CliCaption.StatusOptions] = "单独运行 --status。可以加上 --language 和 --json。",
+    [CliCaption.StatusShown] = "显示",
+    [CliCaption.StatusHidden] = "隐藏",
+    [CliCaption.StatusOverview] = "Wayscriber 正在运行（{0}，{1}）。模式：{2}。录制：{3}。",
+    [CliCaption.StatusTool] = "工具：{0}。颜色：{1}。大小：{2}。",
+    [CliCaption.StatusCanvas] = "画板：{0}。页面：{1}。",
+    [CliCaption.StatusSession] = "会话文件：{0}",
+    [CliCaption.StatusProcess] = "进程 ID：{0}。内存：{1} 字节。版本：{2}。",
+    [CliCaption.StatusCapabilities] = "冻结：{0}。屏幕复制：{1}。门户：{2}。窗口选择：{3}。",
+    [CliCaption.StatusYes] = "是",
+    [CliCaption.StatusNo] = "否",
+    [CliCaption.RemoteOptions] = "单独运行 --do 或 --daemon-action。可以加上 --origin、--wait、--language 和 --json。",
     [CliCaption.RemoteValue] = "请在命令名后加上一个 value=… 参数。",
     [CliCaption.RemoteOrigin] = "请为 --origin 选择 key、palette、cli 或 agent。",
     [CliCaption.RemoteDone] = "已完成。",
@@ -112,6 +123,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --do ID [value=…] 执行命令并报告结果
               --daemon-action NAME  --do 的别名
               --origin key|palette|cli|agent  指明 --do 的来源
+              --wait            等待 --do 启动的操作完成
               --list-commands   列出可用的命令名称
               --light-toggle、--light-draw-on、--light-draw-off、--light-draw-toggle  旧版选项
 
@@ -137,6 +149,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --check-update    检查是否有新版本，无需下载
 
         诊断
+              --status [--json]  查看运行中的实例及其功能
               --about           输出配置路径并打开“关于”窗口
               --print-config    以 JSON 输出生效的配置
               --check-config    查找配置和快捷键问题

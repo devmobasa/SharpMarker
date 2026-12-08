@@ -14,26 +14,33 @@ internal static class RemoteCommands
 
     internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output, TextWriter errors, TimeProvider time )
     {
-        var request = new RemoteCommandRequest( RemoteRequestKind.Command, options.RemoteCommand, options.RemoteValue, options.RemoteOrigin, Program.Started );
+        var request = new RemoteCommandRequest( RemoteRequestKind.Command, options.RemoteCommand, options.RemoteValue, options.RemoteOrigin,
+            Program.Started, options.Wait );
         var reply = Request( paths, request, time );
         var text = CliText.For( options.Language );
         var message = reply.Message ?? Describe( options, reply.Code, text );
-        if ( options.Json )
+
+        WriteReply( options.Json, output, errors, reply, message );
+
+        return ExitCode( reply.Code );
+    }
+
+    internal static void WriteReply( bool json, TextWriter output, TextWriter errors, RemoteCommandReply reply, string message )
+    {
+        if ( json )
         {
             var code = CliOutput.Token( reply.Code );
             CliOutput.Write( output, new RemoteCommandReport( code, message, reply.Candidates ), context => context.RemoteCommandReport );
-        }
-        else
-        {
-            var destination = reply.Code == RemoteReplyCode.Done ? output : errors;
-            destination.WriteLine( message );
-            foreach ( var candidate in reply.Candidates ?? [] )
-            {
-                destination.WriteLine( $"  {candidate.Id}\t{candidate.Label}" );
-            }
+
+            return;
         }
 
-        return ExitCode( reply.Code );
+        var destination = reply.Code == RemoteReplyCode.Done ? output : errors;
+        destination.WriteLine( CliOutput.EscapeValue( message ) );
+        foreach ( var candidate in reply.Candidates ?? [] )
+        {
+            destination.WriteLine( $"  {CliOutput.EscapeValue( candidate.Id )}\t{CliOutput.EscapeValue( candidate.Label )}" );
+        }
     }
 
     internal static RemoteCommandReply Request( AppPaths paths, RemoteCommandRequest request, TimeProvider time ) => DaemonInstance

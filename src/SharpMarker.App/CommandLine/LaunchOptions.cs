@@ -36,7 +36,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.NoEnable, CliOptions.CheckUpdate, CliOptions.Portal, CliOptions.Cli, CliOptions.LightToggle, CliOptions.LightDrawOn,
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
         CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow, CliOptions.CheckConfig,
-        CliOptions.PrintKeymap );
+        CliOptions.PrintKeymap, CliOptions.Status, CliOptions.Wait );
 
     internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
 
@@ -141,6 +141,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         options.ValidateWayscriber( seen.Count );
         options.ValidateDiagnosticOptions( seen );
         options.ValidateRemoteOptions( seen );
+        options.ValidateStatusOptions( seen );
 
         return options
             .WithNamedSession( )
@@ -204,6 +205,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.PrintConfig => this with { PrintConfig = true },
         CliOptions.About => this with { About = true },
         CliOptions.ListCommands => this with { ListCommands = true },
+        CliOptions.Status => this with { Status = true },
+        CliOptions.Wait => this with { Wait = true },
         CliOptions.ListLanguages => this with { ListLanguages = true },
         CliOptions.CheckUpdate => this with { CheckUpdate = true },
         CliOptions.Doctor => this with { Doctor = true },
@@ -360,6 +363,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         Setup is not null ||
         PrintBinds is not null ||
         ListCommands ||
+        Status ||
         ListLanguages ||
         ImportWayscriber ||
         Doctor || Logs || CheckConfig || PrintKeymap || Completions is not null;

@@ -25,13 +25,15 @@ public static partial class CommandArguments
             return named;
         }
 
-        if ( int.TryParse( selector, NumberStyles.None, CultureInfo.InvariantCulture, out var position ) )
+        if ( int.TryParse( selector, NumberStyles.None, CultureInfo.InvariantCulture, out var position ) && IsTargetPosition( position, targets.Length ) )
         {
-            return position > 0 && position <= targets.Length ? [targets[position - 1]] : [];
+            return [targets[position - 1]];
         }
 
         return [.. targets.Where( target => target.Id.EndsWith( selector, StringComparison.OrdinalIgnoreCase ) )];
     }
 
     private static bool SameTarget( string name, string selector ) => name.Equals( selector, StringComparison.OrdinalIgnoreCase );
+
+    private static bool IsTargetPosition( int position, int count ) => position > 0 && position <= count;
 }

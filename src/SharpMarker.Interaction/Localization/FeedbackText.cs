@@ -17,6 +17,8 @@ public abstract class FeedbackText
 
     internal string Format( ResultTextKey key, string value ) => string.Format( CultureInfo.InvariantCulture, Results[key], value );
 
+    public string OutsideCommand( string label, bool agent ) => Format( agent ? ResultTextKey.ExternalAgent : ResultTextKey.ExternalCli, label );
+
     public abstract string CopyPath { get; }
 
     public abstract string OpenFolder { get; }

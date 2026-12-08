@@ -179,7 +179,11 @@ internal sealed partial class ShowingLifecycle(
     }
 
     /// <summary>After each step, once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
-    public void AfterStep( ) => ApplyLifecycleAction( );
+    public void AfterStep( )
+    {
+        ApplyLifecycleAction( );
+        FinishRemoteWaits( );
+    }
 
     /// <summary>The owner loop starts: requests from here on are debounced and resolved against whether a showing is wanted.</summary>
     internal void Start( ) =>

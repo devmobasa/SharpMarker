@@ -49,7 +49,7 @@ internal sealed partial class ActiveApplication
             received.Abandon( );
         }
 
-        return received.Reply;
+        return request.Kind == RemoteRequestKind.Status ? WithCapabilitiesAsync( received.Reply, stop ) : received.Reply;
     }
 
     private void HandleRemote( RemoteAsked received )
@@ -63,13 +63,73 @@ internal sealed partial class ActiveApplication
 
         if ( received.Request.Kind == RemoteRequestKind.ListCommands )
         {
-            var catalogue = CommandListing.Describe( _controller.Commands, _controller.UiText, _controller.ExternalCommandRefusal );
+            var catalogue = CommandListing.Describe( _controller.Commands, _controller.UiText, Config, _controller.ExternalCommandRefusal );
             var data = JsonSerializer.SerializeToElement( catalogue, CliJson.Default.CommandList );
             received.Complete( new( RemoteReplyCode.Done, Data: data ) );
 
             return;
         }
 
+        if ( received.Request.Kind == RemoteRequestKind.Status )
+        {
+            var snapshot = JsonSerializer.SerializeToElement( SnapshotStatus( ), CliJson.Default.StatusReport );
+            received.Complete( new( RemoteReplyCode.Done, Data: snapshot ) );
+
+            return;
+        }
+
         Showing.RequestRemoteCommand( received );
+    }
+
+    private StatusReport SnapshotStatus( )
+    {
+        var state = _controller.State;
+        var tools = state.Session.Tools;
+        var tool = tools.CurrentTool;
+        var style = tools.StyleFor( tool );
+        var board = state.Session.Document.ActiveBoard;
+        var page = state.Scene;
+
+        return new( CliOutput.Token( _daemonMode ? StatusHost.Daemon : StatusHost.Standalone ), Overlay is { HasActivated: true },
+            CliOutput.Token( StatusMode( ) ), CliOutput.Token( state.Recording ), CliOutput.Token( tool ), style.Stroke.ToHex( ), style.Width,
+            new( board.Id.Value, board.Name ), new( page.Id.Value.ToString( ), page.Name ), _persistence.ActivePath,
+            Environment.ProcessId, Environment.WorkingSet, AppBuild.InformationalVersion ?? "", _configStore.WritePath, LogFile,
+            DaemonInstance.ActivationPath( _paths.StateDirectory ), Config.Capture.Enabled );
+    }
+
+    private StatusOverlayMode StatusMode( )
+    {
+        var view = _controller.State.Viewport;
+        if ( _controller.Passthrough )
+        {
+            return StatusOverlayMode.Passthrough;
+        }
+
+        if ( view.Zoom > 1 )
+        {
+            return StatusOverlayMode.Zoom;
+        }
+
+        return view.Frozen is not null ? StatusOverlayMode.Frozen : StatusOverlayMode.Draw;
+    }
+
+    private async Task<RemoteCommandReply> WithCapabilitiesAsync( Task<RemoteCommandReply> response, CancellationToken stop )
+    {
+        var reply = await response.WaitAsync( stop ).ConfigureAwait( false );
+        if ( reply is not { Code: RemoteReplyCode.Done, Data: { } data } )
+        {
+            return reply;
+        }
+
+        var status = JsonSerializer.Deserialize( data, CliJson.Default.StatusReport );
+        if ( status is null )
+        {
+            return new( RemoteReplyCode.Unavailable );
+        }
+
+        var capabilities = await AppDoctor.CaptureCapabilitiesAsync( status.CaptureEnabled, _time, stop ).ConfigureAwait( false );
+        var snapshot = JsonSerializer.SerializeToElement( status with { Capabilities = capabilities }, CliJson.Default.StatusReport );
+
+        return reply with { Data = snapshot };
     }
 }

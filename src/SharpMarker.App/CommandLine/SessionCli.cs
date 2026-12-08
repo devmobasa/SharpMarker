@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Interaction.Sessions;
@@ -40,7 +39,7 @@ internal static class SessionCli
             return CliExit.Done;
         }
 
-        output.WriteLine( "Session file: " + EscapeValue( store.Path ) );
+        output.WriteLine( "Session file: " + CliOutput.EscapeValue( store.Path ) );
         using var profile = DaemonInstance.Acquire( paths.StateDirectory );
         var parentExists = Directory.Exists( Path.GetDirectoryName( store.Path )! );
         if ( !parentExists && options.SessionAction != SessionCommand.Rename )
@@ -70,7 +69,7 @@ internal static class SessionCli
                 throw new InvalidOperationException( "Session label was not renamed: " + result.Error + ConfigTokens.StorageNames.CurrentDirectory );
             }
 
-            output.WriteLine( "Renamed session to " + EscapeValue( options.SessionName! ) + ConfigTokens.StorageNames.CurrentDirectory );
+            output.WriteLine( "Renamed session to " + CliOutput.EscapeValue( options.SessionName! ) + ConfigTokens.StorageNames.CurrentDirectory );
 
             return 0;
         }
@@ -124,7 +123,7 @@ internal static class SessionCli
                               .RestoreOnStart.ToString( )
                               .ToLowerInvariant( ) );
 
-        output.WriteLine( "Session file: " + EscapeValue( store.Path ) );
+        output.WriteLine( "Session file: " + CliOutput.EscapeValue( store.Path ) );
         var primary = inspection.Primary;
         var backup = inspection.Backup;
         var summary = inspection.FromBackup ? backup : primary;
@@ -135,12 +134,12 @@ internal static class SessionCli
             var session = selected.Session;
             output.WriteLine( "Summary source: " + (inspection.FromBackup ? "backup" : "primary") );
             output.WriteLine( "Schema: " + summary.SchemaVersion!.Value.ToString( CultureInfo.InvariantCulture ) );
-            output.WriteLine( "Name: " + EscapeValue( session.Info.Name ) );
+            output.WriteLine( "Name: " + CliOutput.EscapeValue( session.Info.Name ) );
             output.WriteLine( "Id: " + session.Info.Id.ToString( ServicesTokens.GuidFormats.Hyphenated ) );
             output.WriteLine( "Revision: " + selected.Revision.ToString( CultureInfo.InvariantCulture ) );
             output.WriteLine( "Saved UTC: " + selected.SavedAtUtc.ToString( LocalNames.O, CultureInfo.InvariantCulture ) );
-            output.WriteLine( "Active board: " + EscapeValue( session.Document.ActiveBoard.Name ) );
-            output.WriteLine( "Active page: " + EscapeValue( session.Document.Active.Name ) );
+            output.WriteLine( "Active board: " + CliOutput.EscapeValue( session.Document.ActiveBoard.Name ) );
+            output.WriteLine( "Active page: " + CliOutput.EscapeValue( session.Document.Active.Name ) );
             output.WriteLine( "Boards: " + session.Document.Boards.Length.ToString( CultureInfo.InvariantCulture ) );
             output.WriteLine( "Pages: " + session.Document.Scenes.Length.ToString( CultureInfo.InvariantCulture ) );
             output.WriteLine( "Shapes: " +
@@ -158,12 +157,12 @@ internal static class SessionCli
                                   .Histories.Values.Sum( history => history.Redo.Length )
                                   .ToString( CultureInfo.InvariantCulture ) );
 
-            output.WriteLine( "Assets directory: " + EscapeValue( Path.Combine( Path.GetDirectoryName( store.Path )!, selected.AssetsDir ) ) );
+            output.WriteLine( "Assets directory: " + CliOutput.EscapeValue( Path.Combine( Path.GetDirectoryName( store.Path )!, selected.AssetsDir ) ) );
             output.WriteLine( "Missing images: " + (inspection.MissingImages?.ToString( CultureInfo.InvariantCulture ) ?? "unknown") );
             foreach ( var board in session.Document.Boards )
             {
                 output.WriteLine( "Board: " +
-                                  EscapeValue( board.Name ) +
+                                  CliOutput.EscapeValue( board.Name ) +
                                   " | Pages: " +
                                   session
                                       .Document.Scenes.Count( page => page.Board == board.Id )
@@ -171,7 +170,7 @@ internal static class SessionCli
             }
         }
 
-        output.WriteLine( "Backup file: " + EscapeValue( store.Path + ServicesTokens.StorageNames.BackupSuffix ) );
+        output.WriteLine( "Backup file: " + CliOutput.EscapeValue( store.Path + ServicesTokens.StorageNames.BackupSuffix ) );
         output.WriteLine( "Backup status: " + (backup.Success ? "saved" : backup.Error!.Value.ToString( )) );
     }
 
@@ -193,7 +192,7 @@ internal static class SessionCli
         {
             var recovery = result.Active is null
                 ? "No recovery file was published."
-                : "Recovery file: " + EscapeValue( result.Active.Path ) + ConfigTokens.StorageNames.CurrentDirectory;
+                : "Recovery file: " + CliOutput.EscapeValue( result.Active.Path ) + ConfigTokens.StorageNames.CurrentDirectory;
 
             throw new InvalidOperationException( "Session clear did not complete; check remaining source artifacts. " +
                                                  recovery +
@@ -202,7 +201,7 @@ internal static class SessionCli
                                                  ConfigTokens.StorageNames.CurrentDirectory );
         }
 
-        output.WriteLine( "Recovery file: " + EscapeValue( cleared.RecoveryPath ) );
+        output.WriteLine( "Recovery file: " + CliOutput.EscapeValue( cleared.RecoveryPath ) );
         output.WriteLine( "Cleared saved session and rotation backup; recovery copies remain." );
 
         return 0;
@@ -225,25 +224,6 @@ internal static class SessionCli
         return 0;
     }
 
-    private static string EscapeValue( string value )
-    {
-        var escaped = new StringBuilder( value.Length );
-        foreach ( var ch in value )
-        {
-            escaped.Append( ch switch
-            {
-                '\\' => "\\\\",
-                '\n' => "\\n",
-                '\r' => "\\r",
-                '\t' => "\\t",
-                _ when char.IsControl( ch ) || ch is '\u2028' or '\u2029' => "\\u" + (( int ) ch).ToString( LocalNames.X4, CultureInfo.InvariantCulture ),
-                _ => ch.ToString( )
-            } );
-        }
-
-        return escaped.ToString( );
-    }
-
     /// <summary>
     /// The session file a launch or a session command uses, resolved once: the command line's path, which it resolved when it read it, else
     /// the configured one, expanded here, else the profile's default. A resolved path is never expanded again, as its text may itself hold a
@@ -263,6 +243,4 @@ internal static class SessionCli
 file static class LocalNames
 {
     internal const string O = "O";
-
-    internal const string X4 = "x4";
 }
