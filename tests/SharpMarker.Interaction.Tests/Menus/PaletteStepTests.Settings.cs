@@ -6,6 +6,34 @@ namespace SharpMarker.Interaction.Tests;
 public sealed partial class PaletteStepTests
 {
     [Fact]
+    public void HeldEnterDoesNotActivateTheLandingRowAfterShowingAllCommands( )
+    {
+        var s = Ready( );
+        var recent = s.App.Commands.Get( CommandNames.EnterRectangleMode );
+        s.App.RestorePaletteRecents( new( [recent.Id.Value], [] ) );
+        s.Command( CommandNames.OpenCommandPalette ).Text( "zzzzzznotacommand" ).Key( TestKeys.End );
+        Assert.Equal( "Show all commands", Focused( s ).Label );
+
+        s.Key( TestKeys.Enter );
+        Assert.Equal( recent.Label, Focused( s ).Label );
+        s.Key( TestKeys.Enter, repeat: true );
+
+        Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
+        Assert.Equal( recent.Label, Focused( s ).Label );
+    }
+
+    [Fact]
+    public void HeldEnterDoesNotConfirmTheChoiceAfterOpeningAValueStep( )
+    {
+        var s = Ready( ).Command( CommandNames.OpenCommandPalette ).Text( "Interface theme" );
+
+        s.Key( TestKeys.Enter ).Key( TestKeys.Enter, repeat: true );
+
+        Assert.NotNull( Chip( s ) );
+        Assert.DoesNotContain( s.Effects, effect => effect is SaveConfiguration );
+    }
+
+    [Fact]
     public void ShowInSettingsAlsoWorksInsideTheAllCommandsStep( )
     {
         var s = Ready( )

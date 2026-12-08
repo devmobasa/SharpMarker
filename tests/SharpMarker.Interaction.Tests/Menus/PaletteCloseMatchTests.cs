@@ -73,7 +73,16 @@ public sealed partial class PaletteCloseMatchTests
     {
         var s = Ready( )
             .Command( CommandNames.ToggleHelp )
-            .Text( "rectangel" )
+            .Key( TestKeys.Enter )
+            .Text( "rectangel" );
+
+        s.Key( TestKeys.Enter, repeat: true );
+
+        Assert.Contains( TestSurfaceNames.Help, s.Surfaces );
+        Assert.DoesNotContain( TestSurfaceNames.Palette, s.Surfaces );
+
+        s
+            .Key( TestKeys.Enter, pressed: false )
             .Key( TestKeys.Enter );
 
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );

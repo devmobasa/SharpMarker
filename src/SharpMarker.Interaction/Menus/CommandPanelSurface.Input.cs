@@ -237,9 +237,9 @@ internal sealed partial class CommandPanelSurface
             return Outcome.Consumed;
         }
 
-        if ( key.Key == KeyCode.Enter && IsHelpMissing )
+        if ( key.Key == KeyCode.Enter && ShouldHandleEnterBeforeShortcuts( key.Repeat ) )
         {
-            return SearchThePalette( _query );
+            return key.Repeat ? Outcome.Consumed : SearchThePalette( _query );
         }
 
         if ( Id.Value == SurfaceNames.Help && !AcceptsHelpKey( key ) )
