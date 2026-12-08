@@ -72,3 +72,4 @@ SharpMarker.Services.Tray.TrayIconState	src/SharpMarker.Services/Tray/TraySnapsh
 SharpMarker.Interaction.Runtime.Host.PaletteHistory	src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.PageTrail.cs	src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.cs
 SharpMarker.Interaction.Menus.PaletteStep	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Palette.cs	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Steps.cs
 SharpMarker.Interaction.Notices.ClosedNotice	src/SharpMarker.Interaction/Notices/NoticeBoard.cs	src/SharpMarker.Interaction/Notices/NoticeBoard.cs
+SharpMarker.Interaction.Runtime.Host.TourPracticeBoard.OriginalDrawing	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs

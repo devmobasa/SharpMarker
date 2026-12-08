@@ -47,6 +47,8 @@ public sealed partial class InteractionController
     /// <summary>The committed session with the underlying tool while erasing temporarily; hold state and sticky-note mode remain runtime-only.</summary>
     public Session PersistenceSnapshot => _runtime.PersistenceSnapshot;
 
+    public Session? DrawingBeforeTour => _runtime.Onboarding.SessionBeforePractice;
+
     public InputRouter Router => _runtime.Router;
 
     internal TouchPressPolicy ClassifyTouchPress( Point2 point, Modifiers mods ) => TouchPressRouting.Classify( _runtime, point, mods );

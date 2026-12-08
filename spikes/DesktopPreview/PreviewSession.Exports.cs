@@ -29,7 +29,7 @@ internal sealed partial class PreviewSession
 
             var delivery = ( DeliverReview ) request;
             var config = Controller.State.Config.Capture;
-            var name = PreviewExportService.Name( Snapshot, Snapshot.Document.ActiveScene );
+            var name = PreviewExportService.Name( controller.State.Session, controller.State.Session.Document.ActiveScene );
 
             return RunOperation( delivery, async stop =>
             {

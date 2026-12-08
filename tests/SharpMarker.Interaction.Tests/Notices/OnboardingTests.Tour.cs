@@ -116,25 +116,6 @@ public sealed partial class OnboardingTests
         Assert.Contains( "canvas", s.Surfaces );
     }
 
-    /// <summary>A press on the card draws nothing; a press anywhere else draws as ever.</summary>
-    [Fact]
-    public void TheCardTakesClicksOnItselfOnlySoDrawingGoesOnElsewhere( )
-    {
-        var s = Toured( );
-        var panel = Card( s )!.Panel;
-
-        s
-            .Press( panel.Left + 30, panel.Top + 30 )
-            .Move( panel.Left + 60, panel.Top + 50 )
-            .Release( );
-
-        Assert.Empty( s.Scene.Shapes );
-
-        Draw( s );
-
-        Assert.Single( s.Scene.Shapes );
-    }
-
     [Fact]
     public void TheCardHidesWhileAModalPanelOrAChromeModeCoversTheChrome( )
     {
@@ -398,6 +379,7 @@ public sealed partial class OnboardingTests
     public void ABlurAddedOnceItsFreezeArrivesMeetsDraw( )
     {
         var s = Toured( )
+            .Command( CommandNames.ReturnToTransparent )
             .Command( CommandNames.EnterRedactionMode )
             .Command( CommandNames.RedactionBlur )
             .Press( 200, 500 )

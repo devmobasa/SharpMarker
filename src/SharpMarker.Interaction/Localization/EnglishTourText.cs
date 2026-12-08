@@ -36,6 +36,8 @@ public sealed partial class EnglishTourText : TourText
         Finish = transform( "Finish" );
         Next = transform( "Next" );
         Back = transform( "Back" );
+        PracticeBoard = transform( "Practice board" );
+        PracticeSample = transform( "4 + 3 = 8" );
         _continueHint = transform( "{0} · Space" );
         Skip = transform( "Skip tour" );
         GotIt = transform( "Got it" );
@@ -60,6 +62,10 @@ public sealed partial class EnglishTourText : TourText
     public override string Next { get; }
 
     public override string Back { get; }
+
+    public override string PracticeBoard { get; }
+
+    public override string PracticeSample { get; }
 
     public override string ContinueHint( string action ) => string.Format( CultureInfo.InvariantCulture, _continueHint, action );
 

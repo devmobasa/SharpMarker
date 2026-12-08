@@ -40,7 +40,7 @@ public sealed class VectorExportTests
 
         var dialogs = new ExportDialogs { Path = directory.File( "Chosen.pdf" ) };
 
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), seedOnboarding: false );
         PreviewTestSteps.ShowPanel( panel );
 
         Populate( session );
@@ -70,7 +70,7 @@ public sealed class VectorExportTests
 
         var dialogs = new ExportDialogs { Path = directory.File( "Chosen.svg" ) };
 
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), seedOnboarding: false );
         PreviewTestSteps.ShowPanel( panel );
 
         Populate( session );
@@ -101,7 +101,7 @@ public sealed class VectorExportTests
 
         var dialogs = new ExportDialogs( );
 
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), seedOnboarding: false );
         PreviewTestSteps.ShowPanel( panel );
 
         session.AddTestScene( );
@@ -126,7 +126,7 @@ public sealed class VectorExportTests
 
         var dialogs = new ExportDialogs { Path = directory.File( "Picture." + extension ) };
 
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), seedOnboarding: false );
         PreviewTestSteps.ShowPanel( panel );
 
         ImageFeatureTests.ImportScene( session );
@@ -156,7 +156,7 @@ public sealed class VectorExportTests
 
         var dialogs = new ExportDialogs { Path = path };
 
-        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ) );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), seedOnboarding: false );
         PreviewTestSteps.ShowPanel( panel );
 
         session.Execute( command );

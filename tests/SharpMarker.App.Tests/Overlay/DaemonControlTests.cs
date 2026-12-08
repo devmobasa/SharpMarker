@@ -151,17 +151,17 @@ public sealed partial class DaemonControlTests
                 Ui = new( ) { Language = language },
                 Overlay = new( ) { PreferredOutput = "TEST" },
                 Session = new( ) { Save = save, AutosaveSeconds = autosaveSeconds }
-            } )
-                .Success );
+            } ).Success );
 
             if ( saved is not null )
             {
                 using var sessions = new SessionStore( paths.DefaultSession );
-                Assert.True( sessions.Save( saved, 0 )
-                    .Success );
+                Assert.True( sessions.Save( saved, 0 ).Success );
             }
 
             prepare?.Invoke( paths, store );
+            new OnboardingStore( paths.Onboarding ).Load( existingProfile: true );
+
             string[] arguments = launch ?? (mode is null ? ["--daemon"] : ["--daemon", "--mode", mode]);
             _app = new( LaunchOptions.Parse( arguments ), paths, store, store.Load( ), languages ?? ApplicationLanguages.Shipped,
                 launcher ?? new ConfiguratorRunner( ).RunAsync, companionDirectory ?? _root.FullName, tools ?? TestDesktopTools.Create( ),

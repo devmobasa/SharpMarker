@@ -60,6 +60,11 @@ public abstract partial class TourText
 
     public abstract string Back { get; }
 
+    public abstract string PracticeBoard { get; }
+
+    public abstract string PracticeSample { get; }
+
+
     public abstract string ContinueHint( string action );
 
     public abstract string Skip { get; }

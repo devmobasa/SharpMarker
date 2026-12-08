@@ -72,7 +72,7 @@ internal sealed partial class InteractionRuntime : ICommandRunner
 
     internal TemporaryEraser TemporaryEraser { get; }
 
-    internal Session PersistenceSnapshot => TemporaryEraser.PersistenceSnapshot;
+    internal Session PersistenceSnapshot => Onboarding.SessionBeforePractice ?? TemporaryEraser.PersistenceSnapshot;
 
     internal ChromeCommands Chrome { get; }
 

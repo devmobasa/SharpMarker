@@ -36,6 +36,8 @@ public sealed partial class SimplifiedChineseTourText : TourText
         Finish = transform( "完成" );
         Next = transform( "下一步" );
         Back = transform( "返回" );
+        PracticeBoard = transform( "示例白板" );
+        PracticeSample = transform( "示例：4 + 3 = 8" );
         _continueHint = transform( "{0} · 空格" );
         Skip = transform( "跳过导览" );
         GotIt = transform( "知道了" );
@@ -60,6 +62,10 @@ public sealed partial class SimplifiedChineseTourText : TourText
     public override string Next { get; }
 
     public override string Back { get; }
+
+    public override string PracticeBoard { get; }
+
+    public override string PracticeSample { get; }
 
     public override string ContinueHint( string action ) => string.Format( CultureInfo.InvariantCulture, _continueHint, action );
 

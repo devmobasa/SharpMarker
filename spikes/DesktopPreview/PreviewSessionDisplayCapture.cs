@@ -50,7 +50,8 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
         }
 
         var config = controller.State.Config.Capture;
-        var name = PreviewExportService.Name( session.Snapshot, session.Snapshot.Document.ActiveScene );
+        var snapshot = controller.State.Session;
+        var name = PreviewExportService.Name( snapshot, snapshot.Document.ActiveScene );
         if ( !capture.IsAvailable || request.Area != CaptureNames.FullArea )
         {
             return session.RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( WorkerNoticeId.DirectCaptureUnavailable ) ) );

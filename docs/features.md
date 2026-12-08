@@ -956,6 +956,9 @@ because nothing is deleted. The way home reads **Back to NAME** when the overlay
 saved. It is off while home is active. During a gesture, an open style edit or another session operation all three are refused with a
 notice.
 
+If the practice board is open, close Sessions and choose **Skip tour** before
+using **Clear session** on your drawing.
+
 **Damaged copies and private pages.** A persistent review notice and **Review damaged copies…** in Manage sessions list the exact
 damaged-copy paths, including for the default session. These files may keep private pages and their images. Keep is selected first;
 deletion is an explicit choice with a warning that it may destroy the only recoverable content, including other pages. It requires
@@ -1453,8 +1456,12 @@ its limit is disabled. Accessible names and tooltips say **Scroll left**, **Scro
 Help and Quick help say **Zoom pill arrows** / **Scroll the view; hold to repeat** only while the arrows show. The reading order matches
 the visual order: −, %, +, ←, ↑, ↓, →, Reset. Two-finger dragging and keyboard arrows keep their existing meaning.
 
-**First-run tour.** A new profile opens with a card at the top right that walks
-through five core steps: draw and undo, colour and size, the menus, the command
+**First-run tour.** A new profile opens with a card at the top right.
+The first two steps use a practice board. Circle the mistake on the sample and
+then undo your mark. Wayscriber discards this board when you end the tour
+or hide the overlay. Your own boards and their undo history stay as they were.
+When a screenshot includes drawings, it uses the board on screen.
+The five steps cover drawing and undo, colour and size, menus, the command
 palette and help, and hiding. The tour passes steps you already completed.
 Use **Back** to revisit a step, or **Next** or Space to continue.
 **Skip tour** stays in the top right of the card. Shift+Escape also ends the tour.

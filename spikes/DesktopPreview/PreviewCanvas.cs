@@ -183,6 +183,8 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
 
     internal void PrepareShowing( long generation )
     {
+        _session.Apply( _session.Controller.BeginOnboardingShowing( ) );
+
         _showingGeneration = generation;
         _freshShowingFrame = true;
         _presentationEpoch++;

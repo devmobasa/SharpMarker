@@ -93,6 +93,29 @@ public sealed class SessionPanelHomeTests
     }
 
     [Fact]
+    public void ClearRequiresLeavingThePracticeBoardFirst( )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        s.App.ConfigureSessions( new( "Lecture", FileOperationsAvailable: true ) );
+        var original = s.Session;
+        s.Command( CommandNames.ReplayTour );
+        s.Command( CommandNames.OpenSessionPanel );
+
+        Click( s, "Clear session" );
+
+        Assert.Empty( s.Effects.OfType<SessionFileRequest>( ) );
+        Assert.Same( original, s.App.DrawingBeforeTour );
+        Assert.Contains( "Skip tour", s.App.State.Notices.Text );
+
+        s.Key( TestKeys.Escape );
+        s.Key( TestKeys.ShiftEscape );
+        s.Command( CommandNames.OpenSessionPanel );
+        Click( s, "Clear session" );
+
+        Assert.Equal( SessionFileAction.Clear, Assert.Single( s.Effects.OfType<SessionFileRequest>( ) ).Action );
+    }
+
+    [Fact]
     public void WithoutRestoredToolsAnOpenedSessionKeepsTheToolsInUse( )
     {
         var config = new AppConfig { Session = new( ) { RestoreToolState = false } };

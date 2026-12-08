@@ -2,12 +2,36 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using DomainTokens = global::SharpMarker.Domain;
 
 namespace SharpMarker.Interaction.Notices;
 
 internal sealed partial class Onboarding
 {
+    private const int PracticeStepCount = 2;
+
+    internal Session? SessionBeforePractice => _practice.DocumentForSave;
+
+    private Outcome SettlePractice( )
+    {
+        var wanted = _showing && Touring && (_saved.Step < PracticeStepCount || SessionBeforePractice is not null);
+
+        return _practice.Settle( wanted, wanted && _practice.DocumentForSave is null && Quiet && !ModalOpen && !ChromeHidden );
+    }
+
+    internal Outcome LeavePracticeForSessionAdoption( )
+    {
+        if ( SessionBeforePractice is null )
+        {
+            return Outcome.Ignored;
+        }
+
+        Skip( );
+
+        return _practice.Restore( );
+    }
+
     /// <summary>Whether the tour runs, and from what baseline; only <see cref="Tour"/> changes it.</summary>
     private TourRun _tour = TourRun.Idle;
 

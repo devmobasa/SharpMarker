@@ -48,6 +48,8 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     private bool _dirty;
 
+    private readonly TourPracticeBoard _practice = new( owner );
+
     private AppState State => owner.State;
 
     /// <summary>The tour runs: it started by itself for a new profile or was replayed, and is neither finished nor skipped.</summary>
@@ -235,17 +237,18 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     internal Outcome Settle( )
     {
         ObserveTourStyles( );
+        var practice = SettlePractice( );
 
         SettleShortcutTip( );
         SettleDiscovery( );
 
         if ( !_dirty || !Arrived || _saved.Unavailable )
         {
-            return Outcome.Ignored;
+            return practice;
         }
 
         _dirty = false;
 
-        return Outcome.With( new SaveOnboarding( _saved ) );
+        return practice.Combine( Outcome.With( new SaveOnboarding( _saved ) ) );
     }
 }

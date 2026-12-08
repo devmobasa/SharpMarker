@@ -10,6 +10,8 @@ internal sealed class PreviewSessionProfile( PreviewSession session, IPlatformSe
 
     internal PreviewPreferences Preferences { get; set; } = PreviewPreferences.Defaults;
 
+    internal Func<bool>? OverlayShowing { get; set; }
+
     internal event Action? LanguageChanged;
 
     internal static AppConfig Effective( AppConfig authored ) => authored with

@@ -6569,7 +6569,8 @@ Property | Fill
 Property | Opacity
 Property | Rotation
 --- Tour 0
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6624,11 +6625,12 @@ Pen feel |  |
 + |  | 
 Reset |  | 
 Tour · 1 of 5 | Draw, then undo | Next · Space
-Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
+Circle the mistake on the practice board, then undo your mark.
 Draw something | 
 Undo it | Ctrl+Z
 --- Tour 1
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6687,7 +6689,8 @@ Pick both on the toolbar or in a menu, or press R for red and + or - for the siz
 Change the colour | 
 Change the size | 
 --- Tour 2
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6745,7 +6748,8 @@ Tour · 3 of 5 | Menus where you point | Next · Space
 Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.
 Open a menu | 
 --- Tour 3
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6804,7 +6808,8 @@ The command palette finds any command by name, and help lists every key.
 Open the command palette | Ctrl+K
 Open help | F1
 --- Tour 4
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -7210,7 +7215,8 @@ BLACKBOARD |  |
 Click a page, or ←→ and Enter · Esc Close |  | 
 All boards and pages ↓ |  | 
 --- replay_tour
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -7265,7 +7271,7 @@ Pen feel |  |
 + |  | 
 Reset |  | 
 Tour · 1 of 5 | Draw, then undo | Next · Space
-Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
+Circle the mistake on the practice board, then undo your mark.
 Draw something | 
 Undo it | Ctrl+Z
 --- Saved toast

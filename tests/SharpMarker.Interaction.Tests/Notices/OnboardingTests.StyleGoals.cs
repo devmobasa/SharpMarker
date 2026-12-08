@@ -72,6 +72,7 @@ public sealed partial class OnboardingTests
         // A blur drawn on the desktop freezes it; once the freeze ends, the blur waits for the next one.
         var s = Toured( );
         s
+            .Command( CommandNames.ReturnToTransparent )
             .Command( CommandNames.EnterRedactionMode )
             .Command( CommandNames.RedactionBlur )
             .Press( 200, 200 )

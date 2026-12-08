@@ -92,7 +92,7 @@ internal sealed partial class PreviewSession
 
     private Task CaptureFrozenRegionAsync( CaptureScreen request, Rect2 region, AssetId frozen )
     {
-        var snapshot = Snapshot;
+        var snapshot = Controller.State.Session;
         var assets = CaptureDesktopAssets( snapshot );
         var config = Controller.State.Config.Capture;
         var displayCapture = Display.DisplayCapture is not null;

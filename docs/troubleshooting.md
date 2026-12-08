@@ -1,5 +1,10 @@
 # Troubleshooting
 
+## Return to your boards during the tour
+
+Choose **Skip tour** or press Shift+Escape to leave the practice board.
+To start again, open the command palette and choose **Replay the tour**.
+
 ## A key runs a different command than expected
 
 Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,

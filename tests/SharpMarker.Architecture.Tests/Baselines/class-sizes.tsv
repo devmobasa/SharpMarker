@@ -23,6 +23,6 @@ src/SharpMarker.Rendering:SharpMarker.Rendering.Painters.ChromePainter	2186	13	1
 tests/SharpMarker.App.Tests:SharpMarker.App.Tests.CommandLineTests	1463	12	3
 tests/SharpMarker.App.Tests:SharpMarker.App.Tests.DaemonControlTests	3235	29	0
 tests/SharpMarker.App.Tests:SharpMarker.App.Tests.SessionFileWorkTests	1571	11	0
-tests/SharpMarker.Interaction.Tests:SharpMarker.Interaction.Tests.OnboardingTests	1916	9	0
+tests/SharpMarker.Interaction.Tests:SharpMarker.Interaction.Tests.OnboardingTests	1901	9	0
 tests/SharpMarker.TestSupport:SharpMarker.TestSupport.FakeWaylandCompositor	1456	8	40
 tools/SharpMarker.Proofs:SharpMarker.Proofs.Showcases.Showcase	1996	13	3

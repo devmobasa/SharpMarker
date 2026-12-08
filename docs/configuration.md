@@ -1054,6 +1054,8 @@ The editable preference is never presented as the key the desktop assigned.
 
 Discovery counts visible overlay showings, including a daemon's later showings; a language or settings reload does not add one. Deferred tips repeat up to three times per kind, once per showing, unless learned or acknowledged; the hidden-toolbar reminder appears only once overall. The background question is only in the tour of a non-daemon launch without an installed user unit. Its Yes installs the prepared integration files and enables the service at login, using the same guarded backups as Settings › Background. It leaves the current foreground instance in charge of its profile.
 
+The tour keeps the practice board in memory. Session saves and recovery keep your own boards and undo history.
+
 ## Pen feel controls
 
 `toolbar.strokeControls` chooses `panel` (default), `meter` or `stepper`. Reading also accepts Wayscriber 0.9's `meters` and `steppers`

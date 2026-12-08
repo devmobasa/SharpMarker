@@ -50,7 +50,9 @@ public sealed partial class OnboardingTests
     [Fact]
     public void ShiftEscapeSkipsTheTourWhileTyping( )
     {
-        var s = Toured( );
+        var s = Scenario.Start( size: Screen );
+        s.App.ConfigureOnboarding( new( ) { Step = 2 } );
+
         s
             .Command( CommandNames.EnterTextMode )
             .Press( 300, 500 )

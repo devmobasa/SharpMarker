@@ -109,7 +109,6 @@ internal sealed partial class PreviewSession
 
         var controller = Controller;
         var config = controller.State.Config.Capture;
-        var name = PreviewExportService.Name( Snapshot, Snapshot.Document.ActiveScene );
         var capture = ScreenCapture;
         var target = ReadCaptureTarget( );
         if ( _disposed || !ReferenceEquals( controller, Controller ) )
@@ -119,7 +118,8 @@ internal sealed partial class PreviewSession
 
         _captureRetryCommand = PreviewCaptureRetry.Command( request );
 
-        var snapshot = Snapshot;
+        var snapshot = controller.State.Session;
+        var name = PreviewExportService.Name( snapshot, snapshot.Document.ActiveScene );
         var viewport = Controller.State.Viewport;
         var antialiasing = Controller.Antialiasing;
         var colors = Controller.ExportColors;
