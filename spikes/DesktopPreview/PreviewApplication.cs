@@ -7,7 +7,8 @@ using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.DesktopPreview;
 
-internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null ) : Application
+internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null,
+    PermissionRelaunchOverlay resumeOverlay = PermissionRelaunchOverlay.Hidden ) : Application
 {
     public override void Initialize( ) => Styles.Add( new FluentTheme( ) );
 
@@ -35,7 +36,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var platformSettings = OperatingSystem.IsMacOS( ) ? PlatformSettings : null;
         var session = CreateSession( platformSettings );
         var clipboard = new PreviewClipboard( ( ) => desktop.MainWindow?.Clipboard );
-        var relaunchRequested = false;
+        PermissionRelaunchOverlay? relaunchRequested = null;
         PreviewPermissionHelper? permissionHelper = null;
 
         var approvedShutdown = false;
@@ -58,9 +59,20 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
                 permissionHelper?.Dispose( );
                 permissionHelper = PreviewPermissionHelper.Show( panel, text, async ( ) =>
                 {
-                    relaunchRequested = true;
-                    await panel.RequestQuitAsync( );
-                    relaunchRequested = false;
+                    if ( relaunchRequested is not null )
+                    {
+                        return;
+                    }
+
+                    relaunchRequested = OverlayToResume( panel );
+                    try
+                    {
+                        await panel.RequestQuitAsync( );
+                    }
+                    finally
+                    {
+                        relaunchRequested = null;
+                    }
                 } );
 
                 return permissionHelper;
@@ -69,18 +81,24 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
 
         desktop.MainWindow = panel;
 
-        panel.Opened += ( _, _ ) => _ = panel.InitializeRecoveryAsync( );
+        panel.Opened += StartRecovery;
         PreviewMenu? menu = null;
         desktop.Exit += ( _, _ ) =>
         {
             permissionHelper?.Dispose( );
             menu?.Dispose( );
             panel.Dispose( );
-            if ( relaunchRequested && bundle is not null )
+            if ( relaunchRequested is { } overlay && bundle is not null )
             {
-                PreviewPermissionHelper.Relaunch( bundle );
+                PreviewPermissionHelper.Relaunch( bundle, overlay );
             }
         };
+        void StartRecovery( object? sender, EventArgs args )
+        {
+            panel.Opened -= StartRecovery;
+            _ = InitializePanelAsync( panel, resumeOverlay );
+        }
+
         desktop.ShutdownRequested += ( _, args ) =>
         {
             if ( approvedShutdown )
@@ -103,6 +121,26 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         {
             menu = new PreviewMenu( this, panel );
             _ = panel.Shortcuts.InitializeShortcutAsync( );
+        }
+    }
+
+    private static PermissionRelaunchOverlay OverlayToResume( PreviewPanel panel ) => (panel.IsInkVisible, panel.IsDrawing) switch
+    {
+        (true, true ) => PermissionRelaunchOverlay.Drawing,
+        (true, false ) => PermissionRelaunchOverlay.PassThrough,
+        _ => PermissionRelaunchOverlay.Hidden
+    };
+
+    internal static async Task InitializePanelAsync( PreviewPanel panel, PermissionRelaunchOverlay resume )
+    {
+        await panel.InitializeRecoveryAsync( );
+        if ( resume == PermissionRelaunchOverlay.Drawing && !panel.IsDrawing )
+        {
+            panel.ToggleDrawing( );
+        }
+        else if ( resume == PermissionRelaunchOverlay.PassThrough )
+        {
+            panel.PassThrough( );
         }
     }
 

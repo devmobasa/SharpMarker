@@ -114,7 +114,9 @@ go to **Privacy & Security › Screen Recording** and turn on Wayscriber.
 If Wayscriber is missing from the list, drag its icon from the helper into
 the list. Keep the helper open and stay in System Settings if you want
 Wayscriber to come back when macOS reports the grant. If macOS asks for a
-restart, use **Relaunch Wayscriber** in the helper. Then retry capture.
+restart, use **Relaunch Wayscriber** in the helper. Wayscriber restores your
+drawing and reopens the overlay in its previous mode if it was open. Then
+retry capture. If you cancel the relaunch, the overlay returns with your drawing.
 
 ## Environment variables
 

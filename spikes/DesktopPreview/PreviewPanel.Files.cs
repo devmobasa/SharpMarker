@@ -82,21 +82,15 @@ internal sealed partial class PreviewPanel
 
     private async Task QuitCoreAsync( )
     {
-        var decision = UnsavedDecision.Save;
-        if ( _session.HasChanges )
-        {
-            decision = await _dialogs.ConfirmUnsavedAsync( this );
-        }
+        _session.Apply( _session.Controller.PrepareShutdown( ) );
 
+        var decision = await ResolveUnsavedDrawingAsync( );
         if ( decision == UnsavedDecision.Cancel || _quitting )
         {
             return;
         }
 
-        if ( decision == UnsavedDecision.Save && _session.HasChanges && !await SaveDrawingCoreAsync( saveAs: false ) )
-        {
-            return;
-        }
+        HideOverlay( );
 
         await _recovery.RetainForQuitAsync( decision );
         if ( _quitting )
@@ -112,7 +106,7 @@ internal sealed partial class PreviewPanel
         _quit( );
     }
 
-    private async Task RunFileActionAsync( Func<Task> action )
+    private async Task RunFileActionAsync( Func<Task> action, bool quitting = false )
     {
         if ( _busy || _quitting )
         {
@@ -120,9 +114,15 @@ internal sealed partial class PreviewPanel
         }
 
         BeginBusy( );
-        HideOverlay( );
+        using var overlay = quitting ? SuppressAcquisition( ) : null;
+
         try
         {
+            if ( !quitting )
+            {
+                HideOverlay( );
+            }
+
             if ( _captureControls is { } suppression )
             {
                 await suppression.Released.Task;
@@ -198,7 +198,7 @@ internal sealed partial class PreviewPanel
             return false;
         }
 
-        var decision = await PrepareReplacementAsync( );
+        var decision = await ResolveUnsavedDrawingAsync( );
         if ( decision == UnsavedDecision.Cancel || _quitting )
         {
             return false;
@@ -279,7 +279,7 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private async Task<UnsavedDecision> PrepareReplacementAsync( )
+    private async Task<UnsavedDecision> ResolveUnsavedDrawingAsync( )
     {
         if ( !_session.HasChanges )
         {
@@ -287,7 +287,7 @@ internal sealed partial class PreviewPanel
         }
 
         var decision = await _dialogs.ConfirmUnsavedAsync( this );
-        if ( decision == UnsavedDecision.Save && !await SaveDrawingCoreAsync( saveAs: false ) )
+        if ( _quitting || decision == UnsavedDecision.Save && _session.HasChanges && !await SaveDrawingCoreAsync( saveAs: false ) )
         {
             return UnsavedDecision.Cancel;
         }

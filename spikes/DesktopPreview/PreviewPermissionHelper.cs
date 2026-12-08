@@ -9,8 +9,17 @@ using SharpMarker.Config;
 
 namespace SharpMarker.DesktopPreview;
 
+internal enum PermissionRelaunchOverlay
+{
+    Hidden, Drawing, PassThrough
+}
+
 internal sealed class PreviewPermissionHelper : IDisposable
 {
+    internal const string ResumeDrawingOption = "--resume-drawing";
+
+    internal const string ResumePassThroughOption = "--resume-pass-through";
+
     private const int Width = 310;
 
     private const int Margin = 16;
@@ -123,9 +132,39 @@ internal sealed class PreviewPermissionHelper : IDisposable
         return bundle is not null && bundle.EndsWith( BundleSuffix, StringComparison.OrdinalIgnoreCase ) ? bundle : null;
     }
 
-    internal static void Relaunch( string bundle )
+    internal static PermissionRelaunchOverlay ResumeOverlay( IEnumerable<string> arguments )
+    {
+        foreach ( var argument in arguments )
+        {
+            if ( argument == ResumeDrawingOption )
+            {
+                return PermissionRelaunchOverlay.Drawing;
+            }
+
+            if ( argument == ResumePassThroughOption )
+            {
+                return PermissionRelaunchOverlay.PassThrough;
+            }
+        }
+
+        return PermissionRelaunchOverlay.Hidden;
+    }
+
+    internal static ProcessStartInfo RelaunchStart( string bundle, PermissionRelaunchOverlay overlay )
     {
         var start = new ProcessStartInfo( "/usr/bin/open" ) { ArgumentList = { "-n", bundle } };
+        if ( overlay != PermissionRelaunchOverlay.Hidden )
+        {
+            start.ArgumentList.Add( "--args" );
+            start.ArgumentList.Add( overlay == PermissionRelaunchOverlay.Drawing ? ResumeDrawingOption : ResumePassThroughOption );
+        }
+
+        return start;
+    }
+
+    internal static void Relaunch( string bundle, PermissionRelaunchOverlay overlay )
+    {
+        var start = RelaunchStart( bundle, overlay );
         using var process = Process.Start( start );
     }
 
