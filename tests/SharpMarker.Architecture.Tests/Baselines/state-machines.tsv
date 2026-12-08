@@ -32,6 +32,7 @@ SharpMarker.Configurator.SpotlightPhase	src/SharpMarker.Configurator/Settings/Sp
 SharpMarker.Domain.RedactionMode	src/SharpMarker.Domain/Shapes/Shapes.cs	not a machine
 SharpMarker.Interaction.Boards.PanelDrag	src/SharpMarker.Interaction/Boards/PanelDrag.cs	src/SharpMarker.Interaction/Boards/BoardsPanelSurface.Drag.cs
 SharpMarker.Interaction.Canvas.CanvasGesture	src/SharpMarker.Interaction/Canvas/CanvasGesture.cs	src/SharpMarker.Interaction/Canvas/CanvasSurface.DragTools.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Keyboard.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Pointer.cs
+SharpMarker.Interaction.Canvas.CanvasSurface.SpaceClaim	src/SharpMarker.Interaction/Canvas/CanvasSurface.cs	src/SharpMarker.Interaction/Canvas/CanvasSurface.Keyboard.cs
 SharpMarker.Interaction.Canvas.ResizeMode	src/SharpMarker.Interaction/Canvas/DocumentVisual.cs	not a machine
 SharpMarker.Interaction.Capture.CutPreview	src/SharpMarker.Interaction/Capture/CutPreview.cs	src/SharpMarker.Interaction/Capture/ReviewSurface.Cuts.cs
 SharpMarker.Interaction.Capture.PickerSession	src/SharpMarker.Interaction/Capture/PickerSession.cs	src/SharpMarker.Interaction/Capture/RegionPicking.cs

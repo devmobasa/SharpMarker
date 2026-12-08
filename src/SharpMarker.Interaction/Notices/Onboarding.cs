@@ -60,10 +60,22 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     internal int Step => _saved.Step;
 
+    private void ChangeTourCard( OnboardingDocument progress )
+    {
+        owner.Canvas.CancelTourTap( );
+        _saved = progress;
+        _dirty = true;
+    }
+
     internal ImmutableArray<string> CompletedGoals => _saved.Goals;
 
     internal void ConfigurePermission( Action? open )
     {
+        if ( open is null && PermissionStep )
+        {
+            owner.Canvas.CancelTourTap( );
+        }
+
         _openPermission = open;
     }
 
@@ -179,7 +191,11 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
         if ( !Hints )
         {
-            Tour( TourEvent.HintsOff );
+            if ( Tour( TourEvent.HintsOff ) )
+            {
+                owner.Canvas.CancelTourTap( );
+            }
+
             _tip = null;
             CloseTip( );
         }

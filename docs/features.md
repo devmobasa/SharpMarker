@@ -1466,7 +1466,7 @@ toolbar and other controls.
 When a screenshot includes drawings, it uses the board on screen.
 The five steps cover drawing and undo, colour and size, menus, the command
 palette and help, and hiding. The tour passes steps you already completed.
-Use **Back** to revisit a step, or **Next** or Space to continue.
+Use **Back** to revisit a step. Select **Next** or tap Space to continue.
 **Skip tour** stays in the top right of the card. Shift+Escape also ends the tour.
 The card takes clicks on itself only and
 hides under panels and in Presenter, Focus and passthrough. **Replay the tour**

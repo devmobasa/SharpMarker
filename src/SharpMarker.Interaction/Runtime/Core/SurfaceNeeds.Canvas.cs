@@ -28,6 +28,10 @@ internal interface ICanvasPointerInput
 {
     Outcome? HandleForwardedShortcut( KeyEvent key );
 
+    bool CanStartTourTap( KeyEvent key );
+
+    Outcome ContinueTourFromSpace( KeyEvent key );
+
     bool ContextMenu { get; }
 
     void ReportEditFailure( Exception error );

@@ -26,7 +26,12 @@ internal sealed partial class CanvasSurface : ISurface
     private readonly ScrollAccumulator _highlightScroll = new( );
 
     /// <summary>The canvas took the Space press for the board, so no shortcut bound to Space ran.</summary>
-    private bool _spaceClaimed;
+    private SpaceClaim _spaceClaim;
+
+    private enum SpaceClaim
+    {
+        None, CanvasHold, TourTap
+    }
 
     private Point2 _lastPointer;
 
@@ -110,7 +115,7 @@ internal sealed partial class CanvasSurface : ISurface
             return "grabbing";
         }
 
-        if ( _spaceClaimed && _app is { SpaceHeld: true, BoardMovable: true } && Gesture is null )
+        if ( WouldMoveBoard( ) && Gesture is null )
         {
             return "grab";
         }

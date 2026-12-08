@@ -132,9 +132,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     public bool WantsKeys => false;
 
-    public bool WantsKey( KeyEvent key ) => app.CanAnswerBackground( key ) || CanContinue( key );
-
-    private bool CanContinue( KeyEvent key ) => key.Key == KeyCode.Space && app.CanNavigate( key );
+    public bool WantsKey( KeyEvent key ) => app.CanAnswerBackground( key );
 
     public bool GuardsInput( InputEvent input ) =>
         input is KeyEvent { Pressed: true, Repeat: false, Key: KeyCode.Escape, Mods: Modifiers.Shift } && app.CardShown;
@@ -179,11 +177,6 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
             Closed( );
 
             return Outcome.Ignored;
-        }
-
-        if ( input is KeyEvent navigation && CanContinue( navigation ) )
-        {
-            return app.Continue( );
         }
 
         if ( input is not PointerButton { Button: MouseButton.Left } button )

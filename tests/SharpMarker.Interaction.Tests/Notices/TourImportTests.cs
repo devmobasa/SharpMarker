@@ -92,7 +92,9 @@ public sealed class TourImportTests
         }
         else
         {
-            s.Key( TestKeys.Space );
+            s
+                .Key( TestKeys.Space )
+                .Key( TestKeys.Space, pressed: false );
         }
 
         Assert.Empty( s.Effects.OfType<ClipboardWrite>( ) );

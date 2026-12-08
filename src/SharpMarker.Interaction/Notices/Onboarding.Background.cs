@@ -76,8 +76,7 @@ internal sealed partial class Onboarding
 
     private void AnswerImport( )
     {
-        _saved = _saved with { ImportAnswered = true };
-        _dirty = true;
+        ChangeTourCard( _saved with { ImportAnswered = true } );
     }
 
     internal string? ShowHideKey => _showHideKey?.Invoke( );
@@ -144,8 +143,9 @@ internal sealed partial class Onboarding
         }
     }
 
-    internal bool CanNavigate( KeyEvent key ) => CardShown && Quiet && !owner.Router.IsForwardingKey && owner.TemporaryEraser.HeldMode is null &&
-        key is { Pressed: true, Repeat: false, Mods: Modifiers.None };
+    internal bool CanNavigate( KeyEvent key, bool pressed = true ) =>
+        key.Pressed == pressed && key is { Repeat: false, Mods: Modifiers.None } &&
+        CardShown && Quiet && !owner.Router.IsForwardingKey && owner.TemporaryEraser.HeldMode is null;
 
     internal bool CanAnswerBackground( KeyEvent key ) => BackgroundStep && CanNavigate( key ) && key.Key is KeyCode.Y or KeyCode.N;
 
@@ -158,8 +158,7 @@ internal sealed partial class Onboarding
             return Outcome.Consumed;
         }
 
-        _saved = _saved with { BackgroundAnswered = true, BackgroundEnabled = false };
-        _dirty = true;
+        ChangeTourCard( _saved with { BackgroundAnswered = true, BackgroundEnabled = false } );
         Advance( _saved.Step );
         if ( enable )
         {

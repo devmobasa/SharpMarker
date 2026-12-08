@@ -46,8 +46,7 @@ internal sealed partial class Onboarding
         var previous = EndPractice( );
 
         Load( OnboardingLoadEvent.TourReplayed );
-        _saved = _saved with { Tour = TourProgress.Pending, Step = 0, Goals = [] };
-        _dirty = true;
+        ChangeTourCard( _saved with { Tour = TourProgress.Pending, Step = 0, Goals = [] } );
         Start( replayed: true );
 
         return previous.Combine( Outcome.Consumed );
@@ -198,8 +197,7 @@ internal sealed partial class Onboarding
 
         if ( step != _saved.Step )
         {
-            _saved = _saved with { Step = step };
-            _dirty = true;
+            ChangeTourCard( _saved with { Step = step } );
         }
     }
 
@@ -210,8 +208,7 @@ internal sealed partial class Onboarding
             return;
         }
 
-        _saved = _saved with { Tour = how, Step = 0, Goals = [] };
-        _dirty = true;
+        ChangeTourCard( _saved with { Tour = how, Step = 0, Goals = [] } );
         State.Notices.Tell( how == TourProgress.Completed ? UiText.Tour.Completed : UiText.Tour.Skipped );
     }
 

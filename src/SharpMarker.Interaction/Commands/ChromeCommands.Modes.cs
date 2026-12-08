@@ -57,14 +57,19 @@ internal sealed partial class ChromeCommands
                 .Combine( _owner.RememberOverlay( OverlayPreference.StatusBar, State.StatusVisible ) );
         }
 
-        var left = LeaveChromeMode( null );
-        var practice = _owner.Onboarding.EndPractice( );
+        var prepared = PrepareForChromeMode( );
 
         var entered = EnterChromeMode( ChromeMode.Focus, _owner.UiText.ChromeNotices.FocusMode, CommandNames.ToggleFocusMode, _owner.UiText.Feedback.Restore );
 
-        return left
-            .Combine( practice )
-            .Combine( entered );
+        return prepared.Combine( entered );
+    }
+
+    internal Outcome PrepareForChromeMode( )
+    {
+        var left = LeaveChromeMode( null );
+        var practice = _owner.Onboarding.EndPractice( );
+
+        return left.Combine( practice );
     }
 
     /// <summary>Leaves Presenter, Focus or Passthrough mode; the chrome shows as before. A null notice leaves silently.</summary>

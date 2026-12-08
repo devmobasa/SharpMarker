@@ -63,7 +63,9 @@ public sealed class TourReadyTests
         Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
 
         Assert.Equal( "Wayscriber is ready", Card( s )!.Title );
-        s.Key( TestKeys.Space );
+        s
+            .Key( TestKeys.Space )
+            .Key( TestKeys.Space, pressed: false );
 
         Assert.Null( Card( s ) );
         Assert.Equal( TourProgress.Completed, Saved( s )

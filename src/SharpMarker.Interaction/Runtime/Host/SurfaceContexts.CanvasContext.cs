@@ -21,6 +21,11 @@ internal sealed class CanvasContext : DocumentReadContext, ICanvasContext
 
     public Outcome? HandleForwardedShortcut( KeyEvent key ) => _owner.HandleForwardedShortcut( key );
 
+    public bool CanStartTourTap( KeyEvent key ) => _owner.Onboarding.CanNavigate( key );
+
+    public Outcome ContinueTourFromSpace( KeyEvent key ) =>
+        _owner.Onboarding.CanNavigate( key, pressed: false ) ? _owner.Onboarding.Continue( ) : Outcome.Ignored;
+
     public int RecognitionSensitivity => _owner.State.Config.Drawing.RecognitionSensitivity;
 
     /// <summary>Whether the Shape Pen names the shape it recognized.</summary>

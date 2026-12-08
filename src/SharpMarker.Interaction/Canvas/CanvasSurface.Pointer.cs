@@ -24,7 +24,7 @@ internal sealed partial class CanvasSurface
         PointerMoved motion => Move( motion ),
         Scrolled scroll => Scroll( scroll ),
         KeyEvent key => Key( key ),
-        KeyHoldCanceled { Key: KeyCode.Space } when _spaceClaimed => HoldSpace( false ),
+        KeyHoldCanceled { Key: KeyCode.Space } when _spaceClaim != SpaceClaim.None => ReleaseSpace( ),
         InteractionCanceled { Reason: InteractionCanceled.Retracted } => RetractPress( ),
         InteractionCanceled => Cancel( ),
         FocusChanged { Gained: false } => LostFocus( ),
@@ -97,6 +97,8 @@ internal sealed partial class CanvasSurface
 
     private Outcome Button( PointerButton input )
     {
+        ClaimSpaceForPointer( input.Pressed );
+
         if ( HeldButton is { } held )
         {
             if ( input.Button != held || input.Pressed )
@@ -418,7 +420,7 @@ internal sealed partial class CanvasSurface
             return Outcome.Consumed;
         }
 
-        if ( input.Pressed && _spaceClaimed && _app is { SpaceHeld: true, BoardMovable: true } && !HasGesture )
+        if ( input.Pressed && WouldMoveBoard( ) && !HasGesture )
         {
             _pointer = _pointer.After( CanvasGestureEvent.BoardMoveBegan( input.Position ) );
             State.BeginViewPan( );
