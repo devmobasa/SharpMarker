@@ -81,7 +81,7 @@ internal sealed partial class InteractionRuntime
     /// <summary>Why a key cannot become a command's shortcut, or null when it can.</summary>
     internal string? ShortcutRefusal( CommandDef command, KeyCode key, Modifiers mods )
     {
-        if ( key == KeyCode.Escape )
+        if ( KeyChord.IsCanvasEscape( key ) )
         {
             return UiText.RuntimeNotices.EscapeClosesPanelsAndCannotBeAShortcut;
         }

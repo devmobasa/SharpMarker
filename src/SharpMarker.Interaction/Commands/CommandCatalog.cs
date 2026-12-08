@@ -33,6 +33,8 @@ public sealed partial class CommandCatalog
     private static readonly CommandChordGroup[] DefaultGroups =
         [.. CommandSpecifications.DefaultChordGroups.Select( group => new CommandChordGroup( group.Binding, group.Commands ) )];
 
+    private static readonly Modifiers[] ShapeDragModifiers = [Modifiers.Ctrl, Modifiers.Shift, Modifiers.Ctrl | Modifiers.Shift];
+
     public CommandCatalog( AppConfig config, CommandText commandText, DragText dragText, IEnumerable<CommandChordGroup>? defaultGroups = null )
     {
         _shapeDragModifierKeys = config.Drawing.ShapeDragModifierKeys;
@@ -394,6 +396,50 @@ public sealed partial class CommandCatalog
     public IEnumerable<EffectiveBinding> EffectiveBindings( ) => _owners.Keys
         .Union( _groups.Keys )
         .Select( chord => EffectiveBinding( chord )! );
+
+    private IEnumerable<KeymapBinding> KeymapBindings( )
+    {
+        var bindings = EffectiveBindings( ).ToDictionary( binding => binding.Chord );
+        var exit = Get( CommandNames.Exit );
+        var escape = new KeyChord( KeyCode.Escape, Modifiers.None );
+        bindings.TryAdd( escape, new( escape, KeyNames.Escape, ShortcutSource.Default, [exit], [] ) );
+
+        var drag = ShapeDragBindings( bindings ).ToDictionary( row => row.Binding.Chord );
+
+        return bindings.Values
+            .Select( binding => OrdinaryBinding( binding, exit, IsCanvasEscape( binding ), drag.ContainsKey( binding.Chord ) ) )
+            .Concat( drag.Values );
+    }
+
+    // Forwarded shortcuts get a turn before the canvas handles Escape.
+    private static bool IsCanvasEscape( EffectiveBinding binding ) =>
+        KeyChord.IsCanvasEscape( binding.Chord.Key ) && !binding.Commands.Any( command => command.Specification.Forwarded );
+
+    private IEnumerable<KeymapBinding> ShapeDragBindings( Dictionary<KeyChord, EffectiveBinding> bindings )
+    {
+        if ( !_shapeDragModifierKeys )
+        {
+            yield break;
+        }
+
+        foreach ( var binding in bindings.Values.Where( binding => binding.Chord.Modifiers == Modifiers.None ) )
+        {
+            foreach ( var modifiers in ShapeDragModifiers )
+            {
+                var input = new KeyEvent( 0, binding.Chord.Key, "", Pressed: true, Repeat: false, modifiers );
+                if ( KeyChord.IsCanvasEscape( input.Key ) || ResolveShapeDragKey( input, shapeDrag: true ).Mods == modifiers )
+                {
+                    continue;
+                }
+
+                var chord = binding.Chord with { Modifiers = modifiers };
+                var prefix = modifiers.ToString( ).Replace( ", ", "+", StringComparison.Ordinal );
+                var display = bindings.GetValueOrDefault( chord )?.Display ?? $"{prefix}+{binding.Display}";
+
+                yield return new( binding with { Chord = chord, Display = display, Conflicts = [] }, KeymapScope.ShapeDrag );
+            }
+        }
+    }
 
     private ImmutableArray<CommandDef> CommandsFor( KeyChord chord )
     {

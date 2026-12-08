@@ -53,7 +53,22 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.ConfigCollision] = "{0} keeps {1}",
     [CliCaption.ConfigInvalidBinding] = "invalid binding '{0}'",
     [CliCaption.ConfigNoBinding] = "none",
-    [CliCaption.ConfigFontKept] = "configured font kept. Install the font or choose another one in Settings."
+    [CliCaption.ConfigFontKept] = "configured font kept. Install the font or choose another one in Settings.",
+    [CliCaption.KeymapOptions] = "Use --print-keymap with --config, --json or --language. Run other actions separately.",
+    [CliCaption.KeymapReadFailed] = "Could not read configuration at {0} ({1}).",
+    [CliCaption.KeymapRow] = "  {0}  {1} ({2})",
+    [CliCaption.KeymapDefault] = "built-in default",
+    [CliCaption.KeymapConfigured] = "from configuration",
+    [CliCaption.KeymapConflicts] = "    Conflicts with {0}",
+    [CliCaption.KeymapProblems] = "Shortcut problems",
+    [CliCaption.KeymapTextEditing] = "{0} [while editing canvas text]",
+    [CliCaption.KeymapShapeDrag] = "{0} [while dragging a shape]",
+    [CliCaption.KeymapOutsideShapeDrag] = "{0} [outside shape drags]",
+    [CliCaption.KeymapSelectTool] = "{0} [with the Select tool]",
+    [CliCaption.KeymapSelection] = "{0} [requires selected objects]",
+    [CliCaption.KeymapCanvas] = "{0} [handled by the canvas]",
+    [CliCaption.KeymapCanvasConflict] = "{0} cannot use {1} because the canvas handles it.",
+    [CliCaption.KeymapCheckSelectedConfiguration] = "Run wayscriber --check-config with the same --config argument."
 } )
 {
     private const string HelpText = """
@@ -119,6 +134,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --about           Print profile paths and open the About window
               --print-config    Print the effective configuration as JSON
               --check-config    Find configuration and shortcut problems
+              --print-keymap [--json]  List effective overlay shortcuts and conflicts without starting Wayscriber
               --logs [-n N] [--follow]  Print the newest log lines (default: 50)
               --completions bash|zsh|fish  Print a shell completion script
               --doctor          Report desktop, capture and setup capabilities. Always exits 0.
@@ -132,6 +148,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
           wayscriber --active --mode whiteboard
           wayscriber --daemon-action toggle_freeze
           wayscriber --session-info --session ~/talk.wayscriber
+          wayscriber --print-keymap --config ~/custom.json --json
           wayscriber --doctor --json
         """;
 }

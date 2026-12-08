@@ -10,7 +10,7 @@ namespace SharpMarker.App;
 
 internal static class ConfigCheck
 {
-    private const string BindingsPrefix = PropertyNames.Keybindings + ".";
+    internal const string BindingsPrefix = PropertyNames.Keybindings + ".";
 
     private const string TemplatesPath = SettingNames.Boards + "." + PropertyNames.Templates;
 
@@ -39,8 +39,16 @@ internal static class ConfigCheck
         {
             var language = ApplicationLanguages.Shipped.ForLaunch( options.Language ).Resolve( UiLanguageNames.Automatic ).Text.Runtime;
             var catalogue = new CommandCatalog( loaded.Config, language.Commands, language.Drag );
-            PrintIssues( output, text, language.Configuration, loaded.Config, issues, catalogue );
-            PrintBindings( output, text, catalogue, bindings );
+            foreach ( var (_, message) in DescribeIssues( text, language.Configuration, loaded.Config, issues, catalogue ) )
+            {
+                output.WriteLine( message );
+            }
+
+            foreach ( var issue in bindings )
+            {
+                output.WriteLine( DescribeBinding( text, catalogue, issue ) );
+            }
+
             output.WriteLine( text.Captions[CliCaption.ConfigNext] );
 
             return CliExit.Failed;
@@ -49,16 +57,23 @@ internal static class ConfigCheck
         return CliExit.Done;
     }
 
-    private static void PrintIssues( TextWriter output, CliText text, ConfigurationNoticesText notices, AppConfig config,
+    internal static IEnumerable<(ConfigIssue Issue, string Message)> DescribeIssues( CliText text, ConfigurationNoticesText notices, AppConfig config,
         IReadOnlyList<ConfigIssue> issues, CommandCatalog catalogue )
     {
+        if ( issues.Count == 0 )
+        {
+            yield break;
+        }
+
         var effective = JsonSerializer.SerializeToElement( config, ConfigJson.Default.AppConfig );
         var rejected = RejectedRows( issues );
         foreach ( var issue in issues )
         {
             var value = EffectiveValue( issue, rejected, effective, text, catalogue );
-            output.WriteLine( text.Format( CliCaption.ConfigIssue, issue.Path, issue.Key ?? ConfigTokens.StorageNames.CurrentDirectory,
-                notices.Error( issue.Error ), value ) );
+            var message = text.Format( CliCaption.ConfigIssue, issue.Path, issue.Key ?? ConfigTokens.StorageNames.CurrentDirectory,
+                notices.Error( issue.Error ), value );
+
+            yield return (issue, message);
         }
     }
 
@@ -160,14 +175,12 @@ internal static class ConfigCheck
         return JsonSerializer.Serialize( value, CliJson.Default.JsonElement );
     }
 
-    private static void PrintBindings( TextWriter output, CliText text, CommandCatalog catalogue, IEnumerable<BindingIssue> bindings )
+    internal static string DescribeBinding( CliText text, CommandCatalog catalogue, BindingIssue issue )
     {
-        foreach ( var issue in bindings )
-        {
-            var reason = BindingReason( text, issue );
-            var effective = EffectiveBindings( catalogue, text, issue.Command );
-            output.WriteLine( text.Format( CliCaption.ConfigBinding, issue.Command.Value, reason, effective ) );
-        }
+        var reason = BindingReason( text, issue );
+        var effective = EffectiveBindings( catalogue, text, issue.Command );
+
+        return text.Format( CliCaption.ConfigBinding, issue.Command.Value, reason, effective );
     }
 
     private static string BindingReason( CliText text, BindingIssue issue ) => issue.Kind switch

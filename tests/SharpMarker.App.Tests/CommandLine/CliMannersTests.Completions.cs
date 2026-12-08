@@ -21,6 +21,7 @@ public sealed partial class CliMannersTests
         Assert.Contains( "zh-CN", result.Output );
         Assert.Contains( "daemon-toggle", result.Output );
         Assert.Contains( "check-config", result.Output );
+        Assert.Contains( "print-keymap", result.Output );
         Assert.Equal( File.ReadAllText( PackagedScript( shell ) ).ReplaceLineEndings( "\n" ), result.Output.ReplaceLineEndings( "\n" ) );
         Assert.False( Directory.Exists( _cli.Paths.StateDirectory ) );
     }

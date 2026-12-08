@@ -18,6 +18,7 @@
 | `wayscriber --check-update` | Ask the release feed for a newer version, or the recorded source checkout if the feed fails; never downloads |
 | `wayscriber --print-config` | Print the effective configuration as JSON |
 | `wayscriber --check-config` | Report configuration and shortcut problems |
+| `wayscriber --print-keymap [--json]` | List effective overlay shortcuts, their sources and conflicts |
 | `wayscriber --logs [-n N] [--follow]` | Print the newest log lines |
 | `wayscriber --completions bash\|zsh\|fish` | Print a shell completion script |
 | `wayscriber --doctor` | Print what Wayscriber can use here: build, desktop, Wayland protocols, portals, tools, service, files and language; `--json` prints it as JSON; always exits 0 |
@@ -25,7 +26,7 @@
 Passthrough, hold-to-draw and binding commands are in [Hold to draw](features.md#hold-to-draw). Service, tray and update
 commands are in [install](install.md).
 
-[Diagnostics](#diagnostics) · [Daemon commands](#daemon-commands) · [Open frozen](#open-frozen) · [Wayscriber 0.9 names](#wayscriber-09-names) · [Session commands](#session-commands) ·
+[Diagnostics](#diagnostics) · [Keymap](#keymap) · [Daemon commands](#daemon-commands) · [Open frozen](#open-frozen) · [Wayscriber 0.9 names](#wayscriber-09-names) · [Session commands](#session-commands) ·
 [Launch overrides](#launch-overrides)
 
 ## Exit codes
@@ -43,8 +44,8 @@ Wayscriber suggests up to three accepted names.
 
 ## JSON output
 
-Add `--json` to `--list-commands`, `--list-languages`, `--session-info` or `--service-status`. Each prints one object
-with `version: 1`. The two lists contain `commands` and `languages` arrays. Session info contains the file and backup
+Add `--json` to `--list-commands`, `--list-languages`, `--session-info`, `--service-status` or `--print-keymap`. Each prints one object
+with `version: 1`. The command and language lists contain `commands` and `languages` arrays. Session info contains the file and backup
 status and a `summary` when it can read a saved session. Service status contains the service file, load, enabled and active states,
 and the desktop entry state. Listings keep their current text format unless you add `--json`.
 
@@ -60,6 +61,36 @@ run `wayscriber --completions bash`, `wayscriber --completions zsh` or `wayscrib
 The scripts complete options, command names after `--daemon-action` and language codes after `--language`.
 The import option keeps the spelling `--import-wayscriber` in all three shells.
 For example, save the Fish script to `~/.config/fish/completions/wayscriber.fish`.
+
+## Keymap
+
+On Linux, `wayscriber --print-keymap` reads the configuration and lists the overlay's shortcuts in Help group order.
+It works when Wayscriber is stopped. The report shows each key, its command, the source of the binding and any conflict.
+It also shows when a key applies, for example while editing canvas text, dragging a shape, or with objects selected.
+Shared shortcuts list the commands in the order Wayscriber tries them.
+When a shape drag takes over a Ctrl or Shift shortcut, the report prints both commands under the same key spelling.
+The drag row shows the source of the plain shortcut. Nudging requires selected objects.
+On the canvas, Escape can cancel an action, clear a selection, or close the overlay.
+
+```sh
+wayscriber --print-keymap
+wayscriber --print-keymap --config ~/custom.json --json
+```
+
+`--config PATH` selects a file. If it is missing, Wayscriber uses the usual configuration file or the built-in defaults.
+If Wayscriber cannot read a file, the command exits 1. Run `wayscriber --check-config` with the same `--config PATH` to diagnose a custom file.
+If it prints the keymap, it exits 0 even when it reports shortcut problems.
+Use `--language` or `WAYSCRIBER_LANGUAGE` to choose the report language.
+For keys that the desktop takes first, see [Shortcuts](shortcuts.md).
+
+The JSON object has `version: 1`, the requested `configPath`, and the actual `readPath` (null for built-in defaults).
+The `groups` array holds group IDs, labels and bindings. Each binding has a `key`, a `source` (`default` or `configuration`),
+ordered `commands` and any `conflicts`. Each command has an ID, a label and a `scope`. Scope values are `overlay`, `text-editing`,
+`shape-drag`, `outside-shape-drag`, `select-tool`, `selection` and `canvas` (for Escape).
+Conflicts include the displaced commands' IDs and labels.
+The `problems` array shares the shortcut checks from `--check-config` and accounts for the canvas handling Escape.
+Each problem has a `kind`, a localized `message` and any related `commandId`, `key` or `winnerId`.
+For a problem in the configuration, `key` gives the setting name.
 
 ## Diagnostics
 

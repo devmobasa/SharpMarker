@@ -1,4 +1,7 @@
 # SHA-256 key<TAB>reason. Keys exclude line numbers; removing or changing a reviewed literal makes this entry stale.
+e6f90e690fe42757da1d24e1769b68200bb411542a212e7643d7e3f68805c431	Invariant shortcut notation joins the drag modifiers and the existing key label.
+3c0eeb1943fa99b1a4b003b50e593270a510fce6470ac40ada599c582438567d	Invariant separator between modifiers in a shortcut.
+e2baef4ef1fa771063a51b9c18af1403d0805cd37c2a4fafcfe59c3e35734cd2	Invariant separator in the framework's flags enum string.
 a7373888186ac51141b48a590dd7e4b4fcdc525b6969efd8e4027f71f09263a4	Joins two localized palette hints with a middle dot.
 d1f2679d69eea29c421dba138189b9bafe07ed427068e32d2c1354ee8cca8461	Profile state file name. The recent commands and pages have localized headings.
 053dcf69747aeff8870ea0a3b20e87e563ae9c385823c7234ae4e7a942897d7c	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.

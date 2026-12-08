@@ -11,6 +11,7 @@ public sealed partial class CliMannersTests : IDisposable
 
     [Theory]
     [InlineData( "--toogle", "--toggle" )]
+    [InlineData( "--print-keymp", "--print-keymap" )]
     [InlineData( "--daemon-action=freez", "toggle_freeze" )]
     public async Task ASpellingMistakeSuggestsAnAcceptedName( string argument, string suggestion )
     {
@@ -44,6 +45,7 @@ public sealed partial class CliMannersTests : IDisposable
         Assert.Contains( "\nSessions\n", result.Output );
         Assert.Contains( "\nSetup\n", result.Output );
         Assert.Contains( "\nDiagnostics\n", result.Output );
+        Assert.Contains( "--print-keymap [--json]", result.Output );
         Assert.Contains( "\nExamples\n", result.Output );
         Assert.EndsWith( "Run wayscriber --list-commands for every command. Run wayscriber --doctor if something does not work.", result.Output.TrimEnd( ) );
     }
@@ -55,6 +57,7 @@ public sealed partial class CliMannersTests : IDisposable
         var typo = await _cli.Run( "--toogle", "--language=zh-CN" );
 
         Assert.Contains( "退出代码", help.Output );
+        Assert.Contains( "--print-keymap [--json]", help.Output );
         Assert.Contains( "您是否要用", typo.Error );
         Assert.Contains( "--toggle", typo.Error );
     }

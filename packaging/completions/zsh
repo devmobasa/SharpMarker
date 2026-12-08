@@ -47,6 +47,7 @@ _arguments \
   '--portal' \
   '--print-binds:value:_files' \
   '--print-config' \
+  '--print-keymap' \
   '--remove-desktop-entry' \
   '--remove-service' \
   '--rename-session:value:_files' \

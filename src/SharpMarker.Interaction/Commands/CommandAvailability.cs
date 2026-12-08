@@ -331,8 +331,12 @@ internal static partial class CommandAvailability
     /// </summary>
     private static bool NeedsSelectTool( string name, CommandContext context ) =>
         context.Session.Tools.CurrentTool != Tool.Select &&
-        (name is CommandNames.SelectAllObjects or CommandNames.SelectNextObject or CommandNames.SelectPreviousObject ||
-         name.StartsWith( ProtocolNames.NudgeSelection, StringComparison.Ordinal ) && context.Selection.IsEmpty);
+        (IsSelectToolCommand( name ) || IsNudgeCommand( name ) && context.Selection.IsEmpty);
+
+    internal static bool IsSelectToolCommand( string name ) => name is
+        CommandNames.SelectAllObjects or CommandNames.SelectNextObject or CommandNames.SelectPreviousObject;
+
+    private static bool IsNudgeCommand( string name ) => name.StartsWith( ProtocolNames.NudgeSelection, StringComparison.Ordinal );
 
     /// <summary>Undo all, Redo all, Step undo and Step redo step by step, which play over seconds rather than at once.</summary>
     private static bool IsOneWayPlayback( string name ) =>

@@ -120,6 +120,8 @@ public readonly record struct KeyChord( KeyCode Key, Modifiers Modifiers )
 
     private const uint ModeSwitchKeysym = 0xff7e;
 
+    internal static bool IsCanvasEscape( KeyCode key ) => key == KeyCode.Escape;
+
     internal static bool IsModifierKey( KeyCode key ) =>
         ( uint ) key is >= ShiftLeftKeysym and <= HyperRightKeysym or IsoLevel3ShiftKeysym or IsoLevel5ShiftKeysym or ModeSwitchKeysym;
 

@@ -11,7 +11,10 @@ internal enum CliCaption
     SeeDoctor, CheckConfiguration, SetupNext, SettingsBackground, SessionNotFound, SessionNext, UpdateFailed, JsonRequiresCommand, SessionInfoFailed,
     ConfigPath, StatePath, LogPath, SocketPath, DaemonPid, PidUnavailable, PidStopped, NoLog, InvalidLogLines, LogOptions, ConfigCheckOptions,
     CompletionOptions, InvalidShell, ConfigExists, ConfigMissing, ConfigSource, ConfigDefaults, ConfigIssue, ConfigSourceAbove, ConfigNoValue, ConfigNext,
-    ConfigBinding, ConfigUnknownCommand, ConfigCollision, ConfigInvalidBinding, ConfigNoBinding, ConfigFontKept
+    ConfigBinding, ConfigUnknownCommand, ConfigCollision, ConfigInvalidBinding, ConfigNoBinding, ConfigFontKept,
+    KeymapOptions, KeymapReadFailed, KeymapRow, KeymapDefault, KeymapConfigured, KeymapConflicts, KeymapProblems,
+    KeymapTextEditing, KeymapShapeDrag, KeymapOutsideShapeDrag, KeymapSelectTool, KeymapSelection, KeymapCanvas, KeymapCanvasConflict,
+    KeymapCheckSelectedConfiguration
 }
 
 internal abstract class CliText( IReadOnlyDictionary<CliCaption, string> captions )

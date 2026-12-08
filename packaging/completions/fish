@@ -45,6 +45,7 @@ complete --command wayscriber --long-option passthrough
 complete --command wayscriber --long-option portal
 complete --command wayscriber --long-option print-binds --require-parameter
 complete --command wayscriber --long-option print-config
+complete --command wayscriber --long-option print-keymap
 complete --command wayscriber --long-option remove-desktop-entry
 complete --command wayscriber --long-option remove-service
 complete --command wayscriber --long-option rename-session --require-parameter

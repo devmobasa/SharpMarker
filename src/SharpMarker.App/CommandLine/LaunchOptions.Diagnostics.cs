@@ -15,6 +15,8 @@ internal sealed partial record LaunchOptions
 
     internal bool CheckConfig { get; init; }
 
+    internal bool PrintKeymap { get; init; }
+
     internal CompletionShell? Completions { get; init; }
 
     internal string ResolveLogPath( AppPaths paths ) => LogFile ?? paths.Log;
@@ -46,6 +48,11 @@ internal sealed partial record LaunchOptions
             throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.ConfigCheckOptions] );
         }
 
+        if ( PrintKeymap && !seen.IsSubsetOf( [CliOptions.PrintKeymap, CliOptions.Json, CliOptions.Config, CliOptions.Language] ) )
+        {
+            throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.KeymapOptions] );
+        }
+
         if ( Completions is not null && !seen.IsSubsetOf( [CliOptions.Completions, CliOptions.Language] ) )
         {
             throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.CompletionOptions] );
@@ -66,6 +73,8 @@ internal static partial class CliOptions
     internal const string FollowShort = "-f";
 
     internal const string CheckConfig = "--check-config";
+
+    internal const string PrintKeymap = "--print-keymap";
 
     internal const string Completions = "--completions";
 }

@@ -211,6 +211,9 @@ Value steps show their current value on the right and mark it with a check in th
 labels. A single Chinese character can still be emphasised.
 The Ctrl+E editor marks each key **Default** or **Yours**.
 
+On Linux, run `wayscriber --print-keymap` to read your shortcut list while Wayscriber is closed.
+The [keymap command](cli.md#keymap) uses the same command labels as Help and the palette.
+
 Click-highlight, Laser and per-button drag colours use the colour picker; optional drag colours include **None**. Capture's file-name
 fields show a live example from the capture formatter, or explain an unknown placeholder. Settings remembers each section's scroll
 position until the window closes; search results and deep links still reveal their target rows. All new controls ship in English and

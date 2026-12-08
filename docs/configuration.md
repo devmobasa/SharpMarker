@@ -16,6 +16,9 @@ The report shows the effective value after fallback or adjustment. An unknown ke
 If an explicit shortcut is invalid or loses a conflict, the report shows the shortcuts still available for that command.
 Use `--config PATH` to inspect a different file.
 
+Run `wayscriber --print-keymap` to see which overlay shortcuts the file sets and which come from the built-in defaults.
+See the [keymap command](cli.md#keymap) for the report and its options.
+
 The schema in `docs/config.schema.json` describes setting names and value types. Associate it with `config.json` in your editor.
 If you include `schemaVersion`, use `1`.
 Use `wayscriber --check-config` for rules that depend on other settings, for example shortcut conflicts.

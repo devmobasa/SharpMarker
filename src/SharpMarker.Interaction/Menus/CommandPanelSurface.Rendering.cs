@@ -318,13 +318,6 @@ file static class LocalNames
 /// <summary>Help and Quick help share settings-aware touch rows alongside their command groups.</summary>
 internal sealed partial class HelpRows( ICommandPanelContext app, bool quick, string query, Func<string, string> bindings )
 {
-    private static readonly CommandCategoryId[] HelpOrder =
-    [
-        CommandCategoryId.Tools, CommandCategoryId.Style, CommandCategoryId.Edit, CommandCategoryId.Input, CommandCategoryId.Present,
-        CommandCategoryId.Boards, CommandCategoryId.Zoom, CommandCategoryId.View, CommandCategoryId.Pages, CommandCategoryId.Share,
-        CommandCategoryId.Session, CommandCategoryId.Toolbar, CommandCategoryId.App
-    ];
-
     internal ImmutableArray<CommandPanelRow> Build( )
     {
         if ( quick )
@@ -342,7 +335,7 @@ internal sealed partial class HelpRows( ICommandPanelContext app, bool quick, st
         var builder = ImmutableArray.CreateBuilder<CommandPanelRow>( );
         foreach ( var group in matching
                      .GroupBy( command => command.Specification.CategoryId )
-                     .OrderBy( group => Array.IndexOf( HelpOrder, group.Key ) is var order and >= 0 ? order : HelpOrder.Length ) )
+                     .OrderBy( group => CommandCatalog.HelpCategoryOrder( group.Key ) ) )
         {
             var caption = group.First( ).Category;
             builder.Add( new( caption, null ) );

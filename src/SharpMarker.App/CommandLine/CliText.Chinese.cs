@@ -51,7 +51,22 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.ConfigCollision] = "{0} 保留 {1}",
     [CliCaption.ConfigInvalidBinding] = "无效快捷键“{0}”",
     [CliCaption.ConfigNoBinding] = "无",
-    [CliCaption.ConfigFontKept] = "保留配置中的字体。请安装该字体，或在“设置”中选择其他字体。"
+    [CliCaption.ConfigFontKept] = "保留配置中的字体。请安装该字体，或在“设置”中选择其他字体。",
+    [CliCaption.KeymapOptions] = "请将 --print-keymap 与 --config、--json 或 --language 一起使用。其他操作请单独运行。",
+    [CliCaption.KeymapReadFailed] = "无法读取配置文件 {0}（{1}）。",
+    [CliCaption.KeymapRow] = "  {0}  {1}（{2}）",
+    [CliCaption.KeymapDefault] = "内置默认",
+    [CliCaption.KeymapConfigured] = "来自配置文件",
+    [CliCaption.KeymapConflicts] = "    与{0}冲突",
+    [CliCaption.KeymapProblems] = "快捷键问题",
+    [CliCaption.KeymapTextEditing] = "{0}（编辑画布文字时）",
+    [CliCaption.KeymapShapeDrag] = "{0}（拖动形状时）",
+    [CliCaption.KeymapOutsideShapeDrag] = "{0}（未拖动形状时）",
+    [CliCaption.KeymapSelectTool] = "{0}（使用选择工具时）",
+    [CliCaption.KeymapSelection] = "{0}（需要先选中对象）",
+    [CliCaption.KeymapCanvas] = "{0}（由画布处理）",
+    [CliCaption.KeymapCanvasConflict] = "画布会处理 {1}，因此无法将它用于“{0}”。",
+    [CliCaption.KeymapCheckSelectedConfiguration] = "运行 wayscriber --check-config，并传入相同的 --config 参数。"
 } )
 {
     private const string HelpText = """
@@ -117,6 +132,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --about           输出配置路径并打开“关于”窗口
               --print-config    以 JSON 输出生效的配置
               --check-config    查找配置和快捷键问题
+              --print-keymap [--json]  列出实际生效的覆盖层快捷键和冲突，无需启动 Wayscriber
               --logs [-n N] [--follow]  输出最新日志（默认 50 行）
               --completions bash|zsh|fish  输出 shell 自动完成脚本
               --doctor          报告桌面、截图和设置状态。始终返回 0。
@@ -130,6 +146,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
           wayscriber --active --mode whiteboard
           wayscriber --daemon-action toggle_freeze
           wayscriber --session-info --session ~/talk.wayscriber
+          wayscriber --print-keymap --config ~/custom.json --json
           wayscriber --doctor --json
         """;
 }

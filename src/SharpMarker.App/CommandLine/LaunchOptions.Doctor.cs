@@ -21,7 +21,7 @@ internal sealed partial record LaunchOptions
 
     private void ValidateJson( )
     {
-        var supportsJson = Doctor || ListCommands || ListLanguages || SessionAction == SessionCommand.Info || Setup == SetupAction.Status ||
+        var supportsJson = Doctor || ListCommands || ListLanguages || PrintKeymap || SessionAction == SessionCommand.Info || Setup == SetupAction.Status ||
                            Control is not null;
         if ( Json && (!supportsJson || Help || Version) )
         {

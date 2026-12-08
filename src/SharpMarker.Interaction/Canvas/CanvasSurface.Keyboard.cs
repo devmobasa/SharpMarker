@@ -56,7 +56,7 @@ internal sealed partial class CanvasSurface
             return Outcome.Consumed;
         }
 
-        if ( input.Key == KeyCode.Escape )
+        if ( KeyChord.IsCanvasEscape( input.Key ) )
         {
             return Escape( input );
         }

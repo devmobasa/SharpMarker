@@ -73,6 +73,7 @@ internal static class Program
         { Completions: { } shell } => ShellCompletions.Print( shell, Console.Out ),
         { Logs: true } => LogTail.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
         { CheckConfig: true } => ConfigCheck.Run( options, new AppPaths( ), Console.Out ),
+        { PrintKeymap: true } => KeymapCommand.Run( options, new AppPaths( ), Console.Out, Console.Error ),
         { PrintConfig: true } => PrintConfiguration( options ),
         { SessionAction: not null } => SessionCli.Run( options, new AppPaths( ), Console.Out ),
         { Setup: { } action } => RunSetup( action, options ),

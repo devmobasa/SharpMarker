@@ -63,6 +63,7 @@ internal sealed record CliError( string Code, string Message )
 [JsonSerializable( typeof( CliError ) )]
 [JsonSerializable( typeof( CommandList ) )]
 [JsonSerializable( typeof( LanguageList ) )]
+[JsonSerializable( typeof( KeymapReport ) )]
 [JsonSerializable( typeof( ServiceListing ) )]
 [JsonSerializable( typeof( SessionListing ) )]
 internal sealed partial class CliJson : JsonSerializerContext
