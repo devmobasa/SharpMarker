@@ -62,6 +62,9 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
 
     public override string PressKey => _discoveryTransform( "Press a key or chord…" );
 
+    public override string CompositorShortcutHint =>
+        _discoveryTransform( "The system can intercept shortcuts. On Hyprland, check Settings › Keybindings." );
+
     public override string UnboundKey => _discoveryTransform( "No command uses this shortcut" );
 
     public override string NoLastNotice => _discoveryTransform( "No closed notice to show" );

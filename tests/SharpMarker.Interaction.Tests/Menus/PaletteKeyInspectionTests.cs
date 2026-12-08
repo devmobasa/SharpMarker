@@ -5,6 +5,20 @@ namespace SharpMarker.Interaction.Tests;
 
 public sealed class PaletteKeyInspectionTests
 {
+    [Theory]
+    [InlineData( false, "The system can intercept shortcuts. On Hyprland, check Settings › Keybindings." )]
+    [InlineData( true, "系统可能截获快捷键。使用 Hyprland 时，请在设置 › 快捷键中检查。" )]
+    public void TheWaitingPromptExplainsInterceptionAndMakesTheHyprlandCheckConditional( bool chinese, string hint )
+    {
+        var s = Scenario.StartCanvas( );
+        s.App.ApplyConfiguration( s.App.State.Config, chinese ? UiText.SimplifiedChinese : UiText.English );
+
+        s.Command( CommandNames.InspectShortcut );
+
+        var footer = Assert.Single( s.App.Build( ), node => node.Key.Owner == "palette:hint" );
+        Assert.Contains( hint, Assert.IsType<WidgetVisual>( footer.Payload ).Label, StringComparison.Ordinal );
+    }
+
     [Fact]
     public void AModifierAloneWaitsForTheRestOfTheChord( )
     {

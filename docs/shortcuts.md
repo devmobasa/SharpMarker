@@ -287,6 +287,7 @@ Press Escape to return to the previous query and highlighted row. Backspace in a
 Press Escape at the top level to close the palette. The palette key and an outside click close it from any step.
 
 Choose **What does this key do?…** and press a shortcut to see its command, source and any binding conflict. The shortcut does not run.
+The inspector only sees shortcuts the overlay receives. If Hyprland takes a shortcut first, check **Taken by Hyprland** in **Settings › Keybindings**.
 Press Ctrl+E to rebind the command or Escape to go back.
 
 **Show last notice** has no default shortcut. Run it from the palette or assign a shortcut in **Settings › Keybindings**.

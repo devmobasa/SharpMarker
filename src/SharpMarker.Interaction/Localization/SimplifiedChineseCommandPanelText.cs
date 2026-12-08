@@ -61,6 +61,8 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string PressKey => "按下按键或组合键……";
 
+    public override string CompositorShortcutHint => "系统可能截获快捷键。使用 Hyprland 时，请在设置 › 快捷键中检查。";
+
     public override string UnboundKey => "没有命令使用此快捷键";
 
     public override string NoLastNotice => "没有可重新显示的通知";

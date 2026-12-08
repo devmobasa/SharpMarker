@@ -27,6 +27,13 @@ public abstract partial class CommandPanelText
 
     internal static string JoinHints( string first, string second ) => $"{first} · {second}";
 
+    internal string InspectionFooter( bool waiting, bool canRebind ) => (waiting, canRebind) switch
+    {
+        (true, _ ) => JoinHints( CompositorShortcutHint, BackKey ),
+        (_, true ) => JoinHints( RebindKey, BackKey ),
+        _ => BackKey
+    };
+
     public abstract string SearchSettings( string query );
 
     public abstract string SearchShortcuts( string query );
@@ -34,6 +41,8 @@ public abstract partial class CommandPanelText
     public abstract string ShowAllCommands { get; }
 
     public abstract string PressKey { get; }
+
+    public abstract string CompositorShortcutHint { get; }
 
     public abstract string UnboundKey { get; }
 
