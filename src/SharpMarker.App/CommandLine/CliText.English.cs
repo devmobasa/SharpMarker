@@ -2,7 +2,12 @@ namespace SharpMarker.App;
 
 internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
+    [CliCaption.Help] = HelpText,
+    [CliCaption.HelpNext] = "Run wayscriber --list-commands for every command. Run wayscriber --doctor if something does not work.",
     [CliCaption.UsageNext] = "Run wayscriber --help for the available options.",
+    [CliCaption.UnknownOption] = "Unknown argument '{0}'.",
+    [CliCaption.UnknownCommand] = "Unknown command '{0}'. Run wayscriber --list-commands to see the names.",
+    [CliCaption.Suggestion] = "Did you mean {0}?",
     [CliCaption.NoDaemon] = "Wayscriber is not running. Run wayscriber --daemon, or set up the service with wayscriber --install-service.",
     [CliCaption.StopUnconfirmed] = "Run wayscriber --doctor to check if the instance is still running.",
     [CliCaption.StopBeforeRetry] = "Run wayscriber --stop before trying again.",
@@ -15,4 +20,81 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.SessionNext] = "Run wayscriber --session-info to inspect the saved session.",
     [CliCaption.UpdateFailed] = "Update check skipped: configuration could not be read.",
     [CliCaption.SessionInfoFailed] = "Could not read the saved session ({0}). Open Settings › System › Session to inspect it."
-} );
+} )
+{
+    private const string HelpText = """
+        Wayscriber - Wayland annotation overlay
+
+        Exit codes
+          0  Done or nothing to change
+          1  Refused or failed
+          2  Usage error
+          3  Wayscriber is not running or the target was not found
+          75 An instance is already running
+
+        Run
+          -a, --active          Open the overlay now
+          -d, --daemon          Run in the background
+          -m, --mode BOARD      Pick a board by id (overlay, whiteboard, blackboard, or a template)
+          -c, --config PATH     Read a specific configuration file
+              --log-file PATH   Write the log to this file
+          -v, --verbose         Write debug messages
+              --toggle          Show or hide the daemon's overlay
+              --daemon-toggle   Wayscriber's name for --toggle
+              --frozen          Use with --toggle to show a frozen desktop
+              --freeze          Start an active overlay frozen
+              --freeze-on-show  With --daemon, start each activation frozen
+              --no-tray         With --daemon, hide the tray icon
+              --stop            Save and stop the daemon
+              --signal          Send the daemon its activation-signal toggle
+              --language auto|en|zh-CN  Choose the interface language for this run
+              --list-languages  Print the interface language codes and their names, one per line
+
+        Draw
+              --passthrough     Toggle whether input reaches the desktop
+              --draw-on         Draw during passthrough until --draw-off
+              --draw-off        End --draw-on
+              --draw-toggle     Toggle drawing during passthrough
+              --draw-stroke     Draw once, then pass input through again
+              --daemon-action NAME  Send a command to the daemon
+              --list-commands   List accepted command names
+              --light-toggle, --light-draw-on, --light-draw-off, --light-draw-toggle  Legacy spellings
+
+        Sessions
+              --session PATH    Choose a session file
+              --session-file PATH  Choose a named session and enable saving and restore
+              --session-info    Inspect the saved session
+              --clear-session   Keep a recovery copy and clear the saved session
+              --clear-tool-state  Reset saved tool defaults
+              --rename-session NAME  Rename a recent session selected with --session
+              --resume-session, --no-resume-session  Override saving and restore for this launch
+              --exit-after-capture, --no-exit-after-capture  Decide whether the overlay closes after a capture
+
+        Setup
+              --install-service Install, enable and start the systemd user service
+              --no-enable       With --install-service, write the unit without enabling or starting it
+              --remove-service  Stop the service and restore the prior setup
+              --install-desktop-entry, --remove-desktop-entry  Set up or restore the desktop entry
+              --service-status  Inspect the service and desktop entry
+              --print-binds hyprland-lua|hyprland-conf  Print Hyprland bindings
+              --portal, --cli   Choose the form of the bindings printed by --print-binds
+              --import-wayscriber [--dry-run]  Import Wayscriber 0.9 settings and sessions
+              --check-update    Look for a newer version without downloading it
+
+        Diagnostics
+              --about           Show the About window with the version and source commit
+              --print-config    Print the effective configuration as JSON
+              --doctor          Report desktop, capture and setup capabilities. Always exits 0.
+              --json            With --doctor, print the report as JSON
+          -V, --version         Print the version
+          -h, --help            Print this help
+
+        Options that take a value also accept --option=VALUE. Paths can start with ~/. Use -- to end the options.
+
+        Examples
+          wayscriber --active --mode whiteboard
+          wayscriber --daemon-action toggle_freeze
+          wayscriber --session-info --session ~/talk.wayscriber
+          wayscriber --doctor --json
+        """;
+}

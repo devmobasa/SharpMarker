@@ -5,7 +5,7 @@ namespace SharpMarker.App;
 
 internal enum CliCaption
 {
-    UsageNext, NoDaemon, StopUnconfirmed, StopBeforeRetry,
+    Help, HelpNext, UsageNext, UnknownOption, UnknownCommand, Suggestion, NoDaemon, StopUnconfirmed, StopBeforeRetry,
     SeeDoctor, CheckConfiguration, SetupNext, SettingsBackground, SessionNotFound, SessionNext, UpdateFailed, SessionInfoFailed
 }
 

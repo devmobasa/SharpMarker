@@ -2,7 +2,12 @@ namespace SharpMarker.App;
 
 internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
+    [CliCaption.Help] = HelpText,
+    [CliCaption.HelpNext] = "运行 wayscriber --list-commands 查看所有命令。如有问题，请运行 wayscriber --doctor。",
     [CliCaption.UsageNext] = "运行 wayscriber --help 查看帮助和可用选项。",
+    [CliCaption.UnknownOption] = "未知参数“{0}”。",
+    [CliCaption.UnknownCommand] = "未知命令“{0}”。运行 wayscriber --list-commands 查看命令名称。",
+    [CliCaption.Suggestion] = "您是否要用 {0}？",
     [CliCaption.NoDaemon] = "Wayscriber 未运行。运行 wayscriber --daemon，或用 wayscriber --install-service 设置服务。",
     [CliCaption.StopUnconfirmed] = "运行 wayscriber --doctor 查看实例是否仍在运行。",
     [CliCaption.StopBeforeRetry] = "先运行 wayscriber --stop，再重试。",
@@ -14,4 +19,81 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.SessionNext] = "运行 wayscriber --session-info 查看已保存的会话。",
     [CliCaption.UpdateFailed] = "已跳过更新检查：无法读取配置。",
     [CliCaption.SessionInfoFailed] = "无法读取已保存的会话（{0}）。请打开“设置 › 系统 › 会话”查看。"
-} );
+} )
+{
+    private const string HelpText = """
+        Wayscriber - Wayland 屏幕标注覆盖层
+
+        退出代码
+          0  已完成或无需更改
+          1  操作被拒绝或失败
+          2  用法错误
+          3  Wayscriber 未运行或找不到目标
+          75 已有实例在运行
+
+        运行
+          -a, --active          立即打开覆盖层
+          -d, --daemon          在后台运行
+          -m, --mode BOARD      按标识选择画板（overlay、whiteboard（白板）、blackboard（黑板）或模板标识）
+          -c, --config PATH     读取指定的配置文件
+              --log-file PATH   将日志写入指定文件
+          -v, --verbose         写入调试消息
+              --toggle          显示或隐藏后台实例的覆盖层
+              --daemon-toggle   --toggle 的旧名称
+              --frozen          与 --toggle 一起使用，显示冻结的桌面
+              --freeze          启动覆盖层并冻结桌面
+              --freeze-on-show  与 --daemon 一起使用，每次显示时冻结桌面
+              --no-tray         与 --daemon 一起使用，隐藏托盘图标
+              --stop            保存并停止后台实例
+              --signal          请求后台实例切换显示
+              --language auto|en|zh-CN  选择本次运行使用的界面语言
+              --list-languages  列出界面语言的代码和名称
+
+        绘图
+              --passthrough     切换输入是否传给桌面
+              --draw-on         在透传时绘图，直到收到 --draw-off
+              --draw-off        结束 --draw-on
+              --draw-toggle     在透传时切换绘图
+              --draw-stroke     绘制一次，然后恢复透传
+              --daemon-action NAME  请求后台实例运行命令
+              --list-commands   列出可用的命令名称
+              --light-toggle、--light-draw-on、--light-draw-off、--light-draw-toggle  旧版选项
+
+        会话
+              --session PATH    选择会话文件
+              --session-file PATH  选择会话文件并启用保存和恢复
+              --session-info    查看已保存的会话
+              --clear-session   清除已保存的会话并保留恢复副本
+              --clear-tool-state  重置已保存的工具默认值
+              --rename-session NAME  重命名用 --session 选中的最近会话
+              --resume-session、--no-resume-session  设置本次启动是否保存和恢复会话
+              --exit-after-capture、--no-exit-after-capture  设置捕获后是否关闭覆盖层
+
+        设置
+              --install-service 安装、启用并启动 systemd 用户服务
+              --no-enable       与 --install-service 一起使用，只写入服务文件
+              --remove-service  停止服务并恢复之前的设置
+              --install-desktop-entry、--remove-desktop-entry  设置或恢复桌面条目
+              --service-status  查看服务和桌面条目的状态
+              --print-binds hyprland-lua|hyprland-conf  输出 Hyprland 快捷键配置
+              --portal、--cli   选择 --print-binds 输出的快捷键类型
+              --import-wayscriber [--dry-run]  导入 Wayscriber 0.9 的设置和会话
+              --check-update    检查是否有新版本，无需下载
+
+        诊断
+              --about           打开“关于”窗口并显示版本和源码提交
+              --print-config    以 JSON 输出生效的配置
+              --doctor          报告桌面、截图和设置状态。始终返回 0。
+              --json            与 --doctor 一起用，以 JSON 输出诊断报告
+          -V, --version         输出版本
+          -h, --help            输出此帮助
+
+        带值的选项也接受 --option=VALUE。路径可以用 ~/ 开头。使用 -- 结束选项。
+
+        示例
+          wayscriber --active --mode whiteboard
+          wayscriber --daemon-action toggle_freeze
+          wayscriber --session-info --session ~/talk.wayscriber
+          wayscriber --doctor --json
+        """;
+}

@@ -35,6 +35,9 @@ commands are in [install](install.md).
 | 3 | Wayscriber was not running, or the requested target was missing |
 | 75 | Another instance already owns this profile |
 
+Run `wayscriber --help` for options and examples. If an option or daemon command has a close spelling,
+Wayscriber suggests up to three accepted names.
+
 ## Diagnostics
 
 `wayscriber --doctor` prints a readable report of what Wayscriber can use on this system: the build, the desktop and compositor, every

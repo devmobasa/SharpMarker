@@ -1248,6 +1248,7 @@ another page shows. There is no setting for it; `session.restoreOnStart` decides
 `wayscriber --daemon-action NAME` runs a bindable command without a value in the running daemon, showing a hidden overlay first.
 An open panel accepts commands its own keys would accept, such as closing itself, and refuses others with a notice; Help and text editing keep their shortcut restrictions.
 Use `--list-commands` to find names, including Wayscriber 0.9's ten names, and see [Command line](cli.md#daemon-commands) for a Hyprland binding.
+If you misspell a command name, Wayscriber suggests close matches.
 
 ## Toolbar, menus and help
 

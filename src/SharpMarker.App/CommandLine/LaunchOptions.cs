@@ -34,6 +34,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
         CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun );
 
+    internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
+
     internal bool NoTray { get; init; }
 
     internal DaemonControl? Control { get; init; }
@@ -61,6 +63,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
     internal static LaunchOptions Parse( string[] args, string home )
     {
         var options = new LaunchOptions( false, null, null, null, null, false );
+        var language = RequestedLanguage( args );
         var seen = new HashSet<string>( StringComparer.Ordinal );
         for ( var index = 0; index < args.Length; index++ )
         {
@@ -82,12 +85,14 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
             var (name, attached) = Split( args[index] );
             if ( name == CliOptions.RuntimeCapabilities )
             {
-                throw new ArgumentException( WayscriberText.For( RequestedLanguage( args ) ).Caption( WayscriberCaption.Capabilities ) );
+                throw new ArgumentException( WayscriberText.For( language ).Caption( WayscriberCaption.Capabilities ) );
             }
 
             if ( !ValueOptions.Contains( name ) && !Flags.Contains( name ) )
             {
-                throw new ArgumentException( "Unknown argument '" + args[index] + "'." );
+                var message = CliSuggestions.Describe( language, CliCaption.UnknownOption, args[index], name.TrimStart( '-' ), OptionNames( ) );
+
+                throw new ArgumentException( message );
             }
 
             if ( !seen.Add( name ) )
@@ -113,7 +118,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
                 throw new ArgumentException( name + " requires a value." );
             }
 
-            options = options.WithValue( name, value, home );
+            options = options.WithValue( name, value, home, language );
             if ( namedSession )
             {
                 options = options with { NamedSession = true };
@@ -219,7 +224,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         return this with { Control = control };
     }
 
-    private LaunchOptions WithValue( string name, string value, string home ) => name switch
+    private LaunchOptions WithValue( string name, string value, string home, string? language ) => name switch
     {
         CliOptions.Mode => this with { Mode = ParseMode( value ) },
         CliOptions.Language => this with { Language = ParseLanguage( value ) },
@@ -227,7 +232,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Config => this with { Config = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.LogFile => this with { LogFile = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.RenameSession => WithSessionCommand( SessionCommand.Rename ) with { SessionName = value },
-        CliOptions.DaemonAction => WithDaemonAction( value ),
+        CliOptions.DaemonAction => WithDaemonAction( value, language ),
         CliOptions.PrintBinds => this with { PrintBinds = ParseBinds( value ) },
         _ => throw new ArgumentOutOfRangeException( nameof( name ), name, null )
     };

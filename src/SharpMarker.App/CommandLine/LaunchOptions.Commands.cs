@@ -12,12 +12,14 @@ internal sealed partial record LaunchOptions
     /// <summary><c>--list-languages</c>: print the interface languages Settings offers; no daemon, profile or configuration.</summary>
     internal bool ListLanguages { get; init; }
 
-    private LaunchOptions WithDaemonAction( string name )
+    private LaunchOptions WithDaemonAction( string name, string? language )
     {
         var command = DaemonCommands.Resolve( name );
         if ( command is null )
         {
-            throw new ArgumentException( "Unknown command '" + name + "'. Run wayscriber --list-commands to see the names." );
+            var names = DaemonCommands.All.Select( entry => entry.Name );
+
+            throw new ArgumentException( CliSuggestions.Describe( language, CliCaption.UnknownCommand, name, name, names ) );
         }
 
         return WithControl( command.Control ) with { CommandName = command.CommandName };
