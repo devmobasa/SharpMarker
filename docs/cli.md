@@ -67,6 +67,8 @@ It then opens the About window for the executable you ran. If the daemon runs wi
 
 `wayscriber --logs` prints the last 50 lines, even when Wayscriber is stopped. Use `--lines N` (or `-n N`) to choose the number of lines. Use zero to skip the history.
 Use `--follow` (or `-f`) to read new lines until you press Ctrl+C. It follows the current file through rotation.
+If the path is a symbolic link, `--logs` follows its target through any linked directories. When checking for rotation, it resolves the link again
+and waits if the target is temporarily missing.
 If the app wrote to a different file, pass the same `--log-file PATH`.
 
 ```sh

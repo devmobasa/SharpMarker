@@ -7,6 +7,10 @@ internal static class LogTail
 {
     private const int PollMilliseconds = 200;
 
+    private const int UnixNoSuchFile = 2;
+
+    private const int UnixNotDirectory = 20;
+
     internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output, TextWriter errors, TimeProvider time )
     {
         var path = options.ResolveLogPath( paths );
@@ -42,9 +46,11 @@ internal static class LogTail
         return CliExit.Done;
     }
 
-    internal static async Task ReadAsync( string path, int lines, bool follow, TextWriter output, TimeProvider time, CancellationToken stop )
+    internal static async Task ReadAsync( string path, int lines, bool follow, TextWriter output, TimeProvider time, CancellationToken stop,
+        Func<string, StreamReader>? open = null )
     {
-        var reader = Open( path );
+        open ??= Open;
+        var reader = open( NativeFiles.ResolvePath( path ) );
         try
         {
             WriteTail( reader, lines, output );
@@ -57,7 +63,7 @@ internal static class LogTail
             while ( await timer.WaitForNextTickAsync( stop ).ConfigureAwait( false ) )
             {
                 Drain( reader, output );
-                var replacement = OpenReplacement( path, reader );
+                var replacement = OpenReplacement( path, reader, open );
                 if ( replacement is not null )
                 {
                     using var previous = reader;
@@ -75,25 +81,38 @@ internal static class LogTail
 
     private static StreamReader Open( string path ) => new( new FileStream( NativeFiles.OpenRegular( path ), FileAccess.Read ) );
 
-    private static StreamReader? OpenReplacement( string path, StreamReader reader )
+    private static StreamReader? OpenReplacement( string path, StreamReader reader, Func<string, StreamReader> open )
     {
-        var stream = ( FileStream ) reader.BaseStream;
-        var current = NativeFiles.Identity( path );
-        var opened = NativeFiles.Identity( stream.SafeFileHandle );
-        if ( current is null || IsSameFile( current.Value, opened ) && stream.Length >= stream.Position )
-        {
-            return null;
-        }
-
+        var target = path;
+        FileIdentity? current = null;
         try
         {
-            return Open( path );
+            target = NativeFiles.ResolvePath( path );
+            var stream = ( FileStream ) reader.BaseStream;
+            current = NativeFiles.Identity( target );
+            var opened = NativeFiles.Identity( stream.SafeFileHandle );
+            if ( current is null || IsSameFile( current.Value, opened ) && stream.Length >= stream.Position )
+            {
+                return null;
+            }
+
+            return open( target );
         }
-        catch ( IOException ) when ( !NativeFiles.Exists( path ) )
+        catch ( IOException error ) when ( IsTransientOpenFailure( error, target, current ) )
         {
-            // Rotation can finish moving the old file before the writer opens the new one.
+            // A rotation can leave the path missing or replace it again during the guarded open.
             return null;
         }
+    }
+
+    private static bool IsTransientOpenFailure( IOException error, string target, FileIdentity? before )
+    {
+        if ( error.HResult is UnixNoSuchFile or UnixNotDirectory )
+        {
+            return true;
+        }
+
+        return before is { } id ? !IsSameFile( id, NativeFiles.Identity( target ) ) : !NativeFiles.Exists( target );
     }
 
     private static bool IsSameFile( FileIdentity current, FileIdentity? opened ) =>
