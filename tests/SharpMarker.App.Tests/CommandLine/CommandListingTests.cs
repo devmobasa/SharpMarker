@@ -53,4 +53,21 @@ public sealed class CommandListingTests : IDisposable
         Assert.False( region.Available );
         Assert.Equal( "Busy", region.Reason );
     }
+
+    [Theory]
+    [InlineData( "rename_scene" )]
+    [InlineData( "rename_board" )]
+    public void CatalogueDescribesRenameAsOptionalText( string name )
+    {
+        var config = new AppConfig( );
+        var text = UiText.English;
+        var catalogue = new CommandCatalog( config, text.Commands, text.Drag );
+
+        var listing = CommandListing.Describe( catalogue, text, config );
+
+        var command = Assert.Single( listing.Commands, row => row.Name == name );
+        Assert.True( command.TakesValue );
+        Assert.False( command.RequiresValue );
+        Assert.Equal( "text", command.ValueKind );
+    }
 }

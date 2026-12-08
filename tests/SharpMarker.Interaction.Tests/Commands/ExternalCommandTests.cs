@@ -156,4 +156,22 @@ public sealed class ExternalCommandTests
     }
 
     private static InteractionController Create( ) => new( new( ), new ManualTimeProvider( ), new TestTextLayout( ), new( 800, 600 ) );
+
+    [Theory]
+    [InlineData( CommandNames.RenameScene, "rename" )]
+    [InlineData( CommandNames.RenameBoard, "rename-board" )]
+    public void RenameAcceptsTextOrOpensItsPrompt( string name, string prompt )
+    {
+        var app = Create( );
+        var command = app.Commands.Get( name );
+
+        var rename = app.ExecuteExternalCommand( command, "Review", ExternalCommandOrigin.Cli );
+        var ask = app.ExecuteExternalCommand( command, null, ExternalCommandOrigin.Cli );
+
+        Assert.Null( rename.Reason );
+        Assert.Null( ask.Reason );
+        var document = app.State.Session.Document;
+        Assert.Equal( "Review", name == CommandNames.RenameScene ? document.Active.Name : document.ActiveBoard.Name );
+        Assert.Contains( app.Build( ), node => node.Key.Owner == prompt );
+    }
 }

@@ -18,7 +18,7 @@ public static partial class CommandArguments
         PaletteCommandNames.Preset or CommandNames.ApplyStylePreset or CommandNames.ChooseStylePreset => CommandValueKind.Preset,
         PaletteCommandNames.Colour or CommandNames.SetDrawingColor or CommandNames.SetSelectionStrokeColor or CommandNames.SetSelectionBackground =>
             CommandValueKind.Colour,
-        CommandNames.SetSelectionText => CommandValueKind.Text,
+        CommandNames.SetSelectionText or CommandNames.RenameScene or CommandNames.RenameBoard => CommandValueKind.Text,
         CommandNames.SetSelectionFill or CommandNames.SetDrawingFill => CommandValueKind.Colour,
         PaletteCommandNames.UseSeveralMonitors => CommandValueKind.Boolean,
         CommandNames.SetDrawingThickness or CommandNames.SetDrawingOpacity or CommandNames.SetDrawingFontSize or
@@ -35,5 +35,5 @@ public static partial class CommandArguments
         Kind( command.Name ) is not null && !HasValueDefault( command.Name );
 
     private static bool HasValueDefault( string name ) => name is CommandNames.ApplyStylePreset or CommandNames.ChooseStylePreset or
-        CommandNames.OpenInterfaceLanguage;
+        CommandNames.OpenInterfaceLanguage or CommandNames.RenameScene or CommandNames.RenameBoard;
 }

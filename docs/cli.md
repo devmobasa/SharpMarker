@@ -178,6 +178,8 @@ Use a full ID, label, ID suffix or position for a board, page, recent session or
 A full ID takes priority. Otherwise, Wayscriber checks labels, positions and ID suffixes together.
 If several targets match, the reply lists their IDs and labels. Use a full ID to choose one.
 Quote a value that contains spaces. The page list starts with the active board's pages.
+Use `--do rename_scene 'value=Review notes'` to rename the current page or `--do rename_board 'value=Review notes'` to rename its board.
+Omit the value to open the rename prompt.
 
 Use `--origin key|palette|cli|agent` to name the source. The default is `cli`.
 The status line names outside commands and uses different wording for `agent`.
