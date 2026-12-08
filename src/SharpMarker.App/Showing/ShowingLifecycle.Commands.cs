@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
@@ -11,7 +12,7 @@ internal sealed partial class ShowingLifecycle
 {
     private const int MaximumPendingCommands = 16;
 
-    public void RequestCommand( string name )
+    public void RequestCommand( string name, bool fromActivationSocket = false )
     {
         if ( Stopped )
         {
@@ -42,10 +43,10 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        QueueCommand( name );
+        QueueCommand( name, fromActivationSocket: fromActivationSocket );
     }
 
-    private void QueueCommand( string name, RemoteAsked? remote = null )
+    private void QueueCommand( string name, RemoteAsked? remote = null, bool fromActivationSocket = false )
     {
         if ( Overlay is null && Current is not ShowingState.FindingOutput )
         {
@@ -76,7 +77,8 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        _pending = _pending with { Commands = _pending.Commands.Add( new( name, _receipts.Receiving, remote ) ) };
+        var command = new QueuedCommand( name, _receipts.Receiving, remote, fromActivationSocket );
+        _pending = _pending with { Commands = _pending.Commands.Add( command ) };
     }
 
     private void ExitFromDaemonCommand( )
@@ -144,6 +146,10 @@ internal sealed partial class ShowingLifecycle
         if ( command.Remote is { } remote )
         {
             RunRemoteCommand( command.Name, remote );
+        }
+        else if ( command.FromActivationSocket && !_host.Config.Daemon.AllowRemoteControl )
+        {
+            _receipts.RefuseReceipt( _controller.UiText.Feedback.Results[ResultTextKey.RemoteControlDisabled] );
         }
         else
         {

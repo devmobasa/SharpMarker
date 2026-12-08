@@ -9,14 +9,15 @@ internal sealed partial class DesktopIntegration
 {
     private void HandleActivation( ActivationRequested received )
     {
-        // A queued socket Stop can expire before the owner reaches it. Claim it before changing the showing.
+        var request = received.Request;
         var stopped = _host.Stopped;
-        if ( received.DispatchDecision?.TryDecide( !stopped ) == false )
+        var blocked = request.Control == DaemonControl.ExecuteCommand && !_host.Config.Daemon.AllowRemoteControl;
+        // Claim the request before changing the showing. An owner decision can expire in the queue.
+        if ( received.DispatchDecision?.TryDecide( !stopped && !blocked ) == false )
         {
             return;
         }
 
-        var request = received.Request;
         _receipts.Receive( ReceivedCommandSource.ActivationSocket, request.CommandName ?? ControlName( request.Control ) );
         try
         {
@@ -34,6 +35,14 @@ internal sealed partial class DesktopIntegration
                 return;
             }
 
+            if ( blocked )
+            {
+                var feedback = _host.LanguageText.Runtime.Feedback;
+                _receipts.RefuseReceipt( feedback.Results[ResultTextKey.RemoteControlDisabled] );
+
+                return;
+            }
+
             DispatchActivation( request );
         }
         finally
@@ -47,15 +56,7 @@ internal sealed partial class DesktopIntegration
         switch ( request.Control )
         {
             case DaemonControl.ExecuteCommand:
-                if ( _host.Config.Daemon.AllowRemoteControl )
-                {
-                    _showing.RequestCommand( request.CommandName! );
-                }
-                else
-                {
-                    var feedback = _host.LanguageText.Runtime.Feedback;
-                    _receipts.RefuseReceipt( feedback.Results[ResultTextKey.RemoteControlDisabled] );
-                }
+                _showing.RequestCommand( request.CommandName!, fromActivationSocket: true );
 
                 break;
             case DaemonControl.Stop:

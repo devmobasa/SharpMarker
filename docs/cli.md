@@ -183,6 +183,7 @@ The status line names outside commands and uses different wording for `agent`.
 If Wayscriber refuses a command, the reply gives the reason. An unknown command or missing target exits 3.
 An out-of-range selection value or an attempt to apply or clear an empty preset slot returns a refusal.
 If you turn off remote control in Settings, the command list and compositor activation flags still work.
+The daemon refuses a queued socket command if remote control is off when the overlay opens.
 
 Add `--wait` to wait for an operation started by the command, such as a screen capture or an explicit session save.
 The reply reports whether that operation finished, failed, or was canceled.

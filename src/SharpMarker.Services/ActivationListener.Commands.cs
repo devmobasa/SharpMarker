@@ -19,7 +19,7 @@ internal sealed partial class ActivationListener
 
         if ( !dispatched )
         {
-            return StoppingReply;
+            return request.Control == DaemonControl.ExecuteCommand ? RejectedCommand : StoppingReply;
         }
 
         if ( waitForClose )

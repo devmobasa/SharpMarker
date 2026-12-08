@@ -19,7 +19,7 @@ SharpMarker.App.SessionFileStage	src/SharpMarker.App/Sessions/SessionFileStage.c
 # RemoteCommandWait holds operation identities until their activity rows end or the caller leaves.
 SharpMarker.App.RemoteCommandWait	src/SharpMarker.App/Showing/RemoteCommandWait.cs	src/SharpMarker.App/Showing/ShowingLifecycle.Remote.cs
 # ActivationListener caps independent framed replies so a waiting caller cannot hold up existing controls.
-# RemoteAsked follows PendingShowing while opening. Its task ends when a command runs or the opening drops it.
+# RemoteAsked follows PendingShowing while opening. Queued socket commands recheck permission before dispatch.
 SharpMarker.App.RemoteAsked	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs;src/SharpMarker.App/Showing/ShowingLifecycle.Commands.cs
 SharpMarker.App.ShowingState	src/SharpMarker.App/Showing/ShowingState.cs	src/SharpMarker.App/Showing/ShowingLifecycle.cs
 SharpMarker.Config.DefaultEraserMode	src/SharpMarker.Config/Settings/DrawingConfig.Defaults.cs	not a machine

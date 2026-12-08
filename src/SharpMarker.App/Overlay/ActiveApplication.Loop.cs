@@ -172,9 +172,9 @@ internal sealed partial class ActiveApplication
         lock ( Showing.StopGate )
         {
             var stopped = Showing.Stopped;
-            if ( request.Control == DaemonControl.Stop && !stopped )
+            if ( !stopped && request.Control is DaemonControl.Stop or DaemonControl.ExecuteCommand )
             {
-                return PostStop( request, deadline );
+                return PostActivationForDecision( request, deadline );
             }
 
             var queued = _completions.Post( new ActivationRequested( request ) );
@@ -183,7 +183,7 @@ internal sealed partial class ActiveApplication
         }
     }
 
-    private async Task<bool> PostStop( ControlRequest request, ControlDispatchDeadline deadline )
+    private async Task<bool> PostActivationForDecision( ControlRequest request, ControlDispatchDeadline deadline )
     {
         var decision = new ActivationDispatch( deadline );
         using var expiry = deadline.Token.Register( decision.Cancel );
