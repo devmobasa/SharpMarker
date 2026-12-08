@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Widgets;
 using SharpMarker.TestSupport;
 using SkiaSharp;
 
@@ -7,6 +8,49 @@ namespace SharpMarker.Rendering.Tests;
 
 public sealed class PaletteStepPaintingTests
 {
+    [Theory]
+    [InlineData( 360, false, 1 )]
+    [InlineData( 360, true, 1 )]
+    [InlineData( 120, false, 3 )]
+    public void NarrowOutputsShowTheWaitingInstructionsAndBackHint( int outputWidth, bool chinese, int minimumLines )
+    {
+        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ), fallbackFont: ChineseChromeFixture.Font( ) );
+        using var composer = new FrameComposer( text );
+        var ui = chinese ? UiText.SimplifiedChinese : UiText.English;
+        var config = new AppConfig { Overlay = new( ) { AnimatePalette = false } };
+        var size = new Size2( outputWidth, 600 );
+        var app = new InteractionController( config, new ManualTimeProvider( ), text, size, uiText: ui );
+
+        app.Execute( CommandNames.InspectShortcut );
+        var footer = Assert.Single( app.Build( ), node => node.Key.Owner == "palette:hint" );
+        var visual = Assert.IsType<WidgetVisual>( footer.Payload );
+        var split = ( int ) (footer.Bounds.Bottom - PanelGrid.FooterHeight);
+        using var bitmap = new SKBitmap( ( int ) size.Width, ( int ) size.Height, SKColorType.Rgba8888, SKAlphaType.Premul );
+        composer.Render( bitmap, [footer], app.State.Viewport );
+
+        Assert.Equal( ui.CommandPanel.CompositorShortcutHint, visual.Detail );
+        Assert.Equal( ui.CommandPanel.BackKey, visual.Label );
+        var width = footer.Bounds.Width - 2 * PanelGrid.FooterTextInset;
+        var style = new TextStyle( SharpMarker.Domain.FontNames.Sans, PanelGrid.HintFontSize );
+        var prompt = text.Layout( visual.Detail!, style, width, ui.Language );
+        var available = footer.Bounds.Height - PanelGrid.FooterHeight;
+        Assert.True( prompt.Lines.Length >= minimumLines );
+        Assert.Equal( MathF.Ceiling( prompt.Size.Height ), available, precision: 3 );
+        Assert.True( text.Layout( visual.Label, style, null, ui.Language ).Size.Width <= width );
+        var top = ( int ) footer.Bounds.Top;
+        var lastLineTop = ( int ) MathF.Floor( split - prompt.Size.Height / prompt.Lines.Length );
+        AssertHintInk( bitmap, top + 1, (top + split) / 2 );
+        AssertHintInk( bitmap, lastLineTop, split );
+        AssertHintInk( bitmap, split + 1, ( int ) footer.Bounds.Bottom );
+    }
+
+    private static void AssertHintInk( SKBitmap bitmap, int top, int bottom )
+    {
+        using var band = new SKBitmap( );
+        Assert.True( bitmap.ExtractSubset( band, new( 0, top, bitmap.Width, bottom ) ) );
+        Assert.Contains( band.Pixels, pixel => pixel.Alpha > 0 );
+    }
+
     [Theory]
     [InlineData( false, 1 )]
     [InlineData( false, 2 )]

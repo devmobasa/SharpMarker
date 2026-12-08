@@ -99,8 +99,6 @@ internal sealed partial class CommandPanelSurface : IDodging
 
     private float Header => Id.Value == SurfaceNames.Help ? HelpHeaderHeight : Id.Value == SurfaceNames.Palette ? 36 : 28;
 
-    private float Footer => Id.Value == SurfaceNames.Help ? HelpHeaderHeight : 28;
-
     private int Count => Grouped ? _help.Length : _rows.Length;
 
     private int VisibleRows => Math.Clamp( RowCapacity, 0, Math.Max( 0, Count - _scroll ) );

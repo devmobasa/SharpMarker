@@ -30,16 +30,30 @@ internal static class HelpTextPainter
 
     private const float TouchGestureColumnFraction = 0.35f;
 
-    internal static void Hint( SKCanvas canvas, SKRect bounds, string label, ChromeContext context, SKPaint paint )
+    internal static void Footer( SKCanvas canvas, SKRect bounds, WidgetVisual widget, ChromeContext context, SKPaint paint )
     {
-        var style = context.Style( 11, 400 );
-        var layout = context.TextEngine.Layout( label, style, MathF.Max( 1, bounds.Width - 2 * PanelGrid.TextInset ), context.Language );
+        var inset = PanelGrid.FooterTextInset;
+        var labelTop = bounds.Top;
+        if ( widget.Detail is { } hint )
+        {
+            labelTop = bounds.Bottom - PanelGrid.FooterHeight;
+            Hint( canvas, new( bounds.Left, bounds.Top, bounds.Right, labelTop ), hint, context, paint, inset );
+        }
+
+        var label = new SKRect( bounds.Left + inset, labelTop, bounds.Right - inset, bounds.Bottom );
+        context.Text( canvas, paint, widget.Label, label, context.Palette.Soft, PanelGrid.HintFontSize );
+    }
+
+    internal static void Hint( SKCanvas canvas, SKRect bounds, string label, ChromeContext context, SKPaint paint, float inset = PanelGrid.TextInset )
+    {
+        var style = context.Style( PanelGrid.HintFontSize, 400 );
+        var width = MathF.Max( 1, bounds.Width - 2 * inset );
+        var layout = context.TextEngine.Layout( label, style, width, context.Language );
         using var clip = new CanvasScope( canvas );
         canvas.ClipRect( bounds );
         paint.Style = SKPaintStyle.Fill;
         paint.Color = context.HelpInk( context.Palette.Muted );
-        context.TextEngine.Draw( canvas, label, style, MathF.Max( 1, bounds.Width - 2 * PanelGrid.TextInset ),
-            new( bounds.Left + PanelGrid.TextInset, bounds.MidY - layout.Size.Height / 2 ), paint, context.Language );
+        context.TextEngine.Draw( canvas, label, style, width, new( bounds.Left + inset, bounds.MidY - layout.Size.Height / 2 ), paint, context.Language );
     }
 
 }

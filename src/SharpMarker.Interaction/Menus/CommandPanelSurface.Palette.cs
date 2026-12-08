@@ -68,7 +68,7 @@ internal sealed partial class CommandPanelSurface
         var text = _app.UiText.CommandPanel;
         if ( InspectingShortcut )
         {
-            return text.InspectionFooter( waiting: _activeStep?.Key is null, canRebind: InspectionCommand is not null );
+            return InspectionCommand is null ? text.BackKey : text.JoinFooterHints( text.RebindKey, text.BackKey );
         }
 
         if ( Count == 0 )

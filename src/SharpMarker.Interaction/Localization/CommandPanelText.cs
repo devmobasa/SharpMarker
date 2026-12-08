@@ -49,13 +49,6 @@ public abstract partial class CommandPanelText
         return _footerHints.GetOrAdd( pair, static hints => JoinHints( hints.First, hints.Second ) );
     }
 
-    internal string InspectionFooter( bool waiting, bool canRebind ) => (waiting, canRebind) switch
-    {
-        (true, _ ) => JoinFooterHints( CompositorShortcutHint, BackKey ),
-        (_, true ) => JoinFooterHints( RebindKey, BackKey ),
-        _ => BackKey
-    };
-
     public abstract string SearchSettings( string query );
 
     public abstract string SearchShortcuts( string query );

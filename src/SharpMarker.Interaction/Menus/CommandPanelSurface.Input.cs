@@ -42,6 +42,8 @@ internal sealed partial class CommandPanelSurface
 
     private bool IsListedPaletteCommand( CommandDef command ) => PaletteListing.Lists( command.Name, _app );
 
+    private string? WaitingShortcutHint => InspectingShortcut && _activeStep?.Key is null ? _app.UiText.CommandPanel.CompositorShortcutHint : null;
+
     private void RefreshRows( )
     {
         _help = Id.Value == SurfaceNames.Help ? new HelpRows( _app, Quick, _query, Bindings ).Build( ) : [];
@@ -74,12 +76,12 @@ internal sealed partial class CommandPanelSurface
         var width = MathF.Min( Quick ? 420 : wide ? 560 : 320, MathF.Max( 0, free.Width - (wide ? 16 : 0) ) );
         var rows = palette ? Math.Clamp( Count, 1, _app.PaletteRows ) : Math.Max( 1, Count );
         var padding = HelpPadding( width, free.Height );
-        var height = PanelHeight( rows, padding, free.Height );
+        var hint = WaitingShortcutHint;
+        var height = hint is null ? PanelHeight( rows, padding, free.Height ) : MathF.Min( ShortcutHintHeight( hint, width ), free.Height );
 
-        // Help opens top-centre in the free area and the palette a little lower, so they appear in the same place
-        // whichever key, button or pointer position opened them.
+        // Help opens top-centre and the palette a little lower, regardless of the key, button or pointer that opened them.
         var x = free.Left + MathF.Max( 0, free.Width - width ) / 2;
-        var y = palette ? PaletteTop( free, PanelHeight( _app.PaletteRows, padding, free.Height ), size.Height ) : free.Top;
+        var y = palette ? PaletteLanding.PanelTop( free, MathF.Max( height, PanelHeight( _app.PaletteRows, padding, free.Height ) ), size.Height ) : free.Top;
         _bounds = new( x, y, x + width, y + height );
         if ( StepCommand is not null )
         {
@@ -97,14 +99,6 @@ internal sealed partial class CommandPanelSurface
         }
 
         EnsureVisible( );
-    }
-
-    private static float PaletteTop( Rect2 free, float height, float outputHeight )
-    {
-        var bottomLimit = free.Bottom - height;
-        var topLimit = MathF.Min( bottomLimit, free.Top + PaletteLanding.TopClearancePixels );
-
-        return Math.Clamp( outputHeight * 0.2f, topLimit, bottomLimit );
     }
 
     private bool Available( int index ) => !Grouped || _help[index].Command is not null || _help[index].Gesture is not null;

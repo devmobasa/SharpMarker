@@ -6,6 +6,11 @@ namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
+    private float Footer => Id.Value == SurfaceNames.Help ? HelpHeaderHeight : Widgets.PanelGrid.FooterHeight;
+
+    private float ShortcutHintHeight( string hint, float width ) =>
+        Header + Widgets.PanelGrid.FooterHintHeight( _app.TextLayout, hint, width, _app.UiText.Language ) + Footer;
+
     private void PaintPaletteHeader( DisplayListBuilder builder )
     {
         if ( _activeStep is { } step )
@@ -22,9 +27,10 @@ internal sealed partial class CommandPanelSurface
             new( _bounds.Left + _chipWidth, _bounds.Top, _bounds.Right, _bounds.Top + Header ), NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.TextField, _query.Length == 0 ? placeholder : _query, Focused: true ) ) );
 
+        var hint = WaitingShortcutHint;
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.Hint, 0 ),
-            new( _bounds.Left, _bounds.Bottom - Footer, _bounds.Right, _bounds.Bottom ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Hint, PaletteFooter( ) ) { Look = Widgets.WidgetLook.Action } ) );
+            new( _bounds.Left, hint is null ? _bounds.Bottom - Footer : _bounds.Top + Header, _bounds.Right, _bounds.Bottom ), NodeSpace.Screen,
+            new WidgetVisual( WidgetKinds.Hint, PaletteFooter( ) ) { Look = Widgets.WidgetLook.Action, Detail = hint } ) );
     }
 
     private SceneThumbnailVisual? FocusedThumbnail

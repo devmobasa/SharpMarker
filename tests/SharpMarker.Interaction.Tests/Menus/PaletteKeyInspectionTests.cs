@@ -16,7 +16,7 @@ public sealed class PaletteKeyInspectionTests
         s.Command( CommandNames.InspectShortcut );
 
         var footer = Assert.Single( s.App.Build( ), node => node.Key.Owner == "palette:hint" );
-        Assert.Contains( hint, Assert.IsType<WidgetVisual>( footer.Payload ).Label, StringComparison.Ordinal );
+        Assert.Equal( hint, Assert.IsType<WidgetVisual>( footer.Payload ).Detail );
     }
 
     [Fact]
