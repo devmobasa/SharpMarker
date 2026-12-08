@@ -970,8 +970,10 @@ wayscriber --daemon --language en
 
 `--language` beats both `ui.language` and `WAYSCRIBER_LANGUAGE`, and like other
 launch options it cannot change a daemon that is already running. Typed text,
-board names and other content you create are never translated, and the command
-line and logs stay in English. The Chinese interface needs system CJK fonts; see
+board names and other content you create keep their original text. Command-line
+help and error messages can appear in English or Simplified Chinese. Choose the
+command-line language with `--language` or `WAYSCRIBER_LANGUAGE`. Logs stay English.
+The Chinese interface needs system CJK fonts. See
 [Simplified Chinese fonts](install.md#simplified-chinese-fonts). The
 translation is machine-assisted; native review is welcome.
 

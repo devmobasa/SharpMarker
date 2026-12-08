@@ -319,7 +319,9 @@ Save applies the language in Settings, and configuration reload applies it to th
 Open About and picker windows keep their original language until reopened. Notices keep the language they were shown in, including
 their buttons when reopened with **Show last notice**. Portal shortcut descriptions update at the next daemon start. Command search
 accepts Chinese, English and mixed queries; pinyin matching is not included.
-Drawing text and persisted names remain exact. The CLI and logs stay English. Chinese needs [system CJK fonts](install.md#simplified-chinese-fonts).
+Drawing text and persisted names remain exact. Command-line help and error messages can appear in English or Simplified Chinese.
+Choose a language with `--language` or `WAYSCRIBER_LANGUAGE`. Logs stay English. Chinese needs
+[system CJK fonts](install.md#simplified-chinese-fonts).
 Translations and the [Chinese README](../README.zh-CN.md) are machine-assisted; native review is welcome.
 
 Chinese composition uses the desktop input method in either interface language. The automated proofs cover fake Wayland protocol batches
