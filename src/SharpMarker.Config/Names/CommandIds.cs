@@ -164,6 +164,8 @@ public static partial class CommandIds
 
     public const string PresentShowWaitingMessages = "present.show-waiting-messages";
 
+    public const string InputInspectShortcut = "input.inspect-shortcut";
+
     public const string PresentDiscardRecording = "present.discard-recording";
 
     public const string EditMarkReplayStart = "edit.mark-replay-start";

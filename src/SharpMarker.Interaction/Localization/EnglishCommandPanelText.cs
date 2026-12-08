@@ -1,3 +1,5 @@
+using SharpMarker.Config;
+
 namespace SharpMarker.Interaction.Localization;
 
 public sealed partial class EnglishCommandPanelText : CommandPanelText
@@ -57,6 +59,17 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
     public override string SearchShortcuts( string query ) => FormatQuery( "Search shortcuts for “{0}”", query );
 
     public override string ShowAllCommands => _discoveryTransform( "Show all commands" );
+
+    public override string PressKey => _discoveryTransform( "Press a key or chord…" );
+
+    public override string UnboundKey => _discoveryTransform( "No command uses this shortcut" );
+
+    public override string DefaultBinding => _discoveryTransform( "Default" );
+
+    public override string ConfiguredBinding => _discoveryTransform( $"From {PathNames.ConfigJson}" );
+
+    public override string BindingConflicts( string source, IEnumerable<string> commands ) =>
+        JoinHints( source, FormatQuery( "Conflicts with {0}", string.Join( ", ", commands ) ) );
 
     private string FormatQuery( string format, string query ) =>
         string.Format( System.Globalization.CultureInfo.InvariantCulture, _discoveryTransform( format ), query );

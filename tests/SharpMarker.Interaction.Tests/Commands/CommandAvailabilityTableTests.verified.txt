@@ -109,6 +109,7 @@ record_screen	-	-	-	-	TextInput	-	-
 recover_recording	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	NoUndo	NoUndo
 discard_recording	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	NoUndo	NoUndo
 show_waiting_messages	-	-	-	-	TextInput	-	-
+inspect_shortcut	-	-	-	-	TextInput	-	-
 mark_replay_start	-	-	-	-	TextInput	Busy	-
 mark_replay_end	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	Busy	NoUndo
 clear_replay_marks	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	Busy	NoUndo

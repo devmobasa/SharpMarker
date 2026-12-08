@@ -33,6 +33,16 @@ public abstract partial class CommandPanelText
 
     public abstract string ShowAllCommands { get; }
 
+    public abstract string PressKey { get; }
+
+    public abstract string UnboundKey { get; }
+
+    public abstract string DefaultBinding { get; }
+
+    public abstract string ConfiguredBinding { get; }
+
+    public abstract string BindingConflicts( string source, IEnumerable<string> commands );
+
     public abstract string QuickHelp { get; }
 
     public abstract string KeyboardHelp { get; }

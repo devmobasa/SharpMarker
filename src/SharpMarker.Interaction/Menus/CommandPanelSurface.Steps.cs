@@ -16,6 +16,8 @@ internal sealed partial class CommandPanelSurface
 
     private PaletteKind? _scope => _activeStep?.Scope;
 
+    private bool InspectingShortcut => _step == CommandNames.InspectShortcut;
+
     private float _chipWidth;
 
     /// <summary>The row a step shows and the one whose preview is pending; <see cref="Preview"/> alone changes it.</summary>
@@ -95,10 +97,20 @@ internal sealed partial class CommandPanelSurface
     private string RenameValue( ) => _step == CommandNames.RenameBoard ? _app.Session.Document.ActiveBoard.Name : _app.Scene.Name;
 
     private static bool IsStepCommand( string name ) =>
-        PaletteCommands.StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene;
+        PaletteCommands.StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene or CommandNames.InspectShortcut;
 
     private void AddStepResults( ImmutableArray<CommandPanelRow>.Builder rows )
     {
+        if ( InspectingShortcut )
+        {
+            if ( InspectedRow( ) is { } row )
+            {
+                AddResult( rows, row );
+            }
+
+            return;
+        }
+
         if ( RenameStep )
         {
             if ( !string.IsNullOrWhiteSpace( _query ) )
@@ -244,6 +256,11 @@ internal sealed partial class CommandPanelSurface
 
     private Outcome ActivateResult( PaletteResult result )
     {
+        if ( InspectingShortcut )
+        {
+            return Outcome.Consumed;
+        }
+
         if ( result.Value is PaletteFallback fallback )
         {
             return ActivateFallback( fallback );

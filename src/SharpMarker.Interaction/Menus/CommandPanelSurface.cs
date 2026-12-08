@@ -69,7 +69,7 @@ internal sealed partial class CommandPanelSurface : IDodging
 
     public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys |
                                    SurfaceTraits.Context |
-                                   (Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick ? SurfaceTraits.AcceptsText : SurfaceTraits.None) |
+                                   (HasSearchField ? SurfaceTraits.AcceptsText : SurfaceTraits.None) |
                                    (Id.Value is SurfaceNames.Palette or SurfaceNames.Help
                                        ? SurfaceTraits.Modal | SurfaceTraits.DismissOnOutsidePress
                                        : SurfaceTraits.None);
@@ -87,7 +87,9 @@ internal sealed partial class CommandPanelSurface : IDodging
     public IReadOnlyList<Rect2> Avoid => Quick && _app.DrawnToolbarBounds is { } toolbar ? [toolbar.Inflate( 8 )] : [];
 
     /// <summary>The input method's window opens where the query field settles, rather than chasing it down as the palette lands.</summary>
-    public TextInputSnapshot? TextInput => Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick
+    private bool HasSearchField => Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick && !InspectingShortcut;
+
+    public TextInputSnapshot? TextInput => HasSearchField
         ? new( _query, new( ContentBounds.Left + _chipWidth, ContentBounds.Top, ContentBounds.Right, ContentBounds.Top + Header ) )
         : null;
 

@@ -99,6 +99,7 @@ internal sealed partial class CanvasCommands
         (CommandNames.SelectPreviousObject, static ( canvas, _ ) => canvas.SelectNeighbour( -1 )),
         (CommandNames.FindText, static ( canvas, _ ) => canvas._owner.OpenFind( )),
         (CommandNames.OpenCommandPalette, static ( canvas, _ ) => canvas.Chrome.TogglePanel( "palette" )),
+        (CommandNames.InspectShortcut, static ( canvas, _ ) => canvas.Chrome.OpenPaletteStep( CommandNames.InspectShortcut )),
         (CommandNames.OpenSessionPanel, static ( canvas, _ ) => canvas.Chrome.TogglePanel( "sessions" )),
         (CommandNames.SaveSanitizedCopy, static ( canvas, _ ) => canvas._owner.Sessions.Request( SessionFileAction.Sanitized )),
         (CommandNames.SaveSession, static ( canvas, _ ) => Outcome.With( new SaveSession( canvas._owner.PersistenceSnapshot ) )),

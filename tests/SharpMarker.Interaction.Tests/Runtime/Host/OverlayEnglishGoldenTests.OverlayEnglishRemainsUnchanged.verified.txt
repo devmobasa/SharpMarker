@@ -46,6 +46,7 @@ Help | boards.delete-board | Boards | Delete board
 Help | edit.clear-canvas | Edit | Clear drawings
 Help | edit.undo | Edit | Undo
 Help | edit.redo | Edit | Redo
+Help | input.inspect-shortcut | Input | What does this key do?…
 Help | tool.select | Tools | Select tool
 Help | edit.select-all-objects | Edit | Select all objects
 Help | input.select-next-object | Input | Select next object
@@ -249,6 +250,7 @@ Palette  | present.record-screen | Present | Record screen
 Palette  | present.recover-recording | Present | Recover recording
 Palette  | present.discard-recording | Present | Discard recording
 Palette  | present.show-waiting-messages | Present | Show waiting messages
+Palette  | input.inspect-shortcut | Input | What does this key do?…
 Palette  | edit.mark-replay-start | Edit | Mark replay start
 Palette  | edit.mark-replay-end | Edit | Mark replay end
 Palette  | edit.clear-replay-marks | Edit | Clear replay marks
@@ -844,6 +846,7 @@ INPUT |  |
 Shape drag | Ctrl/Shift colours, +/- replace defaults when on; your chords keep their commands. | 
 Find text… |  | Ctrl+F
 Open command palette… |  | Ctrl+K / Ctrl+Shift+P
+What does this key do?… |  | 
 Select next object |  | Tab
 Select previous object |  | Shift+Tab
 Nudge selection up |  | ArrowUp / Shift+ArrowUp

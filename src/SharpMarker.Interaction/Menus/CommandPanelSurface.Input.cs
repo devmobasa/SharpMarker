@@ -171,7 +171,7 @@ internal sealed partial class CommandPanelSurface
             return Outcome.Consumed;
         }
 
-        if ( input is TextCommit commit && Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick )
+        if ( input is TextCommit commit && HasSearchField )
         {
             Query( TextEdit.RemoveTail( _query, commit.DeleteBefore ) + commit.Text );
 
@@ -180,7 +180,7 @@ internal sealed partial class CommandPanelSurface
 
         if ( input is KeyEvent { Pressed: true } key )
         {
-            return ResizeKey( key ) ?? Key( key );
+            return InspectingShortcut ? InspectShortcut( key ) : ResizeKey( key ) ?? Key( key );
         }
 
         if ( input is PointerMoved motion )
@@ -362,6 +362,25 @@ internal sealed partial class CommandPanelSurface
 
         return true;
     }
+
+    private Outcome InspectShortcut( KeyEvent key )
+    {
+        if ( _activeStep is { Key: null } step && !key.Repeat && key.Key != KeyCode.None && !KeyChord.IsModifierKey( key.Key ) )
+        {
+            var chord = new KeyChord( key.Key, key.Mods );
+            ChangeStep( step with { Key = chord } );
+            _query = _app.Commands.EffectiveBinding( chord )?.Display ?? PaletteKeyInspection.UnboundDisplay( chord );
+            RefreshRows( );
+        }
+        else if ( key is { Key: KeyCode.E, Mods: Modifiers.Ctrl, Repeat: false } && InspectionCommand is { } command )
+        {
+            return _app.EditShortcut( command );
+        }
+
+        return Outcome.Consumed;
+    }
+
+    private CommandDef? InspectionCommand => _results.GetValueOrDefault( _focus )?.Value as CommandDef;
 
     private void EnsureVisible( )
     {

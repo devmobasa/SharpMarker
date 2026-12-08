@@ -17,7 +17,7 @@ internal sealed partial class CommandPanelSurface
         }
 
         var text = _app.UiText.CommandPanel;
-        var placeholder = _step is null ? text.SearchCommands : text.Choose;
+        var placeholder = InspectingShortcut ? text.PressKey : _step is null ? text.SearchCommands : text.Choose;
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.Query, 0 ),
             new( _bounds.Left + _chipWidth, _bounds.Top, _bounds.Right, _bounds.Top + Header ), NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.TextField, _query.Length == 0 ? placeholder : _query, Focused: true ) ) );

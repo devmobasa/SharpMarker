@@ -111,6 +111,7 @@ record_screen	handled	-	-	Pen	None	+recording-start	-	-	-	-
 recover_recording	handled	-	No unfinished recording	Pen	None	-	-	-	-	-
 discard_recording	handled	-	No unfinished recording	Pen	None	-	-	-	-	-
 show_waiting_messages	handled	-	-	Pen	None	-	-	-	-	-
+inspect_shortcut	handled	-	-	Pen	None	+palette	-	-	-	-
 mark_replay_start	handled	-	Replay start marked	Pen	None	-	history	-	-	-
 mark_replay_end	handled	-	Replay end marked	Pen	None	-	history	-	-	-
 clear_replay_marks	handled	-	No replay marks to clear	Pen	None	-	-	-	-	-

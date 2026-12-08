@@ -283,6 +283,9 @@ In a value step, press Up or Down to preview a choice. Press Enter to confirm it
 Press Escape to return to the previous query and highlighted row. Backspace in an empty step field also goes back.
 Press Escape at the top level to close the palette. The palette key and an outside click close it from any step.
 
+Choose **What does this key do?…** and press a shortcut to see its command, source and any binding conflict. The shortcut does not run.
+Press Ctrl+E to rebind the command or Escape to go back.
+
 **Interface language…** (`open_interface_language`) has no default key. Find it in the palette, Help or tray to open Settings at **Language / 语言**.
 **Session settings…** (`open_session_settings`) has no default key either; the palette, Help and tray open Settings at its Session page.
 

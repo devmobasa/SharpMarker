@@ -1,14 +1,18 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
     private bool Grouped => Id.Value is SurfaceNames.Help or SurfaceNames.Palette;
+
+    private PaletteResult? InspectedRow( ) => _activeStep?.Key is { } key ? PaletteKeyInspection.Row( _app, key ) : null;
 
     private ImmutableArray<CommandPanelRow> PaletteEntries( )
     {
@@ -62,6 +66,11 @@ internal sealed partial class CommandPanelSurface
     private string PaletteFooter( )
     {
         var text = _app.UiText.CommandPanel;
+        if ( InspectingShortcut )
+        {
+            return InspectionCommand is null ? text.BackKey : CommandPanelText.JoinHints( text.RebindKey, text.BackKey );
+        }
+
         if ( Count == 0 )
         {
             return CommandPanelText.JoinHints( text.NoMatches, _activeStep is null ? text.CloseKey : text.BackKey );
@@ -124,4 +133,37 @@ file static class LocalNames
     ];
 }
 
-internal sealed record PaletteStep( string Command, PaletteKind? Scope, string Title, PaletteStep? Parent, string Query, int Focus, int Scroll );
+internal sealed record PaletteStep( string Command, PaletteKind? Scope, string Title, PaletteStep? Parent, string Query, int Focus, int Scroll )
+{
+    internal KeyChord? Key { get; init; }
+}
+
+internal static class PaletteKeyInspection
+{
+    internal static string UnboundDisplay( KeyChord chord )
+    {
+        var key = chord.Key is >= KeyCode.Digit0 and <= KeyCode.Digit9 ? (( char ) chord.Key).ToString( ) : chord.Key.ToString( );
+
+        return chord.Modifiers == Modifiers.None ? key : $"{chord.Modifiers.ToString( ).Replace( ", ", "+" )}+{key}";
+    }
+
+    internal static PaletteResult Row( ICommandPanelContext app, KeyChord chord )
+    {
+        var binding = app.Commands.EffectiveBinding( chord );
+        var text = app.UiText.CommandPanel;
+        if ( binding is null )
+        {
+            return new( PaletteKind.Commands, text.UnboundKey, CommandNames.InspectShortcut ) { Detail = "" };
+        }
+
+        var first = binding.Commands.FirstOrDefault( command => app.Availability( command.Name ).Available ) ?? binding.Commands[0];
+        var source = binding.Source == ShortcutSource.Configuration ? text.ConfiguredBinding : text.DefaultBinding;
+        var details = binding.Conflicts.IsEmpty ? source : text.BindingConflicts( source, binding.Conflicts.Select( command => command.Label ) );
+        if ( app.Availability( first.Name ).Text is { } reason )
+        {
+            details = CommandPanelText.JoinHints( details, reason );
+        }
+
+        return new( PaletteKind.Commands, first.Label, first.Name, first ) { Detail = details };
+    }
+}

@@ -1,5 +1,11 @@
 # Troubleshooting
 
+## A key runs a different command than expected
+
+Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,
+whether it came from `config.json` or the defaults, and any Wayscriber command it displaced. Press Ctrl+E to change that binding.
+If the desktop takes the key first, the palette stays on **Press a key or chord…**.
+
 ## Daemon not starting after reboot
 
 Enabled user services start when you log in. The service waits up to ten seconds for the Wayland socket, so your graphical session must pass `WAYLAND_DISPLAY` to the systemd user manager. Most desktops do; with a bare compositor, run this from its autostart:

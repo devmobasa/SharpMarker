@@ -113,6 +113,7 @@ public sealed partial class SimplifiedChineseCommandText : CommandText
         [new( CommandIds.PresentRecordScreen )] = new( "录制屏幕", PresentCategory, "视频 录屏 录制 停止 屏幕" ),
         [new( CommandIds.PresentRecoverRecording )] = new( "恢复录制", PresentCategory, "视频 未完成 崩溃 恢复 录制" ),
         [new( CommandIds.PresentShowWaitingMessages )] = new( "显示待处理消息", PresentCategory, "通知 决定 稍后 恢复 未完成" ),
+        [new( CommandIds.InputInspectShortcut )] = new( "这个键有什么作用？……", InputCategory, "按键 组合键 快捷键 绑定 冲突" ),
         [new( CommandIds.PresentDiscardRecording )] = new( "丢弃录制", PresentCategory, "视频 未完成 崩溃 删除 丢弃 录制" ),
         [new( CommandIds.EditMarkReplayStart )] = new( "标记回放起点", EditCategory, "历史 回放 标记 起点 范围 开始" ),
         [new( CommandIds.EditMarkReplayEnd )] = new( "标记回放终点", EditCategory, "历史 回放 标记 终点 范围 结束" ),
