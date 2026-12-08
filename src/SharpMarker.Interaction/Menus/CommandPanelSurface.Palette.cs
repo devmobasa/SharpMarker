@@ -110,11 +110,11 @@ internal sealed partial class CommandPanelSurface
         return command.Category;
     }
 
-    private int CommandIndex( string? name )
+    private int CommandIndex( string name, object? value )
     {
         for ( var index = 0; index < _help.Length; index++ )
         {
-            if ( _help[index].Command?.Name == name )
+            if ( _help[index].Command?.Name == name && Equals( _results.GetValueOrDefault( index )?.Value, value ) )
             {
                 return index;
             }

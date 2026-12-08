@@ -34,6 +34,25 @@ public sealed partial class PaletteStepTests
     }
 
     [Fact]
+    public void AThemeAndRowCountReloadRefreshesTheOpenThemeChoices( )
+    {
+        var s = Step( PaletteCommandNames.Theme );
+        Assert.True( Focused( s ).Checked );
+        Assert.False( Rows( s ).Single( row => row.Label == "Light" ).Checked );
+        var light = RowNode( s, "Light" ).Bounds.Center;
+        s.Move( light.X, light.Y );
+        Assert.Equal( "Light", Focused( s ).Label );
+        var config = s.App.State.Config;
+        var changed = config with { Ui = config.Ui with { Theme = UiTheme.Light }, Overlay = config.Overlay with { PaletteRows = 6 } };
+
+        s.App.ApplyConfiguration( changed );
+
+        Assert.True( Rows( s ).Single( row => row.Label == "Light" ).Checked );
+        Assert.Single( Rows( s ), row => row.Checked is true );
+        Assert.Equal( "Light", Focused( s ).Label );
+    }
+
+    [Fact]
     public void ShowInSettingsAlsoWorksInsideTheAllCommandsStep( )
     {
         var s = Ready( )

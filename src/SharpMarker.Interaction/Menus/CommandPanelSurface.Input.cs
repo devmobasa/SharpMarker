@@ -411,26 +411,26 @@ internal sealed partial class CommandPanelSurface
             RefreshRows( );
         }
 
-        if ( IsLayoutStale( ) )
+        if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !ReferenceEquals( _lastCommands, _app.Commands ) )
         {
-            _hover = null;
-            _pressed = null;
-            RefreshRows( );
-        }
-        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !ReferenceEquals( _lastCommands, _app.Commands ) )
-        {
-            // A shortcut changed, from this palette or a reload: the rows are searched again, as a query for a key finds other commands now,
-            // and the focus stays on its command while it is listed. A press under way is dropped, as another row may be under it now.
+            // Refresh records the new catalogue, so discard its cached choices before any layout refresh.
             var focused = Id.Value == SurfaceNames.Palette && _focus < Count ? RowCommand( _focus ) : null;
+            var value = _results.GetValueOrDefault( _focus )?.Value;
             DiscardResults( );
             _hover = null;
             _pressed = null;
             RefreshRows( );
-            if ( focused is not null && CommandIndex( focused ) is >= 0 and var row )
+            if ( focused is not null && CommandIndex( focused, value ) is >= 0 and var row )
             {
                 _focus = row;
                 EnsureVisible( );
             }
+        }
+        else if ( IsLayoutStale( ) )
+        {
+            _hover = null;
+            _pressed = null;
+            RefreshRows( );
         }
     }
 }
