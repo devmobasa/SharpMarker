@@ -13,18 +13,6 @@ namespace SharpMarker.App;
 /// <summary>Offline session commands use the same profile admission and durable file operations as the application.</summary>
 internal static class SessionCli
 {
-    private static LoadError? InfoError( SessionInspection inspection ) =>
-        Failure( inspection.Primary.Error ) ?? Failure( inspection.Backup.Error );
-
-    private static string FailureMessage( string? language, LoadError error )
-    {
-        var faults = ApplicationLanguages.Shipped.ForLaunch( language ).Resolve( UiLanguageNames.Automatic ).Text.Sessions;
-
-        return CliText.For( language ).Format( CliCaption.SessionInfoFailed, faults.LoadErrors[error] );
-    }
-
-    private static LoadError? Failure( LoadError? error ) => error == LoadError.NotFound ? null : error;
-
     internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output, TextWriter? errors = null )
     {
         var loaded = new ConfigurationStore( paths, options.Config ).Load( );
@@ -36,10 +24,15 @@ internal static class SessionCli
         if ( options.SessionAction == SessionCommand.Info )
         {
             using var inspection = store.InspectSaved( );
-            PrintInfo( store, loaded.Config.Session, inspection, output );
-            if ( InfoError( inspection ) is { } failure )
+            if ( options.Json )
             {
-                (errors ?? Console.Error).WriteLine( FailureMessage( options.Language, failure ) );
+                return SessionListing.Print( store, loaded.Config.Session, inspection, options, output );
+            }
+
+            PrintInfo( store, loaded.Config.Session, inspection, output );
+            if ( SessionListing.InfoError( inspection ) is { } failure )
+            {
+                (errors ?? Console.Error).WriteLine( SessionListing.FailureMessage( options.Language, failure ) );
 
                 return CliExit.Failed;
             }

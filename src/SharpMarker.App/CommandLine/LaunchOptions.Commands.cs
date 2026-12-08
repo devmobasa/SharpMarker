@@ -51,8 +51,19 @@ internal sealed partial record LaunchOptions
 
 internal static class CommandListing
 {
-    internal static int Print( TextWriter output )
+    internal static int Print( TextWriter output, bool json = false )
     {
+        if ( json )
+        {
+            var entries = DaemonCommands.All
+                .Select( command => new CommandListEntry( command.Name, command.Label, command.CommandName, command.WayscriberAlias ) )
+                .ToArray( );
+
+            CliOutput.Write( output, new CommandList( entries ), context => context.CommandList );
+
+            return CliExit.Done;
+        }
+
         foreach ( var command in DaemonCommands.All )
         {
             var alias = command.WayscriberAlias ? " (Wayscriber name)" : "";
@@ -66,8 +77,19 @@ internal static class CommandListing
 /// <summary>The interface languages, one per line: the code <c>ui.language</c> takes, a tab, and the name Settings shows for it.</summary>
 internal static class LanguageListing
 {
-    internal static int Print( TextWriter output )
+    internal static int Print( TextWriter output, bool json = false )
     {
+        if ( json )
+        {
+            var entries = UiLanguages.Interface
+                .Select( language => new LanguageListEntry( language.Code, language.Endonym ) )
+                .ToArray( );
+
+            CliOutput.Write( output, new LanguageList( entries ), context => context.LanguageList );
+
+            return CliExit.Done;
+        }
+
         foreach ( var language in UiLanguages.Interface )
         {
             output.WriteLine( language.Code + "\t" + language.Endonym );
@@ -76,3 +98,17 @@ internal static class LanguageListing
         return 0;
     }
 }
+
+internal sealed record CommandList( CommandListEntry[] Commands )
+{
+    public int Version => CliOutput.Version;
+}
+
+internal sealed record CommandListEntry( string Name, string Label, string? CommandName, bool WayscriberAlias );
+
+internal sealed record LanguageList( LanguageListEntry[] Languages )
+{
+    public int Version => CliOutput.Version;
+}
+
+internal sealed record LanguageListEntry( string Code, string Name );

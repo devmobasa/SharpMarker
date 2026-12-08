@@ -11,19 +11,24 @@ internal static class DaemonControlCommand
         {
             if ( DaemonInstance.RequestControl( paths.StateDirectory, control, Program.Started, options.CommandName, stopReplyBudget ) )
             {
+                if ( options.Json )
+                {
+                    CliOutput.Write( Console.Out, new CliSuccess( ), context => context.CliSuccess );
+                }
+
                 return CliExit.Done;
             }
 
             var message = CliText.For( options.Language ).Captions[CliCaption.NoDaemon];
 
-            return CliOutput.Fail( message, CliExit.NotFound, errors );
+            return CliOutput.Fail( options.Json, CliErrorCode.NotRunning, message, CliExit.NotFound, errors );
         }
         catch ( InvalidOperationException error ) when ( control == DaemonControl.Stop && error.InnerException is OperationCanceledException )
         {
             var reason = WayscriberText.For( options.Language ).Caption( WayscriberCaption.ShutdownUnconfirmed );
             var next = CliText.For( options.Language ).Captions[CliCaption.StopUnconfirmed];
 
-            return CliOutput.Fail( CliOutput.WithNextStep( reason, next ), CliExit.Failed, errors );
+            return CliOutput.Fail( options.Json, CliErrorCode.Unavailable, CliOutput.WithNextStep( reason, next ), CliExit.Failed, errors );
         }
     }
 }

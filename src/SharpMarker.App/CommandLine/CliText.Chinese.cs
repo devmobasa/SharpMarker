@@ -18,6 +18,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.SessionNotFound] = "未更改会话名称。最近会话列表中没有此文件。请在“设置 › 系统 › 会话”中查找其路径。",
     [CliCaption.SessionNext] = "运行 wayscriber --session-info 查看已保存的会话。",
     [CliCaption.UpdateFailed] = "已跳过更新检查：无法读取配置。",
+    [CliCaption.JsonRequiresCommand] = "请将 --json 与 --doctor、列表命令或后台控制请求一起使用。",
     [CliCaption.SessionInfoFailed] = "无法读取已保存的会话（{0}）。请打开“设置 › 系统 › 会话”查看。",
     [CliCaption.ConfigPath] = "配置文件：{0}",
     [CliCaption.StatePath] = "状态文件夹：{0}",
@@ -95,7 +96,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --print-config    以 JSON 输出生效的配置
               --logs [-n N] [--follow]  输出最新日志（默认 50 行）
               --doctor          报告桌面、截图和设置状态。始终返回 0。
-              --json            与 --doctor 一起用，以 JSON 输出诊断报告
+              --json            以 JSON 输出诊断、列表或后台控制回复
           -V, --version         输出版本
           -h, --help            输出此帮助
 

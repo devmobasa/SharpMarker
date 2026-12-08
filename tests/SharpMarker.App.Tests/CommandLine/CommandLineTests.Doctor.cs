@@ -47,11 +47,13 @@ public sealed partial class CommandLineTests
     }
 
     [Fact]
-    public async Task JsonWithoutDoctorIsRefused( )
+    public async Task JsonWithoutAnActionIsAUsageError( )
     {
         var result = await Run( "--json" );
 
         Assert.Equal( 2, result.ExitCode );
-        Assert.StartsWith( "--json requires --doctor.", result.Error.Trim( ) );
+        Assert.Empty( result.Error );
+        using var report = JsonDocument.Parse( result.Output );
+        Assert.Equal( "usage", report.RootElement.GetProperty( "code" ).GetString( ) );
     }
 }

@@ -19,6 +19,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
                                    "Find its path in Settings › System › Session.",
     [CliCaption.SessionNext] = "Run wayscriber --session-info to inspect the saved session.",
     [CliCaption.UpdateFailed] = "Update check skipped: configuration could not be read.",
+    [CliCaption.JsonRequiresCommand] = "Use --json with --doctor, a listing, or a daemon control request.",
     [CliCaption.SessionInfoFailed] = "Could not read the saved session ({0}). Open Settings › System › Session to inspect it.",
     [CliCaption.ConfigPath] = "Configuration file: {0}",
     [CliCaption.StatePath] = "State folder: {0}",
@@ -96,7 +97,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --print-config    Print the effective configuration as JSON
               --logs [-n N] [--follow]  Print the newest log lines (default: 50)
               --doctor          Report desktop, capture and setup capabilities. Always exits 0.
-              --json            With --doctor, print the report as JSON
+              --json            Print diagnostics, listings or daemon control replies as JSON
           -V, --version         Print the version
           -h, --help            Print this help
 

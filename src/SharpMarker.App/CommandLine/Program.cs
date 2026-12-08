@@ -30,8 +30,9 @@ internal static class Program
         catch ( ArgumentException error ) when ( options is null )
         {
             var text = CliText.For( LaunchOptions.RequestedLanguage( args ) );
+            var json = args.TakeWhile( argument => argument != TokenNames.Character002DCharacter002D ).Contains( CliOptions.Json );
 
-            return CliOutput.Fail( CliOutput.WithNextStep( error.Message, text.Captions[CliCaption.UsageNext] ), CliExit.Usage );
+            return CliOutput.Fail( json, CliErrorCode.Usage, CliOutput.WithNextStep( error.Message, text.Captions[CliCaption.UsageNext] ), CliExit.Usage );
         }
         catch ( Exception error ) when ( error is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException )
         {
@@ -47,7 +48,7 @@ internal static class Program
             var next = text.Captions[FailureNextStep( options, error )];
             var exit = error is DaemonAlreadyRunningException ? CliExit.AlreadyRunning : CliExit.Failed;
 
-            return CliOutput.Fail( CliOutput.WithNextStep( error.Message, next ), exit );
+            return CliOutput.Fail( options?.Json == true, ErrorCode( error ), CliOutput.WithNextStep( error.Message, next ), exit );
         }
     }
 
@@ -55,8 +56,8 @@ internal static class Program
     {
         { Version: true } => PrintVersion( ),
         { Help: true } => PrintHelp( options.Language ),
-        { ListCommands: true } => CommandListing.Print( Console.Out ),
-        { ListLanguages: true } => LanguageListing.Print( Console.Out ),
+        { ListCommands: true } => CommandListing.Print( Console.Out, options.Json ),
+        { ListLanguages: true } => LanguageListing.Print( Console.Out, options.Json ),
         { About: true } => About( options ),
         { PrintBinds: { } syntax } => PrintBinds( syntax, options.CliBinds ),
         { ImportWayscriber: true } => Import( options ),
@@ -152,10 +153,19 @@ internal static class Program
             .GetAwaiter( )
             .GetResult( );
 
-        Console.WriteLine( SetupDiagnostics.FormatInvariant( result ) );
+        ServiceListing.Print( result, options.Json, Console.Out );
 
         return CliExit.Done;
     }
+
+    private static string ErrorCode( Exception error ) => error switch
+    {
+        UnauthorizedAccessException => CliErrorCode.Permission,
+        SetupException { Issue.Kind: SetupFailureKind.ProcessFailed } => CliErrorCode.Unavailable,
+        SetupException => CliErrorCode.Refused,
+        InvalidOperationException { InnerException: OperationCanceledException } or IOException => CliErrorCode.Unavailable,
+        _ => CliErrorCode.Refused
+    };
 
     private static CliCaption FailureNextStep( LaunchOptions? options, Exception error )
     {

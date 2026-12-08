@@ -311,6 +311,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         ValidateBindOptions( overlayOptions );
         ValidateListings( overlayOptions );
         ValidateDoctor( overlayOptions );
+        ValidateJson( );
 
         if ( !HasAction )
         {

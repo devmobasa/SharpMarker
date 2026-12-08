@@ -24,7 +24,7 @@ public sealed class DoctorLaunchOptionsTests
     {
         var error = Assert.Throws<ArgumentException>( ( ) => LaunchOptions.Parse( ["--json"] ) );
 
-        Assert.Equal( "--json requires --doctor.", error.Message );
+        Assert.Equal( "Use --json with --doctor, a listing, or a daemon control request.", error.Message );
     }
 
     [Theory]

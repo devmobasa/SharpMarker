@@ -39,6 +39,18 @@ commands are in [install](install.md).
 Run `wayscriber --help` for options and examples. If an option or daemon command has a close spelling,
 Wayscriber suggests up to three accepted names.
 
+## JSON output
+
+Add `--json` to `--list-commands`, `--list-languages`, `--session-info` or `--service-status`. Each prints one object
+with `version: 1`. The two lists contain `commands` and `languages` arrays. Session info contains the file and backup
+status and a `summary` when it can read a saved session. Service status contains the service file, load, enabled and active states,
+and the desktop entry state. Listings keep their current text format unless you add `--json`.
+
+Daemon control requests also accept `--json`. A successful reply contains `version: 1`. If a request with `--json` fails,
+standard output contains one object with a `version`, a `message` and a `code`. Error codes are `usage`, `not-running`,
+`refused`, `unavailable` and `permission`. The exit status still gives the result. The new JSON reports use indentation
+at a terminal and one line in a pipe or file. Doctor keeps its existing report format and `schema` field.
+
 ## Diagnostics
 
 `wayscriber --about` prints the profile's configuration path, state folder, default log path, activation socket and daemon process ID.
@@ -75,8 +87,8 @@ field; a schema-1 report without it reads as unsupported.
 
 `wayscriber --doctor --json` prints the same report as JSON (schema 1, camel-case members, kebab-case values),
 which Settings › System › Diagnostics reads. Paths under the home directory are shown from `~`. It needs no display: without
-`WAYLAND_DISPLAY` the protocol section says so. It reads only, creates nothing, and exits 0 whatever it finds. `--json` requires
-`--doctor`, and `--doctor` takes no other option.
+`WAYLAND_DISPLAY` the protocol section says so. It reads only, creates nothing, and exits 0 whatever it finds.
+`--doctor` takes only the optional `--json` flag.
 
 ```text
 Wayland protocols
