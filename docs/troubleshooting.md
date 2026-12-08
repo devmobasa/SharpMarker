@@ -104,6 +104,9 @@ Run `wayscriber --about` to find the default configuration, state and log paths,
 
 Freeze needs direct screen capture. `wayscriber --doctor` reports `ext-image-copy-capture` and `wlr-screencopy` as present or missing, with the features that need them, and the screenshot portal Zoom and screenshots fall back to. When the portal's image does not match a known monitor layout, Zoom and text recognition refuse it with a notice.
 
+If Linux falls back to desktop sharing, Wayscriber shows its purpose before
+opening the desktop prompt. You can accept or cancel in that prompt.
+
 ## Screen Recording on macOS
 
 If capture needs access, choose **Allow** in Wayscriber. In System Settings,

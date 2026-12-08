@@ -9,6 +9,9 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public SimplifiedChineseCaptureText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
+        PortalPurpose = transform( "桌面将询问是否共享屏幕，让 Wayscriber 在此设备上截图或使用绘图工具。" );
+        PortalColorPurpose = transform( "桌面会请你选取一种颜色，供 Wayscriber 的绘图工具使用。" );
+        PortalRecordingPurpose = transform( "桌面会请你共享一个屏幕，供 Wayscriber 录制。" );
         TextLegend = transform( "拖选文字以复制 · 点击窗口 · Ctrl+A 全屏 · Esc 取消" );
         ImageLegend = transform( "拖选区域或点击窗口以添加图像 · Esc 取消" );
         RegionLegend = transform( "拖选区域或点击窗口 · Ctrl+A 全屏 · Esc 取消" );

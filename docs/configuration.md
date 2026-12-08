@@ -240,8 +240,8 @@ Missing or invalid values fall back to these defaults independently. They are re
 them to a picker already open; Wayscriber 0.9 applies them to the next picker. The eyedropper's loupe has no switch, as in Wayscriber 0.9.
 
 On Linux, `capture.allowPortalFallback` lets the desktop offer to share an
-image when direct capture fails. Wayscriber processes that image on this
-computer.
+image when direct capture fails. Before the desktop prompt, Wayscriber says
+why it needs the image and where it processes it.
 
 Keybindings use stable `CommandId` keys, for example:
 

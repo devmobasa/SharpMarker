@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Host;
 using FontNames = SharpMarker.Domain.FontNames;
@@ -73,6 +74,11 @@ internal static partial class StatusFormat
     internal static StatusVisual For( AppState state, PresentationMode mode, bool clicks, string helpBinding, UiText uiText,
         string restoreToolbar = "", string helpBindings = "", string paletteBinding = "" )
     {
+        if ( state.Notices.Kind == NoticeKind.RecordingPortalPurpose )
+        {
+            return Styled( new( "", state.Notices.Text ), state.StatusBarOptions );
+        }
+
         var text = uiText.Panels;
         var labels = uiText.Labels;
         if ( !state.StatusVisible )

@@ -225,6 +225,23 @@ public sealed partial class InteractionController
         _runtime.SettleWithoutOutcome( );
     }
 
+    public void ShowRecordingPortalPurpose( string notice )
+    {
+        if ( State.Recording == RecordingPhase.Starting )
+        {
+            State.Notices.ShowRecordingPortalPurpose( notice );
+            _runtime.SettleWithoutOutcome( );
+        }
+    }
+
+    public void ClearRecordingPortalPurpose( )
+    {
+        if ( State.Notices.ClearRecordingPortalPurpose( ) )
+        {
+            _runtime.SettleWithoutOutcome( );
+        }
+    }
+
     /// <summary>Whether the independent Result slot currently contains a toast.</summary>
     public bool NoticeToastShown => _runtime.NoticeToastShown;
 

@@ -2,6 +2,12 @@ namespace SharpMarker.Interaction.Localization;
 
 public abstract partial class CaptureText
 {
+    public abstract string PortalPurpose { get; }
+
+    public abstract string PortalColorPurpose { get; }
+
+    public abstract string PortalRecordingPurpose { get; }
+
     public abstract string TextLegend { get; }
 
     public abstract string ImageLegend { get; }
@@ -27,6 +33,12 @@ public abstract partial class CaptureText
 
 public sealed partial class EnglishCaptureText
 {
+    public override string PortalPurpose { get; }
+
+    public override string PortalColorPurpose { get; }
+
+    public override string PortalRecordingPurpose { get; }
+
     public override string TextLegend { get; }
 
     public override string ImageLegend { get; }

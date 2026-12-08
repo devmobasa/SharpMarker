@@ -1476,6 +1476,10 @@ The card and the first capture that needs access explain why Wayscriber reads
 the screen. **Allow** opens System Settings, and a small helper shows what
 to grant. Wayscriber comes back when macOS reports that access is ready.
 See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
+On Linux, Wayscriber explains why it needs the screen before the desktop asks
+you to share it for a screenshot or recording. The recording notice disappears
+before the screen chooser opens. If the eyedropper opens the desktop color
+picker, Wayscriber asks you to pick a color.
 
 ### Touch
 
