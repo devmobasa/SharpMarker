@@ -15,6 +15,8 @@ internal sealed partial record LaunchOptions
 
     internal bool CheckConfig { get; init; }
 
+    internal CompletionShell? Completions { get; init; }
+
     internal string ResolveLogPath( AppPaths paths ) => LogFile ?? paths.Log;
 
     private static int ParseLogLines( string value, string? language )
@@ -43,6 +45,11 @@ internal sealed partial record LaunchOptions
         {
             throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.ConfigCheckOptions] );
         }
+
+        if ( Completions is not null && !seen.IsSubsetOf( [CliOptions.Completions, CliOptions.Language] ) )
+        {
+            throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.CompletionOptions] );
+        }
     }
 }
 
@@ -59,4 +66,6 @@ internal static partial class CliOptions
     internal const string FollowShort = "-f";
 
     internal const string CheckConfig = "--check-config";
+
+    internal const string Completions = "--completions";
 }

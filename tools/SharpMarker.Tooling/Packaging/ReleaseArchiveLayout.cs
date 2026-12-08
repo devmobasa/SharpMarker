@@ -25,7 +25,8 @@ public static class ReleaseArchiveLayout
     private static readonly string[] SharedFolders =
     [
         "bin", "lib", "lib/systemd", "lib/systemd/user", "share", "share/applications", "share/doc", "share/icons", "share/icons/hicolor",
-        "share/licenses", "share/pixmaps"
+        "share/licenses", "share/pixmaps", "share/bash-completion", "share/zsh", "share/fish",
+        ArchivePaths.BashCompletions, ArchivePaths.ZshCompletions, ArchivePaths.FishCompletions
     ];
 
     /// <summary>A size, scalable or symbolic folder of the hicolor theme, or its apps or status folder.</summary>
@@ -123,7 +124,8 @@ public static class ReleaseArchiveLayout
             $"{LocalNames.Share}/icons/hicolor/scalable/apps/{identity.Icon}.svg",
             $"{LicenceFolder( identity )}/LICENSE",
             $"{LicenceFolder( identity )}/THIRD-PARTY-NOTICES.md",
-            $"{DocumentFolder( identity )}/README.md"
+            $"{DocumentFolder( identity )}/README.md",
+            .. ArchivePaths.Completions( identity ).Select( entry => entry.Destination )
         ];
 
         string[] executables = [$"{LibraryFolder( identity )}/{identity.Binary}", Companion( identity )];
@@ -279,7 +281,8 @@ public static class ReleaseArchiveLayout
             return true;
         }
 
-        return identity.OwnedNames.Contains( owner ) || files.Contains( name );
+        return identity.OwnedNames.Contains( owner ) || files.Contains( name ) ||
+               path == $"{ArchivePaths.ZshCompletions}/_{identity.Binary}";
     }
 
     /// <summary>The regular file or folder a path leads to through relative links, or null when it is absolute, escapes or is missing.</summary>

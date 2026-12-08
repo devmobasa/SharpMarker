@@ -63,6 +63,7 @@ internal static class Program
         { ImportWayscriber: true } => Import( options ),
         { Doctor: true } => DoctorCommand.Run( options, Console.Out, TimeProvider.System ),
         { CheckUpdate: true } => UpdateCheckCommand.Run( options, TimeProvider.System ),
+        { Completions: { } shell } => ShellCompletions.Print( shell, Console.Out ),
         { Logs: true } => LogTail.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
         { CheckConfig: true } => ConfigCheck.Run( options, new AppPaths( ), Console.Out ),
         { PrintConfig: true } => PrintConfiguration( options ),

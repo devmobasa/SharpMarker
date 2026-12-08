@@ -32,6 +32,8 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.InvalidLogLines] = "--lines takes a whole number of zero or more.",
     [CliCaption.LogOptions] = "Use --logs with --lines, --follow, --log-file or --language. Run other actions separately.",
     [CliCaption.ConfigCheckOptions] = "Use --check-config with --config or --language. Run other actions separately.",
+    [CliCaption.CompletionOptions] = "Run --completions separately from other actions.",
+    [CliCaption.InvalidShell] = "Choose bash, zsh or fish for --completions.",
     [CliCaption.ConfigExists] = "File exists: yes",
     [CliCaption.ConfigMissing] = "File exists: no",
     [CliCaption.ConfigSource] = "Configuration used: {0}",
@@ -112,6 +114,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --print-config    Print the effective configuration as JSON
               --check-config    Find configuration and shortcut problems
               --logs [-n N] [--follow]  Print the newest log lines (default: 50)
+              --completions bash|zsh|fish  Print a shell completion script
               --doctor          Report desktop, capture and setup capabilities. Always exits 0.
               --json            Print diagnostics, listings or daemon control replies as JSON
           -V, --version         Print the version

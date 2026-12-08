@@ -7,6 +7,17 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class ArchiveStagingTests
 {
     [Fact]
+    public async Task TheSharedPackageTreeInstallsCompletionsWhereEachShellFindsThem( )
+    {
+        using var folder = new Workspace( );
+        var entries = PackagingFixtures.ReadArchive( await PackagingFixtures.BuildArchive( folder, PackagingFixtures.Default ) );
+
+        Assert.Contains( "complete -F", entries["share/bash-completion/completions/wayscriber"].Text );
+        Assert.StartsWith( "#compdef wayscriber", entries["share/zsh/site-functions/_wayscriber"].Text );
+        Assert.Contains( "complete --command wayscriber", entries["share/fish/vendor_completions.d/wayscriber.fish"].Text );
+    }
+
+    [Fact]
     public async Task TheStagedArchiveMeetsTheContractAndIsListedWithItsChecksum( )
     {
         using var folder = new Workspace( );

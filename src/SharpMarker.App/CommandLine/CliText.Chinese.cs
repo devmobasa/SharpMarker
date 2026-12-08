@@ -31,6 +31,8 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.InvalidLogLines] = "--lines 需要大于或等于 0 的整数。",
     [CliCaption.LogOptions] = "请将 --logs 与 --lines、--follow、--log-file 或 --language 一起使用。其他操作请单独运行。",
     [CliCaption.ConfigCheckOptions] = "请将 --check-config 与 --config 或 --language 一起使用。其他操作请单独运行。",
+    [CliCaption.CompletionOptions] = "请单独运行 --completions。",
+    [CliCaption.InvalidShell] = "请为 --completions 选择 bash、zsh 或 fish。",
     [CliCaption.ConfigExists] = "文件存在：是",
     [CliCaption.ConfigMissing] = "文件存在：否",
     [CliCaption.ConfigSource] = "使用的配置：{0}",
@@ -111,6 +113,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --print-config    以 JSON 输出生效的配置
               --check-config    查找配置和快捷键问题
               --logs [-n N] [--follow]  输出最新日志（默认 50 行）
+              --completions bash|zsh|fish  输出 shell 自动完成脚本
               --doctor          报告桌面、截图和设置状态。始终返回 0。
               --json            以 JSON 输出诊断、列表或后台控制回复
           -V, --version         输出版本

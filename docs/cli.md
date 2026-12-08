@@ -19,6 +19,7 @@
 | `wayscriber --print-config` | Print the effective configuration as JSON |
 | `wayscriber --check-config` | Report configuration and shortcut problems |
 | `wayscriber --logs [-n N] [--follow]` | Print the newest log lines |
+| `wayscriber --completions bash\|zsh\|fish` | Print a shell completion script |
 | `wayscriber --doctor` | Print what Wayscriber can use here: build, desktop, Wayland protocols, portals, tools, service, files and language; `--json` prints it as JSON; always exits 0 |
 
 Passthrough, hold-to-draw and binding commands are in [Hold to draw](features.md#hold-to-draw). Service, tray and update
@@ -51,6 +52,13 @@ Daemon control requests also accept `--json`. A successful reply contains `versi
 standard output contains one object with a `version`, a `message` and a `code`. Error codes are `usage`, `not-running`,
 `refused`, `unavailable` and `permission`. The exit status still gives the result. The new JSON reports use indentation
 at a terminal and one line in a pipe or file. Doctor keeps its existing report format and `schema` field.
+
+## Shell completions
+
+The Linux packages install completions for Bash, Zsh and Fish in the usual system locations. If you install by hand,
+run `wayscriber --completions bash`, `wayscriber --completions zsh` or `wayscriber --completions fish` to get the script.
+The scripts complete options, command names after `--daemon-action` and language codes after `--language`.
+For example, save the Fish script to `~/.config/fish/completions/wayscriber.fish`.
 
 ## Diagnostics
 

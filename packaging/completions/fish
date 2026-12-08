@@ -1,0 +1,69 @@
+complete --command wayscriber --long-option about
+complete --command wayscriber --long-option active
+complete --command wayscriber --long-option check-config
+complete --command wayscriber --long-option check-update
+complete --command wayscriber --long-option clear-session
+complete --command wayscriber --long-option clear-tool-state
+complete --command wayscriber --long-option cli
+complete --command wayscriber --long-option completions --require-parameter --no-files --arguments 'bash zsh fish'
+complete --command wayscriber --long-option config --require-parameter
+complete --command wayscriber --long-option daemon
+complete --command wayscriber --long-option daemon-action --require-parameter --no-files --arguments 'align_bottom align_center align_left align_middle align_right align_top apply_preset_1 apply_preset_2 apply_preset_3 apply_preset_4 apply_preset_5 apply_style_preset arrow_heads_both arrow_heads_end arrow_heads_start arrow_style_curved arrow_style_pointy arrow_style_standard back_to_last_page board_switch_recent bring_selection_forward bring_selection_to_front capture_active_window capture_all_monitors capture_clipboard_full capture_clipboard_region capture_clipboard_selection capture_file_full capture_file_region capture_file_selection capture_full capture_full_screen capture_region capture_region_interactive capture_region_object capture_selection capture_window check_updates choose_palette choose_style_preset clear_arrow_label clear_canvas clear_preset_1 clear_preset_2 clear_preset_3 clear_preset_4 clear_preset_5 clear_replay_marks clear_saved_tool_state color_profile_high_contrast color_profile_normal color_profile_print copy_and_save_canvas_png copy_annotated_screen_png copy_as_markdown copy_canvas_png copy_debug_info copy_shapes copy_shapes_image copy_text_from_screen crop_image custom_redo custom_undo cut_shapes cycle_arrow_style cycle_blur_style cycle_font_family cycle_font_family_previous cycle_input_hud_position cycle_stamp_glyph cycle_toolbar_display decrease_font_size decrease_marker_opacity decrease_pen_smoothing decrease_shape_recognition_sensitivity decrease_spotlight_magnification decrease_thickness delete_board delete_scene delete_selected discard_recording distribute_horizontally distribute_vertically duplicate_board duplicate_scene duplicate_selected edit_board edit_selection_text enter_arrow_mode enter_callout_mode enter_ellipse_mode enter_freeform_polygon_mode enter_highlighter_mode enter_line_mode enter_object_eraser_mode enter_parallelogram_mode enter_pen_mode enter_polygon_mode enter_rectangle_mode enter_redaction_mode enter_rhombus_mode enter_select_mode enter_stamp_mode enter_sticky_note_mode enter_text_mode enter_triangle_mode eraser_mode_object eraser_mode_pixel eraser_shape_rectangle eraser_shape_round exit export_replay_gif export_replay_mp4 export_svg_board export_svg_page find_text focus_next_output focus_prev_output focus_toolbar group_selection hold_eraser import_image_scene import_pdf increase_font_size increase_marker_opacity increase_pen_smoothing increase_shape_recognition_sensitivity increase_spotlight_magnification increase_thickness insert_image_object inspect_shortcut light_draw_off light_draw_on light_draw_toggle lock_selection mark_replay_end mark_replay_start move_board_earlier move_board_later move_scene_earlier move_scene_later move_selection_to_bottom move_selection_to_end move_selection_to_start move_selection_to_top new_board new_scene next_board next_scene note_color_blue note_color_green note_color_orange note_color_pink note_color_purple note_color_yellow nudge_selection_down nudge_selection_down_large nudge_selection_left nudge_selection_right nudge_selection_up nudge_selection_up_large open_about open_capture_folder open_click_highlight_settings open_command_palette open_configurator open_configurator_boards open_configurator_keybindings open_configurator_onboarding_hints open_configurator_presets open_font_picker open_input_hud_settings open_interface_language open_selection_properties open_session_panel open_session_settings palette_board palette_colour palette_font palette_hud_position palette_landing_style palette_layout palette_page palette_preset palette_profile palette_session palette_stamp palette_status_position palette_template palette_text_weight palette_theme palette_zoom_position passthrough_draw_stroke passthrough_draw_toggle paste_as_notes paste_image_scene paste_shapes pause_presenter_timer peek_boards pick_screen_color pin_board previous_board previous_scene record_screen recover_recording redaction_blackout redaction_blur redaction_ellipse redaction_pixelate redaction_rectangle redaction_secure redo redo_all redo_all_delayed refresh_zoom_capture rename_board rename_scene render_profile_next render_profile_off render_profile_previous repeat_last_object_action replay_drawing replay_tour reset_canvas_position reset_image_crop reset_presenter_timer reset_selection_rotation reset_toolbar_position reset_zoom restart_arrow_labels restart_callout_numbers restore_deleted_board restore_deleted_scene retry_image_object retry_scene_image return_to_transparent review_annotated_screen_png review_canvas_png rotate_selection_clockwise rotate_selection_counterclockwise save_all_scenes_pdf save_annotated_screen_png save_board_markdown save_board_pdf save_canvas_png save_palette save_preset_1 save_preset_2 save_preset_3 save_preset_4 save_preset_5 save_sanitized_copy save_scene_pdf save_session save_style_preset select_all_objects select_next_object select_previous_object send_selection_backward send_selection_to_back set_color_black set_color_blue set_color_green set_color_orange set_color_pink set_color_purple set_color_red set_color_white set_color_yellow show_activity show_last_notice show_waiting_messages switch_board_1 switch_board_2 switch_board_3 switch_board_4 switch_board_5 switch_board_6 switch_board_7 switch_board_8 switch_board_9 toggle_blackboard toggle_board_picker toggle_checkbox toggle_click_highlights toggle_eraser_mode toggle_fill toggle_floating_badge toggle_focus_mode toggle_freeze toggle_freeze_monitor toggle_help toggle_highlight_pointer toggle_input_hud toggle_laser_pointer toggle_light_mode toggle_measure toggle_multi_monitor toggle_numbered_arrows toggle_page_per_monitor toggle_palette_landing toggle_palette_notices toggle_passthrough toggle_presenter_mode toggle_presenter_timer toggle_quick_help toggle_radial_menu toggle_reduced_motion toggle_scene_list toggle_several_monitors toggle_shape_pen toggle_smart_guides toggle_spotlight toggle_status_bar toggle_stroke_halo toggle_text_bold toggle_text_halo toggle_text_italic toggle_toolbar toggle_whiteboard toggle_zoom_chip toggle_zoom_lock toolbar_layout_advanced toolbar_layout_regular toolbar_layout_simple undo undo_all undo_all_delayed ungroup_selection unlock_selection zoom_in zoom_out'
+complete --command wayscriber --long-option daemon-toggle
+complete --command wayscriber --long-option doctor
+complete --command wayscriber --long-option draw-off
+complete --command wayscriber --long-option draw-on
+complete --command wayscriber --long-option draw-stroke
+complete --command wayscriber --long-option draw-toggle
+complete --command wayscriber --long-option dry-run
+complete --command wayscriber --long-option exit-after-capture
+complete --command wayscriber --long-option follow
+complete --command wayscriber --long-option freeze
+complete --command wayscriber --long-option freeze-on-show
+complete --command wayscriber --long-option frozen
+complete --command wayscriber --long-option help
+complete --command wayscriber --long-option import-wayscriber
+complete --command wayscriber --long-option install-desktop-entry
+complete --command wayscriber --long-option install-service
+complete --command wayscriber --long-option json
+complete --command wayscriber --long-option language --require-parameter --no-files --arguments 'auto en zh-CN'
+complete --command wayscriber --long-option light-draw-off
+complete --command wayscriber --long-option light-draw-on
+complete --command wayscriber --long-option light-draw-toggle
+complete --command wayscriber --long-option light-toggle
+complete --command wayscriber --long-option lines --require-parameter
+complete --command wayscriber --long-option list-commands
+complete --command wayscriber --long-option list-languages
+complete --command wayscriber --long-option log-file --require-parameter
+complete --command wayscriber --long-option logs
+complete --command wayscriber --long-option mode --require-parameter
+complete --command wayscriber --long-option no-enable
+complete --command wayscriber --long-option no-exit-after-capture
+complete --command wayscriber --long-option no-resume-session
+complete --command wayscriber --long-option no-tray
+complete --command wayscriber --long-option passthrough
+complete --command wayscriber --long-option portal
+complete --command wayscriber --long-option print-binds --require-parameter
+complete --command wayscriber --long-option print-config
+complete --command wayscriber --long-option remove-desktop-entry
+complete --command wayscriber --long-option remove-service
+complete --command wayscriber --long-option rename-session --require-parameter
+complete --command wayscriber --long-option resume-session
+complete --command wayscriber --long-option service-status
+complete --command wayscriber --long-option session --require-parameter
+complete --command wayscriber --long-option session-file --require-parameter
+complete --command wayscriber --long-option session-info
+complete --command wayscriber --long-option signal
+complete --command wayscriber --long-option stop
+complete --command wayscriber --long-option toggle
+complete --command wayscriber --long-option verbose
+complete --command wayscriber --long-option version
+complete --command wayscriber --short-option V
+complete --command wayscriber --short-option a
+complete --command wayscriber --short-option c --require-parameter
+complete --command wayscriber --short-option d
+complete --command wayscriber --short-option f
+complete --command wayscriber --short-option h
+complete --command wayscriber --short-option m --require-parameter
+complete --command wayscriber --short-option n --require-parameter
+complete --command wayscriber --short-option v

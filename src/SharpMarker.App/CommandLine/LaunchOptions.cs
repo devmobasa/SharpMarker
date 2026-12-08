@@ -25,7 +25,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
 
     private static readonly FrozenSet<string> ValueOptions = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Mode, CliOptions.Session, CliOptions.Config,
         CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Language,
-        CliOptions.Lines );
+        CliOptions.Lines, CliOptions.Completions );
 
     private static readonly FrozenSet<string> Flags = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Active, CliOptions.Daemon, CliOptions.Verbose,
         CliOptions.Help, CliOptions.Version, CliOptions.PrintConfig, CliOptions.Toggle, CliOptions.Stop, CliOptions.Signal,
@@ -38,6 +38,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow, CliOptions.CheckConfig );
 
     internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
+
+    internal static bool TakesValue( string option ) => ValueOptions.Contains( Split( option ).Name );
 
     internal bool NoTray { get; init; }
 
@@ -242,6 +244,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.DaemonAction => WithDaemonAction( value, language ),
         CliOptions.PrintBinds => this with { PrintBinds = ParseBinds( value ) },
         CliOptions.Lines => this with { LogLines = ParseLogLines( value, language ) },
+        CliOptions.Completions => this with { Completions = ShellCompletions.Parse( value, language ) },
         _ => throw new ArgumentOutOfRangeException( nameof( name ), name, null )
     };
 
@@ -348,5 +351,5 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         ListCommands ||
         ListLanguages ||
         ImportWayscriber ||
-        Doctor || Logs || CheckConfig;
+        Doctor || Logs || CheckConfig || Completions is not null;
 }

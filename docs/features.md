@@ -1249,6 +1249,7 @@ another page shows. There is no setting for it; `session.restoreOnStart` decides
 An open panel accepts commands its own keys would accept, such as closing itself, and refuses others with a notice; Help and text editing keep their shortcut restrictions.
 Use `--list-commands` to find names, including Wayscriber 0.9's ten names, and see [Command line](cli.md#daemon-commands) for a Hyprland binding.
 Add `--json` when a script needs the list. If you misspell a command name, Wayscriber suggests close matches.
+The Linux packages also install shell completions for Bash, Zsh and Fish.
 
 ## Toolbar, menus and help
 

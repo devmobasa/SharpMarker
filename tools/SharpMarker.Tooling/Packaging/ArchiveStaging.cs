@@ -21,6 +21,8 @@ public sealed class ArchiveStaging( PackageIdentity identity, string version, So
     /// <summary>The PNG size installed in <c>share/pixmaps</c> for desktops that do not read icon themes.</summary>
     private const int PixmapSize = 128;
 
+    private const string CompletionSources = "packaging/completions";
+
     private const string NativeLibraryPattern = "*.so";
 
     private const string Licence = "LICENSE";
@@ -85,6 +87,7 @@ public sealed class ArchiveStaging( PackageIdentity identity, string version, So
         Library( published, top );
         Launchers( top );
         Integration( top );
+        Completions( top );
         Icons( top );
         Licences( published.AppFolder, top );
         Documentation( top );
@@ -195,6 +198,17 @@ public sealed class ArchiveStaging( PackageIdentity identity, string version, So
         Write( Path.Combine( top, ArchivePaths.UserUnits, identity.Service ), DesktopIntegration.Service( identity ) );
         Write( Path.Combine( applications, identity.DesktopFile ), DesktopIntegration.DesktopEntry( identity ) );
         Write( Path.Combine( applications, identity.ConfiguratorDesktopFile ), DesktopIntegration.ConfiguratorEntry( identity ) );
+    }
+
+    private void Completions( string top )
+    {
+        foreach ( var (shell, destination) in ArchivePaths.Completions( identity ) )
+        {
+            var script = File.ReadAllText( Path.Combine( root, CompletionSources, shell ) );
+            var named = script.Replace( SharpMarker.Config.PathNames.Wayscriber, identity.Binary, StringComparison.Ordinal );
+
+            Write( Path.Combine( top, destination ), named );
+        }
     }
 
     /// <summary>Wayscriber's icon placement: apps and status PNGs per size, a pixmap of each, the scalable and the symbolic SVGs.</summary>
