@@ -64,6 +64,7 @@ internal static class Program
         { Doctor: true } => DoctorCommand.Run( options, Console.Out, TimeProvider.System ),
         { CheckUpdate: true } => UpdateCheckCommand.Run( options, TimeProvider.System ),
         { Logs: true } => LogTail.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
+        { CheckConfig: true } => ConfigCheck.Run( options, new AppPaths( ), Console.Out ),
         { PrintConfig: true } => PrintConfiguration( options ),
         { SessionAction: not null } => SessionCli.Run( options, new AppPaths( ), Console.Out ),
         { Setup: { } action } => RunSetup( action, options ),

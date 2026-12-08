@@ -100,7 +100,7 @@ public sealed class FontCatalog
     {
         Issues = loaded
             .Issues.Where( issue => issue.Error is not (SettingsError.UnknownFont or SettingsError.FontCatalogUnavailable) )
-            .Concat( Validate( loaded.AuthoredDrawing ?? loaded.Config.Drawing )
+            .Concat( Validate( loaded.AuthoredConfig?.Drawing ?? loaded.Config.Drawing )
                 .Concat( Validate( loaded.Config.Overlay ) )
                 .Select( issue => new ConfigIssue( loaded.ReadPath ?? loaded.WritePath, issue.Error, issue.Key ) ) )
             .ToImmutableArray( )

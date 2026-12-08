@@ -12,7 +12,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.StopUnconfirmed] = "Run wayscriber --doctor to check if the instance is still running.",
     [CliCaption.StopBeforeRetry] = "Run wayscriber --stop before trying again.",
     [CliCaption.SeeDoctor] = "Run wayscriber --doctor for details.",
-    [CliCaption.CheckConfiguration] = "Open Settings to inspect the configuration.",
+    [CliCaption.CheckConfiguration] = "Run wayscriber --check-config to find the configuration problem.",
     [CliCaption.SetupNext] = "Run wayscriber --doctor or open Settings › System › Background to inspect setup.",
     [CliCaption.SettingsBackground] = "Daemon mode is disabled. Enable it in Settings › System › Background.",
     [CliCaption.SessionNotFound] = "Session label was not renamed. The file is missing from the recent-session catalogue. " +
@@ -30,7 +30,22 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.PidStopped] = "not running",
     [CliCaption.NoLog] = "No log file at {0}. To write a log, run wayscriber --active --log-file PATH.",
     [CliCaption.InvalidLogLines] = "--lines takes a whole number of zero or more.",
-    [CliCaption.LogOptions] = "Use --logs with --lines, --follow, --log-file or --language. Run other actions separately."
+    [CliCaption.LogOptions] = "Use --logs with --lines, --follow, --log-file or --language. Run other actions separately.",
+    [CliCaption.ConfigCheckOptions] = "Use --check-config with --config or --language. Run other actions separately.",
+    [CliCaption.ConfigExists] = "File exists: yes",
+    [CliCaption.ConfigMissing] = "File exists: no",
+    [CliCaption.ConfigSource] = "Configuration used: {0}",
+    [CliCaption.ConfigDefaults] = "built-in defaults",
+    [CliCaption.ConfigIssue] = "{0} [{1}]: {2}. Effective value: {3}",
+    [CliCaption.ConfigSourceAbove] = "see configuration source above",
+    [CliCaption.ConfigNoValue] = "ignored",
+    [CliCaption.ConfigNext] = "Open Settings to correct the values or edit the configuration file and run wayscriber --check-config again.",
+    [CliCaption.ConfigBinding] = "keybindings.{0}: {1}. Effective binding: {2}",
+    [CliCaption.ConfigUnknownCommand] = "unknown command",
+    [CliCaption.ConfigCollision] = "{0} keeps {1}",
+    [CliCaption.ConfigInvalidBinding] = "invalid binding '{0}'",
+    [CliCaption.ConfigNoBinding] = "none",
+    [CliCaption.ConfigFontKept] = "configured font kept. Install the font or choose another one in Settings."
 } )
 {
     private const string HelpText = """
@@ -95,6 +110,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
         Diagnostics
               --about           Print profile paths and open the About window
               --print-config    Print the effective configuration as JSON
+              --check-config    Find configuration and shortcut problems
               --logs [-n N] [--follow]  Print the newest log lines (default: 50)
               --doctor          Report desktop, capture and setup capabilities. Always exits 0.
               --json            Print diagnostics, listings or daemon control replies as JSON

@@ -35,7 +35,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.InstallService, CliOptions.RemoveService, CliOptions.ServiceStatus, CliOptions.InstallDesktopEntry, CliOptions.RemoveDesktopEntry,
         CliOptions.NoEnable, CliOptions.CheckUpdate, CliOptions.Portal, CliOptions.Cli, CliOptions.LightToggle, CliOptions.LightDrawOn,
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
-        CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow );
+        CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow, CliOptions.CheckConfig );
 
     internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
 
@@ -199,6 +199,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Json => this with { Json = true },
         CliOptions.Logs => this with { Logs = true },
         CliOptions.Follow => this with { FollowLog = true },
+        CliOptions.CheckConfig => this with { CheckConfig = true },
         CliOptions.Frozen => this with { Frozen = true },
         CliOptions.Toggle => WithControl( DaemonControl.Toggle ),
         CliOptions.Stop => WithControl( DaemonControl.Stop ),
@@ -347,5 +348,5 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         ListCommands ||
         ListLanguages ||
         ImportWayscriber ||
-        Doctor || Logs;
+        Doctor || Logs || CheckConfig;
 }

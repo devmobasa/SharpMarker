@@ -12,7 +12,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.StopUnconfirmed] = "运行 wayscriber --doctor 查看实例是否仍在运行。",
     [CliCaption.StopBeforeRetry] = "先运行 wayscriber --stop，再重试。",
     [CliCaption.SeeDoctor] = "运行 wayscriber --doctor 查看详情。",
-    [CliCaption.CheckConfiguration] = "请打开“设置”来检查配置。",
+    [CliCaption.CheckConfiguration] = "运行 wayscriber --check-config 查找配置问题。",
     [CliCaption.SetupNext] = "运行 wayscriber --doctor，或打开“设置 › 系统 › 后台”查看设置状态。",
     [CliCaption.SettingsBackground] = "后台模式已禁用。请在“设置 › 系统 › 后台”中启用。",
     [CliCaption.SessionNotFound] = "未更改会话名称。最近会话列表中没有此文件。请在“设置 › 系统 › 会话”中查找其路径。",
@@ -29,7 +29,22 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.PidStopped] = "未运行",
     [CliCaption.NoLog] = "找不到日志文件 {0}。要写入日志，请运行 wayscriber --active --log-file PATH。",
     [CliCaption.InvalidLogLines] = "--lines 需要大于或等于 0 的整数。",
-    [CliCaption.LogOptions] = "请将 --logs 与 --lines、--follow、--log-file 或 --language 一起使用。其他操作请单独运行。"
+    [CliCaption.LogOptions] = "请将 --logs 与 --lines、--follow、--log-file 或 --language 一起使用。其他操作请单独运行。",
+    [CliCaption.ConfigCheckOptions] = "请将 --check-config 与 --config 或 --language 一起使用。其他操作请单独运行。",
+    [CliCaption.ConfigExists] = "文件存在：是",
+    [CliCaption.ConfigMissing] = "文件存在：否",
+    [CliCaption.ConfigSource] = "使用的配置：{0}",
+    [CliCaption.ConfigDefaults] = "内置默认配置",
+    [CliCaption.ConfigIssue] = "{0} [{1}]：{2}。生效值：{3}",
+    [CliCaption.ConfigSourceAbove] = "见上方的配置来源",
+    [CliCaption.ConfigNoValue] = "已忽略",
+    [CliCaption.ConfigNext] = "请在“设置”中更正这些值，或编辑配置文件后重新运行 wayscriber --check-config。",
+    [CliCaption.ConfigBinding] = "keybindings.{0}：{1}。生效的快捷键：{2}",
+    [CliCaption.ConfigUnknownCommand] = "未知命令",
+    [CliCaption.ConfigCollision] = "{0} 保留 {1}",
+    [CliCaption.ConfigInvalidBinding] = "无效快捷键“{0}”",
+    [CliCaption.ConfigNoBinding] = "无",
+    [CliCaption.ConfigFontKept] = "保留配置中的字体。请安装该字体，或在“设置”中选择其他字体。"
 } )
 {
     private const string HelpText = """
@@ -94,6 +109,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
         诊断
               --about           输出配置路径并打开“关于”窗口
               --print-config    以 JSON 输出生效的配置
+              --check-config    查找配置和快捷键问题
               --logs [-n N] [--follow]  输出最新日志（默认 50 行）
               --doctor          报告桌面、截图和设置状态。始终返回 0。
               --json            以 JSON 输出诊断、列表或后台控制回复

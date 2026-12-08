@@ -3913,9 +3913,15 @@ ff99e94f1d788cdeb2f3af34e2534e38599f71c5d52df80ea1d55218900515b2	Canonical Engli
 1213e43537efb38b0f8e13d23850d1c8e9ac3427f16bcaf70ed9c0ef19464116	Stable JSON error token or line break between two diagnostic captions supplied by the text catalogue.
 02e04836ec444e7c99a504c4afcc5401a34fa423ffcee0a5b8d92dced59163c8	Stable JSON error token or line break between two diagnostic captions supplied by the text catalogue.
 78b77c49953cf99939aacfda033084d170f633f24691e15221890a8195923c5f	Command suggestion punctuation and assembly of captions from the selected CLI catalogue.
+4f1340120017f9191f5b9639f2069fb0ce2605297853d78257d8034bea3316a5	Configuration key path and JSON value lookup syntax. The CLI catalogue supplies the report captions.
+bcfd5e383b798c8ed407ffc32d0cd712dac921b96e9c38d4cabbd8039413a2c9	Configuration key path and JSON value lookup syntax. The CLI catalogue supplies the report captions.
+1e9d99dae8a54d0558fe05d5c07f08ed6df4f60c0c4551a54f2bd6078583d220	Configuration key path and JSON value lookup syntax. The CLI catalogue supplies the report captions.
+5748ae07fb5665d4c5faed6138c2e119f66c18c423a6c9ab0fec74ded406b7f5	Configuration key path and JSON value lookup syntax. The CLI catalogue supplies the report captions.
+60b4b7f38b41a905d05f8ef941daf82b4de41e3d0fbc6fb24dd86389f30fe54e	Configuration key path and JSON value lookup syntax. The CLI catalogue supplies the report captions.
 8de20b6a938f7cb45bcc06e8ca703eb2ade5777e678937c9fd5ee13d7120d29e	Stable JSON session report tokens for the saved status and the summary source.
 04543651fc0e5d875e9654311d1d2e65242064aa103789a1f142989704af2025	Stable JSON session report tokens for the saved status and the summary source.
 2ff00ccd55e18c3aef86fe7c0e77ab5f9dde83b3f99bfdc42d0cb5b0d770ad80	Stable JSON session report tokens for the saved status and the summary source.
+82876c29252a5656682f939693b09d65cbe1f1adfe5e53c2dfdbdf126773d210	Dotted JSON key path for a structured configuration issue.
 ad701f72563ba5739c0f871cb7206c9f804595c5ef115f90d9ba22784ba9e262	Identifier separators removed when scoring CLI command names and switches.
 21ae394a907cb62f5fbe70ba0d9099432f813a1403672eb8a85005d44854185b	Identifier separators removed when scoring CLI command names and switches.
 39a01b2a65296634fbde6242698fe207fd0a7c03df9bd268d3f4c62973122919	Linux descriptor path used to address the activation socket without resolving the profile again.

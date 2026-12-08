@@ -13,6 +13,7 @@ internal sealed partial record LaunchOptions
 
     internal bool FollowLog { get; init; }
 
+    internal bool CheckConfig { get; init; }
 
     internal string ResolveLogPath( AppPaths paths ) => LogFile ?? paths.Log;
 
@@ -37,6 +38,11 @@ internal sealed partial record LaunchOptions
         {
             throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.LogOptions] );
         }
+
+        if ( CheckConfig && !seen.IsSubsetOf( [CliOptions.CheckConfig, CliOptions.Config, CliOptions.Language] ) )
+        {
+            throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.ConfigCheckOptions] );
+        }
     }
 }
 
@@ -51,4 +57,6 @@ internal static partial class CliOptions
     internal const string Follow = "--follow";
 
     internal const string FollowShort = "-f";
+
+    internal const string CheckConfig = "--check-config";
 }

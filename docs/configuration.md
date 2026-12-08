@@ -8,6 +8,11 @@ The command palette keeps recent command and page IDs in `palette-recents.json` 
 
 The toolbar's position, layout and display form, and the status bar, floating badge, zoom pill, input HUD and click-highlight choices you change in the overlay, are saved in `~/.local/state/wayscriber/ui.json`, apart from `config.json`. Each choice records the setting it overrode; changing that setting in `config.json` clears the choice. `toolbar.rememberState = false` stops remembering the toolbar.
 
+On Linux, run `wayscriber --check-config` to find unknown keys, invalid values and shortcut conflicts.
+The report shows the effective value after fallback or adjustment. An unknown key has no value to apply.
+If an explicit shortcut is invalid or loses a conflict, the report shows the shortcuts still available for that command.
+Use `--config PATH` to inspect a different file.
+
 ## Key sections
 
 ```jsonc

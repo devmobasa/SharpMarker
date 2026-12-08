@@ -58,6 +58,7 @@ internal sealed record CliError( string Code, string Message )
 }
 
 [JsonSourceGenerationOptions( PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase )]
+[JsonSerializable( typeof( JsonElement ) )]
 [JsonSerializable( typeof( CliSuccess ) )]
 [JsonSerializable( typeof( CliError ) )]
 [JsonSerializable( typeof( CommandList ) )]

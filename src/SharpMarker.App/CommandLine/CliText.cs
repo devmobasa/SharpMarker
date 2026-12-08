@@ -7,7 +7,9 @@ internal enum CliCaption
 {
     Help, HelpNext, UsageNext, UnknownOption, UnknownCommand, Suggestion, NoDaemon, StopUnconfirmed, StopBeforeRetry,
     SeeDoctor, CheckConfiguration, SetupNext, SettingsBackground, SessionNotFound, SessionNext, UpdateFailed, JsonRequiresCommand, SessionInfoFailed,
-    ConfigPath, StatePath, LogPath, SocketPath, DaemonPid, PidUnavailable, PidStopped, NoLog, InvalidLogLines, LogOptions
+    ConfigPath, StatePath, LogPath, SocketPath, DaemonPid, PidUnavailable, PidStopped, NoLog, InvalidLogLines, LogOptions, ConfigCheckOptions,
+    ConfigExists, ConfigMissing, ConfigSource, ConfigDefaults, ConfigIssue, ConfigSourceAbove, ConfigNoValue, ConfigNext,
+    ConfigBinding, ConfigUnknownCommand, ConfigCollision, ConfigInvalidBinding, ConfigNoBinding, ConfigFontKept
 }
 
 internal abstract class CliText( IReadOnlyDictionary<CliCaption, string> captions )

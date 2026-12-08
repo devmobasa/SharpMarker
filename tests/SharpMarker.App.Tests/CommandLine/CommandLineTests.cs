@@ -101,7 +101,7 @@ public sealed partial class CommandLineTests : IDisposable
         Assert.Equal( 1, result.ExitCode );
         Assert.Contains( "Configuration issue: UnknownKey at drawing.brush in " + _paths.Config + ".", result.Error );
         Assert.Contains( "Configuration issue: InvalidValue at daemon.enabled in " + _paths.Config + ".", result.Error );
-        Assert.Contains( "Open Settings", result.Error );
+        Assert.Contains( "wayscriber --check-config", result.Error );
         using var printed = JsonDocument.Parse( result.Output );
         Assert.Equal( 30, printed
             .RootElement.GetProperty( "drawing" )
@@ -241,7 +241,7 @@ public sealed partial class CommandLineTests : IDisposable
 
         Assert.Equal( 1, result.ExitCode );
         Assert.Contains( "Update check skipped: configuration could not be read.", result.Error );
-        Assert.Contains( "Open Settings", result.Error );
+        Assert.Contains( "wayscriber --check-config", result.Error );
         Assert.Empty( result.Output );
         Assert.False( Directory.Exists( _paths.StateDirectory ) );
     }

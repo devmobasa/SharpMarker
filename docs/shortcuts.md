@@ -12,6 +12,9 @@ uses their former keys; bind them in Settings › Keybindings. Explicit `keybind
 A desktop binding wins over the overlay: under Hyprland, Settings › Keybindings lists the overlay's shortcuts that Hyprland takes first
 under "Taken by Hyprland".
 
+On Linux, run `wayscriber --check-config` to find mistakes and conflicts in `config.json`.
+The report names the command that keeps a shared chord and shows which bindings take effect.
+
 [Tools](#tools) · [Colours, width and presets](#colours-width-and-presets) · [Editing](#editing) · [Text editing](#text-editing) ·
 [Boards and pages](#boards-and-pages) · [Presenting and zoom](#presenting-and-zoom) · [Capture and export](#capture-and-export) ·
 [Toolbar and app](#toolbar-and-app)

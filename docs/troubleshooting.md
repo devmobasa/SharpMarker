@@ -93,6 +93,7 @@ On Linux, run `wayscriber --logs -n 100` to read the newest lines for a bug repo
 If you chose a custom log file at launch, give `--logs` the same `--log-file PATH`.
 Use `--follow` to read new lines as they arrive. Press Ctrl+C to stop.
 
+If a setting or shortcut does not work, run `wayscriber --check-config` to see the problem and the value in use.
 Run `wayscriber --about` to find the default configuration, state and log paths, and the daemon's process ID.
 
 Freeze needs direct screen capture. `wayscriber --doctor` reports `ext-image-copy-capture` and `wlr-screencopy` as present or missing, with the features that need them, and the screenshot portal Zoom and screenshots fall back to. When the portal's image does not match a known monitor layout, Zoom and text recognition refuse it with a notice.

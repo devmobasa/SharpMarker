@@ -17,6 +17,7 @@
 | `wayscriber --version` (`-V`) | Print the version; `-v` stays `--verbose` |
 | `wayscriber --check-update` | Ask the release feed for a newer version, or the recorded source checkout if the feed fails; never downloads |
 | `wayscriber --print-config` | Print the effective configuration as JSON |
+| `wayscriber --check-config` | Report configuration and shortcut problems |
 | `wayscriber --logs [-n N] [--follow]` | Print the newest log lines |
 | `wayscriber --doctor` | Print what Wayscriber can use here: build, desktop, Wayland protocols, portals, tools, service, files and language; `--json` prints it as JSON; always exits 0 |
 
@@ -62,7 +63,11 @@ If the app wrote to a different file, pass the same `--log-file PATH`.
 
 ```sh
 wayscriber --logs -n 100 --follow
+wayscriber --check-config --config ~/custom.json
 ```
+
+`wayscriber --check-config` prints the chosen path, whether it exists, and any problems. It shows the value or binding
+that will take effect. It exits 1 if it finds a problem. Use `--print-config` to see the full effective configuration.
 
 `wayscriber --doctor` prints a readable report of what Wayscriber can use on this system: the build, the desktop and compositor, every
 Wayland global it binds (present or missing, with the advertised version and the features that need it), the desktop portals it calls,
