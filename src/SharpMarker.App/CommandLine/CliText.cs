@@ -6,7 +6,8 @@ namespace SharpMarker.App;
 internal enum CliCaption
 {
     Help, HelpNext, UsageNext, UnknownOption, UnknownCommand, Suggestion, NoDaemon, StopUnconfirmed, StopBeforeRetry,
-    SeeDoctor, CheckConfiguration, SetupNext, SettingsBackground, SessionNotFound, SessionNext, UpdateFailed, SessionInfoFailed
+    SeeDoctor, CheckConfiguration, SetupNext, SettingsBackground, SessionNotFound, SessionNext, UpdateFailed, SessionInfoFailed,
+    ConfigPath, StatePath, LogPath, SocketPath, DaemonPid, PidUnavailable, PidStopped, NoLog, InvalidLogLines, LogOptions
 }
 
 internal abstract class CliText( IReadOnlyDictionary<CliCaption, string> captions )

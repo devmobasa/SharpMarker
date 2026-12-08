@@ -18,7 +18,17 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.SessionNotFound] = "未更改会话名称。最近会话列表中没有此文件。请在“设置 › 系统 › 会话”中查找其路径。",
     [CliCaption.SessionNext] = "运行 wayscriber --session-info 查看已保存的会话。",
     [CliCaption.UpdateFailed] = "已跳过更新检查：无法读取配置。",
-    [CliCaption.SessionInfoFailed] = "无法读取已保存的会话（{0}）。请打开“设置 › 系统 › 会话”查看。"
+    [CliCaption.SessionInfoFailed] = "无法读取已保存的会话（{0}）。请打开“设置 › 系统 › 会话”查看。",
+    [CliCaption.ConfigPath] = "配置文件：{0}",
+    [CliCaption.StatePath] = "状态文件夹：{0}",
+    [CliCaption.LogPath] = "日志文件：{0}",
+    [CliCaption.SocketPath] = "激活套接字：{0}",
+    [CliCaption.DaemonPid] = "后台进程 ID：{0}",
+    [CliCaption.PidUnavailable] = "不可用",
+    [CliCaption.PidStopped] = "未运行",
+    [CliCaption.NoLog] = "找不到日志文件 {0}。要写入日志，请运行 wayscriber --active --log-file PATH。",
+    [CliCaption.InvalidLogLines] = "--lines 需要大于或等于 0 的整数。",
+    [CliCaption.LogOptions] = "请将 --logs 与 --lines、--follow、--log-file 或 --language 一起使用。其他操作请单独运行。"
 } )
 {
     private const string HelpText = """
@@ -81,8 +91,9 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --check-update    检查是否有新版本，无需下载
 
         诊断
-              --about           打开“关于”窗口并显示版本和源码提交
+              --about           输出配置路径并打开“关于”窗口
               --print-config    以 JSON 输出生效的配置
+              --logs [-n N] [--follow]  输出最新日志（默认 50 行）
               --doctor          报告桌面、截图和设置状态。始终返回 0。
               --json            与 --doctor 一起用，以 JSON 输出诊断报告
           -V, --version         输出版本

@@ -13,10 +13,11 @@
 | `wayscriber --list-commands` | Print accepted names and labels; no daemon required |
 | `wayscriber --list-languages` | Print the interface languages, one per line: the code `ui.language` takes, a tab, and its name |
 | `wayscriber --stop` | Save and stop the running daemon |
-| `wayscriber --about` | Show the version and source commit |
+| `wayscriber --about` | Print profile paths and the daemon's process ID, then open About |
 | `wayscriber --version` (`-V`) | Print the version; `-v` stays `--verbose` |
 | `wayscriber --check-update` | Ask the release feed for a newer version, or the recorded source checkout if the feed fails; never downloads |
 | `wayscriber --print-config` | Print the effective configuration as JSON |
+| `wayscriber --logs [-n N] [--follow]` | Print the newest log lines |
 | `wayscriber --doctor` | Print what Wayscriber can use here: build, desktop, Wayland protocols, portals, tools, service, files and language; `--json` prints it as JSON; always exits 0 |
 
 Passthrough, hold-to-draw and binding commands are in [Hold to draw](features.md#hold-to-draw). Service, tray and update
@@ -39,6 +40,17 @@ Run `wayscriber --help` for options and examples. If an option or daemon command
 Wayscriber suggests up to three accepted names.
 
 ## Diagnostics
+
+`wayscriber --about` prints the profile's configuration path, state folder, default log path, activation socket and daemon process ID.
+It then opens the About window for the executable you ran. If the daemon runs with a custom `--log-file`, use the path from its launch.
+
+`wayscriber --logs` prints the last 50 lines, even when Wayscriber is stopped. Use `--lines N` (or `-n N`) to choose the number of lines. Use zero to skip the history.
+Use `--follow` (or `-f`) to read new lines until you press Ctrl+C. It follows the current file through rotation.
+If the app wrote to a different file, pass the same `--log-file PATH`.
+
+```sh
+wayscriber --logs -n 100 --follow
+```
 
 `wayscriber --doctor` prints a readable report of what Wayscriber can use on this system: the build, the desktop and compositor, every
 Wayland global it binds (present or missing, with the advertised version and the features that need it), the desktop portals it calls,

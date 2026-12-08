@@ -18,11 +18,14 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         [CliOptions.VersionShort] = CliOptions.Version,
         [CliOptions.M] = CliOptions.Mode,
         [CliOptions.C] = CliOptions.Config,
-        [CliOptions.H] = CliOptions.Help
+        [CliOptions.H] = CliOptions.Help,
+        [CliOptions.LinesShort] = CliOptions.Lines,
+        [CliOptions.FollowShort] = CliOptions.Follow
     }.ToFrozenDictionary( StringComparer.Ordinal );
 
     private static readonly FrozenSet<string> ValueOptions = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Mode, CliOptions.Session, CliOptions.Config,
-        CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Language );
+        CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Language,
+        CliOptions.Lines );
 
     private static readonly FrozenSet<string> Flags = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Active, CliOptions.Daemon, CliOptions.Verbose,
         CliOptions.Help, CliOptions.Version, CliOptions.PrintConfig, CliOptions.Toggle, CliOptions.Stop, CliOptions.Signal,
@@ -32,7 +35,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.InstallService, CliOptions.RemoveService, CliOptions.ServiceStatus, CliOptions.InstallDesktopEntry, CliOptions.RemoveDesktopEntry,
         CliOptions.NoEnable, CliOptions.CheckUpdate, CliOptions.Portal, CliOptions.Cli, CliOptions.LightToggle, CliOptions.LightDrawOn,
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
-        CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun );
+        CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow );
 
     internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
 
@@ -126,6 +129,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         }
 
         options.ValidateWayscriber( seen.Count );
+        options.ValidateDiagnosticOptions( seen );
 
         return options
             .WithNamedSession( )
@@ -193,6 +197,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.CheckUpdate => this with { CheckUpdate = true },
         CliOptions.Doctor => this with { Doctor = true },
         CliOptions.Json => this with { Json = true },
+        CliOptions.Logs => this with { Logs = true },
+        CliOptions.Follow => this with { FollowLog = true },
         CliOptions.Frozen => this with { Frozen = true },
         CliOptions.Toggle => WithControl( DaemonControl.Toggle ),
         CliOptions.Stop => WithControl( DaemonControl.Stop ),
@@ -234,6 +240,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.RenameSession => WithSessionCommand( SessionCommand.Rename ) with { SessionName = value },
         CliOptions.DaemonAction => WithDaemonAction( value, language ),
         CliOptions.PrintBinds => this with { PrintBinds = ParseBinds( value ) },
+        CliOptions.Lines => this with { LogLines = ParseLogLines( value, language ) },
         _ => throw new ArgumentOutOfRangeException( nameof( name ), name, null )
     };
 
@@ -339,5 +346,5 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         ListCommands ||
         ListLanguages ||
         ImportWayscriber ||
-        Doctor;
+        Doctor || Logs;
 }

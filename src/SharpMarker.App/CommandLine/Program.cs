@@ -62,6 +62,7 @@ internal static class Program
         { ImportWayscriber: true } => Import( options ),
         { Doctor: true } => DoctorCommand.Run( options, Console.Out, TimeProvider.System ),
         { CheckUpdate: true } => UpdateCheckCommand.Run( options, TimeProvider.System ),
+        { Logs: true } => LogTail.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
         { PrintConfig: true } => PrintConfiguration( options ),
         { SessionAction: not null } => SessionCli.Run( options, new AppPaths( ), Console.Out ),
         { Setup: { } action } => RunSetup( action, options ),
@@ -86,7 +87,8 @@ internal static class Program
 
     private static int About( LaunchOptions options )
     {
-        var configured = new ConfigurationStore( new AppPaths( ) ).Load( ).Config.Ui.Language;
+        var paths = new AppPaths( );
+        var configured = new ConfigurationStore( paths ).Load( ).Config.Ui.Language;
         var environment = UiLanguageEnvironment.Read( Environment.GetEnvironmentVariable );
         var language = UiLanguages.Resolve( configured, environment with { Override = options.Language ?? environment.Override } );
         if ( language.Diagnostic is { } diagnostic )
@@ -94,10 +96,19 @@ internal static class Program
             Console.Error.WriteLine( diagnostic );
         }
 
-        return AboutLauncher
+        AboutProfile.Print( options, paths, language.Language, Console.Out, TimeProvider.System );
+
+        var exit = AboutLauncher
             .RunAsync( CompanionBundle.Directory, Console.Error, TimeProvider.System, CancellationToken.None, language: language.Language )
             .GetAwaiter( )
             .GetResult( );
+
+        if ( exit != CliExit.Done )
+        {
+            Console.Error.WriteLine( CliText.For( language.Language ).Captions[CliCaption.SeeDoctor] );
+        }
+
+        return exit;
     }
 
     private static int PrintBinds( string syntax, bool cliBinds )

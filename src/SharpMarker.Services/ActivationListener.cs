@@ -51,7 +51,7 @@ internal sealed partial class ActivationListener
         }
 
         _daemon = daemon;
-        _path = Path.Combine( directory, LocalNames.ActivationSock );
+        _path = DaemonInstance.ActivationPath( directory );
         var bound = false;
         try
         {
@@ -444,7 +444,7 @@ internal sealed partial class ActivationListener
     }
 
     private static UnixDomainSocketEndPoint Endpoint( Microsoft.Win32.SafeHandles.SafeFileHandle profile ) =>
-        new( LocalNames.ProcSelfFd + profile.DangerousGetHandle( ) + LocalNames.PathNamesActivationSock );
+        new( DaemonInstance.ActivationPath( $"{LocalNames.ProcSelfFd}{profile.DangerousGetHandle( )}" ) );
 
     internal Task Close( )
     {
@@ -473,9 +473,5 @@ internal sealed partial class ActivationListener
 
 file static class LocalNames
 {
-    internal const string ActivationSock = "activation.sock";
-
-    internal const string PathNamesActivationSock = "/activation.sock";
-
     internal const string ProcSelfFd = "/proc/self/fd/";
 }

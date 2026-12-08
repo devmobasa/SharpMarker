@@ -19,7 +19,17 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
                                    "Find its path in Settings › System › Session.",
     [CliCaption.SessionNext] = "Run wayscriber --session-info to inspect the saved session.",
     [CliCaption.UpdateFailed] = "Update check skipped: configuration could not be read.",
-    [CliCaption.SessionInfoFailed] = "Could not read the saved session ({0}). Open Settings › System › Session to inspect it."
+    [CliCaption.SessionInfoFailed] = "Could not read the saved session ({0}). Open Settings › System › Session to inspect it.",
+    [CliCaption.ConfigPath] = "Configuration file: {0}",
+    [CliCaption.StatePath] = "State folder: {0}",
+    [CliCaption.LogPath] = "Log file: {0}",
+    [CliCaption.SocketPath] = "Activation socket: {0}",
+    [CliCaption.DaemonPid] = "Daemon PID: {0}",
+    [CliCaption.PidUnavailable] = "unavailable",
+    [CliCaption.PidStopped] = "not running",
+    [CliCaption.NoLog] = "No log file at {0}. To write a log, run wayscriber --active --log-file PATH.",
+    [CliCaption.InvalidLogLines] = "--lines takes a whole number of zero or more.",
+    [CliCaption.LogOptions] = "Use --logs with --lines, --follow, --log-file or --language. Run other actions separately."
 } )
 {
     private const string HelpText = """
@@ -82,8 +92,9 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --check-update    Look for a newer version without downloading it
 
         Diagnostics
-              --about           Show the About window with the version and source commit
+              --about           Print profile paths and open the About window
               --print-config    Print the effective configuration as JSON
+              --logs [-n N] [--follow]  Print the newest log lines (default: 50)
               --doctor          Report desktop, capture and setup capabilities. Always exits 0.
               --json            With --doctor, print the report as JSON
           -V, --version         Print the version

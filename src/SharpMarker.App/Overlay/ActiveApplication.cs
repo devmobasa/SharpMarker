@@ -244,7 +244,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
     }
 
     /// <summary>Where the log is written, or would be once file logging is on: <c>--log-file</c>, else the state folder.</summary>
-    private string LogFile => _launch.LogFile ?? _paths.Log;
+    private string LogFile => _launch.ResolveLogPath( _paths );
 }
 
 file static class LocalNames

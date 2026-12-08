@@ -86,7 +86,14 @@ The overlay names a configuration problem in a notice with a **Settings** button
 
 ## Freeze and Zoom capture logs
 
-The log is written to `~/.local/state/wayscriber/` by default (`logging.fileEnabled`); the tray's **Open log folder** opens it. `--log-file PATH` also writes it to another file, and `--verbose` adds debug messages.
+The log is written to `~/.local/state/wayscriber/` by default (`logging.fileEnabled`). The tray's **Open log folder** opens it.
+Use `--log-file PATH` to write the log to a different file. Use `--verbose` to add debug messages.
+
+On Linux, run `wayscriber --logs -n 100` to read the newest lines for a bug report.
+If you chose a custom log file at launch, give `--logs` the same `--log-file PATH`.
+Use `--follow` to read new lines as they arrive. Press Ctrl+C to stop.
+
+Run `wayscriber --about` to find the default configuration, state and log paths, and the daemon's process ID.
 
 Freeze needs direct screen capture. `wayscriber --doctor` reports `ext-image-copy-capture` and `wlr-screencopy` as present or missing, with the features that need them, and the screenshot portal Zoom and screenshots fall back to. When the portal's image does not match a known monitor layout, Zoom and text recognition refuse it with a notice.
 

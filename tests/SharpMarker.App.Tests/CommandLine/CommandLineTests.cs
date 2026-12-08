@@ -184,8 +184,13 @@ public sealed partial class CommandLineTests : IDisposable
 
         Assert.Equal( 1, result.ExitCode );
         var bundle = Path.Combine( Path.GetDirectoryName( typeof( LaunchOptions ).Assembly.Location )!, "configurator" );
-        Assert.Equal( "About is unavailable: the Configurator companion is missing from " + bundle + ".", result.Error.Trim( ) );
-        Assert.Empty( result.Output );
+        Assert.Contains( "About is unavailable: the Configurator companion is missing from " + bundle + ".", result.Error );
+        Assert.Contains( "wayscriber --doctor", result.Error );
+        Assert.Contains( _paths.Config, result.Output );
+        Assert.Contains( _paths.StateDirectory, result.Output );
+        Assert.Contains( _paths.Log, result.Output );
+        Assert.Contains( Path.Combine( _paths.StateDirectory, "activation.sock" ), result.Output );
+        Assert.Contains( "Daemon PID: not running", result.Output );
         Assert.Empty( Directory.EnumerateFileSystemEntries( Profile( "HOME" ) ) );
         foreach ( var variable in ProfileVariables.Where( variable => variable != "HOME" ) )
         {
@@ -264,7 +269,7 @@ public sealed partial class CommandLineTests : IDisposable
         Assert.Equal( 0, version.ExitCode );
         Assert.Matches( "^Wayscriber 0\\.1\\.0\\+[0-9a-f]{40}$", version.Output.Trim( ) );
         Assert.Equal( 0, help.ExitCode );
-        Assert.Contains( "--about           Show the About window", help.Output );
+        Assert.Contains( "--about           Print profile paths and open the About window", help.Output );
     }
 
     internal string Profile( string variable ) => Path.Combine( _root.Folder, variable );

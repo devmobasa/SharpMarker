@@ -51,6 +51,10 @@ public sealed class DaemonInstance : IDisposable
 {
     internal const string LockFileName = "daemon.lock";
 
+    internal const string ActivationSocketName = "activation.sock";
+
+    public static string ActivationPath( string stateDirectory ) => Path.Combine( stateDirectory, ActivationSocketName );
+
     private static readonly TimeSpan ActivationCloseBudget = TimeSpan.FromSeconds( 2 );
 
     private readonly IDisposable _lease;

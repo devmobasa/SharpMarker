@@ -4,19 +4,6 @@ namespace SharpMarker.App.Tests;
 
 public sealed partial class CommandLineTests
 {
-    [Theory]
-    [InlineData( false )]
-    [InlineData( true )]
-    public async Task CompetingDaemonReturnsTheServicesNonRestartableExitCode( bool overrides )
-    {
-        using var holder = SharpMarker.Services.DaemonInstance.Acquire( _paths.StateDirectory );
-        WriteConfig( _paths.Config, """{"schemaVersion":1,"overlay":{"preferredOutput":"TEST"},"session":{"save":false,"restoreOnStart":false}}""" );
-        var result = await Run( overrides ? ["--daemon", "--no-tray"] : ["--daemon"] );
-        Assert.Equal( 75, result.ExitCode );
-        Assert.Contains( overrides ? "Launch overrides" : "already running", result.Error );
-        Assert.Empty( result.Output );
-    }
-
     [Fact]
     public async Task ServiceStatusUsesPrivateXdgAndFakeSystemctlWithoutCreatingAProfileOrDisplay( )
     {
@@ -68,6 +55,22 @@ public sealed partial class CliMannersTests
         Assert.Contains( entry, result.Error );
         Assert.Empty( result.Output );
         Assert.Equal( "[Desktop Entry]", File.ReadAllText( entry ) );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task CompetingDaemonReturnsTheServicesNonRestartableExitCode( bool overrides )
+    {
+        using var holder = SharpMarker.Services.DaemonInstance.Acquire( _cli.Paths.StateDirectory );
+        CommandLineTests.WriteConfig( _cli.Paths.Config,
+            """{"schemaVersion":1,"overlay":{"preferredOutput":"TEST"},"session":{"save":false,"restoreOnStart":false}}""" );
+
+        var result = await _cli.Run( overrides ? ["--daemon", "--no-tray"] : ["--daemon"] );
+
+        Assert.Equal( 75, result.ExitCode );
+        Assert.Contains( overrides ? "Launch overrides" : "already running", result.Error );
+        Assert.Empty( result.Output );
     }
 
     [Fact]

@@ -20,7 +20,7 @@ src/SharpMarker.Platform.Mac:SharpMarker.Platform.Mac.MacScreenCaptureBackend	17
 src/SharpMarker.Platform.Wayland:SharpMarker.Platform.Wayland.SeatInput	1427	7	45
 src/SharpMarker.Rendering:SharpMarker.Rendering.FrameComposer	2335	10	44
 src/SharpMarker.Rendering:SharpMarker.Rendering.Painters.ChromePainter	2186	13	15
-tests/SharpMarker.App.Tests:SharpMarker.App.Tests.CommandLineTests	1494	13	4
+tests/SharpMarker.App.Tests:SharpMarker.App.Tests.CommandLineTests	1486	13	4
 tests/SharpMarker.App.Tests:SharpMarker.App.Tests.DaemonControlTests	3235	29	0
 tests/SharpMarker.App.Tests:SharpMarker.App.Tests.SessionFileWorkTests	1571	11	0
 tests/SharpMarker.Interaction.Tests:SharpMarker.Interaction.Tests.OnboardingTests	1916	9	0
