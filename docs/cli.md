@@ -58,6 +58,7 @@ at a terminal and one line in a pipe or file. Doctor keeps its existing report f
 The Linux packages install completions for Bash, Zsh and Fish in the usual system locations. If you install by hand,
 run `wayscriber --completions bash`, `wayscriber --completions zsh` or `wayscriber --completions fish` to get the script.
 The scripts complete options, command names after `--daemon-action` and language codes after `--language`.
+The import option keeps the spelling `--import-wayscriber` in all three shells.
 For example, save the Fish script to `~/.config/fish/completions/wayscriber.fish`.
 
 ## Diagnostics

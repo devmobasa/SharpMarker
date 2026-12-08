@@ -205,10 +205,21 @@ public sealed class ArchiveStaging( PackageIdentity identity, string version, So
         foreach ( var (shell, destination) in ArchivePaths.Completions( identity ) )
         {
             var script = File.ReadAllText( Path.Combine( root, CompletionSources, shell ) );
-            var named = script.Replace( SharpMarker.Config.PathNames.Wayscriber, identity.Binary, StringComparison.Ordinal );
+            var named = NameCompletionLauncher( script, identity.Binary );
 
             Write( Path.Combine( top, destination ), named );
         }
+    }
+
+    private static string NameCompletionLauncher( string script, string binary )
+    {
+        var launcher = SharpMarker.Config.PathNames.Wayscriber;
+
+        return script
+            .Replace( $"_{launcher}()", $"_{binary}()", StringComparison.Ordinal )
+            .Replace( $"complete -F _{launcher} {launcher}", $"complete -F _{binary} {binary}", StringComparison.Ordinal )
+            .Replace( $"#compdef {launcher}", $"#compdef {binary}", StringComparison.Ordinal )
+            .Replace( $"complete --command {launcher} ", $"complete --command {binary} ", StringComparison.Ordinal );
     }
 
     /// <summary>Wayscriber's icon placement: apps and status PNGs per size, a pixmap of each, the scalable and the symbolic SVGs.</summary>

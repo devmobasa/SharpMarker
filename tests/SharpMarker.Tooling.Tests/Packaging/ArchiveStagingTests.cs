@@ -6,15 +6,26 @@ namespace SharpMarker.Tooling.Tests;
 [Trait( "Category", "Linux" )]
 public sealed class ArchiveStagingTests
 {
-    [Fact]
-    public async Task TheSharedPackageTreeInstallsCompletionsWhereEachShellFindsThem( )
+    [Theory]
+    [InlineData( "wayscriber" )]
+    [InlineData( "sharpmarker" )]
+    public async Task StagedCompletionsUseThePackageLauncherAndKeepTheImportFlag( string binary )
     {
         using var folder = new Workspace( );
-        var entries = PackagingFixtures.ReadArchive( await PackagingFixtures.BuildArchive( folder, PackagingFixtures.Default ) );
+        var identity = binary == "wayscriber" ? PackagingFixtures.Default : PackagingFixtures.SharpMarker;
+        var entries = PackagingFixtures.ReadArchive( await PackagingFixtures.BuildArchive( folder, identity ) );
 
-        Assert.Contains( "complete -F", entries["share/bash-completion/completions/wayscriber"].Text );
-        Assert.StartsWith( "#compdef wayscriber", entries["share/zsh/site-functions/_wayscriber"].Text );
-        Assert.Contains( "complete --command wayscriber", entries["share/fish/vendor_completions.d/wayscriber.fish"].Text );
+        var bash = entries[$"share/bash-completion/completions/{binary}"].Text;
+        Assert.Contains( $"_{binary}() {{", bash, StringComparison.Ordinal );
+        Assert.Contains( $"complete -F _{binary} {binary}", bash, StringComparison.Ordinal );
+        Assert.Contains( " --import-wayscriber ", bash, StringComparison.Ordinal );
+
+        var zsh = entries[$"share/zsh/site-functions/_{binary}"].Text;
+        Assert.StartsWith( $"#compdef {binary}", zsh, StringComparison.Ordinal );
+        Assert.Contains( "'--import-wayscriber'", zsh, StringComparison.Ordinal );
+
+        var fish = entries[$"share/fish/vendor_completions.d/{binary}.fish"].Text;
+        Assert.Contains( $"complete --command {binary} --long-option import-wayscriber\n", fish, StringComparison.Ordinal );
     }
 
     [Fact]
