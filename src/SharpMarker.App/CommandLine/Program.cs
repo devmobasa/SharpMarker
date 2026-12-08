@@ -63,7 +63,7 @@ internal static class Program
     {
         { Version: true } => PrintVersion( ),
         { Help: true } => PrintHelp( options.Language ),
-        { ListCommands: true } => CommandListing.Print( Console.Out, options.Json ),
+        { ListCommands: true } => CommandListing.Print( options, new AppPaths( ), Console.Out ),
         { ListLanguages: true } => LanguageListing.Print( Console.Out, options.Json ),
         { About: true } => About( options ),
         { PrintBinds: { } syntax } => PrintBinds( syntax, options.CliBinds ),

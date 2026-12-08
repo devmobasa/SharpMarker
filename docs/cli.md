@@ -54,6 +54,8 @@ standard output contains one object with a `version`, a `message` and a `code`. 
 `refused`, `unavailable` and `permission`. The exit status still gives the result. The new JSON reports use indentation
 at a terminal and one line in a pipe or file. Doctor keeps its existing report format and `schema` field.
 
+The JSON command list includes stable IDs, labels, categories, keywords, default and effective shortcuts, and the type of value a command takes.
+
 ## Shell completions
 
 The Linux packages install completions for Bash, Zsh and Fish in the usual system locations. If you install by hand,

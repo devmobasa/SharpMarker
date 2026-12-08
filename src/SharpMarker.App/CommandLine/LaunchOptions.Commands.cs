@@ -49,31 +49,6 @@ internal sealed partial record LaunchOptions
     }
 }
 
-internal static class CommandListing
-{
-    internal static int Print( TextWriter output, bool json = false )
-    {
-        if ( json )
-        {
-            var entries = DaemonCommands.All
-                .Select( command => new CommandListEntry( command.Name, command.Label, command.CommandName, command.WayscriberAlias ) )
-                .ToArray( );
-
-            CliOutput.Write( output, new CommandList( entries ), context => context.CommandList );
-
-            return CliExit.Done;
-        }
-
-        foreach ( var command in DaemonCommands.All )
-        {
-            var alias = command.WayscriberAlias ? " (Wayscriber name)" : "";
-            output.WriteLine( command.Name + "\t" + command.Label + alias );
-        }
-
-        return 0;
-    }
-}
-
 /// <summary>The interface languages, one per line: the code <c>ui.language</c> takes, a tab, and the name Settings shows for it.</summary>
 internal static class LanguageListing
 {
@@ -99,12 +74,6 @@ internal static class LanguageListing
     }
 }
 
-internal sealed record CommandList( CommandListEntry[] Commands )
-{
-    public int Version => CliOutput.Version;
-}
-
-internal sealed record CommandListEntry( string Name, string Label, string? CommandName, bool WayscriberAlias );
 
 internal sealed record LanguageList( LanguageListEntry[] Languages )
 {
