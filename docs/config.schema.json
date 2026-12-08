@@ -1,0 +1,1849 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer"
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string"
+        },
+        "theme": {
+          "enum": [
+            "auto",
+            "dark",
+            "light"
+          ]
+        },
+        "accent": {
+          "type": "string"
+        },
+        "reducedMotion": {
+          "enum": [
+            "auto",
+            "on",
+            "off"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "overlay": {
+      "type": "object",
+      "properties": {
+        "holdHints": {
+          "type": "boolean"
+        },
+        "showFrozenBadge": {
+          "type": "boolean"
+        },
+        "defaultMode": {
+          "enum": [
+            "Transparent",
+            "Whiteboard",
+            "Blackboard"
+          ]
+        },
+        "showStatusBar": {
+          "type": "boolean"
+        },
+        "showFloatingBadge": {
+          "type": "boolean"
+        },
+        "floatingBadgeAlways": {
+          "type": "boolean"
+        },
+        "floatingBadgePosition": {
+          "enum": [
+            "TopLeft",
+            "TopRight",
+            "BottomLeft",
+            "BottomRight"
+          ]
+        },
+        "showZoomPill": {
+          "type": "boolean"
+        },
+        "animatePalette": {
+          "type": "boolean"
+        },
+        "paletteLanding": {
+          "enum": [
+            "Classic",
+            "Rocket",
+            "BigRockets"
+          ]
+        },
+        "paletteScale": {
+          "type": "number"
+        },
+        "paletteRows": {
+          "type": "integer"
+        },
+        "paletteNoticeMs": {
+          "type": "integer"
+        },
+        "contextMenu": {
+          "type": "boolean"
+        },
+        "colorProfile": {
+          "enum": [
+            "Normal",
+            "Print",
+            "HighContrast"
+          ]
+        },
+        "onboardingHints": {
+          "type": "boolean"
+        },
+        "controlsDodge": {
+          "type": "boolean"
+        },
+        "copyFlash": {
+          "type": "boolean"
+        },
+        "preferredOutput": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "multiMonitor": {
+          "type": "boolean"
+        },
+        "useSeveralMonitors": {
+          "type": "boolean"
+        },
+        "pagePerMonitor": {
+          "type": "boolean"
+        },
+        "monitors": {
+          "type": "object",
+          "properties": {
+            "includeNew": {
+              "type": "boolean"
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "output": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "make": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "model": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "toolbar": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "showActiveOutput": {
+          "type": "boolean"
+        },
+        "showActiveOutputAlways": {
+          "type": "boolean"
+        },
+        "helpFontSize": {
+          "type": "number"
+        },
+        "helpLineHeight": {
+          "type": "number"
+        },
+        "helpPadding": {
+          "type": "number"
+        },
+        "helpBackground": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "helpBorderColor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "helpBorderWidth": {
+          "type": "number"
+        },
+        "helpTextColor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "laserColor": {
+          "type": "string"
+        },
+        "laserWidth": {
+          "type": "number"
+        },
+        "laserHoldMs": {
+          "type": "integer"
+        },
+        "laserFadeMs": {
+          "type": "integer"
+        },
+        "noticeMs": {
+          "type": "integer"
+        },
+        "toastMs": {
+          "type": "integer"
+        },
+        "toastPauseOnHover": {
+          "type": "boolean"
+        },
+        "decisionPosition": {
+          "enum": [
+            "bottomLeft",
+            "bottomRight",
+            "topCenter"
+          ]
+        },
+        "decisionLater": {
+          "enum": [
+            "untilRestart",
+            "untilNextOpening",
+            "untilChanged"
+          ]
+        },
+        "presenterHideStatusBar": {
+          "type": "boolean"
+        },
+        "presenterHideToolbar": {
+          "type": "boolean"
+        },
+        "presenterToolbarMode": {
+          "enum": [
+            "Hidden",
+            "Micro"
+          ]
+        },
+        "presenterHideToolPreview": {
+          "type": "boolean"
+        },
+        "presenterCloseHelp": {
+          "type": "boolean"
+        },
+        "presenterClickHighlights": {
+          "type": "boolean"
+        },
+        "presenterInputHud": {
+          "type": "boolean"
+        },
+        "presenterToolBehavior": {
+          "enum": [
+            "Keep",
+            "Laser",
+            "LaserLocked"
+          ]
+        },
+        "presenterNotice": {
+          "type": "boolean"
+        },
+        "spotlightMagnification": {
+          "type": "number"
+        },
+        "spotlightDimOpacity": {
+          "type": "number"
+        },
+        "spotlightFeather": {
+          "type": "number"
+        },
+        "timerMinutes": {
+          "type": "integer"
+        },
+        "timerPosition": {
+          "enum": [
+            "TopLeft",
+            "TopRight",
+            "BottomLeft",
+            "BottomRight"
+          ]
+        },
+        "timerStartsWithPresenter": {
+          "type": "boolean"
+        },
+        "showStatusSelectionInfo": {
+          "type": "boolean"
+        },
+        "showStatusBoard": {
+          "type": "boolean"
+        },
+        "showStatusPage": {
+          "type": "boolean"
+        },
+        "showStatusColor": {
+          "type": "boolean"
+        },
+        "showStatusTool": {
+          "type": "boolean"
+        },
+        "showStatusSize": {
+          "type": "boolean"
+        },
+        "showStatusContextIndicators": {
+          "type": "boolean"
+        },
+        "showStatusToolbarHint": {
+          "type": "boolean"
+        },
+        "showStatusHelp": {
+          "type": "boolean"
+        },
+        "showStatusAbout": {
+          "type": "boolean"
+        },
+        "statusBarInteractive": {
+          "type": "boolean"
+        },
+        "statusBarPosition": {
+          "enum": [
+            "TopLeft",
+            "TopRight",
+            "BottomLeft",
+            "BottomRight"
+          ]
+        },
+        "statusBarFontFamily": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "statusBarFontSize": {
+          "type": "number"
+        },
+        "statusBarPadding": {
+          "type": "number"
+        },
+        "statusBarDotRadius": {
+          "type": "number"
+        },
+        "statusBarBackground": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "statusBarText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "zoomPillOnlyWhenZoomed": {
+          "type": "boolean"
+        },
+        "zoomPillPosition": {
+          "enum": [
+            "TopLeft",
+            "TopRight",
+            "BottomLeft",
+            "BottomRight"
+          ]
+        },
+        "zoomPillFontFamily": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "zoomPillFontSize": {
+          "type": "number"
+        },
+        "zoomPillPadding": {
+          "type": "number"
+        },
+        "zoomPillBackground": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "zoomPillText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "renderProfiles": {
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "applyToCanvas": {
+          "type": "boolean"
+        },
+        "applyToUi": {
+          "type": "boolean"
+        },
+        "export": {
+          "enum": [
+            "off",
+            "active",
+            "profile"
+          ]
+        },
+        "exportProfile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "mappings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "toolbar": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "layout": {
+          "enum": [
+            "Simple",
+            "Regular",
+            "Advanced"
+          ]
+        },
+        "display": {
+          "enum": [
+            "Full",
+            "Micro",
+            "Hidden"
+          ]
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "showAtStart": {
+          "type": "boolean"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "idleFade": {
+          "type": "boolean"
+        },
+        "useIcons": {
+          "type": "boolean"
+        },
+        "shortcutHints": {
+          "type": "boolean"
+        },
+        "quickColors": {
+          "type": "boolean"
+        },
+        "strokeControls": true,
+        "presets": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "stepSection": {
+          "type": "boolean"
+        },
+        "stepDelay": {
+          "type": "boolean"
+        },
+        "showToolPreview": {
+          "type": "boolean"
+        },
+        "showPresetToasts": {
+          "type": "boolean"
+        },
+        "rememberState": {
+          "type": "boolean"
+        },
+        "positionX": {
+          "type": "number"
+        },
+        "positionY": {
+          "type": "number"
+        },
+        "hiddenItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "itemOrder": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "layoutOverrides": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "simple": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "presets": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "quickColors": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "shortcutHints": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "useIcons": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "history": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "hiddenItems": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "regular": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "presets": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "quickColors": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "shortcutHints": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "useIcons": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "history": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "hiddenItems": {
+                  "$ref": "#/properties/toolbar/properties/layoutOverrides/properties/simple/properties/hiddenItems"
+                }
+              },
+              "additionalProperties": false
+            },
+            "advanced": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "presets": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "quickColors": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "shortcutHints": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "useIcons": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "history": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "hiddenItems": {
+                  "$ref": "#/properties/toolbar/properties/layoutOverrides/properties/simple/properties/hiddenItems"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "inputHud": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "position": {
+          "enum": [
+            "BottomCenter",
+            "BottomLeft",
+            "BottomRight",
+            "TopCenter",
+            "TopLeft",
+            "TopRight"
+          ]
+        },
+        "showMouse": {
+          "type": "boolean"
+        },
+        "showBareModifiers": {
+          "type": "boolean"
+        },
+        "displayMs": {
+          "type": "integer"
+        },
+        "fadeMs": {
+          "type": "integer"
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "maxEntries": {
+          "type": "integer"
+        },
+        "combineRepeats": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "clickHighlight": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "radius": {
+          "type": "number"
+        },
+        "outlineThickness": {
+          "type": "number"
+        },
+        "durationMs": {
+          "type": "integer"
+        },
+        "fillColor": {
+          "type": "string"
+        },
+        "outlineColor": {
+          "type": "string"
+        },
+        "usePenColor": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "drawing": {
+      "type": "object",
+      "properties": {
+        "arrowHeadLength": {
+          "type": "number"
+        },
+        "arrowHeadAngle": {
+          "type": "number"
+        },
+        "arrowStyle": {
+          "enum": [
+            "Standard",
+            "Pointy",
+            "Curved"
+          ]
+        },
+        "arrowHeads": {
+          "enum": [
+            "End",
+            "Start",
+            "Both"
+          ]
+        },
+        "dragTool": {
+          "enum": [
+            "default",
+            "Select",
+            "Pen",
+            "ShapePen",
+            "Highlighter",
+            "Line",
+            "Arrow",
+            "Rectangle",
+            "Ellipse",
+            "Polygon",
+            "Callout",
+            "Stamp",
+            "Eraser",
+            "Redaction"
+          ]
+        },
+        "shiftDragTool": {
+          "enum": [
+            "default",
+            "Select",
+            "Pen",
+            "ShapePen",
+            "Highlighter",
+            "Line",
+            "Arrow",
+            "Rectangle",
+            "Ellipse",
+            "Polygon",
+            "Callout",
+            "Stamp",
+            "Eraser",
+            "Redaction"
+          ]
+        },
+        "ctrlDragTool": {
+          "enum": [
+            "default",
+            "Select",
+            "Pen",
+            "ShapePen",
+            "Highlighter",
+            "Line",
+            "Arrow",
+            "Rectangle",
+            "Ellipse",
+            "Polygon",
+            "Callout",
+            "Stamp",
+            "Eraser",
+            "Redaction"
+          ]
+        },
+        "ctrlShiftDragTool": {
+          "enum": [
+            "default",
+            "Select",
+            "Pen",
+            "ShapePen",
+            "Highlighter",
+            "Line",
+            "Arrow",
+            "Rectangle",
+            "Ellipse",
+            "Polygon",
+            "Callout",
+            "Stamp",
+            "Eraser",
+            "Redaction"
+          ]
+        },
+        "tabDragTool": {
+          "enum": [
+            "default",
+            "Select",
+            "Pen",
+            "ShapePen",
+            "Highlighter",
+            "Line",
+            "Arrow",
+            "Rectangle",
+            "Ellipse",
+            "Polygon",
+            "Callout",
+            "Stamp",
+            "Eraser",
+            "Redaction"
+          ]
+        },
+        "dragToolHints": {
+          "type": "boolean"
+        },
+        "shapeDragModifierKeys": {
+          "type": "boolean"
+        },
+        "dragTools": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": "object",
+              "properties": {
+                "dragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "dragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "shiftDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "shiftDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ctrlDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "ctrlDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ctrlShiftDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "ctrlShiftDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tabDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "tabDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "right": {
+              "type": "object",
+              "properties": {
+                "dragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "dragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "shiftDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "shiftDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ctrlDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "ctrlDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ctrlShiftDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "ctrlShiftDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tabDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "tabDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "middle": {
+              "type": "object",
+              "properties": {
+                "dragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "dragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "shiftDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "shiftDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ctrlDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "ctrlDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ctrlShiftDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "ctrlShiftDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tabDragTool": {
+                  "enum": [
+                    "default",
+                    "Select",
+                    "Pen",
+                    "ShapePen",
+                    "Highlighter",
+                    "Line",
+                    "Arrow",
+                    "Rectangle",
+                    "Ellipse",
+                    "Polygon",
+                    "Callout",
+                    "Stamp",
+                    "Eraser",
+                    "Redaction"
+                  ]
+                },
+                "tabDragColor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "defaultColor": {
+          "type": "string"
+        },
+        "defaultThickness": {
+          "type": "number"
+        },
+        "minThickness": {
+          "type": "number"
+        },
+        "maxThickness": {
+          "type": "number"
+        },
+        "fontFamily": {
+          "type": "string"
+        },
+        "fontCycle": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fontSize": {
+          "type": "number"
+        },
+        "smoothingPasses": {
+          "type": "integer"
+        },
+        "recognitionSensitivity": {
+          "type": "integer"
+        },
+        "shapeRecognitionPaperSnap": {
+          "type": "boolean"
+        },
+        "showShapeSize": {
+          "type": "boolean"
+        },
+        "smartGuides": {
+          "type": "boolean"
+        },
+        "arrowsAttach": {
+          "type": "boolean"
+        },
+        "replayStepMs": {
+          "type": "integer"
+        },
+        "customUndoSteps": {
+          "type": "integer"
+        },
+        "customRedoSteps": {
+          "type": "integer"
+        },
+        "strokeHalo": {
+          "enum": [
+            "off",
+            "on",
+            "auto"
+          ]
+        },
+        "highlighterOpacity": {
+          "type": "number"
+        },
+        "polygonSides": {
+          "type": "integer"
+        },
+        "stampSize": {
+          "type": "number"
+        },
+        "redactionStyle": {
+          "enum": [
+            "Secure",
+            "Blur",
+            "Pixelate",
+            "BlackOut"
+          ]
+        },
+        "eraserMode": {
+          "enum": [
+            "Object",
+            "Pixel"
+          ]
+        },
+        "eraserSize": {
+          "type": "number"
+        },
+        "eraserShape": {
+          "enum": [
+            "Round",
+            "Rectangle"
+          ]
+        },
+        "fillShapes": {
+          "type": "boolean"
+        },
+        "fontWeight": {
+          "type": "integer"
+        },
+        "fontItalic": {
+          "type": "boolean"
+        },
+        "textBackground": {
+          "type": "boolean"
+        },
+        "textHalo": {
+          "type": "boolean"
+        },
+        "textHaloColor": {
+          "enum": [
+            "Ink",
+            "Background"
+          ]
+        },
+        "shapeRecognitionFeedback": {
+          "type": "boolean"
+        },
+        "undoLimit": {
+          "type": "integer"
+        },
+        "hitTolerance": {
+          "type": "number"
+        },
+        "replayHoldFirstSeconds": {
+          "type": "integer"
+        },
+        "replayHoldLastSeconds": {
+          "type": "integer"
+        },
+        "replaySize": {
+          "enum": [
+            "Automatic",
+            "Screen",
+            "P1080",
+            "P720",
+            "P540"
+          ]
+        },
+        "replayLivePage": {
+          "enum": [
+            "White",
+            "Black",
+            "Transparent"
+          ]
+        },
+        "replayPacing": {
+          "enum": [
+            "EvenSteps",
+            "RealTiming"
+          ]
+        },
+        "replayPageTransition": {
+          "enum": [
+            "HardCut",
+            "FadeBlack",
+            "FadeWhite"
+          ]
+        },
+        "replayAnimateStrokes": {
+          "type": "boolean"
+        },
+        "replayLastSteps": {
+          "type": "integer"
+        },
+        "replayLastMinutes": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "tablet": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "pressure": {
+          "type": "boolean"
+        },
+        "minimumWidth": {
+          "type": "integer"
+        },
+        "autoEraser": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "touch": {
+      "type": "object",
+      "properties": {
+        "gestures": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "touchpadPinch": {
+          "type": "boolean"
+        },
+        "twoFingerTapUndo": {
+          "type": "boolean"
+        },
+        "threeFingerTapRedo": {
+          "type": "boolean"
+        },
+        "fingerDrawing": {
+          "enum": [
+            "always",
+            "unlessPenNearby",
+            "never"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "capture": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "screenshotDirectory": {
+          "type": "string"
+        },
+        "filenameTemplate": {
+          "type": "string"
+        },
+        "pdfFilenameTemplate": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "copyToClipboard": {
+          "type": "boolean"
+        },
+        "regionReview": {
+          "type": "boolean"
+        },
+        "includeDrawings": {
+          "type": "boolean"
+        },
+        "showRegionSizeReadout": {
+          "type": "boolean"
+        },
+        "showRegionLegend": {
+          "type": "boolean"
+        },
+        "showRegionLoupe": {
+          "type": "boolean"
+        },
+        "exitAfterCapture": {
+          "type": "boolean"
+        },
+        "allowPortalFallback": {
+          "type": "boolean"
+        },
+        "rememberRecordingScreen": {
+          "type": "boolean"
+        },
+        "ocrLanguages": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "pdf": {
+      "type": "object",
+      "properties": {
+        "pageSize": {
+          "enum": [
+            "Screen",
+            "A4",
+            "Letter",
+            "Custom"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "Auto",
+            "Portrait",
+            "Landscape"
+          ]
+        },
+        "fit": {
+          "enum": [
+            "Viewport",
+            "FitViewportToPage",
+            "FitContentToPage"
+          ]
+        },
+        "customWidth": {
+          "type": "number"
+        },
+        "customHeight": {
+          "type": "number"
+        },
+        "pageMargin": {
+          "type": "number"
+        },
+        "contentSourcePadding": {
+          "type": "number"
+        },
+        "labels": {
+          "type": "boolean"
+        },
+        "labelPosition": {
+          "enum": [
+            "TopLeft",
+            "TopRight",
+            "BottomLeft",
+            "BottomRight",
+            "BottomCenter"
+          ]
+        },
+        "labelContent": {
+          "enum": [
+            "CustomTemplate",
+            "BoardAndPage",
+            "DocumentPage",
+            "BoardName",
+            "PageName"
+          ]
+        },
+        "labelTemplate": {
+          "type": "string"
+        },
+        "importDpi": {
+          "type": "integer"
+        },
+        "labelFontSize": {
+          "type": "number"
+        },
+        "labelMargin": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "daemon": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "tray": {
+          "type": "boolean"
+        },
+        "toggleShortcut": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activationSignal": {
+          "type": "string"
+        },
+        "activationDebounceMs": {
+          "type": "integer"
+        },
+        "updateCheck": {
+          "type": "boolean"
+        },
+        "updateNotify": {
+          "type": "boolean"
+        },
+        "updateCheckHours": {
+          "type": "integer"
+        },
+        "updateFeedUrl": {
+          "type": "string"
+        },
+        "updateIncludePreReleases": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "passthrough": {
+      "type": "object",
+      "properties": {
+        "chip": {
+          "enum": [
+            "Full",
+            "Compact",
+            "Hidden"
+          ]
+        },
+        "chipPosition": {
+          "enum": [
+            "Top",
+            "Bottom",
+            "TopLeft",
+            "TopRight",
+            "BottomLeft",
+            "BottomRight"
+          ]
+        },
+        "drawTool": {
+          "enum": [
+            "Pen",
+            "Highlighter",
+            "Laser"
+          ]
+        },
+        "notice": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "performance": {
+      "type": "object",
+      "properties": {
+        "preferFractionalScaling": {
+          "type": "boolean"
+        },
+        "bufferCount": {
+          "type": "integer"
+        },
+        "useFrameCallbacks": {
+          "type": "boolean"
+        },
+        "lockShmPages": {
+          "type": "boolean"
+        },
+        "enableAntialiasing": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "session": {
+      "type": "object",
+      "properties": {
+        "save": {
+          "type": "boolean"
+        },
+        "restoreOnStart": {
+          "type": "boolean"
+        },
+        "autosaveSeconds": {
+          "type": "integer"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "autosaveIdleMs": {
+          "type": "integer"
+        },
+        "autosaveFailureBackoffMs": {
+          "type": "integer"
+        },
+        "persistHistory": {
+          "type": "boolean"
+        },
+        "maxShapesPerPage": {
+          "type": "integer"
+        },
+        "maxPersistedUndoDepth": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "restoreToolState": {
+          "type": "boolean"
+        },
+        "backupRetention": {
+          "type": "integer"
+        },
+        "compress": {
+          "enum": [
+            "off",
+            "auto",
+            "on"
+          ]
+        },
+        "autoCompressThresholdKb": {
+          "type": "integer"
+        },
+        "maxFileSizeMb": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "boards": {
+      "type": "object",
+      "properties": {
+        "maxCount": {
+          "type": "integer"
+        },
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "autoCreate": {
+          "type": "boolean"
+        },
+        "panEnabled": {
+          "type": "boolean"
+        },
+        "showPanBadge": {
+          "type": "boolean"
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "paper": {
+                "type": "string"
+              },
+              "spacing": {
+                "type": "integer"
+              },
+              "penColor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "penContrast": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "persist": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "keybindings": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "properties": {
+        "minimumLevel": {
+          "enum": [
+            "Trace",
+            "Debug",
+            "Information",
+            "Warning",
+            "Error",
+            "Critical",
+            "None"
+          ]
+        },
+        "fileEnabled": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -3922,6 +3922,9 @@ bcfd5e383b798c8ed407ffc32d0cd712dac921b96e9c38d4cabbd8039413a2c9	Configuration k
 04543651fc0e5d875e9654311d1d2e65242064aa103789a1f142989704af2025	Stable JSON session report tokens for the saved status and the summary source.
 2ff00ccd55e18c3aef86fe7c0e77ab5f9dde83b3f99bfdc42d0cb5b0d770ad80	Stable JSON session report tokens for the saved status and the summary source.
 82876c29252a5656682f939693b09d65cbe1f1adfe5e53c2dfdbdf126773d210	Dotted JSON key path for a structured configuration issue.
+4b9d0e9b84420fa009f84ad25aed64116d22aeffb74324db77b6f866215831f9	JSON Schema vocabulary and serialization syntax for the published schema file.
+89e02b2f7ede6dad6b02762f3e0ed66854eaa802cced45c845b83f7d8643b5bd	JSON Schema vocabulary and serialization syntax for the published schema file.
+f36db34d15fff873d11cc06c841f3546962fb8ed81ccf04c4c80838499d57214	JSON Schema vocabulary and serialization syntax for the published schema file.
 ad701f72563ba5739c0f871cb7206c9f804595c5ef115f90d9ba22784ba9e262	Identifier separators removed when scoring CLI command names and switches.
 21ae394a907cb62f5fbe70ba0d9099432f813a1403672eb8a85005d44854185b	Identifier separators removed when scoring CLI command names and switches.
 39a01b2a65296634fbde6242698fe207fd0a7c03df9bd268d3f4c62973122919	Linux descriptor path used to address the activation socket without resolving the profile again.

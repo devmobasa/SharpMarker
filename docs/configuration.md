@@ -13,6 +13,9 @@ The report shows the effective value after fallback or adjustment. An unknown ke
 If an explicit shortcut is invalid or loses a conflict, the report shows the shortcuts still available for that command.
 Use `--config PATH` to inspect a different file.
 
+The schema in `docs/config.schema.json` describes setting names and value types. Associate it with `config.json` in your editor.
+Use `wayscriber --check-config` for rules that depend on other settings, for example shortcut conflicts.
+
 ## Key sections
 
 ```jsonc
