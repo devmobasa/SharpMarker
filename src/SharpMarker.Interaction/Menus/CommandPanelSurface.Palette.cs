@@ -1,17 +1,13 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Commands;
-using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 
 namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
-    private readonly Dictionary<int, string> _paletteFooters = [];
-
-    private readonly Dictionary<int, string> _paletteDetails = [];
-
     private bool Grouped => Id.Value is SurfaceNames.Help or SurfaceNames.Palette;
 
     private ImmutableArray<CommandPanelRow> PaletteEntries( )
@@ -63,68 +59,35 @@ internal sealed partial class CommandPanelSurface
         }
     }
 
-    private void RefreshPaletteRows( )
+    private string PaletteFooter( )
     {
-        _paletteFooters.Clear( );
-        _paletteDetails.Clear( );
-    }
-
-    private void PreparePaletteRow( int index )
-    {
-        if ( Id.Value != SurfaceNames.Palette || _paletteDetails.ContainsKey( index ) || _help[index].Command is not { } command )
+        var text = _app.UiText.CommandPanel;
+        if ( Count == 0 )
         {
-            return;
+            return CommandPanelText.JoinHints( text.NoMatches, _activeStep is null ? text.CloseKey : text.BackKey );
         }
 
-        _paletteDetails[index] = PaletteDetail( command );
+        var result = _results.GetValueOrDefault( _focus );
+        var command = RowCommand( _focus );
+        var reason = DisabledReason( );
+        var choose = result is null ? command is not null && IsStepCommand( command ) : result.More;
+        var primary = reason ?? (choose ? text.ChooseKey : text.RunKey);
+        var field = PaletteSource.Setting( _step ) ?? PaletteSource.Setting( command );
+        var secondary = field is not null ? text.ShowSetting : RebindOrBack( result is null ? command : null );
 
-        // A result row carries a palette command, whose shortcut is not the row's to change.
-        if ( !_results.ContainsKey( index ) )
-        {
-            _paletteFooters[index] = CommandFooter( command );
-        }
+        return CommandPanelText.JoinHints( primary, secondary );
     }
 
-    /// <summary>What a command row offers: its shortcut actions, or the step's keys, with Ctrl+, where the command has a setting.</summary>
-    private string CommandFooter( CommandDef command )
+    private string RebindOrBack( string? command ) => command switch
     {
-        var keys = _app.Commands.Bindings( command.Id );
-        var defaults = DefaultShortcuts( command );
-        var footer = _app.UiText.CommandPanel.PaletteActions( command.Specification.Bindable, ModifiedBindings( command ), !keys.IsEmpty, defaults );
-        if ( _step is not null && _scope == PaletteKind.Commands )
-        {
-            footer = _app.UiText.CommandPanel.StepKeys;
-        }
-
-        if ( PaletteSource.Setting( command.Name ) is not null )
-        {
-            footer = _app.UiText.CommandPanel.SettingHint( footer );
-        }
-
-        return footer;
-    }
-
-    private string DefaultShortcuts( CommandDef command )
-    {
-        if ( command.Specification.DefaultBindings.IsEmpty )
-        {
-            return _app.UiText.CommandPanel.NotBound;
-        }
-
-        return string.Join( _app.UiText.CommandPanel.DefaultShortcutSeparator, command.Specification.DefaultBindings );
-    }
-
-    private bool ModifiedBindings( CommandDef command )
-    {
-        var keys = _app.Commands.Bindings( command.Id ).Select( chord => chord.Chord );
-        var defaults = command.Specification.DefaultBindings.Select( value => KeyChordParser.TryParse( value, out var chord, out _ ) ? chord.Chord : default );
-
-        return !keys.SequenceEqual( defaults );
-    }
+        not null when _app.Commands.Get( command ).Specification.Bindable => _app.UiText.CommandPanel.RebindKey,
+        _ when _activeStep is not null => _app.UiText.CommandPanel.BackKey,
+        _ => _app.UiText.CommandPanel.CloseKey
+    };
 
     private string PaletteDetail( CommandDef command )
     {
-        var live = _app.LiveValue( command.Name );
+        var live = _app.LiveValue( command.Name, _entities );
         if ( live is not null )
         {
             return live;
@@ -160,3 +123,5 @@ file static class LocalNames
         CommandNames.TogglePresenterMode, CommandNames.ClearCanvas, CommandNames.Undo
     ];
 }
+
+internal sealed record PaletteStep( string Command, PaletteKind? Scope, string Title, PaletteStep? Parent, string Query, int Focus, int Scroll );

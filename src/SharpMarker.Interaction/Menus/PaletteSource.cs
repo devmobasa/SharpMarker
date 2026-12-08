@@ -31,6 +31,8 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
 
     private Size2 Size => state.Viewport.Size;
 
+    private string CurrentFontFamily => styles.CurrentFontFamily;
+
     private int SelectionCount => state.Selection.Length;
 
     private const int RecentPageRowsLimit = 3;
@@ -114,7 +116,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         {
             rows.Add( new( PaletteKind.Fonts, font.Name, PaletteCommandNames.Font, font.Name )
             {
-                Current = font.Name.Equals( styles.CurrentFontFamily, StringComparison.OrdinalIgnoreCase )
+                Current = font.Name.Equals( CurrentFontFamily, StringComparison.OrdinalIgnoreCase )
             } );
         }
 

@@ -11,8 +11,7 @@ namespace SharpMarker.Interaction.Tests;
 
 /// <summary>
 /// Every top-level palette row for a fixed set of queries, in a fixed scene: its group, what it runs, its caption, whether it is
-/// available, and which row has the focus. The rows are read from the palette itself, not from the few it draws. A query that found
-/// rows before close matches keeps them exactly; one that found none may show only the Close matches group.
+/// available, and which row has the focus. The rows are read from the palette itself, including close matches.
 /// </summary>
 public sealed partial class PaletteSearchRowsGoldenTests
 {
@@ -23,8 +22,6 @@ public sealed partial class PaletteSearchRowsGoldenTests
     private const string ResultsField = "_results";
 
     private const string FocusField = "_focus";
-
-    private const string PrepareMethod = "PreparePaletteRow";
 
     private const string RowMethod = "Row";
 
@@ -104,7 +101,7 @@ public sealed partial class PaletteSearchRowsGoldenTests
         var available = visual.Enabled ? "available" : "unavailable";
         var identity = result is null ? row.Command.Id.Value : Identity( result, session );
 
-        return $"{row.Category} | {identity} | {visual.Label} | {available} | {visual.Detail}";
+        return $"{row.Category} | {identity} | {visual.Label} | {available} | {visual.Detail}".TrimEnd( );
     }
 
     private static string Identity( PaletteResult result, Session session )
@@ -158,12 +155,7 @@ public sealed partial class PaletteSearchRowsGoldenTests
         return "page (unknown)";
     }
 
-    private static WidgetVisual Visual( CommandPanelSurface surface, int index )
-    {
-        Method( PrepareMethod ).Invoke( surface, [index] );
-
-        return ( WidgetVisual ) Method( RowMethod ).Invoke( surface, [index] )!;
-    }
+    private static WidgetVisual Visual( CommandPanelSurface surface, int index ) => ( WidgetVisual ) Method( RowMethod ).Invoke( surface, [index] )!;
 
     private static CommandPanelSurface Palette( Scenario s ) => s
         .App.State.Surfaces.Items.OfType<CommandPanelSurface>( )

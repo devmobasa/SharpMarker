@@ -47,14 +47,6 @@ internal sealed partial class CommandPanelSurface
         _help = Id.Value == SurfaceNames.Help ? new HelpRows( _app, Quick, _query, Bindings ).Build( ) : [];
         _rows = Id.Value switch
         {
-            SurfaceNames.Palette when string.IsNullOrWhiteSpace( _query ) =>
-            [
-                .. _app
-                    .Recent.Select( id => _app.Commands.Get( id.Value ) )
-                    .Concat( _app
-                        .Commands.Search( "" )
-                        .Where( command => !_app.Recent.Contains( command.Id ) ) )
-            ],
             SurfaceNames.Palette => [.. _app.Commands.Search( _query, _app.IsOn )],
             SurfaceNames.Help => [.. _app.Commands.Help( )],
             _ => []
@@ -68,7 +60,6 @@ internal sealed partial class CommandPanelSurface
         }
 
         _lastSources = _app.PaletteSources;
-        RefreshPaletteRows( );
         _lastPaletteRows = _app.PaletteRows;
         var size = LayoutSize;
         _lastSize = size;
@@ -167,7 +158,15 @@ internal sealed partial class CommandPanelSurface
 
         if ( input is InteractionCanceled or FocusChanged { Keyboard: true, Gained: false } or KeyEvent { Pressed: true, Key: KeyCode.Escape } )
         {
-            _app.Close( Id );
+            if ( input is KeyEvent { Repeat: true } )
+            {
+                return Outcome.Consumed;
+            }
+
+            if ( input is not KeyEvent || !LeaveStep( ) )
+            {
+                _app.Close( Id );
+            }
 
             return Outcome.Consumed;
         }
@@ -211,7 +210,7 @@ internal sealed partial class CommandPanelSurface
 
     internal void Query( string text )
     {
-        Closed( );
+        ClearPreview( );
         _query = TextEdit.Truncate( text, 64 );
         _focus = 0;
         _scroll = 0;
@@ -233,7 +232,7 @@ internal sealed partial class CommandPanelSurface
             }
         }
 
-        if ( key is { Key: KeyCode.Backspace, Repeat: false } && LeaveStep( ) )
+        if ( key is { Key: KeyCode.Backspace, Repeat: false } && _query.Length == 0 && LeaveStep( ) )
         {
             return Outcome.Consumed;
         }

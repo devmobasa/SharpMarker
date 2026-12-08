@@ -15,7 +15,8 @@ public sealed class CommandToggleLabelsTests
         "background.toggle-whiteboard", "background.toggle-blackboard", "boards.pin-board", "tool.eraser-mode", "style.toggle-fill",
         "style.text-bold", "style.text-italic", "style.text-halo",
         "palette.toggle-multi-monitor", "palette.toggle-page-per-monitor",
-        "arrow.toggle-numbered-arrows", "palette.toggle-reduced-motion", "palette.toggle-palette-landing", "palette.toggle-palette-notices"
+        "arrow.toggle-numbered-arrows", "palette.toggle-reduced-motion", "palette.toggle-palette-landing", "palette.toggle-palette-notices",
+        "tool.shape-pen", "present.pause-presenter-timer"
     ];
 
     [Fact]

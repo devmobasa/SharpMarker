@@ -201,10 +201,10 @@ Keybindings' **…** menu reports its changes and offers the configuration path,
 first shortcut to keep application keys available. Commands needing a value cannot be run by these binds. Copied commands use the
 installed overlay launcher, and `--print-binds` shares the same builder.
 
-An empty command palette groups up to five Recent commands, then available everyday suggestions, then All commands. Recent commands stay in the
-list across restarts. Section headings
-never take focus. Its footer follows the focused command's available shortcut actions. Update, session-save, colour-profile and toolbar
-layout rows show known live values. One-letter Latin searches keep plain labels; a single Chinese character can still be emphasised.
+An empty command palette groups up to five recent commands, then available suggestions, then all commands. Recent commands stay in the
+list across restarts. Use the footer to see up to two keys for the highlighted row and why a row is unavailable.
+Value steps show their current value on the right and mark it with a check in the list of choices. One-letter Latin searches keep plain
+labels. A single Chinese character can still be emphasised.
 The Ctrl+E editor marks each key **Default** or **Yours**.
 
 Click-highlight, Laser and per-button drag colours use the colour picker; optional drag colours include **None**. Capture's file-name
@@ -230,13 +230,15 @@ shortcut query, punctuation or a `#` colour shows no close matches. When Help's 
 query, close matches included.
 
 Rows marked **›** continue inside the palette. A chip names the step, **Choose…** invites filtering, and a check marks the current value.
-Up/Down previews a choice; pointer hover waits 150 ms, and font arrows wait 80 ms after the last choice. Colours, presets and fonts preview
-the selection or drawing defaults; profiles recolour ink, themes restyle chrome, layouts and positions move the actual chrome, and boards,
-pages and templates show scene thumbnails. Enter confirms through the command path. Escape, the palette key, a click outside or loss of
-focus closes the palette and drops the preview. Backspace with an empty query restores the previous query and focused row.
+Press Up or Down to preview a choice. The pointer previews a row after 150 ms, and the arrow keys preview fonts after 80 ms.
+Colours, presets and fonts preview the selection or drawing defaults. Profiles recolour ink, themes restyle chrome, and layouts and
+positions move the chrome. The board, page and template steps show thumbnails.
+Press Enter to apply the choice. Escape drops the preview and returns to the previous query and highlighted row.
+Backspace also goes back when the field is empty. The palette key, a click outside or loss of focus closes the palette.
 
-An unmatched board or session name offers creation; a valid unmatched hex colour offers **Use #…**. Rename page and Rename board prefill
-the step with the existing name. **Interface theme ›**, **Reduce motion / Allow motion**, palette landing and palette notices are commands.
+An unmatched board or session name offers to create it. A valid unmatched hex colour offers **Use #…**.
+**Rename page…** and **Rename board…** fill the step with the existing name.
+You can also find **Interface theme…**, **Reduce motion / Allow motion**, and the commands for palette landing and palette notices.
 **Ctrl+, Show in Settings** opens the setting-backed row's existing field deep link and spotlight. Previewing never writes configuration,
 changes session history or changes the persisted UI preferences.
 
@@ -380,7 +382,7 @@ too. These three settings apply live. GNOME's maximized XDG overlay cannot choos
 When the daemon shows again, it chooses the preferred output or the currently focused output afresh. A manual move lasts for that
 showing. There is one shared session; per-monitor sessions are not implemented.
 
-The command palette's **Drawing area ›** offers **One monitor at a time** and **Across selected monitors**. The current choice is
+The command palette's **Drawing area…** offers **One monitor at a time** and **Across selected monitors**. The current choice is
 marked, and both options say **Applies next time the overlay opens** before confirmation. Opening or cancelling the chooser changes
 nothing; confirming its current choice writes nothing. The selection changes only drawing coverage, keeping monitor-switching and
 page preferences. Settings names the same coverage switch **Draw across selected monitors**.
@@ -529,7 +531,7 @@ drawing presets, are refused during active gestures and foreground operations.
 Finish or cancel the interaction first. Other style commands keep their usual
 bend-settlement behaviour.
 
-**Text weight, italic and halo.** **Text weight ›** in the palette offers Light 300, Regular 400, Medium 500,
+**Text weight, italic and halo.** **Text weight…** in the palette offers Light 300, Regular 400, Medium 500,
 Semibold 600, Bold 700 and Black 900 where the current font resolves distinct faces. Each row uses its weight; arrows preview,
 Enter applies and Escape restores. **Bold**, **Italic** and **Text halo** toggle those styles. While typing canvas text,
 **Ctrl+B / Ctrl+I** toggle bold (700 ↔ 400) / italic; both commands can be rebound. Ctrl+B outside editing still selects
@@ -1593,7 +1595,7 @@ Overlay Settings has a Zoom pill card for its corner, font family, font size, pa
 font-family picker. Both cards show a live preview through the overlay painters. Empty families and colours use the chrome theme.
 Both font fields use the searchable font picker and warn about unavailable families. Child rows explain their Show zoom pill or Show status bar prerequisite while remaining editable.
 
-Zoom pill position › in the command palette previews each corner live. Cancel restores the previous corner; choosing remembers it until
+Zoom pill position… in the command palette previews each corner live. Cancel restores the previous corner; choosing remembers it until
 the authored setting changes. When the pill and status bar share a corner they stack with an 8 px gap. Zoom controls grow with the font
 and padding while retaining usable button targets and the existing floating-control clearance and stroke dodging.
 

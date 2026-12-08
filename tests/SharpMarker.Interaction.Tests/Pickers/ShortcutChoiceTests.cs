@@ -95,7 +95,7 @@ public sealed partial class ShortcutChoiceTests
 
         s.Key( TestKeys.CtrlK );
 
-        Assert.Equal( "Ctrl+K already runs Open command palette", Refusal( s ) );
+        Assert.Equal( "Ctrl+K already runs Open command palette…", Refusal( s ) );
         Assert.Equal( "Replacing Ctrl+Y", Line( s, 1 ) );
 
         s.Key( TestKeys.Escape );

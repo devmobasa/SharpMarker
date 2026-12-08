@@ -108,7 +108,7 @@ internal sealed class PaletteContext( InteractionRuntime owner ) : ICommandPanel
 
     public PalettePreview? PreparePreview( PaletteResult row ) => owner.PaletteSource.PreparePreview( row );
 
-    public string? LiveValue( string command ) => owner.PaletteSource.LiveValue( command );
+    public string? LiveValue( string command, ImmutableArray<PaletteResult> results ) => owner.PaletteSource.LiveValue( command, results );
 
     public void PreviewPalette( PalettePreview? preview ) => owner.PaletteCommands.Preview( preview );
 

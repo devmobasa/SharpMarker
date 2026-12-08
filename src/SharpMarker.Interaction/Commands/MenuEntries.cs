@@ -49,7 +49,7 @@ internal static class MenuEntries
         new( "", CommandNames.ReplayTour ),
         new( "", CommandNames.OpenConfigurator ),
         new( "", CommandNames.OpenAbout ),
-        new( "", CommandNames.OpenCommandPalette ) { Caption = text => text.SearchAllCommands },
+        new( "", CommandNames.OpenCommandPalette ),
         Separator,
         new( "", CommandNames.ClearCanvas ),
         Separator,

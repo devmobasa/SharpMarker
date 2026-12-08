@@ -220,7 +220,7 @@ public sealed partial class OnboardingTests
             ContextSurfaceTests.RightClick( s, new( 300, 500 ) );
             var row = s
                 .App.Build( )
-                .First( node => node.Key.Owner == TestNodeNames.MenuRow && node.Payload is WidgetVisual { Label: "Search all commands…" } );
+                .First( node => node.Key.Owner == TestNodeNames.MenuRow && node.Payload is WidgetVisual { Label: "Open command palette…" } );
 
             s
                 .Press( row.Bounds.Center.X, row.Bounds.Center.Y )

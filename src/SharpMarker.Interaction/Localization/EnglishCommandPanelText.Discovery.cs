@@ -4,7 +4,6 @@ namespace SharpMarker.Interaction.Localization;
 
 public sealed partial class EnglishCommandPanelText : CommandPanelText
 {
-    public override string DefaultShortcutSeparator => _discoveryTransform( " / " );
 
     private Func<string, string> _discoveryTransform = static value => value;
 
@@ -19,28 +18,6 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
 
     public override string AllCommands => _discoveryTransform( "All commands" );
 
-    public override string PaletteActions( bool bindable, bool changed, bool hasKeys, string defaults )
-    {
-        var parts = new List<string> { _discoveryTransform( "Enter run" ) };
-        if ( bindable )
-        {
-            parts.Add( _discoveryTransform( "Ctrl+E change shortcut" ) );
-        }
-
-        if ( bindable && changed )
-        {
-            parts.Add( string.Format( CultureInfo.InvariantCulture, _discoveryTransform( "Ctrl+R reset to {0}" ), defaults ) );
-        }
-
-        if ( bindable && hasKeys )
-        {
-            parts.Add( _discoveryTransform( "Ctrl+Delete remove" ) );
-        }
-
-        parts.Add( _discoveryTransform( "Escape close" ) );
-
-        return string.Join( " · ", parts );
-    }
 
     public override string ShortcutChip( string key, bool yours ) => key + " · " + _discoveryTransform( yours ? "Yours" : "Default" );
 

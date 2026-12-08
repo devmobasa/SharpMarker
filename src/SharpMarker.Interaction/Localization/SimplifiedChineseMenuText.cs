@@ -40,7 +40,6 @@ public sealed class SimplifiedChineseMenuText : MenuText
             [SharpMarker.Domain.BoardTemplates.GraphPaper.Id] = transform( "方格纸" ),
             [SharpMarker.Domain.BoardTemplates.Blueprint.Id] = transform( "蓝图" )
         }.ToFrozenDictionary( );
-        SearchAllCommands = transform( "搜索所有命令…" );
         Rename = transform( "重命名…" );
         EditBoard = transform( "编辑画板…" );
         DuplicateBoard = transform( "复制画板" );
@@ -62,7 +61,6 @@ public sealed class SimplifiedChineseMenuText : MenuText
 
     public override IReadOnlyDictionary<BoardId, string> BoardTemplates { get; }
 
-    public override string SearchAllCommands { get; }
 
     public override string Rename { get; }
 

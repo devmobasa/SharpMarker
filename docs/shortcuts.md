@@ -272,15 +272,16 @@ Include drawings (D) use the collapsed image.
 | <kbd>F2</kbd> / <kbd>Ctrl+F9</kbd> | Cycle toolbar display (Full / Micro / Hidden) |
 | <kbd>Shift+F8</kbd> | Focus toolbar |
 | <kbd>Ctrl+F</kbd> | Find text… on this page or all boards; Enter / Shift+Enter move through matching shapes; Escape closes |
-| <kbd>Ctrl+K</kbd> / <kbd>Ctrl+Shift+P</kbd> | Open command palette |
+| <kbd>Ctrl+K</kbd> / <kbd>Ctrl+Shift+P</kbd> | Open command palette… |
 | <kbd>F1</kbd> or <kbd>F10</kbd> / <kbd>Shift+F1</kbd> | Help / Quick help |
-| <kbd>F11</kbd> | Open configurator |
+| <kbd>F11</kbd> | Open configurator… |
 | <kbd>Escape</kbd> | Close what is open; with nothing open, close the overlay. After an Escape closes something, Escape is ignored for 400 ms |
 | <kbd>Ctrl+Q</kbd> | Close the overlay |
 
 Inside the command palette, **Ctrl+,** opens a setting-backed row in Settings at its field, with the existing spotlight.
-In a **›** step, Up/Down previews, Enter confirms, and Backspace with an empty query returns to the earlier query and focus.
-Escape, the palette key and an outside click close the palette and restore the preview.
+In a value step, press Up or Down to preview a choice. Press Enter to confirm it.
+Press Escape to return to the previous query and highlighted row. Backspace in an empty step field also goes back.
+Press Escape at the top level to close the palette. The palette key and an outside click close it from any step.
 
 **Interface language…** (`open_interface_language`) has no default key. Find it in the palette, Help or tray to open Settings at **Language / 语言**.
 **Session settings…** (`open_session_settings`) has no default key either; the palette, Help and tray open Settings at its Session page.

@@ -66,7 +66,7 @@ public sealed class ConfigurationDocumentTests
         var collision = Assert.Single( issues, issue => issue.Kind == BindingIssueKind.Collision );
         Assert.Equal( new CommandId( "input.open-command-palette" ), collision.Command );
         Assert.Equal( new CommandId( "tool.pen" ), collision.Winner );
-        Assert.Equal( "Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)",
+        Assert.Equal( "Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)",
             BindingValidation.FormatDiagnostic( collision ) );
         Assert.DoesNotContain( BindingValidation.Diagnose( config, includeCollisions: false ), issue => issue.Kind == BindingIssueKind.Collision );
     }

@@ -74,6 +74,7 @@ in Hyprland's Lua configuration. It hides an overlay already shown, as `--toggle
 even when the overlay lacks keyboard focus. Bind Help in Hyprland's Lua configuration with
 `hl.bind("SUPER + SHIFT + H", hl.dsp.exec_cmd("wayscriber --daemon-action toggle_help"))`.
 Use `wayscriber --list-commands` to find accepted names and labels; it needs no running daemon.
+The list uses the same command labels as the overlay. An ellipsis marks commands that open a picker, panel or dialog.
 Commands requiring a value are excluded. Wayscriber 0.9's ten `--daemon-action` names also work; `--list-commands` marks the eight that
 are aliases, and the other two are shared command names:
 

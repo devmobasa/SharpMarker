@@ -5592,10 +5592,10 @@ Slider units and named stops | Name | Object eraser tool in Advanced
 Slider units and named stops | Name | Object eraser tool in Regular
 Slider units and named stops | Name | Object eraser tool in Simple
 Slider units and named stops | Name | Object eraser tool in every layout
-Slider units and named stops | Name | Open command palette in Advanced
-Slider units and named stops | Name | Open command palette in Regular
-Slider units and named stops | Name | Open command palette in Simple
-Slider units and named stops | Name | Open command palette in every layout
+Slider units and named stops | Name | Open command palette… in Advanced
+Slider units and named stops | Name | Open command palette… in Regular
+Slider units and named stops | Name | Open command palette… in Simple
+Slider units and named stops | Name | Open command palette… in every layout
 Slider units and named stops | Name | Pen feel controls
 Slider units and named stops | Name | Pen tool in Advanced
 Slider units and named stops | Name | Pen tool in Regular
@@ -5722,7 +5722,7 @@ Slider units and named stops | Text | Move tools earlier or later; the list show
 Slider units and named stops | Text | None hidden
 Slider units and named stops | Text | Object eraser tool
 Slider units and named stops | Text | Offer the floating toolbar at all.
-Slider units and named stops | Text | Open command palette
+Slider units and named stops | Text | Open command palette…
 Slider units and named stops | Text | Panel
 Slider units and named stops | Text | Pen feel controls
 Slider units and named stops | Text | Pen tool

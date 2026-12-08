@@ -56,7 +56,7 @@ public sealed class ToolbarShortcutTests
         Click( s, "toolbar:overflow" );
         Click( s, "toolbar-popup:input.open-command-palette", CtrlShift );
 
-        Assert.Equal( "Change the shortcut for Open command palette", Line( s, 0 ) );
+        Assert.Equal( "Change the shortcut for Open command palette…", Line( s, 0 ) );
         Assert.DoesNotContain( TestSurfaceNames.Palette, s.Surfaces );
         s.Key( TestKeys.Escape );
         Assert.DoesNotContain( "shortcut-capture", s.Surfaces );

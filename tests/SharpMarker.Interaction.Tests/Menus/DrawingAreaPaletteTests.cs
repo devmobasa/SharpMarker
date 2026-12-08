@@ -6,8 +6,8 @@ namespace SharpMarker.Interaction.Tests;
 public sealed class DrawingAreaPaletteTests
 {
     [Theory]
-    [InlineData( false, "Drawing area ›", "One monitor at a time", "Across selected monitors", "Applies next time the overlay opens" )]
-    [InlineData( true, "绘图范围 ›", "一次在一个显示器上绘图", "跨所选显示器绘图", "下次打开覆盖层时生效" )]
+    [InlineData( false, "Drawing area…", "One monitor at a time", "Across selected monitors", "Applies next time the overlay opens" )]
+    [InlineData( true, "绘图范围……", "一次在一个显示器上绘图", "跨所选显示器绘图", "下次打开覆盖层时生效" )]
     public void OpeningTheChooserShowsTheSavedChoiceAndTimingWithoutChangingSettings(
         bool chinese, string title, string single, string across, string timing )
     {
@@ -84,7 +84,7 @@ public sealed class DrawingAreaPaletteTests
 
         s.Command( CommandNames.OpenCommandPalette ).Text( "Drawing area" );
 
-        Assert.False( Rows( s ).Single( row => row.Label == "Drawing area ›" ).Enabled );
+        Assert.False( Rows( s ).Single( row => row.Label == "Drawing area…" ).Enabled );
         s.Key( TestKeys.Enter );
         Assert.Empty( s.Effects.OfType<SaveConfiguration>( ) );
         Assert.DoesNotContain( Rows( s ), row => row.Label == "Across selected monitors" );

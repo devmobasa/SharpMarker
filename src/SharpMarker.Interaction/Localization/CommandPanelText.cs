@@ -13,9 +13,19 @@ public abstract partial class CommandPanelText
 
     public abstract string SearchCommands { get; }
 
-    public abstract string PaletteKeysHint { get; }
+    public abstract string RunKey { get; }
 
-    public abstract string EnterToRunEscapeToClose { get; }
+    public abstract string ChooseKey { get; }
+
+    public abstract string RebindKey { get; }
+
+    public abstract string BackKey { get; }
+
+    public abstract string CloseKey { get; }
+
+    public abstract string NoCurrentValue { get; }
+
+    internal static string JoinHints( string first, string second ) => $"{first} · {second}";
 
     public abstract string QuickHelp { get; }
 

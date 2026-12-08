@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Host;
@@ -11,7 +12,7 @@ internal sealed partial class PaletteSource
 
     private DateTimeOffset? SavedAt => sessions.Info.SavedAtUtc;
 
-    internal string? LiveValue( string command ) => command switch
+    internal string? LiveValue( string command, ImmutableArray<PaletteResult> results ) => command switch
     {
         CommandNames.CheckUpdates => UpdateValue( ),
         CommandNames.SaveSession when SavedAt is { } saved => UiText.CommandPanel.SavedTime( saved ),
@@ -20,8 +21,26 @@ internal sealed partial class PaletteSource
             ProfileValue( ),
         CommandNames.ToolbarLayoutSimple or CommandNames.ToolbarLayoutRegular or CommandNames.ToolbarLayoutAdvanced =>
             UiText.Popup.Layouts[state.Toolbar.Layout],
+        CommandNames.RenameBoard => Session.Document.ActiveBoard.Name,
+        CommandNames.RenameScene => Scene.Name,
+        PaletteCommandNames.Font => CurrentFontFamily,
+        PaletteCommandNames.Session => sessions.Info.Name,
+        _ when PaletteCommands.StepKind( command ) is { } kind => CurrentChoice( command, kind, results ),
         _ => null
     };
+
+    private string CurrentChoice( string command, PaletteKind kind, ImmutableArray<PaletteResult> results )
+    {
+        foreach ( var row in results )
+        {
+            if ( row.Kind == kind && row.Command == command && row.Current )
+            {
+                return row.Label;
+            }
+        }
+
+        return UiText.CommandPanel.NoCurrentValue;
+    }
 
     private string DrawingAreaValue( )
     {

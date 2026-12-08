@@ -323,7 +323,7 @@ F12/F4 still toggle the whole status bar.
 | `zoomPillBackground` | `null` | `#rgb`, `#rrggbb` or `#rrggbbaa`; null or invalid uses the theme. |
 | `zoomPillText` | `null` | `#rgb`, `#rrggbb` or `#rrggbbaa`; null or invalid uses the theme. |
 
-The Zoom pill position › palette step previews without saving, restores on cancel and remembers a committed corner in `ui.json` until
+The Zoom pill position… palette step previews without saving, restores on cancel and remembers a committed corner in `ui.json` until
 the authored `zoomPillPosition` changes. Settings keeps the pill's child rows editable and explains that they apply when Show zoom pill is on.
 
 Status-bar style defaults retain the existing Wayscriber appearance. As in the reference, its finite style numbers have no fixed authored range.
@@ -390,7 +390,7 @@ Wayscriber 0.9's remaining `[drawing]` defaults are flat `drawing` keys too, on 
 | `drawing.undoLimit` | 200 | 10–1000 undo steps per page |
 | `drawing.hitTolerance` | 6 px | 1–20 px; how near a click must land to select a shape or erase it as an object |
 
-The palette's **Text weight ›**, **Bold**, **Italic** and **Text halo** choices update the edited box or selected editable text
+The palette's **Text weight…**, **Bold**, **Italic** and **Text halo** choices update the edited box or selected editable text
 and the session's starting style for new text. They do not rewrite `drawing.fontWeight`, `drawing.fontItalic` or
 `drawing.textHalo`; those remain the Settings starting defaults. Ctrl+B / Ctrl+I apply bold / italic only while editing canvas
 text, and are bindable as `style.text-bold` and `style.text-italic`. Outside editing Ctrl+B keeps Blackboard and Ctrl+I does
@@ -560,7 +560,7 @@ At `boards.maxCount` a slot key makes no boards and names the limit. A reload ap
 
 ## Session manager and persistence
 
-Session persistence is enabled by default. Manage it in the configurator (<kbd>F11</kbd> → Session page, also reachable from the tray menu's **Session settings…** entry), in the overlay's **Manage sessions** (command palette), or override it for one run with the CLI flags below. The default session is `~/.local/state/wayscriber/default.wayscriber`; `session.path` chooses another.
+Session persistence is enabled by default. Manage it in the configurator (<kbd>F11</kbd> → Session page, also reachable from the tray menu's **Session settings…** entry), in the overlay's **Manage sessions…** (command palette), or override it for one run with the CLI flags below. The default session is `~/.local/state/wayscriber/default.wayscriber`; `session.path` chooses another.
 
 Force resume (persist and restore all boards, history, and tool state):
 

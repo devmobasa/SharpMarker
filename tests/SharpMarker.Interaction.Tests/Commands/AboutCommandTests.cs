@@ -13,7 +13,7 @@ public sealed class AboutCommandTests
         var about = catalog.Get( CommandNames.OpenAbout );
 
         Assert.Equal( "app.open-about", about.Id.Value );
-        Assert.Equal( "About Wayscriber", about.Label );
+        Assert.Equal( "About Wayscriber…", about.Label );
         Assert.Empty( about.Specification.DefaultBindings );
         Assert.Empty( catalog.Bindings( about.Id ) );
         Assert.Equal( CommandVisibility.Menu | CommandVisibility.Palette, about.Specification.Exposure );
@@ -37,7 +37,7 @@ public sealed class AboutCommandTests
             .Select( node => (( WidgetVisual ) node.Payload).Label )
             .ToArray( );
 
-        Assert.Contains( "About Wayscriber", rows );
+        Assert.Contains( "About Wayscriber…", rows );
         Assert.Contains( new CommandCatalog( new AppConfig( ), UiText.English.Commands,
              UiText.English.Drag ).Get( CommandNames.OpenAbout ), new CommandCatalog( new AppConfig( ), UiText.English.Commands,
                   UiText.English.Drag ).Search( query ) );
@@ -53,7 +53,7 @@ public sealed class AboutCommandTests
 
         var row = menu
             .App.Build( )
-            .Single( node => node.Key.Owner == TestNodeNames.MenuRow && node.Payload is WidgetVisual { Label: "About Wayscriber" } );
+            .Single( node => node.Key.Owner == TestNodeNames.MenuRow && node.Payload is WidgetVisual { Label: "About Wayscriber…" } );
 
         menu
             .Press( row.Bounds.Center.X, row.Bounds.Center.Y )
@@ -255,12 +255,12 @@ public sealed class AboutCommandTests
             .Select( node => (( WidgetVisual ) node.Payload).Label )
             .ToList( );
 
-        Assert.Equal( labels.IndexOf( "Help" ) + 1, labels.IndexOf( "About Wayscriber" ) );
+        Assert.Equal( labels.IndexOf( "Help" ) + 1, labels.IndexOf( "About Wayscriber…" ) );
 
         var row = s
             .App.Build( )
             .Single( node => node.Key.Owner.StartsWith( "toolbar-popup:", StringComparison.Ordinal ) &&
-                             node.Payload is WidgetVisual { Label: "About Wayscriber" } );
+                             node.Payload is WidgetVisual { Label: "About Wayscriber…" } );
 
         s
             .Press( row.Bounds.Center.X, row.Bounds.Center.Y )

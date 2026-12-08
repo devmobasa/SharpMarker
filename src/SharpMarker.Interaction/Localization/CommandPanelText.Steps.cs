@@ -25,15 +25,10 @@ public abstract partial class CommandPanelText
         Touch = Enum.GetValues<TouchHelpKey>( ).ToFrozenDictionary( key => key, key => transform( touch[key] ) );
     }
 
-    public abstract string ContinueLabel( string label );
 
     public abstract string ColourLabel( string name, string hex );
 
-    public abstract string SettingHint( string footer );
-
     public abstract string Choose { get; }
-
-    public abstract string StepKeys { get; }
 
     public abstract string ShowSetting { get; }
 

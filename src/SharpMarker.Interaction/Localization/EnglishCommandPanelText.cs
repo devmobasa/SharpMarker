@@ -16,8 +16,6 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
         Actions = transform( "Actions" );
         Navigation = transform( "Navigation" );
         SearchCommands = transform( "Search commands…" );
-        PaletteKeysHint = transform( "Enter to run · Ctrl+E change shortcut · Ctrl+R reset · Escape to close" );
-        EnterToRunEscapeToClose = transform( "Enter to run · Escape to close" );
         QuickHelp = transform( "Quick help" );
         KeyboardHelp = transform( "Keyboard help" );
         UsefulKeys = transform( "Useful keys" );
@@ -42,9 +40,17 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
 
     public override string SearchCommands { get; }
 
-    public override string PaletteKeysHint { get; }
+    public override string RunKey => _discoveryTransform( "Run ↵" );
 
-    public override string EnterToRunEscapeToClose { get; }
+    public override string ChooseKey => _discoveryTransform( "Choose ↵" );
+
+    public override string RebindKey => _discoveryTransform( "Rebind Ctrl+E" );
+
+    public override string BackKey => _discoveryTransform( "Back Esc" );
+
+    public override string CloseKey => _discoveryTransform( "Close Esc" );
+
+    public override string NoCurrentValue => _discoveryTransform( "None" );
 
     public override string QuickHelp { get; }
 

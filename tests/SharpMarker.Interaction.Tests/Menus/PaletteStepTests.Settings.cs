@@ -34,6 +34,26 @@ public sealed partial class PaletteStepTests
         Assert.DoesNotContain( s.Effects, effect => effect is SaveConfiguration or SaveOverlayPreferences );
     }
 
+    [Fact]
+    public void EscapeFromANestedStepRestoresItsImmediateParent( )
+    {
+        var s = Ready( ).Command( CommandNames.OpenCommandPalette ).Text( "toolbar" );
+        var all = Rows( s ).Single( row => row.Label.StartsWith( "All ", StringComparison.Ordinal ) &&
+            row.Label.EndsWith( " commands ›", StringComparison.Ordinal ) );
+        var target = RowNode( s, all.Label ).Bounds.Center;
+        s.Press( target.X, target.Y ).Release( );
+        s.Key( "Ctrl+U" ).Text( "Toolbar layout…" );
+        var parentTitle = Chip( s )!.Label;
+        var focused = Focused( s ).Label;
+        s.Key( TestKeys.Enter );
+
+        s.Key( TestKeys.Escape );
+
+        Assert.Equal( parentTitle, Chip( s )!.Label );
+        Assert.Equal( focused, Focused( s ).Label );
+        Assert.Equal( "Toolbar layout…", Query( s ).Label );
+    }
+
     [Theory]
     [InlineData( CommandNames.ToggleToolbar, "toolbar", "visible" )]
     [InlineData( CommandNames.CycleToolbarDisplay, "toolbar", "display" )]

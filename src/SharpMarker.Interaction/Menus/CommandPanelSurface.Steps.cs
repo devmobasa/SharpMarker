@@ -10,15 +10,11 @@ namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
-    private string? _step;
+    private PaletteStep? _activeStep;
 
-    private PaletteKind? _scope;
+    private string? _step => _activeStep?.Command;
 
-    private (string Query, int Focus, int Scroll) _parent;
-
-    private string _stepTitle = "";
-
-    private string _stepFooter = "";
+    private PaletteKind? _scope => _activeStep?.Scope;
 
     private float _chipWidth;
 
@@ -33,24 +29,10 @@ internal sealed partial class CommandPanelSurface
 
     internal void EnterStep( string command, PaletteKind? scope = null )
     {
-        Closed( );
+        ClearPreview( );
 
-        // A step opened from inside another step returns, on Backspace, to the search the first one left.
-        if ( _step is null )
-        {
-            _parent = (_query, _focus, _scroll);
-        }
-
-        _step = command;
-        _scope = scope ?? PaletteCommands.StepKind( command );
-        _stepTitle = scope is { } kind ? GroupTitle( kind ) : _app.Commands.Get( command ).Label.TrimEnd( ' ', '›', '…' );
-        _stepFooter = _app.UiText.CommandPanel.StepKeys;
-        if ( PaletteSource.Setting( command ) is not null )
-        {
-            _stepFooter = _app.UiText.CommandPanel.SettingHint( _stepFooter );
-        }
-
-        _chipWidth = MeasureChip( );
+        var title = scope is { } kind ? GroupTitle( kind ) : _app.Commands.Get( command ).Label.TrimEnd( ' ', '›', '…' );
+        ChangeStep( new( command, scope ?? PaletteCommands.StepKind( command ), title, _activeStep, _query, _focus, _scroll ) );
         _query = StepQuery( scope );
         _focus = 0;
         _scroll = 0;
@@ -63,7 +45,6 @@ internal sealed partial class CommandPanelSurface
         }
 
         HoldFocusedThumbnail( );
-        InvalidateRows( );
     }
 
     /// <summary>
@@ -77,12 +58,12 @@ internal sealed partial class CommandPanelSurface
             return RenameValue( );
         }
 
-        return scope is null ? "" : _parent.Query;
+        return scope is null ? "" : _activeStep!.Query;
     }
 
     private float MeasureChip( )
     {
-        var text = _app.TextLayout.Layout( _stepTitle, new( FontNames.Sans, 12 ), null, _app.UiText.Language );
+        var text = _app.TextLayout.Layout( _activeStep!.Title, new( FontNames.Sans, 12 ), null, _app.UiText.Language );
 
         return MathF.Min( _bounds.Width / 2, text.Size.Width + ChipPadding );
     }
@@ -112,13 +93,6 @@ internal sealed partial class CommandPanelSurface
     private bool RenameStep => _step is CommandNames.RenameBoard or CommandNames.RenameScene;
 
     private string RenameValue( ) => _step == CommandNames.RenameBoard ? _app.Session.Document.ActiveBoard.Name : _app.Scene.Name;
-
-    private string PaletteLabel( CommandDef command )
-    {
-        var label = _app.RowLabel( command );
-
-        return IsStepCommand( command.Name ) && !label.EndsWith( '›' ) ? _app.UiText.CommandPanel.ContinueLabel( label.TrimEnd( '…' ) ) : label;
-    }
 
     private static bool IsStepCommand( string name ) =>
         PaletteCommands.StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene;
@@ -181,25 +155,38 @@ internal sealed partial class CommandPanelSurface
 
     private bool LeaveStep( )
     {
-        if ( _step is null || _query.Length > 0 )
+        if ( _activeStep is not { } step )
         {
             return false;
         }
 
-        Closed( );
-        _step = null;
-        _scope = null;
-        _chipWidth = 0;
-        _query = _parent.Query;
-        _focus = _parent.Focus;
-        _scroll = _parent.Scroll;
+        _landing = step.Scope == PaletteKind.Landings ? null : _landing;
+        _landingPreview = null;
+        ClearPreview( );
+        ChangeStep( step.Parent );
+        _query = step.Query;
+        _focus = step.Focus;
+        _scroll = step.Scroll;
         RefreshRows( );
-        InvalidateRows( );
 
         return true;
     }
 
-    public void Closed( ) => Preview( StepPreviewEvent.Cleared );
+    public void Closed( )
+    {
+        ClearPreview( );
+        ChangeStep( null );
+    }
+
+    private void ChangeStep( PaletteStep? step )
+    {
+        _activeStep = step;
+        _chipWidth = step is null ? 0 : MeasureChip( );
+        _hover = null;
+        _pressed = null;
+    }
+
+    private void ClearPreview( ) => Preview( StepPreviewEvent.Cleared );
 
     /// <summary>The focused row, which only a step previews, is previewed as <paramref name="source"/> asks.</summary>
     private void FocusPreview( PreviewSource source )

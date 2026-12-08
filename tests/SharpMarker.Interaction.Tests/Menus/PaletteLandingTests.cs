@@ -216,7 +216,7 @@ public sealed class PaletteLandingTests
             .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
             .Payload );
 
-        Assert.Equal( (label, "Recent"), (recent.Label, recent.Detail) );
+        Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, "Recent"), (recent.Label, recent.Detail) );
     }
 
     [Fact]
@@ -257,7 +257,7 @@ public sealed class PaletteLandingTests
             .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
             .Payload );
 
-        Assert.Equal( (label, "Recent"), (recent.Label, recent.Detail) );
+        Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, "Recent"), (recent.Label, recent.Detail) );
     }
 
     [Fact]
@@ -383,6 +383,18 @@ public sealed class PaletteLandingTests
 
         Assert.Equal( PaletteLandingStyle.Classic, s.App.State.Config.Overlay.PaletteLanding );
         Assert.True( s.App.State.Config.Overlay.AnimatePalette );
+    }
+
+    [Fact]
+    public void EscapeBackFromLandingStopsItsPreview( )
+    {
+        var s = OpenAsUsual( ).Advance( LandedMs ).Text( "Palette landing" ).Key( TestKeys.Enter ).Key( TestKeys.Up );
+        Assert.NotNull( Thrusters( s ) );
+
+        s.Key( TestKeys.Escape );
+
+        Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
+        Assert.Null( Thrusters( s ) );
     }
 
     /// <summary>Off, the first row, keeps the style chosen for when landing is turned on again.</summary>

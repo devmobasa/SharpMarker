@@ -21,7 +21,7 @@ internal interface IPaletteRows
 
     PalettePreview? PreparePreview( PaletteResult row );
 
-    string? LiveValue( string command );
+    string? LiveValue( string command, ImmutableArray<PaletteResult> results );
 
     void PreviewPalette( PalettePreview? preview );
 

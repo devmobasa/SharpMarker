@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
@@ -55,12 +56,6 @@ internal sealed partial class CommandPanelSurface
         }
 
         // Only when nothing else is found: the commands the query nearly names.
-        if ( rows.Count == 0 )
-        {
-            var close = _app.Commands.CloseMatches( _query, _app.IsOn, IsListedPaletteCommand, command => _app.Availability( command.Name ).Available );
-            AddCommandResults( rows, close.ToArray( ), _app.UiText.CommandPanel.CloseMatches, used );
-        }
-
         return rows.ToImmutable( );
     }
 
@@ -88,7 +83,7 @@ internal sealed partial class CommandPanelSurface
 
     private void DiscardResults( )
     {
-        Closed( );
+        ClearPreview( );
         _entities = default;
         _previews.Clear( );
         InvalidateRows( );
@@ -98,8 +93,6 @@ internal sealed partial class CommandPanelSurface
     {
         for ( var index = _scroll; index < Count && index < _scroll + VisibleRows; index++ )
         {
-            PreparePaletteRow( index );
-
             // Only a step previews its focused row, so the top-level search prepares none.
             if ( _step is not null && _results.TryGetValue( index, out var row ) && !row.More && !_previews.ContainsKey( row ) )
             {
@@ -180,14 +173,19 @@ internal sealed partial class CommandPanelSurface
         rows.Add( new( GroupTitle( row.Kind ), _app.Commands.Get( row.Command ) ) );
     }
 
-    private WidgetVisual ResultVisual( PaletteResult row ) => new( WidgetKinds.Command, row.Label, row.Availability.Available )
-    {
-        Look = Widgets.WidgetLook.Action,
-        Detail = row.Availability.Text ?? row.Detail ?? GroupTitle( row.Kind ),
-        Checked = _step is null ? null : row.Current,
-        Decoration = row.Decoration ?? Emphasis( row.Label ),
-        Color = row.Value is SharpMarker.Domain.Rgba color ? color : null
-    };
+}
+
+internal static class PaletteResultVisuals
+{
+    internal static WidgetVisual Visual( this PaletteResult row, string title, bool insideStep, LabelEmphasis? emphasis ) =>
+        new( WidgetKinds.Command, row.Label, row.Availability.Available )
+        {
+            Look = Widgets.WidgetLook.Action,
+            Detail = row.Availability.Text ?? row.Detail ?? title,
+            Checked = insideStep ? row.Current : null,
+            Decoration = row.Decoration ?? emphasis,
+            Color = row.Value is Rgba color ? color : null
+        };
 }
 
 internal sealed partial class HelpRows

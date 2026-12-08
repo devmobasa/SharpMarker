@@ -15,8 +15,6 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
         Actions = transform( "操作" );
         Navigation = transform( "导航" );
         SearchCommands = transform( "搜索命令…" );
-        PaletteKeysHint = transform( "Enter 执行 · Ctrl+E 更改快捷键 · Ctrl+R 重置 · Escape 关闭" );
-        EnterToRunEscapeToClose = transform( "Enter 执行 · Escape 关闭" );
         QuickHelp = transform( "快速帮助" );
         KeyboardHelp = transform( "键盘帮助" );
         UsefulKeys = transform( "常用按键" );
@@ -41,9 +39,17 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string SearchCommands { get; }
 
-    public override string PaletteKeysHint { get; }
+    public override string RunKey => "执行 Enter";
 
-    public override string EnterToRunEscapeToClose { get; }
+    public override string ChooseKey => "选择 Enter";
+
+    public override string RebindKey => "更改快捷键 Ctrl+E";
+
+    public override string BackKey => "返回 Esc";
+
+    public override string CloseKey => "关闭 Esc";
+
+    public override string NoCurrentValue => "无";
 
     public override string QuickHelp { get; }
 

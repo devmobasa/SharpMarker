@@ -74,8 +74,8 @@ public sealed class MonitorSwitchTests
     [Theory]
     [InlineData( PaletteCommandNames.MultiMonitor, false, "Allow switching monitors" )]
     [InlineData( PaletteCommandNames.MultiMonitor, true, "允许切换显示器" )]
-    [InlineData( PaletteCommandNames.UseSeveralMonitors, false, "Drawing area ›" )]
-    [InlineData( PaletteCommandNames.UseSeveralMonitors, true, "绘图范围 ›" )]
+    [InlineData( PaletteCommandNames.UseSeveralMonitors, false, "Drawing area…" )]
+    [InlineData( PaletteCommandNames.UseSeveralMonitors, true, "绘图范围……" )]
     [InlineData( PaletteCommandNames.PagePerMonitor, false, "Choose pages separately on each monitor" )]
     [InlineData( PaletteCommandNames.PagePerMonitor, true, "在每个显示器上分别选择页面" )]
     public void OneMonitorKeepsTheRowUnavailableAndCannotSave( string command, bool chinese, string onLabel )

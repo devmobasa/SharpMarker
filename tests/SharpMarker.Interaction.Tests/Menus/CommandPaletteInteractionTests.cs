@@ -61,7 +61,7 @@ public sealed class CommandPaletteInteractionTests
             .Key.Local );
 
         s.Text( "zzzzzznotacommand" );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "No commands match — try fewer words" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "No commands match — try fewer words · Close Esc" } );
     }
 
     [Fact]
@@ -245,7 +245,7 @@ public sealed class CommandPaletteInteractionTests
             .Single( node => node.Key.Owner == footer )
             .Payload );
 
-        Assert.Equal( "Nothing to undo", reason.Label );
+        Assert.StartsWith( "Nothing to undo", reason.Label, StringComparison.Ordinal );
     }
 
     [Fact]

@@ -8,7 +8,6 @@ namespace SharpMarker.Interaction.Localization;
 
 public abstract class MenuText
 {
-    public abstract string SearchAllCommands { get; }
 
     public abstract IReadOnlyDictionary<string, string> Panes { get; }
 
@@ -69,7 +68,6 @@ public sealed class EnglishMenuText : MenuText
         };
         Panes = panes.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ), StringComparer.Ordinal );
         BoardTemplates = SharpMarker.Domain.BoardTemplates.Definitions.ToFrozenDictionary( board => board.Id, board => transform( board.Name ) );
-        SearchAllCommands = transform( "Search all commands…" );
         Rename = transform( "Rename…" );
         EditBoard = transform( "Edit board…" );
         DuplicateBoard = transform( "Duplicate board" );
@@ -91,7 +89,6 @@ public sealed class EnglishMenuText : MenuText
 
     public override IReadOnlyDictionary<BoardId, string> BoardTemplates { get; }
 
-    public override string SearchAllCommands { get; }
 
     public override string Rename { get; }
 

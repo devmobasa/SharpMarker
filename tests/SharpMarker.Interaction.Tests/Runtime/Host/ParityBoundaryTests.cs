@@ -163,7 +163,7 @@ public sealed class ParityBoundaryTests
             .OfType<WidgetVisual>( )
             .Select( visual => visual.Label );
 
-        Assert.Contains( "Open command palette", labels );
+        Assert.Contains( "Open command palette…", labels );
         Assert.Contains( "Review annotated screen PNG", labels );
         Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Slider" } );
         var tools = s.Session.Tools;

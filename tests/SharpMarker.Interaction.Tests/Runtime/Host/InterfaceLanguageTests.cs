@@ -128,7 +128,7 @@ public sealed class InterfaceLanguageTests
             .Press( overflow.X, overflow.Y )
             .Release( );
 
-        Assert.Contains( "[!! Opën commånd pålëttë !!]", s.DisplayText( ) );
+        Assert.Contains( "[!! Opën commånd pålëttë… !!]", s.DisplayText( ) );
     }
 
     [Fact]

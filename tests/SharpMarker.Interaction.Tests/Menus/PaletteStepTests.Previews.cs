@@ -83,7 +83,7 @@ public sealed partial class PaletteStepTests
         var depth = s.UndoCount;
         s
             .Command( CommandNames.OpenCommandPalette )
-            .Text( "Font ›" )
+            .Text( "Font…" )
             .Key( TestKeys.Enter )
             .Key( TestKeys.Home )
             .Advance( 80 );
@@ -104,7 +104,7 @@ public sealed partial class PaletteStepTests
         var depth = s.UndoCount;
         s
             .Command( CommandNames.OpenCommandPalette )
-            .Text( "Apply preset ›" )
+            .Text( "Apply preset…" )
             .Key( TestKeys.Enter )
             .Key( TestKeys.Home )
             .Key( TestKeys.Down );
@@ -114,9 +114,10 @@ public sealed partial class PaletteStepTests
         s.Key( TestKeys.Escape );
         Assert.Null( s.App.State.Preview );
         Assert.Same( session, s.Session );
+        s.Key( TestKeys.Escape );
         s
             .Command( CommandNames.OpenCommandPalette )
-            .Text( "Apply preset ›" )
+            .Text( "Apply preset…" )
             .Key( TestKeys.Enter )
             .Text( "Lecture ink" )
             .Key( TestKeys.Enter );
@@ -182,7 +183,7 @@ public sealed partial class PaletteStepTests
         var session = s.Session;
         s
             .Command( CommandNames.OpenCommandPalette )
-            .Text( "Apply preset ›" )
+            .Text( "Apply preset…" )
             .Key( TestKeys.Enter )
             .Text( "preset 1" );
 

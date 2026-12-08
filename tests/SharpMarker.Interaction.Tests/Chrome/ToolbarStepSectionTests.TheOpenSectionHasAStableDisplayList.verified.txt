@@ -21,7 +21,7 @@ Chrome toolbar:tool.text/0 Toggle 404,2,440,44 label=Text tool enabled=True focu
 Chrome toolbar:edit.undo/0 Button 446,2,482,44 label=Undo enabled=False focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar:edit.redo/0 Button 482,2,518,44 label=Redo enabled=False focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar:share.capture-clipboard-region/0 Button 518,2,554,44 label=Screenshot: region to clipboard enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:input.open-command-palette/0 Button 554,2,590,44 label=Open command palette enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:input.open-command-palette/0 Button 554,2,590,44 label=Open command palette… enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar:overflow/0 Button 590,2,626,44 label=More enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar:toolbar.cycle-toolbar-display/0 Button 632,2,668,44 label=Cycle toolbar display enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar:app.exit/0 Button 668,2,704,44 label=Exit overlay enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
@@ -71,9 +71,9 @@ Chrome toolbar-popup:share/0 Button 400,576,680,604 label=Share enabled=True foc
 Chrome toolbar-popup:session/0 Button 400,604,680,632 label=Sessions enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar-popup:present.toggle-help/0 Toggle 400,632,680,660 label=Help enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
 Chrome toolbar-popup:app.replay-tour/0 Toggle 400,660,680,688 label=Replay the tour enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar-popup:app.open-configurator/0 Toggle 400,688,680,716 label=Open configurator enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar-popup:app.open-about/0 Toggle 400,716,680,744 label=About Wayscriber enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar-popup:input.open-command-palette/0 Toggle 400,744,680,772 label=Search all commands… enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar-popup:app.open-configurator/0 Toggle 400,688,680,716 label=Open configurator… enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar-popup:app.open-about/0 Toggle 400,716,680,744 label=About Wayscriber… enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar-popup:input.open-command-palette/0 Toggle 400,744,680,772 label=Open command palette… enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
 Chrome toolbar-popup:edit.clear-canvas/0 Toggle 400,772,680,800 label=Clear drawings enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
 Chrome toolbar-popup:app.exit/0 Toggle 400,800,680,828 label=Exit overlay enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
 Chrome toolbar-popup:footer/0 Hint 400,828,680,856 label=↑↓ Choose · Enter · Esc back enabled=True focus=False pressed=False hover=False checked= color= value= fraction=

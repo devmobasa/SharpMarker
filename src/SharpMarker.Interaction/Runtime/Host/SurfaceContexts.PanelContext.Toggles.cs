@@ -24,6 +24,7 @@ internal sealed partial class PanelContext
         PaletteCommandNames.Notices => _owner.State.Config.Overlay.PaletteNoticeMs != PaletteNoticeLimits.Off,
         CommandNames.ToggleToolbar => ToolbarShowing,
         CommandNames.ToggleStatusBar => _owner.State.StatusBarShown,
+        CommandNames.PausePresenterTimer => _owner.Timer.Running,
         CommandNames.ToggleZoomLock => ZoomLocked,
         CommandNames.PassthroughDrawToggle => Passthrough && Drawing != DrawRequest.Off,
         _ => IsChecked( command )

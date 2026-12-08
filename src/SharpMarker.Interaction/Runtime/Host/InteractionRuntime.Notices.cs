@@ -32,7 +32,7 @@ internal sealed partial class InteractionRuntime
             return;
         }
 
-        State.Notices.Tell( command.Label );
+        State.Notices.Tell( Panels.RowLabel( command ) );
         State.Notices.LastsUntil( State.Clock.After( TimeSpan.FromMilliseconds( duration ) ) );
     }
 
