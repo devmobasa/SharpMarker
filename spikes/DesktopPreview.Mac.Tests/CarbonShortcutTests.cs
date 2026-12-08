@@ -18,7 +18,7 @@ public sealed partial class CarbonShortcutTests
         using var shortcut = MacDrawingShortcut.TryRegister( ( ) => toggles++, out var status );
         Assert.Equal( 0, status );
         Assert.NotNull( shortcut );
-        AssertControlShiftDIsReserved( );
+        AssertControlOptionWIsReserved( );
         using var duplicate = MacDrawingShortcut.TryRegister( ( ) => toggles++, out status );
         Assert.NotEqual( 0, status );
         Assert.Null( duplicate );
@@ -76,9 +76,9 @@ public sealed partial class CarbonShortcutTests
         Assert.Equal( 1, secondToggles );
     }
 
-    private static void AssertControlShiftDIsReserved( )
+    private static void AssertControlOptionWIsReserved( )
     {
-        var status = RegisterEventHotKey( 0x02, (1u << 12) | (1u << 9), new( 0x54455354, 2 ), GetEventDispatcherTarget( ), 1, out var hotKey );
+        var status = RegisterEventHotKey( 0x0d, (1u << 12) | (1u << 11), new( 0x54455354, 2 ), GetEventDispatcherTarget( ), 1, out var hotKey );
         try
         {
             Assert.NotEqual( 0, status );
