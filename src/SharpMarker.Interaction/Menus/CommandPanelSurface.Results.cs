@@ -56,6 +56,20 @@ internal sealed partial class CommandPanelSurface
         }
 
         // Only when nothing else is found: the commands the query nearly names.
+        if ( rows.Count == 0 )
+        {
+            var close = _app.Commands.CloseMatches( _query, _app.IsOn, IsListedPaletteCommand, command => _app.Availability( command.Name ).Available );
+            AddCommandResults( rows, close.ToArray( ), _app.UiText.CommandPanel.CloseMatches, used );
+        }
+
+        if ( rows.Count == 0 )
+        {
+            foreach ( var suggestion in PaletteFallbackRows.For( _query, _app.UiText.CommandPanel ) )
+            {
+                AddResult( rows, suggestion );
+            }
+        }
+
         return rows.ToImmutable( );
     }
 
@@ -186,6 +200,28 @@ internal static class PaletteResultVisuals
             Decoration = row.Decoration ?? emphasis,
             Color = row.Value is Rgba color ? color : null
         };
+}
+
+internal enum PaletteFallback
+{
+    SearchSettings, SearchShortcuts, ShowAll
+}
+
+internal static class PaletteFallbackRows
+{
+    internal static IEnumerable<PaletteResult> For( string query, CommandPanelText text )
+    {
+        yield return Row( text.SearchSettings( query ), PaletteFallback.SearchSettings );
+        if ( KeybindingSyntax.TryParse( query, out _, out _ ) )
+        {
+            yield return Row( text.SearchShortcuts( query ), PaletteFallback.SearchShortcuts );
+        }
+
+        yield return Row( text.ShowAllCommands, PaletteFallback.ShowAll );
+    }
+
+    private static PaletteResult Row( string label, PaletteFallback action ) =>
+        new( PaletteKind.Commands, label, CommandNames.OpenCommandPalette, action ) { Detail = "" };
 }
 
 internal sealed partial class HelpRows

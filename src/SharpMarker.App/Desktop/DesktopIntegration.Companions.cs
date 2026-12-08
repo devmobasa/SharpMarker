@@ -26,7 +26,7 @@ internal sealed partial class DesktopIntegration
 
     private void OpenConfigurator( LaunchConfigurator request )
     {
-        var command = CompanionCommand( ConfiguratorLaunchArguments.For( _configPath, request.Section, field: request.Field ) );
+        var command = CompanionCommand( ConfiguratorLaunchArguments.For( _configPath, request.Section, request.Search, request.Field ) );
         if ( command is null )
         {
             _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.SettingsCompanionMissing ) ) );

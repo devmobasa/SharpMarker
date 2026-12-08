@@ -239,7 +239,7 @@ public sealed record RecognizeText( OperationId Operation, AssetId Screen, Rect2
 /// <summary>How many characters went to the clipboard, and whether some bytes were not valid text.</summary>
 public sealed record TextRecognized( int Characters, bool Unreadable );
 
-public sealed record LaunchConfigurator( OperationId Operation, string? Section = null, ConfiguratorFieldTarget? Field = null )
+public sealed record LaunchConfigurator( OperationId Operation, string? Section = null, ConfiguratorFieldTarget? Field = null, string? Search = null )
     : OperationRequest<OperationMessage>( Operation );
 
 /// <summary>Opens the companion About window for this overlay's build; the overlay is unmapped while it is open.</summary>

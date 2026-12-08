@@ -51,6 +51,12 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string NoCurrentValue => "无";
 
+    public override string SearchSettings( string query ) => $"在设置中搜索“{query}”";
+
+    public override string SearchShortcuts( string query ) => $"搜索快捷键“{query}”";
+
+    public override string ShowAllCommands => "显示所有命令";
+
     public override string QuickHelp { get; }
 
     public override string KeyboardHelp { get; }

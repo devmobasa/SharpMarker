@@ -227,7 +227,8 @@ an abbreviation ("rct" for Rectangle tool, "shpen" for Shape Pen tool) or with a
 shortcut, and an unavailable one says why in the footer. The letters that matched are emphasised; a Chinese palette finds commands through
 their English labels and shows those rows plain. Whenever the search finds anything, the palette is exactly as before, and a step, a
 shortcut query, punctuation or a `#` colour shows no close matches. When Help's filter finds nothing, Enter opens the palette with the
-query, close matches included.
+query, close matches included. If the palette finds neither a match nor a close match, it offers to search Settings or show all commands.
+A query that looks like a shortcut can also open the Keybindings search.
 
 Rows marked **›** continue inside the palette. A chip names the step, **Choose…** invites filtering, and a check marks the current value.
 Press Up or Down to preview a choice. The pointer previews a row after 150 ms, and the arrow keys preview fonts after 80 ms.

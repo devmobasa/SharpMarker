@@ -89,7 +89,7 @@ internal static partial class CliOptions
 
     internal const string ResumeSession = "--resume-session";
 
-    internal const string Search = "--search";
+    internal const string Search = SharpMarker.Config.ConfiguratorProfileNames.SearchArgument;
 
     internal const string ServiceStatus = "--service-status";
 

@@ -52,6 +52,15 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
 
     public override string NoCurrentValue => _discoveryTransform( "None" );
 
+    public override string SearchSettings( string query ) => FormatQuery( "Search Settings for “{0}”", query );
+
+    public override string SearchShortcuts( string query ) => FormatQuery( "Search shortcuts for “{0}”", query );
+
+    public override string ShowAllCommands => _discoveryTransform( "Show all commands" );
+
+    private string FormatQuery( string format, string query ) =>
+        string.Format( System.Globalization.CultureInfo.InvariantCulture, _discoveryTransform( format ), query );
+
     public override string QuickHelp { get; }
 
     public override string KeyboardHelp { get; }

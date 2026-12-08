@@ -11,7 +11,7 @@ namespace SharpMarker.Interaction.Tests;
 
 /// <summary>
 /// Every top-level palette row for a fixed set of queries, in a fixed scene: its group, what it runs, its caption, whether it is
-/// available, and which row has the focus. The rows are read from the palette itself, including close matches.
+/// available, and which row has the focus. The rows are read from the palette itself, including close matches and search suggestions.
 /// </summary>
 public sealed partial class PaletteSearchRowsGoldenTests
 {

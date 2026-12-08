@@ -244,6 +244,11 @@ internal sealed partial class CommandPanelSurface
 
     private Outcome ActivateResult( PaletteResult result )
     {
+        if ( result.Value is PaletteFallback fallback )
+        {
+            return ActivateFallback( fallback );
+        }
+
         if ( result.More )
         {
             EnterStep( result.Command, result.Kind );
@@ -259,5 +264,20 @@ internal sealed partial class CommandPanelSurface
         _app.Close( Id );
 
         return _app.Execute( result.Command, _anchor, fromPalette: true, value: result.Value );
+    }
+
+    private Outcome ActivateFallback( PaletteFallback fallback )
+    {
+        if ( fallback == PaletteFallback.ShowAll )
+        {
+            Query( "" );
+
+            return Outcome.Consumed;
+        }
+
+        var query = _query;
+        _app.Close( Id );
+
+        return _app.SearchSettings( query, fallback == PaletteFallback.SearchShortcuts ? ConfiguratorSections.Keybindings : null );
     }
 }

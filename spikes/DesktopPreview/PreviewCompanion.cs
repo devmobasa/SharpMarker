@@ -66,6 +66,11 @@ internal sealed class PreviewCompanion( string profile, string? directory = null
             {
                 arguments.AddRange( [ConfiguratorFieldNames.Argument, field.ToString( )] );
             }
+
+            if ( settings.Search is { } search )
+            {
+                arguments.AddRange( [ConfiguratorProfileNames.SearchArgument, search] );
+            }
         }
         else
         {

@@ -27,6 +27,8 @@ internal interface IPaletteRows
 
     Outcome ShowPaletteSetting( ConfiguratorFieldTarget field );
 
+    Outcome SearchSettings( string query, string? section );
+
     Outcome ResizePalette( float scale );
 
     /// <summary>Whether a toggle is on now, so that running it turns it off.</summary>

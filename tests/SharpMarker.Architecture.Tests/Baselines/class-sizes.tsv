@@ -13,7 +13,7 @@ src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.EnglishSessions
 src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.EnglishWorkerNoticesText	266	7	42
 src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.SimplifiedChineseRuntimeNoticesText	413	5	33
 src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.SimplifiedChineseWorkerNoticesText	265	7	42
-src/SharpMarker.Interaction:SharpMarker.Interaction.Menus.CommandPanelSurface	1711	11	38
+src/SharpMarker.Interaction:SharpMarker.Interaction.Menus.CommandPanelSurface	1745	11	38
 src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.AppState	577	6	31
 src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.InteractionRuntime	3261	29	17
 src/SharpMarker.Platform.Mac:SharpMarker.Platform.Mac.MacScreenCaptureBackend	1737	11	0

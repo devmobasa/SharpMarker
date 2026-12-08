@@ -61,7 +61,7 @@ public sealed class CommandPaletteInteractionTests
             .Key.Local );
 
         s.Text( "zzzzzznotacommand" );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "No commands match — try fewer words · Close Esc" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "Search Settings for “zzzzzznotacommand”" } );
     }
 
     [Fact]

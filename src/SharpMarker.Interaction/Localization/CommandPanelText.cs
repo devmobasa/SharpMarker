@@ -27,6 +27,12 @@ public abstract partial class CommandPanelText
 
     internal static string JoinHints( string first, string second ) => $"{first} · {second}";
 
+    public abstract string SearchSettings( string query );
+
+    public abstract string SearchShortcuts( string query );
+
+    public abstract string ShowAllCommands { get; }
+
     public abstract string QuickHelp { get; }
 
     public abstract string KeyboardHelp { get; }

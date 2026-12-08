@@ -773,9 +773,11 @@
     3 Input HUD position | HudPositions palette_hud_position BottomCenter | Bottom centre | available | Input HUD position
     4 Input HUD position | HudPositions palette_hud_position TopCenter | Top centre | available | Input HUD position
 == en, 0 selected, [behavior]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “behavior” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [gray]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “gray” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [ctrl d]
     0 # Commands
  >  1 Commands | scenes.duplicate-scene | Duplicate page | available | Pages
@@ -801,9 +803,11 @@
  >  1 Commands | share.save-canvas-png | Save canvas PNG | available | Share
     2 Commands | share.copy-canvas-png | Copy canvas PNG | available | Share
 == en, 0 selected, [...]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “...” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [?!]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “?!” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [#]
     0 # Colours
  >  1 Colours | Colours palette_colour Rgba { R = 0, G = 0, B = 0, A = 255 } | Use #000000 | available | Colours
@@ -813,7 +817,8 @@
     5 Colours | Colours palette_colour Rgba { R = 255, G = 214, B = 10, A = 255 } | Colour: Yellow · #FFD60A | available | Colours
     6 Colours | Colours all (palette_colour) | All 7 colours › | available | Colours
 == en, 0 selected, [#ff0001]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “#ff0001” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [lecture]
     0 # Boards
  >  1 Boards | Boards palette_board board-1 | Lecture board | available | Boards
@@ -989,7 +994,8 @@
     6 # Pages
     7 Pages | Pages palette_page page board-3/1 | Rectangle tool | available | Undo · 1/1
 == en, 0 selected, [rectx]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “rectx” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [rectxn]
     0 # Close matches
  >  1 Close matches | tool.rectangle | Rectangle tool | available | Tools
@@ -999,25 +1005,32 @@
     0 # Close matches
  >  1 Close matches | tool.rectangle | Rectangle tool | available | Tools
 == en, 0 selected, [zzzzzznotacommand]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “zzzzzznotacommand” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [ttte]
     0 # Close matches
  >  1 Close matches | edit.move-selection-to-bottom | Move selection to bottom edge | unavailable | Edit
 == en, 0 selected, [画笔]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “画笔” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [工具]
     0 # Commands
  >  1 Commands | palette.palette-layout | Toolbar layout… | available | Regular
 == en, 0 selected, [形状笔]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “形状笔” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [长方形]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “长方形” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [光笔]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “光笔” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [放大镜]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “放大镜” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [界面语言]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “界面语言” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [中文]
     0 # Commands
  >  1 Commands | app.interface-language | Interface language… | available | Automatic
@@ -1027,11 +1040,14 @@
     0 # Commands
  >  1 Commands | palette.palette-status-position | Status bar position… | available | Bottom left
 == en, 0 selected, [笔工具]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “笔工具” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [shape 识别]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “shape 识别” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == en, 0 selected, [pen 颜色]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “pen 颜色” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |
 == zh-CN, 0 selected, []
     0 # 最近页面
  >  1 页面 | Pages palette_page page board-2/2 | Page 2 | available | Sketches · 第 2/2 页
@@ -1794,9 +1810,11 @@
     3 输入提示位置 | HudPositions palette_hud_position BottomCenter | 底部居中 | available | 输入提示位置
     4 输入提示位置 | HudPositions palette_hud_position TopCenter | 顶部居中 | available | 输入提示位置
 == zh-CN, 0 selected, [behavior]
-  (no rows)
+ >  0 命令 | Commands open_command_palette SearchSettings | 在设置中搜索“behavior” | available |
+    1 命令 | Commands open_command_palette ShowAll | 显示所有命令 | available |
 == zh-CN, 0 selected, [gray]
-  (no rows)
+ >  0 命令 | Commands open_command_palette SearchSettings | 在设置中搜索“gray” | available |
+    1 命令 | Commands open_command_palette ShowAll | 显示所有命令 | available |
 == zh-CN, 0 selected, [ctrl d]
     0 # 命令
  >  1 命令 | scenes.duplicate-scene | 复制页面 | available | 页面
@@ -1822,9 +1840,11 @@
  >  1 命令 | share.save-canvas-png | 保存画布 PNG | available | 分享
     2 命令 | share.copy-canvas-png | 复制画布 PNG | available | 分享
 == zh-CN, 0 selected, [...]
-  (no rows)
+ >  0 命令 | Commands open_command_palette SearchSettings | 在设置中搜索“...” | available |
+    1 命令 | Commands open_command_palette ShowAll | 显示所有命令 | available |
 == zh-CN, 0 selected, [?!]
-  (no rows)
+ >  0 命令 | Commands open_command_palette SearchSettings | 在设置中搜索“?!” | available |
+    1 命令 | Commands open_command_palette ShowAll | 显示所有命令 | available |
 == zh-CN, 0 selected, [#]
     0 # 颜色
  >  1 颜色 | Colours palette_colour Rgba { R = 0, G = 0, B = 0, A = 255 } | 使用 #000000 | available | 颜色
@@ -1834,7 +1854,8 @@
     5 颜色 | Colours palette_colour Rgba { R = 255, G = 214, B = 10, A = 255 } | 颜色：黄色 · #FFD60A | available | 颜色
     6 颜色 | Colours all (palette_colour) | 全部 7 个颜色 › | available | 颜色
 == zh-CN, 0 selected, [#ff0001]
-  (no rows)
+ >  0 命令 | Commands open_command_palette SearchSettings | 在设置中搜索“#ff0001” | available |
+    1 命令 | Commands open_command_palette ShowAll | 显示所有命令 | available |
 == zh-CN, 0 selected, [lecture]
     0 # 画板
  >  1 画板 | Boards palette_board board-1 | Lecture board | available | 画板
@@ -2010,7 +2031,8 @@
     6 # 页面
     7 页面 | Pages palette_page page board-3/1 | Rectangle tool | available | Undo · 第 1/1 页
 == zh-CN, 0 selected, [rectx]
-  (no rows)
+ >  0 命令 | Commands open_command_palette SearchSettings | 在设置中搜索“rectx” | available |
+    1 命令 | Commands open_command_palette ShowAll | 显示所有命令 | available |
 == zh-CN, 0 selected, [rectxn]
     0 # 相近结果
  >  1 相近结果 | tool.rectangle | 矩形工具 | available | 工具
@@ -2020,7 +2042,8 @@
     0 # 相近结果
  >  1 相近结果 | tool.rectangle | 矩形工具 | available | 工具
 == zh-CN, 0 selected, [zzzzzznotacommand]
-  (no rows)
+ >  0 命令 | Commands open_command_palette SearchSettings | 在设置中搜索“zzzzzznotacommand” | available |
+    1 命令 | Commands open_command_palette ShowAll | 显示所有命令 | available |
 == zh-CN, 0 selected, [ttte]
     0 # 相近结果
  >  1 相近结果 | edit.move-selection-to-bottom | 将选区移至下边缘 | unavailable | 编辑
@@ -2474,4 +2497,5 @@
     4 Close matches | edit.copy-as-markdown | Copy as Markdown | available | Edit
     5 Close matches | edit.copyasimage | Copy selection as image | available | Edit
 == en, 1 selected, [zzzzzznotacommand]
-  (no rows)
+ >  0 Commands | Commands open_command_palette SearchSettings | Search Settings for “zzzzzznotacommand” | available |
+    1 Commands | Commands open_command_palette ShowAll | Show all commands | available |

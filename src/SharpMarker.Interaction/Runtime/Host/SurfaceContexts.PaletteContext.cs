@@ -114,5 +114,7 @@ internal sealed class PaletteContext( InteractionRuntime owner ) : ICommandPanel
 
     public Outcome ShowPaletteSetting( ConfiguratorFieldTarget field ) => owner.PaletteCommands.ShowSetting( field );
 
+    public Outcome SearchSettings( string query, string? section ) => owner.Chrome.OpenConfigurator( section, search: query );
+
     public Outcome ResizePalette( float scale ) => owner.PaletteCommands.Resize( scale );
 }
