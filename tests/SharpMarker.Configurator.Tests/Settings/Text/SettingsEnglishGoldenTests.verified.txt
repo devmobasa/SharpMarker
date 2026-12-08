@@ -7076,6 +7076,7 @@ background | Content | Remove desktop entry and restore previous file
 background | Content | Remove service and restore previous setup
 background | Content | Reset to defaults
 background | Content | Session
+background | Content | Set up the show or hide shortcut
 background | Content | Tablet and touch
 background | Content | Toolbar
 background | Help | Drawing: expanded
@@ -7151,6 +7152,7 @@ background | Text | Reset to defaults
 background | Text | Search settings (Ctrl+F)
 background | Text | Service setup enables and starts Wayscriber by default. Install service only does not enable or start it. Removal stops and disables the managed service and undoes its file. Unmanaged service units refuse installation. Existing desktop entries are backed up; edited files refuse removal. Remove before installing changed integration files. The desktop entry supplies app ID wayscriber for desktop portals. No compositor configuration is written.
 background | Text | Session
+background | Text | Set up the show or hide shortcut
 background | Text | Settings
 background | Text | Shortcuts
 background | Text | System

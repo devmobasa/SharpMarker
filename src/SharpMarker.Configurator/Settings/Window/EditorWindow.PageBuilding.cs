@@ -150,7 +150,7 @@ public sealed partial class EditorWindow
                 return new KeybindingsPage( _session.Document, search, RefreshStatusSoon, Rebuild, _text, _hyprland, RevealDragSetting, _launcher,
                     _session.CurrentBuild( ), windowsPreview: _platform.WindowsPreview );
             case PropertyNames.Background:
-                return new BackgroundPage( ownerBound: _platform.OwnerBound, text: _text );
+                return new BackgroundPage( _text, ownerBound: _platform.OwnerBound, openShortcuts: ( ) => ShowSection( ConfiguratorSections.Keybindings ) );
             case ConfiguratorSections.Diagnostics when _platform.WindowsPreview:
                 return new WindowsPreviewDiagnosticsPage( _text, _monitors, WindowsLog );
             case ConfiguratorSections.Diagnostics:

@@ -43,6 +43,9 @@ public sealed partial class SimplifiedChineseTourText : TourText
         Unbound = transform( "无快捷键" );
         TryAgain = transform( "再试一次" );
         SetupPosition = transform( "首次运行" );
+        PermissionTitle = transform( "屏幕录制 · 0/1 项" );
+        PermissionBody = transform( "Wayscriber 为截图和绘图工具读取屏幕，并在这台 Mac 上处理图像。" );
+        PermissionAllow = transform( "允许…" );
         ImportTitle = transform( "从 Wayscriber 0.9 导入" );
         ImportCopied = transform( "已复制导入说明。" );
         ImportCopyCommand = transform( "复制命令" );
@@ -90,6 +93,12 @@ public sealed partial class SimplifiedChineseTourText : TourText
     public override string TryAgain { get; }
 
     public override string SetupPosition { get; }
+
+    public override string PermissionTitle { get; }
+
+    public override string PermissionBody { get; }
+
+    public override string PermissionAllow { get; }
 
     public override string ImportTitle { get; }
 

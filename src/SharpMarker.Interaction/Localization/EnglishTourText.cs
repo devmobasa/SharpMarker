@@ -43,6 +43,9 @@ public sealed partial class EnglishTourText : TourText
         Unbound = transform( "No shortcut" );
         TryAgain = transform( "Try again" );
         SetupPosition = transform( "First run" );
+        PermissionTitle = transform( "Screen Recording · 0 of 1 granted" );
+        PermissionBody = transform( "Wayscriber reads your screen for screenshots and drawing tools and processes the pixels on this Mac." );
+        PermissionAllow = transform( "Allow…" );
         ImportTitle = transform( "Bring your Wayscriber 0.9 work" );
         ImportCopied = transform( "Copied the import instructions." );
         ImportCopyCommand = transform( "Copy command" );
@@ -91,6 +94,12 @@ public sealed partial class EnglishTourText : TourText
     public override string TryAgain { get; }
 
     public override string SetupPosition { get; }
+
+    public override string PermissionTitle { get; }
+
+    public override string PermissionBody { get; }
+
+    public override string PermissionAllow { get; }
 
     public override string ImportTitle { get; }
 

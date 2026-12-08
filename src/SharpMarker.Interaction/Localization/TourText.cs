@@ -76,6 +76,12 @@ public abstract partial class TourText
 
     public abstract string SetupPosition { get; }
 
+    public abstract string PermissionTitle { get; }
+
+    public abstract string PermissionBody { get; }
+
+    public abstract string PermissionAllow { get; }
+
     public abstract string ImportTitle { get; }
 
     public abstract string ImportCopied { get; }

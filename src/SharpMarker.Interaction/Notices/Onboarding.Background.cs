@@ -28,9 +28,24 @@ internal sealed partial class Onboarding
 
     private bool _stepsImport;
 
+    private bool _stepsPermission;
+
+    private Action? _openPermission;
+
+    private int PermissionIndex => UiText.Tour.Steps.Length + (CanOfferBackground ? 1 : 0);
+
+    internal bool PermissionStep => Touring && _openPermission is not null && _saved.Step == PermissionIndex;
+
+    internal Outcome OpenPermission( )
+    {
+        _openPermission?.Invoke( );
+
+        return Outcome.Consumed;
+    }
+
     private bool CanOfferImport => _import is not null && !_saved.ImportAnswered;
 
-    internal bool ImportStep => Touring && CanOfferImport && _saved.Step == UiText.Tour.Steps.Length + (CanOfferBackground ? 1 : 0);
+    internal bool ImportStep => Touring && CanOfferImport && _saved.Step == PermissionIndex + (_openPermission is null ? 0 : 1);
 
     internal void ConfigureImport( TourImportPreview preview ) => _import = preview;
 
@@ -104,12 +119,19 @@ internal sealed partial class Onboarding
             var text = UiText.Tour;
             var background = CanOfferBackground;
             var import = CanOfferImport;
-            if ( !ReferenceEquals( _stepsText, text ) || _stepsBackground != background || _stepsImport != import )
+            var permission = _openPermission is not null;
+            if ( !ReferenceEquals( _stepsText, text ) || _stepsBackground != background || _stepsImport != import || _stepsPermission != permission )
             {
                 _stepsText = text;
                 _stepsBackground = background;
                 _stepsImport = import;
+                _stepsPermission = permission;
                 var setup = background ? text.Steps.Add( text.BackgroundStep ) : text.Steps;
+                if ( permission )
+                {
+                    setup = setup.Add( new TourStep( text.PermissionTitle, [], true ) );
+                }
+
                 if ( import )
                 {
                     setup = setup.Add( new TourStep( text.ImportTitle, [], true ) );

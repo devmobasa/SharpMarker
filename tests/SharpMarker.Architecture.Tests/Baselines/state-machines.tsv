@@ -8,6 +8,7 @@
 # One preview key holder covers canvas and controls. Focus cancellation clears active holds.
 # A changed chord cancels its hold. Its physical key stays suppressed until key-up or application deactivation.
 # The macOS Capture permission watcher shares PreviewSession's existing permission epoch.
+# The permission card's presence is derived from the host's grant; the grant is never saved by the tour.
 SharpMarker.DesktopPreview.PreviewKeyState	spikes/DesktopPreview/PreviewKeyState.cs	spikes/DesktopPreview/PreviewKeys.Holds.cs
 SharpMarker.Interaction.Notices.DecisionState	src/SharpMarker.Interaction/Notices/DecisionState.cs	src/SharpMarker.Interaction/Runtime/Host/DecisionBoard.cs
 SharpMarker.Interaction.Notices.ToastLifetime	src/SharpMarker.Interaction/Notices/ToastLifetime.cs	src/SharpMarker.Interaction/Notices/NoticeToastSurface.cs

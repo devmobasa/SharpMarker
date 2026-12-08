@@ -232,6 +232,11 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
             case TourCardButtons.SkipImport:
                 return app.Continue( );
             case TourCardButtons.Later:
+                if ( app.PermissionStep )
+                {
+                    return app.OpenPermission( );
+                }
+
                 if ( app.ImportStep )
                 {
                     return app.CopyImport( prompt: true );
@@ -322,6 +327,11 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     private string? SecondaryCaption( TourText text )
     {
+        if ( app.PermissionStep )
+        {
+            return text.PermissionAllow;
+        }
+
         if ( app.ImportStep )
         {
             return text.ImportCopyPrompt;

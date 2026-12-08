@@ -331,6 +331,8 @@ public sealed partial class InteractionController
 
     public void ConfigureTourImport( TourImportPreview preview ) => _runtime.Onboarding.ConfigureImport( preview );
 
+    public void ConfigureTourPermission( Action? open ) => _runtime.Onboarding.ConfigurePermission( open );
+
     public void ConfigureTourDesktop( Func<string?> showHideKey, int integrationParts = 0 ) =>
         _runtime.Onboarding.ConfigureDesktop( showHideKey, integrationParts );
 

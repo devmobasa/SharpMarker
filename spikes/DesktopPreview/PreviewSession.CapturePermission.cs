@@ -69,6 +69,7 @@ internal sealed partial class PreviewSession
 
         if ( granted )
         {
+            controller.ConfigureTourPermission( null );
             _captureSettingsOpened = false;
         }
         else if ( !_captureSettingsOpened )

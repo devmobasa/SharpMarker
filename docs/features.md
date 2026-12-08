@@ -1471,10 +1471,11 @@ in the menu or the palette runs it again. After a command runs three times in a
 row from the toolbar, a menu or the palette, a tip names its key; Got it ends
 shortcut coaching. The discovery tips and optional background-mode step are described below. `overlay.onboardingHints` turns automatic guidance off.
 
-On macOS, the first capture that needs Screen Recording explains why
-Wayscriber needs to read the screen. **Allow** opens System Settings, and a
-small helper shows what to grant. Wayscriber comes back when macOS reports
-that access is ready. See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
+On macOS, the tour offers Screen Recording setup when access is missing.
+The card and the first capture that needs access explain why Wayscriber reads
+the screen. **Allow** opens System Settings, and a small helper shows what
+to grant. Wayscriber comes back when macOS reports that access is ready.
+See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
 
 ### Touch
 
@@ -1677,7 +1678,7 @@ and show or hide shortcut that Wayscriber finds. **Set up** opens Settings.
 Press Y to install the
 prepared desktop entry and user service for the next login. **Next**, N or Space
 continues. Manage the service and desktop entry in Settings › Background.
-Manage your shortcut in Settings › Keybindings.
+Use **Set up the show or hide shortcut** to open Settings › Keybindings.
 
 If the Linux tour finds Wayscriber 0.9 settings, it shows what the importer
 can bring over. Copy the command to run it yourself, copy a prompt for your

@@ -62,6 +62,11 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     internal ImmutableArray<string> CompletedGoals => _saved.Goals;
 
+    internal void ConfigurePermission( Action? open )
+    {
+        _openPermission = open;
+    }
+
     /// <summary>The card shows: the tour runs and nothing covers the chrome, as a modal panel or Presenter, Focus or passthrough would.</summary>
     internal bool CardShown => Touring && _showing && !State.ChromeHidden && !ModalOpen;
 
@@ -201,6 +206,11 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>What the step says, with the keys the configuration gives the commands it names.</summary>
     internal string Body( int step )
     {
+        if ( PermissionStep )
+        {
+            return UiText.Tour.PermissionBody;
+        }
+
         if ( ImportStep )
         {
             return ImportBody;

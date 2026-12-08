@@ -25,6 +25,7 @@ internal static class PreviewCaptureSettings
             var found = await WaitForAccessAsync( current, capture );
             if ( found && grant( ) )
             {
+                session.Controller.ConfigureTourPermission( null );
                 await session.CaptureActivationRequested( );
                 if ( current( ) )
                 {

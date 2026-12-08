@@ -16,8 +16,13 @@ internal sealed class PreviewSessionProfile( PreviewSession session, IPlatformSe
 
     internal string? ReadRegisteredToggle( ) => RegisteredToggle;
 
-    internal Outcome ConfigureOnboarding( InteractionController controller, OnboardingDocument onboarding ) =>
-        controller.ConfigureOnboarding( onboarding, showing: OverlayShowing?.Invoke( ) ?? true, showHideKey: ReadRegisteredToggle );
+    internal Outcome ConfigureOnboarding( InteractionController controller, OnboardingDocument onboarding )
+    {
+        Action? allow = session.ScreenCapture is { HasAccess: false } ? ( ) => _ = session.OpenCaptureSettingsAsync( ) : null;
+        controller.ConfigureTourPermission( allow );
+
+        return controller.ConfigureOnboarding( onboarding, showing: OverlayShowing?.Invoke( ) ?? true, showHideKey: ReadRegisteredToggle );
+    }
 
     internal event Action? LanguageChanged;
 

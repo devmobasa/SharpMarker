@@ -3956,3 +3956,4 @@ db9ec4143fca2f311a07284b8fbac20d994be13e173ace3c35fa6ce5e14d23f7	Tour card actio
 a5b791b14e0971879a882c2aaec0cc8df6c77de2ed50296cd1aad96176a73117	Invariant shell command assembled from the shipped executable and import flag.
 50967a17df58cbc4c61bca57e1d73b0a87fc69ee220b276f85f637b4fc221a3f	Invariant shell command with the importer's dry-run flag for the copied prompt.
 78ad52333caf158c979d2f93ab866e67fb9a5398840389a622acb3ec4fb2dcc4	Tour hit-test action identity, displayed through the selected tour text catalogue.
+68a658f9330d9e68f9f1d24123b9a10d11c12785633a6d233bd80d2e0e7ecc04	Automation identity of the Background page's shortcut button.

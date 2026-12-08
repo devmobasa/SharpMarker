@@ -88,15 +88,11 @@ internal sealed partial class PreviewSession
 
     private bool CaptureGrantSeen( )
     {
-        if ( !_captureSettingsOpened )
-        {
-            return false;
-        }
-
+        var opened = _captureSettingsOpened;
         _captureSettingsOpened = false;
         CapturePermissionDenied = false;
 
-        return true;
+        return opened;
     }
 
     private Task RunScreenCapture( CaptureScreen request )
