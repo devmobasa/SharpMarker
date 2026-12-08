@@ -6689,8 +6689,7 @@ Pick both on the toolbar or in a menu, or press R for red and + or - for the siz
 Change the colour | 
 Change the size | 
 --- Tour 2
-Practice board · ● Pen · 6 px · F1 Help | 
-Practice board | Board: click to change it
+● Pen · 6 px · F1 Help | 
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6748,8 +6747,7 @@ Tour · 3 of 5 | Menus where you point | Next · Space
 Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.
 Open a menu | 
 --- Tour 3
-Practice board · ● Pen · 6 px · F1 Help | 
-Practice board | Board: click to change it
+● Pen · 6 px · F1 Help | 
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6808,8 +6806,7 @@ The command palette finds any command by name, and help lists every key.
 Open the command palette | Ctrl+K
 Open help | F1
 --- Tour 4
-Practice board · ● Pen · 6 px · F1 Help | 
-Practice board | Board: click to change it
+● Pen · 6 px · F1 Help | 
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust

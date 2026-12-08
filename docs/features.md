@@ -1458,8 +1458,11 @@ the visual order: −, %, +, ←, ↑, ↓, →, Reset. Two-finger dragging and 
 
 **First-run tour.** A new profile opens with a card at the top right.
 The first two steps use a practice board. Circle the mistake on the sample and
-then undo your mark. Wayscriber discards this board when you end the tour
-or hide the overlay. Your own boards and their undo history stay as they were.
+then undo your mark. Wayscriber discards the practice board when you leave those
+steps, hide the overlay, or enter a mode that hides the tour card. Your own
+boards and their undo history stay as they were.
+If you enter Focus mode during practice, select **Restore** to bring back the
+toolbar and other controls.
 When a screenshot includes drawings, it uses the board on screen.
 The five steps cover drawing and undo, colour and size, menus, the command
 palette and help, and hiding. The tour passes steps you already completed.

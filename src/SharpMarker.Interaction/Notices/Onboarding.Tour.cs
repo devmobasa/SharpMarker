@@ -15,10 +15,12 @@ internal sealed partial class Onboarding
 
     private Outcome SettlePractice( )
     {
-        var wanted = _showing && Touring && !ReadyStep && (_saved.Step < PracticeStepCount || SessionBeforePractice is not null);
+        var wanted = _showing && Touring && _saved.Step < PracticeStepCount && !ChromeHidden;
 
-        return _practice.Settle( wanted, wanted && _practice.DocumentForSave is null && Quiet && !ModalOpen && !ChromeHidden );
+        return _practice.Settle( wanted, wanted && SessionBeforePractice is null && Quiet && !ModalOpen );
     }
+
+    internal Outcome EndPractice( ) => _practice.Restore( );
 
     internal Outcome LeavePracticeForSessionAdoption( )
     {
@@ -29,7 +31,7 @@ internal sealed partial class Onboarding
 
         Skip( );
 
-        return _practice.Restore( );
+        return EndPractice( );
     }
 
     /// <summary>Whether the tour runs, and from what baseline; only <see cref="Tour"/> changes it.</summary>
@@ -41,7 +43,7 @@ internal sealed partial class Onboarding
     /// <summary>Starts the tour over from its first step; Replay the tour runs it even with hints off.</summary>
     internal Outcome ReplayTour( )
     {
-        var previous = _practice.Restore( );
+        var previous = EndPractice( );
 
         Load( OnboardingLoadEvent.TourReplayed );
         _saved = _saved with { Tour = TourProgress.Pending, Step = 0, Goals = [] };

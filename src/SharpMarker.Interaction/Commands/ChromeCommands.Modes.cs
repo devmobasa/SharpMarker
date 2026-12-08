@@ -58,10 +58,13 @@ internal sealed partial class ChromeCommands
         }
 
         var left = LeaveChromeMode( null );
+        var practice = _owner.Onboarding.EndPractice( );
 
         var entered = EnterChromeMode( ChromeMode.Focus, _owner.UiText.ChromeNotices.FocusMode, CommandNames.ToggleFocusMode, _owner.UiText.Feedback.Restore );
 
-        return left.Combine( entered );
+        return left
+            .Combine( practice )
+            .Combine( entered );
     }
 
     /// <summary>Leaves Presenter, Focus or Passthrough mode; the chrome shows as before. A null notice leaves silently.</summary>

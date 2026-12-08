@@ -51,6 +51,62 @@ public sealed class TourPracticeTests
     }
 
     [Fact]
+    public void FocusEndsPracticeBeforeTheCanvasAcceptsMoreInk( )
+    {
+        var s = Toured( );
+        var drawing = s.App.PersistenceSnapshot.Document;
+        Draw( s );
+
+        s.Command( CommandNames.ToggleFocusMode );
+
+        Assert.Null( Card( s ) );
+        Assert.Same( drawing, s.Session.Document );
+
+        Draw( s );
+        Click( s, "chrome-mode:toggle_focus_mode" );
+
+        Assert.Equal( ChromeMode.None, s.App.State.ChromeMode );
+        Assert.Contains( s.App.Build( ), node => node.Key.Owner.StartsWith( "toolbar", StringComparison.Ordinal ) );
+
+        s.App.Suspend( );
+
+        Assert.Single( s.App.PersistenceSnapshot.Document.Active.Shapes );
+    }
+
+    [Fact]
+    public void LockedPresenterRestoresTheOriginalToolWhenItEndsPractice( )
+    {
+        var config = new AppConfig { Overlay = new( ) { PresenterToolBehavior = PresenterToolBehavior.LaserLocked } };
+        var s = Scenario.Start( config, size: new( 1000, 700 ) );
+        s.Command( CommandNames.EnterRectangleMode );
+        s.Command( CommandNames.ReplayTour );
+
+        s.Command( CommandNames.TogglePresenterMode );
+
+        Assert.Null( s.App.DrawingBeforeTour );
+        Assert.Equal( Tool.Rectangle, s.Session.Tools.CurrentTool );
+    }
+
+    [Fact]
+    public void OpeningHelpCanReachReadyWithoutClosingHelp( )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        var drawing = s.Session.Document;
+        s.App.ConfigureOnboarding( new( ) { Goals = ["Menu", "Palette", "Hide"] } );
+        Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
+        Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
+
+        s.Command( CommandNames.ToggleHelp );
+
+        Assert.Contains( "help", s.Surfaces );
+        Assert.Same( drawing, s.Session.Document );
+
+        s.Command( CommandNames.ToggleHelp );
+
+        Assert.Equal( "Wayscriber is ready", Card( s )!.Title );
+    }
+
+    [Fact]
     public void SkippingDuringAStrokeDiscardsItsRemainingInput( )
     {
         var s = Scenario.Start( size: new( 1000, 700 ) );

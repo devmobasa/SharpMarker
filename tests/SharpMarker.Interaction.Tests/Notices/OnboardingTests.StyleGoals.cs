@@ -86,7 +86,6 @@ public sealed partial class OnboardingTests
         s
             .Key( TestKeys.CtrlZ )
             .Key( TestKeys.CtrlY )
-            .Command( CommandNames.SetColorBlue )
             .Command( CommandNames.ReturnToTransparent )
             .Command( CommandNames.EnterSelectMode )
             .Press( 250, 230 )
@@ -102,13 +101,11 @@ public sealed partial class OnboardingTests
 
         s.Complete( capture, new FrozenCaptured( s.Scene.Id, new( new( new string( 'c', 64 ) ), true ), new byte[] { 1 } ) );
 
-        Assert.Equal( 30, s
-            .App.State.Kinds.For( s.Scene.Shapes[0] )
-            .Properties( s.Scene.Shapes[0] )
-            .Fields.Single( field => field.Id.Value == "strength" )
-            .Value is PropertyValue.Number { Value: var strength }
-            ? strength
-            : 0 );
+        Assert.Equal( 30, Assert.IsType<RedactionShape>( Assert.Single( s.Scene.Shapes ) ).Strength );
+
+        s
+            .Command( CommandNames.EnterPenMode )
+            .Command( CommandNames.SetColorBlue );
 
         Assert.Equal( "Menus where you point", Card( s )!.Title );
     }
