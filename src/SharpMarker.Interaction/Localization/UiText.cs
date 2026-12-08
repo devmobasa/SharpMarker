@@ -1,6 +1,13 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Localization;
+
+/// <summary>A surface with its own reason for refusing commands.</summary>
+internal interface ILocalizedCommandRefusal : ISurface
+{
+    string CommandRefusal( UiText text );
+}
 
 /// <summary>An immutable runtime snapshot. Existing surface contexts reach it through their runtime owner.</summary>
 public sealed record UiText( string Language, CommandText Commands, PanelText Panels )
@@ -96,6 +103,9 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
     public required SessionActionsText SessionActions { get; init; }
 
     public DecisionText Decisions { get; init; } = new EnglishDecisionText( );
+
+    internal string CommandRefusal( ISurface surface ) =>
+        surface is ILocalizedCommandRefusal localized ? localized.CommandRefusal( this ) : Feedback.ClosePanel;
 
     public static UiText English { get; } = new( UiLanguageNames.English, EnglishCommandText.Instance, new EnglishPanelText( ) )
     {

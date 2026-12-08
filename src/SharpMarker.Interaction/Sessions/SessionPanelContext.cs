@@ -117,6 +117,8 @@ public sealed record SessionFileRequest( OperationId Operation, SessionFileActio
 /// <summary>With Adopt and no Session, acknowledges a stored revision without replacing the live drawing or view.</summary>
 public sealed record SessionFileResolved( Session? Session, bool Adopt, bool Success, string Notice )
 {
+    public WorkerNotice? FailureFeedback { get; init; }
+
     public RecentSessionRestore? Forgotten { get; init; }
 
     public string? RecoveryPath { get; init; }
@@ -176,11 +178,13 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
 
     internal void Close( ) => owner.State.Surfaces.Remove( new( SurfaceNames.Sessions ) );
 
-    internal Availability Availability => !Info.FileOperationsAvailable
+    internal Availability Availability => AvailabilityFor( UiText );
+
+    internal Availability AvailabilityFor( UiText text ) => !Info.FileOperationsAvailable
         ?
-        new( RefusalReason.InvalidValue, Info.Conflict ?? UiText.SessionActions.Unavailable )
+        new( RefusalReason.InvalidValue, Info.Conflict ?? text.SessionActions.Unavailable )
         : owner.State.Operations.IsBlocked( OperationSlot.SessionFile ) || owner.Canvas.HasGesture || owner.Styles.Active is not null
-            ? new( RefusalReason.Busy, UiText.SessionActions.FinishTheCurrentOperationFirst )
+            ? new( RefusalReason.Busy, text.SessionActions.FinishTheCurrentOperationFirst )
             : Availability.Yes;
 
     private static bool ValidName( string name ) => name.Length is >= 1 and <= 64 &&

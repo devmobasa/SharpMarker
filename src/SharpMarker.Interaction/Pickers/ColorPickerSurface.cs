@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
@@ -16,7 +17,7 @@ namespace SharpMarker.Interaction.Pickers;
 /// change previews at once. For the pen's or the text's colour it says when the colour is hard to see on the page's board, with Make
 /// readable beside it.
 /// </summary>
-internal sealed partial class ColorPickerSurface : ISurface
+internal sealed partial class ColorPickerSurface : ILocalizedCommandRefusal
 {
     private static readonly Size2 PreferredSize = new( 300, PickerRegions.Height );
 
@@ -105,7 +106,7 @@ internal sealed partial class ColorPickerSurface : ISurface
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => _app.UiText.Picker.CloseTheColorPickerFirst;
+    public string CommandRefusal( UiText text ) => text.Picker.CloseTheColorPickerFirst;
 
     public float CoordinateScale
     {

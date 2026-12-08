@@ -1,3 +1,4 @@
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
@@ -53,16 +54,14 @@ internal sealed partial class ToolbarPopupSurface : WidgetSurface<IToolbarPopupC
 
     public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Context;
 
-    public override string CommandRefusal => Refusal( );
-
-    private string Refusal( )
+    public override string CommandRefusal( UiText text )
     {
         if ( _pane == TokenNames.Overflow )
         {
-            return App.UiText.Popup.CloseMoreFirst;
+            return text.Popup.CloseMoreFirst;
         }
 
-        return App.UiText.Popup.ClosePanel( PaneCaption( _pane ) );
+        return text.Popup.ClosePanel( PaneCaption( _pane, text ) );
     }
 
     protected override bool RebindsShortcuts => true;

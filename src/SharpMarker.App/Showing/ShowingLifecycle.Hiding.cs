@@ -1,3 +1,4 @@
+using SharpMarker.Services.Diagnostics;
 using Microsoft.Extensions.Logging;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
@@ -30,7 +31,7 @@ internal sealed partial class ShowingLifecycle
         {
             if ( Current is not ShowingState.HideQueued )
             {
-                DropCommands( HiddenRefusal );
+                DropCommands( ReceivedCommandRefusal.Hidden );
                 _logger.Log( level, "Overlay closed: {Reason}; hiding the daemon until its next activation.", reason );
             }
 
@@ -99,7 +100,7 @@ internal sealed partial class ShowingLifecycle
         _heldGeneration = null;
         if ( !reopening )
         {
-            DropCommands( HiddenRefusal );
+            DropCommands( ReceivedCommandRefusal.Hidden );
         }
 
         _pending = reopening ? _pending with { Frozen = false } : PendingShowing.None with { ActivationToken = _pending.ActivationToken };

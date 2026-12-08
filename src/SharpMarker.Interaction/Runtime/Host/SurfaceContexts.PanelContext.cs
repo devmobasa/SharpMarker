@@ -216,7 +216,7 @@ internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarConte
     /// <summary>The root menu header's muted detail: the tool, and the selection when there is one.</summary>
     public string MenuDetail => _owner.State.Selection.IsEmpty ? ToolName : UiText.ContextMenu.SelectionDetail( ToolName, _owner.State.Selection.Length );
 
-    public Availability Availability( string name, object? value = null ) => _owner.Availability( name, value );
+    public Availability Availability( string name, object? value = null ) => _owner.Availability( name, value, UiText );
 
     public Outcome Execute( string name, Point2? anchor = null, bool fromPalette = false, object? value = null ) =>
         _owner.Execute( name, value, anchor: anchor, fromPalette: fromPalette, slow: true );

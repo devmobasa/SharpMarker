@@ -184,11 +184,13 @@ Omit the value to open the rename prompt.
 Use `--origin key|palette|cli|agent` to name the source. The default is `cli`.
 The status line names outside commands and uses different wording for `agent`.
 If Wayscriber refuses a command, the reply gives the reason. An unknown command or missing target exits 3.
+Use `--language=zh-CN` or set `WAYSCRIBER_LANGUAGE=zh-CN` for command replies and the JSON catalogue.
+The flag takes priority. The value `auto` uses the caller's locale. The overlay keeps its own language.
 An out-of-range selection value or an attempt to apply or clear an empty preset slot returns a refusal.
 If you turn off remote control in Settings, the command list and compositor activation flags still work.
 The daemon refuses a queued socket command if remote control is off when the overlay opens.
 
-Add `--wait` to wait for an operation started by the command, such as a screen capture or an explicit session save.
+Add `--wait` to wait for an operation such as a screen capture, opening a recent session, or an explicit session save.
 The reply reports whether that operation finished, failed, or was canceled.
 For a region screenshot, it waits for the region choice and capture. If the command opens a review, it waits until the review image is ready.
 

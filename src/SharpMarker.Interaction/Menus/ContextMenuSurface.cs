@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Names;
@@ -14,7 +15,7 @@ namespace SharpMarker.Interaction.Menus;
 /// free area, keeping to its right edge, and when it then hides most of the menu it starts with a Back row and has a footer of its own. A
 /// move from the menu toward the open submenu across other rows keeps it open. Left or Escape closes the submenu, and Escape then the menu.
 /// </summary>
-internal sealed partial class ContextMenuSurface : ISurface
+internal sealed partial class ContextMenuSurface : ILocalizedCommandRefusal
 {
     private const float Width = 368, Header = 40, Footer = 32, Padding = 8, Gap = 4;
 
@@ -99,7 +100,7 @@ internal sealed partial class ContextMenuSurface : ISurface
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => _app.UiText.ContextMenu.CloseTheContextMenuFirst;
+    public string CommandRefusal( UiText text ) => text.ContextMenu.CloseTheContextMenuFirst;
 
     public long KeyboardFocusVersion { get; private set; }
 

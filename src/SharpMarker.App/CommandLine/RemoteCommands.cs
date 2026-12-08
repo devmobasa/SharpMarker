@@ -15,7 +15,7 @@ internal static class RemoteCommands
     internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output, TextWriter errors, TimeProvider time )
     {
         var request = new RemoteCommandRequest( RemoteRequestKind.Command, options.RemoteCommand, options.RemoteValue, options.RemoteOrigin,
-            Program.Started, options.Wait );
+            Program.Started, options.Wait, ReplyLanguage( options.Language ) );
         var reply = Request( paths, request, time );
         var text = CliText.For( options.Language );
         var message = reply.Message ?? Describe( options, reply.Code, text );
@@ -23,6 +23,17 @@ internal static class RemoteCommands
         WriteReply( options.Json, output, errors, reply, message );
 
         return ExitCode( reply.Code );
+    }
+
+    internal static string? ReplyLanguage( string? language )
+    {
+        language ??= UiLanguages.CanonicalSetting( Environment.GetEnvironmentVariable( UiLanguageNames.Override ) );
+        if ( language is not UiLanguageNames.Automatic )
+        {
+            return language;
+        }
+
+        return ApplicationLanguages.Shipped.ForLaunch( language ).Resolve( UiLanguageNames.Automatic ).Resolution.Language;
     }
 
     internal static void WriteReply( bool json, TextWriter output, TextWriter errors, RemoteCommandReply reply, string message )

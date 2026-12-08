@@ -12,7 +12,7 @@ internal static class CommandListing
     {
         if ( options.Json )
         {
-            var live = RemoteCommands.Request( paths, new( RemoteRequestKind.ListCommands ), time );
+            var live = RemoteCommands.Request( paths, new( RemoteRequestKind.ListCommands, Language: RemoteCommands.ReplyLanguage( options.Language ) ), time );
             if ( live is { Code: RemoteReplyCode.Done, Data: { } data } )
             {
                 CliOutput.Write( output, data, context => context.JsonElement );

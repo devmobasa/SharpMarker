@@ -79,7 +79,7 @@ public sealed partial class InteractionController
 
     public TimeSpan? NextDelay( ) => _runtime.NextDelay( );
 
-    public Availability Availability( string name, object? value = null ) => _runtime.Availability( name, value );
+    public Availability Availability( string name, object? value = null ) => _runtime.Availability( name, value, UiText );
 
     public Outcome Execute( string name, object? value = null, Modifiers mods = Modifiers.None, Point2? anchor = null ) =>
         _runtime.Execute( name, value, mods, anchor );

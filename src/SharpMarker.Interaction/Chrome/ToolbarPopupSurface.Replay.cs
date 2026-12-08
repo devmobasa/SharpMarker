@@ -1,3 +1,4 @@
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Replay;
@@ -8,28 +9,25 @@ namespace SharpMarker.Interaction.Chrome;
 
 internal sealed partial class ToolbarPopupSurface
 {
-    private string ReplayTitle
+    private string ReplayTitle( UiText uiText )
     {
-        get
-        {
-            var text = App.UiText.Popup.Chrome;
+        var text = uiText.Popup.Chrome;
 
-            return _pane switch
-            {
-                ChromeMenuNames.ReplayScope => text.ReplayScopeTitle,
-                ChromeMenuNames.ReplayRange => text.ReplayRangeTitle,
-                ChromeMenuNames.ReplayFormat => text.ReplayFormatTitle,
-                ChromeMenuNames.ReplaySpeed => text.ReplaySpeedTitle,
-                ChromeMenuNames.ReplayPacing => text.ReplayPacingTitle,
-                ChromeMenuNames.ReplayHoldFirst => text.ReplayHoldFirstTitle,
-                ChromeMenuNames.ReplayHoldLast => text.ReplayHoldLastTitle,
-                ChromeMenuNames.ReplaySize => text.ReplaySizeTitle,
-                ChromeMenuNames.ReplayLivePage => text.ReplayLivePageTitle,
-                ChromeMenuNames.ReplayTransition => text.ReplayTransitionTitle,
-                ChromeMenuNames.ReplayKeys => text.ReplayKeysTitle,
-                _ => text.ReplayMoreTitle
-            };
-        }
+        return _pane switch
+        {
+            ChromeMenuNames.ReplayScope => text.ReplayScopeTitle,
+            ChromeMenuNames.ReplayRange => text.ReplayRangeTitle,
+            ChromeMenuNames.ReplayFormat => text.ReplayFormatTitle,
+            ChromeMenuNames.ReplaySpeed => text.ReplaySpeedTitle,
+            ChromeMenuNames.ReplayPacing => text.ReplayPacingTitle,
+            ChromeMenuNames.ReplayHoldFirst => text.ReplayHoldFirstTitle,
+            ChromeMenuNames.ReplayHoldLast => text.ReplayHoldLastTitle,
+            ChromeMenuNames.ReplaySize => text.ReplaySizeTitle,
+            ChromeMenuNames.ReplayLivePage => text.ReplayLivePageTitle,
+            ChromeMenuNames.ReplayTransition => text.ReplayTransitionTitle,
+            ChromeMenuNames.ReplayKeys => text.ReplayKeysTitle,
+            _ => text.ReplayMoreTitle
+        };
     }
 
     private void AddReplayRows( List<Widget> rows )

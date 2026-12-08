@@ -1,3 +1,4 @@
+using SharpMarker.Services.Diagnostics;
 using SharpMarker.Config;
 
 namespace SharpMarker.App;
@@ -140,7 +141,7 @@ internal sealed partial class ShowingLifecycle
             {
                 // As an exit does, the hide queued makes failures from here on wait for the next showing, not the overlay about to hide.
                 Transition( new ShowingEvent.ToggleHid( ) );
-                DropCommands( HiddenRefusal );
+                DropCommands( ReceivedCommandRefusal.Hidden );
             }
         }
     }

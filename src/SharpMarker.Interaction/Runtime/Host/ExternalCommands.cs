@@ -23,24 +23,22 @@ public enum ExternalCommandError
 public sealed record ExternalCommandResult( Outcome Outcome, ExternalCommandError Error = ExternalCommandError.None, string? Reason = null,
     ExternalCommandCandidate[]? Candidates = null );
 
-internal sealed class ExternalCommands( InteractionRuntime runtime )
+internal sealed class ExternalCommands( InteractionRuntime runtime, UiText replyText )
 {
-    private UiText UiText => runtime.UiText;
-
     internal string? Refusal( string name, object? value = null )
     {
         if ( !runtime.State.Config.Daemon.AllowRemoteControl )
         {
-            return UiText.Feedback.Results[ResultTextKey.RemoteControlDisabled];
+            return replyText.Feedback.Results[ResultTextKey.RemoteControlDisabled];
         }
 
-        var available = runtime.PaletteSource.RowAvailability( name, value );
+        var available = runtime.PaletteSource.RowAvailability( name, value, replyText );
         if ( available.Available )
         {
             return null;
         }
 
-        return available.Text ?? UiText.Refusals.Reasons[available.Reason];
+        return available.Text ?? replyText.Refusals.Reasons[available.Reason];
     }
 
     internal ExternalCommandResult Execute( CommandDef command, string? argument, ExternalCommandOrigin origin )
@@ -52,7 +50,7 @@ internal sealed class ExternalCommands( InteractionRuntime runtime )
         {
             var key = argument is null ? ResultTextKey.CommandValueRequired : ResultTextKey.CommandValueUnexpected;
 
-            return new( Outcome.Consumed, ExternalCommandError.InvalidValue, UiText.Feedback.Results[key] );
+            return new( Outcome.Consumed, ExternalCommandError.InvalidValue, replyText.Feedback.Results[key] );
         }
 
         var value = argument is null ? ParsedValue.Empty : ParseExternalValue( name, kind!.Value, argument );
@@ -74,12 +72,12 @@ internal sealed class ExternalCommands( InteractionRuntime runtime )
         string? refusal = null;
         var label = runtime.Panels.RowLabel( command );
         var result = runtime.Router.RouteCommand( command.Name, name => runtime.Execute( name, value, fromKey: origin == ExternalCommandOrigin.Key ),
-            text => refusal = text, UiText.Feedback.ClosePanel );
+            text => refusal = text, replyText.CommandRefusal );
 
-        refusal ??= result.Refusal;
+        refusal ??= result.Refusal?.Format( replyText );
         if ( refusal is null )
         {
-            runtime.State.Notices.Tell( UiText.Feedback.OutsideCommand( label, origin == ExternalCommandOrigin.Agent ) );
+            runtime.State.Notices.Tell( runtime.UiText.Feedback.OutsideCommand( label, origin == ExternalCommandOrigin.Agent ) );
         }
 
         return new( runtime.SettleAfterChange( result ), refusal is null ? ExternalCommandError.None : ExternalCommandError.Refused, refusal );
@@ -93,7 +91,7 @@ internal sealed class ExternalCommands( InteractionRuntime runtime )
         CommandValueKind.Text => new( argument ),
         CommandValueKind.Board or CommandValueKind.Page or CommandValueKind.Preset or CommandValueKind.Session or CommandValueKind.Choice =>
             ResolveExternalTarget( name, kind, argument ),
-        _ => new( null, ExternalCommandError.InvalidValue, UiText.Feedback.Format( ResultTextKey.InvalidCommandValue, argument ) )
+        _ => new( null, ExternalCommandError.InvalidValue, replyText.Feedback.Format( ResultTextKey.InvalidCommandValue, argument ) )
     };
 
     private static bool IsFiniteNumber( string argument, out float number ) =>
@@ -111,12 +109,12 @@ internal sealed class ExternalCommands( InteractionRuntime runtime )
 
         if ( matched.Length == 0 )
         {
-            return new( null, ExternalCommandError.TargetMissing, UiText.Feedback.Format( ResultTextKey.CommandTargetMissing, argument ) );
+            return new( null, ExternalCommandError.TargetMissing, replyText.Feedback.Format( ResultTextKey.CommandTargetMissing, argument ) );
         }
 
         var candidates = matched.Select( target => new ExternalCommandCandidate( target.Id, target.Label ) );
 
-        return new( null, ExternalCommandError.MatchedSeveral, UiText.Feedback.Format( ResultTextKey.CommandTargetAmbiguous, argument ), [.. candidates] );
+        return new( null, ExternalCommandError.MatchedSeveral, replyText.Feedback.Format( ResultTextKey.CommandTargetAmbiguous, argument ), [.. candidates] );
     }
 
     private CommandTarget[] PaletteTargets( PaletteKind? scope ) =>
@@ -144,8 +142,8 @@ internal sealed class ExternalCommands( InteractionRuntime runtime )
             var row = new PaletteResult( PaletteKind.Sessions, session.Name, PaletteCommandNames.Session, session.Token )
             {
                 Availability = session.Missing
-                    ? new( RefusalReason.InvalidValue, UiText.SessionActions.Unavailable )
-                    : runtime.PaletteSource.SessionAvailability
+                    ? new( RefusalReason.InvalidValue, replyText.SessionActions.Unavailable )
+                    : runtime.Sessions.AvailabilityFor( replyText )
             };
 
             targets.Add( new( session.Id?.ToString( ) ?? session.Token, row.Label, row ) );
@@ -179,7 +177,11 @@ internal sealed class ExternalCommands( InteractionRuntime runtime )
     {
         if ( !row.Availability.Available )
         {
-            return new( null, ExternalCommandError.Refused, row.Availability.Text ?? UiText.Refusals.Reasons[row.Availability.Reason] );
+            var available = row.Kind is PaletteKind.Boards or PaletteKind.Presets
+                ? runtime.PaletteSource.RowAvailability( row.Command, row.Value, replyText )
+                : row.Availability;
+
+            return new( null, ExternalCommandError.Refused, available.Text ?? replyText.Refusals.Reasons[available.Reason] );
         }
 
         return (name, row.Value) switch

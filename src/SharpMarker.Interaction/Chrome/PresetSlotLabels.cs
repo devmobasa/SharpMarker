@@ -25,25 +25,30 @@ internal static class PresetSlotLabels
         return size.ToString( ValueFormats.TwoDecimals, CultureInfo.InvariantCulture );
     }
 
-    internal static string Binding( CommandCatalog commands, string name )
+    internal static string Binding( CommandCatalog commands, string name, CommandText text )
     {
         var command = commands.Get( name );
         var keys = commands.Bindings( command.Id );
 
-        return keys.IsEmpty ? command.Label : string.Join( " / ", keys.Select( key => key.Display ) );
-    }
-
-    internal static string Hint( CommandCatalog commands, int number, PresetSlot? slot, LabelText text, PopupText popup )
-    {
-        var save = Binding( commands, PresetSlotCommands.Save( number ) );
-        if ( slot is null )
+        if ( keys.IsEmpty )
         {
-            return popup.EmptyPresetHint( number, save );
+            return text.Entries[command.Id].Label;
         }
 
-        var apply = Binding( commands, PresetSlotCommands.Apply( number ) );
-        var clear = Binding( commands, PresetSlotCommands.Clear( number ) );
+        return string.Join( " / ", keys.Select( key => key.Display ) );
+    }
 
-        return popup.PresetHint( Describe( slot, text, popup ), apply, save, clear );
+    internal static string Hint( CommandCatalog commands, int number, PresetSlot? slot, UiText text )
+    {
+        var save = Binding( commands, PresetSlotCommands.Save( number ), text.Commands );
+        if ( slot is null )
+        {
+            return text.Popup.EmptyPresetHint( number, save );
+        }
+
+        var apply = Binding( commands, PresetSlotCommands.Apply( number ), text.Commands );
+        var clear = Binding( commands, PresetSlotCommands.Clear( number ), text.Commands );
+
+        return text.Popup.PresetHint( Describe( slot, text.Labels, text.Popup ), apply, save, clear );
     }
 }

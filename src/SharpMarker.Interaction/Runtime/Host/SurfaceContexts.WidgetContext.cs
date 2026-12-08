@@ -187,7 +187,7 @@ public sealed partial class WidgetContext : DocumentReadContext, IToolbarContext
 
     public bool IsChecked( string name ) => _owner.Panels.IsChecked( name );
 
-    public Availability Availability( string name ) => _owner.Availability( name );
+    public Availability Availability( string name ) => _owner.Availability( name, null, UiText );
 
     public StyleEditSession? BeginStyleEdit( string? property = null ) => _owner.Styles.BeginStyleEdit( property: property );
 

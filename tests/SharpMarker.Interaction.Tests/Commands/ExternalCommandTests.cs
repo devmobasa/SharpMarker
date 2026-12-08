@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Sessions;
@@ -156,6 +157,24 @@ public sealed class ExternalCommandTests
     }
 
     private static InteractionController Create( ) => new( new( ), new ManualTimeProvider( ), new TestTextLayout( ), new( 800, 600 ) );
+
+    [Fact]
+    public void ExplicitReplyLanguageAppliesToAvailabilityAndModalRefusals( )
+    {
+        var app = Create( );
+        var chinese = UiText.SimplifiedChinese;
+        var selection = app.Commands.Get( CommandNames.SetSelectionStrokeColor );
+        var freeze = app.Commands.Get( CommandNames.ToggleFreeze );
+
+        var unavailable = app.ExecuteExternalCommand( selection, "#ff0000", ExternalCommandOrigin.Cli, chinese );
+        app.Execute( CommandNames.OpenCommandPalette );
+        var blocked = app.ExecuteExternalCommand( freeze, null, ExternalCommandOrigin.Cli, chinese );
+
+        Assert.Equal( app.ExternalCommandRefusal( selection.Name, chinese ), unavailable.Reason );
+        Assert.NotEqual( app.ExternalCommandRefusal( selection.Name ), unavailable.Reason );
+        Assert.Equal( chinese.CommandPanel.CloseTheCommandPaletteFirst, blocked.Reason );
+        Assert.Same( UiText.English, app.UiText );
+    }
 
     [Theory]
     [InlineData( CommandNames.RenameScene, "rename" )]

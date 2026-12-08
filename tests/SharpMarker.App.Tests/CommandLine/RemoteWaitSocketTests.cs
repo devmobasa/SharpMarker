@@ -70,4 +70,32 @@ public sealed class RemoteWaitSocketTests : IDisposable
         Assert.Equal( 0, result.ExitCode );
         Assert.Contains( "done", result.Output );
     }
+
+    [Theory( Timeout = 10_000 )]
+    [InlineData( null, "--language=zh-CN", "zh-CN" )]
+    [InlineData( " ZH-Hans ", null, "zh-CN" )]
+    [InlineData( "zh-CN", "--language=en", "en" )]
+    [InlineData( "zh-CN", "--language=auto", "en" )]
+    [InlineData( "auto", null, "en" )]
+    [InlineData( "invalid", null, null )]
+    public async Task TheCallerReplyLanguageReachesTheOwnerForListsAndCommands( string? environment, string? flag, string? expected )
+    {
+        _cli.InterfaceLanguage = environment;
+        string[] language = flag is null ? [] : [flag];
+        using var holder = DaemonInstance.TryAcquire( _cli.Paths.StateDirectory, daemon: true );
+        var requests = new System.Collections.Concurrent.ConcurrentQueue<RemoteCommandRequest>( );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), TimeProvider.System, remote: ( request, _ ) =>
+        {
+            requests.Enqueue( request );
+
+            return Task.FromResult( new RemoteCommandReply( RemoteReplyCode.Refused ) );
+        } );
+
+        await _cli.Run( ["--list-commands", "--json", .. language] );
+        await _cli.Run( ["--do", "toggle_freeze", .. language] );
+
+        Assert.Collection( requests,
+            request => Assert.Equal( (RemoteRequestKind.ListCommands, expected), (request.Kind, request.Language) ),
+            request => Assert.Equal( (RemoteRequestKind.Command, expected), (request.Kind, request.Language) ) );
+    }
 }

@@ -38,8 +38,14 @@ public sealed class InterfaceLanguageTests
 
             Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", UiLanguageNames.English );
             Assert.Equal( "en", ApplicationLanguages.Shipped.Resolve( UiLanguageNames.SimplifiedChinese ).Text.Runtime.Language );
-            Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", UiLanguageNames.SimplifiedChinese );
+            Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", " ZH-Hans " );
             Assert.Equal( "zh-CN", ApplicationLanguages.Shipped.Resolve( UiLanguageNames.English ).Text.Runtime.Language );
+            Assert.Equal( "zh-CN", RemoteCommands.ReplyLanguage( null ) );
+            Assert.Equal( "en", RemoteCommands.ReplyLanguage( UiLanguageNames.English ) );
+            Assert.Equal( expected, RemoteCommands.ReplyLanguage( UiLanguageNames.Automatic ) );
+
+            Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", "auto" );
+            Assert.Equal( expected, RemoteCommands.ReplyLanguage( null ) );
         }
         finally
         {

@@ -262,7 +262,12 @@ internal sealed partial class SessionCoordinator
                     OperationCompletion.Of( new SessionFileResolved( session,
                         SessionFileDelivery.Adopts( delivery.Action ) && result.Active is not null, result.Success,
                         notice )
-                    { Created = result.Created, RecoveryPath = OpenableRecovery( delivery ), Forgotten = delivery.Forgotten } ) );
+                    {
+                        Created = result.Created,
+                        RecoveryPath = OpenableRecovery( delivery ),
+                        Forgotten = delivery.Forgotten,
+                        FailureFeedback = SessionFailureText.FailureFeedback( delivery )
+                    } ) );
             }
             finally
             {

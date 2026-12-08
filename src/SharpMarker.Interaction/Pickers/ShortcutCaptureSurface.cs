@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
@@ -17,7 +18,7 @@ namespace SharpMarker.Interaction.Pickers;
 /// goes back to the chips, or cancels, and a click outside cancels. A key another command has, or one that cannot be a shortcut, is
 /// refused with the reason, and the panel stays for another try. It takes no text, so an input method never sees the key.
 /// </summary>
-internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext app, CommandDef command ) : ISurface
+internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext app, CommandDef command ) : ILocalizedCommandRefusal
 {
     internal static readonly SurfaceId SurfaceId = new( LocalNames.ShortcutCapture );
 
@@ -40,7 +41,7 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Shortcuts.CloseTheShortcutEditorFirst;
+    public string CommandRefusal( UiText text ) => text.Shortcuts.CloseTheShortcutEditorFirst;
 
     private Rect2 Bounds
     {

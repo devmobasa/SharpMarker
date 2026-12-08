@@ -54,7 +54,7 @@ internal sealed partial class ToolbarPopupSurface
                 {
                     TokenNames.Overflow => App.UiText.Popup.More,
                     TokenNames.Customize => App.UiText.Popup.CustomizeBack,
-                    _ => "‹ " + PaneCaption( _pane )
+                    _ => "‹ " + PaneCaption( _pane, App.UiText )
                 }
             } );
         }
@@ -332,7 +332,7 @@ internal sealed partial class ToolbarPopupSurface
     {
         foreach ( var pane in panes )
         {
-            rows.Add( new Button( pane, WidgetCommands.Pane + pane ) { Label = PaneCaption( pane ) + "…" } );
+            rows.Add( new Button( pane, WidgetCommands.Pane + pane ) { Label = PaneCaption( pane, App.UiText ) + "…" } );
         }
     }
 

@@ -26,6 +26,8 @@ public readonly record struct ActivityEntry( OperationId Id, OperationSlot? Kind
 
     public string? Reason { get; init; }
 
+    public WorkerNotice? Feedback { get; init; }
+
     public bool Unread { get; init; }
 
     internal NoticeAction? First { get; init; }
@@ -130,7 +132,7 @@ public sealed class ActivityHistory( InteractionClock clock )
     /// The only writer of a row's state, which takes only the changes <see cref="ActivityRow.After"/> allows. A row that ends keeps the
     /// first time it ended and the latest reason given; one that runs again to wait for publication forgets both.
     /// </summary>
-    internal void Change( OperationId id, ActivityChange change, string? reason = null )
+    internal void Change( OperationId id, ActivityChange change, string? reason = null, WorkerNotice? feedback = null )
     {
         if ( Find( id ) is not { } index || _entries[index].State.After( change ) is not { } state )
         {
@@ -140,7 +142,7 @@ public sealed class ActivityHistory( InteractionClock clock )
         var entry = _entries[index];
         if ( state == ActivityState.Running )
         {
-            _entries[index] = entry with { State = state, Ended = null, EndTick = null, Reason = null, Unread = false };
+            _entries[index] = entry with { State = state, Ended = null, EndTick = null, Reason = null, Feedback = null, Unread = false };
         }
         else
         {
@@ -148,6 +150,7 @@ public sealed class ActivityHistory( InteractionClock clock )
             {
                 State = state,
                 Reason = reason ?? entry.Reason,
+                Feedback = reason is null ? entry.Feedback : feedback,
                 Ended = entry.Ended ?? clock.UtcNow,
                 EndTick = entry.EndTick ?? clock.Timestamp,
                 Unread = entry.Unread || !Open

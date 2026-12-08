@@ -53,8 +53,8 @@ internal sealed partial class ShowingLifecycle
             Show( );
             if ( Current is not ShowingState.ShowQueued )
             {
-                _receipts.RefuseReceipt( OperationBusyReason( ) );
-                remote?.Complete( new( RemoteReplyCode.Refused, OperationBusyReason( ) ) );
+                _receipts.RefuseReceipt( OperationBusyReason( _controller.UiText ) );
+                remote?.Complete( new( RemoteReplyCode.Refused, OperationBusyReason( remote.ReplyText( _controller.UiText ) ) ) );
 
                 return;
             }
@@ -67,7 +67,7 @@ internal sealed partial class ShowingLifecycle
         if ( _pending.Commands.Length >= MaximumPendingCommands )
         {
             _receipts.RefuseReceipt( ReceivedCommandRefusal.QueueFull );
-            remote?.Complete( new( RemoteReplyCode.Refused, _receipts.RefusalText( ReceivedCommandRefusal.QueueFull ) ) );
+            remote?.Complete( new( RemoteReplyCode.Refused, ReplyRefusal( ReceivedCommandRefusal.QueueFull, remote ) ) );
             if ( !_pending.QueueReported )
             {
                 _pending = _pending with { QueueReported = true };
@@ -120,26 +120,25 @@ internal sealed partial class ShowingLifecycle
     /// Drops the commands queued for the showing to come, refusing each one's receipt with <paramref name="reason"/>, so the command history
     /// never records a dropped command as run.
     /// </summary>
-    private void DropCommands( string reason )
+    private void DropCommands( ReceivedCommandRefusal reason ) => DropCommands( remote => ReplyRefusal( reason, remote ) );
+
+    private void DropCommands( Func<RemoteAsked?, string> reason )
     {
         RefuseCommands( _pending.Commands, reason );
         ClearCommands( );
     }
 
-    private void RefuseCommands( ImmutableArray<QueuedCommand> commands, string reason )
+    private void RefuseCommands( ImmutableArray<QueuedCommand> commands, Func<RemoteAsked?, string> reason )
     {
         foreach ( var command in commands )
         {
-            _receipts.RefuseReceipt( command.Receipt, reason );
-            command.Remote?.Complete( new( RemoteReplyCode.Refused, reason ) );
+            _receipts.RefuseReceipt( command.Receipt, reason( null ) );
+            command.Remote?.Complete( new( RemoteReplyCode.Refused, reason( command.Remote ) ) );
         }
     }
 
-    /// <summary>Why a hide drops the commands queued for the showing it ends.</summary>
-    private string HiddenRefusal => _receipts.RefusalText( ReceivedCommandRefusal.Hidden );
-
-    /// <summary>Why an opening that ended in a stop or a hide drops the commands it had yet to run.</summary>
-    private string OpeningEndedRefusal => Stopped ? _receipts.RefusalText( ReceivedCommandRefusal.Stopping ) : HiddenRefusal;
+    private string ReplyRefusal( ReceivedCommandRefusal reason, RemoteAsked? remote ) =>
+        remote?.RequestedText?.Report.CommandRefusal( reason ) ?? _receipts.RefusalText( reason );
 
     private void RunQueuedCommand( QueuedCommand command )
     {
@@ -167,7 +166,8 @@ internal sealed partial class ShowingLifecycle
             // An opening that ended in a stop or a hide runs no more of them; each one left is refused, so none is recorded as run.
             if ( Stopped || Current is ShowingState.HideQueued )
             {
-                RefuseCommands( commands[index..], OpeningEndedRefusal );
+                var reason = Stopped ? ReceivedCommandRefusal.Stopping : ReceivedCommandRefusal.Hidden;
+                RefuseCommands( commands[index..], remote => ReplyRefusal( reason, remote ) );
 
                 return;
             }

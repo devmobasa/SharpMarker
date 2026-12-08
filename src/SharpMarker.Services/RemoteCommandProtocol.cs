@@ -24,7 +24,7 @@ public enum RemoteReplyCode
 }
 
 public sealed record RemoteCommandRequest( RemoteRequestKind Kind, string? Command = null, string? Value = null,
-    ExternalCommandOrigin Origin = ExternalCommandOrigin.Cli, long ClientTime = 0, bool Wait = false );
+    ExternalCommandOrigin Origin = ExternalCommandOrigin.Cli, long ClientTime = 0, bool Wait = false, string? Language = null );
 
 public sealed record RemoteCommandReply( RemoteReplyCode Code, string? Message = null, ExternalCommandCandidate[]? Candidates = null,
     JsonElement? Data = null )

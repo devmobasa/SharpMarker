@@ -31,7 +31,8 @@ internal sealed partial class ShowingLifecycle
 
         if ( !_host.Config.Daemon.AllowRemoteControl )
         {
-            received.Complete( new( RemoteReplyCode.Refused, _controller.UiText.Feedback.Results[ResultTextKey.RemoteControlDisabled] ) );
+            var text = received.ReplyText( _controller.UiText );
+            received.Complete( new( RemoteReplyCode.Refused, text.Feedback.Results[ResultTextKey.RemoteControlDisabled] ) );
 
             return;
         }
@@ -73,7 +74,8 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        var result = _controller.ExecuteExternalCommand( _controller.Commands.Get( name ), received.Request.Value, received.Request.Origin );
+        var text = received.ReplyText( _controller.UiText );
+        var result = _controller.ExecuteExternalCommand( _controller.Commands.Get( name ), received.Request.Value, received.Request.Origin, text );
         if ( result.Reason is { } refusal )
         {
             var code = result.Error switch
@@ -115,7 +117,7 @@ internal sealed partial class ShowingLifecycle
         }
     }
 
-    private void FinishRegionPick( RemoteAsked received, OperationId? operation, string? reason )
+    private void FinishRegionPick( RemoteAsked received, OperationId? operation, Func<UiText, string>? reason )
     {
         if ( received.Stop.IsCancellationRequested || Stopped )
         {
@@ -131,7 +133,8 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        received.Complete( new( RemoteReplyCode.Refused, reason ?? _controller.UiText.Workers.Messages[WorkerNoticeId.OperationCanceled] ) );
+        var text = received.ReplyText( _controller.UiText );
+        received.Complete( new( RemoteReplyCode.Refused, reason?.Invoke( text ) ?? text.Workers.Messages[WorkerNoticeId.OperationCanceled] ) );
     }
 
     private void RunRemoteControlAlias( RemoteAsked received, DaemonControl control )
@@ -190,9 +193,9 @@ internal sealed partial class ShowingLifecycle
         for ( var index = _remoteWaits.Count - 1; index >= 0; index-- )
         {
             var wait = _remoteWaits[index];
-            var cancelled = _controller.UiText.Workers.Messages[WorkerNoticeId.OperationCanceled];
+            var text = wait.Received.ReplyText( _controller.UiText );
             var isEnded = wait.Received.Stop.IsCancellationRequested || Stopped;
-            var reply = isEnded ? new RemoteCommandReply( RemoteReplyCode.Unavailable ) : wait.Result( cancelled );
+            var reply = isEnded ? new RemoteCommandReply( RemoteReplyCode.Unavailable ) : wait.Result( text );
             if ( reply is not null )
             {
                 _remoteWaits.RemoveAt( index );
@@ -222,7 +225,8 @@ internal sealed partial class ShowingLifecycle
     {
         try
         {
-            var reply = await _hooks.SaveAndReport( save.Snapshot, received.Stop ).ConfigureAwait( false );
+            var text = received.ReplyText( _controller.UiText );
+            var reply = await _hooks.SaveAndReport( save.Snapshot, text, received.Stop ).ConfigureAwait( false );
             received.Complete( reply );
         }
         catch ( OperationCanceledException ) when ( received.Stop.IsCancellationRequested )

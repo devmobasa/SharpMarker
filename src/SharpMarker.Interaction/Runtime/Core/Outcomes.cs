@@ -284,13 +284,13 @@ public sealed record Outcome( bool Handled, ImmutableArray<Effect> Effects )
     /// <summary>Whether the host should repaint after this input, independently of whether routing consumed it.</summary>
     public bool RequestsFrame { get; init; } = Handled;
 
-    internal string? Refusal { get; init; }
+    internal WorkerNotice? Refusal { get; init; }
 
     private bool HasResult => !Effects.IsEmpty || Refusal is not null;
 
     public static Outcome With( params Effect[] effects ) => new( true, [.. effects] );
 
-    internal static Outcome Refused( string reason ) => Consumed with { Refusal = reason };
+    internal static Outcome Refused( WorkerNotice reason ) => Consumed with { Refusal = reason };
 
     /// <summary>Both outcomes' effects, handled if either was; when one side adds nothing, the other side is the answer and nothing is made.</summary>
     public Outcome Combine( Outcome other )

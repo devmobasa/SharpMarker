@@ -59,7 +59,7 @@ internal sealed partial class InteractionRuntime
             NoteProgressSurfaces( );
             var eyedropperExpired = State.Operations.NextDeadline <= tick.Timestamp && State.Operations.IsBusy( OperationSlot.ColorSample );
             var redactionExpired = State.Operations.NextDeadline <= tick.Timestamp && State.Operations.IsBusy( OperationSlot.RedactionFreeze );
-            var expired = State.Operations.Expire( tick.Timestamp, UiText.Workers.Messages[WorkerNoticeId.OperationTimeout] );
+            var expired = State.Operations.ExpireWithNotice( tick.Timestamp, UiText );
             var recording = expired.IsEmpty ? Outcome.Ignored : Recording.SettleExpiredRecording( );
 
             if ( State.Freeze.IsCaptureStranded )
@@ -218,7 +218,7 @@ internal sealed partial class InteractionRuntime
     }
 
     internal Outcome ExecuteShortcut( string name ) =>
-        SettleAfterChange( Router.RouteCommand( name, RunCommandShortcut, State.Notices.Tell, UiText.Feedback.ClosePanel ) );
+        SettleAfterChange( Router.RouteCommand( name, RunCommandShortcut, State.Notices.Tell, UiText.CommandRefusal ) );
 
     private Outcome RunCommandShortcut( string name )
     {
@@ -321,11 +321,11 @@ internal sealed partial class InteractionRuntime
         return SettleAfterChange( canceled.Combine( overlay ), flushHighlightSave: false );
     }
 
-    public Availability Availability( string name, object? value = null )
+    public Availability Availability( string name, object? value, UiText text )
     {
         var command = Commands.Get( name );
 
-        return command.CanRun( Context( command, value, NotRun ) );
+        return command.CanRun( Context( command, value, NotRun, text ) );
     }
 
     Outcome ICommandRunner.Execute( string name, object? value ) => Execute( name, value );

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using SharpMarker.Services;
 using Microsoft.Extensions.Logging;
+using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 
@@ -63,9 +64,7 @@ internal sealed partial class ActiveApplication
 
         if ( received.Request.Kind == RemoteRequestKind.ListCommands )
         {
-            var catalogue = CommandListing.Describe( _controller.Commands, _controller.UiText, Config, _controller.ExternalCommandRefusal );
-            var data = JsonSerializer.SerializeToElement( catalogue, CliJson.Default.CommandList );
-            received.Complete( new( RemoteReplyCode.Done, Data: data ) );
+            ReplyWithListing( received );
 
             return;
         }
@@ -79,6 +78,16 @@ internal sealed partial class ActiveApplication
         }
 
         Showing.RequestRemoteCommand( received );
+    }
+
+    private void ReplyWithListing( RemoteAsked received )
+    {
+        var text = received.ReplyText( _controller.UiText );
+        var commands = ReferenceEquals( text, _controller.UiText ) ? _controller.Commands : new CommandCatalog( Config, text.Commands, text.Drag );
+        var catalogue = CommandListing.Describe( commands, text, Config, name => _controller.ExternalCommandRefusal( name, text ) );
+        var data = JsonSerializer.SerializeToElement( catalogue, CliJson.Default.CommandList );
+
+        received.Complete( new( RemoteReplyCode.Done, Data: data ) );
     }
 
     private StatusReport SnapshotStatus( )

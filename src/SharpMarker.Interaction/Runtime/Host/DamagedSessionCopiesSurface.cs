@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
@@ -10,7 +11,7 @@ using SharpMarker.Interaction.Sessions;
 namespace SharpMarker.Interaction.Runtime.Host;
 
 /// <summary>Shows the exact approved files and recovery risk. Keep is focused first; only an explicit Delete starts file work.</summary>
-internal sealed class DamagedSessionCopiesSurface( SessionPanelContext app, DamagedSessionCopies copies ) : ISurface
+internal sealed class DamagedSessionCopiesSurface( SessionPanelContext app, DamagedSessionCopies copies ) : ILocalizedCommandRefusal
 {
     /// <summary>The host composes surfaces; the session context only asks for the review.</summary>
     internal static Outcome Open( InteractionRuntime owner, SessionPanelContext context )
@@ -64,7 +65,7 @@ internal sealed class DamagedSessionCopiesSurface( SessionPanelContext app, Dama
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Sessions.CloseManageSessionsFirst;
+    public string CommandRefusal( UiText text ) => text.Sessions.CloseManageSessionsFirst;
 
     private Rect2 Bounds
     {

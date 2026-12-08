@@ -61,7 +61,7 @@ internal sealed partial class SceneCommands
             command = CommandNames.ResetZoom;
         }
 
-        if ( !_owner.Availability( command ).Available )
+        if ( !_owner.Availability( command, null, _owner.UiText ).Available )
         {
             return before.Combine( Outcome.Consumed );
         }

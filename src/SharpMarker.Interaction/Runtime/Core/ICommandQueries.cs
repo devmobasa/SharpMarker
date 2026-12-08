@@ -12,5 +12,7 @@ internal interface ICommandQueries
 
     CommandCatalog Commands { get; }
 
-    Availability Availability( string name, object? value = null );
+    Availability Availability( string name, object? value = null ) => Availability( name, value, UiText );
+
+    Availability Availability( string name, object? value, UiText text );
 }

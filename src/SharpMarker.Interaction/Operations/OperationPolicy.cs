@@ -152,14 +152,19 @@ public sealed class OperationPolicy( InteractionClock clock )
     /// <summary>Retires the operations whose deadline has come; their rows fail with <paramref name="reason"/>.</summary>
     public ImmutableArray<OperationId> Expire( long now, string? reason = null ) => End( _table.Expire( now ), ActivityChange.Failed, reason );
 
+    private static readonly FixedWorkerNotice TimedOut = new( WorkerNoticeId.OperationTimeout );
+
+    internal ImmutableArray<OperationId> ExpireWithNotice( long now, UiText text ) =>
+        End( _table.Expire( now ), ActivityChange.Failed, TimedOut.Format( text ), TimedOut );
+
     public ImmutableArray<OperationId> CancelAll( OperationSlot? preserve = null, bool background = false ) =>
         End( _table.CancelAll( preserve, background ), ActivityChange.Cancelled );
 
-    private ImmutableArray<OperationId> End( ImmutableArray<OperationId> ids, ActivityChange change, string? reason = null )
+    private ImmutableArray<OperationId> End( ImmutableArray<OperationId> ids, ActivityChange change, string? reason = null, WorkerNotice? feedback = null )
     {
         foreach ( var id in ids )
         {
-            History.Change( id, change, reason );
+            History.Change( id, change, reason, feedback );
         }
 
         return ids;

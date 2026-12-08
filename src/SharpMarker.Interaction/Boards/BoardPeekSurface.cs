@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
@@ -14,7 +15,7 @@ namespace SharpMarker.Interaction.Boards;
 /// chosen or the footer's link continue into that panel, on the page chosen. Opened without a key held, as from the palette, the strip stays
 /// until a click or Enter shows a page, or Escape or a press outside closes it, and its key pressed again continues into the panel.
 /// </summary>
-internal sealed partial class BoardPeekSurface : ISurface
+internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
 {
     internal Point2 MotionOrigin => Layout.Bounds.Center;
 
@@ -101,7 +102,7 @@ internal sealed partial class BoardPeekSurface : ISurface
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => _app.UiText.Boards.CloseTheBoardPeekFirst;
+    public string CommandRefusal( UiText text ) => text.Boards.CloseTheBoardPeekFirst;
 
     public Outcome? HandleCommand( string name ) => name is Command or Panel ? Continue( ) : null;
 

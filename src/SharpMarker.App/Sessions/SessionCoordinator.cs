@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
@@ -330,9 +331,8 @@ internal sealed partial class SessionCoordinator(
         return SessionDefaults.ClearToolState( session, config );
     }
 
-    internal async Task<RemoteCommandReply> SaveAndReport( Session snapshot, CancellationToken stop )
+    internal async Task<RemoteCommandReply> SaveAndReport( Session snapshot, UiText text, CancellationToken stop )
     {
-        var text = _controller.UiText;
         if ( FileOperationRunning )
         {
             return new( RemoteReplyCode.Refused, text.SessionActions.FinishTheCurrentOperationFirst );

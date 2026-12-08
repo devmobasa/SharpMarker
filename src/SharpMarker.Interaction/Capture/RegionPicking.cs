@@ -30,7 +30,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     /// <summary>What the end of a picker that left the stack tells the App, until the change that removed it returns it.</summary>
     private Outcome? _ended;
 
-    private Action<OperationId?, string?>? _screenshotFinished;
+    private Action<OperationId?, Func<UiText, string>?>? _screenshotFinished;
 
     /// <summary>Counts the pickers and rulers opened, so a window listing asked for by an earlier one is ignored.</summary>
     private int _generation;
@@ -66,10 +66,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         var native = DirectCapture && (State.Backdrop.IsLive || State.Config.Capture.IncludeDrawings || review);
         if ( review && !native )
         {
-            var reason = UiText.RuntimeNotices.RegionReviewNeedsDirectCaptureOfThisOutput;
-            State.Notices.Tell( reason );
-
-            return Outcome.Refused( reason );
+            return Refuse( static text => text.RuntimeNotices.RegionReviewNeedsDirectCaptureOfThisOutput );
         }
 
         return native
@@ -93,19 +90,13 @@ internal sealed class RegionPicking( InteractionRuntime owner )
 
         if ( State.Operations.IsBusy( slot ) )
         {
-            var reason = UiText.Operations.BusyLabels[slot] ?? UiText.Operations.Finish;
-            State.Notices.Tell( reason );
-
-            return Outcome.Refused( reason );
+            return Refuse( text => text.Operations.BusyLabels[slot] ?? text.Operations.Finish );
         }
 
         // A screenshot or an image object is saved exactly; only pixels read directly from this output are exact.
         if ( purpose is not TextPurpose && State.Viewport.Frozen is { Verified: false } )
         {
-            var reason = UiText.RuntimeNotices.RegionCaptureNeedsExactCapture;
-            State.Notices.Tell( reason );
-
-            return Outcome.Refused( reason );
+            return Refuse( static text => text.RuntimeNotices.RegionCaptureNeedsExactCapture );
         }
 
         var outcome = owner.EndInProgress( InProgress.StylePreview | InProgress.Text | InProgress.Capture, "Pick a region" );
@@ -126,7 +117,14 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             : outcome.Combine( owner.Scenes.RequestZoomCapture( verified: purpose is not TextPurpose ) );
     }
 
-    internal bool TryTrackScreenshot( string command, Action<OperationId?, string?> finished )
+    private Outcome Refuse( Func<UiText, string> reason )
+    {
+        State.Notices.Tell( reason( UiText ) );
+
+        return Outcome.Refused( new CommandRefusalNotice( reason ) );
+    }
+
+    internal bool TryTrackScreenshot( string command, Action<OperationId?, Func<UiText, string>?> finished )
     {
         if ( Purpose is not ScreenshotPurpose screenshot || screenshot.Command != command || _screenshotFinished is not null )
         {
@@ -202,7 +200,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         // A zoom's freeze still on its way when the picker opened may have come from the portal.
         if ( !frozen.Verified )
         {
-            return End( UiText.RuntimeNotices.RegionCaptureNeedsExactCapture );
+            return EndWithNotice( static text => text.RuntimeNotices.RegionCaptureNeedsExactCapture );
         }
 
         if ( purpose is ScreenshotPurpose { Review: true } review )
@@ -286,7 +284,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     }
 
     /// <summary>Closes the picker: taking it off the stack ends it, and what its end tells the App is returned here.</summary>
-    internal Outcome End( string notice, OperationId? delivery = null )
+    internal Outcome End( string notice, OperationId? delivery = null, Func<UiText, string>? reason = null )
     {
         var finished = TakeScreenshotWait( );
         if ( !State.Surfaces.Remove( RegionPickerSurface.SurfaceId ) )
@@ -299,12 +297,14 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             State.Notices.Tell( notice );
         }
 
-        finished?.Invoke( delivery, notice.Length > 0 ? notice : null );
+        finished?.Invoke( delivery, reason ?? (notice.Length > 0 ? _ => notice : null) );
 
         return WithEnd( Outcome.Consumed );
     }
 
-    private Action<OperationId?, string?>? TakeScreenshotWait( )
+    private Outcome EndWithNotice( Func<UiText, string> notice ) => End( notice( UiText ), reason: notice );
+
+    private Action<OperationId?, Func<UiText, string>?>? TakeScreenshotWait( )
     {
         var finished = _screenshotFinished;
         _screenshotFinished = null;
@@ -382,9 +382,9 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             return Outcome.Ignored;
         }
 
-        var text = UiText.RuntimeNotices;
-
-        return End( Purpose is TextPurpose ? text.ScreenCaptureForTextRecognitionFailed : text.ExactCaptureFailed );
+        return EndWithNotice( Purpose is TextPurpose
+            ? static text => text.RuntimeNotices.ScreenCaptureForTextRecognitionFailed
+            : static text => text.RuntimeNotices.ExactCaptureFailed );
     }
 }
 

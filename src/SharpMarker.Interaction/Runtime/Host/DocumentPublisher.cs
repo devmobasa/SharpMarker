@@ -245,6 +245,13 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
         FailPublicationActivity( reason );
     }
 
+    internal Outcome RefuseInvalidProperty( )
+    {
+        TellRefusal( EditRefusal.InvalidValue );
+
+        return Outcome.Refused( new CommandRefusalNotice( static text => text.RuntimeNotices.SelectionCannotChangeInCurrentState ) );
+    }
+
     private void RefuseShapeLimit( )
     {
         owner.Results.Settings( ShapeLimitReached, ConfiguratorFieldTarget.ShapeLimit );

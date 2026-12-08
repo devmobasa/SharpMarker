@@ -1,5 +1,6 @@
 using SharpMarker.App;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
 
@@ -42,6 +43,31 @@ public sealed class RemoteCommandShowingTests
 
         Assert.Equal( RemoteReplyCode.Refused, (await command.Reply).Code );
         Assert.Empty( daemon.Pending.Commands );
+    }
+
+    [Fact]
+    public async Task ExplicitReplyLanguageAppliesToLiveCatalogueAndRefusal( )
+    {
+        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) => Assert.True( store.Save( new( )
+        {
+            Daemon = new( ) { AllowRemoteControl = false, Tray = false },
+            Ui = new( ) { Language = "en" }
+        } ).Success ) );
+        var chinese = UiText.SimplifiedChinese;
+        var command = new RemoteAsked( new( RemoteRequestKind.Command, CommandNames.ToggleFreeze, Language: chinese.Language ), CancellationToken.None );
+        var listing = new RemoteAsked( new( RemoteRequestKind.ListCommands, Language: chinese.Language ), CancellationToken.None );
+
+        daemon.Handle( command );
+        daemon.Handle( listing );
+
+        var reply = await command.Reply;
+        Assert.Equal( chinese.Feedback.Results[ResultTextKey.RemoteControlDisabled], reply.Message );
+        var rows = (await listing.Reply).Data!.Value.GetProperty( "commands" ).EnumerateArray( );
+        var row = Assert.Single( rows, candidate => candidate.GetProperty( "name" ).GetString( ) == CommandNames.ToggleFreeze );
+        var id = daemon.Controller.Commands.Get( CommandNames.ToggleFreeze ).Id;
+        Assert.Equal( chinese.Commands.Entries[id].Label, row.GetProperty( "label" ).GetString( ) );
+        Assert.Equal( reply.Message, row.GetProperty( "reason" ).GetString( ) );
+        Assert.Same( UiText.English, daemon.Controller.UiText );
     }
 
     [Theory]

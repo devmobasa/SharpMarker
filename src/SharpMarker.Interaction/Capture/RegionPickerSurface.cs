@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
@@ -32,7 +33,7 @@ internal sealed record ImageObjectPurpose( ) : RegionPurpose( RegionPicking.Capt
 /// outlined and a click picks it. Space switches to choosing windows, by pointer or by Super+arrows and Enter, and back. Ctrl+A picks the
 /// whole screen, and Escape, a right click or the command's key again cancels. Until the freeze arrives the picker only waits.
 /// </summary>
-internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Point2 pointer ) : ISurface
+internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Point2 pointer ) : ILocalizedCommandRefusal
 {
     internal static readonly SurfaceId SurfaceId = new( LocalNames.RegionPicker );
 
@@ -60,7 +61,7 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Capture.CloseTheRegionPickerFirst;
+    public string CommandRefusal( UiText text ) => text.Capture.CloseTheRegionPickerFirst;
 
     public Outcome? HandleCommand( string name ) => app.IsPickerCommand( name ) ? app.Cancel( ) : null;
 

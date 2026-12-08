@@ -41,11 +41,11 @@ internal sealed partial class InteractionRuntime
         var feedback = completion.Failure?.Feedback ?? completion.Notice?.Feedback;
         if ( IsActivityCancelled( feedback ) )
         {
-            history.Change( operation, ActivityChange.Cancelled, completion.Describe( UiText ) );
+            history.Change( operation, ActivityChange.Cancelled, completion.Describe( UiText ), feedback );
         }
-        else if ( ActivityFailure( completion ) is { } reason )
+        else if ( ActivityFailure( completion ) is { } failure )
         {
-            history.Change( operation, ActivityChange.Failed, reason );
+            history.Change( operation, ActivityChange.Failed, failure.Reason, failure.Feedback );
         }
         else
         {
@@ -67,21 +67,21 @@ internal sealed partial class InteractionRuntime
     }
 
     /// <summary>Session resolution carries its result in the payload; adoption failures arrive as typed notices.</summary>
-    private string? ActivityFailure( OperationCompletion completion )
+    private (string Reason, WorkerNotice? Feedback)? ActivityFailure( OperationCompletion completion )
     {
         if ( completion.Failure is { } failure )
         {
-            return failure.Describe( UiText );
+            return (failure.Describe( UiText ), failure.Feedback);
         }
 
-        if ( completion.Notice?.Feedback is SessionNotOpenedNotice )
+        if ( completion.Notice?.Feedback is SessionNotOpenedNotice notice )
         {
-            return completion.Describe( UiText );
+            return (completion.Describe( UiText ), notice);
         }
 
         if ( completion is OperationCompletion<SessionFileResolved> resolved && resolved.TryGetValue( out var result ) && !result.Success )
         {
-            return result.Notice;
+            return (result.Notice, result.FailureFeedback);
         }
 
         return null;

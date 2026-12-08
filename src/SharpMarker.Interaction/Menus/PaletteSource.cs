@@ -53,7 +53,9 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
     }
 
     /// <summary>Whether a row's command may run, asked of the command it stands for.</summary>
-    internal Availability RowAvailability( string command, object? value = null )
+    internal Availability RowAvailability( string command, object? value = null ) => RowAvailability( command, value, UiText );
+
+    internal Availability RowAvailability( string command, object? value, UiText text )
     {
         var target = command switch
         {
@@ -68,8 +70,8 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
             _ => command
         };
 
-        var available = runtime.Availability( target, value );
-        if ( available.Available && EmptySlotRefusal( target ) is { } refusal )
+        var available = runtime.Availability( target, value, text );
+        if ( available.Available && EmptySlotRefusal( target, text ) is { } refusal )
         {
             return new( RefusalReason.NoPreset, refusal );
         }
@@ -77,7 +79,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         return available;
     }
 
-    private string? EmptySlotRefusal( string name )
+    private string? EmptySlotRefusal( string name, UiText text )
     {
         if ( !PresetSlotCommands.TryParse( name, out var index ) || state.StyleLibrary.PresetSlots[index] is not null )
         {
@@ -87,10 +89,12 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         var number = index + 1;
         if ( name.StartsWith( PresetSlotCommands.ApplyPrefix, StringComparison.Ordinal ) )
         {
-            return PresetSlotLabels.Hint( Commands, number, null, UiText.Labels, UiText.Popup );
+            var save = PresetSlotLabels.Binding( Commands, PresetSlotCommands.Save( number ), text.Commands );
+
+            return text.Popup.EmptyPresetHint( number, save );
         }
 
-        return name.StartsWith( PresetSlotCommands.ClearPrefix, StringComparison.Ordinal ) ? UiText.StyleNotices.PresetIsAlreadyEmpty( number ) : null;
+        return name.StartsWith( PresetSlotCommands.ClearPrefix, StringComparison.Ordinal ) ? text.StyleNotices.PresetIsAlreadyEmpty( number ) : null;
     }
 
     internal static string LayoutCommand( ToolbarLayout layout ) => layout switch

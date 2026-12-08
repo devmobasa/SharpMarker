@@ -3,6 +3,7 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
@@ -17,15 +18,15 @@ internal sealed partial class InteractionRuntime
     private static readonly Func<CommandDef, object?, Outcome> NotRun = static ( _, _ ) => Outcome.Ignored;
 
     private CommandContext Context( CommandDef command, Modifiers mods, Point2? anchor, object? value = null, bool fromKey = false ) =>
-        Context( command, value, ( definition, argument ) => CanvasCommands.Run( definition, argument, mods, anchor, fromKey ) );
+        Context( command, value, ( definition, argument ) => CanvasCommands.Run( definition, argument, mods, anchor, fromKey ), UiText );
 
-    private CommandContext Context( CommandDef command, object? value, Func<CommandDef, object?, Outcome> execute )
+    private CommandContext Context( CommandDef command, object? value, Func<CommandDef, object?, Outcome> execute, UiText text )
     {
         var fontChange = Styles.RequiresTextStyleAdmission( command.Name, value );
 
         return new CommandContext( State.Session, State.Selection, execute )
         {
-            UiText = UiText,
+            UiText = text,
             Kinds = State.Kinds,
             HasLastPage = PaletteHistory.HasRecentPage,
             Recording = State.Recording,
@@ -44,7 +45,7 @@ internal sealed partial class InteractionRuntime
             ChromeTakesToolbar = State.ChromeTakesToolbar,
             ToolLocked = State.PresenterToolLocked,
             CaptureEnabled = State.Config.Capture.Enabled,
-            CaptureUnavailable = HostCapabilities.CaptureRefusal( command.Name ) is { } refusal ? UiText.Workers.Messages[refusal] : null,
+            CaptureUnavailable = HostCapabilities.CaptureRefusal( command.Name ) is { } refusal ? text.Workers.Messages[refusal] : null,
             BoardLimit = State.Config.Boards.MaxCount,
             AutoCreateBoards = State.Config.Boards.AutoCreate,
             SaveEnabled = State.Config.Session.Save,

@@ -6,8 +6,8 @@ src/SharpMarker.Configurator:SharpMarker.Configurator.EditorWindow	2802	23	72
 src/SharpMarker.Configurator:SharpMarker.Configurator.EnglishKeybindingsText	402	3	38
 src/SharpMarker.Configurator:SharpMarker.Configurator.EnglishPresetsText	391	4	37
 src/SharpMarker.Interaction:SharpMarker.Interaction.Boards.BoardsPanelSurface	1415	5	37
-src/SharpMarker.Interaction:SharpMarker.Interaction.Chrome.ToolbarPopupSurface	1754	13	28
-src/SharpMarker.Interaction:SharpMarker.Interaction.Commands.StyleCommands	1095	12	2
+src/SharpMarker.Interaction:SharpMarker.Interaction.Chrome.ToolbarPopupSurface	1749	13	28
+src/SharpMarker.Interaction:SharpMarker.Interaction.Commands.StyleCommands	1093	12	2
 src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.EnglishRuntimeNoticesText	413	5	33
 src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.EnglishSessionsText	232	3	33
 src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.EnglishWorkerNoticesText	266	7	42

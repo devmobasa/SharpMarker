@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
@@ -9,7 +10,7 @@ using SharpMarker.Interaction.Text;
 
 namespace SharpMarker.Interaction.Menus;
 
-internal sealed partial class CommandPanelSurface
+internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
 {
     public void Dodged( Vector2 shift ) => _shift = shift;
 
@@ -20,7 +21,7 @@ internal sealed partial class CommandPanelSurface
 
     public bool AllowsShortcut( CommandSpecification command ) => command.AllowWhenHelpVisible;
 
-    public string CommandRefusal => _app.UiText.CommandPanel.CloseTheCommandPaletteFirst;
+    public string CommandRefusal( UiText text ) => text.CommandPanel.CloseTheCommandPaletteFirst;
 
     public Outcome? HandleCommand( string name )
     {

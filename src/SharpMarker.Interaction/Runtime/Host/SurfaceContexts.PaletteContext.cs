@@ -70,7 +70,7 @@ internal sealed class PaletteContext( InteractionRuntime owner ) : ICommandPanel
     /// <summary>What the rows show besides their own input, which the context menu's rows show too.</summary>
     public PanelVisualState VisualState => owner.Panels.VisualState;
 
-    public Availability Availability( string name, object? value = null ) => owner.Availability( name, value );
+    public Availability Availability( string name, object? value = null ) => owner.Availability( name, value, UiText );
 
     public Outcome Execute( string name, Point2? anchor = null, bool fromPalette = false, object? value = null ) =>
         owner.Execute( name, value, anchor: anchor, fromPalette: fromPalette, slow: true );

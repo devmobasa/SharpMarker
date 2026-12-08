@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
@@ -8,9 +9,9 @@ using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 namespace SharpMarker.Interaction.Boards;
 
 /// <summary>The boards and pages panel's keys, pointer and wheel.</summary>
-internal sealed partial class BoardsPanelSurface
+internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
 {
-    public string CommandRefusal => _app.UiText.Boards.CloseBoardsAndPagesFirst;
+    public string CommandRefusal( UiText text ) => text.Boards.CloseBoardsAndPagesFirst;
 
     public Outcome? HandleCommand( string name )
     {
