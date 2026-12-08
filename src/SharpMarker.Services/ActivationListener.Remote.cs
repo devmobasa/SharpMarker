@@ -12,7 +12,7 @@ internal sealed partial class ActivationListener
 
     private Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? _remote;
 
-    private int _remoteClients;
+    private readonly List<Task> _remoteReplies = [];
 
     private async Task StartRemote( Socket client, FailureGuard<Socket> ownership, CancellationToken reading )
     {
@@ -26,14 +26,13 @@ internal sealed partial class ActivationListener
             return;
         }
 
-        if ( Interlocked.Increment( ref _remoteClients ) > RemoteFrame.MaximumClients )
+        _remoteReplies.RemoveAll( static reply => reply.IsCompleted );
+        if ( _remoteReplies.Count >= RemoteFrame.MaximumClients )
         {
-            Interlocked.Decrement( ref _remoteClients );
-
             return;
         }
 
-        _ = ReplyToRemote( client, request!, handler, clock, _stop.Token );
+        _remoteReplies.Add( ReplyToRemote( client, request!, handler, clock, _stop.Token ) );
         ownership.Keep( );
     }
 
@@ -49,10 +48,8 @@ internal sealed partial class ActivationListener
         {
             var disconnected = client.ReceiveAsync( new byte[1].AsMemory( ), SocketFlags.None, deadline.Token ).AsTask( );
             var answer = handler( request, deadline.Token );
-            var first = await Task.WhenAny( answer, disconnected ).WaitAsync( deadline.Token )
-                .ConfigureAwait( false );
-
-            if ( first == disconnected )
+            await Task.WhenAny( answer, disconnected ).ConfigureAwait( false );
+            if ( !answer.IsCompleted )
             {
                 await disconnected.ConfigureAwait( false );
 
@@ -61,8 +58,15 @@ internal sealed partial class ActivationListener
 
             var reply = await answer.ConfigureAwait( false );
             var payload = JsonSerializer.SerializeToUtf8Bytes( reply, RemoteCommandJson.Default.RemoteCommandReply );
-            await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, deadline.Token )
-                .ConfigureAwait( false );
+            if ( reply.AfterEndpointClosed )
+            {
+                await SendClosingReply( client, payload, clock ).ConfigureAwait( false );
+            }
+            else
+            {
+                await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, deadline.Token )
+                    .ConfigureAwait( false );
+            }
         }
         catch ( Exception error ) when ( error is OperationCanceledException or IOException or SocketException or ObjectDisposedException )
         {
@@ -71,8 +75,24 @@ internal sealed partial class ActivationListener
         finally
         {
             await deadline.CancelAsync( ).ConfigureAwait( false );
-            Interlocked.Decrement( ref _remoteClients );
         }
+    }
+
+    private async Task SendClosingReply( Socket client, byte[] payload, TimeProvider clock )
+    {
+        using var send = new CancellationTokenSource( ClientBudget, clock );
+        await _endpointClosed.Task.WaitAsync( send.Token ).ConfigureAwait( false );
+        await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, send.Token ).ConfigureAwait( false );
+    }
+
+    private async Task FinishServing( )
+    {
+        if ( _work is { } serving )
+        {
+            await serving.ConfigureAwait( false );
+        }
+
+        await Task.WhenAll( _remoteReplies ).ConfigureAwait( false );
     }
 
     private static TimeSpan ReplyTime( RemoteCommandRequest request ) => request.Kind == RemoteRequestKind.Status ? StatusReplyBudget : ReplyBudget;

@@ -27,7 +27,11 @@ public sealed record RemoteCommandRequest( RemoteRequestKind Kind, string? Comma
     ExternalCommandOrigin Origin = ExternalCommandOrigin.Cli, long ClientTime = 0, bool Wait = false );
 
 public sealed record RemoteCommandReply( RemoteReplyCode Code, string? Message = null, ExternalCommandCandidate[]? Candidates = null,
-    JsonElement? Data = null );
+    JsonElement? Data = null )
+{
+    [JsonIgnore]
+    public bool AfterEndpointClosed { get; init; }
+}
 
 [JsonSourceGenerationOptions( PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase )]
 [JsonSerializable( typeof( RemoteCommandRequest ) )]

@@ -1,4 +1,5 @@
 using System.Runtime.Versioning;
+using SharpMarker.App;
 using SharpMarker.Services;
 
 namespace SharpMarker.App.Tests;
@@ -36,5 +37,37 @@ public sealed class RemoteWaitSocketTests : IDisposable
 
         Assert.Equal( 1, result.ExitCode );
         Assert.Contains( "Capture unavailable", result.Output );
+    }
+
+    [Fact( Timeout = 10_000 )]
+    public async Task StandaloneExitReturnsItsReplyAfterClosingTheEndpoint( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        using var holder = DaemonInstance.TryAcquire( _cli.Paths.StateDirectory, daemon: false );
+        using var owner = new DaemonControlTests.Daemon( launch: ["--active"] );
+        ShowingInternals.Move( owner.Showing, new ShowingState.Open( null!, false ) );
+        var arrived = new TaskCompletionSource<RemoteAsked>( TaskCreationOptions.RunContinuationsAsynchronously );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( false ), TimeProvider.System, remote: ( request, deadline ) =>
+        {
+            var received = new RemoteAsked( request, deadline );
+            arrived.TrySetResult( received );
+
+            return received.Reply;
+        } );
+
+        var command = _cli.Run( "--do", "app.exit", "--json" );
+        Assert.True( SpinWait.SpinUntil( ( ) => arrived.Task.IsCompletedSuccessfully, TimeSpan.FromSeconds( 3 ) ) );
+        var received = await arrived.Task;
+        owner.Handle( received );
+        Assert.True( owner.Showing.Stopped );
+        Assert.False( SpinWait.SpinUntil( ( ) => command.IsCompleted, TimeSpan.FromMilliseconds( 100 ) ) );
+
+        holder.CloseActivation( );
+        // Keep the rendering owner's disposal on its creating thread.
+        Assert.True( SpinWait.SpinUntil( ( ) => command.IsCompleted, TimeSpan.FromSeconds( 3 ) ) );
+        var result = await command.WaitAsync( stop );
+
+        Assert.Equal( 0, result.ExitCode );
+        Assert.Contains( "done", result.Output );
     }
 }

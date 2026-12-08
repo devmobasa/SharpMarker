@@ -212,6 +212,7 @@ The daemon chooses the `capture_region` destination from its current settings, i
 
 A hidden overlay shows first, then runs the command once. Failed or cancelled shows discard pending commands.
 `exit` keeps a hidden overlay hidden and cancels a pending reopening when accepted.
+If `exit` closes a standalone instance, the reply follows the close of its command socket.
 An open panel can accept its own commands, such as closing itself. The reply gives the reason when a panel blocks a command.
 Help and text editing keep their shortcut restrictions.
 Pointer commands (`zoom_in`, `zoom_out`, `toggle_radial_menu`) use the last known pointer position.

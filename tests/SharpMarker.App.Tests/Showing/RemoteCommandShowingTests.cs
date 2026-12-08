@@ -44,6 +44,24 @@ public sealed class RemoteCommandShowingTests
         Assert.Empty( daemon.Pending.Commands );
     }
 
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public async Task OnlyAStandaloneExitWaitsForTheEndpointToClose( bool daemonMode )
+    {
+        using var daemon = new DaemonControlTests.Daemon( launch: daemonMode ? ["--daemon"] : ["--active"] );
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, false ) );
+        var command = new RemoteAsked( new( RemoteRequestKind.Command, CommandNames.Exit ), CancellationToken.None );
+
+        daemon.Handle( command );
+
+        Assert.True( command.Reply.IsCompletedSuccessfully );
+        var reply = await command.Reply;
+        Assert.Equal( RemoteReplyCode.Done, reply.Code );
+        Assert.Equal( !daemonMode, reply.AfterEndpointClosed );
+        Assert.Equal( !daemonMode, daemon.Showing.Stopped );
+    }
+
     [Fact]
     public async Task TurningRemoteControlOffRefusesBothQueuedSocketCommandsAndStillRunsLocalCommands( )
     {

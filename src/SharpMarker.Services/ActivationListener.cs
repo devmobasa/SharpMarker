@@ -452,7 +452,7 @@ internal sealed partial class ActivationListener
 
     internal Task Close( )
     {
-        var finished = Task.WhenAll( _stop.CancelAsync( ), _work ?? Task.CompletedTask );
+        var finished = Task.WhenAll( _stop.CancelAsync( ), FinishServing( ) );
         _ = finished.ContinueWith( task =>
         {
             _ = task.Exception;

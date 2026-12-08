@@ -92,6 +92,10 @@ internal sealed partial class ShowingLifecycle
         if ( name == CommandNames.Exit && result.Outcome.Effects.Any( effect => effect is Exit ) )
         {
             Transition( new ShowingEvent.ReopenDropped( ) );
+            _host.Run( result.Outcome );
+            received.Complete( new( RemoteReplyCode.Done ) { AfterEndpointClosed = !_daemonMode } );
+
+            return;
         }
 
         var save = received.Request.Wait ? result.Outcome.Effects.OfType<SaveSession>( ).FirstOrDefault( ) : null;
