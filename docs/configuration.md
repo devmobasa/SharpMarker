@@ -4,6 +4,8 @@
 
 Preset slots, named style presets and quick-color palettes live in `~/.local/state/wayscriber/styles.json`. The configurator's Presets & colours page edits them, and a running overlay picks up the change.
 
+The command palette keeps recent command and page IDs in `palette-recents.json` in the state folder, beside `ui.json`.
+
 The toolbar's position, layout and display form, and the status bar, floating badge, zoom pill, input HUD and click-highlight choices you change in the overlay, are saved in `~/.local/state/wayscriber/ui.json`, apart from `config.json`. Each choice records the setting it overrode; changing that setting in `config.json` clears the choice. `toolbar.rememberState = false` stops remembering the toolbar.
 
 ## Key sections

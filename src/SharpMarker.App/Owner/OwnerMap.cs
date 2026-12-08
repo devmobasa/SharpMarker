@@ -42,6 +42,7 @@ internal static partial class OwnerMap
         [typeof( ChangeInterfaceLanguage )] = EffectOwner.Settings,
         [typeof( SaveConfiguration )] = EffectOwner.Settings,
         [typeof( SaveOverlayPreferences )] = EffectOwner.Settings,
+        [typeof( SavePaletteRecents )] = EffectOwner.Settings,
         [typeof( SaveStyleLibrary )] = EffectOwner.Settings,
         [typeof( SaveToolbar )] = EffectOwner.Settings,
         [typeof( AbandonScreenRecording )] = EffectOwner.Capture,

@@ -7,6 +7,37 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
 
     internal void Save( string name, Action write ) => Saved = SaveAfterAsync( Saved, name, write );
 
+    internal void Save( PreviewProfile profile, PreviewSettingsChange change )
+    {
+        switch ( change )
+        {
+            case PreviewToolbarChange toolbar:
+                Save( "toolbar", profile.PrepareToolbar( toolbar.Toolbar ) );
+
+                break;
+            case PreviewOverlayChange overlay:
+                Save( "overlay choices", profile.PrepareOverlay( overlay.Overlay ) );
+
+                break;
+            case PreviewPaletteRecentsChange palette:
+                Save( "palette recents", profile.PreparePaletteRecents( palette.Recents ) );
+
+                break;
+            case PreviewConfigChange config:
+                Save( "settings", profile.PrepareConfig( config.Authored ) );
+
+                break;
+            case PreviewStylesChange styles:
+                Save( "styles", profile.PrepareStyles( styles.Styles ) );
+
+                break;
+            case PreviewOnboardingChange onboarding:
+                Save( "tour progress", profile.PrepareOnboarding( onboarding.Document ) );
+
+                break;
+        }
+    }
+
     internal Task<T> Read<T>( Func<T> read )
     {
         var next = ReadAfterAsync( Saved, read );

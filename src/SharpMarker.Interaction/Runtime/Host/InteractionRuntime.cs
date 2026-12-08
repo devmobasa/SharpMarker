@@ -140,10 +140,6 @@ internal sealed partial class InteractionRuntime : ICommandRunner
 
     internal (string Name, object? Value, Modifiers Mods)? Repeat { get; set; }
 
-    private readonly List<CommandId> _recent = [];
-
-    internal IReadOnlyList<CommandId> Recent => _recent;
-
     internal CanvasContext CanvasView { get; }
 
     internal TextContext TextView { get; }
@@ -198,6 +194,7 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         IEnumerable<CommandChordGroup>? chordGroups = null, UiText? uiText = null )
     {
         State = new( config, time, layout, size, session );
+        PaletteHistory = new( State );
         TouchInput = new( this );
         UiText = uiText ?? UiText.English;
         Publisher = new( this );

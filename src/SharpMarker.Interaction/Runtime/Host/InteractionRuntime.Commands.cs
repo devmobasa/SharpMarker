@@ -405,12 +405,7 @@ internal sealed partial class InteractionRuntime
 
         if ( fromPalette && command.Specification.Exposure.HasFlag( CommandVisibility.Palette ) )
         {
-            _recent.Remove( command.Id );
-            _recent.Insert( 0, command.Id );
-            if ( _recent.Count > 5 )
-            {
-                _recent.RemoveAt( 5 );
-            }
+            PaletteHistory.NotePaletteCommand( command.Id );
         }
 
         return result;

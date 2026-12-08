@@ -6,5 +6,6 @@ internal enum SettingsWriteKind
     ToolbarPreferences,
     OverlayPreferences,
     Configuration,
-    TourProgress
+    TourProgress,
+    PaletteRecents
 }

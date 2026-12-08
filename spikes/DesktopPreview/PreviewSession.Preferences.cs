@@ -31,6 +31,7 @@ internal sealed partial class PreviewSession
         CheckOwner( );
         Profile.Preferences = preferences;
         Apply( Configure( Controller, preferences ) );
+        Controller.RestorePaletteRecents( preferences.PaletteRecents );
         DrawingChanged?.Invoke( );
     }
 
@@ -53,9 +54,10 @@ internal sealed partial class PreviewSession
         Session? session )
     {
         var uiText = Profile.TextFor( preferences.Authored );
-        var controller = new InteractionController( Effective( preferences.Authored ), time, text, size, session, uiText: uiText );
+        var controller = new InteractionController( PreviewSessionProfile.Effective( preferences.Authored ), time, text, size, session, uiText: uiText );
 
         Configure( controller, preferences, uiText );
+        controller.RestorePaletteRecents( preferences.PaletteRecents );
         controller.ConfigureLogFolder( _links.LogFolder );
         controller.DirectCapture = ScreenCapture is not null || HasDisplayCapture;
         if ( Display.DisplayCapture is not null )
@@ -69,7 +71,8 @@ internal sealed partial class PreviewSession
     private Outcome Configure( InteractionController controller, PreviewPreferences preferences, UiText? text = null )
     {
         controller.PassthroughSupported = true;
-        var configured = controller.ApplyConfiguration( Effective( preferences.Authored ), text ?? Profile.TextFor( preferences.Authored ) );
+        var configured = controller.ApplyConfiguration( PreviewSessionProfile.Effective( preferences.Authored ),
+            text ?? Profile.TextFor( preferences.Authored ) );
 
         controller.RestoreToolbar( preferences.Toolbar );
         controller.ConfigureOverlayPreferences( preferences.Overlay );
@@ -83,24 +86,6 @@ internal sealed partial class PreviewSession
 
         // As on Linux, the loaded profile owns reconciled overlay choices; all other cleanup effects still run.
         return configured with { Effects = [.. configured.Effects.Where( effect => effect is not SaveOverlayPreferences )] };
-    }
-
-    internal static AppConfig Effective( AppConfig authored ) => authored with
-    {
-        Daemon = authored.Daemon with { Enabled = false, UpdateCheck = false },
-        Passthrough = authored.Passthrough with { Chip = PassthroughChip.Hidden, Notice = false }
-    };
-
-    /// <summary>The engine's settings with this host's fixed values replaced by what the profile authored.</summary>
-    private AppConfig Authored( AppConfig effective )
-    {
-        var authored = Preferences.Authored;
-
-        return effective with
-        {
-            Daemon = authored.Daemon,
-            Passthrough = effective.Passthrough with { Chip = authored.Passthrough.Chip, Notice = authored.Passthrough.Notice }
-        };
     }
 
     /// <summary>Settings effects; true when the effect was one of them.</summary>
@@ -123,6 +108,11 @@ internal sealed partial class PreviewSession
                 SettingsChanged?.Invoke( new PreviewOverlayChange( overlay.Preferences ) );
 
                 return true;
+            case SavePaletteRecents palette:
+                Profile.Preferences = Preferences with { PaletteRecents = palette.Recents };
+                SettingsChanged?.Invoke( new PreviewPaletteRecentsChange( palette.Recents ) );
+
+                return true;
             case SaveConfiguration changed:
                 SaveAuthored( changed.Config );
 
@@ -142,7 +132,7 @@ internal sealed partial class PreviewSession
 
     private void SaveAuthored( AppConfig effective )
     {
-        var authored = Authored( effective );
+        var authored = Profile.Authored( effective );
         Profile.Preferences = Preferences with { Authored = authored };
         SettingsChanged?.Invoke( new PreviewConfigChange( authored ) );
 
@@ -162,13 +152,13 @@ internal sealed partial class PreviewSession
     {
         CheckOwner( );
         var toolbar = Controller.State.Toolbar;
-        Apply( Controller.ApplyConfiguration( Effective( Preferences.Authored ), Profile.TextFor( Preferences.Authored ) ) );
+        Apply( Controller.ApplyConfiguration( PreviewSessionProfile.Effective( Preferences.Authored ), Profile.TextFor( Preferences.Authored ) ) );
         Controller.RestoreToolbar( toolbar );
     }
 
     private static bool KeepsFixedValues( AppConfig effective )
     {
-        var fixedValues = Effective( effective );
+        var fixedValues = PreviewSessionProfile.Effective( effective );
 
         return effective.Daemon == fixedValues.Daemon && effective.Passthrough == fixedValues.Passthrough;
     }
@@ -207,6 +197,8 @@ internal abstract record PreviewSettingsChange;
 internal sealed record PreviewToolbarChange( ToolbarConfig Toolbar ) : PreviewSettingsChange;
 
 internal sealed record PreviewOverlayChange( OverlayPreferences Overlay ) : PreviewSettingsChange;
+
+internal sealed record PreviewPaletteRecentsChange( PaletteRecents Recents ) : PreviewSettingsChange;
 
 internal sealed record PreviewConfigChange( AppConfig Authored ) : PreviewSettingsChange;
 

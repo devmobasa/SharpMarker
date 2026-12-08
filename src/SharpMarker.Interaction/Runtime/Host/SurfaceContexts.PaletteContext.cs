@@ -63,9 +63,9 @@ internal sealed class PaletteContext( InteractionRuntime owner ) : ICommandPanel
 
     public CommandCatalog Commands => owner.Commands;
 
-    public IReadOnlyList<CommandId> Recent => owner.Recent;
+    public IReadOnlyList<CommandId> Recent => owner.PaletteHistory.Recent;
 
-    public IEnumerable<SceneId> RecentPages => owner.RecentPages;
+    public IEnumerable<SceneId> RecentPages => owner.PaletteHistory.RecentPages;
 
     /// <summary>What the rows show besides their own input, which the context menu's rows show too.</summary>
     public PanelVisualState VisualState => owner.Panels.VisualState;

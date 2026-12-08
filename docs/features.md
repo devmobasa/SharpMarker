@@ -201,7 +201,8 @@ Keybindings' **…** menu reports its changes and offers the configuration path,
 first shortcut to keep application keys available. Commands needing a value cannot be run by these binds. Copied commands use the
 installed overlay launcher, and `--print-binds` shares the same builder.
 
-An empty command palette groups up to five Recent commands, then available everyday suggestions, then All commands. Section headings
+An empty command palette groups up to five Recent commands, then available everyday suggestions, then All commands. Recent commands stay in the
+list across restarts. Section headings
 never take focus. Its footer follows the focused command's available shortcut actions. Update, session-save, colour-profile and toolbar
 layout rows show known live values. One-letter Latin searches keep plain labels; a single Chinese character can still be emphasised.
 The Ctrl+E editor marks each key **Default** or **Yours**.
@@ -217,8 +218,8 @@ an **All … ›** row for the rest. Selection actions come first while a drawin
 
 Typing the full name of a board or page, in any case, puts it on the top row, so Enter goes there; the page shown comes after any other of that name, and pages of your board come first. A command
 with exactly that name keeps its place. **Back to last page** (`back_to_last_page`), which has no default key, goes to the page you just left, on any board, and again returns you, so it flips
-between two pages. It adds no undo step and lasts for the run. The empty palette lists up to three pages you were just on under **Recent pages**, above Recent commands, with a thumbnail of the
-one focused.
+between two pages. It adds no undo step. The empty palette lists up to three pages you were just on under **Recent pages**, above Recent
+commands, with a thumbnail of the highlighted page. Recent pages stay in the list across restarts when the drawing still has those pages.
 
 When nothing matches what was typed, the palette shows up to five **Close matches** (相近结果): commands whose labels the query names as
 an abbreviation ("rct" for Rectangle tool, "shpen" for Shape Pen tool) or with a one-letter typo ("rectangel", "screnshot",

@@ -30,12 +30,12 @@ hold_eraser	handled	-	Finish typing first	Text	None	-	-	-	-	-
 previous_scene	handled	-	Already at the first page	Text	None	-	-	-	-	-
 next_scene	handled	-	Already at the last page	Text	None	-	-	-	-	-
 back_to_last_page	handled	-	Finish typing first	Text	None	-	-	-	-	-
-new_scene	handled	EnableTextInput+ClearFrozenAsset	-	Text	None	-text	page,history	-	-	-
-duplicate_scene	handled	EnableTextInput+ClearFrozenAsset	-	Text	None	-text	page,history	-	-	-
+new_scene	handled	EnableTextInput+ClearFrozenAsset+SavePaletteRecents	-	Text	None	-text	page,history	-	-	-
+duplicate_scene	handled	EnableTextInput+ClearFrozenAsset+SavePaletteRecents	-	Text	None	-text	page,history	-	-	-
 rename_scene	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Text	None	+rename	-	-	-	-
 move_scene_earlier	handled	-	Already at the first page	Text	None	-	-	-	-	-
 move_scene_later	handled	-	Already at the last page	Text	None	-	-	-	-	-
-delete_scene	handled	EnableTextInput+ClearFrozenAsset	-	Text	None	+page-deleted,-text	page,history	-	-	-
+delete_scene	handled	EnableTextInput+ClearFrozenAsset+SavePaletteRecents	-	Text	None	+page-deleted,-text	page,history	-	-	-
 restore_deleted_scene	handled	-	No deleted page	Text	None	-	-	-	-	-
 toggle_scene_list	handled	EnableTextInput	-	Text	None	+boards,-text	document,history	-	-	-
 peek_boards	handled	EnableTextInput	-	Text	None	+peek,-text	document,history	-	-	-

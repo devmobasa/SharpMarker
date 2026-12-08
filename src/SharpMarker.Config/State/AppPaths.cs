@@ -12,6 +12,8 @@ public sealed class AppPaths
 
     public string Ui => Path.Combine( StateDirectory, PathNames.UiJson );
 
+    public string PaletteRecents => Path.Combine( StateDirectory, PathNames.PaletteRecentsJson );
+
     public string DefaultSession => Path.Combine( StateDirectory, LocalNames.DefaultWayscriber );
 
     /// <summary>The recent-session list, under a name of its own, never Wayscriber 0.9's <c>sessions.json</c>.</summary>

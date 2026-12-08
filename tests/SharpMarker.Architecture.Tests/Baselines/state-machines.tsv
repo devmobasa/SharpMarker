@@ -68,3 +68,5 @@ SharpMarker.Services.Persistence.SavedSessionState	src/SharpMarker.Services/Pers
 SharpMarker.Services.ReceivedCommandsState	src/SharpMarker.Services/ReceivedCommandRing.cs	not a machine
 SharpMarker.Services.Recording.ScreenRecording.TakePhase	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs
 SharpMarker.Services.Tray.TrayIconState	src/SharpMarker.Services/Tray/TraySnapshot.cs	not a machine
+
+SharpMarker.Interaction.Runtime.Host.PaletteHistory	src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.PageTrail.cs	src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.cs

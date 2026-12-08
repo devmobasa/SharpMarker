@@ -281,7 +281,7 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
         result = State.Publish( candidate, intent );
         if ( result == PublishResult.Published )
         {
-            owner.NotePageLeft( page.Id );
+            owner.PaletteHistory.NotePageLeft( page.Id );
             owner.TemporaryEraser.ObserveToolChange( previousTool, candidate.Tools.CurrentTool );
             owner.Canvas.CancelStalePolygonDraft( );
             EndEditsBuiltOn( page );

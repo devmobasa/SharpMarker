@@ -12,6 +12,24 @@ internal sealed class PreviewSessionProfile( PreviewSession session, IPlatformSe
 
     internal event Action? LanguageChanged;
 
+    internal static AppConfig Effective( AppConfig authored ) => authored with
+    {
+        Daemon = authored.Daemon with { Enabled = false, UpdateCheck = false },
+        Passthrough = authored.Passthrough with { Chip = PassthroughChip.Hidden, Notice = false }
+    };
+
+    /// <summary>The engine's settings with this host's fixed values replaced by what the profile authored.</summary>
+    internal AppConfig Authored( AppConfig effective )
+    {
+        var authored = Preferences.Authored;
+
+        return effective with
+        {
+            Daemon = authored.Daemon,
+            Passthrough = effective.Passthrough with { Chip = authored.Passthrough.Chip, Notice = authored.Passthrough.Notice }
+        };
+    }
+
     internal UiText TextFor( AppConfig config )
     {
         var preferred = platform?.PreferredApplicationLanguage;

@@ -125,38 +125,11 @@ internal sealed partial class PreviewPanel
 
         try
         {
-            QueueSettings( profile, change );
+            _settingsSaves.Save( profile, change );
         }
         catch ( InvalidDataException error )
         {
             ReportSettingsError( error.Message );
-        }
-    }
-
-    private void QueueSettings( PreviewProfile profile, PreviewSettingsChange change )
-    {
-        switch ( change )
-        {
-            case PreviewToolbarChange toolbar:
-                _settingsSaves.Save( "toolbar", profile.PrepareToolbar( toolbar.Toolbar ) );
-
-                break;
-            case PreviewOverlayChange overlay:
-                _settingsSaves.Save( "overlay choices", profile.PrepareOverlay( overlay.Overlay ) );
-
-                break;
-            case PreviewConfigChange config:
-                _settingsSaves.Save( "settings", profile.PrepareConfig( config.Authored ) );
-
-                break;
-            case PreviewStylesChange styles:
-                _settingsSaves.Save( "styles", profile.PrepareStyles( styles.Styles ) );
-
-                break;
-            case PreviewOnboardingChange onboarding:
-                _settingsSaves.Save( "tour progress", profile.PrepareOnboarding( onboarding.Document ) );
-
-                break;
         }
     }
 

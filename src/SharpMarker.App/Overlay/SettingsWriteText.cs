@@ -19,7 +19,8 @@ internal sealed class EnglishSettingsWriteText : SettingsWriteText
             [SettingsWriteKind.ToolbarPreferences] = transform( "Toolbar preferences" ),
             [SettingsWriteKind.OverlayPreferences] = transform( "Overlay preferences" ),
             [SettingsWriteKind.Configuration] = transform( "Configuration" ),
-            [SettingsWriteKind.TourProgress] = transform( "Tour progress" )
+            [SettingsWriteKind.TourProgress] = transform( "Tour progress" ),
+            [SettingsWriteKind.PaletteRecents] = transform( "Palette recents" )
         }.ToFrozenDictionary( );
     }
 

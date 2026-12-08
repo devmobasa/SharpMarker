@@ -30,12 +30,12 @@ hold_eraser	handled	-	-	Eraser	None	-	tools	-	-	-
 previous_scene	handled	-	Already at the first page	Pen	None	-	-	-	-	-
 next_scene	handled	-	Already at the last page	Pen	None	-	-	-	-	-
 back_to_last_page	handled	-	No page to go back to	Pen	None	-	-	-	-	-
-new_scene	handled	ClearFrozenAsset	-	Pen	None	-palette	page,history	-	-	-
-duplicate_scene	handled	ClearFrozenAsset	-	Pen	None	-palette	page,history	-	-	-
+new_scene	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	-palette	page,history	-	-	-
+duplicate_scene	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	-palette	page,history	-	-	-
 rename_scene	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Pen	None	+rename	-	-	-	-
 move_scene_earlier	handled	-	Already at the first page	Pen	None	-	-	-	-	-
 move_scene_later	handled	-	Already at the last page	Pen	None	-	-	-	-	-
-delete_scene	handled	ClearFrozenAsset	-	Pen	None	+page-deleted,-palette	page,history	-	-	-
+delete_scene	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-deleted,-palette	page,history	-	-	-
 restore_deleted_scene	handled	-	No deleted page	Pen	None	-	-	-	-	-
 toggle_scene_list	handled	-	-	Pen	None	+boards,-palette	-	-	-	-
 peek_boards	handled	-	-	Pen	None	+peek,-palette	-	-	-	-
@@ -71,23 +71,23 @@ open_configurator	handled	LaunchConfigurator	-	Pen	None	+configurator,-palette	-
 open_about	handled	LaunchAbout	-	Pen	None	+about,-palette	-	-	-	-
 check_updates	handled	CheckForUpdates	-	Pen	None	-	-	-	-	-
 replay_tour	handled	-	-	Pen	None	-	-	-	-	-
-toggle_whiteboard	handled	ClearFrozenAsset	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#000000/6/1/-
-toggle_blackboard	handled	ClearFrozenAsset	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#FFFFFF/6/1/-
+toggle_whiteboard	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#000000/6/1/-
+toggle_blackboard	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#FFFFFF/6/1/-
 return_to_transparent	handled	-	-	Pen	None	-	-	-	-	-
-new_board	handled	ClearFrozenAsset	-	Pen	None	-palette	page,history,tools	-	-	pen=#000000/6/1/-
+new_board	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	-palette	page,history,tools	-	-	pen=#000000/6/1/-
 edit_board	handled	-	-	Pen	None	+board-editor,-palette	-	-	-	-
 rename_board	handled	EnableTextInput	Name the board; Enter saves, Escape cancels.	Pen	None	+rename-board	-	-	-	-
 pin_board	handled	-	Pinned Transparent	Pen	None	-	document	-	-	-
 move_board_earlier	handled	-	Already the first board	Pen	None	-	-	-	-	-
 move_board_later	handled	-	-	Pen	None	-	document	-	-	-
-previous_board	handled	ClearFrozenAsset	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#FFFFFF/6/1/-
-next_board	handled	ClearFrozenAsset	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#000000/6/1/-
+previous_board	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#FFFFFF/6/1/-
+next_board	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#000000/6/1/-
 duplicate_board	handled	-	The live desktop's board cannot be duplicated	Pen	None	-	-	-	-	-
 delete_board	handled	-	The live desktop's board stays	Pen	None	-	-	-	-	-
 restore_deleted_board	handled	-	No deleted board	Pen	None	-	-	-	-	-
 switch_board_1	handled	-	-	Pen	None	-	-	-	-	-
-switch_board_2	handled	ClearFrozenAsset	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#000000/6/1/-
-switch_board_3	handled	ClearFrozenAsset	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#FFFFFF/6/1/-
+switch_board_2	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#000000/6/1/-
+switch_board_3	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition,-palette	page,history,tools	-	-	pen=#FFFFFF/6/1/-
 switch_board_4	handled	-	No board 4	Pen	None	-	-	-	-	-
 switch_board_5	handled	-	No board 5	Pen	None	-	-	-	-	-
 switch_board_6	handled	-	No board 6	Pen	None	-	-	-	-	-

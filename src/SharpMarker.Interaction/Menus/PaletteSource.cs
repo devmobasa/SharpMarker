@@ -33,10 +33,22 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
 
     private int SelectionCount => state.Selection.Length;
 
+    private const int RecentPageRowsLimit = 3;
+
     internal PaletteSources Sources => new( styles.Fonts, state.StyleLibrary.Presets, state.StyleLibrary.Palettes, state.StyleLibrary.PresetSlots,
         PaletteSessions.Of( sessions.Info ) );
 
     internal Availability SessionAvailability => sessions.Availability;
+
+    /// <summary>The pages just left, as their usual rows, so each says which board it is on.</summary>
+    internal static PaletteResult[] RecentPageRows( ImmutableArray<PaletteResult> entities, IEnumerable<SceneId> recent )
+    {
+        var pages = entities
+            .Where( row => row.Kind == PaletteKind.Pages )
+            .ToDictionary( row => ( SceneId ) row.Value! );
+
+        return [.. recent.Where( pages.ContainsKey ).Take( RecentPageRowsLimit ).Select( page => pages[page] )];
+    }
 
     /// <summary>Whether a row's command may run, asked of the command it stands for.</summary>
     internal Availability RowAvailability( string command, object? value = null )

@@ -11,6 +11,8 @@ internal sealed record PreviewPreferences( AppConfig Authored, ToolbarConfig Too
 {
     internal OnboardingDocument? Onboarding { get; init; }
 
+    internal PaletteRecents PaletteRecents { get; init; } = PaletteRecents.Empty;
+
     internal ImmutableArray<string> Problems { get; init; } = [];
 
     internal bool DefaultSessionConfigReadable { get; init; } = true;
@@ -35,6 +37,8 @@ internal sealed class PreviewProfile
 
     private readonly OnboardingStore _onboarding;
 
+    private readonly PaletteRecentsStore _paletteRecents;
+
     private ToolbarConfig _toolbar = DefaultConfig.Toolbar;
 
     private OverlayPreferences _overlay = new( );
@@ -49,6 +53,7 @@ internal sealed class PreviewProfile
         _config = new( _paths );
         _styles = new( _paths.Styles );
         _onboarding = new( _paths.Onboarding );
+        _paletteRecents = new( _paths );
         _ui = new( _paths, DefaultConfig.Toolbar, overlayConfig: DefaultConfig );
     }
 
@@ -90,6 +95,7 @@ internal sealed class PreviewProfile
         return new( authored, _toolbar, _overlay, styles.Value! )
         {
             Onboarding = onboarding,
+            PaletteRecents = _paletteRecents.Load( ),
             Problems = problems.ToImmutable( ),
             DefaultSessionConfigReadable = !config.HasFileError &&
                 !config.Issues.Any( issue => issue is { Key: "session", Error: SettingsError.InvalidValue } or
@@ -112,6 +118,17 @@ internal sealed class PreviewProfile
             RequireGeneration( generation );
             RequireWritable( _paths.Onboarding );
             RequireSuccess( _paths.Onboarding, _onboarding.Save( snapshot ) );
+        };
+    }
+
+    internal Action PreparePaletteRecents( PaletteRecents recents )
+    {
+        var generation = Volatile.Read( ref _generation );
+
+        return ( ) =>
+        {
+            RequireGeneration( generation );
+            RequireSuccess( _paths.PaletteRecents, _paletteRecents.Save( recents ) );
         };
     }
 

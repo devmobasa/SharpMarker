@@ -8,8 +8,6 @@ namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
-    private const int RecentLimit = 5;
-
     private readonly Dictionary<int, string> _paletteFooters = [];
 
     private readonly Dictionary<int, string> _paletteDetails = [];
@@ -32,8 +30,9 @@ internal sealed partial class CommandPanelSurface
             AddCommandResults( builder, SelectionRows( ), GroupTitle( PaletteKind.Selection ), used );
         }
 
-        AddResultGroup( builder, PaletteKind.Pages, RecentPageRows( ), capped: false, _app.UiText.CommandPanel.RecentPages );
-        AddPaletteGroup( builder, used, _app.UiText.CommandPanel.Recent, _app.Recent.Take( RecentLimit ).Select( id => _app.Commands.Get( id.Value ) ) );
+        var pages = PaletteSource.RecentPageRows( _entities, _app.RecentPages );
+        AddResultGroup( builder, PaletteKind.Pages, pages, capped: false, _app.UiText.CommandPanel.RecentPages );
+        AddPaletteGroup( builder, used, _app.UiText.CommandPanel.Recent, _app.Recent.Select( id => _app.Commands.Get( id.Value ) ) );
         var suggested = LocalNames.Suggestions
             .Select( name => _app.Commands.Get( name ) )
             .Where( command => _app.Availability( command.Name ).Available );
@@ -41,15 +40,6 @@ internal sealed partial class CommandPanelSurface
         AddPaletteGroup( builder, used, _app.UiText.CommandPanel.AllCommands, _rows );
 
         return builder.ToImmutable( );
-    }
-
-    /// <summary>The pages just left, as their usual rows, so each says which board it is on.</summary>
-    private PaletteResult[] RecentPageRows( )
-    {
-        var pages = _entities.Where( row => row.Kind == PaletteKind.Pages ).ToDictionary( row => row.Value! );
-        var rows = _app.RecentPages.Take( LocalNames.RecentPageLimit ).Select( page => pages[page] );
-
-        return [.. rows];
     }
 
     private void AddPaletteGroup( ImmutableArray<CommandPanelRow>.Builder rows, HashSet<CommandId> used,
@@ -164,8 +154,6 @@ internal sealed partial class CommandPanelSurface
 
 file static class LocalNames
 {
-    internal const int RecentPageLimit = 3;
-
     internal static readonly string[] Suggestions =
     [
         CommandNames.CaptureRegionInteractive, CommandNames.CopyTextFromScreen, CommandNames.ToggleWhiteboard,

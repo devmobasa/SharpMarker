@@ -1,4 +1,5 @@
 # SHA-256 key<TAB>reason. Keys exclude line numbers; removing or changing a reviewed literal makes this entry stale.
+d1f2679d69eea29c421dba138189b9bafe07ed427068e32d2c1354ee8cca8461	Profile state file name. The recent commands and pages have localized headings.
 032772beb1df01e0baae0af9487bb94f7713b37e55a160c0d738cd9af745d6ff	Invariant cleanup operation name used in the startup failure diagnostic.
 4e5c3dfe8581f9c58aac773a40f1d04ef2ecaa77f4de7133b752d896102946cd	Invariant daemon listener diagnostic written directly to stderr.
 c2907c528afcfbd423c426a229c8eeb1341e3e3b1d77d823cebaa6ada39e1be5	Invariant cleanup operation name used in the startup failure diagnostic.

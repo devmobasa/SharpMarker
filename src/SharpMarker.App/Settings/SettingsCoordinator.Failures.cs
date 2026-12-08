@@ -64,6 +64,7 @@ internal sealed partial class SettingsCoordinator
             SettingsWriteKind.StyleLibrary => _paths.Styles,
             SettingsWriteKind.ToolbarPreferences or SettingsWriteKind.OverlayPreferences => _paths.Ui,
             SettingsWriteKind.TourProgress => _paths.Onboarding,
+            SettingsWriteKind.PaletteRecents => _paths.PaletteRecents,
             _ => Loaded.WritePath
         };
         var notice = new SettingsWriteFailureNotice( written.Kind, Path.GetFileName( file ), written.Result.Error, _languages );

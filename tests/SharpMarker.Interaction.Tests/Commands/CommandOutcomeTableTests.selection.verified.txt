@@ -30,12 +30,12 @@ hold_eraser	handled	-	-	Eraser	None	-	tools	0	-	-
 previous_scene	handled	-	Already at the first page	Select	None	-	-	-	-	-
 next_scene	handled	-	Already at the last page	Select	None	-	-	-	-	-
 back_to_last_page	handled	-	No page to go back to	Select	None	-	-	-	-	-
-new_scene	handled	ClearFrozenAsset	-	Select	None	-	page,history	0	-	-
-duplicate_scene	handled	ClearFrozenAsset	-	Select	None	-	page,history	0	-	-
+new_scene	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	-	page,history	0	-	-
+duplicate_scene	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	-	page,history	0	-	-
 rename_scene	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Select	None	+rename	-	-	-	-
 move_scene_earlier	handled	-	Already at the first page	Select	None	-	-	-	-	-
 move_scene_later	handled	-	Already at the last page	Select	None	-	-	-	-	-
-delete_scene	handled	ClearFrozenAsset	-	Select	None	+page-deleted	page,history	0	-	-
+delete_scene	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	+page-deleted	page,history	0	-	-
 restore_deleted_scene	handled	-	No deleted page	Select	None	-	-	-	-	-
 toggle_scene_list	handled	-	-	Select	None	+boards	-	-	-	-
 peek_boards	handled	-	-	Select	None	+peek	-	-	-	-
@@ -71,23 +71,23 @@ open_configurator	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
 open_about	handled	LaunchAbout	-	Select	None	+about	-	-	-	-
 check_updates	handled	CheckForUpdates	-	Select	None	-	-	-	-	-
 replay_tour	handled	-	-	Select	None	-	-	-	-	-
-toggle_whiteboard	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
-toggle_blackboard	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
+toggle_whiteboard	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
+toggle_blackboard	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
 return_to_transparent	handled	-	-	Select	None	-	-	-	-	-
-new_board	handled	ClearFrozenAsset	-	Select	None	-	page,history,tools	0	-	pen=#000000/6/1/-
+new_board	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	-	page,history,tools	0	-	pen=#000000/6/1/-
 edit_board	handled	-	-	Select	None	+board-editor	-	-	-	-
 rename_board	handled	EnableTextInput	Name the board; Enter saves, Escape cancels.	Select	None	+rename-board	-	-	-	-
 pin_board	handled	-	Pinned Transparent	Select	None	-	document	-	-	-
 move_board_earlier	handled	-	Already the first board	Select	None	-	-	-	-	-
 move_board_later	handled	-	-	Select	None	-	document	-	-	-
-previous_board	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
-next_board	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
+previous_board	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
+next_board	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
 duplicate_board	handled	-	The live desktop's board cannot be duplicated	Select	None	-	-	-	-	-
 delete_board	handled	-	The live desktop's board stays	Select	None	-	-	-	-	-
 restore_deleted_board	handled	-	No deleted board	Select	None	-	-	-	-	-
 switch_board_1	handled	-	-	Select	None	-	-	-	-	-
-switch_board_2	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
-switch_board_3	handled	ClearFrozenAsset	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
+switch_board_2	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	+page-transition	page,history,tools	0	-	pen=#000000/6/1/-
+switch_board_3	handled	ClearFrozenAsset+SavePaletteRecents	-	Select	None	+page-transition	page,history,tools	0	-	pen=#FFFFFF/6/1/-
 switch_board_4	handled	-	No board 4	Select	None	-	-	-	-	-
 switch_board_5	handled	-	No board 5	Select	None	-	-	-	-	-
 switch_board_6	handled	-	No board 6	Select	None	-	-	-	-	-

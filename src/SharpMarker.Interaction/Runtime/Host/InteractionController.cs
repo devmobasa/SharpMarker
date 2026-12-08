@@ -169,7 +169,7 @@ public sealed partial class InteractionController
             .Combine( _runtime.StyleView.FlushHighlightSave( ) )
             .Combine( _runtime.Onboarding.Settle( ) );
 
-        return _runtime.Passthrough.WithLeft( prepared );
+        return _runtime.Passthrough.WithLeft( _runtime.PaletteHistory.SaveChangedRecents( prepared ) );
     }
 
     public Outcome Suspend( ) => _runtime.Suspend( );
@@ -376,6 +376,8 @@ public sealed partial class InteractionController
         _runtime.ConfigureOverlayPreferences( preferences );
         _runtime.SettleWithoutOutcome( );
     }
+
+    public void RestorePaletteRecents( PaletteRecents recents ) => _runtime.PaletteHistory.RestorePaletteRecents( recents );
 
     public Outcome OpenToolbarMenu( string pane, Rect2 anchor ) => SettledOutside( _runtime.ToolbarCommands.OpenToolbarMenu( pane, anchor ) );
 
