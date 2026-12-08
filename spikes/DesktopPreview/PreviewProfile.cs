@@ -47,7 +47,7 @@ internal sealed class PreviewProfile
 
     private long _generation;
 
-    internal PreviewProfile( string directory )
+    internal PreviewProfile( string directory, bool keepPaletteRecents = false )
     {
         _paths = AppPaths.ForProfile( directory );
         _config = new( _paths );
@@ -55,6 +55,11 @@ internal sealed class PreviewProfile
         _onboarding = new( _paths.Onboarding );
         _paletteRecents = new( _paths );
         _ui = new( _paths, DefaultConfig.Toolbar, overlayConfig: DefaultConfig );
+
+        if ( keepPaletteRecents )
+        {
+            _kept = _kept.Add( _paths.PaletteRecents );
+        }
     }
 
     internal static AppConfig DefaultConfig { get; } = new( ) { Toolbar = new( ) { PositionY = InitialToolbarY } };
@@ -64,6 +69,8 @@ internal sealed class PreviewProfile
     internal string UiPath => _paths.Ui;
 
     internal string StylesPath => _paths.Styles;
+
+    internal bool KeepsPaletteRecents => _kept.Contains( _paths.PaletteRecents );
 
     internal PreviewPreferences Load( )
     {
@@ -91,11 +98,12 @@ internal sealed class PreviewProfile
         PreserveProblem( StylesPath, styles.Error, problems );
 
         var onboarding = LoadOnboarding( existing, problems );
+        var recents = LoadPaletteRecents( problems );
 
         return new( authored, _toolbar, _overlay, styles.Value! )
         {
             Onboarding = onboarding,
-            PaletteRecents = _paletteRecents.Load( ),
+            PaletteRecents = recents,
             Problems = problems.ToImmutable( ),
             DefaultSessionConfigReadable = !config.HasFileError &&
                 !config.Issues.Any( issue => issue is { Key: "session", Error: SettingsError.InvalidValue } or
@@ -128,8 +136,29 @@ internal sealed class PreviewProfile
         return ( ) =>
         {
             RequireGeneration( generation );
+            RequireWritable( _paths.PaletteRecents );
             RequireSuccess( _paths.PaletteRecents, _paletteRecents.Save( recents ) );
         };
+    }
+
+    private PaletteRecents LoadPaletteRecents( ImmutableArray<string>.Builder problems )
+    {
+        if ( KeepsPaletteRecents )
+        {
+            return PaletteRecents.Empty;
+        }
+
+        var recents = _paletteRecents.Read( );
+        if ( OperatingSystem.IsWindows( ) && recents.Error == SettingsError.Io )
+        {
+            PreserveProblem( _paths.PaletteRecents, recents.Error, problems );
+        }
+        else
+        {
+            RequireReadable( recents.Error );
+        }
+
+        return recents.Value ?? PaletteRecents.Empty;
     }
 
     private OnboardingDocument LoadOnboarding( bool existing, ImmutableArray<string>.Builder problems )

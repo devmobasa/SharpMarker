@@ -55,7 +55,12 @@ internal sealed partial class PreviewPanel
             }
 
             var preferences = loaded.Preferences;
-            var changed = !PreviewPreferenceComparison.AreSame( preferences, _session.Preferences );
+            if ( _profile is not null )
+            {
+                preferences = preferences with { PaletteRecents = _session.Preferences.PaletteRecents };
+            }
+
+            var changed = _profile is null || !PreviewPreferenceComparison.AreSame( preferences, _session.Preferences );
             if ( changed && _recovery.Start == RecoveryStart.AwaitingProfile && _session.Controller.HasGesture )
             {
                 RequestProfileReload( );
@@ -99,7 +104,7 @@ internal sealed partial class PreviewPanel
         {
             try
             {
-                return await _settingsSaves.Read( ( ) => LoadProfile( root ) );
+                return await _settingsSaves.Read( ( ) => _settingsSaves.LoadProfile( root ) );
             }
             catch ( WindowsProfileBusyException ) when ( attempt < ProfileReloadTiming.WindowsAttempts &&
                                           !_quitting && request == _profileReloadRequest )

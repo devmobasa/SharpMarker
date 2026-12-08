@@ -78,7 +78,7 @@ internal sealed partial class PreviewPanel
         {
             try
             {
-                return await Task.Run( ( ) => LoadProfile( root ) );
+                return await Task.Run( ( ) => _settingsSaves.LoadProfile( root ) );
             }
             catch ( WindowsProfileBusyException ) when ( attempt < ProfileReloadTiming.WindowsAttempts && !_quitting )
             {
@@ -96,13 +96,6 @@ internal sealed partial class PreviewPanel
         {
             RefreshDisplays( resetSelection: true );
         }
-    }
-
-    private static (PreviewProfile Profile, PreviewPreferences Preferences) LoadProfile( string root )
-    {
-        var profile = new PreviewProfile( root );
-
-        return (profile, profile.Load( ));
     }
 
     private void SaveSettings( PreviewSettingsChange change )

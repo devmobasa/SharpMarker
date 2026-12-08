@@ -3,6 +3,8 @@ namespace SharpMarker.DesktopPreview;
 /// <summary>Runs prepared writes in order without owner-thread continuations, so system shutdown can drain them before dispatcher exit.</summary>
 internal sealed class PreviewSettingsQueue( Action<string> report )
 {
+    private bool _keepPaletteRecents;
+
     internal Task Saved { get; private set; } = Task.CompletedTask;
 
     internal void Save( string name, Action write ) => Saved = SaveAfterAsync( Saved, name, write );
@@ -20,7 +22,14 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
 
                 break;
             case PreviewPaletteRecentsChange palette:
-                Save( "palette recents", profile.PreparePaletteRecents( palette.Recents ) );
+                var writeRecents = profile.PreparePaletteRecents( palette.Recents );
+                Save( "palette recents", ( ) =>
+                {
+                    if ( !_keepPaletteRecents )
+                    {
+                        writeRecents( );
+                    }
+                } );
 
                 break;
             case PreviewConfigChange config:
@@ -36,6 +45,26 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
 
                 break;
         }
+    }
+
+    internal (PreviewProfile Profile, PreviewPreferences Preferences) LoadProfile( string root )
+    {
+        var profile = new PreviewProfile( root, _keepPaletteRecents );
+        var preferences = profile.Load( );
+        if ( !_keepPaletteRecents && profile.KeepsPaletteRecents )
+        {
+            _keepPaletteRecents = true;
+
+            // The read can block queued writes even if the owner discards its preferences as stale.
+            foreach ( var problem in preferences.Problems )
+            {
+                report( problem );
+            }
+
+            preferences = preferences with { Problems = [] };
+        }
+
+        return (profile, preferences);
     }
 
     internal Task<T> Read<T>( Func<T> read )

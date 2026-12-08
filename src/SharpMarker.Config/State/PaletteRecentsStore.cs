@@ -51,6 +51,8 @@ public sealed class PaletteRecentsStore( AppPaths paths )
 
     public PaletteRecents Load( ) => _file.Read( ).Value ?? PaletteRecents.Empty;
 
+    public SettingsReadResult<PaletteRecents> Read( ) => _file.Read( );
+
     public SettingsWriteResult Save( PaletteRecents recents )
     {
         var saved = _file.Save( recents );

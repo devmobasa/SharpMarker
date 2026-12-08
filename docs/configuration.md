@@ -5,6 +5,9 @@
 Preset slots, named style presets and quick-color palettes live in `~/.local/state/wayscriber/styles.json`. The configurator's Presets & colours page edits them, and a running overlay picks up the change.
 
 The command palette keeps recent command and page IDs in `palette-recents.json` in the state folder, beside `ui.json`.
+On Windows, the preview retries if another process locks or changes that file during a profile read.
+If the history file cannot be read for another I/O reason, the preview loads the rest of the profile, reports the problem, and keeps
+history writes blocked for the rest of the run. Fix or remove the file, then restart the preview to load and save history again.
 
 The toolbar's position, layout and display form, and the status bar, floating badge, zoom pill, input HUD and click-highlight choices you change in the overlay, are saved in `~/.local/state/wayscriber/ui.json`, apart from `config.json`. Each choice records the setting it overrode; changing that setting in `config.json` clears the choice. `toolbar.rememberState = false` stops remembering the toolbar.
 
