@@ -16,6 +16,8 @@ public sealed partial class EnglishTourText : TourText
 
     private readonly string _tip;
 
+    private readonly string _continueHint;
+
     private readonly string _paletteTip;
 
     public EnglishTourText( Func<string, string>? transform = null ) : base( transform, TitleCaptions, GoalCaptions, BodyCaptions, DiscoveryCaptions )
@@ -33,6 +35,8 @@ public sealed partial class EnglishTourText : TourText
         Skipped = transform( "Tour skipped · Replay the tour from the command palette" );
         Finish = transform( "Finish" );
         Next = transform( "Next" );
+        Back = transform( "Back" );
+        _continueHint = transform( "{0} · Space" );
         Skip = transform( "Skip tour" );
         GotIt = transform( "Got it" );
         BackgroundStep = new( transform( "Keep Wayscriber ready?" ), [], true );
@@ -54,6 +58,10 @@ public sealed partial class EnglishTourText : TourText
     public override string Finish { get; }
 
     public override string Next { get; }
+
+    public override string Back { get; }
+
+    public override string ContinueHint( string action ) => string.Format( CultureInfo.InvariantCulture, _continueHint, action );
 
     public override string Skip { get; }
 

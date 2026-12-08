@@ -57,7 +57,7 @@ public static class TourCardLayout
         return new( left, top, left + width, top + height );
     }
 
-    public static Rect2 EyebrowBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding, panel.Right - Padding, panel.Top + Padding + Eyebrow );
+    public static Rect2 EyebrowBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding, SkipBox( panel ).Left, panel.Top + Padding + Eyebrow );
 
     public static Rect2 TitleBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding + Eyebrow, panel.Right - Padding,
         panel.Top + Padding + Eyebrow + Title );
@@ -79,14 +79,29 @@ public static class TourCardLayout
         return new( panel.Left + Padding, top, panel.Right - Padding, top + TaskRow );
     }
 
-    /// <summary>Skip tour at the bottom left, sharing the row evenly with Next on a narrow card.</summary>
-    public static Rect2 SkipBox( Rect2 panel ) => new( panel.Left + Padding - 6, panel.Bottom - Padding - Buttons,
-        panel.Left + Padding - 6 + MathF.Min( 110, Half( panel ) ), panel.Bottom - Padding );
+    /// <summary>Skip tour stays in the top right as the card grows with its contents.</summary>
+    public static Rect2 SkipBox( Rect2 panel ) => new( panel.Right - Padding - MathF.Min( 82, Half( panel ) ), panel.Top + Padding - 4,
+        panel.Right - Padding, panel.Top + Padding + Eyebrow + 4 );
 
-    public static Rect2 NextBox( Rect2 panel ) => new( panel.Right - Padding - MathF.Min( 92, Half( panel ) ), panel.Bottom - Padding - Buttons,
+    public static Rect2 NextBox( Rect2 panel ) => new( panel.Right - Padding - MathF.Min( 116, Half( panel ) ), panel.Bottom - Padding - Buttons,
         panel.Right - Padding, panel.Bottom - Padding );
 
+    public static Rect2 BackBox( Rect2 panel ) => new( panel.Left + Padding, panel.Bottom - Padding - Buttons,
+        panel.Left + Padding + MathF.Min( 56, Half( panel ) / 2 ), panel.Bottom - Padding );
+
+    public static Rect2 LaterBox( Rect2 panel ) => new( BackBox( panel ).Right, panel.Bottom - Padding - Buttons,
+        NextBox( panel ).Left, panel.Bottom - Padding );
+
     private static float Half( Rect2 panel ) => MathF.Max( 0, (panel.Width - 2 * Padding - 8) / 2 );
+}
+
+public static class TourCardButtons
+{
+    public const string Next = "next";
+
+    public const string Back = "back";
+
+    public const string Later = "later";
 }
 
 /// <summary>
@@ -104,13 +119,15 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     public SurfaceId Id { get; } = new( Name );
 
-    public SurfaceTraits Traits => app.BackgroundStep ? SurfaceTraits.AcceptsKeys : SurfaceTraits.None;
+    public SurfaceTraits Traits => app.Touring ? SurfaceTraits.AcceptsKeys : SurfaceTraits.None;
 
     public int StackOrder => 26;
 
     public bool WantsKeys => false;
 
-    public bool WantsKey( KeyEvent key ) => app.CanAnswerBackground( key );
+    public bool WantsKey( KeyEvent key ) => app.CanAnswerBackground( key ) || CanContinue( key );
+
+    private bool CanContinue( KeyEvent key ) => !app.BackgroundStep && key.Key == KeyCode.Space && app.CanNavigate( key );
 
     public bool GuardsInput( InputEvent input ) =>
         input is KeyEvent { Pressed: true, Repeat: false, Key: KeyCode.Escape, Mods: Modifiers.Shift } && app.CardShown;
@@ -152,9 +169,14 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
         if ( input is InteractionCanceled or FocusChanged { Gained: false } )
         {
-            _pressed = null;
+            Closed( );
 
             return Outcome.Ignored;
+        }
+
+        if ( input is KeyEvent navigation && CanContinue( navigation ) )
+        {
+            return app.Continue( );
         }
 
         if ( input is not PointerButton { Button: MouseButton.Left } button )
@@ -184,19 +206,26 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
         if ( pressed is not null && pressed == hit )
         {
-            if ( app.BackgroundStep )
-            {
-                return app.AnswerBackground( pressed != TokenNames.Skip );
-            }
+            return Activate( pressed );
+        }
 
-            if ( pressed == TokenNames.Skip )
-            {
+        return Outcome.Consumed;
+    }
+
+    private Outcome Activate( string button )
+    {
+        switch ( button )
+        {
+            case TokenNames.Skip:
                 app.Skip( );
-            }
-            else
-            {
-                app.Next( );
-            }
+                break;
+            case TourCardButtons.Back:
+                app.Back( );
+                break;
+            case TourCardButtons.Later:
+                return app.AnswerBackground( false );
+            default:
+                return app.BackgroundStep ? app.AnswerBackground( true ) : app.Continue( );
         }
 
         return Outcome.Consumed;
@@ -204,14 +233,24 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     private string? Hit( Point2 point )
     {
-        var panel = Visual( ).Panel;
+        var visual = Visual( );
+        var panel = visual.Panel;
+        if ( TourCardLayout.SkipBox( panel ).Contains( point ) )
+        {
+            return TokenNames.Skip;
+        }
 
-        return TourCardLayout
-                .SkipBox( panel )
-                .Contains( point ) ? "skip" :
-            TourCardLayout
-                .NextBox( panel )
-                .Contains( point ) ? "next" : null;
+        if ( TourCardLayout.NextBox( panel ).Contains( point ) )
+        {
+            return TourCardButtons.Next;
+        }
+
+        if ( visual.BackLabel is not null && TourCardLayout.BackBox( panel ).Contains( point ) )
+        {
+            return TourCardButtons.Back;
+        }
+
+        return visual.LaterLabel is not null && TourCardLayout.LaterBox( panel ).Contains( point ) ? TourCardButtons.Later : null;
     }
 
     /// <summary>The card as it stands, laid out again only when the step, the goals met, the free area or the keys change.</summary>
@@ -244,7 +283,11 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
         var text = app.UiText.Tour;
         var visual = new TourCardVisual( TourCardLayout.Panel( free, lines.Length, tasks.Length ), text.Position( step + 1, app.Steps.Length ),
             definition.Title, lines, tasks, NextCaption( text, step ) )
-        { SkipLabel = app.BackgroundStep ? text.BackgroundNo : text.Skip };
+        {
+            SkipLabel = text.Skip,
+            BackLabel = step > 0 ? text.Back : null,
+            LaterLabel = app.BackgroundStep ? text.BackgroundNo : null
+        };
 
         _laid = (step, goals, free, app.Commands, app.UiText.Language, visual);
 
@@ -258,7 +301,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
             return text.BackgroundYes;
         }
 
-        return step == app.Steps.Length - 1 ? text.Finish : text.Next;
+        return text.ContinueHint( step == app.Steps.Length - 1 ? text.Finish : text.Next );
     }
 
     public void Build( DisplayListBuilder
@@ -274,4 +317,6 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
     }
 
     public long? NextDeadline( long now ) => null;
+
+    public void Closed( ) => _pressed = null;
 }

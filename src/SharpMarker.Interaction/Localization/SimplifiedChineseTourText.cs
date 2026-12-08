@@ -16,6 +16,8 @@ public sealed partial class SimplifiedChineseTourText : TourText
 
     private readonly string _tip;
 
+    private readonly string _continueHint;
+
     private readonly string _paletteTip;
 
     public SimplifiedChineseTourText( Func<string, string>? transform = null ) : base( transform, TitleCaptions, GoalCaptions, BodyCaptions, DiscoveryCaptions )
@@ -33,6 +35,8 @@ public sealed partial class SimplifiedChineseTourText : TourText
         Skipped = transform( "已跳过导览 · 可从命令面板重播导览" );
         Finish = transform( "完成" );
         Next = transform( "下一步" );
+        Back = transform( "返回" );
+        _continueHint = transform( "{0} · 空格" );
         Skip = transform( "跳过导览" );
         GotIt = transform( "知道了" );
         BackgroundStep = new( transform( "让 Wayscriber 随时就绪？" ), [], true );
@@ -54,6 +58,10 @@ public sealed partial class SimplifiedChineseTourText : TourText
     public override string Finish { get; }
 
     public override string Next { get; }
+
+    public override string Back { get; }
+
+    public override string ContinueHint( string action ) => string.Format( CultureInfo.InvariantCulture, _continueHint, action );
 
     public override string Skip { get; }
 

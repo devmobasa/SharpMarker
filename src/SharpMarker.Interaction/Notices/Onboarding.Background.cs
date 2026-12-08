@@ -41,9 +41,10 @@ internal sealed partial class Onboarding
         }
     }
 
-    internal bool CanAnswerBackground( KeyEvent key ) => BackgroundStep && CardShown && Quiet &&
-        !owner.Router.IsForwardingKey && owner.TemporaryEraser.HeldMode is null &&
-        key is { Pressed: true, Repeat: false, Mods: Modifiers.None, Key: KeyCode.Y or KeyCode.N };
+    internal bool CanNavigate( KeyEvent key ) => CardShown && Quiet && !owner.Router.IsForwardingKey && owner.TemporaryEraser.HeldMode is null &&
+        key is { Pressed: true, Repeat: false, Mods: Modifiers.None };
+
+    internal bool CanAnswerBackground( KeyEvent key ) => BackgroundStep && CanNavigate( key ) && key.Key is KeyCode.Y or KeyCode.N;
 
     internal Outcome AnswerBackground( bool enable )
     {

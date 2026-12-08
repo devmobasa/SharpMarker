@@ -301,4 +301,8 @@ A daemon with its desktop entry installed requests `toggle-overlay`, preferring 
 
 ## Guidance keys
 
-The optional final tour card offers **Y** for background setup at the next login and **N** to leave it for Settings › Background. These plain keys act only on that visible step, while no modal, text editor or drawing gesture owns input; chords keep their usual meaning. The card's buttons do the same things. Discovery tips read the current configured Help, palette, context-menu, zoom and toolbar keys rather than assuming defaults.
+Press **Space** to continue through the tour or **Shift+Escape** to skip it.
+The optional background setup card offers **Y** to start Wayscriber at login
+and **N** to leave setup for later. Space, Y and N work while their card is
+visible and no panel, text editor or drawing gesture owns input. Discovery tips
+use the current shortcuts for Help, the palette, the context menu, zoom and the toolbar.

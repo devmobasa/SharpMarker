@@ -337,7 +337,11 @@ public sealed record TourCardVisual(
 {
     public string SkipLabel { get; init; } = "";
 
-    /// <summary>The button held down: "skip" or "next".</summary>
+    public string? BackLabel { get; init; }
+
+    public string? LaterLabel { get; init; }
+
+    /// <summary>The button held down, if any.</summary>
     public string? Pressed { get; init; }
 }
 

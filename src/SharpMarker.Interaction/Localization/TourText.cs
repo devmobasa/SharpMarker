@@ -58,6 +58,10 @@ public abstract partial class TourText
 
     public abstract string Next { get; }
 
+    public abstract string Back { get; }
+
+    public abstract string ContinueHint( string action );
+
     public abstract string Skip { get; }
 
     public abstract string GotIt { get; }

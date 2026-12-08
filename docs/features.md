@@ -1455,9 +1455,10 @@ the visual order: −, %, +, ←, ↑, ↓, →, Reset. Two-finger dragging and 
 
 **First-run tour.** A new profile opens with a card at the top right that walks
 through five core steps: draw and undo, colour and size, the menus, the command
-palette and help, and hiding. Each step goes on once it is done, however it is
-done, and a step done earlier is passed over; Next passes one unfinished, and
-Skip tour or Shift+Escape ends it. The card takes clicks on itself only and
+palette and help, and hiding. The tour passes steps you already completed.
+Use **Back** to revisit a step, or **Next** or Space to continue.
+**Skip tour** stays in the top right of the card. Shift+Escape also ends the tour.
+The card takes clicks on itself only and
 hides under panels and in Presenter, Focus and passthrough. **Replay the tour**
 in the menu or the palette runs it again. After a command runs three times in a
 row from the toolbar, a menu or the palette, a tip names its key; Got it ends

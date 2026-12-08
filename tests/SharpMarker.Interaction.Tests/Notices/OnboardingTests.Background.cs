@@ -17,11 +17,11 @@ public sealed partial class OnboardingTests
         var card = Card( s )!;
         Assert.Equal( "Keep Wayscriber ready?", card.Title );
         Assert.Equal( "Yes (Y)", card.NextLabel );
-        Assert.Equal( "No (N)", card.SkipLabel );
+        Assert.Equal( "No (N)", card.LaterLabel );
 
         if ( pointer )
         {
-            Click( s, enable ? TourCardLayout.NextBox( card.Panel ) : TourCardLayout.SkipBox( card.Panel ) );
+            Click( s, enable ? TourCardLayout.NextBox( card.Panel ) : TourCardLayout.LaterBox( card.Panel ) );
         }
         else
         {

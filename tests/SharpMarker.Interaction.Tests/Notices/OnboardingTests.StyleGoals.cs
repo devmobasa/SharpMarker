@@ -238,7 +238,7 @@ public sealed partial class OnboardingTests
             .Single( node => node.Key.Owner == TestNodeNames.Status )
             .Payload).Parts.Single( part => part.Segment.Action == action ).Hit;
 
-    private static Scenario Toured( )
+    internal static Scenario Toured( )
     {
         var s = Scenario.Start( size: Screen );
         s.App.ConfigureOnboarding( new( ) );
@@ -264,13 +264,13 @@ public sealed partial class OnboardingTests
         }
     }
 
-    private static void Draw( Scenario s ) => s
+    internal static void Draw( Scenario s ) => s
         .Press( 300, 500 )
         .Move( 360, 540 )
         .Move( 420, 560 )
         .Release( );
 
-    private static TourCardVisual? Card( Scenario s ) => s
+    internal static TourCardVisual? Card( Scenario s ) => s
         .App.Build( )
         .Select( node => node.Payload )
         .OfType<TourCardVisual>( )
@@ -282,15 +282,15 @@ public sealed partial class OnboardingTests
         .Select( node => (( WidgetVisual ) node.Payload).Label )
         .SingleOrDefault( );
 
-    private static OnboardingDocument Saved( Scenario s ) => s
+    internal static OnboardingDocument Saved( Scenario s ) => s
         .Effects.OfType<SaveOnboarding>( )
         .Last( ).Document;
 
-    private static void Click( Scenario s, Rect2 bounds ) => s
+    internal static void Click( Scenario s, Rect2 bounds ) => s
         .Press( bounds.Center.X, bounds.Center.Y )
         .Release( );
 
-    private static void Click( Scenario s, string owner )
+    internal static void Click( Scenario s, string owner )
     {
         var bounds = s
             .App.Build( )

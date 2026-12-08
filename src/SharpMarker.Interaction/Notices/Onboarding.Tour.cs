@@ -35,11 +35,17 @@ internal sealed partial class Onboarding
         _compared = null;
         _tip = null;
         State.Surfaces.Remove( ShortcutTipSurface.SurfaceId );
-        Advance( );
+        Advance( _saved.Step );
     }
 
-    /// <summary>Next on the card: the step is passed over unfinished, and the last one finishes the tour.</summary>
-    internal void Next( ) => Move( _saved.Step + 1 );
+    internal void Back( ) => Move( Math.Max( 0, _saved.Step - 1 ) );
+
+    internal Outcome Continue( )
+    {
+        Advance( _saved.Step + 1 );
+
+        return Outcome.Consumed;
+    }
 
     /// <summary>Skip tour or Shift+Escape on the card.</summary>
     internal void Skip( ) => Finish( TourProgress.Skipped );
@@ -67,7 +73,7 @@ internal sealed partial class Onboarding
 
         _saved = _saved with { Goals = _saved.Goals.Add( goal.ToString( ) ) };
         _dirty = true;
-        Advance( );
+        Advance( _saved.Step );
     }
 
     /// <summary>
@@ -129,9 +135,8 @@ internal sealed partial class Onboarding
     }
 
     /// <summary>Steps whose tasks are all done are passed over; past the last, the tour is complete.</summary>
-    private void Advance( )
+    private void Advance( int step )
     {
-        var step = _saved.Step;
         while ( step < Steps.Length && !Steps[step].RequiresAnswer &&
                 Steps[step]
                     .Tasks.All( task => Met( task.Goal ) ) )
@@ -155,11 +160,6 @@ internal sealed partial class Onboarding
         {
             _saved = _saved with { Step = step };
             _dirty = true;
-            if ( !Steps[step].RequiresAnswer && Steps[step]
-                .Tasks.All( task => Met( task.Goal ) ) )
-            {
-                Advance( );
-            }
         }
     }
 

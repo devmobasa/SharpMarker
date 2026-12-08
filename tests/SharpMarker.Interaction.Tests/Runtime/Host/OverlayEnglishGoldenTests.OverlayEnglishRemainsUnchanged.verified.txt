@@ -6623,7 +6623,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 1 of 5 | Draw, then undo | Next
+Tour · 1 of 5 | Draw, then undo | Next · Space
 Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
 Draw something | 
 Undo it | Ctrl+Z
@@ -6682,7 +6682,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 2 of 5 | Colour and size | Next
+Tour · 2 of 5 | Colour and size | Next · Space
 Pick both on the toolbar or in a menu, or press R for red and + or - for the size.
 Change the colour | 
 Change the size | 
@@ -6741,7 +6741,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 3 of 5 | Menus where you point | Next
+Tour · 3 of 5 | Menus where you point | Next · Space
 Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.
 Open a menu | 
 --- Tour 3
@@ -6799,7 +6799,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 4 of 5 | Find anything | Next
+Tour · 4 of 5 | Find anything | Next · Space
 The command palette finds any command by name, and help lists every key.
 Open the command palette | Ctrl+K
 Open help | F1
@@ -6858,7 +6858,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 5 of 5 | Hide and come back | Finish
+Tour · 5 of 5 | Hide and come back | Finish · Space
 Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette.
 Hide the overlay | Escape
 Tour complete | Tour complete · Replay the tour from the command palette
@@ -7264,7 +7264,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 1 of 5 | Draw, then undo | Next
+Tour · 1 of 5 | Draw, then undo | Next · Space
 Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
 Draw something | 
 Undo it | Ctrl+Z

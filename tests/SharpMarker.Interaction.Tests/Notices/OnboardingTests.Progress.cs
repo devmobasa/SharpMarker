@@ -304,7 +304,7 @@ public sealed partial class OnboardingTests
         var (next, skip) = (TourCardLayout.NextBox( panel ), TourCardLayout.SkipBox( panel ));
 
         Assert.True( panel is { Left: >= 0, Right: <= 220 }, $"The card spans {panel.Left} to {panel.Right}" );
-        Assert.True( skip.Left >= 0 && skip.Right < next.Left && next.Right <= 220,
+        Assert.True( skip.Left >= 0 && skip.Bottom < next.Top && next.Right <= 220,
             $"Skip spans {skip.Left} to {skip.Right}, Next {next.Left} to {next.Right}" );
 
         Click( s, next );

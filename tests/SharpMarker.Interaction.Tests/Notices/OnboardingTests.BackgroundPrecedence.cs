@@ -236,7 +236,7 @@ public sealed partial class OnboardingTests
         Assert.DoesNotContain( s.Effects.OfType<SaveOnboarding>( ), save => save.Document.BackgroundAnswered );
     }
 
-    private static Scenario BackgroundCard( )
+    internal static Scenario BackgroundCard( )
     {
         var s = Scenario.Start( size: Screen );
         s.Effects.AddRange( s.App.ConfigureOnboarding( new( ) { Step = 5 }, offerBackground: true ).Effects );

@@ -35,7 +35,7 @@ public sealed partial class OnboardingTests
             .Key( TestKeys.F1 )
             .Key( TestKeys.F1 );
 
-        Assert.Equal( ("Hide and come back", "Finish"), (Card( s )!.Title, Card( s )!.NextLabel) );
+        Assert.Equal( ("Hide and come back", "Finish · Space"), (Card( s )!.Title, Card( s )!.NextLabel) );
 
         s.Command( CommandNames.Exit );
 

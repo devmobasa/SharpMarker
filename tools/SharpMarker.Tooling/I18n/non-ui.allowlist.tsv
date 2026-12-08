@@ -962,7 +962,6 @@ d2910196be5c4d20356eb489b4ac52d71ccdca23103b4343673898f16deb94c5	Invariant activ
 54d90c77839c8aa4506fe2335ef7ad69fdf0fdff7c1d278cb316e137b94fb877	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.SmallCommands.cs: "settings board templates"
 54e705e766901b28b5fa8964ff882e07a94cf4c253059305b2b189d828f56844	Hyprland configuration syntax, physical key name, shell/Lua escaping or preserved print-binds CLI output; byte-pinned by CLI goldens.
 54fe2d27ed32bbcf460cdbe6f07d658c2af176d2442bc159a892e62e99648a38	Hyprland configuration syntax, physical key name, shell/Lua escaping or preserved print-binds CLI output; byte-pinned by CLI goldens.
-550faf66762250dac21d57c5fbb1fab1e2dcd9d5a7b30c13a44e723f3039dfbb	Stable notice node or button-action identity; the visible text is a separate payload field. Reviewed occurrence in src/SharpMarker.Interaction/Notices/TourCardSurface.cs: "skip"
 552ae369997aa3d33f50221fb2d02c41062daa4d470ad1de15ac710c73e1e5b0	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "colour color profile projector contrast vivid accessibility"
 553afe0449cc98973e919625e3b2590815e52cacd794b077ff1fdc8492b3fec6	SVG artwork geometry data. Reviewed occurrence in src/SharpMarker.Config/Integration/AppIconArtwork.cs: "M -5 4 L 5 4 L 3 9.5 L -3 9.5 Z"
 556896ed141617517fbe06dd51e0a1d990aee0ca19d7435c0b7679488844480d	Command/property identity, history label, cancellation reason or separator; finished user feedback is composed separately. Reviewed occurrence in src/SharpMarker.Interaction/Commands/MenuEntries.cs: "clear"
@@ -1807,7 +1806,6 @@ a732c60c399a86b2779c6afd6ca903170c97100323068854760dcde1fffd35d6	Stable property
 a75ef818fb2fbc760c84aa1910279ba7dfc6f03162b8b68c85c07dc02a4259cd	D10: keycap/chord spelling, separators and function/keypad numbers remain invariant. Reviewed occurrence in src/SharpMarker.Interaction/Presentation/InputHud.cs: "Delete"
 a77b8edbd85fb8f5848508d9adb55ffdc7b202620fc901bae048a84b0502a23c	Stable status-bar setting/action/item identity. Reviewed occurrence in src/SharpMarker.Config/Settings/StatusBarConfig.cs: "statusBarDotRadius"
 a7869752c2e1c7197c8a0de85975c3b63bf7f68b47076caead6bfd709e87c84b	XKB physical-key spelling/ABI data (D10). Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/KeyboardLayout.cs: "Dead key"
-a78b6ffe5afe36998f66d725df6c3bf7cdcc168975e91ef4eb54b3cdd09c1d18	Stable notice node or button-action identity; the visible text is a separate payload field. Reviewed occurrence in src/SharpMarker.Interaction/Notices/TourCardSurface.cs: "next"
 a78c304361bcfc35a9114051751cad2d0f5e9557a8efa21a40570311a260b86d	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Ctrl+Alt+ArrowDown"
 a7ba859e575fcf14ba7e280956d013e39dde46d5386c6519db31895d3145cf01	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Tray/TrayMenuHandler.cs: "GetLayout"
 a7ed8554a15cc1727478f52cfc632c20eb1335b6116ed9f0dfba491b4e9c2f66	Canonical command label/keyword metadata (D1); EnglishCommandText owns English display and SimplifiedChineseCommandText supplies each translated caption.
@@ -3949,3 +3947,6 @@ ad701f72563ba5739c0f871cb7206c9f804595c5ef115f90d9ba22784ba9e262	Identifier sepa
 21ae394a907cb62f5fbe70ba0d9099432f813a1403672eb8a85005d44854185b	Identifier separators removed when scoring CLI command names and switches.
 39a01b2a65296634fbde6242698fe207fd0a7c03df9bd268d3f4c62973122919	Linux descriptor path used to address the activation socket without resolving the profile again.
 efe1f8ccba829a18ffbb82105644e08fb0ed9571b7ff2aa9008910329a4be4d7	Stable activation socket filename shared by the listener, clients and profile diagnostics.
+d217690cb62f0bb14ecc765e9cf23b8d9cf745ff43a3da348877e76e2cd32316	Tour card action identity for Next. The visible caption comes from TourText.
+db9ec4143fca2f311a07284b8fbac20d994be13e173ace3c35fa6ce5e14d23f7	Tour card action identity for Back. The visible caption comes from TourText.
+8fc704ab9b9c8a261af5b4631312931500267d6c683e15957a1d57285ce3dcab	Tour card action identity for declining setup. The visible caption comes from TourText.
