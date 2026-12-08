@@ -1,8 +1,14 @@
+using System.Collections.Concurrent;
+
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>The command palette and Help: headings, hints and empty states.</summary>
 public abstract partial class CommandPanelText
 {
+    private const int MaximumFooterHintPairs = 64;
+
+    private readonly ConcurrentDictionary<(string First, string Second), string> _footerHints = new( );
+
     public abstract string CloseTheCommandPaletteFirst { get; }
 
     public abstract string Drawing { get; }
@@ -27,10 +33,26 @@ public abstract partial class CommandPanelText
 
     internal static string JoinHints( string first, string second ) => $"{first} · {second}";
 
+    internal string JoinFooterHints( string first, string second )
+    {
+        var pair = (first, second);
+        if ( _footerHints.TryGetValue( pair, out var footer ) )
+        {
+            return footer;
+        }
+
+        if ( _footerHints.Count >= MaximumFooterHintPairs )
+        {
+            _footerHints.Clear( );
+        }
+
+        return _footerHints.GetOrAdd( pair, static hints => JoinHints( hints.First, hints.Second ) );
+    }
+
     internal string InspectionFooter( bool waiting, bool canRebind ) => (waiting, canRebind) switch
     {
-        (true, _ ) => JoinHints( CompositorShortcutHint, BackKey ),
-        (_, true ) => JoinHints( RebindKey, BackKey ),
+        (true, _ ) => JoinFooterHints( CompositorShortcutHint, BackKey ),
+        (_, true ) => JoinFooterHints( RebindKey, BackKey ),
         _ => BackKey
     };
 

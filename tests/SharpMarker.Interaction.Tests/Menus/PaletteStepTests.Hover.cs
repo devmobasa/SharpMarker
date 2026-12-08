@@ -6,6 +6,35 @@ namespace SharpMarker.Interaction.Tests;
 
 public sealed partial class PaletteStepTests
 {
+    [Fact]
+    public void HoverRepaintReusesTheFooterWhenTheHintsStayTheSame( )
+    {
+        var s = Step( PaletteCommandNames.Theme );
+        var dark = RowNode( s, "Dark" ).Bounds.Center;
+        var light = RowNode( s, "Light" ).Bounds.Center;
+        s.Move( dark.X, dark.Y );
+        var warmedFooter = PaintedPaletteFooter( s );
+
+        s.Move( light.X, light.Y );
+        var repaintedFooter = PaintedPaletteFooter( s );
+
+        Assert.Equal( "Light", Focused( s ).Label );
+        Assert.Same( warmedFooter, repaintedFooter );
+    }
+
+    private static string PaintedPaletteFooter( Scenario s )
+    {
+        // The full display list can reuse an equal node even if the palette creates a new label.
+        var surface = s.App.State.Surfaces.Items.Single( item => item.Id.Value == TestSurfaceNames.Palette );
+        var builder = new DisplayListBuilder( );
+        surface.Build( builder, new( s.App.State.Viewport.Size ) );
+
+        var frame = builder.Build( );
+        var footer = frame.Single( node => node.Key.Owner == "palette:hint" );
+
+        return (( WidgetVisual ) footer.Payload).Label;
+    }
+
     [Theory]
     [InlineData( PaletteCommandNames.Board )]
     [InlineData( PaletteCommandNames.Page )]

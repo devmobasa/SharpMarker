@@ -10,6 +10,9 @@ public sealed partial class PaletteStepTests
 
     private const int MeasuredInputs = 1000;
 
+    // The display lists and the changed highlight nodes still allocate on a repaint.
+    private const int MaximumRepaintBytesPerFrame = 4096;
+
     private const int PreviewCycleLimitMs = 50;
 
     private const int TypingBytesPerQuery = 256_000;
@@ -30,9 +33,12 @@ public sealed partial class PaletteStepTests
     [InlineData( PaletteCommandNames.StatusPosition )]
     [InlineData( PaletteCommandNames.HudPosition )]
     [Trait( "Category", "Performance" )]
-    public void WarmStepHoverSchedulesPreviewWithoutAllocating( string command )
+    public void WarmStepHoverAndRepaintStayWithinTheirAllocationBudgets( string command )
     {
         var s = Step( command );
+        var text = UiText.English with { CommandPanel = new EnglishCommandPanelText( ) };
+        s.App.ApplyConfiguration( s.App.State.Config, text );
+
         var surface = s.App.State.Surfaces.Items.Single( item => item.Id.Value == TestSurfaceNames.Palette );
         var rows = s.App.Build( )
             .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
@@ -42,21 +48,36 @@ public sealed partial class PaletteStepTests
         var last = new PointerMoved( 0, rows[^1].Bounds.Center, PointerButtons.None, Modifiers.None );
         for ( var index = 0; index < WarmInputs; index++ )
         {
-            surface.Handle( first );
-            surface.Handle( last );
+            HoverAndBuild( s, surface, first );
+            HoverAndBuild( s, surface, last );
         }
 
+        var inputBytes = 0L;
         var before = GC.GetAllocatedBytesForCurrentThread( );
         for ( var index = 0; index < MeasuredInputs; index++ )
         {
-            surface.Handle( first );
-            surface.Handle( last );
+            inputBytes += HoverAndBuild( s, surface, first );
+            inputBytes += HoverAndBuild( s, surface, last );
         }
 
-        var bytes = GC.GetAllocatedBytesForCurrentThread( ) - before;
-        output.WriteLine( $"{command}: {bytes} bytes for {2 * MeasuredInputs} warmed hover inputs" );
-        Assert.Equal( 0, bytes );
+        var repaintBytes = GC.GetAllocatedBytesForCurrentThread( ) - before - inputBytes;
+        var bytesPerFrame = ( double ) repaintBytes / (2 * MeasuredInputs);
+        output.WriteLine( $"{command}: {inputBytes} bytes for {2 * MeasuredInputs} inputs, {bytesPerFrame:F1} bytes per repaint" );
+
+        Assert.Equal( 0, inputBytes );
+        Assert.InRange( bytesPerFrame, 0, MaximumRepaintBytesPerFrame );
         Assert.True( Focused( s ).Hovered );
+    }
+
+    private static long HoverAndBuild( Scenario s, ISurface surface, PointerMoved motion )
+    {
+        var before = GC.GetAllocatedBytesForCurrentThread( );
+        surface.Handle( motion );
+        var bytes = GC.GetAllocatedBytesForCurrentThread( ) - before;
+
+        s.App.Build( );
+
+        return bytes;
     }
 
     [Fact]

@@ -73,7 +73,7 @@ internal sealed partial class CommandPanelSurface
 
         if ( Count == 0 )
         {
-            return CommandPanelText.JoinHints( text.NoMatches, _activeStep is null ? text.CloseKey : text.BackKey );
+            return text.JoinFooterHints( text.NoMatches, _activeStep is null ? text.CloseKey : text.BackKey );
         }
 
         var result = _results.GetValueOrDefault( _focus );
@@ -84,7 +84,7 @@ internal sealed partial class CommandPanelSurface
         var field = PaletteSource.Setting( StepCommand ) ?? PaletteSource.Setting( command );
         var secondary = field is not null ? text.ShowSetting : RebindOrBack( result is null ? command : null );
 
-        return CommandPanelText.JoinHints( primary, secondary );
+        return text.JoinFooterHints( primary, secondary );
     }
 
     private string RebindOrBack( string? command ) => command switch
