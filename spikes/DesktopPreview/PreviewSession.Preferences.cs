@@ -58,7 +58,7 @@ internal sealed partial class PreviewSession
 
         Configure( controller, preferences, uiText );
         controller.RestorePaletteRecents( preferences.PaletteRecents );
-        controller.ConfigureLogFolder( _links.LogFolder );
+        controller.ConfigureLogFolder( Links.LogFolder );
         controller.DirectCapture = ScreenCapture is not null || HasDisplayCapture;
         if ( Display.DisplayCapture is not null )
         {

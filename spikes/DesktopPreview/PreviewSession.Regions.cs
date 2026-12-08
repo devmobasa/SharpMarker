@@ -200,7 +200,7 @@ internal sealed partial class PreviewSession
 
         try
         {
-            var desktop = await Task.Run( service.ReadDesktop, _links.Lifetime );
+            var desktop = await Task.Run( service.ReadDesktop, Links.Lifetime );
             if ( !_disposed && ReferenceEquals( controller, Controller ) && desktop is not null &&
                  PreviewCaptureLayout.Selected( desktop.Displays, target, viewport ) is { } display )
             {

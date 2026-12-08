@@ -71,7 +71,6 @@ public sealed record MissingImageNotice( SceneId Scene, AssetId Asset, ShapeId? 
 public enum WorkerNoticeId
 {
     FeatureUnavailable,
-    FolderOpenTimeout,
     KeyboardEmergencyKeys,
     KeyboardFallback,
     KeyboardPreviousLayout,

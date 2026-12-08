@@ -94,7 +94,6 @@ file static class ChineseWorkerMessages
         [WorkerNoticeId.ClipboardHelperMissing] = "请安装 wl-clipboard（wl-copy 和 wl-paste）以使用剪贴板复制粘贴",
         [WorkerNoticeId.NotificationHelperMissing] = "请安装 notify-send 以显示桌面通知",
         [WorkerNoticeId.FeatureUnavailable] = "此功能暂不可用",
-        [WorkerNoticeId.FolderOpenTimeout] = "超时",
         [WorkerNoticeId.KeyboardEmergencyKeys] = "键盘布局不可用；使用原始应急按键。",
         [WorkerNoticeId.KeyboardFallback] = "键盘布局不可用；使用美式回退布局。",
         [WorkerNoticeId.KeyboardPreviousLayout] = "键盘布局不可用；保留原键盘布局。",

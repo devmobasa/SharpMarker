@@ -19,7 +19,7 @@ internal sealed partial class PreviewSession
         Controller.ShowRecoveryNotice( _recoveryNoticeCount );
     }
 
-    internal Task RunLaunchEffect( OperationRequest request ) => _links.RunLaunchEffect( request );
+    internal Task RunLaunchEffect( OperationRequest request ) => Links.RunLaunchEffect( request );
 
     internal void ExecuteHostEffect( Effect effect, MacEffectHandler handler )
     {
@@ -59,7 +59,7 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Folder:
-                _ = _links.OpenSavedFolderAsync( (( OpenFolder ) effect).File );
+                _ = Links.OpenSavedFolderAsync( (( OpenFolder ) effect).File );
 
                 break;
             case MacEffectHandler.Clipboard:

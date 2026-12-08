@@ -21,6 +21,8 @@ internal sealed partial class ActiveApplication
 {
     private static readonly TimeSpan OutputLookupShutdownTimeout = TimeSpan.FromSeconds( 3 );
 
+    private Task _openFolderWork = Task.CompletedTask;
+
     public void Handle( OwnerResult result )
     {
         using ( result )
@@ -185,20 +187,35 @@ internal sealed partial class ActiveApplication
     };
 
     /// <summary>
-    /// Opens the saved file's folder through the desktop portal. The overlay closes right after so the file manager is visible,
-    /// so the request is sent before this returns; the portal answers within a few hundred milliseconds.
+    /// Checks the saved file before hiding, then opens its folder through the desktop portal.
     /// </summary>
     private void OpenFolderOf( string file )
     {
-        var opening = new PortalFolderOpener( _logger ).OpenAsync( file, CancellationToken.None );
+        if ( !File.Exists( file ) )
+        {
+            _controller.Tell( _controller.UiText.Workers.Messages[WorkerNoticeId.FolderNotOpened] );
+            Overlay?.RequestFrame( );
+
+            return;
+        }
+
+        Showing.TryHandle( new Exit( nameof( OpenFolder ) ) );
+        var opening = LaunchSavedFolderAsync( file );
+        _openFolderWork = _openFolderWork.IsCompleted ? opening : Task.WhenAll( _openFolderWork, opening );
+    }
+
+    private async Task LaunchSavedFolderAsync( string file )
+    {
         WorkerNotice? failure;
         try
         {
-            failure = opening.Wait( TimeSpan.FromSeconds( 3 ) ) ? opening.Result : new FixedWorkerNotice( WorkerNoticeId.FolderOpenTimeout );
+            failure = await new PortalFolderOpener( _logger )
+                .OpenAsync( file, CancellationToken.None )
+                .ConfigureAwait( false );
         }
-        catch ( AggregateException error )
+        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
         {
-            failure = new DiagnosticWorkerNotice( error.InnerException?.Message ?? error.Message );
+            failure = new DiagnosticWorkerNotice( error.Message );
         }
 
         if ( failure is not null )

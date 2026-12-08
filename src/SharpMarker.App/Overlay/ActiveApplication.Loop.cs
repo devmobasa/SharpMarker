@@ -359,6 +359,9 @@ internal sealed partial class ActiveApplication
                 ShutdownStep( ( ) => ShutdownWait.For( Settings.Work, Remaining( ) ) );
                 ShutdownStep( ( ) => _completions.Drain( Handle ) );
 
+                // A one-shot showing can exit before its folder request reaches the portal.
+                ShutdownStep( ( ) => ShutdownWait.For( _openFolderWork, Remaining( ) ) );
+
                 // A slow reply or error report must leave the final saves their full budget.
                 ShutdownStep( ( ) => ShutdownWait.For( activationClosed, Remaining( ) ) );
             }

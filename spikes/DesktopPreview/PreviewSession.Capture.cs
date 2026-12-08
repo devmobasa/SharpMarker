@@ -82,7 +82,7 @@ internal sealed partial class PreviewSession
         var controller = Controller;
         try
         {
-            await _links.OpenAsync( PreviewCaptureAccess.SettingsTarget( ScreenCapture ), PreviewOpenKind.ScreenCaptureSettings );
+            await Links.OpenAsync( PreviewCaptureAccess.SettingsTarget( ScreenCapture ), PreviewOpenKind.ScreenCaptureSettings );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {

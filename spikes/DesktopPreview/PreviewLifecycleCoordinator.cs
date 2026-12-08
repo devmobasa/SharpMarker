@@ -44,8 +44,9 @@ internal sealed class PreviewLifecycleCoordinator : IDisposable
 
     internal long Epoch { get; private set; }
 
-    internal void WatchApplication( Window controls, Window overlay )
+    internal void WatchApplication( Window controls, Window overlay, PreviewSessionLinks links )
     {
+        links.ReadShowingEpoch = ( ) => CanShow && overlay.IsVisible ? Epoch : null;
         _applicationLifetime = Application.Current?.TryGetFeature( typeof( IActivatableLifetime ) ) as IActivatableLifetime;
         if ( _applicationLifetime is not null )
         {

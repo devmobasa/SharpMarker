@@ -49,5 +49,5 @@ internal sealed class OperationContext
 
     internal Outcome CopyPath( string path ) => _owner.WriteColorClipboard( path, static text => text.Feedback.PathCopied, UiText.Feedback.CopyPath );
 
-    internal Outcome OpenFolder( string path ) => Outcome.With( new OpenFolder( path ), new Exit( "Open folder" ) );
+    internal Outcome OpenFolder( string path ) => Outcome.With( new OpenFolder( path ) );
 }

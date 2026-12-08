@@ -9,7 +9,9 @@ before deleting. Recovery copies offer Open sessions and Dismiss all; dismissing
 
 Settings › Overlay › Palette & help › Messages controls Info and Result lifetimes, hover pause, the card's position and Later.
 Choose **Show last notice** in the command palette to reopen the latest closed Info message or a timed-out Result with a valid action.
-The command skips decisions and actions that Wayscriber can no longer verify.
+This includes saved screenshots. **Copy path** copies the original path. **Open folder** checks that the file still exists, then hides
+the overlay and opens its folder. If the file is gone, the overlay stays visible and shows a message. The command skips decisions
+and actions that Wayscriber can no longer verify.
 
 Results retain their buttons in the activity panel after the toast expires. Clear drawings offers Undo for that exact clear and names
 the configured Undo key; a later edit makes that button inactive. Forget recent offers Undo with the entry's original dates and place.
@@ -314,8 +316,9 @@ endonyms **English** and **简体中文**. In the palette, **Interface language 
 one chosen at once; `Ctrl+,` on it opens the setting. The tray's **Interface language…** opens Settings at the same field.
 
 Save applies the language in Settings, and configuration reload applies it to the overlay and daemon. Help and palette queries survive.
-Open About and picker windows and existing notices keep their original language until reopened or replaced. Portal shortcut descriptions
-update at the next daemon start. Command search accepts Chinese, English and mixed queries; pinyin matching is not included.
+Open About and picker windows keep their original language until reopened. Notices keep the language they were shown in, including
+their buttons when reopened with **Show last notice**. Portal shortcut descriptions update at the next daemon start. Command search
+accepts Chinese, English and mixed queries; pinyin matching is not included.
 Drawing text and persisted names remain exact. The CLI and logs stay English. Chinese needs [system CJK fonts](install.md#simplified-chinese-fonts).
 Translations and the [Chinese README](../README.zh-CN.md) are machine-assisted; native review is welcome.
 

@@ -1,5 +1,4 @@
 FeatureUnavailable	This feature is not available yet	此功能暂不可用
-FolderOpenTimeout	timed out	超时
 KeyboardEmergencyKeys	Keyboard layout unavailable; using raw emergency keys.	键盘布局不可用；使用原始应急按键。
 KeyboardFallback	Keyboard layout unavailable; using the US fallback.	键盘布局不可用；使用美式回退布局。
 KeyboardPreviousLayout	Keyboard layout unavailable; keeping the previous layout.	键盘布局不可用；保留原键盘布局。

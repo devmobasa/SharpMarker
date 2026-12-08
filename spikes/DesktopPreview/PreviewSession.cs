@@ -32,7 +32,7 @@ internal sealed partial class PreviewSession : IDisposable
 
     private readonly PreviewImageDecodes _decodes;
 
-    private readonly PreviewSessionLinks _links;
+    internal readonly PreviewSessionLinks Links;
 
     private bool _applying;
 
@@ -59,7 +59,7 @@ internal sealed partial class PreviewSession : IDisposable
         _shapeTransport = shapeClipboard ?? memoryClipboard;
         _shapesClipboard = new( _shapeTransport, _imageCodec );
 
-        _links = new( this, launcher ?? new PreviewLauncher( ), logFolder );
+        Links = new( this, launcher ?? new PreviewLauncher( ), logFolder );
 
         _executor = new( this );
 
@@ -275,7 +275,7 @@ internal sealed partial class PreviewSession : IDisposable
         _disposed = true;
         Profile.StopFollowingPlatformLanguage( );
         CancelDebugInfo( );
-        _links.Dispose( );
+        Links.Dispose( );
         _operations.Dispose( );
         _ = ShutdownRecordingAsync( );
         _decodes.Dispose( );

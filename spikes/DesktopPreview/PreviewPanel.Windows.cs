@@ -84,7 +84,7 @@ internal sealed partial class PreviewPanel
         AddHandler( KeyDownEvent, ( _, e ) => CommandKey( e, true ), RoutingStrategies.Tunnel );
         AddHandler( KeyUpEvent, ( _, e ) => CommandKey( e, false ), RoutingStrategies.Tunnel );
         Deactivated += ( _, _ ) => DeactivateControls( );
-        _lifecycle.WatchApplication( this, _overlay );
+        _lifecycle.WatchApplication( this, _overlay, _session.Links );
         Closing += ( _, args ) => CloseControls( args );
     }
 

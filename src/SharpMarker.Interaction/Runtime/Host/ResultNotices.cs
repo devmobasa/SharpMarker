@@ -159,7 +159,8 @@ internal sealed partial class ResultNotices( InteractionRuntime owner )
             return;
         }
 
-        owner.Offer( SurfaceNames.SavedToast, description, copy, open );
+        // The path can still be copied later. The host checks the target when opening its folder.
+        owner.Offer( SurfaceNames.SavedToast, description, copy, open, stands: static ( ) => true );
     }
 
     internal void Frozen( string message )
