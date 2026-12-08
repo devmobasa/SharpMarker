@@ -1140,6 +1140,26 @@ named by `capture.ocrLanguages` (default `eng`; on Arch, `tesseract` and
 `tesseract-data-eng`), and `wl-clipboard`. On a board, which hides the screen, it is refused with a notice that offers
 **Live desktop**.
 
+### Capture bundles
+
+On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which button looks wrong?"`.
+Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
+Finish any text or note edit before you press Enter to send. Press Escape outside the editor to cancel.
+The overlay returns to its previous visibility and mode.
+
+A capture bundle is a folder with two images, the marks, and a reading guide.
+Wayscriber writes each bundle in `capture-bundles`, beside your configured screenshot folder.
+Wayscriber keeps bundles until you delete them.
+
+- `image.png` shows the capture with numbered marks.
+- `image-clean.png` shows the same pixels before marking. It includes anything a mark covers.
+- `marks.json` lists mark types, locations, colors, notes, labels, callout numbers, and arrow targets.
+- `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number.
+- `ready` marks a complete bundle.
+
+The images exclude Wayscriber's toolbar, notice card, and palette.
+See [Ask someone to mark the screen](cli.md#ask-someone-to-mark-the-screen) for options and reply codes.
+
 ## Importing a PDF
 
 **Import PDF as board…**, in the Insert menu and the palette, opens a chosen PDF as a new board named after the file, a page each, shown fitted to the screen, ready to draw on. Each page is the page's picture, so Save board as PDF

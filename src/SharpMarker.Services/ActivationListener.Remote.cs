@@ -99,8 +99,9 @@ internal sealed partial class ActivationListener
 
     private static bool IsValidRemoteRequest( RemoteCommandRequest? request ) => request switch
     {
-        { Kind: RemoteRequestKind.Command, Command.Length: > 0 } => Enum.IsDefined( request.Origin ),
-        { Kind: RemoteRequestKind.ListCommands or RemoteRequestKind.Status, Command: null, Value: null, Wait: false } => true,
+        { Kind: RemoteRequestKind.Command, Command.Length: > 0, Question: null } => Enum.IsDefined( request.Origin ),
+        { Kind: RemoteRequestKind.ListCommands or RemoteRequestKind.Status, Command: null, Value: null, Wait: false, Question: null } => true,
+        { Kind: RemoteRequestKind.Question, Command: null, Value: null, Wait: true, Question.IsValid: true } => Enum.IsDefined( request.Origin ),
         _ => false
     };
 
@@ -130,12 +131,7 @@ internal sealed partial class ActivationListener
                 return new( RemoteReplyCode.NotRunning );
             }
 
-            var replyBudget = request.Wait ? Timeout.InfiniteTimeSpan : ReplyTime( request );
-            using var replyTimeout = new CancellationTokenSource( replyBudget, clock );
-            using var reply = CancellationTokenSource.CreateLinkedTokenSource( stop, replyTimeout.Token );
-
-            return await ExchangeRemote( client, payload, reply.Token )
-                .ConfigureAwait( false );
+            return await RequestReply( client, request, payload, clock, stop ).ConfigureAwait( false );
         }
         catch ( OperationCanceledException ) when ( !stop.IsCancellationRequested )
         {
@@ -146,6 +142,25 @@ internal sealed partial class ActivationListener
             return new( RemoteReplyCode.Unavailable );
         }
     }
+
+    private static async Task<RemoteCommandReply> RequestReply( Socket client, RemoteCommandRequest request, byte[] payload, TimeProvider clock,
+        CancellationToken stop )
+    {
+        var question = request.Kind == RemoteRequestKind.Question ? request.Question : null;
+        var budget = question is { IsValid: true } ? TimeSpan.FromSeconds( question.TimeoutSeconds ) : CommandReplyBudget( request );
+        using var replyTimeout = new CancellationTokenSource( budget, clock );
+        using var reply = CancellationTokenSource.CreateLinkedTokenSource( stop, replyTimeout.Token );
+        try
+        {
+            return await ExchangeRemote( client, payload, reply.Token ).ConfigureAwait( false );
+        }
+        catch ( OperationCanceledException ) when ( question is not null && replyTimeout.IsCancellationRequested && !stop.IsCancellationRequested )
+        {
+            return new( RemoteReplyCode.TimedOut );
+        }
+    }
+
+    private static TimeSpan CommandReplyBudget( RemoteCommandRequest request ) => request.Wait ? Timeout.InfiniteTimeSpan : ReplyTime( request );
 
     private static async Task<RemoteCommandReply> ExchangeRemote( Socket client, byte[] payload, CancellationToken stop )
     {

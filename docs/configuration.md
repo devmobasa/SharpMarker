@@ -907,7 +907,11 @@ and the boards panel's own menus stay.
 
 The **Allow scripts and agents to control Wayscriber** switch is in Settings › System › Daemon. It is on by default.
 Set `daemon.allowRemoteControl` to `false` to turn it off. Changes apply to the running Linux instance.
+The switch also controls `--ask`. Turning it off closes any open screen question.
 While it is off, `--status`, command listings and compositor activation flags still work.
+
+Screen questions keep their bundles in `capture-bundles` beside `capture.screenshotDirectory`.
+Wayscriber keeps each bundle until you delete it.
 
 ## Palette notice
 

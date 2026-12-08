@@ -3969,3 +3969,4 @@ b6a94a18f74c81e0021a35333f92dec8c388455d5c6747726afe278e2f3932b9	Invariant secon
 bc277a90398dc01daed3600532f288ba91f8490cf9d7a2cf5e83eba2dd7dc7b7	Flattens authored line breaks to spaces for a one-line bundle entry.
 8239cbba1cee4c2e7276692181fb89a7a7ca35d0542defe1bc75b78d9d819127	Screen question surface and condition identity.
 d7e59b627ea568676b9f13aeff780e496476064087f48e0a38f4e7325fdd95ee	Keeps the question on one notice heading line.
+41be1f8a6f3bafa3583e998bacbbbf0ee2b02d373f15bf8a893a7de820db41e0	Log entry for capture bundle write failures. The caller receives a localized refusal.

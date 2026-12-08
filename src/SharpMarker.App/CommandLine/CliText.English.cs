@@ -19,6 +19,16 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.RemoteOrigin] = "Choose key, palette, cli or agent for --origin.",
     [CliCaption.RemoteDone] = "Done.",
     [CliCaption.RemoteInvalid] = "Wayscriber could not read the request. Run wayscriber --help for the available options.",
+    [CliCaption.QuestionOptions] = "Use --ask with a question, then choose its capture and output options.",
+    [CliCaption.QuestionCrop] = "Choose either --region or --window.",
+    [CliCaption.QuestionTimeout] = "Set --timeout to a whole number from {0} to {1} seconds.",
+    [CliCaption.QuestionSaved] = "Saved a capture bundle. Mark count is {0}.",
+    [CliCaption.QuestionCancelled] = "The user canceled the question.",
+    [CliCaption.QuestionTimedOut] = "The question timed out.",
+    [CliCaption.QuestionControlDisabled] = "Remote control is off. Enable Allow scripts and agents to control Wayscriber in Settings.",
+    [CliCaption.QuestionBusy] = "Another screen question is open.",
+    [CliCaption.QuestionSaveFailed] = "Wayscriber could not save or read the capture bundle.",
+    [CliCaption.QuestionUnavailable] = "Wayscriber could not open the question or capture the screen.",
     [CliCaption.RemoteUnavailable] = "Wayscriber did not answer. Check the current state before retrying.",
     [CliCaption.HelpNext] = "Run wayscriber --list-commands for every command. Run wayscriber --doctor if something does not work.",
     [CliCaption.UsageNext] = "Run wayscriber --help for the available options.",
@@ -123,6 +133,8 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --draw-toggle     Toggle drawing during passthrough
               --draw-stroke     Draw once, then pass input through again
               --do ID [value=…] Run a command and report the result
+              --ask QUESTION [--region|--window] [--json] [--timeout SECONDS]
+                              Ask the user to mark the screen and wait for a capture bundle
               --daemon-action NAME  Alias for --do
               --origin key|palette|cli|agent  Identify who called --do
               --wait            Wait for an operation started by --do to finish

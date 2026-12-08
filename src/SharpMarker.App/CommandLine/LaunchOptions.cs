@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
 using ConfigTokens = global::SharpMarker.Config;
 using InteractionTokens = global::SharpMarker.Interaction.Names;
@@ -25,7 +26,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
 
     private static readonly FrozenSet<string> ValueOptions = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Mode, CliOptions.Session, CliOptions.Config,
         CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Do, CliOptions.Origin, CliOptions.Language,
-        CliOptions.Lines, CliOptions.Completions );
+        CliOptions.Lines, CliOptions.Completions, CliOptions.Ask, CliOptions.Timeout );
 
     private static readonly FrozenSet<string> Flags = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Active, CliOptions.Daemon, CliOptions.Verbose,
         CliOptions.Help, CliOptions.Version, CliOptions.PrintConfig, CliOptions.Toggle, CliOptions.Stop, CliOptions.Signal,
@@ -36,7 +37,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.NoEnable, CliOptions.CheckUpdate, CliOptions.Portal, CliOptions.Cli, CliOptions.LightToggle, CliOptions.LightDrawOn,
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
         CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow, CliOptions.CheckConfig,
-        CliOptions.PrintKeymap, CliOptions.Status, CliOptions.Wait );
+        CliOptions.PrintKeymap, CliOptions.Status, CliOptions.Wait, CliOptions.Region, CliOptions.Window );
 
     internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
 
@@ -140,6 +141,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
 
         options.ValidateWayscriber( seen.Count );
         options.ValidateDiagnosticOptions( seen );
+        options.ValidateQuestionOptions( seen );
         options.ValidateRemoteOptions( seen );
         options.ValidateStatusOptions( seen );
 
@@ -207,6 +209,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.ListCommands => this with { ListCommands = true },
         CliOptions.Status => this with { Status = true },
         CliOptions.Wait => this with { Wait = true },
+        CliOptions.Region => this with { QuestionTarget = QuestionTarget.Region },
+        CliOptions.Window => this with { QuestionTarget = QuestionTarget.Window },
         CliOptions.ListLanguages => this with { ListLanguages = true },
         CliOptions.CheckUpdate => this with { CheckUpdate = true },
         CliOptions.Doctor => this with { Doctor = true },
@@ -254,6 +258,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Config => this with { Config = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.LogFile => this with { LogFile = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.RenameSession => WithSessionCommand( SessionCommand.Rename ) with { SessionName = value },
+        CliOptions.Ask => this with { Question = value },
+        CliOptions.Timeout => this with { QuestionTimeout = ParseQuestionTimeout( value, language ) },
         CliOptions.Origin => this with { RemoteOrigin = ParseRemoteOrigin( value, language ) },
         CliOptions.PrintBinds => this with { PrintBinds = ParseBinds( value ) },
         CliOptions.Lines => this with { LogLines = ParseLogLines( value, language ) },
@@ -354,6 +360,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         Daemon ||
         Control is not null ||
         RemoteCommand is not null ||
+        Question is not null ||
         PrintConfig ||
         About ||
         CheckUpdate ||

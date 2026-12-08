@@ -69,7 +69,7 @@ internal static class RemoteCommands
         _ => text.Captions[CliCaption.RemoteUnavailable]
     };
 
-    private static int ExitCode( RemoteReplyCode code ) => code switch
+    internal static int ExitCode( RemoteReplyCode code ) => code switch
     {
         RemoteReplyCode.Done => CliExit.Done,
         RemoteReplyCode.UnknownCommand or RemoteReplyCode.NotRunning or RemoteReplyCode.TargetMissing => CliExit.NotFound,

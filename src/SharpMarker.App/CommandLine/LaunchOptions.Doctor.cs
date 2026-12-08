@@ -23,7 +23,7 @@ internal sealed partial record LaunchOptions
     {
         var supportsJson = Doctor || Status || ListCommands || ListLanguages || PrintKeymap || SessionAction == SessionCommand.Info ||
                            Setup == SetupAction.Status ||
-                           Control is not null || RemoteCommand is not null;
+                           Control is not null || RemoteCommand is not null || Question is not null;
         if ( Json && (!supportsJson || Help || Version) )
         {
             throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.JsonRequiresCommand] );

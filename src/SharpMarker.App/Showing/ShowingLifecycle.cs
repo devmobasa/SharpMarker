@@ -29,7 +29,8 @@ internal sealed record ShowingSetup(
 /// while no overlay shows is told on the desktop.
 /// </summary>
 internal sealed record ShowingHooks( Action<bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened,
-    Func<Session, UiText, CancellationToken, Task<RemoteCommandReply>> SaveAndReport );
+    Func<Session, UiText, CancellationToken, Task<RemoteCommandReply>> SaveAndReport,
+    Func<QuestionResult.Send, string, UiText, CancellationToken, Task<RemoteCommandReply>>? WriteQuestion = null );
 
 /// <summary>
 /// The overlay's showing lifecycle on the owner thread: the requests that show and hide it, the daemon policy that debounces them, the
@@ -64,6 +65,8 @@ internal sealed partial class ShowingLifecycle(
     private readonly FramePerformanceRing _performance = setup.Performance;
 
     private readonly ShowingHooks _hooks = hooks;
+
+    private readonly QuestionRequests _questions = new( context, hooks );
 
     private readonly bool _daemonMode = context.Launch.Daemon;
 
@@ -124,7 +127,7 @@ internal sealed partial class ShowingLifecycle(
     internal Task OutputLookups => _outputLookupWork;
 
     /// <summary>The showing requests resolve against: the one a stop keeps, or the state itself.</summary>
-    private ShowingState Current => State is ShowingState.Stopped stopped ? stopped.Showing : State;
+    internal ShowingState Current => State is ShowingState.Stopped stopped ? stopped.Showing : State;
 
     public bool TryHandle( Effect effect )
     {
@@ -171,6 +174,8 @@ internal sealed partial class ShowingLifecycle(
                 Control( result );
 
                 return true;
+            case QuestionWake:
+                return true;
             case StopRequested stop:
                 Failed |= stop.Failed;
                 Transition( new ShowingEvent.StopAsked( ) );
@@ -184,9 +189,13 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>After each step, once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
     public void AfterStep( )
     {
+        _questions.Advance( this );
         ApplyLifecycleAction( );
+        _questions.Advance( this );
         FinishRemoteWaits( );
     }
+
+    internal void HideForQuestion( ) => Transition( new ShowingEvent.ExitAsked( ) );
 
     /// <summary>The owner loop starts: requests from here on are debounced and resolved against whether a showing is wanted.</summary>
     internal void Start( ) =>
@@ -224,6 +233,7 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>Shutdown's first step: failures wait again, and the overlay is unmapped and disposed, keeping whether it activated or failed.</summary>
     internal void UnmapForShutdown( )
     {
+        _questions.FinishQuestion( this, new( RemoteReplyCode.Unavailable ), alreadyHiding: true );
         var overlay = Overlay;
         Transition( new ShowingEvent.OverlayGone( ) );
         RecordActivation( sessionOwned: overlay?.HasActivated == true );

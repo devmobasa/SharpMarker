@@ -2,6 +2,7 @@
 _arguments \
   '--about' \
   '--active' \
+  '--ask:value:' \
   '--check-config' \
   '--check-update' \
   '--clear-session' \
@@ -50,6 +51,7 @@ _arguments \
   '--print-binds:value:_files' \
   '--print-config' \
   '--print-keymap' \
+  '--region' \
   '--remove-desktop-entry' \
   '--remove-service' \
   '--rename-session:value:_files' \
@@ -61,10 +63,12 @@ _arguments \
   '--signal' \
   '--status' \
   '--stop' \
+  '--timeout:value:' \
   '--toggle' \
   '--verbose' \
   '--version' \
   '--wait' \
+  '--window' \
   '-V' \
   '-a' \
   '-c:value:_files' \

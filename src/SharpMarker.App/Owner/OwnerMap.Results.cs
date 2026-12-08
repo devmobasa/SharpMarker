@@ -10,6 +10,7 @@ internal static partial class OwnerMap
         [typeof( DrawRequested )] = EffectOwner.Showing,
         [typeof( CommandRequested )] = EffectOwner.Showing,
         [typeof( HoldDeadline )] = EffectOwner.Showing,
+        [typeof( QuestionWake )] = EffectOwner.Showing,
         [typeof( StopRequested )] = EffectOwner.Showing,
         [typeof( FocusedOutputFound )] = EffectOwner.Showing,
         [typeof( ActivationRequested )] = EffectOwner.Desktop,

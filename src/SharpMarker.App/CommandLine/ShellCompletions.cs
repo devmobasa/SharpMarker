@@ -81,6 +81,7 @@ internal static class ShellCompletions
                     {{CliOptions.Language}}) choices='{{languages}}' ;;
                     {{CliOptions.Origin}}) choices='{{origins}}' ;;
                     {{CliOptions.Completions}}) choices='{{shells}}' ;;
+                    {{CliOptions.Ask}}|{{CliOptions.Timeout}}) return ;;
                     *) choices='{{flags}}' ;;
                 esac
                 local candidate
@@ -113,6 +114,11 @@ internal static class ShellCompletions
             return $"=-:value:({values})";
         }
 
+        if ( option is CliOptions.Ask or CliOptions.Timeout )
+        {
+            return ":value:";
+        }
+
         return LaunchOptions.TakesValue( option ) ? ":value:_files" : "";
     }
 
@@ -132,6 +138,11 @@ internal static class ShellCompletions
         if ( values.Length > 0 )
         {
             return $" --require-parameter --no-files --arguments '{values}'";
+        }
+
+        if ( option is CliOptions.Ask or CliOptions.Timeout )
+        {
+            return " --require-parameter --no-files";
         }
 
         return LaunchOptions.TakesValue( option ) ? " --require-parameter" : "";

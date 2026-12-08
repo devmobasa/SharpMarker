@@ -1,4 +1,6 @@
+using System.Globalization;
 using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Services;
 
 namespace SharpMarker.App;
 
@@ -9,6 +11,49 @@ internal sealed partial record LaunchOptions
     internal string? RemoteValue { get; init; }
 
     internal ExternalCommandOrigin RemoteOrigin { get; init; }
+
+    internal string? Question { get; init; }
+
+    internal QuestionTarget QuestionTarget { get; init; }
+
+    internal int QuestionTimeout { get; init; } = RemoteQuestionSpec.DefaultTimeoutSeconds;
+
+    private void ValidateQuestionOptions( HashSet<string> seen )
+    {
+        var crop = seen.Contains( CliOptions.Region ) || seen.Contains( CliOptions.Window );
+        if ( Question is null && !crop && !seen.Contains( CliOptions.Timeout ) )
+        {
+            return;
+        }
+
+        var text = CliText.For( Language );
+        if ( string.IsNullOrWhiteSpace( Question ) ||
+             !seen.IsSubsetOf( [CliOptions.Ask, CliOptions.Region, CliOptions.Window, CliOptions.Timeout, CliOptions.Json, CliOptions.Language,
+                 CliOptions.Origin, CliOptions.Wait] ) )
+        {
+            throw new ArgumentException( text.Captions[CliCaption.QuestionOptions] );
+        }
+
+        if ( seen.Contains( CliOptions.Region ) && seen.Contains( CliOptions.Window ) )
+        {
+            throw new ArgumentException( text.Captions[CliCaption.QuestionCrop] );
+        }
+    }
+
+    private static int ParseQuestionTimeout( string value, string? language )
+    {
+        if ( int.TryParse( value, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds ) &&
+             seconds is >= RemoteQuestionSpec.MinimumTimeoutSeconds and <= RemoteQuestionSpec.MaximumTimeoutSeconds )
+        {
+            return seconds;
+        }
+
+        var text = CliText.For( language );
+        var message = string.Format( CultureInfo.InvariantCulture, text.Captions[CliCaption.QuestionTimeout],
+            RemoteQuestionSpec.MinimumTimeoutSeconds, RemoteQuestionSpec.MaximumTimeoutSeconds );
+
+        throw new ArgumentException( message );
+    }
 
     private LaunchOptions WithRemoteCommand( string name, string[] args, ref int index, string? language )
     {
@@ -35,7 +80,7 @@ internal sealed partial record LaunchOptions
 
     private void ValidateRemoteOptions( HashSet<string> seen )
     {
-        if ( RemoteCommand is null && !Wait && !seen.Contains( CliOptions.Origin ) )
+        if ( Question is not null || RemoteCommand is null && !Wait && !seen.Contains( CliOptions.Origin ) )
         {
             return;
         }
@@ -63,6 +108,14 @@ internal sealed partial record LaunchOptions
 
 internal static partial class CliOptions
 {
+    internal const string Ask = "--ask";
+
+    internal const string Region = "--region";
+
+    internal const string Window = "--window";
+
+    internal const string Timeout = "--timeout";
+
     internal const string Do = "--do";
 
     internal const string Origin = "--origin";

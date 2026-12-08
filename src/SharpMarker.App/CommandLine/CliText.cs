@@ -14,6 +14,16 @@ internal enum CliCaption
     ConfigBinding, ConfigUnknownCommand, ConfigCollision, ConfigInvalidBinding, ConfigNoBinding, ConfigFontKept,
     KeymapOptions, KeymapReadFailed, KeymapRow, KeymapDefault, KeymapConfigured, KeymapConflicts, KeymapProblems,
     KeymapTextEditing, KeymapShapeDrag, KeymapOutsideShapeDrag, KeymapSelectTool, KeymapSelection, KeymapCanvas, KeymapCanvasConflict,
+    QuestionOptions,
+    QuestionCrop,
+    QuestionTimeout,
+    QuestionSaved,
+    QuestionCancelled,
+    QuestionTimedOut,
+    QuestionControlDisabled,
+    QuestionBusy,
+    QuestionSaveFailed,
+    QuestionUnavailable,
     KeymapCheckSelectedConfiguration, RemoteOptions, RemoteValue, RemoteOrigin, RemoteDone, RemoteInvalid, RemoteUnavailable, StatusOptions,
     StatusShown, StatusHidden, StatusOverview, StatusTool, StatusCanvas, StatusSession, StatusProcess, StatusCapabilities, StatusYes, StatusNo
 }

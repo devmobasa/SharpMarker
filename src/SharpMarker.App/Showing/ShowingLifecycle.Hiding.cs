@@ -91,6 +91,8 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     private void Hide( bool reopening )
     {
+        _questions.Hiding( this, reopening );
+
         CancelOutputLookup( );
 
         // Remove the surface before model cleanup or file publication; neither may hold the compositor hostage.

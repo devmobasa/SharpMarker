@@ -80,3 +80,4 @@ SharpMarker.Interaction.Runtime.Host.PaletteHistory	src/SharpMarker.Interaction/
 SharpMarker.Interaction.Menus.PaletteStep	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Palette.cs	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Steps.cs
 SharpMarker.Interaction.Notices.ClosedNotice	src/SharpMarker.Interaction/Notices/NoticeBoard.cs	src/SharpMarker.Interaction/Notices/NoticeBoard.cs
 SharpMarker.Interaction.Runtime.Host.QuestionStage	src/SharpMarker.Interaction/Runtime/Host/QuestionStage.cs	src/SharpMarker.Interaction/Runtime/Host/ScreenQuestion.cs
+SharpMarker.App.RemoteQuestionState	src/SharpMarker.App/Showing/RemoteQuestionState.cs	src/SharpMarker.App/Showing/QuestionRequests.cs

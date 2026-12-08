@@ -1,5 +1,6 @@
 complete --command wayscriber --long-option about
 complete --command wayscriber --long-option active
+complete --command wayscriber --long-option ask --require-parameter --no-files
 complete --command wayscriber --long-option check-config
 complete --command wayscriber --long-option check-update
 complete --command wayscriber --long-option clear-session
@@ -48,6 +49,7 @@ complete --command wayscriber --long-option portal
 complete --command wayscriber --long-option print-binds --require-parameter
 complete --command wayscriber --long-option print-config
 complete --command wayscriber --long-option print-keymap
+complete --command wayscriber --long-option region
 complete --command wayscriber --long-option remove-desktop-entry
 complete --command wayscriber --long-option remove-service
 complete --command wayscriber --long-option rename-session --require-parameter
@@ -59,10 +61,12 @@ complete --command wayscriber --long-option session-info
 complete --command wayscriber --long-option signal
 complete --command wayscriber --long-option status
 complete --command wayscriber --long-option stop
+complete --command wayscriber --long-option timeout --require-parameter --no-files
 complete --command wayscriber --long-option toggle
 complete --command wayscriber --long-option verbose
 complete --command wayscriber --long-option version
 complete --command wayscriber --long-option wait
+complete --command wayscriber --long-option window
 complete --command wayscriber --short-option V
 complete --command wayscriber --short-option a
 complete --command wayscriber --short-option c --require-parameter

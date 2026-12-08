@@ -1,0 +1,47 @@
+using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Services;
+
+namespace SharpMarker.App;
+
+internal abstract record RemoteQuestionState
+{
+    internal sealed record Idle : RemoteQuestionState;
+
+    internal sealed record Waiting( QuestionCall Call, bool HideAfter ) : RemoteQuestionState;
+
+    internal sealed record Editing( QuestionCall Call, bool HideAfter, ScreenQuestion Question ) : RemoteQuestionState;
+
+    internal sealed record Writing( QuestionCall Call, Task<RemoteCommandReply> Work ) : RemoteQuestionState;
+
+    internal QuestionCall? Active => this switch
+    {
+        Waiting waiting => waiting.Call,
+        Editing editing => editing.Call,
+        Writing writing => writing.Call,
+        _ => null
+    };
+
+    internal static RemoteQuestionState After( RemoteQuestionState state, RemoteQuestionEvent change ) => (state, change) switch
+    {
+        (Idle, RemoteQuestionEvent.Requested requested ) => new Waiting( requested.Call, requested.HideAfter ),
+        (Waiting waiting, RemoteQuestionEvent.Opened opened ) => new Editing( waiting.Call, waiting.HideAfter, opened.Question ),
+        (Editing editing, RemoteQuestionEvent.Submitted submitted ) => new Writing( editing.Call, submitted.Work ),
+        (_, RemoteQuestionEvent.Ended ) => new Idle( ),
+        _ => state
+    };
+}
+
+internal abstract record RemoteQuestionEvent
+{
+    internal sealed record Requested( QuestionCall Call, bool HideAfter ) : RemoteQuestionEvent;
+
+    internal sealed record Opened( ScreenQuestion Question ) : RemoteQuestionEvent;
+
+    internal sealed record Submitted( Task<RemoteCommandReply> Work ) : RemoteQuestionEvent;
+
+    internal sealed record Ended : RemoteQuestionEvent;
+}
+
+internal sealed record QuestionCall( RemoteAsked Request, RemoteQuestionLease Lease );
+
+internal sealed record QuestionWake : OwnerResult;

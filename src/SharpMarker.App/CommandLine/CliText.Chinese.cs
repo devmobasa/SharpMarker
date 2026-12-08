@@ -19,6 +19,16 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.RemoteOrigin] = "请为 --origin 选择 key、palette、cli 或 agent。",
     [CliCaption.RemoteDone] = "已完成。",
     [CliCaption.RemoteInvalid] = "Wayscriber 无法读取请求。运行 wayscriber --help 查看帮助。",
+    [CliCaption.QuestionOptions] = "请用 --ask 提出问题，再选择截图范围和输出选项。",
+    [CliCaption.QuestionCrop] = "请在 --region 和 --window 中选择一个。",
+    [CliCaption.QuestionTimeout] = "请将 --timeout 设为 {0} 到 {1} 秒之间的整数。",
+    [CliCaption.QuestionSaved] = "已保存截图包，共 {0} 个标记。",
+    [CliCaption.QuestionCancelled] = "用户取消了屏幕标注。",
+    [CliCaption.QuestionTimedOut] = "屏幕标注已超时。",
+    [CliCaption.QuestionControlDisabled] = "远程控制已关闭。请在设置中启用“允许脚本和智能体控制 Wayscriber”。",
+    [CliCaption.QuestionBusy] = "另一个屏幕标注请求尚未结束。",
+    [CliCaption.QuestionSaveFailed] = "Wayscriber 无法保存或读取截图包。",
+    [CliCaption.QuestionUnavailable] = "Wayscriber 无法打开标注请求或截取屏幕。",
     [CliCaption.RemoteUnavailable] = "Wayscriber 没有应答。请先确认当前状态，再重试。",
     [CliCaption.HelpNext] = "运行 wayscriber --list-commands 查看所有命令。如有问题，请运行 wayscriber --doctor。",
     [CliCaption.UsageNext] = "运行 wayscriber --help 查看帮助和可用选项。",
@@ -121,6 +131,8 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --draw-toggle     在透传时切换绘图
               --draw-stroke     绘制一次，然后恢复透传
               --do ID [value=…] 执行命令并报告结果
+              --ask 问题 [--region|--window] [--json] [--timeout 秒数]
+                              请用户标注屏幕，并等待截图包
               --daemon-action NAME  --do 的别名
               --origin key|palette|cli|agent  指明 --do 的来源
               --wait            等待 --do 启动的操作完成

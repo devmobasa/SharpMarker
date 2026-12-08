@@ -8,7 +8,8 @@ public enum RemoteRequestKind
 {
     Command,
     ListCommands,
-    Status
+    Status,
+    Question
 }
 
 public enum RemoteReplyCode
@@ -20,11 +21,16 @@ public enum RemoteReplyCode
     MatchedSeveral,
     NotRunning,
     Unavailable,
-    InvalidRequest
+    InvalidRequest,
+    Cancelled,
+    TimedOut,
+    RemoteControlDisabled,
+    QuestionBusy
 }
 
 public sealed record RemoteCommandRequest( RemoteRequestKind Kind, string? Command = null, string? Value = null,
-    ExternalCommandOrigin Origin = ExternalCommandOrigin.Cli, long ClientTime = 0, bool Wait = false, string? Language = null );
+    ExternalCommandOrigin Origin = ExternalCommandOrigin.Cli, long ClientTime = 0, bool Wait = false, string? Language = null,
+    RemoteQuestionSpec? Question = null );
 
 public sealed record RemoteCommandReply( RemoteReplyCode Code, string? Message = null, ExternalCommandCandidate[]? Candidates = null,
     JsonElement? Data = null )

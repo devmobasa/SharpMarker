@@ -10,6 +10,7 @@
 | `wayscriber --active` | Show the overlay now; a running daemon in this profile shows it instead |
 | `wayscriber --passthrough` | Turn passthrough on or off |
 | `wayscriber --do ID [value=…] [--json]` | Run a command in the running Linux instance and report its result |
+| `wayscriber --ask "QUESTION"` | Ask the user to mark the screen and wait for a capture bundle on Linux |
 | `wayscriber --daemon-action NAME` | Alias for `--do` |
 | `wayscriber --status [--json]` | Show the running instance, active tools and desktop capabilities on Linux |
 | `wayscriber --list-commands` | Print accepted names and labels; no daemon required |
@@ -230,6 +231,39 @@ Add `--json` for a report with `version: 1` and a `capabilities` object.
 For these flags, Wayscriber runs only the desktop, Wayland and portal checks from `--doctor`.
 If Wayscriber is stopped, the command exits 3 and gives one line about how to start it.
 Plain-text status and command replies display control characters in labels as escapes such as `\n`. JSON keeps the original values.
+
+## Ask someone to mark the screen
+
+Run `wayscriber --ask "Circle the button that looks wrong" --json` while Wayscriber is running on Linux.
+Wayscriber opens a temporary canvas and shows the question. Draw with the usual tools.
+Finish editing any text or note before you press Enter to send. Press Escape outside the editor to cancel.
+
+The default capture covers the overlay's display. Add `--region` to draw a rectangle first.
+Add `--window` to choose a visible window on Hyprland or Sway. Both choices use the same frozen screen you mark.
+
+The command waits by default. Set `--timeout` to a whole number from 1 to 3600 seconds. The default is 120 seconds.
+Wayscriber accepts one question at a time. If the calling process exits, Wayscriber closes the question.
+The overlay then returns to its previous visibility and mode.
+
+On success, the command prints the bundle directory and a one-line summary.
+With `--json`, it prints one object with `version`, `bundle`, `image`, `marks`, `cancelled`, `code`, and `message`.
+The `marks` array lists visible marks in drawing order. The two sets of bounds use pixels and fractions of the image.
+If the question fails, `code` gives the reason. The command uses these exit statuses.
+
+| Result | JSON code | Exit status |
+| --- | --- | --- |
+| Bundle saved | `null` | 0 |
+| User canceled | `cancelled` | 1 |
+| Time expired | `timed-out` | 1 |
+| Remote control is off | `remote-control-disabled` | 1 |
+| Another question is open | `question-busy` | 1 |
+| Capture is unavailable | `unavailable` | 1 |
+| Bundle could not be saved or read | `refused` | 1 |
+| Invalid arguments | `usage` | 2 |
+| Wayscriber is not running | `not-running` | 3 |
+
+Only a user cancellation sets `cancelled` to `true`.
+See [Capture bundles](features.md#capture-bundles) for the files and where Wayscriber keeps them.
 
 ## Wayscriber 0.9 names
 

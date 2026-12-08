@@ -186,6 +186,13 @@ public sealed partial class FreezeAcquisitionTests
         /// <summary>Runs an effect through the application's own handler.</summary>
         internal void Effect( Effect effect ) => _app.Effects( effect );
 
+        internal void Ask( RemoteAsked question )
+        {
+            Controller.DirectCapture = true;
+            ShowingInternals.Move( _app.Showing, new ShowingState.Open( Overlay, true ) );
+            _app.Handle( question );
+        }
+
         /// <summary>Hands a sample request to the application, as its effect handler does.</summary>
         internal void Sample( SampleScreen request ) => Assert.True( _app.Capture.TryHandle( request ) );
 

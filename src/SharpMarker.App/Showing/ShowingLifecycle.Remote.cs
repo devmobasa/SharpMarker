@@ -19,6 +19,13 @@ internal sealed partial class ShowingLifecycle
     internal void RequestRemoteCommand( RemoteAsked received )
     {
         var request = received.Request;
+        if ( request.Kind == RemoteRequestKind.Question )
+        {
+            _questions.Request( this, received );
+
+            return;
+        }
+
         var alias = DaemonCommands.Resolve( request.Command! );
         var name = DaemonCommands.ResolveInDaemon( alias?.CommandName ?? request.Command!, _host.Config );
         var command = RemoteCommand( name );
