@@ -229,7 +229,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.CaptureShowRegionLegend] = new( "首次拖动前显示区域选择器的按键图例。", Label: "区域图例" ),
         [LocalNames.CaptureShowRegionLoupe] = new( "拖动区域时在指针旁显示放大的像素网格。", Label: "区域放大镜" ),
         [LocalNames.CaptureExitAfterCapture] = new( "交付截图后关闭叠层。" ),
-        [LocalNames.CaptureAllowPortalFallback] = new( "直接截图失败时请求桌面门户截图。" ),
+        [LocalNames.CaptureAllowPortalFallback] = new( "直接截图失败时，桌面可询问是否共享图像，图像只保留在此设备上。" ),
         [LocalNames.CaptureRememberRecordingScreen] = new( "录制上次选择的屏幕，而不是每次询问。" ),
         [LocalNames.CaptureOcrLanguages] = new( "设置从屏幕复制文字所用的 Tesseract 语言，例如 eng 或 eng+deu。", Label: "文字语言" ),
         [LocalNames.PdfPageSize] = new( "屏幕保留当前页面尺寸；A4、Letter和自定义使用纸张尺寸。", Label: "页面尺寸" ),

@@ -1471,6 +1471,11 @@ in the menu or the palette runs it again. After a command runs three times in a
 row from the toolbar, a menu or the palette, a tip names its key; Got it ends
 shortcut coaching. The discovery tips and optional background-mode step are described below. `overlay.onboardingHints` turns automatic guidance off.
 
+On macOS, the first capture that needs Screen Recording explains why
+Wayscriber needs to read the screen. **Allow** opens System Settings, and a
+small helper shows what to grant. Wayscriber comes back when macOS reports
+that access is ready. See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
+
 ### Touch
 
 **Touchpad pinch is on by default.** With two or more fingers, pinch to zoom around the pointer from 100% to 800%.

@@ -35,6 +35,8 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var platformSettings = OperatingSystem.IsMacOS( ) ? PlatformSettings : null;
         var session = CreateSession( platformSettings );
         var clipboard = new PreviewClipboard( ( ) => desktop.MainWindow?.Clipboard );
+        var relaunchRequested = false;
+        PreviewPermissionHelper? permissionHelper = null;
 
         var approvedShutdown = false;
         PreviewPanel? owner = null;
@@ -47,14 +49,36 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             shortcutRegister: CreateShortcutRegister( ) );
 
         owner = panel;
+        var bundle = PreviewPermissionHelper.BundlePath( Environment.ProcessPath );
+        if ( OperatingSystem.IsMacOS( ) )
+        {
+            session.CaptureSettingsHelper = text =>
+            {
+                permissionHelper?.Dispose( );
+                permissionHelper = PreviewPermissionHelper.Show( panel, text, async ( ) =>
+                {
+                    relaunchRequested = true;
+                    await panel.RequestQuitAsync( );
+                    relaunchRequested = false;
+                } );
+
+                return permissionHelper;
+            };
+        }
+
         desktop.MainWindow = panel;
 
         panel.Opened += ( _, _ ) => _ = panel.InitializeRecoveryAsync( );
         PreviewMenu? menu = null;
         desktop.Exit += ( _, _ ) =>
         {
+            permissionHelper?.Dispose( );
             menu?.Dispose( );
             panel.Dispose( );
+            if ( relaunchRequested && bundle is not null )
+            {
+                PreviewPermissionHelper.Relaunch( bundle );
+            }
         };
         desktop.ShutdownRequested += ( _, args ) =>
         {

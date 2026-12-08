@@ -95,7 +95,7 @@ internal sealed class PreviewMenu : IDisposable
 
     private static NativeMenuItem Item( string title, Action run ) => new( title ) { Command = new MenuAction( run ) };
 
-    private static WindowIcon CreateIcon( )
+    internal static WindowIcon CreateIcon( )
     {
         using var bitmap = new SKBitmap( IconPixels, IconPixels, SKColorType.Bgra8888, SKAlphaType.Premul );
         bitmap.Erase( SKColors.Transparent );

@@ -3596,7 +3596,6 @@ capture | Text | All changes saved
 capture | Text | Allow portal fallback
 capture | Text | Allow screenshots and screen capture.
 capture | Text | Also copy each screenshot to the clipboard.
-capture | Text | Ask the desktop portal when direct capture fails.
 capture | Text | Background
 capture | Text | Boards
 capture | Text | Browse…
@@ -3617,6 +3616,7 @@ capture | Text | Files and delivery
 capture | Text | Folder for saved screenshots. ~ and variables expand.
 capture | Text | Format
 capture | Text | General
+capture | Text | If direct capture fails, the desktop can ask to share an image that stays on this computer.
 capture | Text | Image format for saved screenshots.
 capture | Text | Include committed drawings in screenshots and start the region review toggle on.
 capture | Text | Include drawings
@@ -8150,7 +8150,7 @@ Index | capture | Setting | showRegionSizeReadout | Region size readout | Show t
 Index | capture | Setting | showRegionLegend | Region legend | Show the region picker's key legend until the first drag.
 Index | capture | Setting | showRegionLoupe | Region loupe | Show a magnified pixel grid beside the pointer while a region is dragged.
 Index | capture | Setting | exitAfterCapture | Exit after capture | Close the overlay once a screenshot is delivered.
-Index | capture | Setting | allowPortalFallback | Allow portal fallback | Ask the desktop portal when direct capture fails.
+Index | capture | Setting | allowPortalFallback | Allow portal fallback | If direct capture fails, the desktop can ask to share an image that stays on this computer.
 Index | capture | Setting | rememberRecordingScreen | Remember recording screen | Record the screen chosen last time instead of asking each time.
 Index | capture | Setting | ocrLanguages | Text languages | Tesseract languages for Copy text from screen, such as eng or eng+deu.
 Index | pdf | Section | pdf | PDF export | Page layout and optional labels for Save page, Save board and Save all boards as PDF.

@@ -28,7 +28,7 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return DisplayTextRefusal( );
         }
 
-        if ( PreviewSession.IsRegionCommand( command ) )
+        if ( PreviewCaptureRetry.IsRegionCommand( command ) )
         {
             return HasDisplayRegions ? null : WorkerNoticeId.CaptureRegionAlignmentRequired;
         }

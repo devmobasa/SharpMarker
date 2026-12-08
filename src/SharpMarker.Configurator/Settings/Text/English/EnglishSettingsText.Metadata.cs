@@ -306,7 +306,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.CaptureShowRegionLoupe] =
             new( "Show a magnified pixel grid beside the pointer while a region is dragged.", Label: "Region loupe" ),
         [LocalNames.CaptureExitAfterCapture] = new( "Close the overlay once a screenshot is delivered." ),
-        [LocalNames.CaptureAllowPortalFallback] = new( "Ask the desktop portal when direct capture fails." ),
+        [LocalNames.CaptureAllowPortalFallback] = new( "If direct capture fails, the desktop can ask to share an image that stays on this computer." ),
         [LocalNames.CaptureRememberRecordingScreen] = new( "Record the screen chosen last time instead of asking each time." ),
         [LocalNames.CaptureOcrLanguages] = new( "Tesseract languages for Copy text from screen, such as eng or eng+deu.", Label: "Text languages" ),
         [LocalNames.PdfPageSize] = new( "Screen keeps today's page size; A4, Letter and Custom use a paper size.", Label: "Page size" ),

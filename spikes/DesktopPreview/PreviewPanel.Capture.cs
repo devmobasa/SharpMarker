@@ -40,14 +40,6 @@ internal sealed partial class PreviewPanel
         return new( checked(( uint ) screen.Id), width, height, Environment.ProcessId );
     }
 
-    private Control CapturePermissionControls( )
-    {
-        _captureAccess.Children.Add( Row( ("Open Screen Recording settings…", ( ) => _ = _session.OpenCaptureSettingsAsync( )),
-            ("Retry capture", _session.RetryScreenCapture) ) );
-
-        return _captureAccess;
-    }
-
     private PreviewSampleLocation? SampleLocation( Point2 point, PreviewCaptureTarget target )
     {
         if ( _screen is not { } screen || screen.Id != target.DisplayId || !_overlay.IsVisible )

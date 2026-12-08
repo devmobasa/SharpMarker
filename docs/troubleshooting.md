@@ -104,6 +104,14 @@ Run `wayscriber --about` to find the default configuration, state and log paths,
 
 Freeze needs direct screen capture. `wayscriber --doctor` reports `ext-image-copy-capture` and `wlr-screencopy` as present or missing, with the features that need them, and the screenshot portal Zoom and screenshots fall back to. When the portal's image does not match a known monitor layout, Zoom and text recognition refuse it with a notice.
 
+## Screen Recording on macOS
+
+If capture needs access, choose **Allow** in Wayscriber. In System Settings,
+go to **Privacy & Security › Screen Recording** and turn on Wayscriber.
+If Wayscriber is missing from the list, drag its icon from the helper into
+the list. Wayscriber comes back when macOS reports the grant. If macOS asks
+for a restart, use **Relaunch Wayscriber** in the helper. Then retry capture.
+
 ## Environment variables
 
 Common toggles:

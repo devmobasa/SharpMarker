@@ -1,3 +1,4 @@
+using SharpMarker.Config;
 using SharpMarker.Interaction;
 
 namespace SharpMarker.DesktopPreview;
@@ -9,6 +10,8 @@ internal sealed partial class PreviewSession
     internal Task CapturePermissionWork { get; private set; } = Task.CompletedTask;
 
     internal bool IsCaptureAccessMissing => ScreenCapture is { } capture ? !capture.HasAccess : CapturePermissionDenied;
+
+    internal Func<MacCapturePermissionText, IDisposable?>? CaptureSettingsHelper { get; set; }
 
     private bool _captureSettingsOpened;
 
@@ -39,6 +42,8 @@ internal sealed partial class PreviewSession
                 {
                     return false;
                 }
+
+                TellHostNotice( MacCapturePermissionText.For( controller.UiText.Language ).Purpose );
             }
 
             if ( request is not null )
@@ -68,7 +73,6 @@ internal sealed partial class PreviewSession
         }
         else if ( !_captureSettingsOpened )
         {
-            _captureSettingsOpened = true;
             _ = OpenCaptureSettingsAsync( );
         }
 
