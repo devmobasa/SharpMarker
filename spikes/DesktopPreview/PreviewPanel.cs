@@ -86,7 +86,9 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _profileMonitor?.Dispose( );
         _profileReloadTimer?.Dispose( );
         _metrics.Dispose( );
-        if ( OperatingSystem.IsWindows( ) && !_settingsSaves.Saved.IsCompleted )
+        // Quit and system shutdown drain first. A panel disposed without them must not leave a queued write, such as the first-run
+        // tour progress, landing in a profile folder that its owner is already removing.
+        if ( !_settingsSaves.Saved.IsCompleted )
         {
             DrainProfileWritesForShutdown( );
         }
