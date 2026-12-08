@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Notices;
@@ -17,6 +18,10 @@ namespace SharpMarker.Interaction.Runtime.Host;
 /// </summary>
 internal sealed class DocumentPublisher( InteractionRuntime owner )
 {
+    internal ScreenQuestion? Question { get; private set; }
+
+    internal void SetQuestion( ScreenQuestion? question ) => Question = question;
+
     private AppState State => owner.State;
 
     private UiText UiText => owner.UiText;

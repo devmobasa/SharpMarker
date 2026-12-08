@@ -21,7 +21,8 @@ public sealed class DecisionKindTests
         [DecisionKind.ShapesOverLimit] = true,
         [DecisionKind.StyleLibrary] = true,
         [DecisionKind.InterfaceFont] = true,
-        [DecisionKind.RestoredDrawings] = false
+        [DecisionKind.RestoredDrawings] = false,
+        [DecisionKind.ScreenQuestion] = false
     };
 
     [Fact]

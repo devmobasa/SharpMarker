@@ -84,7 +84,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         var slot = purpose switch
         {
             TextPurpose => OperationSlot.TextRecognition,
-            ScreenshotPurpose => OperationSlot.Capture,
+            ScreenshotPurpose or QuestionPurpose => OperationSlot.Capture,
             _ => OperationSlot.ShapeClipboard
         };
 
@@ -105,10 +105,11 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         Windows = [];
         _generation++;
         owner.SettleView( );
-        State.Surfaces.Push( new RegionPickerSurface( Context, owner.Held.Pointer ) );
+        var target = (purpose as QuestionPurpose)?.Question.Target ?? QuestionTarget.Screen;
+        State.Surfaces.Push( new RegionPickerSurface( Context, owner.Held.Pointer, target ) );
         outcome = outcome.Combine( new( true, [
             new SetCursor( "crosshair" ),
-            .. State.Backdrop.IsLive ? new Effect[] { new ListWindows( _generation ) } : []
+            .. State.Backdrop.IsLive && target != QuestionTarget.Region ? new Effect[] { new ListWindows( _generation ) } : []
         ] ) );
 
         // A zoom freeze already on its way serves the picker as well.
@@ -178,6 +179,12 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         }
 
         Windows = [.. windows];
+        if ( windows.Count == 0 && Purpose is QuestionPurpose { Question.Target: QuestionTarget.Window } question )
+        {
+            question.Question.CaptureFailed( );
+
+            return End( "" );
+        }
 
         return Outcome.Consumed;
     }
@@ -201,6 +208,13 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         if ( !frozen.Verified )
         {
             return EndWithNotice( static text => text.RuntimeNotices.RegionCaptureNeedsExactCapture );
+        }
+
+        if ( purpose is QuestionPurpose question )
+        {
+            question.Question.Pick( region );
+
+            return End( "" );
         }
 
         if ( purpose is ScreenshotPurpose { Review: true } review )
@@ -319,6 +333,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     /// </summary>
     internal void Left( )
     {
+        (Purpose as QuestionPurpose)?.Question.LeftPicker( );
         var keepsZoomFreeze = State.Backdrop.IsLive && State.Viewport.Zoom > 1;
         var own = _session.OwnFreeze is { } asset && !keepsZoomFreeze && State.Viewport.Frozen?.Asset == asset;
         Change( PickerEvent.Gone );
@@ -367,7 +382,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     /// <summary>A freeze arriving at 100% for the picker is its own unless the user explicitly holds it.</summary>
     internal void ClaimFreeze( AssetId asset )
     {
-        if ( Picking && (State.Viewport.Zoom <= 1 || !State.Backdrop.IsLive) && !State.Freeze.HeldByUser )
+        if ( Picking && Purpose is not QuestionPurpose && (State.Viewport.Zoom <= 1 || !State.Backdrop.IsLive) && !State.Freeze.HeldByUser )
         {
             Change( new PickerEvent.FreezeClaimed( asset ) );
         }

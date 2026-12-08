@@ -29,6 +29,13 @@ internal sealed class RecordingLifecycle( InteractionRuntime owner )
     /// <summary>Record screen: offers to start, or ends the one running. Asked again while the offer is open, it keeps that one offer.</summary>
     private Outcome RecordScreen( )
     {
+        if ( owner.Publisher.Question is not null )
+        {
+            State.Notices.Tell( owner.UiText.Capture.QuestionFinishFirst );
+
+            return Outcome.Consumed;
+        }
+
         if ( State.Recording == RecordingPhase.Recording )
         {
             return StopRecording( );

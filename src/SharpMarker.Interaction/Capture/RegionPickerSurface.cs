@@ -25,6 +25,8 @@ internal sealed record TextPurpose( ) : RegionPurpose( InteractionRuntime.CopyTe
 /// <summary>A screenshot of the region, delivered to <paramref name="Sink"/>.</summary>
 internal sealed record ScreenshotPurpose( string Name, string Sink, bool Review = false, bool IncludeDrawings = false ) : RegionPurpose( Name );
 
+internal sealed record QuestionPurpose( ScreenQuestion Question ) : RegionPurpose( QuestionNames.Surface );
+
 /// <summary>Capture region as image object.</summary>
 internal sealed record ImageObjectPurpose( ) : RegionPurpose( RegionPicking.CaptureRegionObjectCommand );
 
@@ -33,7 +35,8 @@ internal sealed record ImageObjectPurpose( ) : RegionPurpose( RegionPicking.Capt
 /// outlined and a click picks it. Space switches to choosing windows, by pointer or by Super+arrows and Enter, and back. Ctrl+A picks the
 /// whole screen, and Escape, a right click or the command's key again cancels. Until the freeze arrives the picker only waits.
 /// </summary>
-internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Point2 pointer ) : ILocalizedCommandRefusal
+internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Point2 pointer, QuestionTarget target = QuestionTarget.Screen )
+    : ILocalizedCommandRefusal
 {
     internal static readonly SurfaceId SurfaceId = new( LocalNames.RegionPicker );
 
@@ -49,6 +52,10 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
 
     /// <summary>The chip's last text and the numbers it shows, so frames while they hold allocate no new text.</summary>
     private (float First, float Second, bool Position, string? Text) _readout;
+
+    private bool WindowOnly => target == QuestionTarget.Window;
+
+    private bool AllowsWindowToggle => target == QuestionTarget.Screen;
 
     public SurfaceId Id => SurfaceId;
 
@@ -75,7 +82,7 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
     {
         KeyEvent { Pressed: true } key => Key( key ),
         PointerButton { Button: MouseButton.Right, Pressed: true } => app.Cancel( ),
-        PointerButton { Button: MouseButton.Left } button when _choosingWindows => WindowButton( button ),
+        PointerButton { Button: MouseButton.Left } button when ChoosingWindows => WindowButton( button ),
         PointerButton { Button: MouseButton.Left } button => Button( button ),
         PointerMoved moved => Move( moved.Position ),
         InteractionCanceled or FocusChanged { Gained: false } => Drop( ),
@@ -89,7 +96,7 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
             return app.Cancel( );
         }
 
-        if ( key.Key == KeyCode.A && key.Mods.HasFlag( Modifiers.Ctrl ) && app.Ready )
+        if ( target != QuestionTarget.Window && key.Key == KeyCode.A && key.Mods.HasFlag( Modifiers.Ctrl ) && app.Ready )
         {
             return app.Choose( new( 0, 0, app.Size.Width, app.Size.Height ) );
         }
@@ -120,13 +127,13 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
             return app.Choose( region );
         }
 
-        return app.WindowAt( button.Position ) is { } window ? app.Choose( window.Screen ) : Outcome.Consumed;
+        return target != QuestionTarget.Region && app.WindowAt( button.Position ) is { } window ? app.Choose( window.Screen ) : Outcome.Consumed;
     }
 
     private Outcome Move( Point2 point )
     {
         _pointer = point;
-        if ( _choosingWindows )
+        if ( ChoosingWindows )
         {
             _chosen = app.WindowIndexAt( point );
         }
@@ -145,7 +152,7 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         var full = new Rect2( 0, 0, layout.Viewport.Width, layout.Viewport.Height );
-        var (visual, loupe) = _choosingWindows ? (WindowsVisual( layout.Viewport ), null) : AreaVisual( layout.Viewport );
+        var (visual, loupe) = ChoosingWindows ? (WindowsVisual( layout.Viewport ), null) : AreaVisual( layout.Viewport );
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.RegionPicker, 0 ), full, NodeSpace.Screen, visual ) );
         LoupeVisual.Add( builder, LocalNames.Loupe, _pointer, loupe );
     }
@@ -157,7 +164,7 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
     private (ScreenRegionVisual Visual, Rect2? Loupe) AreaVisual( Size2 viewport )
     {
         var selection = _anchor is { } anchor ? Rect2.FromPoints( anchor, _pointer ) : ( Rect2? ) null;
-        var window = selection is null && app.Ready
+        var window = selection is null && app.Ready && target != QuestionTarget.Region
             ? app.WindowAt( _pointer )
                 ?.Screen
             : null;
@@ -195,6 +202,11 @@ internal sealed partial class RegionPickerSurface( IRegionPickerContext app, Poi
         if ( !app.Ready )
         {
             return app.UiText.Capture.FreezingTheScreen;
+        }
+
+        if ( target == QuestionTarget.Region )
+        {
+            return Legend( app.UiText.Capture.QuestionRegionLegend );
         }
 
         return Legend( app.Windows.IsEmpty ? app.Legend : app.WindowsLegend );

@@ -1,0 +1,256 @@
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
+using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Recording;
+using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Capture;
+
+namespace SharpMarker.Interaction.Runtime.Host;
+
+public enum QuestionTarget
+{
+    Screen, Region, Window
+}
+
+public abstract record QuestionResult
+{
+    public sealed record Send( Session Snapshot, Viewport View, Rect2? Region ) : QuestionResult;
+
+    public sealed record Cancel : QuestionResult;
+
+    public sealed record Unavailable : QuestionResult;
+}
+
+/// <summary>Owner-thread drawing and input for one question. The host delivers the immutable answer and closes the surface.</summary>
+public sealed class ScreenQuestion
+{
+    internal static readonly SurfaceId Surface = new( QuestionNames.Surface );
+
+    private readonly InteractionRuntime _owner;
+
+    private QuestionStage _stage;
+
+    private readonly Viewport _beforeView;
+
+    private readonly Func<Outcome> _restoreMode;
+
+    private readonly BoardId? _beforeBoard;
+
+    private ScreenQuestion( InteractionRuntime owner, string question, QuestionTarget target )
+    {
+        _owner = owner;
+        Question = question;
+        Target = target;
+        BeforeSession = owner.PersistenceSnapshot;
+        _beforeView = owner.State.Viewport;
+        _restoreMode = owner.State.ChromeMode switch
+        {
+            ChromeMode.Focus => owner.Chrome.ToggleFocus,
+            ChromeMode.Presenter => owner.Presenter.Toggle,
+            ChromeMode.Passthrough => owner.Passthrough.TogglePassthrough,
+            _ => static ( ) => Outcome.Consumed
+        };
+        _beforeBoard = owner.State.PreviousBoard;
+        _stage = QuestionStage.Begin( target );
+    }
+
+    internal string Question { get; }
+
+    internal QuestionTarget Target { get; }
+
+    internal Session BeforeSession { get; }
+
+    public Outcome Opening { get; private set; } = Outcome.Ignored;
+
+    public QuestionResult? Result => (_stage as QuestionStage.Finished)?.Result;
+
+    private void Reflow( )
+    {
+        var view = _owner.State.Viewport;
+        if ( view.Size != _beforeView.Size || view.SurfaceOffset != _beforeView.SurfaceOffset )
+        {
+            CaptureFailed( );
+        }
+    }
+
+    private void Closed( )
+    {
+        Cancel( );
+        _owner.Decisions.Remove( DecisionKind.ScreenQuestion );
+    }
+
+    internal Outcome Cancel( )
+    {
+        Change( new QuestionEvent.Ended( new QuestionResult.Cancel( ) ) );
+
+        return Outcome.Consumed;
+    }
+
+    internal void CaptureFailed( ) => Change( new QuestionEvent.Ended( new QuestionResult.Unavailable( ) ) );
+
+    internal void Pick( Rect2 region ) => Change( new QuestionEvent.Picked( region ) );
+
+    internal void LeftPicker( )
+    {
+        if ( _stage is QuestionStage.Selecting )
+        {
+            Cancel( );
+        }
+    }
+
+    internal Outcome Send( )
+    {
+        if ( _stage is QuestionStage.Marking marking && _owner.State.Viewport.Frozen is { Verified: true } &&
+             !_owner.Router.AcceptsText && !_owner.Router.ButtonsHeld )
+        {
+            var result = new QuestionResult.Send( _owner.State.Session, _owner.State.Viewport.Reset( ) with { Frozen = _owner.State.Viewport.Frozen },
+                marking.Region );
+            Change( new QuestionEvent.Ended( result ) );
+        }
+
+        return Outcome.Consumed;
+    }
+
+    internal static ScreenQuestion? Open( InteractionRuntime owner, string text, QuestionTarget target, ExternalCommandOrigin origin )
+    {
+        if ( !CanOpen( owner ) )
+        {
+            return null;
+        }
+
+        var settle = owner.Scenes.FinishForSceneChange( keepExistingText: true );
+        var question = new ScreenQuestion( owner, text, target );
+        var leaveMode = owner.Chrome.LeaveChromeMode( null );
+        var scratch = Session.Create( question.BeforeSession.Info.Name, start: BoardId.Overlay ) with { Tools = question.BeforeSession.Tools };
+        owner.Publisher.SetQuestion( question );
+        owner.State.Surfaces.Push( new QuestionInput( question ) );
+        owner.Publisher.Publish( scratch );
+        owner.ChangeView( question._beforeView.Reset( ) with { Offset = default, Frozen = question._beforeView.Frozen } );
+        owner.Decisions.ShowQuestion( question );
+        owner.State.Notices.Tell( owner.UiText.Feedback.OutsideCommand( owner.UiText.Capture.QuestionCaption, origin == ExternalCommandOrigin.Agent ) );
+
+        var started = question.StartCapture( );
+        question.Opening = owner.SettleAfterChange( settle.Combine( leaveMode ).Combine( started ) );
+
+        return question;
+    }
+
+    private static bool CanOpen( InteractionRuntime owner ) =>
+        owner.RegionPicking.DirectCapture && owner.State.Config.Capture.Enabled && !owner.RegionPicking.Picking &&
+        owner.State.Recording == RecordingPhase.Idle &&
+        !owner.State.Operations.IsBusy( OperationSlot.SessionFile ) && !owner.State.Operations.IsBusy( OperationSlot.Capture ) &&
+        !owner.State.Freeze.Capturing &&
+        owner.State.Viewport.Frozen is not { Verified: false } && owner.Publisher.Question is null;
+
+    private Outcome StartCapture( )
+    {
+        if ( Target != QuestionTarget.Screen )
+        {
+            return _owner.RegionPicking.Begin( new QuestionPurpose( this ) );
+        }
+
+        return _owner.State.Viewport.Frozen is null ? _owner.Scenes.RequestZoomCapture( verified: true ) : Outcome.Consumed;
+    }
+
+    internal Outcome Close( )
+    {
+        if ( !ReferenceEquals( _owner.Publisher.Question, this ) )
+        {
+            return Outcome.Ignored;
+        }
+
+        Cancel( );
+        var state = _owner.State;
+        var view = RestoredView( state.Viewport );
+        var settle = _owner.Scenes.FinishForSceneChange( );
+        _owner.Publisher.Publish( BeforeSession );
+        _owner.Publisher.SetQuestion( null );
+        state.PreviousBoard = _beforeBoard;
+
+        var cleanup = Outcome.Consumed;
+        if ( view.Frozen is null )
+        {
+            cleanup = new( true, [new ClearFrozenAsset( ), .. state.Freeze.CancelCapture( ).Select( id => ( Effect ) new CancelOperation( id ) )] );
+        }
+
+        _owner.ChangeView( view );
+
+        var mode = RestoreMode( );
+
+        return _owner.SettleAfterChange( settle.Combine( cleanup ).Combine( mode ) );
+    }
+
+    private Viewport RestoredView( Viewport current )
+    {
+        if ( _beforeView.Size != current.Size || _beforeView.SurfaceOffset != current.SurfaceOffset )
+        {
+            return _beforeView.Reset( ) with { Size = current.Size, SurfaceOffset = current.SurfaceOffset };
+        }
+
+        return _beforeView.Frozen is { } before && current.Frozen?.Asset != before.Asset ? _beforeView.Reset( ) : _beforeView;
+    }
+
+    private Outcome RestoreMode( )
+    {
+        var outcome = _owner.Chrome.LeaveChromeMode( null );
+
+        return outcome.Combine( _restoreMode( ) );
+    }
+
+    private void Change( QuestionEvent change ) => _stage = QuestionStage.After( _stage, change );
+
+    private bool TextOwnsKeys => _owner.Router.AcceptsText;
+
+    private sealed class QuestionInput( ScreenQuestion question ) : ISurface
+    {
+        public SurfaceId Id => Surface;
+
+        public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.HitTransparent;
+
+        public int StackOrder => 1;
+
+        public bool WantsKeys => false;
+
+        public bool Contains( Point2 point ) => false;
+
+        public Claim ClaimPointer( Point2 point, MouseButton? button ) => Claim.None;
+
+        public long? NextDeadline( long now ) => null;
+
+        public void Build( DisplayListBuilder builder, LayoutContext layout )
+        {
+        }
+
+        public void Reflow( ) => question.Reflow( );
+
+        public void Closed( ) => question.Closed( );
+
+        public bool WantsKey( KeyEvent key ) => key.Mods == Modifiers.None && key.Key is KeyCode.Enter or KeyCode.Escape && !question.TextOwnsKeys;
+
+        public Outcome Handle( InputEvent input )
+        {
+            if ( input is not KeyEvent key || !WantsKey( key ) )
+            {
+                return Outcome.Ignored;
+            }
+
+            if ( !key.Pressed || key.Repeat )
+            {
+                return Outcome.Consumed;
+            }
+
+            return key.Key == KeyCode.Enter ? question.Send( ) : question.Cancel( );
+        }
+    }
+}
+
+internal static class QuestionNames
+{
+    internal const string Surface = "screen_question";
+
+    internal const string Space = " ";
+}

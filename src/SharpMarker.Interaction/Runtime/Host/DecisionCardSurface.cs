@@ -156,7 +156,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         }
 
         var message = entry.Value.Message;
-        if ( board.Count > 1 )
+        if ( board.Count > 1 && entry.Value.Kind != DecisionKind.ScreenQuestion )
         {
             message += StatusVisual.Separator + app.UiText.Decisions.Position( 1, board.Count );
         }
@@ -198,7 +198,9 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         }
     }
 
-    public bool WantsKey( KeyEvent key ) => _focused && NavigationModifiers( key ) && NavigationKey( key.Key );
+    public bool WantsKey( KeyEvent key ) =>
+        _focused && NavigationModifiers( key ) && NavigationKey( key.Key ) &&
+        (entry.Value.Kind != DecisionKind.ScreenQuestion || key.Key is not (KeyCode.Enter or KeyCode.Escape));
 
     private static bool NavigationModifiers( KeyEvent key ) => key.Mods == Modifiers.None || key.Key == KeyCode.Tab && key.Mods == Modifiers.Shift;
 
@@ -441,7 +443,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         var text = app.UiText.Decisions;
         if ( index == Buttons - 1 )
         {
-            return text.Later;
+            return entry.Value.Kind == DecisionKind.ScreenQuestion ? app.UiText.Capture.Cancel : text.Later;
         }
 
         if ( entry.State is DecisionConfirming )

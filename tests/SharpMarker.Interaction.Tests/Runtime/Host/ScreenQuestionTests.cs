@@ -1,0 +1,180 @@
+using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.TestSupport;
+
+namespace SharpMarker.Interaction.Tests;
+
+public sealed class ScreenQuestionTests
+{
+    private static readonly AssetId Desktop = new( new string( 'e', 64 ) );
+
+    [Theory]
+    [InlineData( false, "Finish editing text. Enter sends. Esc cancels." )]
+    [InlineData( true, "先完成文字编辑。按 Enter 提交，按 Esc 取消。" )]
+    public void TheExistingCardShowsTheQuestionAndKeyboardInstructions( bool chinese, string instructions )
+    {
+        var text = chinese ? UiText.SimplifiedChinese : UiText.English;
+        var s = Scenario.Start( uiText: text );
+        Open( s, QuestionTarget.Screen );
+
+        var nodes = s.App.Build( );
+
+        Assert.Contains( nodes, node => node.Payload is WidgetVisual { Label: "Which button?" } );
+        Assert.Contains( nodes, node => node.Payload is WidgetVisual visual && visual.Label == instructions );
+    }
+
+    [Fact]
+    public void CommittingTextAndPressingEscapeInASecondEditorDoNotSendOrCancelQuestion( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Screen );
+        s.Command( CommandNames.EnterTextMode )
+            .Press( 240, 220 )
+            .Release( )
+            .Text( "Label" )
+            .Key( TestKeys.Enter );
+
+        Assert.Null( question.Result );
+
+        s.Command( CommandNames.EnterTextMode )
+            .Press( 320, 220 )
+            .Release( )
+            .Text( "Second label" );
+        Assert.True( s.App.Router.AcceptsText );
+
+        s.Key( TestKeys.Escape );
+
+        Assert.Null( question.Result );
+
+        s.Key( TestKeys.Enter );
+
+        Assert.IsType<QuestionResult.Send>( question.Result );
+    }
+
+    [Fact]
+    public void EnterAndEscapeKeepTheirExistingMeaningInANote( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Screen );
+        s.Command( CommandNames.EnterStickyNoteMode )
+            .Press( 240, 220 )
+            .Release( )
+            .Text( "Note" )
+            .Key( TestKeys.Enter );
+
+        Assert.Null( question.Result );
+
+        s.Command( CommandNames.EnterStickyNoteMode )
+            .Press( 620, 220 )
+            .Release( )
+            .Text( "Second note" );
+        Assert.True( s.App.Router.AcceptsText );
+
+        s.Key( TestKeys.Escape );
+
+        Assert.Null( question.Result );
+    }
+
+    [Fact]
+    public void DrawingOnTheQuestionLeavesThePreviousBoardAndItsModeIntact( )
+    {
+        var s = Scenario.Start( )
+            .Command( CommandNames.ToggleWhiteboard )
+            .Command( CommandNames.ToggleFocusMode );
+        var before = s.App.PersistenceSnapshot;
+        var question = Open( s, QuestionTarget.Screen );
+
+        s.Press( 240, 220 ).Move( 290, 240 ).Release( );
+        Assert.Single( s.Scene.Shapes );
+        Assert.Same( before, s.App.PersistenceSnapshot );
+
+        s.Key( TestKeys.Escape );
+        Assert.IsType<QuestionResult.Cancel>( question.Result );
+        s.App.EndScreenQuestion( question );
+
+        Assert.Same( before, s.App.PersistenceSnapshot );
+        Assert.Equal( ChromeMode.Focus, s.App.State.ChromeMode );
+    }
+
+    [Fact]
+    public void TogglingFreezeKeepsTheQuestionOnItsOriginalScreenshot( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Screen );
+
+        s.Command( CommandNames.ToggleFreeze ).Key( TestKeys.Enter );
+
+        Assert.Equal( Desktop, Assert.IsType<QuestionResult.Send>( question.Result ).View.Frozen?.Asset );
+    }
+
+    [Fact]
+    public void ResettingZoomKeepsTheFrozenScreenTheUserIsMarking( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Screen );
+
+        s.Command( CommandNames.ZoomIn ).Command( CommandNames.ResetZoom ).Key( TestKeys.Enter );
+
+        Assert.Equal( Desktop, Assert.IsType<QuestionResult.Send>( question.Result ).View.Frozen?.Asset );
+    }
+
+    [Fact]
+    public void RemovingTheQuestionSurfaceKeepsThePreviousSessionAsTheOneToSave( )
+    {
+        var s = Scenario.Start( );
+        var saved = s.App.PersistenceSnapshot;
+        var question = Open( s, QuestionTarget.Screen );
+
+        s.Command( CommandNames.ToggleBlackboard );
+
+        Assert.IsType<QuestionResult.Cancel>( question.Result );
+        Assert.Same( saved, s.App.PersistenceSnapshot );
+        s.App.EndScreenQuestion( question );
+        Assert.Same( saved, s.App.PersistenceSnapshot );
+    }
+
+    [Fact]
+    public void TheRegionPickerHandsItsFrozenPixelsToTheQuestionUntilItEnds( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Region );
+
+        s.Press( 100, 120 ).Move( 300, 320 ).Release( ).Key( TestKeys.Enter );
+
+        var answer = Assert.IsType<QuestionResult.Send>( question.Result );
+        Assert.Equal( new Rect2( 100, 120, 300, 320 ), answer.Region );
+        Assert.Equal( Desktop, answer.View.Frozen?.Asset );
+        s.App.EndScreenQuestion( question );
+        Assert.Null( s.App.State.Viewport.Frozen );
+    }
+
+    [Fact]
+    public void WindowTargetOnlyAcceptsAListedWindow( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Window );
+        var effect = Assert.Single( question.Opening.Effects.OfType<ListWindows>( ) );
+        s.App.ShowPickerWindows( effect.Picker, [new( new Rect2( 100, 120, 400, 430 ), new( 300, 310 ) )] );
+
+        s.Press( 30, 40 ).Move( 550, 410 ).Release( );
+        Assert.Null( question.Result );
+
+        s.Press( 180, 190 ).Release( ).Key( TestKeys.Enter );
+
+        Assert.Equal( new Rect2( 100, 120, 400, 430 ), Assert.IsType<QuestionResult.Send>( question.Result ).Region );
+    }
+
+    private static ScreenQuestion Open( Scenario s, QuestionTarget target )
+    {
+        s.App.DirectCapture = true;
+        var question = Assert.IsType<ScreenQuestion>( s.App.BeginScreenQuestion( "Which button?", target, ExternalCommandOrigin.Cli ) );
+        var capture = Assert.Single( question.Opening.Effects.OfType<CaptureBackground>( ) );
+        s.Complete( capture, new FrozenCaptured( s.Scene.Id, new( Desktop, true ), new byte[] { 1 } ) );
+
+        return question;
+    }
+}

@@ -180,12 +180,22 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
 
     internal Availability Availability => AvailabilityFor( UiText );
 
-    internal Availability AvailabilityFor( UiText text ) => !Info.FileOperationsAvailable
-        ?
-        new( RefusalReason.InvalidValue, Info.Conflict ?? text.SessionActions.Unavailable )
-        : owner.State.Operations.IsBlocked( OperationSlot.SessionFile ) || owner.Canvas.HasGesture || owner.Styles.Active is not null
-            ? new( RefusalReason.Busy, text.SessionActions.FinishTheCurrentOperationFirst )
-            : Availability.Yes;
+    internal Availability AvailabilityFor( UiText text )
+    {
+        if ( owner.Publisher.Question is not null )
+        {
+            return new( RefusalReason.Busy, text.Capture.QuestionFinishFirst );
+        }
+
+        if ( !Info.FileOperationsAvailable )
+        {
+            return new( RefusalReason.InvalidValue, Info.Conflict ?? text.SessionActions.Unavailable );
+        }
+
+        var busy = owner.State.Operations.IsBlocked( OperationSlot.SessionFile ) || owner.Canvas.HasGesture || owner.Styles.Active is not null;
+
+        return busy ? new( RefusalReason.Busy, text.SessionActions.FinishTheCurrentOperationFirst ) : Availability.Yes;
+    }
 
     private static bool ValidName( string name ) => name.Length is >= 1 and <= 64 &&
                                                     name.IndexOfAny( ['/', '\\', '\0'] ) < 0 &&

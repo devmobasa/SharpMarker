@@ -56,4 +56,16 @@ public abstract partial class CaptureText
     public abstract string AddingImageEscapeRequestsCancellation { get; }
 
     public abstract string BundleReadingGuide { get; }
+
+    public abstract string QuestionCaption { get; }
+
+    public abstract string QuestionFinishFirst { get; }
+
+    public abstract string QuestionInstructions { get; }
+
+    public abstract string QuestionRegionLegend { get; }
+
+    public abstract string QuestionSend { get; }
+
+    public abstract string QuestionWindowLegend { get; }
 }

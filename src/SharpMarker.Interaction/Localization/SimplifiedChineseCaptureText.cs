@@ -98,4 +98,16 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public override string AddingImageEscapeRequestsCancellation { get; }
 
     public override string BundleReadingGuide => "先打开图像 image.png，再按标记编号回答。";
+
+    public override string QuestionCaption => "屏幕标注请求";
+
+    public override string QuestionFinishFirst => "请先完成屏幕标注。";
+
+    public override string QuestionInstructions => "先完成文字编辑。按 Enter 提交，按 Esc 取消。";
+
+    public override string QuestionRegionLegend => "拖动选择区域 · Ctrl+A 选择整个屏幕 · Esc 取消";
+
+    public override string QuestionSend => "提交";
+
+    public override string QuestionWindowLegend => "单击窗口 · Super+方向键切换 · Enter 确定 · Esc 取消";
 }

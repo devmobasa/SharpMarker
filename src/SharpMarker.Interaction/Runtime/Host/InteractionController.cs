@@ -302,6 +302,11 @@ public sealed partial class InteractionController
     public Point2 Pointer => _runtime.Held.Pointer;
 
     /// <summary>The compositor's windows on this output, in scene coordinates, topmost first, for the region picker that asked for them.</summary>
+    public ScreenQuestion? BeginScreenQuestion( string question, QuestionTarget target, ExternalCommandOrigin origin ) =>
+        ScreenQuestion.Open( _runtime, question, target, origin );
+
+    public Outcome EndScreenQuestion( ScreenQuestion question ) => question.Close( );
+
     public Outcome ShowPickerWindows( int picker, IReadOnlyList<PickerWindow> windows ) =>
         _runtime.SettleAfterChange( _runtime.RegionPicking.ShowWindows( picker, windows ) );
 

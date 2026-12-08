@@ -34,6 +34,13 @@ internal sealed partial class SceneCommands
 
     private Outcome RefreshZoomCapture( )
     {
+        if ( _owner.Publisher.Question is not null )
+        {
+            State.Notices.Tell( _owner.UiText.Capture.QuestionFinishFirst );
+
+            return Outcome.Consumed;
+        }
+
         var before = EndViewportCapture( );
 
         return before.Combine( RequestZoomCapture( ) );

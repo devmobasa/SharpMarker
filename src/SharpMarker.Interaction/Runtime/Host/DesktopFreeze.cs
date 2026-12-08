@@ -142,13 +142,15 @@ internal sealed partial class DesktopFreeze( AppState state )
             return true;
         }
 
-        if ( (among & FreezeHolders.Picker) != 0 && state.Surfaces.Contains( RegionPickerSurface.SurfaceId ) )
+        if ( (among & FreezeHolders.Picker) != 0 && IsHeldByPicker( ) )
         {
             return true;
         }
 
         return (among & FreezeHolders.Blur) != 0 && IsHeldByBlur( );
     }
+
+    private bool IsHeldByPicker( ) => state.Surfaces.Contains( RegionPickerSurface.SurfaceId ) || state.Surfaces.Contains( ScreenQuestion.Surface );
 
     /// <summary>The user froze every monitor taking part, or with <paramref name="oneMonitor"/> only the toolbar's.</summary>
     internal void Hold( bool oneMonitor ) => Change( oneMonitor ? UserFreezeEvent.HeldOneMonitor : UserFreezeEvent.HeldEveryMonitor );
