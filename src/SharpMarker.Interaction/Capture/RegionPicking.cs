@@ -30,6 +30,8 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     /// <summary>What the end of a picker that left the stack tells the App, until the change that removed it returns it.</summary>
     private Outcome? _ended;
 
+    private Action<OperationId?, string?>? _screenshotFinished;
+
     /// <summary>Counts the pickers and rulers opened, so a window listing asked for by an earlier one is ignored.</summary>
     private int _generation;
 
@@ -64,9 +66,10 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         var native = DirectCapture && (State.Backdrop.IsLive || State.Config.Capture.IncludeDrawings || review);
         if ( review && !native )
         {
-            State.Notices.Tell( UiText.RuntimeNotices.RegionReviewNeedsDirectCaptureOfThisOutput );
+            var reason = UiText.RuntimeNotices.RegionReviewNeedsDirectCaptureOfThisOutput;
+            State.Notices.Tell( reason );
 
-            return Outcome.Consumed;
+            return Outcome.Refused( reason );
         }
 
         return native
@@ -90,17 +93,19 @@ internal sealed class RegionPicking( InteractionRuntime owner )
 
         if ( State.Operations.IsBusy( slot ) )
         {
-            State.Notices.Tell( UiText.Operations.BusyLabels[slot] ?? UiText.Operations.Finish );
+            var reason = UiText.Operations.BusyLabels[slot] ?? UiText.Operations.Finish;
+            State.Notices.Tell( reason );
 
-            return Outcome.Consumed;
+            return Outcome.Refused( reason );
         }
 
         // A screenshot or an image object is saved exactly; only pixels read directly from this output are exact.
         if ( purpose is not TextPurpose && State.Viewport.Frozen is { Verified: false } )
         {
-            State.Notices.Tell( UiText.RuntimeNotices.RegionCaptureNeedsExactCapture );
+            var reason = UiText.RuntimeNotices.RegionCaptureNeedsExactCapture;
+            State.Notices.Tell( reason );
 
-            return Outcome.Consumed;
+            return Outcome.Refused( reason );
         }
 
         var outcome = owner.EndInProgress( InProgress.StylePreview | InProgress.Text | InProgress.Capture, "Pick a region" );
@@ -119,6 +124,18 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         return State.Viewport.Frozen is not null || State.Freeze.Capturing
             ? outcome
             : outcome.Combine( owner.Scenes.RequestZoomCapture( verified: purpose is not TextPurpose ) );
+    }
+
+    internal bool TryTrackScreenshot( string command, Action<OperationId?, string?> finished )
+    {
+        if ( Purpose is not ScreenshotPurpose screenshot || screenshot.Command != command || _screenshotFinished is not null )
+        {
+            return false;
+        }
+
+        _screenshotFinished = finished;
+
+        return true;
     }
 
     /// <summary>Whether the measure ruler is open.</summary>
@@ -197,7 +214,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             }
 
             var prepare = new PrepareRegionReview( preparing.Id, State.Session, viewport, frozen.Asset, region, review.IncludeDrawings );
-            var closed = End( "" );
+            var closed = End( "", preparing.Id );
             State.Surfaces.Push( new ProgressSurface( owner.Operations, OperationSlot.Review ) );
 
             return Outcome
@@ -226,7 +243,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         }
 
         // The pixels are already in hand, so the request starts as a delivery: its chip, not a modal acquisition, while it saves or copies.
-        var ended = End( "" );
+        var ended = End( "", admission.Id );
         State.Surfaces.Push( new DeliverySurface( owner.Operations, slot,
             purpose is ScreenshotPurpose ? owner.CaptureDeliveryCaption : static text => text.RuntimeNotices.AddingImage ) );
 
@@ -269,8 +286,9 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     }
 
     /// <summary>Closes the picker: taking it off the stack ends it, and what its end tells the App is returned here.</summary>
-    internal Outcome End( string notice )
+    internal Outcome End( string notice, OperationId? delivery = null )
     {
+        var finished = TakeScreenshotWait( );
         if ( !State.Surfaces.Remove( RegionPickerSurface.SurfaceId ) )
         {
             Left( );
@@ -281,7 +299,17 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             State.Notices.Tell( notice );
         }
 
+        finished?.Invoke( delivery, notice.Length > 0 ? notice : null );
+
         return WithEnd( Outcome.Consumed );
+    }
+
+    private Action<OperationId?, string?>? TakeScreenshotWait( )
+    {
+        var finished = _screenshotFinished;
+        _screenshotFinished = null;
+
+        return finished;
     }
 
     /// <summary>
@@ -311,6 +339,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         ] );
 
         _ended = _ended is { } earlier ? earlier.Combine( ended ) : ended;
+        TakeScreenshotWait( )?.Invoke( null, null );
     }
 
     /// <summary>

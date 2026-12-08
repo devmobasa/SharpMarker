@@ -102,8 +102,32 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
+        var picking = received.Request.Wait && _controller.TryTrackRegionScreenshot( name,
+            ( operation, reason ) => FinishRegionPick( received, operation, reason ) );
         _host.Run( result.Outcome );
-        FinishOrWait( received, result.Outcome );
+        if ( !picking )
+        {
+            FinishOrWait( received, result.Outcome );
+        }
+    }
+
+    private void FinishRegionPick( RemoteAsked received, OperationId? operation, string? reason )
+    {
+        if ( received.Stop.IsCancellationRequested || Stopped )
+        {
+            received.Abandon( );
+
+            return;
+        }
+
+        if ( operation is { } id )
+        {
+            WaitForOperations( received, [id] );
+
+            return;
+        }
+
+        received.Complete( new( RemoteReplyCode.Refused, reason ?? _controller.UiText.Workers.Messages[WorkerNoticeId.OperationCanceled] ) );
     }
 
     private void RunRemoteControlAlias( RemoteAsked received, DaemonControl control )
@@ -142,14 +166,19 @@ internal sealed partial class ShowingLifecycle
 
             if ( operations.Length > 0 )
             {
-                var history = _controller.State.Operations.History;
-                _remoteWaits.Add( new( received, operations, history.Entry ) );
+                WaitForOperations( received, operations );
 
                 return;
             }
         }
 
         received.Complete( new( RemoteReplyCode.Done ) );
+    }
+
+    private void WaitForOperations( RemoteAsked received, OperationId[] operations )
+    {
+        var history = _controller.State.Operations.History;
+        _remoteWaits.Add( new( received, operations, history.Entry ) );
     }
 
     private void FinishRemoteWaits( )
