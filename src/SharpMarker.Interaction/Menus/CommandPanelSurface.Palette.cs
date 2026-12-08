@@ -16,7 +16,7 @@ internal sealed partial class CommandPanelSurface
 
     private ImmutableArray<CommandPanelRow> PaletteEntries( )
     {
-        if ( _step is not null || !string.IsNullOrWhiteSpace( _query ) )
+        if ( StepCommand is not null || !string.IsNullOrWhiteSpace( _query ) )
         {
             return SearchEntries( );
         }
@@ -81,7 +81,7 @@ internal sealed partial class CommandPanelSurface
         var reason = DisabledReason( );
         var choose = result is null ? command is not null && IsStepCommand( command ) : result.More;
         var primary = reason ?? (choose ? text.ChooseKey : text.RunKey);
-        var field = PaletteSource.Setting( _step ) ?? PaletteSource.Setting( command );
+        var field = PaletteSource.Setting( StepCommand ) ?? PaletteSource.Setting( command );
         var secondary = field is not null ? text.ShowSetting : RebindOrBack( result is null ? command : null );
 
         return CommandPanelText.JoinHints( primary, secondary );

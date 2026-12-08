@@ -81,7 +81,7 @@ internal sealed partial class CommandPanelSurface
         var x = free.Left + MathF.Max( 0, free.Width - width ) / 2;
         var y = palette ? PaletteTop( free, PanelHeight( _app.PaletteRows, padding, free.Height ), size.Height ) : free.Top;
         _bounds = new( x, y, x + width, y + height );
-        if ( _step is not null )
+        if ( StepCommand is not null )
         {
             _chipWidth = MeasureChip( );
         }
@@ -223,7 +223,7 @@ internal sealed partial class CommandPanelSurface
         _keyboard = true;
         if ( Id.Value == SurfaceNames.Palette && key is { Key: KeyCode.Comma, Mods: Modifiers.Ctrl } && Count > 0 )
         {
-            var field = PaletteSource.Setting( _step ) ?? PaletteSource.Setting( RowCommand( _focus ) );
+            var field = PaletteSource.Setting( StepCommand ) ?? PaletteSource.Setting( RowCommand( _focus ) );
             if ( field is not null )
             {
                 _app.Close( Id );

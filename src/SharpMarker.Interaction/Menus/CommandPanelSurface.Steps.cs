@@ -12,11 +12,11 @@ internal sealed partial class CommandPanelSurface
 {
     private PaletteStep? _activeStep;
 
-    private string? _step => _activeStep?.Command;
+    private string? StepCommand => _activeStep?.Command;
 
-    private PaletteKind? _scope => _activeStep?.Scope;
+    private PaletteKind? StepScope => _activeStep?.Scope;
 
-    private bool InspectingShortcut => _step == CommandNames.InspectShortcut;
+    private bool InspectingShortcut => StepCommand == CommandNames.InspectShortcut;
 
     private float _chipWidth;
 
@@ -72,7 +72,7 @@ internal sealed partial class CommandPanelSurface
 
     private void HoldFocusedThumbnail( )
     {
-        if ( _step is not null && _results.GetValueOrDefault( _focus ) is { Thumbnail: not null } thumbnail )
+        if ( StepCommand is not null && _results.GetValueOrDefault( _focus ) is { Thumbnail: not null } thumbnail )
         {
             Preview( StepPreviewEvent.Held( thumbnail ) );
         }
@@ -92,9 +92,9 @@ internal sealed partial class CommandPanelSurface
         _landing = _landingPreview is null ? null : new( _app.Clock, _app.Clock.Timestamp, FrameSchedule.FrameMs );
     }
 
-    private bool RenameStep => _step is CommandNames.RenameBoard or CommandNames.RenameScene;
+    private bool RenameStep => StepCommand is CommandNames.RenameBoard or CommandNames.RenameScene;
 
-    private string RenameValue( ) => _step == CommandNames.RenameBoard ? _app.Session.Document.ActiveBoard.Name : _app.Scene.Name;
+    private string RenameValue( ) => StepCommand == CommandNames.RenameBoard ? _app.Session.Document.ActiveBoard.Name : _app.Scene.Name;
 
     private static bool IsStepCommand( string name ) =>
         PaletteCommands.StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene or CommandNames.InspectShortcut;
@@ -115,13 +115,13 @@ internal sealed partial class CommandPanelSurface
         {
             if ( !string.IsNullOrWhiteSpace( _query ) )
             {
-                AddResult( rows, new( PaletteKind.Commands, _query, _step!, _query ) );
+                AddResult( rows, new( PaletteKind.Commands, _query, StepCommand!, _query ) );
             }
 
             return;
         }
 
-        if ( _scope == PaletteKind.Commands )
+        if ( StepScope == PaletteKind.Commands )
         {
             foreach ( var command in _rows )
             {
@@ -131,8 +131,8 @@ internal sealed partial class CommandPanelSurface
             return;
         }
 
-        var matches = _entities.Where( row => row.Kind == _scope && MatchesResult( row ) ).ToArray( );
-        AddResultGroup( rows, _scope!.Value, matches, capped: false );
+        var matches = _entities.Where( row => row.Kind == StepScope && MatchesResult( row ) ).ToArray( );
+        AddResultGroup( rows, StepScope!.Value, matches, capped: false );
         if ( matches.Length == 0 && !string.IsNullOrWhiteSpace( _query ) )
         {
             AddCreateResult( rows );
@@ -142,7 +142,7 @@ internal sealed partial class CommandPanelSurface
     private void AddCreateResult( ImmutableArray<CommandPanelRow>.Builder rows )
     {
         var text = _app.UiText.CommandPanel;
-        if ( _scope is PaletteKind.Boards or PaletteKind.Templates )
+        if ( StepScope is PaletteKind.Boards or PaletteKind.Templates )
         {
             var template = BoardTemplates.Whiteboard with { Name = _query };
             AddResult( rows, new( PaletteKind.Boards, text.NewBoard( _query ), PaletteCommandNames.Template, template )
@@ -150,14 +150,14 @@ internal sealed partial class CommandPanelSurface
                 Availability = _app.PaletteAvailability( PaletteCommandNames.Template, template )
             } );
         }
-        else if ( _scope == PaletteKind.Colours && Rgba.TryParseHex( _query, out var color ) )
+        else if ( StepScope == PaletteKind.Colours && Rgba.TryParseHex( _query, out var color ) )
         {
             AddResult( rows, new( PaletteKind.Colours, text.UseColour( color.ToHex( ) ), PaletteCommandNames.Colour, color )
             {
                 Availability = _app.PaletteAvailability( PaletteCommandNames.Colour, color )
             } );
         }
-        else if ( _scope == PaletteKind.Sessions )
+        else if ( StepScope == PaletteKind.Sessions )
         {
             AddResult( rows, new( PaletteKind.Sessions, text.NewSession( _query ), PaletteCommandNames.Session,
                 new SessionFileRequestChoice( SessionFileAction.New, _query ) )
@@ -203,7 +203,7 @@ internal sealed partial class CommandPanelSurface
     /// <summary>The focused row, which only a step previews, is previewed as <paramref name="source"/> asks.</summary>
     private void FocusPreview( PreviewSource source )
     {
-        var row = _step is not null && _results.TryGetValue( _focus, out var result ) ? result : null;
+        var row = StepCommand is not null && _results.TryGetValue( _focus, out var result ) ? result : null;
 
         Preview( StepPreviewEvent.Focused( row, source, PreviewDue( row, source ) ) );
     }

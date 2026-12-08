@@ -17,7 +17,7 @@ internal sealed partial class CommandPanelSurface
         }
 
         var text = _app.UiText.CommandPanel;
-        var placeholder = InspectingShortcut ? text.PressKey : _step is null ? text.SearchCommands : text.Choose;
+        var placeholder = InspectingShortcut ? text.PressKey : StepCommand is null ? text.SearchCommands : text.Choose;
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.Query, 0 ),
             new( _bounds.Left + _chipWidth, _bounds.Top, _bounds.Right, _bounds.Top + Header ), NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.TextField, _query.Length == 0 ? placeholder : _query, Focused: true ) ) );
@@ -32,7 +32,7 @@ internal sealed partial class CommandPanelSurface
         get
         {
             // Outside a step, only the empty palette's recent pages have one to show.
-            if ( _step is null && !string.IsNullOrWhiteSpace( _query ) )
+            if ( StepCommand is null && !string.IsNullOrWhiteSpace( _query ) )
             {
                 return null;
             }

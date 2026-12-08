@@ -28,7 +28,7 @@ internal sealed partial class CommandPanelSurface
         _resultWords = _query.Split( ' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries );
         var rows = ImmutableArray.CreateBuilder<CommandPanelRow>( );
         _results.Clear( );
-        if ( _step is not null )
+        if ( StepCommand is not null )
         {
             AddStepResults( rows );
 
@@ -108,7 +108,7 @@ internal sealed partial class CommandPanelSurface
         for ( var index = _scroll; index < Count && index < _scroll + VisibleRows; index++ )
         {
             // Only a step previews its focused row, so the top-level search prepares none.
-            if ( _step is not null && _results.TryGetValue( index, out var row ) && !row.More && !_previews.ContainsKey( row ) )
+            if ( StepCommand is not null && _results.TryGetValue( index, out var row ) && !row.More && !_previews.ContainsKey( row ) )
             {
                 _previews[row] = _app.PreparePreview( row );
             }
@@ -117,7 +117,7 @@ internal sealed partial class CommandPanelSurface
 
     private bool MatchesResult( PaletteResult row )
     {
-        if ( row.Kind == PaletteKind.DrawingAreas && _step is null )
+        if ( row.Kind == PaletteKind.DrawingAreas && StepCommand is null )
         {
             return false;
         }

@@ -203,7 +203,7 @@ internal sealed partial class CommandPanelSurface
         {
             var emphasis = result.Decoration is null ? Emphasis( result.Label ) : null;
 
-            return result.Visual( GroupTitle( result.Kind ), _step is not null, emphasis );
+            return result.Visual( GroupTitle( result.Kind ), StepCommand is not null, emphasis );
         }
 
         if ( Grouped && _help[index] is { Gesture: { } gesture, Action: { } action } )
