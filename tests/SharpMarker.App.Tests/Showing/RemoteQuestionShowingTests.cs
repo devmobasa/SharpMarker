@@ -75,9 +75,8 @@ public sealed class RemoteQuestionShowingTests
         var question = Ask( TestContext.Current.CancellationToken );
         var lease = new RemoteQuestionLease( question.Request.Question!, question.Stop, time, static ( ) => { } );
         var work = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
-        var requests = Assert.IsType<QuestionRequests>( ShowingInternals.Field( daemon.Showing, "_questions" ) );
         var writing = new RemoteQuestionState.Writing( new( question, lease ), work.Task );
-        typeof( QuestionRequests ).GetField( "_question", BindingFlags.Instance | BindingFlags.NonPublic )!.SetValue( requests, writing );
+        QuestionStateField.SetValue( Requests( daemon ), writing );
 
         time.Advance( TimeSpan.FromSeconds( 1 ) );
         daemon.Showing.AfterStep( );
@@ -90,6 +89,37 @@ public sealed class RemoteQuestionShowingTests
 
         Assert.Equal( expected, (await question.Reply).Code );
     }
+
+    [Fact]
+    public async Task AnExplicitShowKeepsTheOverlayOpenAfterTheQuestionIsCanceled( )
+    {
+        var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
+        using var daemon = new DaemonControlTests.Daemon( time: time );
+        var question = Ask( TestContext.Current.CancellationToken );
+        daemon.Handle( question );
+        var requests = Requests( daemon );
+        var waiting = Assert.IsType<RemoteQuestionState.Waiting>( QuestionStateField.GetValue( requests ) );
+        Assert.True( waiting.HideAfter );
+
+        daemon.Controller.DirectCapture = true;
+        var editor = Assert.IsType<ScreenQuestion>( daemon.Controller.BeginScreenQuestion( "Which button?", QuestionTarget.Screen,
+            ExternalCommandOrigin.Cli ) );
+
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
+        QuestionStateField.SetValue( requests, new RemoteQuestionState.Editing( waiting.Call, waiting.HideAfter, editor ) );
+
+        daemon.Handle( new ShowRequested( ) );
+        daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Escape, "", true, false, Modifiers.None ) );
+        daemon.Showing.AfterStep( );
+
+        Assert.Equal( RemoteReplyCode.Cancelled, (await question.Reply).Code );
+        Assert.True( daemon.CurrentShowing.WantsShowing );
+    }
+
+    private static readonly FieldInfo QuestionStateField = typeof( QuestionRequests ).GetField( "_question", BindingFlags.Instance | BindingFlags.NonPublic )!;
+
+    private static QuestionRequests Requests( DaemonControlTests.Daemon daemon ) =>
+        Assert.IsType<QuestionRequests>( ShowingInternals.Field( daemon.Showing, "_questions" ) );
 
     private static RemoteAsked Ask( CancellationToken stop ) =>
         new( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", QuestionTarget.Screen, 1 ) ), stop );

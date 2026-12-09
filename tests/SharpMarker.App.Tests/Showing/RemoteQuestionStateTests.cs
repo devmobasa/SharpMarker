@@ -21,15 +21,16 @@ public sealed class RemoteQuestionStateTests
             new RemoteQuestionEvent.Requested( call, true ),
             new RemoteQuestionEvent.Opened( null! ),
             new RemoteQuestionEvent.Submitted( work ),
+            new RemoteQuestionEvent.ShowClaimed( ),
             new RemoteQuestionEvent.Ended( )
         ];
 
         (RemoteQuestionState Before, RemoteQuestionState[] After)[] rows =
         [
-            (idle, [waiting, idle, idle, idle]),
-            (waiting, [waiting, editing, waiting, idle]),
-            (editing, [editing, editing, writing, idle]),
-            (writing, [writing, writing, writing, idle])
+            (idle, [waiting, idle, idle, idle, idle]),
+            (waiting, [waiting, editing, waiting, waiting with { HideAfter = false }, idle]),
+            (editing, [editing, editing, writing, editing with { HideAfter = false }, idle]),
+            (writing, [writing, writing, writing, writing, idle])
         ];
 
         foreach ( var (before, expected) in rows )

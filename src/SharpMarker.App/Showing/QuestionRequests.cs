@@ -22,9 +22,11 @@ internal sealed class QuestionRequests( OwnerContext context, ShowingHooks hooks
         ChangeQuestion( new RemoteQuestionEvent.Requested( call, !showing.Current.WantsShowing ) );
         if ( !showing.Current.WantsShowing )
         {
-            showing.Control( new ShowRequested( ) );
+            showing.Show( );
         }
     }
+
+    internal void KeepShowing( ) => ChangeQuestion( new RemoteQuestionEvent.ShowClaimed( ) );
 
     internal void Hiding( ShowingLifecycle showing, bool reopening )
     {

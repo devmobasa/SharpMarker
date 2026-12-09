@@ -26,6 +26,8 @@ internal abstract record RemoteQuestionState
         (Idle, RemoteQuestionEvent.Requested requested ) => new Waiting( requested.Call, requested.HideAfter ),
         (Waiting waiting, RemoteQuestionEvent.Opened opened ) => new Editing( waiting.Call, waiting.HideAfter, opened.Question ),
         (Editing editing, RemoteQuestionEvent.Submitted submitted ) => new Writing( editing.Call, submitted.Work ),
+        (Waiting waiting, RemoteQuestionEvent.ShowClaimed ) => waiting with { HideAfter = false },
+        (Editing editing, RemoteQuestionEvent.ShowClaimed ) => editing with { HideAfter = false },
         (_, RemoteQuestionEvent.Ended ) => new Idle( ),
         _ => state
     };
@@ -38,6 +40,8 @@ internal abstract record RemoteQuestionEvent
     internal sealed record Opened( ScreenQuestion Question ) : RemoteQuestionEvent;
 
     internal sealed record Submitted( Task<RemoteCommandReply> Work ) : RemoteQuestionEvent;
+
+    internal sealed record ShowClaimed : RemoteQuestionEvent;
 
     internal sealed record Ended : RemoteQuestionEvent;
 }
