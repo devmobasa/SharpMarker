@@ -152,11 +152,48 @@ public sealed class PortalDrawToggleTests
         using var shortcuts = Shortcuts( daemon, generation: 7 );
         PortalDrawToggle( daemon, pressed: true );
 
-        daemon.Handle( reload ? new ShortcutsLost( 7 ) : new SessionLocked( ) );
+        daemon.Handle( reload ? new ShortcutsLost( 7 ) : new SessionLockChanged( Locked: true ) );
 
         Assert.Null( daemon.Pending.Drawing );
         PortalDrawToggle( daemon, pressed: false );
         Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Theory]
+    [InlineData( "draw-toggle", DrawRequest.Held )]
+    [InlineData( "draw-hold", DrawRequest.Held )]
+    [InlineData( "draw-stroke", DrawRequest.OneStroke )]
+    public void PortalDrawingPressesWaitForUnlock( string shortcut, DrawRequest expected )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        daemon.Handle( new SessionLockChanged( Locked: true ) );
+
+        daemon.Handle( new ShortcutReceived( new( shortcut, true, 7 ) ) );
+        daemon.Handle( new ShortcutReceived( new( shortcut, false, 7 ) ) );
+
+        Assert.Equal( DaemonAction.None, daemon.QueuedAction );
+        Assert.Null( daemon.Pending.Drawing );
+
+        daemon.Handle( new SessionLockChanged( Locked: false ) );
+        daemon.Handle( new ShortcutReceived( new( shortcut, true, 7 ) ) );
+
+        Assert.Equal( expected, daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void ThePortalDrawToggleCanReleaseWhileLocked( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+
+        daemon.Handle( new SessionLockChanged( Locked: true ) );
+        PortalDrawToggle( daemon, pressed: false );
+        daemon.Handle( new SessionLockChanged( Locked: false ) );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
     }
 
     [Fact]

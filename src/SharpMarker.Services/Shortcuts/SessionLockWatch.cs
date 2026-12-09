@@ -4,9 +4,8 @@ using Tmds.DBus.Protocol;
 namespace SharpMarker.Services.Shortcuts;
 
 /// <summary>
-/// Watches logind for this session's lock: its <c>Lock</c> signal and its <c>LockedHint</c> turning true. Either retires held drawing, so
-/// a session lock never leaves a hold to come back after unlocking. <c>Lock</c> is a request and <c>LockedHint</c> is kept by the locker,
-/// so neither sees every lock the compositor makes itself; the hold binding's locked flag and the one-second deadline cover those.
+/// Watches logind for this session's <c>Lock</c> and <c>Unlock</c> signals and changes to <c>LockedHint</c>. The signals are requests,
+/// and the locker maintains the hint, so the watcher depends on the desktop reporting its locks to logind.
 /// </summary>
 public sealed class SessionLockWatch : IDisposable
 {
@@ -18,16 +17,16 @@ public sealed class SessionLockWatch : IDisposable
 
     private DBusConnection? _connection;
 
-    /// <param name="locked">Called on a bus thread whenever the session locks.</param>
+    /// <param name="changed">Called on a bus thread with the reported lock state.</param>
     /// <param name="address">The system bus; null for the environment's.</param>
     /// <param name="session">The logind session id; null for <c>XDG_SESSION_ID</c>.</param>
-    public SessionLockWatch( Action locked, ILogger logger, string? address = null, string? session = null )
+    public SessionLockWatch( Action<bool> changed, ILogger logger, string? address = null, string? session = null )
     {
         _work = Task.Run( async ( ) =>
         {
             try
             {
-                await Watch( locked, address, session ?? Environment.GetEnvironmentVariable( LocalNames.XDGSESSIONID ) )
+                await Watch( changed, address, session ?? Environment.GetEnvironmentVariable( LocalNames.XDGSESSIONID ) )
                     .ConfigureAwait( false );
             }
             catch ( Exception error ) when ( error is DBusExceptionBase or IOException or TimeoutException or OperationCanceledException )
@@ -43,7 +42,7 @@ public sealed class SessionLockWatch : IDisposable
         } );
     }
 
-    private async Task Watch( Action locked, string? address, string? session )
+    private async Task Watch( Action<bool> changed, string? address, string? session )
     {
         if ( string.IsNullOrEmpty( session ) )
         {
@@ -67,23 +66,26 @@ public sealed class SessionLockWatch : IDisposable
             .WaitAsync( TimeSpan.FromSeconds( 10 ), _stop.Token )
             .ConfigureAwait( false );
 
-        await connection
-            .WatchSignalAsync<bool>( Login, path, Login + LocalNames.Session, "Lock", static ( _, _ ) => true, notification =>
-            {
-                if ( notification.HasValue )
+        foreach ( var (signal, locked) in new[] { ("Lock", true), ("Unlock", false) } )
+        {
+            await connection
+                .WatchSignalAsync<bool>( Login, path, Login + LocalNames.Session, signal, ( _, _ ) => locked, notification =>
                 {
-                    locked( );
-                }
-            }, ObserverFlags.None, emitOnCapturedContext: false )
-            .ConfigureAwait( false );
+                    if ( notification.HasValue )
+                    {
+                        changed( notification.Value );
+                    }
+                }, ObserverFlags.None, emitOnCapturedContext: false )
+                .ConfigureAwait( false );
+        }
 
         await connection
-            .WatchSignalAsync<bool>( Login, path, ProtocolNames.OrgFreedesktopDBusProperties, "PropertiesChanged",
+            .WatchSignalAsync<bool?>( Login, path, ProtocolNames.OrgFreedesktopDBusProperties, "PropertiesChanged",
                 static ( message, _ ) => LockedHint( message ), notification =>
                 {
-                    if ( notification is { HasValue: true, Value: true } )
+                    if ( notification is { HasValue: true, Value: { } locked } )
                     {
-                        locked( );
+                        changed( locked );
                     }
                 }, ObserverFlags.None, emitOnCapturedContext: false )
             .ConfigureAwait( false );
@@ -98,18 +100,18 @@ public sealed class SessionLockWatch : IDisposable
         return writer.CreateMessage( );
     }
 
-    /// <summary>Whether a session's properties change reports <c>LockedHint</c> true.</summary>
-    internal static bool LockedHint( Message message )
+    /// <summary>The reported value of <c>LockedHint</c>, if this change includes it.</summary>
+    private static bool? LockedHint( Message message )
     {
         var reader = message.GetBodyReader( );
         if ( reader.ReadString( ) != Login + LocalNames.Session )
         {
-            return false;
+            return null;
         }
 
         var changed = reader.ReadDictionaryOfStringToVariantValue( );
 
-        return changed.TryGetValue( LocalNames.LockedHint, out var hint ) && hint.Type == VariantValueType.Bool && hint.GetBool( );
+        return changed.TryGetValue( LocalNames.LockedHint, out var hint ) && hint.Type == VariantValueType.Bool ? hint.GetBool( ) : null;
     }
 
     private int _disposed;

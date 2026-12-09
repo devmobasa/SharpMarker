@@ -16,8 +16,8 @@ internal sealed record ShortcutReceived( ShortcutEdge Edge, long? Timestamp = nu
 /// <summary>A global shortcuts generation ended: its source can no longer deliver a held key's release.</summary>
 internal sealed record ShortcutsLost( long Generation ) : OwnerResult;
 
-/// <summary>logind reports the session locked.</summary>
-internal sealed record SessionLocked : OwnerResult;
+/// <summary>logind reports that the session locked or unlocked.</summary>
+internal sealed record SessionLockChanged( bool Locked ) : OwnerResult;
 
 internal sealed record ActivationRequested( ControlRequest Request, bool Rejected = false, ActivationDispatch? DispatchDecision = null ) : OwnerResult
 {
