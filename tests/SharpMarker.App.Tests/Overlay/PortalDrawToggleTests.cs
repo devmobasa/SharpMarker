@@ -1,0 +1,219 @@
+using SharpMarker.App;
+using SharpMarker.Interaction;
+using SharpMarker.Services;
+using SharpMarker.TestSupport;
+using static SharpMarker.App.Tests.DaemonControlTests;
+
+namespace SharpMarker.App.Tests;
+
+[Collection( "Native overlay" )]
+public sealed class PortalDrawToggleTests
+{
+    [Theory]
+    [InlineData( 249, DrawRequest.Sticky )]
+    [InlineData( 250, DrawRequest.Off )]
+    [InlineData( 1000, DrawRequest.Off )]
+    public void APortalDrawToggleStartsAtOnceAndTheReleaseDecidesWhetherItStaysOn( int milliseconds, DrawRequest expected )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        daemon.ShowThroughApplication( );
+        daemon.PumpUntilShown( );
+
+        PortalDrawToggle( daemon, pressed: true );
+        Assert.True( daemon.Controller.DrawingKeyboard );
+        Assert.Equal( DrawRequest.Held, daemon.Controller.State.Drawing.Requested );
+        daemon.Controller.Handle( new FocusChanged( time.GetTimestamp( ), Keyboard: true, Pointer: false, Gained: true ) );
+        Assert.False( daemon.Controller.PassingThrough );
+
+        time.Advance( TimeSpan.FromMilliseconds( milliseconds ) );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.Equal( expected, daemon.Controller.State.Drawing.Requested );
+        Assert.Equal( expected == DrawRequest.Off, daemon.Controller.PassingThrough );
+    }
+
+    [Theory]
+    [InlineData( 40, DrawRequest.Sticky )]
+    [InlineData( 350, null )]
+    public void APortalDrawToggleReleasedBeforeShowingKeepsOnlyATap( int milliseconds, DrawRequest? expected )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+
+        PortalDrawToggle( daemon, pressed: true );
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+
+        time.Advance( TimeSpan.FromMilliseconds( milliseconds ) );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.True( daemon.Pending.Passthrough );
+        Assert.Equal( expected, daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void ASecondTapTurnsDrawingOffOnThePressAndRepeatsDoNothing( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+        PortalDrawToggle( daemon, pressed: false );
+
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Null( daemon.Pending.Drawing );
+        PortalDrawToggle( daemon, pressed: true );
+        PortalDrawToggle( daemon, pressed: false );
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void ARepeatedPressDoesNotRestartTheHoldClock( )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+
+        time.Advance( TimeSpan.FromMilliseconds( 200 ) );
+        PortalDrawToggle( daemon, pressed: true );
+        time.Advance( TimeSpan.FromMilliseconds( 100 ) );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void DelayedOwnerDeliveryDoesNotTurnAHoldIntoATap( )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        var pressed = new ShortcutReceived( new( "draw-toggle", true, 7 ), time.GetTimestamp( ) );
+        time.Advance( TimeSpan.FromMilliseconds( 250 ) );
+        var released = new ShortcutReceived( new( "draw-toggle", false, 7 ), time.GetTimestamp( ) );
+
+        daemon.Handle( pressed );
+        daemon.Handle( released );
+
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void AReloadOrLockCancelsDrawingAndItsLateReleaseDoesNotLatchIt( bool reload )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+
+        daemon.Handle( reload ? new ShortcutsLost( 7 ) : new SessionLocked( ) );
+
+        Assert.Null( daemon.Pending.Drawing );
+        PortalDrawToggle( daemon, pressed: false );
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void ANewPortalSessionCanDrawEvenIfTheOldReleaseNeverArrived( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var old = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+        daemon.Handle( new ShortcutsLost( 7 ) );
+        using var current = Shortcuts( daemon, generation: 8 );
+
+        daemon.Handle( new ShortcutReceived( new( "draw-toggle", true, 8 ) ) );
+        daemon.Handle( new ShortcutsLost( 7 ) );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+        daemon.Handle( new ShortcutReceived( new( "draw-toggle", false, 8 ) ) );
+        Assert.Equal( DrawRequest.Sticky, daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void APortalDrawToggleWithoutKeyboardOrReleaseRetiresAndIgnoresRepeats( )
+    {
+        var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        daemon.ShowThroughApplication( );
+        daemon.PumpUntilShown( );
+        PortalDrawToggle( daemon, pressed: true );
+        Assert.True( daemon.Controller.AcquiringInput );
+
+        time.Advance( TimeSpan.FromSeconds( 1 ) );
+        daemon.PumpUntil( ( ) => daemon.Controller.PassingThrough && !daemon.Controller.AcquiringInput );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
+        PortalDrawToggle( daemon, pressed: false );
+        PortalDrawToggle( daemon, pressed: true );
+        Assert.Equal( DrawRequest.Held, daemon.Controller.State.Drawing.Requested );
+    }
+
+    [Fact]
+    public void APortalReleaseDoesNotChangeADedicatedHoldThatReplacedIt( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+        daemon.Handle( new ShortcutReceived( new( "draw-hold", true, 7 ) ) );
+
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void TheCommandLineDrawToggleLatchesWithoutARelease( )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+
+        daemon.Handle( new ActivationRequested( new( DaemonControl.DrawToggle, time.GetTimestamp( ) ) ) );
+        time.Advance( TimeSpan.FromSeconds( 10 ) );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.Equal( DrawRequest.Sticky, daemon.Pending.Drawing );
+        daemon.Handle( new ActivationRequested( new( DaemonControl.DrawToggle, time.GetTimestamp( ) ) ) );
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void AReleaseFromADifferentDrawingKeyDoesNotEndThePortalDrawToggle( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+
+        daemon.Handle( new ShortcutReceived( new( "draw-hold", false, 7 ) ) );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void AReleasedTapDoesNotReviveDrawingAfterTheKeyboardWasLost( )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        daemon.ShowThroughApplication( );
+        daemon.PumpUntilShown( );
+        PortalDrawToggle( daemon, pressed: true );
+        daemon.Controller.Handle( new FocusChanged( time.GetTimestamp( ), Keyboard: true, Pointer: false, Gained: true ) );
+
+        daemon.Controller.Handle( new FocusChanged( time.GetTimestamp( ), Keyboard: true, Pointer: false, Gained: false ) );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.True( daemon.Controller.PassingThrough );
+        Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
+    }
+
+    private static void PortalDrawToggle( Daemon daemon, bool pressed ) => daemon.Handle( new ShortcutReceived( new( "draw-toggle", pressed, 7 ) ) );
+}

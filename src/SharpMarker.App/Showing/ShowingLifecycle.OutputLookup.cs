@@ -111,6 +111,7 @@ internal sealed partial class ShowingLifecycle
         DropCommands( busy );
         _pending = PendingShowing.None;
         _heldGeneration = null;
+        RetireDrawToggle( );
 
         // No overlay shows the notice, so the desktop tells it, as it tells a tray link's refusal.
         _controller.Tell( busy );

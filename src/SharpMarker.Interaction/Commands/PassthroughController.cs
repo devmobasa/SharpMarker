@@ -191,8 +191,7 @@ internal sealed partial class PassthroughController
             return result;
         }
 
-        Change( DrawingEvent.Stick );
-        State.Notices.Tell( _owner.UiText.ChromeNotices.DrawingPassThroughOrEscapeToStop );
+        StickDrawing( );
 
         return result;
     }
@@ -231,6 +230,25 @@ internal sealed partial class PassthroughController
 
     /// <summary>A held key was released, or its source can no longer deliver the release: only that held request ends.</summary>
     internal Outcome ReleaseDrawing( long generation ) => Change( new DrawingEvent.Released( generation ) );
+
+    /// <summary>A tap keeps drawing only if the press still owns the held request.</summary>
+    internal Outcome KeepDrawing( long generation )
+    {
+        if ( _arm is not DrawingArm.Held held || held.Generation != generation )
+        {
+            return Outcome.Consumed;
+        }
+
+        StickDrawing( );
+
+        return Outcome.Consumed;
+    }
+
+    private void StickDrawing( )
+    {
+        Change( DrawingEvent.Stick );
+        State.Notices.Tell( _owner.UiText.ChromeNotices.DrawingPassThroughOrEscapeToStop );
+    }
 
     /// <summary>
     /// Drawing stops: text being typed is kept and its composition dropped, and input passes through once no contact or drawing surface still

@@ -16,6 +16,7 @@ SharpMarker.App.Logging.FileLoggerProvider.FileLoggerWriter.LogFileState	src/Sha
 SharpMarker.App.SaveState	src/SharpMarker.App/Sessions/SaveState.cs	src/SharpMarker.App/Sessions/SessionPersistence.cs
 SharpMarker.App.SessionFileStage	src/SharpMarker.App/Sessions/SessionFileStage.cs	src/SharpMarker.App/Sessions/SessionCoordinator.Files.cs
 SharpMarker.App.ShowingState	src/SharpMarker.App/Showing/ShowingState.cs	src/SharpMarker.App/Showing/ShowingLifecycle.cs
+SharpMarker.App.DrawTogglePress	src/SharpMarker.App/Showing/ShowingLifecycle.DrawToggle.cs	src/SharpMarker.App/Showing/ShowingLifecycle.DrawToggle.cs
 SharpMarker.Config.DefaultEraserMode	src/SharpMarker.Config/Settings/DrawingConfig.Defaults.cs	not a machine
 # DirectoryWatch is compiler-closed; its three value readers deliberately cover every state.
 SharpMarker.Config.DirectoryWatch	src/SharpMarker.Config/Settings/DirectoryWatch.cs	src/SharpMarker.Config/Settings/SettingsFileWatcher.cs

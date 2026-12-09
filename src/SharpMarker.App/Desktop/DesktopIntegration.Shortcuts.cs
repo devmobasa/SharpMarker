@@ -36,7 +36,7 @@ internal sealed partial class DesktopIntegration
         }
 
         Shortcuts = new( Environment.GetEnvironmentVariable( ConfigTokens.EnvironmentNames.DBUSSESSIONBUSADDRESS ), entry,
-            edge => _completions.Post( new ShortcutReceived( edge ) ),
+            edge => _completions.Post( new ShortcutReceived( edge, _time.GetTimestamp( ) ) ),
             generation => _completions.Post( new ShortcutsLost( generation ) ), _logger, _host.LanguageText.Services,
             preferredTrigger: _host.Config.Daemon.ToggleShortcut );
 
@@ -60,7 +60,11 @@ internal sealed partial class DesktopIntegration
                 ReceiveShortcut( received );
 
                 break;
-            case ShortcutsLost or SessionLocked:
+            case ShortcutsLost lost:
+                _showing.LoseDrawingShortcuts( lost.Generation );
+
+                break;
+            case SessionLocked:
                 _showing.EndHold( );
 
                 break;
@@ -80,7 +84,7 @@ internal sealed partial class DesktopIntegration
                 return;
             }
 
-            Use( edge );
+            Use( edge, received.Timestamp ?? _time.GetTimestamp( ) );
         }
         finally
         {
@@ -88,7 +92,7 @@ internal sealed partial class DesktopIntegration
         }
     }
 
-    private void Use( ShortcutEdge edge )
+    private void Use( ShortcutEdge edge, long timestamp )
     {
         switch ( edge.Id )
         {
@@ -100,8 +104,8 @@ internal sealed partial class DesktopIntegration
                 _showing.Draw( new( edge.Pressed ? DrawAction.Press : DrawAction.Release ) );
 
                 break;
-            case ServicesTokens.ProtocolNames.DrawToggle when edge.Pressed:
-                _showing.Draw( new( DrawAction.Toggle ) );
+            case ServicesTokens.ProtocolNames.DrawToggle:
+                _showing.DrawToggle( edge.Pressed, edge.Generation, timestamp );
 
                 break;
             case ServicesTokens.ProtocolNames.DrawStroke when edge.Pressed:

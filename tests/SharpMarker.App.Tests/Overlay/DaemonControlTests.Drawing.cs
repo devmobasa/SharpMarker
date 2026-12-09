@@ -228,7 +228,7 @@ public sealed partial class DaemonControlTests
     }
 
     /// <summary>Global shortcuts that never contact a portal, their current generation set by hand.</summary>
-    private static Services.Shortcuts.GlobalShortcuts Shortcuts( Daemon daemon, long generation )
+    internal static Services.Shortcuts.GlobalShortcuts Shortcuts( Daemon daemon, long generation )
     {
         var shortcuts = new Services.Shortcuts.GlobalShortcuts( null, Path.Combine( Path.GetTempPath( ), "no-such-entry.desktop" ), _ => { }, _ => { },
             Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, Services.Shortcuts.ServiceText.English );

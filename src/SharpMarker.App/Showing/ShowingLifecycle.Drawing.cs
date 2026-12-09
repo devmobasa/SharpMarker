@@ -21,6 +21,11 @@ internal sealed partial class ShowingLifecycle
 
     public void Draw( DrawRequested request )
     {
+        if ( request.Action == DrawAction.Release && _drawTogglePress?.StartedAt is not null )
+        {
+            return;
+        }
+
         if ( request.ClientTime is { } time && !AcceptCommandLine( request.Action, time ) )
         {
             return;
@@ -33,6 +38,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
+        RetireDrawToggle( );
         var wanted = request.Action switch
         {
             DrawAction.Press => DrawRequest.Held,
@@ -40,6 +46,11 @@ internal sealed partial class ShowingLifecycle
             _ => DrawRequest.Sticky
         };
 
+        RequestDrawing( wanted );
+    }
+
+    private void RequestDrawing( DrawRequest wanted )
+    {
         if ( Current is ShowingState.Open )
         {
             ApplyDrawing( wanted );
@@ -104,9 +115,15 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     public void EndHold( )
     {
+        RetireDrawToggle( );
+        FinishHold( keepDrawing: false );
+    }
+
+    private void FinishHold( bool keepDrawing )
+    {
         if ( _pending.Drawing == DrawRequest.Held )
         {
-            _pending = _pending with { Drawing = null };
+            _pending = _pending with { Drawing = keepDrawing ? DrawRequest.Sticky : null };
 
             return;
         }
@@ -117,7 +134,8 @@ internal sealed partial class ShowingLifecycle
         }
 
         _heldGeneration = null;
-        _host.Run( _controller.ReleaseDrawing( generation ) );
+        var result = keepDrawing ? _controller.KeepDrawing( generation ) : _controller.ReleaseDrawing( generation );
+        _host.Run( result );
     }
 
     private void ApplyDrawing( DrawRequest wanted )

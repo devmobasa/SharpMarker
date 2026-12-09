@@ -111,6 +111,37 @@ public sealed class PassthroughDrawingTests
     }
 
     [Fact]
+    public void AShortReleaseKeepsOnlyTheCurrentHeldRequestAndPreservesInput( )
+    {
+        var s = Supported( );
+        var (_, older) = s.App.HoldDrawing( );
+        var (_, current) = s.App.HoldDrawing( );
+        Focus( s, true );
+
+        s.App.KeepDrawing( older!.Value );
+        Assert.Equal( DrawRequest.Held, s.App.State.Drawing.Requested );
+        s.App.KeepDrawing( current!.Value );
+        Focus( s, false );
+
+        Assert.Equal( DrawRequest.Sticky, s.App.State.Drawing.Requested );
+        Assert.False( s.App.PassingThrough );
+    }
+
+    [Fact]
+    public void AShortReleaseCannotRestoreAStoppedHeldRequest( )
+    {
+        var s = Supported( );
+        var (_, generation) = s.App.HoldDrawing( );
+        Focus( s, true );
+        Focus( s, false );
+
+        s.App.KeepDrawing( generation!.Value );
+
+        Assert.Equal( DrawRequest.Off, s.App.State.Drawing.Requested );
+        Assert.True( s.App.PassingThrough );
+    }
+
+    [Fact]
     public void LosingTheKeyboardEndsAHoldThatHadItButNotStickyDrawing( )
     {
         var held = Supported( );
