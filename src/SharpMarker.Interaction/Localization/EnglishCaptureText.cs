@@ -60,6 +60,7 @@ public sealed partial class EnglishCaptureText : CaptureText
         ProblemReportReadingGuide = transform( "Open image.png first. Use the numbered marks and the diagnostic files to describe what happened." );
         BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
         QuestionCaption = transform( "Screen question" );
+        QuestionCaptureUnavailable = transform( "Screen capture is unavailable." );
         QuestionFinishFirst = transform( "Finish the screen question first." );
         QuestionInstructions = transform( "Finish text, notes, or polygons. Enter sends. Esc cancels." );
         QuestionOriginalPixels = transform( "Send includes original pixels under all marks." );
@@ -142,6 +143,8 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string BundleReadingGuide { get; }
 
     public override string QuestionCaption { get; }
+
+    public override string QuestionCaptureUnavailable { get; }
 
     public override string QuestionFinishFirst { get; }
 

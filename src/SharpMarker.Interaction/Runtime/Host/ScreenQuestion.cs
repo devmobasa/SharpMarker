@@ -194,25 +194,33 @@ public sealed partial class ScreenQuestion
             .Select( static item => item.Key )
     ];
 
-    internal static ScreenQuestion? Open( InteractionRuntime owner, string text, QuestionTarget target, ExternalCommandOrigin origin )
+    internal static Func<UiText, string>? AdmissionRefusal( InteractionRuntime owner )
     {
-        if ( !owner.RegionPicking.DirectCapture || !owner.State.Config.Capture.Enabled )
+        if ( !CanCapture( owner ) )
         {
-            return null;
+            return static text => text.Capture.QuestionCaptureUnavailable;
         }
 
         if ( HasWorkInProgress( owner ) )
         {
-            owner.State.Notices.Tell( owner.UiText.AppNotices.OperationBusy );
-            owner.SettleWithoutOutcome( );
-
-            return null;
+            return static text => text.AppNotices.OperationBusy;
         }
 
-        if ( !owner.Decisions.CanShowQuestion )
+        return owner.Decisions.CanShowQuestion ? null : static text => text.Capture.QuestionNeedsSpace;
+    }
+
+    private static bool CanCapture( InteractionRuntime owner ) => owner.RegionPicking.DirectCapture && owner.State.Config.Capture.Enabled;
+
+    internal static ScreenQuestion? Open( InteractionRuntime owner, string text, QuestionTarget target, ExternalCommandOrigin origin )
+    {
+        var refusal = AdmissionRefusal( owner );
+        if ( refusal is not null )
         {
-            owner.State.Notices.Tell( owner.UiText.Capture.QuestionNeedsSpace );
-            owner.SettleWithoutOutcome( );
+            if ( CanCapture( owner ) )
+            {
+                owner.State.Notices.Tell( refusal( owner.UiText ) );
+                owner.SettleWithoutOutcome( );
+            }
 
             return null;
         }

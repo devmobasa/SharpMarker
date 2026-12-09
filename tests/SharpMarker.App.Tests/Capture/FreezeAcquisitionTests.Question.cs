@@ -24,7 +24,7 @@ public sealed partial class FreezeAcquisitionTests
             var view = fixture.Controller.State.Viewport;
             var anchor = fixture.Controller.CanvasAnchor;
             var stop = TestContext.Current.CancellationToken;
-            var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?" ) ), stop );
+            var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", Now: true ) ), stop );
 
             fixture.Ask( question );
             fixture.PumpUntil( ( ) => question.Reply.IsCompleted || fixture.Requests.Contains( "ext.capture" ) );

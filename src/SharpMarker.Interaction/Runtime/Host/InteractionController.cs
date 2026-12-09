@@ -343,6 +343,8 @@ public sealed partial class InteractionController
     public ScreenQuestion? BeginScreenQuestion( string question, QuestionTarget target, ExternalCommandOrigin origin ) =>
         ScreenQuestion.Open( _runtime, question, target, origin );
 
+    public Func<UiText, string>? ScreenQuestionAdmissionRefusal( ) => ScreenQuestion.AdmissionRefusal( _runtime );
+
     public Outcome EndScreenQuestion( ScreenQuestion question ) => question.Close( );
 
     public Outcome ShowPickerWindows( int picker, IReadOnlyList<PickerWindow> windows ) =>

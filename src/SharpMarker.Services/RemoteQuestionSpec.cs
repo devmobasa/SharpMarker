@@ -5,7 +5,8 @@ namespace SharpMarker.Services;
 
 /// <summary>A still-image question carried by the existing remote command request.</summary>
 public sealed record RemoteQuestionSpec( string Text, QuestionTarget Target = QuestionTarget.Screen,
-    int TimeoutSeconds = RemoteQuestionSpec.DefaultTimeoutSeconds )
+    int TimeoutSeconds = RemoteQuestionSpec.DefaultTimeoutSeconds,
+    [property: JsonIgnore( Condition = JsonIgnoreCondition.WhenWritingDefault )] bool Now = false )
 {
     public const int MinimumTimeoutSeconds = 1;
 

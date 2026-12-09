@@ -125,6 +125,8 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
 
     public override string QuestionCaption => "屏幕标注请求";
 
+    public override string QuestionCaptureUnavailable => "无法截取屏幕。";
+
     public override string QuestionFinishFirst => "请先完成屏幕标注。";
 
     public override string QuestionInstructions => "先完成文字、便签或多边形。按 Enter 提交，按 Esc 取消。";

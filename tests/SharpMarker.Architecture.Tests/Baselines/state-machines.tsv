@@ -91,5 +91,6 @@ SharpMarker.Interaction.Runtime.Host.PaletteHistory	src/SharpMarker.Interaction/
 SharpMarker.Interaction.Menus.PaletteStep	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Palette.cs	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Steps.cs
 SharpMarker.Interaction.Notices.ClosedNotice	src/SharpMarker.Interaction/Notices/NoticeBoard.cs	src/SharpMarker.Interaction/Notices/NoticeBoard.cs
 SharpMarker.Interaction.Runtime.Host.QuestionStage	src/SharpMarker.Interaction/Runtime/Host/QuestionStage.cs	src/SharpMarker.Interaction/Runtime/Host/ScreenQuestion.cs
+# A pending remote question waits for Mark; a refused marking attempt returns to Pending with its reason.
 SharpMarker.Services.RemoteQuestionState	src/SharpMarker.Services/RemoteQuestionState.cs	src/SharpMarker.Services/QuestionRequests.cs
 SharpMarker.Interaction.Runtime.Host.TourPracticeBoard.OriginalDrawing	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs

@@ -113,7 +113,7 @@ public sealed class RemoteQuestionSocketTests : IDisposable
             return call.Reply;
         } );
 
-        var spec = new RemoteQuestionSpec( "Which button?" );
+        var spec = new RemoteQuestionSpec( "Which button?", Now: true );
         var pending = DaemonInstance.RequestRemoteAsync( directory, new( RemoteRequestKind.Question, Wait: true, Question: spec ), time, stop );
         var call = await received.Task.WaitAsync( stop );
 

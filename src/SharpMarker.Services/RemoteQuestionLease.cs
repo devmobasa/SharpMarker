@@ -11,6 +11,7 @@ public sealed class RemoteQuestionLease : IDisposable
 
     public RemoteQuestionLease( RemoteQuestionSpec question, CancellationToken disconnected, TimeProvider time, Action wake )
     {
+        Deadline = time.GetTimestamp( ) + question.TimeoutSeconds * time.TimestampFrequency;
         _timeout = new( TimeSpan.FromSeconds( question.TimeoutSeconds ), time );
         _stop = CancellationTokenSource.CreateLinkedTokenSource( disconnected, _timeout.Token );
         Stop = _stop.Token;
@@ -18,6 +19,8 @@ public sealed class RemoteQuestionLease : IDisposable
     }
 
     public CancellationToken Stop { get; }
+
+    internal long Deadline { get; }
 
     public static RemoteReplyCode? Refusal( RemoteCommandRequest request, bool remoteEnabled, bool questionOpen )
     {

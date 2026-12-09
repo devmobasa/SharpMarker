@@ -75,6 +75,8 @@ public abstract partial class CaptureText
 
     public abstract string QuestionCaption { get; }
 
+    public abstract string QuestionCaptureUnavailable { get; }
+
     public abstract string QuestionFinishFirst { get; }
 
     public abstract string QuestionInstructions { get; }

@@ -171,7 +171,7 @@ public sealed class RemoteQuestionShowingTests
         var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
         var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
         daemon.Controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
-        var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?" ) ), stop );
+        var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", Now: true ) ), stop );
         daemon.Showing.RequestRemoteCommand( question );
         daemon.Showing.AfterStep( );
         daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Enter, "", true, false, Modifiers.None ) );
@@ -209,5 +209,5 @@ public sealed class RemoteQuestionShowingTests
     }
 
     private static RemoteAsked Ask( CancellationToken stop ) =>
-        new( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", QuestionTarget.Screen, 1 ) ), stop );
+        new( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", QuestionTarget.Screen, 1, Now: true ) ), stop );
 }

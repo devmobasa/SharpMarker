@@ -7,6 +7,8 @@ internal abstract record RemoteQuestionState
 {
     internal sealed record Idle : RemoteQuestionState;
 
+    internal sealed record Pending( QuestionCall Call, bool HideAfter, Func<UiText, string>? Refusal = null ) : RemoteQuestionState;
+
     internal sealed record Waiting( QuestionCall Call, bool HideAfter ) : RemoteQuestionState;
 
     internal sealed record Editing( QuestionCall Call, bool HideAfter, ScreenQuestion Question ) : RemoteQuestionState;
@@ -15,6 +17,7 @@ internal abstract record RemoteQuestionState
 
     internal QuestionCall? Active => this switch
     {
+        Pending pending => pending.Call,
         Waiting waiting => waiting.Call,
         Editing editing => editing.Call,
         Writing writing => writing.Call,
@@ -23,9 +26,14 @@ internal abstract record RemoteQuestionState
 
     internal static RemoteQuestionState After( RemoteQuestionState state, RemoteQuestionEvent change ) => (state, change) switch
     {
+        (Idle, RemoteQuestionEvent.Requested { Call.Request.Question.Now: false } requested ) => new Pending( requested.Call, requested.HideAfter ),
         (Idle, RemoteQuestionEvent.Requested requested ) => new Waiting( requested.Call, requested.HideAfter ),
+        (Pending pending, RemoteQuestionEvent.Marked ) => new Waiting( pending.Call, pending.HideAfter ),
+        (Waiting { Call.Request.Question.Now: false } waiting, RemoteQuestionEvent.AdmissionRefused refused ) =>
+            new Pending( waiting.Call, waiting.HideAfter, refused.Reason ),
         (Waiting waiting, RemoteQuestionEvent.Opened opened ) => new Editing( waiting.Call, waiting.HideAfter, opened.Question ),
         (Editing editing, RemoteQuestionEvent.Submitted submitted ) => new Writing( editing.Call, submitted.Work ),
+        (Pending pending, RemoteQuestionEvent.ShowClaimed ) => pending with { HideAfter = false },
         (Waiting waiting, RemoteQuestionEvent.ShowClaimed ) => waiting with { HideAfter = false },
         (Editing editing, RemoteQuestionEvent.ShowClaimed ) => editing with { HideAfter = false },
         (_, RemoteQuestionEvent.Ended ) => new Idle( ),
@@ -36,6 +44,10 @@ internal abstract record RemoteQuestionState
 internal abstract record RemoteQuestionEvent
 {
     internal sealed record Requested( QuestionCall Call, bool HideAfter ) : RemoteQuestionEvent;
+
+    internal sealed record Marked : RemoteQuestionEvent;
+
+    internal sealed record AdmissionRefused( Func<UiText, string> Reason ) : RemoteQuestionEvent;
 
     internal sealed record Opened( ScreenQuestion Question ) : RemoteQuestionEvent;
 

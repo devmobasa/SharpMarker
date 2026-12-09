@@ -16,6 +16,16 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
 {
     private RemoteQuestionState _question = new RemoteQuestionState.Idle( );
 
+    public PendingQuestionView? Pending => _question switch
+    {
+        RemoteQuestionState.Pending pending => View( pending.Call, pending.HideAfter, pending.Refusal ),
+        RemoteQuestionState.Waiting { Call.Request.Question.Now: false } waiting => View( waiting.Call, waiting.HideAfter ),
+        _ => null
+    };
+
+    private static PendingQuestionView View( QuestionCall call, bool hideAfter, Func<UiText, string>? refusal = null ) =>
+        new( call.Request.Question!.Text, call.Lease.Deadline, hideAfter, refusal );
+
     public void Request( RemoteCommandRequest request, CancellationToken disconnected, Action<RemoteCommandReply> complete, bool remoteEnabled,
         bool wantsShowing, UiText? requestedText )
     {
@@ -38,9 +48,29 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
 
     public void KeepShowing( ) => ChangeQuestion( new RemoteQuestionEvent.ShowClaimed( ) );
 
+    public bool Mark( )
+    {
+        if ( _question is RemoteQuestionState.Pending )
+        {
+            ChangeQuestion( new RemoteQuestionEvent.Marked( ) );
+
+            return true;
+        }
+
+        return Pending is not null;
+    }
+
+    public void CancelPending( )
+    {
+        if ( Pending is not null )
+        {
+            FinishQuestion( new( RemoteReplyCode.Cancelled ) );
+        }
+    }
+
     public void Hiding( bool reopening )
     {
-        if ( _question is RemoteQuestionState.Editing || !reopening && _question is RemoteQuestionState.Waiting )
+        if ( _question is RemoteQuestionState.Editing || !reopening && _question is RemoteQuestionState.Waiting or RemoteQuestionState.Pending )
         {
             FinishQuestion( new( RemoteReplyCode.Cancelled ), alreadyHiding: true );
         }
@@ -75,7 +105,7 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
                 OpenQuestion( waiting );
 
                 break;
-            case RemoteQuestionState.Waiting when showing == QuestionShowing.Hidden:
+            case RemoteQuestionState.Waiting or RemoteQuestionState.Pending when showing == QuestionShowing.Hidden:
                 FinishQuestion( new( RemoteReplyCode.Unavailable ) );
 
                 break;
@@ -112,6 +142,13 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
     {
         var request = waiting.Call.Request;
         var spec = request.Question!;
+        if ( !spec.Now && controller.ScreenQuestionAdmissionRefusal( ) is { } refusal )
+        {
+            ChangeQuestion( new RemoteQuestionEvent.AdmissionRefused( refusal ) );
+
+            return;
+        }
+
         var question = controller.BeginScreenQuestion( spec.Text, spec.Target, request.Origin );
         if ( question is null )
         {
@@ -185,7 +222,7 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         {
             RestoreQuestionShowing( editing.Question, editing.HideAfter && !alreadyHiding );
         }
-        else if ( prior is RemoteQuestionState.Waiting { HideAfter: true } && !alreadyHiding )
+        else if ( !alreadyHiding && prior is RemoteQuestionState.Waiting { HideAfter: true } or RemoteQuestionState.Pending { HideAfter: true } )
         {
             setShowing( false );
         }
