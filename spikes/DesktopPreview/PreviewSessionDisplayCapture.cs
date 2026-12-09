@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Capture;
 using ImageFormats = SharpMarker.Services.TokenNames;
@@ -56,9 +57,13 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return session.RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( WorkerNoticeId.DirectCaptureUnavailable ) ) );
         }
 
-        return session.RunOperation( request, async stop =>
+        var snapshot = session.Snapshot;
+        var job = new PreviewCaptureJob( snapshot, controller.State.Viewport, config, name, controller.Antialiasing, controller.ExportColors );
+        var assets = session.CaptureDesktopAssets( snapshot );
+
+        return session.RunRetainedCapture( request, assets, async stop =>
         {
-            var result = await CaptureDisplayPng( request, capture, target, config, name, stop );
+            var result = await CaptureDisplayPng( request, capture, target, job, assets, stop );
             if ( session.IsOperationCurrent( controller, request.Operation, stop ) )
             {
                 session.TellHostNotice( PreviewSession.CaptureDescription( result, controller.UiText ) );
@@ -98,7 +103,7 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
     }
 
     private async Task<OperationCompletion<OperationMessage>> CaptureDisplayPng( CaptureScreen request, IPreviewDisplayCapture capture,
-        PreviewDisplayCaptureTarget? target, CaptureConfig config, CaptureName name, CancellationToken stop )
+        PreviewDisplayCaptureTarget? target, PreviewCaptureJob job, PreviewCaptureAssets assets, CancellationToken stop )
     {
         if ( target is null )
         {
@@ -111,7 +116,13 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return request.Fail( captured.Failure ?? new FixedWorkerNotice( WorkerNoticeId.ScreenshotIncomplete ) );
         }
 
-        var png = await Task.Run( ( ) => CapturePixels.Png( frame.Pixels ), stop );
+        var pixels = await Task.Run( ( ) => ComposeCapture( frame.Pixels, job, assets, stop ), stop );
+        if ( pixels.Pixels is not { } composed )
+        {
+            return request.Fail( pixels.Failure ?? new FixedWorkerNotice( WorkerNoticeId.ScreenshotIncomplete ) );
+        }
+
+        var png = await Task.Run( ( ) => CapturePixels.Png( composed ), stop );
         if ( png is null )
         {
             return request.Fail( WorkerNoticeId.ScreenshotIncomplete );
@@ -123,8 +134,19 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return request.Fail( WorkerNoticeId.CaptureDisplayChanged );
         }
 
-        // This single-display path captures raw PNG and reuses the preview's file and clipboard delivery.
-        return await exports.DeliverCaptureAsync( png, png, request.Sink, config with { Format = ImageFormats.Png }, name, stop );
+        return await exports.DeliverCaptureAsync( png, png, request.Sink, job.Config with { Format = ImageFormats.Png }, job.Name, stop );
+    }
+
+    private static DirectCaptureResult ComposeCapture( RasterPixels pixels, PreviewCaptureJob job, PreviewCaptureAssets assets, CancellationToken stop )
+    {
+        var read = new DirectCaptureResult( pixels, true, null );
+        if ( !job.Config.IncludeDrawings || !AnnotatedDesktopCapture.HasContent( job.Snapshot ) )
+        {
+            return read;
+        }
+
+        return AnnotatedDesktopCapture.Compose( read, pixels, job.Snapshot, job.Snapshot.Document.Active, job.Viewport,
+            id => assets.Read( id, stop ), job.Antialiasing, job.Colors, stop );
     }
 
     private async Task<PreviewDisplayCaptureResult> AcquireDisplayFrameAsync( IPreviewDisplayCapture capture, PreviewDisplayCaptureTarget target,

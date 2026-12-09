@@ -37,6 +37,48 @@ public sealed class ScreenRecordingTests
     }
 
     [AvaloniaFact]
+    public async Task ShowControlsWaitsUntilTheRecordingStops( )
+    {
+        using var files = new PreviewTemporaryDirectory( );
+        var native = new RecordingTestBackend { HoldFirstFrame = true };
+        using var session = ScreenRecordingLifetimeTests.Session( files, native );
+        using var panel = new PreviewPanel( true, ( ) => { }, session, new RecordingPickerDialogs( ), files.File( "settings.json" ),
+            displays: new FakeDisplays( ), composition: new ImmediateComposition( ), readinessTime: new ReadinessTestTime( ), profileAvailable: false,
+            windowedSample: false );
+        var timeout = TimeSpan.FromSeconds( 5 );
+        var stop = TestContext.Current.CancellationToken;
+        panel.Show( );
+        EditingTestHost.Pump( );
+        panel.ToggleDrawing( );
+        EditingTestHost.Pump( );
+        Assert.True( panel.DrawingWindow.IsVisible );
+
+        ScreenRecordingLifetimeTests.Begin( session );
+        await native.Started.Task.WaitAsync( timeout, stop );
+        panel.ShowControls( );
+        Assert.False( panel.IsVisible );
+        Assert.True( panel.DrawingWindow.IsVisible );
+
+        native.Stream.FirstFrame.SetResult( );
+        await session.RecordingWork;
+        panel.ShowControls( );
+        Assert.False( panel.IsVisible );
+
+        native.Stream.StopWait = new( TaskCreationOptions.RunContinuationsAsynchronously );
+        session.Execute( CommandNames.RecordScreen );
+        await native.Stream.StopStarted.Task.WaitAsync( timeout, stop );
+        panel.ShowControls( );
+        Assert.False( panel.IsVisible );
+        Assert.True( panel.DrawingWindow.IsVisible );
+
+        native.Stream.StopWait.SetResult( );
+        await session.RecordingWork;
+        Assert.True( panel.IsVisible );
+        await session.ShutdownRecordingAsync( );
+        panel.Close( );
+    }
+
+    [AvaloniaFact]
     public async Task ChooserCompletionCannotStartTheReplacementController( )
     {
         using var files = new PreviewTemporaryDirectory( );

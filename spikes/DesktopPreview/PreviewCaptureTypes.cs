@@ -10,14 +10,25 @@ namespace SharpMarker.DesktopPreview;
 /// </summary>
 internal sealed record PreviewCaptureTarget( uint DisplayId, int PixelWidth, int PixelHeight, int ExcludedProcessId )
 {
-    /// <summary>Eyedropper reads and recordings include the preview's own ink and chrome; clean screenshots leave the app out.</summary>
+    /// <summary>Eyedropper reads and recordings include the application; clean screenshots leave it out.</summary>
     internal bool IncludeApplication { get; init; }
+
+    internal Func<IDisposable>? SuppressRecordingControls { get; init; }
 
     /// <summary>
     /// The display as it was when the target was chosen. A capture refuses the display if its place or rotation changed since, even when
     /// its pixel size stayed the same; null leaves that check out.
     /// </summary>
     internal PreviewCaptureDisplay? ExpectedDisplay { get; init; }
+
+    internal static PreviewCaptureTarget ForRecording( PreviewDisplay display, Func<IDisposable> suppressControls )
+    {
+        var width = checked(( int ) Math.Round( display.LogicalSize.Width * display.BackingScale ));
+        var height = checked(( int ) Math.Round( display.LogicalSize.Height * display.BackingScale ));
+
+        return new( checked(( uint ) display.Id), width, height, Environment.ProcessId )
+        { IncludeApplication = true, SuppressRecordingControls = suppressControls };
+    }
 }
 
 /// <summary>Why a capture produced no pixels.</summary>

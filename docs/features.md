@@ -655,9 +655,13 @@ step ends. Reduced motion turns it off on screen, and a saved file with it runs 
 
 **Record screen**, in the Present menu and the palette, records the real screen as an MP4 in the screenshot folder, with your drawing in it. It is a different thing from a replay: a replay redraws your
 steps, while a recording keeps what was on screen, so a redaction drawn later does not hide what was already filmed, and the bar that offers to start says so. It needs `gpu-screen-recorder` on the PATH, which
-Wayscriber does not bundle, and a notice says so if it is missing. Start hides the overlay while the desktop asks which screen, each time unless `capture.rememberRecordingScreen` is on (**Remember recording screen** in Settings), and it comes back with the first frame. While recording, the toolbar, status line and
-notices are hidden so they stay out of the video, and drawing works as usual. A small timer in the corner shows it is recording, is in the video too, and stops the recording when clicked; **Record screen** stops it
-as well. A recording runs at 30 frames a second on the screen you chose, without sound, and hiding the overlay does not stop it. It is written to a private folder first, so if the app dies the take survives: the next
+Wayscriber does not bundle, and a notice says so if it is missing. Start hides the overlay while the desktop asks which screen, each time unless `capture.rememberRecordingScreen` is on (**Remember recording screen** in Settings), and it comes back with the first frame. The toolbar, menus, notices and editing guides stay out of the video.
+The video includes your drawing as you make it. Wayscriber asks the Linux recorder to hide the pointer.
+On macOS, the recording keeps the drawing visible after display selection and hides the pointer and the controls window.
+If you select **Show controls** while recording on macOS, the window opens after the recording stops.
+Stop the recording before opening a file dialog or quitting with unsaved drawing changes.
+Press Escape from the canvas to stop and save.
+A recording runs at 30 frames a second on the screen you chose, without sound, and hiding the overlay does not stop it. It is written to a private folder first, so if the app dies the take survives: the next
 start says so, and **Recover recording** saves it or **Discard recording** deletes it. If `ffmpeg` is missing the take is saved as Matroska instead of MP4.
 
 **Mark replay start**, **Mark replay end** and **Clear replay marks**, in the palette with no default keys, mark the drawing as it stands while you work, so you can name the part worth

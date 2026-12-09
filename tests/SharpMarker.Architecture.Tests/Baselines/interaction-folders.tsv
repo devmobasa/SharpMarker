@@ -961,10 +961,9 @@ Presentation/PassthroughChipSurface.cs	reference	Names
 Presentation/PresenterTimerSurface.cs	reference	Chrome
 Presentation/PresenterTimerSurface.cs	reference	Input
 Presentation/PresenterTimerSurface.cs	reference	Names
-Recording/RecordingChipSurface.cs	reference	Input
-Recording/RecordingChipSurface.cs	reference	Localization
-Recording/RecordingChipSurface.cs	reference	Names
-Recording/RecordingLifecycle.cs	construction	SharpMarker.Interaction.Recording.RecordingChipSurface
+Recording/RecordingStartSurface.cs	reference	Input
+Recording/RecordingStartSurface.cs	reference	Localization
+Recording/RecordingStartSurface.cs	reference	Names
 Recording/RecordingLifecycle.cs	construction	SharpMarker.Interaction.Recording.RecordingStartSurface
 Recording/RecordingLifecycle.cs	reference	Chrome
 Recording/RecordingLifecycle.cs	reference	Commands

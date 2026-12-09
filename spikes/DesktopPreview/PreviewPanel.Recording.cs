@@ -47,11 +47,10 @@ internal sealed partial class PreviewPanel
             throw new IOException( "The recording display changed during selection." );
         }
 
-        var width = checked(( int ) Math.Round( display.LogicalSize.Width * display.BackingScale ));
-        var height = checked(( int ) Math.Round( display.LogicalSize.Height * display.BackingScale ));
+        var target = PreviewCaptureTarget.ForRecording( display, SuppressCaptureControls );
         Hide( );
 
-        return new( checked(( uint ) display.Id), width, height, Environment.ProcessId ) { IncludeApplication = true };
+        return target;
     }
 
     private async Task PrepareRecordingQuitAsync( )

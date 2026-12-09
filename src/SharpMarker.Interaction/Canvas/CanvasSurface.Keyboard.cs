@@ -179,7 +179,7 @@ internal sealed partial class CanvasSurface
             return Outcome.Consumed;
         }
 
-        return _app.Execute( CommandNames.Exit );
+        return _app.Execute( State.IsRecording ? CommandNames.RecordScreen : CommandNames.Exit );
     }
 
     internal static bool IsZoomWheel( Modifiers mods ) => mods.HasFlag( Modifiers.Ctrl ) && (mods.HasFlag( Modifiers.Alt ) || !mods.HasFlag( Modifiers.Shift ));
@@ -322,7 +322,9 @@ internal sealed partial class CanvasSurface
 
     internal void UpdatePresentationFreeze( ) => Presentation.Freeze( State.Clock.Timestamp, FrozenPresentation );
 
-    public void Build( DisplayListBuilder builder, LayoutContext layout )
+    public void Build( DisplayListBuilder builder, LayoutContext layout ) => Build( builder, layout, recording: false );
+
+    internal void Build( DisplayListBuilder builder, LayoutContext layout, bool recording )
     {
         // A replay shows its frame in the scene's place; the session keeps the scene as it is.
         var scene = State.ShownScene;
@@ -347,6 +349,37 @@ internal sealed partial class CanvasSurface
                 added ) );
         }
 
+        if ( recording )
+        {
+            // Live pen ink is drawn by the gesture. Other gestures draw editing aids over the document preview.
+            (Gesture as DrawStrokeSession)?.Build( builder, layout );
+        }
+        else
+        {
+            BuildToolAids( builder, layout );
+        }
+
+        if ( _polygonDraft is { Stale: false } draft )
+        {
+            draft.Build( builder );
+        }
+
+        if ( !recording )
+        {
+            _selection.Build( builder, preview );
+        }
+
+        var penColor = State.Session.Tools.StyleFor( Tool.Pen ).Stroke;
+        Presentation.Build( builder, layout.Viewport, State.HidePresentation, State.PassingThrough, State.Clock.Timestamp,
+            State.PresentationConfig, State.SpotlightMagnification, penColor );
+        if ( !recording && !State.HidePresentation )
+        {
+            _recognitionChip?.Build( builder );
+        }
+    }
+
+    private void BuildToolAids( DisplayListBuilder builder, LayoutContext layout )
+    {
         Gesture?.Build( builder, layout );
         if ( BrushVisual( ) is { } brush )
         {
@@ -356,20 +389,6 @@ internal sealed partial class CanvasSurface
         }
 
         BuildToolPreview( builder, layout );
-
-        if ( _polygonDraft is { Stale: false } draft )
-        {
-            draft.Build( builder );
-        }
-
-        _selection.Build( builder, preview );
-        var penColor = State.Session.Tools.StyleFor( Tool.Pen ).Stroke;
-        Presentation.Build( builder, layout.Viewport, State.HidePresentation, State.PassingThrough, State.Clock.Timestamp,
-            State.PresentationConfig, State.SpotlightMagnification, penColor );
-        if ( !State.HidePresentation )
-        {
-            _recognitionChip?.Build( builder );
-        }
     }
 
     /// <summary>The board or desktop behind the drawing over the whole output, kept while the output and what it shows stay.</summary>

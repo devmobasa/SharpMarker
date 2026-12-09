@@ -112,9 +112,10 @@ internal sealed partial class PreviewPanel
         _quit( );
     }
 
-    private async Task RunFileActionAsync( Func<Task> action )
+    private async Task RunFileActionAsync( Func<Task> action, bool quit = false )
     {
-        if ( _busy || _quitting )
+        var recording = _session.Controller.State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing;
+        if ( _busy || _quitting || recording && (!quit || _session.HasChanges) )
         {
             return;
         }
@@ -123,7 +124,7 @@ internal sealed partial class PreviewPanel
         HideOverlay( );
         try
         {
-            if ( _captureControls is { } suppression )
+            if ( !recording && _captureControls is { } suppression )
             {
                 await suppression.Released.Task;
             }

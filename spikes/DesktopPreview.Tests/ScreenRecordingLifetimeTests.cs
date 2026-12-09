@@ -7,7 +7,7 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class ScreenRecordingLifetimeTests
 {
     [AvaloniaFact]
-    public async Task FirstFrameRestoresAcquisitionAndUnexpectedStopSavesOnTheOwner( )
+    public async Task ChooserRestoresAcquisitionBeforeTheFirstFrameAndUnexpectedStopSavesOnTheOwner( )
     {
         using var files = new PreviewTemporaryDirectory( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
@@ -18,7 +18,7 @@ public sealed class ScreenRecordingLifetimeTests
         await native.Started.Task;
 
         Assert.Equal( RecordingPhase.Starting, session.Controller.State.Recording );
-        Assert.False( lease.Released );
+        Assert.True( lease.Released );
 
         native.Stream.FirstFrame.SetResult( );
         await session.RecordingWork;
@@ -101,7 +101,7 @@ public sealed class ScreenRecordingLifetimeTests
     }
 
     [AvaloniaFact]
-    public async Task HideWhileRecordingKeepsItRunningAndSharedEscapeDoesNotInventAStop( )
+    public async Task HidingKeepsTheRecordingRunningAndEscapeFromTheCanvasSavesIt( )
     {
         using var files = new PreviewTemporaryDirectory( );
         var native = new RecordingTestBackend( );
@@ -113,11 +113,12 @@ public sealed class ScreenRecordingLifetimeTests
         session.Suspend( );
         Assert.Equal( RecordingPhase.Recording, session.Controller.State.Recording );
         Assert.Equal( 0, native.Stream.Stops );
+
         session.Handle( new KeyEvent( session.Now, KeyCode.Escape, "", true, false, Modifiers.None ) );
-        Assert.Equal( RecordingPhase.Recording, session.Controller.State.Recording );
-        session.Execute( CommandNames.RecordScreen );
         await session.RecordingWork;
+
         Assert.Equal( RecordingPhase.Idle, session.Controller.State.Recording );
+        Assert.Equal( 1, native.Stream.Stops );
         await session.ShutdownRecordingAsync( );
     }
 

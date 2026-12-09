@@ -24,7 +24,7 @@ public sealed class EnglishChromeMenuText : ChromeMenuText
         TimerSettings = transform( "Presenter timer settings\u2026" );
         RestoreTimer = transform( "Timer hidden and still running. In the command palette, run Show presenter timer to show it." );
         _timerMinutes = transform( "{0} min" );
-        RecordingWarning = transform( "Everything on screen is recorded. Cover private content before it appears." );
+        RecordingWarning = transform( "Everything on screen is recorded. Cover private content before it appears. Press Escape to stop and save." );
         RecordingStart = transform( "Start" );
         RecordingCancel = transform( "Cancel" );
         ReplayRangeTitle = transform( "Replay range" );
@@ -185,8 +185,6 @@ public sealed class EnglishChromeMenuText : ChromeMenuText
     public override string RecordingStart { get; }
 
     public override string RecordingCancel { get; }
-
-    public override string RecordingChip( TimeSpan elapsed ) => "● " + RecordingClock( elapsed );
 
     public override string ReplayRangeTitle { get; }
 

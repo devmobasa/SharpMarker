@@ -172,6 +172,8 @@ internal sealed class PreviewOperationRunner( PreviewSession session, TimeProvid
         stop.ThrowIfCancellationRequested( );
     }
 
+    internal void RestoreAcquisition( OperationId operation ) => _pending[operation].Release( );
+
     internal void Cancel( OperationId operation )
     {
         session.CheckOwner( );

@@ -72,6 +72,7 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
         [
             "-w", "portal", "-portal-session-token-filepath", token,
             "-restore-portal-session", rememberScreen ? "yes" : "no",
+            "-cursor", "no",
             "-f", rate, "-fm", "vfr", "-k", "h264", "-encoder", "gpu", "-fallback-cpu-encoding", "no", "-c", "mkv",
             "-write-first-frame-ts", "yes", "-ipc", take.Socket, "-o", take.Video
         ];

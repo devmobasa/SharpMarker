@@ -101,8 +101,7 @@ internal sealed class RecordingLifecycle( InteractionRuntime owner )
     internal Outcome RecordingStarted( )
     {
         var ended = Stage is StartingRecording { RecorderEnded: true };
-        State.ChangeRecording( new RecordingEvent.FirstFrame( State.Clock.Timestamp ) );
-        State.Surfaces.Push( new RecordingChipSurface( owner.Panels ) );
+        State.ChangeRecording( new RecordingEvent.FirstFrame( ) );
 
         return ended ? StopRecording( ) : Outcome.Consumed;
     }
@@ -162,20 +161,15 @@ internal sealed class RecordingLifecycle( InteractionRuntime owner )
         return Outcome.Ignored;
     }
 
-    internal Outcome StopRecording( )
+    private Outcome StopRecording( )
     {
         State.ChangeRecording( RecordingEvent.Stop );
 
         return SaveTake( );
     }
 
-    /// <summary>The mark goes, and the take is saved while the chrome stays away.</summary>
-    private Outcome SaveTake( )
-    {
-        State.Surfaces.Remove( new( RecordingChipSurface.Name ) );
-
-        return owner.Chrome.StartOperation( new RecordingFinishCommand( false ) );
-    }
+    /// <summary>The take is saved while the chrome stays away.</summary>
+    private Outcome SaveTake( ) => owner.Chrome.StartOperation( new RecordingFinishCommand( false ) );
 
     private Outcome RecoverRecording( )
     {

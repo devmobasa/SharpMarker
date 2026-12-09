@@ -8,6 +8,70 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class DisplayCaptureTests
 {
+    [AvaloniaTheory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public async Task FullScreenCaptureRespectsTheDrawingsSetting( bool include )
+    {
+        using var files = new ExportTestDirectory( );
+        var display = Target.Display with { Bounds = new( 0, 0, 400, 300 ), BackingScale = 1, LayoutScale = 1 };
+        var target = Target with { Display = display };
+        var lease = new TestLease( );
+        var windowsExcluded = false;
+        var source = new FrameSource { Read = _ => FullFrame( target, windowsExcluded && !lease.Released ) };
+        using var session = CreateSession( files, new( ), source, lease );
+        session.ExcludeDisplayCaptureWindowsRequested = ( ) =>
+        {
+            windowsExcluded = true;
+
+            return lease;
+        };
+        session.DisplayCaptureTargetRequested = ( ) => target;
+        session.DisplayRegionAlignmentRequested = _ => true;
+        session.Resize( new( 400, 300 ), 1 );
+        session.ApplyPreferences( session.Preferences with
+        {
+            Authored = session.Preferences.Authored with { Capture = files.Config with { IncludeDrawings = include } }
+        } );
+        var at = new Point2( 200, 150 );
+        session.Handle( new PointerButton( session.Now, at, MouseButton.Left, true, Modifiers.None ) );
+        session.Handle( new PointerMoved( session.Now, new( 260, 150 ), PointerButtons.Left, Modifiers.None ) );
+        session.Handle( new PointerButton( session.Now, new( 260, 150 ), MouseButton.Left, false, Modifiers.None ) );
+
+        session.Execute( CommandNames.CaptureFullScreen );
+        await session.CaptureWork;
+
+        Assert.Single( session.Snapshot.Document.Active.Shapes );
+        using var bitmap = SKBitmap.Decode( Assert.Single( Directory.GetFiles( files.Path ) ) );
+        Assert.Equal( !include, bitmap.GetPixel( 230, 150 ) == SKColors.Black );
+        Assert.Equal( (400, 300), (bitmap.Width, bitmap.Height) );
+        var stroke = new SKRectI( 190, 140, 271, 161 );
+        for ( var y = 0; y < bitmap.Height; y++ )
+        {
+            for ( var x = 0; x < bitmap.Width; x++ )
+            {
+                if ( !include || !stroke.Contains( x, y ) )
+                {
+                    Assert.Equal( SKColors.Black, bitmap.GetPixel( x, y ) );
+                }
+            }
+        }
+    }
+
+    private static PreviewDisplayCaptureResult FullFrame( PreviewDisplayCaptureTarget target, bool windowsExcluded )
+    {
+        using var bitmap = new SKBitmap( target.Display.Bounds.Width, target.Display.Bounds.Height, SKColorType.Bgra8888, SKAlphaType.Opaque );
+        bitmap.Erase( SKColors.Black );
+        if ( !windowsExcluded )
+        {
+            bitmap.SetPixel( 3, 3, SKColors.White );
+        }
+
+        var pixels = new RasterPixels( bitmap.Width, bitmap.Height, bitmap.GetPixelSpan( ).ToArray( ) );
+
+        return new( new( target, TimeSpan.Zero, pixels ) );
+    }
+
     [AvaloniaFact]
     public async Task TheNormalScreenshotCommandDeliversTheSelectedDisplaysNativePixels( )
     {
@@ -162,6 +226,8 @@ public sealed class DisplayCaptureTests
 
         internal Task<PreviewDisplayCaptureResult>? Pending { get; init; }
 
+        internal Func<PreviewDisplayCaptureTarget, PreviewDisplayCaptureResult>? Read { get; init; }
+
         internal PreviewDisplayCaptureTarget? Requested { get; private set; }
 
         internal CancellationToken Stop { get; private set; }
@@ -171,7 +237,7 @@ public sealed class DisplayCaptureTests
             Requested = target;
             Stop = stop;
 
-            return Pending ?? Task.FromResult( Frame( target ) );
+            return Pending ?? Task.FromResult( Read?.Invoke( target ) ?? Frame( target ) );
         }
     }
 

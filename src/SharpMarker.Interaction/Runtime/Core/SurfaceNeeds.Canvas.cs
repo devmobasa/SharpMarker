@@ -89,6 +89,8 @@ internal interface ICanvasExit
 {
     bool DrawingInPassthrough { get; }
 
+    bool IsRecording { get; }
+
     /// <summary>The key pressed before this one was an Escape, less than 400 ms earlier.</summary>
     bool FollowsEscape( KeyEvent input );
 

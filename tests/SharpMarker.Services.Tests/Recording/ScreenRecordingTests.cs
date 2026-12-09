@@ -45,6 +45,21 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
     private string Saved => Path.Combine( _folder, "saved" );
 
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ScreenRecordingExplicitlyDisablesTheCursor( bool rememberScreen )
+    {
+        var recording = Recorder( NoMuxer );
+        var take = RecordingTake.For( Root );
+
+        var arguments = recording.Arguments( take, rememberScreen ).ToList( );
+
+        var index = arguments.IndexOf( "-cursor" );
+        Assert.True( index >= 0 );
+        Assert.Equal( "no", arguments[index + 1] );
+    }
+
     private string Script( string body )
     {
         if ( !OperatingSystem.IsLinux( ) )

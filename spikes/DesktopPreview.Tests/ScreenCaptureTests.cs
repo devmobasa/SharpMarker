@@ -102,8 +102,8 @@ public sealed class ScreenCaptureTests
         using var image = SKBitmap.Decode( bytes );
         Assert.Equal( 8, image.Width );
         Assert.Equal( 6, image.Height );
-        Assert.Equal( SKColors.Red, image.GetPixel( 0, 0 ) );
-        Assert.Equal( SKColors.Blue, image.GetPixel( 7, 5 ) );
+        var expected = Enumerable.Repeat( SKColors.Red, 8 * 6 - 1 ).Append( SKColors.Blue );
+        Assert.Equal( expected, image.Pixels );
         Assert.Equal( Target, backend.Target );
     }
 

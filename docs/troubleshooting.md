@@ -21,6 +21,9 @@ If `--ask --window` cannot list windows, use `--region` and drag around the wind
 Screen questions require direct screen capture. Run `wayscriber --doctor` to see which capture methods are available.
 If Enter finishes a text edit, press it again to send the question.
 
+When recording a screen, press Escape from the drawing canvas to stop and save.
+If Escape closes a text edit or another active interaction, press it again after a short pause.
+
 Enabled user services start when you log in. The service waits up to ten seconds for the Wayland socket, so your graphical session must pass `WAYLAND_DISPLAY` to the systemd user manager. Most desktops do; with a bare compositor, run this from its autostart:
 ```bash
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP

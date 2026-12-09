@@ -40,7 +40,7 @@ internal abstract record RecordingStage
     {
         (IdleRecording, RecordingEvent.Started started ) => new StartingRecording( started.Start, false ),
         (StartingRecording starting, RecordingEvent.RecorderEnded ended ) when ended.Start == starting.Start => starting with { RecorderEnded = true },
-        (StartingRecording starting, RecordingEvent.FirstFrame frame ) => new RunningRecording( starting.Start, frame.At ),
+        (StartingRecording starting, RecordingEvent.FirstFrame ) => new RunningRecording( starting.Start ),
         (RunningRecording running, RecordingEvent.RecorderEnded ended ) when ended.Start == running.Start => new FinishingRecording( RecordingFinish.Stop ),
         (RunningRecording, RecordingEvent.Stopped ) => new FinishingRecording( RecordingFinish.Stop ),
         (IdleRecording, RecordingEvent.Recovering ) => new FinishingRecording( RecordingFinish.Recover ),
@@ -56,8 +56,8 @@ internal abstract record RecordingStage
 /// <summary>A start under way until its first frame; <see cref="RecorderEnded"/> says its recorder has already ended, so its take is saved at once.</summary>
 internal sealed record StartingRecording( OperationId Start, bool RecorderEnded ) : RecordingStage;
 
-/// <summary>A recording running since its first frame, at <see cref="Since"/>.</summary>
-internal sealed record RunningRecording( OperationId Start, long Since ) : RecordingStage;
+/// <summary>A recording running since its first frame.</summary>
+internal sealed record RunningRecording( OperationId Start ) : RecordingStage;
 
 /// <summary>A take being saved, recovered, or a recorder given up on being ended; no other recording starts meanwhile.</summary>
 internal sealed record FinishingRecording( RecordingFinish Kind ) : RecordingStage;
@@ -81,8 +81,8 @@ internal abstract record RecordingEvent
     /// <summary>The recorder of the recording begun by <see cref="Start"/> ended by itself; one of an earlier recording changes nothing.</summary>
     internal sealed record RecorderEnded( OperationId Start ) : RecordingEvent;
 
-    /// <summary>The first frame arrived, at <see cref="At"/>.</summary>
-    internal sealed record FirstFrame( long At ) : RecordingEvent;
+    /// <summary>The first frame arrived.</summary>
+    internal sealed record FirstFrame : RecordingEvent;
 
     /// <summary>The running recording was stopped, to be saved.</summary>
     internal sealed record Stopped : RecordingEvent;

@@ -248,6 +248,11 @@ internal sealed partial class ChromeCommands
     /// </summary>
     internal Outcome OpenContextSurface( ISurface surface )
     {
+        if ( State.ChromeMode == ChromeMode.Recording )
+        {
+            return Outcome.Consumed;
+        }
+
         State.Surfaces.Remove( PageTransitionSurface.SurfaceId );
         CloseContextSurfaces( surface is ContextMenuSurface or BoardEditorSurface ? BoardsPanelSurface.SurfaceId : null );
         State.Surfaces.Push( surface );

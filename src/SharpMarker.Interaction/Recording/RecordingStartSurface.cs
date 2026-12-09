@@ -12,67 +12,6 @@ public enum RecordingPhase
 }
 
 /// <summary>
-/// The small mark that a recording is running, and how to end it: a click stops it. It shows in the video too, as anything on the recorded screen does, so it
-/// stays small and out of the way in a corner.
-/// </summary>
-internal sealed class RecordingChipSurface( IRecordingChipContext app ) : ISurface
-{
-    internal const string Name = "recording-chip";
-
-    private const string Key = "recording-chip:stop";
-
-    private const float Width = 112;
-
-    private const float Height = 30;
-
-    private const float Margin = 12;
-
-    private static readonly TimeSpan Repaint = TimeSpan.FromSeconds( 1 );
-
-    /// <summary>When the time shown next changes. It is stored: a deadline worked out from now moves each time it is asked, and never comes due.</summary>
-    private long _due = app.Clock.After( Repaint );
-
-    public SurfaceId Id { get; } = new( Name );
-
-    public SurfaceTraits Traits => SurfaceTraits.None;
-
-    public int StackOrder => 30;
-
-    public bool WantsKeys => false;
-
-    private Rect2 Bounds => new( app.Size.Width - Width - Margin, Margin, app.Size.Width - Margin, Margin + Height );
-
-    public bool Contains( Point2 point ) => Bounds.Contains( point );
-
-    public Claim ClaimPointer( Point2 point, MouseButton? button ) => Contains( point ) ? Claim.Capture : Claim.None;
-
-    public Outcome Handle( InputEvent input )
-    {
-        if ( input is Tick tick && tick.Timestamp >= _due )
-        {
-            _due = app.Clock.After( tick.Timestamp, Repaint );
-
-            return Outcome.Consumed;
-        }
-
-        if ( input is PointerButton { Pressed: false, Button: MouseButton.Left } release && Contains( release.Position ) )
-        {
-            return app.StopRecording( );
-        }
-
-        return input is PointerButton ? Outcome.Consumed : Outcome.Ignored;
-    }
-
-    public void Build( DisplayListBuilder builder, LayoutContext layout )
-    {
-        var visual = new WidgetVisual( WidgetKinds.ActionButton, app.UiText.Popup.Chrome.RecordingChip( app.RecordingElapsed ) ) { Centered = true };
-        builder.Add( new( new( NodeLayer.Overlay, Key, 0 ), Bounds, NodeSpace.Screen, visual ) );
-    }
-
-    public long? NextDeadline( long now ) => _due;
-}
-
-/// <summary>
 /// What a real recording is, said once before it starts: it keeps whatever was on screen, unlike a replay, whose redactions cover every frame of the file.
 /// </summary>
 internal sealed class RecordingStartSurface( IRecordingStartContext app ) : ISurface

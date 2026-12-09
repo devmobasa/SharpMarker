@@ -47,8 +47,7 @@ internal sealed partial class PreviewSession
         var controller = Controller;
         var generation = _recordingGeneration;
         _captureRetryCommand = CommandNames.RecordScreen;
-        var recorder = ScreenRecording;
-        if ( recorder is null )
+        if ( ScreenRecording is not { } recorder )
         {
             return RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( PreviewCaptureNotice.Unavailable ) ) );
         }
@@ -65,11 +64,12 @@ internal sealed partial class PreviewSession
                 }
 
                 var target = await choose( remembered, token );
-                token.ThrowIfCancellationRequested( );
                 if ( !IsOperationCurrent( controller, request.Operation, token ) )
                 {
                     throw new OperationCanceledException( token );
                 }
+
+                _operations.RestoreAcquisition( request.Operation );
 
                 return target;
             }, ( ) => Dispatcher.UIThread.Post( ( ) =>

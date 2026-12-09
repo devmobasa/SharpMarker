@@ -12,7 +12,6 @@ using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Presentation;
-using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Sessions;
 
@@ -100,7 +99,6 @@ internal sealed partial class InteractionRuntime
         or SurfaceNames.StatusBar
         or SurfaceNames.ZoomPill
         or InputHudSurface.Name
-        or RecordingChipSurface.Name
         or PassthroughChipSurface.Name
         or PresenterTimerSurface.Name
         or TourCardSurface.Name

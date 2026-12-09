@@ -137,8 +137,6 @@ public sealed class RecordingStageTests
 
     private const string Over = "over";
 
-    private const long Since = 7;
-
     private static readonly OperationId This = new( 1 );
 
     private static readonly OperationId Other = new( 2 );
@@ -148,7 +146,7 @@ public sealed class RecordingStageTests
         Idle => RecordingStage.Idle,
         Starting => new StartingRecording( This, false ),
         StartingEnded => new StartingRecording( This, true ),
-        Running => new RunningRecording( This, Since ),
+        Running => new RunningRecording( This ),
         FinishingStop => new FinishingRecording( RecordingFinish.Stop ),
         FinishingRecover => new FinishingRecording( RecordingFinish.Recover ),
         _ => new FinishingRecording( RecordingFinish.Abandon )
@@ -159,7 +157,7 @@ public sealed class RecordingStageTests
         Started => new RecordingEvent.Started( This ),
         EndedThis => new RecordingEvent.RecorderEnded( This ),
         EndedOther => new RecordingEvent.RecorderEnded( Other ),
-        FirstFrame => new RecordingEvent.FirstFrame( Since ),
+        FirstFrame => new RecordingEvent.FirstFrame( ),
         Stop => RecordingEvent.Stop,
         Recover => RecordingEvent.Recover,
         Abandon => RecordingEvent.Abandon,

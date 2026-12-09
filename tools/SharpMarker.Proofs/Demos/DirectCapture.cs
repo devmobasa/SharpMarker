@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using SharpMarker.Domain;
 using SharpMarker.Tooling;
 using SkiaSharp;
 using ToolingTokens = global::SharpMarker.Tooling;
@@ -30,12 +31,62 @@ internal static class DirectCapture
             }
         }
 
+        var annotated = new JsonObject( );
+        foreach ( var backend in new[] { "ext", "wlr" } )
+        {
+            annotated[backend] = await Annotated( options, backend, cancellation )
+                .ConfigureAwait( false );
+        }
+
         return new JsonObject
         {
             [LocalNames.FullScreenEqualsGrim] = outputs,
+            [LocalNames.AnnotatedKeepsInk] = annotated,
             [LocalNames.WindowAcrossOutputsEqualsGrim] = await AcrossOutputs( options, cancellation )
                 .ConfigureAwait( false )
         };
+    }
+
+    /// <summary>The delivered PNG keeps the committed stroke over the whiteboard, without the toolbar or pointer around it.</summary>
+    private static async Task<bool> Annotated( ProofOptions options, string backend, CancellationToken cancellation )
+    {
+        var folder = LocalNames.Annotated + "-" + backend;
+        await using var overlay = await OwnedOverlay
+            .Start( options, folder, 960, 540, cancellation: cancellation )
+            .ConfigureAwait( false );
+
+        var captures = await Desktop( overlay, cancellation )
+            .ConfigureAwait( false );
+
+        var app = await Launch( overlay, captures, backend, cancellation, includeDrawings: true )
+            .ConfigureAwait( false );
+
+        await overlay
+            .Point( "warp 180 240\ndown\nmove 250 240\nmove 320 240\nup\nwarp 50 180", cancellation )
+            .ConfigureAwait( false );
+
+        await app
+            .SnapshotUntil( snapshot => snapshot.Shapes.Count == 1, "The committed stroke", cancellation: cancellation )
+            .ConfigureAwait( false );
+
+        await overlay
+            .Chord( PropertyNames.S, "ctrl" )
+            .ConfigureAwait( false );
+
+        using var captured = Png.Load( await Saved( overlay, app, captures, cancellation )
+            .ConfigureAwait( false ) );
+        using var paper = new SKBitmap( 960, 540 );
+        var color = BoardColors.Whiteboard;
+        paper.Erase( new( color.R, color.G, color.B ) );
+        var stroke = new SKRectI( 168, 228, 332, 252 );
+        Proof.Require( ScreenRecordingCapture.OutsideInkIsClean( captured, paper, stroke ), $"The {backend} annotated PNG shows chrome outside the ink" );
+        Proof.Require( captured.GetPixel( 250, 240 ) != paper.GetPixel( 250, 240 ), $"The {backend} annotated PNG lost the stroke" );
+
+        await app
+            .Stop( HarnessSignal.Terminate )
+            .ConfigureAwait( false );
+
+        return true;
     }
 
     /// <summary>One full screenshot on a transformed output through one backend, compared with grim's view of that output.</summary>
@@ -152,7 +203,8 @@ internal static class DirectCapture
     }
 
     /// <summary>The application with the portal fallback off and, when given, one direct backend forced.</summary>
-    private static Task<OverlayApp> Launch( OwnedOverlay overlay, string captures, string? backend, CancellationToken cancellation )
+    private static Task<OverlayApp> Launch( OwnedOverlay overlay, string captures, string? backend, CancellationToken cancellation,
+        bool includeDrawings = false )
     {
         var config = overlay.Config( ProtocolNames.CaptureJson,
             new JsonObject
@@ -163,7 +215,7 @@ internal static class DirectCapture
                 [PropertyNames.Session] = new JsonObject { [ToolingTokens.PropertyNames.Save] = false },
                 [PropertyNames.Capture] = new JsonObject
                 {
-                    [PropertyNames.IncludeDrawings] = false,
+                    [PropertyNames.IncludeDrawings] = includeDrawings,
                     [ToolingTokens.PropertyNames.ScreenshotDirectory] = captures,
                     [PropertyNames.FilenameTemplate] = "capture",
                     [ToolingTokens.PropertyNames.AllowPortalFallback] = false
@@ -209,6 +261,10 @@ internal static class DirectCapture
 
 file static class LocalNames
 {
+    internal const string Annotated = "annotated";
+
+    internal const string AnnotatedKeepsInk = "annotatedKeepsInk";
+
     internal const string CapturedPng = "captured.png";
 
     internal const string CapturePng = "capture.png";

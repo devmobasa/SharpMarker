@@ -51,7 +51,7 @@ SharpMarker.Interaction.Operations.OperationEntryState	src/SharpMarker.Interacti
 SharpMarker.Interaction.Presentation.PresentationMode	src/SharpMarker.Interaction/Presentation/PresentationMode.cs	src/SharpMarker.Interaction/Commands/EraserHold.cs;src/SharpMarker.Interaction/Presentation/PresentationState.cs
 SharpMarker.Interaction.Pickers.CaptureMode	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs
 SharpMarker.Interaction.Presentation.TimerPhase	src/SharpMarker.Interaction/Presentation/PresenterTimer.cs	not a machine
-SharpMarker.Interaction.Recording.RecordingPhase	src/SharpMarker.Interaction/Recording/RecordingChipSurface.cs	not a machine
+SharpMarker.Interaction.Recording.RecordingPhase	src/SharpMarker.Interaction/Recording/RecordingStartSurface.cs	not a machine
 SharpMarker.Interaction.Recording.RecordingStage	src/SharpMarker.Interaction/Recording/RecordingStage.cs	src/SharpMarker.Interaction/Runtime/Host/AppState.Chrome.cs
 SharpMarker.Interaction.Replay.PlaybackState	src/SharpMarker.Interaction/Replay/PlaybackState.cs	src/SharpMarker.Interaction/Replay/PlaybackController.cs
 SharpMarker.Interaction.Runtime.Host.EraserMode	src/SharpMarker.Interaction/Runtime/Host/AppState.cs	not a machine

@@ -270,6 +270,7 @@ Include drawings (D) use the collapsed image.
 | <kbd>Ctrl+Alt+O</kbd> | Open capture folder |
 
 When a screen question is open, press <kbd>Enter</kbd> to send or <kbd>Escape</kbd> to cancel.
+While recording, press <kbd>Escape</kbd> from the canvas to stop and save. If an edit is open, Escape ends that edit first.
 Finish editing text or a note before you use these keys for the question. The editor keeps its usual keys.
 
 ## Toolbar and app

@@ -11,6 +11,7 @@ using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Presentation;
+using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Runtime.Host;
@@ -126,6 +127,8 @@ internal sealed class CanvasContext : DocumentReadContext, ICanvasContext
 
     /// <summary>Passthrough with input reaching the desktop: the laser and spotlight, which follow a pointer the overlay no longer sees, hide.</summary>
     public bool PassingThrough => _owner.Passthrough.PassingThrough;
+
+    public bool IsRecording => _owner.State.Recording == RecordingPhase.Recording;
 
     public bool FollowsEscape( KeyEvent input )
     {

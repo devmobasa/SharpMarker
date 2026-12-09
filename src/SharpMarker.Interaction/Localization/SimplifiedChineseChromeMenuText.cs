@@ -36,13 +36,11 @@ public sealed class SimplifiedChineseChromeMenuText : ChromeMenuText
 
     public override string TimerMinutes( int minutes ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, "{0} 分", minutes );
 
-    public override string RecordingWarning => "屏幕上的所有内容都会被录制。请在隐私内容出现前将其遮盖。";
+    public override string RecordingWarning => "屏幕上的所有内容都会被录制。请在隐私内容出现前将其遮盖。按 Esc 停止并保存。";
 
     public override string RecordingStart => "开始";
 
     public override string RecordingCancel => "取消";
-
-    public override string RecordingChip( TimeSpan elapsed ) => "● " + RecordingClock( elapsed );
 
     public override string ReplayRangeTitle => "回放范围";
 

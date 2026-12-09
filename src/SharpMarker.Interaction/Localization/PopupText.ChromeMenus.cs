@@ -54,16 +54,6 @@ public abstract class ChromeMenuText
 
     public abstract string RecordingCancel { get; }
 
-    public abstract string RecordingChip( TimeSpan elapsed );
-
-    /// <summary>Minutes and seconds, with hours once there are any, as a long recording must not seem to start again.</summary>
-    protected static string RecordingClock( TimeSpan elapsed )
-    {
-        var clock = elapsed.ToString( @"mm\:ss", System.Globalization.CultureInfo.InvariantCulture );
-
-        return elapsed.TotalHours < 1 ? clock : ( int ) elapsed.TotalHours + ":" + clock;
-    }
-
     public abstract string ReplayRangeTitle { get; }
 
     public abstract string ReplayFormatTitle { get; }
