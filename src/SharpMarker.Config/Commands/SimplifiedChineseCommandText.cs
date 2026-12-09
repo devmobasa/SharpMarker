@@ -45,6 +45,7 @@ public sealed partial class SimplifiedChineseCommandText : CommandText
         [new( CommandIds.PresentRenderProfilePrevious )] = new( "上一个颜色配置", PresentCategory, "渲染 颜色 配置 循环 上一个" ),
         [new( CommandIds.PresentRenderProfileOff )] = new( "关闭颜色配置", PresentCategory, "渲染 颜色 配置 常规 关闭" ),
         [new( CommandIds.AppShowActivity )] = new( "显示活动", AppCategory, "后台 工作 历史 进度 操作 通知" ),
+        [new( CommandIds.AppReportProblem )] = new( "报告问题", AppCategory, "问题 错误 诊断 截图 日志 支持" ),
         [new( CommandIds.AppCopyDebugInfo )] = new( "复制调试信息", AppCategory, "诊断 调试 问题 错误 支持 排查 版本 协议 剪贴板 复制" ),
         [new( CommandIds.AppOpenLogFolder )] = new( "打开日志文件夹", AppCategory, "诊断 日志 文件 文件夹 目录 排查" )
     };

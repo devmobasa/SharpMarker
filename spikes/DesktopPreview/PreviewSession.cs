@@ -43,7 +43,7 @@ internal sealed partial class PreviewSession : IDisposable
     internal PreviewSession( TimeProvider? time = null, IPreviewImageClipboard? imageClipboard = null, IPreviewLauncher? launcher = null,
         IPreviewShapeClipboard? shapeClipboard = null, PreviewImageCodec? imageCodec = null, IPreviewScreenCapture? screenCapture = null,
         IPlatformSettings? platformSettings = null, Func<string, string?>? readEnvironment = null, IPreviewDisplayCapture? displayCapture = null,
-        string? logFolder = null, SharpMarker.Services.Capture.CaptureRecents? recents = null )
+        string? logFolder = null, SharpMarker.Services.Capture.CaptureRecents? recents = null, string? reportProfile = null )
     {
         _time = time ?? TimeProvider.System;
         Profile = new( this, platformSettings, readEnvironment ?? Environment.GetEnvironmentVariable );
@@ -52,7 +52,7 @@ internal sealed partial class PreviewSession : IDisposable
 
         var memoryClipboard = new PreviewMemoryClipboard( );
         _imageClipboard = imageClipboard ?? memoryClipboard;
-        Exports = new( _imageClipboard, recents: recents );
+        Exports = new( _imageClipboard, recents: recents, reportProfile: reportProfile );
         ScreenCapture = screenCapture;
         Display = new( this, displayCapture, Exports, _time );
 

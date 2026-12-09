@@ -439,6 +439,7 @@ Palette  | style.decrease-shape-recognition-sensitivity | Style | Stricter shape
 Palette  | style.toggle-fill | Style | Fill
 Palette  | share.copy-and-save-canvas-png | Share | Copy and save canvas PNG
 Palette  | app.show-activity | App | Show activity
+Palette  | app.report-problem | App | Report a problem
 Palette  | app.copy-debug-info | App | Copy debug info
 Palette  | app.open-log-folder | App | Open log folder
 Palette  | present.render-profile-next | Present | Next colour profile

@@ -123,7 +123,7 @@ public sealed class DependencyTests
                 "ExportPlan", "ExportRasterResolver", "ExportPixels", "SelectionImageExporter",
                 "CaptureFilename", "PdfExportService", "PdfPrepared", "SvgExportService", "SvgPrepared", "SvgFile",
                 "ReplayExportService", "ReplaySaved",
-                "CaptureRecents", "RecentCapture", "CaptureBundle",
+                "CaptureRecents", "RecentCapture", "CaptureBundle", "CaptureBundleWriter", "CaptureReportDetails",
                 "CapturePixels", "AnnotatedDesktopCapture", "RegionReviewPreparation", "ReviewCutPreparation", "DirectCaptureResult",
                 // B5 reuses only PixelRegion's pure OCR coordinate rounding; it never constructs the Linux/Tesseract service.
                 "ScreenTextService",

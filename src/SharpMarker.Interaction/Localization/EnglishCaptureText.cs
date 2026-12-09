@@ -50,6 +50,11 @@ public sealed partial class EnglishCaptureText : CaptureText
         Redo = transform( "Redo" );
         IncludeDrawings = transform( "Include drawings" );
         AddingImageEscapeRequestsCancellation = transform( "Adding image… Escape requests cancellation" );
+        ProblemReportTitle = transform( "Report a problem" );
+        ProblemReportSavedFormat = transform( "Saved image, marks, summary, diagnostics. {0}" );
+        ProblemReportSaveFailed = transform( "Could not save the problem report" );
+        ProblemReportDiagnosticMissing = transform( "No information was available." );
+        ProblemReportReadingGuide = transform( "Open image.png first. Use the numbered marks and the diagnostic files to describe what happened." );
         BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
         QuestionCaption = transform( "Screen question" );
         QuestionFinishFirst = transform( "Finish the screen question first." );
@@ -120,6 +125,16 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string IncludeDrawings { get; }
 
     public override string AddingImageEscapeRequestsCancellation { get; }
+
+    public override string ProblemReportTitle { get; }
+
+    protected override string ProblemReportSavedFormat { get; }
+
+    public override string ProblemReportSaveFailed { get; }
+
+    public override string ProblemReportDiagnosticMissing { get; }
+
+    public override string ProblemReportReadingGuide { get; }
 
     public override string BundleReadingGuide { get; }
 

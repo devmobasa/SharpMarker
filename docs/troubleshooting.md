@@ -10,6 +10,12 @@ If the system intercepts the shortcut, the palette keeps waiting for a key. On H
 If Wayscriber is closed on Linux, run `wayscriber --print-keymap` to see which command owns each shortcut in your configuration.
 If a file fails to load, use `wayscriber --check-config` with the same `--config` option to find the problem.
 
+## Save details about a problem
+
+Draw on the part of the screen that shows the problem. Choose **Report a problem** in the command palette.
+Wayscriber uses direct screen capture for this report.
+If capture is unavailable, use **Copy debug info** to collect the diagnostic information.
+
 ## A screenshot is missing from the recent list
 
 Save the screenshot to a file before you look it up.

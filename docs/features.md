@@ -1153,6 +1153,18 @@ On Linux, the tray refreshes the list when its menu opens and leaves out files y
 The Windows tray loads the list at startup and updates it after each save.
 Choose **Copy** to copy an image. Choose **Show in folder** to find its file.
 
+### Report a problem
+
+Choose **Report a problem** in the command palette to save a capture bundle with your drawings.
+The bundle includes the same information as **Copy debug info** and the reasons for recent refused commands.
+The saved notice lists the contents and gives you an **Open folder** action. Open `summary.md` for a guide to the files.
+Review the screenshot and the diagnostic information before you share the folder.
+The report contains one screenshot with your drawings. It replaces Blur and Pixelate with solid covers.
+The report files leave out mark text and labels when a redaction touches the mark or the image cuts it off.
+If you report from a board or a frozen view, the screenshot uses the backdrop you see there.
+Wayscriber saves the bundle in `problem-reports` in your private profile. To share recent log lines too, review and add them yourself.
+On Linux, `wayscriber --logs -n 100` prints the latest 100 lines. On Windows, choose **Open log folder** to find the log.
+
 ### Capture bundles
 
 On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which button looks wrong?"`.

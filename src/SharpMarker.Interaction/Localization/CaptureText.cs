@@ -63,6 +63,14 @@ public abstract partial class CaptureText
 
     public abstract string AddingImageEscapeRequestsCancellation { get; }
 
+    public abstract string ProblemReportTitle { get; }
+
+    public abstract string ProblemReportSaveFailed { get; }
+
+    public abstract string ProblemReportDiagnosticMissing { get; }
+
+    public abstract string ProblemReportReadingGuide { get; }
+
     public abstract string BundleReadingGuide { get; }
 
     public abstract string QuestionCaption { get; }

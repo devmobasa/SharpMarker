@@ -120,10 +120,7 @@ internal sealed partial class PreviewSession
         _captureRetryCommand = PreviewCaptureRetry.Command( request );
 
         var snapshot = Snapshot;
-        var viewport = Controller.State.Viewport;
-        var antialiasing = Controller.Antialiasing;
-        var colors = Controller.ExportColors;
-        var job = new PreviewCaptureJob( snapshot, viewport, config, name, antialiasing, colors );
+        var job = PreviewCaptureJob.For( this, request, name );
         var assets = CaptureDesktopAssets( snapshot );
 
         return RunRetainedCapture( request, assets, async stop =>
@@ -133,7 +130,7 @@ internal sealed partial class PreviewSession
             {
                 result = request.Fail( WorkerNoticeId.RegionUsesOverlayPicker );
             }
-            else if ( config.Format is not (ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg) )
+            else if ( !request.ProblemReport && config.Format is not (ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg) )
             {
                 result = request.Fail( WorkerNoticeId.ScreenshotFormatUnsupported );
             }
@@ -163,7 +160,7 @@ internal sealed partial class PreviewSession
 
     private static bool CanAuthorizeScreenshot( CaptureScreen request, IPreviewScreenCapture? capture, PreviewCaptureTarget? target, string format ) =>
         request.Area != CaptureNames.RegionArea && capture is not null && target is not null &&
-        format is ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg;
+        (request.ProblemReport || format is ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg);
 
     private PreviewCaptureTarget? ReadCaptureTarget( )
     {

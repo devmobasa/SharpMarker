@@ -79,6 +79,8 @@ public sealed record ReplayFileOptions(
 /// </summary>
 public sealed record CaptureScreen( OperationId Operation, string Area, string Sink ) : OperationRequest<OperationMessage>( Operation )
 {
+    public bool ProblemReport { get; init; }
+
     public Rect2? Region { get; init; }
 
     public AssetId? Frozen { get; init; }

@@ -335,6 +335,7 @@ decrease_shape_recognition_sensitivity	handled	-	Finish typing first	Text	None	-
 toggle_fill	handled	-	Finish typing first	Text	None	-	-	-	-	-
 copy_and_save_canvas_png	handled	-	Finish typing first	Text	None	-	-	-	-	-
 show_activity	handled	-	-	Text	None	+activity	-	-	-	-
+report_problem	handled	-	Finish typing first	Text	None	-	-	-	-	-
 copy_debug_info	handled	CopyDebugInfo	-	Text	None	-	-	-	-	-
 open_log_folder	ignored	-	-	Text	None	-	-	-	-	-
 render_profile_next	handled	-	Finish typing first	Text	None	-	-	-	-	-

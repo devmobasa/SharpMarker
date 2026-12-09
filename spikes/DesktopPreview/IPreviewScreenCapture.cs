@@ -66,12 +66,58 @@ internal static class PreviewCaptureAccess
 }
 
 /// <summary>What an area screenshot captures from: the session's drawing, view and capture settings when it was asked for.</summary>
-internal sealed record PreviewCaptureJob( Session Snapshot, Viewport Viewport, CaptureConfig Config, CaptureName Name, bool Antialiasing, InkColors Colors );
+internal sealed record PreviewCaptureJob( Session Snapshot, Viewport Viewport, CaptureConfig Config, CaptureName Name, bool Antialiasing, InkColors Colors )
+{
+    internal CaptureReportDetails? Report { get; init; }
+
+    internal CaptureText? Text { get; init; }
+
+    internal static PreviewCaptureJob For( PreviewSession session, CaptureScreen request, CaptureName name )
+    {
+        var controller = session.Controller;
+        var job = new PreviewCaptureJob( session.Snapshot, controller.State.Viewport, controller.State.Config.Capture, name, controller.Antialiasing,
+            controller.ExportColors );
+
+        return request.ProblemReport ? job with { Text = controller.UiText.Capture, Report = DescribeProblem( session ) } : job;
+    }
+
+    private static CaptureReportDetails DescribeProblem( PreviewSession session )
+    {
+        var missing = session.Controller.UiText.Capture.ProblemReportDiagnosticMissing;
+        var history = session.Controller.State.Operations.History;
+        var failures = Enumerable
+            .Range( 0, history.Count )
+            .Select( index => history[index] )
+            .Where( entry => entry.State == ActivityState.Failed && entry.Reason is not null )
+            .Select( entry => $"{entry.Name}: {entry.Reason}" )
+            .ToArray( );
+
+        var debug = ReportDebugInfo( session, missing );
+
+        return new( debug, failures.Length == 0 ? missing : string.Join( Environment.NewLine, failures ) );
+    }
+
+    private static string ReportDebugInfo( PreviewSession session, string missing )
+    {
+        try
+        {
+            return session.DescribeDebugInfo( );
+        }
+        catch ( Exception error ) when ( error is not OutOfMemoryException and not OperationCanceledException )
+        {
+            Console.Error.WriteLine( error );
+
+            return missing;
+        }
+    }
+}
 
 /// <summary>The command that retries a screenshot: the same area, or a full screenshot to the same place.</summary>
 internal static class PreviewCaptureRetry
 {
-    internal static string Command( CaptureScreen request ) => request.Area switch
+    internal static string Command( CaptureScreen request ) => request.ProblemReport ? CommandNames.ReportProblem : AreaCommand( request );
+
+    private static string AreaCommand( CaptureScreen request ) => request.Area switch
     {
         CaptureNames.WindowArea => CommandNames.CaptureActiveWindow,
         CaptureNames.MonitorsArea => CommandNames.CaptureAllMonitors,

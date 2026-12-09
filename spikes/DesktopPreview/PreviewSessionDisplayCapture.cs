@@ -19,7 +19,7 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
 
     internal WorkerNoticeId? DisplayCaptureRefusal( string command )
     {
-        if ( command is CommandNames.CaptureFullScreen or CommandNames.CaptureClipboardFull or CommandNames.CaptureFileFull )
+        if ( command is CommandNames.CaptureFullScreen or CommandNames.CaptureClipboardFull or CommandNames.CaptureFileFull or CommandNames.ReportProblem )
         {
             return HasDisplayCapture ? null : WorkerNoticeId.DirectCaptureUnavailable;
         }
@@ -50,7 +50,6 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return Task.CompletedTask;
         }
 
-        var config = controller.State.Config.Capture;
         var name = PreviewExportService.Name( session.Snapshot, session.Snapshot.Document.ActiveScene );
         if ( !capture.IsAvailable || request.Area != CaptureNames.FullArea )
         {
@@ -58,7 +57,7 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
         }
 
         var snapshot = session.Snapshot;
-        var job = new PreviewCaptureJob( snapshot, controller.State.Viewport, config, name, controller.Antialiasing, controller.ExportColors );
+        var job = PreviewCaptureJob.For( session, request, name );
         var assets = session.CaptureDesktopAssets( snapshot );
 
         return session.RunRetainedCapture( request, assets, async stop =>
@@ -114,6 +113,11 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
         if ( captured.Frame is not { } frame )
         {
             return request.Fail( captured.Failure ?? new FixedWorkerNotice( WorkerNoticeId.ScreenshotIncomplete ) );
+        }
+
+        if ( request.ProblemReport )
+        {
+            return await Task.Run( ( ) => exports.SaveProblemReport( frame.Pixels, job, assets, stop ), stop );
         }
 
         var pixels = await Task.Run( ( ) => ComposeCapture( frame.Pixels, job, assets, stop ), stop );

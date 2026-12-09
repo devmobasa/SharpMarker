@@ -60,6 +60,8 @@ public static partial class CommandSpecifications
         new( new( CommandIds.AppShowActivity ), CommandNames.ShowActivity, "Show activity", CommandGroups.App,
             "background jobs history progress tasks notifications", [],
             CommandVisibility.Palette ) { AllowDuringTextInput = true, AllowWhenHelpVisible = true },
+        new( new( CommandIds.AppReportProblem ), CommandNames.ReportProblem, "Report a problem", CommandGroups.App,
+            "bug diagnostics screenshot logs support", [], CommandVisibility.Palette | CommandVisibility.Help ),
         new( new( CommandIds.AppCopyDebugInfo ), CommandNames.CopyDebugInfo, "Copy debug info", CommandGroups.App,
             "diagnostics doctor bug report issue support troubleshoot version protocols clipboard", [],
             CommandVisibility.Palette ) { AllowDuringTextInput = true, AllowWhenHelpVisible = true },

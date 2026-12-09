@@ -418,10 +418,11 @@ internal sealed partial class ChromeCommands
 
         if ( operation is CaptureCommand screenshot )
         {
-            State.Operations.History.Describe( admission.Id, _owner.UiText.Activity.Screenshot( screenshot.Area ) );
+            var name = screenshot.ProblemReport ? _owner.UiText.Capture.ProblemReportTitle : _owner.UiText.Activity.Screenshot( screenshot.Area );
+            State.Operations.History.Describe( admission.Id, name );
         }
 
-        if ( effect is CaptureScreen capture )
+        if ( effect is CaptureScreen { ProblemReport: false } capture )
         {
             LabelCaptureDelivery( capture.Sink );
             _owner.AwaitCaptureFlash( capture );

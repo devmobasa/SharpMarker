@@ -335,6 +335,7 @@ decrease_shape_recognition_sensitivity	handled	SaveConfiguration	Shape detection
 toggle_fill	handled	-	Fill on	Select	None	-	document,history,tools	-	-	fill=#FF4040
 copy_and_save_canvas_png	handled	ExportCanvas	-	Select	None	+export	-	-	-	-
 show_activity	handled	-	-	Select	None	+activity	-	-	-	-
+report_problem	handled	CaptureScreen	-	Select	None	+capture	-	-	-	-
 copy_debug_info	handled	CopyDebugInfo	-	Select	None	-	-	-	-	-
 open_log_folder	ignored	-	-	Select	None	-	-	-	-	-
 render_profile_next	handled	-	Render profile: print	Select	None	-	-	-	-	profile=print

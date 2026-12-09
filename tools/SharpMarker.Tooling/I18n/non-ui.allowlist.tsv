@@ -3979,5 +3979,5 @@ a1e6dae973fa795158dd503dfb0db184f9722235afa6ee475b1ebf4ff4919847	Sway window JSO
 66311fc08952f12c2581ee3e6f8d95a13d4d4c8561438871bf36c44a626e9878	Canonical English search keywords. SimplifiedChineseCommandText supplies localized terms.
 074fb92477d8234fdb461b229aadd0da56aab40a39977cdb3d5b1dd349281403	File name for debug information in a problem report bundle.
 fda831fc85c9ccf78d738413946afced570735f7aa9569c4434d79c4f94550cd	File name for recent refusals in a problem report bundle.
-20d38827acbfba88afc375fba20230217db966909150dc844d7956032b38975a	File name for the log tail in a problem report bundle.
 bc785c8954cc9af6006fe30e0717212fd494440b71284a2c611d83c832d5e6a1	External recorder flag for the cursor policy.
+9d78e0713409ed7fbde275aac3c4c84fe8398b5197029e85a0a81c7f8cd811f0	Private profile directory for saved problem reports.

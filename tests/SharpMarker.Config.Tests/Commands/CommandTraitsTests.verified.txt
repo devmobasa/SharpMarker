@@ -332,6 +332,7 @@ style.decrease-shape-recognition-sensitivity	decrease_shape_recognition_sensitiv
 style.toggle-fill	toggle_fill	Palette, Menu, Help	Bindable	-
 share.copy-and-save-canvas-png	copy_and_save_canvas_png	Palette, Menu, Help	Bindable	-
 app.show-activity	show_activity	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+app.report-problem	report_problem	Palette, Help	Bindable	-
 app.copy-debug-info	copy_debug_info	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
 app.open-log-folder	open_log_folder	Palette	AllowDuringTextInput	-
 present.render-profile-next	render_profile_next	Palette, Menu, Help	Bindable	-

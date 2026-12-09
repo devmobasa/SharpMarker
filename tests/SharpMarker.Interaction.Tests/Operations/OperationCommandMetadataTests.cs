@@ -26,13 +26,18 @@ public sealed class OperationCommandMetadataTests
         var commands = new CommandCatalog( new AppConfig( ), UiText.English.Commands, UiText.English.Drag ).All;
 
         Assert.All( commands.Where( command => command.Category == "Share" ), command => Assert.NotNull( command.Operation ) );
-        Assert.Equal( 39, commands.Count( command => command.Operation is not null ) );
+        Assert.Equal( 40, commands.Count( command => command.Operation is not null ) );
     }
 
     /// <summary>The request, early refusal, capture switch, deadline and selection rule that the command names implied.</summary>
     private static string NameRules( CommandDef command )
     {
         var name = command.Name;
+        if ( name == "report_problem" )
+        {
+            return Describe( "Problem report", true, CaptureGate.Screenshot, false, false );
+        }
+
         if ( name == "save_board_markdown" )
         {
             return Describe( "Markdown board", true, CaptureGate.MarkdownExport, false, false );
@@ -152,6 +157,7 @@ public sealed class OperationCommandMetadataTests
         {
             ReviewCommand review => $"Review annotated={review.Annotated}",
             ImageImportCommand import => "Import " + import.Source,
+            CaptureCommand { ProblemReport: true } => "Problem report",
             CaptureCommand capture => $"Capture {capture.Area} {capture.Sink}",
             ExportCommand export => $"Export annotated={export.Annotated} clipboard={export.Clipboard}",
             MarkdownCommand => "Markdown board",

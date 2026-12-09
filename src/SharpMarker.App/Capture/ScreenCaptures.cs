@@ -9,10 +9,18 @@ using ServicesTokens = global::SharpMarker.Services;
 namespace SharpMarker.App;
 
 /// <summary>Starts the overlay’s screenshot delivery through its existing acquisition and worker paths.</summary>
-internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoordinator coordinator, SessionPersistence persistence )
+internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoordinator coordinator, SessionPersistence persistence,
+    Func<Func<CancellationToken, Task<CaptureReportDetails>>>? prepareProblemReport = null )
 {
     internal void Capture( CaptureScreen request )
     {
+        if ( request.ProblemReport )
+        {
+            ReportProblem( request );
+
+            return;
+        }
+
         var config = context.Host.Config.Capture;
         var name = coordinator.ShownName( );
         if ( config.Format is not (ServicesTokens.TokenNames.Png or ServicesTokens.TokenNames.Jpg or ServicesTokens.TokenNames.Jpeg) )

@@ -6,7 +6,6 @@ using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 using SkiaSharp;
@@ -43,12 +42,13 @@ internal static class CaptureBundleMarks
     private const float SmallNumberPaddingPixels = 2;
 
     internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, Affine2 toPixels, PixelCrop crop,
-        ImmutableArray<ShapeId> drawingOrder, CancellationToken stop )
+        ImmutableArray<ShapeId> drawingOrder, CancellationToken stop, bool hideObscuredDetails )
     {
         using var layout = new SkiaTextLayoutEngine( );
         var kinds = KindCatalog.Create( );
         var context = new ShapeContext( layout, id => document.Assets.GetValueOrDefault( id ) );
-        var visible = new List<(Shape Shape, BundleBounds Pixels)>( );
+        var visible = new List<(Shape Shape, Rect2 Pixels, bool Clipped)>( );
+        var redactions = new List<Rect2>( );
         var numbers = new Dictionary<ShapeId, int>( );
         var image = new Rect2( 0, 0, crop.Width, crop.Height );
         var cropOffset = new Vector2( -crop.Left, -crop.Top );
@@ -61,12 +61,16 @@ internal static class CaptureBundleMarks
             var pixels = toPixels.Transform( bounds ).Translate( cropOffset );
             if ( pixels.Intersect( image ) is { Width: > 0, Height: > 0 } part )
             {
-                visible.Add( (shape, new( part.Left, part.Top, part.Right, part.Bottom )) );
+                visible.Add( (shape, part, hideObscuredDetails && !image.Encloses( pixels )) );
                 numbers.Add( shape.Id, visible.Count );
+                if ( hideObscuredDetails && RedactionKind.Hides( shape ) )
+                {
+                    redactions.Add( part );
+                }
             }
         }
 
-        return [.. visible.Select( item => Describe( item.Shape, item.Pixels, crop, kinds, numbers ) )];
+        return [.. visible.Select( item => Describe( item.Shape, item.Pixels, crop, kinds, numbers, item.Clipped || OverlapsAny( item.Pixels, redactions ) ) )];
     }
 
     private static IEnumerable<Shape> InDrawingOrder( ImmutableArray<Shape> shapes, ImmutableArray<ShapeId> drawingOrder )
@@ -85,23 +89,30 @@ internal static class CaptureBundleMarks
         return shapes.OrderBy( shape => positions.GetValueOrDefault( shape.Id, int.MaxValue ) );
     }
 
-    private static CaptureBundleMark Describe( Shape shape, BundleBounds pixels, PixelCrop crop, ShapeKindRegistry kinds, Dictionary<ShapeId, int> numbers )
+    private static CaptureBundleMark Describe( Shape shape, Rect2 pixels, PixelCrop crop, ShapeKindRegistry kinds,
+        Dictionary<ShapeId, int> numbers, bool hideDetails )
     {
         var details = CaptureMarkDetails.For( shape );
+        if ( hideDetails )
+        {
+            details = details with { Text = null, Callout = null, ArrowLabel = null };
+        }
+
         var target = NumberOf( numbers, details.ArrowTarget );
         var otherTarget = NumberOf( numbers, details.ArrowStartTarget );
+        var bounds = new BundleBounds( pixels.Left, pixels.Top, pixels.Right, pixels.Bottom );
 
-        return new( numbers[shape.Id], kinds.For( shape ).TypeName, pixels.Divide( crop.Width, crop.Height ), pixels, shape.Style.Stroke.ToHex( ),
+        return new( numbers[shape.Id], kinds.For( shape ).TypeName, bounds.Divide( crop.Width, crop.Height ), bounds, shape.Style.Stroke.ToHex( ),
             details.Text, details.Callout, details.ArrowLabel, target, otherTarget );
     }
 
     private static int? NumberOf( Dictionary<ShapeId, int> numbers, ShapeId? shape ) =>
         shape is { } id && numbers.TryGetValue( id, out var number ) ? number : null;
 
-    internal static string Summary( string question, CaptureBundleMark[] marks, CaptureText text )
+    internal static string Summary( string question, CaptureBundleMark[] marks, string guide )
     {
         var summary = new StringBuilder( Inline( question ) );
-        summary.Append( '\n' ).Append( '\n' ).Append( text.BundleReadingGuide ).Append( '\n' ).Append( '\n' );
+        summary.Append( '\n' ).Append( '\n' ).Append( guide ).Append( '\n' ).Append( '\n' );
         foreach ( var mark in marks )
         {
             summary.Append( CultureInfo.InvariantCulture, $"- #{mark.Number} {mark.Kind} ({mark.Fractions.Left:0.00}, {mark.Fractions.Top:0.00})" );
@@ -206,7 +217,7 @@ internal static class CaptureBundleMarks
             return null;
         }
 
-        if ( !OverlapsBadge( preferred, occupied ) )
+        if ( !OverlapsAny( preferred, occupied ) )
         {
             return preferred;
         }
@@ -234,7 +245,7 @@ internal static class CaptureBundleMarks
         for ( var top = firstTop; top <= maxTop; top += size.Height )
         {
             var candidate = new Rect2( left, top, left + size.Width, top + size.Height );
-            if ( !OverlapsBadge( candidate, occupied ) )
+            if ( !OverlapsAny( candidate, occupied ) )
             {
                 return candidate;
             }
@@ -243,11 +254,11 @@ internal static class CaptureBundleMarks
         return null;
     }
 
-    private static bool OverlapsBadge( Rect2 candidate, List<Rect2> occupied )
+    private static bool OverlapsAny( Rect2 candidate, List<Rect2> rectangles )
     {
-        foreach ( var badge in occupied )
+        foreach ( var rectangle in rectangles )
         {
-            if ( candidate.Intersect( badge ) is { Width: > 0, Height: > 0 } )
+            if ( candidate.Intersect( rectangle ) is { Width: > 0, Height: > 0 } )
             {
                 return true;
             }

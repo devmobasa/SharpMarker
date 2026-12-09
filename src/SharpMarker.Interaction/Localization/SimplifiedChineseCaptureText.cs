@@ -108,6 +108,16 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
 
     public override string AddingImageEscapeRequestsCancellation { get; }
 
+    public override string ProblemReportTitle => "报告问题";
+
+    protected override string ProblemReportSavedFormat => "已保存图像、标记、摘要和诊断信息。{0}";
+
+    public override string ProblemReportSaveFailed => "无法保存问题报告";
+
+    public override string ProblemReportDiagnosticMissing => "没有可用信息。";
+
+    public override string ProblemReportReadingGuide => "请先打开图像 image.png，再参照带编号的标记和诊断文件说明发生了什么。";
+
     public override string BundleReadingGuide => "先打开图像 image.png，再按标记编号回答。";
 
     public override string QuestionCaption => "屏幕标注请求";

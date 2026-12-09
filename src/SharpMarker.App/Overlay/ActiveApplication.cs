@@ -204,7 +204,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             Settings = new( context, _failures, _persistence, new( configuration, config, languageText, languages ),
                 new( Desktop.ConfigurationRead, ToggleShortcutChanged ) );
 
-            Capture = new( context, new( _persistence, recorder, Content.Codec, Content.Decodes ) );
+            Capture = new( context, new( _persistence, recorder, Content.Codec, Content.Decodes, Desktop.PrepareProblemReport ) );
             Capture.StartRecordingDiscovery( startupScan );
             _participants = [Showing, Desktop, Sessions, Settings, Capture, Content];
 

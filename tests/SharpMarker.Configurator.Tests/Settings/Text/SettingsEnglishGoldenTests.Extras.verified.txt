@@ -3518,6 +3518,7 @@ Find by shortcut prompt | Name | Add a shortcut for Rename page…
 Find by shortcut prompt | Name | Add a shortcut for Repeat last object action
 Find by shortcut prompt | Name | Add a shortcut for Replay drawing
 Find by shortcut prompt | Name | Add a shortcut for Replay the tour
+Find by shortcut prompt | Name | Add a shortcut for Report a problem
 Find by shortcut prompt | Name | Add a shortcut for Reset canvas position
 Find by shortcut prompt | Name | Add a shortcut for Reset image crop
 Find by shortcut prompt | Name | Add a shortcut for Reset presenter timer
@@ -3624,7 +3625,7 @@ Find by shortcut prompt | Name | Add a shortcut for Zoom lock
 Find by shortcut prompt | Name | Add a shortcut for Zoom out
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill position…
-Find by shortcut prompt | Name | All, 334
+Find by shortcut prompt | Name | All, 335
 Find by shortcut prompt | Name | ArrowDown, shortcut for Nudge selection down
 Find by shortcut prompt | Name | ArrowLeft, shortcut for Nudge selection left
 Find by shortcut prompt | Name | ArrowRight, shortcut for Nudge selection right
@@ -3962,6 +3963,7 @@ Find by shortcut prompt | Name | Edit Rename page… shortcuts as text
 Find by shortcut prompt | Name | Edit Repeat last object action shortcuts as text
 Find by shortcut prompt | Name | Edit Replay drawing shortcuts as text
 Find by shortcut prompt | Name | Edit Replay the tour shortcuts as text
+Find by shortcut prompt | Name | Edit Report a problem shortcuts as text
 Find by shortcut prompt | Name | Edit Reset canvas position shortcuts as text
 Find by shortcut prompt | Name | Edit Reset image crop shortcuts as text
 Find by shortcut prompt | Name | Edit Reset presenter timer shortcuts as text
@@ -4526,6 +4528,7 @@ Find by shortcut prompt | Name | Reset Rename page… to its default shortcut
 Find by shortcut prompt | Name | Reset Repeat last object action to its default shortcut
 Find by shortcut prompt | Name | Reset Replay drawing to its default shortcut
 Find by shortcut prompt | Name | Reset Replay the tour to its default shortcut
+Find by shortcut prompt | Name | Reset Report a problem to its default shortcut
 Find by shortcut prompt | Name | Reset Reset canvas position to its default shortcut
 Find by shortcut prompt | Name | Reset Reset image crop to its default shortcut
 Find by shortcut prompt | Name | Reset Reset presenter timer to its default shortcut
@@ -4658,7 +4661,7 @@ Find by shortcut prompt | Name | Stylus Primary, shortcut for Radial menu
 Find by shortcut prompt | Name | Stylus Secondary, shortcut for Erase while held
 Find by shortcut prompt | Name | T, shortcut for Text tool
 Find by shortcut prompt | Name | Tab, shortcut for Select next object
-Find by shortcut prompt | Name | Unbound, 187
+Find by shortcut prompt | Name | Unbound, 188
 Find by shortcut prompt | Name | V, shortcut for Select tool
 Find by shortcut prompt | Name | W, shortcut for Colour: White
 Find by shortcut prompt | Name | Y, shortcut for Colour: Yellow
@@ -4670,10 +4673,10 @@ Find by shortcut prompt | Text | +
 Find by shortcut prompt | Text | -
 Find by shortcut prompt | Text | 0
 Find by shortcut prompt | Text | 1
-Find by shortcut prompt | Text | 187
+Find by shortcut prompt | Text | 188
 Find by shortcut prompt | Text | 2
 Find by shortcut prompt | Text | 3
-Find by shortcut prompt | Text | 334
+Find by shortcut prompt | Text | 335
 Find by shortcut prompt | Text | 4
 Find by shortcut prompt | Text | 5
 Find by shortcut prompt | Text | 6
@@ -4968,6 +4971,7 @@ Find by shortcut prompt | Text | Rename page…
 Find by shortcut prompt | Text | Repeat last object action
 Find by shortcut prompt | Text | Replay drawing
 Find by shortcut prompt | Text | Replay the tour
+Find by shortcut prompt | Text | Report a problem
 Find by shortcut prompt | Text | Reset canvas position
 Find by shortcut prompt | Text | Reset image crop
 Find by shortcut prompt | Text | Reset presenter timer
@@ -5329,6 +5333,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Rename page…
 Find by shortcut prompt | Tooltip | Add a shortcut for Repeat last object action
 Find by shortcut prompt | Tooltip | Add a shortcut for Replay drawing
 Find by shortcut prompt | Tooltip | Add a shortcut for Replay the tour
+Find by shortcut prompt | Tooltip | Add a shortcut for Report a problem
 Find by shortcut prompt | Tooltip | Add a shortcut for Reset canvas position
 Find by shortcut prompt | Tooltip | Add a shortcut for Reset image crop
 Find by shortcut prompt | Tooltip | Add a shortcut for Reset presenter timer
@@ -5453,6 +5458,7 @@ Find by shortcut prompt | Tooltip | Command ID: app.open-configurator-presets
 Find by shortcut prompt | Tooltip | Command ID: app.open-input-hud-settings
 Find by shortcut prompt | Tooltip | Command ID: app.open-session-settings
 Find by shortcut prompt | Tooltip | Command ID: app.replay-tour
+Find by shortcut prompt | Tooltip | Command ID: app.report-problem
 Find by shortcut prompt | Tooltip | Command ID: app.show-activity
 Find by shortcut prompt | Tooltip | Command ID: arrow.arrow-heads-both
 Find by shortcut prompt | Tooltip | Command ID: arrow.arrow-heads-end

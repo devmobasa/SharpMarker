@@ -9,6 +9,49 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class DisplayCaptureTests
 {
     [AvaloniaTheory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task ReportAProblemSavesTheCaptureEvenIfDebugInformationIsUnavailable( bool fails )
+    {
+        using var files = new ExportTestDirectory( );
+        var clipboard = new ExportTestClipboard( );
+        using var session = CreateSession( files, clipboard, new( ), new( ) );
+        var directory = Path.Combine( files.Path, "screenshots" );
+        session.ApplyPreferences( session.Preferences with
+        {
+            Authored = session.Preferences.Authored with { Capture = files.Config with { ScreenshotDirectory = directory, IncludeDrawings = false } }
+        } );
+        session.DiagnosticsRequested = ( ) =>
+        {
+            if ( fails )
+            {
+                throw new IOException( "Test capture diagnostics" );
+            }
+
+            return "Test capture diagnostics";
+        };
+
+        session.Execute( CommandNames.ReportProblem );
+        await session.CaptureWork;
+
+        var root = Path.Combine( files.Path, "profile", "problem-reports" );
+        var bundle = Assert.Single( Directory.GetDirectories( root ) );
+        Assert.False( Directory.Exists( Path.Combine( files.Path, "capture-bundles" ) ) );
+        Assert.True( File.Exists( Path.Combine( bundle, "ready" ) ) );
+        Assert.False( File.Exists( Path.Combine( bundle, "log-tail.txt" ) ) );
+        var debug = File.ReadAllText( Path.Combine( bundle, "debug-info.txt" ) );
+        Assert.Contains( fails ? "No information was available." : "Test capture diagnostics", debug, StringComparison.Ordinal );
+        var labels = session.Controller
+            .Build( )
+            .Select( node => node.Payload )
+            .OfType<WidgetVisual>( )
+            .Select( widget => widget.Label );
+        Assert.Contains( labels, label => label.Contains( "image, marks, summary", StringComparison.Ordinal ) && label.Contains( bundle ) );
+        Assert.Contains( session.Controller.UiText.Feedback.OpenFolder, labels );
+        Assert.Null( clipboard.Bytes );
+    }
+
+    [AvaloniaTheory]
     [InlineData( true )]
     [InlineData( false )]
     public async Task FullScreenCaptureRespectsTheDrawingsSetting( bool include )
@@ -198,7 +241,7 @@ public sealed class DisplayCaptureTests
 
     private static PreviewSession CreateSession( ExportTestDirectory files, ExportTestClipboard clipboard, FrameSource source, TestLease lease )
     {
-        var session = new PreviewSession( imageClipboard: clipboard, displayCapture: source )
+        var session = new PreviewSession( imageClipboard: clipboard, displayCapture: source, reportProfile: Path.Combine( files.Path, "profile" ) )
         {
             DisplayCaptureTargetRequested = ( ) => Target,
             ExcludeDisplayCaptureWindowsRequested = ( ) => lease

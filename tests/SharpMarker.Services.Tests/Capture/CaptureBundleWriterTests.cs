@@ -15,11 +15,103 @@ using SkiaSharp;
 
 namespace SharpMarker.Services.Tests;
 
-public sealed class CaptureBundleWriterTests : IDisposable
+public sealed partial class CaptureBundleWriterTests : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-question-" );
 
     private static readonly DateTimeOffset BundleNow = new( 2026, 12, 9, 12, 0, 0, TimeSpan.Zero );
+
+    [Fact]
+    public void AProblemReportAddsDiagnosticsBeforeTheExistingReadyMarker( )
+    {
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var writes = new List<string>( );
+        var files = SharpMarker.Config.Storage.FileOperations.Exports;
+        var tracked = files with
+        {
+            WriteNewFile = ( path, write ) =>
+            {
+                writes.Add( Path.GetFileName( path ) );
+                files.WriteNewFile( path, write );
+            }
+        };
+        var details = new CaptureReportDetails( "debug info", "recent refusal" );
+        var profile = Path.Combine( _root.FullName, "$HOME", "profile" );
+
+        var bundle = new CaptureBundleWriter( BundleNow, tracked ).Save( profile, "Report a problem", desktop, Sample( ), new( new( 100, 80 ) ), null,
+            _ => null, UiText.English.Capture, TestContext.Current.CancellationToken, diagnostics: details, directoryResolved: true );
+
+        Assert.Equal( Path.Combine( profile, "problem-reports" ), Path.GetDirectoryName( bundle.Bundle ) );
+        Assert.Equal( ["image.png", "marks.json", "summary.md", "debug-info.txt", "refusals.txt", "ready"], writes );
+        Assert.Equal( details.DebugInfo, File.ReadAllText( Path.Combine( bundle.Bundle, "debug-info.txt" ) ) );
+        Assert.Equal( details.Refusals, File.ReadAllText( Path.Combine( bundle.Bundle, "refusals.txt" ) ) );
+        Assert.False( File.Exists( Path.Combine( bundle.Bundle, "log-tail.txt" ) ) );
+        Assert.StartsWith( "Report a problem", File.ReadAllText( Path.Combine( bundle.Bundle, "summary.md" ) ) );
+    }
+
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void AProblemReportUsesTheBoardOrFrozenDesktopTheUserCanSee( bool board )
+    {
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var frozen = new AssetId( new string( 'b', 64 ) );
+        var visible = CapturePixels.Png( FakeDesktopCapture.Solid( 200, 160, 0, 0, 255 ) );
+        var session = Session.Create( start: board ? BoardId.Whiteboard : BoardId.Overlay );
+        var view = new Viewport( new( 100, 80 ) ) { Frozen = board ? null : new( frozen, true ) };
+        var details = new CaptureReportDetails( "debug info", "recent refusal" );
+
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Report a problem", desktop, session, view, null, _ => visible,
+            UiText.English.Capture, TestContext.Current.CancellationToken, diagnostics: details );
+
+        using var image = SKBitmap.Decode( bundle.Image );
+        var color = BoardColors.Whiteboard;
+        var expected = board ? new SKColor( color.R, color.G, color.B ) : SKColors.Red;
+
+        Assert.Equal( expected, image.GetPixel( 100, 80 ) );
+    }
+
+    [Theory]
+    [InlineData( RedactionMode.BlackOut )]
+    [InlineData( RedactionMode.Blur )]
+    [InlineData( RedactionMode.Pixelate )]
+    public void AProblemReportKeepsRedactedPixelsAndOmitsCoveredText( RedactionMode mode )
+    {
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var session = Sample( );
+        var scene = session.Document.Active;
+        var note = StickyNotes.Create( session.Tools, StickyNotes.DefaultColor ) with
+        {
+            Text = "visible note",
+            TextStyle = session.Tools.Text with { Size = 6, Background = StickyNotes.DefaultColor },
+            WrapWidth = 29,
+            Placement = new( new( 109, 38 ), 0 )
+        };
+        var cover = new RedactionShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 145, 15 ), 0 ),
+            Area = new( RedactionAreaKind.Rectangle, new( 55, 40 ) ),
+            Mode = mode,
+            Style = session.Tools.StyleFor( Tool.Redaction )
+        };
+        var snapshot = session with { Document = session.Document with { Scenes = [scene with { Shapes = [.. scene.Shapes, note, cover] }] } };
+        var view = new Viewport( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) };
+        var details = new CaptureReportDetails( "debug info", "recent refusal" );
+
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Report a problem", desktop, snapshot, view, null, _ => null,
+            UiText.English.Capture, TestContext.Current.CancellationToken, diagnostics: details );
+
+        var marks = File.ReadAllText( bundle.Marks );
+        var summary = File.ReadAllText( Path.Combine( bundle.Bundle, "summary.md" ) );
+        using var image = SKBitmap.Decode( bundle.Image );
+        Assert.DoesNotContain( "wrong", marks );
+        Assert.DoesNotContain( "wrong", summary );
+        Assert.Contains( "visible note", marks );
+        Assert.Contains( "visible note", summary );
+        Assert.False( File.Exists( Path.Combine( bundle.Bundle, "image-clean.png" ) ) );
+        Assert.Equal( mode == RedactionMode.BlackOut ? SKColors.Black : new SKColor( 28, 31, 38 ), image.GetPixel( 185, 80 ) );
+    }
 
     [Fact]
     public void TheSameCropContainsOnlyDesktopPixelsAndCommittedMarks( )
@@ -219,22 +311,6 @@ public sealed class CaptureBundleWriterTests : IDisposable
     }
 
     [Fact]
-    public void BadgesForMarksWithTheSameOriginGetSeparateSpace( )
-    {
-        var white = FakeDesktopCapture.Solid( 100, 80, 255, 255, 255 );
-        var png = CapturePixels.Png( white );
-        Assert.NotNull( png );
-
-        var mark = new CaptureBundleMark( 1, "rectangle", default, new( 20, 40, 35, 55 ), "#FF0000", null, null, null, null, null );
-
-        var numbered = CaptureBundleMarks.NumberedImage( png, [mark, mark with { Number = 2 }], TestContext.Current.CancellationToken );
-
-        using var image = SKBitmap.Decode( numbered );
-        Assert.Equal( SKColors.Black, image.GetPixel( 21, 22 ) );
-        Assert.Equal( SKColors.Black, image.GetPixel( 21, 41 ) );
-    }
-
-    [Fact]
     public void ATightCropKeepsPlacedBadgesAndListsMarksWhoseBadgesDoNotFit( )
     {
         const int PlacedMarks = 2;
@@ -331,10 +407,12 @@ public sealed class CaptureBundleWriterTests : IDisposable
         }
     }
 
-    [Fact]
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
     [Trait( "Category", "Windows" )]
     [SupportedOSPlatform( "windows" )]
-    public void AWindowsBundleDoesNotInheritReadAccessFromASharedFolder( )
+    public void AWindowsBundleDoesNotInheritReadAccessFromASharedFolder( bool report )
     {
         Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test checks Windows access rules." );
 
@@ -346,16 +424,23 @@ public sealed class CaptureBundleWriterTests : IDisposable
         _root.SetAccessControl( shared );
 
         var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var details = report ? new CaptureReportDetails( "debug info", "recent refusal" ) : null;
+        var view = new Viewport( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) };
 
-        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, Sample( ),
-            new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null, _ => null, UiText.English.Capture, TestContext.Current.CancellationToken );
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, Sample( ), view, null, _ => null,
+            UiText.English.Capture, TestContext.Current.CancellationToken, diagnostics: details );
 
         var folderAcl = new DirectoryInfo( bundle.Bundle ).GetAccessControl( AccessControlSections.Access );
-        var cleanAcl = new FileInfo( Path.Combine( bundle.Bundle, "image-clean.png" ) ).GetAccessControl( AccessControlSections.Access );
+        var image = report ? bundle.Image : Path.Combine( bundle.Bundle, "image-clean.png" );
+        var imageAcl = new FileInfo( image ).GetAccessControl( AccessControlSections.Access );
 
         Assert.True( folderAcl.AreAccessRulesProtected );
         Assert.False( GrantsReadTo( folderAcl, everyone ) );
-        Assert.False( GrantsReadTo( cleanAcl, everyone ) );
+        Assert.False( GrantsReadTo( imageAcl, everyone ) );
+        if ( report )
+        {
+            Assert.True( imageAcl.AreAccessRulesProtected );
+        }
     }
 
     [SupportedOSPlatform( "windows" )]

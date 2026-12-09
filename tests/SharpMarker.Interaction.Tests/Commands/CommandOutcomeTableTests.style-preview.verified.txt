@@ -335,6 +335,7 @@ decrease_shape_recognition_sensitivity	handled	SaveConfiguration	Shape detection
 toggle_fill	handled	-	Fill applies to rectangles, ellipses, polygons, callouts and Shape Pen shapes	Pen	None	-	-	-	ended	-
 copy_and_save_canvas_png	handled	-	Finish the pointer interaction first	Pen	None	-	-	-	kept	-
 show_activity	handled	-	-	Pen	None	+activity	-	-	ended	-
+report_problem	handled	-	Finish the pointer interaction first	Pen	None	-	-	-	kept	-
 copy_debug_info	handled	CopyDebugInfo	-	Pen	None	-	-	-	ended	-
 open_log_folder	ignored	-	-	Pen	None	-	-	-	ended	-
 render_profile_next	handled	-	Render profile: print	Pen	None	-	-	-	ended	profile=print

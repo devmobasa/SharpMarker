@@ -12,7 +12,8 @@ internal interface IPreviewImageClipboard
 }
 
 /// <summary>Portable rendering and durable naming, with an injected native clipboard.</summary>
-internal sealed class PreviewExportService( IPreviewImageClipboard clipboard, string? home = null, CaptureRecents? recents = null )
+internal sealed partial class PreviewExportService( IPreviewImageClipboard clipboard, string? home = null, CaptureRecents? recents = null,
+    string? reportProfile = null )
 {
     internal CaptureRecents? RecentCaptures { get; } = recents;
 

@@ -333,6 +333,7 @@ decrease_shape_recognition_sensitivity	-	-	-	-	TextInput	-	-
 toggle_fill	-	-	-	-	TextInput	-	-
 copy_and_save_canvas_png	-	-	-	-	TextInput	-	-
 show_activity	-	-	-	-	-	-	-
+report_problem	-	-	-	-	TextInput	-	-
 copy_debug_info	-	-	-	-	-	-	-
 open_log_folder	-	-	-	-	-	-	-
 render_profile_next	-	-	-	-	TextInput	-	-

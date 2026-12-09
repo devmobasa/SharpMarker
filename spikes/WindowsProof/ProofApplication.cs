@@ -64,7 +64,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         var session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ),
             shapeClipboard: clipboard, displayCapture: new WindowsDisplayCapture( ),
             logFolder: paths is null ? null : WindowsRunLog.DirectoryFor( paths ),
-            recents: paths is null ? null : new SharpMarker.Services.Capture.CaptureRecents( paths ) )
+            recents: paths is null ? null : new SharpMarker.Services.Capture.CaptureRecents( paths ), reportProfile: paths?.StateDirectory )
         {
             DisplayTextRecognizer = WindowsTextRecognition.Create( Environment.GetEnvironmentVariable( WindowsTextRecognition.EngineEnvironment ),
                 AppContext.BaseDirectory )

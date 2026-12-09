@@ -55,7 +55,7 @@ internal sealed partial class PreviewScreenCapture
         PreviewCaptureAssets assets, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
-        if ( catalog is null && request.Area == CaptureNames.FullArea && !job.Config.IncludeDrawings )
+        if ( !request.ProblemReport && catalog is null && request.Area == CaptureNames.FullArea && !job.Config.IncludeDrawings )
         {
             return await RunAsync( target, request.Sink, job.Config, job.Name, stop )
                 .ConfigureAwait( false );
@@ -96,7 +96,7 @@ internal sealed partial class PreviewScreenCapture
         PreviewCaptureJob job, PreviewCaptureAssets assets, PreviewCaptureWindow? window, CancellationToken stop )
     {
         IDesktopCapture source = direct;
-        var drawings = job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot );
+        var drawings = !request.ProblemReport && job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot );
         if ( drawings )
         {
             source = new AnnotatedDesktopCapture( direct, job.Snapshot, job.Viewport, direct.Geometry, id => assets.Read( id, stop ),
@@ -116,6 +116,11 @@ internal sealed partial class PreviewScreenCapture
         }
 
         stop.ThrowIfCancellationRequested( );
+        if ( request.ProblemReport )
+        {
+            return _delivery.SaveProblemReport( pixels, job, assets, stop );
+        }
+
         var bytes = CapturePixels.Encode( pixels, job.Config.Format );
         if ( bytes is null )
         {

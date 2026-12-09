@@ -272,6 +272,12 @@ If the question fails, `code` gives the reason. The command uses these exit stat
 Only a user cancellation sets `cancelled` to `true`.
 See [Capture bundles](features.md#capture-bundles) for the files and where Wayscriber keeps them.
 
+## Save a problem report
+
+Run `wayscriber --do app.report-problem --wait --json` when the overlay is ready to capture the screen.
+On success, the JSON reply gives `"done"` in `code` and a general completion message.
+Choose **Open folder** in the saved notice to find the report and review its files before sharing.
+
 ## Read recent screenshots
 
 Run `wayscriber --captures` to list the last 50 saved screenshots, newest first.

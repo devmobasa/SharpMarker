@@ -4113,6 +4113,7 @@ keybindings | Name | Add a shortcut for Rename page…
 keybindings | Name | Add a shortcut for Repeat last object action
 keybindings | Name | Add a shortcut for Replay drawing
 keybindings | Name | Add a shortcut for Replay the tour
+keybindings | Name | Add a shortcut for Report a problem
 keybindings | Name | Add a shortcut for Reset canvas position
 keybindings | Name | Add a shortcut for Reset image crop
 keybindings | Name | Add a shortcut for Reset presenter timer
@@ -4219,7 +4220,7 @@ keybindings | Name | Add a shortcut for Zoom lock
 keybindings | Name | Add a shortcut for Zoom out
 keybindings | Name | Add a shortcut for Zoom pill
 keybindings | Name | Add a shortcut for Zoom pill position…
-keybindings | Name | All, 334
+keybindings | Name | All, 335
 keybindings | Name | ArrowDown, shortcut for Nudge selection down
 keybindings | Name | ArrowLeft, shortcut for Nudge selection left
 keybindings | Name | ArrowRight, shortcut for Nudge selection right
@@ -4568,6 +4569,7 @@ keybindings | Name | Edit Rename page… shortcuts as text
 keybindings | Name | Edit Repeat last object action shortcuts as text
 keybindings | Name | Edit Replay drawing shortcuts as text
 keybindings | Name | Edit Replay the tour shortcuts as text
+keybindings | Name | Edit Report a problem shortcuts as text
 keybindings | Name | Edit Reset canvas position shortcuts as text
 keybindings | Name | Edit Reset image crop shortcuts as text
 keybindings | Name | Edit Reset presenter timer shortcuts as text
@@ -5143,6 +5145,7 @@ keybindings | Name | Reset Rename page… to its default shortcut
 keybindings | Name | Reset Repeat last object action to its default shortcut
 keybindings | Name | Reset Replay drawing to its default shortcut
 keybindings | Name | Reset Replay the tour to its default shortcut
+keybindings | Name | Reset Report a problem to its default shortcut
 keybindings | Name | Reset Reset canvas position to its default shortcut
 keybindings | Name | Reset Reset image crop to its default shortcut
 keybindings | Name | Reset Reset presenter timer to its default shortcut
@@ -5283,7 +5286,7 @@ keybindings | Name | T, shortcut for Text tool
 keybindings | Name | Tab, shortcut for Select next object
 keybindings | Name | Tablet and touch, 0 changed
 keybindings | Name | Toolbar, 0 changed
-keybindings | Name | Unbound, 187
+keybindings | Name | Unbound, 188
 keybindings | Name | V, shortcut for Select tool
 keybindings | Name | W, shortcut for Colour: White
 keybindings | Name | Y, shortcut for Colour: Yellow
@@ -5297,10 +5300,10 @@ keybindings | Text | -
 keybindings | Text | <config>/config.json
 keybindings | Text | 0
 keybindings | Text | 1
-keybindings | Text | 187
+keybindings | Text | 188
 keybindings | Text | 2
 keybindings | Text | 3
-keybindings | Text | 334
+keybindings | Text | 335
 keybindings | Text | 4
 keybindings | Text | 5
 keybindings | Text | 6
@@ -5613,6 +5616,7 @@ keybindings | Text | Rename page…
 keybindings | Text | Repeat last object action
 keybindings | Text | Replay drawing
 keybindings | Text | Replay the tour
+keybindings | Text | Report a problem
 keybindings | Text | Reset canvas position
 keybindings | Text | Reset image crop
 keybindings | Text | Reset presenter timer
@@ -5983,6 +5987,7 @@ keybindings | Tooltip | Add a shortcut for Rename page…
 keybindings | Tooltip | Add a shortcut for Repeat last object action
 keybindings | Tooltip | Add a shortcut for Replay drawing
 keybindings | Tooltip | Add a shortcut for Replay the tour
+keybindings | Tooltip | Add a shortcut for Report a problem
 keybindings | Tooltip | Add a shortcut for Reset canvas position
 keybindings | Tooltip | Add a shortcut for Reset image crop
 keybindings | Tooltip | Add a shortcut for Reset presenter timer
@@ -6107,6 +6112,7 @@ keybindings | Tooltip | Command ID: app.open-configurator-presets
 keybindings | Tooltip | Command ID: app.open-input-hud-settings
 keybindings | Tooltip | Command ID: app.open-session-settings
 keybindings | Tooltip | Command ID: app.replay-tour
+keybindings | Tooltip | Command ID: app.report-problem
 keybindings | Tooltip | Command ID: app.show-activity
 keybindings | Tooltip | Command ID: arrow.arrow-heads-both
 keybindings | Tooltip | Command ID: arrow.arrow-heads-end
@@ -8483,6 +8489,7 @@ Index | keybindings | Command | style.decrease-shape-recognition-sensitivity | S
 Index | keybindings | Command | style.toggle-fill | Fill | Style · unbound
 Index | keybindings | Command | share.copy-and-save-canvas-png | Copy and save canvas PNG | Share · unbound
 Index | keybindings | Command | app.show-activity | Show activity | App · unbound
+Index | keybindings | Command | app.report-problem | Report a problem | App · unbound
 Index | keybindings | Command | app.copy-debug-info | Copy debug info | App · unbound
 Index | keybindings | Command | present.render-profile-next | Next colour profile | Present · unbound
 Index | keybindings | Command | present.render-profile-previous | Previous colour profile | Present · unbound
@@ -12547,6 +12554,7 @@ Shortcut text editor | Name | Add a shortcut for Rename page…
 Shortcut text editor | Name | Add a shortcut for Repeat last object action
 Shortcut text editor | Name | Add a shortcut for Replay drawing
 Shortcut text editor | Name | Add a shortcut for Replay the tour
+Shortcut text editor | Name | Add a shortcut for Report a problem
 Shortcut text editor | Name | Add a shortcut for Reset canvas position
 Shortcut text editor | Name | Add a shortcut for Reset image crop
 Shortcut text editor | Name | Add a shortcut for Reset presenter timer
@@ -12653,7 +12661,7 @@ Shortcut text editor | Name | Add a shortcut for Zoom lock
 Shortcut text editor | Name | Add a shortcut for Zoom out
 Shortcut text editor | Name | Add a shortcut for Zoom pill
 Shortcut text editor | Name | Add a shortcut for Zoom pill position…
-Shortcut text editor | Name | All, 334
+Shortcut text editor | Name | All, 335
 Shortcut text editor | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut text editor | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut text editor | Name | ArrowRight, shortcut for Nudge selection right
@@ -12991,6 +12999,7 @@ Shortcut text editor | Name | Edit Rename page… shortcuts as text
 Shortcut text editor | Name | Edit Repeat last object action shortcuts as text
 Shortcut text editor | Name | Edit Replay drawing shortcuts as text
 Shortcut text editor | Name | Edit Replay the tour shortcuts as text
+Shortcut text editor | Name | Edit Report a problem shortcuts as text
 Shortcut text editor | Name | Edit Reset canvas position shortcuts as text
 Shortcut text editor | Name | Edit Reset image crop shortcuts as text
 Shortcut text editor | Name | Edit Reset presenter timer shortcuts as text
@@ -13555,6 +13564,7 @@ Shortcut text editor | Name | Reset Rename page… to its default shortcut
 Shortcut text editor | Name | Reset Repeat last object action to its default shortcut
 Shortcut text editor | Name | Reset Replay drawing to its default shortcut
 Shortcut text editor | Name | Reset Replay the tour to its default shortcut
+Shortcut text editor | Name | Reset Report a problem to its default shortcut
 Shortcut text editor | Name | Reset Reset canvas position to its default shortcut
 Shortcut text editor | Name | Reset Reset image crop to its default shortcut
 Shortcut text editor | Name | Reset Reset presenter timer to its default shortcut
@@ -13688,7 +13698,7 @@ Shortcut text editor | Name | Stylus Primary, shortcut for Radial menu
 Shortcut text editor | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut text editor | Name | T, shortcut for Text tool
 Shortcut text editor | Name | Tab, shortcut for Select next object
-Shortcut text editor | Name | Unbound, 187
+Shortcut text editor | Name | Unbound, 188
 Shortcut text editor | Name | V, shortcut for Select tool
 Shortcut text editor | Name | W, shortcut for Colour: White
 Shortcut text editor | Name | Y, shortcut for Colour: Yellow
@@ -13701,10 +13711,10 @@ Shortcut text editor | Text | +
 Shortcut text editor | Text | -
 Shortcut text editor | Text | 0
 Shortcut text editor | Text | 1
-Shortcut text editor | Text | 187
+Shortcut text editor | Text | 188
 Shortcut text editor | Text | 2
 Shortcut text editor | Text | 3
-Shortcut text editor | Text | 334
+Shortcut text editor | Text | 335
 Shortcut text editor | Text | 4
 Shortcut text editor | Text | 5
 Shortcut text editor | Text | 6
@@ -14000,6 +14010,7 @@ Shortcut text editor | Text | Rename page…
 Shortcut text editor | Text | Repeat last object action
 Shortcut text editor | Text | Replay drawing
 Shortcut text editor | Text | Replay the tour
+Shortcut text editor | Text | Report a problem
 Shortcut text editor | Text | Reset canvas position
 Shortcut text editor | Text | Reset image crop
 Shortcut text editor | Text | Reset presenter timer
@@ -14362,6 +14373,7 @@ Shortcut text editor | Tooltip | Add a shortcut for Rename page…
 Shortcut text editor | Tooltip | Add a shortcut for Repeat last object action
 Shortcut text editor | Tooltip | Add a shortcut for Replay drawing
 Shortcut text editor | Tooltip | Add a shortcut for Replay the tour
+Shortcut text editor | Tooltip | Add a shortcut for Report a problem
 Shortcut text editor | Tooltip | Add a shortcut for Reset canvas position
 Shortcut text editor | Tooltip | Add a shortcut for Reset image crop
 Shortcut text editor | Tooltip | Add a shortcut for Reset presenter timer
@@ -14486,6 +14498,7 @@ Shortcut text editor | Tooltip | Command ID: app.open-configurator-presets
 Shortcut text editor | Tooltip | Command ID: app.open-input-hud-settings
 Shortcut text editor | Tooltip | Command ID: app.open-session-settings
 Shortcut text editor | Tooltip | Command ID: app.replay-tour
+Shortcut text editor | Tooltip | Command ID: app.report-problem
 Shortcut text editor | Tooltip | Command ID: app.show-activity
 Shortcut text editor | Tooltip | Command ID: arrow.arrow-heads-both
 Shortcut text editor | Tooltip | Command ID: arrow.arrow-heads-end
@@ -15379,6 +15392,7 @@ Invalid shortcut text | Name | Add a shortcut for Rename page…
 Invalid shortcut text | Name | Add a shortcut for Repeat last object action
 Invalid shortcut text | Name | Add a shortcut for Replay drawing
 Invalid shortcut text | Name | Add a shortcut for Replay the tour
+Invalid shortcut text | Name | Add a shortcut for Report a problem
 Invalid shortcut text | Name | Add a shortcut for Reset canvas position
 Invalid shortcut text | Name | Add a shortcut for Reset image crop
 Invalid shortcut text | Name | Add a shortcut for Reset presenter timer
@@ -15485,7 +15499,7 @@ Invalid shortcut text | Name | Add a shortcut for Zoom lock
 Invalid shortcut text | Name | Add a shortcut for Zoom out
 Invalid shortcut text | Name | Add a shortcut for Zoom pill
 Invalid shortcut text | Name | Add a shortcut for Zoom pill position…
-Invalid shortcut text | Name | All, 334
+Invalid shortcut text | Name | All, 335
 Invalid shortcut text | Name | ArrowDown, shortcut for Nudge selection down
 Invalid shortcut text | Name | ArrowLeft, shortcut for Nudge selection left
 Invalid shortcut text | Name | ArrowRight, shortcut for Nudge selection right
@@ -15823,6 +15837,7 @@ Invalid shortcut text | Name | Edit Rename page… shortcuts as text
 Invalid shortcut text | Name | Edit Repeat last object action shortcuts as text
 Invalid shortcut text | Name | Edit Replay drawing shortcuts as text
 Invalid shortcut text | Name | Edit Replay the tour shortcuts as text
+Invalid shortcut text | Name | Edit Report a problem shortcuts as text
 Invalid shortcut text | Name | Edit Reset canvas position shortcuts as text
 Invalid shortcut text | Name | Edit Reset image crop shortcuts as text
 Invalid shortcut text | Name | Edit Reset presenter timer shortcuts as text
@@ -16387,6 +16402,7 @@ Invalid shortcut text | Name | Reset Rename page… to its default shortcut
 Invalid shortcut text | Name | Reset Repeat last object action to its default shortcut
 Invalid shortcut text | Name | Reset Replay drawing to its default shortcut
 Invalid shortcut text | Name | Reset Replay the tour to its default shortcut
+Invalid shortcut text | Name | Reset Report a problem to its default shortcut
 Invalid shortcut text | Name | Reset Reset canvas position to its default shortcut
 Invalid shortcut text | Name | Reset Reset image crop to its default shortcut
 Invalid shortcut text | Name | Reset Reset presenter timer to its default shortcut
@@ -16520,7 +16536,7 @@ Invalid shortcut text | Name | Stylus Primary, shortcut for Radial menu
 Invalid shortcut text | Name | Stylus Secondary, shortcut for Erase while held
 Invalid shortcut text | Name | T, shortcut for Text tool
 Invalid shortcut text | Name | Tab, shortcut for Select next object
-Invalid shortcut text | Name | Unbound, 187
+Invalid shortcut text | Name | Unbound, 188
 Invalid shortcut text | Name | V, shortcut for Select tool
 Invalid shortcut text | Name | W, shortcut for Colour: White
 Invalid shortcut text | Name | Y, shortcut for Colour: Yellow
@@ -16533,10 +16549,10 @@ Invalid shortcut text | Text | +
 Invalid shortcut text | Text | -
 Invalid shortcut text | Text | 0
 Invalid shortcut text | Text | 1
-Invalid shortcut text | Text | 187
+Invalid shortcut text | Text | 188
 Invalid shortcut text | Text | 2
 Invalid shortcut text | Text | 3
-Invalid shortcut text | Text | 334
+Invalid shortcut text | Text | 335
 Invalid shortcut text | Text | 4
 Invalid shortcut text | Text | 5
 Invalid shortcut text | Text | 6
@@ -16833,6 +16849,7 @@ Invalid shortcut text | Text | Rename page…
 Invalid shortcut text | Text | Repeat last object action
 Invalid shortcut text | Text | Replay drawing
 Invalid shortcut text | Text | Replay the tour
+Invalid shortcut text | Text | Report a problem
 Invalid shortcut text | Text | Reset canvas position
 Invalid shortcut text | Text | Reset image crop
 Invalid shortcut text | Text | Reset presenter timer
@@ -17195,6 +17212,7 @@ Invalid shortcut text | Tooltip | Add a shortcut for Rename page…
 Invalid shortcut text | Tooltip | Add a shortcut for Repeat last object action
 Invalid shortcut text | Tooltip | Add a shortcut for Replay drawing
 Invalid shortcut text | Tooltip | Add a shortcut for Replay the tour
+Invalid shortcut text | Tooltip | Add a shortcut for Report a problem
 Invalid shortcut text | Tooltip | Add a shortcut for Reset canvas position
 Invalid shortcut text | Tooltip | Add a shortcut for Reset image crop
 Invalid shortcut text | Tooltip | Add a shortcut for Reset presenter timer
@@ -17319,6 +17337,7 @@ Invalid shortcut text | Tooltip | Command ID: app.open-configurator-presets
 Invalid shortcut text | Tooltip | Command ID: app.open-input-hud-settings
 Invalid shortcut text | Tooltip | Command ID: app.open-session-settings
 Invalid shortcut text | Tooltip | Command ID: app.replay-tour
+Invalid shortcut text | Tooltip | Command ID: app.report-problem
 Invalid shortcut text | Tooltip | Command ID: app.show-activity
 Invalid shortcut text | Tooltip | Command ID: arrow.arrow-heads-both
 Invalid shortcut text | Tooltip | Command ID: arrow.arrow-heads-end
@@ -18213,6 +18232,7 @@ Shortcut conflict | Name | Add a shortcut for Rename page…
 Shortcut conflict | Name | Add a shortcut for Repeat last object action
 Shortcut conflict | Name | Add a shortcut for Replay drawing
 Shortcut conflict | Name | Add a shortcut for Replay the tour
+Shortcut conflict | Name | Add a shortcut for Report a problem
 Shortcut conflict | Name | Add a shortcut for Reset canvas position
 Shortcut conflict | Name | Add a shortcut for Reset image crop
 Shortcut conflict | Name | Add a shortcut for Reset presenter timer
@@ -18319,7 +18339,7 @@ Shortcut conflict | Name | Add a shortcut for Zoom lock
 Shortcut conflict | Name | Add a shortcut for Zoom out
 Shortcut conflict | Name | Add a shortcut for Zoom pill
 Shortcut conflict | Name | Add a shortcut for Zoom pill position…
-Shortcut conflict | Name | All, 334
+Shortcut conflict | Name | All, 335
 Shortcut conflict | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut conflict | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut conflict | Name | ArrowRight, shortcut for Nudge selection right
@@ -18657,6 +18677,7 @@ Shortcut conflict | Name | Edit Rename page… shortcuts as text
 Shortcut conflict | Name | Edit Repeat last object action shortcuts as text
 Shortcut conflict | Name | Edit Replay drawing shortcuts as text
 Shortcut conflict | Name | Edit Replay the tour shortcuts as text
+Shortcut conflict | Name | Edit Report a problem shortcuts as text
 Shortcut conflict | Name | Edit Reset canvas position shortcuts as text
 Shortcut conflict | Name | Edit Reset image crop shortcuts as text
 Shortcut conflict | Name | Edit Reset presenter timer shortcuts as text
@@ -19221,6 +19242,7 @@ Shortcut conflict | Name | Reset Rename page… to its default shortcut
 Shortcut conflict | Name | Reset Repeat last object action to its default shortcut
 Shortcut conflict | Name | Reset Replay drawing to its default shortcut
 Shortcut conflict | Name | Reset Replay the tour to its default shortcut
+Shortcut conflict | Name | Reset Report a problem to its default shortcut
 Shortcut conflict | Name | Reset Reset canvas position to its default shortcut
 Shortcut conflict | Name | Reset Reset image crop to its default shortcut
 Shortcut conflict | Name | Reset Reset presenter timer to its default shortcut
@@ -19354,7 +19376,7 @@ Shortcut conflict | Name | Stylus Primary, shortcut for Radial menu
 Shortcut conflict | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut conflict | Name | T, shortcut for Text tool
 Shortcut conflict | Name | Tab, shortcut for Select next object
-Shortcut conflict | Name | Unbound, 187
+Shortcut conflict | Name | Unbound, 188
 Shortcut conflict | Name | V, shortcut for Select tool
 Shortcut conflict | Name | W, shortcut for Colour: White
 Shortcut conflict | Name | Y, shortcut for Colour: Yellow
@@ -19366,10 +19388,10 @@ Shortcut conflict | Text | +
 Shortcut conflict | Text | -
 Shortcut conflict | Text | 0
 Shortcut conflict | Text | 1
-Shortcut conflict | Text | 187
+Shortcut conflict | Text | 188
 Shortcut conflict | Text | 2
 Shortcut conflict | Text | 3
-Shortcut conflict | Text | 334
+Shortcut conflict | Text | 335
 Shortcut conflict | Text | 4
 Shortcut conflict | Text | 5
 Shortcut conflict | Text | 6
@@ -19666,6 +19688,7 @@ Shortcut conflict | Text | Repeat last object action
 Shortcut conflict | Text | Replace
 Shortcut conflict | Text | Replay drawing
 Shortcut conflict | Text | Replay the tour
+Shortcut conflict | Text | Report a problem
 Shortcut conflict | Text | Reset canvas position
 Shortcut conflict | Text | Reset image crop
 Shortcut conflict | Text | Reset presenter timer
@@ -20029,6 +20052,7 @@ Shortcut conflict | Tooltip | Add a shortcut for Rename page…
 Shortcut conflict | Tooltip | Add a shortcut for Repeat last object action
 Shortcut conflict | Tooltip | Add a shortcut for Replay drawing
 Shortcut conflict | Tooltip | Add a shortcut for Replay the tour
+Shortcut conflict | Tooltip | Add a shortcut for Report a problem
 Shortcut conflict | Tooltip | Add a shortcut for Reset canvas position
 Shortcut conflict | Tooltip | Add a shortcut for Reset image crop
 Shortcut conflict | Tooltip | Add a shortcut for Reset presenter timer
@@ -20153,6 +20177,7 @@ Shortcut conflict | Tooltip | Command ID: app.open-configurator-presets
 Shortcut conflict | Tooltip | Command ID: app.open-input-hud-settings
 Shortcut conflict | Tooltip | Command ID: app.open-session-settings
 Shortcut conflict | Tooltip | Command ID: app.replay-tour
+Shortcut conflict | Tooltip | Command ID: app.report-problem
 Shortcut conflict | Tooltip | Command ID: app.show-activity
 Shortcut conflict | Tooltip | Command ID: arrow.arrow-heads-both
 Shortcut conflict | Tooltip | Command ID: arrow.arrow-heads-end

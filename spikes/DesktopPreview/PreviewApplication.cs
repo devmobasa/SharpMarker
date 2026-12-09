@@ -99,7 +99,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         }
 
         return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture,
-            platformSettings: platformSettings, recents: recents )
+            platformSettings: platformSettings, recents: recents, reportProfile: profile )
         {
             TextRecognizer = new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
             PdfImporter = new( MacPdfDocument.Open ),

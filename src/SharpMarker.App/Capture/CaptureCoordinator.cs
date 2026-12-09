@@ -15,7 +15,8 @@ namespace SharpMarker.App;
 /// What the capture coordinator is given beside the owner context: the session's persistence, whose retained snapshots its workers read,
 /// the recorder made with the application, the shared image codec and the image decodes, which take the frozen desktop's pixels.
 /// </summary>
-internal sealed record CaptureSetup( SessionPersistence Persistence, ScreenRecording Recorder, ImageDecodeSlot Codec, ImageDecodeCoordinator Decodes );
+internal sealed record CaptureSetup( SessionPersistence Persistence, ScreenRecording Recorder, ImageDecodeSlot Codec, ImageDecodeCoordinator Decodes,
+    Func<Func<CancellationToken, Task<CaptureReportDetails>>>? ProblemReport = null );
 
 /// <summary>
 /// The overlay's captures on the owner thread: screenshots and the eyedropper, direct capture for workers, the acquisition that hides the
@@ -103,7 +104,7 @@ internal sealed partial class CaptureCoordinator( OwnerContext context, CaptureS
 
                 return true;
             case CaptureScreen screenshot:
-                new ScreenCaptures( context, this, _persistence ).Capture( screenshot );
+                new ScreenCaptures( context, this, _persistence, setup.ProblemReport ).Capture( screenshot );
 
                 return true;
             case ListWindows list:
