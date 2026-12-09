@@ -37,7 +37,7 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
 
                     var assets = SnapshotAssets.Reader( snapshot, frozen, pending, stop );
                     var bundle = new CaptureBundleWriter( ).Save( captures, question, pixels.Value, answer.Snapshot, answer.View, answer.Region, assets,
-                        text.Capture, stop, antialiasing, colors );
+                        text.Capture, stop, antialiasing, colors, answer.DrawingOrder );
 
                     return new RemoteCommandReply( RemoteReplyCode.Done, Data: JsonSerializer.SerializeToElement( bundle, CliJson.Default.CaptureBundle ) );
                 }

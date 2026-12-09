@@ -339,6 +339,34 @@ public sealed partial class ScreenQuestionTests
         Assert.Empty( recaptures );
     }
 
+    [Fact]
+    public void SendingAMarkToTheBackKeepsItsOriginalDrawingOrder( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Screen );
+        s
+            .Press( 240, 220 )
+            .Move( 290, 240 )
+            .Release( )
+            .Press( 380, 300 )
+            .Move( 445, 300 )
+            .Release( );
+
+        var first = s.Scene.Shapes[0].Id;
+        var second = s.Scene.Shapes[1].Id;
+
+        s
+            .Command( CommandNames.EnterSelectMode )
+            .Press( 420, 300 )
+            .Release( )
+            .Command( CommandNames.SendSelectionToBack )
+            .Key( TestKeys.Enter );
+
+        var sent = Assert.IsType<QuestionResult.Send>( question.Result );
+        Assert.Equal( second, sent.Snapshot.Document.Active.Shapes[0].Id );
+        Assert.Equal( [first, second], sent.DrawingOrder );
+    }
+
     [Theory]
     [InlineData( CommandNames.ToggleBlackboard )]
     [InlineData( CommandNames.NewScene )]

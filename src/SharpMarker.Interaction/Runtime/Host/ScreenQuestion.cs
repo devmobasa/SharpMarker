@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Commands;
@@ -17,7 +18,10 @@ public enum QuestionTarget
 
 public abstract record QuestionResult
 {
-    public sealed record Send( Session Snapshot, Viewport View, Rect2? Region ) : QuestionResult;
+    public sealed record Send( Session Snapshot, Viewport View, Rect2? Region ) : QuestionResult
+    {
+        public ImmutableArray<ShapeId> DrawingOrder { get; init; } = [];
+    }
 
     public sealed record Cancel : QuestionResult;
 
@@ -40,6 +44,8 @@ public sealed class ScreenQuestion
     private readonly Action _restoreEditing;
 
     private readonly BoardId? _beforeBoard;
+
+    private readonly Dictionary<ShapeId, int> _drawingOrder = [];
 
     private ScreenQuestion( InteractionRuntime owner, string question, QuestionTarget target )
     {
@@ -133,18 +139,39 @@ public sealed class ScreenQuestion
         }
     }
 
+    internal void RememberMarks( Scene scene )
+    {
+        if ( _stage is QuestionStage.Finished )
+        {
+            return;
+        }
+
+        foreach ( var shape in scene.Shapes )
+        {
+            _drawingOrder.TryAdd( shape.Id, _drawingOrder.Count );
+        }
+    }
+
     internal Outcome Send( )
     {
         if ( _stage is QuestionStage.Marking marking && _owner.State.Viewport.Frozen is { Verified: true } &&
              !EditorOwnsKey( KeyCode.Enter ) && !_owner.Router.ButtonsHeld )
         {
-            var result = new QuestionResult.Send( _owner.State.Session, _owner.State.Viewport.Reset( ) with { Frozen = _owner.State.Viewport.Frozen },
-                marking.Region );
+            var view = _owner.State.Viewport.Reset( ) with { Frozen = _owner.State.Viewport.Frozen };
+            var result = new QuestionResult.Send( _owner.State.Session, view, marking.Region ) { DrawingOrder = DrawingOrder( ) };
+
             Change( new QuestionEvent.Ended( result ) );
         }
 
         return Outcome.Consumed;
     }
+
+    private ImmutableArray<ShapeId> DrawingOrder( ) =>
+    [
+        .. _drawingOrder
+            .OrderBy( static item => item.Value )
+            .Select( static item => item.Key )
+    ];
 
     internal static ScreenQuestion? Open( InteractionRuntime owner, string text, QuestionTarget target, ExternalCommandOrigin origin )
     {

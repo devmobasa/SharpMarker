@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
@@ -65,6 +66,46 @@ public sealed class CaptureBundleWriterTests : IDisposable
             new( new( 100, 80 ) ), null, _ => null, UiText.English.Capture, new( true ) ) );
 
         Assert.Empty( _root.EnumerateFileSystemInfos( ) );
+    }
+
+    [Fact]
+    public void TheManifestAndSummaryKeepDrawingOrderAcrossLayerChanges( )
+    {
+        var original = Sample( );
+        var shapes = original.Document.Active.Shapes;
+        var drawingOrder = shapes
+            .Select( shape => shape.Id )
+            .ToImmutableArray( );
+
+        var scene = original.Document.Active with { Shapes = [.. shapes.Reverse( )] };
+        var reordered = original with { Document = original.Document with { Scenes = [scene] } };
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var view = new Viewport( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) };
+
+        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, reordered, view, null, _ => null,
+            UiText.English.Capture, TestContext.Current.CancellationToken, drawingOrder: drawingOrder );
+
+        using var manifest = JsonDocument.Parse( File.ReadAllBytes( bundle.Marks ) );
+        var marks = manifest.RootElement.GetProperty( "marks" );
+        Assert.Equal( "rectangle", marks[0].GetProperty( "kind" ).GetString( ) );
+        Assert.Equal( 1, marks[3].GetProperty( "arrowTarget" ).GetInt32( ) );
+        Assert.Contains( "#1 rectangle", File.ReadAllText( Path.Combine( bundle.Bundle, "summary.md" ) ), StringComparison.Ordinal );
+    }
+
+    [Fact]
+    public void BadgesForMarksWithTheSameOriginGetSeparateSpace( )
+    {
+        var white = FakeDesktopCapture.Solid( 100, 80, 255, 255, 255 );
+        var png = CapturePixels.Png( white );
+        Assert.NotNull( png );
+
+        var mark = new CaptureBundleMark( 1, "rectangle", default, new( 20, 40, 35, 55 ), "#FF0000", null, null, null, null, null );
+
+        var numbered = CaptureBundleMarks.NumberedImage( png, [mark, mark with { Number = 2 }], TestContext.Current.CancellationToken );
+
+        using var image = SKBitmap.Decode( numbered );
+        Assert.Equal( SKColors.Black, image.GetPixel( 21, 22 ) );
+        Assert.Equal( SKColors.Black, image.GetPixel( 21, 41 ) );
     }
 
     [Fact]

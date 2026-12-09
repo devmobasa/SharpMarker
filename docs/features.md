@@ -1158,7 +1158,7 @@ The Send card says that the bundle includes the original pixels under every mark
 Wayscriber writes each bundle in `capture-bundles`, beside your configured screenshot folder.
 Wayscriber keeps bundles until you delete them.
 
-- `image.png` shows the capture with numbered marks.
+- `image.png` shows the capture with numbered marks. Moving a mark to another layer keeps its number in drawing order.
 - `image-clean.png` shows the same pixels before marking. It includes anything a mark covers.
 - `marks.json` lists mark types, locations, colors, notes, labels, callout numbers, and arrow targets.
 - `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number.

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -34,7 +35,8 @@ public sealed class CaptureBundleWriter( FileOperations? files = null )
     private const string SummaryName = "summary.md";
 
     public CaptureBundle Save( string captures, string question, RasterPixels desktop, Session snapshot, Viewport view, Rect2? region,
-        Func<AssetId, ReadOnlyMemory<byte>?> assets, CaptureText text, CancellationToken stop, bool antialiasing = true, InkColors? colors = null )
+        Func<AssetId, ReadOnlyMemory<byte>?> assets, CaptureText text, CancellationToken stop, bool antialiasing = true, InkColors? colors = null,
+        ImmutableArray<ShapeId> drawingOrder = default )
     {
         stop.ThrowIfCancellationRequested( );
         var crop = CropOf( desktop, view.Size, region );
@@ -46,7 +48,7 @@ public sealed class CaptureBundleWriter( FileOperations? files = null )
 
         var scene = snapshot.Document.Active;
         var rendered = Render( desktop, clean, snapshot, view, assets, antialiasing, colors, stop );
-        var marks = CaptureBundleMarks.Read( scene, snapshot.Document, view, desktop, crop, stop );
+        var marks = CaptureBundleMarks.Read( scene, snapshot.Document, view, desktop, crop, drawingOrder, stop );
         var image = CaptureBundleMarks.NumberedImage( Crop( rendered, desktop, crop ), marks, stop );
 
         return Publish( captures, question, image, Crop( clean, desktop, crop ), marks, text, stop );

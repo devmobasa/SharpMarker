@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -37,7 +38,8 @@ internal static class CaptureBundleMarks
 
     private const float NumberPaddingPixels = 3;
 
-    internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, RasterPixels desktop, PixelCrop crop, CancellationToken stop )
+    internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, RasterPixels desktop, PixelCrop crop,
+        ImmutableArray<ShapeId> drawingOrder, CancellationToken stop )
     {
         using var layout = new SkiaTextLayoutEngine( );
         var kinds = KindCatalog.Create( );
@@ -48,7 +50,7 @@ internal static class CaptureBundleMarks
         var sy = desktop.Height / view.Size.Height;
         var image = new Rect2( 0, 0, crop.Width, crop.Height );
 
-        foreach ( var shape in scene.Shapes )
+        foreach ( var shape in InDrawingOrder( scene.Shapes, drawingOrder ) )
         {
             stop.ThrowIfCancellationRequested( );
 
@@ -62,6 +64,22 @@ internal static class CaptureBundleMarks
         }
 
         return [.. visible.Select( item => Describe( item.Shape, item.Pixels, crop, kinds, numbers ) )];
+    }
+
+    private static IEnumerable<Shape> InDrawingOrder( ImmutableArray<Shape> shapes, ImmutableArray<ShapeId> drawingOrder )
+    {
+        if ( drawingOrder.IsDefaultOrEmpty )
+        {
+            return shapes;
+        }
+
+        var positions = new Dictionary<ShapeId, int>( drawingOrder.Length );
+        for ( var index = 0; index < drawingOrder.Length; index++ )
+        {
+            positions.TryAdd( drawingOrder[index], index );
+        }
+
+        return shapes.OrderBy( shape => positions.GetValueOrDefault( shape.Id, int.MaxValue ) );
     }
 
     private static CaptureBundleMark Describe( Shape shape, BundleBounds pixels, PixelCrop crop, ShapeKindRegistry kinds, Dictionary<ShapeId, int> numbers )
@@ -128,22 +146,79 @@ internal static class CaptureBundleMarks
         using var font = new SKFont( SKTypeface.Default, NumberFontPixels );
         using var ink = new SKPaint { Color = SKColors.White, IsAntialias = true };
         using var paper = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+        var occupied = new List<Rect2>( marks.Length );
+        var height = NumberFontPixels + NumberPaddingPixels * 2;
         foreach ( var mark in marks )
         {
             stop.ThrowIfCancellationRequested( );
 
             var label = mark.Number.ToString( CultureInfo.InvariantCulture );
             var width = font.MeasureText( label ) + NumberPaddingPixels * 2;
-            var height = NumberFontPixels + NumberPaddingPixels * 2;
-            var x = Math.Clamp( mark.Pixels.Left, 0, Math.Max( 0, bitmap.Width - width ) );
-            var y = Math.Clamp( mark.Pixels.Top - height, 0, Math.Max( 0, bitmap.Height - height ) );
+            var maxLeft = Math.Max( 0, bitmap.Width - width );
+            var maxTop = Math.Max( 0, bitmap.Height - height );
+            var x = Math.Clamp( mark.Pixels.Left, 0, maxLeft );
+            var y = Math.Clamp( mark.Pixels.Top - height, 0, maxTop );
+            var bounds = PlaceBadge( new( x, y, x + width, y + height ), maxLeft, maxTop, occupied );
 
-            canvas.DrawRect( x, y, width, height, paper );
-            canvas.DrawText( label, x + NumberPaddingPixels, y + NumberFontPixels, SKTextAlign.Left, font, ink );
+            occupied.Add( bounds );
+            canvas.DrawRect( bounds.Left, bounds.Top, width, height, paper );
+            canvas.DrawText( label, bounds.Left + NumberPaddingPixels, bounds.Top + NumberFontPixels, SKTextAlign.Left, font, ink );
         }
 
         using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
 
         return encoded.ToArray( );
+    }
+
+    private static Rect2 PlaceBadge( Rect2 preferred, float maxLeft, float maxTop, List<Rect2> occupied )
+    {
+        if ( !OverlapsBadge( preferred, occupied ) )
+        {
+            return preferred;
+        }
+
+        var size = new Size2( preferred.Width, preferred.Height );
+        var below = FreeBadgeInColumn( preferred.Left, preferred.Bottom, maxTop, size, occupied );
+        if ( below is { } nearby )
+        {
+            return nearby;
+        }
+
+        for ( var left = 0f; left <= maxLeft; left += size.Width )
+        {
+            if ( FreeBadgeInColumn( left, 0, maxTop, size, occupied ) is { } free )
+            {
+                return free;
+            }
+        }
+
+        return preferred;
+    }
+
+    private static Rect2? FreeBadgeInColumn( float left, float firstTop, float maxTop, Size2 size, List<Rect2> occupied )
+    {
+        for ( var top = firstTop; top <= maxTop; top += size.Height )
+        {
+            var candidate = new Rect2( left, top, left + size.Width, top + size.Height );
+            if ( !OverlapsBadge( candidate, occupied ) )
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private static bool OverlapsBadge( Rect2 candidate, List<Rect2> occupied )
+    {
+        foreach ( var badge in occupied )
+        {
+            if ( candidate.Intersect( badge ) is { Width: > 0, Height: > 0 } )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
