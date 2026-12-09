@@ -323,6 +323,7 @@ open_configurator_keybindings	handled	LaunchConfigurator	-	Pen	None	+configurato
 open_configurator_boards	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	ended	-
 open_configurator_presets	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	ended	-
 open_configurator_onboarding_hints	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	ended	-
+open_whats_new	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	ended	-
 open_input_hud_settings	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	ended	-
 open_click_highlight_settings	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	ended	-
 open_session_settings	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	ended	-

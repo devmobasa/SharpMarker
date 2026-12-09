@@ -28,16 +28,17 @@ internal static class SettingsSections
         new( SettingsGroupIds.Output, [LocalNames.Capture, LocalNames.Pdf] ),
         new( SettingsGroupIds.Shortcuts, [LocalNames.Keybindings] ),
         new( SettingsGroupIds.System, [LocalNames.Session, LocalNames.Daemon, LocalNames.Background, LocalNames.Performance, LocalNames.Logging,
-            ConfiguratorSections.Diagnostics] )
+            ConfiguratorSections.Diagnostics, ConfiguratorSections.WhatsNew] )
     ];
 
-    /// <summary>The sections the editor has pages for: the configuration's own sections, then Background, Presets & colours and Diagnostics.</summary>
+    /// <summary>The configuration sections and the pages with no configuration section of their own.</summary>
     internal static List<string> Available( ) =>
     [
         .. SettingsJson.Sections.Where( section => PageOf( section ) == section ),
         ConfiguratorSections.Background,
         ConfiguratorSections.Presets,
-        ConfiguratorSections.Diagnostics
+        ConfiguratorSections.Diagnostics,
+        ConfiguratorSections.WhatsNew
     ];
 
     /// <summary>Every section id in sidebar order.</summary>

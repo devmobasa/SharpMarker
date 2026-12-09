@@ -323,6 +323,7 @@ open_configurator_keybindings	handled	EnableTextInput+LaunchConfigurator	-	Text	
 open_configurator_boards	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
 open_configurator_presets	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
 open_configurator_onboarding_hints	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
+open_whats_new	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
 open_input_hud_settings	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
 open_click_highlight_settings	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-
 open_session_settings	handled	EnableTextInput+LaunchConfigurator	-	Text	None	+configurator,-text	document,history	-	-	-

@@ -50,6 +50,7 @@ internal static class ConfiguratorTestText
         Diagnostics = new EnglishDiagnosticsText( transform ),
         Structure = new EnglishSettingsStructureText( transform ),
         SavedSessions = new EnglishSavedSessionsText( transform ),
+        WhatsNew = new EnglishWhatsNewText( transform ),
         CanonicalSearch = ConfiguratorText.English.CanonicalSearch
     };
 

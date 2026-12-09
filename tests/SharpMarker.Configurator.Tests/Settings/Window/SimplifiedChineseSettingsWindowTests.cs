@@ -155,7 +155,9 @@ public sealed class SimplifiedChineseSettingsWindowTests
 
     private static void AssertSectionDescription( PresetsTestHost host, string section, ConfiguratorText text )
     {
-        var description = SettingsCatalog.SectionDescription( section, text );
+        var description = section == ConfiguratorSections.WhatsNew
+            ? text.WhatsNew.Version( BuildInfo.Parse( CompanionLaunch.OwnBuild ).Version )
+            : SettingsCatalog.SectionDescription( section, text );
         var blocks = host.Window
             .GetVisualDescendants( )
             .OfType<TextBlock>( );

@@ -276,6 +276,7 @@ Include drawings (D) use the collapsed image.
 | <kbd>Shift+F8</kbd> | Focus toolbar |
 | <kbd>Ctrl+F</kbd> | Find text… on this page or all boards; Enter / Shift+Enter move through matching shapes; Escape closes |
 | <kbd>Ctrl+K</kbd> / <kbd>Ctrl+Shift+P</kbd> | Open command palette… |
+| No default key | What's new… (opens the release card from the command palette) |
 | <kbd>F1</kbd> or <kbd>F10</kbd> / <kbd>Shift+F1</kbd> | Help / Quick help |
 | <kbd>F11</kbd> | Open configurator… |
 | <kbd>Escape</kbd> | Close what is open; with nothing open, close the overlay. After an Escape closes something, Escape is ignored for 400 ms |

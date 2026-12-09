@@ -30,6 +30,7 @@ public sealed partial class SimplifiedChineseCommandText : CommandText
         [new( CommandIds.AppOpenConfiguratorBoards )] = new( "编辑画板默认值…", AppCategory, "设置 画板 模板 默认值 编辑" ),
         [new( CommandIds.AppOpenConfiguratorPresets )] = new( "编辑预设与颜色…", AppCategory, "设置 预设 快捷颜色 调色板 槽位 样式 编辑" ),
         [new( CommandIds.AppOpenConfiguratorOnboardingHints )] = new( "提示设置…", AppCategory, "设置 新手引导 提示 指引" ),
+        [new( CommandIds.AppOpenWhatsNew )] = new( "更新内容…", AppCategory, "新功能 更新 版本 发布 发行 说明" ),
         [new( CommandIds.AppOpenInputHudSettings )] = new( "输入提示设置…", AppCategory, "设置 输入提示 按键 击键 点击 录屏 位置 时长 淡出 字号" ),
         [new( CommandIds.AppOpenClickHighlightSettings )] = new( "点击高亮设置…", AppCategory, "设置 点击高亮 点击 圆环 指针 半径 颜色 时长" ),
         [new( CommandIds.AppOpenSessionSettings )] = new( "会话设置…", AppCategory, "设置 会话 保存 恢复 自动保存 备份" ),

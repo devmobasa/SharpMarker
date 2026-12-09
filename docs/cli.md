@@ -1,5 +1,7 @@
 # Command line
 
+On Linux, open the release card directly with `wayscriber-configurator --section whats-new`.
+
 `wayscriber --help` lists every option. The commands used most:
 
 | Command | What it does |

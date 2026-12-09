@@ -14,6 +14,7 @@ public sealed class ConfiguratorDeepLinkTests
     [InlineData( CommandNames.OpenInputHudSettings, "inputHud" )]
     [InlineData( CommandNames.OpenClickHighlightSettings, "clickHighlight" )]
     [InlineData( CommandNames.OpenSessionSettings, "session" )]
+    [InlineData( "open_whats_new", "whats-new" )]
     public void DeepLinksShareCompanionAdmissionCancellationAndFailureNotices( string command, string section )
     {
         var s = Scenario
@@ -55,5 +56,22 @@ public sealed class ConfiguratorDeepLinkTests
         Assert.Contains( s.Effects.OfType<CancelOperation>( ), cancel => cancel.Operation == next.Operation );
         s.Complete( next, new OperationMessage( "Canceled" ) );
         Assert.False( s.App.State.Operations.IsBusy( OperationSlot.Configurator ) );
+    }
+
+    [Theory]
+    [InlineData( "What's new", false )]
+    [InlineData( "更新内容", true )]
+    public void ThePaletteOpensWhatsNewInEitherLanguage( string query, bool chinese )
+    {
+        var config = new AppConfig { Overlay = new( ) { AnimatePalette = false } };
+        var s = Scenario.Start( config, uiText: chinese ? UiText.SimplifiedChinese : UiText.English );
+
+        s
+            .Command( CommandNames.OpenCommandPalette )
+            .Text( query )
+            .Key( TestKeys.Enter );
+
+        var launch = Assert.Single( s.Effects.OfType<LaunchConfigurator>( ) );
+        Assert.Equal( "whats-new", launch.Section );
     }
 }

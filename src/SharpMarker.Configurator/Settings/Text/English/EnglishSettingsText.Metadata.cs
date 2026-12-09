@@ -28,7 +28,8 @@ public sealed partial class EnglishSettingsText : SettingsText
         [ConfigTokens.PropertyNames.Keybindings] = "Click a shortcut to record a new one, or + to add one. A shortcut another command uses asks first.",
         [LocalNames.Logging] = "Diagnostics that Wayscriber records while it runs.",
         [ConfiguratorSections.Diagnostics] = "What Wayscriber can use on this system: build, desktop, Wayland protocols, portals, tools, " +
-            "background service and files. Copy debug info for a bug report."
+            "background service and files. Copy debug info for a bug report.",
+        [ConfiguratorSections.WhatsNew] = "See the changes in this release and open each feature."
     };
 
     private const string ServiceRemovalExplanation = "To remove the service, close these Settings and run wayscriber --remove-service in a terminal, " +

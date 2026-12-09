@@ -22,6 +22,7 @@ ui | Content | Reset to defaults
 ui | Content | Session
 ui | Content | Tablet and touch
 ui | Content | Toolbar
+ui | Content | What's new
 ui | Content | auto
 ui | Help | Drawing: expanded
 ui | Help | Output: expanded
@@ -64,6 +65,7 @@ ui | Name | System
 ui | Name | Tablet and touch, 0 changed
 ui | Name | Theme
 ui | Name | Toolbar, 0 changed
+ui | Name | What's new, 0 changed
 ui | Placeholder | Search settings (Ctrl+F)
 ui | Text | <config>/config.json
 ui | Text | About Wayscriber
@@ -114,6 +116,7 @@ ui | Text | The language, theme, accent and motion of the interface.
 ui | Text | Theme
 ui | Text | Toolbar
 ui | Text | Wayscriber
+ui | Text | What's new
 ui | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 ui | Title | Wayscriber · Settings
 ui | Tooltip | <config>/config.json
@@ -147,6 +150,7 @@ overlay opening | Content | Reset to defaults
 overlay opening | Content | Session
 overlay opening | Content | Tablet and touch
 overlay opening | Content | Toolbar
+overlay opening | Content | What's new
 overlay opening | Help | Drawing: expanded
 overlay opening | Help | Output: expanded
 overlay opening | Help | Overlay: expanded
@@ -202,6 +206,7 @@ overlay opening | Name | Tablet and touch, 0 changed
 overlay opening | Name | Toolbar monitor
 overlay opening | Name | Toolbar, 0 changed
 overlay opening | Name | Transparent
+overlay opening | Name | What's new, 0 changed
 overlay opening | Name | Whiteboard
 overlay opening | Name | Zoom pill, 0 changed
 overlay opening | Placeholder | Focused output
@@ -269,6 +274,7 @@ overlay opening | Text | Toolbar
 overlay opening | Text | Toolbar monitor
 overlay opening | Text | Transparent
 overlay opening | Text | Wayscriber
+overlay opening | Text | What's new
 overlay opening | Text | When drawing across monitors, open Boards and pages on each screen to choose its board or page. Monitors showing the same page share its drawing.
 overlay opening | Text | When it opens
 overlay opening | Text | Whiteboard
@@ -302,6 +308,7 @@ overlay status | Content | Session
 overlay status | Content | Status bar look · 7
 overlay status | Content | Tablet and touch
 overlay status | Content | Toolbar
+overlay status | Content | What's new
 overlay status | Help | Drawing: expanded
 overlay status | Help | Moves aside for the status bar.
 overlay status | Help | Moves aside for the zoom pill.
@@ -374,6 +381,7 @@ overlay status | Name | Toolbar hint
 overlay status | Name | Toolbar, 0 changed
 overlay status | Name | Top left
 overlay status | Name | Top right
+overlay status | Name | What's new, 0 changed
 overlay status | Name | Zoom pill
 overlay status | Name | Zoom pill, 0 changed
 overlay status | Placeholder | Search settings (Ctrl+F)
@@ -457,6 +465,7 @@ overlay status | Text | Toolbar
 overlay status | Text | Toolbar hint
 overlay status | Text | Top left
 overlay status | Text | Wayscriber
+overlay status | Text | What's new
 overlay status | Text | Zoom pill
 overlay status | Title | Wayscriber · Settings
 overlay status | Tooltip | <config>/config.json
@@ -490,6 +499,7 @@ overlay zoom | Content | Reset to defaults
 overlay zoom | Content | Session
 overlay zoom | Content | Tablet and touch
 overlay zoom | Content | Toolbar
+overlay zoom | Content | What's new
 overlay zoom | Help | Drawing: expanded
 overlay zoom | Help | Output: expanded
 overlay zoom | Help | Overlay: expanded
@@ -549,6 +559,7 @@ overlay zoom | Name | Toolbar
 overlay zoom | Name | Toolbar, 0 changed
 overlay zoom | Name | Top left
 overlay zoom | Name | Top right
+overlay zoom | Name | What's new, 0 changed
 overlay zoom | Name | Zoom pill, 0 changed
 overlay zoom | Placeholder | Search settings (Ctrl+F)
 overlay zoom | Text | <config>/config.json
@@ -607,6 +618,7 @@ overlay zoom | Text | Text and button size, from 8 to 48 px.
 overlay zoom | Text | Text colour
 overlay zoom | Text | Toolbar
 overlay zoom | Text | Wayscriber
+overlay zoom | Text | What's new
 overlay zoom | Text | Zoom pill
 overlay zoom | Title | Wayscriber · Settings
 overlay zoom | Tooltip | <config>/config.json
@@ -641,6 +653,7 @@ overlay palette | Content | Rocket
 overlay palette | Content | Session
 overlay palette | Content | Tablet and touch
 overlay palette | Content | Toolbar
+overlay palette | Content | What's new
 overlay palette | Content | bottomLeft
 overlay palette | Content | untilRestart
 overlay palette | Help | 10
@@ -710,6 +723,7 @@ overlay palette | Name | System
 overlay palette | Name | Tablet and touch, 0 changed
 overlay palette | Name | Text colour
 overlay palette | Name | Toolbar, 0 changed
+overlay palette | Name | What's new, 0 changed
 overlay palette | Name | Zoom pill, 0 changed
 overlay palette | Placeholder | Search settings (Ctrl+F)
 overlay palette | Text | <config>/config.json
@@ -793,6 +807,7 @@ overlay palette | Text | The most rows the palette shows at once, which sets its
 overlay palette | Text | Toolbar
 overlay palette | Text | Until the app restarts
 overlay palette | Text | Wayscriber
+overlay palette | Text | What's new
 overlay palette | Text | When deferred messages return automatically. Show waiting messages always brings them back.
 overlay palette | Text | Where a message that waits for your choice appears.
 overlay palette | Text | Width of the inside border. Zero hides it.
@@ -828,6 +843,7 @@ overlay presenting | Content | Reset to defaults
 overlay presenting | Content | Session
 overlay presenting | Content | Tablet and touch
 overlay presenting | Content | Toolbar
+overlay presenting | Content | What's new
 overlay presenting | Help | 0
 overlay presenting | Help | 0.63
 overlay presenting | Help | 1×
@@ -904,6 +920,7 @@ overlay presenting | Name | Toolbar while presenting
 overlay presenting | Name | Toolbar, 0 changed
 overlay presenting | Name | Top left
 overlay presenting | Name | Top right
+overlay presenting | Name | What's new, 0 changed
 overlay presenting | Name | Zoom pill
 overlay presenting | Name | Zoom pill, 0 changed
 overlay presenting | Placeholder | Search settings (Ctrl+F)
@@ -994,6 +1011,7 @@ overlay presenting | Text | Turn click highlights on while presenting, and off a
 overlay presenting | Text | Turn the input HUD on while presenting, and off again afterwards.
 overlay presenting | Text | Wayscriber
 overlay presenting | Text | What hiding the toolbar leaves: nothing, or its Restore chip. A hidden toolbar stays hidden.
+overlay presenting | Text | What's new
 overlay presenting | Text | Width of the ink's bright core. Its glow is about three times as wide.
 overlay presenting | Text | Zoom pill
 overlay presenting | Text | ms
@@ -1031,6 +1049,7 @@ toolbar appearance | Content | Reset to defaults
 toolbar appearance | Content | Session
 toolbar appearance | Content | Tablet and touch
 toolbar appearance | Content | Toolbar
+toolbar appearance | Content | What's new
 toolbar appearance | Content | panel
 toolbar appearance | Help | Drawing: expanded
 toolbar appearance | Help | Output: expanded
@@ -1119,6 +1138,7 @@ toolbar appearance | Name | Tablet and touch, 0 changed
 toolbar appearance | Name | Tool preview
 toolbar appearance | Name | Toolbar, 0 changed
 toolbar appearance | Name | Visible
+toolbar appearance | Name | What's new, 0 changed
 toolbar appearance | Placeholder | Search settings (Ctrl+F)
 toolbar appearance | Text | <config>/config.json
 toolbar appearance | Text | About Wayscriber
@@ -1195,6 +1215,7 @@ toolbar appearance | Text | Toolbar
 toolbar appearance | Text | Used when Enabled is on
 toolbar appearance | Text | Visible
 toolbar appearance | Text | Wayscriber
+toolbar appearance | Text | What's new
 toolbar appearance | Text | current
 toolbar appearance | Text | ×
 toolbar appearance | Title | Wayscriber · Settings
@@ -1229,6 +1250,7 @@ toolbar contents | Content | Session
 toolbar contents | Content | Show all
 toolbar contents | Content | Tablet and touch
 toolbar contents | Content | Toolbar
+toolbar contents | Content | What's new
 toolbar contents | Help | Drawing: expanded
 toolbar contents | Help | Output: expanded
 toolbar contents | Help | Overlay: expanded
@@ -1414,6 +1436,7 @@ toolbar contents | Name | Undo in Regular
 toolbar contents | Name | Undo in Simple
 toolbar contents | Name | Undo in every layout
 toolbar contents | Name | Visible items
+toolbar contents | Name | What's new, 0 changed
 toolbar contents | Name | Window
 toolbar contents | Placeholder | Search settings (Ctrl+F)
 toolbar contents | Text | <config>/config.json
@@ -1493,6 +1516,7 @@ toolbar contents | Text | Used when Enabled is on
 toolbar contents | Text | Visible items
 toolbar contents | Text | WINDOW
 toolbar contents | Text | Wayscriber
+toolbar contents | Text | What's new
 toolbar contents | Text | current
 toolbar contents | Text | —
 toolbar contents | Title | Wayscriber · Settings
@@ -1526,6 +1550,7 @@ toolbar position | Content | Reset to defaults
 toolbar position | Content | Session
 toolbar position | Content | Tablet and touch
 toolbar position | Content | Toolbar
+toolbar position | Content | What's new
 toolbar position | Help | 0 %
 toolbar position | Help | 50 %
 toolbar position | Help | Drawing: expanded
@@ -1575,6 +1600,7 @@ toolbar position | Name | System
 toolbar position | Name | Tablet and touch, 0 changed
 toolbar position | Name | Toolbar, 0 changed
 toolbar position | Name | Vertical position
+toolbar position | Name | What's new, 0 changed
 toolbar position | Name | Zoom pill
 toolbar position | Placeholder | Search settings (Ctrl+F)
 toolbar position | Text | <config>/config.json
@@ -1632,6 +1658,7 @@ toolbar position | Text | Toolbar
 toolbar position | Text | Used when Enabled is on
 toolbar position | Text | Vertical position
 toolbar position | Text | Wayscriber
+toolbar position | Text | What's new
 toolbar position | Text | Zoom pill
 toolbar position | Title | Wayscriber · Settings
 toolbar position | Tooltip | <config>/config.json
@@ -1661,6 +1688,7 @@ clickHighlight | Content | Reset to defaults
 clickHighlight | Content | Session
 clickHighlight | Content | Tablet and touch
 clickHighlight | Content | Toolbar
+clickHighlight | Content | What's new
 clickHighlight | Content | ▶ Replay
 clickHighlight | Help | Drawing: expanded
 clickHighlight | Help | Output: expanded
@@ -1711,6 +1739,7 @@ clickHighlight | Name | System
 clickHighlight | Name | Tablet and touch, 0 changed
 clickHighlight | Name | Toolbar, 0 changed
 clickHighlight | Name | Use pen colour
+clickHighlight | Name | What's new, 0 changed
 clickHighlight | Placeholder | Search settings (Ctrl+F)
 clickHighlight | Text | #00000000
 clickHighlight | Text | #ffc107ff
@@ -1762,6 +1791,7 @@ clickHighlight | Text | Toolbar
 clickHighlight | Text | Use pen colour
 clickHighlight | Text | Use the pen's RGB for both colours, keeping each configured opacity.
 clickHighlight | Text | Wayscriber
+clickHighlight | Text | What's new
 clickHighlight | Text | Width of the ring's outline.
 clickHighlight | Text | ms
 clickHighlight | Text | px
@@ -1794,6 +1824,7 @@ inputHud | Content | Reset to defaults
 inputHud | Content | Session
 inputHud | Content | Tablet and touch
 inputHud | Content | Toolbar
+inputHud | Content | What's new
 inputHud | Help | Drawing: expanded
 inputHud | Help | Moves aside for the toolbar.
 inputHud | Help | Output: expanded
@@ -1853,6 +1884,7 @@ inputHud | Name | Toolbar, 0 changed
 inputHud | Name | Top centre
 inputHud | Name | Top left
 inputHud | Name | Top right
+inputHud | Name | What's new, 0 changed
 inputHud | Name | Zoom pill
 inputHud | Placeholder | Search settings (Ctrl+F)
 inputHud | Text | <config>/config.json
@@ -1909,6 +1941,7 @@ inputHud | Text | System
 inputHud | Text | Tablet and touch
 inputHud | Text | Toolbar
 inputHud | Text | Wayscriber
+inputHud | Text | What's new
 inputHud | Text | Where the row of chips sits.
 inputHud | Text | Zoom pill
 inputHud | Text | ms
@@ -1950,6 +1983,7 @@ passthrough | Content | Session
 passthrough | Content | Tablet and touch
 passthrough | Content | Toolbar
 passthrough | Content | Top
+passthrough | Content | What's new
 passthrough | Help | Drawing: expanded
 passthrough | Help | Output: expanded
 passthrough | Help | Overlay: expanded
@@ -1991,6 +2025,7 @@ passthrough | Name | Shortcuts
 passthrough | Name | System
 passthrough | Name | Tablet and touch, 0 changed
 passthrough | Name | Toolbar, 0 changed
+passthrough | Name | What's new, 0 changed
 passthrough | Placeholder | Search settings (Ctrl+F)
 passthrough | Text | <config>/config.json
 passthrough | Text | About Wayscriber
@@ -2037,6 +2072,7 @@ passthrough | Text | Toolbar
 passthrough | Text | Top
 passthrough | Text | Wayscriber
 passthrough | Text | What drawing in passthrough uses; an active Laser stays the Laser.
+passthrough | Text | What's new
 passthrough | Text | Where the chip sits.
 passthrough | Title | Wayscriber · Settings
 passthrough | Tooltip | <config>/config.json
@@ -2069,6 +2105,7 @@ renderProfiles | Content | Reset to defaults
 renderProfiles | Content | Session
 renderProfiles | Content | Tablet and touch
 renderProfiles | Content | Toolbar
+renderProfiles | Content | What's new
 renderProfiles | Help | Drawing: expanded
 renderProfiles | Help | Output: expanded
 renderProfiles | Help | Overlay: expanded
@@ -2115,6 +2152,7 @@ renderProfiles | Name | Shortcuts
 renderProfiles | Name | System
 renderProfiles | Name | Tablet and touch, 0 changed
 renderProfiles | Name | Toolbar, 0 changed
+renderProfiles | Name | What's new, 0 changed
 renderProfiles | Placeholder | Search settings (Ctrl+F)
 renderProfiles | Text | <config>/config.json
 renderProfiles | Text | About Wayscriber
@@ -2168,6 +2206,7 @@ renderProfiles | Text | Tablet and touch
 renderProfiles | Text | Toolbar
 renderProfiles | Text | Used only when Export is Profile, independently of canvas and UI switches.
 renderProfiles | Text | Wayscriber
+renderProfiles | Text | What's new
 renderProfiles | Title | Wayscriber · Settings
 renderProfiles | Tooltip | <config>/config.json
 renderProfiles | Tooltip | Built-in profiles stay available. Edit creates a custom copy.
@@ -2201,6 +2240,7 @@ drawing ink | Content | Reset to defaults
 drawing ink | Content | Session
 drawing ink | Content | Tablet and touch
 drawing ink | Content | Toolbar
+drawing ink | Content | What's new
 drawing ink | Content | Whiteboard
 drawing ink | Content | off
 drawing ink | Content | red
@@ -2279,6 +2319,7 @@ drawing ink | Name | Text halo
 drawing ink | Name | Text halo colour
 drawing ink | Name | Text weight
 drawing ink | Name | Toolbar, 0 changed
+drawing ink | Name | What's new, 0 changed
 drawing ink | Name | Whiteboard
 drawing ink | Placeholder | Search settings (Ctrl+F)
 drawing ink | Text | <config>/config.json
@@ -2361,6 +2402,7 @@ drawing ink | Text | Toolbar
 drawing ink | Text | Wayscriber
 drawing ink | Text | Weight of new text, 100–900: 400 is regular and 700 bold.
 drawing ink | Text | What text halos contrast with: the text's colour, or what lies under the text, a board, picture or frozen desktop.
+drawing ink | Text | What's new
 drawing ink | Text | Whiteboard
 drawing ink | Text | Your unsaved edits, drawn the way the overlay draws them.
 drawing ink | Text | px
@@ -2402,6 +2444,7 @@ drawing shapes | Content | Session
 drawing shapes | Content | Standard
 drawing shapes | Content | Tablet and touch
 drawing shapes | Content | Toolbar
+drawing shapes | Content | What's new
 drawing shapes | Content | Whiteboard
 drawing shapes | Help | Drawing: expanded
 drawing shapes | Help | Forgiving
@@ -2473,6 +2516,7 @@ drawing shapes | Name | Style
 drawing shapes | Name | System
 drawing shapes | Name | Tablet and touch, 0 changed
 drawing shapes | Name | Toolbar, 0 changed
+drawing shapes | Name | What's new, 0 changed
 drawing shapes | Name | Whiteboard
 drawing shapes | Placeholder | Search settings (Ctrl+F)
 drawing shapes | Text | <config>/config.json
@@ -2562,6 +2606,7 @@ drawing shapes | Text | The size of a stamp placed with a click; dragging sets i
 drawing shapes | Text | Toolbar
 drawing shapes | Text | Wayscriber
 drawing shapes | Text | What the eraser removes when a session starts: whole objects, or the ink under it.
+drawing shapes | Text | What's new
 drawing shapes | Text | Whiteboard
 drawing shapes | Text | Your unsaved edits, drawn the way the overlay draws them.
 drawing shapes | Text | px
@@ -2597,6 +2642,7 @@ drawing history | Content | Reset to defaults
 drawing history | Content | Session
 drawing history | Content | Tablet and touch
 drawing history | Content | Toolbar
+drawing history | Content | What's new
 drawing history | Content | White
 drawing history | Help | Drawing: expanded
 drawing history | Help | Output: expanded
@@ -2657,6 +2703,7 @@ drawing history | Name | System
 drawing history | Name | Tablet and touch, 0 changed
 drawing history | Name | Toolbar, 0 changed
 drawing history | Name | Undo steps
+drawing history | Name | What's new, 0 changed
 drawing history | Placeholder | Search settings (Ctrl+F)
 drawing history | Text | <config>/config.json
 drawing history | Text | About Wayscriber
@@ -2728,6 +2775,7 @@ drawing history | Text | Undo steps
 drawing history | Text | Undo steps kept for each page, 10–1000.
 drawing history | Text | Wayscriber
 drawing history | Text | What a saved replay shows behind a live page's drawing. Only a GIF can be transparent; an MP4 goes on white.
+drawing history | Text | What's new
 drawing history | Text | White
 drawing history | Text | ms
 drawing history | Text | s
@@ -2764,6 +2812,7 @@ drawing drag | Content | Reset to defaults
 drawing drag | Content | Session
 drawing drag | Content | Tablet and touch
 drawing drag | Content | Toolbar
+drawing drag | Content | What's new
 drawing drag | Content | default
 drawing drag | Help | Drawing: expanded
 drawing drag | Help | Output: expanded
@@ -2819,6 +2868,7 @@ drawing drag | Name | System
 drawing drag | Name | Tab + drag
 drawing drag | Name | Tablet and touch, 0 changed
 drawing drag | Name | Toolbar, 0 changed
+drawing drag | Name | What's new, 0 changed
 drawing drag | Name | left Ctrl + Shift + drag colour
 drawing drag | Name | left Ctrl + Shift + drag tool
 drawing drag | Name | left Ctrl + drag colour
@@ -2917,6 +2967,7 @@ drawing drag | Text | Tool and optional gesture colour
 drawing drag | Text | Toolbar
 drawing drag | Text | Use colour and +/- keys with Ctrl/Shift held during shape drags.
 drawing drag | Text | Wayscriber
+drawing drag | Text | What's new
 drawing drag | Title | Wayscriber · Settings
 drawing drag | Tooltip | <config>/config.json
 drawing drag | Tooltip | Copy path
@@ -2945,6 +2996,7 @@ tablet | Content | Reset to defaults
 tablet | Content | Session
 tablet | Content | Tablet and touch
 tablet | Content | Toolbar
+tablet | Content | What's new
 tablet | Content | unlessPenNearby
 tablet | Help | Drawing: expanded
 tablet | Help | Output: expanded
@@ -2997,6 +3049,7 @@ tablet | Name | Touchpad pinch zooms
 tablet | Name | Two-finger gestures
 tablet | Name | Two-finger tap undoes
 tablet | Name | Use eraser end
+tablet | Name | What's new, 0 changed
 tablet | Placeholder | Search settings (Ctrl+F)
 tablet | Text | %
 tablet | Text | <config>/config.json
@@ -3057,6 +3110,7 @@ tablet | Text | Use eraser end
 tablet | Text | Used when Two-finger gestures is on
 tablet | Text | Vary Pen and Shape Pen width with pressure. Highlighter keeps its chosen width. Applies to the next stroke.
 tablet | Text | Wayscriber
+tablet | Text | What's new
 tablet | Text | With native tablet input on, a finger that lands while a pen is near, or within a second after, does nothing. A pen tip always takes over from a finger. Without native tablet input the pen cannot be detected, so this works like Always.
 tablet | Title | Wayscriber · Settings
 tablet | Tooltip | <config>/config.json
@@ -3092,6 +3146,7 @@ presets | Content | Restore built-in palettes
 presets | Content | Session
 presets | Content | Tablet and touch
 presets | Content | Toolbar
+presets | Content | What's new
 presets | Help | Drawing: expanded
 presets | Help | Hard to see on the blackboard
 presets | Help | Hard to see on the whiteboard
@@ -3189,6 +3244,7 @@ presets | Name | Shortcuts
 presets | Name | System
 presets | Name | Tablet and touch, 0 changed
 presets | Name | Toolbar, 0 changed
+presets | Name | What's new, 0 changed
 presets | Name | White
 presets | Name | Yellow
 presets | Placeholder | Palette name
@@ -3269,6 +3325,7 @@ presets | Text | The colours the overlay offers for the next drawing. Click a co
 presets | Text | Toolbar
 presets | Text | W
 presets | Text | Wayscriber
+presets | Text | What's new
 presets | Text | White
 presets | Text | Y
 presets | Text | Yellow
@@ -3351,6 +3408,7 @@ boards | Content | Reset to defaults
 boards | Content | Session
 boards | Content | Tablet and touch
 boards | Content | Toolbar
+boards | Content | What's new
 boards | Content | ⋯
 boards | Help | Drawing: expanded
 boards | Help | Output: expanded
@@ -3416,6 +3474,7 @@ boards | Name | System
 boards | Name | Tablet and touch, 0 changed
 boards | Name | Template actions
 boards | Name | Toolbar, 0 changed
+boards | Name | What's new, 0 changed
 boards | Name | Whiteboard
 boards | Placeholder | Search settings (Ctrl+F)
 boards | Text | #F8F9FC
@@ -3493,6 +3552,7 @@ boards | Text | The pen's colour while the board is shown; nothing for none. Nee
 boards | Text | Toolbar
 boards | Text | Used when Move boards with Space+drag is on
 boards | Text | Wayscriber
+boards | Text | What's new
 boards | Text | Whiteboard
 boards | Text | Without a pen colour, the pen takes one that stands out on the board; off, it keeps yours.
 boards | Text | blackboard
@@ -3529,6 +3589,7 @@ capture | Content | Reset to defaults
 capture | Content | Session
 capture | Content | Tablet and touch
 capture | Content | Toolbar
+capture | Content | What's new
 capture | Content | png
 capture | Help | Drawing: expanded
 capture | Help | Output: expanded
@@ -3588,6 +3649,7 @@ capture | Name | System
 capture | Name | Tablet and touch, 0 changed
 capture | Name | Text languages
 capture | Name | Toolbar, 0 changed
+capture | Name | What's new, 0 changed
 capture | Placeholder | Search settings (Ctrl+F)
 capture | Text | <config>/config.json
 capture | Text | About Wayscriber
@@ -3662,6 +3724,7 @@ capture | Text | Text recognition
 capture | Text | Toolbar
 capture | Text | Used when Enabled is on
 capture | Text | Wayscriber
+capture | Text | What's new
 capture | Text | Where screenshots go and how the screen is captured.
 capture | Title | Wayscriber · Settings
 capture | Tooltip | <config>/config.json
@@ -3695,6 +3758,7 @@ pdf | Content | Session
 pdf | Content | Tablet and touch
 pdf | Content | Toolbar
 pdf | Content | Viewport
+pdf | Content | What's new
 pdf | Help | Drawing: expanded
 pdf | Help | Output: expanded
 pdf | Help | Overlay: expanded
@@ -3754,6 +3818,7 @@ pdf | Name | Show labels
 pdf | Name | System
 pdf | Name | Tablet and touch, 0 changed
 pdf | Name | Toolbar, 0 changed
+pdf | Name | What's new, 0 changed
 pdf | Placeholder | Search settings (Ctrl+F)
 pdf | Text | <config>/config.json
 pdf | Text | About Wayscriber
@@ -3829,6 +3894,7 @@ pdf | Text | Used when Page size is Custom
 pdf | Text | Viewport
 pdf | Text | Viewport keeps 1:1 size; Fit viewport to page fits the screen; Fit content to page fits padded drawing bounds.
 pdf | Text | Wayscriber
+pdf | Text | What's new
 pdf | Text | pt
 pdf | Text | px
 pdf | Title | Wayscriber · Settings
@@ -3869,6 +3935,7 @@ keybindings | Content | Suggest keys for shape tools
 keybindings | Content | Tablet and touch
 keybindings | Content | Toolbar
 keybindings | Content | Tools
+keybindings | Content | What's new
 keybindings | Content | Zoom
 keybindings | Content | …
 keybindings | Help | Drawing: expanded
@@ -4213,13 +4280,14 @@ keybindings | Name | Add a shortcut for Undo all, step by step
 keybindings | Name | Add a shortcut for Ungroup selection
 keybindings | Name | Add a shortcut for Unlock selection
 keybindings | Name | Add a shortcut for What does this key do?…
+keybindings | Name | Add a shortcut for What's new…
 keybindings | Name | Add a shortcut for Whiteboard
 keybindings | Name | Add a shortcut for Zoom in
 keybindings | Name | Add a shortcut for Zoom lock
 keybindings | Name | Add a shortcut for Zoom out
 keybindings | Name | Add a shortcut for Zoom pill
 keybindings | Name | Add a shortcut for Zoom pill position…
-keybindings | Name | All, 334
+keybindings | Name | All, 335
 keybindings | Name | ArrowDown, shortcut for Nudge selection down
 keybindings | Name | ArrowLeft, shortcut for Nudge selection left
 keybindings | Name | ArrowRight, shortcut for Nudge selection right
@@ -4668,6 +4736,7 @@ keybindings | Name | Edit Undo shortcuts as text
 keybindings | Name | Edit Ungroup selection shortcuts as text
 keybindings | Name | Edit Unlock selection shortcuts as text
 keybindings | Name | Edit What does this key do?… shortcuts as text
+keybindings | Name | Edit What's new… shortcuts as text
 keybindings | Name | Edit Whiteboard shortcuts as text
 keybindings | Name | Edit Zoom in shortcuts as text
 keybindings | Name | Edit Zoom lock shortcuts as text
@@ -5243,6 +5312,7 @@ keybindings | Name | Reset Undo to its default shortcut
 keybindings | Name | Reset Ungroup selection to its default shortcut
 keybindings | Name | Reset Unlock selection to its default shortcut
 keybindings | Name | Reset What does this key do?… to its default shortcut
+keybindings | Name | Reset What's new… to its default shortcut
 keybindings | Name | Reset Whiteboard to its default shortcut
 keybindings | Name | Reset Zoom in to its default shortcut
 keybindings | Name | Reset Zoom lock to its default shortcut
@@ -5283,9 +5353,10 @@ keybindings | Name | T, shortcut for Text tool
 keybindings | Name | Tab, shortcut for Select next object
 keybindings | Name | Tablet and touch, 0 changed
 keybindings | Name | Toolbar, 0 changed
-keybindings | Name | Unbound, 187
+keybindings | Name | Unbound, 188
 keybindings | Name | V, shortcut for Select tool
 keybindings | Name | W, shortcut for Colour: White
+keybindings | Name | What's new, 0 changed
 keybindings | Name | Y, shortcut for Colour: Yellow
 keybindings | Name | [, shortcut for Send selection to back
 keybindings | Name | ], shortcut for Bring selection to front
@@ -5297,10 +5368,10 @@ keybindings | Text | -
 keybindings | Text | <config>/config.json
 keybindings | Text | 0
 keybindings | Text | 1
-keybindings | Text | 187
+keybindings | Text | 188
 keybindings | Text | 2
 keybindings | Text | 3
-keybindings | Text | 334
+keybindings | Text | 335
 keybindings | Text | 4
 keybindings | Text | 5
 keybindings | Text | 6
@@ -5739,6 +5810,8 @@ keybindings | Text | V
 keybindings | Text | W
 keybindings | Text | Wayscriber
 keybindings | Text | What does this key do?…
+keybindings | Text | What's new
+keybindings | Text | What's new…
 keybindings | Text | Whiteboard
 keybindings | Text | X
 keybindings | Text | Y
@@ -6083,6 +6156,7 @@ keybindings | Tooltip | Add a shortcut for Undo all, step by step
 keybindings | Tooltip | Add a shortcut for Ungroup selection
 keybindings | Tooltip | Add a shortcut for Unlock selection
 keybindings | Tooltip | Add a shortcut for What does this key do?…
+keybindings | Tooltip | Add a shortcut for What's new…
 keybindings | Tooltip | Add a shortcut for Whiteboard
 keybindings | Tooltip | Add a shortcut for Zoom in
 keybindings | Tooltip | Add a shortcut for Zoom lock
@@ -6106,6 +6180,7 @@ keybindings | Tooltip | Command ID: app.open-configurator-onboarding-hints
 keybindings | Tooltip | Command ID: app.open-configurator-presets
 keybindings | Tooltip | Command ID: app.open-input-hud-settings
 keybindings | Tooltip | Command ID: app.open-session-settings
+keybindings | Tooltip | Command ID: app.open-whats-new
 keybindings | Tooltip | Command ID: app.replay-tour
 keybindings | Tooltip | Command ID: app.show-activity
 keybindings | Tooltip | Command ID: arrow.arrow-heads-both
@@ -6774,6 +6849,7 @@ session | Content | Session
 session | Content | Tablet and touch
 session | Content | Toolbar
 session | Content | Use runtime undo limit
+session | Content | What's new
 session | Content | off
 session | Help | Drawing: expanded
 session | Help | Output: expanded
@@ -6832,6 +6908,7 @@ session | Name | Shortcuts
 session | Name | System
 session | Name | Tablet and touch, 0 changed
 session | Name | Toolbar, 0 changed
+session | Name | What's new, 0 changed
 session | Placeholder | Default session file
 session | Placeholder | Search settings (Ctrl+F)
 session | Text | <config>/config.json
@@ -6906,6 +6983,7 @@ session | Text | Toolbar
 session | Text | Use a saved session's pen, colours and tool choices when it opens. Off, startup uses the configured defaults and switching sessions keeps the tools in use.
 session | Text | Use runtime undo limit
 session | Text | Wayscriber
+session | Text | What's new
 session | Text | Write each page's undo and redo steps, so history survives a restart.
 session | Text | ms
 session | Text | s
@@ -6940,6 +7018,7 @@ daemon | Content | Reset to defaults
 daemon | Content | Session
 daemon | Content | Tablet and touch
 daemon | Content | Toolbar
+daemon | Content | What's new
 daemon | Help | Drawing: expanded
 daemon | Help | Output: expanded
 daemon | Help | Overlay: expanded
@@ -6989,6 +7068,7 @@ daemon | Name | System tray icon
 daemon | Name | Tablet and touch, 0 changed
 daemon | Name | Toolbar, 0 changed
 daemon | Name | Update check interval
+daemon | Name | What's new, 0 changed
 daemon | Placeholder | Search settings (Ctrl+F)
 daemon | Text | <config>/config.json
 daemon | Text | About Wayscriber
@@ -7044,6 +7124,7 @@ daemon | Text | Toolbar
 daemon | Text | Update check interval
 daemon | Text | Updates
 daemon | Text | Wayscriber
+daemon | Text | What's new
 daemon | Text | h
 daemon | Title | Wayscriber · Settings
 daemon | Tooltip | <config>/config.json
@@ -7078,6 +7159,7 @@ background | Content | Reset to defaults
 background | Content | Session
 background | Content | Tablet and touch
 background | Content | Toolbar
+background | Content | What's new
 background | Help | Drawing: expanded
 background | Help | Output: expanded
 background | Help | Overlay: expanded
@@ -7114,6 +7196,7 @@ background | Name | Shortcuts
 background | Name | System
 background | Name | Tablet and touch, 0 changed
 background | Name | Toolbar, 0 changed
+background | Name | What's new, 0 changed
 background | Placeholder | Search settings (Ctrl+F)
 background | Text | <config>/config.json
 background | Text | <host>
@@ -7157,6 +7240,7 @@ background | Text | System
 background | Text | Tablet and touch
 background | Text | Toolbar
 background | Text | Wayscriber
+background | Text | What's new
 background | Title | Wayscriber · Settings
 background | Tooltip | <config>/config.json
 background | Tooltip | Copy path
@@ -7186,6 +7270,7 @@ performance | Content | Reset to defaults
 performance | Content | Session
 performance | Content | Tablet and touch
 performance | Content | Toolbar
+performance | Content | What's new
 performance | Help | Drawing: expanded
 performance | Help | Output: expanded
 performance | Help | Overlay: expanded
@@ -7228,6 +7313,7 @@ performance | Name | System
 performance | Name | Tablet and touch, 0 changed
 performance | Name | Toolbar, 0 changed
 performance | Name | Use frame callbacks
+performance | Name | What's new, 0 changed
 performance | Placeholder | Search settings (Ctrl+F)
 performance | Text | <config>/config.json
 performance | Text | About Wayscriber
@@ -7276,6 +7362,7 @@ performance | Text | Tablet and touch
 performance | Text | Toolbar
 performance | Text | Use frame callbacks
 performance | Text | Wayscriber
+performance | Text | What's new
 performance | Title | Wayscriber · Settings
 performance | Tooltip | <config>/config.json
 performance | Tooltip | Copy path
@@ -7306,6 +7393,7 @@ logging | Content | Reset to defaults
 logging | Content | Session
 logging | Content | Tablet and touch
 logging | Content | Toolbar
+logging | Content | What's new
 logging | Help | Drawing: expanded
 logging | Help | Output: expanded
 logging | Help | Overlay: expanded
@@ -7345,6 +7433,7 @@ logging | Name | Shortcuts
 logging | Name | System
 logging | Name | Tablet and touch, 0 changed
 logging | Name | Toolbar, 0 changed
+logging | Name | What's new, 0 changed
 logging | Placeholder | Search settings (Ctrl+F)
 logging | Text | <config>/config.json
 logging | Text | About Wayscriber
@@ -7387,6 +7476,7 @@ logging | Text | System
 logging | Text | Tablet and touch
 logging | Text | Toolbar
 logging | Text | Wayscriber
+logging | Text | What's new
 logging | Title | Wayscriber · Settings
 logging | Tooltip | <config>/config.json
 logging | Tooltip | Copy path
@@ -7416,6 +7506,7 @@ diagnostics | Content | Reset to defaults
 diagnostics | Content | Session
 diagnostics | Content | Tablet and touch
 diagnostics | Content | Toolbar
+diagnostics | Content | What's new
 diagnostics | Help | Drawing: expanded
 diagnostics | Help | Output: expanded
 diagnostics | Help | Overlay: expanded
@@ -7452,6 +7543,7 @@ diagnostics | Name | Shortcuts
 diagnostics | Name | System
 diagnostics | Name | Tablet and touch, 0 changed
 diagnostics | Name | Toolbar, 0 changed
+diagnostics | Name | What's new, 0 changed
 diagnostics | Placeholder | Search settings (Ctrl+F)
 diagnostics | Text | <config>/config.json
 diagnostics | Text | About Wayscriber
@@ -7490,12 +7582,129 @@ diagnostics | Text | Tablet and touch
 diagnostics | Text | Toolbar
 diagnostics | Text | Wayscriber
 diagnostics | Text | What Wayscriber can use on this system: build, desktop, Wayland protocols, portals, tools, background service and files. Copy debug info for a bug report.
+diagnostics | Text | What's new
 diagnostics | Title | Wayscriber · Settings
 diagnostics | Tooltip | <config>/config.json
 diagnostics | Tooltip | Copy path
 diagnostics | Tooltip | Copy the whole report as text, ready to paste into a bug report
 diagnostics | Tooltip | Read the settings file again
 diagnostics | Tooltip | Set every setting to its default. Nothing changes on disk until you save.
+whats-new | Content | About Wayscriber
+whats-new | Content | Background
+whats-new | Content | Boards
+whats-new | Content | Capture
+whats-new | Content | Click highlight
+whats-new | Content | Colour profiles
+whats-new | Content | Daemon
+whats-new | Content | Diagnostics
+whats-new | Content | Dismiss
+whats-new | Content | General
+whats-new | Content | Input HUD
+whats-new | Content | Interface
+whats-new | Content | Keybindings
+whats-new | Content | Logging
+whats-new | Content | PDF export
+whats-new | Content | Passthrough
+whats-new | Content | Performance
+whats-new | Content | Presets & colours
+whats-new | Content | Reload
+whats-new | Content | Reset to defaults
+whats-new | Content | Session
+whats-new | Content | Tablet and touch
+whats-new | Content | Toolbar
+whats-new | Content | Try it
+whats-new | Content | What's new
+whats-new | Help | Drawing: expanded
+whats-new | Help | Output: expanded
+whats-new | Help | Overlay: expanded
+whats-new | Help | Shortcuts: expanded
+whats-new | Help | System: expanded
+whats-new | Name | About Wayscriber
+whats-new | Name | Background, 0 changed
+whats-new | Name | Boards, 0 changed
+whats-new | Name | Capture, 0 changed
+whats-new | Name | Changed, 0 changed
+whats-new | Name | Click highlight, 0 changed
+whats-new | Name | Colour profiles, 0 changed
+whats-new | Name | Copy path
+whats-new | Name | Daemon, 0 changed
+whats-new | Name | Diagnostics, 0 changed
+whats-new | Name | Drawing
+whats-new | Name | Drawing: General, 0 changed
+whats-new | Name | Input HUD, 0 changed
+whats-new | Name | Interface, 0 changed
+whats-new | Name | Keybindings, 0 changed
+whats-new | Name | Logging, 0 changed
+whats-new | Name | Output
+whats-new | Name | Overlay
+whats-new | Name | Overlay: General, 0 changed
+whats-new | Name | PDF export, 0 changed
+whats-new | Name | Passthrough, 0 changed
+whats-new | Name | Performance, 0 changed
+whats-new | Name | Presets & colours, 0 changed
+whats-new | Name | Reset to defaults
+whats-new | Name | Search settings
+whats-new | Name | Session, 0 changed
+whats-new | Name | Settings sections
+whats-new | Name | Shortcuts
+whats-new | Name | System
+whats-new | Name | Tablet and touch, 0 changed
+whats-new | Name | Toolbar, 0 changed
+whats-new | Name | Try Click highlight
+whats-new | Name | Try Command palette rows
+whats-new | Name | Try Drag shortcuts
+whats-new | Name | Try Interface language
+whats-new | Name | What's new, 0 changed
+whats-new | Placeholder | Search settings (Ctrl+F)
+whats-new | Text | <config>/config.json
+whats-new | Text | <host>
+whats-new | Text | About Wayscriber
+whats-new | Text | All changes saved
+whats-new | Text | Background
+whats-new | Text | Boards
+whats-new | Text | Capture
+whats-new | Text | Changed
+whats-new | Text | Choose how many results the command palette shows before it scrolls.
+whats-new | Text | Choose the drawing tool for each mouse button and modifier.
+whats-new | Text | Click highlight
+whats-new | Text | Colour profiles
+whats-new | Text | Command palette rows
+whats-new | Text | Daemon
+whats-new | Text | Diagnostics
+whats-new | Text | Dismiss
+whats-new | Text | Drag shortcuts
+whats-new | Text | Drawing
+whats-new | Text | General
+whats-new | Text | Input HUD
+whats-new | Text | Interface
+whats-new | Text | Interface language
+whats-new | Text | Keybindings
+whats-new | Text | Logging
+whats-new | Text | Output
+whats-new | Text | Overlay
+whats-new | Text | PDF export
+whats-new | Text | Passthrough
+whats-new | Text | Performance
+whats-new | Text | Presets & colours
+whats-new | Text | Reload
+whats-new | Text | Reset to defaults
+whats-new | Text | Search settings (Ctrl+F)
+whats-new | Text | Session
+whats-new | Text | Settings
+whats-new | Text | Shortcuts
+whats-new | Text | Show a ring around the pointer when you click on the canvas.
+whats-new | Text | Switch Wayscriber between English and Simplified Chinese.
+whats-new | Text | System
+whats-new | Text | Tablet and touch
+whats-new | Text | Toolbar
+whats-new | Text | Try it
+whats-new | Text | Wayscriber
+whats-new | Text | What's new
+whats-new | Title | Wayscriber · Settings
+whats-new | Tooltip | <config>/config.json
+whats-new | Tooltip | Copy path
+whats-new | Tooltip | Read the settings file again
+whats-new | Tooltip | Set every setting to its default. Nothing changes on disk until you save.
 overlay status look | Content | About Wayscriber
 overlay status look | Content | Background
 overlay status look | Content | Boards
@@ -7520,6 +7729,7 @@ overlay status look | Content | Session
 overlay status look | Content | Status bar look · 7
 overlay status look | Content | Tablet and touch
 overlay status look | Content | Toolbar
+overlay status look | Content | What's new
 overlay status look | Help | Drawing: expanded
 overlay status look | Help | Moves aside for the status bar.
 overlay status look | Help | Moves aside for the zoom pill.
@@ -7598,6 +7808,7 @@ overlay status look | Name | Toolbar hint
 overlay status look | Name | Toolbar, 0 changed
 overlay status look | Name | Top left
 overlay status look | Name | Top right
+overlay status look | Name | What's new, 0 changed
 overlay status look | Name | Zoom pill
 overlay status look | Name | Zoom pill, 0 changed
 overlay status look | Placeholder | Search settings (Ctrl+F)
@@ -7696,6 +7907,7 @@ overlay status look | Text | Toolbar hint
 overlay status look | Text | Top left
 overlay status look | Text | Used when Show status bar is on
 overlay status look | Text | Wayscriber
+overlay status look | Text | What's new
 overlay status look | Text | Zoom pill
 overlay status look | Title | Wayscriber · Settings
 overlay status look | Tooltip | <config>/config.json
@@ -8468,6 +8680,7 @@ Index | keybindings | Command | app.open-configurator-keybindings | Edit shortcu
 Index | keybindings | Command | app.open-configurator-boards | Edit board defaults… | App · unbound
 Index | keybindings | Command | app.open-configurator-presets | Edit presets & colours… | App · unbound
 Index | keybindings | Command | app.open-configurator-onboarding-hints | Tip settings… | App · unbound
+Index | keybindings | Command | app.open-whats-new | What's new… | App · unbound
 Index | keybindings | Command | app.open-input-hud-settings | Input HUD settings… | App · unbound
 Index | keybindings | Command | app.open-click-highlight-settings | Click highlight settings… | App · unbound
 Index | keybindings | Command | app.open-session-settings | Session settings… | App · unbound
@@ -8555,6 +8768,7 @@ Index | diagnostics | Section | diagnostics | Diagnostics | What Wayscriber can 
 Index | diagnostics | Setting | summary | Diagnostics summary | Check what Wayscriber needs and open each diagnostic row that needs attention.
 Index | diagnostics | Setting | commandsReceived | Commands received | The last commands received by the daemon: activation socket, tray, portal shortcuts, times and results.
 Index | diagnostics | Setting | performance | Performance | Frame times, refresh-rate budget and the last two minutes of drawing.
+Index | whats-new | Section | whats-new | What's new | See the changes in this release and open each feature.
 Choice | A4 | A4
 Choice | Advanced | Advanced
 Choice | Arrow | Arrow
@@ -8699,6 +8913,7 @@ Profile editor | Content | Save
 Profile editor | Content | Session
 Profile editor | Content | Tablet and touch
 Profile editor | Content | Toolbar
+Profile editor | Content | What's new
 Profile editor | Help | Drawing: expanded
 Profile editor | Help | Output: expanded
 Profile editor | Help | Overlay: expanded
@@ -8748,6 +8963,7 @@ Profile editor | Name | Shortcuts
 Profile editor | Name | System
 Profile editor | Name | Tablet and touch, 0 changed
 Profile editor | Name | Toolbar, 0 changed
+Profile editor | Name | What's new, 0 changed
 Profile editor | Placeholder | Search settings (Ctrl+F)
 Profile editor | Text | <config>/config.json
 Profile editor | Text | About Wayscriber
@@ -8806,6 +9022,7 @@ Profile editor | Text | Toolbar
 Profile editor | Text | Unsaved changes
 Profile editor | Text | Used only when Export is Profile, independently of canvas and UI switches.
 Profile editor | Text | Wayscriber
+Profile editor | Text | What's new
 Profile editor | Title | Wayscriber · Settings
 Profile editor | Tooltip | <config>/config.json
 Profile editor | Tooltip | Built-in profiles stay available. Edit creates a custom copy.
@@ -8839,6 +9056,7 @@ Invalid profile | Content | Save
 Invalid profile | Content | Session
 Invalid profile | Content | Tablet and touch
 Invalid profile | Content | Toolbar
+Invalid profile | Content | What's new
 Invalid profile | Help | Drawing: expanded
 Invalid profile | Help | Output: expanded
 Invalid profile | Help | Overlay: expanded
@@ -8888,6 +9106,7 @@ Invalid profile | Name | Shortcuts
 Invalid profile | Name | System
 Invalid profile | Name | Tablet and touch, 0 changed
 Invalid profile | Name | Toolbar, 0 changed
+Invalid profile | Name | What's new, 0 changed
 Invalid profile | Placeholder | Search settings (Ctrl+F)
 Invalid profile | Text | <config>/config.json
 Invalid profile | Text | About Wayscriber
@@ -8947,6 +9166,7 @@ Invalid profile | Text | Toolbar
 Invalid profile | Text | Unsaved changes
 Invalid profile | Text | Used only when Export is Profile, independently of canvas and UI switches.
 Invalid profile | Text | Wayscriber
+Invalid profile | Text | What's new
 Invalid profile | Title | Wayscriber · Settings
 Invalid profile | Tooltip | <config>/config.json
 Invalid profile | Tooltip | Built-in profiles stay available. Edit creates a custom copy.
@@ -8978,6 +9198,7 @@ Board editor | Content | Save
 Board editor | Content | Session
 Board editor | Content | Tablet and touch
 Board editor | Content | Toolbar
+Board editor | Content | What's new
 Board editor | Content | ⋯
 Board editor | Help | Drawing: expanded
 Board editor | Help | Output: expanded
@@ -9043,6 +9264,7 @@ Board editor | Name | System
 Board editor | Name | Tablet and touch, 0 changed
 Board editor | Name | Template actions
 Board editor | Name | Toolbar, 0 changed
+Board editor | Name | What's new, 0 changed
 Board editor | Name | Whiteboard
 Board editor | Placeholder | Search settings (Ctrl+F)
 Board editor | Text | #F8F9FC
@@ -9121,6 +9343,7 @@ Board editor | Text | Toolbar
 Board editor | Text | Unsaved changes
 Board editor | Text | Used when Move boards with Space+drag is on
 Board editor | Text | Wayscriber
+Board editor | Text | What's new
 Board editor | Text | Whiteboard
 Board editor | Text | Without a pen colour, the pen takes one that stands out on the board; off, it keeps yours.
 Board editor | Text | blackboard
@@ -9162,6 +9385,7 @@ Preset editor | Content | Save
 Preset editor | Content | Session
 Preset editor | Content | Tablet and touch
 Preset editor | Content | Toolbar
+Preset editor | Content | What's new
 Preset editor | Help | Drawing: expanded
 Preset editor | Help | Hard to see on the blackboard
 Preset editor | Help | Hard to see on the whiteboard
@@ -9259,6 +9483,7 @@ Preset editor | Name | Shortcuts
 Preset editor | Name | System
 Preset editor | Name | Tablet and touch, 0 changed
 Preset editor | Name | Toolbar, 0 changed
+Preset editor | Name | What's new, 0 changed
 Preset editor | Name | White
 Preset editor | Name | Yellow
 Preset editor | Placeholder | Palette name
@@ -9340,6 +9565,7 @@ Preset editor | Text | Toolbar
 Preset editor | Text | Unsaved changes
 Preset editor | Text | W
 Preset editor | Text | Wayscriber
+Preset editor | Text | What's new
 Preset editor | Text | White
 Preset editor | Text | Y
 Preset editor | Text | Yellow
@@ -9422,6 +9648,7 @@ Toolbar editor | Content | Session
 Toolbar editor | Content | Show all
 Toolbar editor | Content | Tablet and touch
 Toolbar editor | Content | Toolbar
+Toolbar editor | Content | What's new
 Toolbar editor | Help | Drawing: expanded
 Toolbar editor | Help | Output: expanded
 Toolbar editor | Help | Overlay: expanded
@@ -9607,6 +9834,7 @@ Toolbar editor | Name | Undo in Regular
 Toolbar editor | Name | Undo in Simple
 Toolbar editor | Name | Undo in every layout
 Toolbar editor | Name | Visible items
+Toolbar editor | Name | What's new, 0 changed
 Toolbar editor | Name | Window
 Toolbar editor | Placeholder | Search settings (Ctrl+F)
 Toolbar editor | Text | <config>/config.json
@@ -9687,6 +9915,7 @@ Toolbar editor | Text | Used when Enabled is on
 Toolbar editor | Text | Visible items
 Toolbar editor | Text | WINDOW
 Toolbar editor | Text | Wayscriber
+Toolbar editor | Text | What's new
 Toolbar editor | Text | current
 Toolbar editor | Text | —
 Toolbar editor | Title | Wayscriber · Settings
@@ -9723,6 +9952,7 @@ Reset prompt | Content | Session
 Reset prompt | Content | Show all
 Reset prompt | Content | Tablet and touch
 Reset prompt | Content | Toolbar
+Reset prompt | Content | What's new
 Reset prompt | Help | Drawing: expanded
 Reset prompt | Help | Output: expanded
 Reset prompt | Help | Overlay: expanded
@@ -9909,6 +10139,7 @@ Reset prompt | Name | Undo in Regular
 Reset prompt | Name | Undo in Simple
 Reset prompt | Name | Undo in every layout
 Reset prompt | Name | Visible items
+Reset prompt | Name | What's new, 0 changed
 Reset prompt | Name | Window
 Reset prompt | Placeholder | Search settings (Ctrl+F)
 Reset prompt | Text | <config>/config.json
@@ -9991,6 +10222,7 @@ Reset prompt | Text | Used when Enabled is on
 Reset prompt | Text | Visible items
 Reset prompt | Text | WINDOW
 Reset prompt | Text | Wayscriber
+Reset prompt | Text | What's new
 Reset prompt | Text | current
 Reset prompt | Text | —
 Reset prompt | Title | Wayscriber · Settings
@@ -10026,6 +10258,7 @@ Unsaved | Content | Session
 Unsaved | Content | Show all
 Unsaved | Content | Tablet and touch
 Unsaved | Content | Toolbar
+Unsaved | Content | What's new
 Unsaved | Help | Drawing: expanded
 Unsaved | Help | Output: expanded
 Unsaved | Help | Overlay: expanded
@@ -10212,6 +10445,7 @@ Unsaved | Name | Undo in Regular
 Unsaved | Name | Undo in Simple
 Unsaved | Name | Undo in every layout
 Unsaved | Name | Visible items
+Unsaved | Name | What's new, 0 changed
 Unsaved | Name | Window
 Unsaved | Placeholder | Search settings (Ctrl+F)
 Unsaved | Text | <config>/config.json
@@ -10294,6 +10528,7 @@ Unsaved | Text | Used when Enabled is on
 Unsaved | Text | Visible items
 Unsaved | Text | WINDOW
 Unsaved | Text | Wayscriber
+Unsaved | Text | What's new
 Unsaved | Text | current
 Unsaved | Text | —
 Unsaved | Title | Wayscriber · Settings
@@ -10329,6 +10564,7 @@ Saved | Content | Session
 Saved | Content | Show all
 Saved | Content | Tablet and touch
 Saved | Content | Toolbar
+Saved | Content | What's new
 Saved | Help | Drawing: expanded
 Saved | Help | Output: expanded
 Saved | Help | Overlay: expanded
@@ -10515,6 +10751,7 @@ Saved | Name | Undo in Regular
 Saved | Name | Undo in Simple
 Saved | Name | Undo in every layout
 Saved | Name | Visible items
+Saved | Name | What's new, 0 changed
 Saved | Name | Window
 Saved | Placeholder | Search settings (Ctrl+F)
 Saved | Text | <config>/config.json
@@ -10597,6 +10834,7 @@ Saved | Text | Used when Enabled is on
 Saved | Text | Visible items
 Saved | Text | WINDOW
 Saved | Text | Wayscriber
+Saved | Text | What's new
 Saved | Text | current
 Saved | Text | —
 Saved | Title | Wayscriber · Settings
@@ -10632,6 +10870,7 @@ Save conflict | Content | Session
 Save conflict | Content | Show all
 Save conflict | Content | Tablet and touch
 Save conflict | Content | Toolbar
+Save conflict | Content | What's new
 Save conflict | Help | Drawing: expanded
 Save conflict | Help | Output: expanded
 Save conflict | Help | Overlay: expanded
@@ -10818,6 +11057,7 @@ Save conflict | Name | Undo in Regular
 Save conflict | Name | Undo in Simple
 Save conflict | Name | Undo in every layout
 Save conflict | Name | Visible items
+Save conflict | Name | What's new, 0 changed
 Save conflict | Name | Window
 Save conflict | Placeholder | Search settings (Ctrl+F)
 Save conflict | Text | <config>/config.json
@@ -10900,6 +11140,7 @@ Save conflict | Text | Used when Enabled is on
 Save conflict | Text | Visible items
 Save conflict | Text | WINDOW
 Save conflict | Text | Wayscriber
+Save conflict | Text | What's new
 Save conflict | Text | current
 Save conflict | Text | —
 Save conflict | Title | Wayscriber · Settings
@@ -10937,6 +11178,7 @@ Close prompt | Content | Session
 Close prompt | Content | Show all
 Close prompt | Content | Tablet and touch
 Close prompt | Content | Toolbar
+Close prompt | Content | What's new
 Close prompt | Help | Drawing: expanded
 Close prompt | Help | Output: expanded
 Close prompt | Help | Overlay: expanded
@@ -11122,6 +11364,7 @@ Close prompt | Name | Undo in Regular
 Close prompt | Name | Undo in Simple
 Close prompt | Name | Undo in every layout
 Close prompt | Name | Visible items
+Close prompt | Name | What's new, 0 changed
 Close prompt | Name | Window
 Close prompt | Placeholder | Search settings (Ctrl+F)
 Close prompt | Text | <config>/config.json
@@ -11208,6 +11451,7 @@ Close prompt | Text | Used when Enabled is on
 Close prompt | Text | Visible items
 Close prompt | Text | WINDOW
 Close prompt | Text | Wayscriber
+Close prompt | Text | What's new
 Close prompt | Text | current
 Close prompt | Text | —
 Close prompt | Title | Wayscriber · Settings
@@ -11314,6 +11558,7 @@ Seeded presets | Content | Restore built-in palettes
 Seeded presets | Content | Session
 Seeded presets | Content | Tablet and touch
 Seeded presets | Content | Toolbar
+Seeded presets | Content | What's new
 Seeded presets | Help | 100 %
 Seeded presets | Help | 18 px
 Seeded presets | Help | 35 %
@@ -11425,6 +11670,7 @@ Seeded presets | Name | Slot 4 · Highlighter
 Seeded presets | Name | System
 Seeded presets | Name | Tablet and touch, 0 changed
 Seeded presets | Name | Toolbar, 0 changed
+Seeded presets | Name | What's new, 0 changed
 Seeded presets | Name | White
 Seeded presets | Name | Width
 Seeded presets | Name | Yellow
@@ -11513,6 +11759,7 @@ Seeded presets | Text | The colours the overlay offers for the next drawing. Cli
 Seeded presets | Text | Toolbar
 Seeded presets | Text | W
 Seeded presets | Text | Wayscriber
+Seeded presets | Text | What's new
 Seeded presets | Text | White
 Seeded presets | Text | Width
 Seeded presets | Text | Width 18 px · Opacity 35 %
@@ -11604,6 +11851,7 @@ Invalid palette | Content | Save
 Invalid palette | Content | Session
 Invalid palette | Content | Tablet and touch
 Invalid palette | Content | Toolbar
+Invalid palette | Content | What's new
 Invalid palette | Help | 100 %
 Invalid palette | Help | 18 px
 Invalid palette | Help | 35 %
@@ -11716,6 +11964,7 @@ Invalid palette | Name | Slot 4 · Highlighter
 Invalid palette | Name | System
 Invalid palette | Name | Tablet and touch, 0 changed
 Invalid palette | Name | Toolbar, 0 changed
+Invalid palette | Name | What's new, 0 changed
 Invalid palette | Name | White
 Invalid palette | Name | Width
 Invalid palette | Name | Yellow
@@ -11808,6 +12057,7 @@ Invalid palette | Text | Toolbar
 Invalid palette | Text | Unsaved changes
 Invalid palette | Text | W
 Invalid palette | Text | Wayscriber
+Invalid palette | Text | What's new
 Invalid palette | Text | White
 Invalid palette | Text | Width
 Invalid palette | Text | Width 18 px · Opacity 35 %
@@ -11900,6 +12150,7 @@ Partial save | Content | Save
 Partial save | Content | Session
 Partial save | Content | Tablet and touch
 Partial save | Content | Toolbar
+Partial save | Content | What's new
 Partial save | Help | 100 %
 Partial save | Help | 18 px
 Partial save | Help | 35 %
@@ -12011,6 +12262,7 @@ Partial save | Name | Slot 4 · Highlighter
 Partial save | Name | System
 Partial save | Name | Tablet and touch, 0 changed
 Partial save | Name | Toolbar, 0 changed
+Partial save | Name | What's new, 0 changed
 Partial save | Name | White
 Partial save | Name | Width
 Partial save | Name | Yellow
@@ -12105,6 +12357,7 @@ Partial save | Text | Toolbar
 Partial save | Text | Unsaved changes
 Partial save | Text | W
 Partial save | Text | Wayscriber
+Partial save | Text | What's new
 Partial save | Text | White
 Partial save | Text | Width
 Partial save | Text | Width 18 px · Opacity 35 %
@@ -12189,6 +12442,7 @@ Failed save | Content | Save
 Failed save | Content | Session
 Failed save | Content | Tablet and touch
 Failed save | Content | Toolbar
+Failed save | Content | What's new
 Failed save | Content | auto
 Failed save | Help | Drawing: expanded
 Failed save | Help | Output: expanded
@@ -12231,6 +12485,7 @@ Failed save | Name | System
 Failed save | Name | Tablet and touch, 0 changed
 Failed save | Name | Theme
 Failed save | Name | Toolbar, 0 changed
+Failed save | Name | What's new, 0 changed
 Failed save | Placeholder | Search settings (Ctrl+F)
 Failed save | Text | <config>/config.json
 Failed save | Text | 1
@@ -12284,6 +12539,7 @@ Failed save | Text | Theme
 Failed save | Text | Toolbar
 Failed save | Text | Unsaved changes
 Failed save | Text | Wayscriber
+Failed save | Text | What's new
 Failed save | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Failed save | Title | Wayscriber · Settings
 Failed save | Tooltip | <config>/config.json
@@ -12643,13 +12899,14 @@ Shortcut text editor | Name | Add a shortcut for Undo all, step by step
 Shortcut text editor | Name | Add a shortcut for Ungroup selection
 Shortcut text editor | Name | Add a shortcut for Unlock selection
 Shortcut text editor | Name | Add a shortcut for What does this key do?…
+Shortcut text editor | Name | Add a shortcut for What's new…
 Shortcut text editor | Name | Add a shortcut for Whiteboard
 Shortcut text editor | Name | Add a shortcut for Zoom in
 Shortcut text editor | Name | Add a shortcut for Zoom lock
 Shortcut text editor | Name | Add a shortcut for Zoom out
 Shortcut text editor | Name | Add a shortcut for Zoom pill
 Shortcut text editor | Name | Add a shortcut for Zoom pill position…
-Shortcut text editor | Name | All, 334
+Shortcut text editor | Name | All, 335
 Shortcut text editor | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut text editor | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut text editor | Name | ArrowRight, shortcut for Nudge selection right
@@ -13087,6 +13344,7 @@ Shortcut text editor | Name | Edit Undo shortcuts as text
 Shortcut text editor | Name | Edit Ungroup selection shortcuts as text
 Shortcut text editor | Name | Edit Unlock selection shortcuts as text
 Shortcut text editor | Name | Edit What does this key do?… shortcuts as text
+Shortcut text editor | Name | Edit What's new… shortcuts as text
 Shortcut text editor | Name | Edit Whiteboard shortcuts as text
 Shortcut text editor | Name | Edit Zoom in shortcuts as text
 Shortcut text editor | Name | Edit Zoom lock shortcuts as text
@@ -13651,6 +13909,7 @@ Shortcut text editor | Name | Reset Undo to its default shortcut
 Shortcut text editor | Name | Reset Ungroup selection to its default shortcut
 Shortcut text editor | Name | Reset Unlock selection to its default shortcut
 Shortcut text editor | Name | Reset What does this key do?… to its default shortcut
+Shortcut text editor | Name | Reset What's new… to its default shortcut
 Shortcut text editor | Name | Reset Whiteboard to its default shortcut
 Shortcut text editor | Name | Reset Zoom in to its default shortcut
 Shortcut text editor | Name | Reset Zoom lock to its default shortcut
@@ -13684,7 +13943,7 @@ Shortcut text editor | Name | Stylus Primary, shortcut for Radial menu
 Shortcut text editor | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut text editor | Name | T, shortcut for Text tool
 Shortcut text editor | Name | Tab, shortcut for Select next object
-Shortcut text editor | Name | Unbound, 187
+Shortcut text editor | Name | Unbound, 188
 Shortcut text editor | Name | V, shortcut for Select tool
 Shortcut text editor | Name | W, shortcut for Colour: White
 Shortcut text editor | Name | Y, shortcut for Colour: Yellow
@@ -13697,10 +13956,10 @@ Shortcut text editor | Text | +
 Shortcut text editor | Text | -
 Shortcut text editor | Text | 0
 Shortcut text editor | Text | 1
-Shortcut text editor | Text | 187
+Shortcut text editor | Text | 188
 Shortcut text editor | Text | 2
 Shortcut text editor | Text | 3
-Shortcut text editor | Text | 334
+Shortcut text editor | Text | 335
 Shortcut text editor | Text | 4
 Shortcut text editor | Text | 5
 Shortcut text editor | Text | 6
@@ -14115,6 +14374,7 @@ Shortcut text editor | Text | Unlock selection
 Shortcut text editor | Text | V
 Shortcut text editor | Text | W
 Shortcut text editor | Text | What does this key do?…
+Shortcut text editor | Text | What's new…
 Shortcut text editor | Text | Whiteboard
 Shortcut text editor | Text | X
 Shortcut text editor | Text | Y
@@ -14458,6 +14718,7 @@ Shortcut text editor | Tooltip | Add a shortcut for Undo all, step by step
 Shortcut text editor | Tooltip | Add a shortcut for Ungroup selection
 Shortcut text editor | Tooltip | Add a shortcut for Unlock selection
 Shortcut text editor | Tooltip | Add a shortcut for What does this key do?…
+Shortcut text editor | Tooltip | Add a shortcut for What's new…
 Shortcut text editor | Tooltip | Add a shortcut for Whiteboard
 Shortcut text editor | Tooltip | Add a shortcut for Zoom in
 Shortcut text editor | Tooltip | Add a shortcut for Zoom lock
@@ -14481,6 +14742,7 @@ Shortcut text editor | Tooltip | Command ID: app.open-configurator-onboarding-hi
 Shortcut text editor | Tooltip | Command ID: app.open-configurator-presets
 Shortcut text editor | Tooltip | Command ID: app.open-input-hud-settings
 Shortcut text editor | Tooltip | Command ID: app.open-session-settings
+Shortcut text editor | Tooltip | Command ID: app.open-whats-new
 Shortcut text editor | Tooltip | Command ID: app.replay-tour
 Shortcut text editor | Tooltip | Command ID: app.show-activity
 Shortcut text editor | Tooltip | Command ID: arrow.arrow-heads-both
@@ -15475,13 +15737,14 @@ Invalid shortcut text | Name | Add a shortcut for Undo all, step by step
 Invalid shortcut text | Name | Add a shortcut for Ungroup selection
 Invalid shortcut text | Name | Add a shortcut for Unlock selection
 Invalid shortcut text | Name | Add a shortcut for What does this key do?…
+Invalid shortcut text | Name | Add a shortcut for What's new…
 Invalid shortcut text | Name | Add a shortcut for Whiteboard
 Invalid shortcut text | Name | Add a shortcut for Zoom in
 Invalid shortcut text | Name | Add a shortcut for Zoom lock
 Invalid shortcut text | Name | Add a shortcut for Zoom out
 Invalid shortcut text | Name | Add a shortcut for Zoom pill
 Invalid shortcut text | Name | Add a shortcut for Zoom pill position…
-Invalid shortcut text | Name | All, 334
+Invalid shortcut text | Name | All, 335
 Invalid shortcut text | Name | ArrowDown, shortcut for Nudge selection down
 Invalid shortcut text | Name | ArrowLeft, shortcut for Nudge selection left
 Invalid shortcut text | Name | ArrowRight, shortcut for Nudge selection right
@@ -15919,6 +16182,7 @@ Invalid shortcut text | Name | Edit Undo shortcuts as text
 Invalid shortcut text | Name | Edit Ungroup selection shortcuts as text
 Invalid shortcut text | Name | Edit Unlock selection shortcuts as text
 Invalid shortcut text | Name | Edit What does this key do?… shortcuts as text
+Invalid shortcut text | Name | Edit What's new… shortcuts as text
 Invalid shortcut text | Name | Edit Whiteboard shortcuts as text
 Invalid shortcut text | Name | Edit Zoom in shortcuts as text
 Invalid shortcut text | Name | Edit Zoom lock shortcuts as text
@@ -16483,6 +16747,7 @@ Invalid shortcut text | Name | Reset Undo to its default shortcut
 Invalid shortcut text | Name | Reset Ungroup selection to its default shortcut
 Invalid shortcut text | Name | Reset Unlock selection to its default shortcut
 Invalid shortcut text | Name | Reset What does this key do?… to its default shortcut
+Invalid shortcut text | Name | Reset What's new… to its default shortcut
 Invalid shortcut text | Name | Reset Whiteboard to its default shortcut
 Invalid shortcut text | Name | Reset Zoom in to its default shortcut
 Invalid shortcut text | Name | Reset Zoom lock to its default shortcut
@@ -16516,7 +16781,7 @@ Invalid shortcut text | Name | Stylus Primary, shortcut for Radial menu
 Invalid shortcut text | Name | Stylus Secondary, shortcut for Erase while held
 Invalid shortcut text | Name | T, shortcut for Text tool
 Invalid shortcut text | Name | Tab, shortcut for Select next object
-Invalid shortcut text | Name | Unbound, 187
+Invalid shortcut text | Name | Unbound, 188
 Invalid shortcut text | Name | V, shortcut for Select tool
 Invalid shortcut text | Name | W, shortcut for Colour: White
 Invalid shortcut text | Name | Y, shortcut for Colour: Yellow
@@ -16529,10 +16794,10 @@ Invalid shortcut text | Text | +
 Invalid shortcut text | Text | -
 Invalid shortcut text | Text | 0
 Invalid shortcut text | Text | 1
-Invalid shortcut text | Text | 187
+Invalid shortcut text | Text | 188
 Invalid shortcut text | Text | 2
 Invalid shortcut text | Text | 3
-Invalid shortcut text | Text | 334
+Invalid shortcut text | Text | 335
 Invalid shortcut text | Text | 4
 Invalid shortcut text | Text | 5
 Invalid shortcut text | Text | 6
@@ -16948,6 +17213,7 @@ Invalid shortcut text | Text | Unlock selection
 Invalid shortcut text | Text | V
 Invalid shortcut text | Text | W
 Invalid shortcut text | Text | What does this key do?…
+Invalid shortcut text | Text | What's new…
 Invalid shortcut text | Text | Whiteboard
 Invalid shortcut text | Text | X
 Invalid shortcut text | Text | Y
@@ -17291,6 +17557,7 @@ Invalid shortcut text | Tooltip | Add a shortcut for Undo all, step by step
 Invalid shortcut text | Tooltip | Add a shortcut for Ungroup selection
 Invalid shortcut text | Tooltip | Add a shortcut for Unlock selection
 Invalid shortcut text | Tooltip | Add a shortcut for What does this key do?…
+Invalid shortcut text | Tooltip | Add a shortcut for What's new…
 Invalid shortcut text | Tooltip | Add a shortcut for Whiteboard
 Invalid shortcut text | Tooltip | Add a shortcut for Zoom in
 Invalid shortcut text | Tooltip | Add a shortcut for Zoom lock
@@ -17314,6 +17581,7 @@ Invalid shortcut text | Tooltip | Command ID: app.open-configurator-onboarding-h
 Invalid shortcut text | Tooltip | Command ID: app.open-configurator-presets
 Invalid shortcut text | Tooltip | Command ID: app.open-input-hud-settings
 Invalid shortcut text | Tooltip | Command ID: app.open-session-settings
+Invalid shortcut text | Tooltip | Command ID: app.open-whats-new
 Invalid shortcut text | Tooltip | Command ID: app.replay-tour
 Invalid shortcut text | Tooltip | Command ID: app.show-activity
 Invalid shortcut text | Tooltip | Command ID: arrow.arrow-heads-both
@@ -18309,13 +18577,14 @@ Shortcut conflict | Name | Add a shortcut for Undo all, step by step
 Shortcut conflict | Name | Add a shortcut for Ungroup selection
 Shortcut conflict | Name | Add a shortcut for Unlock selection
 Shortcut conflict | Name | Add a shortcut for What does this key do?…
+Shortcut conflict | Name | Add a shortcut for What's new…
 Shortcut conflict | Name | Add a shortcut for Whiteboard
 Shortcut conflict | Name | Add a shortcut for Zoom in
 Shortcut conflict | Name | Add a shortcut for Zoom lock
 Shortcut conflict | Name | Add a shortcut for Zoom out
 Shortcut conflict | Name | Add a shortcut for Zoom pill
 Shortcut conflict | Name | Add a shortcut for Zoom pill position…
-Shortcut conflict | Name | All, 334
+Shortcut conflict | Name | All, 335
 Shortcut conflict | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut conflict | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut conflict | Name | ArrowRight, shortcut for Nudge selection right
@@ -18753,6 +19022,7 @@ Shortcut conflict | Name | Edit Undo shortcuts as text
 Shortcut conflict | Name | Edit Ungroup selection shortcuts as text
 Shortcut conflict | Name | Edit Unlock selection shortcuts as text
 Shortcut conflict | Name | Edit What does this key do?… shortcuts as text
+Shortcut conflict | Name | Edit What's new… shortcuts as text
 Shortcut conflict | Name | Edit Whiteboard shortcuts as text
 Shortcut conflict | Name | Edit Zoom in shortcuts as text
 Shortcut conflict | Name | Edit Zoom lock shortcuts as text
@@ -19317,6 +19587,7 @@ Shortcut conflict | Name | Reset Undo to its default shortcut
 Shortcut conflict | Name | Reset Ungroup selection to its default shortcut
 Shortcut conflict | Name | Reset Unlock selection to its default shortcut
 Shortcut conflict | Name | Reset What does this key do?… to its default shortcut
+Shortcut conflict | Name | Reset What's new… to its default shortcut
 Shortcut conflict | Name | Reset Whiteboard to its default shortcut
 Shortcut conflict | Name | Reset Zoom in to its default shortcut
 Shortcut conflict | Name | Reset Zoom lock to its default shortcut
@@ -19350,7 +19621,7 @@ Shortcut conflict | Name | Stylus Primary, shortcut for Radial menu
 Shortcut conflict | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut conflict | Name | T, shortcut for Text tool
 Shortcut conflict | Name | Tab, shortcut for Select next object
-Shortcut conflict | Name | Unbound, 187
+Shortcut conflict | Name | Unbound, 188
 Shortcut conflict | Name | V, shortcut for Select tool
 Shortcut conflict | Name | W, shortcut for Colour: White
 Shortcut conflict | Name | Y, shortcut for Colour: Yellow
@@ -19362,10 +19633,10 @@ Shortcut conflict | Text | +
 Shortcut conflict | Text | -
 Shortcut conflict | Text | 0
 Shortcut conflict | Text | 1
-Shortcut conflict | Text | 187
+Shortcut conflict | Text | 188
 Shortcut conflict | Text | 2
 Shortcut conflict | Text | 3
-Shortcut conflict | Text | 334
+Shortcut conflict | Text | 335
 Shortcut conflict | Text | 4
 Shortcut conflict | Text | 5
 Shortcut conflict | Text | 6
@@ -19782,6 +20053,7 @@ Shortcut conflict | Text | Unlock selection
 Shortcut conflict | Text | V
 Shortcut conflict | Text | W
 Shortcut conflict | Text | What does this key do?…
+Shortcut conflict | Text | What's new…
 Shortcut conflict | Text | Whiteboard
 Shortcut conflict | Text | X
 Shortcut conflict | Text | Y
@@ -20125,6 +20397,7 @@ Shortcut conflict | Tooltip | Add a shortcut for Undo all, step by step
 Shortcut conflict | Tooltip | Add a shortcut for Ungroup selection
 Shortcut conflict | Tooltip | Add a shortcut for Unlock selection
 Shortcut conflict | Tooltip | Add a shortcut for What does this key do?…
+Shortcut conflict | Tooltip | Add a shortcut for What's new…
 Shortcut conflict | Tooltip | Add a shortcut for Whiteboard
 Shortcut conflict | Tooltip | Add a shortcut for Zoom in
 Shortcut conflict | Tooltip | Add a shortcut for Zoom lock
@@ -20148,6 +20421,7 @@ Shortcut conflict | Tooltip | Command ID: app.open-configurator-onboarding-hints
 Shortcut conflict | Tooltip | Command ID: app.open-configurator-presets
 Shortcut conflict | Tooltip | Command ID: app.open-input-hud-settings
 Shortcut conflict | Tooltip | Command ID: app.open-session-settings
+Shortcut conflict | Tooltip | Command ID: app.open-whats-new
 Shortcut conflict | Tooltip | Command ID: app.replay-tour
 Shortcut conflict | Tooltip | Command ID: app.show-activity
 Shortcut conflict | Tooltip | Command ID: arrow.arrow-heads-both

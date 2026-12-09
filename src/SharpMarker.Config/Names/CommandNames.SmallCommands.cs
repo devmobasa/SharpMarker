@@ -18,6 +18,8 @@ public static partial class CommandNames
 
     public const string OpenConfiguratorOnboardingHints = "open_configurator_onboarding_hints";
 
+    public const string OpenWhatsNew = "open_whats_new";
+
     public const string OpenInterfaceLanguage = "open_interface_language";
 
     public const string OpenInputHudSettings = "open_input_hud_settings";

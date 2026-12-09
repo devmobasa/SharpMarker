@@ -33,6 +33,11 @@ public sealed partial class SettingsEnglishGoldenTests
             {
                 EditorTests.SelectSection( window, section );
                 var hostStatus = await HostServiceStatus( window, section );
+                if ( section == ConfiguratorSections.WhatsNew )
+                {
+                    hostStatus = ConfiguratorText.English.WhatsNew.Version( BuildInfo.Parse( CompanionLaunch.OwnBuild ).Version );
+                }
+
                 EditorTests.ForEachTab( window, section,
                     tab => Capture( rows, tab is null ? section : section + " " + tab, window, paths.StateDirectory, hostStatus ) );
             }

@@ -153,7 +153,7 @@ internal static class SettingsSearch
             return DiagnosticsSearch.Items( text );
         }
 
-        if ( section == ConfiguratorSections.Background )
+        if ( section is ConfiguratorSections.Background or ConfiguratorSections.WhatsNew )
         {
             return [];
         }

@@ -177,6 +177,7 @@ internal sealed partial class CanvasCommands
         (CommandNames.OpenConfiguratorPresets, static ( canvas, _ ) => canvas.Chrome.OpenConfigurator( ConfiguratorSections.Presets )),
         (CommandNames.OpenConfiguratorOnboardingHints,
             static ( canvas, _ ) => canvas.Chrome.OpenConfigurator( ConfiguratorSections.Overlay, ConfiguratorFieldTarget.OnboardingHints )),
+        (CommandNames.OpenWhatsNew, static ( canvas, _ ) => canvas.Chrome.OpenConfigurator( ConfiguratorSections.WhatsNew )),
         (CommandNames.OpenInputHudSettings,
             static ( canvas, _ ) => canvas.Chrome.OpenConfigurator( ConfiguratorSections.InputHud, ConfiguratorFieldTarget.InputHud )),
         (CommandNames.OpenClickHighlightSettings,

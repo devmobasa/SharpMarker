@@ -1510,6 +1510,9 @@ rule can match it.
 
 ## Settings window
 
+Open **System › What's new** for a short list of changes in this release. You can also open it from the command palette.
+Select **Try it** to open and highlight the setting for that change. Select **Dismiss** to return to Interface settings.
+
 Long Settings pages split related options into titled cards. The three longest also open on tabs, each with a count of its changed
 settings: Overlay on **Opening & monitors**, **Status & badges**, **Zoom pill**, **Palette & help** and **Presenting**; Drawing on
 **Ink & text**, **Shapes & eraser**, **History & replay** and **Drag tools**, its preview showing on the first two; and Toolbar on

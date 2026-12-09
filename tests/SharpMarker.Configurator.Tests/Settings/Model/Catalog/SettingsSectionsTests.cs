@@ -33,7 +33,7 @@ public sealed class SettingsSectionsTests
         Assert.Equal( ["drawing", "tablet", "presets", "boards"], groups[2].Sections );
         Assert.Equal( ["capture", "pdf"], groups[3].Sections );
         Assert.Equal( ["keybindings"], groups[4].Sections );
-        Assert.Equal( ["session", "daemon", "background", "performance", "logging", "diagnostics"], groups[5].Sections );
+        Assert.Equal( ["session", "daemon", "background", "performance", "logging", "diagnostics", "whats-new"], groups[5].Sections );
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class SettingsSectionsTests
         var flat = SettingsSections.Flatten( SettingsSections.Arrange( available ) );
 
         Assert.Equal( available.Order( ), flat.Order( ) );
-        Assert.Equal( 20, flat.Length );
+        Assert.Equal( 21, flat.Length );
     }
 
     [Fact]

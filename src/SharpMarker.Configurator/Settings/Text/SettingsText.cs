@@ -118,6 +118,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [RenderProfileNames.Section] = "Colour profiles",
         [SettingsCatalogNames.Passthrough] = "Passthrough",
         [SettingNames.Pdf] = "PDF export",
-        [ConfiguratorSections.Diagnostics] = "Diagnostics"
+        [ConfiguratorSections.Diagnostics] = "Diagnostics",
+        [ConfiguratorSections.WhatsNew] = "What's new"
     };
 }

@@ -1,5 +1,7 @@
 # Troubleshooting
 
+To find a feature from the release card again, open **Settings › System › What's new** and select **Try it**.
+
 ## A key runs a different command than expected
 
 Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,

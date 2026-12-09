@@ -24,6 +24,8 @@ public static partial class CommandSpecifications
             "settings presets quick colours palettes slots styles", [], CommandVisibility.Palette | CommandVisibility.Help ) { AllowDuringTextInput = true },
         new( new( CommandIds.AppOpenConfiguratorOnboardingHints ), CommandNames.OpenConfiguratorOnboardingHints, "Tip settings…", CommandGroups.App,
             "settings onboarding hints guidance", [], CommandVisibility.Palette | CommandVisibility.Help ) { AllowDuringTextInput = true },
+        new( new( CommandIds.AppOpenWhatsNew ), CommandNames.OpenWhatsNew, "What's new…", CommandGroups.App,
+            "whats new changes updates release notes", [], CommandVisibility.Palette ) { AllowDuringTextInput = true, AllowWhenHelpVisible = true },
         new( new( CommandIds.AppOpenInputHudSettings ), CommandNames.OpenInputHudSettings, "Input HUD settings…", CommandGroups.App,
             "settings keys keystrokes clicks chips screencast position delay duration fade font", [],
             CommandVisibility.Palette | CommandVisibility.Help ) { AllowDuringTextInput = true },

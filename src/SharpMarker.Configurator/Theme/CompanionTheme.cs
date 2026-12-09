@@ -1,3 +1,5 @@
+using Avalonia;
+using Avalonia.Styling;
 using SharpMarker.Config;
 using Tessera;
 
@@ -20,7 +22,12 @@ internal static class CompanionTheme
     /// Motion stays reduced until the desktop's reduced-motion preference reaches the companion windows; state changes are then
     /// immediate, as they were before Tessera, and headless frames never catch a transition halfway.
     /// </summary>
-    internal static readonly TesseraKit Kit = new( NeutralTokens.Dark with { Name = BuildInfo.ProductName, Motion = TesseraMotion.Reduced } );
+    private static readonly TesseraKit Dark = new( NeutralTokens.Dark with { Name = BuildInfo.ProductName, Motion = TesseraMotion.Reduced } );
+
+    private static readonly Lazy<TesseraKit> Light = new( ( ) =>
+        new TesseraKit( NeutralTokens.Light with { Name = BuildInfo.ProductName, Motion = TesseraMotion.Reduced } ) );
+
+    internal static TesseraKit Kit => Application.Current?.RequestedThemeVariant == ThemeVariant.Light ? Light.Value : Dark;
 
     internal static TesseraBrushes Brushes => Kit.Brushes;
 

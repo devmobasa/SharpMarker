@@ -62,7 +62,7 @@ public sealed class SidebarFitTests
                 .OfType<ListBoxItem>( )
                 .ToArray( );
 
-            Assert.Equal( 20, items.Count( item => item.Tag is string ) );
+            Assert.Equal( 21, items.Count( item => item.Tag is string ) );
             Assert.Equal( 5, items.Count( item => item.Tag is null ) );
             foreach ( var item in items )
             {

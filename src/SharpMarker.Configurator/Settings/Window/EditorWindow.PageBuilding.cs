@@ -147,7 +147,7 @@ public sealed partial class EditorWindow
                 return new BoardsPage( _session.Document, RefreshStatusSoon, _text, _formatCulture, ( ) => PreviewRenderer, selectedBoard,
                     _session.CurrentBuild( ) );
             case ConfigTokens.TokenNames.Keybindings:
-                return new KeybindingsPage( _session.Document, search, RefreshStatusSoon, Rebuild, _text, _hyprland, RevealDragSetting, _launcher,
+                return new KeybindingsPage( _session.Document, search, RefreshStatusSoon, Rebuild, _text, _hyprland, OpenSetting, _launcher,
                     _session.CurrentBuild( ), windowsPreview: _platform.WindowsPreview );
             case PropertyNames.Background:
                 return new BackgroundPage( ownerBound: _platform.OwnerBound, text: _text );
@@ -159,6 +159,9 @@ public sealed partial class EditorWindow
             case ConfiguratorSections.Presets:
                 return new PresetsPage( _session.Styles, ( ) => _session.Document.Config, RefreshStatusSoon, _text, ( ) => PreviewRenderer,
                     _session.CurrentBuild( ) );
+            case ConfiguratorSections.WhatsNew:
+                return new WhatsNewPage( _text, BuildInfo.Parse( CompanionLaunch.OwnBuild ),
+                    target => OpenSetting( target.Section, target.Key ), DismissWhatsNew );
             default:
                 return GeneratedPageBuilder.Build( section, snapshot, PageHost( ), _pages );
         }

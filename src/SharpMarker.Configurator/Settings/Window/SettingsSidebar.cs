@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using SharpMarker.Config;
@@ -21,6 +22,12 @@ internal sealed class SettingsSidebar
     private const string SectionPrefix = "section_";
 
     private const double IconStroke = 1.5;
+
+    private const double HeadingGap = 3;
+
+    private const double AboutHeight = 28;
+
+    private const double AboutMargin = 8;
 
     private readonly ListBox _list;
 
@@ -75,6 +82,26 @@ internal sealed class SettingsSidebar
         }
     }
 
+    /// <summary>The About button sits below the section list and follows it in the Tab order.</summary>
+    internal static Button AboutButton( string title, Action show )
+    {
+        var about = new Button
+        {
+            Name = EditorNames.About,
+            Content = title,
+            Theme = CompanionTheme.Kit.SecondaryButton,
+            Height = AboutHeight,
+            Margin = new Thickness( AboutMargin ),
+            FontSize = CompanionTheme.Type.Body.Size
+        };
+        AutomationProperties.SetName( about, title );
+        about.Click += ( _, _ ) => show( );
+        KeyboardNavigation.SetTabIndex( about, 1 );
+        DockPanel.SetDock( about, Dock.Bottom );
+
+        return about;
+    }
+
     private void AddSection( SettingsSections.Group group, string section, bool headed, Func<string, string, Control> content )
     {
         var text = _text( );
@@ -111,13 +138,9 @@ internal sealed class SettingsSidebar
         {
             Name = GroupPrefix + group.Id,
             Theme = CompanionTheme.Kit.NavigationHeading,
-            Content = row
+            Content = row,
+            Margin = new Thickness( 0, first ? 0 : HeadingGap, 0, 0 )
         };
-
-        if ( first )
-        {
-            heading.Margin = new Thickness( 0 );
-        }
 
         AutomationProperties.SetName( heading, title );
         _headings[group.Id] = new GroupHeading( group, heading, ( CountBadge ) row.Children[1] );
