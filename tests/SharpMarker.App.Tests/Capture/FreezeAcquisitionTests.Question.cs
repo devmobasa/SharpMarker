@@ -34,7 +34,9 @@ public sealed partial class FreezeAcquisitionTests
 
             var clear = fixture.Overlay.GetType( ).GetMethod( "CommittedClear", BindingFlags.NonPublic | BindingFlags.Instance );
             Assert.True( Assert.IsType<bool>( clear!.Invoke( fixture.Overlay, null ) ) );
+
             fixture.Server.ReleaseCaptures( true );
+            fixture.Sync( );
             fixture.PumpUntil( ( ) => fixture.Controller.State.Viewport.Frozen is { Verified: true } );
 
             fixture.Server.EnterPointer( 300, 260, moveToolbar ? "SECONDARY" : null );
