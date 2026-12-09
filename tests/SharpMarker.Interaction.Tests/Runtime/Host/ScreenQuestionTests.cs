@@ -182,19 +182,36 @@ public sealed class ScreenQuestionTests
         Assert.Equal( Desktop, Assert.IsType<QuestionResult.Send>( question.Result ).View.Frozen?.Asset );
     }
 
-    [Fact]
-    public void RemovingTheQuestionSurfaceKeepsThePreviousSessionAsTheOneToSave( )
+    [Theory]
+    [InlineData( CommandNames.ToggleBlackboard )]
+    [InlineData( CommandNames.NewScene )]
+    [InlineData( CommandNames.ImportImageScene )]
+    public void RefusingSceneChangesKeepsTheOriginalFreezeAndZoom( string command )
     {
         var s = Scenario.Start( );
+        s.App.DirectCapture = true;
+        s.Command( CommandNames.ToggleFreeze );
+        var capture = Assert.Single( s.Effects.OfType<CaptureBackground>( ) );
+        s.Complete( capture, new FrozenCaptured( s.Scene.Id, new( Desktop, true ), new byte[] { 1 } ) );
+        s.Command( CommandNames.ZoomIn );
+        var before = s.App.State.Viewport;
+        Assert.Equal( Desktop, before.Frozen?.Asset );
+        Assert.True( before.Zoom > 1 );
+
         var saved = s.App.PersistenceSnapshot;
-        var question = Open( s, QuestionTarget.Screen );
+        var question = Assert.IsType<ScreenQuestion>( s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli ) );
 
-        s.Command( CommandNames.ToggleBlackboard );
+        var refused = s.App.Execute( command );
 
+        Assert.NotNull( refused.Refusal );
+        Assert.Null( question.Result );
+        Assert.DoesNotContain( refused.Effects, effect => effect is ClearFrozenAsset or OpenFileDialog );
+        s.Key( TestKeys.Escape );
         Assert.IsType<QuestionResult.Cancel>( question.Result );
-        Assert.Same( saved, s.App.PersistenceSnapshot );
         s.App.EndScreenQuestion( question );
+
         Assert.Same( saved, s.App.PersistenceSnapshot );
+        Assert.Equal( before, s.App.State.Viewport );
     }
 
     [Fact]

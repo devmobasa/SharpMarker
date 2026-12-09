@@ -46,6 +46,19 @@ internal sealed partial class SceneCommands
         return before.Combine( RequestZoomCapture( ) );
     }
 
+    internal Outcome? RefuseSceneChangeDuringQuestion( )
+    {
+        if ( _owner.Publisher.Question is null )
+        {
+            return null;
+        }
+
+        var reason = new CommandRefusalNotice( static text => text.Capture.QuestionFinishFirst );
+        State.Notices.Tell( reason.Format( _owner.UiText ) );
+
+        return Outcome.Refused( reason );
+    }
+
     /// <summary>Zooms in or out by one step about <paramref name="anchor"/>.</summary>
     private Outcome ZoomBy( float factor, Point2 anchor )
     {
@@ -104,6 +117,11 @@ internal sealed partial class SceneCommands
     /// </summary>
     internal Outcome ApplyStart( string id )
     {
+        if ( RefuseSceneChangeDuringQuestion( ) is { } refusal )
+        {
+            return refusal;
+        }
+
         var board = new BoardId( id );
         if ( board != BoardId.Overlay && (State.Session.Document.FindBoard( board ) is not null || BoardTemplates.BuiltIns.Any( item => item.Id == board )) )
         {

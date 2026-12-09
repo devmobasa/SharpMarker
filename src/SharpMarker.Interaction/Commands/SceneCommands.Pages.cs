@@ -15,8 +15,6 @@ internal sealed partial class SceneCommands
 {
     private Outcome ToggleSceneList( ) => State.Surfaces.Remove( BoardsPanelSurface.SurfaceId ) ? Outcome.Consumed : OpenBoardsPanel( null );
 
-    private Outcome BackToLastPage( ) => SwitchScene( _owner.PaletteHistory.RecentPages.FirstOrDefault( ) );
-
     /// <summary>Asks for a page's new name, the shown page's or the one a value names; a name given as the value renames the shown page.</summary>
     private Outcome RenameScene( string name, object? value )
     {
@@ -178,6 +176,11 @@ internal sealed partial class SceneCommands
     /// </param>
     internal Outcome SwitchScene( SceneId id, Rect2? card = null, bool toolbarArrives = false )
     {
+        if ( RefuseSceneChangeDuringQuestion( ) is { } refusal )
+        {
+            return refusal;
+        }
+
         var touch = _owner.TouchInput.EndForViewCommand( );
 
         if ( id == State.Scene.Id )
