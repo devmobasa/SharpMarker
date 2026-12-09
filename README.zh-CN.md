@@ -103,6 +103,7 @@ Linux 版 1.0 发布包为 x86-64 构建，需要 glibc 2.38 或更新版本。�
   如果松开快捷键后仍在绘制，按 Escape 或点击浮条上的**穿透**即可停止。之后可以再次按下绘制快捷键。
   桌面报告会话已锁定时，Wayscriber 会忽略桌面门户绘制快捷键的按下操作。解锁后可继续使用。
   如果叠层尚未打开，`--draw-toggle` 会取消 `wayscriber:draw-toggle` 尚未生效的绘制请求。
+  `--draw-off` 不会结束 `wayscriber:draw-toggle` 当前的按住绘制。
 
 缩放、冻结、聚光灯、激光指示、演示模式、计时器和输入提示的详细说明见[演示](docs/features.md#presenting)（英文）。
 

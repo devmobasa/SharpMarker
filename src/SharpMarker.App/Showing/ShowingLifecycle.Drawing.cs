@@ -19,14 +19,16 @@ internal sealed partial class ShowingLifecycle
 
     private bool HoldPending => _heldGeneration is not null || _pending.Drawing == DrawRequest.Held;
 
+    private bool PortalToggleOwnsHold => _drawTogglePress?.StartedAt is not null;
+
     public void Draw( DrawRequested request )
     {
-        if ( request.Action == DrawAction.Release && _drawTogglePress?.StartedAt is not null )
+        if ( request.ClientTime is { } time && !AcceptCommandLine( request.Action, time ) )
         {
             return;
         }
 
-        if ( request.ClientTime is { } time && !AcceptCommandLine( request.Action, time ) )
+        if ( request.Action == DrawAction.Release && PortalToggleOwnsHold )
         {
             return;
         }
@@ -38,7 +40,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        var pendingPortalToggle = _pending.Drawing == DrawRequest.Held && _drawTogglePress?.StartedAt is not null;
+        var pendingPortalToggle = _pending.Drawing == DrawRequest.Held && PortalToggleOwnsHold;
         RetireDrawToggle( );
 
         var wanted = request.Action switch
@@ -70,8 +72,8 @@ internal sealed partial class ShowingLifecycle
     }
 
     /// <summary>
-    /// Orders the command line's separate press and release processes as well as their start times allow: a release with no hold leaves a
-    /// tombstone that swallows its key's late press, and a release never ends a hold pressed after it started.
+    /// Orders the command line's separate press and release processes as well as their start times allow. A release leaves a tombstone for
+    /// its key's late press when there is no hold or the portal toggle owns it. A release that started before a hold leaves that hold active.
     /// </summary>
     private bool AcceptCommandLine( DrawAction action, long time )
     {
@@ -95,7 +97,7 @@ internal sealed partial class ShowingLifecycle
             return true;
         }
 
-        if ( !HoldPending )
+        if ( !HoldPending || PortalToggleOwnsHold )
         {
             _tombstone = now;
 

@@ -296,6 +296,28 @@ public sealed class PortalDrawToggleTests
     }
 
     [Fact]
+    public void AnEarlyCommandLineReleaseBlocksItsLatePressDuringAPortalHold( )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+        time.Advance( TimeSpan.FromMilliseconds( 20 ) );
+        var pressTime = time.GetTimestamp( );
+        time.Advance( TimeSpan.FromMilliseconds( 20 ) );
+
+        daemon.Handle( new ActivationRequested( new( DaemonControl.DrawOff, time.GetTimestamp( ) ) ) );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+
+        daemon.Handle( new ActivationRequested( new( DaemonControl.DrawOn, pressTime ) ) );
+        time.Advance( TimeSpan.FromSeconds( 1 ) );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Fact]
     public void AReleasedTapDoesNotReviveDrawingAfterTheKeyboardWasLost( )
     {
         var time = new ManualTimeProvider( );

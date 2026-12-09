@@ -861,7 +861,8 @@ the portal session is lost, when the session locks, or when the overlay gets no 
 also ends a hold. While the desktop reports that the session is locked, Wayscriber ignores presses of the portal drawing keys.
 The command-line `--draw-toggle` switches drawing on or off each time it runs. If the portal drawing toggle is waiting for the overlay
 to open, `--draw-toggle` cancels that request. Scripts can use `--draw-on`
-on press and `--draw-off` on release, but two separate processes cannot promise their order.
+on press and `--draw-off` on release, but two separate processes cannot promise their order. A `--draw-off` release leaves a hold on
+the portal drawing toggle active.
 
 **Draw one stroke while passing through** (palette), `--draw-stroke` or `wayscriber:draw-stroke` draws one stroke, shape, polygon,
 callout or text, then passes input through again. Passthrough draws with the Pen by default, or the Laser if it was on. Leaving
