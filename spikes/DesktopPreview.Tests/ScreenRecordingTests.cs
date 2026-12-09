@@ -162,6 +162,59 @@ public sealed class ScreenRecordingTests
             return cancelQuit ? UnsavedDecision.Cancel : UnsavedDecision.Discard;
         }
     }
+
+    [AvaloniaFact]
+    public async Task QuitPromptsAfterTheGracePeriodWhenTheRecordingWriterStalls( )
+    {
+        using var files = new PreviewTemporaryDirectory( );
+        var native = new RecordingTestBackend( );
+        using var session = ScreenRecordingLifetimeTests.Session( files, native );
+        var time = new ReadinessTestTime( );
+        var prompted = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var dialogs = new RecordingPickerDialogs( ( ) =>
+        {
+            prompted.TrySetResult( );
+
+            return UnsavedDecision.Cancel;
+        } );
+        using var panel = new PreviewPanel( true, ( ) => { }, session, dialogs, files.File( "settings.json" ),
+            displays: new FakeDisplays( ), composition: new ImmediateComposition( ), readinessTime: time, profileAvailable: false,
+            windowedSample: false );
+        var timeout = TimeSpan.FromSeconds( 5 );
+        var stop = TestContext.Current.CancellationToken;
+        panel.Show( );
+        EditingTestHost.Pump( );
+        session.MarkSaved( session.Snapshot );
+        ScreenRecordingLifetimeTests.Begin( session );
+        await native.Started.Task.WaitAsync( timeout, stop );
+        await session.RecordingWork;
+
+        session.Execute( CommandNames.EnterPenMode );
+        session.Handle( new PointerButton( session.Now, new( 160, 160 ), MouseButton.Left, true, Modifiers.None ) );
+        session.Handle( new PointerMoved( session.Now, new( 360, 300 ), PointerButtons.Left, Modifiers.None ) );
+        session.Handle( new PointerButton( session.Now, new( 360, 300 ), MouseButton.Left, false, Modifiers.None ) );
+
+        native.Stream.StopWait = new( TaskCreationOptions.RunContinuationsAsynchronously );
+        var quitting = panel.RequestQuitAsync( );
+        try
+        {
+            await Task.WhenAny( native.Stream.StopStarted.Task, quitting ).WaitAsync( timeout, stop );
+            Assert.True( native.Stream.StopStarted.Task.IsCompletedSuccessfully );
+            Assert.False( prompted.Task.IsCompleted );
+
+            time.Advance( 5_000 );
+            await prompted.Task.WaitAsync( timeout, stop );
+            await quitting.WaitAsync( timeout, stop );
+        }
+        finally
+        {
+            native.Stream.StopWait.TrySetResult( );
+        }
+
+        await session.RecordingWork;
+        await session.ShutdownRecordingAsync( );
+        panel.Close( );
+    }
 }
 
 internal sealed class RecordingPickerDialogs( Func<UnsavedDecision>? confirm = null ) : IPreviewDialogs, IPreviewRecordingPicker

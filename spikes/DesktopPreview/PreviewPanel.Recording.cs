@@ -60,9 +60,12 @@ internal static class RecordingShutdownPolicy
 {
     private const int GraceSeconds = 5;
 
-    internal static async Task SaveBeforePromptAsync( PreviewSession session )
+    internal static async Task<bool> SaveBeforePromptAsync( PreviewSession session, TimeProvider time )
     {
-        await session.RecordingWork;
+        if ( !await WaitForRecordingAsync( session.RecordingWork, time ) )
+        {
+            return false;
+        }
 
         if ( session.Controller.State.Recording == RecordingPhase.Recording )
         {
@@ -74,18 +77,24 @@ internal static class RecordingShutdownPolicy
             session.Execute( CommandNames.RecordScreen );
         }
 
-        await session.RecordingWork;
+        return await WaitForRecordingAsync( session.RecordingWork, time );
     }
 
-    internal static async Task WaitForShutdownAsync( Task shutdown, TimeProvider time )
+    internal static Task WaitForShutdownAsync( Task shutdown, TimeProvider time ) => WaitForRecordingAsync( shutdown, time );
+
+    private static async Task<bool> WaitForRecordingAsync( Task work, TimeProvider time )
     {
         try
         {
-            await shutdown.WaitAsync( TimeSpan.FromSeconds( GraceSeconds ), time );
+            await work.WaitAsync( TimeSpan.FromSeconds( GraceSeconds ), time );
+
+            return true;
         }
         catch ( TimeoutException )
         {
             Console.Error.WriteLine( "The recording writer did not finish before Quit; retained fragments will be offered on restart." );
+
+            return false;
         }
     }
 }

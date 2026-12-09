@@ -123,7 +123,7 @@ internal sealed partial class PreviewPanel
             if ( finishBeforePrompt )
             {
                 _canvas.CancelInput( );
-                await RecordingShutdownPolicy.SaveBeforePromptAsync( _session );
+                finishBeforePrompt = await RecordingShutdownPolicy.SaveBeforePromptAsync( _session, _readinessTime );
             }
 
             if ( quitting )
