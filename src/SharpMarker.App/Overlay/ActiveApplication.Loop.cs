@@ -333,6 +333,7 @@ internal sealed partial class ActiveApplication
                 } );
 
                 ShutdownStep( ( ) => _workers.Finish( Remaining( reserveSave: true ) ) );
+                ShutdownStep( Showing.FinishQuestionsForShutdown );
                 ShutdownStep( ( ) => ShutdownWait.For( Capture.EndRecordingForShutdownAsync( ), Remaining( reserveSave: true ) ) );
                 ShutdownStep( ( ) => Capture.FinishFrozenPngs( Remaining( reserveSave: true ) ) );
                 ShutdownStep( ( ) => _completions.Drain( Handle ) );

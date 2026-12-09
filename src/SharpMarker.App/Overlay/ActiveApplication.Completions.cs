@@ -45,9 +45,12 @@ internal sealed partial class ActiveApplication
     private Task<RemoteCommandReply> RequestRemote( RemoteCommandRequest request, CancellationToken stop )
     {
         var received = new RemoteAsked( request, stop );
-        if ( !_completions.Post( received ) )
+        lock ( Showing.StopGate )
         {
-            received.Abandon( );
+            if ( Showing.Stopped || !_completions.Post( received ) )
+            {
+                received.Abandon( );
+            }
         }
 
         return request.Kind == RemoteRequestKind.Status ? WithCapabilitiesAsync( received.Reply, stop ) : received.Reply;

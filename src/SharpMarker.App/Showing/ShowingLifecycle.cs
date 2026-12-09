@@ -226,10 +226,7 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>The output a launch without the daemon opens on: the preferred one, or the one the compositor reported focused at start.</summary>
     internal void OpenOn( string? output ) => _output = output;
 
-    /// <summary>
-    /// After each step: an overlay that has activated applies a startup mode still waiting, and owns the session from now on. Returns whether
-    /// it has activated.
-    /// </summary>
+    /// <summary>Applies the waiting startup mode, transfers session ownership, and returns whether the overlay activated.</summary>
     internal bool TryApplyActivation( )
     {
         if ( Overlay?.HasActivated != true )
@@ -246,7 +243,7 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>Shutdown's first step: failures wait again, and the overlay is unmapped and disposed, keeping whether it activated or failed.</summary>
     internal void UnmapForShutdown( )
     {
-        _questions?.FinishQuestion( new( RemoteReplyCode.Unavailable ), alreadyHiding: true );
+        _questions?.Advance( QuestionShowing.Stopped, _host.Config.Daemon.AllowRemoteControl );
         var overlay = Overlay;
         Transition( new ShowingEvent.OverlayGone( ) );
         RecordActivation( sessionOwned: overlay?.HasActivated == true );
@@ -260,6 +257,8 @@ internal sealed partial class ShowingLifecycle(
             overlay?.Dispose( );
         }
     }
+
+    internal void FinishQuestionsForShutdown( ) => _questions?.FinishShutdown( );
 
     /// <summary>
     /// The first activation's one writer: the session becomes the showing's to save once <paramref name="sessionOwned"/>, and the startup mode

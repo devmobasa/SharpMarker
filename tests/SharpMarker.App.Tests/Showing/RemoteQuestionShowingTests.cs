@@ -105,6 +105,46 @@ public sealed class RemoteQuestionShowingTests
         Assert.Contains( daemon.Controller.Build( ), node => node.Payload is TourCardVisual { Title: "Hide and come back" } );
     }
 
+    [Fact]
+    public async Task UnmappingForShutdownLetsTheWritingQuestionReturnItsResult( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var time = TimeProvider.System;
+        using var daemon = new DaemonControlTests.Daemon( );
+        var written = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
+        var workerStop = CancellationToken.None;
+        var requests = new QuestionRequests( daemon.Controller, time, static ( ) => { }, daemon.Run, static _ => { }, ( _, _, _, lease ) =>
+        {
+            workerStop = lease;
+
+            return written.Task;
+        } );
+        ShowingInternals.Field( daemon.Showing, "_questions", requests );
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
+        daemon.Controller.DirectCapture = true;
+        var freeze = daemon.Controller.Execute( CommandNames.ToggleFreeze );
+        var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
+        var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
+        daemon.Controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
+        var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?" ) ), stop );
+        daemon.Showing.RequestRemoteCommand( question );
+        daemon.Showing.AfterStep( );
+        daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Enter, "", true, false, Modifiers.None ) );
+        daemon.Showing.AfterStep( );
+        Assert.True( workerStop.CanBeCanceled );
+
+        daemon.Showing.Stop( );
+        daemon.Showing.UnmapForShutdown( );
+
+        Assert.False( question.Reply.IsCompleted );
+        Assert.True( workerStop.IsCancellationRequested );
+
+        written.SetResult( new( RemoteReplyCode.Done ) );
+        daemon.Showing.AfterStep( );
+
+        Assert.Equal( RemoteReplyCode.Done, (await question.Reply.WaitAsync( stop )).Code );
+    }
+
     private static RemoteAsked Ask( CancellationToken stop ) =>
         new( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", QuestionTarget.Screen, 1 ) ), stop );
 }

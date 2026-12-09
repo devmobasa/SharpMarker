@@ -1,6 +1,11 @@
 using System.Runtime.Versioning;
+using System.Text.Json;
+using SharpMarker.Config;
+using SharpMarker.Config.Storage;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
+using SharpMarker.Services.Capture;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
@@ -85,6 +90,136 @@ public sealed class RemoteQuestionSocketTests : IDisposable
         time.Advance( TimeSpan.FromSeconds( 10 ) );
 
         Assert.Equal( RemoteReplyCode.Unavailable, (await pending).Code );
+    }
+
+    [Theory( Timeout = 10_000 )]
+    [InlineData( false, RemoteReplyCode.Unavailable )]
+    [InlineData( true, RemoteReplyCode.Done )]
+    public async Task ShutdownAnswersTheLiveCallerFromTheBundleWriter( bool published, RemoteReplyCode expected )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var time = TimeProvider.System;
+        var directory = _cli.Paths.StateDirectory;
+        using var daemon = new DaemonControlTests.Daemon( );
+        using var holder = DaemonInstance.TryAcquire( directory, daemon: true );
+        using var resume = new ManualResetEventSlim( );
+        var positioned = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var received = new TaskCompletionSource<RemoteAsked>( TaskCreationOptions.RunContinuationsAsynchronously );
+        var captures = Path.Combine( directory, "screenshots" );
+        Task<RemoteCommandReply>? writing = null;
+        var requests = new QuestionRequests( daemon.Controller, time, static ( ) => { }, daemon.Run, static _ => { },
+            ( answer, prompt, text, lease ) =>
+            {
+                writing = Task.Run(
+                    ( ) => PublishDuringShutdown( captures, answer, prompt, text.Capture, published, positioned, resume, lease, stop ), stop );
+
+                return writing;
+            } );
+        ShowingInternals.Field( daemon.Showing, "_questions", requests );
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
+        Freeze( daemon.Controller, time );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), time, remote: ( request, abandoned ) =>
+        {
+            var call = new RemoteAsked( request, abandoned );
+            received.TrySetResult( call );
+
+            return call.Reply;
+        } );
+
+        var spec = new RemoteQuestionSpec( "Which button?" );
+        var pending = DaemonInstance.RequestRemoteAsync( directory, new( RemoteRequestKind.Question, Wait: true, Question: spec ), time, stop );
+        var call = await received.Task.WaitAsync( stop );
+        daemon.Showing.RequestRemoteCommand( call );
+        daemon.Showing.AfterStep( );
+        daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Enter, "", true, false, Modifiers.None ) );
+        daemon.Showing.AfterStep( );
+        var writer = Assert.IsAssignableFrom<Task<RemoteCommandReply>>( writing );
+
+        try
+        {
+            await positioned.Task.WaitAsync( stop );
+            daemon.Showing.Stop( );
+            var closed = holder!.StopActivation( );
+            daemon.Showing.UnmapForShutdown( );
+
+            Assert.False( call.Reply.IsCompleted );
+
+            resume.Set( );
+            await writer.WaitAsync( stop );
+            daemon.Showing.FinishQuestionsForShutdown( );
+            var reply = await pending.WaitAsync( stop );
+            await closed!.WaitAsync( stop );
+
+            Assert.Equal( expected, reply.Code );
+            AssertBundleAfterShutdown( directory, reply, published );
+        }
+        finally
+        {
+            resume.Set( );
+        }
+    }
+
+    private static void Freeze( InteractionController controller, TimeProvider time )
+    {
+        controller.DirectCapture = true;
+        var freeze = controller.Execute( CommandNames.ToggleFreeze );
+        var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
+        var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
+        controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
+    }
+
+    private static RemoteCommandReply PublishDuringShutdown( string captures, QuestionResult.Send answer, string prompt,
+        SharpMarker.Interaction.Localization.CaptureText text, bool published, TaskCompletionSource positioned, ManualResetEventSlim resume,
+        CancellationToken lease, CancellationToken stop )
+    {
+        var files = FileOperations.PrivateExports;
+        var writer = new CaptureBundleWriter( files with { WriteNewFile = WriteAndWaitBeforeMove } );
+        var pixels = new RasterPixels( 1, 1, new byte[] { 0, 0, 0, 255 } );
+        try
+        {
+            var bundle = writer.Save( captures, prompt, pixels, answer.Snapshot, answer.View, answer.Region, _ => null, text, lease );
+            if ( published )
+            {
+                PauseWriter( );
+            }
+
+            return new( RemoteReplyCode.Done, Data: JsonSerializer.SerializeToElement( bundle, CliJson.Default.CaptureBundle ) );
+        }
+        catch ( OperationCanceledException ) when ( lease.IsCancellationRequested )
+        {
+            return new( RemoteReplyCode.Unavailable );
+        }
+
+        void WriteAndWaitBeforeMove( string path, Action<Stream> write )
+        {
+            files.WriteNewFile( path, write );
+            if ( !published && Path.GetFileName( path ) == "ready" )
+            {
+                PauseWriter( );
+            }
+        }
+
+        void PauseWriter( )
+        {
+            positioned.TrySetResult( );
+            resume.Wait( stop );
+        }
+    }
+
+    private static void AssertBundleAfterShutdown( string directory, RemoteCommandReply reply, bool published )
+    {
+        var entries = Directory.GetFileSystemEntries( Path.Combine( directory, "capture-bundles" ) );
+        if ( !published )
+        {
+            Assert.Empty( entries );
+
+            return;
+        }
+
+        var bundle = Assert.IsType<CaptureBundle>( reply.Data!.Value.Deserialize( CliJson.Default.CaptureBundle ) );
+
+        Assert.Equal( Assert.Single( entries ), bundle.Bundle );
+        Assert.True( File.Exists( Path.Combine( bundle.Bundle, "ready" ) ) );
     }
 
     public void Dispose( ) => _cli.Dispose( );

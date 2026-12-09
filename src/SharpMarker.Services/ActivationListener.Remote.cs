@@ -23,7 +23,7 @@ internal sealed partial class ActivationListener
 
         var handler = _remote;
         var clock = _dispatchClock;
-        if ( !IsValidRemoteRequest( request ) || handler is null || clock is null )
+        if ( request is null || !IsValidRemoteRequest( request ) || handler is null || clock is null )
         {
             return;
         }
@@ -34,7 +34,9 @@ internal sealed partial class ActivationListener
             return;
         }
 
-        _remoteReplies.Add( ReplyToRemote( client, request!, handler, clock, _stop.Token ) );
+        // A submitted question can publish while the owner joins its writer during shutdown.
+        var stop = request.Kind == RemoteRequestKind.Question ? CancellationToken.None : _stop.Token;
+        _remoteReplies.Add( ReplyToRemote( client, request, handler, clock, stop ) );
         ownership.Keep( );
     }
 
@@ -66,7 +68,8 @@ internal sealed partial class ActivationListener
             }
             else
             {
-                await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, deadline.Token )
+                using var send = request.Kind == RemoteRequestKind.Question ? new CancellationTokenSource( ClientBudget, clock ) : null;
+                await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, send?.Token ?? deadline.Token )
                     .ConfigureAwait( false );
             }
         }

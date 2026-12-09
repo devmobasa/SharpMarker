@@ -64,7 +64,7 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
 
         if ( stop is { } code )
         {
-            FinishQuestion( new( code ) );
+            FinishQuestion( new( code ), alreadyHiding: showing == QuestionShowing.Stopped );
 
             return;
         }
@@ -166,7 +166,13 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         wake( );
     }
 
-    public void FinishQuestion( RemoteCommandReply reply, bool alreadyHiding = false )
+    public void FinishShutdown( )
+    {
+        Advance( QuestionShowing.Stopped, remoteEnabled: true );
+        FinishQuestion( new( RemoteReplyCode.Unavailable ), alreadyHiding: true );
+    }
+
+    private void FinishQuestion( RemoteCommandReply reply, bool alreadyHiding = false )
     {
         var prior = _question;
         if ( prior.Active is not { } call )
