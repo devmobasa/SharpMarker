@@ -20,6 +20,9 @@ public sealed class WindowsPreviewInstallationTests
         Assert.True( File.Exists( launcher ) );
         Assert.Equal( original, fixture.Installation.ActiveBundle( ) );
         var launcherIdentity = NativeFiles.Identity( launcher );
+        var onPath = Path.Combine( fixture.Installation.Root, "bin", "wayscriber.exe" );
+        var consoleIdentity = NativeFiles.Identity( onPath );
+        AssertConsoleTarget( onPath, original );
         CheckPayload( original, "first" );
 
         var update = fixture.Installation.Install( fixture.Bundle( "second" ) );
@@ -27,11 +30,15 @@ public sealed class WindowsPreviewInstallationTests
         Assert.Equal( launcher, fixture.Installation.Launcher );
         Assert.Equal( launcherIdentity, NativeFiles.Identity( launcher ) );
         Assert.Equal( update, fixture.Installation.ActiveBundle( ) );
+        Assert.Equal( consoleIdentity, NativeFiles.Identity( onPath ) );
+        AssertConsoleTarget( onPath, update );
         CheckPayload( update, "second" );
         CheckPayload( original, "first" );
 
         Assert.Equal( original, fixture.Installation.Rollback( ) );
         Assert.Equal( original, fixture.Installation.ActiveBundle( ) );
+        Assert.Equal( consoleIdentity, NativeFiles.Identity( onPath ) );
+        AssertConsoleTarget( onPath, original );
         CheckPayload( original, "first" );
 
         string[] arguments = ["--background", "--profile", "profile with spaces", "--trace", "frames.csv"];
@@ -50,7 +57,7 @@ public sealed class WindowsPreviewInstallationTests
         using var fixture = new InstallationFixture( );
         var first = fixture.Installation.Install( fixture.Bundle( "first" ) );
         var second = fixture.Installation.Install( fixture.Bundle( "second" ) );
-        var pointer = Path.Combine( fixture.Installation.Root, WindowsPreviewInstallation.PointerFile );
+        var pointer = Path.Combine( fixture.Installation.Root, WindowsBundlePath.PointerFile );
         var before = File.ReadAllBytes( pointer );
         var launcher = NativeFiles.Identity( fixture.Installation.Launcher );
         var sibling = Directory.CreateDirectory( Path.Combine( Path.GetDirectoryName( first )!, Guid.NewGuid( ).ToString( "N" ) ) ).FullName;
@@ -177,7 +184,7 @@ public sealed class WindowsPreviewInstallationTests
         Assert.False( Directory.Exists( unsafeInstall.Root ) );
 
         fixture.Installation.Install( source );
-        var pointer = Path.Combine( fixture.Installation.Root, WindowsPreviewInstallation.PointerFile );
+        var pointer = Path.Combine( fixture.Installation.Root, WindowsBundlePath.PointerFile );
         File.WriteAllText( pointer, "wayscriber-windows-preview-1\n..\\..\\outside\n\n" );
         Assert.Throws<InvalidDataException>( ( ) => fixture.Installation.ActiveBundle( ) );
     }
@@ -186,6 +193,22 @@ public sealed class WindowsPreviewInstallationTests
     {
         Assert.Equal( version, File.ReadAllText( Path.Combine( bundle, PreviewExecutable ) ) );
         Assert.Equal( version, File.ReadAllText( Path.Combine( bundle, CompanionExecutable ) ) );
+    }
+
+    private static void AssertConsoleTarget( string command, string bundle )
+    {
+        var root = Directory.GetParent( command )!.Parent!.FullName;
+        var installation = new WindowsPreviewInstallation( root );
+        string[] arguments = ["--profile", "profile with spaces", "--version"];
+
+        var start = installation.ChildStartInfo( arguments, console: true );
+
+        Assert.Equal( command, installation.ConsoleLauncher );
+        Assert.Equal( Path.Combine( bundle, PreviewExecutable ), start.FileName );
+        Assert.Equal( arguments, start.ArgumentList );
+        Assert.False( start.CreateNoWindow );
+        Assert.False( start.RedirectStandardOutput );
+        Assert.False( start.RedirectStandardError );
     }
 
     private const string PreviewExecutable = "wayscriber.exe";
@@ -212,49 +235,55 @@ public sealed class WindowsPreviewInstallationTests
             File.Copy( typeof( WindowsPreviewInstallation ).Assembly.Location, executable );
             if ( includeBundledLauncher )
             {
-                AddTestBundle( executable, version );
+                AddTestBundle( executable, version, "Wayscriber" );
             }
+
+            var bin = Directory.CreateDirectory( Path.Combine( launcher, "bin" ) ).FullName;
+            var console = Path.Combine( bin, "wayscriber.exe" );
+            File.Copy( typeof( WindowsPreviewInstallation ).Assembly.Location, console );
+            AddTestBundle( console, version, "Wayscriber.Console", Subsystem.WindowsCui );
 
             return directory;
         }
 
-        private static void AddTestBundle( string executable, string version )
+        private static void AddTestBundle( string executable, string version, string app, Subsystem subsystem = Subsystem.WindowsGui )
         {
             using var stream = new FileStream( executable, FileMode.Open, FileAccess.ReadWrite );
             using var pe = new PEReader( stream, PEStreamOptions.LeaveOpen );
             var imageEnd = pe.PEHeaders.SectionHeaders.Max( section => section.PointerToRawData + section.SizeOfRawData );
             var marker = Convert.FromHexString( "8B1202B96A612038727B930214D7A03213F5B9E6EFAE3318EE3B2DCE24B36AAE" );
-            var header = imageEnd + LauncherEntries.Length;
-            stream.Position = imageEnd - marker.Length - sizeof( long );
+            string[] entries = [$"{app}.dll", $"{app}.deps.json", $"{app}.runtimeconfig.json", "System.Private.CoreLib.dll"];
+            var header = imageEnd + entries.Length;
+
             using var writer = new BinaryWriter( stream );
+            stream.Position = pe.PEHeaders.PEHeaderStartOffset + SubsystemOffset;
+            writer.Write( ( ushort ) subsystem );
+            stream.Position = imageEnd - marker.Length - sizeof( long );
             writer.Write( ( long ) header );
             writer.Write( marker );
-            foreach ( var _ in LauncherEntries )
+            foreach ( var _ in entries )
             {
                 writer.Write( ( byte ) version[0] );
             }
 
             writer.Write( 6u );
             writer.Write( 0u );
-            writer.Write( LauncherEntries.Length );
+            writer.Write( entries.Length );
             writer.Write( "fixture" );
             writer.Write( new byte[5 * sizeof( long )] );
-            for ( var i = 0; i < LauncherEntries.Length; i++ )
+            for ( var i = 0; i < entries.Length; i++ )
             {
                 writer.Write( ( long ) imageEnd + i );
                 writer.Write( 1L );
                 writer.Write( 0L );
                 writer.Write( ( byte ) 1 );
-                writer.Write( LauncherEntries[i] );
+                writer.Write( entries[i] );
             }
         }
 
         public void Dispose( ) => _root.Delete( recursive: true );
 
-        private static readonly string[] LauncherEntries =
-        [
-            "Wayscriber.dll", "Wayscriber.deps.json", "Wayscriber.runtimeconfig.json", "System.Private.CoreLib.dll"
-        ];
+        private const int SubsystemOffset = 68;
 
         private static readonly string[] Payload =
         [

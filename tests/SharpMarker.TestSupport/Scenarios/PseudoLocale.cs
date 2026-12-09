@@ -44,6 +44,7 @@ internal static class PseudoLocale
             Sessions = new EnglishSessionsText( transform ),
             Paint = new EnglishPaintText( transform ),
             Status = new EnglishStatusText( transform ),
+            TrayStatus = new EnglishTrayStatusText( transform ),
             Domain = new SharpMarker.Domain.EnglishCaptionsText( transform ),
             Zoom = new EnglishZoomText( transform ),
             Hud = new EnglishHudText( transform ),

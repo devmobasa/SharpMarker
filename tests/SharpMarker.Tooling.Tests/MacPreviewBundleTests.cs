@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using System.Reflection;
+using System.Runtime.Versioning;
 using System.Xml.Linq;
+using SharpMarker.Config;
 using SharpMarker.Tooling;
 
 namespace SharpMarker.Tooling.Tests;
@@ -90,6 +93,69 @@ public sealed class MacPreviewBundleTests
         Assert.Equal( "dict", tagDictionary.Name.LocalName );
         var mime = Assert.Single( tagDictionary.Elements( "key" ), key => key.Value == "public.mime-type" );
         Assert.Equal( "application/x-wayscriber-shapes", Assert.IsType<XElement>( mime.NextNode ).Value );
+    }
+
+    [Theory]
+    [InlineData( null )]
+    [InlineData( "--version" )]
+    [InlineData( "-V" )]
+    public async Task ExtractedAppChecksBothVersionFlagsThroughACommandLink( string? wrongFlag )
+    {
+        if ( OperatingSystem.IsWindows( ) )
+        {
+            Assert.Skip( "This fixture uses executable shell scripts and a Unix command link." );
+
+            return;
+        }
+
+        const string version = "1.2.3";
+        using var folder = new TemporaryDirectory( );
+        var app = Path.Combine( folder.Root, MacBundleNames.App );
+        var main = MacBundleNames.ExecutableIn( app );
+        var companion = Path.Combine( Path.GetDirectoryName( main )!, ConfiguratorProfileNames.CompanionDirectory,
+            ConfiguratorProfileNames.BundledExecutable );
+        var calls = Path.Combine( folder.Root, "version-calls" );
+        File.WriteAllText( calls, "" );
+
+        WriteExecutable( main, $$"""
+            #!/bin/sh
+            case "$1" in
+                --help) printf 'Wayscriber\n' ;;
+                --version|-V)
+                    printf '%s\t%s\n' "${0##*/}" "$1" >> version-calls
+                    if [ "$1" = "{{wrongFlag}}" ]; then
+                        printf '1.2.30\n'
+                    else
+                        printf '{{version}}\n'
+                    fi ;;
+                *) exit 2 ;;
+            esac
+            """ );
+
+        WriteExecutable( companion, $"#!/bin/sh\nprintf '{version}\\n'\n" );
+
+        var check = typeof( MacPreviewBundle ).GetMethod( "CheckExtracted", BindingFlags.NonPublic | BindingFlags.Static );
+        var run = Assert.IsAssignableFrom<Task>( check?.Invoke( null, [folder.Root, app, version, MacSigning.AdHoc] ) );
+        if ( wrongFlag is not null )
+        {
+            var error = await Assert.ThrowsAsync<InvalidDataException>( ( ) => run );
+
+            Assert.Contains( wrongFlag, error.Message, StringComparison.Ordinal );
+
+            return;
+        }
+
+        await run;
+
+        Assert.Equal( ["wayscriber\t--version", "wayscriber\t-V"], File.ReadAllLines( calls ) );
+    }
+
+    [UnsupportedOSPlatform( "windows" )]
+    private static void WriteExecutable( string path, string script )
+    {
+        Directory.CreateDirectory( Path.GetDirectoryName( path )! );
+        File.WriteAllText( path, script );
+        File.SetUnixFileMode( path, UnixFileMode.UserRead | UnixFileMode.UserExecute );
     }
 
     [Fact]

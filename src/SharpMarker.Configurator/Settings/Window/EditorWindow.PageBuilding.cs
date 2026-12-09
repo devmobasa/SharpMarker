@@ -19,7 +19,8 @@ public sealed partial class EditorWindow
     private bool SettingSupported( string section, string key ) => !_platform.WindowsPreview || WindowsPreviewSettings.SettingSupported( section, key );
 
     private bool SearchResultSupported( SearchResult result ) =>
-        !_platform.WindowsPreview || WindowsPreviewSettings.SearchResultSupported( result, Snapshot );
+        (!_platform.WindowsPreview || WindowsPreviewSettings.SearchResultSupported( result, Snapshot )) &&
+        (!_platform.MacPreview || MacDiagnosticsPage.IsSearchResultSupported( result ));
 
     /// <summary>How many times the window built its pages from the document, which the session counts; a test holds opening to one build.</summary>
     internal int Builds => _session.Builds;
@@ -133,11 +134,6 @@ public sealed partial class EditorWindow
     /// <summary>One section's page from the snapshot: a page of its own for the sections that have one, else its generated rows.</summary>
     private ISettingsPage BuildPage( string section, ConfigSnapshot snapshot, string search = "", string? selectedBoard = null )
     {
-        if ( _platform.MacPreview && section is ConfiguratorSections.Background or ConfiguratorSections.Diagnostics )
-        {
-            return new CompanionPlatform.UnavailablePage( _text.Interface.MacPreviewUnavailable );
-        }
-
         switch ( section )
         {
             case RenderProfileNames.Section:
@@ -149,10 +145,14 @@ public sealed partial class EditorWindow
             case ConfigTokens.TokenNames.Keybindings:
                 return new KeybindingsPage( _session.Document, search, RefreshStatusSoon, Rebuild, _text, _hyprland, RevealDragSetting, _launcher,
                     _session.CurrentBuild( ), windowsPreview: _platform.WindowsPreview );
+            case PropertyNames.Background when _platform.MacPreview:
+                return new CompanionPlatform.UnavailablePage( _text.Interface.MacPreviewUnavailable );
             case PropertyNames.Background:
                 return new BackgroundPage( ownerBound: _platform.OwnerBound, text: _text );
             case ConfiguratorSections.Diagnostics when _platform.WindowsPreview:
                 return new WindowsPreviewDiagnosticsPage( _text, _monitors, WindowsLog );
+            case ConfiguratorSections.Diagnostics when _platform.MacPreview:
+                return new MacDiagnosticsPage( _text );
             case ConfiguratorSections.Diagnostics:
                 return new DiagnosticsPage( _text, stop => DiagnosticsSource( stop ), navigate: OpenDiagnosticFix,
                     performance: stop => PerformanceSource( stop ) );

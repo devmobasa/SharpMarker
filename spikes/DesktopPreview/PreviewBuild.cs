@@ -7,6 +7,10 @@ namespace SharpMarker.DesktopPreview;
 /// <summary>How the desktop app names itself and its build, the same on macOS and Windows, apart from either entry point.</summary>
 internal static class PreviewBuild
 {
+    internal const string VersionOption = CommandLineNames.Version;
+
+    internal const string ShortVersionOption = CommandLineNames.VersionShort;
+
     /// <summary>The app's name in its window titles, tray menu and build identity.</summary>
     internal static string AppName => BuildInfo.ProductName;
 
@@ -18,4 +22,16 @@ internal static class PreviewBuild
 
     internal static string Identity =>
         $"{AppName} {Version} | {RuntimeInformation.OSDescription} | {RuntimeInformation.ProcessArchitecture} | {RuntimeInformation.FrameworkDescription}";
+
+    internal static bool TryWriteVersion( string[] args, TextWriter output )
+    {
+        if ( args is not ([VersionOption] or [ShortVersionOption]) )
+        {
+            return false;
+        }
+
+        output.WriteLine( BuildInfo.Parse( Version ).Version );
+
+        return true;
+    }
 }

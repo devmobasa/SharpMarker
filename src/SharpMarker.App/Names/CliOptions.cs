@@ -115,8 +115,8 @@ internal static partial class CliOptions
 
     internal const string ListLanguages = "--list-languages";
 
-    internal const string Version = "--version";
+    internal const string Version = global::SharpMarker.Config.CommandLineNames.Version;
 
     /// <summary>Wayscriber's short form of <see cref="Version"/>; lowercase <c>-v</c> stays verbose.</summary>
-    internal const string VersionShort = "-V";
+    internal const string VersionShort = global::SharpMarker.Config.CommandLineNames.VersionShort;
 }

@@ -9,6 +9,8 @@ internal sealed partial class PreviewSession
 
     internal event Action? OperationChanged;
 
+    internal event Action? StateApplied;
+
     internal bool CanRestoreOperations => !_disposed && !_replacing;
 
     internal bool IsDisposed => _disposed;
@@ -16,10 +18,8 @@ internal sealed partial class PreviewSession
     private bool _replacing;
 
     internal Task RunOperation( OperationRequest request, Func<CancellationToken, Task<OperationCompletion>> worker, bool suppress = false,
-        Func<CancellationToken, Task<OperationCompletion?>>? prepare = null )
-    {
-        return _operations.Run( request, worker, suppress, prepare );
-    }
+        Func<CancellationToken, Task<OperationCompletion?>>? prepare = null ) =>
+        _operations.Run( request, worker, suppress, prepare );
 
     internal IDisposable? AcquireForOperation( ) => AcquisitionRequested?.Invoke( );
 

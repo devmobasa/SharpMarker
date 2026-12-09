@@ -1,0 +1,8 @@
+Hidden	Hidden	隐藏
+Drawing	Drawing · {0} · {1}	绘图 · {0} · {1}
+Passthrough	Passthrough	穿透
+Frozen	Frozen	已冻结
+Starting	Starting recording	正在开始录制
+Recording	Recording {0}	录制 {0}
+Finishing	Saving recording	正在保存录制
+BoardAndPage	{0} · {1} · Page {2}/{3} · {4}	{0} · {1} · 页面 {2}/{3} · {4}

@@ -4,6 +4,7 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
+using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
@@ -41,6 +42,8 @@ public sealed partial class InteractionController
     }
 
     public AppState State => _runtime.State;
+
+    public string ToolName => StatusFormat.ToolName( State, State.Session.Tools.CurrentTool, UiText );
 
     public void ConfigureProductVersion( string version ) => State.ProductVersion = version;
 

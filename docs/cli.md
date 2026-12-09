@@ -1,5 +1,21 @@
 # Command line
 
+On macOS, put Wayscriber directly in `/Applications` or `~/Applications`. Open Settings › System › Diagnostics from that copy
+and choose **Create wayscriber command link**.
+Append `$HOME/.local/share/wayscriber/bin` to PATH in your shell settings. This keeps the commands your shell already finds first.
+For the default macOS shell, add this line to `~/.zprofile` after your other PATH settings.
+
+```sh
+export PATH="$PATH:$HOME/.local/share/wayscriber/bin"
+```
+
+On Windows, Diagnostics reads the registered Windows PATH. It checks for PowerShell scripts as well as executables.
+If you customize your shell, run `Get-Command wayscriber` in PowerShell before you add the command.
+Choose **Add wayscriber to PATH** in Diagnostics. Sign out and back in to load the change.
+The Windows installer keeps the command in the installation's `bin` folder. It follows the active version after an update or rollback.
+Open a new terminal and run `wayscriber --version` or `wayscriber -V` to print the version without opening the app.
+Run `wayscriber --help` to see the options for that build. The command table below describes Linux.
+
 `wayscriber --help` lists every option. The commands used most:
 
 | Command | What it does |

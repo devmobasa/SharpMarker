@@ -150,7 +150,7 @@ public sealed class CapturePermissionExperienceTests
         var backend = new FakeMacCaptureBackend { Granted = false };
         using var session = Create( files, backend, out var launches );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session );
-        using var marker = new PreviewMenu( Application.Current!, panel );
+        using var marker = new PreviewMenu( Application.Current!, panel, session );
         var trayMenu = marker.CreateMenu( );
         var menus = OperatingSystem.IsMacOS( ) ? new[] { trayMenu, NativeMenu.GetMenu( Application.Current! )! } : [trayMenu];
         Assert.All( menus, menu => Assert.Equal( 2, RecoveryItems( menu ).Count( ) ) );

@@ -3981,3 +3981,35 @@ a1e6dae973fa795158dd503dfb0db184f9722235afa6ee475b1ebf4ff4919847	Sway window JSO
 fda831fc85c9ccf78d738413946afced570735f7aa9569c4434d79c4f94550cd	File name for recent refusals in a problem report bundle.
 bc785c8954cc9af6006fe30e0717212fd494440b71284a2c611d83c832d5e6a1	External recorder flag for the cursor policy.
 9d78e0713409ed7fbde275aac3c4c84fe8398b5197029e85a0a81c7f8cd811f0	Private profile directory for saved problem reports.
+5e4af9867948a0ba7e658a6039edb020ba6050cdb8a4e2f714baef8dfccde867	Space used to fold line endings in a tray caption. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Host/TrayStatus.cs.
+08b5d2b023a453de09df836450e6adb5c5d92d9da5ee688611e2d053e1e6d10e	File name or path component used to locate the bundle or the system command search directories. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: "bin"
+1a0f11d3b1b43b9d9ece7b66e119aa9454bd58ddd2b5326394406425344ce837	File name or path component used to locate the bundle or the system command search directories. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: "MacOS"
+58b0b91a575f347548ff91e11c7f63e38457336011784ffe857bb7ee91219ef6	Windows registry or shell search token used to locate or add the command. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: "Environment"
+5b830c3e9af737591bb8cfcf9b8c0254ea8a73d9544ff1812fcd2dede181d034	File name or path component used to locate the bundle or the system command search directories. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: ".."
+6dcc40fab46daf0d67fa5bf45848a006365509974ecad9c35721e0f339788dc8	File name or path component used to locate the bundle or the system command search directories. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: ".local"
+9adb7da5dfb82b8de8e63071f5d9157ebcc02752adf7d9103165c0469b96c491	Windows registry or shell search token used to locate or add the command. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: ".COM;.EXE;.BAT;.CMD"
+deafe7f000883a285b441c7bc82d023504cb3dcca008c50d8961e08e73d35228	Windows registry or shell search token used to locate or add the command. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: "PATHEXT"
+e262113a413f6e4d49d80b4ba59fa8c7343079208a4924a29e9f5f8ebea6914f	Target platform metadata for registry access. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/CliPath.Platform.cs: "windows"
+c799844fd03aab51523d4514f4549bc9bfb9a8566962b5298f32eeee09538e60	Windows preview executable file name.
+1f7354fb6ff995ce11ec9819d320878c8808eca77ea6521f05bf45b9a9d91775	Windows installation's stable console directory name.
+c193a0c9418fc3d5d46cf355bc4414f401cf657209c04aca6afa260dcd6da9c8	Windows installation's active bundle pointer file name.
+e92e44d73d3879f474836e444ed9c65b29667a9b5387698b8d607335c979c799	Windows active bundle pointer file format marker.
+23a4f9b37968c7e95990bf46bedd0557adec9194a9b7f064af79e148ad4088a2	Windows installation's bundle directory name.
+b062395bf3d227c7cf170be125750b7a1e306ecf2f47016c7d4660f5334a41e8	GUID format used in installed Windows bundle paths and the active pointer.
+5209a5d08bdeb20e4b5a35795f65f793c1d59e16cef7b8f4e64e17368521484f	Windows active bundle pointer serialization.
+6a586ab3787f43b47325b0ec11ee52f2fa148e780def9371e3626d18a1972975	Home directory path component for the private macOS command link.
+0e433aa2ab47b2cd8c6f8b95fe51aa899e1c64c17f25cc5c73f54c5f7ccee713	macOS application bundle directory name.
+bafa5493c44f22ca515251169520c3d37c779e45ce49f4e529eba485aa70bf9a	macOS application bundle extension.
+446951deed3b8371c9d2853e35c45f43ce9de611e100fa897f64f232f8e15bcb	macOS system application install directory.
+584dbe9cf2713dff8621d5b977ba54b27aa35585391645a1823fad7613275698	macOS application install directory under the user's home.
+7abb52628f34fea488fa8f1271122e6bd3304ba954b692a1b360e11523a43d9b	macOS application bundle manifest file name.
+8b6de7046cadbd15afd9897a703c81a19903f4ccdaeec7391712e06a6c59fbb1	XML element for a macOS property list dictionary.
+1ce768491e4649a8d7e11209d5ae4b836af425beee772c8ec74082d411215df4	XML element for a macOS property list key.
+8111f8cb24bf51b40d64e650d3c34d47c08d3e87dc115b43e5d04ba4dc9b85af	PowerShell script file extension used for Windows command lookup.
+72eec6278ee389d255ea2feb9d86975258fa5470d9b904b5cd0f7563415f893f	Windows UNC path with the extended prefix removed.
+0db959e43592c5dffb1e864dccc18198047e1963b87d8defa1ec07e1e20af6fa	Windows UNC path with the extended prefix added.
+cb8c31411da19e68246295cdc44e54b43a6f48dfc5038c443e092f7dd31ca648	Windows local path with the extended prefix added.
+00a29102a2ec45fbcc09591cdc0f9e89e0adde1d2b660455c3e79224340e1558	Windows extended UNC path prefix.
+d6d092f4bad21b6ce25a2850bb6184147d96d36e9d9be3949d1cfa044181a573	Windows UNC path prefix.
+6e122225696b1bf95b122d52203550dee8cb330d4af115859e99510aebced7d4	Invariant minutes-and-seconds format for the tray recording clock.
+2d49c3a4a717049c40636723082ffe3bee269362a03d5674081bff940330a2b6	Locale-independent separator between hours and minutes in the tray recording clock.

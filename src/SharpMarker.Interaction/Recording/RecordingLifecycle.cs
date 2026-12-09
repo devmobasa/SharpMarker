@@ -101,7 +101,7 @@ internal sealed class RecordingLifecycle( InteractionRuntime owner )
     internal Outcome RecordingStarted( )
     {
         var ended = Stage is StartingRecording { RecorderEnded: true };
-        State.ChangeRecording( new RecordingEvent.FirstFrame( ) );
+        State.ChangeRecording( new RecordingEvent.FirstFrame( State.Clock.Timestamp ) );
 
         return ended ? StopRecording( ) : Outcome.Consumed;
     }

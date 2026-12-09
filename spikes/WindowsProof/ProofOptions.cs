@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.DesktopPreview;
 
 namespace SharpMarker.WindowsProof;
 
@@ -39,6 +40,7 @@ internal sealed record ProofOptions( string ProfileDirectory, ProofComposition C
         {{BuildInfo.ProductName}} [{{Switches.Composition}} {{Values.WinUI}}|{{Values.DirectComposition}}|{{Values.SwapChain}}|{{Values.Redirection}}]
           [{{Switches.Software}}] [{{Switches.Passthrough}} {{Values.Window}}|{{Values.Transparent}}] [{{Switches.Trace}} FILE.csv [{{Switches.Batches}}]]
           [{{Switches.Profile}} DIRECTORY] [{{Switches.Windowed}}] [{{Switches.TwoWayF6}}] [{{Switches.Background}}|{{Switches.OpenSettings}}]
+        {{BuildInfo.ProductName}} {{PreviewBuild.VersionOption}} | {{PreviewBuild.ShortVersionOption}}
           {{Switches.Background}} starts in the tray with controls and recovered ink hidden.
           {{Switches.OpenSettings}} opens Settings for this profile.
 

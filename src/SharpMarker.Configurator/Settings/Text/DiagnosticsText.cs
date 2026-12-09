@@ -10,6 +10,8 @@ public abstract class DiagnosticsText
     /// <summary>The report's sections, labels and values as the page shows them. Copy debug info always copies English.</summary>
     public abstract DoctorText Report { get; }
 
+    public abstract CliPathText CliPath { get; }
+
     public abstract SectionText SummarySearch { get; }
 
     public abstract SectionText CommandsSearch { get; }
@@ -66,6 +68,7 @@ public sealed class EnglishDiagnosticsText : DiagnosticsText
     {
         transform ??= static value => value;
         Report = new EnglishDoctorText( transform );
+        CliPath = new EnglishCliPathText( transform );
         SummarySearch = new( transform( "Diagnostics summary" ),
             transform( "Check what Wayscriber needs and open each diagnostic row that needs attention." ) );
         CommandsSearch = new( transform( "Commands received" ),
@@ -94,6 +97,8 @@ public sealed class EnglishDiagnosticsText : DiagnosticsText
     }
 
     public override DoctorText Report { get; }
+
+    public override CliPathText CliPath { get; }
 
     public override SectionText SummarySearch { get; }
 
@@ -146,6 +151,8 @@ public sealed class EnglishDiagnosticsText : DiagnosticsText
 public sealed class SimplifiedChineseDiagnosticsText : DiagnosticsText
 {
     public override DoctorText Report { get; } = new SimplifiedChineseDoctorText( );
+
+    public override CliPathText CliPath { get; } = new SimplifiedChineseCliPathText( );
 
     public override SectionText SummarySearch { get; } = new( "诊断摘要", "检查 Wayscriber 需要的项目，并打开需要查看的诊断行。" );
 

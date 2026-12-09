@@ -95,7 +95,7 @@ public sealed class WindowsStartupShortcutTests
         }
         else
         {
-            File.Delete( Path.Combine( fixture.Installation.Root, WindowsPreviewInstallation.PointerFile ) );
+            File.Delete( Path.Combine( fixture.Installation.Root, WindowsBundlePath.PointerFile ) );
         }
 
         Assert.Equal( WindowsStartupRegistration.BrokenInstallation, startup.Status( ) );

@@ -28,4 +28,14 @@ public sealed class InstallDocumentTests
         Assert.Contains( "## Retiring earlier services, entries and shortcuts", install );
         Assert.Contains( "rm ~/.config/systemd/user/wayscriber.service", install );
     }
+
+    [Fact]
+    public void TheContentsLinksDirectlyToTheOnlyUpdatesHeading( )
+    {
+        var lines = File.ReadAllLines( Path.Combine( ProjectModel.RepositoryRoot( ), Install ) );
+
+        Assert.Contains( lines, line => line.Contains( "[Updates](#updates)", StringComparison.Ordinal ) );
+        Assert.Single( lines, line => line == "## Updates" );
+        Assert.DoesNotContain( lines, line => line == "## Update check" );
+    }
 }
