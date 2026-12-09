@@ -194,8 +194,16 @@ internal sealed partial class ShowingLifecycle
         {
             var wait = _remoteWaits[index];
             var text = wait.Received.ReplyText( _controller.UiText );
-            var isEnded = wait.Received.Stop.IsCancellationRequested || Stopped;
-            var reply = isEnded ? new RemoteCommandReply( RemoteReplyCode.Unavailable ) : wait.Result( text );
+            var reply = wait.Result( text );
+            if ( wait.Received.Stop.IsCancellationRequested || (Stopped && reply is null) )
+            {
+                reply = new( RemoteReplyCode.Unavailable );
+            }
+            else if ( Stopped && reply is not null )
+            {
+                reply = reply with { AfterEndpointClosed = true };
+            }
+
             if ( reply is not null )
             {
                 _remoteWaits.RemoveAt( index );

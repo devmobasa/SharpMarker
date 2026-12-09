@@ -193,6 +193,7 @@ The daemon refuses a queued socket command if remote control is off when the ove
 Add `--wait` to wait for an operation such as a screen capture, opening a recent session, or an explicit session save.
 The reply reports whether that operation finished, failed, or was canceled.
 For a region screenshot, it waits for the region choice and capture. If the command opens a review, it waits until the review image is ready.
+If a successful capture closes a standalone overlay, Wayscriber sends the result after its command socket closes.
 
 The `--daemon-action` alias also accepts values. All ten names from Wayscriber 0.9 still work.
 The list marks the eight aliases. Two names are shared with the current catalogue.
