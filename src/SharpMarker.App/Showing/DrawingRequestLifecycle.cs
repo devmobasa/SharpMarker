@@ -1,11 +1,27 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App;
 
-internal sealed partial class ShowingLifecycle
+/// <summary>Owns drawing requests from the command line and the portal drawing shortcut on the overlay's owner thread.</summary>
+internal sealed partial class DrawingRequestLifecycle( ShowingLifecycle showing, InteractionController controller, TimeProvider time,
+    IOwnerHost host, CommandReceipts receipts, OwnerCompletionQueue<OwnerResult> completions )
 {
+    private readonly ShowingLifecycle _showing = showing;
+
+    private readonly InteractionController _controller = controller;
+
+    private readonly TimeProvider _time = time;
+
+    private PendingShowing Pending
+    {
+        get => _showing.Pending;
+        set => _showing.Pending = value;
+    }
+
     /// <summary>How long a held request or a portal tap may wait for the keyboard.</summary>
     internal static readonly TimeSpan HoldAcquireLimit = TimeSpan.FromSeconds( 1 );
 
@@ -18,13 +34,13 @@ internal sealed partial class ShowingLifecycle
     /// <summary>When a command-line release that found no hold arrived: the tombstone for its key's late press.</summary>
     private long? _tombstone;
 
-    private bool HoldPending => _heldGeneration is not null || _pending.Drawing == DrawRequest.Held;
+    private bool HoldPending => _heldGeneration is not null || Pending.Drawing == DrawRequest.Held;
 
     private bool PortalToggleOwnsHold => _drawTogglePress is { OwnsHold: true };
 
-    public void Draw( DrawRequested request )
+    internal void Draw( DrawRequested request )
     {
-        if ( request.ClientTime is { } time && !AcceptCommandLine( request.Action, time ) )
+        if ( request.ClientTime is { } clientTime && !AcceptCommandLine( request.Action, clientTime ) )
         {
             return;
         }
@@ -41,7 +57,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        var pendingPortalToggle = _pending.Drawing == DrawRequest.Held && PortalToggleOwnsHold;
+        var pendingPortalToggle = Pending.Drawing == DrawRequest.Held && PortalToggleOwnsHold;
         RetireDrawToggle( );
 
         var wanted = request.Action switch
@@ -56,7 +72,7 @@ internal sealed partial class ShowingLifecycle
 
     private void RequestDrawing( DrawRequest wanted, bool pendingPortalToggle = false )
     {
-        if ( Current is ShowingState.Open )
+        if ( _showing.Current is ShowingState.Open )
         {
             ApplyDrawing( wanted );
 
@@ -65,10 +81,10 @@ internal sealed partial class ShowingLifecycle
 
         // Hidden, hiding or not yet opened: the showing to come opens passing through with this drawing; a toggle while one is pending
         // turns it off again.
-        if ( ShowPassingThrough( ) )
+        if ( _showing.ShowPassingThrough( ) )
         {
-            var togglePending = _pending.Drawing == DrawRequest.Sticky || pendingPortalToggle;
-            _pending = _pending with { Drawing = wanted == DrawRequest.Sticky && togglePending ? null : wanted };
+            var togglePending = Pending.Drawing == DrawRequest.Sticky || pendingPortalToggle;
+            Pending = Pending with { Drawing = wanted == DrawRequest.Sticky && togglePending ? null : wanted };
         }
     }
 
@@ -76,7 +92,7 @@ internal sealed partial class ShowingLifecycle
     /// Orders the command line's separate press and release processes as well as their start times allow. A release leaves a tombstone for
     /// its key's late press when there is no hold or the portal toggle owns it. A release that started before a hold leaves that hold active.
     /// </summary>
-    private bool AcceptCommandLine( DrawAction action, long time )
+    private bool AcceptCommandLine( DrawAction action, long clientTime )
     {
         var now = _time.GetTimestamp( );
         if ( action == DrawAction.Press )
@@ -88,7 +104,7 @@ internal sealed partial class ShowingLifecycle
                 return false;
             }
 
-            _pending = _pending with { CliPress = time };
+            Pending = Pending with { CliPress = clientTime };
 
             return true;
         }
@@ -105,12 +121,12 @@ internal sealed partial class ShowingLifecycle
             return false;
         }
 
-        if ( _pending.CliPress is { } pressed && pressed > time )
+        if ( Pending.CliPress is { } pressed && pressed > clientTime )
         {
             return false;
         }
 
-        _pending = _pending with { CliPress = null };
+        Pending = Pending with { CliPress = null };
 
         return true;
     }
@@ -119,7 +135,7 @@ internal sealed partial class ShowingLifecycle
     /// The hold ends: its release arrived, or its source can no longer deliver one. A hold still waiting for its showing just opens it
     /// passing through.
     /// </summary>
-    public void EndHold( )
+    internal void EndHold( )
     {
         ChangeDrawTogglePress( null );
         FinishHold( keepDrawing: false );
@@ -127,9 +143,9 @@ internal sealed partial class ShowingLifecycle
 
     private void FinishHold( bool keepDrawing )
     {
-        if ( _pending.Drawing == DrawRequest.Held )
+        if ( Pending.Drawing == DrawRequest.Held )
         {
-            _pending = _pending with { Drawing = null };
+            Pending = Pending with { Drawing = null };
 
             return;
         }
@@ -141,7 +157,7 @@ internal sealed partial class ShowingLifecycle
 
         _heldGeneration = null;
         var result = keepDrawing ? _controller.KeepDrawing( generation ) : _controller.ReleaseDrawing( generation );
-        _host.Run( result );
+        host.Run( result );
     }
 
     private void ApplyDrawing( DrawRequest wanted )
@@ -149,18 +165,18 @@ internal sealed partial class ShowingLifecycle
         if ( wanted != DrawRequest.Held )
         {
             var command = wanted == DrawRequest.Sticky ? CommandNames.PassthroughDrawToggle : CommandNames.PassthroughDrawStroke;
-            _receipts.ObserveCommandRefusal( command );
-            _host.Run( _controller.Execute( command ) );
+            receipts.ObserveCommandRefusal( command );
+            host.Run( _controller.Execute( command ) );
 
             return;
         }
 
         var (result, generation) = StartHeldDrawing( );
-        _host.Run( result );
+        host.Run( result );
         _heldGeneration = generation;
         if ( generation is null && _controller.State.Notices.Text is { } refusal )
         {
-            _receipts.RefuseReceipt( refusal );
+            receipts.RefuseReceipt( refusal );
         }
 
         if ( PortalToggleOwnsHold )
@@ -177,7 +193,7 @@ internal sealed partial class ShowingLifecycle
         {
             _ = Task
                 .Delay( HoldAcquireLimit, _time )
-                .ContinueWith( _ => _completions.Post( new HoldDeadline( held ) ), TaskScheduler.Default );
+                .ContinueWith( _ => completions.Post( new HoldDeadline( held ) ), TaskScheduler.Default );
         }
     }
 
@@ -189,7 +205,7 @@ internal sealed partial class ShowingLifecycle
         }
 
         object focusDeadline = _controller.State.Clock.After( press.Timestamp, HoldAcquireLimit );
-        _receipts.ObserveCommandRefusal( CommandNames.PassthroughDrawToggle, focusDeadline );
+        receipts.ObserveCommandRefusal( CommandNames.PassthroughDrawToggle, focusDeadline );
         var result = _controller.Execute( CommandNames.PassthroughDrawToggle, focusDeadline );
         var drawing = _controller.State.Drawing;
 
@@ -197,7 +213,7 @@ internal sealed partial class ShowingLifecycle
     }
 
     /// <summary>A hold that has not got the keyboard in time retires, so it can never start drawing later, as after a lock it never saw.</summary>
-    private void ExpireHold( HoldDeadline deadline )
+    internal void ExpireHold( HoldDeadline deadline )
     {
         if ( _heldGeneration == deadline.Generation && _controller.AcquiringInput )
         {
@@ -205,54 +221,25 @@ internal sealed partial class ShowingLifecycle
         }
     }
 
-    /// <summary>
-    /// Shows a hidden or hiding overlay passing through, or makes the showing still to come open that way. Returns whether a showing will
-    /// apply the drawing, so a refused showing leaves none behind for a later one.
-    /// </summary>
-    private bool ShowPassingThrough( )
+    internal void ResetForShowingEnd( bool reopening )
     {
-        if ( Current is ShowingState.FindingOutput )
+        _heldGeneration = null;
+        if ( !reopening )
         {
-            _pending = _pending with { Passthrough = true };
-
-            return true;
+            ChangeDrawTogglePress( null );
         }
-
-        if ( Overlay is null )
-        {
-            if ( Current is not ShowingState.ShowQueued )
-            {
-                Show( );
-            }
-
-            _pending = _pending with { Passthrough = Current is ShowingState.ShowQueued };
-
-            return _pending.Passthrough;
-        }
-
-        if ( Current is ShowingState.HideQueued )
-        {
-            Transition( new ShowingEvent.ReopenAsked( ) );
-            _pending = _pending with { Passthrough = true };
-
-            return true;
-        }
-
-        Transition( new ShowingEvent.OpeningPassthrough( true ) );
-
-        return true;
     }
 
     /// <summary>
     /// The first frame of a showing applies the drawing it was asked to open with, inside the passthrough that showing opened: a later
     /// request that turned that passthrough off retires it.
     /// </summary>
-    private void OpenDrawing( )
+    internal void OpenDrawing( )
     {
         SettleDrawToggle( );
 
-        var drawing = _pending.Drawing;
-        _pending = _pending with { Drawing = null };
+        var drawing = Pending.Drawing;
+        Pending = Pending with { Drawing = null };
         if ( drawing is { } wanted && _controller.Passthrough )
         {
             ApplyDrawing( wanted );

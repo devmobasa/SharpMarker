@@ -111,8 +111,7 @@ internal sealed partial class ShowingLifecycle
         var busy = OperationBusyReason( _controller.UiText );
         DropCommands( remote => OperationBusyReason( remote?.ReplyText( _controller.UiText ) ?? _controller.UiText ) );
         _pending = PendingShowing.None;
-        _heldGeneration = null;
-        ChangeDrawTogglePress( null );
+        Drawing.ResetForShowingEnd( reopening: false );
 
         // No overlay shows the notice, so the desktop tells it, as it tells a tray link's refusal.
         _controller.Tell( busy );

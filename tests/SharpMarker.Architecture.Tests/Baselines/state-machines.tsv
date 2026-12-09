@@ -26,7 +26,7 @@ SharpMarker.App.RemoteCommandWait	src/SharpMarker.App/Showing/RemoteCommandWait.
 # RemoteAsked follows PendingShowing while opening. Queued socket commands recheck permission before dispatch.
 SharpMarker.App.RemoteAsked	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs;src/SharpMarker.App/Showing/ShowingLifecycle.Commands.cs
 SharpMarker.App.ShowingState	src/SharpMarker.App/Showing/ShowingState.cs	src/SharpMarker.App/Showing/ShowingLifecycle.cs
-SharpMarker.App.DrawTogglePress	src/SharpMarker.App/Showing/ShowingLifecycle.DrawToggle.cs	src/SharpMarker.App/Showing/ShowingLifecycle.DrawToggle.cs
+SharpMarker.App.DrawTogglePress	src/SharpMarker.App/Showing/DrawingRequestLifecycle.DrawToggle.cs	src/SharpMarker.App/Showing/DrawingRequestLifecycle.DrawToggle.cs
 SharpMarker.Config.DefaultEraserMode	src/SharpMarker.Config/Settings/DrawingConfig.Defaults.cs	not a machine
 # DirectoryWatch is compiler-closed; its three value readers deliberately cover every state.
 SharpMarker.Config.DirectoryWatch	src/SharpMarker.Config/Settings/DirectoryWatch.cs	src/SharpMarker.Config/Settings/SettingsFileWatcher.cs

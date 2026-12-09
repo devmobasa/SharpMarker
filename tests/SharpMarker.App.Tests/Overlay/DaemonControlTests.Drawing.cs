@@ -63,7 +63,7 @@ public sealed partial class DaemonControlTests
         using var daemon = new Daemon( );
         daemon.Handle( new DrawRequested( DrawAction.Release, TimeProvider.System.GetTimestamp( ) ) );
 
-        Thread.Sleep( ShowingLifecycle.TombstoneWindow + TimeSpan.FromMilliseconds( 50 ) );
+        Thread.Sleep( DrawingRequestLifecycle.TombstoneWindow + TimeSpan.FromMilliseconds( 50 ) );
         daemon.Handle( new DrawRequested( DrawAction.Press, TimeProvider.System.GetTimestamp( ) ) );
 
         Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
@@ -93,13 +93,13 @@ public sealed partial class DaemonControlTests
 
         daemon.Handle( new DrawRequested( DrawAction.Press ) );
         Assert.True( daemon.Controller.AcquiringInput );
-        var generation = Assert.IsType<long>( daemon.ShowingField( "_heldGeneration" ) );
+        var generation = Assert.IsType<long>( ShowingInternals.Field( daemon.Showing.Drawing, "_heldGeneration" ) );
 
         daemon.Handle( new HoldDeadline( generation ) );
 
         Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
         Assert.True( daemon.Controller.PassingThrough );
-        Assert.Null( daemon.ShowingField( "_heldGeneration" ) );
+        Assert.Null( ShowingInternals.Field( daemon.Showing.Drawing, "_heldGeneration" ) );
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed partial class DaemonControlTests
         daemon.PumpUntilShown( );
         daemon.Controller.Execute( CommandNames.TogglePassthrough );
         daemon.Handle( new DrawRequested( DrawAction.Press ) );
-        var older = Assert.IsType<long>( daemon.ShowingField( "_heldGeneration" ) );
+        var older = Assert.IsType<long>( ShowingInternals.Field( daemon.Showing.Drawing, "_heldGeneration" ) );
         daemon.Handle( new DrawRequested( DrawAction.Release ) );
         daemon.Handle( new DrawRequested( DrawAction.Press ) );
 

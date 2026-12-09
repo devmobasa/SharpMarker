@@ -25,7 +25,7 @@ internal static class ShowingInternals
     internal static void Move( ShowingLifecycle showing, ShowingState state ) =>
         typeof( ShowingLifecycle ).GetProperty( nameof( ShowingLifecycle.State ), Flags )!.SetValue( showing, state );
 
-    internal static object? Field( ShowingLifecycle showing, string name ) => typeof( ShowingLifecycle ).GetField( name, Flags )!.GetValue( showing );
+    internal static object? Field( object owner, string name ) => owner.GetType( ).GetField( name, Flags )!.GetValue( owner );
 
     internal static void Field( ShowingLifecycle showing, string name, object? value ) =>
         typeof( ShowingLifecycle ).GetField( name, Flags )!.SetValue( showing, value );

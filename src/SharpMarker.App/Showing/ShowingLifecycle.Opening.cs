@@ -113,7 +113,7 @@ internal sealed partial class ShowingLifecycle
             }
         }
 
-        OpenDrawing( );
+        Drawing.OpenDrawing( );
         OpenCommands( );
         if ( Stopped || Current is ShowingState.HideQueued )
         {

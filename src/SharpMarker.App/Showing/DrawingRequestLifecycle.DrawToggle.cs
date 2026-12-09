@@ -5,7 +5,7 @@ namespace SharpMarker.App;
 /// <summary>Timestamp is the start of the hold or of the current repeat suppression interval.</summary>
 internal readonly record struct DrawTogglePress( long Session, long Timestamp, bool OwnsHold = true, bool TapReleased = false );
 
-internal sealed partial class ShowingLifecycle
+internal sealed partial class DrawingRequestLifecycle
 {
     private const int DrawToggleHoldMilliseconds = 250;
 
@@ -13,9 +13,10 @@ internal sealed partial class ShowingLifecycle
 
     private DrawTogglePress? _drawTogglePress;
 
-    private long? DrawToggleKeyboardSince => Current is ShowingState.Open && _heldGeneration is not null ? _controller.State.KeyboardFocusedSince : null;
+    private long? DrawToggleKeyboardSince =>
+        _showing.Current is ShowingState.Open && _heldGeneration is not null ? _controller.State.KeyboardFocusedSince : null;
 
-    public void DrawToggle( bool pressed, long session, long timestamp )
+    internal void DrawToggle( bool pressed, long session, long timestamp )
     {
         SettleDrawToggle( );
 
@@ -49,7 +50,7 @@ internal sealed partial class ShowingLifecycle
     }
 
     /// <summary>Wakes the owner for hold acquisition or repeat suppression expiry, even if the overlay is still opening.</summary>
-    public TimeSpan? NextDelay( )
+    internal TimeSpan? NextDelay( )
     {
         if ( _drawTogglePress is not { } press || press.OwnsHold && DrawToggleKeyboardSince is not null )
         {
@@ -62,7 +63,7 @@ internal sealed partial class ShowingLifecycle
         return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
     }
 
-    private void SettleDrawToggle( )
+    internal void SettleDrawToggle( )
     {
         if ( _drawTogglePress is not { } press )
         {
@@ -96,30 +97,30 @@ internal sealed partial class ShowingLifecycle
     }
 
     // Escape, the chip and keyboard loss can end drawing without a portal release.
-    private bool HasCancelledDrawToggleHold( ) => Current is ShowingState.Open && _heldGeneration is { } held &&
+    private bool HasCancelledDrawToggleHold( ) => _showing.Current is ShowingState.Open && _heldGeneration is { } held &&
                                                   _controller.State.Drawing.Generation != held;
 
     private bool HasDrawingToToggleOff( )
     {
-        if ( Current is ShowingState.Open )
+        if ( _showing.Current is ShowingState.Open )
         {
             return _controller.State.Drawing.Requested != DrawRequest.Off;
         }
 
-        return _pending.Drawing is not null;
+        return Pending.Drawing is not null;
     }
 
     private void StopDrawingForToggle( )
     {
         _heldGeneration = null;
-        if ( Current is ShowingState.Open )
+        if ( _showing.Current is ShowingState.Open )
         {
             ApplyDrawing( DrawRequest.Sticky );
 
             return;
         }
 
-        _pending = _pending with { Drawing = null };
+        Pending = Pending with { Drawing = null };
     }
 
     private void ReleaseDrawToggle( long session, long timestamp )
@@ -147,7 +148,7 @@ internal sealed partial class ShowingLifecycle
         EndHold( );
     }
 
-    public void LoseDrawingShortcuts( long session )
+    internal void LoseDrawingShortcuts( long session )
     {
         if ( _drawTogglePress is { } press && press.Session != session )
         {

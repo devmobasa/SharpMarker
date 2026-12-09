@@ -2,7 +2,6 @@ spikes/DesktopPreview:SharpMarker.DesktopPreview.PreviewPanel	3069	23	67
 spikes/DesktopPreview:SharpMarker.DesktopPreview.PreviewSession	2738	19	34
 src/SharpMarker.App:SharpMarker.App.ActiveApplication	1628	9	21
 src/SharpMarker.App:SharpMarker.App.CaptureCoordinator	1416	11	19
-src/SharpMarker.App:SharpMarker.App.ShowingLifecycle	1505	8	29
 src/SharpMarker.Configurator:SharpMarker.Configurator.BoardsPage	1529	9	30
 src/SharpMarker.Configurator:SharpMarker.Configurator.EditorWindow	2768	23	72
 src/SharpMarker.Configurator:SharpMarker.Configurator.EnglishKeybindingsText	402	3	38

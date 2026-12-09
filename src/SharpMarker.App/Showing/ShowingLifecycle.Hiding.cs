@@ -99,10 +99,9 @@ internal sealed partial class ShowingLifecycle
         RecordActivation( sessionOwned: Overlay?.HasActivated == true );
         Overlay?.Dispose( );
         Transition( new ShowingEvent.OverlayGone( ) );
-        _heldGeneration = null;
+        Drawing.ResetForShowingEnd( reopening );
         if ( !reopening )
         {
-            ChangeDrawTogglePress( null );
             DropCommands( ReceivedCommandRefusal.Hidden );
         }
 

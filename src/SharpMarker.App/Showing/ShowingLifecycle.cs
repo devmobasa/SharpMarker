@@ -83,6 +83,16 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>What the showing still to come opens with; a launch with <c>--freeze</c> opens its first showing frozen.</summary>
     private PendingShowing _pending = PendingShowing.None with { Frozen = context.Launch.Freeze, ActivationToken = setup.ActivationToken };
 
+    internal PendingShowing Pending
+    {
+        get => _pending;
+        set => _pending = value;
+    }
+
+    private DrawingRequestLifecycle? _drawing;
+
+    internal DrawingRequestLifecycle Drawing => _drawing ??= new( this, _controller, _time, _host, _receipts, _completions );
+
     /// <summary>A showing owned the session, so a hide saves it: an overlay activated, or the tray chose a board. Never taken back.</summary>
     private bool _hasActivated;
 
@@ -192,7 +202,7 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>After each step, portal drawing settles; once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
     public void AfterStep( )
     {
-        SettleDrawToggle( );
+        Drawing.SettleDrawToggle( );
         _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );
         ApplyLifecycleAction( );
         _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );

@@ -27,7 +27,7 @@ internal sealed partial class ShowingLifecycle
 
                 break;
             case HoldDeadline deadline:
-                ExpireHold( deadline );
+                Drawing.ExpireHold( deadline );
 
                 break;
             case ShowRequested:
@@ -55,6 +55,54 @@ internal sealed partial class ShowingLifecycle
     }
 
     private bool ShouldAskShow( ) => Current is ShowingState.FindingOutput || !Current.WantsShowing;
+
+    /// <summary>
+    /// Shows a hidden or hiding overlay passing through, or makes the showing still to come open that way. Returns whether a showing will
+    /// apply the drawing, so a refused showing leaves none behind for a later one.
+    /// </summary>
+    internal bool ShowPassingThrough( )
+    {
+        if ( Current is ShowingState.FindingOutput )
+        {
+            _pending = _pending with { Passthrough = true };
+
+            return true;
+        }
+
+        if ( Overlay is null )
+        {
+            if ( Current is not ShowingState.ShowQueued )
+            {
+                Show( );
+            }
+
+            _pending = _pending with { Passthrough = Current is ShowingState.ShowQueued };
+
+            return _pending.Passthrough;
+        }
+
+        if ( Current is ShowingState.HideQueued )
+        {
+            Transition( new ShowingEvent.ReopenAsked( ) );
+            _pending = _pending with { Passthrough = true };
+
+            return true;
+        }
+
+        Transition( new ShowingEvent.OpeningPassthrough( true ) );
+
+        return true;
+    }
+
+    public void Draw( DrawRequested request ) => Drawing.Draw( request );
+
+    public void DrawToggle( bool pressed, long session, long timestamp ) => Drawing.DrawToggle( pressed, session, timestamp );
+
+    public void LoseDrawingShortcuts( long session ) => Drawing.LoseDrawingShortcuts( session );
+
+    public void EndHold( ) => Drawing.EndHold( );
+
+    public TimeSpan? NextDelay( ) => Drawing.NextDelay( );
 
     /// <summary>
     /// <c>wayscriber --passthrough</c> turns passthrough on or off in the overlay shown, or shows a hidden overlay with it on. Bound to a
