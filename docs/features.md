@@ -877,6 +877,7 @@ Release before 250 ms to keep drawing on. A tap expires if the overlay does not 
 Hold for 250 ms or longer and release to pass input through again.
 If drawing is already on, press the key to stop it.
 If the release is lost, let go of the key and wait one second before pressing it again. Each repeat restarts the wait.
+If a screen question blocks the press, release the key and press it again after the question closes.
 If Replay drawing is open, the key closes it before drawing starts.
 If a stroke is in progress on release, finish it before input returns to the desktop.
 

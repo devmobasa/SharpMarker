@@ -183,7 +183,7 @@ internal sealed partial class DrawingRequestLifecycle( ShowingLifecycle showing,
         {
             if ( generation is null )
             {
-                ChangeDrawTogglePress( null );
+                RetireDrawToggle( );
             }
 
             return;

@@ -158,7 +158,7 @@ internal sealed partial class DrawingRequestLifecycle
         EndHold( );
     }
 
-    // Keep ignoring repeats when a different drawing request replaces this hold.
+    // Keep ignoring repeats when this hold is refused or another drawing request replaces it.
     private void RetireDrawToggle( )
     {
         if ( _drawTogglePress is { OwnsHold: true } press )
