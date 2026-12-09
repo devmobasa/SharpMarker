@@ -3,12 +3,14 @@ using System.Runtime.Versioning;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text.Json;
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Rendering;
 using SharpMarker.Services.Capture;
+using SharpMarker.TestSupport;
 using SkiaSharp;
 
 namespace SharpMarker.Services.Tests;
@@ -17,6 +19,8 @@ public sealed class CaptureBundleWriterTests : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-question-" );
 
+    private static readonly DateTimeOffset BundleNow = new( 2026, 12, 9, 12, 0, 0, TimeSpan.Zero );
+
     [Fact]
     public void TheSameCropContainsOnlyDesktopPixelsAndCommittedMarks( )
     {
@@ -24,7 +28,7 @@ public sealed class CaptureBundleWriterTests : IDisposable
         var session = Sample( );
         var viewport = new Viewport( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) };
 
-        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, session, viewport, new( 10, 10, 80, 70 ), _ => null,
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, session, viewport, new( 10, 10, 80, 70 ), _ => null,
             UiText.English.Capture, TestContext.Current.CancellationToken );
 
         Assert.Equal( Path.Combine( _root.FullName, "capture-bundles" ), Path.GetDirectoryName( bundle.Bundle ) );
@@ -76,7 +80,7 @@ public sealed class CaptureBundleWriterTests : IDisposable
         var scene = original.Document.Active with { Shapes = [box] };
         var snapshot = original with { Document = original.Document with { Scenes = [scene] } };
 
-        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, snapshot, new( logical ), region, _ => null,
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, snapshot, new( logical ), region, _ => null,
             UiText.English.Capture, TestContext.Current.CancellationToken, antialiasing: false );
 
         using var manifest = JsonDocument.Parse( File.ReadAllBytes( bundle.Marks ) );
@@ -97,11 +101,94 @@ public sealed class CaptureBundleWriterTests : IDisposable
     }
 
     [Fact]
+    public void SavingABundleCollectsAbandonedStagingAndKeepsPublishedBundles( )
+    {
+        var root = Directory.CreateDirectory( Path.Combine( _root.FullName, "capture-bundles" ) );
+        var stale = WriteBundleFixture( root.FullName, ".0123456789abcdef0123456789abcdef", BundleNow.AddDays( -2 ) );
+        var fresh = WriteBundleFixture( root.FullName, ".456789abcdef0123456789abcdef0123", BundleNow.AddHours( -1 ) );
+        var published = WriteBundleFixture( root.FullName, "89abcdef0123456789abcdef01234567", BundleNow.AddDays( -2 ) );
+        var desktop = FakeDesktopCapture.Solid( 100, 80, 255, 0, 0 );
+
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, Sample( ),
+            new( new( 100, 80 ) ), null, _ => null, UiText.English.Capture, TestContext.Current.CancellationToken );
+
+        Assert.False( Directory.Exists( stale ) );
+        Assert.True( File.Exists( Path.Combine( fresh, "image-clean.png" ) ) );
+        Assert.True( File.Exists( Path.Combine( published, "ready" ) ) );
+        Assert.True( File.Exists( Path.Combine( bundle.Bundle, "ready" ) ) );
+    }
+
+    [Fact]
+    public async Task ABundleWriterKeepsItsStageWhileAnotherWriterCollectsOldStages( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var guard = TimeSpan.FromSeconds( TestTimeouts.HandshakeGuardSeconds );
+        var time = new ManualTimeProvider( utcNow: BundleNow );
+        var staged = new TaskCompletionSource<string>( TaskCreationOptions.RunContinuationsAsynchronously );
+        var waiting = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        using var publish = new ManualResetEventSlim( );
+        var files = FileOperations.PrivateExports;
+        var first = new CaptureBundleWriter( time.GetUtcNow( ), files with { WriteNewFile = PauseAtReady } );
+        var folder = Folder( );
+        var desktop = FakeDesktopCapture.Solid( 100, 80, 255, 0, 0 );
+        var view = new Viewport( new( 100, 80 ) );
+        var text = UiText.English.Capture;
+
+        var saving = Task.Run( ( ) => first.Save( folder, "First question", desktop, Sample( ), view, null, _ => null, text, stop ), stop );
+
+        Task<CaptureBundle>? collecting = null;
+        try
+        {
+            var ready = await staged.Task.WaitAsync( guard, stop );
+            Directory.SetLastWriteTimeUtc( Path.GetDirectoryName( ready )!, time.GetUtcNow( ).UtcDateTime );
+            time.Advance( TimeSpan.FromDays( 2 ) );
+            var next = new CaptureBundleWriter( time.GetUtcNow( ), files with { LockContended = ( ) => waiting.TrySetResult( ), LockRetryBudget = guard } );
+            collecting = Task.Run( ( ) => next.Save( folder, "Second question", desktop, Sample( ), view, null, _ => null, text, stop ), stop );
+
+            var reached = await Task.WhenAny( waiting.Task, collecting ).WaitAsync( guard, stop );
+
+            Assert.Same( waiting.Task, reached );
+            Assert.True( File.Exists( ready ) );
+        }
+        finally
+        {
+            publish.Set( );
+            var saved = await saving.WaitAsync( guard, stop );
+            Assert.True( File.Exists( Path.Combine( saved.Bundle, "ready" ) ) );
+            if ( collecting is not null )
+            {
+                var collected = await collecting.WaitAsync( guard, stop );
+                Assert.True( File.Exists( Path.Combine( collected.Bundle, "ready" ) ) );
+            }
+        }
+
+        void PauseAtReady( string path, Action<Stream> write )
+        {
+            files.WriteNewFile( path, write );
+            if ( Path.GetFileName( path ) == "ready" )
+            {
+                staged.SetResult( path );
+                publish.Wait( stop );
+            }
+        }
+    }
+
+    private static string WriteBundleFixture( string root, string name, DateTimeOffset written )
+    {
+        var path = Directory.CreateDirectory( Path.Combine( root, name ) ).FullName;
+        File.WriteAllBytes( Path.Combine( path, "image-clean.png" ), [1] );
+        File.WriteAllBytes( Path.Combine( path, "ready" ), [] );
+        Directory.SetLastWriteTimeUtc( path, written.UtcDateTime );
+
+        return path;
+    }
+
+    [Fact]
     public void CancellationBeforePublicationLeavesNoBundle( )
     {
         var desktop = FakeDesktopCapture.Solid( 100, 80, 255, 0, 0 );
 
-        Assert.Throws<OperationCanceledException>( ( ) => new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, Sample( ),
+        Assert.Throws<OperationCanceledException>( ( ) => new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, Sample( ),
             new( new( 100, 80 ) ), null, _ => null, UiText.English.Capture, new( true ) ) );
 
         Assert.Empty( _root.EnumerateFileSystemInfos( ) );
@@ -121,7 +208,7 @@ public sealed class CaptureBundleWriterTests : IDisposable
         var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
         var view = new Viewport( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) };
 
-        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, reordered, view, null, _ => null,
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, reordered, view, null, _ => null,
             UiText.English.Capture, TestContext.Current.CancellationToken, drawingOrder: drawingOrder );
 
         using var manifest = JsonDocument.Parse( File.ReadAllBytes( bundle.Marks ) );
@@ -189,7 +276,7 @@ public sealed class CaptureBundleWriterTests : IDisposable
             var snapshot = original with { Document = original.Document with { Scenes = [scene] } };
             var view = new Viewport( new( capture.Width, capture.Height ) );
 
-            return new CaptureBundleWriter( ).Save( Folder( ), "Which button?", capture, snapshot, view, null, _ => null, UiText.English.Capture,
+            return new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", capture, snapshot, view, null, _ => null, UiText.English.Capture,
                 TestContext.Current.CancellationToken, antialiasing: false );
         }
     }
@@ -214,11 +301,11 @@ public sealed class CaptureBundleWriterTests : IDisposable
         }
         };
 
-        Assert.Throws<IOException>( ( ) => new CaptureBundleWriter( broken ).Save( Folder( ), "Which button?", desktop, Sample( ),
+        Assert.Throws<IOException>( ( ) => new CaptureBundleWriter( BundleNow, broken ).Save( Folder( ), "Which button?", desktop, Sample( ),
             new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null, _ => null, UiText.English.Capture, TestContext.Current.CancellationToken ) );
 
         Assert.Equal( ["image.png", "image-clean.png", "marks.json", "summary.md"], writes );
-        Assert.Empty( Directory.EnumerateFileSystemEntries( Path.Combine( _root.FullName, "capture-bundles" ) ) );
+        Assert.Empty( BundleEntries( ) );
     }
 
     [Fact]
@@ -227,12 +314,12 @@ public sealed class CaptureBundleWriterTests : IDisposable
         using var stop = new CancellationTokenSource( );
         var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
         var files = SharpMarker.Config.Storage.FileOperations.Exports;
-        var writer = new CaptureBundleWriter( files with { WriteNewFile = WriteAndCancelAtReady } );
+        var writer = new CaptureBundleWriter( BundleNow, files with { WriteNewFile = WriteAndCancelAtReady } );
 
         Assert.Throws<OperationCanceledException>( ( ) => writer.Save( Folder( ), "Which button?", desktop, Sample( ),
             new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null, _ => null, UiText.English.Capture, stop.Token ) );
 
-        Assert.Empty( Directory.EnumerateFileSystemEntries( Path.Combine( _root.FullName, "capture-bundles" ) ) );
+        Assert.Empty( BundleEntries( ) );
 
         void WriteAndCancelAtReady( string path, Action<Stream> write )
         {
@@ -260,7 +347,7 @@ public sealed class CaptureBundleWriterTests : IDisposable
 
         var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
 
-        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, Sample( ),
+        var bundle = new CaptureBundleWriter( BundleNow ).Save( Folder( ), "Which button?", desktop, Sample( ),
             new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null, _ => null, UiText.English.Capture, TestContext.Current.CancellationToken );
 
         var folderAcl = new DirectoryInfo( bundle.Bundle ).GetAccessControl( AccessControlSections.Access );
@@ -279,6 +366,10 @@ public sealed class CaptureBundleWriterTests : IDisposable
             rule.FileSystemRights.HasFlag( FileSystemRights.ReadData ) );
 
     private string Folder( ) => Path.Combine( _root.FullName, "screenshots" );
+
+    private IEnumerable<string> BundleEntries( ) => Directory
+        .EnumerateFileSystemEntries( Path.Combine( _root.FullName, "capture-bundles" ) )
+        .Where( path => Path.GetFileName( path ) != SharpMarker.Config.PathNames.Lock );
 
     private static Session Sample( )
     {

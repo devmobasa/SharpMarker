@@ -16,13 +16,13 @@ namespace SharpMarker.Services.Capture;
 public sealed record CaptureBundle( string Bundle, string Image, string Marks, int MarkCount );
 
 /// <summary>Publishes a still capture from a chrome-free desktop raster and an immutable drawing snapshot.</summary>
-public sealed class CaptureBundleWriter( FileOperations? files = null )
+public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? files = null )
 {
     private readonly FileOperations _files = files ?? FileOperations.PrivateExports;
 
     private const string DirectoryName = "capture-bundles";
 
-    private const string StagingPrefix = ".";
+    internal const string StagingPrefix = ".";
 
     private const string ReadyName = "ready";
 
@@ -112,6 +112,17 @@ public sealed class CaptureBundleWriter( FileOperations? files = null )
         var capturePath = Path.TrimEndingDirectorySeparator( ConfigPaths.Expand( captures ) );
         var parent = Path.GetDirectoryName( capturePath ) ?? capturePath;
         var root = Path.Combine( parent, DirectoryName );
+
+        Directory.CreateDirectory( root );
+        using var lease = _files.TryLock( Path.Combine( root, SharpMarker.Config.PathNames.Lock ) );
+        stop.ThrowIfCancellationRequested( );
+        if ( lease is null )
+        {
+            throw new IOException( "Could not lock the capture bundle folder." );
+        }
+
+        CaptureTemporaries.Collect( root, now, _files, bundleStaging: true );
+
         var name = Guid.NewGuid( ).ToString( SharpMarker.Config.GuidFormats.Compact );
         var staging = Path.Combine( root, $"{StagingPrefix}{name}" );
         var bundle = Path.Combine( root, name );

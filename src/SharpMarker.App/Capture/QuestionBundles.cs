@@ -22,6 +22,7 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
         var captures = context.Host.Config.Capture.ScreenshotDirectory;
         var antialiasing = context.Controller.Antialiasing;
         var colors = context.Controller.ExportColors;
+        var writer = new CaptureBundleWriter( context.Time.GetUtcNow( ) );
 
         var work = Task.Run( ( ) =>
         {
@@ -36,7 +37,7 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
                     }
 
                     var assets = SnapshotAssets.Reader( snapshot, frozen, pending, stop );
-                    var bundle = new CaptureBundleWriter( ).Save( captures, question, pixels.Value, answer.Snapshot, answer.View, answer.Region, assets,
+                    var bundle = writer.Save( captures, question, pixels.Value, answer.Snapshot, answer.View, answer.Region, assets,
                         text.Capture, stop, antialiasing, colors, answer.DrawingOrder );
 
                     return new RemoteCommandReply( RemoteReplyCode.Done, Data: JsonSerializer.SerializeToElement( bundle, CliJson.Default.CaptureBundle ) );

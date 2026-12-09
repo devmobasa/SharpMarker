@@ -173,7 +173,7 @@ public sealed class RemoteQuestionSocketTests : IDisposable
         CancellationToken lease, CancellationToken stop )
     {
         var files = FileOperations.PrivateExports;
-        var writer = new CaptureBundleWriter( files with { WriteNewFile = WriteAndWaitBeforeMove } );
+        var writer = new CaptureBundleWriter( TimeProvider.System.GetUtcNow( ), files with { WriteNewFile = WriteAndWaitBeforeMove } );
         var pixels = new RasterPixels( 1, 1, new byte[] { 0, 0, 0, 255 } );
         try
         {
@@ -208,7 +208,9 @@ public sealed class RemoteQuestionSocketTests : IDisposable
 
     private static void AssertBundleAfterShutdown( string directory, RemoteCommandReply reply, bool published )
     {
-        var entries = Directory.GetFileSystemEntries( Path.Combine( directory, "capture-bundles" ) );
+        var entries = Directory
+            .EnumerateFileSystemEntries( Path.Combine( directory, "capture-bundles" ) )
+            .Where( path => Path.GetFileName( path ) != PathNames.Lock );
         if ( !published )
         {
             Assert.Empty( entries );

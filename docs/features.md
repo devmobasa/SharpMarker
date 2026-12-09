@@ -1162,7 +1162,8 @@ The Send card says that the bundle includes the original pixels under every mark
 Wayscriber needs enough space on the display to show the full warning and the Send and Cancel buttons.
 Wayscriber writes each bundle in `capture-bundles`, beside your configured screenshot folder.
 Each bundle uses private permissions even if the screenshot folder is shared.
-Wayscriber keeps bundles until you delete them.
+Wayscriber keeps completed bundles until you delete them.
+When you save a bundle, Wayscriber removes abandoned bundle folders older than one day. A folder that another save is still writing stays in place.
 
 - `image.png` shows the capture with numbered marks. Moving a mark to another layer keeps its number in drawing order.
   Wayscriber tries smaller numbers if the crop leaves too little room. If a number still cannot fit, find the mark in the list or summary.
