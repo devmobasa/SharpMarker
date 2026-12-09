@@ -252,6 +252,39 @@ public sealed partial class ScreenQuestionTests
         Assert.Equal( Desktop, Assert.IsType<QuestionResult.Send>( question.Result ).View.Frozen?.Asset );
     }
 
+    [Fact]
+    public void ABlurOnATwoDisplayQuestionUsesTheOriginalPixelsImmediately( )
+    {
+        var s = Scenario.Start( );
+        s.App.ConfigureOutputs( "First display", 2, views: 2 );
+        var question = Open( s, QuestionTarget.Screen );
+
+        s
+            .Command( CommandNames.EnterRedactionMode )
+            .Command( CommandNames.RedactionBlur )
+            .Press( 220, 200 )
+            .Move( 320, 260 )
+            .Release( );
+
+        var shapesBeforeAnyRecapture = s.Scene.Shapes;
+        var recaptures = s.Effects
+            .OfType<CaptureBackground>( )
+            .ToArray( );
+
+        var changedDesktop = new AssetId( new string( 'f', 64 ) );
+        foreach ( var recapture in recaptures )
+        {
+            s.Complete( recapture, new FrozenCaptured( recapture.Scene, new( changedDesktop, true ), new byte[] { 2 } ) );
+        }
+
+        s.Key( TestKeys.Enter );
+
+        var answer = Assert.IsType<QuestionResult.Send>( question.Result );
+        Assert.Equal( Desktop, answer.View.Frozen?.Asset );
+        Assert.Equal( RedactionMode.Blur, Assert.IsType<RedactionShape>( Assert.Single( shapesBeforeAnyRecapture ) ).Mode );
+        Assert.Empty( recaptures );
+    }
+
     [Theory]
     [InlineData( CommandNames.ToggleBlackboard )]
     [InlineData( CommandNames.NewScene )]
