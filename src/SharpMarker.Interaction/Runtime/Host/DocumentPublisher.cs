@@ -284,8 +284,10 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
 
     internal bool Publish( Session candidate, PublicationIntent intent = PublicationIntent.Edit ) => Publish( candidate, intent, out _ );
 
+    internal bool PublishPractice( Session candidate ) => Publish( candidate, PublicationIntent.Edit, out _, recordPageDeparture: false );
+
     /// <summary>Publishes a candidate and what follows it, or tells why it was refused and gives that reason in <paramref name="result"/>.</summary>
-    internal bool Publish( Session candidate, PublicationIntent intent, out PublishResult result )
+    internal bool Publish( Session candidate, PublicationIntent intent, out PublishResult result, bool recordPageDeparture = true )
     {
         var previousTool = State.Session.Tools.CurrentTool;
         var page = State.Scene;
@@ -296,7 +298,10 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
             var question = Question;
             if ( question is null )
             {
-                owner.PaletteHistory.NotePageLeft( page.Id );
+                if ( recordPageDeparture && owner.Onboarding.SessionBeforePractice is null )
+                {
+                    owner.PaletteHistory.NotePageLeft( page.Id );
+                }
             }
             else if ( !ReferenceEquals( page, State.Scene ) )
             {

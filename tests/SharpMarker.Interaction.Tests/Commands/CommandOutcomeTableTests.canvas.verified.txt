@@ -70,7 +70,7 @@ toggle_measure	handled	SetCursor+ListWindows	-	Pen	None	+measure	-	-	-	-
 open_configurator	handled	LaunchConfigurator	-	Pen	None	+configurator	-	-	-	-
 open_about	handled	LaunchAbout	-	Pen	None	+about	-	-	-	-
 check_updates	handled	CheckForUpdates	-	Pen	None	-	-	-	-	-
-replay_tour	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	-	page,history,info	-	-	-
+replay_tour	handled	ClearFrozenAsset	-	Pen	None	-	page,history,info	-	-	-
 toggle_whiteboard	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#000000/6/1/-
 toggle_blackboard	handled	ClearFrozenAsset+SavePaletteRecents	-	Pen	None	+page-transition	page,history,tools	-	-	pen=#FFFFFF/6/1/-
 return_to_transparent	handled	-	-	Pen	None	-	-	-	-	-

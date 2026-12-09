@@ -42,7 +42,7 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
 
         var viewport = state.Viewport.Reset( ) with { Offset = default };
         var practice = Create( original.Tools, viewport );
-        if ( !owner.Publisher.Publish( practice ) )
+        if ( !owner.Publisher.PublishPractice( practice ) )
         {
             return before;
         }
@@ -64,7 +64,7 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
 
         var state = owner.State;
         var before = owner.Scenes.FinishForSceneChange( );
-        if ( !owner.Publisher.Publish( previous.Session ) )
+        if ( !owner.Publisher.PublishPractice( previous.Session ) )
         {
             return before;
         }

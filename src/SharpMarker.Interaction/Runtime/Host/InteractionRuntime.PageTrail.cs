@@ -48,9 +48,11 @@ internal sealed class PaletteHistory( InteractionRuntime owner )
 
     private bool IsOtherPage( SceneId page ) => page != SessionDocument.Active.Id && HoldsPage( page );
 
-    private bool HoldsPage( SceneId page )
+    private bool HoldsPage( SceneId page ) => HoldsPage( SessionDocument, page );
+
+    private static bool HoldsPage( Document document, SceneId page )
     {
-        foreach ( var scene in SessionDocument.Scenes )
+        foreach ( var scene in document.Scenes )
         {
             if ( scene.Id == page )
             {
@@ -108,8 +110,17 @@ internal sealed class PaletteHistory( InteractionRuntime owner )
         }
 
         _recentsChanged = false;
-        var recents = new PaletteRecents( [.. _recent.Select( id => id.Value )], [.. _pageTrail.Where( HoldsPage ).Select( page => page.Value.ToString( ) )] );
+        var recents = RecentsFor( owner.PersistenceSnapshot.Document );
 
         return result.Combine( Outcome.With( new SavePaletteRecents( recents ) ) );
+    }
+
+    private PaletteRecents RecentsFor( Document document )
+    {
+        var pages = _pageTrail
+            .Where( page => HoldsPage( document, page ) )
+            .Select( page => page.Value.ToString( ) );
+
+        return new( [.. _recent.Select( id => id.Value )], [.. pages] );
     }
 }

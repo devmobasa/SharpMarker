@@ -227,6 +227,7 @@ Typing the full name of a board or page, in any case, puts it on the top row, so
 with exactly that name keeps its place. **Back to last page** (`back_to_last_page`), which has no default key, goes to the page you just left, on any board, and again returns you, so it flips
 between two pages. It adds no undo step. The empty palette lists up to three pages you were just on under **Recent pages**, above Recent
 commands, with a thumbnail of the highlighted page. Recent pages stay in the list across restarts when the drawing still has those pages.
+The tour's practice board leaves the recent pages list in its original order, even if you quit during practice.
 
 When nothing matches what was typed, the palette shows up to five **Close matches** (相近结果): commands whose labels the query names as
 an abbreviation ("rct" for Rectangle tool, "shpen" for Shape Pen tool) or with a one-letter typo ("rectangel", "screnshot",

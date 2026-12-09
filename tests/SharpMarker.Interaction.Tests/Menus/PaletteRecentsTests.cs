@@ -99,5 +99,84 @@ public sealed class PaletteRecentsTests : IDisposable
         Assert.Equal( [current.Value.ToString( ), .. before.Take( PaletteRecents.PageLimit - 1 )], after );
     }
 
+    [Fact]
+    public void PageAndBoardChangesSaveRecentPagesOutsideTourPractice( )
+    {
+        var s = Scenario.StartCanvas( );
+        var first = s.Scene.Id;
+
+        var newPage = s.App.Execute( CommandNames.NewScene );
+
+        var drawing = s.Session.Document;
+        var second = drawing.Active.Id;
+        var pageDeparture = Assert.Single( newPage.Effects.OfType<SavePaletteRecents>( ) );
+        Assert.Equal( [first.Value.ToString( )], pageDeparture.Recents.Pages );
+
+        var replay = s.App.Execute( CommandNames.ReplayTour );
+
+        var sample = s.Scene.Id;
+        Assert.NotEqual( second, sample );
+        Assert.Same( drawing, s.App.DrawingBeforeTour?.Document );
+        Assert.Empty( replay.Effects.OfType<SavePaletteRecents>( ) );
+
+        var practicePage = s.App.Execute( CommandNames.NewScene );
+
+        Assert.NotEqual( sample, s.Scene.Id );
+        Assert.Empty( practicePage.Effects.OfType<SavePaletteRecents>( ) );
+
+        s.Key( TestKeys.ShiftEscape );
+
+        Assert.Same( drawing, s.Session.Document );
+        Assert.Empty( s.Effects.OfType<SavePaletteRecents>( ) );
+
+        var nextBoard = s.App.Execute( CommandNames.NextBoard );
+
+        Assert.Equal( BoardId.Whiteboard, s.Session.Document.ActiveBoard.Id );
+        var boardDeparture = Assert.Single( nextBoard.Effects.OfType<SavePaletteRecents>( ) );
+        Assert.Equal( [second.Value.ToString( ), first.Value.ToString( )], boardDeparture.Recents.Pages );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ReplayingTheTourKeepsEveryRecentPage( bool quitFromPractice )
+    {
+        var s = Scenario.StartCanvas( size: new( 1280, 800 ) );
+        s.App.ConfigureOnboarding( OnboardingDocument.Seen );
+        for ( var page = 0; page < PaletteRecents.PageLimit; page++ )
+        {
+            s.Command( CommandNames.NewScene );
+        }
+
+        var document = s.Session.Document;
+        var before = s.Effects.OfType<SavePaletteRecents>( ).Last( ).Recents.Pages;
+        Assert.Equal( PaletteRecents.PageLimit, before.Length );
+
+        s.Command( CommandNames.ReplayTour );
+        Assert.Same( document, s.App.DrawingBeforeTour?.Document );
+
+        if ( !quitFromPractice )
+        {
+            var sample = s.Scene.Id;
+            s.Command( CommandNames.NewScene );
+            Assert.NotEqual( sample, s.Scene.Id );
+
+            s.Key( TestKeys.ShiftEscape );
+            Assert.Same( document, s.Session.Document );
+        }
+
+        s.Effects.Clear( );
+        s.Command( CommandNames.OpenCommandPalette ).Text( "Rectangle tool" ).Key( TestKeys.Enter );
+        if ( quitFromPractice )
+        {
+            Assert.Same( document, s.App.DrawingBeforeTour?.Document );
+            s.Effects.AddRange( s.App.PrepareShutdown( ).Effects );
+        }
+
+        var saved = Assert.Single( s.Effects.OfType<SavePaletteRecents>( ) ).Recents;
+
+        Assert.Equal( before, saved.Pages );
+    }
+
     public void Dispose( ) => _root.Delete( recursive: true );
 }
