@@ -13,6 +13,8 @@ public abstract class ServiceText
 
     public abstract string TapOrHoldBinding { get; }
 
+    public abstract string ClassicHoldBinding { get; }
+
     public abstract string OptionalDrawingBindings { get; }
 
     public abstract string GuardedChordInstructions { get; }
@@ -32,9 +34,11 @@ public sealed class EnglishServiceText : ServiceText
         StartupFailureTitle = transform( "Wayscriber could not start" );
         PortalBindingSetup = transform( "Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon." );
         TapOrHoldBinding = transform( "Tap to switch drawing on or off. Hold to draw until you release." );
+        ClassicHoldBinding = transform(
+            "Hold to draw until you release. Tap to toggle drawing requires the Lua configuration. The optional bind draws one stroke." );
         OptionalDrawingBindings = transform( "Optional keys for hold-only drawing and one stroke." );
         GuardedChordInstructions = transform( """
-            Without Scroll Lock, replace the Scroll_Lock line with this guarded chord. An ordinary chord loses its release when a
+            Without Scroll Lock, replace both Scroll_Lock bindings with this guarded chord. An ordinary chord loses its release when a
             modifier changes during the hold. If a release is ever lost, the helper stays armed: the next SUPER + ALT + H only re-arms it
             and draws nothing, and a configuration reload resets it.
             """ );
@@ -59,6 +63,8 @@ public sealed class EnglishServiceText : ServiceText
     public override string PortalBindingSetup { get; }
 
     public override string TapOrHoldBinding { get; }
+
+    public override string ClassicHoldBinding { get; }
 
     public override string OptionalDrawingBindings { get; }
 

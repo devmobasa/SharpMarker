@@ -22,8 +22,9 @@
 | `wayscriber --completions bash\|zsh\|fish` | Print a shell completion script |
 | `wayscriber --doctor` | Print what Wayscriber can use here: build, desktop, Wayland protocols, portals, tools, service, files and language; `--json` prints it as JSON; always exits 0 |
 
-`wayscriber --print-binds hyprland-lua` prints a portal binding for one key to tap or hold in passthrough. Use `hyprland-conf`
-for classic Hyprland syntax. `wayscriber --draw-toggle` and `--light-draw-toggle` switch drawing on or off each time the command
+`wayscriber --print-binds hyprland-lua` prints a portal binding for one key to tap or hold in passthrough.
+For classic Hyprland syntax, `wayscriber --print-binds hyprland-conf` prints a hold-only binding.
+`wayscriber --draw-toggle` and `--light-draw-toggle` switch drawing on or off each time the command
 runs. Use `--draw-on` and `--draw-off` for separate press and release commands. See [Hold to draw](features.md#hold-to-draw).
 For service, tray and update commands, see [installation](install.md).
 

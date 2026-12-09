@@ -8,7 +8,7 @@ namespace SharpMarker.Services.Shortcuts;
 /// <summary>
 /// <c>--print-binds</c>: compositor bindings for passthrough, printed and never written. The portal forms bind global shortcuts, whose press
 /// and release arrive in order; they are the ones proven on Hyprland 0.56.2. The command-line forms run separate processes, so their order
-/// is best effort. The tap-or-hold key comes first; the guarded chord for keyboards without Scroll Lock follows, commented out.
+/// is best effort. In Lua the tap-or-hold key comes first; the guarded chord for keyboards without Scroll Lock follows, commented out.
 /// </summary>
 public static partial class HyprlandBindText
 {
@@ -207,7 +207,9 @@ public static partial class HyprlandBindText
           -- {{text.PortalBindingSetup}}
           hl.bind("SUPER + ALT + P", hl.dsp.global("wayscriber:toggle-passthrough"))
           -- {{text.TapOrHoldBinding}}
-          hl.bind("Scroll_Lock", hl.dsp.global("wayscriber:draw-toggle"), {locked=true, ignore_mods=true, transparent=true})
+          local draw_toggle = hl.dsp.global("wayscriber:draw-toggle")
+          hl.bind("Scroll_Lock", function() hl.dispatch(draw_toggle) end, {ignore_mods=true, transparent=true})
+          hl.bind("Scroll_Lock", function() hl.dispatch(draw_toggle) end, {locked=true, release=true, ignore_mods=true, transparent=true})
           -- {{text.OptionalDrawingBindings}}
           -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-hold"), {locked=true, ignore_mods=true, transparent=true})
           -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-stroke"))
@@ -230,7 +232,7 @@ public static partial class HyprlandBindText
 
           """;
 
-    /// <summary>The classic syntax's forms are the same bindings as the proven Lua ones; the command line has no proven classic form.</summary>
+    /// <summary>Classic global bindings send both edges, so the default uses the unlocked hold-only action.</summary>
     private static string Conf( bool cli, ServiceText text ) => cli
         ? """
           # The command-line fallback has no proven hyprland.conf form; use the Lua one: wayscriber --print-binds hyprland-lua --cli
@@ -239,10 +241,8 @@ public static partial class HyprlandBindText
         : $$"""
           # {{text.PortalBindingSetup}}
           bind = SUPER ALT, P, global, wayscriber:toggle-passthrough
-          # {{text.TapOrHoldBinding}}
-          bindlit = , Scroll_Lock, global, wayscriber:draw-toggle
-          # {{text.OptionalDrawingBindings}}
-          # bindlit = , <key>, global, wayscriber:draw-hold
+          # {{text.ClassicHoldBinding}}
+          bindit = , Scroll_Lock, global, wayscriber:draw-hold
           # bind = <mods>, <key>, global, wayscriber:draw-stroke
           # {{text.GuardedChordLuaOnly}}
 

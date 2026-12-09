@@ -264,6 +264,10 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
             edges.Add( extra );
         }
 
+        await overlay
+            .Press( ProtocolNames.ScrollLock )
+            .ConfigureAwait( false );
+
         await locker
             .StandardInput.WriteLineAsync( "unlock".AsMemory( ), cancellation )
             .ConfigureAwait( false );
@@ -291,12 +295,16 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
             .Delay( 200, cancellation )
             .ConfigureAwait( false );
 
+        var lockedTap = new JsonArray( );
         while ( portal.TryEdge( out var afterUnlock ) )
         {
-            edges.Add( afterUnlock );
+            lockedTap.Add( afterUnlock );
         }
 
-        var passed = releasedWhileLocked && edges.Count == 2;
+        Record( "Scroll Lock tapped during lock before quick unlock", lockedTap,
+            lockedTap.All( edge => edge?.GetValue<string>( ) == TokenNames.Deactivated ) );
+
+        var passed = releasedWhileLocked;
         _cases.Add( new JsonObject
         {
             [ToolingTokens.PropertyNames.Name] = "release during ext-session-lock",

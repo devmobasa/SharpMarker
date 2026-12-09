@@ -1,6 +1,8 @@
 using System.Threading.Channels;
+using SharpMarker.Services.Shortcuts;
 using Tmds.DBus.Protocol;
 using ConfigTokens = global::SharpMarker.Config;
+using ServiceTokens = global::SharpMarker.Services;
 
 namespace SharpMarker.Proofs.Spikes;
 
@@ -62,7 +64,8 @@ internal sealed class ShortcutPortal( string address ) : IDisposable
             _watches.Add( await _connection
                 .WatchSignalAsync<(string Session, string Id)>( Service, Path, Shortcuts, edge, static ( message, _ ) => ReadEdge( message ), notification =>
                 {
-                    if ( notification.HasValue && notification.Value.Session == _session && notification.Value.Id == LocalNames.DrawHold )
+                    if ( notification.HasValue && notification.Value.Session == _session &&
+                         notification.Value.Id is ServiceTokens.ProtocolNames.DrawHold or ServiceTokens.ProtocolNames.DrawToggle )
                     {
                         _edges.Writer.TryWrite( new ShortcutEdge( notification.Value.Session, edge ) );
                     }
@@ -201,9 +204,13 @@ internal sealed class ShortcutPortal( string address ) : IDisposable
         writer.WriteMethodCallHeader( Service, Path, Shortcuts, "BindShortcuts", LocalNames.OaSaSvSaSv );
         writer.WriteObjectPath( session );
         var array = writer.WriteArrayStart( DBusType.Struct );
-        writer.WriteStructureStart( );
-        writer.WriteString( LocalNames.DrawHold );
-        writer.WriteDictionary( new Dictionary<string, VariantValue> { [LocalNames.Description] = "P0 hold to draw" } );
+        foreach ( var id in new[] { ServiceTokens.ProtocolNames.DrawHold, ServiceTokens.ProtocolNames.DrawToggle } )
+        {
+            writer.WriteStructureStart( );
+            writer.WriteString( id );
+            writer.WriteDictionary( new Dictionary<string, VariantValue> { [LocalNames.Description] = ServiceText.English.Shortcuts[id] } );
+        }
+
         writer.WriteArrayEnd( array );
         writer.WriteString( "" );
         writer.WriteDictionary( new Dictionary<string, VariantValue> { [LocalNames.HandleToken] = LocalNames.Bind + token } );
@@ -271,8 +278,6 @@ file static class LocalNames
     internal const string Create = "create_";
 
     internal const string Description = "description";
-
-    internal const string DrawHold = "draw-hold";
 
     internal const string HandleToken = "handle_token";
 

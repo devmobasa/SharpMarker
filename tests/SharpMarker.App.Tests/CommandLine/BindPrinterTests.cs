@@ -11,17 +11,19 @@ namespace SharpMarker.App.Tests;
 public sealed class BindPrinterTests
 {
     [Fact]
-    public void ThePortalFormsBindOneTapOrHoldKeyAndKeepTheChordCommentedOut( )
+    public void TheLuaPortalFormAllowsOnlyTheReleaseOfScrollLockWhileLocked( )
     {
         var text = Print( "hyprland-lua", cli: false, HyprlandEvents.ProvenCommit );
 
-        var tapOrHold = text.IndexOf( "hl.bind(\"Scroll_Lock\", hl.dsp.global(\"wayscriber:draw-toggle\"), {locked=true, ignore_mods=true, transparent=true})",
-            StringComparison.Ordinal );
+        var template = text.Split( "--[[" )[0];
 
-        Assert.True( tapOrHold > 0 );
-        Assert.True( text.IndexOf( "--[[", StringComparison.Ordinal ) > tapOrHold );
-        Assert.Equal( 1, Count( text
-            .Split( "--[[" )[0], "wayscriber:draw-toggle" ) );
+        Assert.Contains( "local draw_toggle = hl.dsp.global(\"wayscriber:draw-toggle\")", template, StringComparison.Ordinal );
+        Assert.Contains( "hl.bind(\"Scroll_Lock\", function() hl.dispatch(draw_toggle) end, {ignore_mods=true, transparent=true})", template,
+            StringComparison.Ordinal );
+        Assert.Contains( "hl.bind(\"Scroll_Lock\", function() hl.dispatch(draw_toggle) end, " +
+                         "{locked=true, release=true, ignore_mods=true, transparent=true})", template, StringComparison.Ordinal );
+        Assert.Equal( 2, Count( template, "hl.bind(\"Scroll_Lock\"" ) );
+        Assert.DoesNotContain( "SUPER + ALT + H\",", template, StringComparison.Ordinal );
 
         Assert.DoesNotContain( "Warning", text, StringComparison.Ordinal );
         Assert.Contains( "-- Tap to switch drawing on or off. Hold to draw until you release.", text, StringComparison.Ordinal );
@@ -63,18 +65,21 @@ public sealed class BindPrinterTests
     }
 
     [Fact]
-    public void TheClassicSyntaxHasThePortalFormsAndNoUnprovenCommandLineForm( )
+    public void TheClassicSyntaxHasAnUnlockedHoldOnlyPortalBindAndNoUnprovenCommandLineForm( )
     {
-        Assert.Contains( "bindlit = , Scroll_Lock, global, wayscriber:draw-toggle", Print( "hyprland-conf", cli: false, null ), StringComparison.Ordinal );
+        var portal = Print( "hyprland-conf", cli: false, null );
         var cli = Print( "hyprland-conf", cli: true, null );
+
+        Assert.Contains( "bindit = , Scroll_Lock, global, wayscriber:draw-hold", portal, StringComparison.Ordinal );
+        Assert.DoesNotContain( "wayscriber:draw-toggle", portal, StringComparison.Ordinal );
         Assert.DoesNotContain( "exec,", cli, StringComparison.Ordinal );
         Assert.Contains( "--print-binds hyprland-lua --cli", cli, StringComparison.Ordinal );
     }
 
     [Theory]
-    [InlineData( "hyprland-lua", "-- ", "如果应用没有收到松开操作，再按一次 Super+Alt+H 只会重置绑定，不会绘制。" )]
-    [InlineData( "hyprland-conf", "# ", "没有 Scroll Lock 键时，请使用 Lua 示例中的组合键。" )]
-    public void ThePortalBindingPrintsChineseSetupAndRecoveryInstructions( string syntax, string comment, string chordHelp )
+    [InlineData( "hyprland-lua", "-- ", "轻按可开启或关闭绘制。按住可绘制，松开即停止。", "如果应用没有收到松开操作，再按一次 Super+Alt+H 只会重置绑定，不会绘制。" )]
+    [InlineData( "hyprland-conf", "# ", "按住可绘制，松开即停止。轻按切换绘制需要 Lua 配置。", "没有 Scroll Lock 键时，请使用 Lua 示例中的组合键。" )]
+    public void ThePortalBindingPrintsChineseSetupAndRecoveryInstructions( string syntax, string comment, string drawingHelp, string chordHelp )
     {
         using var output = new StringWriter( );
 
@@ -82,7 +87,7 @@ public sealed class BindPrinterTests
 
         var text = output.ToString( );
 
-        Assert.Contains( comment + "轻按可开启或关闭绘制。按住可绘制，松开即停止。", text, StringComparison.Ordinal );
+        Assert.Contains( comment + drawingHelp, text, StringComparison.Ordinal );
         Assert.Contains( comment + "需要桌面条目。运行 wayscriber --install-desktop-entry，然后重启后台服务。", text, StringComparison.Ordinal );
         Assert.Contains( comment + chordHelp, text, StringComparison.Ordinal );
     }

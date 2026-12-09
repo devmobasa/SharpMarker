@@ -871,9 +871,10 @@ restores your tool unless you chose another. Set `chipPosition` in `passthrough`
 `Hidden` to change how it looks. If you hide the chip, use a binding or `wayscriber --passthrough` to leave passthrough.
 Set `drawTool` to Pen, Highlighter or Laser. Turn off `notice` to hide the message when passthrough starts.
 
-**Bindings.** Run `wayscriber --print-binds hyprland-lua` for the Lua configuration or use `hyprland-conf` for classic syntax.
-The examples use Scroll Lock to tap or hold, and Super+Alt+P to switch passthrough. Leave the lock flag on Scroll Lock so Hyprland
-can send a release across a screen lock. The Lua example for Super+Alt+H lets only the release run while locked.
+**Bindings.** Run `wayscriber --print-binds hyprland-lua` for the Lua configuration. Scroll Lock supports tap or hold.
+The Scroll Lock and Super+Alt+H examples let only the release run while the screen is locked. If you copied an earlier example,
+replace it with the new output. For classic syntax, `wayscriber --print-binds hyprland-conf` prints a hold-only binding.
+Both configurations use Super+Alt+P to switch passthrough.
 The command only prints the examples. Check the installed bindings with `hyprctl binds`.
 On KDE Plasma, assign the drawing key in the desktop's global shortcut settings if the portal offers it.
 

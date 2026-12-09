@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using System.Text.Json.Nodes;
+using SharpMarker.Services.Shortcuts;
 using ConfigTokens = global::SharpMarker.Config;
 using ToolingTokens = global::SharpMarker.Tooling;
 
@@ -63,7 +64,9 @@ internal sealed partial class PortalHold
                                      0, null, "Keyboard target", cancellation: cancellation )
             .ConfigureAwait( false );
 
-        const string dedicated = "hl.bind(\"Scroll_Lock\", hl.dsp.global(\"wayscriber:draw-hold\"), {locked=true, ignore_mods=true})";
+        using var defaultBindings = new StringWriter( );
+        HyprlandBindText.Print( "hyprland-lua", false, ConfigTokens.PathNames.Wayscriber, null, defaultBindings, ServiceText.English );
+        var dedicated = defaultBindings.ToString( );
         var smoke = "hl.bind(\"F4\", hl.dsp.exec_cmd(\"touch " + overlay.Private( "TMPDIR", ProtocolNames.KeyboardOk ) + "\"))";
         await File
             .AppendAllTextAsync( Path.Combine( overlay.Nested.Root, ToolingTokens.PathNames.HyprLua ),
@@ -180,6 +183,10 @@ internal sealed partial class PortalHold
 
         await run
             .CheckLock( )
+            .ConfigureAwait( false );
+
+        await run
+            .Check( "Scroll Lock after unlocking", [CliOptions.K, ProtocolNames.ScrollLock] )
             .ConfigureAwait( false );
 
         await run

@@ -102,7 +102,7 @@ Linux 版 1.0 发布包为 x86-64 构建，需要 glibc 2.38 或更新版本。�
 - 轻量穿透（layer-shell）：笔迹保留在屏幕上，输入可传给下方的应用。在桌面门户中绑定 `wayscriber:draw-toggle`，轻按可开启或关闭绘制，按住可绘制，松开即恢复穿透。运行 `wayscriber --print-binds hyprland-lua --language zh-CN` 查看 Hyprland 示例。参阅[按住绘制](docs/features.md#hold-to-draw)（英文）
   如果松开快捷键后仍在绘制，按 Escape 或点击浮条上的**穿透**即可停止。之后可以再次按下绘制快捷键。
   如果按住绘制时会话锁定，即使系统漏报松开操作，解锁后也可以再次按下绘制快捷键。
-  轻按后，叠层必须在按下起一秒内获得键盘焦点，才能保持绘制。请保留 Scroll Lock 示例中的锁屏标志，以便锁屏后仍能收到松开操作。Super+Alt+H 示例在锁屏时只处理松开操作。
+  轻按后，叠层必须在按下起一秒内获得键盘焦点，才能保持绘制。Lua 的 Scroll Lock 和 Super+Alt+H 示例在锁屏时只处理松开操作。请用新示例替换旧绑定。传统配置示例（`hyprland-conf`）仅支持按住绘制。
   如果叠层尚未打开，`--draw-toggle` 会取消 `wayscriber:draw-toggle` 尚未生效的绘制请求。
   `--draw-off` 不会结束 `wayscriber:draw-toggle` 当前的按住绘制。
   按下绘制快捷键开始绘制时，会先关闭绘图回放。

@@ -17,10 +17,12 @@ public sealed class SimplifiedChineseServiceText : ServiceText
 
     public override string TapOrHoldBinding => "轻按可开启或关闭绘制。按住可绘制，松开即停止。";
 
+    public override string ClassicHoldBinding => "按住可绘制，松开即停止。轻按切换绘制需要 Lua 配置。也可以另设快捷键绘制一笔。";
+
     public override string OptionalDrawingBindings => "也可以分别绑定按住绘制和绘制一笔。";
 
     public override string GuardedChordInstructions => """
-        如果没有 Scroll Lock 键，请用以下组合键替换 Scroll_Lock 那一行。
+        如果没有 Scroll Lock 键，请替换 Scroll_Lock 的两条绑定，改用以下组合键。
         按住时可以改变修饰键，应用仍可收到松开操作。
         如果应用没有收到松开操作，再按一次 Super+Alt+H 只会重置绑定，不会绘制。也可以重新加载 Hyprland 配置。
         """;
