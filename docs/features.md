@@ -1147,7 +1147,8 @@ Wayscriber refuses the request while you are drawing, editing, or waiting for a 
 Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
 Blur and Pixelate use the same screen capture throughout the question.
 To change boards or pages, first send or cancel the question.
-Finish any text or note edit before you press Enter to send. Press Escape outside the editor to cancel.
+Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
+Press Escape outside the editor to cancel.
 The overlay restores its previous visibility, mode, selection, and tools. If Presenter mode was active, its timer resumes from its previous reading.
 In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers the tool and pointer mode that Passthrough would restore on exit.
 

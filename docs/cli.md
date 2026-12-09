@@ -236,7 +236,8 @@ Plain-text status and command replies display control characters in labels as es
 
 Run `wayscriber --ask "Circle the button that looks wrong" --json` while Wayscriber is running on Linux.
 Wayscriber opens a temporary canvas and shows the question. Draw with the usual tools.
-Finish editing any text or note before you press Enter to send. Press Escape outside the editor to cancel.
+Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
+Press Escape outside the editor to cancel.
 
 The default capture covers the overlay's display. Add `--region` to draw a rectangle first.
 Add `--window` to choose a visible window on Hyprland or Sway. Both choices use the same frozen screen you mark.

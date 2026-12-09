@@ -74,8 +74,8 @@ public sealed partial class ScreenQuestionTests
     }
 
     [Theory]
-    [InlineData( false, "Finish editing text. Enter sends. Esc cancels.", "Send includes original pixels under all marks." )]
-    [InlineData( true, "先完成文字编辑。按 Enter 提交，按 Esc 取消。", "提交会包含所有标记下方的原始像素。" )]
+    [InlineData( false, "Finish text, notes, or polygons. Enter sends. Esc cancels.", "Send includes original pixels under all marks." )]
+    [InlineData( true, "先完成文字、便签或多边形。按 Enter 提交，按 Esc 取消。", "提交会包含所有标记下方的原始像素。" )]
     public void TheCardShowsTheQuestionInstructionsAndOriginalPixelsNotice( bool chinese, string instructions, string disclosure )
     {
         var text = chinese ? UiText.SimplifiedChinese : UiText.English;
@@ -139,6 +139,33 @@ public sealed partial class ScreenQuestionTests
         s.Key( TestKeys.Escape );
 
         Assert.Null( question.Result );
+    }
+
+    [Fact]
+    public void EnterFinishesThePolygonAndOnlyAFreshPressSendsIt( )
+    {
+        var s = Scenario.Start( );
+        var question = Open( s, QuestionTarget.Screen );
+        s
+            .Command( CommandNames.EnterFreeformPolygonMode )
+            .Press( 300, 250 )
+            .Release( )
+            .Press( 400, 250 )
+            .Release( )
+            .Press( 350, 350 )
+            .Release( );
+
+        s.Key( TestKeys.Enter );
+        s.Key( TestKeys.Enter, repeat: true );
+
+        Assert.Null( question.Result );
+        var polygon = Assert.IsType<PolygonShape>( Assert.Single( s.Scene.Shapes ) );
+
+        s.Key( TestKeys.Enter, pressed: false );
+        s.Key( TestKeys.Enter );
+
+        var sent = Assert.IsType<QuestionResult.Send>( question.Result );
+        Assert.Equal( polygon, Assert.Single( sent.Snapshot.Document.Active.Shapes ) );
     }
 
     [Fact]

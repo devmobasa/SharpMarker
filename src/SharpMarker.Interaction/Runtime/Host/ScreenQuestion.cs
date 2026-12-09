@@ -136,7 +136,7 @@ public sealed class ScreenQuestion
     internal Outcome Send( )
     {
         if ( _stage is QuestionStage.Marking marking && _owner.State.Viewport.Frozen is { Verified: true } &&
-             !_owner.Router.AcceptsText && !_owner.Router.ButtonsHeld )
+             !EditorOwnsKey( KeyCode.Enter ) && !_owner.Router.ButtonsHeld )
         {
             var result = new QuestionResult.Send( _owner.State.Session, _owner.State.Viewport.Reset( ) with { Frozen = _owner.State.Viewport.Frozen },
                 marking.Region );
@@ -232,7 +232,7 @@ public sealed class ScreenQuestion
 
     private void Change( QuestionEvent change ) => _stage = QuestionStage.After( _stage, change );
 
-    private bool TextOwnsKeys => _owner.Router.AcceptsText;
+    private bool EditorOwnsKey( KeyCode key ) => _owner.Router.AcceptsText || key == KeyCode.Enter && _owner.Canvas.HasFreeformDraft;
 
     private sealed class QuestionInput( ScreenQuestion question ) : ISurface
     {
@@ -258,7 +258,8 @@ public sealed class ScreenQuestion
 
         public void Closed( ) => question.Closed( );
 
-        public bool WantsKey( KeyEvent key ) => key.Mods == Modifiers.None && key.Key is KeyCode.Enter or KeyCode.Escape && !question.TextOwnsKeys;
+        public bool WantsKey( KeyEvent key ) =>
+            key.Mods == Modifiers.None && key.Key is KeyCode.Enter or KeyCode.Escape && !question.EditorOwnsKey( key.Key );
 
         public Outcome Handle( InputEvent input )
         {

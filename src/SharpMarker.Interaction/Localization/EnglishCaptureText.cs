@@ -48,7 +48,7 @@ public sealed partial class EnglishCaptureText : CaptureText
         BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
         QuestionCaption = transform( "Screen question" );
         QuestionFinishFirst = transform( "Finish the screen question first." );
-        QuestionInstructions = transform( "Finish editing text. Enter sends. Esc cancels." );
+        QuestionInstructions = transform( "Finish text, notes, or polygons. Enter sends. Esc cancels." );
         QuestionOriginalPixels = transform( "Send includes original pixels under all marks." );
         QuestionRegionLegend = transform( "Drag a region · Ctrl+A whole screen · Esc cancels" );
         QuestionSend = transform( "Send" );
