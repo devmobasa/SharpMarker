@@ -852,14 +852,14 @@ Hiding the overlay ends it.
 
 With a layer-shell compositor and the desktop entry installed (`wayscriber --install-desktop-entry`), the daemon offers
 `wayscriber:draw-toggle` through the desktop portal. Press the key to start drawing as soon as the overlay gets the keyboard.
-Release before 250 ms to keep drawing on. Hold for 250 ms or longer and release to pass input through again.
+Release before 250 ms to keep drawing on. A tap expires if the overlay does not get the keyboard within one second of the press.
+Hold for 250 ms or longer and release to pass input through again.
 If drawing is already on, press the key to stop it.
 If Replay drawing is open, the key closes it before drawing starts.
 If a stroke is in progress on release, finish it before input returns to the desktop.
 
-`wayscriber:draw-hold` is available for a key that always stops drawing on release. Both holds end when the compositor reloads and
-the portal session is lost, when the session locks, or when the overlay gets no keyboard within one second. Losing keyboard focus
-also ends a hold. While the desktop reports that the session is locked, Wayscriber ignores presses of the portal drawing keys.
+`wayscriber:draw-hold` is available for a key that always stops drawing on release. Both holds end if the overlay gets no keyboard
+within one second or loses keyboard focus. A portal session loss or a lock notification from the desktop also ends a hold.
 The command-line `--draw-toggle` switches drawing on or off each time it runs. If the portal drawing toggle is waiting for the overlay
 to open, `--draw-toggle` cancels that request. Scripts can use `--draw-on`
 on press and `--draw-off` on release, but two separate processes cannot promise their order. A `--draw-off` release leaves a hold on
@@ -872,8 +872,9 @@ restores your tool unless you chose another. Set `chipPosition` in `passthrough`
 Set `drawTool` to Pen, Highlighter or Laser. Turn off `notice` to hide the message when passthrough starts.
 
 **Bindings.** Run `wayscriber --print-binds hyprland-lua` for the Lua configuration or use `hyprland-conf` for classic syntax.
-The examples use Scroll Lock to tap or hold, and Super+Alt+P to switch passthrough. The Lua output includes a guarded Super+Alt+H
-binding to use in place of Scroll Lock. The command only prints the examples. Check the installed bindings with `hyprctl binds`.
+The examples use Scroll Lock to tap or hold, and Super+Alt+P to switch passthrough. Leave the lock flag on Scroll Lock so Hyprland
+can send a release across a screen lock. The Lua example for Super+Alt+H lets only the release run while locked.
+The command only prints the examples. Check the installed bindings with `hyprctl binds`.
 On KDE Plasma, assign the drawing key in the desktop's global shortcut settings if the portal offers it.
 
 `wayscriber --print-binds hyprland-lua --cli` prints the command-line press and release fallback. Wayscriber 0.9's

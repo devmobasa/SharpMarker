@@ -72,7 +72,7 @@ public sealed class PassthroughDrawingTests
 
         Assert.NotNull( s.App.State.Replay );
 
-        s.Command( CommandNames.PassthroughDrawToggle, DrawRequest.Held );
+        s.Command( CommandNames.PassthroughDrawToggle, s.App.State.Clock.After( TimeSpan.FromSeconds( 1 ) ) );
 
         Assert.Null( s.App.State.Replay );
         Assert.Equal( DrawRequest.Held, s.App.State.Drawing.Requested );
@@ -85,6 +85,29 @@ public sealed class PassthroughDrawingTests
             .Release( );
 
         Assert.Equal( 2, s.Scene.Shapes.Length );
+    }
+
+    [Theory]
+    [InlineData( 999, DrawRequest.Held, 0 )]
+    [InlineData( 1000, DrawRequest.Off, 1 )]
+    public void KeyboardEnterAppliesTheHoldDeadlineBeforeTheNextKey( int focusMilliseconds, DrawRequest drawing, int remainingShapes )
+    {
+        var s = Supported( );
+        s
+            .Press( 200, 300 )
+            .Move( 260, 340 )
+            .Release( );
+
+        var deadline = s.App.State.Clock.After( TimeSpan.FromSeconds( 1 ) );
+        s.Command( CommandNames.PassthroughDrawToggle, deadline );
+        Assert.True( s.App.AcquiringInput );
+
+        s.Wait( focusMilliseconds );
+        Focus( s, true );
+        s.Key( TestKeys.CtrlZ );
+
+        Assert.Equal( drawing, s.App.State.Drawing.Requested );
+        Assert.Equal( remainingShapes, s.Scene.Shapes.Length );
     }
 
     [Fact]

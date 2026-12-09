@@ -6,13 +6,11 @@ namespace SharpMarker.App;
 
 internal sealed partial class ShowingLifecycle
 {
-    /// <summary>How long a held request may wait for the keyboard: a hold that never gets it never draws, and must not draw later.</summary>
+    /// <summary>How long a held request or a portal tap may wait for the keyboard.</summary>
     internal static readonly TimeSpan HoldAcquireLimit = TimeSpan.FromSeconds( 1 );
 
     /// <summary>How long after a command-line release with no hold a press is taken as that key's late press, and ignored.</summary>
     internal static readonly TimeSpan TombstoneWindow = TimeSpan.FromMilliseconds( 250 );
-
-    private static readonly object HeldToggleRequest = DrawRequest.Held;
 
     /// <summary>The held request a release ends, by its generation, once the overlay applied it.</summary>
     private long? _heldGeneration;
@@ -131,7 +129,7 @@ internal sealed partial class ShowingLifecycle
     {
         if ( _pending.Drawing == DrawRequest.Held )
         {
-            _pending = _pending with { Drawing = keepDrawing ? DrawRequest.Sticky : null };
+            _pending = _pending with { Drawing = null };
 
             return;
         }
@@ -165,6 +163,16 @@ internal sealed partial class ShowingLifecycle
             _receipts.RefuseReceipt( refusal );
         }
 
+        if ( PortalToggleOwnsHold )
+        {
+            if ( generation is null )
+            {
+                ChangeDrawTogglePress( null );
+            }
+
+            return;
+        }
+
         if ( generation is { } held && _controller.AcquiringInput )
         {
             _ = Task
@@ -175,13 +183,14 @@ internal sealed partial class ShowingLifecycle
 
     private (Outcome Result, long? Generation) StartHeldDrawing( )
     {
-        if ( !PortalToggleOwnsHold )
+        if ( _drawTogglePress?.StartedAt is not { } start )
         {
             return _controller.HoldDrawing( );
         }
 
-        _receipts.ObserveCommandRefusal( CommandNames.PassthroughDrawToggle, HeldToggleRequest );
-        var result = _controller.Execute( CommandNames.PassthroughDrawToggle, HeldToggleRequest );
+        object focusDeadline = _controller.State.Clock.After( start, HoldAcquireLimit );
+        _receipts.ObserveCommandRefusal( CommandNames.PassthroughDrawToggle, focusDeadline );
+        var result = _controller.Execute( CommandNames.PassthroughDrawToggle, focusDeadline );
         var drawing = _controller.State.Drawing;
 
         return (result, drawing.Requested == DrawRequest.Held ? drawing.Generation : null);
@@ -240,11 +249,17 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     private void OpenDrawing( )
     {
+        SettleDrawToggle( );
+
         var drawing = _pending.Drawing;
         _pending = _pending with { Drawing = null };
         if ( drawing is { } wanted && _controller.Passthrough )
         {
             ApplyDrawing( wanted );
+        }
+        else if ( PortalToggleOwnsHold )
+        {
+            ChangeDrawTogglePress( null );
         }
     }
 }

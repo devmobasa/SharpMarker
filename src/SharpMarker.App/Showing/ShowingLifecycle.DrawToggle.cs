@@ -2,8 +2,8 @@ using SharpMarker.Interaction.Presentation;
 
 namespace SharpMarker.App;
 
-/// <summary>The portal's drawing key is down. A press time is kept only while this press owns the drawing hold.</summary>
-internal readonly record struct DrawTogglePress( long Session, long? StartedAt );
+/// <summary>The portal drawing key is down, or a released tap is waiting for the keyboard. Only an owning press keeps its start time.</summary>
+internal readonly record struct DrawTogglePress( long Session, long? StartedAt, bool TapReleased = false );
 
 internal sealed partial class ShowingLifecycle
 {
@@ -11,8 +11,12 @@ internal sealed partial class ShowingLifecycle
 
     private DrawTogglePress? _drawTogglePress;
 
+    private long? DrawToggleKeyboardSince => Current is ShowingState.Open && _heldGeneration is not null ? _controller.State.KeyboardFocusedSince : null;
+
     public void DrawToggle( bool pressed, long session, long timestamp )
     {
+        SettleDrawToggle( );
+
         if ( !pressed )
         {
             ReleaseDrawToggle( session, timestamp );
@@ -20,7 +24,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        if ( _drawTogglePress?.Session == session && !HasCancelledDrawToggleHold( ) )
+        if ( _drawTogglePress is { TapReleased: false, Session: var active } && active == session )
         {
             return;
         }
@@ -37,9 +41,45 @@ internal sealed partial class ShowingLifecycle
         RequestDrawing( DrawRequest.Held );
     }
 
+    /// <summary>Wakes the owner to drop a hold or tap that never got the keyboard, even if the overlay is still opening.</summary>
+    public TimeSpan? NextDelay( )
+    {
+        if ( _drawTogglePress?.StartedAt is not { } start || DrawToggleKeyboardSince is not null )
+        {
+            return null;
+        }
+
+        var remaining = HoldAcquireLimit - _time.GetElapsedTime( start );
+
+        return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
+    }
+
+    private void SettleDrawToggle( )
+    {
+        if ( _drawTogglePress is not { StartedAt: { } start } press )
+        {
+            return;
+        }
+
+        var focusedSince = DrawToggleKeyboardSince;
+        var waited = _time.GetElapsedTime( start, focusedSince ?? _time.GetTimestamp( ) );
+        if ( HasCancelledDrawToggleHold( ) || waited >= HoldAcquireLimit )
+        {
+            EndHold( );
+
+            return;
+        }
+
+        if ( press.TapReleased && focusedSince is not null )
+        {
+            ChangeDrawTogglePress( null );
+            FinishHold( keepDrawing: true );
+        }
+    }
+
     // Escape, the chip and keyboard loss can end drawing without a portal release.
-    private bool HasCancelledDrawToggleHold( ) => Current is ShowingState.Open && _drawTogglePress?.StartedAt is not null &&
-                                                  _heldGeneration is not null && _controller.State.Drawing.Requested == DrawRequest.Off;
+    private bool HasCancelledDrawToggleHold( ) => Current is ShowingState.Open && _heldGeneration is { } held &&
+                                                  _controller.State.Drawing.Generation != held;
 
     private bool HasDrawingToToggleOff( )
     {
@@ -66,17 +106,27 @@ internal sealed partial class ShowingLifecycle
 
     private void ReleaseDrawToggle( long session, long timestamp )
     {
-        if ( _drawTogglePress is not { } press || press.Session != session )
+        if ( _drawTogglePress is not { TapReleased: false } press || press.Session != session )
         {
             return;
         }
 
-        ChangeDrawTogglePress( null );
-        if ( press.StartedAt is { } start )
+        if ( press.StartedAt is not { } start )
         {
-            var elapsed = _time.GetElapsedTime( start, timestamp );
-            FinishHold( keepDrawing: elapsed < TimeSpan.FromMilliseconds( DrawToggleHoldMilliseconds ) );
+            ChangeDrawTogglePress( null );
+
+            return;
         }
+
+        if ( _time.GetElapsedTime( start, timestamp ) < TimeSpan.FromMilliseconds( DrawToggleHoldMilliseconds ) )
+        {
+            ChangeDrawTogglePress( press with { TapReleased = true } );
+            SettleDrawToggle( );
+
+            return;
+        }
+
+        EndHold( );
     }
 
     public void LoseDrawingShortcuts( long session )
@@ -94,7 +144,7 @@ internal sealed partial class ShowingLifecycle
     {
         if ( _drawTogglePress is { StartedAt: not null } press )
         {
-            ChangeDrawTogglePress( press with { StartedAt = null } );
+            ChangeDrawTogglePress( press.TapReleased ? null : new( press.Session, null ) );
         }
     }
 

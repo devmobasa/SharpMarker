@@ -12,11 +12,11 @@ internal sealed partial class DesktopIntegration
     /// <summary>The portal's global shortcuts while a daemon has them. Tests set it to shortcuts that never contact a portal.</summary>
     internal GlobalShortcuts? Shortcuts { get; set; }
 
-    private (SessionLockWatch? Watch, bool Locked) _sessionLock;
+    private SessionLockWatch? _lockWatch;
 
     /// <summary>
     /// A daemon binds its global shortcuts through the desktop portal, which delivers a held key's press and release in order, and watches
-    /// for session locks that end holds and block drawing presses until unlock.
+    /// for session locks that must end a hold.
     /// </summary>
     internal void StartShortcuts( )
     {
@@ -40,15 +40,15 @@ internal sealed partial class DesktopIntegration
             generation => _completions.Post( new ShortcutsLost( generation ) ), _logger, _host.LanguageText.Services,
             preferredTrigger: _host.Config.Daemon.ToggleShortcut );
 
-        _sessionLock.Watch = new( locked => _completions.Post( new SessionLockChanged( locked ) ), _logger );
+        _lockWatch = new( ( ) => _completions.Post( new SessionLocked( ) ), _logger );
     }
 
     private void StopShortcuts( )
     {
         Shortcuts?.Dispose( );
-        _sessionLock.Watch?.Dispose( );
+        _lockWatch?.Dispose( );
         Shortcuts = null;
-        _sessionLock = default;
+        _lockWatch = null;
     }
 
     /// <summary>An edge of an older generation, held back in the queue until a fresh session exists, never acts.</summary>
@@ -64,12 +64,8 @@ internal sealed partial class DesktopIntegration
                 _showing.LoseDrawingShortcuts( lost.Generation );
 
                 break;
-            case SessionLockChanged changed:
-                _sessionLock.Locked = changed.Locked;
-                if ( changed.Locked )
-                {
-                    _showing.EndHold( );
-                }
+            case SessionLocked:
+                _showing.EndHold( );
 
                 break;
         }
@@ -104,15 +100,15 @@ internal sealed partial class DesktopIntegration
                 _showing.Toggle( new( _time.GetTimestamp( ), ActivationToken: edge.ActivationToken ) );
 
                 break;
-            case LocalNames.DrawHold when !edge.Pressed || !_sessionLock.Locked:
+            case LocalNames.DrawHold:
                 _showing.Draw( new( edge.Pressed ? DrawAction.Press : DrawAction.Release ) );
 
                 break;
-            case ServicesTokens.ProtocolNames.DrawToggle when !edge.Pressed || !_sessionLock.Locked:
+            case ServicesTokens.ProtocolNames.DrawToggle:
                 _showing.DrawToggle( edge.Pressed, edge.Generation, timestamp );
 
                 break;
-            case ServicesTokens.ProtocolNames.DrawStroke when edge.Pressed && !_sessionLock.Locked:
+            case ServicesTokens.ProtocolNames.DrawStroke when edge.Pressed:
                 _showing.Draw( new( DrawAction.Stroke ) );
 
                 break;

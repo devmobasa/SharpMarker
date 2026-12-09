@@ -144,7 +144,7 @@ public sealed partial class DaemonControlTests
         using var shortcuts = Shortcuts( daemon, generation: 3 );
         daemon.Handle( new ShortcutReceived( new( "draw-hold", true, 3 ) ) );
 
-        daemon.Handle( cause == "lost" ? new ShortcutsLost( 3 ) : new SessionLockChanged( Locked: true ) );
+        daemon.Handle( cause == "lost" ? new ShortcutsLost( 3 ) : new SessionLocked( ) );
 
         Assert.Null( daemon.Pending.Drawing );
     }

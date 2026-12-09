@@ -31,6 +31,15 @@ public sealed class BindPrinterTests
     }
 
     [Fact]
+    public void TheGuardedPortalChordAllowsOnlyItsReleaseWhileLocked( )
+    {
+        var text = Print( "hyprland-lua", cli: false, HyprlandEvents.ProvenCommit );
+
+        Assert.Contains( "    release:set_enabled(true)\nend)\nrelease = hl.bind(\"H\"", text, StringComparison.Ordinal );
+        Assert.Contains( "end, {locked=true, release=true, ignore_mods=true, transparent=true})", text, StringComparison.Ordinal );
+    }
+
+    [Fact]
     public void TheCommandLineFormsRunTheLauncherOnPressAndRelease( )
     {
         var text = Print( "hyprland-lua", cli: true, null );

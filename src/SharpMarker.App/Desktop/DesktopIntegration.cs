@@ -165,7 +165,7 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
                 HandleTray( tray.Action );
 
                 return true;
-            case ShortcutReceived or ShortcutsLost or SessionLockChanged:
+            case ShortcutReceived or ShortcutsLost or SessionLocked:
                 Shortcut( result );
 
                 return true;

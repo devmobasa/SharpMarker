@@ -177,17 +177,17 @@ internal sealed partial class PassthroughController
         return TogglePassthrough( );
     }
 
-    /// <summary>Ends an active drawing request or starts one in passthrough. The portal can ask to start with a held request.</summary>
-    internal Outcome ToggleDrawing( bool held )
+    /// <summary>Ends an active drawing request or starts one. The portal supplies a focus deadline for its held request.</summary>
+    internal Outcome ToggleDrawing( long? focusDeadline )
     {
         if ( LightMode && State.Drawing.Requested != DrawRequest.Off )
         {
             return Change( DrawingEvent.Stop );
         }
 
-        if ( held )
+        if ( focusDeadline is { } deadline )
         {
-            return HoldDrawing( ).Result;
+            return HoldDrawing( deadline ).Result;
         }
 
         var result = LightMode ? Outcome.Consumed : TogglePassthrough( );
@@ -205,7 +205,7 @@ internal sealed partial class PassthroughController
     /// A held key was pressed: drawing until its release. Returns the request's generation for that release, or null when passthrough was
     /// refused.
     /// </summary>
-    internal (Outcome Result, long? Generation) HoldDrawing( )
+    internal (Outcome Result, long? Generation) HoldDrawing( long? focusDeadline = null )
     {
         var result = LightMode ? Outcome.Consumed : TogglePassthrough( );
         if ( !LightMode )
@@ -213,7 +213,8 @@ internal sealed partial class PassthroughController
             return (result, null);
         }
 
-        Change( DrawingEvent.Hold );
+        var hold = focusDeadline is null ? DrawingEvent.Hold : new DrawingEvent.HeldRequested( focusDeadline );
+        Change( hold );
 
         return (result, State.Drawing.Generation);
     }
@@ -342,6 +343,17 @@ internal sealed partial class PassthroughController
         }
 
         _ownedInput = owns;
+    }
+
+    /// <summary>Ends an expired hold before the keyboard can give that request ownership of input.</summary>
+    internal Outcome KeyboardEntered( long timestamp )
+    {
+        if ( State.KeyboardFocused || _arm is not DrawingArm.Held { FocusDeadline: { } deadline } held || timestamp < deadline )
+        {
+            return Outcome.Ignored;
+        }
+
+        return ReleaseDrawing( held.Generation );
     }
 
     /// <summary>

@@ -219,7 +219,7 @@ public static partial class HyprlandBindText
               hl.dispatch(action)
               press:set_enabled(false)
               release:set_enabled(true)
-          end, {locked=true})
+          end)
           release = hl.bind("H", function()
               hl.dispatch(action)
               release:set_enabled(false)
