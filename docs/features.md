@@ -1165,6 +1165,7 @@ Each bundle uses private permissions even if the screenshot folder is shared.
 Wayscriber keeps bundles until you delete them.
 
 - `image.png` shows the capture with numbered marks. Moving a mark to another layer keeps its number in drawing order.
+  Wayscriber tries smaller numbers if the crop leaves too little room. If a number still cannot fit, find the mark in the list or summary.
 - `image-clean.png` shows the same pixels before marking. It includes anything a mark covers.
 - `marks.json` lists mark types, locations, colors, notes, labels, callout numbers, and arrow targets.
 - `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number.

@@ -38,6 +38,10 @@ internal static class CaptureBundleMarks
 
     private const float NumberPaddingPixels = 3;
 
+    private const float SmallNumberFontPixels = 9;
+
+    private const float SmallNumberPaddingPixels = 2;
+
     internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, Affine2 toPixels, PixelCrop crop,
         ImmutableArray<ShapeId> drawingOrder, CancellationToken stop )
     {
@@ -146,22 +150,21 @@ internal static class CaptureBundleMarks
         using var ink = new SKPaint { Color = SKColors.White, IsAntialias = true };
         using var paper = new SKPaint { Color = SKColors.Black, IsAntialias = true };
         var occupied = new List<Rect2>( marks.Length );
-        var height = NumberFontPixels + NumberPaddingPixels * 2;
+        var size = new Size2( bitmap.Width, bitmap.Height );
         foreach ( var mark in marks )
         {
             stop.ThrowIfCancellationRequested( );
 
             var label = mark.Number.ToString( CultureInfo.InvariantCulture );
-            var width = font.MeasureText( label ) + NumberPaddingPixels * 2;
-            var maxLeft = Math.Max( 0, bitmap.Width - width );
-            var maxTop = Math.Max( 0, bitmap.Height - height );
-            var x = Math.Clamp( mark.Pixels.Left, 0, maxLeft );
-            var y = Math.Clamp( mark.Pixels.Top - height, 0, maxTop );
-            var bounds = PlaceBadge( new( x, y, x + width, y + height ), maxLeft, maxTop, occupied );
+            if ( LayoutBadge( mark, label, size, font, occupied ) is not { } placement )
+            {
+                continue;
+            }
 
+            var (bounds, padding) = placement;
             occupied.Add( bounds );
-            canvas.DrawRect( bounds.Left, bounds.Top, width, height, paper );
-            canvas.DrawText( label, bounds.Left + NumberPaddingPixels, bounds.Top + NumberFontPixels, SKTextAlign.Left, font, ink );
+            canvas.DrawRect( bounds.Left, bounds.Top, bounds.Width, bounds.Height, paper );
+            canvas.DrawText( label, bounds.Left + padding, bounds.Top + font.Size, SKTextAlign.Left, font, ink );
         }
 
         using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
@@ -169,8 +172,40 @@ internal static class CaptureBundleMarks
         return encoded.ToArray( );
     }
 
-    private static Rect2 PlaceBadge( Rect2 preferred, float maxLeft, float maxTop, List<Rect2> occupied )
+    private static (Rect2 Bounds, float Padding)? LayoutBadge( CaptureBundleMark mark, string label, Size2 size, SKFont font, List<Rect2> occupied )
     {
+        font.Size = NumberFontPixels;
+        var preferred = BadgeNearMark( mark, label, size, font, NumberPaddingPixels );
+        if ( PlaceBadge( preferred, size, occupied ) is { } regular )
+        {
+            return (regular, NumberPaddingPixels);
+        }
+
+        font.Size = SmallNumberFontPixels;
+        var smaller = BadgeNearMark( mark, label, size, font, SmallNumberPaddingPixels );
+
+        return PlaceBadge( smaller, size, occupied ) is { } compact ? (compact, SmallNumberPaddingPixels) : null;
+    }
+
+    private static Rect2 BadgeNearMark( CaptureBundleMark mark, string label, Size2 size, SKFont font, float padding )
+    {
+        var width = font.MeasureText( label ) + padding * 2;
+        var height = font.Size + padding * 2;
+        var left = Math.Clamp( mark.Pixels.Left, 0, Math.Max( 0, size.Width - width ) );
+        var top = Math.Clamp( mark.Pixels.Top - height, 0, Math.Max( 0, size.Height - height ) );
+
+        return new( left, top, left + width, top + height );
+    }
+
+    private static Rect2? PlaceBadge( Rect2 preferred, Size2 image, List<Rect2> occupied )
+    {
+        var maxLeft = image.Width - preferred.Width;
+        var maxTop = image.Height - preferred.Height;
+        if ( maxLeft < 0 || maxTop < 0 )
+        {
+            return null;
+        }
+
         if ( !OverlapsBadge( preferred, occupied ) )
         {
             return preferred;
@@ -191,7 +226,7 @@ internal static class CaptureBundleMarks
             }
         }
 
-        return preferred;
+        return FreeBadgeInColumn( maxLeft, 0, maxTop, size, occupied );
     }
 
     private static Rect2? FreeBadgeInColumn( float left, float firstTop, float maxTop, Size2 size, List<Rect2> occupied )

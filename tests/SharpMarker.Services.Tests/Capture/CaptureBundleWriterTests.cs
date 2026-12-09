@@ -148,6 +148,53 @@ public sealed class CaptureBundleWriterTests : IDisposable
     }
 
     [Fact]
+    public void ATightCropKeepsPlacedBadgesAndListsMarksWhoseBadgesDoNotFit( )
+    {
+        const int PlacedMarks = 2;
+        const int CrowdedMarks = 5;
+        var capture = FakeDesktopCapture.Solid( 25, 20, 255, 0, 0 );
+        var original = Session.Create( );
+        var ink = new Rgba( 0, 0, 255 );
+        var box = new RectangleShape
+        {
+            Id = ShapeId.New( ),
+            Placement = new( new( 0, 0 ), 0 ),
+            Size = new( 4, 4 ),
+            Style = original.Tools.StyleFor( Tool.Rectangle ) with { Stroke = ink, Fill = ink, Width = 1 }
+        };
+
+        var placed = Save( PlacedMarks );
+        var crowded = Save( CrowdedMarks );
+
+        using var image = SKBitmap.Decode( placed.Image );
+        using var overflow = SKBitmap.Decode( crowded.Image );
+        Assert.Equal( SKColors.Black, image.GetPixel( 1, 1 ) );
+        Assert.Equal( SKColors.Black, image.GetPixel( 24, 1 ) );
+        Assert.Equal( image.Pixels, overflow.Pixels );
+
+        using var manifest = JsonDocument.Parse( File.ReadAllBytes( crowded.Marks ) );
+        var marks = manifest.RootElement.GetProperty( "marks" );
+        Assert.Equal( CrowdedMarks, crowded.MarkCount );
+        Assert.Equal( CrowdedMarks, marks.GetArrayLength( ) );
+        Assert.Equal( CrowdedMarks, marks[CrowdedMarks - 1].GetProperty( "number" ).GetInt32( ) );
+        Assert.Contains( "#5 rectangle", File.ReadAllText( Path.Combine( crowded.Bundle, "summary.md" ) ), StringComparison.Ordinal );
+
+        CaptureBundle Save( int count )
+        {
+            var shapes = Enumerable
+                .Range( 0, count )
+                .Select( _ => box with { Id = ShapeId.New( ) } );
+
+            var scene = original.Document.Active with { Shapes = [.. shapes] };
+            var snapshot = original with { Document = original.Document with { Scenes = [scene] } };
+            var view = new Viewport( new( capture.Width, capture.Height ) );
+
+            return new CaptureBundleWriter( ).Save( Folder( ), "Which button?", capture, snapshot, view, null, _ => null, UiText.English.Capture,
+                TestContext.Current.CancellationToken, antialiasing: false );
+        }
+    }
+
+    [Fact]
     public void AFailedWriteNeverLeavesAReadyBundle( )
     {
         var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
