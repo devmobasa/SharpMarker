@@ -178,6 +178,8 @@ internal sealed partial class ShowingLifecycle
 
         // First activation establishes output geometry and acquisition ownership.
         RecordActivation( sessionOwned: false, modeApplied: true );
+        _controller.DeferAutomaticTour( );
+
         foreach ( var effect in _controller.ApplyStart( mode )
                      .Effects )
         {

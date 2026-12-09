@@ -73,6 +73,7 @@ internal sealed partial class Onboarding
     {
         _showing = false;
         _sessionStarted = false;
+        SetAutomaticTourDeferred( false );
     }
 
     private bool HasSurface<T>( ) where T : ISurface

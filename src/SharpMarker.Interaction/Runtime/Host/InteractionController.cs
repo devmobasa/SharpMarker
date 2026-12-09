@@ -361,6 +361,9 @@ public sealed partial class InteractionController
 
     public void ConfigureTourImport( TourImportPreview preview ) => _runtime.Onboarding.ConfigureImport( preview );
 
+    /// <summary>Show an explicitly chosen startup board before offering the automatic tour on the next showing.</summary>
+    public void DeferAutomaticTour( ) => _runtime.Onboarding.SetAutomaticTourDeferred( true );
+
     public void ConfigureTourPermission( Action? open ) => _runtime.Onboarding.ConfigurePermission( open );
 
     public void ConfigureTourDesktop( Func<string?> showHideKey, int integrationParts = 0 ) =>

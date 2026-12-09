@@ -153,6 +153,11 @@ internal sealed partial class ShowingLifecycle
         RecordActivation( sessionOwned: true, modeApplied: true );
         _hooks.SessionOwned( );
 
+        if ( Overlay is null || Current is ShowingState.Opening )
+        {
+            _controller.DeferAutomaticTour( );
+        }
+
         // Choosing a board from the tray while hidden shows the overlay on it.
         if ( Overlay is null )
         {

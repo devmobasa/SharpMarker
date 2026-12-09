@@ -53,8 +53,12 @@ internal sealed partial class Onboarding
     /// <summary>Whether the tour runs, and from what baseline; only <see cref="Tour"/> changes it.</summary>
     private TourRun _tour = TourRun.Idle;
 
+    private bool _automaticTourDeferred;
+
     /// <summary>The tool settings last compared with those the tour started with, so an input that changes none compares nothing.</summary>
     private ToolSettings? _compared;
+
+    internal void SetAutomaticTourDeferred( bool deferred ) => _automaticTourDeferred = deferred;
 
     /// <summary>Starts the tour over from its first step; Replay the tour runs it even with hints off.</summary>
     internal Outcome ReplayTour( )

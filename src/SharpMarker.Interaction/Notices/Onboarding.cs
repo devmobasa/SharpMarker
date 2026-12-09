@@ -52,8 +52,8 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     private AppState State => owner.State;
 
-    /// <summary>The tour runs: it started by itself for a new profile or was replayed, and is neither finished nor skipped.</summary>
-    internal bool Touring => _tour is RunningTour;
+    /// <summary>A replayed tour or an automatic tour that is active for this showing.</summary>
+    internal bool Touring => _tour is RunningTour run && (run.Replayed || !_automaticTourDeferred);
 
     /// <summary>The saved state has arrived, so the tour and the tips may show.</summary>
     private bool Arrived => _load.HasArrived( );
@@ -199,7 +199,7 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
             _tip = null;
             CloseTip( );
         }
-        else if ( !Touring && _saved.Tour == TourProgress.Pending )
+        else if ( _tour is not RunningTour && _saved.Tour == TourProgress.Pending )
         {
             Start( replayed: false );
         }
@@ -274,7 +274,11 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>After each input and command: colour and size changes meet their goals, and a tip waiting for the panels to close shows.</summary>
     internal Outcome Settle( )
     {
-        ObserveTourStyles( );
+        if ( Touring )
+        {
+            ObserveTourStyles( );
+        }
+
         var practice = SettlePractice( );
 
         SettleShortcutTip( );

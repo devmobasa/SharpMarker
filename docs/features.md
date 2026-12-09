@@ -1457,6 +1457,9 @@ Help and Quick help say **Zoom pill arrows** / **Scroll the view; hold to repeat
 the visual order: −, %, +, ←, ↑, ↓, →, Reset. Two-finger dragging and keyboard arrows keep their existing meaning.
 
 **First-run tour.** A new profile opens with a card at the top right.
+On Linux, if you choose a board from the tray before the overlay opens or use
+`--mode`, that board opens first. The tour starts the next time you open the
+overlay without choosing a board.
 The first two steps use a practice board. Circle the mistake on the sample and
 then undo your mark. Wayscriber discards the practice board when you leave those
 steps, hide the overlay, or enter a mode that hides the tour card. Your own
