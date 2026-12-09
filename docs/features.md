@@ -873,8 +873,9 @@ restores your tool unless you chose another. Set `chipPosition` in `passthrough`
 Set `drawTool` to Pen, Highlighter or Laser. Turn off `notice` to hide the message when passthrough starts.
 
 **Bindings.** Run `wayscriber --print-binds hyprland-lua` for the Lua configuration. Scroll Lock supports tap or hold.
-The Scroll Lock and Super+Alt+H examples let only the release run while the screen is locked. If you copied an earlier example,
-replace it with the new output. For classic syntax, `wayscriber --print-binds hyprland-conf` prints a hold-only binding.
+The Scroll Lock and Super+Alt+H examples let only the release run while the screen is locked, even with a modifier held.
+If you copied an earlier example, replace it with the new output and reload Hyprland. For classic syntax,
+`wayscriber --print-binds hyprland-conf` prints a hold-only binding.
 Both configurations use Super+Alt+P to switch passthrough.
 The command only prints the examples. Check the installed bindings with `hyprctl binds`.
 On KDE Plasma, assign the drawing key in the desktop's global shortcut settings if the portal offers it.

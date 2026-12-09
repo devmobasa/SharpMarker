@@ -180,6 +180,7 @@ public static partial class HyprlandBindText
             .Replace( "]", "\\093", StringComparison.Ordinal );
     }
 
+    // Hyprland can call the portal bindings on the opposite edge after hl.dsp.global marks a release pending.
     private static string Lua( bool cli, string command, ServiceText text ) => cli
         ? $$"""
             -- Separate processes: a press that arrives within 250 ms after its release is ignored; a later one draws until Escape.
@@ -208,8 +209,14 @@ public static partial class HyprlandBindText
           hl.bind("SUPER + ALT + P", hl.dsp.global("wayscriber:toggle-passthrough"))
           -- {{text.TapOrHoldBinding}}
           local draw_toggle = hl.dsp.global("wayscriber:draw-toggle")
-          hl.bind("Scroll_Lock", function() hl.dispatch(draw_toggle) end, {ignore_mods=true, transparent=true})
-          hl.bind("Scroll_Lock", function() hl.dispatch(draw_toggle) end, {locked=true, release=true, ignore_mods=true, transparent=true})
+          local draw_edge
+          hl.on("input.keyboard.key", function(_, _, edge) draw_edge = edge end)
+          hl.bind("Scroll_Lock", function()
+              if draw_edge == 1 then hl.dispatch(draw_toggle) end
+          end, {ignore_mods=true, transparent=true})
+          hl.bind("Scroll_Lock", function()
+              if draw_edge == 0 then hl.dispatch(draw_toggle) end
+          end, {locked=true, release=true, ignore_mods=true, transparent=true})
           -- {{text.OptionalDrawingBindings}}
           -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-hold"), {locked=true, ignore_mods=true, transparent=true})
           -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-stroke"))

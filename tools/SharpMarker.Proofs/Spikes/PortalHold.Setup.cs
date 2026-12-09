@@ -97,6 +97,10 @@ internal sealed partial class PortalHold
 
         var run = new PortalHold( overlay, portal, cancellation );
         await run
+            .Check( "dedicated key tapped while unlocked", [CliOptions.K, ProtocolNames.ScrollLock] )
+            .ConfigureAwait( false );
+
+        await run
             .Check( "plain H", [CliOptions.K, "h"], 0 )
             .ConfigureAwait( false );
 
@@ -182,7 +186,16 @@ internal sealed partial class PortalHold
             .ConfigureAwait( false );
 
         await run
-            .CheckLock( )
+            .CheckLock( "chord released during ext-session-lock", [
+                CliOptions.CliOptionsM, "logo", CliOptions.CliOptionsM, "alt", CliOptions.P, "h", CliOptions.S, WidgetCommands.Value10000,
+                CliOptions.CliOptionsP, "h", CliOptions.M, "alt", CliOptions.M, "logo"
+            ] )
+            .ConfigureAwait( false );
+
+        await run
+            .CheckLock( "Scroll Lock pressed unlocked and released during ext-session-lock",
+                [CliOptions.P, ProtocolNames.ScrollLock, CliOptions.S, WidgetCommands.Value10000, CliOptions.CliOptionsP, ProtocolNames.ScrollLock],
+                checkLockedTaps: true )
             .ConfigureAwait( false );
 
         await run

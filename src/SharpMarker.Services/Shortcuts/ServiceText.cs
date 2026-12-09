@@ -38,7 +38,7 @@ public sealed class EnglishServiceText : ServiceText
             "Hold to draw until you release. Tap to toggle drawing requires the Lua configuration. The optional bind draws one stroke." );
         OptionalDrawingBindings = transform( "Optional keys for hold-only drawing and one stroke." );
         GuardedChordInstructions = transform( """
-            Without Scroll Lock, replace both Scroll_Lock bindings with this guarded chord. An ordinary chord loses its release when a
+            Without Scroll Lock, replace the Scroll Lock block above with this guarded chord. An ordinary chord loses its release when a
             modifier changes during the hold. If a release is ever lost, the helper stays armed: the next SUPER + ALT + H only re-arms it
             and draws nothing, and a configuration reload resets it.
             """ );

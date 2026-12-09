@@ -18,9 +18,10 @@ public sealed class BindPrinterTests
         var template = text.Split( "--[[" )[0];
 
         Assert.Contains( "local draw_toggle = hl.dsp.global(\"wayscriber:draw-toggle\")", template, StringComparison.Ordinal );
-        Assert.Contains( "hl.bind(\"Scroll_Lock\", function() hl.dispatch(draw_toggle) end, {ignore_mods=true, transparent=true})", template,
+        Assert.Contains( "hl.on(\"input.keyboard.key\", function(_, _, edge) draw_edge = edge end)", template, StringComparison.Ordinal );
+        Assert.Contains( "if draw_edge == 1 then hl.dispatch(draw_toggle) end\nend, {ignore_mods=true, transparent=true})", template,
             StringComparison.Ordinal );
-        Assert.Contains( "hl.bind(\"Scroll_Lock\", function() hl.dispatch(draw_toggle) end, " +
+        Assert.Contains( "if draw_edge == 0 then hl.dispatch(draw_toggle) end\nend, " +
                          "{locked=true, release=true, ignore_mods=true, transparent=true})", template, StringComparison.Ordinal );
         Assert.Equal( 2, Count( template, "hl.bind(\"Scroll_Lock\"" ) );
         Assert.DoesNotContain( "SUPER + ALT + H\",", template, StringComparison.Ordinal );

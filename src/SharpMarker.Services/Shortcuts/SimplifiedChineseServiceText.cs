@@ -22,7 +22,7 @@ public sealed class SimplifiedChineseServiceText : ServiceText
     public override string OptionalDrawingBindings => "也可以分别绑定按住绘制和绘制一笔。";
 
     public override string GuardedChordInstructions => """
-        如果没有 Scroll Lock 键，请替换 Scroll_Lock 的两条绑定，改用以下组合键。
+        如果没有 Scroll Lock 键，请用以下组合键替换上面的 Scroll Lock 配置。
         按住时可以改变修饰键，应用仍可收到松开操作。
         如果应用没有收到松开操作，再按一次 Super+Alt+H 只会重置绑定，不会绘制。也可以重新加载 Hyprland 配置。
         """;
