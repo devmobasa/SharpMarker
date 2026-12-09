@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
@@ -13,6 +14,33 @@ internal sealed partial class Onboarding
 
     internal Session? SessionBeforePractice => _practice.DocumentForSave;
 
+    internal string? FileActionRefusal => SessionBeforePractice is null ? null : UiText.SessionActions.SkipTourFirst;
+
+    internal Availability CommandAvailability( CommandDef command, CommandContext context )
+    {
+        if ( UsesDrawingFilesOrClipboard( command ) && FileActionRefusal is { } refusal )
+        {
+            return new( RefusalReason.Busy, refusal );
+        }
+
+        return command.CanRun( context );
+    }
+
+    private static bool UsesDrawingFilesOrClipboard( CommandDef command ) =>
+        command.Operation is { UsesDrawingFilesOrClipboard: true } || command.Name is CommandNames.SaveSession or CommandNames.SaveSanitizedCopy;
+
+    internal bool RefuseFileAction( )
+    {
+        if ( FileActionRefusal is not { } refusal )
+        {
+            return false;
+        }
+
+        State.Notices.Tell( refusal );
+
+        return true;
+    }
+
     private Outcome SettlePractice( )
     {
         var wanted = _showing && Touring && _saved.Step < PracticeStepCount && !ChromeHidden;
@@ -21,18 +49,6 @@ internal sealed partial class Onboarding
     }
 
     internal Outcome EndPractice( ) => _practice.Restore( );
-
-    internal Outcome LeavePracticeForSessionAdoption( )
-    {
-        if ( SessionBeforePractice is null )
-        {
-            return Outcome.Ignored;
-        }
-
-        Skip( );
-
-        return EndPractice( );
-    }
 
     /// <summary>Whether the tour runs, and from what baseline; only <see cref="Tour"/> changes it.</summary>
     private TourRun _tour = TourRun.Idle;

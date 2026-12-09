@@ -23,7 +23,7 @@ internal sealed partial class InteractionRuntime
         State.Surfaces.Remove( OperationSpecs.For( OperationSlot.SessionFile )
             .Surface );
 
-        var result = resolved.Adopt && resolved.Session is not null ? Onboarding.LeavePracticeForSessionAdoption( ) : Outcome.Consumed;
+        var result = Outcome.Consumed;
         if ( resolved is { Adopt: true, Session: { } session } )
         {
             var replaced = !ReferenceEquals( State.Session.Document, session.Document );
@@ -31,7 +31,7 @@ internal sealed partial class InteractionRuntime
             {
                 var tools = TemporaryEraser.PersistenceSnapshot.Tools;
                 TemporaryEraser.EndChoice( );
-                result = result.Combine( Scenes.FinishForSceneChange( ) );
+                result = Scenes.FinishForSceneChange( );
                 SettleView( );
                 State.Viewport = State.Viewport.Reset( );
                 State.PenBeforeBoards = resolved.Created ? SessionDefaults.FirstPenBeforeBoards( session, State.Config ) : null;

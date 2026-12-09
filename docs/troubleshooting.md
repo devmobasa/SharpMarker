@@ -2,7 +2,7 @@
 
 ## Return to your boards during the tour
 
-Choose **Skip tour** or press Shift+Escape to leave the practice board.
+To use file or image actions, choose **Skip tour** or press Shift+Escape to leave the practice board.
 To start again, open the command palette and choose **Replay the tour**.
 
 ## A key runs a different command than expected

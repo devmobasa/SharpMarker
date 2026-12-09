@@ -49,6 +49,19 @@ public sealed partial class InteractionController
 
     public Session? DrawingBeforeTour => _runtime.Onboarding.SessionBeforePractice;
 
+    /// <summary>Applies the tour's file-action rule to a host action with its own dialog or menu.</summary>
+    public bool RefuseTourFileAction( )
+    {
+        if ( !_runtime.Onboarding.RefuseFileAction( ) )
+        {
+            return false;
+        }
+
+        _runtime.SettleWithoutOutcome( );
+
+        return true;
+    }
+
     public InputRouter Router => _runtime.Router;
 
     internal TouchPressPolicy ClassifyTouchPress( Point2 point, Modifiers mods ) => TouchPressRouting.Classify( _runtime, point, mods );

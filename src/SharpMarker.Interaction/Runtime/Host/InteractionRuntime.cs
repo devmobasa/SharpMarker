@@ -235,9 +235,10 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         Sessions = new( this );
         PaletteSource = new( State, this, Styles, Sessions );
 
-        // Before the surfaces: the toolbar asks for its commands' availability, which reads whether a button is down.
+        // The toolbar reads held input and practice state when it builds command buttons.
         Router = new( State.Surfaces ) { Shortcuts = Shortcut };
         Held = new( Router );
+        Onboarding = new( this );
         Canvas = new( CanvasView );
         State.Surfaces.Push( Canvas );
         Toolbar = new( Widgets );
@@ -252,7 +253,6 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         InputHud = new( State.Clock ) { On = State.Config.InputHud.Enabled };
         ConfigureOverlayPreferences( _overlayPreferences );
         State.Surfaces.Push( new InputHudSurface( Panels ) );
-        Onboarding = new( this );
         PaletteCommands = new( State, this, Chrome, Styles, Scenes, Onboarding, Sessions );
         State.Surfaces.Push( new TourCardSurface( Onboarding ) );
         State.Surfaces.Push( new PlaybackGuardSurface( Playback ) );

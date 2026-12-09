@@ -156,26 +156,6 @@ public sealed partial class OnboardingTests
         Assert.True( Card( next )!.Tasks[0].Done );
     }
 
-    /// <summary>A pasted object is drawing too, as a stroke is.</summary>
-    [Fact]
-    public void APasteMeetsDraw( )
-    {
-        var s = Toured( )
-            .Command( CommandNames.PasteShapes );
-
-        var shape = new RectangleShape
-        {
-            Id = ShapeId.New( ),
-            Placement = new( new( 300, 500 ), 0 ),
-            Size = new( 100, 50 ),
-            Style = s.Session.Tools.StyleFor( Tool.Rectangle )
-        };
-
-        s.Complete( Assert.Single( s.Effects.OfType<ReadPaste>( ) ), new PastedShapes( s.Scene.Id, [shape], [], "shapes" ) );
-
-        Assert.True( Card( s )!.Tasks[0].Done );
-    }
-
     /// <summary>Undo all, step by step meets Undo with its first step back.</summary>
     [Fact]
     public void UndoAllStepByStepMeetsUndo( )

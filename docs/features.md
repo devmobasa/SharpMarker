@@ -957,7 +957,7 @@ saved. It is off while home is active. During a gesture, an open style edit or a
 notice.
 
 If the practice board is open, close Sessions and choose **Skip tour** before
-using **Clear session** on your drawing.
+using session file actions.
 
 **Damaged copies and private pages.** A persistent review notice and **Review damaged copies…** in Manage sessions list the exact
 damaged-copy paths, including for the default session. These files may keep private pages and their images. Keep is selected first;
@@ -1461,8 +1461,16 @@ The first two steps use a practice board. Circle the mistake on the sample and
 then undo your mark. Wayscriber discards the practice board when you leave those
 steps, hide the overlay, or enter a mode that hides the tour card. Your own
 boards and their undo history stay as they were.
+If a paste is still in progress, the practice board opens when the paste finishes.
 If you enter Focus mode during practice, select **Restore** to bring back the
 toolbar and other controls.
+To save, open, or switch sessions, choose **Skip tour** first. The same applies
+to canvas exports, copying the canvas as an image, and pasting or inserting
+images. On macOS and Windows, the native **Open drawing**, **Save drawing**, and
+**Export PNG** actions also ask you to skip practice first.
+If a file action is disabled in the command palette, highlight it to see the reason.
+If **Board** asks you to skip the tour, close the review first.
+Choose **Skip tour**, then take the screenshot again.
 When a screenshot includes drawings, it uses the board on screen.
 The five steps cover drawing and undo, colour and size, menus, the command
 palette and help, and hiding. The tour passes steps you already completed.

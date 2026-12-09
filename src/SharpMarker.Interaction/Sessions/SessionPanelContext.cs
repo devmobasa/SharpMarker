@@ -185,10 +185,8 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
     internal Outcome Request( SessionFileAction action, string? target = null, DamagedSessionCopies? confirmed = null,
         bool saveOriginal = true, RecentSessionRestore? restoreRecent = null )
     {
-        if ( action == SessionFileAction.Clear && owner.Onboarding.SessionBeforePractice is not null )
+        if ( owner.Onboarding.RefuseFileAction( ) )
         {
-            owner.State.Notices.Tell( UiText.SessionActions.SkipTourToClear );
-
             return Outcome.Consumed;
         }
 

@@ -94,6 +94,18 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
         }
     }
 
+    internal bool RefuseTourFileAction( )
+    {
+        if ( !_session.Controller.RefuseTourFileAction( ) )
+        {
+            return false;
+        }
+
+        RequestFrame( );
+
+        return true;
+    }
+
     internal void RequestFrame( )
     {
         if ( _disposed )

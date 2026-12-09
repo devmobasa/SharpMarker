@@ -2,12 +2,88 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction;
+using SkiaSharp;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class PanelFilesTests
 {
+    [AvaloniaTheory]
+    [InlineData( nameof( PreviewPanel.OpenDrawingAsync ), false )]
+    [InlineData( nameof( PreviewPanel.SaveDrawingAsync ), false )]
+    [InlineData( nameof( PreviewPanel.SaveDrawingAsync ), true )]
+    [InlineData( nameof( PreviewPanel.ExportPngAsync ), false )]
+    public async Task NativeFileActionsKeepPracticeVisibleUntilSkipped( string action, bool saveAs )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        var exportsPng = action == nameof( PreviewPanel.ExportPngAsync );
+        var selected = directory.File( exportsPng ? "export.png" : "saved.wayscriber" );
+        var dialogs = new TestDialogs { SavePath = selected, OpenPath = directory.File( "open.wayscriber" ), Decision = UnsavedDecision.Discard };
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        PreviewTestSteps.ShowPanel( panel );
+        await panel.InitializeRecoveryAsync( );
+        panel.ToggleDrawing( );
+        EditingTestHost.Pump( );
+        session.AddTestScene( );
+        SavedDrawings.Save( dialogs.OpenPath!, session.Snapshot );
+        var original = session.Snapshot.Document;
+
+        session.Execute( CommandNames.ReplayTour );
+        DrawPracticeInk( session );
+        var practice = session.Controller.State.Session.Document;
+        Assert.NotSame( original, practice );
+        Assert.Single( practice.Active.Shapes.OfType<StrokeShape>( ) );
+
+        await RunNativeFileAction( panel, action, saveAs );
+
+        Assert.False( File.Exists( selected ) );
+        Assert.True( panel.IsDrawing );
+        Assert.Same( practice, session.Controller.State.Session.Document );
+        Assert.Contains( "Skip tour", session.Controller.State.Notices.Text );
+        Assert.Null( dialogs.SuggestedPath );
+
+        session.Handle( new KeyEvent( session.Now, KeyCode.Escape, "", true, false, Modifiers.Shift ) );
+        await RunNativeFileAction( panel, action, saveAs );
+
+        if ( action == nameof( PreviewPanel.OpenDrawingAsync ) )
+        {
+            Assert.NotSame( original, session.Snapshot.Document );
+            Assert.Equal( Assert.Single( original.Active.Shapes ).Id, Assert.Single( session.Snapshot.Document.Active.Shapes ).Id );
+        }
+        else
+        {
+            Assert.True( File.Exists( selected ) );
+        }
+
+        if ( exportsPng )
+        {
+            using var png = SKBitmap.Decode( selected );
+            Assert.True( png.GetPixel( 160, 200 ).Alpha > 0 );
+            Assert.Equal( 0, png.GetPixel( 475, 400 ).Alpha );
+        }
+
+        await panel.CloseRecoveryAsync( );
+        await panel.SettingsSaved;
+    }
+
+    private static Task RunNativeFileAction( PreviewPanel panel, string action, bool saveAs ) => action switch
+    {
+        nameof( PreviewPanel.OpenDrawingAsync ) => panel.OpenDrawingAsync( ),
+        nameof( PreviewPanel.SaveDrawingAsync ) => panel.SaveDrawingAsync( saveAs ),
+        nameof( PreviewPanel.ExportPngAsync ) => panel.ExportPngAsync( ),
+        _ => throw new ArgumentOutOfRangeException( nameof( action ) )
+    };
+
+    private static void DrawPracticeInk( PreviewSession session )
+    {
+        session.Handle( new PointerButton( session.Now, new( 450, 400 ), MouseButton.Left, true, Modifiers.None ) );
+        session.Handle( new PointerMoved( session.Now, new( 500, 400 ), PointerButtons.Left, Modifiers.None ) );
+        session.Handle( new PointerButton( session.Now, new( 500, 400 ), MouseButton.Left, false, Modifiers.None ) );
+    }
+
     [AvaloniaFact]
     public async Task SaveAndOpenCancellationKeepTheLiveDrawingAndSuccessfulOpenRestoresUndo( )
     {

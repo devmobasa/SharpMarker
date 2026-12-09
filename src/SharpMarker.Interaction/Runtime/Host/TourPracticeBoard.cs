@@ -1,5 +1,6 @@
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Runtime.Host;
@@ -24,8 +25,13 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
             return wanted ? Outcome.Ignored : Restore( );
         }
 
-        return wanted && canOpen ? Open( ) : Outcome.Ignored;
+        return wanted && canOpen && !HasPendingDrawingEdit( ) ? Open( ) : Outcome.Ignored;
     }
+
+    // Paste has no progress card, and hiding can remove a progress card before its operation finishes.
+    private bool HasPendingDrawingEdit( ) => owner.State.Operations.IsBusy( OperationSlot.SessionFile ) ||
+        owner.State.Operations.IsBusy( OperationSlot.Import ) || owner.State.Operations.IsBusy( OperationSlot.PdfImport ) ||
+        owner.State.Operations.IsBusy( OperationSlot.ShapeClipboard );
 
     private Outcome Open( )
     {

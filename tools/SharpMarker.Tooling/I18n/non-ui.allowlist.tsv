@@ -64,6 +64,7 @@ f79231c27f9b7c642d84b95bd5d48f4d7dc3f87e6940c74a5198f83710aaecef	Serialized upda
 2751eeaa83c74b2524da71452e037675005294ca1b93364a2c8fc950bdaa5eb0	Stable daemon section identity in ConfiguratorSections; the existing Settings page supplies its localized caption.
 573c242794cc55f4c5d580f6b0c1005e101f7b46b8e6c4caa4fde78ab3fd9d18	CaptureDeliveredNotice joins two already localized worker captions with an invariant middle-dot separator; no English prose is introduced.
 fb9345be557cd1c79bbc0d38324807749fec8c7a3f200a1e595fac33729d9bc7	ReplayCopiedNotice joins two already localized worker captions with an invariant middle-dot separator; no English prose is introduced.
+09805aa68e379288f87fac9c29a6ad96831a129fd1737119d19f82c0953ff052	Region review joins two localized instructions with a middle dot.
 b5b663d886f7081ade79657d45fcb02d7cfb9b5a91fdbc8392499a2c4017ca50	Separator in the opaque recovery-copy set identity in SessionCoordinator; private paths are never shown in the card.
 90d45ccba59c472d9f554f1e62b320b4d1a9350b32ba01843bf5785610bffb3e	Canonical command metadata in CommandSpecifications.InteractionCommands; displayed through EnglishCommandText or the explicit Chinese command caption.
 d6ca6f3ec82612e448ab0f664df80697c5cfa2028fcea74bd044af125d65d6f8	Canonical English search keywords for Show waiting messages; Chinese search metadata is supplied by SimplifiedChineseCommandText.

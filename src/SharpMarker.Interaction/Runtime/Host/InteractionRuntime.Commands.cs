@@ -325,7 +325,7 @@ internal sealed partial class InteractionRuntime
     {
         var command = Commands.Get( name );
 
-        return command.CanRun( Context( command, value, NotRun ) );
+        return Onboarding.CommandAvailability( command, Context( command, value, NotRun ) );
     }
 
     Outcome ICommandRunner.Execute( string name, object? value ) => Execute( name, value );
@@ -365,7 +365,7 @@ internal sealed partial class InteractionRuntime
             : Outcome.Ignored;
 
         var context = Context( command, mods, anchor, value, fromKey );
-        var availability = command.CanRun( context );
+        var availability = Onboarding.CommandAvailability( command, context );
         if ( !availability.Available )
         {
             TellUnavailable( name, availability );

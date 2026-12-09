@@ -108,7 +108,7 @@ internal sealed partial class PreviewPanel
 
     private async Task RunFileActionAsync( Func<Task> action, bool quitting = false )
     {
-        if ( _busy || _quitting )
+        if ( _quitting || _busy || !quitting && _canvas.RefuseTourFileAction( ) )
         {
             return;
         }
