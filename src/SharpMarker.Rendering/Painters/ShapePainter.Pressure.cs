@@ -114,7 +114,7 @@ public sealed partial class ShapePainter
         }
 
         paint.Style = SKPaintStyle.Fill;
-        paint.Color = RenderPrimitives.Color( InkColors.HaloColor( color ) with { A = 180 }, alpha );
+        paint.Color = RenderPrimitives.Color( InkColors.HaloColor( color ) with { A = InkColors.StrokeHaloAlpha }, alpha );
         canvas.DrawPath( halo, paint );
         if ( through )
         {

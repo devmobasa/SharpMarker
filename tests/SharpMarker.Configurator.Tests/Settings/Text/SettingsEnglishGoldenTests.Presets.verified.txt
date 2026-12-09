@@ -4877,6 +4877,7 @@ Empty font cycle | Content | Whiteboard
 Empty font cycle | Content | default
 Empty font cycle | Content | off
 Empty font cycle | Content | red
+Empty font cycle | Help | 6px
 Empty font cycle | Help | Forgiving
 Empty font cycle | Help | Medium
 Empty font cycle | Name | Animate strokes
@@ -4919,6 +4920,7 @@ Empty font cycle | Name | Name recognized shapes
 Empty font cycle | Name | Per-button mappings
 Empty font cycle | Name | Plain drag
 Empty font cycle | Name | Polygon sides
+Empty font cycle | Name | Preview
 Empty font cycle | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Empty font cycle | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Empty font cycle | Name | Recognition sensitivity
@@ -4977,6 +4979,7 @@ Empty font cycle | Name | right Shift + drag tool
 Empty font cycle | Name | right Tab + drag colour
 Empty font cycle | Name | right Tab + drag tool
 Empty font cycle | Text | 1
+Empty font cycle | Text | 6px
 Empty font cycle | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Empty font cycle | Text | Add
 Empty font cycle | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -5159,6 +5162,7 @@ Missing font | Content | Whiteboard
 Missing font | Content | default
 Missing font | Content | off
 Missing font | Content | red
+Missing font | Help | 6px
 Missing font | Help | Forgiving
 Missing font | Help | Medium
 Missing font | Name | Animate strokes
@@ -5201,6 +5205,7 @@ Missing font | Name | Name recognized shapes
 Missing font | Name | Per-button mappings
 Missing font | Name | Plain drag
 Missing font | Name | Polygon sides
+Missing font | Name | Preview
 Missing font | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Missing font | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Missing font | Name | Recognition sensitivity
@@ -5260,6 +5265,7 @@ Missing font | Name | right Shift + drag tool
 Missing font | Name | right Tab + drag colour
 Missing font | Name | right Tab + drag tool
 Missing font | Text | 2
+Missing font | Text | 6px
 Missing font | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Missing font | Text | Add
 Missing font | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.

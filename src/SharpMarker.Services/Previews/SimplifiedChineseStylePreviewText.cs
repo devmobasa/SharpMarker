@@ -20,7 +20,7 @@ public sealed class SimplifiedChineseStylePreviewText : StylePreviewText
 
     public override string Label => "标签";
 
-    public override string Letters => "Aa";
+    public override string Letters => "Aa 中文";
 
     public override string Empty => "空";
 

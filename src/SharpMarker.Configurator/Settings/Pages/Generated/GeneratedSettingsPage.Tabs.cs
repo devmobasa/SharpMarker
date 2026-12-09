@@ -4,7 +4,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.VisualTree;
 using SharpMarker.Configurator.Model;
 
 namespace SharpMarker.Configurator;
@@ -145,11 +144,6 @@ internal sealed partial class GeneratedSettingsPage
         if ( _tabCompanion is { } companion )
         {
             companion.View.IsVisible = companion.Tabs.Contains( tab );
-        }
-
-        foreach ( var image in _tabs[tab].Content.GetVisualDescendants( ).OfType<StylePreviewImage>( ) )
-        {
-            image.Request( );
         }
     }
 

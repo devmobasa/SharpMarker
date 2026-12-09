@@ -398,6 +398,7 @@ Drag tools and font list | Content | Whiteboard
 Drag tools and font list | Content | default
 Drag tools and font list | Content | off
 Drag tools and font list | Content | red
+Drag tools and font list | Help | 6px
 Drag tools and font list | Help | Forgiving
 Drag tools and font list | Help | Medium
 Drag tools and font list | Name | Animate strokes
@@ -445,6 +446,7 @@ Drag tools and font list | Name | Name recognized shapes
 Drag tools and font list | Name | Per-button mappings
 Drag tools and font list | Name | Plain drag
 Drag tools and font list | Name | Polygon sides
+Drag tools and font list | Name | Preview
 Drag tools and font list | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Drag tools and font list | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Drag tools and font list | Name | Recognition sensitivity
@@ -504,6 +506,7 @@ Drag tools and font list | Name | right Shift + drag colour
 Drag tools and font list | Name | right Shift + drag tool
 Drag tools and font list | Name | right Tab + drag colour
 Drag tools and font list | Name | right Tab + drag tool
+Drag tools and font list | Text | 6px
 Drag tools and font list | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Drag tools and font list | Text | Add
 Drag tools and font list | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -689,6 +692,7 @@ Invalid drag colour | Content | Whiteboard
 Invalid drag colour | Content | default
 Invalid drag colour | Content | off
 Invalid drag colour | Content | red
+Invalid drag colour | Help | 6px
 Invalid drag colour | Help | Forgiving
 Invalid drag colour | Help | Medium
 Invalid drag colour | Name | Animate strokes
@@ -736,6 +740,7 @@ Invalid drag colour | Name | Name recognized shapes
 Invalid drag colour | Name | Per-button mappings
 Invalid drag colour | Name | Plain drag
 Invalid drag colour | Name | Polygon sides
+Invalid drag colour | Name | Preview
 Invalid drag colour | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Invalid drag colour | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Invalid drag colour | Name | Recognition sensitivity
@@ -795,6 +800,7 @@ Invalid drag colour | Name | right Shift + drag colour
 Invalid drag colour | Name | right Shift + drag tool
 Invalid drag colour | Name | right Tab + drag colour
 Invalid drag colour | Name | right Tab + drag tool
+Invalid drag colour | Text | 6px
 Invalid drag colour | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Invalid drag colour | Text | Add
 Invalid drag colour | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.

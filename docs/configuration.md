@@ -1056,6 +1056,9 @@ Discovery counts visible overlay showings, including a daemon's later showings; 
 
 ## Pen feel controls
 
+In Settings, the Ink sample follows the draft thickness, colour and stroke halo. The thickness slider uses the current minimum and
+maximum thickness. You can still enter a number in the thickness field.
+
 `toolbar.strokeControls` chooses `panel` (default), `meter` or `stepper`. Reading also accepts Wayscriber 0.9's `meters` and `steppers`
 aliases, writing the singular form. Inline modes replace the Pen feel chip and panel with smoothing and, for Shape Pen, Shape detection.
 Click a level or −/+, scroll over a control, or focus it with Tab and use Left/Right. The setting and its levels apply on live reload.

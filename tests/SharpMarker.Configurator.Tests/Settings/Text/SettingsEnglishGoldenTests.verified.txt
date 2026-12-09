@@ -2203,6 +2203,7 @@ drawing ink | Content | Toolbar
 drawing ink | Content | Whiteboard
 drawing ink | Content | off
 drawing ink | Content | red
+drawing ink | Help | 6px
 drawing ink | Help | Drawing: expanded
 drawing ink | Help | Output: expanded
 drawing ink | Help | Overlay: expanded
@@ -2259,6 +2260,7 @@ drawing ink | Name | Passthrough, 0 changed
 drawing ink | Name | Performance, 0 changed
 drawing ink | Name | Position
 drawing ink | Name | Presets & colours, 0 changed
+drawing ink | Name | Preview
 drawing ink | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 drawing ink | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 drawing ink | Name | Remove Monospace
@@ -2281,6 +2283,7 @@ drawing ink | Name | Toolbar, 0 changed
 drawing ink | Name | Whiteboard
 drawing ink | Placeholder | Search settings (Ctrl+F)
 drawing ink | Text | <config>/config.json
+drawing ink | Text | 6px
 drawing ink | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 drawing ink | Text | About Wayscriber
 drawing ink | Text | Add
@@ -2452,6 +2455,7 @@ drawing shapes | Name | Performance, 0 changed
 drawing shapes | Name | Polygon sides
 drawing shapes | Name | Position
 drawing shapes | Name | Presets & colours, 0 changed
+drawing shapes | Name | Preview
 drawing shapes | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 drawing shapes | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 drawing shapes | Name | Recognition sensitivity

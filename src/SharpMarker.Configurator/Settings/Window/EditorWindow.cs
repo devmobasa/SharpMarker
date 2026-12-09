@@ -242,7 +242,7 @@ public sealed partial class EditorWindow : Window
         Closed += ( _, _ ) => ClosePreviews( );
         ScalingChanged += ( _, _ ) =>
         {
-            _drawingPreview?.Refresh( );
+            StylePreviewImage.RequestVisible( this );
             foreach ( var page in _pages.Values )
             {
                 page.Rescale( );

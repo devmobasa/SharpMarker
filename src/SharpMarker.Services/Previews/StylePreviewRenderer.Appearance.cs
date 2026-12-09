@@ -52,10 +52,13 @@ public sealed partial class StylePreviewRenderer
 
         var accentText = ui.Accent == UiAccentNames.Desktop ? ui.DesktopAccent : ui.Accent;
         Rgba? accent = Rgba.TryParseHex( accentText, out var parsed ) ? parsed : null;
+        var viewport = new Viewport( new( width, height ) );
+        var pixelScale = ( float ) scale;
+        var size = TargetPixelSize.For( viewport.Size, pixelScale );
+
         using var composer = new FrameComposer( _text, lightChrome: ( ) => ui.LightChrome, chromeAccent: ( ) => accent );
-        using var bitmap = new SKBitmap( ( int ) Math.Ceiling( width * scale ), ( int ) Math.Ceiling( height * scale ),
-            SKColorType.Bgra8888, SKAlphaType.Premul );
-        composer.Render( bitmap, nodes, new( new( width, height ) ), ( float ) scale );
+        using var bitmap = new SKBitmap( size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        composer.Render( bitmap, nodes, viewport, pixelScale );
         var bytes = new byte[bitmap.ByteCount];
         Marshal.Copy( bitmap.GetPixels( ), bytes, 0, bytes.Length );
 

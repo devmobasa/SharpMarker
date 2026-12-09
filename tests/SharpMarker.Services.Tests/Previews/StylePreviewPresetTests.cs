@@ -71,6 +71,16 @@ public sealed class StylePreviewPresetTests
         Assert.Equal( $"No preview for {ToolCaptions.Name( tool )}", Assert.IsType<TextShape>( sample ).Text );
     }
 
+    [Fact]
+    public void TheChineseTextSampleIncludesHanCharacters( )
+    {
+        var text = new SimplifiedChineseStylePreviewText( );
+
+        var scene = StylePreviewScene.BuildPreset( Slot( Tool.Text ), text );
+
+        Assert.Equal( "Aa 中文", Assert.IsType<TextShape>( Assert.Single( scene.Shapes ) ).Text );
+    }
+
     [Theory]
     [InlineData( Tool.Select, "此工具无预览：选择" )]
     [InlineData( Tool.Eraser, "此工具无预览：橡皮擦" )]

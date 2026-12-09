@@ -166,6 +166,8 @@ public sealed partial class StylePreviewTests
             await Settle( host );
             var prefix = PresetsNames.Scope( PresetsNames.SlotPrefix, 1 );
             var slot = host.Find<StylePreviewImage>( prefix + StylePreviewNames.StripSuffix );
+            PageScroll.BringIntoView( slot );
+            await Settle( host );
             var original = Bytes( slot );
             var count = slot.RenderCount;
             host.Find<Slider>( prefix + SlotCard.WidthSuffix ).Value = 12;
@@ -176,6 +178,8 @@ public sealed partial class StylePreviewTests
             var placeholder = host.Find<Border>( PresetsNames.Scope( PresetsNames.SlotPrefix, 0 ) + StylePreviewNames.StripSuffix );
             Assert.Equal( "Empty", AutomationProperties.GetName( placeholder ) );
             var preset = host.Find<StylePreviewImage>( PresetsNames.Scope( PresetsNames.PresetPrefix, 0 ) + StylePreviewNames.StripSuffix );
+            PageScroll.BringIntoView( preset );
+            await Settle( host );
             Assert.NotNull( preset.Source );
             var namedCount = preset.RenderCount;
             host.Type( PresetsNames.PresetName( 0, PresetRow.NameSuffix ), "Renamed" );

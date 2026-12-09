@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 
 namespace SharpMarker.Configurator.Tests;
@@ -33,8 +34,8 @@ internal static class ScreenshotScales
     internal static IReadOnlyList<double> For( string name ) => FractionalStates.Contains( name ) ? [Whole, Double, Fractional] : [Whole, Double];
 
     /// <summary>
-    /// Renders the arranged window at each scale of the state, checks the frame size and that no wrapped text is clipped, and saves
-    /// each frame when <c>WAYSCRIBER_SCREENSHOT_OUTPUT</c> is set.
+    /// Renders at each scale, checks both the frame and preview bitmap sizes, and checks that wrapped text fits.
+    /// Saves each frame when <c>WAYSCRIBER_SCREENSHOT_OUTPUT</c> is set.
     /// </summary>
     internal static async Task CaptureAll( Window window, string name, List<string>? exportNames = null )
     {
@@ -48,6 +49,7 @@ internal static class ScreenshotScales
 
             Assert.Equal( window.Bounds.Width * scale, frame.PixelSize.Width, FrameToleranceDips );
             Assert.Equal( window.Bounds.Height * scale, frame.PixelSize.Height, FrameToleranceDips );
+            AssertPreviewSizes( window, scale );
             Assert.DoesNotContain( window
                     .GetVisualDescendants( )
                     .OfType<TextBlock>( ),
@@ -61,6 +63,24 @@ internal static class ScreenshotScales
             {
                 AboutScreenshotTests.Save( frame, name, scale );
             }
+        }
+    }
+
+    private static void AssertPreviewSizes( Window window, double scale )
+    {
+        var previews = window
+            .GetVisualDescendants( )
+            .OfType<StylePreviewImage>( );
+        foreach ( var image in previews )
+        {
+            if ( !image.IsInViewport )
+            {
+                continue;
+            }
+
+            var bitmap = Assert.IsType<WriteableBitmap>( image.Source );
+            Assert.Equal( Math.Ceiling( image.Bounds.Width ) * scale, bitmap.PixelSize.Width, FrameToleranceDips );
+            Assert.Equal( Math.Ceiling( image.Bounds.Height ) * scale, bitmap.PixelSize.Height, FrameToleranceDips );
         }
     }
 

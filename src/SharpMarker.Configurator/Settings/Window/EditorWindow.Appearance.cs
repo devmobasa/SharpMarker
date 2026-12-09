@@ -22,7 +22,7 @@ public sealed partial class EditorWindow
     internal void ApplyDesktopAppearance( DesktopAppearance appearance )
     {
         _desktopAppearance = appearance;
-        foreach ( var image in _appearancePreviews )
+        foreach ( var image in _appearancePreviews.Where( image => image.Tag is UiTheme ) )
         {
             image.Show( (_session.Document.Config.Ui, appearance) );
         }
@@ -45,7 +45,7 @@ public sealed partial class EditorWindow
             var image = new StylePreviewImage( context.Name + ThemeCardSuffix + theme,
                 ( width, height, scale ) => PreviewRenderer.RenderChrome( PreviewAppearance( chosen ), width, height, scale ),
                 _ => { } )
-            { Width = ThemeCardWidth, Height = ThemePreviewHeight };
+            { Width = ThemeCardWidth, Height = ThemePreviewHeight, Tag = chosen };
             image.Show( _session.Document.Config.Ui );
             _appearancePreviews.Add( image );
             var contents = new StackPanel { Spacing = CompanionTheme.Unit, Children = { image, new TextBlock { Text = ThemeCaption( theme ) } } };
@@ -119,7 +119,7 @@ public sealed partial class EditorWindow
             field.IsVisible = mode.SelectedIndex == AccentChoices.Custom;
             field.Show( field.IsVisible ? value : UiAccentNames.DefaultColor );
             showing = false;
-            foreach ( var image in _appearancePreviews )
+            foreach ( var image in _appearancePreviews.Where( image => image.Tag is UiTheme ) )
             {
                 image.Show( _session.Document.Config.Ui );
             }

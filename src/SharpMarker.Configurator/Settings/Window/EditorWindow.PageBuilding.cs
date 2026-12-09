@@ -141,7 +141,7 @@ public sealed partial class EditorWindow
         switch ( section )
         {
             case RenderProfileNames.Section:
-                return new RenderProfilesPage( _session.Document, RefreshStatusSoon, _text, ( ) => PreviewRenderer, PaletteColors,
+                return new RenderProfilesPage( _session.Document, RefreshAfterEdit, _text, ( ) => PreviewRenderer, PaletteColors,
                     _session.CurrentBuild( ) );
             case SettingNames.Boards:
                 return new BoardsPage( _session.Document, RefreshStatusSoon, _text, _formatCulture, ( ) => PreviewRenderer, selectedBoard,

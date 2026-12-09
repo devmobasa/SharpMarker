@@ -12,6 +12,8 @@ namespace SharpMarker.Configurator.Tests;
 /// <summary>Gallery navigation and real-painter refreshes through the Settings window, without starting an overlay.</summary>
 public sealed partial class BoardGalleryTests
 {
+    private const double CoalescingViewportHeight = 1500;
+
     [AvaloniaFact]
     public async Task PointerSelectsTheThumbnailAndTypingAfterClickingTheNameEditsThatTemplate( )
     {
@@ -87,8 +89,13 @@ public sealed partial class BoardGalleryTests
             BoardGalleryTestActions.Select( host.Window, "notes" );
             Assert.Equal( "Notes", host.Find<TextBox>( BoardsNames.Template( 1, BoardsNames.Name ) ).Text );
             Assert.Same( CompanionTheme.Brushes.Accent, host.Find<Border>( BoardsNames.GalleryPart( "notes", BoardsNames.Card ) ).BorderBrush );
+            var large = host.Find<StylePreviewImage>( BoardsNames.LargePreview );
+
+            PageScroll.BringIntoView( large );
             await Settle( host );
-            Assert.NotNull( host.Find<StylePreviewImage>( BoardsNames.LargePreview ).Source );
+
+            Assert.True( large.IsInViewport );
+            Assert.NotNull( large.Source );
         }, section: ConfiguratorSections.Boards, initialConfig: Seed );
     }
 
@@ -97,11 +104,17 @@ public sealed partial class BoardGalleryTests
     {
         await PresetsTestHost.Run( async host =>
         {
+            host.Window.Height = CoalescingViewportHeight;
             BoardGalleryTestActions.Select( host.Window, "notes" );
             await Settle( host );
+
             var thumb = host.Find<StylePreviewImage>( BoardsNames.GalleryPart( "notes", BoardsNames.Thumbnail ) );
             var other = host.Find<StylePreviewImage>( BoardsNames.GalleryPart( "blackboard", BoardsNames.Thumbnail ) );
             var large = host.Find<StylePreviewImage>( BoardsNames.LargePreview );
+            Assert.True( thumb.IsInViewport );
+            Assert.True( other.IsInViewport );
+            Assert.True( large.IsInViewport );
+
             var counts = (thumb.RenderCount, other.RenderCount, large.RenderCount);
             var before = Bytes( thumb );
             var beforeLarge = Bytes( large );
