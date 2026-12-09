@@ -55,6 +55,37 @@ public sealed partial class ScreenQuestionTests
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
+    public void AQuestionIsRefusedUntilTheDrawingKeyIsReleased( bool chinese )
+    {
+        var ui = chinese ? UiText.SimplifiedChinese : UiText.English;
+        var s = Scenario.Start( uiText: ui );
+        s.App.PassthroughSupported = true;
+        s.App.DirectCapture = true;
+
+        var (_, generation) = s.App.HoldDrawing( );
+        var held = Assert.IsType<long>( generation );
+        s.Send( new FocusChanged( s.TickAfter( 0 ).Timestamp, Keyboard: true, Pointer: false, Gained: true ) );
+        var drawing = s.App.State.Drawing;
+        Assert.Equal( DrawRequest.Held, drawing.Requested );
+        Assert.False( s.App.PassingThrough );
+
+        var question = s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli );
+
+        Assert.Null( question );
+        Assert.Equal( drawing, s.App.State.Drawing );
+        Assert.Equal( ui.AppNotices.OperationBusy, s.App.State.Notices.Text );
+        Assert.False( s.App.PassingThrough );
+
+        s.App.ReleaseDrawing( held );
+
+        Assert.Equal( DrawRequest.Off, s.App.State.Drawing.Requested );
+        Assert.True( s.App.PassingThrough );
+        Assert.NotNull( s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli ) );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
     public void AQuestionRestoresPassthroughAndTheToolAndPointerItWillReturnTo( bool sticky )
     {
         var config = new AppConfig { Passthrough = new( ) { DrawTool = PassthroughDrawTool.Pen } };

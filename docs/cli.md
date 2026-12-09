@@ -272,6 +272,7 @@ The command waits by default. Set `--timeout` to a whole number from 1 to 3600 s
 The running app decides when the question expires. The command allows five extra seconds for the reply.
 Wayscriber accepts one question at a time. If the calling process exits, Wayscriber closes the question.
 The overlay then returns to its previous visibility and mode.
+If you are holding the drawing shortcut, release it before you run `--ask` again.
 If you run `wayscriber --active` while the question is open, the overlay stays open afterward.
 While the question is open, `--do` aliases for Passthrough and its drawing controls return `refused`.
 If Wayscriber closes during Send, it gives the caller the path if the bundle was published.
