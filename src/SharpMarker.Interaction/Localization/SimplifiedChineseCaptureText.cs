@@ -9,6 +9,10 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public SimplifiedChineseCaptureText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
+        AddMarkNote = transform( "添加备注…" );
+        MakeMarkFirst = transform( "设为 1 号" );
+        MarkNumber = transform( "编号" );
+        MarkNumberNeedsSelection = transform( "请先在屏幕标注画布上选择一个标记。" );
         MarkNoteAction = transform( "编辑标记备注" );
         MarkNotePlaceholder = transform( "标记备注" );
         MarkNoteHint = transform( "按 Enter 保存备注 · 按 Esc 取消 · 清空可删除备注" );
@@ -127,6 +131,14 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public override string ProblemReportReadingGuide => "请先打开图像 image.png，再参照带编号的标记和诊断文件说明发生了什么。";
 
     public override string BundleReadingGuide => "先打开图像 image.png，再按标记编号回答。";
+
+    public override string AddMarkNote { get; }
+
+    public override string MakeMarkFirst { get; }
+
+    public override string MarkNumber { get; }
+
+    public override string MarkNumberNeedsSelection { get; }
 
     public override string MarkNoteAction { get; }
 

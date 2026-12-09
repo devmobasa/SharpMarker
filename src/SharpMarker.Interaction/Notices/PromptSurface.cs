@@ -69,6 +69,14 @@ internal sealed partial class PromptSurface(
 
     public Claim ClaimPointer( Point2 point, MouseButton? button ) => Contains( point ) ? Claim.Consume : Claim.None;
 
+    public void Closed( )
+    {
+        if ( _inline is { } prompt )
+        {
+            app.ClearHint( prompt.Hint, prompt.LengthHint );
+        }
+    }
+
     public Outcome Handle( InputEvent input )
     {
         if ( _editor is not null && input is TextPreedit preedit )

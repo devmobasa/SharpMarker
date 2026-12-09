@@ -213,9 +213,9 @@ public sealed partial class QuestionMarkNumbersTests : IDisposable
         return PixelCrop.InViewport( view.Size, desktop.Width, desktop.Height, cropped ? Selection : null, scale )!.Value;
     }
 
-    private static (Scenario Scenario, ScreenQuestion Question, RasterPixels Desktop, byte[] Png) Open( float scale, bool cropped = false )
+    private static (Scenario Scenario, ScreenQuestion Question, RasterPixels Desktop, byte[] Png) Open( float scale, bool cropped = false, UiText? text = null )
     {
-        var s = Scenario.Start( Scenario.StillToolbar( ), size: new( Width, Height ) );
+        var s = Scenario.Start( Scenario.StillToolbar( ), size: new( Width, Height ), uiText: text );
         s.App.DirectCapture = true;
         var target = cropped ? QuestionTarget.Region : QuestionTarget.Screen;
         var question = Assert.IsType<ScreenQuestion>( s.App.BeginScreenQuestion( Prompt, target, ExternalCommandOrigin.Cli ) );

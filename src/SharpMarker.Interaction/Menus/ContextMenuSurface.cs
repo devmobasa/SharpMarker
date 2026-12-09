@@ -37,6 +37,8 @@ internal sealed partial class ContextMenuSurface : ILocalizedCommandRefusal
 
     private readonly string? _title;
 
+    private readonly CustomMenuEntries? _custom;
+
     /// <summary>The pane whose rows the menu shows, "root" for the canvas menu.</summary>
     private readonly string _rootPane;
 
@@ -75,14 +77,17 @@ internal sealed partial class ContextMenuSurface : ILocalizedCommandRefusal
     /// The canvas menu, or with <paramref name="root"/> a menu of that pane's rows alone, such as the new boards the boards panel offers or a
     /// board's own menu there, headed by <paramref name="title"/> instead of the shown page and for <paramref name="subject"/>, the board or page.
     /// </summary>
-    public ContextMenuSurface( IContextMenuContext app, Point2 anchor, string? pane = null, string root = "root", string? title = null, object? subject = null )
+    public ContextMenuSurface( IContextMenuContext app, Point2 anchor, string? pane = null, string root = "root", string? title = null, object? subject = null,
+        CustomMenuEntries? custom = null )
     {
         _app = app;
         _anchor = anchor;
         _title = title;
         _rootPane = root;
         _subject = subject;
-        _root = new( MenuEntries.For( root, app.UiText.Menus, app.Session.Document, subject, app.BoardDefinitions ), Header, Footer, Available );
+        _custom = custom;
+        _root = new( custom?.Root ?? MenuEntries.For( root, app.UiText.Menus, app.Session.Document, subject, app.BoardDefinitions ),
+            Header, Footer, Available );
         Layout( );
         if ( pane is not null )
         {
@@ -129,3 +134,5 @@ internal sealed partial class ContextMenuSurface : ILocalizedCommandRefusal
         bool InSub,
         bool Keyboard );
 }
+
+internal sealed record CustomMenuEntries( IReadOnlyList<MenuEntry> Root, IReadOnlyList<MenuEntry> Submenu, float Width );

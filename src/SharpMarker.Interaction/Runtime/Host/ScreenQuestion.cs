@@ -188,12 +188,17 @@ public sealed partial class ScreenQuestion
         return Outcome.Consumed;
     }
 
-    private ImmutableArray<ShapeId> DrawingOrder( ) =>
-    [
-        .. _drawingOrder
-            .OrderBy( static item => item.Value )
-            .Select( static item => item.Key )
-    ];
+    private ImmutableArray<ShapeId> DrawingOrder( )
+    {
+        var firstSeen = _drawingOrder.OrderBy( static item => item.Value ).Select( static item => item.Key );
+        var chosen = _owner.State.Scene.QuestionMarkOrder;
+        if ( chosen.IsEmpty )
+        {
+            return [.. firstSeen];
+        }
+
+        return [.. chosen.Union( firstSeen )];
+    }
 
     internal static Func<UiText, string>? AdmissionRefusal( InteractionRuntime owner )
     {
@@ -315,15 +320,26 @@ public sealed partial class ScreenQuestion
     {
         public SurfaceId Id => Surface;
 
-        public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.HitTransparent;
+        public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys;
 
         public int StackOrder => 1;
 
         public bool WantsKeys => false;
 
-        public bool Contains( Point2 point ) => false;
+        public bool Contains( Point2 point ) => question.BadgeAt( point ) is not null;
 
-        public Claim ClaimPointer( Point2 point, MouseButton? button ) => Claim.None;
+        public Claim ClaimPointer( Point2 point, MouseButton? button ) =>
+            (button is MouseButton.Left or MouseButton.Right && Contains( point )) ? Claim.Capture : Claim.None;
+
+        private Outcome HandleBadge( PointerButton button )
+        {
+            if ( button is { Pressed: false, Button: MouseButton.Left or MouseButton.Right } && question.BadgeAt( button.Position ) is { } mark )
+            {
+                return button.Button == MouseButton.Right ? question.OpenBadgeMenu( mark, button.Position ) : question.SelectBadge( mark );
+            }
+
+            return Outcome.Consumed;
+        }
 
         public long? NextDeadline( long now ) => null;
 
@@ -351,6 +367,11 @@ public sealed partial class ScreenQuestion
 
         public Outcome Handle( InputEvent input )
         {
+            if ( input is PointerButton button )
+            {
+                return HandleBadge( button );
+            }
+
             if ( input is not KeyEvent key || !WantsKey( key ) )
             {
                 return Outcome.Ignored;
@@ -369,6 +390,8 @@ public sealed partial class ScreenQuestion
 internal static class QuestionNames
 {
     internal const string Surface = "screen_question";
+
+    internal const string NumberMenu = "question_mark_number";
 
     internal const string NoteEditor = "question_mark_note";
 

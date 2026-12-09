@@ -1204,13 +1204,18 @@ If several displays are frozen, redactions near a display edge use pixels from b
 Answering or canceling a question leaves the first-run tour at the same step.
 Use the drawing tools to add or edit marks. Undo and Redo work on the temporary canvas.
 
-The canvas numbers visible marks in drawing order so you can match them to the saved image.
+The canvas numbers visible marks in drawing order to start. The saved image uses the same numbers.
 Arrows and lines get their badge near the starting point. Freehand strokes get a badge near the part of the stroke closest to its upper-left corner.
 
 To add a note, draw a mark or select one and press **N**. You can also search for **Add or edit mark note…** in the command palette.
 Enter saves the note, and Escape cancels the edit. To remove a note, clear the field and press Enter.
 A note can use up to 120 characters. Undo and Redo include note changes.
 The caption appears by the live badge and the note goes into `marks.json` and `summary.md`.
+Right-click a number and choose **Make this 1** or choose a position under **Number**.
+The other marks shift to make room. New marks go at the end.
+With a mark selected, search for **Set mark number…** or **Make this mark 1** in the command palette.
+Use Undo or Redo to step through changes to the order.
+
 To hide the live numbers, turn off **Show mark numbers on screen questions** in Settings › System › Daemon.
 The saved image always shows the numbers. You can still use the note shortcut and palette with the live numbers hidden.
 
@@ -1232,10 +1237,10 @@ Each bundle uses private permissions even if the screenshot folder is shared.
 Wayscriber keeps completed bundles until you delete them.
 When you save a bundle, Wayscriber removes abandoned bundle folders older than one day. A folder that another save is still writing stays in place.
 
-- `image.png` shows the capture with numbered marks. Moving a mark to another layer keeps its number in drawing order.
+- `image.png` shows the capture with numbered marks. Moving a mark to another layer keeps its number.
   Wayscriber tries smaller numbers if the crop leaves too little room. If a number still cannot fit, find the mark in the list or summary.
 - `image-clean.png` shows the same pixels before marking. It includes anything a mark covers.
-- `marks.json` lists mark types, locations, colors, notes, labels, callout numbers, and arrow targets.
+- `marks.json` lists marks in number order, with their types, locations, colors, notes, labels, callout numbers, and arrow targets.
 - `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number.
 - `ready` marks a complete bundle.
 

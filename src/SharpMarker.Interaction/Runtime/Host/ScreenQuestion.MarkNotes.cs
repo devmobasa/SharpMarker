@@ -41,8 +41,8 @@ public sealed partial class ScreenQuestion
         var anchor = MarkEditorAnchor( mark );
         var text = _owner.UiText.Capture;
 
-        return _owner.Chrome.OpenInlinePrompt( NoteEditor.Value, text.MarkNoteHint,
-            new( anchor, note, MaximumNoteCharacters, text.MarkNotePlaceholder, text.MarkNoteLengthLimit( MaximumNoteCharacters ) ),
+        return _owner.Chrome.OpenInlinePrompt( NoteEditor.Value,
+            new( anchor, note, MaximumNoteCharacters, text.MarkNotePlaceholder, text.MarkNoteHint, text.MarkNoteLengthLimit( MaximumNoteCharacters ) ),
             value => SaveMarkNote( mark, value ) );
     }
 

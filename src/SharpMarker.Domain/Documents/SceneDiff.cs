@@ -22,11 +22,17 @@ public sealed record SceneMetadata( SceneId Id, BoardId Board, string Name, Back
 {
     public ImmutableDictionary<ShapeId, string> QuestionNotes { get; init; } = ImmutableDictionary<ShapeId, string>.Empty;
 
+    public ImmutableArray<ShapeId> QuestionMarkOrder { get; init; } = [];
+
     public static SceneMetadata From( Scene scene ) =>
-        new( scene.Id, scene.Board, scene.Name, scene.Background, scene.NextCallout, scene.NextArrowLabel ) { QuestionNotes = scene.QuestionNotes };
+        new( scene.Id, scene.Board, scene.Name, scene.Background, scene.NextCallout, scene.NextArrowLabel )
+        {
+            QuestionNotes = scene.QuestionNotes,
+            QuestionMarkOrder = scene.QuestionMarkOrder
+        };
 
     public Scene WithShapes( ImmutableArray<Shape> shapes ) =>
-        new( Id, Board, Name, Background, shapes, NextCallout, NextArrowLabel ) { QuestionNotes = QuestionNotes };
+        new( Id, Board, Name, Background, shapes, NextCallout, NextArrowLabel ) { QuestionNotes = QuestionNotes, QuestionMarkOrder = QuestionMarkOrder };
 }
 
 public sealed record IndexedShape( int Index, Shape Shape );

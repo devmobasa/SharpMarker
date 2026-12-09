@@ -74,6 +74,8 @@ public sealed partial class ScreenQuestion
         CommandNames.OpenSelectionProperties,
         CommandNames.OpenCommandPalette,
         CommandNames.QuestionMarkNote,
+        CommandNames.QuestionSetMarkNumber,
+        CommandNames.QuestionMakeMarkFirst,
         CommandNames.GroupSelection,
         CommandNames.UngroupSelection,
         CommandNames.LockSelection,
@@ -108,6 +110,11 @@ public sealed partial class ScreenQuestion
         if ( command.Name == CommandNames.QuestionMarkNote && question?.CanTargetMark != true )
         {
             return new( RefusalReason.NoSelection, text.Capture.MarkNoteNeedsMark );
+        }
+
+        if ( command.Name is CommandNames.QuestionSetMarkNumber or CommandNames.QuestionMakeMarkFirst && question?.CanNumberSelection != true )
+        {
+            return new( RefusalReason.NoSelection, text.Capture.MarkNumberNeedsSelection );
         }
 
         return question is not null && !Allows( command ) ? new( RefusalReason.Busy, text.Capture.QuestionFinishFirst ) : null;

@@ -162,6 +162,8 @@ style.cycle-font-family-previous	cycle_font_family_previous	Palette, Menu, Toolb
 input.set-font-family	set_font_family	Menu, Toolbar	AllowDuringTextInput AllowWhenHelpVisible	-
 tool.text	enter_text_mode	Palette, Menu, Toolbar, Help	Bindable	-
 tool.sticky-note	enter_sticky_note_mode	Palette, Menu, Toolbar, Help	Bindable	-
+input.question-set-mark-number	question_set_mark_number	Palette	Bindable	-
+input.question-make-mark-first	question_make_mark_first	Palette	Bindable	-
 input.question-mark-note	question_mark_note	Palette, Help	Bindable	-
 tool.stamp	enter_stamp_mode	Palette, Menu, Toolbar, Help	Bindable	-
 style.cycle-stamp-glyph	cycle_stamp_glyph	Palette, Menu	Bindable	-

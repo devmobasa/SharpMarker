@@ -5,7 +5,7 @@ using SharpMarker.Interaction.Text;
 
 namespace SharpMarker.Interaction.Notices;
 
-internal sealed record InlinePrompt( Rect2 Anchor, string Initial, int MaximumCharacters, string Placeholder, string LengthHint );
+internal sealed record InlinePrompt( Rect2 Anchor, string Initial, int MaximumCharacters, string Placeholder, string Hint, string LengthHint );
 
 internal sealed partial class PromptSurface
 {

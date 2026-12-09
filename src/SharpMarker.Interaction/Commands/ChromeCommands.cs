@@ -307,9 +307,9 @@ internal sealed partial class ChromeCommands
         return Outcome.With( new EnableTextInput( prompt.Bounds ) );
     }
 
-    internal Outcome OpenInlinePrompt( string name, string hint, InlinePrompt inline, Func<string, Outcome> accepted )
+    internal Outcome OpenInlinePrompt( string name, InlinePrompt inline, Func<string, Outcome> accepted )
     {
-        State.Notices.Tell( hint );
+        State.Notices.Tell( inline.Hint );
         var prompt = new PromptSurface( _owner.Prompts, name, accepted, acceptOutside: false, inline: inline );
         State.Surfaces.Push( prompt );
 

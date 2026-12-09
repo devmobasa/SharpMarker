@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
@@ -103,5 +104,23 @@ public sealed partial class ScreenQuestionTests
 
         Assert.Equal( limit, s.Scene.QuestionNotes[mark].Length );
         Assert.Null( question.Result );
+    }
+
+    [Fact]
+    public void CheckingAPaintedBadgeAddsNoManagedAllocations( )
+    {
+        var s = Scenario.Start( );
+        Open( s, QuestionTarget.Screen );
+        s.Command( CommandNames.EnterRectangleMode ).Press( 300, 220 ).Move( 400, 320 ).Release( );
+        var node = Assert.Single( s.App.Build( ), node => node.Payload is QuestionMarksVisual );
+        var visual = Assert.IsType<QuestionMarksVisual>( node.Payload );
+        var plate = visual.ToScreen.Transform( Assert.Single( visual.Badges ).Bounds );
+        var input = Assert.Single( s.App.State.Surfaces.Items, surface => surface.Id == ScreenQuestion.Surface );
+        var point = plate.Center;
+
+        var bytes = HotPathMeasurement.AllocatedBytes( ( ) => input.ClaimPointer( point, MouseButton.Left ) );
+
+        Assert.Equal( 0, bytes );
+        Assert.Equal( Claim.Capture, input.ClaimPointer( point, MouseButton.Left ) );
     }
 }

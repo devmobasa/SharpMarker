@@ -287,7 +287,7 @@ If Wayscriber closes during Send, it gives the caller the path if the bundle was
 In plain-text mode, a pending question prints “Waiting for you to answer in Wayscriber…” once to standard error.
 On success, the command prints the bundle directory and a one-line summary.
 With `--json`, it prints one object with `version`, `bundle`, `image`, `marks`, `cancelled`, `code`, and `message`.
-The `marks` array lists visible marks in drawing order. Its bounds describe the scaled, cropped image in pixels and in fractions.
+The `marks` array lists visible marks in number order. Its bounds describe the scaled, cropped image in pixels and in fractions.
 A mark with a note has an optional `note` field. The reply and manifest both use version 1.
 If the question fails, `code` gives the reason. The command uses these exit statuses.
 

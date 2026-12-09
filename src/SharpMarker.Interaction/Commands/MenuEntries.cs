@@ -15,6 +15,8 @@ internal sealed record MenuEntry( string Label, string? Command = null, string? 
     /// <summary>The row that goes back a step, at the top of a submenu that covers the menu.</summary>
     internal bool Back { get; init; }
 
+    internal bool? Selected { get; init; }
+
     internal Func<MenuText, string>? Caption { get; init; }
 
     internal bool Actionable => Command is not null || Pane is not null;

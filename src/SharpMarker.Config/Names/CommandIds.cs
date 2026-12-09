@@ -134,6 +134,10 @@ public static partial class CommandIds
 
     public const string EditDuplicateSelected = "edit.duplicate-selected";
 
+    public const string InputQuestionSetMarkNumber = "input.question-set-mark-number";
+
+    public const string InputQuestionMakeMarkFirst = "input.question-make-mark-first";
+
     public const string InputQuestionMarkNote = "input.question-mark-note";
 
     public const string EditEditSelectionText = "edit.edit-selection-text";

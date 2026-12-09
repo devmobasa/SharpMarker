@@ -3495,6 +3495,7 @@ Find by shortcut prompt | Name | Add a shortcut for Less pen smoothing
 Find by shortcut prompt | Name | Add a shortcut for Line tool
 Find by shortcut prompt | Name | Add a shortcut for Live desktop
 Find by shortcut prompt | Name | Add a shortcut for Lock selection
+Find by shortcut prompt | Name | Add a shortcut for Make this mark 1
 Find by shortcut prompt | Name | Add a shortcut for Manage sessions…
 Find by shortcut prompt | Name | Add a shortcut for Mark replay end
 Find by shortcut prompt | Name | Add a shortcut for Mark replay start
@@ -3642,6 +3643,7 @@ Find by shortcut prompt | Name | Add a shortcut for Select tool
 Find by shortcut prompt | Name | Add a shortcut for Send selection backward
 Find by shortcut prompt | Name | Add a shortcut for Send selection to back
 Find by shortcut prompt | Name | Add a shortcut for Session settings…
+Find by shortcut prompt | Name | Add a shortcut for Set mark number…
 Find by shortcut prompt | Name | Add a shortcut for Set selected arrow head angle
 Find by shortcut prompt | Name | Add a shortcut for Set selected arrow head length
 Find by shortcut prompt | Name | Add a shortcut for Set selected callout radius
@@ -3693,7 +3695,7 @@ Find by shortcut prompt | Name | Add a shortcut for Zoom lock
 Find by shortcut prompt | Name | Add a shortcut for Zoom out
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill position…
-Find by shortcut prompt | Name | All, 337
+Find by shortcut prompt | Name | All, 339
 Find by shortcut prompt | Name | ArrowDown, shortcut for Nudge selection down
 Find by shortcut prompt | Name | ArrowLeft, shortcut for Nudge selection left
 Find by shortcut prompt | Name | ArrowRight, shortcut for Nudge selection right
@@ -3942,6 +3944,7 @@ Find by shortcut prompt | Name | Edit Less pen smoothing shortcuts as text
 Find by shortcut prompt | Name | Edit Line tool shortcuts as text
 Find by shortcut prompt | Name | Edit Live desktop shortcuts as text
 Find by shortcut prompt | Name | Edit Lock selection shortcuts as text
+Find by shortcut prompt | Name | Edit Make this mark 1 shortcuts as text
 Find by shortcut prompt | Name | Edit Manage sessions… shortcuts as text
 Find by shortcut prompt | Name | Edit Mark replay end shortcuts as text
 Find by shortcut prompt | Name | Edit Mark replay start shortcuts as text
@@ -4089,6 +4092,7 @@ Find by shortcut prompt | Name | Edit Select tool shortcuts as text
 Find by shortcut prompt | Name | Edit Send selection backward shortcuts as text
 Find by shortcut prompt | Name | Edit Send selection to back shortcuts as text
 Find by shortcut prompt | Name | Edit Session settings… shortcuts as text
+Find by shortcut prompt | Name | Edit Set mark number… shortcuts as text
 Find by shortcut prompt | Name | Edit Set selected arrow head angle shortcuts as text
 Find by shortcut prompt | Name | Edit Set selected arrow head length shortcuts as text
 Find by shortcut prompt | Name | Edit Set selected callout radius shortcuts as text
@@ -4510,6 +4514,7 @@ Find by shortcut prompt | Name | Reset Less pen smoothing to its default shortcu
 Find by shortcut prompt | Name | Reset Line tool to its default shortcut
 Find by shortcut prompt | Name | Reset Live desktop to its default shortcut
 Find by shortcut prompt | Name | Reset Lock selection to its default shortcut
+Find by shortcut prompt | Name | Reset Make this mark 1 to its default shortcut
 Find by shortcut prompt | Name | Reset Manage sessions… to its default shortcut
 Find by shortcut prompt | Name | Reset Mark replay end to its default shortcut
 Find by shortcut prompt | Name | Reset Mark replay start to its default shortcut
@@ -4657,6 +4662,7 @@ Find by shortcut prompt | Name | Reset Select tool to its default shortcut
 Find by shortcut prompt | Name | Reset Send selection backward to its default shortcut
 Find by shortcut prompt | Name | Reset Send selection to back to its default shortcut
 Find by shortcut prompt | Name | Reset Session settings… to its default shortcut
+Find by shortcut prompt | Name | Reset Set mark number… to its default shortcut
 Find by shortcut prompt | Name | Reset Set selected arrow head angle to its default shortcut
 Find by shortcut prompt | Name | Reset Set selected arrow head length to its default shortcut
 Find by shortcut prompt | Name | Reset Set selected callout radius to its default shortcut
@@ -4734,7 +4740,7 @@ Find by shortcut prompt | Name | Stylus Primary, shortcut for Radial menu
 Find by shortcut prompt | Name | Stylus Secondary, shortcut for Erase while held
 Find by shortcut prompt | Name | T, shortcut for Text tool
 Find by shortcut prompt | Name | Tab, shortcut for Select next object
-Find by shortcut prompt | Name | Unbound, 189
+Find by shortcut prompt | Name | Unbound, 191
 Find by shortcut prompt | Name | V, shortcut for Select tool
 Find by shortcut prompt | Name | W, shortcut for Colour: White
 Find by shortcut prompt | Name | Y, shortcut for Colour: Yellow
@@ -4746,10 +4752,10 @@ Find by shortcut prompt | Text | +
 Find by shortcut prompt | Text | -
 Find by shortcut prompt | Text | 0
 Find by shortcut prompt | Text | 1
-Find by shortcut prompt | Text | 189
+Find by shortcut prompt | Text | 191
 Find by shortcut prompt | Text | 2
 Find by shortcut prompt | Text | 3
-Find by shortcut prompt | Text | 337
+Find by shortcut prompt | Text | 339
 Find by shortcut prompt | Text | 4
 Find by shortcut prompt | Text | 5
 Find by shortcut prompt | Text | 6
@@ -4942,6 +4948,7 @@ Find by shortcut prompt | Text | Line tool
 Find by shortcut prompt | Text | Live desktop
 Find by shortcut prompt | Text | Lock selection
 Find by shortcut prompt | Text | M
+Find by shortcut prompt | Text | Make this mark 1
 Find by shortcut prompt | Text | Manage sessions…
 Find by shortcut prompt | Text | Mark replay end
 Find by shortcut prompt | Text | Mark replay start
@@ -5106,6 +5113,7 @@ Find by shortcut prompt | Text | Send selection backward
 Find by shortcut prompt | Text | Send selection to back
 Find by shortcut prompt | Text | Session
 Find by shortcut prompt | Text | Session settings…
+Find by shortcut prompt | Text | Set mark number…
 Find by shortcut prompt | Text | Set selected arrow head angle
 Find by shortcut prompt | Text | Set selected arrow head length
 Find by shortcut prompt | Text | Set selected callout radius
@@ -5319,6 +5327,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Less pen smoothing
 Find by shortcut prompt | Tooltip | Add a shortcut for Line tool
 Find by shortcut prompt | Tooltip | Add a shortcut for Live desktop
 Find by shortcut prompt | Tooltip | Add a shortcut for Lock selection
+Find by shortcut prompt | Tooltip | Add a shortcut for Make this mark 1
 Find by shortcut prompt | Tooltip | Add a shortcut for Manage sessions…
 Find by shortcut prompt | Tooltip | Add a shortcut for Mark replay end
 Find by shortcut prompt | Tooltip | Add a shortcut for Mark replay start
@@ -5466,6 +5475,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Select tool
 Find by shortcut prompt | Tooltip | Add a shortcut for Send selection backward
 Find by shortcut prompt | Tooltip | Add a shortcut for Send selection to back
 Find by shortcut prompt | Tooltip | Add a shortcut for Session settings…
+Find by shortcut prompt | Tooltip | Add a shortcut for Set mark number…
 Find by shortcut prompt | Tooltip | Add a shortcut for Set selected arrow head angle
 Find by shortcut prompt | Tooltip | Add a shortcut for Set selected arrow head length
 Find by shortcut prompt | Tooltip | Add a shortcut for Set selected callout radius
@@ -5634,7 +5644,9 @@ Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-up
 Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-up-large
 Find by shortcut prompt | Tooltip | Command ID: input.open-command-palette
 Find by shortcut prompt | Tooltip | Command ID: input.open-session-panel
+Find by shortcut prompt | Tooltip | Command ID: input.question-make-mark-first
 Find by shortcut prompt | Tooltip | Command ID: input.question-mark-note
+Find by shortcut prompt | Tooltip | Command ID: input.question-set-mark-number
 Find by shortcut prompt | Tooltip | Command ID: input.select-next-object
 Find by shortcut prompt | Tooltip | Command ID: input.select-previous-object
 Find by shortcut prompt | Tooltip | Command ID: input.set-selection-arrow-head-angle

@@ -28,6 +28,9 @@ public sealed record Scene( SceneId Id, BoardId Board, string Name, Background B
     /// <summary>Notes on the temporary question canvas, captured by history and omitted from saved sessions.</summary>
     public ImmutableDictionary<ShapeId, string> QuestionNotes { get; init; } = ImmutableDictionary<ShapeId, string>.Empty;
 
+    /// <summary>The number order chosen on a temporary question canvas.</summary>
+    public ImmutableArray<ShapeId> QuestionMarkOrder { get; init; } = [];
+
     public static Scene CreateFirstPage( BoardId? board = null ) => Create( NumberedPageName( 1 ), board: board );
 
     public static string NumberedPageName( int number ) => string.Create( CultureInfo.InvariantCulture, $"Page {number}" );

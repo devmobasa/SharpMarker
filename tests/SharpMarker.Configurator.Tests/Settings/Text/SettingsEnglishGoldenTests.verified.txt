@@ -4107,6 +4107,7 @@ keybindings | Name | Add a shortcut for Less pen smoothing
 keybindings | Name | Add a shortcut for Line tool
 keybindings | Name | Add a shortcut for Live desktop
 keybindings | Name | Add a shortcut for Lock selection
+keybindings | Name | Add a shortcut for Make this mark 1
 keybindings | Name | Add a shortcut for Manage sessions…
 keybindings | Name | Add a shortcut for Mark replay end
 keybindings | Name | Add a shortcut for Mark replay start
@@ -4254,6 +4255,7 @@ keybindings | Name | Add a shortcut for Select tool
 keybindings | Name | Add a shortcut for Send selection backward
 keybindings | Name | Add a shortcut for Send selection to back
 keybindings | Name | Add a shortcut for Session settings…
+keybindings | Name | Add a shortcut for Set mark number…
 keybindings | Name | Add a shortcut for Set selected arrow head angle
 keybindings | Name | Add a shortcut for Set selected arrow head length
 keybindings | Name | Add a shortcut for Set selected callout radius
@@ -4305,7 +4307,7 @@ keybindings | Name | Add a shortcut for Zoom lock
 keybindings | Name | Add a shortcut for Zoom out
 keybindings | Name | Add a shortcut for Zoom pill
 keybindings | Name | Add a shortcut for Zoom pill position…
-keybindings | Name | All, 337
+keybindings | Name | All, 339
 keybindings | Name | ArrowDown, shortcut for Nudge selection down
 keybindings | Name | ArrowLeft, shortcut for Nudge selection left
 keybindings | Name | ArrowRight, shortcut for Nudge selection right
@@ -4565,6 +4567,7 @@ keybindings | Name | Edit Less pen smoothing shortcuts as text
 keybindings | Name | Edit Line tool shortcuts as text
 keybindings | Name | Edit Live desktop shortcuts as text
 keybindings | Name | Edit Lock selection shortcuts as text
+keybindings | Name | Edit Make this mark 1 shortcuts as text
 keybindings | Name | Edit Manage sessions… shortcuts as text
 keybindings | Name | Edit Mark replay end shortcuts as text
 keybindings | Name | Edit Mark replay start shortcuts as text
@@ -4712,6 +4715,7 @@ keybindings | Name | Edit Select tool shortcuts as text
 keybindings | Name | Edit Send selection backward shortcuts as text
 keybindings | Name | Edit Send selection to back shortcuts as text
 keybindings | Name | Edit Session settings… shortcuts as text
+keybindings | Name | Edit Set mark number… shortcuts as text
 keybindings | Name | Edit Set selected arrow head angle shortcuts as text
 keybindings | Name | Edit Set selected arrow head length shortcuts as text
 keybindings | Name | Edit Set selected callout radius shortcuts as text
@@ -5144,6 +5148,7 @@ keybindings | Name | Reset Less pen smoothing to its default shortcut
 keybindings | Name | Reset Line tool to its default shortcut
 keybindings | Name | Reset Live desktop to its default shortcut
 keybindings | Name | Reset Lock selection to its default shortcut
+keybindings | Name | Reset Make this mark 1 to its default shortcut
 keybindings | Name | Reset Manage sessions… to its default shortcut
 keybindings | Name | Reset Mark replay end to its default shortcut
 keybindings | Name | Reset Mark replay start to its default shortcut
@@ -5291,6 +5296,7 @@ keybindings | Name | Reset Select tool to its default shortcut
 keybindings | Name | Reset Send selection backward to its default shortcut
 keybindings | Name | Reset Send selection to back to its default shortcut
 keybindings | Name | Reset Session settings… to its default shortcut
+keybindings | Name | Reset Set mark number… to its default shortcut
 keybindings | Name | Reset Set selected arrow head angle to its default shortcut
 keybindings | Name | Reset Set selected arrow head length to its default shortcut
 keybindings | Name | Reset Set selected callout radius to its default shortcut
@@ -5376,7 +5382,7 @@ keybindings | Name | T, shortcut for Text tool
 keybindings | Name | Tab, shortcut for Select next object
 keybindings | Name | Tablet and touch, 0 changed
 keybindings | Name | Toolbar, 0 changed
-keybindings | Name | Unbound, 189
+keybindings | Name | Unbound, 191
 keybindings | Name | V, shortcut for Select tool
 keybindings | Name | W, shortcut for Colour: White
 keybindings | Name | What's new, 0 changed
@@ -5391,10 +5397,10 @@ keybindings | Text | -
 keybindings | Text | <config>/config.json
 keybindings | Text | 0
 keybindings | Text | 1
-keybindings | Text | 189
+keybindings | Text | 191
 keybindings | Text | 2
 keybindings | Text | 3
-keybindings | Text | 337
+keybindings | Text | 339
 keybindings | Text | 4
 keybindings | Text | 5
 keybindings | Text | 6
@@ -5600,6 +5606,7 @@ keybindings | Text | Live desktop
 keybindings | Text | Lock selection
 keybindings | Text | Logging
 keybindings | Text | M
+keybindings | Text | Make this mark 1
 keybindings | Text | Manage sessions…
 keybindings | Text | Mark replay end
 keybindings | Text | Mark replay start
@@ -5771,6 +5778,7 @@ keybindings | Text | Send selection backward
 keybindings | Text | Send selection to back
 keybindings | Text | Session
 keybindings | Text | Session settings…
+keybindings | Text | Set mark number…
 keybindings | Text | Set selected arrow head angle
 keybindings | Text | Set selected arrow head length
 keybindings | Text | Set selected callout radius
@@ -5992,6 +6000,7 @@ keybindings | Tooltip | Add a shortcut for Less pen smoothing
 keybindings | Tooltip | Add a shortcut for Line tool
 keybindings | Tooltip | Add a shortcut for Live desktop
 keybindings | Tooltip | Add a shortcut for Lock selection
+keybindings | Tooltip | Add a shortcut for Make this mark 1
 keybindings | Tooltip | Add a shortcut for Manage sessions…
 keybindings | Tooltip | Add a shortcut for Mark replay end
 keybindings | Tooltip | Add a shortcut for Mark replay start
@@ -6139,6 +6148,7 @@ keybindings | Tooltip | Add a shortcut for Select tool
 keybindings | Tooltip | Add a shortcut for Send selection backward
 keybindings | Tooltip | Add a shortcut for Send selection to back
 keybindings | Tooltip | Add a shortcut for Session settings…
+keybindings | Tooltip | Add a shortcut for Set mark number…
 keybindings | Tooltip | Add a shortcut for Set selected arrow head angle
 keybindings | Tooltip | Add a shortcut for Set selected arrow head length
 keybindings | Tooltip | Add a shortcut for Set selected callout radius
@@ -6307,7 +6317,9 @@ keybindings | Tooltip | Command ID: input.nudge-selection-up
 keybindings | Tooltip | Command ID: input.nudge-selection-up-large
 keybindings | Tooltip | Command ID: input.open-command-palette
 keybindings | Tooltip | Command ID: input.open-session-panel
+keybindings | Tooltip | Command ID: input.question-make-mark-first
 keybindings | Tooltip | Command ID: input.question-mark-note
+keybindings | Tooltip | Command ID: input.question-set-mark-number
 keybindings | Tooltip | Command ID: input.select-next-object
 keybindings | Tooltip | Command ID: input.select-previous-object
 keybindings | Tooltip | Command ID: input.set-selection-arrow-head-angle
@@ -8576,6 +8588,8 @@ Index | keybindings | Command | style.cycle-font-family | Next font family | Sty
 Index | keybindings | Command | style.cycle-font-family-previous | Previous font family | Style · unbound
 Index | keybindings | Command | tool.text | Text tool | Tools · T
 Index | keybindings | Command | tool.sticky-note | Sticky note | Tools · N
+Index | keybindings | Command | input.question-set-mark-number | Set mark number… | Input · unbound
+Index | keybindings | Command | input.question-make-mark-first | Make this mark 1 | Input · unbound
 Index | keybindings | Command | input.question-mark-note | Add or edit mark note… | Input · N
 Index | keybindings | Command | tool.stamp | Stamp tool | Tools · unbound
 Index | keybindings | Command | style.cycle-stamp-glyph | Next stamp glyph | Style · unbound
@@ -12780,6 +12794,7 @@ Shortcut text editor | Name | Add a shortcut for Less pen smoothing
 Shortcut text editor | Name | Add a shortcut for Line tool
 Shortcut text editor | Name | Add a shortcut for Live desktop
 Shortcut text editor | Name | Add a shortcut for Lock selection
+Shortcut text editor | Name | Add a shortcut for Make this mark 1
 Shortcut text editor | Name | Add a shortcut for Manage sessions…
 Shortcut text editor | Name | Add a shortcut for Mark replay end
 Shortcut text editor | Name | Add a shortcut for Mark replay start
@@ -12927,6 +12942,7 @@ Shortcut text editor | Name | Add a shortcut for Select tool
 Shortcut text editor | Name | Add a shortcut for Send selection backward
 Shortcut text editor | Name | Add a shortcut for Send selection to back
 Shortcut text editor | Name | Add a shortcut for Session settings…
+Shortcut text editor | Name | Add a shortcut for Set mark number…
 Shortcut text editor | Name | Add a shortcut for Set selected arrow head angle
 Shortcut text editor | Name | Add a shortcut for Set selected arrow head length
 Shortcut text editor | Name | Add a shortcut for Set selected callout radius
@@ -12978,7 +12994,7 @@ Shortcut text editor | Name | Add a shortcut for Zoom lock
 Shortcut text editor | Name | Add a shortcut for Zoom out
 Shortcut text editor | Name | Add a shortcut for Zoom pill
 Shortcut text editor | Name | Add a shortcut for Zoom pill position…
-Shortcut text editor | Name | All, 337
+Shortcut text editor | Name | All, 339
 Shortcut text editor | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut text editor | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut text editor | Name | ArrowRight, shortcut for Nudge selection right
@@ -13227,6 +13243,7 @@ Shortcut text editor | Name | Edit Less pen smoothing shortcuts as text
 Shortcut text editor | Name | Edit Line tool shortcuts as text
 Shortcut text editor | Name | Edit Live desktop shortcuts as text
 Shortcut text editor | Name | Edit Lock selection shortcuts as text
+Shortcut text editor | Name | Edit Make this mark 1 shortcuts as text
 Shortcut text editor | Name | Edit Manage sessions… shortcuts as text
 Shortcut text editor | Name | Edit Mark replay end shortcuts as text
 Shortcut text editor | Name | Edit Mark replay start shortcuts as text
@@ -13374,6 +13391,7 @@ Shortcut text editor | Name | Edit Select tool shortcuts as text
 Shortcut text editor | Name | Edit Send selection backward shortcuts as text
 Shortcut text editor | Name | Edit Send selection to back shortcuts as text
 Shortcut text editor | Name | Edit Session settings… shortcuts as text
+Shortcut text editor | Name | Edit Set mark number… shortcuts as text
 Shortcut text editor | Name | Edit Set selected arrow head angle shortcuts as text
 Shortcut text editor | Name | Edit Set selected arrow head length shortcuts as text
 Shortcut text editor | Name | Edit Set selected callout radius shortcuts as text
@@ -13795,6 +13813,7 @@ Shortcut text editor | Name | Reset Less pen smoothing to its default shortcut
 Shortcut text editor | Name | Reset Line tool to its default shortcut
 Shortcut text editor | Name | Reset Live desktop to its default shortcut
 Shortcut text editor | Name | Reset Lock selection to its default shortcut
+Shortcut text editor | Name | Reset Make this mark 1 to its default shortcut
 Shortcut text editor | Name | Reset Manage sessions… to its default shortcut
 Shortcut text editor | Name | Reset Mark replay end to its default shortcut
 Shortcut text editor | Name | Reset Mark replay start to its default shortcut
@@ -13942,6 +13961,7 @@ Shortcut text editor | Name | Reset Select tool to its default shortcut
 Shortcut text editor | Name | Reset Send selection backward to its default shortcut
 Shortcut text editor | Name | Reset Send selection to back to its default shortcut
 Shortcut text editor | Name | Reset Session settings… to its default shortcut
+Shortcut text editor | Name | Reset Set mark number… to its default shortcut
 Shortcut text editor | Name | Reset Set selected arrow head angle to its default shortcut
 Shortcut text editor | Name | Reset Set selected arrow head length to its default shortcut
 Shortcut text editor | Name | Reset Set selected callout radius to its default shortcut
@@ -14020,7 +14040,7 @@ Shortcut text editor | Name | Stylus Primary, shortcut for Radial menu
 Shortcut text editor | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut text editor | Name | T, shortcut for Text tool
 Shortcut text editor | Name | Tab, shortcut for Select next object
-Shortcut text editor | Name | Unbound, 189
+Shortcut text editor | Name | Unbound, 191
 Shortcut text editor | Name | V, shortcut for Select tool
 Shortcut text editor | Name | W, shortcut for Colour: White
 Shortcut text editor | Name | Y, shortcut for Colour: Yellow
@@ -14033,10 +14053,10 @@ Shortcut text editor | Text | +
 Shortcut text editor | Text | -
 Shortcut text editor | Text | 0
 Shortcut text editor | Text | 1
-Shortcut text editor | Text | 189
+Shortcut text editor | Text | 191
 Shortcut text editor | Text | 2
 Shortcut text editor | Text | 3
-Shortcut text editor | Text | 337
+Shortcut text editor | Text | 339
 Shortcut text editor | Text | 4
 Shortcut text editor | Text | 5
 Shortcut text editor | Text | 6
@@ -14231,6 +14251,7 @@ Shortcut text editor | Text | Line tool
 Shortcut text editor | Text | Live desktop
 Shortcut text editor | Text | Lock selection
 Shortcut text editor | Text | M
+Shortcut text editor | Text | Make this mark 1
 Shortcut text editor | Text | Manage sessions…
 Shortcut text editor | Text | Mark replay end
 Shortcut text editor | Text | Mark replay start
@@ -14394,6 +14415,7 @@ Shortcut text editor | Text | Send selection backward
 Shortcut text editor | Text | Send selection to back
 Shortcut text editor | Text | Session
 Shortcut text editor | Text | Session settings…
+Shortcut text editor | Text | Set mark number…
 Shortcut text editor | Text | Set selected arrow head angle
 Shortcut text editor | Text | Set selected arrow head length
 Shortcut text editor | Text | Set selected callout radius
@@ -14608,6 +14630,7 @@ Shortcut text editor | Tooltip | Add a shortcut for Less pen smoothing
 Shortcut text editor | Tooltip | Add a shortcut for Line tool
 Shortcut text editor | Tooltip | Add a shortcut for Live desktop
 Shortcut text editor | Tooltip | Add a shortcut for Lock selection
+Shortcut text editor | Tooltip | Add a shortcut for Make this mark 1
 Shortcut text editor | Tooltip | Add a shortcut for Manage sessions…
 Shortcut text editor | Tooltip | Add a shortcut for Mark replay end
 Shortcut text editor | Tooltip | Add a shortcut for Mark replay start
@@ -14755,6 +14778,7 @@ Shortcut text editor | Tooltip | Add a shortcut for Select tool
 Shortcut text editor | Tooltip | Add a shortcut for Send selection backward
 Shortcut text editor | Tooltip | Add a shortcut for Send selection to back
 Shortcut text editor | Tooltip | Add a shortcut for Session settings…
+Shortcut text editor | Tooltip | Add a shortcut for Set mark number…
 Shortcut text editor | Tooltip | Add a shortcut for Set selected arrow head angle
 Shortcut text editor | Tooltip | Add a shortcut for Set selected arrow head length
 Shortcut text editor | Tooltip | Add a shortcut for Set selected callout radius
@@ -14923,7 +14947,9 @@ Shortcut text editor | Tooltip | Command ID: input.nudge-selection-up
 Shortcut text editor | Tooltip | Command ID: input.nudge-selection-up-large
 Shortcut text editor | Tooltip | Command ID: input.open-command-palette
 Shortcut text editor | Tooltip | Command ID: input.open-session-panel
+Shortcut text editor | Tooltip | Command ID: input.question-make-mark-first
 Shortcut text editor | Tooltip | Command ID: input.question-mark-note
+Shortcut text editor | Tooltip | Command ID: input.question-set-mark-number
 Shortcut text editor | Tooltip | Command ID: input.select-next-object
 Shortcut text editor | Tooltip | Command ID: input.select-previous-object
 Shortcut text editor | Tooltip | Command ID: input.set-selection-arrow-head-angle
@@ -15631,6 +15657,7 @@ Invalid shortcut text | Name | Add a shortcut for Less pen smoothing
 Invalid shortcut text | Name | Add a shortcut for Line tool
 Invalid shortcut text | Name | Add a shortcut for Live desktop
 Invalid shortcut text | Name | Add a shortcut for Lock selection
+Invalid shortcut text | Name | Add a shortcut for Make this mark 1
 Invalid shortcut text | Name | Add a shortcut for Manage sessions…
 Invalid shortcut text | Name | Add a shortcut for Mark replay end
 Invalid shortcut text | Name | Add a shortcut for Mark replay start
@@ -15778,6 +15805,7 @@ Invalid shortcut text | Name | Add a shortcut for Select tool
 Invalid shortcut text | Name | Add a shortcut for Send selection backward
 Invalid shortcut text | Name | Add a shortcut for Send selection to back
 Invalid shortcut text | Name | Add a shortcut for Session settings…
+Invalid shortcut text | Name | Add a shortcut for Set mark number…
 Invalid shortcut text | Name | Add a shortcut for Set selected arrow head angle
 Invalid shortcut text | Name | Add a shortcut for Set selected arrow head length
 Invalid shortcut text | Name | Add a shortcut for Set selected callout radius
@@ -15829,7 +15857,7 @@ Invalid shortcut text | Name | Add a shortcut for Zoom lock
 Invalid shortcut text | Name | Add a shortcut for Zoom out
 Invalid shortcut text | Name | Add a shortcut for Zoom pill
 Invalid shortcut text | Name | Add a shortcut for Zoom pill position…
-Invalid shortcut text | Name | All, 337
+Invalid shortcut text | Name | All, 339
 Invalid shortcut text | Name | ArrowDown, shortcut for Nudge selection down
 Invalid shortcut text | Name | ArrowLeft, shortcut for Nudge selection left
 Invalid shortcut text | Name | ArrowRight, shortcut for Nudge selection right
@@ -16078,6 +16106,7 @@ Invalid shortcut text | Name | Edit Less pen smoothing shortcuts as text
 Invalid shortcut text | Name | Edit Line tool shortcuts as text
 Invalid shortcut text | Name | Edit Live desktop shortcuts as text
 Invalid shortcut text | Name | Edit Lock selection shortcuts as text
+Invalid shortcut text | Name | Edit Make this mark 1 shortcuts as text
 Invalid shortcut text | Name | Edit Manage sessions… shortcuts as text
 Invalid shortcut text | Name | Edit Mark replay end shortcuts as text
 Invalid shortcut text | Name | Edit Mark replay start shortcuts as text
@@ -16225,6 +16254,7 @@ Invalid shortcut text | Name | Edit Select tool shortcuts as text
 Invalid shortcut text | Name | Edit Send selection backward shortcuts as text
 Invalid shortcut text | Name | Edit Send selection to back shortcuts as text
 Invalid shortcut text | Name | Edit Session settings… shortcuts as text
+Invalid shortcut text | Name | Edit Set mark number… shortcuts as text
 Invalid shortcut text | Name | Edit Set selected arrow head angle shortcuts as text
 Invalid shortcut text | Name | Edit Set selected arrow head length shortcuts as text
 Invalid shortcut text | Name | Edit Set selected callout radius shortcuts as text
@@ -16646,6 +16676,7 @@ Invalid shortcut text | Name | Reset Less pen smoothing to its default shortcut
 Invalid shortcut text | Name | Reset Line tool to its default shortcut
 Invalid shortcut text | Name | Reset Live desktop to its default shortcut
 Invalid shortcut text | Name | Reset Lock selection to its default shortcut
+Invalid shortcut text | Name | Reset Make this mark 1 to its default shortcut
 Invalid shortcut text | Name | Reset Manage sessions… to its default shortcut
 Invalid shortcut text | Name | Reset Mark replay end to its default shortcut
 Invalid shortcut text | Name | Reset Mark replay start to its default shortcut
@@ -16793,6 +16824,7 @@ Invalid shortcut text | Name | Reset Select tool to its default shortcut
 Invalid shortcut text | Name | Reset Send selection backward to its default shortcut
 Invalid shortcut text | Name | Reset Send selection to back to its default shortcut
 Invalid shortcut text | Name | Reset Session settings… to its default shortcut
+Invalid shortcut text | Name | Reset Set mark number… to its default shortcut
 Invalid shortcut text | Name | Reset Set selected arrow head angle to its default shortcut
 Invalid shortcut text | Name | Reset Set selected arrow head length to its default shortcut
 Invalid shortcut text | Name | Reset Set selected callout radius to its default shortcut
@@ -16871,7 +16903,7 @@ Invalid shortcut text | Name | Stylus Primary, shortcut for Radial menu
 Invalid shortcut text | Name | Stylus Secondary, shortcut for Erase while held
 Invalid shortcut text | Name | T, shortcut for Text tool
 Invalid shortcut text | Name | Tab, shortcut for Select next object
-Invalid shortcut text | Name | Unbound, 189
+Invalid shortcut text | Name | Unbound, 191
 Invalid shortcut text | Name | V, shortcut for Select tool
 Invalid shortcut text | Name | W, shortcut for Colour: White
 Invalid shortcut text | Name | Y, shortcut for Colour: Yellow
@@ -16884,10 +16916,10 @@ Invalid shortcut text | Text | +
 Invalid shortcut text | Text | -
 Invalid shortcut text | Text | 0
 Invalid shortcut text | Text | 1
-Invalid shortcut text | Text | 189
+Invalid shortcut text | Text | 191
 Invalid shortcut text | Text | 2
 Invalid shortcut text | Text | 3
-Invalid shortcut text | Text | 337
+Invalid shortcut text | Text | 339
 Invalid shortcut text | Text | 4
 Invalid shortcut text | Text | 5
 Invalid shortcut text | Text | 6
@@ -17082,6 +17114,7 @@ Invalid shortcut text | Text | Line tool
 Invalid shortcut text | Text | Live desktop
 Invalid shortcut text | Text | Lock selection
 Invalid shortcut text | Text | M
+Invalid shortcut text | Text | Make this mark 1
 Invalid shortcut text | Text | Manage sessions…
 Invalid shortcut text | Text | Mark replay end
 Invalid shortcut text | Text | Mark replay start
@@ -17246,6 +17279,7 @@ Invalid shortcut text | Text | Send selection backward
 Invalid shortcut text | Text | Send selection to back
 Invalid shortcut text | Text | Session
 Invalid shortcut text | Text | Session settings…
+Invalid shortcut text | Text | Set mark number…
 Invalid shortcut text | Text | Set selected arrow head angle
 Invalid shortcut text | Text | Set selected arrow head length
 Invalid shortcut text | Text | Set selected callout radius
@@ -17460,6 +17494,7 @@ Invalid shortcut text | Tooltip | Add a shortcut for Less pen smoothing
 Invalid shortcut text | Tooltip | Add a shortcut for Line tool
 Invalid shortcut text | Tooltip | Add a shortcut for Live desktop
 Invalid shortcut text | Tooltip | Add a shortcut for Lock selection
+Invalid shortcut text | Tooltip | Add a shortcut for Make this mark 1
 Invalid shortcut text | Tooltip | Add a shortcut for Manage sessions…
 Invalid shortcut text | Tooltip | Add a shortcut for Mark replay end
 Invalid shortcut text | Tooltip | Add a shortcut for Mark replay start
@@ -17607,6 +17642,7 @@ Invalid shortcut text | Tooltip | Add a shortcut for Select tool
 Invalid shortcut text | Tooltip | Add a shortcut for Send selection backward
 Invalid shortcut text | Tooltip | Add a shortcut for Send selection to back
 Invalid shortcut text | Tooltip | Add a shortcut for Session settings…
+Invalid shortcut text | Tooltip | Add a shortcut for Set mark number…
 Invalid shortcut text | Tooltip | Add a shortcut for Set selected arrow head angle
 Invalid shortcut text | Tooltip | Add a shortcut for Set selected arrow head length
 Invalid shortcut text | Tooltip | Add a shortcut for Set selected callout radius
@@ -17775,7 +17811,9 @@ Invalid shortcut text | Tooltip | Command ID: input.nudge-selection-up
 Invalid shortcut text | Tooltip | Command ID: input.nudge-selection-up-large
 Invalid shortcut text | Tooltip | Command ID: input.open-command-palette
 Invalid shortcut text | Tooltip | Command ID: input.open-session-panel
+Invalid shortcut text | Tooltip | Command ID: input.question-make-mark-first
 Invalid shortcut text | Tooltip | Command ID: input.question-mark-note
+Invalid shortcut text | Tooltip | Command ID: input.question-set-mark-number
 Invalid shortcut text | Tooltip | Command ID: input.select-next-object
 Invalid shortcut text | Tooltip | Command ID: input.select-previous-object
 Invalid shortcut text | Tooltip | Command ID: input.set-selection-arrow-head-angle
@@ -18484,6 +18522,7 @@ Shortcut conflict | Name | Add a shortcut for Less pen smoothing
 Shortcut conflict | Name | Add a shortcut for Line tool
 Shortcut conflict | Name | Add a shortcut for Live desktop
 Shortcut conflict | Name | Add a shortcut for Lock selection
+Shortcut conflict | Name | Add a shortcut for Make this mark 1
 Shortcut conflict | Name | Add a shortcut for Manage sessions…
 Shortcut conflict | Name | Add a shortcut for Mark replay end
 Shortcut conflict | Name | Add a shortcut for Mark replay start
@@ -18631,6 +18670,7 @@ Shortcut conflict | Name | Add a shortcut for Select tool
 Shortcut conflict | Name | Add a shortcut for Send selection backward
 Shortcut conflict | Name | Add a shortcut for Send selection to back
 Shortcut conflict | Name | Add a shortcut for Session settings…
+Shortcut conflict | Name | Add a shortcut for Set mark number…
 Shortcut conflict | Name | Add a shortcut for Set selected arrow head angle
 Shortcut conflict | Name | Add a shortcut for Set selected arrow head length
 Shortcut conflict | Name | Add a shortcut for Set selected callout radius
@@ -18682,7 +18722,7 @@ Shortcut conflict | Name | Add a shortcut for Zoom lock
 Shortcut conflict | Name | Add a shortcut for Zoom out
 Shortcut conflict | Name | Add a shortcut for Zoom pill
 Shortcut conflict | Name | Add a shortcut for Zoom pill position…
-Shortcut conflict | Name | All, 337
+Shortcut conflict | Name | All, 339
 Shortcut conflict | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut conflict | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut conflict | Name | ArrowRight, shortcut for Nudge selection right
@@ -18931,6 +18971,7 @@ Shortcut conflict | Name | Edit Less pen smoothing shortcuts as text
 Shortcut conflict | Name | Edit Line tool shortcuts as text
 Shortcut conflict | Name | Edit Live desktop shortcuts as text
 Shortcut conflict | Name | Edit Lock selection shortcuts as text
+Shortcut conflict | Name | Edit Make this mark 1 shortcuts as text
 Shortcut conflict | Name | Edit Manage sessions… shortcuts as text
 Shortcut conflict | Name | Edit Mark replay end shortcuts as text
 Shortcut conflict | Name | Edit Mark replay start shortcuts as text
@@ -19078,6 +19119,7 @@ Shortcut conflict | Name | Edit Select tool shortcuts as text
 Shortcut conflict | Name | Edit Send selection backward shortcuts as text
 Shortcut conflict | Name | Edit Send selection to back shortcuts as text
 Shortcut conflict | Name | Edit Session settings… shortcuts as text
+Shortcut conflict | Name | Edit Set mark number… shortcuts as text
 Shortcut conflict | Name | Edit Set selected arrow head angle shortcuts as text
 Shortcut conflict | Name | Edit Set selected arrow head length shortcuts as text
 Shortcut conflict | Name | Edit Set selected callout radius shortcuts as text
@@ -19499,6 +19541,7 @@ Shortcut conflict | Name | Reset Less pen smoothing to its default shortcut
 Shortcut conflict | Name | Reset Line tool to its default shortcut
 Shortcut conflict | Name | Reset Live desktop to its default shortcut
 Shortcut conflict | Name | Reset Lock selection to its default shortcut
+Shortcut conflict | Name | Reset Make this mark 1 to its default shortcut
 Shortcut conflict | Name | Reset Manage sessions… to its default shortcut
 Shortcut conflict | Name | Reset Mark replay end to its default shortcut
 Shortcut conflict | Name | Reset Mark replay start to its default shortcut
@@ -19646,6 +19689,7 @@ Shortcut conflict | Name | Reset Select tool to its default shortcut
 Shortcut conflict | Name | Reset Send selection backward to its default shortcut
 Shortcut conflict | Name | Reset Send selection to back to its default shortcut
 Shortcut conflict | Name | Reset Session settings… to its default shortcut
+Shortcut conflict | Name | Reset Set mark number… to its default shortcut
 Shortcut conflict | Name | Reset Set selected arrow head angle to its default shortcut
 Shortcut conflict | Name | Reset Set selected arrow head length to its default shortcut
 Shortcut conflict | Name | Reset Set selected callout radius to its default shortcut
@@ -19724,7 +19768,7 @@ Shortcut conflict | Name | Stylus Primary, shortcut for Radial menu
 Shortcut conflict | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut conflict | Name | T, shortcut for Text tool
 Shortcut conflict | Name | Tab, shortcut for Select next object
-Shortcut conflict | Name | Unbound, 189
+Shortcut conflict | Name | Unbound, 191
 Shortcut conflict | Name | V, shortcut for Select tool
 Shortcut conflict | Name | W, shortcut for Colour: White
 Shortcut conflict | Name | Y, shortcut for Colour: Yellow
@@ -19736,10 +19780,10 @@ Shortcut conflict | Text | +
 Shortcut conflict | Text | -
 Shortcut conflict | Text | 0
 Shortcut conflict | Text | 1
-Shortcut conflict | Text | 189
+Shortcut conflict | Text | 191
 Shortcut conflict | Text | 2
 Shortcut conflict | Text | 3
-Shortcut conflict | Text | 337
+Shortcut conflict | Text | 339
 Shortcut conflict | Text | 4
 Shortcut conflict | Text | 5
 Shortcut conflict | Text | 6
@@ -19934,6 +19978,7 @@ Shortcut conflict | Text | Line tool
 Shortcut conflict | Text | Live desktop
 Shortcut conflict | Text | Lock selection
 Shortcut conflict | Text | M
+Shortcut conflict | Text | Make this mark 1
 Shortcut conflict | Text | Manage sessions…
 Shortcut conflict | Text | Mark replay end
 Shortcut conflict | Text | Mark replay start
@@ -20098,6 +20143,7 @@ Shortcut conflict | Text | Send selection backward
 Shortcut conflict | Text | Send selection to back
 Shortcut conflict | Text | Session
 Shortcut conflict | Text | Session settings…
+Shortcut conflict | Text | Set mark number…
 Shortcut conflict | Text | Set selected arrow head angle
 Shortcut conflict | Text | Set selected arrow head length
 Shortcut conflict | Text | Set selected callout radius
@@ -20313,6 +20359,7 @@ Shortcut conflict | Tooltip | Add a shortcut for Less pen smoothing
 Shortcut conflict | Tooltip | Add a shortcut for Line tool
 Shortcut conflict | Tooltip | Add a shortcut for Live desktop
 Shortcut conflict | Tooltip | Add a shortcut for Lock selection
+Shortcut conflict | Tooltip | Add a shortcut for Make this mark 1
 Shortcut conflict | Tooltip | Add a shortcut for Manage sessions…
 Shortcut conflict | Tooltip | Add a shortcut for Mark replay end
 Shortcut conflict | Tooltip | Add a shortcut for Mark replay start
@@ -20460,6 +20507,7 @@ Shortcut conflict | Tooltip | Add a shortcut for Select tool
 Shortcut conflict | Tooltip | Add a shortcut for Send selection backward
 Shortcut conflict | Tooltip | Add a shortcut for Send selection to back
 Shortcut conflict | Tooltip | Add a shortcut for Session settings…
+Shortcut conflict | Tooltip | Add a shortcut for Set mark number…
 Shortcut conflict | Tooltip | Add a shortcut for Set selected arrow head angle
 Shortcut conflict | Tooltip | Add a shortcut for Set selected arrow head length
 Shortcut conflict | Tooltip | Add a shortcut for Set selected callout radius
@@ -20628,7 +20676,9 @@ Shortcut conflict | Tooltip | Command ID: input.nudge-selection-up
 Shortcut conflict | Tooltip | Command ID: input.nudge-selection-up-large
 Shortcut conflict | Tooltip | Command ID: input.open-command-palette
 Shortcut conflict | Tooltip | Command ID: input.open-session-panel
+Shortcut conflict | Tooltip | Command ID: input.question-make-mark-first
 Shortcut conflict | Tooltip | Command ID: input.question-mark-note
+Shortcut conflict | Tooltip | Command ID: input.question-set-mark-number
 Shortcut conflict | Tooltip | Command ID: input.select-next-object
 Shortcut conflict | Tooltip | Command ID: input.select-previous-object
 Shortcut conflict | Tooltip | Command ID: input.set-selection-arrow-head-angle

@@ -59,6 +59,10 @@ public sealed partial class EnglishCaptureText : CaptureText
         ProblemReportDiagnosticMissing = transform( "No information was available." );
         ProblemReportReadingGuide = transform( "Open image.png first. Use the numbered marks and the diagnostic files to describe what happened." );
         BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
+        AddMarkNote = transform( "Add note…" );
+        MakeMarkFirst = transform( "Make this 1" );
+        MarkNumber = transform( "Number" );
+        MarkNumberNeedsSelection = transform( "Select a mark on the question canvas first." );
         MarkNoteAction = transform( "Edit mark note" );
         MarkNotePlaceholder = transform( "Mark note" );
         MarkNoteHint = transform( "Enter saves the mark note · Esc cancels · Clear the field to remove it" );
@@ -149,6 +153,14 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string ProblemReportReadingGuide { get; }
 
     public override string BundleReadingGuide { get; }
+
+    public override string AddMarkNote { get; }
+
+    public override string MakeMarkFirst { get; }
+
+    public override string MarkNumber { get; }
+
+    public override string MarkNumberNeedsSelection { get; }
 
     public override string MarkNoteAction { get; }
 

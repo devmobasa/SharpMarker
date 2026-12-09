@@ -66,14 +66,14 @@ internal sealed class QuestionBadgeLayer : IDisposable
         var canvas = recorder.BeginRecording( SKRect.Create( output.Width, output.Height ) );
         canvas.Translate( toOutput.Dx, toOutput.Dy );
         canvas.Scale( toOutput.M11, toOutput.M22 );
+
+        PaintNotes( canvas, marks, text, bounds, toOutput );
         MarkBadges.Paint( canvas, badges );
 
         foreach ( var badge in badges )
         {
             bounds.Add( DamageBounds( toOutput.Transform( badge.Bounds ) ) );
         }
-
-        PaintNotes( canvas, marks, text, bounds, toOutput );
 
         return (recorder.EndRecording( ), bounds);
     }

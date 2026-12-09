@@ -95,6 +95,14 @@ public abstract partial class CaptureText
 
     public abstract string QuestionSend { get; }
 
+    public abstract string AddMarkNote { get; }
+
+    public abstract string MakeMarkFirst { get; }
+
+    public abstract string MarkNumber { get; }
+
+    public abstract string MarkNumberNeedsSelection { get; }
+
     public abstract string MarkNoteAction { get; }
 
     public abstract string MarkNotePlaceholder { get; }
