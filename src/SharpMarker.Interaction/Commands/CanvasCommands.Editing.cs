@@ -122,10 +122,10 @@ internal sealed partial class CanvasCommands
     /// <summary>A command of these categories that no row or family takes is consumed, as a help-only entry is.</summary>
     internal Outcome InputCommand( CommandCall call ) => InputHandlers.Run( this, call ) ?? Outcome.Consumed;
 
-    private static bool IsStyleValue( string name ) =>
+    internal static bool IsStyleValue( string name ) =>
         name.StartsWith( ProtocolNames.SetDrawing, StringComparison.Ordinal ) || name.StartsWith( ProtocolNames.SetSelection, StringComparison.Ordinal );
 
-    private static bool IsNudge( string name ) => name.StartsWith( ProtocolNames.NudgeSelection, StringComparison.Ordinal );
+    internal static bool IsNudge( string name ) => name.StartsWith( ProtocolNames.NudgeSelection, StringComparison.Ordinal );
 
     private Outcome ToggleEraserMode( ) => ChooseEraser( State.EraserMode == EraserMode.Pixel ? EraserMode.Object : EraserMode.Pixel );
 

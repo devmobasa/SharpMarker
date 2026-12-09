@@ -62,6 +62,15 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     public void Passthrough( )
     {
+        if ( _controller.ScreenQuestionCommandRefusal( CommandNames.TogglePassthrough, _controller.UiText ) is { } refusal )
+        {
+            _receipts.RefuseReceipt( refusal );
+            _controller.Tell( refusal );
+            Overlay?.RequestFrame( );
+
+            return;
+        }
+
         if ( Current is ShowingState.FindingOutput )
         {
             _pending = _pending with { Passthrough = !_pending.Passthrough };

@@ -147,20 +147,11 @@ internal sealed partial class ShowingLifecycle
 
     private void RunRemoteControlAlias( RemoteAsked received, DaemonControl control )
     {
-        if ( received.Request.Value is not null )
+        var result = received.PrepareControl( control, _controller );
+        if ( result is null )
         {
-            received.Complete( new( RemoteReplyCode.InvalidRequest ) );
-
             return;
         }
-
-        var result = control switch
-        {
-            DaemonControl.DrawOn => new DrawRequested( DrawAction.Press, received.Request.ClientTime ),
-            DaemonControl.DrawOff => new DrawRequested( DrawAction.Release, received.Request.ClientTime ),
-            DaemonControl.DrawToggle => new DrawRequested( DrawAction.Toggle ),
-            _ => ( OwnerResult ) new PassthroughRequested( )
-        };
 
         Control( result );
         var text = _controller.UiText;

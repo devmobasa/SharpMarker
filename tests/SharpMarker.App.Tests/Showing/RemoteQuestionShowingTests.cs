@@ -37,6 +37,51 @@ public sealed class RemoteQuestionShowingTests
     }
 
     [Theory]
+    [InlineData( "light_draw_toggle" )]
+    [InlineData( "light_draw_on" )]
+    [InlineData( "light_draw_off" )]
+    [InlineData( "toggle_light_mode" )]
+    public async Task DaemonControlAliasesReplyWithTheQuestionRefusal( string alias )
+    {
+        using var daemon = new DaemonControlTests.Daemon( );
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
+        OpenQuestionOnFrozenDesktop( daemon );
+        var received = new RemoteAsked( new( RemoteRequestKind.Command, alias, Wait: true ), TestContext.Current.CancellationToken );
+
+        daemon.Handle( received );
+
+        var reply = await received.Reply;
+        Assert.Equal( RemoteReplyCode.Refused, reply.Code );
+        Assert.Equal( daemon.Controller.UiText.Capture.QuestionFinishFirst, reply.Message );
+    }
+
+    [Fact]
+    public void GlobalPassthroughKeepsTheOtherMonitorPassingThroughDuringAQuestion( )
+    {
+        using var daemon = new DaemonControlTests.Daemon( outputs: 2, prepare: ( _, store ) =>
+        {
+            var config = store.Load( ).Config;
+            Assert.True( store.Save( config with { Overlay = config.Overlay with { UseSeveralMonitors = true } } ).Success );
+        } );
+
+        daemon.ShowThroughApplication( );
+        daemon.PumpUntilShown( );
+        var overlay = daemon.Overlay!;
+        daemon.Handle( new PassthroughRequested( ) );
+        Assert.True( daemon.Controller.Passthrough );
+        overlay.FocusOutput( true );
+        daemon.PumpUntil( ( ) => overlay.PassesThroughElsewhere );
+        Assert.False( daemon.Controller.Passthrough );
+        OpenQuestionOnFrozenDesktop( daemon );
+
+        daemon.Handle( new PassthroughRequested( ) );
+
+        Assert.True( overlay.PassesThroughElsewhere );
+        Assert.False( daemon.Controller.Passthrough );
+        Assert.Equal( daemon.Controller.UiText.Capture.QuestionFinishFirst, daemon.Controller.State.Notices.Text );
+    }
+
+    [Theory]
     [InlineData( true, RemoteReplyCode.TimedOut )]
     [InlineData( false, RemoteReplyCode.Unavailable )]
     public async Task TimeoutAndDisconnectDropAQuestionBeforeItsOverlayStarts( bool timedOut, RemoteReplyCode code )
@@ -143,6 +188,24 @@ public sealed class RemoteQuestionShowingTests
         daemon.Showing.AfterStep( );
 
         Assert.Equal( RemoteReplyCode.Done, (await question.Reply.WaitAsync( stop )).Code );
+    }
+
+    private static void OpenQuestionOnFrozenDesktop( DaemonControlTests.Daemon daemon )
+    {
+        var time = TimeProvider.System;
+        daemon.Controller.DirectCapture = true;
+        var freeze = daemon.Controller.Execute( CommandNames.ToggleFreeze );
+        var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
+        var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
+        daemon.Controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
+
+        var question = Ask( TestContext.Current.CancellationToken );
+        daemon.Handle( question );
+        daemon.Showing.AfterStep( );
+
+        Assert.False( question.Reply.IsCompleted );
+        Assert.Equal( daemon.Controller.UiText.Capture.QuestionFinishFirst,
+            daemon.Controller.Availability( CommandNames.TogglePassthrough ).Text );
     }
 
     private static RemoteAsked Ask( CancellationToken stop ) =>

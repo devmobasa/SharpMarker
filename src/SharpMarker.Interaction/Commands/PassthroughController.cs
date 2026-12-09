@@ -228,6 +228,11 @@ internal sealed partial class PassthroughController
     /// </summary>
     internal (Outcome Result, long? Generation) HoldDrawing( )
     {
+        if ( ScreenQuestion.RefuseCommand( _owner, CommandNames.PassthroughDrawToggle ) is { } refusal )
+        {
+            return (refusal, null);
+        }
+
         var result = LightMode ? Outcome.Consumed : TogglePassthrough( );
         if ( !LightMode )
         {

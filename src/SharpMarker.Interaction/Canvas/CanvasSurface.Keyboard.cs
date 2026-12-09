@@ -182,7 +182,7 @@ internal sealed partial class CanvasSurface
         return _app.Execute( CommandNames.Exit );
     }
 
-    private static bool IsZoomWheel( Modifiers mods ) => mods.HasFlag( Modifiers.Ctrl ) && (mods.HasFlag( Modifiers.Alt ) || !mods.HasFlag( Modifiers.Shift ));
+    internal static bool IsZoomWheel( Modifiers mods ) => mods.HasFlag( Modifiers.Ctrl ) && (mods.HasFlag( Modifiers.Alt ) || !mods.HasFlag( Modifiers.Shift ));
 
     private Outcome Scroll( Scrolled input )
     {

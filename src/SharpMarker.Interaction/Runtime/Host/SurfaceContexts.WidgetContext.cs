@@ -191,9 +191,9 @@ public sealed partial class WidgetContext : DocumentReadContext, IToolbarContext
 
     public StyleEditSession? BeginStyleEdit( string? property = null ) => _owner.Styles.BeginStyleEdit( property: property );
 
-    internal Outcome SetPenSmoothing( int value ) => _owner.SetPenSmoothing( value );
+    internal Outcome SetPenSmoothing( int value ) => _owner.PenFeelView.SetSmoothing( value );
 
-    internal Outcome SetShapeDetection( int value ) => _owner.SetShapeDetection( value );
+    internal Outcome SetShapeDetection( int value ) => _owner.PenFeelView.SetDetection( value );
 
     public Outcome ActivateToolbar( string command, Rect2? anchor = null ) => _owner.ToolbarCommands.ActivateToolbar( command, anchor );
 

@@ -29,7 +29,7 @@ public abstract record QuestionResult
 }
 
 /// <summary>Owner-thread drawing and input for one question. The host delivers the immutable answer and closes the surface.</summary>
-public sealed class ScreenQuestion
+public sealed partial class ScreenQuestion
 {
     internal static readonly SurfaceId Surface = new( QuestionNames.Surface );
 
@@ -199,6 +199,7 @@ public sealed class ScreenQuestion
         var question = new ScreenQuestion( owner, text, target );
         var settle = owner.Scenes.FinishForSceneChange( keepExistingText: true );
         var leaveMode = owner.Chrome.LeaveChromeMode( null );
+        owner.Canvas.Presentation.ClearMode( );
         var scratch = Session.Create( question.BeforeSession.Info.Name, start: BoardId.Overlay ) with { Tools = question.BeforeSession.Tools };
         owner.Publisher.SetQuestion( question );
         owner.State.Surfaces.Push( new QuestionInput( question ) );
@@ -300,6 +301,19 @@ public sealed class ScreenQuestion
         public void Reflow( ) => question.Reflow( );
 
         public void Closed( ) => question.Closed( );
+
+        public bool GuardsInput( InputEvent input ) => input is ViewGestureEvent ||
+            input is Scrolled { Axis: ScrollAxis.Vertical } scroll && CanvasSurface.IsZoomWheel( scroll.Mods ) && !question._owner.Canvas.HoldsShapeDrag;
+
+        public Outcome? Guard( InputEvent input )
+        {
+            if ( !GuardsInput( input ) )
+            {
+                return null;
+            }
+
+            return input is ViewGestureUpdated or ViewGestureEnded ? Outcome.Consumed : RefuseChange( question._owner );
+        }
 
         public bool WantsKey( KeyEvent key ) =>
             key.Mods == Modifiers.None && key.Key is KeyCode.Enter or KeyCode.Escape && !question.EditorOwnsKey( key.Key );

@@ -187,7 +187,7 @@ internal sealed partial class InteractionRuntime
                 continue;
             }
 
-            var availability = command.CanRun( Context( command, key.Mods, null ) );
+            var availability = ScreenQuestion.CommandRestriction( this, command, UiText ) ?? command.CanRun( Context( command, key.Mods, null ) );
             if ( availability.Available )
             {
                 return Execute( command.Name, mods: key.Mods, fromKey: true );
@@ -325,7 +325,7 @@ internal sealed partial class InteractionRuntime
     {
         var command = Commands.Get( name );
 
-        return command.CanRun( Context( command, value, NotRun, text ) );
+        return ScreenQuestion.CommandRestriction( this, command, text ) ?? command.CanRun( Context( command, value, NotRun, text ) );
     }
 
     Outcome ICommandRunner.Execute( string name, object? value ) => Execute( name, value );
@@ -341,7 +341,7 @@ internal sealed partial class InteractionRuntime
     {
         Actions++;
 
-        return SettleAfterChange( RunCommand( name, value, mods, anchor, fromPalette, fromKey, slow ) );
+        return SettleAfterChange( ScreenQuestion.RefuseCommand( this, name ) ?? RunCommand( name, value, mods, anchor, fromPalette, fromKey, slow ) );
     }
 
     private Outcome RunCommand( string name, object? value, Modifiers mods, Point2? anchor, bool fromPalette, bool fromKey, bool slow )

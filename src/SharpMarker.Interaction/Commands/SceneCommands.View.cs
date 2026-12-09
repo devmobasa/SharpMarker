@@ -4,6 +4,7 @@ using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 
 namespace SharpMarker.Interaction.Commands;
 
@@ -34,30 +35,12 @@ internal sealed partial class SceneCommands
 
     private Outcome RefreshZoomCapture( )
     {
-        if ( _owner.Publisher.Question is not null )
-        {
-            State.Notices.Tell( _owner.UiText.Capture.QuestionFinishFirst );
-
-            return Outcome.Consumed;
-        }
-
         var before = EndViewportCapture( );
 
         return before.Combine( RequestZoomCapture( ) );
     }
 
-    internal Outcome? RefuseSceneChangeDuringQuestion( )
-    {
-        if ( _owner.Publisher.Question is null )
-        {
-            return null;
-        }
-
-        var reason = new CommandRefusalNotice( static text => text.Capture.QuestionFinishFirst );
-        State.Notices.Tell( reason.Format( _owner.UiText ) );
-
-        return Outcome.Refused( reason );
-    }
+    private Outcome? RefuseSceneChangeDuringQuestion( ) => _owner.Publisher.Question is null ? null : ScreenQuestion.RefuseChange( _owner );
 
     /// <summary>Zooms in or out by one step about <paramref name="anchor"/>.</summary>
     private Outcome ZoomBy( float factor, Point2 anchor )

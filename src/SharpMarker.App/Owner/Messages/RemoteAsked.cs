@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
 
 namespace SharpMarker.App;
@@ -15,6 +16,33 @@ internal sealed record RemoteAsked( RemoteCommandRequest Request, CancellationTo
         : null;
 
     internal UiText ReplyText( UiText fallback ) => RequestedText?.Runtime ?? fallback;
+
+    internal OwnerResult? PrepareControl( DaemonControl control, InteractionController controller )
+    {
+        if ( Request.Value is not null )
+        {
+            Complete( new( RemoteReplyCode.InvalidRequest ) );
+
+            return null;
+        }
+
+        var name = control == DaemonControl.TogglePassthrough ? CommandNames.TogglePassthrough : CommandNames.PassthroughDrawToggle;
+        var text = ReplyText( controller.UiText );
+        if ( controller.ScreenQuestionCommandRefusal( name, text ) is { } refusal )
+        {
+            Complete( new( RemoteReplyCode.Refused, refusal ) );
+
+            return null;
+        }
+
+        return control switch
+        {
+            DaemonControl.DrawOn => new DrawRequested( DrawAction.Press, Request.ClientTime ),
+            DaemonControl.DrawOff => new DrawRequested( DrawAction.Release, Request.ClientTime ),
+            DaemonControl.DrawToggle => new DrawRequested( DrawAction.Toggle ),
+            _ => new PassthroughRequested( )
+        };
+    }
 
     internal void Complete( RemoteCommandReply reply ) => _reply.TrySetResult( reply );
 

@@ -100,8 +100,9 @@ internal sealed partial class DesktopFreeze( AppState state )
     /// <summary>A capture of the desktop is on its way for the user's hold, a zoom or the picker.</summary>
     internal bool Capturing => state.Operations.IsBusy( OperationSlot.ZoomFreeze );
 
-    /// <summary>A user hold or zoom has neither pixels nor a running capture, as a capture that never answered leaves it.</summary>
-    internal bool IsCaptureStranded => (HeldByUser || _beforeZoom is not null) && state.Viewport.Frozen is null && !Capturing;
+    /// <summary>A user hold, zoom or question waits without pixels after its capture ended.</summary>
+    internal bool IsCaptureStranded => state.Viewport.Frozen is null && !Capturing &&
+        (HeldByUser || _beforeZoom is not null || state.Surfaces.Contains( ScreenQuestion.Surface ));
 
     /// <summary>The desktop shows frozen, held by the user or a blur or pixelate redaction.</summary>
     private bool FrozenForBlur => state.Viewport.Frozen is not null && IsHeld( FreezeHolders.User | FreezeHolders.Blur );

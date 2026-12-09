@@ -34,11 +34,6 @@ internal sealed partial class CanvasCommands
     /// </summary>
     internal Outcome Run( CommandDef command, object? value, Modifiers mods, Point2? anchor, bool fromKey = false )
     {
-        if ( ChangesBoardOrPage( command ) && _owner.Scenes.RefuseSceneChangeDuringQuestion( ) is { } refusal )
-        {
-            return refusal;
-        }
-
         if ( _owner.PaletteCommands.Run( command.Name, value ) is { } palette )
         {
             return palette;
@@ -65,10 +60,6 @@ internal sealed partial class CanvasCommands
             _ => InputCommand( call )
         };
     }
-
-    private static bool ChangesBoardOrPage( CommandDef command ) =>
-        command.Specification.CategoryId is CommandGroups.Boards or CommandGroups.Pages &&
-        command.Name is not (CommandNames.ToggleSceneList or CommandNames.PeekBoards);
 
     /// <summary>
     /// The commands that leave a style preview running. Undo, Redo, Undo all and Redo all end it themselves, and do nothing else then. Saving

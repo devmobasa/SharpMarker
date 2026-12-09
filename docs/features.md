@@ -1148,7 +1148,9 @@ Finish that work before trying again.
 Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
 Blur and Pixelate use the same screen capture throughout the question.
 Answering or canceling a question leaves the first-run tour at the same step.
-To change boards or pages, first send or cancel the question.
+Use the drawing tools to add or edit marks. Undo and Redo work on the temporary canvas.
+To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.
+Send or cancel the question before changing session settings, Pen Feel, or presets from the toolbar.
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
 Press Escape outside the editor to cancel.
 The overlay restores its previous visibility, mode, selection, and tools. If Presenter mode was active, its timer resumes from its previous reading.

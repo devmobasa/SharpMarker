@@ -457,13 +457,6 @@ internal sealed partial class SceneCommands
     /// </summary>
     internal Outcome GoLive( )
     {
-        if ( _owner.Publisher.Question is not null )
-        {
-            State.Notices.Tell( _owner.UiText.Capture.QuestionFinishFirst );
-
-            return Outcome.Consumed;
-        }
-
         var touch = EndViewportCapture( );
         State.Freeze.EndUserHold( );
         var selection = _owner.RegionPicking.Picking ? _owner.RegionPicking.End( "" ) : Outcome.Ignored;
@@ -486,7 +479,7 @@ internal sealed partial class SceneCommands
             .Freeze.CancelCapture( )
             .Select( id => ( Effect ) new CancelOperation( id ) );
 
-        var keepsFreeze = State.Freeze.IsHeld( FreezeHolders.User | FreezeHolders.Blur ) || _owner.Publisher.Question is not null;
+        var keepsFreeze = State.Freeze.IsHeld( FreezeHolders.User | FreezeHolders.Blur );
         var kept = keepsFreeze ? State.Viewport.Frozen : null;
         if ( kept is null )
         {
