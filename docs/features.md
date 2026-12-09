@@ -1165,6 +1165,7 @@ Wayscriber keeps bundles until you delete them.
 - `ready` marks a complete bundle.
 
 The images exclude Wayscriber's toolbar, notice card, and palette.
+On a display with fractional scaling, the marks and their recorded bounds line up with the captured pixels.
 See [Ask someone to mark the screen](cli.md#ask-someone-to-mark-the-screen) for options and reply codes.
 
 ## Importing a PDF

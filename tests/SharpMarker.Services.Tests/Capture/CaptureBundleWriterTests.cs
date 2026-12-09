@@ -4,6 +4,7 @@ using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Rendering;
 using SharpMarker.Services.Capture;
 using SkiaSharp;
 
@@ -55,6 +56,41 @@ public sealed class CaptureBundleWriterTests : IDisposable
         Assert.Contains( "Open image.png first", summary, StringComparison.Ordinal );
         Assert.Contains( "#4 arrow", summary, StringComparison.Ordinal );
         Assert.Contains( "→ #1", summary, StringComparison.Ordinal );
+    }
+
+    [Theory]
+    [InlineData( 1366, 768, 1093, 614 )]
+    [InlineData( 2256, 1504, 902, 602 )]
+    public void AFractionalScaleCropUsesTheSameVerticalBoundsAsTheInk( int width, int height, int logicalWidth, int logicalHeight )
+    {
+        var desktop = FakeDesktopCapture.Solid( width, height, 255, 0, 0 );
+        var logical = new Size2( logicalWidth, logicalHeight );
+        var region = new Rect2( 90, logicalHeight - 62, 200, logicalHeight - 4 );
+        var output = new CaptureGeometry( null, 0, 0, logicalWidth, logicalHeight, width, height );
+        var crop = Assert.IsType<PixelCrop>( PixelCrop.FromOutputRegion( output, region, desktop.Width, desktop.Height ) );
+        var original = Sample( );
+        var box = Assert.IsType<RectangleShape>( original.Document.Active.Shapes[0] ) with { Placement = new( new( 130, logicalHeight - 34 ), 0 ) };
+        var scene = original.Document.Active with { Shapes = [box] };
+        var snapshot = original with { Document = original.Document with { Scenes = [scene] } };
+
+        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, snapshot, new( logical ), region, _ => null,
+            UiText.English.Capture, TestContext.Current.CancellationToken, antialiasing: false );
+
+        using var manifest = JsonDocument.Parse( File.ReadAllBytes( bundle.Marks ) );
+        var top = manifest.RootElement.GetProperty( "marks" )[0].GetProperty( "pixels" ).GetProperty( "top" ).GetSingle( );
+        using var layout = new SkiaTextLayoutEngine( );
+        var kinds = KindCatalog.Create( );
+        var bounds = kinds.WorldBounds( box, new( layout, static _ => null ) );
+        Assert.Equal( bounds.Top * height / logicalHeight - crop.Top, top, precision: 3 );
+
+        using var image = SKBitmap.Decode( bundle.Image );
+        var column = ( int ) (bounds.Center.X * width / logicalWidth) - crop.Left;
+        var firstInk = Enumerable
+            .Range( 0, image.Height )
+            .First( row => image.GetPixel( column, row ) == SKColors.Red );
+
+        Assert.Equal( (crop.Width, crop.Height), (image.Width, image.Height) );
+        Assert.InRange( ( int ) MathF.Floor( top ), firstInk - 1, firstInk + 1 );
     }
 
     [Fact]

@@ -38,7 +38,7 @@ internal static class CaptureBundleMarks
 
     private const float NumberPaddingPixels = 3;
 
-    internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, RasterPixels desktop, PixelCrop crop,
+    internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, Affine2 toPixels, PixelCrop crop,
         ImmutableArray<ShapeId> drawingOrder, CancellationToken stop )
     {
         using var layout = new SkiaTextLayoutEngine( );
@@ -46,16 +46,15 @@ internal static class CaptureBundleMarks
         var context = new ShapeContext( layout, id => document.Assets.GetValueOrDefault( id ) );
         var visible = new List<(Shape Shape, BundleBounds Pixels)>( );
         var numbers = new Dictionary<ShapeId, int>( );
-        var sx = desktop.Width / view.Size.Width;
-        var sy = desktop.Height / view.Size.Height;
         var image = new Rect2( 0, 0, crop.Width, crop.Height );
+        var cropOffset = new Vector2( -crop.Left, -crop.Top );
 
         foreach ( var shape in InDrawingOrder( scene.Shapes, drawingOrder ) )
         {
             stop.ThrowIfCancellationRequested( );
 
             var bounds = view.ToScreen( kinds.WorldBounds( shape, context ) );
-            var pixels = new Rect2( bounds.Left * sx - crop.Left, bounds.Top * sy - crop.Top, bounds.Right * sx - crop.Left, bounds.Bottom * sy - crop.Top );
+            var pixels = toPixels.Transform( bounds ).Translate( cropOffset );
             if ( pixels.Intersect( image ) is { Width: > 0, Height: > 0 } part )
             {
                 visible.Add( (shape, new( part.Left, part.Top, part.Right, part.Bottom )) );

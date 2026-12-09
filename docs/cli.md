@@ -250,7 +250,7 @@ If you run `wayscriber --active` while the question is open, the overlay stays o
 
 On success, the command prints the bundle directory and a one-line summary.
 With `--json`, it prints one object with `version`, `bundle`, `image`, `marks`, `cancelled`, `code`, and `message`.
-The `marks` array lists visible marks in drawing order. The two sets of bounds use pixels and fractions of the image.
+The `marks` array lists visible marks in drawing order. Its bounds describe the scaled, cropped image in pixels and in fractions.
 If the question fails, `code` gives the reason. The command uses these exit statuses.
 
 | Result | JSON code | Exit status |
