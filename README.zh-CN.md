@@ -106,6 +106,7 @@ Linux 版 1.0 发布包为 x86-64 构建，需要 glibc 2.38 或更新版本。�
   如果叠层尚未打开，`--draw-toggle` 会取消 `wayscriber:draw-toggle` 尚未生效的绘制请求。
   `--draw-off` 不会结束 `wayscriber:draw-toggle` 当前的按住绘制。
   按下绘制快捷键开始绘制时，会先关闭绘图回放。
+  如果按键关闭绘制后系统漏报松开操作，请等待一秒再按。
 
 缩放、冻结、聚光灯、激光指示、演示模式、计时器和输入提示的详细说明见[演示](docs/features.md#presenting)（英文）。
 

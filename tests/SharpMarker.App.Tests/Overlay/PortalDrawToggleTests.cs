@@ -127,6 +127,62 @@ public sealed partial class PortalDrawToggleTests
         Assert.Null( daemon.Pending.Drawing );
     }
 
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void TheOffPressStopsSuppressingRepeatsWhenItsReleaseIsLost( bool shown )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        if ( shown )
+        {
+            daemon.ShowThroughApplication( );
+            daemon.PumpUntilShown( );
+        }
+
+        DrawRequest? Drawing( ) => shown ? daemon.Controller.State.Drawing.Requested : daemon.Pending.Drawing;
+
+        daemon.Handle( new ActivationRequested( new( DaemonControl.DrawToggle, time.GetTimestamp( ) ) ) );
+        Assert.Equal( DrawRequest.Sticky, Drawing( ) );
+        var off = shown ? DrawRequest.Off : ( DrawRequest? ) null;
+
+        PortalDrawToggle( daemon, pressed: true );
+        time.Advance( TimeSpan.FromMilliseconds( 999 ) );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( off, Drawing( ) );
+
+        time.Advance( TimeSpan.FromMilliseconds( 1 ) );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Held, Drawing( ) );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ExpiringPortalRepeatSuppressionDoesNotEndTheReplacementHold( bool lateRelease )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+        daemon.Handle( new ActivationRequested( new( DaemonControl.DrawOn, time.GetTimestamp( ) ) ) );
+
+        time.Advance( TimeSpan.FromSeconds( 1 ) );
+        if ( lateRelease )
+        {
+            PortalDrawToggle( daemon, pressed: false );
+        }
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
     [Fact]
     public void ARepeatedPressDoesNotRestartTheHoldClock( )
     {

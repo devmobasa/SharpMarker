@@ -20,7 +20,7 @@ internal sealed partial class ShowingLifecycle
 
     private bool HoldPending => _heldGeneration is not null || _pending.Drawing == DrawRequest.Held;
 
-    private bool PortalToggleOwnsHold => _drawTogglePress?.StartedAt is not null;
+    private bool PortalToggleOwnsHold => _drawTogglePress is { OwnsHold: true };
 
     public void Draw( DrawRequested request )
     {
@@ -183,12 +183,12 @@ internal sealed partial class ShowingLifecycle
 
     private (Outcome Result, long? Generation) StartHeldDrawing( )
     {
-        if ( _drawTogglePress?.StartedAt is not { } start )
+        if ( _drawTogglePress is not { OwnsHold: true } press )
         {
             return _controller.HoldDrawing( );
         }
 
-        object focusDeadline = _controller.State.Clock.After( start, HoldAcquireLimit );
+        object focusDeadline = _controller.State.Clock.After( press.Timestamp, HoldAcquireLimit );
         _receipts.ObserveCommandRefusal( CommandNames.PassthroughDrawToggle, focusDeadline );
         var result = _controller.Execute( CommandNames.PassthroughDrawToggle, focusDeadline );
         var drawing = _controller.State.Drawing;

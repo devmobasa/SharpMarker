@@ -2,12 +2,14 @@ using SharpMarker.Interaction.Presentation;
 
 namespace SharpMarker.App;
 
-/// <summary>The portal drawing key is down, or a released tap is waiting for the keyboard. Only an owning press keeps its start time.</summary>
-internal readonly record struct DrawTogglePress( long Session, long? StartedAt, bool TapReleased = false );
+/// <summary>A held request starts at Timestamp. A press without a hold suppresses repeats from Timestamp until release or expiry.</summary>
+internal readonly record struct DrawTogglePress( long Session, long Timestamp, bool OwnsHold = true, bool TapReleased = false );
 
 internal sealed partial class ShowingLifecycle
 {
     private const int DrawToggleHoldMilliseconds = 250;
+
+    private static readonly TimeSpan DrawToggleRepeatSuppression = TimeSpan.FromSeconds( 1 );
 
     private DrawTogglePress? _drawTogglePress;
 
@@ -31,7 +33,7 @@ internal sealed partial class ShowingLifecycle
 
         if ( HasDrawingToToggleOff( ) )
         {
-            ChangeDrawTogglePress( new( session, null ) );
+            ChangeDrawTogglePress( new( session, timestamp, OwnsHold: false ) );
             StopDrawingForToggle( );
 
             return;
@@ -41,28 +43,39 @@ internal sealed partial class ShowingLifecycle
         RequestDrawing( DrawRequest.Held );
     }
 
-    /// <summary>Wakes the owner to drop a hold or tap that never got the keyboard, even if the overlay is still opening.</summary>
+    /// <summary>Wakes the owner for hold acquisition or repeat suppression expiry, even if the overlay is still opening.</summary>
     public TimeSpan? NextDelay( )
     {
-        if ( _drawTogglePress?.StartedAt is not { } start || DrawToggleKeyboardSince is not null )
+        if ( _drawTogglePress is not { } press || press.OwnsHold && DrawToggleKeyboardSince is not null )
         {
             return null;
         }
 
-        var remaining = HoldAcquireLimit - _time.GetElapsedTime( start );
+        var limit = press.OwnsHold ? HoldAcquireLimit : DrawToggleRepeatSuppression;
+        var remaining = limit - _time.GetElapsedTime( press.Timestamp );
 
         return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
     }
 
     private void SettleDrawToggle( )
     {
-        if ( _drawTogglePress is not { StartedAt: { } start } press )
+        if ( _drawTogglePress is not { } press )
         {
             return;
         }
 
+        if ( !press.OwnsHold )
+        {
+            if ( _time.GetElapsedTime( press.Timestamp ) >= DrawToggleRepeatSuppression )
+            {
+                ChangeDrawTogglePress( null );
+            }
+
+            return;
+        }
+
         var focusedSince = DrawToggleKeyboardSince;
-        var waited = _time.GetElapsedTime( start, focusedSince ?? _time.GetTimestamp( ) );
+        var waited = _time.GetElapsedTime( press.Timestamp, focusedSince ?? _time.GetTimestamp( ) );
         if ( HasCancelledDrawToggleHold( ) || waited >= HoldAcquireLimit )
         {
             EndHold( );
@@ -111,14 +124,14 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        if ( press.StartedAt is not { } start )
+        if ( !press.OwnsHold )
         {
             ChangeDrawTogglePress( null );
 
             return;
         }
 
-        if ( _time.GetElapsedTime( start, timestamp ) < TimeSpan.FromMilliseconds( DrawToggleHoldMilliseconds ) )
+        if ( _time.GetElapsedTime( press.Timestamp, timestamp ) < TimeSpan.FromMilliseconds( DrawToggleHoldMilliseconds ) )
         {
             ChangeDrawTogglePress( press with { TapReleased = true } );
             SettleDrawToggle( );
@@ -142,9 +155,9 @@ internal sealed partial class ShowingLifecycle
     // Keep ignoring repeats when a different drawing request replaces this hold.
     private void RetireDrawToggle( )
     {
-        if ( _drawTogglePress is { StartedAt: not null } press )
+        if ( _drawTogglePress is { OwnsHold: true } press )
         {
-            ChangeDrawTogglePress( press.TapReleased ? null : new( press.Session, null ) );
+            ChangeDrawTogglePress( press.TapReleased ? null : new( press.Session, _time.GetTimestamp( ), OwnsHold: false ) );
         }
     }
 
