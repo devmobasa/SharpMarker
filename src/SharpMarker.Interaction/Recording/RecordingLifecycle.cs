@@ -17,6 +17,9 @@ internal sealed class RecordingLifecycle( InteractionRuntime owner )
 
     private RecordingStage Stage => State.RecordingStage;
 
+    internal TimeSpan Elapsed =>
+        Stage is RunningRecording running ? State.Clock.Elapsed( running.Since, State.Clock.Timestamp ) : TimeSpan.Zero;
+
     /// <summary>The commands that deal with recordings, or none for any other.</summary>
     internal Outcome? Command( string name ) => name switch
     {

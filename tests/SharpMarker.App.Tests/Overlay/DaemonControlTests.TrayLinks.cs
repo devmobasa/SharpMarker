@@ -21,9 +21,8 @@ public sealed partial class DaemonControlTests
 
         Assert.Equal(
         [
-            "Hidden · Transparent · page 1 of 1", "Show overlay", "Turn on passthrough", "Freeze", "Capture", "Command palette…", "Help", "", "Transparent",
-            "Whiteboard",
-            "Blackboard", "", "Settings…",
+            "Hidden · Transparent · Page 1/1 · Page 1", "Show overlay", "Turn on passthrough", "Freeze", "Capture", "Command palette…", "Help", "",
+            "Transparent", "Whiteboard", "Blackboard", "", "Settings…",
             "Session settings…", "Interface language…", "Open config file", "Open log folder", "Copy debug info", "About Wayscriber", "Check for updates",
             "Quit"
         ], menu.Items.Select( item => item.Label ) );

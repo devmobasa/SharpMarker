@@ -39,12 +39,15 @@ public sealed partial class ServiceEnglishGoldenTests
         var s = Scenario.Start( );
         var menu = new TrayMenuModel( );
         CaptureTray( rows, "Hidden", menu.Capture( s.App, false, TrayText.English ) );
+        s.Advance( 1000 );
         CaptureTray( rows, "Shown", menu.Capture( s.App, true, TrayText.English ) );
         s.Command( CommandNames.SwitchBoard, new SharpMarker.Domain.BoardId( "whiteboard" ) );
+        s.Advance( 1000 );
         CaptureTray( rows, "Whiteboard", menu.Capture( s.App, true, TrayText.English ) );
         s.Command( CommandNames.SwitchBoard, new SharpMarker.Domain.BoardId( "overlay" ) );
         s.App.PassthroughSupported = true;
         s.Command( CommandNames.TogglePassthrough );
+        s.Advance( 1000 );
         CaptureTray( rows, "Passthrough", menu.Capture( s.App, true, TrayText.English ) );
     }
 

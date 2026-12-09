@@ -1,5 +1,5 @@
 Tray Hidden | Hidden · Transparent · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+2003 | Hidden · Transparent · Page 1/1 · Page 1 | False |
 1 | Show overlay | True |
 2 | Turn on passthrough | True |
 3 | Freeze | False |
@@ -18,8 +18,8 @@ Tray Hidden | Hidden · Transparent · Page 1/1 · Page 1
 6 | About Wayscriber | True |
 8 | Check for updates | True |
 7 | Quit (save and stop) | True |
-Tray Shown | Shown · Transparent · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+Tray Shown | Drawing · Pen · Transparent
+2003 | Drawing · Pen · Transparent | False |
 1 | Hide overlay | True |
 2 | Turn on passthrough | True |
 3 | Freeze | True |
@@ -38,8 +38,8 @@ Tray Shown | Shown · Transparent · Page 1/1 · Page 1
 6 | About Wayscriber | True |
 8 | Check for updates | True |
 7 | Quit (save and stop) | True |
-Tray Whiteboard | Shown · Whiteboard · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+Tray Whiteboard | Drawing · Pen · Whiteboard
+2003 | Drawing · Pen · Whiteboard | False |
 1 | Hide overlay | True |
 2 | Turn on passthrough | True |
 3 | Freeze | False |
@@ -59,7 +59,7 @@ Tray Whiteboard | Shown · Whiteboard · Page 1/1 · Page 1
 8 | Check for updates | True |
 7 | Quit (save and stop) | True |
 Tray Passthrough | Passthrough · Transparent · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+2003 | Passthrough · Transparent · Page 1/1 · Page 1 | False |
 1 | Hide overlay | True |
 2 | Turn off passthrough | True |
 3 | Freeze | True |

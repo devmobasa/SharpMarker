@@ -27,6 +27,8 @@ SharpMarker.Config.DefaultEraserMode	src/SharpMarker.Config/Settings/DrawingConf
 SharpMarker.Config.DirectoryWatch	src/SharpMarker.Config/Settings/DirectoryWatch.cs	src/SharpMarker.Config/Settings/SettingsFileWatcher.cs
 SharpMarker.Config.OverlayMode	src/SharpMarker.Config/Settings/AppConfig.cs	not a machine
 SharpMarker.Configurator.DiagnosticsReportState	src/SharpMarker.Configurator/Settings/Pages/Diagnostics/DiagnosticsReportState.cs	src/SharpMarker.Configurator/Settings/Pages/Diagnostics/DiagnosticsPage.cs
+# CliPathCard.RefreshAsync gates its one in-flight read or add through the Add button's IsEnabled property.
+# PreviewMenu.ScheduleRefresh arms the desktop tray timer only at a TrayStatus deadline. The tick disarms it before refreshing.
 SharpMarker.Configurator.KeybindingInteraction	src/SharpMarker.Configurator/Settings/Keybindings/KeybindingInteraction.cs	src/SharpMarker.Configurator/Settings/Keybindings/KeybindingsPage.Editing.cs
 SharpMarker.Configurator.Model.SaveSession	src/SharpMarker.Configurator/Settings/Model/SaveSession.cs	src/SharpMarker.Configurator/Settings/Model/SettingsSession.cs
 SharpMarker.Configurator.PaneView	src/SharpMarker.Configurator/Settings/Search/PaneView.cs	src/SharpMarker.Configurator/Settings/Search/SearchController.Navigation.cs
@@ -39,6 +41,7 @@ SharpMarker.Interaction.Capture.CutPreview	src/SharpMarker.Interaction/Capture/C
 # A waiting socket reply follows the screenshot picker until it closes or hands off its capture operation.
 SharpMarker.Interaction.Capture.PickerSession	src/SharpMarker.Interaction/Capture/PickerSession.cs	src/SharpMarker.Interaction/Capture/RegionPicking.cs
 SharpMarker.Interaction.Commands.ChromeMode	src/SharpMarker.Interaction/Commands/ChromeCommands.Modes.cs	src/SharpMarker.Interaction/Commands/ChromeCommands.Modes.cs;src/SharpMarker.Interaction/Runtime/Host/AppState.Chrome.cs
+SharpMarker.Interaction.Runtime.Host.TrayStatus.Inputs	src/SharpMarker.Interaction/Runtime/Host/TrayStatus.cs	src/SharpMarker.Interaction/Runtime/Host/TrayStatus.cs
 SharpMarker.Interaction.Commands.DrawingArm	src/SharpMarker.Interaction/Commands/DrawingArm.cs	src/SharpMarker.Interaction/Commands/PassthroughController.OneStroke.cs
 SharpMarker.Interaction.Commands.EraserHold	src/SharpMarker.Interaction/Commands/EraserHold.cs	src/SharpMarker.Interaction/Commands/TemporaryEraser.cs
 SharpMarker.Interaction.Commands.Ownership	src/SharpMarker.Interaction/Commands/PresenterSession.cs	src/SharpMarker.Interaction/Commands/PresenterSession.cs

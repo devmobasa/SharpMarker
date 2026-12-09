@@ -3953,3 +3953,4 @@ ad701f72563ba5739c0f871cb7206c9f804595c5ef115f90d9ba22784ba9e262	Identifier sepa
 efe1f8ccba829a18ffbb82105644e08fb0ed9571b7ff2aa9008910329a4be4d7	Stable activation socket filename shared by the listener, clients and profile diagnostics.
 502504407e47797d605869d54b2a23ecce0a1d210c8734ed4aad3c813ed5d595	Configuration key for remote command permission. Settings supplies the localized caption.
 311e2cc304db15d22fd85909462a01f6e0cdc2d73065aec5fcb7812697d07a70	Settings field key for remote permission. The Settings catalogue supplies its caption.
+5e4af9867948a0ba7e658a6039edb020ba6050cdb8a4e2f714baef8dfccde867	Space used to fold line endings in a tray caption. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Host/TrayStatus.cs.

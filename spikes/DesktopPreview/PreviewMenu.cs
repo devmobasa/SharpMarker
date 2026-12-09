@@ -2,6 +2,8 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
+using SharpMarker.Interaction.Runtime.Host;
 using SkiaSharp;
 
 namespace SharpMarker.DesktopPreview;
@@ -10,38 +12,69 @@ internal sealed class PreviewMenu : IDisposable
 {
     private readonly PreviewPanel _panel;
 
+    private readonly PreviewSession _session;
+
     private readonly TrayIcon _icon;
+
+    private readonly bool _windowsTooltip;
+
+    private readonly TrayStatus _status = new( ) { ShowHiddenBoardAndPage = false };
+
+    private string? _sourceCaption;
+
+    private readonly DispatcherTimer _refresh = new( );
+
+    private readonly List<(NativeMenu Menu, NativeMenuItem Header)> _menus = [];
 
     private readonly List<NativeMenuItem> _drawingItems = [];
 
     private readonly List<NativeMenuItem> _captureItems = [];
 
-    internal PreviewMenu( Application application, PreviewPanel panel )
+    internal PreviewMenu( Application application, PreviewPanel panel, PreviewSession session, bool? windowsTooltip = null )
     {
         _panel = panel;
+        _session = session;
+        _windowsTooltip = windowsTooltip ?? OperatingSystem.IsWindows( );
         _icon = new( ) { Icon = CreateIcon( ), ToolTipText = PreviewBuild.AppName, Menu = CreateMenu( ) };
         TrayIcon.SetIcons( application, new TrayIcons { _icon } );
         if ( OperatingSystem.IsMacOS( ) )
         {
             MacOSProperties.SetIsTemplateIcon( _icon, true );
-            NativeMenu.SetMenu( application, CreateMenu( ) );
+            NativeMenu.SetMenu( application, CreateMenu( applicationMenu: true ) );
             NativeDock.SetMenu( application, CreateMenu( ) );
         }
 
-        panel.StateChanged += UpdateDrawingItems;
+        panel.StateChanged += Refresh;
         panel.EnableMenuBar( );
-        UpdateDrawingItems( );
+        session.StateApplied += RefreshCaption;
+        session.DrawingChanged += RefreshCaption;
+        session.OperationChanged += RefreshCaption;
+        _refresh.Tick += RefreshElapsed;
+        Refresh( );
     }
 
     public void Dispose( )
     {
-        _panel.StateChanged -= UpdateDrawingItems;
+        _panel.StateChanged -= Refresh;
+        _session.StateApplied -= RefreshCaption;
+        _session.DrawingChanged -= RefreshCaption;
+        _session.OperationChanged -= RefreshCaption;
+        _refresh.Stop( );
+        _refresh.Tick -= RefreshElapsed;
+        foreach ( var (menu, _) in _menus )
+        {
+            menu.NeedsUpdate -= RefreshBeforeOpen;
+        }
+
         _icon.Dispose( );
     }
 
-    internal NativeMenu CreateMenu( )
+    internal NativeMenu CreateMenu( bool applicationMenu = false )
     {
         var menu = new NativeMenu( );
+        var header = new NativeMenuItem { Header = MenuHeader( _icon?.ToolTipText ), IsEnabled = false };
+        _menus.Add( (menu, header) );
+        menu.Items.Add( header );
         menu.Items.Add( Item( "Show controls", _panel.ShowControls ) );
         if ( OperatingSystem.IsWindows( ) )
         {
@@ -55,7 +88,7 @@ internal sealed class PreviewMenu : IDisposable
         menu.Items.Add( Item( "Hide ink", _panel.HideOverlay ) );
         AddCaptureRecovery( menu, "Open Screen Recording settings…", _panel.OpenCaptureSettings );
         AddCaptureRecovery( menu, "Retry capture", _panel.RetryCapture );
-        menu.NeedsUpdate += ( _, _ ) => UpdateDrawingItems( );
+        menu.NeedsUpdate += RefreshBeforeOpen;
         menu.Items.Add( new NativeMenuItemSeparator( ) );
         menu.Items.Add( Item( "Open drawing…", ( ) => _ = _panel.OpenDrawingAsync( ) ) );
         menu.Items.Add( Item( "Save drawing…", ( ) => _ = _panel.SaveDrawingAsync( ) ) );
@@ -63,7 +96,11 @@ internal sealed class PreviewMenu : IDisposable
         menu.Items.Add( new NativeMenuItemSeparator( ) );
         menu.Items.Add( Item( "Drawing shortcut…", _panel.ShowControls ) );
         var quit = Item( $"Quit {PreviewBuild.AppName}", ( ) => _ = _panel.RequestQuitAsync( ) );
-        quit.Gesture = new KeyGesture( Key.Q, KeyModifiers.Meta );
+        if ( applicationMenu )
+        {
+            quit.Gesture = new KeyGesture( Key.Q, KeyModifiers.Meta );
+        }
+
         menu.Items.Add( quit );
 
         return menu;
@@ -77,13 +114,80 @@ internal sealed class PreviewMenu : IDisposable
         menu.Items.Add( item );
     }
 
-    private void UpdateDrawingItems( )
+    private void RefreshElapsed( object? sender, EventArgs args )
     {
+        _refresh.Stop( );
+        RefreshCaption( );
+    }
+
+    private void RefreshBeforeOpen( object? sender, EventArgs args ) => Refresh( );
+
+    private void RefreshCaption( )
+    {
+        var previous = _status.RefreshAt;
+        var caption = _status.Capture( _session.Controller, _panel.IsInkVisible, !_panel.IsDrawing );
+        if ( _sourceCaption != caption )
+        {
+            _sourceCaption = caption;
+            caption = _windowsTooltip ? FitWindowsTooltip( caption ) : caption;
+            _icon.ToolTipText = caption;
+            var menuHeader = MenuHeader( caption );
+            foreach ( var (_, header) in _menus )
+            {
+                header.Header = menuHeader;
+            }
+        }
+
+        ScheduleRefresh( previous );
+    }
+
+    // Fluent treats a single underscore as an access-key marker.
+    private string? MenuHeader( string? caption ) => _windowsTooltip ? caption?.Replace( "_", "__", StringComparison.Ordinal ) : caption;
+
+    private static string FitWindowsTooltip( string caption )
+    {
+        if ( caption.Length <= WindowsTooltipCodeUnits )
+        {
+            return caption;
+        }
+
+        var end = WindowsTooltipCodeUnits - CaptionEllipsis.Length;
+        if ( char.IsHighSurrogate( caption[end - 1] ) )
+        {
+            end--;
+        }
+
+        return string.Concat( caption.AsSpan( 0, end ), CaptionEllipsis.AsSpan( ) );
+    }
+
+    private void ScheduleRefresh( long? previous )
+    {
+        if ( _status.RefreshAt is not { } deadline )
+        {
+            _refresh.Stop( );
+
+            return;
+        }
+
+        if ( _refresh.IsEnabled && previous == deadline )
+        {
+            return;
+        }
+
+        var delay = _session.Elapsed( _session.Now, deadline );
+        _refresh.Stop( );
+        _refresh.Interval = delay > TimeSpan.Zero ? delay : TimeSpan.Zero;
+        _refresh.Start( );
+    }
+
+    private void Refresh( )
+    {
+        RefreshCaption( );
+
+        var action = _panel.IsDrawing ? "Hide drawing" : "Draw";
         foreach ( var item in _drawingItems )
         {
-            var action = _panel.IsDrawing ? "Hide drawing" : "Draw";
-            item.Header = _panel.Shortcuts.RegisteredShortcut( PreviewShortcutAction.Toggle ) is { } gesture
-                ? $"{action} ({_panel.Shortcuts.DisplayShortcut( gesture )})" : action;
+            item.Header = action;
         }
 
         var missing = _panel.IsCaptureAccessMissing;
@@ -124,6 +228,10 @@ internal sealed class PreviewMenu : IDisposable
     }
 
     private const int IconPixels = 32;
+
+    private const int WindowsTooltipCodeUnits = 127;
+
+    private const string CaptionEllipsis = "…";
 
     private const float MarkerWidth = 9;
 

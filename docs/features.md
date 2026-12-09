@@ -277,8 +277,13 @@ While a job runs or a result is unread, the status bar has an Activity segment. 
 A job finishing with the panel closed leaves a dot there and on the floating board/page badge. Opening Activity marks everything seen;
 hovering does not. Activity chrome hides in Presenter, Focus and passthrough.
 
-PDF export and text recognition continue when the overlay hides and send a desktop notification when they finish. The tray starts with
-a muted board/page or running-job row, updated at most once a second.
+PDF export and text recognition continue when the overlay hides and send a desktop notification when they finish. The tray tooltip
+and the first row of its menu show the same status. While you draw, the line names the tool and board. It shows Sticky note when
+the sticky note tool is ready. It can also show a frozen screen, a running job, or the time since a recording started.
+The clock and job progress refresh at most once a second. When you change the interface language, the job name and state update together.
+On macOS and Windows, Hide ink removes the board and page names from the tray immediately.
+On Windows, long captions end with an ellipsis in both places so they fit the tooltip.
+The menu and tooltip both keep underscores in board and page names.
 
 ## Diagnostics
 

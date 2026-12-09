@@ -192,8 +192,8 @@ internal sealed partial class PreviewSession : IDisposable
         }
 
         _operations.Refresh( );
-
         ObservePassthrough( );
+        StateApplied?.Invoke( );
         if ( !ReferenceEquals( Snapshot, _lastSnapshot ) )
         {
             _lastSnapshot = Snapshot;

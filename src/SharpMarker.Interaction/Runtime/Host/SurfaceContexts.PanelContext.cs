@@ -10,7 +10,6 @@ using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Presentation;
-using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 
@@ -81,8 +80,7 @@ internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarConte
     public Outcome StopRecording( ) => _owner.Recording.StopRecording( );
 
     /// <summary>How long the recording has run; nothing outside a running recording, which alone shows its mark.</summary>
-    public TimeSpan RecordingElapsed =>
-        _owner.State.RecordingStage is RunningRecording running ? _owner.State.Clock.Elapsed( running.Since, _owner.State.Clock.Timestamp ) : TimeSpan.Zero;
+    public TimeSpan RecordingElapsed => _owner.Recording.Elapsed;
 
     public Outcome StopReplay( ) => _owner.Playback.Stop( tell: false );
 

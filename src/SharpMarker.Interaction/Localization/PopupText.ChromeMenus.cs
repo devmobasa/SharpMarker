@@ -57,7 +57,7 @@ public abstract class ChromeMenuText
     public abstract string RecordingChip( TimeSpan elapsed );
 
     /// <summary>Minutes and seconds, with hours once there are any, as a long recording must not seem to start again.</summary>
-    protected static string RecordingClock( TimeSpan elapsed )
+    public static string RecordingClock( TimeSpan elapsed )
     {
         var clock = elapsed.ToString( @"mm\:ss", System.Globalization.CultureInfo.InvariantCulture );
 

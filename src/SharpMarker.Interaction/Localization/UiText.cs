@@ -70,6 +70,8 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
 
     public required StatusText Status { get; init; }
 
+    public required TrayStatusText TrayStatus { get; init; }
+
     public required SharpMarker.Domain.CaptionsText Domain { get; init; }
 
     public required ZoomText Zoom { get; init; }
@@ -138,6 +140,7 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
         Sessions = new EnglishSessionsText( ),
         Paint = new EnglishPaintText( ),
         Status = new EnglishStatusText( ),
+        TrayStatus = new EnglishTrayStatusText( ),
         Domain = new SharpMarker.Domain.EnglishCaptionsText( ),
         Zoom = new EnglishZoomText( ),
         Hud = new EnglishHudText( ),
@@ -187,6 +190,7 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
         Sessions = new SimplifiedChineseSessionsText( ),
         Paint = new SimplifiedChinesePaintText( ),
         Status = new SimplifiedChineseStatusText( ),
+        TrayStatus = new SimplifiedChineseTrayStatusText( ),
         Domain = new SharpMarker.Domain.SimplifiedChineseCaptionsText( ),
         Zoom = new SimplifiedChineseZoomText( ),
         Hud = new SimplifiedChineseHudText( ),

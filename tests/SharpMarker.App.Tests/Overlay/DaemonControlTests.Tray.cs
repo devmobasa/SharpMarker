@@ -326,7 +326,8 @@ public sealed partial class DaemonControlTests
         menu.Capture( s.App, shown: false, TrayText.English );
         s
             .Command( CommandNames.RenameBoard, $"Board {name}" )
-            .Command( CommandNames.RenameScene, $"Page {name}" );
+            .Command( CommandNames.RenameScene, $"Page {name}" )
+            .Advance( 1000 );
 
         var snapshot = menu.Capture( s.App, shown: false, TrayText.English );
 

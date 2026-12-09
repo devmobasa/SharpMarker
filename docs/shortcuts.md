@@ -296,6 +296,7 @@ Press Ctrl+E to rebind the command or Escape to go back.
 
 **Interface language…** (`open_interface_language`) has no default key. Find it in the palette, Help or tray to open Settings at **Language / 语言**.
 **Session settings…** (`open_session_settings`) has no default key either; the palette, Help and tray open Settings at its Session page.
+The tray shows the current overlay state. Look in Help or the command palette for shortcut hints.
 
 ## Global overlay toggle
 

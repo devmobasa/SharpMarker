@@ -76,7 +76,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         };
         if ( OperatingSystem.IsMacOS( ) )
         {
-            menu = new PreviewMenu( this, panel );
+            menu = new PreviewMenu( this, panel, session );
             _ = panel.Shortcuts.InitializeShortcutAsync( );
         }
     }

@@ -138,7 +138,7 @@ back to English.
 The overlay and daemon resolve on configuration reload. Open Help and command-palette queries survive; captured menus, panels and pickers close
 after capture is cancelled. The tour keeps its step and completed tasks, shortcut tips refresh, and the input HUD keeps its input history.
 Existing notices and saved toasts keep their original wording and actions. Results owned by the overlay use its language when they complete.
-The tray menu and tooltip rebuild with the resolved language on reload; unchanged snapshots keep their menu revision.
+The tray menu and tooltip show the same status line in the selected language. They refresh together when the language changes.
 Saved board, page and session names stay verbatim in menus, tooltips and notices.
 Settings changes its text only after the entire requested Save
 batch succeeds, including the style library. Partial or failed saves retain the previous text. Its selected section and draft owners survive;

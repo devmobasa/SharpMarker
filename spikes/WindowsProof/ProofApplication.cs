@@ -86,7 +86,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         }
 
         // tray
-        var menu = new PreviewMenu( this, panel );
+        var menu = new PreviewMenu( this, panel, session );
 
         // shutdown
         desktop.ShutdownRequested += ( _, args ) =>

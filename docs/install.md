@@ -433,8 +433,8 @@ offers show/hide, passthrough, freeze/go live, a **Capture** submenu (full scree
 active window, region), **Help**, the boards themselves (one click switches; while
 hidden it also shows the overlay on that board), Settings, **Session settings…**,
 Interface language, **Open config file**, **Open log folder**, About, Check for
-updates and quit (save and stop). The icon distinguishes hidden, shown, passthrough and frozen;
-its tooltip shows board and page names literally, including `<`, `>` and `&`.
+updates and quit (save and stop). The icon distinguishes hidden, shown, passthrough and frozen.
+The tooltip and menu header show the same status. They show board and page names literally, including `<`, `>` and `&`.
 Commands wait for active gestures, text editing, modal panels and foreground
 operations to finish. Quit uses normal shutdown saving, respecting disabled
 session saving.

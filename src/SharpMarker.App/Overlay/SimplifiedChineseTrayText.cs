@@ -1,15 +1,9 @@
-using System.Collections.Frozen;
 using System.Globalization;
-using SharpMarker.Services.Tray;
 
 namespace SharpMarker.App;
 
 internal sealed class SimplifiedChineseTrayText : TrayText
 {
-    internal override string LiveState( bool shown, string board, int page, int count ) =>
-        string.Format( CultureInfo.InvariantCulture, "{0} · {1} · 第 {2} 页，共 {3} 页", States[shown ? TrayIconState.Shown : TrayIconState.Hidden],
-            board, page, count );
-
     internal override string TrayShowOverlay => "显示叠层";
 
     internal override string TrayHideOverlay => "隐藏叠层";
@@ -49,18 +43,6 @@ internal sealed class SimplifiedChineseTrayText : TrayText
     internal override string TrayOpenLogFolder => "打开日志文件夹";
 
     internal override string TrayCopyDebugInfo => "复制调试信息";
-
-    internal override IReadOnlyDictionary<TrayIconState, string> States { get; } = new Dictionary<TrayIconState, string>
-    {
-        [TrayIconState.Hidden] = "隐藏",
-        [TrayIconState.Shown] = "已显示",
-        [TrayIconState.Passthrough] = "穿透",
-        [TrayIconState.Frozen] = "已冻结",
-        [TrayIconState.Drawing] = "绘图"
-    }.ToFrozenDictionary( );
-
-    internal override string Description( TrayIconState state, string board, int number, int count, string page ) =>
-        string.Format( CultureInfo.InvariantCulture, "{0} · {1} · 页面 {2}/{3} · {4}", States[state], board, number, count, page );
 
     internal override string UpdateAvailable( string version ) => string.Format( CultureInfo.InvariantCulture, "有可用更新：{0}", version );
 
