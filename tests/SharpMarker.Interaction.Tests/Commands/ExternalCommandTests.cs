@@ -193,4 +193,25 @@ public sealed class ExternalCommandTests
         Assert.Equal( "Review", name == CommandNames.RenameScene ? document.Active.Name : document.ActiveBoard.Name );
         Assert.Contains( app.Build( ), node => node.Key.Owner == prompt );
     }
+
+    [Theory]
+    [InlineData( CommandNames.RenameScene, true )]
+    [InlineData( CommandNames.RenameScene, false )]
+    [InlineData( CommandNames.RenameBoard, true )]
+    [InlineData( CommandNames.RenameBoard, false )]
+    public void RenameRefusesBlankAndOverlengthNames( string name, bool blank )
+    {
+        var app = Create( );
+        var command = app.Commands.Get( name );
+        var document = app.State.Session.Document;
+        var argument = blank ? "   " : new string( 'x', 65 );
+        var replyText = UiText.SimplifiedChinese;
+
+        var result = app.ExecuteExternalCommand( command, argument, ExternalCommandOrigin.Cli, replyText );
+
+        Assert.Equal( ExternalCommandError.Refused, result.Error );
+        Assert.Equal( replyText.Prompt.NameLengthLimit, result.Reason );
+        Assert.Equal( app.UiText.Prompt.NameLengthLimit, app.State.Notices.Text );
+        Assert.Same( document, app.State.Session.Document );
+    }
 }

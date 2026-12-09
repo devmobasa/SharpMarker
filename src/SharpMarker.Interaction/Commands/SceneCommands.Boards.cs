@@ -133,9 +133,7 @@ internal sealed partial class SceneCommands
         var trial = edit( State.Session );
         if ( !trial.Success )
         {
-            _owner.Publisher.TellRefusal( trial.Refusal );
-
-            return Outcome.Consumed;
+            return RefuseEdit( trial.Refusal );
         }
 
         if ( !AdmitBoardChange( name, edit ) )
@@ -153,9 +151,7 @@ internal sealed partial class SceneCommands
         var result = edit( State.Session );
         if ( !result.Success )
         {
-            _owner.Publisher.TellRefusal( result.Refusal );
-
-            return preparation.Combine( Outcome.Consumed );
+            return preparation.Combine( RefuseEdit( result.Refusal ) );
         }
 
         var before = State.Session.Document;
