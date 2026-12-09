@@ -54,8 +54,8 @@ internal static class RemoteCommands
         }
     }
 
-    internal static RemoteCommandReply Request( AppPaths paths, RemoteCommandRequest request, TimeProvider time ) => DaemonInstance
-        .RequestRemoteAsync( paths.StateDirectory, request, time, CancellationToken.None )
+    internal static RemoteCommandReply Request( AppPaths paths, RemoteCommandRequest request, TimeProvider time, Action? pending = null ) => DaemonInstance
+        .RequestRemoteAsync( paths.StateDirectory, request, time, CancellationToken.None, pending )
         .GetAwaiter( )
         .GetResult( );
 

@@ -14,6 +14,9 @@ public sealed record RemoteQuestionSpec( string Text, QuestionTarget Target = Qu
 
     public const int DefaultTimeoutSeconds = 120;
 
+    [JsonIgnore( Condition = JsonIgnoreCondition.WhenWritingDefault )]
+    public bool ReportPending { get; init; }
+
     [JsonIgnore]
     public bool IsValid => !string.IsNullOrWhiteSpace( Text ) && Enum.IsDefined( Target ) &&
                            TimeoutSeconds is >= MinimumTimeoutSeconds and <= MaximumTimeoutSeconds;

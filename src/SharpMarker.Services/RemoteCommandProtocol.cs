@@ -25,12 +25,16 @@ public enum RemoteReplyCode
     Cancelled,
     TimedOut,
     RemoteControlDisabled,
-    QuestionBusy
+    QuestionBusy,
+    QuestionPending
 }
 
 public sealed record RemoteCommandRequest( RemoteRequestKind Kind, string? Command = null, string? Value = null,
     ExternalCommandOrigin Origin = ExternalCommandOrigin.Cli, long ClientTime = 0, bool Wait = false, string? Language = null,
-    RemoteQuestionSpec? Question = null );
+    RemoteQuestionSpec? Question = null )
+{
+    internal Action? QuestionAccepted { get; init; }
+}
 
 public sealed record RemoteCommandReply( RemoteReplyCode Code, string? Message = null, ExternalCommandCandidate[]? Candidates = null,
     JsonElement? Data = null )

@@ -37,7 +37,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.NoEnable, CliOptions.CheckUpdate, CliOptions.Portal, CliOptions.Cli, CliOptions.LightToggle, CliOptions.LightDrawOn,
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
         CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow, CliOptions.CheckConfig,
-        CliOptions.PrintKeymap, CliOptions.Captures, CliOptions.Status, CliOptions.Wait, CliOptions.Region, CliOptions.Window );
+        CliOptions.PrintKeymap, CliOptions.Captures, CliOptions.Status, CliOptions.Wait, CliOptions.Region, CliOptions.Window, CliOptions.Now );
 
     internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
 
@@ -216,6 +216,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Wait => this with { Wait = true },
         CliOptions.Region => this with { QuestionTarget = QuestionTarget.Region },
         CliOptions.Window => this with { QuestionTarget = QuestionTarget.Window },
+        CliOptions.Now => this with { QuestionNow = true },
         CliOptions.ListLanguages => this with { ListLanguages = true },
         CliOptions.CheckUpdate => this with { CheckUpdate = true },
         CliOptions.Doctor => this with { Doctor = true },

@@ -1194,10 +1194,11 @@ On Linux, `wayscriber --logs -n 100` prints the latest 100 lines. On Windows, ch
 ### Capture bundles
 
 On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which button looks wrong?"`.
-Wayscriber refuses the request while an editor, panel, or prompt is open, while you are drawing, or while an operation is pending.
-It also refuses the request while you hold the drawing shortcut or while One Stroke in Passthrough is waiting for your next mark.
-Finish that work before trying again.
-Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
+The question chip shows the prompt and countdown while you switch to the app you want to mark.
+Choose **Mark now**, use your overlay shortcut, or choose **Answer question…** in the tray.
+Wayscriber then freezes the screen and opens a temporary canvas. Click **Cancel** to dismiss a pending question.
+If you are drawing, editing, using One Stroke, or holding the drawing shortcut, the chip asks you to finish that work first.
+Scripts can add `--now` to open the canvas immediately.
 Blur and Pixelate use the same screen capture throughout the question.
 If several displays are frozen, redactions near a display edge use pixels from both sides in the preview and the bundle.
 Answering or canceling a question leaves the first-run tour at the same step.

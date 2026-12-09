@@ -18,6 +18,7 @@ internal enum CliCaption
     QuestionOptions,
     QuestionCrop,
     QuestionTimeout,
+    QuestionWaiting,
     QuestionSaved,
     QuestionCancelled,
     QuestionTimedOut,

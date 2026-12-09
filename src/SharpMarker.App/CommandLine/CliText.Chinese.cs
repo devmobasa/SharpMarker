@@ -28,6 +28,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
     [CliCaption.QuestionOptions] = "请用 --ask 提出问题，再选择截图范围和输出选项。",
     [CliCaption.QuestionCrop] = "请在 --region 和 --window 中选择一个。",
     [CliCaption.QuestionTimeout] = "请将 --timeout 设为 {0} 到 {1} 秒之间的整数。",
+    [CliCaption.QuestionWaiting] = "正在等待你在 Wayscriber 中回答…",
     [CliCaption.QuestionSaved] = "已保存截图包，共 {0} 个标记。",
     [CliCaption.QuestionCancelled] = "用户取消了屏幕标注。",
     [CliCaption.QuestionTimedOut] = "屏幕标注已超时。",
@@ -137,8 +138,9 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --draw-toggle     在透传时切换绘图
               --draw-stroke     绘制一次，然后恢复透传
               --do ID [value=…] 执行命令并报告结果
-              --ask 问题 [--region|--window] [--json] [--timeout 秒数]
+              --ask 问题 [--now] [--region|--window] [--json] [--timeout 秒数]
                               请用户标注屏幕，并等待截图包
+              --now             与 --ask 一起使用，立即截图
               --daemon-action NAME  --do 的别名
               --origin key|palette|cli|agent  指明 --do 的来源
               --wait            等待 --do 启动的操作完成

@@ -12,13 +12,30 @@ internal static class AskCommand
 
     internal static RemoteCommandRequest RequestFor( LaunchOptions options ) => new( RemoteRequestKind.Question, Origin: options.RemoteOrigin,
         Wait: true, Language: RemoteCommands.ReplyLanguage( options.Language ),
-        Question: new( options.Question!, options.QuestionTarget, options.QuestionTimeout ) );
+        Question: new( options.Question!, options.QuestionTarget, options.QuestionTimeout, options.QuestionNow )
+        { ReportPending = !options.Json && !options.QuestionNow } );
 
     internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output, TextWriter errors, TimeProvider time )
     {
-        var reply = RemoteCommands.Request( paths, RequestFor( options ), time );
+        var reply = RemoteCommands.Request( paths, RequestFor( options ), time, WaitingNotice( options, errors ) );
 
         return WriteReply( reply, options, output, errors );
+    }
+
+    internal static Action? WaitingNotice( LaunchOptions options, TextWriter errors )
+    {
+        if ( options.Json || options.QuestionNow )
+        {
+            return null;
+        }
+
+        var text = CliText.For( options.Language );
+
+        return ( ) =>
+        {
+            errors.WriteLine( text.Captions[CliCaption.QuestionWaiting] );
+            errors.Flush( );
+        };
     }
 
     internal static int WriteReply( RemoteCommandReply reply, LaunchOptions options, TextWriter output, TextWriter errors )

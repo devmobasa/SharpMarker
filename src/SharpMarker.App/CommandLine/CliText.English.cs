@@ -28,6 +28,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
     [CliCaption.QuestionOptions] = "Use --ask with a question, then choose its capture and output options.",
     [CliCaption.QuestionCrop] = "Choose either --region or --window.",
     [CliCaption.QuestionTimeout] = "Set --timeout to a whole number from {0} to {1} seconds.",
+    [CliCaption.QuestionWaiting] = "Waiting for you to answer in Wayscriber…",
     [CliCaption.QuestionSaved] = "Saved a capture bundle. Mark count is {0}.",
     [CliCaption.QuestionCancelled] = "The user canceled the question.",
     [CliCaption.QuestionTimedOut] = "The question timed out.",
@@ -139,8 +140,9 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --draw-toggle     Toggle drawing during passthrough
               --draw-stroke     Draw once, then pass input through again
               --do ID [value=…] Run a command and report the result
-              --ask QUESTION [--region|--window] [--json] [--timeout SECONDS]
+              --ask QUESTION [--now] [--region|--window] [--json] [--timeout SECONDS]
                               Ask the user to mark the screen and wait for a capture bundle
+              --now             With --ask, capture immediately
               --daemon-action NAME  Alias for --do
               --origin key|palette|cli|agent  Identify who called --do
               --wait            Wait for an operation started by --do to finish

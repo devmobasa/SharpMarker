@@ -46,6 +46,7 @@ _arguments \
   '--no-exit-after-capture' \
   '--no-resume-session' \
   '--no-tray' \
+  '--now' \
   '--origin=-:value:(cli key palette agent)' \
   '--passthrough' \
   '--portal' \

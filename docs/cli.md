@@ -30,7 +30,7 @@ A Settings launch with `--section`, `--field`, or `--search` keeps that destinat
 | `wayscriber --active` | Show the overlay now; a running daemon in this profile shows it instead |
 | `wayscriber --passthrough` | Turn passthrough on or off |
 | `wayscriber --do ID [value=…] [--json]` | Run a command in the running Linux instance and report its result |
-| `wayscriber --ask "QUESTION"` | Ask the user to mark the screen and wait for a capture bundle on Linux |
+| `wayscriber --ask "QUESTION" [--now]` | Ask the user to mark the screen and wait for a capture bundle on Linux |
 | `wayscriber --captures [show latest]` | Read recent saved screenshots on Linux |
 | `wayscriber --daemon-action NAME` | Alias for `--do` |
 | `wayscriber --status [--json]` | Show the running instance, active tools and desktop capabilities on Linux |
@@ -261,23 +261,30 @@ Plain-text status and command replies display control characters in labels as es
 ## Ask someone to mark the screen
 
 Run `wayscriber --ask "Circle the button that looks wrong" --json` while Wayscriber is running on Linux.
-Wayscriber opens a temporary canvas and shows the question. Draw with the usual tools.
+A small question chip shows the prompt and the time left. If the overlay was hidden, only the chip takes clicks and the keyboard stays with the desktop.
+Switch to the app or workspace you want to mark.
+When you are ready, click **Mark now**, choose **Answer question…** in the tray, or use your usual overlay shortcut (`wayscriber --toggle`).
+Wayscriber then captures the display and opens a temporary canvas. Draw with the usual tools.
+If the overlay is busy, the chip says why. Finish the current task, then try again.
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
-Press Escape outside the editor to cancel.
+While you wait, click **Cancel** on the chip. On the temporary canvas, press Escape outside the editor to cancel.
 
-The default capture covers the display with the toolbar, even if the canvas spans several displays.
+**Mark now** captures the chip's display. The tray and overlay shortcut choose the display under the pointer when Wayscriber can identify it.
+If it cannot identify that display, use **Mark now** on the chip.
 Add `--region` to draw a rectangle first.
 Add `--window` to choose a visible window on Hyprland or Sway. Both choices use the same frozen screen you mark.
+If a script already arranged the screen, add `--now` to open the question canvas immediately.
 
-The command waits by default. Set `--timeout` to a whole number from 1 to 3600 seconds. The default is 120 seconds.
+The timeout includes time spent waiting for the user. Set `--timeout` to a whole number from 1 to 3600 seconds. The default is 120 seconds.
 The running app decides when the question expires. The command allows five extra seconds for the reply.
 Wayscriber accepts one question at a time. If the calling process exits, Wayscriber closes the question.
 The overlay then returns to its previous visibility and mode.
-If you are holding the drawing shortcut, release it before you run `--ask` again.
+If you are holding the drawing shortcut, release it before you choose **Mark now**.
 If you run `wayscriber --active` while the question is open, the overlay stays open afterward.
-While the question is open, `--do` aliases for Passthrough and its drawing controls return `refused`.
+While the temporary canvas is open, `--do` aliases for Passthrough and its drawing controls return `refused`.
 If Wayscriber closes during Send, it gives the caller the path if the bundle was published.
 
+In plain-text mode, a pending question prints “Waiting for you to answer in Wayscriber…” once to standard error.
 On success, the command prints the bundle directory and a one-line summary.
 With `--json`, it prints one object with `version`, `bundle`, `image`, `marks`, `cancelled`, `code`, and `message`.
 The `marks` array lists visible marks in drawing order. Its bounds describe the scaled, cropped image in pixels and in fractions.
@@ -289,8 +296,8 @@ If the question fails, `code` gives the reason. The command uses these exit stat
 | User canceled | `cancelled` | 1 |
 | Time expired | `timed-out` | 1 |
 | Remote control is off | `remote-control-disabled` | 1 |
-| Another question is open | `question-busy` | 1 |
-| Capture is unavailable, editing is in progress, or Wayscriber did not reply | `unavailable` | 1 |
+| Another question is pending or open | `question-busy` | 1 |
+| The question canvas cannot open or Wayscriber did not reply | `unavailable` | 1 |
 | Bundle could not be saved or read | `refused` | 1 |
 | Invalid arguments | `usage` | 2 |
 | Wayscriber is not running | `not-running` | 3 |

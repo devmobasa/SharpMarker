@@ -19,6 +19,34 @@ public sealed class AskCommandTests
         Assert.True( options.Json );
     }
 
+    [Theory]
+    [InlineData( "en", "Waiting for you to answer in Wayscriber…" )]
+    [InlineData( "zh-CN", "正在等待你在 Wayscriber 中回答…" )]
+    public void TheWaitingNoticeUsesTheRequestedLanguage( string language, string expected )
+    {
+        using var errors = new StringWriter( );
+        var options = LaunchOptions.Parse( ["--ask", "Question", "--language", language] );
+
+        AskCommand.WaitingNotice( options, errors )!( );
+
+        Assert.Equal( expected + Environment.NewLine, errors.ToString( ) );
+        Assert.True( AskCommand.RequestFor( options ).Question!.ReportPending );
+    }
+
+    [Theory]
+    [InlineData( "--now", true )]
+    [InlineData( "--json", false )]
+    public void ImmediateAndJsonQuestionsDoNotRequestAWaitingNotice( string option, bool immediate )
+    {
+        using var errors = new StringWriter( );
+        var options = LaunchOptions.Parse( ["--ask", "Question", option] );
+        var request = AskCommand.RequestFor( options );
+
+        Assert.Equal( immediate, request.Question!.Now );
+        Assert.False( request.Question.ReportPending );
+        Assert.Null( AskCommand.WaitingNotice( options, errors ) );
+    }
+
     [Fact]
     public void MisspellingAskSuggestsItsFlag( )
     {
@@ -41,6 +69,7 @@ public sealed class AskCommandTests
     [Theory]
     [InlineData( "--region" )]
     [InlineData( "--window" )]
+    [InlineData( "--now" )]
     [InlineData( "--timeout" )]
     public void QuestionOptionsRequireAQuestion( string option )
     {

@@ -18,10 +18,12 @@ internal sealed partial record LaunchOptions
 
     internal int QuestionTimeout { get; init; } = RemoteQuestionSpec.DefaultTimeoutSeconds;
 
+    internal bool QuestionNow { get; init; }
+
     private void ValidateQuestionOptions( HashSet<string> seen )
     {
         var crop = seen.Contains( CliOptions.Region ) || seen.Contains( CliOptions.Window );
-        if ( Question is null && !crop && !seen.Contains( CliOptions.Timeout ) )
+        if ( Question is null && !crop && !QuestionNow && !seen.Contains( CliOptions.Timeout ) )
         {
             return;
         }
@@ -29,7 +31,7 @@ internal sealed partial record LaunchOptions
         var text = CliText.For( Language );
         if ( string.IsNullOrWhiteSpace( Question ) ||
              !seen.IsSubsetOf( [CliOptions.Ask, CliOptions.Region, CliOptions.Window, CliOptions.Timeout, CliOptions.Json, CliOptions.Language,
-                 CliOptions.Origin, CliOptions.Wait] ) )
+                 CliOptions.Origin, CliOptions.Wait, CliOptions.Now] ) )
         {
             throw new ArgumentException( text.Captions[CliCaption.QuestionOptions] );
         }
@@ -109,6 +111,8 @@ internal sealed partial record LaunchOptions
 internal static partial class CliOptions
 {
     internal const string Ask = "--ask";
+
+    internal const string Now = "--now";
 
     internal const string Region = "--region";
 

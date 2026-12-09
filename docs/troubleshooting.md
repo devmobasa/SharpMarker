@@ -76,6 +76,7 @@ If a command times out, run `wayscriber --status` to check the current state bef
 
 If `--ask --window` cannot list windows, use `--region` and drag around the window.
 Screen questions require direct screen capture. Run `wayscriber --doctor` to see which capture methods are available.
+If the question chip does not appear over a hidden overlay, make sure that the compositor supports layer-shell.
 If Enter finishes a text edit, press it again to send the question.
 
 When recording a screen, press Escape from the drawing canvas to stop and save.

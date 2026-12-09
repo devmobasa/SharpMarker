@@ -142,8 +142,8 @@ public sealed class DaemonInstance : IDisposable
         _activation?.Ready( control, report, diagnostics, refused, clock, remote );
 
     public static Task<RemoteCommandReply> RequestRemoteAsync( string stateDirectory, RemoteCommandRequest request, TimeProvider clock,
-        CancellationToken stop ) =>
-        ActivationListener.RequestRemoteAsync( stateDirectory, request, clock, stop );
+        CancellationToken stop, Action? pending = null ) =>
+        ActivationListener.RequestRemoteAsync( stateDirectory, request, clock, stop, pending );
 
     public static DaemonInstance? AcquireOrActivate( string stateDirectory, bool daemon, bool active ) =>
         Publish( AcquireLeaseOrActivate( stateDirectory, active ), daemon );

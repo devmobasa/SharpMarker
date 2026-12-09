@@ -51,7 +51,19 @@ internal sealed partial class ActivationListener
         try
         {
             var disconnected = client.ReceiveAsync( new byte[1].AsMemory( ), SocketFlags.None, deadline.Token ).AsTask( );
+            var reportsPending = request.Question is { Now: false, ReportPending: true };
+            var pending = reportsPending ? new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously ) : null;
+            if ( pending is not null )
+            {
+                request = request with { QuestionAccepted = ( ) => pending.TrySetResult( ) };
+            }
+
             var answer = handler( request, deadline.Token );
+            if ( pending is not null )
+            {
+                await ReportPending( client, pending.Task, answer, disconnected, clock ).ConfigureAwait( false );
+            }
+
             await Task.WhenAny( answer, disconnected ).ConfigureAwait( false );
             if ( !answer.IsCompleted )
             {
@@ -83,6 +95,20 @@ internal sealed partial class ActivationListener
         }
     }
 
+    private static async Task ReportPending( Socket client, Task pending, Task answer, Task disconnected, TimeProvider clock )
+    {
+        await Task.WhenAny( pending, answer, disconnected ).ConfigureAwait( false );
+        if ( !pending.IsCompletedSuccessfully || disconnected.IsCompleted )
+        {
+            return;
+        }
+
+        using var send = new CancellationTokenSource( ClientBudget, clock );
+        var payload = JsonSerializer.SerializeToUtf8Bytes( new RemoteCommandReply( RemoteReplyCode.QuestionPending ),
+            RemoteCommandJson.Default.RemoteCommandReply );
+        await SendRemote( client, payload, RemoteFrame.MaximumReplyBytes, send.Token ).ConfigureAwait( false );
+    }
+
     private async Task SendClosingReply( Socket client, byte[] payload, TimeProvider clock )
     {
         using var send = new CancellationTokenSource( ClientBudget, clock );
@@ -111,7 +137,7 @@ internal sealed partial class ActivationListener
     };
 
     internal static async Task<RemoteCommandReply> RequestRemoteAsync( string directory, RemoteCommandRequest request, TimeProvider clock,
-        CancellationToken stop )
+        CancellationToken stop, Action? pending )
     {
         if ( !OperatingSystem.IsLinux( ) || !NativeFiles.IsLocked( Path.Combine( directory, DaemonInstance.LockFileName ) ) )
         {
@@ -136,7 +162,7 @@ internal sealed partial class ActivationListener
                 return new( RemoteReplyCode.NotRunning );
             }
 
-            return await RequestReply( client, request, payload, clock, stop ).ConfigureAwait( false );
+            return await RequestReply( client, request, payload, clock, stop, pending ).ConfigureAwait( false );
         }
         catch ( OperationCanceledException ) when ( !stop.IsCancellationRequested )
         {
@@ -149,20 +175,20 @@ internal sealed partial class ActivationListener
     }
 
     private static async Task<RemoteCommandReply> RequestReply( Socket client, RemoteCommandRequest request, byte[] payload, TimeProvider clock,
-        CancellationToken stop )
+        CancellationToken stop, Action? pending )
     {
         var question = request.Kind == RemoteRequestKind.Question ? request.Question : null;
         var budget = question is { IsValid: true } ? TimeSpan.FromSeconds( question.TimeoutSeconds ) + QuestionReplyGrace : CommandReplyBudget( request );
         using var replyTimeout = new CancellationTokenSource( budget, clock );
         using var reply = CancellationTokenSource.CreateLinkedTokenSource( stop, replyTimeout.Token );
 
-        return await ExchangeRemote( client, payload, reply.Token )
+        return await ExchangeRemote( client, payload, reply.Token, question is { Now: false, ReportPending: true }, pending )
             .ConfigureAwait( false );
     }
 
     private static TimeSpan CommandReplyBudget( RemoteCommandRequest request ) => request.Wait ? Timeout.InfiniteTimeSpan : ReplyTime( request );
 
-    private static async Task<RemoteCommandReply> ExchangeRemote( Socket client, byte[] payload, CancellationToken stop )
+    private static async Task<RemoteCommandReply> ExchangeRemote( Socket client, byte[] payload, CancellationToken stop, bool reportsPending, Action? pending )
     {
         await SendAll( client, new byte[] { RemoteFrame.Request }, stop )
             .ConfigureAwait( false );
@@ -171,8 +197,14 @@ internal sealed partial class ActivationListener
 
         var reply = await ReadRemote( client, RemoteCommandJson.Default.RemoteCommandReply, RemoteFrame.MaximumReplyBytes, stop )
             .ConfigureAwait( false );
+        if ( reportsPending && reply is { Code: RemoteReplyCode.QuestionPending } )
+        {
+            pending?.Invoke( );
+            reply = await ReadRemote( client, RemoteCommandJson.Default.RemoteCommandReply, RemoteFrame.MaximumReplyBytes, stop )
+                .ConfigureAwait( false );
+        }
 
-        return reply ?? new( RemoteReplyCode.Unavailable );
+        return reply is null or { Code: RemoteReplyCode.QuestionPending } ? new( RemoteReplyCode.Unavailable ) : reply;
     }
 
     private static async Task<T?> ReadRemote<T>( Socket client, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> type, int limit,

@@ -18,6 +18,49 @@ public sealed class RemoteQuestionSocketTests : IDisposable
 
     private readonly CommandLineTests _cli = new( );
 
+    [Theory( Timeout = 10_000 )]
+    [InlineData( true, RemoteReplyCode.Cancelled )]
+    [InlineData( false, RemoteReplyCode.RemoteControlDisabled )]
+    public async Task AnAcceptedQuestionReportsPendingOnceBeforeTheTerminalReply( bool enabled, RemoteReplyCode expected )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var time = TimeProvider.System;
+        var directory = _cli.Paths.StateDirectory;
+        using var holder = DaemonInstance.TryAcquire( directory, daemon: true );
+        var received = new TaskCompletionSource<(RemoteCommandRequest Request, CancellationToken Abandoned)>(
+            TaskCreationOptions.RunContinuationsAsynchronously );
+        var terminal = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), time, remote: ( request, abandoned ) =>
+        {
+            received.SetResult( (request, abandoned) );
+
+            return terminal.Task;
+        } );
+
+        var waiting = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var notices = 0;
+        var spec = new RemoteQuestionSpec( "Which button?" ) { ReportPending = true };
+        var request = new RemoteCommandRequest( RemoteRequestKind.Question, Wait: true, Question: spec );
+        var reply = DaemonInstance.RequestRemoteAsync( directory, request, time, stop, ( ) =>
+        {
+            Interlocked.Increment( ref notices );
+            waiting.TrySetResult( );
+        } );
+        var call = await received.Task.WaitAsync( stop );
+        var requests = new QuestionRequests( Scenario.Start( ).App, time, static ( ) => { }, static _ => { }, static _ => { }, null );
+
+        requests.Request( call.Request, call.Abandoned, terminal.SetResult, enabled, wantsShowing: true, requestedText: null );
+        if ( enabled )
+        {
+            await waiting.Task.WaitAsync( stop );
+            Assert.False( reply.IsCompleted );
+            requests.CancelPending( );
+        }
+
+        Assert.Equal( expected, (await reply).Code );
+        Assert.Equal( enabled ? 1 : 0, notices );
+    }
+
     [Fact( Timeout = 10_000 )]
     public async Task AskWaitsOnTheExistingSocketAndDisconnectCancelsTheOwnersToken( )
     {

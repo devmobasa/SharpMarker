@@ -44,6 +44,7 @@ complete --command wayscriber --long-option no-enable
 complete --command wayscriber --long-option no-exit-after-capture
 complete --command wayscriber --long-option no-resume-session
 complete --command wayscriber --long-option no-tray
+complete --command wayscriber --long-option now
 complete --command wayscriber --long-option origin --require-parameter --no-files --arguments 'cli key palette agent'
 complete --command wayscriber --long-option passthrough
 complete --command wayscriber --long-option portal

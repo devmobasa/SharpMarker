@@ -46,6 +46,11 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         {
             setShowing( true );
         }
+
+        if ( !request.Question!.Now )
+        {
+            request.QuestionAccepted?.Invoke( );
+        }
     }
 
     public void KeepShowing( ) => ChangeQuestion( new RemoteQuestionEvent.ShowClaimed( ) );
