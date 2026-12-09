@@ -48,6 +48,8 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     private bool _dirty;
 
+    private string? _releaseNotice;
+
     private AppState State => owner.State;
 
     /// <summary>The tour runs: it started by itself for a new profile or was replayed, and is neither finished nor skipped.</summary>
@@ -55,6 +57,8 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     /// <summary>The saved state has arrived, so the tour and the tips may show.</summary>
     private bool Arrived => _load.HasArrived( );
+
+    internal OnboardingDocument? Progress => Arrived ? _saved : null;
 
     internal int Step => _saved.Step;
 
@@ -104,11 +108,12 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// was. A tour replayed before the state arrived keeps what it did since, even once finished or skipped, and takes only the tips'
     /// counts from the file. Either way, the palette opens counted before the state arrived are added to the file's.
     /// </summary>
-    internal void Configure( OnboardingDocument document, bool offerBackground, bool showing )
+    internal void Configure( OnboardingDocument document, bool offerBackground, bool showing, string? releaseNotice )
     {
         var openedBefore = Arrived ? 0 : _saved.PaletteOpens;
         _backgroundAvailable = offerBackground;
         _showing = showing;
+        SetReleaseNotice( releaseNotice );
         Load( OnboardingLoadEvent.StateArrived );
         if ( _load.WasReplayedFirst( ) )
         {
@@ -135,6 +140,8 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
             Start( replayed: false );
         }
     }
+
+    internal void SetReleaseNotice( string? releaseNotice ) => _releaseNotice = releaseNotice;
 
     /// <summary>
     /// The state a tour replayed before it arrived goes on with: the tour's progress stays this run's, and everything else comes from the
@@ -237,6 +244,7 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
         ObserveTourStyles( );
 
         SettleShortcutTip( );
+        OfferRelease( );
         SettleDiscovery( );
 
         if ( !_dirty || !Arrived || _saved.Unavailable )
@@ -248,4 +256,21 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
         return Outcome.With( new SaveOnboarding( _saved ) );
     }
+
+    private void OfferRelease( )
+    {
+        if ( _releaseNotice is not { } release || !CanOfferRelease( release ) )
+        {
+            return;
+        }
+
+        State.Notices.Tell( UiText.AppNotices.InstalledRelease( release ), NoticeKind.InstalledRelease );
+        _saved = _saved with { LastNotifiedRelease = release };
+        _dirty = true;
+    }
+
+    private bool CanOfferRelease( string release ) =>
+        !_saved.Unavailable && _saved.LastNotifiedRelease != release && Hints && !Touring && TipShown && Quiet &&
+        !HasTip && !owner.NoticeToastShown && State.Notices.Text is null && State.WaitingMessages == 0 &&
+        State.StatusBarShown && State.StatusBarOptions.StatusBarInteractive && owner.ChromeLayout.FitsReleaseCue;
 }

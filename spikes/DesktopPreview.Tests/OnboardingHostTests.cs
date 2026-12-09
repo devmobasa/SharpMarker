@@ -3,11 +3,63 @@ using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
+using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class OnboardingHostTests
 {
+    [AvaloniaTheory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task AReleaseCueWaitsForDrawingAndSkipsAReleaseAlreadySeenInSettings( bool visitedSettings )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
+        var onboarding = new OnboardingDocument { Tour = TourProgress.Completed, Discovery = new( ) { Learned = [DiscoveryTip.Help] } };
+        Assert.True( new OnboardingStore( paths.Onboarding ).Save( onboarding ).Success );
+        WhatsNewStore.Seed( paths, "0.0.0" );
+
+        var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
+        try
+        {
+            panel.Show( );
+            EditingTestHost.Pump( );
+            await panel.InitializeRecoveryAsync( );
+            await panel.SettingsSaved;
+
+            Assert.NotNull( session.Preferences.ReleaseNotice );
+            Assert.False( ReleaseCueShown( session ) );
+            Assert.Null( ReadProgress( directory ).LastNotifiedRelease );
+
+            if ( visitedSettings )
+            {
+                Assert.True( WhatsNewStore.Take( paths, PreviewBuild.Version ) );
+                await panel.ReloadProfileAsync( );
+
+                Assert.Null( session.Preferences.ReleaseNotice );
+            }
+
+            session.Restore( session.Snapshot );
+            panel.ToggleDrawing( );
+            EditingTestHost.Pump( );
+
+            Assert.True( panel.IsDrawing );
+            Assert.Equal( !visitedSettings, ReleaseCueShown( session ) );
+
+            await panel.SettingsSaved;
+
+            Assert.Equal( session.Preferences.ReleaseNotice, ReadProgress( directory ).LastNotifiedRelease );
+        }
+        finally
+        {
+            await panel.CloseRecoveryAsync( );
+            panel.Dispose( );
+            panel.Close( );
+        }
+    }
+
     [AvaloniaFact]
     public async Task NewProfileTourProgressSurvivesRestartAndControllerReplacement( )
     {
@@ -161,6 +213,10 @@ public sealed class OnboardingHostTests
         await panel.SettingsSaved;
         await panel.CloseRecoveryAsync( );
     }
+
+    private static bool ReleaseCueShown( PreviewSession session ) => session.Controller
+        .Build( )
+        .Any( node => node.Payload is StatusVisual status && status.Parts.Any( part => part.Segment.Action == StatusAction.WhatsNew ) );
 
     private static void Next( PreviewSession session )
     {

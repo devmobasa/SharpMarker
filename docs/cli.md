@@ -1,6 +1,7 @@
 # Command line
 
 On Linux, open the release card directly with `wayscriber-configurator --section whats-new`.
+A Settings launch with `--section`, `--field`, or `--search` keeps that destination when a release is waiting to be shown.
 
 `wayscriber --help` lists every option. The commands used most:
 

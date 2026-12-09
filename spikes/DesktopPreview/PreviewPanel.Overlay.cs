@@ -243,7 +243,7 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
         }
 
         var returned = _foregroundReturn.EndReturn( );
-        _canvas.Drawing = drawing;
+        _canvas.SetDrawingReady( drawing );
         if ( !_windowed )
         {
             _displayHost.ConfigurePanel( this );

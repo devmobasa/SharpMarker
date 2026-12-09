@@ -344,8 +344,15 @@ internal sealed partial class ChromeCommands
         return Outcome.With( State.StyleLibrary.Save( ) with { AnnounceSuccess = announce } );
     }
 
-    internal Outcome OpenConfigurator( string? section = null, ConfiguratorFieldTarget? field = null, string? search = null ) =>
-        StartOperation( OperationSlot.Configurator, operation => new LaunchConfigurator( operation, section, field, search ) );
+    internal Outcome OpenConfigurator( string? section = null, ConfiguratorFieldTarget? field = null, string? search = null )
+    {
+        if ( section == ConfiguratorSections.WhatsNew && State.Notices.Kind == NoticeKind.InstalledRelease )
+        {
+            State.Notices.Clear( );
+        }
+
+        return StartOperation( OperationSlot.Configurator, operation => new LaunchConfigurator( operation, section, field, search ) );
+    }
 
     internal Outcome OpenAbout( ) => StartOperation( OperationSlot.About, operation => new LaunchAbout( operation ) );
 

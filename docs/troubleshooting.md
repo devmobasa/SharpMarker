@@ -1,6 +1,7 @@
 # Troubleshooting
 
 To find a feature from the release card again, open **Settings › System › What's new** and select **Try it**.
+If the card did not open by itself after an update, you can still open it there.
 
 ## A key runs a different command than expected
 

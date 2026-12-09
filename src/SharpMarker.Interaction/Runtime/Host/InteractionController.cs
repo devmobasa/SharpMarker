@@ -315,16 +315,27 @@ public sealed partial class InteractionController
     /// The saved tour and tip state, read off the owner thread; until it arrives neither shows. What a tour replayed meanwhile did comes back
     /// to be saved.
     /// </summary>
-    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true )
+    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true, string? releaseNotice = null )
     {
-        _runtime.Onboarding.Configure( document, offerBackground, showing );
+        _runtime.Onboarding.Configure( document, offerBackground, showing, releaseNotice );
 
         return _runtime.SettleAfterChange( Outcome.Ignored );
     }
 
+    public OnboardingDocument? OnboardingProgress => _runtime.Onboarding.Progress;
+
     public Outcome BeginOnboardingShowing( )
     {
         _runtime.Decisions.Opening( );
+        _runtime.Onboarding.BeginShowing( );
+
+        return _runtime.SettleAfterChange( Outcome.Ignored );
+    }
+
+    /// <summary>Updates the candidate for the quiet-overlay notice. A null result withdraws a pending candidate.</summary>
+    public Outcome OfferInstalledRelease( string? version )
+    {
+        _runtime.Onboarding.SetReleaseNotice( version );
         _runtime.Onboarding.BeginShowing( );
 
         return _runtime.SettleAfterChange( Outcome.Ignored );

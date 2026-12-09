@@ -1,6 +1,8 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using SharpMarker.Config;
 using Path = Avalonia.Controls.Shapes.Path;
 
@@ -13,6 +15,8 @@ internal sealed class WhatsNewPage : ISettingsPage
     private const string TryPrefix = "whatsNewTry";
 
     private const double IconStroke = 1.5;
+
+    private const int PageHeadingLevel = 1;
 
     internal WhatsNewPage( ConfiguratorText language, BuildInfo build, Action<ConfiguratorFieldTarget> reveal, Action dismiss )
     {
@@ -36,6 +40,28 @@ internal sealed class WhatsNewPage : ISettingsPage
     public Control View { get; }
 
     internal static string TryButtonName( WhatsNewEntryId id ) => $"{TryPrefix}{id}";
+
+    internal static void PrepareStartupHeading( string? releaseSection, object? content, ConfiguratorText text )
+    {
+        if ( releaseSection != ConfiguratorSections.WhatsNew || Heading( content ) is not { } heading )
+        {
+            return;
+        }
+
+        var version = text.WhatsNew.Version( BuildInfo.Parse( CompanionLaunch.OwnBuild ).Version );
+        AutomationProperties.SetHelpText( heading, version );
+        AutomationProperties.SetHeadingLevel( heading, PageHeadingLevel );
+        heading.Focusable = true;
+        heading.IsTabStop = false;
+    }
+
+    internal static bool TryFocusStartupHeading( string section, object? content ) =>
+        section == ConfiguratorSections.WhatsNew && Heading( content ) is { Focusable: true } heading && heading.Focus( );
+
+    private static TextBlock? Heading( object? content ) => (content as Control)
+        ?.GetVisualDescendants( )
+        .OfType<TextBlock>( )
+        .FirstOrDefault( control => control.Name == EditorNames.PageTitle );
 
     private static Border Row( (string Title, string Description) words, ConfiguratorFieldTarget target, Button button )
     {

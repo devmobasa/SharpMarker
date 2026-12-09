@@ -65,6 +65,7 @@ SharpMarker.Services.Diagnostics.DoctorHyprlandState	src/SharpMarker.Services/Di
 SharpMarker.Services.Diagnostics.DoctorToolState	src/SharpMarker.Services/Diagnostics/DoctorReport.cs	not a machine
 SharpMarker.Services.Integration.SetupFileState	src/SharpMarker.Services/Integration/SetupResult.cs	not a machine
 SharpMarker.Services.Persistence.SavedSessionState	src/SharpMarker.Services/Persistence/SessionInspection.cs	not a machine
+SharpMarker.Services.Persistence.WhatsNewVersion	src/SharpMarker.Services/Persistence/WhatsNewStore.cs	src/SharpMarker.Services/Persistence/WhatsNewStore.cs
 SharpMarker.Services.ReceivedCommandsState	src/SharpMarker.Services/ReceivedCommandRing.cs	not a machine
 SharpMarker.Services.Recording.ScreenRecording.TakePhase	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs
 SharpMarker.Services.Tray.TrayIconState	src/SharpMarker.Services/Tray/TraySnapshot.cs	not a machine

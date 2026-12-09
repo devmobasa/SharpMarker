@@ -41,7 +41,7 @@ public sealed class WhatsNewTests
     [InlineData( false, true )]
     [InlineData( true, false )]
     [InlineData( true, true )]
-    public async Task TheCardOpensFromTheSidebarAndEachTryItSpotlightsItsField( bool chinese, bool light )
+    public async Task TheCardOpensAutomaticallyAndFromTheSidebarAndEachTryItSpotlightsItsField( bool chinese, bool light )
     {
         var text = ConfiguratorTestText.ForScenario( chinese ? null : false );
         var language = chinese ? "zh-CN" : "en";
@@ -65,11 +65,16 @@ public sealed class WhatsNewTests
         SettingsWindowTests.WithText( text, async ( window, document, _ ) =>
         {
             var clock = ManualSpotlightClock.Attach( window );
-            EditorTests.SelectSection( window, ConfiguratorSections.WhatsNew );
+            await document.LoadAsync( );
+            window.AcceptLoaded( text, ConfiguratorSections.WhatsNew );
+            window.IsEnabled = true;
 
             Assert.Equal( variant, window.ActualThemeVariant );
             Assert.Equal( text.Settings.Title( ConfiguratorSections.WhatsNew ), SettingsSearchWindowTests.PageTitle( window ) );
             await Capture( window, $"whats-new-{language}-{theme}" );
+
+            EditorTests.SelectSection( window, UiLanguageNames.Section );
+            EditorTests.SelectSection( window, ConfiguratorSections.WhatsNew );
             foreach ( var entry in WhatsNewText.Entries )
             {
                 var button = AboutWindowTests.Find<Button>( window, WhatsNewPage.TryButtonName( entry.Id ) );
@@ -97,7 +102,7 @@ public sealed class WhatsNewTests
 
             Assert.Equal( text.Interface.Title, SettingsSearchWindowTests.PageTitle( window ) );
             Assert.False( document.Dirty );
-        } );
+        }, loading: true );
 
     [Fact]
     public void TheExistingSectionArgumentCanOpenTheCard( )
@@ -109,13 +114,14 @@ public sealed class WhatsNewTests
 
     private static async Task Capture( Window window, string name )
     {
+        window.UpdateLayout( );
+        await AboutWindowTests.Settle( );
+
         if ( Environment.GetEnvironmentVariable( "WAYSCRIBER_SCREENSHOT_OUTPUT" ) is not { Length: > 0 } folder )
         {
             return;
         }
 
-        window.UpdateLayout( );
-        await AboutWindowTests.Settle( );
         AvaloniaHeadlessPlatform.ForceRenderTimerTick( 3 );
         using var frame = window.CaptureRenderedFrame( );
         Assert.NotNull( frame );

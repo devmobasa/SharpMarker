@@ -75,17 +75,17 @@ public sealed partial class EditorWindow
         RefreshStatus( );
     }
 
-    /// <summary>
-    /// The documents have loaded: a saved language other than the guessed one rebuilds as it switches, else the pages build here. Either way
-    /// the pages show the loaded documents. Nothing shown before the load is a draft, so the switch replays none: replaying would write the
-    /// defaults a page showed over the loaded values and open the window with them unsaved.
-    /// </summary>
-    internal void AcceptLoaded( ConfiguratorText text )
+    /// <summary>Shows loaded settings or a pending release card in the saved language, without replaying loading
+    /// defaults as drafts.</summary>
+    internal void AcceptLoaded( ConfiguratorText text, string? releaseSection = null )
     {
+        _section = releaseSection ?? _section;
         if ( !ApplyLanguage( text, replayDrafts: false ) )
         {
             Rebuild( );
         }
+
+        WhatsNewPage.PrepareStartupHeading( releaseSection, _page.Content, text );
     }
 
     /// <summary>A section's page, built the first time it is asked for, with its rows dimmed, marked and counted as the draft has them.</summary>

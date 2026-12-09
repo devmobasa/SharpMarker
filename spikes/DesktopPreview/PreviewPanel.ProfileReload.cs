@@ -41,7 +41,7 @@ internal sealed partial class PreviewPanel
         var root = StateDirectory;
         try
         {
-            var loaded = await ReadReloadProfileAsync( root, request );
+            var (profile, preferences) = await ReadReloadProfileAsync( root, request );
             if ( _quitting || request != _profileReloadRequest )
             {
                 return;
@@ -54,12 +54,7 @@ internal sealed partial class PreviewPanel
                 return;
             }
 
-            var preferences = loaded.Preferences;
-            if ( _profile is not null )
-            {
-                preferences = preferences with { PaletteRecents = _session.Preferences.PaletteRecents };
-            }
-
+            preferences = _profile is null ? preferences : preferences with { PaletteRecents = _session.Preferences.PaletteRecents };
             var changed = _profile is null || !PreviewPreferenceComparison.AreSame( preferences, _session.Preferences );
             if ( changed && _recovery.Start == RecoveryStart.AwaitingProfile && _session.Controller.HasGesture )
             {
@@ -70,10 +65,10 @@ internal sealed partial class PreviewPanel
             }
 
             // A reload has its own stores. It cannot refresh the baseline of writes prepared while it was reading.
-            _profile = loaded.Profile;
+            _profile = profile;
             if ( changed )
             {
-                ApplyProfilePreferences( preferences );
+                ApplyProfilePreferences( profile, preferences );
                 _canvas.RequestFrame( );
             }
 

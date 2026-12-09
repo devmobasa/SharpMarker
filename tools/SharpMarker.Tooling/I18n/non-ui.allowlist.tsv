@@ -1792,6 +1792,7 @@ a5e3c5a08bb88e26680846c8d5052ea4cd3ea2d6f6f056ef3070f9df3efa2ddf	Stable Configur
 1476ff9bae370e94591dbe3cd77f55943cbaf59395e5029670e3d034bd460dd0	Line geometry for the release page's sidebar icon.
 21b5a33beaa6a9f51f50ae6f8a7e5e1155e7fe87e9949430bb900c8d22684ef2	Prefix of a Try it button's automation identity.
 60462468222b19a41711e9d1381033de00eeb52a416ab2b1f26a8111480fe414	Stable Settings section name used in companion launch arguments.
+45e25dcae178df1e7a3b6c2a6d6de7278bfdde62235e8332ea30bbd482897545	File name for the profile release marker.
 9355a94e426d415645949ad0c06167e8fd2f228a86579433735406f8356993db	Automation identity of the release card's Dismiss button.
 a8100274241e01f373fcd7461c9a933939273aa2707249749097c137363d0557	Canonical palette search terms. The Chinese command catalogue supplies localized search terms.
 af6dd95c34b23da505abe17ba1de8fd936bcc29ad34dc0a2c0a548a174227b28	Canonical English command catalogue caption. The Chinese command catalogue supplies the localized caption.

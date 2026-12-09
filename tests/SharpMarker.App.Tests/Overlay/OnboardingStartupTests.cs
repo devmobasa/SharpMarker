@@ -1,5 +1,6 @@
 using System.Reflection;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App.Tests;
@@ -33,19 +34,30 @@ public sealed class OnboardingStartupTests
             // Spun for rather than awaited: an await that finds the load still running resumes on another thread, and the application must
             // be let go on the thread that made it, which owns its rendering.
             Assert.True( SpinWait.SpinUntil( ( ) => work.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", Flags )!.GetValue( app )!;
-            bool? observed = null;
-            queue.Drain( result =>
-            {
-                if ( result is OnboardingFound found )
-                {
-                    observed = found.BackgroundInstalled;
-                }
+            Assert.Equal( installed, DrainOnboarding( Completions( app ) )?.BackgroundInstalled );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
 
-                result.Dispose( );
-            } );
+    [Fact]
+    public void AContendedReleaseMarkerDoesNotDelayFirstRunOnboarding( )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-onboarding-release-lock-" );
+        try
+        {
+            var paths = Paths( root );
+            Directory.CreateDirectory( paths.StateDirectory );
+            var markerLock = Path.Combine( paths.StateDirectory, "whats-new.json" ) + PathNames.Lock;
+            using var held = FileOperations.Durable.TryLock( markerLock );
+            Assert.NotNull( held );
 
-            Assert.Equal( installed, observed );
+            using var app = Start( paths );
+            var queue = Completions( app );
+
+            Assert.True( SpinWait.SpinUntil( ( ) => DrainOnboarding( queue ) is not null, FileOperations.Durable.LockRetryBudget / 2 ) );
         }
         finally
         {
@@ -65,6 +77,7 @@ public sealed class OnboardingStartupTests
 
             Assert.Equal( TourProgress.Pending, new OnboardingStore( paths.Onboarding ).Load( existingProfile: true )
                 .Tour );
+            Assert.True( File.Exists( Path.Combine( paths.StateDirectory, "whats-new.json" ) ) );
         }
         finally
         {
@@ -129,6 +142,25 @@ public sealed class OnboardingStartupTests
         {
             root.Delete( true );
         }
+    }
+
+    private static OwnerCompletionQueue<OwnerResult> Completions( ActiveApplication app ) =>
+        ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", Flags )!.GetValue( app )!;
+
+    private static OnboardingFound? DrainOnboarding( OwnerCompletionQueue<OwnerResult> queue )
+    {
+        OnboardingFound? found = null;
+        queue.Drain( result =>
+        {
+            if ( result is OnboardingFound onboarding )
+            {
+                found = onboarding;
+            }
+
+            result.Dispose( );
+        } );
+
+        return found;
     }
 
     private static AppPaths Paths( DirectoryInfo root ) => new( root.FullName, root.FullName, root.FullName, root.FullName );

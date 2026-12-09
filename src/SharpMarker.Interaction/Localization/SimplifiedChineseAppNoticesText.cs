@@ -22,6 +22,8 @@ public sealed partial class SimplifiedChineseAppNoticesText : AppNoticesText
 
     private readonly string _updateDisabled;
 
+    private readonly string _installedRelease;
+
     private readonly string _styleRestoreFailed;
 
     private readonly string _styleReloadFailed;
@@ -80,6 +82,7 @@ public sealed partial class SimplifiedChineseAppNoticesText : AppNoticesText
         _configurationNotApplied = transform( "配置未应用：{0} · 保留原设置" );
         _configurationNotRead = transform( "配置未读取：{0}" );
         _updateDisabled = transform( "本次运行已关闭更新检查（{0}=1）" );
+        _installedRelease = transform( "已更新到 {0}" );
         _styleRestoreFailed = transform( "无法恢复样式库：{0}" );
         _styleReloadFailed = transform( "样式库未应用：{0} · 保留当前预设" );
         _styleConflictUnreadable = transform( "预设已在设置中更改；上次预设更改未保存。无法读取文件：{0} · 保留当前预设" );
@@ -138,6 +141,8 @@ public sealed partial class SimplifiedChineseAppNoticesText : AppNoticesText
 
     public override string UpdateDisabled( string environmentName ) =>
         string.Format( CultureInfo.InvariantCulture, _updateDisabled, environmentName );
+
+    public override string InstalledRelease( string version ) => string.Format( CultureInfo.InvariantCulture, _installedRelease, version );
 
     public override string StyleRestoreFailed( string error ) =>
         string.Format( CultureInfo.InvariantCulture, _styleRestoreFailed, error );

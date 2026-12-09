@@ -73,6 +73,11 @@ internal sealed partial class Onboarding
     {
         _showing = false;
         _sessionStarted = false;
+        SetReleaseNotice( null );
+        if ( State.Notices.Kind == NoticeKind.InstalledRelease )
+        {
+            State.Notices.Clear( );
+        }
     }
 
     private bool HasSurface<T>( ) where T : ISurface
@@ -90,7 +95,8 @@ internal sealed partial class Onboarding
 
     private void SettleDiscovery( )
     {
-        if ( !Arrived || _saved.Unavailable || !Hints || Touring || !TipShown || !Quiet || HasTip || HasSurface<NoticeToastSurface>( ) )
+        if ( !Arrived || _saved.Unavailable || !Hints || Touring || !TipShown || !Quiet || HasTip ||
+             State.Notices.Kind == NoticeKind.InstalledRelease || HasSurface<NoticeToastSurface>( ) )
         {
             return;
         }

@@ -38,22 +38,11 @@ internal sealed partial class ChromeLayout( InteractionRuntime owner )
     /// <summary>The free area for presentation chrome, clear of the toolbar where it is drawn while dodging.</summary>
     internal Rect2 FloatingFreeArea => FreeOf( DrawnToolbarBounds );
 
-    internal Rect2? StatusLayoutBounds
-    {
-        get
-        {
-            var items = State.Surfaces.Items;
-            for ( var index = 0; index < items.Count; index++ )
-            {
-                if ( items[index] is StatusBarSurface status )
-                {
-                    return status.LayoutBounds;
-                }
-            }
+    internal Rect2? StatusLayoutBounds => StatusBar?.LayoutBounds;
 
-            return null;
-        }
-    }
+    internal bool FitsReleaseCue => StatusBar?.FitsReleaseCue( ) == true;
+
+    private StatusBarSurface? StatusBar => State.Surfaces.Find<StatusBarSurface>( );
 
     /// <summary>The band a delivery chip or a notice's toast takes, or else the zoom pill's while the status chrome shows.</summary>
     internal Rect2? StatusBandBounds
