@@ -89,6 +89,21 @@ public sealed partial class ScreenQuestionTests
         Assert.Contains( nodes, node => node.Payload is WidgetVisual visual && visual.Label == disclosure );
     }
 
+    [Theory]
+    [InlineData( 179, 220, false )]
+    [InlineData( 190, 131, true )]
+    public void TheQuestionRequiresRoomForTheWarningAndControls( int width, int height, bool chinese )
+    {
+        var ui = chinese ? UiText.SimplifiedChinese : UiText.English;
+        var s = Scenario.Start( size: new( width, height ), uiText: ui );
+        s.App.DirectCapture = true;
+
+        var question = s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli );
+
+        Assert.Null( question );
+        Assert.Equal( chinese ? "屏幕空间不足，无法显示标注卡片。" : "The display is too small to show the question card.", s.App.State.Notices.Text );
+    }
+
     [Fact]
     public void CommittingTextAndPressingEscapeInASecondEditorDoNotSendOrCancelQuestion( )
     {

@@ -65,6 +65,8 @@ public abstract partial class CaptureText
 
     public abstract string QuestionOriginalPixels { get; }
 
+    public abstract string QuestionNeedsSpace { get; }
+
     public abstract string QuestionRegionLegend { get; }
 
     public abstract string QuestionSend { get; }

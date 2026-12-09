@@ -66,6 +66,11 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
 
     private bool CanShow => owner.State.Viewport.Size.Width >= LocalNames.MinimumWidth && owner.State.Viewport.Size.Height >= LocalNames.MinimumHeight;
 
+    internal bool CanShowQuestion => CanShow && DecisionCardSurface.QuestionFits( new( owner ) );
+
+    internal bool ShowsQuestionDisclosure =>
+        owner.State.Surfaces.Find<DecisionCardSurface>( ) is { Entry.Value.Kind: DecisionKind.ScreenQuestion } && CanShowQuestion;
+
     internal void RecordingFound( RecordingFacts? facts )
     {
         _recordings = facts;

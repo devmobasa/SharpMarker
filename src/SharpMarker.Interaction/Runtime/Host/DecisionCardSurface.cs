@@ -9,15 +9,13 @@ using SharpMarker.Interaction.Runtime.Core;
 namespace SharpMarker.Interaction.Runtime.Host;
 
 /// <summary>The persistent condition card. Keyboard claims exist only after explicit focus; the canvas stays interactive.</summary>
-internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoard board, DecisionBoard.Entry entry ) : IDodging
+internal sealed partial class DecisionCardSurface( DecisionCardContext app, DecisionBoard board, DecisionBoard.Entry entry ) : IDodging
 {
     private const float Inset = 8;
 
     private const float Width = 452;
 
     private const float Height = 96;
-
-    private const float QuestionDisclosureHeight = 22;
 
     private const float BottomGap = 36;
 
@@ -100,7 +98,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
             var desired = MathF.Max( Width, MessageWidth( ) + LabelRoom );
             var width = MathF.Min( desired, MathF.Max( 0, viewport.Width - 2 * Inset ) );
             var left = Inset;
-            var height = IsQuestion ? Height + QuestionDisclosureHeight : Height;
+            var height = IsQuestion ? QuestionHeight( Disclosure( ) ) : Height;
             var top = MathF.Max( 0, viewport.Height - BottomGap - height );
             switch ( app.Position )
             {
@@ -398,9 +396,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
     {
         if ( IsQuestion )
         {
-            var top = MathF.Max( bounds.Top, bounds.Bottom - QuestionDisclosureHeight );
-            LayLine( new( bounds.Left, top, bounds.Right, bounds.Bottom ), WidgetKinds.NoticeDetail, app.UiText.Capture.QuestionOriginalPixels, 2 );
-            bounds = new( bounds.Left, bounds.Top, bounds.Right, top );
+            bounds = LayDisclosure( bounds );
         }
 
         var (heading, detail) = Lines;

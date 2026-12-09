@@ -1156,6 +1156,7 @@ In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers 
 
 A capture bundle is a folder with two images, the marks, and a reading guide.
 The Send card says that the bundle includes the original pixels under every mark, including Secure redactions.
+Wayscriber needs enough space on the display to show the full warning and the Send and Cancel buttons.
 Wayscriber writes each bundle in `capture-bundles`, beside your configured screenshot folder.
 Each bundle uses private permissions even if the screenshot folder is shared.
 Wayscriber keeps bundles until you delete them.

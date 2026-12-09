@@ -155,7 +155,7 @@ public sealed class ScreenQuestion
     internal Outcome Send( )
     {
         if ( _stage is QuestionStage.Marking marking && _owner.State.Viewport.Frozen is { Verified: true } &&
-             !EditorOwnsKey( KeyCode.Enter ) && !_owner.Router.ButtonsHeld )
+             !EditorOwnsKey( KeyCode.Enter ) && !_owner.Router.ButtonsHeld && _owner.Decisions.ShowsQuestionDisclosure )
         {
             var view = _owner.State.Viewport.Reset( ) with { Frozen = _owner.State.Viewport.Frozen };
             var result = new QuestionResult.Send( _owner.State.Session, view, marking.Region ) { DrawingOrder = DrawingOrder( ) };
@@ -183,6 +183,14 @@ public sealed class ScreenQuestion
         if ( HasWorkInProgress( owner ) )
         {
             owner.State.Notices.Tell( owner.UiText.AppNotices.OperationBusy );
+            owner.SettleWithoutOutcome( );
+
+            return null;
+        }
+
+        if ( !owner.Decisions.CanShowQuestion )
+        {
+            owner.State.Notices.Tell( owner.UiText.Capture.QuestionNeedsSpace );
             owner.SettleWithoutOutcome( );
 
             return null;

@@ -59,7 +59,7 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     internal int Step => _saved.Step;
 
     /// <summary>The card shows: the tour runs and nothing covers the chrome, as a modal panel or Presenter, Focus or passthrough would.</summary>
-    internal bool CardShown => Touring && _showing && !State.ChromeHidden && !ModalOpen;
+    internal bool CardShown => Touring && _showing && !State.ChromeHidden && owner.Publisher.Question is null && !ModalOpen;
 
     /// <summary>Presenter, Focus or passthrough hides the chrome, and with it the card and a tip.</summary>
     internal bool ChromeHidden => State.ChromeHidden;

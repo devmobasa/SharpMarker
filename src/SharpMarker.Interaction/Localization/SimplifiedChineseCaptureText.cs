@@ -107,6 +107,8 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
 
     public override string QuestionOriginalPixels => "提交会包含所有标记下方的原始像素。";
 
+    public override string QuestionNeedsSpace => "屏幕空间不足，无法显示标注卡片。";
+
     public override string QuestionRegionLegend => "拖动选择区域 · Ctrl+A 选择整个屏幕 · Esc 取消";
 
     public override string QuestionSend => "提交";
