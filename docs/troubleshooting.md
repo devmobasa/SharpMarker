@@ -14,8 +14,8 @@ A key that runs the command `wayscriber --draw-toggle` switches drawing on or of
 the portal example from `wayscriber --print-binds hyprland-lua`. On KDE Plasma, check the Wayscriber action in the desktop's
 global shortcuts and the Global Shortcuts row in **Settings › Diagnostics**.
 
-If release was lost while the overlay still has the keyboard, press Escape to stop drawing, or use **Pass through** on the chip.
-If the next key press is still ignored, release it before pressing again. See [Hold to draw](features.md#hold-to-draw).
+If the overlay misses the release, press Escape or choose **Pass through** on the chip to stop drawing.
+The next press of the drawing shortcut works again. See [Hold to draw](features.md#hold-to-draw).
 
 ## Daemon not starting after reboot
 

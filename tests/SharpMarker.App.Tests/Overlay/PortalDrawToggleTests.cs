@@ -1,4 +1,5 @@
 using SharpMarker.App;
+using SharpMarker.Config;
 using SharpMarker.Interaction;
 using SharpMarker.Services;
 using SharpMarker.TestSupport;
@@ -83,6 +84,47 @@ public sealed class PortalDrawToggleTests
         PortalDrawToggle( daemon, pressed: false );
 
         Assert.Null( daemon.Pending.Drawing );
+    }
+
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void ANewPortalPressWorksAfterDrawingIsCancelledWithoutARelease( bool escape )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        daemon.ShowThroughApplication( );
+        daemon.PumpUntilShown( );
+        PortalDrawToggle( daemon, pressed: true );
+        daemon.Controller.Handle( new FocusChanged( time.GetTimestamp( ), Keyboard: true, Pointer: false, Gained: true ) );
+
+        if ( escape )
+        {
+            daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Escape, "", Pressed: true, Repeat: false, Modifiers.None ) );
+        }
+        else
+        {
+            daemon.Controller.Execute( CommandNames.PassthroughDrawToggle );
+        }
+
+        Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Held, daemon.Controller.State.Drawing.Requested );
+    }
+
+    [Fact]
+    public void ANewPortalPressWorksAfterTeardownWithoutARelease( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+
+        daemon.Showing.Hide( );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
     }
 
     [Fact]

@@ -99,7 +99,7 @@ internal sealed partial class ShowingLifecycle
         _heldGeneration = null;
         if ( !reopening )
         {
-            RetireDrawToggle( );
+            ChangeDrawTogglePress( null );
             DropCommands( HiddenRefusal );
         }
 

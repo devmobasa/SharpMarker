@@ -20,7 +20,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        if ( _drawTogglePress?.Session == session )
+        if ( _drawTogglePress?.Session == session && !HasCancelledDrawToggleHold( ) )
         {
             return;
         }
@@ -36,6 +36,10 @@ internal sealed partial class ShowingLifecycle
         ChangeDrawTogglePress( new( session, timestamp ) );
         RequestDrawing( DrawRequest.Held );
     }
+
+    // Escape, the chip and keyboard loss can end drawing without a portal release.
+    private bool HasCancelledDrawToggleHold( ) => Current is ShowingState.Open && _drawTogglePress?.StartedAt is not null &&
+                                                  _heldGeneration is not null && _controller.State.Drawing.Requested == DrawRequest.Off;
 
     private bool HasDrawingToToggleOff( )
     {
@@ -86,7 +90,7 @@ internal sealed partial class ShowingLifecycle
         EndHold( );
     }
 
-    // Keep ignoring repeats until this physical press releases or the portal session ends.
+    // Keep ignoring repeats for a deadline or a drawing request that replaced this hold.
     private void RetireDrawToggle( )
     {
         if ( _drawTogglePress is { StartedAt: not null } press )

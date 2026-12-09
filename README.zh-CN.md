@@ -100,6 +100,7 @@ Linux 版 1.0 发布包为 x86-64 构建，需要 glibc 2.38 或更新版本。�
 - 输入提示（<kbd>Ctrl+Shift+K</kbd>）：在屏幕上用标签片显示按键和点击，适合演示和录屏
 - 测量（<kbd>M</kbd>）：用于区域和窗口的标尺，不捕获任何内容
 - 轻量穿透（layer-shell）：笔迹保留在屏幕上，输入可传给下方的应用。在桌面门户中绑定 `wayscriber:draw-toggle`，轻按可开启或关闭绘制，按住可绘制，松开即恢复穿透。运行 `wayscriber --print-binds hyprland-lua --language zh-CN` 查看 Hyprland 示例。参阅[按住绘制](docs/features.md#hold-to-draw)（英文）
+  如果松开快捷键后仍在绘制，按 Escape 或点击浮条上的**穿透**即可停止。之后可以再次按下绘制快捷键。
 
 缩放、冻结、聚光灯、激光指示、演示模式、计时器和输入提示的详细说明见[演示](docs/features.md#presenting)（英文）。
 
