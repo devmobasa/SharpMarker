@@ -83,7 +83,7 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
     /// stops by itself afterwards, so a crash or a lost screen ends the recording rather than leaving it looking alive.
     /// </summary>
     /// <exception cref="InvalidOperationException">A take is already starting, running or ending; the overlay's own phase never asks for a second.</exception>
-    public async Task<WorkerNotice?> StartAsync( bool rememberScreen, Action ended, CancellationToken stop )
+    public async Task<WorkerNotice?> StartAsync( bool rememberScreen, Action ended, CancellationToken stop, AcquisitionLifecycle? lifecycle = null )
     {
         var starting = new TakePhase.Starting( RecordingTake.For( root ) );
         if ( !TryMove( TakePhase.Idle.Instance, starting ) )
@@ -93,6 +93,13 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
 
         try
         {
+            if ( lifecycle is not null )
+            {
+                await lifecycle
+                    .InteractiveRequested( stop )
+                    .ConfigureAwait( false );
+            }
+
             starting.Take.MakeFolder( );
 
             return await BeginTakeAsync( starting, rememberScreen, ended, stop )

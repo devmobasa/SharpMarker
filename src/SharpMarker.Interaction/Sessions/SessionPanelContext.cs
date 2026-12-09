@@ -187,6 +187,11 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
             return new( RefusalReason.Busy, text.Capture.QuestionFinishFirst );
         }
 
+        if ( owner.Onboarding.SessionBeforePractice is not null )
+        {
+            return new( RefusalReason.Busy, text.SessionActions.SkipTourFirst );
+        }
+
         if ( !Info.FileOperationsAvailable )
         {
             return new( RefusalReason.InvalidValue, Info.Conflict ?? text.SessionActions.Unavailable );
@@ -204,6 +209,11 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
     internal Outcome Request( SessionFileAction action, string? target = null, DamagedSessionCopies? confirmed = null,
         bool saveOriginal = true, RecentSessionRestore? restoreRecent = null )
     {
+        if ( owner.Onboarding.RefuseFileAction( ) )
+        {
+            return Outcome.Consumed;
+        }
+
         if ( !Availability.Available )
         {
             owner.State.Notices.Tell( Availability.Text! );

@@ -975,6 +975,9 @@ because nothing is deleted. The way home reads **Back to NAME** when the overlay
 saved. It is off while home is active. During a gesture, an open style edit or another session operation all three are refused with a
 notice.
 
+If the practice board is open, close Sessions and choose **Skip tour** before
+using session file actions.
+
 **Damaged copies and private pages.** A persistent review notice and **Review damaged copies…** in Manage sessions list the exact
 damaged-copy paths, including for the default session. These files may keep private pages and their images. Keep is selected first;
 deletion is an explicit choice with a warning that it may destroy the only recoverable content, including other pages. It requires
@@ -1536,15 +1539,47 @@ its limit is disabled. Accessible names and tooltips say **Scroll left**, **Scro
 Help and Quick help say **Zoom pill arrows** / **Scroll the view; hold to repeat** only while the arrows show. The reading order matches
 the visual order: −, %, +, ←, ↑, ↓, →, Reset. Two-finger dragging and keyboard arrows keep their existing meaning.
 
-**First-run tour.** A new profile opens with a card at the top right that walks
-through five core steps: draw and undo, colour and size, the menus, the command
-palette and help, and hiding. Each step goes on once it is done, however it is
-done, and a step done earlier is passed over; Next passes one unfinished, and
-Skip tour or Shift+Escape ends it. The card takes clicks on itself only and
+**First-run tour.** A new profile opens with a card at the top right.
+On Linux, if you choose a board from the tray before the overlay opens or use
+`--mode`, that board opens first. The tour starts the next time you open the
+overlay without choosing a board.
+The first two steps use a practice board. Circle the mistake on the sample and
+then undo your mark. Wayscriber discards the practice board when you leave those
+steps, hide the overlay, or enter a mode that hides the tour card. Your own
+boards and their undo history stay as they were.
+If a paste is still in progress, the practice board opens when the paste finishes.
+If you enter Focus mode during practice, select **Restore** to bring back the
+toolbar and other controls.
+If your drawing is on the live desktop, passthrough and its draw shortcut
+return to that drawing and pause practice.
+To save, open, or switch sessions, choose **Skip tour** first. The same applies
+to canvas exports, copying the canvas as an image, and pasting or inserting
+images. On macOS and Windows, the native **Open drawing**, **Save drawing**, and
+**Export PNG** actions also ask you to skip practice first.
+If a file action is disabled in the command palette, highlight it to see the reason.
+If **Board** asks you to skip the tour, close the review first.
+Choose **Skip tour**, then take the screenshot again.
+When a screenshot includes drawings, it uses the board on screen.
+The five steps cover drawing and undo, colour and size, menus, the command
+palette and help, and hiding. The tour passes steps you already completed.
+Use **Back** to revisit a step. Select **Next** or tap Space to continue.
+**Skip tour** stays in the top right of the card. Shift+Escape also ends the tour.
+The card takes clicks on itself only and
 hides under panels and in Presenter, Focus and passthrough. **Replay the tour**
 in the menu or the palette runs it again. After a command runs three times in a
 row from the toolbar, a menu or the palette, a tip names its key; Got it ends
 shortcut coaching. The discovery tips and optional background-mode step are described below. `overlay.onboardingHints` turns automatic guidance off.
+
+On macOS, the tour offers Screen Recording setup when access is missing.
+The card and the first capture that needs access explain why Wayscriber reads
+the screen. **Allow** opens System Settings, and a small helper shows what
+to grant. If you keep the helper open and stay in System Settings, Wayscriber
+comes back when macOS reports that access is ready.
+See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
+On Linux, Wayscriber explains why it needs the screen before the desktop asks
+you to share it for a screenshot or recording. The recording notice disappears
+before the screen chooser opens. If the eyedropper opens the desktop color
+picker, Wayscriber asks you to pick a color.
 
 ### Touch
 
@@ -1742,7 +1777,26 @@ Board/page tips require an interactive segment that is actually drawn. The plain
 spends no appearance. Canvas tips require a visible More button, including on narrow outputs. Using a feature through its keys,
 toolbar, status controls, menus or palette records learning; wheel zoom and the zoom menu count too.
 
-A standalone launch with no prepared service gets a final **Keep Wayscriber ready?** tour card. **Yes (Y)** installs the prepared desktop entry and user unit, enables the service for the next login and reports the service path. **No (N)** points to Settings › Background. The answer, including an unsuccessful setup, is remembered; a failure gives its reason. A daemon launch, an existing service or an answered question omits this step.
+On Linux, the **Desktop integration** card counts the service, desktop entry
+and show or hide shortcut that Wayscriber finds. **Set up** opens Settings.
+When Settings closes, Wayscriber updates that count and the shortcut on the
+final card.
+If **Ready** replaces **Desktop integration** while you hold Space, release Space and tap it again to finish.
+Press Y to install the
+prepared desktop entry and user service for the next login. **Next**, N or Space
+continues. Manage the service and desktop entry in Settings › Background.
+Use **Set up the show or hide shortcut** to open Settings › Keybindings.
+
+If the Linux tour finds Wayscriber 0.9 settings, it shows what the importer
+can bring over. Copy the command to run it yourself, copy a prompt for your
+agent, or choose **Skip import**. If copying fails, the card stays open so you
+can try again. See [Coming from Wayscriber 0.9](cli.md#coming-from-wayscriber-09).
+
+The final card shows your shortcuts for showing or hiding the overlay, opening
+the command palette, and Undo. On Linux it reads the desktop shortcut,
+including a GNOME custom shortcut or a Hyprland binding for either
+`--daemon-toggle` or `--toggle`. **Try again** starts a new practice round.
+**Done** closes the tour.
 
 ## Inline Pen feel controls
 

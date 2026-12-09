@@ -15,6 +15,8 @@ internal sealed class ReviewContext( InteractionRuntime owner )
 {
     internal UiText UiText => owner.UiText;
 
+    internal string? FileActionRefusal => owner.Onboarding.FileActionRefusal;
+
     internal Size2 Size => owner.State.Viewport.Size;
 
     internal Outcome? OutputShortcut( KeyEvent key )

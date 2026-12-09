@@ -100,6 +100,13 @@ internal sealed partial class ReviewSurface
             return Outcome.Consumed;
         }
 
+        if ( app.FileActionRefusal is { } refusal )
+        {
+            Tell( $"{app.UiText.Capture.CloseReviewFirst} · {refusal}" );
+
+            return Outcome.Consumed;
+        }
+
         var admitted = app.Board( OutputImage, image.Region!, OutputCrop, CutBoardBounds );
         _delivery = admitted.Id;
         if ( _delivery is not null )

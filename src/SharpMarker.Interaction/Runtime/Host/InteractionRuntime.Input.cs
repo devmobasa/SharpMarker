@@ -19,7 +19,7 @@ namespace SharpMarker.Interaction.Runtime.Host;
 
 internal sealed partial class InteractionRuntime
 {
-    private (OperationId Id, Func<UiText, string> Format)? _clipboardNotice;
+    private (OperationId Id, Func<UiText, string> OnSuccess)? _clipboardNotice;
 
     internal void ReportEditFailure( Exception error ) => EditFailed?.Invoke( error );
 
@@ -128,7 +128,7 @@ internal sealed partial class InteractionRuntime
         ] );
     }
 
-    internal Outcome WriteColorClipboard( string text, Func<UiText, string>? done = null, string? name = null )
+    internal Outcome WriteClipboardText( string text, Func<UiText, string>? onSuccess = null, string? name = null )
     {
         var admission = State.Operations.Admit( OperationSlot.ColorCopy, UiText.Operations );
         if ( !admission.Accepted )
@@ -141,8 +141,8 @@ internal sealed partial class InteractionRuntime
             State.Operations.History.Describe( admission.Id, name );
         }
 
-        done ??= static current => current.RuntimeNotices.ColorCopied;
-        _clipboardNotice = (admission.Id, done);
+        onSuccess ??= static current => current.RuntimeNotices.ColorCopied;
+        _clipboardNotice = (admission.Id, onSuccess);
 
         return Outcome.With( new ClipboardWrite( LocalNames.TextPlain, text, admission.Id ) );
     }

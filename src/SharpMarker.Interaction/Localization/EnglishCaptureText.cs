@@ -9,6 +9,9 @@ public sealed partial class EnglishCaptureText : CaptureText
     public EnglishCaptureText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
+        PortalPurpose = transform( "Your desktop will ask to share the screen so Wayscriber can use it for capture or drawing tools on this device." );
+        PortalColorPurpose = transform( "Your desktop will ask you to pick a colour for the drawing tools in Wayscriber." );
+        PortalRecordingPurpose = transform( "Your desktop will ask to share a screen so Wayscriber can record it." );
         TextLegend = transform( "Drag over text to copy it · click a window · Ctrl+A whole screen · Esc cancels" );
         ImageLegend = transform( "Drag a region or click a window to add it as an image · Esc cancels" );
         RegionLegend = transform( "Drag a region or click a window · Ctrl+A whole screen · Esc cancels" );

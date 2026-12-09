@@ -4,6 +4,7 @@ using SharpMarker.Interaction;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services.Capture;
 using ConfigTokens = SharpMarker.Config.TokenNames;
+using ImageFormats = SharpMarker.Services.TokenNames;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -72,10 +73,12 @@ internal sealed record PreviewCaptureJob( Session Snapshot, Viewport Viewport, C
 
     internal CaptureText? Text { get; init; }
 
-    internal static PreviewCaptureJob For( PreviewSession session, CaptureScreen request, CaptureName name )
+    internal static PreviewCaptureJob For( PreviewSession session, CaptureScreen request )
     {
         var controller = session.Controller;
-        var job = new PreviewCaptureJob( session.Snapshot, controller.State.Viewport, controller.State.Config.Capture, name, controller.Antialiasing,
+        var snapshot = controller.State.Session;
+        var name = PreviewExportService.Name( snapshot, snapshot.Document.ActiveScene );
+        var job = new PreviewCaptureJob( snapshot, controller.State.Viewport, controller.State.Config.Capture, name, controller.Antialiasing,
             controller.ExportColors );
 
         return request.ProblemReport ? job with { Text = controller.UiText.Capture, Report = DescribeProblem( session ) } : job;
@@ -115,6 +118,17 @@ internal sealed record PreviewCaptureJob( Session Snapshot, Viewport Viewport, C
 /// <summary>The command that retries a screenshot: the same area, or a full screenshot to the same place.</summary>
 internal static class PreviewCaptureRetry
 {
+    internal static bool CanAuthorizeScreenshot( CaptureScreen request, IPreviewScreenCapture? capture, PreviewCaptureTarget? target, string format ) =>
+        request.Area != CaptureNames.RegionArea && capture is not null && target is not null &&
+        (request.ProblemReport || format is ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg);
+
+    internal static bool RequiresAuthorization( string command ) => IsRegionCommand( command ) ||
+        command is CommandNames.ToggleFreeze or CommandNames.ZoomIn or CommandNames.PickScreenColor;
+
+    internal static bool IsRegionCommand( string command ) => command is CommandNames.CaptureClipboardRegion or CommandNames.CaptureFileRegion or
+        CommandNames.CaptureClipboardSelection or CommandNames.CaptureFileSelection or CommandNames.CaptureSelection or
+        CommandNames.CaptureRegionInteractive or CommandNames.CaptureRegionObject or CommandNames.CopyTextFromScreen;
+
     internal static string Command( CaptureScreen request ) => request.ProblemReport ? CommandNames.ReportProblem : AreaCommand( request );
 
     private static string AreaCommand( CaptureScreen request ) => request.Area switch

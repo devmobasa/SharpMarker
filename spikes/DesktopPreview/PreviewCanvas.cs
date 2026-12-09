@@ -94,6 +94,18 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
         }
     }
 
+    internal bool RefuseTourFileAction( )
+    {
+        if ( !_session.Controller.RefuseTourFileAction( ) )
+        {
+            return false;
+        }
+
+        RequestFrame( );
+
+        return true;
+    }
+
     internal void RequestFrame( )
     {
         if ( _disposed )
@@ -183,6 +195,8 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
 
     internal void PrepareShowing( long generation )
     {
+        _session.Apply( _session.Controller.BeginOnboardingShowing( ) );
+
         _showingGeneration = generation;
         _freshShowingFrame = true;
         _presentationEpoch++;

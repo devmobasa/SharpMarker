@@ -72,6 +72,7 @@ public sealed partial class OnboardingTests
         // A blur drawn on the desktop freezes it; once the freeze ends, the blur waits for the next one.
         var s = Toured( );
         s
+            .Command( CommandNames.ReturnToTransparent )
             .Command( CommandNames.EnterRedactionMode )
             .Command( CommandNames.RedactionBlur )
             .Press( 200, 200 )
@@ -85,7 +86,6 @@ public sealed partial class OnboardingTests
         s
             .Key( TestKeys.CtrlZ )
             .Key( TestKeys.CtrlY )
-            .Command( CommandNames.SetColorBlue )
             .Command( CommandNames.ReturnToTransparent )
             .Command( CommandNames.EnterSelectMode )
             .Press( 250, 230 )
@@ -101,13 +101,11 @@ public sealed partial class OnboardingTests
 
         s.Complete( capture, new FrozenCaptured( s.Scene.Id, new( new( new string( 'c', 64 ) ), true ), new byte[] { 1 } ) );
 
-        Assert.Equal( 30, s
-            .App.State.Kinds.For( s.Scene.Shapes[0] )
-            .Properties( s.Scene.Shapes[0] )
-            .Fields.Single( field => field.Id.Value == "strength" )
-            .Value is PropertyValue.Number { Value: var strength }
-            ? strength
-            : 0 );
+        Assert.Equal( 30, Assert.IsType<RedactionShape>( Assert.Single( s.Scene.Shapes ) ).Strength );
+
+        s
+            .Command( CommandNames.EnterPenMode )
+            .Command( CommandNames.SetColorBlue );
 
         Assert.Equal( "Menus where you point", Card( s )!.Title );
     }
@@ -238,7 +236,7 @@ public sealed partial class OnboardingTests
             .Single( node => node.Key.Owner == TestNodeNames.Status )
             .Payload).Parts.Single( part => part.Segment.Action == action ).Hit;
 
-    private static Scenario Toured( )
+    internal static Scenario Toured( )
     {
         var s = Scenario.Start( size: Screen );
         s.App.ConfigureOnboarding( new( ) );
@@ -264,13 +262,13 @@ public sealed partial class OnboardingTests
         }
     }
 
-    private static void Draw( Scenario s ) => s
+    internal static void Draw( Scenario s ) => s
         .Press( 300, 500 )
         .Move( 360, 540 )
         .Move( 420, 560 )
         .Release( );
 
-    private static TourCardVisual? Card( Scenario s ) => s
+    internal static TourCardVisual? Card( Scenario s ) => s
         .App.Build( )
         .Select( node => node.Payload )
         .OfType<TourCardVisual>( )
@@ -282,15 +280,15 @@ public sealed partial class OnboardingTests
         .Select( node => (( WidgetVisual ) node.Payload).Label )
         .SingleOrDefault( );
 
-    private static OnboardingDocument Saved( Scenario s ) => s
+    internal static OnboardingDocument Saved( Scenario s ) => s
         .Effects.OfType<SaveOnboarding>( )
         .Last( ).Document;
 
-    private static void Click( Scenario s, Rect2 bounds ) => s
+    internal static void Click( Scenario s, Rect2 bounds ) => s
         .Press( bounds.Center.X, bounds.Center.Y )
         .Release( );
 
-    private static void Click( Scenario s, string owner )
+    internal static void Click( Scenario s, string owner )
     {
         var bounds = s
             .App.Build( )

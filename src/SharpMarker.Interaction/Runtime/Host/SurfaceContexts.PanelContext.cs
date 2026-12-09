@@ -8,6 +8,7 @@ using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
@@ -138,20 +139,25 @@ internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarConte
 
     /// <summary>
     /// The status line while it or a notice shows; the review screen has its own size line and hints instead. While Presenter or Focus mode
-    /// hides the status line, a notice shows alone.
+    /// hides the status line, a notice shows alone. During recording startup only the sharing explanation can show.
     /// </summary>
     public StatusVisual? Status
     {
         get
         {
             var state = _owner.State;
-            if ( state.ChromeMode == ChromeMode.Recording || state.Surfaces.Contains( new( SurfaceNames.Review ) ) ||
+            if ( state.ChromeMode == ChromeMode.Recording && state.Notices.Kind != NoticeKind.RecordingPortalPurpose )
+            {
+                return null;
+            }
+
+            if ( state.Surfaces.Contains( new( SurfaceNames.Review ) ) ||
                  state is { StatusVisible: false, Notices.Text: null, WaitingMessages: 0 } )
             {
                 return null;
             }
 
-            if ( state.ChromeHidesStatus )
+            if ( state.ChromeHidesStatus && state.ChromeMode != ChromeMode.Recording )
             {
                 return state.Notices.Text is not null || state.WaitingMessages > 0 ? StatusFormat.WithoutStatus( state, _owner.UiText ) : null;
             }

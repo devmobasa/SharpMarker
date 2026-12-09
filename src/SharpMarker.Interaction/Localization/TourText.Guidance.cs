@@ -20,9 +20,7 @@ public abstract partial class TourText
 
     public abstract string BackgroundBody { get; }
 
-    public abstract string BackgroundYes { get; }
-
-    public abstract string BackgroundNo { get; }
+    public abstract string IntegrationSetup { get; }
 
     public abstract string BackgroundLater { get; }
 

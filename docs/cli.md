@@ -407,8 +407,14 @@ is unchanged.
 
 ## Coming from Wayscriber 0.9
 
+When the Linux tour finds a Wayscriber 0.9 configuration, it shows a dry-run
+summary and offers **Copy command**, **Copy prompt**, and **Skip import**.
+Paste the command into a terminal to run the import. The prompt asks your
+agent to show the dry run and wait for your approval.
+
 `--import-wayscriber [--dry-run]` imports supported settings and saved work from Wayscriber 0.9's XDG directories and named-session
 catalogue. Dry run previews the import without creating files. Add `--verbose` (or `-v`) for every mapping, destination value and path.
+The source files stay in place. Set up custom boards and old toolbar layouts by hand.
 The default report groups skipped settings by section and lists imported sessions with shape counts. Paths inside your home folder use
 `~/`; `--verbose` keeps full paths. A repeated import keeps existing copies.
 `--language auto|en|zh-CN` overrides the interface language for this run, including the import report, without changing saved settings.

@@ -9,7 +9,8 @@ using SharpMarker.Services.Capture;
 
 namespace SharpMarker.DesktopPreview;
 
-internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null ) : Application
+internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null,
+    PermissionRelaunchOverlay resumeOverlay = PermissionRelaunchOverlay.Hidden ) : Application
 {
     public override void Initialize( ) => Styles.Add( new FluentTheme( ) );
 
@@ -37,6 +38,8 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var platformSettings = OperatingSystem.IsMacOS( ) ? PlatformSettings : null;
         var session = CreateSession( platformSettings );
         var clipboard = new PreviewClipboard( ( ) => desktop.MainWindow?.Clipboard );
+        PermissionRelaunchOverlay? relaunchRequested = null;
+        PreviewPermissionHelper? permissionHelper = null;
 
         var approvedShutdown = false;
         PreviewPanel? owner = null;
@@ -49,15 +52,55 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             shortcutRegister: CreateShortcutRegister( ) );
 
         owner = panel;
+        var bundle = PreviewPermissionHelper.BundlePath( Environment.ProcessPath );
+        if ( OperatingSystem.IsMacOS( ) )
+        {
+            session.CaptureSettings.MayReturnFocus = MacWindow.CaptureSettingsInForeground;
+            session.CaptureSettings.ShowHelper = text =>
+            {
+                permissionHelper?.Dispose( );
+                permissionHelper = PreviewPermissionHelper.Show( panel, text, async ( ) =>
+                {
+                    if ( relaunchRequested is not null )
+                    {
+                        return;
+                    }
+
+                    relaunchRequested = OverlayToResume( panel );
+                    try
+                    {
+                        await panel.RequestQuitAsync( );
+                    }
+                    finally
+                    {
+                        relaunchRequested = null;
+                    }
+                } );
+
+                return permissionHelper;
+            };
+        }
+
         desktop.MainWindow = panel;
 
-        panel.Opened += ( _, _ ) => _ = panel.InitializeRecoveryAsync( );
+        panel.Opened += StartRecovery;
         PreviewMenu? menu = null;
         desktop.Exit += ( _, _ ) =>
         {
+            permissionHelper?.Dispose( );
             menu?.Dispose( );
             panel.Dispose( );
+            if ( relaunchRequested is { } overlay && bundle is not null )
+            {
+                PreviewPermissionHelper.Relaunch( bundle, overlay );
+            }
         };
+        void StartRecovery( object? sender, EventArgs args )
+        {
+            panel.Opened -= StartRecovery;
+            _ = InitializePanelAsync( panel, resumeOverlay );
+        }
+
         desktop.ShutdownRequested += ( _, args ) =>
         {
             if ( approvedShutdown )
@@ -80,6 +123,26 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         {
             menu = new PreviewMenu( this, panel, session );
             _ = panel.Shortcuts.InitializeShortcutAsync( );
+        }
+    }
+
+    private static PermissionRelaunchOverlay OverlayToResume( PreviewPanel panel ) => (panel.IsInkVisible, panel.IsDrawing) switch
+    {
+        (true, true ) => PermissionRelaunchOverlay.Drawing,
+        (true, false ) => PermissionRelaunchOverlay.PassThrough,
+        _ => PermissionRelaunchOverlay.Hidden
+    };
+
+    internal static async Task InitializePanelAsync( PreviewPanel panel, PermissionRelaunchOverlay resume )
+    {
+        await panel.InitializeRecoveryAsync( );
+        if ( resume == PermissionRelaunchOverlay.Drawing && !panel.IsDrawing )
+        {
+            panel.ToggleDrawing( );
+        }
+        else if ( resume == PermissionRelaunchOverlay.PassThrough )
+        {
+            panel.PassThrough( );
         }
     }
 

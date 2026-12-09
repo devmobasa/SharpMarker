@@ -217,6 +217,7 @@ public sealed partial class ScreenQuestion
             return null;
         }
 
+        var practice = owner.Onboarding.EndPractice( );
         var question = new ScreenQuestion( owner, text, target );
         var settle = owner.Scenes.FinishForSceneChange( keepExistingText: true );
         var leaveMode = owner.Chrome.LeaveChromeMode( null );
@@ -231,7 +232,7 @@ public sealed partial class ScreenQuestion
         owner.State.Notices.Tell( owner.UiText.Feedback.OutsideCommand( owner.UiText.Capture.QuestionCaption, origin == ExternalCommandOrigin.Agent ) );
 
         var started = question.StartCapture( );
-        question.Opening = owner.SettleAfterChange( settle.Combine( leaveMode ).Combine( started ) );
+        question.Opening = owner.SettleAfterChange( practice.Combine( settle ).Combine( leaveMode ).Combine( started ) );
 
         return question;
     }

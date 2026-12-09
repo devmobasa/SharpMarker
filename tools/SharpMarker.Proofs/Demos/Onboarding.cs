@@ -8,8 +8,8 @@ namespace SharpMarker.Proofs.Demos;
 
 /// <summary>
 /// The first-run tour on a new profile, then the shortcut tips. The card shows at once on a whiteboard; a stroke and Ctrl+Z, Next, the
-/// right-click menu, the palette and help each take it a step on, and Escape on the last step hides the overlay, finishing the tour
-/// and saving that. The next run starts without it, and three Undos from the toolbar suggest Ctrl+Z, which Got it ends for good. A profile
+/// right-click menu, the palette and help each take it a step on. Escape hides the overlay and the next run resumes at the final cards.
+/// After Done, three Undos from the toolbar suggest Ctrl+Z, which Got it ends for good. A profile
 /// with a session from before the tour counts as toured.
 /// </summary>
 internal static class Onboarding
@@ -145,7 +145,10 @@ internal static class Onboarding
 
         Proof.Require( Saved( saved )[PropertyNames.Tour]
                            ?.GetValue<string>( ) ==
-                       TokenNames.Completed, "Hiding on the last step must finish the tour and save it" );
+                       TokenNames.Pending, "Hiding on the last drawing step must leave the final cards pending" );
+
+        await CompleteSetup( overlay, arguments, cancellation )
+            .ConfigureAwait( false );
 
         var tips = await overlay
             .Launch( "tips", arguments, cancellation: cancellation )
@@ -280,12 +283,33 @@ internal static class Onboarding
         {
             [ProtocolNames.CardOnANewProfile] = true,
             [ProtocolNames.StepsGoOnByDoingThem] = true,
-            [ProtocolNames.HidingOnTheLastStepFinishesIt] = true,
+            [ProtocolNames.HidingReturnsToTheFinalCards] = true,
             [ProtocolNames.FinishedTourStaysFinished] = true,
             [ProtocolNames.TipAfterThreeToolbarRuns] = true,
             [ProtocolNames.GotItEndsTips] = true,
             [ProtocolNames.ExistingProfileCountsAsToured] = true
         };
+    }
+
+    private static async Task CompleteSetup( OwnedOverlay overlay, string[] arguments, CancellationToken cancellation )
+    {
+        var ready = await overlay
+            .Launch( "ready", arguments, cancellation: cancellation )
+            .ConfigureAwait( false );
+
+        await ready
+            .SnapshotUntil( snapshot => snapshot.Nodes( PropertyNames.Tour ).Any( ), "The tour resumes at the final cards", cancellation: cancellation )
+            .ConfigureAwait( false );
+
+        // Space continues through optional desktop setup and closes the ready card.
+        await overlay.Press( ConfigTokens.PropertyNames.Space );
+        await overlay.Press( ConfigTokens.PropertyNames.Space );
+        await ready
+            .SnapshotUntil( snapshot => !snapshot.Nodes( PropertyNames.Tour ).Any( ), "Done closes the tour", cancellation: cancellation )
+            .ConfigureAwait( false );
+
+        await overlay.Press( ConfigTokens.PropertyNames.Escape );
+        Proof.Require( await ready.Exit( ) == 0, "Escape must end the ready run" );
     }
 
     private static string? Eyebrow( AppSnapshot snapshot ) => snapshot

@@ -9,6 +9,28 @@ namespace SharpMarker.Interaction.Tests;
 public sealed partial class ScreenQuestionTests
 {
     [Fact]
+    public void AQuestionPausesPracticeAndKeepsTheOriginalDrawingForPersistence( )
+    {
+        var s = Scenario.Start( );
+        s.Press( 240, 220 ).Move( 290, 240 ).Release( );
+        var drawing = s.Session;
+        s.App.BeginOnboardingShowing( );
+        s.Command( CommandNames.ReplayTour );
+        Assert.Same( drawing.Document, s.App.DrawingBeforeTour!.Document );
+
+        var question = Open( s, QuestionTarget.Screen );
+
+        Assert.Null( s.App.DrawingBeforeTour );
+        Assert.Empty( s.Scene.Shapes );
+        Assert.Same( drawing.Document, s.App.PersistenceSnapshot.Document );
+
+        s.App.EndScreenQuestion( question );
+
+        Assert.Same( drawing.Document, s.App.PersistenceSnapshot.Document );
+        Assert.Same( drawing.Document, s.App.DrawingBeforeTour!.Document );
+    }
+
+    [Fact]
     public void AnArmedOneStrokeRefusesAQuestionAndIsConsumedByTheNextStroke( )
     {
         var s = Scenario.Start( );

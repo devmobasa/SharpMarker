@@ -5445,7 +5445,6 @@ Folder and filename editors | Text | Advanced
 Folder and filename editors | Text | Allow portal fallback
 Folder and filename editors | Text | Allow screenshots and screen capture.
 Folder and filename editors | Text | Also copy each screenshot to the clipboard.
-Folder and filename editors | Text | Ask the desktop portal when direct capture fails.
 Folder and filename editors | Text | Browse…
 Folder and filename editors | Text | Capture
 Folder and filename editors | Text | Close the overlay once a screenshot is delivered.
@@ -5457,6 +5456,7 @@ Folder and filename editors | Text | Filename template
 Folder and filename editors | Text | Files and delivery
 Folder and filename editors | Text | Folder for saved screenshots. ~ and variables expand.
 Folder and filename editors | Text | Format
+Folder and filename editors | Text | If direct capture fails, the desktop can ask to share an image that stays on this computer.
 Folder and filename editors | Text | Image format for saved screenshots.
 Folder and filename editors | Text | Include committed drawings in screenshots and start the region review toggle on.
 Folder and filename editors | Text | Include drawings

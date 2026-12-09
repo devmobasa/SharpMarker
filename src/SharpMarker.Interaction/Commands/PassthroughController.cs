@@ -129,8 +129,8 @@ internal sealed partial class PassthroughController
         // The keys held now may never be released to the overlay, which drops keys while input passes through.
         _owner.ForgetHeldInput( );
 
-        // Presenter mode ends first, taking the Laser it turned on, so the tool passthrough brings back on leaving is the user's own.
-        _owner.Chrome.LeaveChromeMode( null );
+        // Leave Presenter and practice first so passthrough saves the user's own tool.
+        result = result.Combine( _owner.Chrome.PrepareForChromeMode( ) );
         if ( restoreTool is null )
         {
             Tools.Enter( );
@@ -395,8 +395,15 @@ internal sealed partial class PassthroughController
     private string? PassthroughRefusal( ) =>
         !Supported ? _owner.UiText.ChromeNotices.PassthroughNeedsALayerShellCompositor :
         !PassthroughLayout.Fits( State.Viewport.Size, State.Config.Passthrough ) ? _owner.UiText.ChromeNotices.PassthroughNeedsRoomForItsDrawChip :
-        !State.Backdrop.IsLive ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktop :
+        !HasLiveDrawingBackdrop( ) ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktop :
         State.Viewport.Frozen is not null ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktopGoLiveFirst :
         State.Surfaces.Any( static surface => surface.Traits.HasFlag( SurfaceTraits.Modal ) && !IsDrawingSurface( surface ) ) ||
         Covering.Any( State.Operations.IsBusy ) ? _owner.UiText.ChromeNotices.PassthroughWaitsForWhatIsUnderWayToFinish : null;
+
+    private bool HasLiveDrawingBackdrop( )
+    {
+        var document = _owner.Onboarding.SessionBeforePractice?.Document ?? State.Session.Document;
+
+        return document.BackdropOf( document.Active ).IsLive;
+    }
 }

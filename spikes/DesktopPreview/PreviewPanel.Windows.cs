@@ -45,6 +45,7 @@ internal sealed partial class PreviewPanel
 
     private void ConnectSession( )
     {
+        _session.Profile.OverlayShowing = ( ) => _overlay.IsVisible;
         _session.ExportGeometryRequested = ExportGeometry;
         _session.CaptureTargetRequested = CaptureTarget;
         _session.DisplayCaptureTargetRequested = ReadDisplayCaptureTarget;

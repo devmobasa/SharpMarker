@@ -105,6 +105,11 @@ internal static class EnglishTextRules
 
         var reference = model.GetSymbolInfo( node ).Symbol;
         var referenceType = reference as INamedTypeSymbol ?? reference?.ContainingType;
+        if ( IsMacCaptureComposition( type, symbol, referenceType, file ) )
+        {
+            return true;
+        }
+
         var chinese = reference is { Name: "SimplifiedChinese", ContainingType.Name: "UiText" } ||
             referenceType?.Name.StartsWith( "SimplifiedChinese", StringComparison.Ordinal ) == true;
         if ( symbol.Name != (chinese ? "CreateSimplifiedChinese" : "CreateEnglish") )
@@ -117,6 +122,11 @@ internal static class EnglishTextRules
                type.Name == "ConfiguratorLanguages" && type.ContainingNamespace.ToDisplayString( ) == "SharpMarker.Configurator" &&
                file.EndsWith( "/SharpMarker.Configurator/Companion/ConfiguratorLanguages.cs", StringComparison.Ordinal );
     }
+
+    private static bool IsMacCaptureComposition( INamedTypeSymbol owner, ISymbol method, INamedTypeSymbol? catalogue, string file ) =>
+        owner.ToDisplayString( ) == "SharpMarker.Config.MacCapturePermissionText" &&
+        method.Name == "For" && catalogue?.Name is "EnglishMacCapturePermissionText" or "SimplifiedChineseMacCapturePermissionText" &&
+        file.EndsWith( "/SharpMarker.Config/Localization/MacCapturePermissionText.cs", StringComparison.Ordinal );
 
     private static bool IsCatalogueDefinition( SyntaxNode node, SemanticModel model )
     {

@@ -18,5 +18,7 @@ public sealed partial class SimplifiedChineseBackgroundText : BackgroundText
 
     public override string RemoveDesktop => "移除桌面条目并恢复先前的文件";
 
+    public override string OpenShortcuts => "设置显示或隐藏快捷键";
+
     public override string Working => "正在处理…";
 }

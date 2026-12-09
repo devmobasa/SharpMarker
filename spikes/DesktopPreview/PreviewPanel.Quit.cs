@@ -13,7 +13,7 @@ internal sealed partial class PreviewPanel
     {
         if ( _quitRequest is not { IsCompleted: false } )
         {
-            _quitRequest = RunWhenIdleAsync( ( ) => RunFileActionAsync( QuitCoreAsync, quit: true ) );
+            _quitRequest = RunWhenIdleAsync( ( ) => RunFileActionAsync( QuitCoreAsync, quitting: true ) );
         }
 
         return _quitRequest;

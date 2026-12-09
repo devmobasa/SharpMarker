@@ -14,6 +14,18 @@ namespace SharpMarker.Configurator.Tests;
 [Trait( "Category", "Linux" )]
 public sealed class BackgroundPageTests
 {
+    [AvaloniaFact]
+    public void BackgroundSetupLinksToTheOverlayShortcutSettings( )
+    {
+        var opened = false;
+        var page = new BackgroundPage( ConfiguratorText.English, openShortcuts: ( ) => opened = true );
+        var button = AboutWindowTests.Find<Button>( page.View, BackgroundNames.OpenShortcuts );
+
+        button.RaiseEvent( new Avalonia.Interactivity.RoutedEventArgs( Button.ClickEvent ) );
+
+        Assert.True( opened );
+    }
+
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]

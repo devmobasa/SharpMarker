@@ -3,7 +3,7 @@ namespace SharpMarker.Interaction.Notices;
 
 /// <summary>
 /// The notice the status line leads with: its text, what kind of notice it is and when it goes. A notice uses the configured lifetime unless its
-/// teller gives it another end, and none is told while a recording hides the chrome, as it would be in the video. Text, kind and end change
+/// teller gives it another end. Only the screen sharing explanation is told during recording startup. Text, kind and end change
 /// together, and each change counts in <see cref="Revision"/>, so a caller can tell whether a notice was told while it worked.
 /// </summary>
 public sealed class NoticeBoard
@@ -12,7 +12,7 @@ public sealed class NoticeBoard
 
     private readonly Func<int> _duration;
 
-    /// <summary>A recording hides the chrome, so nothing is told.</summary>
+    /// <summary>A recording hides ordinary notices with the chrome.</summary>
     private readonly Func<bool> _recording;
 
     internal NoticeBoard( InteractionClock clock, Func<bool> recording, Func<int> duration )
@@ -52,6 +52,20 @@ public sealed class NoticeBoard
 
     /// <summary>The notice told last goes at <paramref name="deadline"/> instead of after the configured lifetime.</summary>
     internal void LastsUntil( long deadline ) => Deadline = deadline;
+
+    internal void ShowRecordingPortalPurpose( string text ) => Show( text, NoticeKind.RecordingPortalPurpose, null );
+
+    internal bool ClearRecordingPortalPurpose( )
+    {
+        if ( Kind != NoticeKind.RecordingPortalPurpose )
+        {
+            return false;
+        }
+
+        Clear( );
+
+        return true;
+    }
 
     /// <summary>Takes the notice off the screen, as one still showing when a recording starts would be in the video.</summary>
     internal void Clear( )

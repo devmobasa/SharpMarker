@@ -29,7 +29,7 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return DisplayTextRefusal( );
         }
 
-        if ( PreviewSession.IsRegionCommand( command ) )
+        if ( PreviewCaptureRetry.IsRegionCommand( command ) )
         {
             return HasDisplayRegions ? null : WorkerNoticeId.CaptureRegionAlignmentRequired;
         }
@@ -50,15 +50,13 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return Task.CompletedTask;
         }
 
-        var name = PreviewExportService.Name( session.Snapshot, session.Snapshot.Document.ActiveScene );
         if ( !capture.IsAvailable || request.Area != CaptureNames.FullArea )
         {
             return session.RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( WorkerNoticeId.DirectCaptureUnavailable ) ) );
         }
 
-        var snapshot = session.Snapshot;
-        var job = PreviewCaptureJob.For( session, request, name );
-        var assets = session.CaptureDesktopAssets( snapshot );
+        var job = PreviewCaptureJob.For( session, request );
+        var assets = session.CaptureDesktopAssets( job.Snapshot );
 
         return session.RunRetainedCapture( request, assets, async stop =>
         {

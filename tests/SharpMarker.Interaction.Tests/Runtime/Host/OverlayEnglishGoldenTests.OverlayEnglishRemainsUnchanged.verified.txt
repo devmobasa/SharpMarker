@@ -6570,7 +6570,8 @@ Property | Fill
 Property | Opacity
 Property | Rotation
 --- Tour 0
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6624,12 +6625,13 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 1 of 5 | Draw, then undo | Next
-Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
+Tour · 1 of 5 | Draw, then undo | Next · Space
+Circle the mistake on the practice board, then undo your mark.
 Draw something | 
 Undo it | Ctrl+Z
 --- Tour 1
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -6683,7 +6685,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 2 of 5 | Colour and size | Next
+Tour · 2 of 5 | Colour and size | Next · Space
 Pick both on the toolbar or in a menu, or press R for red and + or - for the size.
 Change the colour | 
 Change the size | 
@@ -6742,7 +6744,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 3 of 5 | Menus where you point | Next
+Tour · 3 of 5 | Menus where you point | Next · Space
 Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.
 Open a menu | 
 --- Tour 3
@@ -6800,7 +6802,7 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 4 of 5 | Find anything | Next
+Tour · 4 of 5 | Find anything | Next · Space
 The command palette finds any command by name, and help lists every key.
 Open the command palette | Ctrl+K
 Open help | F1
@@ -6859,9 +6861,69 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 5 of 5 | Hide and come back | Finish
-Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette.
+Tour · 5 of 5 | Hide and come back | Next · Space
+Press Escape to hide the overlay. Open it again to see your shortcuts.
 Hide the overlay | Escape
+--- Tour 5
+● Pen · 6 px · F1 Help | 
+● | Colour: click to choose another
+Pen | Tool: click to choose another
+6 px | Size: click to adjust
+F1 Help | Every shortcut and command · F1 / F10
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+ |  | 
+Move |  | 
+Select tool |  | 
+Pen tool |  | 
+Shape Pen tool |  | 
+Highlighter tool |  | 
+Callout tool |  | 
+Object eraser tool |  | 
+Laser pointer |  | 
+Highlight pointer |  | 
+Line tool |  | 
+Arrow tool |  | 
+Shapes |  | 
+Text tool |  | 
+Undo |  | 
+Redo |  | 
+Screenshot: region to clipboard |  | 
+Open command palette… |  | 
+More |  | 
+Cycle toolbar display |  | 
+Exit overlay |  | 
+Layout |  | 
+Pin |  | 
+1 |  | 
+2 |  | 
+3 |  | 
+4 |  | 
+5 |  | 
+Next style preset |  | 
+Colour |  | 
+Red |  | 
+Green |  | 
+Blue |  | 
+Yellow |  | 
+Orange |  | 
+Pink |  | 
+Thickness |  | 
+Opacity |  | 
+Pen feel |  | 
+ |  | 
+− |  | 
+100% |  | 
++ |  | 
+Reset |  | 
+First run | Wayscriber is ready | Done · Space
+Open the command palette to find more tools.
+Show or hide overlay | No shortcut
+Open command palette… | Ctrl+K
+Undo | Ctrl+Z
 Tour complete | Tour complete · Replay the tour from the command palette
 --- Color picker
 ● Pen · 6 px · F1 Help | 
@@ -7211,7 +7273,8 @@ BLACKBOARD |  |
 Click a page, or ←→ and Enter · Esc Close |  | 
 All boards and pages ↓ |  | 
 --- replay_tour
-● Pen · 6 px · F1 Help | 
+Practice board · ● Pen · 6 px · F1 Help | 
+Practice board | Board: click to change it
 ● | Colour: click to choose another
 Pen | Tool: click to choose another
 6 px | Size: click to adjust
@@ -7265,8 +7328,8 @@ Pen feel |  |
 100% |  | 
 + |  | 
 Reset |  | 
-Tour · 1 of 5 | Draw, then undo | Next
-Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.
+Tour · 1 of 5 | Draw, then undo | Next · Space
+Circle the mistake on the practice board, then undo your mark.
 Draw something | 
 Undo it | Ctrl+Z
 --- Saved toast

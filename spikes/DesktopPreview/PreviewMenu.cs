@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using SharpMarker.Config;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services.Capture;
 using SkiaSharp;
@@ -33,7 +34,7 @@ internal sealed class PreviewMenu : IDisposable
 
     private readonly List<NativeMenuItem> _drawingItems = [];
 
-    private readonly List<NativeMenuItem> _captureItems = [];
+    private readonly List<(NativeMenuItem Settings, NativeMenuItem Retry)> _captureItems = [];
 
     private readonly List<NativeMenuItem> _recentMenus = [];
 
@@ -116,8 +117,7 @@ internal sealed class PreviewMenu : IDisposable
         menu.Items.Add( drawing );
         menu.Items.Add( Item( "Pass through", _panel.PassThrough ) );
         menu.Items.Add( Item( "Hide ink", _panel.HideOverlay ) );
-        AddCaptureRecovery( menu, "Open Screen Recording settings…", _panel.OpenCaptureSettings );
-        AddCaptureRecovery( menu, "Retry capture", _panel.RetryCapture );
+        AddCaptureRecovery( menu );
         AddRecentScreenshots( menu );
         menu.NeedsUpdate += RefreshBeforeOpen;
         menu.Items.Add( new NativeMenuItemSeparator( ) );
@@ -238,12 +238,18 @@ internal sealed class PreviewMenu : IDisposable
         await session.Links.OpenSavedFolderAsync( capture.Path );
     }
 
-    private void AddCaptureRecovery( NativeMenu menu, string title, Action run )
+    private void AddCaptureRecovery( NativeMenu menu )
     {
-        var item = Item( title, run );
-        item.IsVisible = _panel.IsCaptureAccessMissing;
-        _captureItems.Add( item );
-        menu.Items.Add( item );
+        var text = MacCapturePermissionText.For( _session.Controller.UiText.Language );
+        var missing = _panel.IsCaptureAccessMissing;
+        var settings = Item( text.OpenSettings, _panel.OpenCaptureSettings );
+        var retry = Item( text.Retry, _panel.RetryCapture );
+        settings.IsVisible = missing;
+        retry.IsVisible = missing;
+
+        _captureItems.Add( (settings, retry) );
+        menu.Items.Add( settings );
+        menu.Items.Add( retry );
     }
 
     private void RefreshElapsed( object? sender, EventArgs args )
@@ -328,16 +334,20 @@ internal sealed class PreviewMenu : IDisposable
             item.Header = action;
         }
 
+        var text = MacCapturePermissionText.For( _session.Controller.UiText.Language );
         var missing = _panel.IsCaptureAccessMissing;
-        foreach ( var item in _captureItems )
+        foreach ( var (settings, retry) in _captureItems )
         {
-            item.IsVisible = missing;
+            settings.Header = text.OpenSettings;
+            settings.IsVisible = missing;
+            retry.Header = text.Retry;
+            retry.IsVisible = missing;
         }
     }
 
     private static NativeMenuItem Item( string title, Action run ) => new( title ) { Command = new MenuAction( run ) };
 
-    private static WindowIcon CreateIcon( )
+    internal static WindowIcon CreateIcon( )
     {
         using var bitmap = new SKBitmap( IconPixels, IconPixels, SKColorType.Bgra8888, SKAlphaType.Premul );
         bitmap.Erase( SKColors.Transparent );

@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
 using SharpMarker.Config;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Processes;
 using SharpMarker.Services.Recording;
 using SharpMarker.TestSupport;
@@ -146,6 +147,26 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
         Assert.Contains( "no capture source", failure!.Format( UiText.English ), StringComparison.Ordinal );
         Assert.Empty( Directory.GetDirectories( Root ) );
+    }
+
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task RecordingWaitsForTheSharingExplanationBeforeStartingTheRecorder( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var recording = Recorder( Script( Refuses ) );
+        var explained = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var lifecycle = new AcquisitionLifecycle( _ => Task.CompletedTask, token => explained.Task.WaitAsync( token ) );
+
+        var starting = recording.StartAsync( false, ( ) => { }, stop, lifecycle );
+
+        Assert.False( starting.IsCompleted );
+        Assert.False( Directory.Exists( Root ) );
+
+        explained.SetResult( );
+        var failure = await starting;
+
+        Assert.Contains( "no capture source", failure!.Format( UiText.English ), StringComparison.Ordinal );
     }
 
     /// <summary>Closing the screen chooser is a choice, not a failure, and leaves nothing behind.</summary>

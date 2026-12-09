@@ -181,16 +181,8 @@ internal sealed partial class CaptureCoordinator
 
     /// <summary>The boundaries an acquisition's worker reports to the owner: when it has the pixels, and when its dialog took over.</summary>
     internal AcquisitionLifecycle Acquisition( OperationId operation ) => new(
-        stop => AcquisitionBoundary( operation, false, stop ), stop => AcquisitionBoundary( operation, true, stop ) );
-
-    private async Task AcquisitionBoundary( OperationId operation, bool interactive, CancellationToken stop )
-    {
-        var boundary = new AcquisitionBoundary( operation, interactive );
-        _completions.Post( boundary );
-        await boundary
-            .Acknowledged.Task.WaitAsync( stop )
-            .ConfigureAwait( false );
-    }
+        stop => AcquisitionBoundary.SendAsync( _completions, operation, AcquisitionBoundaryKind.PixelsAcquired, stop ),
+        stop => AcquisitionBoundary.OpenPortalAsync( _completions, operation, _time, stop ) );
 
     private void HandleAcquisitionBoundary( AcquisitionBoundary boundary )
     {
@@ -202,45 +194,35 @@ internal sealed partial class CaptureCoordinator
             return;
         }
 
-        if ( boundary.Interactive )
+        if ( boundary.Kind == AcquisitionBoundaryKind.PortalPurpose )
         {
             _controller.State.Operations.WaitForChoice( boundary.Operation );
-            _acquisitionDialog = boundary.Operation;
-            Overlay?.UnmapForDialog( );
-        }
-        else
-        {
-            foreach ( var effect in _controller.Handle( new AcquisitionFinished( _time.GetTimestamp( ), boundary.Operation ) )
-                         .Effects )
-            {
-                _host.Effects( effect );
-            }
-
-            if ( slot is OperationSlot.ZoomFreeze or OperationSlot.RedactionFreeze )
-            {
-                // ServiceCompleted installs the frozen pixels and restores the overlay in one owner turn.
-                boundary.Acknowledged.TrySetResult( );
-
-                return;
-            }
-
-            var acknowledged = boundary.TransferAcknowledgement( );
-            CompleteAcquisition( boundary.Operation, canceled =>
-            {
-                if ( canceled )
-                {
-                    acknowledged.TrySetCanceled( );
-                }
-                else
-                {
-                    acknowledged.TrySetResult( );
-                }
-            } );
+            boundary.ShowPortalPurpose( _controller, slot, Overlay is { } overlay ? overlay.CompleteCapture : null );
 
             return;
         }
 
-        boundary.Acknowledged.TrySetResult( );
+        if ( boundary.Kind == AcquisitionBoundaryKind.OpenPortal )
+        {
+            boundary.HideForPortal( Overlay, _controller, slot, ( ) => _acquisitionDialog = boundary.Operation );
+
+            return;
+        }
+
+        foreach ( var effect in _controller.Handle( new AcquisitionFinished( _time.GetTimestamp( ), boundary.Operation ) ).Effects )
+        {
+            _host.Effects( effect );
+        }
+
+        if ( slot is OperationSlot.ZoomFreeze or OperationSlot.RedactionFreeze )
+        {
+            // ServiceCompleted installs the frozen pixels and restores the overlay in one owner turn.
+            boundary.Acknowledged.TrySetResult( true );
+
+            return;
+        }
+
+        boundary.AfterRestore( CompleteAcquisition );
     }
 
     /// <summary>An acquisition's worker completed: its dialog gives the overlay back, which restores; with none showing, its worker goes on.</summary>

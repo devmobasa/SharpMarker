@@ -1,28 +1,75 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using DomainTokens = global::SharpMarker.Domain;
 
 namespace SharpMarker.Interaction.Notices;
 
 internal sealed partial class Onboarding
 {
+    private const int PracticeStepCount = 2;
+
+    internal Session? SessionBeforePractice => _practice.DocumentForSave;
+
+    internal string? FileActionRefusal => SessionBeforePractice is null ? null : UiText.SessionActions.SkipTourFirst;
+
+    internal Availability CommandAvailability( CommandDef command, CommandContext context )
+    {
+        if ( UsesDrawingFilesOrClipboard( command ) && SessionBeforePractice is not null )
+        {
+            return new( RefusalReason.Busy, context.UiText.SessionActions.SkipTourFirst );
+        }
+
+        return command.CanRun( context );
+    }
+
+    private static bool UsesDrawingFilesOrClipboard( CommandDef command ) =>
+        command.Operation is { UsesDrawingFilesOrClipboard: true } || command.Name is CommandNames.SaveSession or CommandNames.SaveSanitizedCopy;
+
+    internal bool RefuseFileAction( )
+    {
+        if ( FileActionRefusal is not { } refusal )
+        {
+            return false;
+        }
+
+        State.Notices.Tell( refusal );
+
+        return true;
+    }
+
+    private Outcome SettlePractice( )
+    {
+        var wanted = _showing && Touring && _saved.Step < PracticeStepCount && !ChromeHidden && owner.Publisher.Question is null;
+
+        return _practice.Settle( wanted, wanted && SessionBeforePractice is null && Quiet && !ModalOpen );
+    }
+
+    internal Outcome EndPractice( ) => _practice.Restore( );
+
     /// <summary>Whether the tour runs, and from what baseline; only <see cref="Tour"/> changes it.</summary>
     private TourRun _tour = TourRun.Idle;
+
+    private bool _automaticTourDeferred;
 
     /// <summary>The tool settings last compared with those the tour started with, so an input that changes none compares nothing.</summary>
     private ToolSettings? _compared;
 
+    internal void SetAutomaticTourDeferred( bool deferred ) => _automaticTourDeferred = deferred;
+
     /// <summary>Starts the tour over from its first step; Replay the tour runs it even with hints off.</summary>
     internal Outcome ReplayTour( )
     {
+        var previous = EndPractice( );
+
         Load( OnboardingLoadEvent.TourReplayed );
-        _saved = _saved with { Tour = TourProgress.Pending, Step = 0, Goals = [] };
-        _dirty = true;
+        ChangeTourCard( _saved with { Tour = TourProgress.Pending, Step = 0, Goals = [] } );
         Start( replayed: true );
 
-        return Outcome.Consumed;
+        return previous.Combine( Outcome.Consumed );
     }
 
     /// <summary>The tour starts, by itself or replayed, from the tools as they are now; a tip waiting or showing gives way to it.</summary>
@@ -35,11 +82,29 @@ internal sealed partial class Onboarding
         _compared = null;
         _tip = null;
         State.Surfaces.Remove( ShortcutTipSurface.SurfaceId );
-        Advance( );
+        Advance( Math.Min( _saved.Step, Steps.Length - 1 ) );
     }
 
-    /// <summary>Next on the card: the step is passed over unfinished, and the last one finishes the tour.</summary>
-    internal void Next( ) => Move( _saved.Step + 1 );
+    internal void Back( ) => Move( Math.Max( 0, Math.Min( _saved.Step, Steps.Length - 1 ) - 1 ) );
+
+    internal Outcome Continue( )
+    {
+        if ( BackgroundStep )
+        {
+            return AnswerBackground( false );
+        }
+
+        if ( ImportStep )
+        {
+            AnswerImport( );
+
+            return Outcome.Consumed;
+        }
+
+        Advance( _saved.Step + 1 );
+
+        return Outcome.Consumed;
+    }
 
     /// <summary>Skip tour or Shift+Escape on the card.</summary>
     internal void Skip( ) => Finish( TourProgress.Skipped );
@@ -67,7 +132,7 @@ internal sealed partial class Onboarding
 
         _saved = _saved with { Goals = _saved.Goals.Add( goal.ToString( ) ) };
         _dirty = true;
-        Advance( );
+        Advance( _saved.Step );
     }
 
     /// <summary>
@@ -134,9 +199,8 @@ internal sealed partial class Onboarding
     }
 
     /// <summary>Steps whose tasks are all done are passed over; past the last, the tour is complete.</summary>
-    private void Advance( )
+    private void Advance( int step )
     {
-        var step = _saved.Step;
         while ( step < Steps.Length && !Steps[step].RequiresAnswer &&
                 Steps[step]
                     .Tasks.All( task => Met( task.Goal ) ) )
@@ -158,13 +222,7 @@ internal sealed partial class Onboarding
 
         if ( step != _saved.Step )
         {
-            _saved = _saved with { Step = step };
-            _dirty = true;
-            if ( !Steps[step].RequiresAnswer && Steps[step]
-                .Tasks.All( task => Met( task.Goal ) ) )
-            {
-                Advance( );
-            }
+            ChangeTourCard( _saved with { Step = step } );
         }
     }
 
@@ -175,8 +233,7 @@ internal sealed partial class Onboarding
             return;
         }
 
-        _saved = _saved with { Tour = how, Step = 0, Goals = [] };
-        _dirty = true;
+        ChangeTourCard( _saved with { Tour = how, Step = 0, Goals = [] } );
         State.Notices.Tell( how == TourProgress.Completed ? UiText.Tour.Completed : UiText.Tour.Skipped );
     }
 

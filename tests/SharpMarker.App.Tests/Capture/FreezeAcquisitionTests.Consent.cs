@@ -33,6 +33,10 @@ public sealed partial class FreezeAcquisitionTests
         }
 
         fixture.Begin( request, Work );
+        var purpose = fixture.Controller.UiText.Capture.PortalPurpose;
+        fixture.PumpUntil( ( ) => fixture.Controller.State.Notices.Text == purpose );
+        Assert.False( choosing.Task.IsCompleted );
+
         fixture.PumpUntil( ( ) => choosing.Task.IsCompleted );
         var later = TimeProvider.System.GetTimestamp( ) + TimeProvider.System.TimestampFrequency * 8;
         fixture.Controller.Handle( new Tick( later ) );

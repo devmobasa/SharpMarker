@@ -37,7 +37,7 @@ internal static class Program
             {
                 smoke = PreviewSmokeOptions.Parse( args, Environment.GetEnvironmentVariable( "HOME" ) ?? "" );
             }
-            else if ( args.Any( arg => arg is not (SoftwareOption or WindowedOption or MacPreviewProtocol.StartupProbeOption) ) )
+            else if ( args.Any( IsUnknownOption ) )
             {
                 throw new ArgumentException( "Unknown option. Use --help." );
             }
@@ -58,6 +58,7 @@ internal static class Program
 
         var software = args.Contains( SoftwareOption );
         var startupProbe = smoke is not null || args.Contains( MacPreviewProtocol.StartupProbeOption );
+        var resume = PreviewPermissionHelper.ResumeOverlay( args );
         var modes = software ? new[] { AvaloniaNativeRenderingMode.Software } :
             new[] { AvaloniaNativeRenderingMode.Metal, AvaloniaNativeRenderingMode.OpenGl, AvaloniaNativeRenderingMode.Software };
         Console.WriteLine( PreviewBuild.Identity );
@@ -68,7 +69,7 @@ internal static class Program
         try
         {
             return AppBuilder
-                .Configure<Application>( ( ) => new PreviewApplication( args.Contains( WindowedOption ), startupProbe, smoke ) )
+                .Configure<Application>( ( ) => new PreviewApplication( args.Contains( WindowedOption ), startupProbe, smoke, resume ) )
                 .UsePlatformDetect( )
                 .With( new AvaloniaNativePlatformOptions { RenderingMode = modes } )
                 .With( new MacOSPlatformOptions { ShowInDock = !startupProbe } )
@@ -82,6 +83,9 @@ internal static class Program
             return 1;
         }
     }
+
+    private static bool IsUnknownOption( string arg ) => arg is not (SoftwareOption or WindowedOption or MacPreviewProtocol.StartupProbeOption or
+        PreviewPermissionHelper.ResumeDrawingOption or PreviewPermissionHelper.ResumePassThroughOption);
 
     internal const int MinimumMacVersion = 26;
 }

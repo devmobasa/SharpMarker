@@ -7,6 +7,10 @@
 # Phase-two observations use the same writer; undoable Clear bypasses confirmation without adding a state.
 # One preview key holder covers canvas and controls. Focus cancellation clears active holds.
 # A changed chord cancels its hold. Its physical key stays suppressed until key-up or application deactivation.
+# The macOS Capture permission watcher shares PreviewSession's existing permission epoch.
+# The permission card's presence is derived from the host's grant; the grant is never saved by the tour.
+# Portal consent restores the overlay to show its purpose, then suppresses it again before the desktop dialog.
+SharpMarker.App.AcquisitionBoundaryKind	src/SharpMarker.App/Work/AcquisitionBoundary.cs	not a machine
 SharpMarker.DesktopPreview.PreviewKeyState	spikes/DesktopPreview/PreviewKeyState.cs	spikes/DesktopPreview/PreviewKeys.Holds.cs
 SharpMarker.Interaction.Notices.DecisionState	src/SharpMarker.Interaction/Notices/DecisionState.cs	src/SharpMarker.Interaction/Runtime/Host/DecisionBoard.cs
 SharpMarker.Interaction.Notices.ToastLifetime	src/SharpMarker.Interaction/Notices/ToastLifetime.cs	src/SharpMarker.Interaction/Notices/NoticeToastSurface.cs
@@ -36,6 +40,7 @@ SharpMarker.Configurator.SpotlightPhase	src/SharpMarker.Configurator/Settings/Sp
 SharpMarker.Domain.RedactionMode	src/SharpMarker.Domain/Shapes/Shapes.cs	not a machine
 SharpMarker.Interaction.Boards.PanelDrag	src/SharpMarker.Interaction/Boards/PanelDrag.cs	src/SharpMarker.Interaction/Boards/BoardsPanelSurface.Drag.cs
 SharpMarker.Interaction.Canvas.CanvasGesture	src/SharpMarker.Interaction/Canvas/CanvasGesture.cs	src/SharpMarker.Interaction/Canvas/CanvasSurface.DragTools.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Keyboard.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Pointer.cs
+SharpMarker.Interaction.Canvas.CanvasSurface.SpaceClaim	src/SharpMarker.Interaction/Canvas/CanvasSurface.cs	src/SharpMarker.Interaction/Canvas/CanvasSurface.Keyboard.cs
 SharpMarker.Interaction.Canvas.ResizeMode	src/SharpMarker.Interaction/Canvas/DocumentVisual.cs	not a machine
 SharpMarker.Interaction.Capture.CutPreview	src/SharpMarker.Interaction/Capture/CutPreview.cs	src/SharpMarker.Interaction/Capture/ReviewSurface.Cuts.cs
 # A waiting socket reply follows the screenshot picker until it closes or hands off its capture operation.
@@ -48,6 +53,7 @@ SharpMarker.Interaction.Commands.Ownership	src/SharpMarker.Interaction/Commands/
 SharpMarker.Interaction.Input.TouchPhase	src/SharpMarker.Interaction/Input/TouchEvent.cs	not a machine
 SharpMarker.Interaction.Input.TouchRecognitionState	src/SharpMarker.Interaction/Input/TouchRecognizer.cs	src/SharpMarker.Interaction/Input/TouchRecognizer.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.LongPress.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Sequence.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Taps.cs
 SharpMarker.Interaction.Notices.OnboardingLoad	src/SharpMarker.Interaction/Notices/OnboardingLoad.cs	src/SharpMarker.Interaction/Notices/Onboarding.cs
+# The tour persists whether the optional Wayscriber 0.9 import has been answered.
 SharpMarker.Interaction.Notices.TourRun	src/SharpMarker.Interaction/Notices/TourRun.cs	src/SharpMarker.Interaction/Notices/Onboarding.Tour.cs
 SharpMarker.Interaction.Operations.ActivityState	src/SharpMarker.Interaction/Operations/ActivityHistory.cs	src/SharpMarker.Interaction/Operations/ActivityHistory.cs
 SharpMarker.Interaction.Operations.OperationEntryState	src/SharpMarker.Interaction/Operations/OperationEntryState.cs	src/SharpMarker.Interaction/Operations/OperationTable.cs
@@ -84,3 +90,4 @@ SharpMarker.Interaction.Menus.PaletteStep	src/SharpMarker.Interaction/Menus/Comm
 SharpMarker.Interaction.Notices.ClosedNotice	src/SharpMarker.Interaction/Notices/NoticeBoard.cs	src/SharpMarker.Interaction/Notices/NoticeBoard.cs
 SharpMarker.Interaction.Runtime.Host.QuestionStage	src/SharpMarker.Interaction/Runtime/Host/QuestionStage.cs	src/SharpMarker.Interaction/Runtime/Host/ScreenQuestion.cs
 SharpMarker.Services.RemoteQuestionState	src/SharpMarker.Services/RemoteQuestionState.cs	src/SharpMarker.Services/QuestionRequests.cs
+SharpMarker.Interaction.Runtime.Host.TourPracticeBoard.OriginalDrawing	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs

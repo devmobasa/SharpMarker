@@ -67,6 +67,7 @@ f79231c27f9b7c642d84b95bd5d48f4d7dc3f87e6940c74a5198f83710aaecef	Serialized upda
 2751eeaa83c74b2524da71452e037675005294ca1b93364a2c8fc950bdaa5eb0	Stable daemon section identity in ConfiguratorSections; the existing Settings page supplies its localized caption.
 573c242794cc55f4c5d580f6b0c1005e101f7b46b8e6c4caa4fde78ab3fd9d18	CaptureDeliveredNotice joins two already localized worker captions with an invariant middle-dot separator; no English prose is introduced.
 fb9345be557cd1c79bbc0d38324807749fec8c7a3f200a1e595fac33729d9bc7	ReplayCopiedNotice joins two already localized worker captions with an invariant middle-dot separator; no English prose is introduced.
+09805aa68e379288f87fac9c29a6ad96831a129fd1737119d19f82c0953ff052	Region review joins two localized instructions with a middle dot.
 b5b663d886f7081ade79657d45fcb02d7cfb9b5a91fdbc8392499a2c4017ca50	Separator in the opaque recovery-copy set identity in SessionCoordinator; private paths are never shown in the card.
 90d45ccba59c472d9f554f1e62b320b4d1a9350b32ba01843bf5785610bffb3e	Canonical command metadata in CommandSpecifications.InteractionCommands; displayed through EnglishCommandText or the explicit Chinese command caption.
 d6ca6f3ec82612e448ab0f664df80697c5cfa2028fcea74bd044af125d65d6f8	Canonical English search keywords for Show waiting messages; Chinese search metadata is supplied by SimplifiedChineseCommandText.
@@ -963,7 +964,6 @@ d2910196be5c4d20356eb489b4ac52d71ccdca23103b4343673898f16deb94c5	Invariant activ
 54d90c77839c8aa4506fe2335ef7ad69fdf0fdff7c1d278cb316e137b94fb877	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.SmallCommands.cs: "settings board templates"
 54e705e766901b28b5fa8964ff882e07a94cf4c253059305b2b189d828f56844	Hyprland configuration syntax, physical key name, shell/Lua escaping or preserved print-binds CLI output; byte-pinned by CLI goldens.
 54fe2d27ed32bbcf460cdbe6f07d658c2af176d2442bc159a892e62e99648a38	Hyprland configuration syntax, physical key name, shell/Lua escaping or preserved print-binds CLI output; byte-pinned by CLI goldens.
-550faf66762250dac21d57c5fbb1fab1e2dcd9d5a7b30c13a44e723f3039dfbb	Stable notice node or button-action identity; the visible text is a separate payload field. Reviewed occurrence in src/SharpMarker.Interaction/Notices/TourCardSurface.cs: "skip"
 552ae369997aa3d33f50221fb2d02c41062daa4d470ad1de15ac710c73e1e5b0	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "colour color profile projector contrast vivid accessibility"
 553afe0449cc98973e919625e3b2590815e52cacd794b077ff1fdc8492b3fec6	SVG artwork geometry data. Reviewed occurrence in src/SharpMarker.Config/Integration/AppIconArtwork.cs: "M -5 4 L 5 4 L 3 9.5 L -3 9.5 Z"
 556896ed141617517fbe06dd51e0a1d990aee0ca19d7435c0b7679488844480d	Command/property identity, history label, cancellation reason or separator; finished user feedback is composed separately. Reviewed occurrence in src/SharpMarker.Interaction/Commands/MenuEntries.cs: "clear"
@@ -1807,7 +1807,6 @@ a732c60c399a86b2779c6afd6ca903170c97100323068854760dcde1fffd35d6	Stable property
 a75ef818fb2fbc760c84aa1910279ba7dfc6f03162b8b68c85c07dc02a4259cd	D10: keycap/chord spelling, separators and function/keypad numbers remain invariant. Reviewed occurrence in src/SharpMarker.Interaction/Presentation/InputHud.cs: "Delete"
 a77b8edbd85fb8f5848508d9adb55ffdc7b202620fc901bae048a84b0502a23c	Stable status-bar setting/action/item identity. Reviewed occurrence in src/SharpMarker.Config/Settings/StatusBarConfig.cs: "statusBarDotRadius"
 a7869752c2e1c7197c8a0de85975c3b63bf7f68b47076caead6bfd709e87c84b	XKB physical-key spelling/ABI data (D10). Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/KeyboardLayout.cs: "Dead key"
-a78b6ffe5afe36998f66d725df6c3bf7cdcc168975e91ef4eb54b3cdd09c1d18	Stable notice node or button-action identity; the visible text is a separate payload field. Reviewed occurrence in src/SharpMarker.Interaction/Notices/TourCardSurface.cs: "next"
 a78c304361bcfc35a9114051751cad2d0f5e9557a8efa21a40570311a260b86d	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Ctrl+Alt+ArrowDown"
 a7ba859e575fcf14ba7e280956d013e39dde46d5386c6519db31895d3145cf01	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Tray/TrayMenuHandler.cs: "GetLayout"
 a7ed8554a15cc1727478f52cfc632c20eb1335b6116ed9f0dfba491b4e9c2f66	Canonical command label/keyword metadata (D1); EnglishCommandText owns English display and SimplifiedChineseCommandText supplies each translated caption.
@@ -4013,3 +4012,13 @@ cb8c31411da19e68246295cdc44e54b43a6f48dfc5038c443e092f7dd31ca648	Windows local p
 d6d092f4bad21b6ce25a2850bb6184147d96d36e9d9be3949d1cfa044181a573	Windows UNC path prefix.
 6e122225696b1bf95b122d52203550dee8cb330d4af115859e99510aebced7d4	Invariant minutes-and-seconds format for the tray recording clock.
 2d49c3a4a717049c40636723082ffe3bee269362a03d5674081bff940330a2b6	Locale-independent separator between hours and minutes in the tray recording clock.
+d217690cb62f0bb14ecc765e9cf23b8d9cf745ff43a3da348877e76e2cd32316	Tour card action identity for Next. The visible caption comes from TourText.
+db9ec4143fca2f311a07284b8fbac20d994be13e173ace3c35fa6ce5e14d23f7	Tour card action identity for Back. The visible caption comes from TourText.
+8fc704ab9b9c8a261af5b4631312931500267d6c683e15957a1d57285ce3dcab	Tour card action identity for declining setup. The visible caption comes from TourText.
+14653d67e4aa3a75307aa683bed198964ca1fe9faab1b5c0f6de498fbeb960fe	Intermediate Hyprland chord spelling passed to the existing key parser. The display uses the parsed chord.
+2fa82c7f85bdf9c2e6f4729bb1246e93382be02449836ea886bb7dfee1fa6ebe	Separator in the enum representation of a modifier mask.
+41271ef17a17bf9b3538d7b7cad028b67c45f0dbc89c7ad4fa11824ab15b64fb	Modifier separator expected by the key parser.
+a5b791b14e0971879a882c2aaec0cc8df6c77de2ed50296cd1aad96176a73117	Invariant shell command assembled from the shipped executable and import flag.
+50967a17df58cbc4c61bca57e1d73b0a87fc69ee220b276f85f637b4fc221a3f	Invariant shell command with the importer's dry-run flag for the copied prompt.
+78ad52333caf158c979d2f93ab866e67fb9a5398840389a622acb3ec4fb2dcc4	Tour hit-test action identity, displayed through the selected tour text catalogue.
+68a658f9330d9e68f9f1d24123b9a10d11c12785633a6d233bd80d2e0e7ecc04	Automation identity of the Background page's shortcut button.

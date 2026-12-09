@@ -12,6 +12,11 @@ If Diagnostics says an entry already exists at the link path, see [Move or remov
 On Windows, the command follows updates and rollbacks in the same installation. If you change the installation folder,
 remove the old `bin` entry from your user PATH before adding the new one.
 
+## Return to your boards during the tour
+
+To use file or image actions, choose **Skip tour** or press Shift+Escape to leave the practice board.
+To start again, open the command palette and choose **Replay the tour**.
+
 ## A key runs a different command than expected
 
 Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,
@@ -138,6 +143,20 @@ If a setting or shortcut does not work, run `wayscriber --check-config` to see t
 Run `wayscriber --about` to find the default configuration, state and log paths, and the daemon's process ID.
 
 Freeze needs direct screen capture. `wayscriber --doctor` reports `ext-image-copy-capture` and `wlr-screencopy` as present or missing, with the features that need them, and the screenshot portal Zoom and screenshots fall back to. When the portal's image does not match a known monitor layout, Zoom and text recognition refuse it with a notice.
+
+If Linux falls back to desktop sharing, Wayscriber shows its purpose before
+opening the desktop prompt. You can accept or cancel in that prompt.
+
+## Screen Recording on macOS
+
+If capture needs access, choose **Allow** in Wayscriber. In System Settings,
+go to **Privacy & Security › Screen Recording** and turn on Wayscriber.
+If Wayscriber is missing from the list, drag its icon from the helper into
+the list. Keep the helper open and stay in System Settings if you want
+Wayscriber to come back when macOS reports the grant. If macOS asks for a
+restart, use **Relaunch Wayscriber** in the helper. Wayscriber restores your
+drawing and reopens the overlay in its previous mode if it was open. Then
+retry capture. If you cancel the relaunch, the overlay returns with your drawing.
 
 ## Environment variables
 

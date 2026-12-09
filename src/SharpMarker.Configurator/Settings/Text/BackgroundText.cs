@@ -22,6 +22,8 @@ public abstract partial class BackgroundText
 
     public abstract string RemoveDesktop { get; }
 
+    public abstract string OpenShortcuts { get; }
+
     public abstract string Working { get; }
 }
 
@@ -39,6 +41,7 @@ public sealed partial class EnglishBackgroundText : BackgroundText
         RemoveService = transform( "Remove service and restore previous setup" );
         InstallDesktop = transform( "Install desktop entry" );
         RemoveDesktop = transform( "Remove desktop entry and restore previous file" );
+        OpenShortcuts = transform( "Set up the show or hide shortcut" );
         Working = transform( "Working…" );
         InitializeMessages( transform );
         FileStates = FileCaptions.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ) );
@@ -63,6 +66,8 @@ public sealed partial class EnglishBackgroundText : BackgroundText
     public override string InstallDesktop { get; }
 
     public override string RemoveDesktop { get; }
+
+    public override string OpenShortcuts { get; }
 
     public override string Working { get; }
 }

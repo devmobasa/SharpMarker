@@ -22,9 +22,8 @@ public sealed partial class OnboardingTests
     public void AStateArrivingAfterAReplayGivesEveryFieldButTheToursProgress( )
     {
         var s = Scenario.Start( size: Screen );
-        s
-            .Command( CommandNames.ReplayTour )
-            .Key( TestKeys.ShiftEscape );
+        s.Command( CommandNames.ReplayTour );
+        s.Key( TestKeys.ShiftEscape );
 
         var file = new OnboardingDocument
         {
@@ -56,6 +55,7 @@ public sealed partial class OnboardingTests
     private static readonly string[] FileFields =
     [
         nameof( OnboardingDocument.TipsShown ), nameof( OnboardingDocument.TipsAcknowledged ), nameof( OnboardingDocument.Discovery ),
+        nameof( OnboardingDocument.ImportAnswered ),
         nameof( OnboardingDocument.BackgroundAnswered ), nameof( OnboardingDocument.BackgroundEnabled ), nameof( OnboardingDocument.Unavailable )
     ];
 

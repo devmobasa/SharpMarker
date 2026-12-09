@@ -10,6 +10,32 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class CapturePermissionExperienceTests
 {
+    [AvaloniaFact]
+    public async Task InlinePermissionControlsUseTheLanguageWhenTheDenialArrives( )
+    {
+        using var files = new ExportTestDirectory( );
+        var backend = new FakeMacCaptureBackend { Granted = false };
+        using var session = Create( files, backend, out _ );
+        var controls = new StackPanel( );
+        session.Execute( CommandNames.CaptureFileFull );
+        await session.CaptureWork;
+        session.Apply( session.Controller.ApplyInterfaceLanguage( UiText.SimplifiedChinese ) );
+
+        Assert.True( PreviewPermissionHelper.UpdateInlineControls( controls, session, ( ) => { } ) );
+        var caption = Assert.IsType<TextBlock>( controls.Children[0] );
+
+        Assert.Contains( "屏幕录制", caption.Text );
+    }
+
+    [Theory]
+    [InlineData( "/Applications/Wayscriber.app/Contents/MacOS/Wayscriber", "/Applications/Wayscriber.app" )]
+    [InlineData( "/tmp/Wayscriber.app/Other/bin/Wayscriber", null )]
+    [InlineData( "/tmp/wayscriber", null )]
+    public void TheGrantHelperOnlyOffersToDragAndRelaunchAnAppBundle( string executable, string? bundle )
+    {
+        Assert.Equal( bundle, PreviewPermissionHelper.BundlePath( executable ) );
+    }
+
     [AvaloniaTheory]
     [InlineData( CommandNames.CaptureFileFull )]
     [InlineData( CommandNames.CopyAnnotatedScreenPng )]
@@ -32,6 +58,7 @@ public sealed class CapturePermissionExperienceTests
             Assert.Equal( owner, Environment.CurrentManagedThreadId );
             Assert.True( activated );
             Assert.Equal( 0, backend.Captures );
+            Assert.Contains( "processes the pixels on this Mac", session.Notice, StringComparison.Ordinal );
         };
         session.AcquisitionRequested += ( ) =>
         {
@@ -125,6 +152,109 @@ public sealed class CapturePermissionExperienceTests
     }
 
     [AvaloniaFact]
+    public async Task GrantWhileSettingsIsOpenClearsTheDenialAndReturnsToWayscriber( )
+    {
+        using var files = new ExportTestDirectory( );
+        var backend = new FakeMacCaptureBackend { Granted = false };
+        using var session = Create( files, backend, out var launches );
+        var restored = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var reopened = 0;
+        session.CaptureActivationRequested = ( ) =>
+        {
+            reopened++;
+
+            return Task.CompletedTask;
+        };
+        session.HostNoticeChanged += message =>
+        {
+            if ( message == MacCapturePermissionText.For( UiLanguageNames.English ).Granted )
+            {
+                restored.TrySetResult( );
+            }
+        };
+
+        session.Execute( CommandNames.CaptureFileFull );
+        await session.CaptureWork;
+        Assert.Single( launches );
+        Assert.True( session.CapturePermissionDenied );
+
+        backend.Granted = true;
+        await restored.Task.WaitAsync( TimeSpan.FromSeconds( 3 ) );
+
+        Assert.False( session.CapturePermissionDenied );
+        Assert.Equal( 2, reopened );
+        Assert.Equal( 0, backend.Captures );
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingTheHelperEndsItsWatchBeforeALaterGrant( )
+    {
+        using var files = new ExportTestDirectory( );
+        var backend = new FakeMacCaptureBackend { Granted = false };
+        using var session = Create( files, backend, out _ );
+        var owner = new Window( );
+        PreviewPermissionHelper? helper = null;
+        session.CaptureSettings.ShowHelper = text => helper = PreviewPermissionHelper.Show( owner, text, ( ) => Task.CompletedTask );
+        var activations = 0;
+        session.CaptureActivationRequested = ( ) =>
+        {
+            activations++;
+
+            return Task.CompletedTask;
+        };
+        var watching = session.OpenCaptureSettingsAsync( );
+
+        Assert.NotNull( helper );
+        helper.Dispose( );
+        backend.Granted = true;
+        await watching.WaitAsync( TimeSpan.FromSeconds( TestValues.SettingsFailureTimeoutSeconds ) );
+
+        Assert.Equal( 0, activations );
+    }
+
+    [AvaloniaFact]
+    public async Task RepeatedPermissionRequestsUseOneWatcher( )
+    {
+        using var files = new ExportTestDirectory( );
+        var backend = new FakeMacCaptureBackend { Granted = false };
+        using var session = Create( files, backend, out var launches );
+
+        var first = session.OpenCaptureSettingsAsync( );
+        var second = session.OpenCaptureSettingsAsync( );
+        backend.Granted = true;
+        await Task.WhenAll( first, second ).WaitAsync( TimeSpan.FromSeconds( TestValues.SettingsFailureTimeoutSeconds ) );
+
+        Assert.Same( first, second );
+        Assert.Single( launches );
+    }
+
+    [AvaloniaFact]
+    public async Task GrantWhileAnotherAppIsInFrontClearsTheDenialWithoutActivatingWayscriber( )
+    {
+        using var files = new ExportTestDirectory( );
+        var backend = new FakeMacCaptureBackend { Granted = false };
+        using var session = Create( files, backend, out var launches );
+        session.CaptureSettings.MayReturnFocus = ( ) => false;
+        var activations = 0;
+        session.CaptureActivationRequested = ( ) =>
+        {
+            activations++;
+
+            return Task.CompletedTask;
+        };
+        session.Execute( CommandNames.CaptureFileFull );
+        await session.CaptureWork;
+        Assert.True( session.CapturePermissionDenied );
+
+        backend.Granted = true;
+        await session.OpenCaptureSettingsAsync( );
+
+        Assert.False( session.CapturePermissionDenied );
+        Assert.Equal( 1, activations );
+        Assert.Single( launches );
+    }
+
+    [AvaloniaFact]
     public async Task DenialOpensThePaneOnceAndPublishesRelaunchInstructionsInTheOverlay( )
     {
         using var files = new ExportTestDirectory( );
@@ -138,7 +268,7 @@ public sealed class CapturePermissionExperienceTests
         Assert.Equal( new[] { "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture" }, launches );
         Assert.True( session.CapturePermissionDenied );
         Assert.Equal( session.Notice, session.Controller.State.Notices.Text );
-        Assert.Contains( "enable Wayscriber, then quit and reopen", session.Notice, StringComparison.Ordinal );
+        Assert.Contains( "enable Wayscriber", session.Notice, StringComparison.Ordinal );
         Assert.Contains( "quit and reopen", session.Notice, StringComparison.Ordinal );
         Assert.Equal( 0, backend.Captures );
     }
@@ -166,7 +296,7 @@ public sealed class CapturePermissionExperienceTests
         Assert.All( menus, menu => Assert.Equal( 2, RecoveryItems( menu ).Count( ) ) );
         var settings = RecoveryItems( menus[0] ).Single( item => item.Header == "Open Screen Recording settings…" );
         settings.Command!.Execute( null );
-        Assert.Equal( 2, launches.Count );
+        Assert.Single( launches );
 
         backend.Granted = true;
         Assert.Empty( RecoveryItems( marker.CreateMenu( ) ) );
@@ -295,7 +425,7 @@ public sealed class CapturePermissionExperienceTests
         await session.CaptureWork;
         launch.SetException( new IOException( "Settings did not open." ) );
         var notice = await failed.Task.WaitAsync( TimeSpan.FromSeconds( TestValues.SettingsFailureTimeoutSeconds ) );
-        Assert.Contains( "enable Wayscriber, then quit and reopen", notice, StringComparison.Ordinal );
+        Assert.Contains( "enable Wayscriber", notice, StringComparison.Ordinal );
         Assert.Contains( "quit and reopen", notice, StringComparison.Ordinal );
     }
 

@@ -6,6 +6,22 @@ namespace SharpMarker.DesktopPreview;
 
 internal static partial class MacWindow
 {
+    internal static bool CaptureSettingsInForeground( )
+    {
+        Dispatcher.UIThread.VerifyAccess( );
+        var workspace = GetPointer( GetClass( "NSWorkspace" ), Selector( "sharedWorkspace" ) );
+        var foreground = GetPointer( workspace, Selector( "frontmostApplication" ) );
+        if ( GetInteger( foreground, Selector( "processIdentifier" ) ) == Environment.ProcessId )
+        {
+            return true;
+        }
+
+        var bundle = GetPointer( foreground, Selector( "bundleIdentifier" ) );
+        var identifier = Marshal.PtrToStringUTF8( GetPointer( bundle, Selector( "UTF8String" ) ) );
+
+        return identifier == "com.apple.systempreferences";
+    }
+
     internal static async Task ActivateCaptureApplicationAsync( )
     {
         Dispatcher.UIThread.VerifyAccess( );

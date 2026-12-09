@@ -119,6 +119,7 @@ internal sealed class RecordingLifecycle( InteractionRuntime owner )
     internal void RecordingOver( )
     {
         var hidden = Stage.HidesChrome;
+        State.Notices.ClearRecordingPortalPurpose( );
         State.ChangeRecording( RecordingEvent.Over );
         if ( hidden )
         {

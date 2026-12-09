@@ -49,6 +49,10 @@ public abstract record OperationCommand( OperationSlot Slot )
     public bool Choosing { get; init; }
 
     public CaptureGate Gate { get; init; }
+
+    internal bool UsesDrawingFilesOrClipboard => this is ExportCommand or ReviewCommand or PdfCommand or SvgCommand or MarkdownCommand or
+        ReplayCommand or ImageImportCommand or PdfImportCommand or
+        ShapeClipboardCommand { Action: not ShapeClipboardAction.CopyAsMarkdown };
 }
 
 /// <summary>A screenshot of an area ("full", "window", "region" or "monitors") delivered to a sink ("default", "clipboard" or "file").</summary>

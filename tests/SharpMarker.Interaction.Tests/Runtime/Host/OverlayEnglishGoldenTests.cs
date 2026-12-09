@@ -99,7 +99,7 @@ public sealed partial class OverlayEnglishGoldenTests
     {
         var s = Scenario.Start( size: Screen );
         s.App.ConfigureOnboarding( new( ) );
-        for ( var step = 0; step < 5; step++ )
+        for ( var step = 0; step < 6; step++ )
         {
             Capture( text, "Tour " + step, s );
             var card = s.App.Build( ).Select( node => node.Payload ).OfType<TourCardVisual>( ).Single( );

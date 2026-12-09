@@ -126,6 +126,43 @@ public sealed class CaptureAreaTests
         Assert.Same( before.Histories, session.Snapshot.Histories );
     }
 
+    [AvaloniaFact]
+    public async Task ScreenshotDuringPracticeOmitsHiddenDrawingInk( )
+    {
+        using var files = new ExportTestDirectory( );
+        var clipboard = new ExportTestClipboard( );
+        using var session = Session( files, clipboard, new AreaCaptureBackend( ), new AreaCaptureCatalog( ) );
+        session.Execute( CommandNames.EnterRectangleMode );
+        session.Execute( CommandNames.SetDrawingColor, new Rgba( 0, 255, 0, 255 ) );
+        session.Execute( CommandNames.SetDrawingThickness, 20f );
+        session.AddTestScene( );
+        session.ApplyPreferences( session.Preferences with
+        {
+            Authored = session.Preferences.Authored with { Capture = files.Config with { IncludeDrawings = true } }
+        } );
+        var original = session.Snapshot;
+        session.Execute( CommandNames.ReplayTour );
+        var displayed = session.Controller.State.Session;
+
+        session.Execute( CommandNames.CaptureClipboardFull );
+        await session.CaptureWork;
+
+        Assert.Same( original.Document, session.Snapshot.Document );
+        Assert.NotSame( original.Document, displayed.Document );
+        var practice = clipboard.Bytes;
+        Assert.NotNull( practice );
+
+        session.Restore( displayed );
+        session.Execute( CommandNames.CaptureClipboardFull );
+        await session.CaptureWork;
+
+        Assert.NotNull( clipboard.Bytes );
+        Assert.NotSame( practice, clipboard.Bytes );
+        using var captured = SKBitmap.Decode( practice );
+        using var reference = SKBitmap.Decode( clipboard.Bytes );
+        Assert.Equal( reference.GetPixelSpan( ).ToArray( ), captured.GetPixelSpan( ).ToArray( ) );
+    }
+
     internal static PreviewSession Session( ExportTestDirectory files, ExportTestClipboard clipboard, AreaCaptureBackend backend,
         AreaCaptureCatalog catalog )
     {

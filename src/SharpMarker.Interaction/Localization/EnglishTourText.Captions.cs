@@ -28,11 +28,11 @@ public sealed partial class EnglishTourText : TourText
 
     private static readonly Dictionary<TourStepId, string> BodyCaptions = new( )
     {
-        [TourStepId.DrawAndUndo] = "Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.",
+        [TourStepId.DrawAndUndo] = "Circle the mistake on the practice board, then undo your mark.",
         [TourStepId.Menus] = "Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.",
         [TourStepId.FindAnything] = "The command palette finds any command by name, and help lists every key.",
         [TourStepId.HideAndComeBack] =
-            "Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette."
+            "Press Escape to hide the overlay. Open it again to see your shortcuts."
     };
 
     private static readonly Dictionary<DiscoveryTip, string> DiscoveryCaptions = new( )

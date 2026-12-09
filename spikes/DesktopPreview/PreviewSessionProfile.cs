@@ -10,6 +10,20 @@ internal sealed class PreviewSessionProfile( PreviewSession session, IPlatformSe
 
     internal PreviewPreferences Preferences { get; set; } = PreviewPreferences.Defaults;
 
+    internal Func<bool>? OverlayShowing { get; set; }
+
+    internal string? RegisteredToggle { get; set; }
+
+    internal string? ReadRegisteredToggle( ) => RegisteredToggle;
+
+    internal Outcome ConfigureOnboarding( InteractionController controller, OnboardingDocument onboarding )
+    {
+        Action? allow = session.ScreenCapture is { HasAccess: false } ? ( ) => _ = session.OpenCaptureSettingsAsync( ) : null;
+        controller.ConfigureTourPermission( allow );
+
+        return controller.ConfigureOnboarding( onboarding, showing: OverlayShowing?.Invoke( ) ?? true, showHideKey: ReadRegisteredToggle );
+    }
+
     internal event Action? LanguageChanged;
 
     internal static AppConfig Effective( AppConfig authored ) => authored with

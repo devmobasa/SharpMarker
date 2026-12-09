@@ -5,7 +5,9 @@ using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Runtime.Host;
@@ -32,7 +34,8 @@ internal sealed partial class InteractionRuntime
             _layoutContext = layout = new( State.Viewport.Size );
         }
 
-        FrameSurfaces.Add( State.Surfaces, builder, layout, recording );
+        var showPortalPurpose = State.Recording == RecordingPhase.Starting && State.Notices.Kind == NoticeKind.RecordingPortalPurpose;
+        FrameSurfaces.Add( State.Surfaces, builder, layout, recording, showPortalPurpose );
         if ( !recording )
         {
             BuildDragToolHint( builder );
@@ -214,11 +217,11 @@ internal sealed partial class InteractionRuntime
 
 file static class FrameSurfaces
 {
-    internal static void Add( SurfaceStack surfaces, DisplayListBuilder builder, LayoutContext layout, bool recording )
+    internal static void Add( SurfaceStack surfaces, DisplayListBuilder builder, LayoutContext layout, bool recording, bool showPortalPurpose )
     {
         foreach ( var surface in surfaces.Items )
         {
-            if ( recording && surface is not CanvasSurface )
+            if ( recording && surface is not CanvasSurface && !(showPortalPurpose && surface is StatusBarSurface) )
             {
                 continue;
             }

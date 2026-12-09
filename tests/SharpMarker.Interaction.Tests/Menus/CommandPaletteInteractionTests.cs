@@ -268,4 +268,50 @@ public sealed class CommandPaletteInteractionTests
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
         Assert.Equal( 0, s.UndoCount );
     }
+
+    [Fact]
+    public void CanvasPngRowExplainsPracticeRefusalAndRunsAfterSkip( )
+    {
+        const string label = "Copy canvas PNG";
+        var s = Scenario
+            .Start( )
+            .Press( 200, 300 )
+            .Move( 300, 350 )
+            .Release( )
+            .Command( CommandNames.ReplayTour )
+            .Command( CommandNames.OpenCommandPalette )
+            .Text( label );
+
+        var practiceRow = PaletteRow( s, label );
+        var at = practiceRow.Bounds.Center;
+        s.Move( at.X, at.Y );
+
+        Assert.False( Assert.IsType<WidgetVisual>( practiceRow.Payload ).Enabled );
+        var hint = s.App.Build( ).Single( node => node.Key.Owner == "palette:hint" );
+        Assert.StartsWith( "Choose Skip tour before using this action.", Assert.IsType<WidgetVisual>( hint.Payload ).Label, StringComparison.Ordinal );
+
+        s.Press( at.X, at.Y ).Release( );
+
+        Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
+        Assert.Empty( s.Effects.OfType<ExportCanvas>( ) );
+
+        s
+            .Key( TestKeys.Escape )
+            .Key( TestKeys.Escape, pressed: false )
+            .Key( "Shift+Escape" )
+            .Command( CommandNames.OpenCommandPalette )
+            .Text( label );
+
+        var availableRow = PaletteRow( s, label );
+        Assert.True( Assert.IsType<WidgetVisual>( availableRow.Payload ).Enabled );
+
+        s.Key( TestKeys.Enter );
+
+        Assert.DoesNotContain( TestSurfaceNames.Palette, s.Surfaces );
+        Assert.Single( s.Effects.OfType<ExportCanvas>( ) );
+    }
+
+    private static DisplayNode PaletteRow( Scenario s, string label ) => s.App
+        .Build( )
+        .Single( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual widget && widget.Label == label );
 }

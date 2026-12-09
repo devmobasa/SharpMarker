@@ -77,7 +77,7 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal InteractionController Controller { get; private set; }
 
-    internal Session Snapshot => Controller.State.Session;
+    internal Session Snapshot => Controller.DrawingBeforeTour ?? Controller.State.Session;
 
     internal bool HasChanges => _restoredChanges || HasDocumentChanges( );
 

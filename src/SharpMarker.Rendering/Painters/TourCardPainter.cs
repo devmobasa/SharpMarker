@@ -58,27 +58,69 @@ internal sealed class TourCardPainter( ChromeContext context ) : IDisposable
             TourTask( canvas, visual.Tasks[index], RenderPrimitives.Rect( TourCardLayout.TaskBox( panel, visual.Body.Length, index ) ) );
         }
 
-        var skip = RenderPrimitives.Rect( TourCardLayout.SkipBox( panel ) );
-        if ( visual.Pressed == InteractionTokens.TokenNames.Skip )
+        QuietButton( canvas, visual.SkipLabel, TourCardLayout.SkipBox( panel ), visual.Pressed == InteractionTokens.TokenNames.Skip );
+        if ( visual.BackLabel is { } back )
         {
-            ChromeContext.Plate( canvas, _paint, skip, PressedPlate );
+            QuietButton( canvas, back, TourCardLayout.BackBox( panel ), visual.Pressed == TourCardButtons.Back );
         }
 
-        context.Text( canvas, _paint, visual.SkipLabel, skip, Soft, 13, LabelAlign.Center );
+        if ( visual.LaterLabel is { } later )
+        {
+            QuietButton( canvas, later, TourCardLayout.LaterBox( panel ), visual.Pressed == TourCardButtons.Later );
+        }
+
+        if ( visual.SkipImportLabel is { } skip )
+        {
+            QuietButton( canvas, skip, TourCardLayout.SkipImportBox( panel ), visual.Pressed == TourCardButtons.SkipImport );
+        }
+
         var next = RenderPrimitives.Rect( TourCardLayout.NextBox( panel ) );
-        var pressed = visual.Pressed == LocalNames.Next;
+        var pressed = visual.Pressed == TourCardButtons.Next;
         ChromeContext.Plate( canvas, _paint, next, pressed ? PressedPlate : Accent );
         context.Text( canvas, _paint, visual.NextLabel, next, pressed ? Ink : AccentText, 13, LabelAlign.Center, 700 );
     }
 
+    private void QuietButton( SKCanvas canvas, string label, SharpMarker.Domain.Rect2 box, bool pressed )
+    {
+        var rect = RenderPrimitives.Rect( box );
+        if ( pressed )
+        {
+            ChromeContext.Plate( canvas, _paint, rect, PressedPlate );
+        }
+
+        context.Text( canvas, _paint, label, rect, Soft, 13, LabelAlign.Center );
+    }
+
     private void TourTask( SKCanvas canvas, TourTaskVisual task, SKRect row )
     {
+        if ( task.ShowCheck )
+        {
+            ChecklistMark( canvas, task.Done, row );
+        }
+
+        _paint.Style = SKPaintStyle.Fill;
+        var right = row.Right;
+        if ( task.Key is { Length: > 0 } key )
+        {
+            var width = context.Measure( key, 11, 400 ) + 14;
+            var chip = new SKRect( row.Right - width, row.MidY - 10, row.Right, row.MidY + 10 );
+            ChromeContext.Plate( canvas, _paint, chip, KeyChip, 4 );
+            context.Text( canvas, _paint, key, chip, Soft, 11, LabelAlign.Center );
+            right = chip.Left - 8;
+        }
+
+        var left = task.ShowCheck ? row.Left + 26 : row.Left;
+        context.Text( canvas, _paint, task.Label, new SKRect( left, row.Top, right, row.Bottom ), task.Done ? Muted : Ink, 13 );
+    }
+
+    private void ChecklistMark( SKCanvas canvas, bool done, SKRect row )
+    {
         var center = new SKPoint( row.Left + 9, row.MidY );
-        _paint.Style = task.Done ? SKPaintStyle.Fill : SKPaintStyle.Stroke;
+        _paint.Style = done ? SKPaintStyle.Fill : SKPaintStyle.Stroke;
         _paint.StrokeWidth = 1.5f;
-        _paint.Color = task.Done ? Accent : Muted;
+        _paint.Color = done ? Accent : Muted;
         canvas.DrawCircle( center, 8, _paint );
-        if ( task.Done )
+        if ( done )
         {
             using var builder = new SKPathBuilder( );
             builder.MoveTo( center.X - 4, center.Y );
@@ -94,25 +136,7 @@ internal sealed class TourCardPainter( ChromeContext context ) : IDisposable
             _paint.StrokeCap = SKStrokeCap.Butt;
             _paint.StrokeJoin = SKStrokeJoin.Miter;
         }
-
-        _paint.Style = SKPaintStyle.Fill;
-        var right = row.Right;
-        if ( task.Key is { Length: > 0 } key )
-        {
-            var width = context.Measure( key, 11, 400 ) + 14;
-            var chip = new SKRect( row.Right - width, row.MidY - 10, row.Right, row.MidY + 10 );
-            ChromeContext.Plate( canvas, _paint, chip, KeyChip, 4 );
-            context.Text( canvas, _paint, key, chip, Soft, 11, LabelAlign.Center );
-            right = chip.Left - 8;
-        }
-
-        context.Text( canvas, _paint, task.Label, new SKRect( row.Left + 26, row.Top, right, row.Bottom ), task.Done ? Muted : Ink, 13 );
     }
 
     public void Dispose( ) => _paint.Dispose( );
-}
-
-file static class LocalNames
-{
-    internal const string Next = "next";
 }

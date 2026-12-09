@@ -48,15 +48,36 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     private bool _dirty;
 
+    private readonly TourPracticeBoard _practice = new( owner );
+
     private AppState State => owner.State;
 
-    /// <summary>The tour runs: it started by itself for a new profile or was replayed, and is neither finished nor skipped.</summary>
-    internal bool Touring => _tour is RunningTour;
+    /// <summary>A replayed tour or an automatic tour that is active for this showing.</summary>
+    internal bool Touring => _tour is RunningTour run && (run.Replayed || !_automaticTourDeferred);
 
     /// <summary>The saved state has arrived, so the tour and the tips may show.</summary>
     private bool Arrived => _load.HasArrived( );
 
     internal int Step => _saved.Step;
+
+    private void ChangeTourCard( OnboardingDocument progress )
+    {
+        owner.Canvas.CancelTourTap( );
+        _saved = progress;
+        _dirty = true;
+    }
+
+    internal ImmutableArray<string> CompletedGoals => _saved.Goals;
+
+    internal void ConfigurePermission( Action? open )
+    {
+        if ( open is null && PermissionStep )
+        {
+            owner.Canvas.CancelTourTap( );
+        }
+
+        _openPermission = open;
+    }
 
     /// <summary>The card shows: the tour runs and nothing covers the chrome, as a modal panel or Presenter, Focus or passthrough would.</summary>
     internal bool CardShown => Touring && _showing && !State.ChromeHidden && owner.Publisher.Question is null && !ModalOpen;
@@ -170,11 +191,15 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
         if ( !Hints )
         {
-            Tour( TourEvent.HintsOff );
+            if ( Tour( TourEvent.HintsOff ) )
+            {
+                owner.Canvas.CancelTourTap( );
+            }
+
             _tip = null;
             CloseTip( );
         }
-        else if ( !Touring && _saved.Tour == TourProgress.Pending )
+        else if ( _tour is not RunningTour && _saved.Tour == TourProgress.Pending )
         {
             Start( replayed: false );
         }
@@ -197,6 +222,21 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>What the step says, with the keys the configuration gives the commands it names.</summary>
     internal string Body( int step )
     {
+        if ( PermissionStep )
+        {
+            return UiText.Tour.PermissionBody;
+        }
+
+        if ( ImportStep )
+        {
+            return ImportBody;
+        }
+
+        if ( ReadyStep )
+        {
+            return ReadyBody;
+        }
+
         if ( step == UiText.Tour.Steps.Length )
         {
             return UiText.Tour.BackgroundBody;
@@ -234,18 +274,23 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>After each input and command: colour and size changes meet their goals, and a tip waiting for the panels to close shows.</summary>
     internal Outcome Settle( )
     {
-        ObserveTourStyles( );
+        if ( Touring )
+        {
+            ObserveTourStyles( );
+        }
+
+        var practice = SettlePractice( );
 
         SettleShortcutTip( );
         SettleDiscovery( );
 
         if ( !_dirty || !Arrived || _saved.Unavailable )
         {
-            return Outcome.Ignored;
+            return practice;
         }
 
         _dirty = false;
 
-        return Outcome.With( new SaveOnboarding( _saved ) );
+        return practice.Combine( Outcome.With( new SaveOnboarding( _saved ) ) );
     }
 }

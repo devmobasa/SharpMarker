@@ -245,6 +245,10 @@ The region picker has Wayscriber 0.9's three `[capture.region]` switches as type
 Missing or invalid values fall back to these defaults independently. They are read as each picker frame is built, so a reload applies
 them to a picker already open; Wayscriber 0.9 applies them to the next picker. The eyedropper's loupe has no switch, as in Wayscriber 0.9.
 
+On Linux, `capture.allowPortalFallback` lets the desktop offer to share an
+image when direct capture fails. Before the desktop prompt, Wayscriber says
+why it needs the image and where it processes it.
+
 Keybindings use stable `CommandId` keys, for example:
 
 ```json
@@ -1074,7 +1078,18 @@ The editable preference is never presented as the key the desktop assigned.
 
 `overlay.onboardingHints` governs the automatic tour, discovery tips, the one-time hidden-toolbar reminder and shortcut coaching, as Wayscriber 0.9's `ui.show_onboarding_hints` does. There is no second switch by kind. Replay the tour remains available with hints off. `onboarding.json`, beside the other profile state, keeps showing counts, learned features, per-kind appearance counts and the background-mode answer. Older schema-1 files remain readable with empty discovery progress. An unreadable file stays in place and suppresses automatic guidance.
 
-Discovery counts visible overlay showings, including a daemon's later showings; a language or settings reload does not add one. Deferred tips repeat up to three times per kind, once per showing, unless learned or acknowledged; the hidden-toolbar reminder appears only once overall. The background question is only in the tour of a non-daemon launch without an installed user unit. Its Yes installs the prepared integration files and enables the service at login, using the same guarded backups as Settings › Background. It leaves the current foreground instance in charge of its profile.
+Discovery counts visible overlay showings, including a daemon's later showings. Language and settings reloads leave the count as it was.
+Deferred tips repeat up to three times per kind, once per showing. Got it stops a tip for that feature.
+The hidden-toolbar reminder appears once.
+
+The Linux tour offers desktop integration setup in a standalone launch when setup is incomplete.
+Settings › Background has actions for the service and desktop entry and a
+link to the show or hide shortcut in Settings › Keybindings.
+The setup card counts the service, desktop entry and show or hide shortcut that Wayscriber finds.
+Press Y to install the prepared files and enable the service at login.
+This uses the same backups as Settings › Background.
+
+The tour keeps the practice board in memory. Session saves and recovery keep your own boards and undo history.
 
 ## Pen feel controls
 

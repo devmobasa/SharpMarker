@@ -10,6 +10,19 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class MacPreviewBundleTests
 {
     [Fact]
+    public void ScreenRecordingUsageIsPackagedInBothLanguages( )
+    {
+        using var folder = new TemporaryDirectory( );
+        MacPreviewBundle.WritePermissionStrings( folder.Root );
+
+        var english = XDocument.Load( Path.Combine( folder.Root, "en.lproj", "InfoPlist.strings" ) );
+        var chinese = XDocument.Load( Path.Combine( folder.Root, "zh-Hans.lproj", "InfoPlist.strings" ) );
+
+        Assert.Contains( "on this Mac", english.Descendants( "string" ).Single( ).Value, StringComparison.Ordinal );
+        Assert.Contains( "在这台 Mac 上", chinese.Descendants( "string" ).Single( ).Value, StringComparison.Ordinal );
+    }
+
+    [Fact]
     public void BundleExplainsExplicitScreenCaptureWithoutRequestingUnrelatedPermissions( )
     {
         using var folder = new TemporaryDirectory( );

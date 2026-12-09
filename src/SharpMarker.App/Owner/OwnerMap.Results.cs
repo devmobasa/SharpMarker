@@ -21,6 +21,7 @@ internal static partial class OwnerMap
         [typeof( SessionLocked )] = EffectOwner.Desktop,
         [typeof( ShortcutReceived )] = EffectOwner.Desktop,
         [typeof( ShortcutsLost )] = EffectOwner.Desktop,
+        [typeof( TourDesktopFound )] = EffectOwner.Desktop,
         [typeof( TrayRequested )] = EffectOwner.Desktop,
         [typeof( RecentScreenshotsChanged )] = EffectOwner.Desktop,
         [typeof( RecentScreenshotChecked )] = EffectOwner.Desktop,

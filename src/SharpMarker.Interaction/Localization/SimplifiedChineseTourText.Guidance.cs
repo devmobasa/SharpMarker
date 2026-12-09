@@ -14,9 +14,7 @@ public sealed partial class SimplifiedChineseTourText : TourText
 
     public override string BackgroundBody { get; }
 
-    public override string BackgroundYes { get; }
-
-    public override string BackgroundNo { get; }
+    public override string IntegrationSetup { get; }
 
     public override string BackgroundLater { get; }
 

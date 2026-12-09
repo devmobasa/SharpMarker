@@ -81,7 +81,7 @@ internal sealed partial class PreviewSession
 
         if ( preferences.Onboarding is { } onboarding )
         {
-            configured = configured.Combine( controller.ConfigureOnboarding( onboarding ) );
+            configured = configured.Combine( Profile.ConfigureOnboarding( controller, onboarding ) );
         }
 
         // As on Linux, the loaded profile owns reconciled overlay choices; all other cleanup effects still run.

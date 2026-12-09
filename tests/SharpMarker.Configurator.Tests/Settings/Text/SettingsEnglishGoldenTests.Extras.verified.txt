@@ -1283,7 +1283,6 @@ Path editors | Text | Advanced
 Path editors | Text | Allow portal fallback
 Path editors | Text | Allow screenshots and screen capture.
 Path editors | Text | Also copy each screenshot to the clipboard.
-Path editors | Text | Ask the desktop portal when direct capture fails.
 Path editors | Text | Browse…
 Path editors | Text | Capture
 Path editors | Text | Close the overlay once a screenshot is delivered.
@@ -1295,6 +1294,7 @@ Path editors | Text | Filename template
 Path editors | Text | Files and delivery
 Path editors | Text | Folder for saved screenshots. ~ and variables expand.
 Path editors | Text | Format
+Path editors | Text | If direct capture fails, the desktop can ask to share an image that stays on this computer.
 Path editors | Text | Image format for saved screenshots.
 Path editors | Text | Include committed drawings in screenshots and start the region review toggle on.
 Path editors | Text | Include drawings

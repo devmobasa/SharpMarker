@@ -51,10 +51,7 @@ internal sealed record PreviewCaptureNotice( PreviewCaptureFailure Reason ) : Wo
 
     public override string Format( UiText text ) => Reason switch
     {
-        PreviewCaptureFailure.PermissionDenied =>
-            "Screen Recording access is denied. Open System Settings > Privacy & Security > Screen Recording, " +
-            $"enable {BuildInfo.ProductName}, then quit and reopen the app. macOS requires a relaunch before access takes effect. " +
-            "After reopening, use Retry capture.",
+        PreviewCaptureFailure.PermissionDenied => MacCapturePermissionText.For( text.Language ).OpenManually,
         PreviewCaptureFailure.DisplayChanged => "The selected display changed or its device pixels could not be verified. Retry the capture.",
         PreviewCaptureFailure.OverlayUnavailable => "The overlay window could not be excluded. Retry after showing the drawing once.",
         PreviewCaptureFailure.Unavailable => UnavailableText( ),

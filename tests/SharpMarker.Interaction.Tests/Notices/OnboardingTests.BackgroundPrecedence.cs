@@ -31,7 +31,7 @@ public sealed partial class OnboardingTests
 
         s.Key( answer );
 
-        Assert.Null( Card( s ) );
+        Assert.Equal( "Wayscriber is ready", Card( s )!.Title );
         Assert.True( Saved( s ).BackgroundAnswered );
         Assert.Equal( answer == "Y" ? 1 : 0, s.Effects.OfType<SetupBackgroundMode>( ).Count( ) );
     }
@@ -236,7 +236,7 @@ public sealed partial class OnboardingTests
         Assert.DoesNotContain( s.Effects.OfType<SaveOnboarding>( ), save => save.Document.BackgroundAnswered );
     }
 
-    private static Scenario BackgroundCard( )
+    internal static Scenario BackgroundCard( )
     {
         var s = Scenario.Start( size: Screen );
         s.Effects.AddRange( s.App.ConfigureOnboarding( new( ) { Step = 5 }, offerBackground: true ).Effects );

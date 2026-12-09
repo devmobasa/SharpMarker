@@ -7,6 +7,7 @@ public sealed partial class EnglishSessionActionsText : SessionActionsText
         transform ??= static value => value;
         Unavailable = transform( "Session file operations are unavailable" );
         FinishTheCurrentOperationFirst = transform( "Finish the current operation first" );
+        SkipTourFirst = transform( "Choose Skip tour before using this action." );
         SessionNameEnterToConfirmEscapeToCancel = transform( "Session name · Enter to confirm · Escape to cancel" );
         ValidNameHint = transform( "Use a name of 1–64 characters without path separators" );
         DamagedCopiesRetained = transform( "Damaged copies may keep private pages and images · Review" );
@@ -20,6 +21,8 @@ public sealed partial class EnglishSessionActionsText : SessionActionsText
     }
 
     public override string FinishTheCurrentOperationFirst { get; }
+
+    public override string SkipTourFirst { get; }
 
     public override string SessionNameEnterToConfirmEscapeToCancel { get; }
 

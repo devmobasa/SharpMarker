@@ -313,4 +313,13 @@ A daemon with its desktop entry installed requests `toggle-overlay`, preferring 
 
 ## Guidance keys
 
-The optional final tour card offers **Y** for background setup at the next login and **N** to leave it for Settings › Background. These plain keys act only on that visible step, while no modal, text editor or drawing gesture owns input; chords keep their usual meaning. The card's buttons do the same things. Discovery tips read the current configured Help, palette, context-menu, zoom and toolbar keys rather than assuming defaults.
+Tap **Space** to continue through the tour. Hold **Space** and drag to pan a
+board. If the card changes while you hold **Space**, release it and tap again
+to continue from the new card. Press **Shift+Escape** to skip the tour. On the
+Wayscriber 0.9 import card, a tap of **Space** skips the import.
+The Linux setup card offers **Y** to start Wayscriber at login.
+Press **N** or **Space** to continue with your current setup. Space, Y and N work while their card is
+visible and no panel, text editor or drawing gesture owns input. Discovery tips
+use the current shortcuts for Help, the palette, the context menu, zoom and the toolbar.
+The final card shows the show or hide shortcut that Wayscriber finds and your
+effective shortcuts for the command palette and Undo.

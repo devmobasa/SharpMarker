@@ -50,6 +50,21 @@ public sealed partial class InteractionController
     /// <summary>The committed session with the underlying tool while erasing temporarily; hold state and sticky-note mode remain runtime-only.</summary>
     public Session PersistenceSnapshot => _runtime.PersistenceSnapshot;
 
+    public Session? DrawingBeforeTour => _runtime.Onboarding.SessionBeforePractice;
+
+    /// <summary>Applies the tour's file-action rule to a host action with its own dialog or menu.</summary>
+    public bool RefuseTourFileAction( )
+    {
+        if ( !_runtime.Onboarding.RefuseFileAction( ) )
+        {
+            return false;
+        }
+
+        _runtime.SettleWithoutOutcome( );
+
+        return true;
+    }
+
     public InputRouter Router => _runtime.Router;
 
     internal TouchPressPolicy ClassifyTouchPress( Point2 point, Modifiers mods ) => TouchPressRouting.Classify( _runtime, point, mods );
@@ -226,6 +241,23 @@ public sealed partial class InteractionController
         _runtime.SettleWithoutOutcome( );
     }
 
+    public void ShowRecordingPortalPurpose( string notice )
+    {
+        if ( State.Recording == RecordingPhase.Starting )
+        {
+            State.Notices.ShowRecordingPortalPurpose( notice );
+            _runtime.SettleWithoutOutcome( );
+        }
+    }
+
+    public void ClearRecordingPortalPurpose( )
+    {
+        if ( State.Notices.ClearRecordingPortalPurpose( ) )
+        {
+            _runtime.SettleWithoutOutcome( );
+        }
+    }
+
     /// <summary>Whether the independent Result slot currently contains a toast.</summary>
     public bool NoticeToastShown => _runtime.NoticeToastShown;
 
@@ -323,12 +355,27 @@ public sealed partial class InteractionController
     /// The saved tour and tip state, read off the owner thread; until it arrives neither shows. What a tour replayed meanwhile did comes back
     /// to be saved.
     /// </summary>
-    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true )
+    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true, Func<string?>? showHideKey = null )
     {
+        if ( showHideKey is not null )
+        {
+            _runtime.Onboarding.ConfigureDesktop( showHideKey, 0 );
+        }
+
         _runtime.Onboarding.Configure( document, offerBackground, showing );
 
         return _runtime.SettleAfterChange( Outcome.Ignored );
     }
+
+    public void ConfigureTourImport( TourImportPreview preview ) => _runtime.Onboarding.ConfigureImport( preview );
+
+    /// <summary>Show an explicitly chosen startup board before offering the automatic tour on the next showing.</summary>
+    public void DeferAutomaticTour( ) => _runtime.Onboarding.SetAutomaticTourDeferred( true );
+
+    public void ConfigureTourPermission( Action? open ) => _runtime.Onboarding.ConfigurePermission( open );
+
+    public void ConfigureTourDesktop( Func<string?> showHideKey, int integrationParts = 0 ) =>
+        _runtime.Onboarding.ConfigureDesktop( showHideKey, integrationParts );
 
     public Outcome BeginOnboardingShowing( )
     {

@@ -31,12 +31,13 @@ public static class TourCardLayout
     /// <summary>The width body text wraps at.</summary>
     public static float TextWidth( Rect2 free ) => MathF.Max( 0, PanelWidth( free ) - 2 * Padding );
 
-    public static float Height( int lines, int tasks ) => 2 * Padding + Eyebrow + Title + 6 + lines * BodyLine + Gap + tasks * TaskRow + Gap + Buttons;
+    public static float Height( int lines, int tasks, bool import = false ) =>
+        2 * Padding + Eyebrow + Title + 6 + lines * BodyLine + Gap + tasks * TaskRow + Gap + Buttons + (import ? Buttons : 0);
 
     /// <summary>The body lines a free area of this height has room for beside the rest of the card: as many as fit, down to none.</summary>
-    public static int Fitting( Rect2 free, int lines, int tasks )
+    public static int Fitting( Rect2 free, int lines, int tasks, bool import = false )
     {
-        while ( lines > 0 && Height( lines, tasks ) > free.Height - 8 )
+        while ( lines > 0 && Height( lines, tasks, import ) > free.Height - 8 )
         {
             lines--;
         }
@@ -48,16 +49,16 @@ public static class TourCardLayout
     /// At the top right of the area the toolbar leaves free, moved up as far as it must to end within it and narrowed to fit across it, so
     /// its buttons stay on the output however short or narrow it is.
     /// </summary>
-    public static Rect2 Panel( Rect2 free, int lines, int tasks )
+    public static Rect2 Panel( Rect2 free, int lines, int tasks, bool import = false )
     {
-        var (width, height) = (PanelWidth( free ), Height( lines, tasks ));
+        var (width, height) = (PanelWidth( free ), Height( lines, tasks, import ));
         var left = MathF.Max( free.Left, free.Right - width - 8 );
         var top = MathF.Max( 0, MathF.Min( free.Top + 8, free.Bottom - height ) );
 
         return new( left, top, left + width, top + height );
     }
 
-    public static Rect2 EyebrowBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding, panel.Right - Padding, panel.Top + Padding + Eyebrow );
+    public static Rect2 EyebrowBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding, SkipBox( panel ).Left, panel.Top + Padding + Eyebrow );
 
     public static Rect2 TitleBox( Rect2 panel ) => new( panel.Left + Padding, panel.Top + Padding + Eyebrow, panel.Right - Padding,
         panel.Top + Padding + Eyebrow + Title );
@@ -79,14 +80,34 @@ public static class TourCardLayout
         return new( panel.Left + Padding, top, panel.Right - Padding, top + TaskRow );
     }
 
-    /// <summary>Skip tour at the bottom left, sharing the row evenly with Next on a narrow card.</summary>
-    public static Rect2 SkipBox( Rect2 panel ) => new( panel.Left + Padding - 6, panel.Bottom - Padding - Buttons,
-        panel.Left + Padding - 6 + MathF.Min( 110, Half( panel ) ), panel.Bottom - Padding );
+    /// <summary>Skip tour stays in the top right as the card grows with its contents.</summary>
+    public static Rect2 SkipBox( Rect2 panel ) => new( panel.Right - Padding - MathF.Min( 82, Half( panel ) ), panel.Top + Padding - 4,
+        panel.Right - Padding, panel.Top + Padding + Eyebrow + 4 );
 
-    public static Rect2 NextBox( Rect2 panel ) => new( panel.Right - Padding - MathF.Min( 92, Half( panel ) ), panel.Bottom - Padding - Buttons,
+    public static Rect2 NextBox( Rect2 panel ) => new( panel.Right - Padding - MathF.Min( 116, Half( panel ) ), panel.Bottom - Padding - Buttons,
         panel.Right - Padding, panel.Bottom - Padding );
 
+    public static Rect2 BackBox( Rect2 panel ) => new( panel.Left + Padding, panel.Bottom - Padding - Buttons,
+        panel.Left + Padding + MathF.Min( 56, Half( panel ) / 2 ), panel.Bottom - Padding );
+
+    public static Rect2 LaterBox( Rect2 panel ) => new( BackBox( panel ).Right, panel.Bottom - Padding - Buttons,
+        NextBox( panel ).Left, panel.Bottom - Padding );
+
+    public static Rect2 SkipImportBox( Rect2 panel ) => new( panel.Left + Padding, panel.Bottom - Padding - 2 * Buttons,
+        panel.Right - Padding, panel.Bottom - Padding - Buttons );
+
     private static float Half( Rect2 panel ) => MathF.Max( 0, (panel.Width - 2 * Padding - 8) / 2 );
+}
+
+public static class TourCardButtons
+{
+    public const string Next = "next";
+
+    public const string Back = "back";
+
+    public const string Later = "later";
+
+    public const string SkipImport = "skip-import";
 }
 
 /// <summary>
@@ -100,11 +121,12 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     private string? _pressed;
 
-    private (int Step, int Goals, Rect2 Free, CommandCatalog Keys, string Language, TourCardVisual Visual)? _laid;
+    private (int Step, TourStep Definition, bool StartsAtLogin, int IntegrationParts, ImmutableArray<string> Goals, Rect2 Free, string? Toggle,
+        CommandCatalog Keys, string Language, TourCardVisual Visual)? _laid;
 
     public SurfaceId Id { get; } = new( Name );
 
-    public SurfaceTraits Traits => app.BackgroundStep ? SurfaceTraits.AcceptsKeys : SurfaceTraits.None;
+    public SurfaceTraits Traits => app.Touring ? SurfaceTraits.AcceptsKeys : SurfaceTraits.None;
 
     public int StackOrder => 26;
 
@@ -152,7 +174,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
         if ( input is InteractionCanceled or FocusChanged { Gained: false } )
         {
-            _pressed = null;
+            Closed( );
 
             return Outcome.Ignored;
         }
@@ -184,19 +206,38 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
         if ( pressed is not null && pressed == hit )
         {
-            if ( app.BackgroundStep )
-            {
-                return app.AnswerBackground( pressed != TokenNames.Skip );
-            }
+            return Activate( pressed );
+        }
 
-            if ( pressed == TokenNames.Skip )
-            {
+        return Outcome.Consumed;
+    }
+
+    private Outcome Activate( string button )
+    {
+        switch ( button )
+        {
+            case TokenNames.Skip:
                 app.Skip( );
-            }
-            else
-            {
-                app.Next( );
-            }
+                break;
+            case TourCardButtons.Back:
+                app.Back( );
+                break;
+            case TourCardButtons.SkipImport:
+                return app.Continue( );
+            case TourCardButtons.Later:
+                if ( app.PermissionStep )
+                {
+                    return app.OpenPermission( );
+                }
+
+                if ( app.ImportStep )
+                {
+                    return app.CopyImport( prompt: true );
+                }
+
+                return app.ReadyStep ? app.ReplayTour( ) : app.OpenIntegrationSettings( );
+            default:
+                return app.ImportStep ? app.CopyImport( prompt: false ) : app.Continue( );
         }
 
         return Outcome.Consumed;
@@ -204,61 +245,107 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     private string? Hit( Point2 point )
     {
-        var panel = Visual( ).Panel;
+        var visual = Visual( );
+        var panel = visual.Panel;
+        if ( TourCardLayout.SkipBox( panel ).Contains( point ) )
+        {
+            return TokenNames.Skip;
+        }
 
-        return TourCardLayout
-                .SkipBox( panel )
-                .Contains( point ) ? "skip" :
-            TourCardLayout
-                .NextBox( panel )
-                .Contains( point ) ? "next" : null;
+        if ( TourCardLayout.NextBox( panel ).Contains( point ) )
+        {
+            return TourCardButtons.Next;
+        }
+
+        if ( visual.SkipImportLabel is not null && TourCardLayout.SkipImportBox( panel ).Contains( point ) )
+        {
+            return TourCardButtons.SkipImport;
+        }
+
+        if ( visual.BackLabel is not null && TourCardLayout.BackBox( panel ).Contains( point ) )
+        {
+            return TourCardButtons.Back;
+        }
+
+        return visual.LaterLabel is not null && TourCardLayout.LaterBox( panel ).Contains( point ) ? TourCardButtons.Later : null;
     }
 
-    /// <summary>The card as it stands, laid out again only when the step, the goals met, the free area or the keys change.</summary>
+    /// <summary>Lays out the card again when its content or available space changes.</summary>
     private TourCardVisual Visual( )
     {
         var step = Math.Clamp( app.Step, 0, app.Steps.Length - 1 );
-        var goals = app
-            .Steps[step]
-            .Tasks.Count( task => app.Met( task.Goal ) );
+        var definition = app.Steps[step];
+        var goals = app.CompletedGoals;
 
         var free = app.FreeArea;
-        if ( _laid is { } laid && laid.Step == step && laid.Goals == goals && laid.Free == free &&
+        var toggle = app.ReadyStep || app.BackgroundStep ? app.ShowHideKey : null;
+        if ( _laid is { } laid && laid.Step == step && ReferenceEquals( laid.Definition, definition ) && laid.StartsAtLogin == app.StartsAtLogin &&
+             laid.IntegrationParts == app.IntegrationParts && laid.Goals == goals && laid.Free == free && laid.Toggle == toggle &&
              laid.Language == app.UiText.Language && ReferenceEquals( laid.Keys, app.Commands ) )
         {
             return laid.Visual;
         }
 
-        var definition = app.Steps[step];
         var lines = app
             .TextLayout.Layout( app.Body( step ), TourCardLayout.BodyFont, TourCardLayout.TextWidth( free ), app.UiText.Language )
             .Lines.Select( line => line.Text.TrimEnd( ) )
             .ToImmutableArray( );
 
-        var tasks = definition
-            .Tasks.Select( task => new TourTaskVisual( task.Label, task.Command is { } command ? app.Key( command ) : null, app.Met( task.Goal ) ) )
-            .ToImmutableArray( );
+        var tasks = app.ReadyStep ? app.ReadyKeys( toggle ) : Checklist( definition );
+        var import = app.ImportStep;
 
         // On a short output the text gives way first, so the tasks and the buttons stay.
-        lines = lines[..TourCardLayout.Fitting( free, lines.Length, tasks.Length )];
+        lines = lines[..TourCardLayout.Fitting( free, lines.Length, tasks.Length, import )];
         var text = app.UiText.Tour;
-        var visual = new TourCardVisual( TourCardLayout.Panel( free, lines.Length, tasks.Length ), text.Position( step + 1, app.Steps.Length ),
-            definition.Title, lines, tasks, NextCaption( text, step ) )
-        { SkipLabel = app.BackgroundStep ? text.BackgroundNo : text.Skip };
+        var eyebrow = step < text.Steps.Length ? text.Position( step + 1, text.Steps.Length ) : text.SetupPosition;
+        var title = app.BackgroundStep ? app.IntegrationTitle( toggle ) : definition.Title;
 
-        _laid = (step, goals, free, app.Commands, app.UiText.Language, visual);
+        var visual = new TourCardVisual( TourCardLayout.Panel( free, lines.Length, tasks.Length, import ), eyebrow,
+            title, lines, tasks, NextCaption( text ) )
+        {
+            SkipLabel = text.Skip,
+            BackLabel = step > 0 ? text.Back : null,
+            LaterLabel = SecondaryCaption( text ),
+            SkipImportLabel = import ? text.ContinueHint( text.ImportSkip ) : null
+        };
+
+        _laid = (step, definition, app.StartsAtLogin, app.IntegrationParts, goals, free, toggle, app.Commands, app.UiText.Language, visual);
 
         return visual;
     }
 
-    private string NextCaption( TourText text, int step )
+    private ImmutableArray<TourTaskVisual> Checklist( TourStep definition ) => definition.Tasks
+        .Select( task => new TourTaskVisual( task.Label, task.Command is { } command ? app.Key( command ) : null, app.Met( task.Goal ) ) )
+        .ToImmutableArray( );
+
+    private string? SecondaryCaption( TourText text )
     {
-        if ( app.BackgroundStep )
+        if ( app.PermissionStep )
         {
-            return text.BackgroundYes;
+            return text.PermissionAllow;
         }
 
-        return step == app.Steps.Length - 1 ? text.Finish : text.Next;
+        if ( app.ImportStep )
+        {
+            return text.ImportCopyPrompt;
+        }
+
+        if ( app.BackgroundStep )
+        {
+            return text.IntegrationSetup;
+        }
+
+        return app.ReadyStep ? text.TryAgain : null;
+    }
+
+    private string NextCaption( TourText text )
+    {
+        if ( app.ImportStep )
+        {
+            return text.ImportCopyCommand;
+        }
+
+        return text.ContinueHint( app.ReadyStep ? text.Finish : text.Next );
     }
 
     public void Build( DisplayListBuilder
@@ -269,9 +356,12 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
             return;
         }
 
-        var visual = Visual( ) with { Pressed = _pressed };
+        var laid = Visual( );
+        var visual = _pressed is null ? laid : laid with { Pressed = _pressed };
         builder.Add( new( new( NodeLayer.Overlay, Name, 0 ), visual.Panel, NodeSpace.Screen, visual ) );
     }
 
     public long? NextDeadline( long now ) => null;
+
+    public void Closed( ) => _pressed = null;
 }
