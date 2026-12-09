@@ -246,7 +246,7 @@ internal sealed partial class DrawingRequestLifecycle( ShowingLifecycle showing,
         }
         else if ( PortalToggleOwnsHold )
         {
-            ChangeDrawTogglePress( null );
+            RetireDrawToggle( );
         }
     }
 }

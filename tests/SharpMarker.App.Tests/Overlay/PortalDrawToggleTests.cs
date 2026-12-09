@@ -231,6 +231,11 @@ public sealed partial class PortalDrawToggleTests
         Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
         PortalDrawToggle( daemon, pressed: true );
 
+        Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
+
+        time.Advance( TimeSpan.FromSeconds( 1 ) );
+        PortalDrawToggle( daemon, pressed: true );
+
         Assert.Equal( DrawRequest.Held, daemon.Controller.State.Drawing.Requested );
     }
 
@@ -356,6 +361,11 @@ public sealed partial class PortalDrawToggleTests
 
         time.Advance( TimeSpan.FromSeconds( 1 ) );
         daemon.PumpUntil( ( ) => daemon.Controller.PassingThrough && !daemon.Controller.AcquiringInput );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
+
+        time.Advance( TimeSpan.FromSeconds( 1 ) );
         PortalDrawToggle( daemon, pressed: true );
 
         Assert.Equal( DrawRequest.Held, daemon.Controller.State.Drawing.Requested );
