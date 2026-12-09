@@ -80,6 +80,7 @@ public sealed partial class EnglishCaptureText : CaptureText
         _questionTimeLeft = transform( "{0}s left" );
         QuestionFinishFirst = transform( "Finish the screen question first." );
         QuestionInstructions = transform( "Finish text, notes, or polygons. Enter sends. Esc cancels." );
+        QuestionBadgeTooltip = transform( "Click for note, order and number" );
         QuestionOriginalPixels = transform( "Send includes original pixels under all marks." );
         QuestionNeedsSpace = transform( "The display is too small to show the question card." );
         QuestionRegionLegend = transform( "Drag a region · Ctrl+A whole screen · Esc cancels" );
@@ -204,6 +205,8 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string QuestionFinishFirst { get; }
 
     public override string QuestionInstructions { get; }
+
+    public override string QuestionBadgeTooltip { get; }
 
     public override string QuestionOriginalPixels { get; }
 

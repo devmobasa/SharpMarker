@@ -10,6 +10,20 @@ namespace SharpMarker.Interaction.Runtime.Host;
 public sealed record QuestionMarksVisual( Scene Scene, ImmutableDictionary<AssetId, AssetInfo> Assets, ImmutableArray<ShapeId> DrawingOrder,
     Viewport View, Rect2? Region, List<VisibleCaptureMark> Marks, int NumberedCount, List<CaptureBadge> Badges, Affine2 ToScreen )
 {
+    private const float BadgeHoverScale = 1.12f;
+
+    public int? HoveredBadgeIndex { get; init; }
+
+    public static Affine2 HoverTransform( Rect2 bounds )
+    {
+        var center = bounds.Center;
+        var offset = 1 - BadgeHoverScale;
+
+        return new( BadgeHoverScale, 0, 0, BadgeHoverScale, center.X * offset, center.Y * offset );
+    }
+
+    internal static Rect2 HoverBounds( Rect2 bounds ) => HoverTransform( bounds ).Transform( bounds );
+
     public static QuestionMarksVisual? Create( Scene scene, ImmutableDictionary<AssetId, AssetInfo> assets, ImmutableArray<ShapeId> order,
         Viewport view, Rect2? region, ShapeKindRegistry kinds, ShapeContext context )
     {

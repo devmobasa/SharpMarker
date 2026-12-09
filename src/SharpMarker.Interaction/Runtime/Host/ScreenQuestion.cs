@@ -137,6 +137,7 @@ public sealed partial class ScreenQuestion
 
     private void Closed( )
     {
+        HoverBadge( null );
         Cancel( );
         _owner.State.Surfaces.Remove( NoteEditor );
         _owner.Decisions.Remove( DecisionKind.ScreenQuestion );
@@ -334,6 +335,8 @@ public sealed partial class ScreenQuestion
 
         public bool Contains( Point2 point ) => question.BadgeAt( point ) is not null;
 
+        public string Cursor( Point2 point ) => Contains( point ) ? "pointer" : "default";
+
         public Claim ClaimPointer( Point2 point, MouseButton? button ) =>
             (button is MouseButton.Left or MouseButton.Right && Contains( point )) ? Claim.Capture : Claim.None;
 
@@ -370,6 +373,8 @@ public sealed partial class ScreenQuestion
         {
             if ( release.Button == MouseButton.Right || (press.Button.Mods | release.Mods) == Modifiers.None )
             {
+                question.HoverBadge( null );
+
                 return question.OpenBadgeMenu( press.Mark, release.Position );
             }
 
@@ -408,7 +413,9 @@ public sealed partial class ScreenQuestion
         {
             if ( input is PointerButton or PointerMoved or PointerLeft or InteractionCanceled )
             {
-                return HandleBadgePointer( input );
+                var handled = HandleBadgePointer( input );
+
+                return handled.Combine( UpdateHover( input ) );
             }
 
             if ( input is not KeyEvent key || !WantsKey( key ) )
@@ -423,6 +430,14 @@ public sealed partial class ScreenQuestion
 
             return key.Key == KeyCode.Enter ? question.Send( ) : question.Cancel( );
         }
+
+        private Outcome UpdateHover( InputEvent input ) => input switch
+        {
+            PointerMoved { Held: PointerButtons.None } motion => question.HoverBadge( motion.Position ),
+            PointerMoved when _badgePress is null => question.HoverBadge( null ),
+            PointerLeft or InteractionCanceled => question.HoverBadge( null ),
+            _ => Outcome.Ignored
+        };
     }
 }
 

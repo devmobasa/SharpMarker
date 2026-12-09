@@ -25,7 +25,8 @@ internal sealed class Scenario
         .ToArray( );
 
     public static Scenario Start( AppConfig? config = null, Session? session = null, Size2? size = null, UiText? uiText = null,
-        TouchRuntimeOptions? touch = null ) => new( config ?? new( ), session, size ?? new( 800, 600 ), uiText, touch );
+        TouchRuntimeOptions? touch = null, ITextLayoutEngine? textLayout = null ) =>
+        new( config ?? new( ), session, size ?? new( 800, 600 ), uiText, touch, textLayout );
 
     /// <summary>Drawing fixtures own their canvas coordinates independently of the toolbar's size and position.</summary>
     public static Scenario StartCanvas( AppConfig? config = null, Session? session = null, Size2? size = null, UiText? uiText = null,
@@ -47,8 +48,8 @@ internal sealed class Scenario
         return start with { Toolbar = start.Toolbar with { IdleFade = false } };
     }
 
-    private Scenario( AppConfig config, Session? session, Size2 size, UiText? uiText, TouchRuntimeOptions? touch ) =>
-        App = new( TouchTestConfig.WithOptions( config, touch ), _time, new TestTextLayout( ), size, session, uiText: uiText );
+    private Scenario( AppConfig config, Session? session, Size2 size, UiText? uiText, TouchRuntimeOptions? touch, ITextLayoutEngine? textLayout ) =>
+        App = new( TouchTestConfig.WithOptions( config, touch ), _time, textLayout ?? new TestTextLayout( ), size, session, uiText: uiText );
 
     public Scenario Send( InputEvent input )
     {

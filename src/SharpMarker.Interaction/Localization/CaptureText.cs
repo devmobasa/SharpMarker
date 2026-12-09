@@ -87,6 +87,8 @@ public abstract partial class CaptureText
 
     public abstract string QuestionInstructions { get; }
 
+    public abstract string QuestionBadgeTooltip { get; }
+
     public abstract string QuestionOriginalPixels { get; }
 
     public abstract string QuestionNeedsSpace { get; }

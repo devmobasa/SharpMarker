@@ -28,6 +28,7 @@ public sealed class QuestionBadgeBudgetTests
         var marks = QuestionMarksVisual.Create( scene, ImmutableDictionary<AssetId, AssetInfo>.Empty, [shape.Id], new( new( 800, 600 ) ), null,
             KindCatalog.Create( ), new( text, static _ => null ) );
         Assert.NotNull( marks );
+        var hovered = marks with { HoveredBadgeIndex = 0 };
         using var badges = new QuestionBadgeLayer( );
         var damage = new DamageRegions( );
         damage.Add( new Rect2( 0, 0, size.Width, size.Height ) );
@@ -38,10 +39,29 @@ public sealed class QuestionBadgeBudgetTests
             badges.Paint( canvas, damage );
         }
 
-        Frame( );
-        var bytes = HotPathMeasurement.AllocatedBytes( Frame );
+        void HoverFrame( )
+        {
+            badges.Update( hovered, size, 1, text, damage );
+            badges.Paint( canvas, damage );
+        }
+
+        var bytes = HotPathMeasurement.AllocatedBytes( ( ) =>
+        {
+            Frame( );
+            HoverFrame( );
+        } );
 
         Assert.Equal( 0, bytes );
         Assert.Equal( 1, badges.Paint( canvas, damage ) );
+
+        var bounds = Assert.Single( marks.Badges ).Bounds;
+        var x = ( int ) bounds.Center.X;
+        var y = ( int ) bounds.Top - 1;
+        Assert.NotEqual( 0, bitmap.GetPixel( x, y ).Alpha );
+
+        canvas.Clear( );
+        Frame( );
+
+        Assert.Equal( 0, bitmap.GetPixel( x, y ).Alpha );
     }
 }

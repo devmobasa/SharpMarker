@@ -49,7 +49,7 @@ public static class MarkBadges
         }
     }
 
-    private static void DrawBadge( SKCanvas canvas, SKFont font, SKPaint paint, MarkBadge badge )
+    internal static void DrawBadge( SKCanvas canvas, SKFont font, SKPaint paint, MarkBadge badge )
     {
         var (bounds, label, glyph, fill, ink) = badge;
         var outline = MathF.Max( MinimumOutlinePixels, bounds.Height * OutlineThicknessFraction );

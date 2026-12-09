@@ -5,6 +5,7 @@ using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Rendering;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.Services.Tests;
@@ -12,20 +13,25 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class QuestionMarkNumbersTests
 {
     [Theory]
-    [InlineData( false, "Add note…", "Make this 1", "Number", "badge-menu-en.png" )]
-    [InlineData( true, "添加备注…", "设为 1 号", "编号", "badge-menu-zh-CN.png" )]
-    public void BadgeMenuMovesAMarkAndKeepsTheChosenOrderInTheBundle( bool chinese, string note, string first, string number, string file )
+    [InlineData( false, "Add note…", "Make this 1", "Number", "en" )]
+    [InlineData( true, "添加备注…", "设为 1 号", "编号", "zh-CN" )]
+    public void BadgeMenuMovesAMarkAndKeepsTheChosenOrderInTheBundle( bool chinese, string note, string first, string number, string language )
     {
         var text = chinese ? UiText.SimplifiedChinese : UiText.English;
-        var (s, question, desktop, png) = Open( 1, text: text );
+        using var layout = new SkiaTextLayoutEngine( );
+        var (s, question, desktop, png) = Open( 1, text: text, textLayout: layout );
         DrawThreeMarks( s );
         var annotation = chinese ? "向左移动" : "move this left";
         s.Key( "N" ).Text( annotation ).Key( TestKeys.Enter );
         var earlier = MarkIds( s );
         var depth = s.UndoCount;
 
-        OpenBadgeMenu( s, 3 );
-        SaveControlShot( s, png, file );
+        var badge = BadgeBounds( s, 3 ).Center;
+        s.Move( badge.X, badge.Y );
+        SaveControlShot( s, png, $"badge-hover-{language}.png" );
+
+        s.Press( badge.X, badge.Y ).Release( );
+        SaveControlShot( s, png, $"badge-left-menu-{language}.png" );
 
         Assert.Contains( MenuLabels( s ), label => label == note );
         Assert.Contains( MenuLabels( s ), label => label == first );

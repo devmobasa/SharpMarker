@@ -181,6 +181,8 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
 
     public override string QuestionInstructions => "先完成文字、便签或多边形。按 Enter 提交，按 Esc 取消。";
 
+    public override string QuestionBadgeTooltip => "点击可添加备注、调整顺序和编号";
+
     public override string QuestionOriginalPixels => "提交会包含所有标记下方的原始像素。";
 
     public override string QuestionNeedsSpace => "屏幕空间不足，无法显示标注卡片。";
