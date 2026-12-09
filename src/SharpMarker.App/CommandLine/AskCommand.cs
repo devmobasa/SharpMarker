@@ -76,6 +76,12 @@ internal static class AskCommand
     internal static JsonElement ReadMarks( string path )
     {
         using var stream = File.OpenRead( path );
+
+        return ReadMarks( stream );
+    }
+
+    internal static JsonElement ReadMarks( Stream stream )
+    {
         using var manifest = JsonDocument.Parse( stream );
         var root = manifest.RootElement;
         if ( root.ValueKind != JsonValueKind.Object || !root.TryGetProperty( MarksProperty, out var marks ) || marks.ValueKind != JsonValueKind.Array )

@@ -153,7 +153,7 @@ internal sealed class PreviewMenu : IDisposable
         {
             var actions = new NativeMenu( );
             actions.Items.Add( Item( text.Copy, ( ) => _ = CopyRecentScreenshotAsync( session, capture.Path ) ) );
-            actions.Items.Add( Item( text.ShowScreenshotInFolder, ( ) => _ = session.Links.OpenSavedFolderAsync( capture.Path ) ) );
+            actions.Items.Add( Item( text.ShowScreenshotInFolder, ( ) => _ = RevealRecentScreenshotAsync( session, capture.Path ) ) );
             var label = text.RecentScreenshotLabel( Path.GetFileName( capture.Path ), capture.CapturedAt );
             menu.Items.Add( new NativeMenuItem( label ) { Menu = actions } );
         }
@@ -173,6 +173,20 @@ internal sealed class PreviewMenu : IDisposable
         {
             session.TellHostNotice( session.Controller.UiText.Capture.RecentScreenshotCopyFailed );
         }
+    }
+
+    private static async Task RevealRecentScreenshotAsync( PreviewSession session, string path )
+    {
+        var history = session.Exports.RecentCaptures;
+        var capture = await Task.Run( ( ) => history?.ReadExisting( path ) );
+        if ( capture is null )
+        {
+            session.TellHostNotice( session.Controller.UiText.Capture.RecentScreenshotMissing );
+
+            return;
+        }
+
+        await session.Links.OpenSavedFolderAsync( capture.Path );
     }
 
     private void AddCaptureRecovery( NativeMenu menu, string title, Action run )

@@ -167,7 +167,7 @@ internal sealed partial class ActiveApplication
 
                 break;
             case OpenFolder folder:
-                OpenFolderOf( folder.File );
+                OpenFolderOf( folder );
 
                 break;
             case CancelOperation cancel:
@@ -198,11 +198,12 @@ internal sealed partial class ActiveApplication
     };
 
     /// <summary>
-    /// Checks the saved file before hiding, then opens its folder through the desktop portal.
+    /// Checks an unverified file before hiding, then opens its folder on a worker through the desktop portal.
     /// </summary>
-    private void OpenFolderOf( string file )
+    private void OpenFolderOf( OpenFolder folder )
     {
-        if ( !File.Exists( file ) )
+        var file = folder.File;
+        if ( !folder.FileVerified && !File.Exists( file ) )
         {
             _controller.Tell( _controller.UiText.Workers.Messages[WorkerNoticeId.FolderNotOpened] );
             Overlay?.RequestFrame( );
@@ -211,7 +212,7 @@ internal sealed partial class ActiveApplication
         }
 
         Showing.TryHandle( new Exit( nameof( OpenFolder ) ) );
-        var opening = LaunchSavedFolderAsync( file );
+        var opening = Task.Run( ( ) => LaunchSavedFolderAsync( file ) );
         _openFolderWork = _openFolderWork.IsCompleted ? opening : Task.WhenAll( _openFolderWork, opening );
     }
 

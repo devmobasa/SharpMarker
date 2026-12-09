@@ -9,7 +9,8 @@ internal static class CapturesCommand
 {
     internal static int Run( LaunchOptions options, AppPaths paths, TextWriter output, TextWriter errors )
     {
-        var recent = new CaptureRecents( paths ).Read( );
+        var history = new CaptureRecents( paths );
+        var recent = history.Read( );
         var text = CliText.For( options.Language );
         if ( options.LatestCapture )
         {
@@ -18,7 +19,7 @@ internal static class CapturesCommand
                 return CliOutput.Fail( options.Json, CliErrorCode.Unavailable, text.Captions[CliCaption.NoCaptures], CliExit.NotFound, errors, output );
             }
 
-            return Show( recent[0], options.Json, output, errors, text );
+            return Show( recent[0], history, options.Json, output, errors, text );
         }
 
         if ( options.Json )
@@ -41,13 +42,13 @@ internal static class CapturesCommand
         return CliExit.Done;
     }
 
-    private static int Show( RecentCapture capture, bool json, TextWriter output, TextWriter errors, CliText text )
+    private static int Show( RecentCapture capture, CaptureRecents history, bool json, TextWriter output, TextWriter errors, CliText text )
     {
         if ( json )
         {
             try
             {
-                var marks = capture.Bundle is { } bundle ? AskCommand.ReadMarks( bundle.Marks ) : ( JsonElement? ) null;
+                JsonElement? marks = capture.Bundle is null ? null : ReadMarks( history, capture );
                 var report = new LatestCaptureReport( capture.CapturedAt, capture.Path, capture.Drawings, capture.App, capture.Window,
                     capture.Bundle?.Bundle, capture.Path, marks );
 
@@ -68,6 +69,13 @@ internal static class CapturesCommand
         }
 
         return CliExit.Done;
+    }
+
+    private static JsonElement ReadMarks( CaptureRecents history, RecentCapture capture )
+    {
+        using var verified = new MemoryStream( history.ReadMarks( capture ), writable: false );
+
+        return AskCommand.ReadMarks( verified );
     }
 
     private static void WriteCapture( RecentCapture capture, TextWriter output, CliText text )

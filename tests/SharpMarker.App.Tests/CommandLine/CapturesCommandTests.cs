@@ -121,5 +121,26 @@ public sealed class CapturesCommandTests : IDisposable
         Assert.Equal( "refused", json.RootElement.GetProperty( "code" ).GetString( ) );
     }
 
+    [Fact]
+    public void LatestRefusesAReplacedMarksFile( )
+    {
+        var paths = AppPaths.ForProfile( _folder.FullName );
+        var image = Path.Combine( _folder.FullName, "image.png" );
+        var marks = Path.Combine( _folder.FullName, "marks.json" );
+        var replacement = Path.Combine( _folder.FullName, "other.json" );
+        File.WriteAllBytes( image, [1] );
+        File.WriteAllText( marks, """{"formatVersion":1,"marks":[]}""" );
+        File.WriteAllText( replacement, """{"formatVersion":1,"marks":[{"text":"unrelated text"}]}""" );
+        var bundle = new CaptureBundle( _folder.FullName, image, marks, 0 );
+        new CaptureRecents( paths ).Record( new( DateTimeOffset.UnixEpoch, image, false, Bundle: bundle ) );
+        File.Move( replacement, marks, overwrite: true );
+        using var output = new StringWriter( );
+
+        var exit = CapturesCommand.Run( LaunchOptions.Parse( ["--captures", "show", "latest", "--json"] ), paths, output, TextWriter.Null );
+
+        Assert.Equal( CliExit.Failed, exit );
+        Assert.DoesNotContain( "unrelated text", output.ToString( ) );
+    }
+
     public void Dispose( ) => _folder.Delete( recursive: true );
 }

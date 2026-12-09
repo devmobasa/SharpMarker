@@ -34,11 +34,11 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
     private const string ReadyName = "ready";
 
-    private const string ImageName = "image.png";
+    internal const string ImageName = "image.png";
 
     private const string CleanImageName = "image-clean.png";
 
-    private const string MarksName = "marks.json";
+    internal const string MarksName = "marks.json";
 
     private const string SummaryName = "summary.md";
 

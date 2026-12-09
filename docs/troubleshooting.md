@@ -19,8 +19,9 @@ If capture is unavailable, use **Copy debug info** to collect the diagnostic inf
 ## A screenshot is missing from the recent list
 
 Save the screenshot to a file before you look it up.
-Wayscriber records new saves and skips files that you move or delete.
-Use the screenshot folder to find files you saved before the list existed.
+Wayscriber records new saves and skips files you move, replace or delete.
+If you change the screenshot folder, earlier saves stay on the list while their files remain in place.
+If an older history entry is missing, look for the file in its original screenshot folder.
 
 ## Daemon not starting after reboot
 

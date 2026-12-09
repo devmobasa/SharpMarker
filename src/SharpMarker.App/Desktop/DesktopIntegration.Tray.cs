@@ -34,29 +34,23 @@ internal sealed partial class DesktopIntegration
     private void UseRecentScreenshot( string command, string path )
     {
         var text = _controller.UiText.Capture;
-        if ( !File.Exists( path ) )
-        {
-            _trayMenu.RecentScreenshots = _trayMenu.RecentScreenshots.RemoveAll( capture => capture.Path == path );
-            RefreshRecentScreenshots( );
-            _receipts.RefuseReceipt( text.RecentScreenshotMissing );
-            _ = Notifications.SendAsync( text.RecentScreenshots, text.RecentScreenshotMissing );
-
-            return;
-        }
-
-        if ( command == TrayActionNames.RevealScreenshot )
-        {
-            _host.Effects( new OpenFolder( path ) );
-
-            return;
-        }
-
+        var reveal = command == TrayActionNames.RevealScreenshot;
+        var receipt = _receipts.Receiving;
         var clipboard = _host.Clipboard;
+
         _ = Task.Run( async ( ) =>
         {
+            if ( reveal )
+            {
+                var found = RecentCaptures.ReadExisting( path ) is not null;
+                _completions.Post( new RecentScreenshotChecked( path, receipt, found ) );
+
+                return;
+            }
+
             try
             {
-                var bytes = CaptureRecents.ReadImage( path );
+                var bytes = RecentCaptures.ReadImage( path );
                 var result = await clipboard
                     .WriteAsync( bytes, Path.GetExtension( path ), CancellationToken.None )
                     .ConfigureAwait( false );
@@ -64,6 +58,12 @@ internal sealed partial class DesktopIntegration
                 {
                     return;
                 }
+            }
+            catch ( FileNotFoundException )
+            {
+                _completions.Post( new RecentScreenshotChecked( path, receipt, Found: false ) );
+
+                return;
             }
             catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
             {
@@ -73,6 +73,31 @@ internal sealed partial class DesktopIntegration
                 .SendAsync( text.RecentScreenshots, text.RecentScreenshotCopyFailed )
                 .ConfigureAwait( false );
         } );
+    }
+
+    private void CompleteRecentScreenshotCheck( RecentScreenshotChecked result )
+    {
+        if ( _host.Stopped )
+        {
+            return;
+        }
+
+        if ( !result.Found )
+        {
+            var text = _controller.UiText.Capture;
+            _trayMenu.RecentScreenshots = _trayMenu.RecentScreenshots.RemoveAll( capture => capture.Path == result.Path );
+            RefreshRecentScreenshots( );
+            _receipts.RefuseReceipt( result.Receipt, text.RecentScreenshotMissing );
+            _ = Notifications.SendAsync( text.RecentScreenshots, text.RecentScreenshotMissing );
+        }
+        else if ( TrayMenuModel.Ready( _controller ) )
+        {
+            _host.Effects( new OpenFolder( result.Path, FileVerified: true ) );
+        }
+        else
+        {
+            RefuseTray( TrayActionNames.RevealScreenshot, result.Receipt );
+        }
     }
 
     private StatusNotifierTray? _tray;
@@ -127,7 +152,7 @@ internal sealed partial class DesktopIntegration
 
         if ( !TrayMenuModel.Ready( _controller ) )
         {
-            RefuseTray( action.Command );
+            RefuseTray( action.Command, _receipts.Receiving );
 
             return;
         }
@@ -164,10 +189,10 @@ internal sealed partial class DesktopIntegration
     /// A gesture, typing, a modal panel or a foreground operation such as an opening link refuses the tray. A link reports it as its other
     /// refusals, so a hidden overlay says it in a desktop notification.
     /// </summary>
-    private void RefuseTray( string command )
+    private void RefuseTray( string command, ulong receipt )
     {
         var busy = _controller.UiText.AppNotices.TrayBusy;
-        _receipts.RefuseReceipt( busy );
+        _receipts.RefuseReceipt( receipt, busy );
         if ( IsTrayLink( command ) )
         {
             ReportTrayLink( command, busy );

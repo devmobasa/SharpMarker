@@ -105,6 +105,24 @@ public static partial class NativeFiles
     public static FileIdentity? Identity( SafeFileHandle handle ) =>
         HandleStatus( handle ) is { IsRegularFile: true } status ? Identity( status ) : null;
 
+    /// <summary>Identifies an export at its resolved path, including Windows destinations outside profile storage.</summary>
+    public static (string Path, FileIdentity Identity)? IdentifyExport( string path )
+    {
+        if ( !OperatingSystem.IsWindows( ) )
+        {
+            return Identity( path ) is { } identity ? (ResolvePath( path ), identity) : null;
+        }
+
+        using var handle = WindowsStorage.OpenExport( path, readContents: false );
+        var stamp = Identity( handle );
+        if ( stamp is not { ChangeSeconds: > 0 } verified || (verified.Inode == 0 && verified.FileIdHigh == 0) )
+        {
+            return null;
+        }
+
+        return (WindowsStorage.FinalPath( handle ), verified);
+    }
+
     private static FileIdentity Identity( FileStatus status ) =>
         new( status.Inode, status.Size, status.DeviceMajor, status.DeviceMinor, status.ChangeTime?.Seconds, status.ChangeTime?.Nanoseconds )
         { FileIdHigh = status.FileIdHigh };
@@ -206,15 +224,31 @@ public static partial class NativeFiles
     /// and the read stops one byte past the admitted size, so a file that grows during the read cannot pass the limit.
     /// </summary>
     /// <exception cref="FileTooLargeException">The file is, or grew to be, larger than <paramref name="limit"/>.</exception>
-    public static byte[] ReadRegular( string path, long limit )
+    public static byte[] ReadRegular( string path, long limit ) => ReadRegular( path, limit, expected: null, windowsExport: false );
+
+    /// <summary>Reads an export only while its open handle matches the saved file's identity.</summary>
+    public static byte[] ReadExport( string path, long limit, FileIdentity expected ) => ReadRegular( path, limit, expected, windowsExport: true );
+
+    private static byte[] ReadRegular( string path, long limit, FileIdentity? expected, bool windowsExport )
     {
         ArgumentOutOfRangeException.ThrowIfNegative( limit );
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual( limit, ( long ) Array.MaxLength );
-        using var handle = OpenRegular( path );
+        using var handle = windowsExport && OperatingSystem.IsWindows( ) ? WindowsStorage.OpenExport( path, readContents: true ) : OpenRegular( path );
 
+        RequireIdentity( handle, path, expected );
         var admitted = AdmitRegular( handle, path, limit );
+        var bytes = ReadAdmitted( handle, path, admitted, limit );
+        RequireIdentity( handle, path, expected );
 
-        return ReadAdmitted( handle, path, admitted, limit );
+        return bytes;
+    }
+
+    private static void RequireIdentity( SafeFileHandle handle, string path, FileIdentity? expected )
+    {
+        if ( expected is { } identity && Identity( handle ) != identity )
+        {
+            throw new FileNotFoundException( null, path );
+        }
     }
 
     /// <summary>The opened descriptor's size, refused before any buffer exists when it exceeds <paramref name="limit"/>.</summary>

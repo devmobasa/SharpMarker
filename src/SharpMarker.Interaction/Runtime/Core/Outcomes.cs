@@ -263,7 +263,7 @@ public sealed record EnableTextInput( Rect2? CursorRect ) : Effect;
 public sealed record Exit( string Reason ) : Effect;
 
 /// <summary>Opens the folder that holds a saved file in the desktop's file manager.</summary>
-public sealed record OpenFolder( string File ) : Effect;
+public sealed record OpenFolder( string File, bool FileVerified = false ) : Effect;
 
 /// <summary>Compares this build with the source repository's main branch; the result is shown when it arrives.</summary>
 public sealed record CheckForUpdates : Effect;

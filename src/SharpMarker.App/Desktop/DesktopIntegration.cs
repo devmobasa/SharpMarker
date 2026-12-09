@@ -168,6 +168,10 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
                 _trayMenu.ReplaceRecentScreenshots( recent.Captures );
 
                 return true;
+            case RecentScreenshotChecked screenshot:
+                CompleteRecentScreenshotCheck( screenshot );
+
+                return true;
             case TrayRequested tray:
                 HandleTray( tray.Action );
 

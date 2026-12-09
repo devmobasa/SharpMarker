@@ -131,8 +131,14 @@ internal sealed partial class PreviewExportService( IPreviewImageClipboard clipb
 
     internal async Task CopyRecentScreenshotAsync( string path )
     {
+        var history = RecentCaptures;
+        if ( history is null )
+        {
+            throw new FileNotFoundException( null, path );
+        }
+
         var png = await Task.Run( ( ) =>
-            PreviewScreenCapture.ClipboardPng( CaptureRecents.ReadImage( path ), Path.GetExtension( path ).TrimStart( '.' ) ) );
+            PreviewScreenCapture.ClipboardPng( history.ReadImage( path ), Path.GetExtension( path ).TrimStart( '.' ) ) );
         if ( png is null )
         {
             throw new IOException( "The saved screenshot could not be decoded." );

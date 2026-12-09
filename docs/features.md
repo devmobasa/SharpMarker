@@ -1152,6 +1152,7 @@ Open **Recent screenshots** in the tray to find the last five.
 On Linux, the tray refreshes the list when its menu opens and leaves out files you moved or deleted.
 The Windows tray loads the list at startup and updates it after each save.
 Choose **Copy** to copy an image. Choose **Show in folder** to find its file.
+On Linux, these actions check the saved file in the background, so a slow drive does not block drawing.
 
 ### Report a problem
 
