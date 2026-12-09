@@ -16,7 +16,8 @@ The Windows installer keeps the command in the installation's `bin` folder. It f
 Open a new terminal and run `wayscriber --version` or `wayscriber -V` to print the version without opening the app.
 Run `wayscriber --help` to see the options for that build. The command table below describes Linux.
 
-On Linux, open the release card directly with `wayscriber-configurator --section whats-new`.
+On Linux, if your install puts `wayscriber-configurator` on your `PATH`, run `wayscriber-configurator --section whats-new`.
+If you used `install-local.sh`, choose **What's new** in the overlay's command palette.
 A Settings launch with `--section`, `--field`, or `--search` keeps that destination when a release is waiting to be shown.
 
 `wayscriber --help` lists every option. The commands used most:

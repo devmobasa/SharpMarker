@@ -394,6 +394,9 @@ dotnet --version
 
 安装程序不会设置桌面条目或用户服务。请使用 `wayscriber --install-desktop-entry` 和 `wayscriber --install-service` 安装它们（参阅[后台模式](#后台模式推荐)），或在配置器的后台页面中安装。
 
+用 `install-local.sh` 安装后，请在叠层的命令面板中选择**更新内容**。
+如果能在 `PATH` 中找到 `wayscriber-configurator`，也可以运行 `wayscriber-configurator --section whats-new`。
+
 [可选工具](docs/install.md#optional-tools)（英文）列出了源码构建和发布归档所需的 `wl-clipboard`、用于文字识别的 Tesseract，以及其他辅助程序。
 
 ## 首次启动

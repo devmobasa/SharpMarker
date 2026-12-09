@@ -8,6 +8,8 @@ public sealed class InstallDocumentTests
 {
     private const string Install = "docs/install.md";
 
+    private const string Cli = "docs/cli.md";
+
     [Fact]
     public void ASourceBuildIsNotToldToRunACommandItsInstallerDoesNotCreate( )
     {
@@ -18,6 +20,19 @@ public sealed class InstallDocumentTests
         Assert.DoesNotContain( "bin/wayscriber-configurator", installer );
         Assert.DoesNotContain( "From a source build, open `wayscriber-configurator`", install );
         Assert.Contains( "from a source build press <kbd>F11</kbd> in the overlay", install );
+    }
+
+    [Fact]
+    public void TheReleaseCardExampleRequiresTheCompanionOnPath( )
+    {
+        var root = ProjectModel.RepositoryRoot( );
+        var lines = File.ReadAllLines( Path.Combine( root, Cli ) );
+
+        var command = Assert.Single( lines, line => line.Contains( "`wayscriber-configurator --section whats-new`", StringComparison.Ordinal ) );
+        Assert.Contains( "on your `PATH`", command );
+
+        var sourceInstall = Assert.Single( lines, line => line.Contains( "`install-local.sh`", StringComparison.Ordinal ) );
+        Assert.Contains( "**What's new** in the overlay's command palette", sourceInstall );
     }
 
     [Fact]
