@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.TestSupport;
 
@@ -47,6 +48,42 @@ public sealed partial class ScreenQuestionTests
         Assert.Equal( smoothing, s.Session.Tools.SmoothingPasses );
         Assert.Equal( s.App.UiText.Capture.QuestionFinishFirst, s.App.State.Notices.Text );
         Assert.DoesNotContain( s.Effects, effect => effect is SaveConfiguration );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ChangingMarkStyleKeepsThePresetsOriginalToolsWhenClickedAfterEscape( bool editWidth )
+    {
+        var s = Scenario.Start( new AppConfig { Toolbar = new( ) { Scale = 1 } }, size: new( 1920, 1080 ) );
+        var original = s.Session.Tools;
+        var preset = s.App.State.StyleLibrary.Presets[0].Id;
+        s.Command( CommandNames.ChooseStylePreset, preset );
+        var chosen = s.Session.Tools;
+        var question = Open( s, QuestionTarget.Screen );
+
+        if ( editWidth )
+        {
+            var edit = Assert.IsType<StyleEditSession>( s.App.BeginStyleEdit( ) );
+            edit.Preview( "width", new PropertyValue.Number( 12 ) );
+            edit.Commit( );
+        }
+        else
+        {
+            s.Command( CommandNames.SetColorBlue );
+        }
+
+        Assert.NotEqual( chosen.StyleFor( Tool.Pen ), s.Session.Tools.StyleFor( Tool.Pen ) );
+        s.Key( TestKeys.Escape );
+        Assert.IsType<QuestionResult.Cancel>( question.Result );
+        s.App.EndScreenQuestion( question );
+        Assert.Equal( chosen, s.Session.Tools );
+        ClickQuestionWidget( s, "toolbar:overflow" );
+        ClickQuestionWidget( s, "toolbar-popup:presets" );
+        ClickQuestionWidget( s, $"toolbar-popup:{preset}" );
+
+        Assert.Null( s.App.State.StyleLibrary.ChosenPreset );
+        Assert.Equal( original, s.Session.Tools );
     }
 
     private static void ClickQuestionWidget( Scenario s, string owner )

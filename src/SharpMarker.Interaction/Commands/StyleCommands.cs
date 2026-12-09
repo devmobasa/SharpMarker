@@ -305,7 +305,7 @@ internal sealed partial class StyleCommands
         if ( id is DomainTokens.DrawingPropertyNames.Stroke or DomainTokens.DrawingPropertyNames.Width )
         {
             _owner.Canvas.RestyleShapeDrag( id );
-            State.StyleLibrary.ForgetPreset( );
+            _owner.StyleView.ForgetPresetAfterStyleEdit( );
         }
 
         return Outcome.Consumed;

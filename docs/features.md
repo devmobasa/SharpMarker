@@ -1154,6 +1154,7 @@ Send or cancel the question before changing session settings, Pen Feel, or prese
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
 Press Escape outside the editor to cancel.
 The overlay restores its previous visibility, mode, selection, and tools. If Presenter mode was active, its timer resumes from its previous reading.
+If a preset was active before the question, it stays selected. Choose it again to restore the tools you used before the preset.
 In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers the tool and pointer mode that Passthrough would restore on exit.
 Your recent pages stay in the same order.
 
