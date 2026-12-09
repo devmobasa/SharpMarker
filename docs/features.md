@@ -1645,6 +1645,7 @@ After an update, the card opens once when you next open Settings without a speci
 command palette, Settings skips the automatic opening.
 If you draw before opening Settings, the interactive status bar offers **What's new** when the overlay is idle. The cue appears once
 per release when **Onboarding hints** are on. It appears beside the existing controls when there is room in the bar.
+If a screen question is open, the cue waits until you return to your drawing.
 Select the cue to open the card. It stays inside the bar when you point to it and follows the current interface language.
 If Settings already showed the card, the cue stays hidden when you return to the overlay and show the status bar.
 When Settings opens the card automatically, the heading receives focus first and gives screen readers the title and version.

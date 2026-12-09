@@ -315,7 +315,7 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     }
 
     private bool CanOfferRelease( string release ) =>
-        !_saved.Unavailable && _saved.LastNotifiedRelease != release && Hints && !Touring && TipShown && Quiet &&
+        owner.Publisher.Question is null && !_saved.Unavailable && _saved.LastNotifiedRelease != release && Hints && !Touring && TipShown && Quiet &&
         !HasTip && !owner.NoticeToastShown && State.Notices.Text is null && State.WaitingMessages == 0 &&
         State.StatusBarShown && State.StatusBarOptions.StatusBarInteractive && owner.ChromeLayout.FitsReleaseCue;
 }

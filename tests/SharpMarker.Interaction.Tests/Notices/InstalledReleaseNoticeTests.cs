@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.Interaction.Tests;
@@ -6,6 +7,34 @@ namespace SharpMarker.Interaction.Tests;
 public sealed class InstalledReleaseNoticeTests
 {
     private const string Release = "1.0.1";
+
+    [Theory]
+    [InlineData( false, "What's new… · Updated to 1.0.1" )]
+    [InlineData( true, "更新内容… · 已更新到 1.0.1" )]
+    public void AQuestionDefersTheReleaseCueUntilTheDrawingReturns( bool chinese, string label )
+    {
+        var config = new AppConfig { Overlay = new( ) { ZoomPillOnlyWhenZoomed = true } };
+        var s = Scenario.Start( config, size: new( 1280, 800 ), uiText: chinese ? UiText.SimplifiedChinese : UiText.English );
+        s.App.ConfigureOnboarding( new( ) { Tour = TourProgress.Completed } );
+        s.App.DirectCapture = true;
+        var question = Assert.IsType<ScreenQuestion>( s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli ) );
+        var capture = Assert.Single( question.Opening.Effects.OfType<CaptureBackground>( ) );
+        var desktop = new AssetId( new string( 'e', 64 ) );
+        s.Complete( capture, new FrozenCaptured( s.Scene.Id, new( desktop, true ), new byte[] { 1 } ) );
+
+        s.Effects.AddRange( s.App.OfferInstalledRelease( Release ).Effects );
+        s.Advance( config.Overlay.NoticeMs + 1 );
+
+        Assert.Null( question.Result );
+        Assert.DoesNotContain( s.Effects.OfType<SaveOnboarding>( ), effect => effect.Document.LastNotifiedRelease == Release );
+        Assert.DoesNotContain( Assert.IsType<StatusVisual>( Status( s ).Payload ).Parts, part => part.Segment.Action == StatusAction.WhatsNew );
+
+        s.Effects.AddRange( s.App.EndScreenQuestion( question ).Effects );
+
+        Assert.Single( s.Effects.OfType<SaveOnboarding>( ), effect => effect.Document.LastNotifiedRelease == Release );
+        var cue = Assert.Single( Assert.IsType<StatusVisual>( Status( s ).Payload ).Parts, part => part.Segment.Action == StatusAction.WhatsNew );
+        Assert.Equal( label, cue.Segment.Label );
+    }
 
     [Theory]
     [InlineData( false, "Updated to 1.0.1", "What's new…" )]

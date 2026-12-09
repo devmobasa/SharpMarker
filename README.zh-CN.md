@@ -428,6 +428,7 @@ wayscriber --active
 <kbd>Shift+Escape</kbd> 可跳过导览；在命令面板或菜单中选择
 **重播导览** 可重新播放卡片。
 导览练习不会改变命令面板中的最近页面列表，即使在练习时退出也是如此。
+如果屏幕提问仍然打开，更新后状态栏中的**更新内容**提示会等到你回到绘图后再显示。
 
 导览和提示的具体行为见[功能发现提示与后台模式](docs/features.md#discovery-tips-and-background-mode)（英文）。
 
