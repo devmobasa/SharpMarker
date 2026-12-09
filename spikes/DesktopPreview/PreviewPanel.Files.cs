@@ -107,7 +107,7 @@ internal sealed partial class PreviewPanel
         await CloseWindowsCompanionAsync( ); // Keep the default session file's lease until Settings closes.
         await CloseRecoveryAsync( forQuit: true );
         await SettingsSaved;
-        await PrepareRecordingQuitAsync( );
+        await RecordingShutdownPolicy.WaitForShutdownAsync( _session.ShutdownRecordingAsync( ), _readinessTime );
         Dispose( );
         _quit( );
     }
@@ -115,16 +115,24 @@ internal sealed partial class PreviewPanel
     private async Task RunFileActionAsync( Func<Task> action, bool quit = false )
     {
         var recording = _session.Controller.State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing;
-        if ( _busy || _quitting || recording && (!quit || _session.HasChanges) )
+        if ( _busy || _quitting || recording && !quit )
         {
             return;
         }
 
+        var finishBeforePrompt = recording && _session.HasChanges;
         BeginBusy( );
-        HideOverlay( );
         try
         {
-            if ( !recording && _captureControls is { } suppression )
+            if ( finishBeforePrompt )
+            {
+                _canvas.CancelInput( );
+                await RecordingShutdownPolicy.SaveBeforePromptAsync( _session );
+            }
+
+            HideOverlay( );
+
+            if ( (!recording || finishBeforePrompt) && _captureControls is { } suppression )
             {
                 await suppression.Released.Task;
             }

@@ -1,4 +1,6 @@
 
+using SharpMarker.Config;
+
 namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewPanel
@@ -52,22 +54,38 @@ internal sealed partial class PreviewPanel
 
         return target;
     }
+}
 
-    private async Task PrepareRecordingQuitAsync( )
+internal static class RecordingShutdownPolicy
+{
+    private const int GraceSeconds = 5;
+
+    internal static async Task SaveBeforePromptAsync( PreviewSession session )
     {
-        var shutdown = _session.ShutdownRecordingAsync( );
+        await session.RecordingWork;
+
+        if ( session.Controller.State.Recording == RecordingPhase.Recording )
+        {
+            if ( !session.Controller.Availability( CommandNames.RecordScreen ).Available )
+            {
+                session.Suspend( );
+            }
+
+            session.Execute( CommandNames.RecordScreen );
+        }
+
+        await session.RecordingWork;
+    }
+
+    internal static async Task WaitForShutdownAsync( Task shutdown, TimeProvider time )
+    {
         try
         {
-            await shutdown.WaitAsync( TimeSpan.FromSeconds( RecordingShutdownPolicy.GraceSeconds ), _readinessTime );
+            await shutdown.WaitAsync( TimeSpan.FromSeconds( GraceSeconds ), time );
         }
         catch ( TimeoutException )
         {
             Console.Error.WriteLine( "The recording writer did not finish before Quit; retained fragments will be offered on restart." );
         }
     }
-}
-
-file static class RecordingShutdownPolicy
-{
-    internal const int GraceSeconds = 5;
 }

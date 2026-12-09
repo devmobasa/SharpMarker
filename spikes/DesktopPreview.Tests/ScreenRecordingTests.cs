@@ -100,34 +100,71 @@ public sealed class ScreenRecordingTests
         await session.ShutdownRecordingAsync( );
     }
 
-    [AvaloniaFact]
-    public async Task NormalQuitWaitsForTheWriterBeforeExiting( )
+    [AvaloniaTheory]
+    [InlineData( false, false )]
+    [InlineData( true, false )]
+    [InlineData( true, true )]
+    public async Task QuitWaitsForTheWriterBeforePromptingOrExiting( bool dirty, bool cancelQuit )
     {
         using var files = new PreviewTemporaryDirectory( );
         var native = new RecordingTestBackend( );
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
         var exited = false;
-        using var panel = PanelTestFactory.Create( true, ( ) => exited = true, session, new RecordingPickerDialogs( ), files.File( "settings.json" ) );
+        var prompted = false;
+        var dialogs = new RecordingPickerDialogs( ConfirmUnsaved );
+        using var panel = PanelTestFactory.Create( true, ( ) => exited = true, session, dialogs, files.File( "settings.json" ) );
+        var timeout = TimeSpan.FromSeconds( 5 );
+        var stop = TestContext.Current.CancellationToken;
         panel.Show( );
         EditingTestHost.Pump( );
         session.MarkSaved( session.Snapshot );
         ScreenRecordingLifetimeTests.Begin( session );
-        await native.Started.Task;
+        await native.Started.Task.WaitAsync( timeout, stop );
         await session.RecordingWork;
+        if ( dirty )
+        {
+            session.Execute( CommandNames.EnterPenMode );
+            session.Handle( new PointerButton( session.Now, new( 160, 160 ), MouseButton.Left, true, Modifiers.None ) );
+            session.Handle( new PointerMoved( session.Now, new( 360, 300 ), PointerButtons.Left, Modifiers.None ) );
+            session.Handle( new PointerButton( session.Now, new( 360, 300 ), MouseButton.Left, false, Modifiers.None ) );
+        }
+
+        Assert.Equal( dirty, session.HasChanges );
         native.Stream.StopWait = new( TaskCreationOptions.RunContinuationsAsynchronously );
+
         var quitting = panel.RequestQuitAsync( );
-        await native.Stream.StopStarted.Task;
-        Assert.False( exited );
-        native.Stream.StopWait.SetResult( );
+        try
+        {
+            await Task.WhenAny( native.Stream.StopStarted.Task, quitting ).WaitAsync( timeout, stop );
+            Assert.True( native.Stream.StopStarted.Task.IsCompletedSuccessfully );
+            Assert.False( prompted );
+            Assert.False( exited );
+        }
+        finally
+        {
+            native.Stream.StopWait.TrySetResult( );
+        }
+
         await quitting;
-        Assert.True( exited );
+
+        Assert.Equal( dirty, prompted );
+        Assert.Equal( !cancelQuit, exited );
         Assert.Equal( 1, native.Stream.Stops );
+
         await session.RecordingCleanup;
         panel.Close( );
+
+        UnsavedDecision ConfirmUnsaved( )
+        {
+            prompted = true;
+            Assert.Single( Directory.GetFiles( files.File( "saved" ), "*.mp4" ) );
+
+            return cancelQuit ? UnsavedDecision.Cancel : UnsavedDecision.Discard;
+        }
     }
 }
 
-internal sealed class RecordingPickerDialogs : IPreviewDialogs, IPreviewRecordingPicker
+internal sealed class RecordingPickerDialogs( Func<UnsavedDecision>? confirm = null ) : IPreviewDialogs, IPreviewRecordingPicker
 {
     internal int Choices { get; private set; }
 
@@ -146,5 +183,13 @@ internal sealed class RecordingPickerDialogs : IPreviewDialogs, IPreviewRecordin
         throw new NotSupportedException( );
     }
 
-    public Task<UnsavedDecision> ConfirmUnsavedAsync( Avalonia.Controls.Window owner ) => throw new NotSupportedException( );
+    public Task<UnsavedDecision> ConfirmUnsavedAsync( Avalonia.Controls.Window owner )
+    {
+        if ( confirm is null )
+        {
+            throw new NotSupportedException( );
+        }
+
+        return Task.FromResult( confirm( ) );
+    }
 }

@@ -659,7 +659,8 @@ Wayscriber does not bundle, and a notice says so if it is missing. Start hides t
 The video includes your drawing as you make it. Wayscriber asks the Linux recorder to hide the pointer.
 On macOS, the recording keeps the drawing visible after display selection and hides the pointer and the controls window.
 If you select **Show controls** while recording on macOS, the window opens after the recording stops.
-Stop the recording before opening a file dialog or quitting with unsaved drawing changes.
+Stop the recording before opening a file dialog.
+If you quit with unsaved drawing changes, Wayscriber saves the recording before it asks what to do with the drawing.
 Press Escape from the canvas to stop and save.
 A recording runs at 30 frames a second on the screen you chose, without sound, and hiding the overlay does not stop it. It is written to a private folder first, so if the app dies the take survives: the next
 start says so, and **Recover recording** saves it or **Discard recording** deletes it. If `ffmpeg` is missing the take is saved as Matroska instead of MP4.
