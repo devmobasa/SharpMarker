@@ -12,6 +12,66 @@ public sealed class ScreenQuestionTests
 {
     private static readonly AssetId Desktop = new( new string( 'e', 64 ) );
 
+    [Fact]
+    public void AQuestionLeavesAHeldStrokeOnTheRealCanvas( )
+    {
+        var s = Scenario
+            .Start( )
+            .Press( 240, 220 )
+            .Move( 290, 240 );
+
+        s.App.DirectCapture = true;
+
+        var question = s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli );
+        s.Release( );
+
+        Assert.Null( question );
+        Assert.IsType<StrokeShape>( Assert.Single( s.Scene.Shapes ) );
+    }
+
+    [Fact]
+    public void AQuestionLeavesAPolygonDraftOnTheRealCanvas( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.EnterFreeformPolygonMode )
+            .Press( 300, 250 )
+            .Release( )
+            .Press( 400, 250 )
+            .Release( )
+            .Press( 350, 350 )
+            .Release( );
+
+        s.App.DirectCapture = true;
+
+        var question = s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli );
+        s.Key( TestKeys.Enter );
+
+        Assert.Null( question );
+        Assert.IsType<PolygonShape>( Assert.Single( s.Scene.Shapes ) );
+    }
+
+    [Fact]
+    public void AQuestionLeavesAPendingBlurOnTheRealCanvas( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.EnterRedactionMode )
+            .Command( CommandNames.RedactionBlur )
+            .Press( 220, 200 )
+            .Move( 320, 260 )
+            .Release( );
+
+        s.App.DirectCapture = true;
+        var capture = Assert.Single( s.Effects.OfType<CaptureBackground>( ) );
+
+        var question = s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli );
+        s.Complete( capture, new FrozenCaptured( capture.Scene, new( Desktop, true ), new byte[] { 1 } ) );
+
+        Assert.Null( question );
+        Assert.Equal( RedactionMode.Blur, Assert.IsType<RedactionShape>( Assert.Single( s.Scene.Shapes ) ).Mode );
+    }
+
     [Theory]
     [InlineData( false, "Finish editing text. Enter sends. Esc cancels." )]
     [InlineData( true, "先完成文字编辑。按 Enter 提交，按 Esc 取消。" )]

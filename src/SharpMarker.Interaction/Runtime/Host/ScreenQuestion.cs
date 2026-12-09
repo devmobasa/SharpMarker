@@ -4,7 +4,6 @@ using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
-using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Capture;
@@ -141,10 +140,13 @@ public sealed class ScreenQuestion
 
     private static bool CanOpen( InteractionRuntime owner ) =>
         owner.RegionPicking.DirectCapture && owner.State.Config.Capture.Enabled && !owner.RegionPicking.Picking &&
-        owner.State.Recording == RecordingPhase.Idle &&
-        !owner.State.Operations.IsBusy( OperationSlot.SessionFile ) && !owner.State.Operations.IsBusy( OperationSlot.Capture ) &&
-        !owner.State.Freeze.Capturing &&
+        owner.State.Recording == RecordingPhase.Idle && !owner.IsOutputMoveBusy( ) && !HasWorkInProgress( owner ) &&
         owner.State.Viewport.Frozen is not { Verified: false } && owner.Publisher.Question is null;
+
+    private static bool HasWorkInProgress( InteractionRuntime owner ) =>
+        owner.Canvas.HasGesture || owner.Router.ButtonsHeld || owner.Router.Captured is not null || owner.Typing ||
+        owner.Styles.Active is not null || owner.ImageCrop is not null || owner.Playback.Running ||
+        owner.TouchInput.Recognizing || owner.Scenes.TouchView.Active;
 
     private Outcome StartCapture( )
     {

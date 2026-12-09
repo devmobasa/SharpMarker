@@ -1143,6 +1143,7 @@ named by `capture.ocrLanguages` (default `eng`; on Arch, `tesseract` and
 ### Capture bundles
 
 On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which button looks wrong?"`.
+Wayscriber refuses the request while you are drawing, editing, or waiting for a canvas operation. Finish that work before trying again.
 Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
 Finish any text or note edit before you press Enter to send. Press Escape outside the editor to cancel.
 The overlay returns to its previous visibility and mode.

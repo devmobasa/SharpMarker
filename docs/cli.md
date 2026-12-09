@@ -257,7 +257,7 @@ If the question fails, `code` gives the reason. The command uses these exit stat
 | Time expired | `timed-out` | 1 |
 | Remote control is off | `remote-control-disabled` | 1 |
 | Another question is open | `question-busy` | 1 |
-| Capture is unavailable | `unavailable` | 1 |
+| Capture is unavailable or editing is in progress | `unavailable` | 1 |
 | Bundle could not be saved or read | `refused` | 1 |
 | Invalid arguments | `usage` | 2 |
 | Wayscriber is not running | `not-running` | 3 |
