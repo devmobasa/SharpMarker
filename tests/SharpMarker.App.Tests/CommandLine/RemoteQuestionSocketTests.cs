@@ -3,6 +3,7 @@ using System.Text.Json;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
 using SharpMarker.Services.Capture;
@@ -13,6 +14,8 @@ namespace SharpMarker.App.Tests;
 [SupportedOSPlatform( "linux" )]
 public sealed class RemoteQuestionSocketTests : IDisposable
 {
+    private static readonly TimeSpan OwnerWaitBudget = TimeSpan.FromSeconds( 10 );
+
     private readonly CommandLineTests _cli = new( );
 
     [Fact( Timeout = 10_000 )]
@@ -100,11 +103,35 @@ public sealed class RemoteQuestionSocketTests : IDisposable
         var stop = TestContext.Current.CancellationToken;
         var time = TimeProvider.System;
         var directory = _cli.Paths.StateDirectory;
-        using var daemon = new DaemonControlTests.Daemon( );
         using var holder = DaemonInstance.TryAcquire( directory, daemon: true );
-        using var resume = new ManualResetEventSlim( );
-        var positioned = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var received = new TaskCompletionSource<RemoteAsked>( TaskCreationOptions.RunContinuationsAsynchronously );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), time, remote: ( request, abandoned ) =>
+        {
+            var call = new RemoteAsked( request, abandoned );
+            received.TrySetResult( call );
+
+            return call.Reply;
+        } );
+
+        var spec = new RemoteQuestionSpec( "Which button?" );
+        var pending = DaemonInstance.RequestRemoteAsync( directory, new( RemoteRequestKind.Question, Wait: true, Question: spec ), time, stop );
+        var call = await received.Task.WaitAsync( stop );
+
+        var closed = ShutdownDuringBundleWrite( holder, call, directory, published, stop );
+        var reply = await pending.WaitAsync( stop );
+        await closed.WaitAsync( stop );
+
+        Assert.Equal( expected, reply.Code );
+        AssertBundleAfterShutdown( directory, reply, published );
+    }
+
+    private static Task ShutdownDuringBundleWrite( DaemonInstance holder, RemoteAsked call, string directory, bool published, CancellationToken stop )
+    {
+        // Keep the native render context on its creating thread through shutdown and disposal, as RunOwned does.
+        using var daemon = new DaemonControlTests.Daemon( );
+        using var resume = new ManualResetEventSlim( );
+        var time = TimeProvider.System;
+        var positioned = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var captures = Path.Combine( directory, "screenshots" );
         Task<RemoteCommandReply>? writing = null;
         var requests = new QuestionRequests( daemon.Controller, time, static ( ) => { }, daemon.Run, static _ => { },
@@ -118,17 +145,7 @@ public sealed class RemoteQuestionSocketTests : IDisposable
         ShowingInternals.Field( daemon.Showing, "_questions", requests );
         ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
         Freeze( daemon.Controller, time );
-        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), time, remote: ( request, abandoned ) =>
-        {
-            var call = new RemoteAsked( request, abandoned );
-            received.TrySetResult( call );
 
-            return call.Reply;
-        } );
-
-        var spec = new RemoteQuestionSpec( "Which button?" );
-        var pending = DaemonInstance.RequestRemoteAsync( directory, new( RemoteRequestKind.Question, Wait: true, Question: spec ), time, stop );
-        var call = await received.Task.WaitAsync( stop );
         daemon.Showing.RequestRemoteCommand( call );
         daemon.Showing.AfterStep( );
         daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Enter, "", true, false, Modifiers.None ) );
@@ -137,21 +154,18 @@ public sealed class RemoteQuestionSocketTests : IDisposable
 
         try
         {
-            await positioned.Task.WaitAsync( stop );
+            ShutdownWait.For( positioned.Task.WaitAsync( stop ), OwnerWaitBudget );
             daemon.Showing.Stop( );
-            var closed = holder!.StopActivation( );
+            var closed = Assert.IsAssignableFrom<Task>( holder.StopActivation( ) );
             daemon.Showing.UnmapForShutdown( );
 
             Assert.False( call.Reply.IsCompleted );
 
             resume.Set( );
-            await writer.WaitAsync( stop );
+            ShutdownWait.For( writer.WaitAsync( stop ), OwnerWaitBudget );
             daemon.Showing.FinishQuestionsForShutdown( );
-            var reply = await pending.WaitAsync( stop );
-            await closed!.WaitAsync( stop );
 
-            Assert.Equal( expected, reply.Code );
-            AssertBundleAfterShutdown( directory, reply, published );
+            return closed;
         }
         finally
         {
