@@ -65,7 +65,7 @@ public sealed partial class QuestionMarkNumbersTests
         s.Command( CommandNames.EnterSelectMode ).Press( 580, 431 ).Release( );
 
         s.Key( "Ctrl+K" ).Text( "Set mark number" ).Key( TestKeys.Enter );
-        ClickMenuLabel( s, "1" );
+        s.Key( "Home" ).Key( TestKeys.Enter );
 
         Assert.DoesNotContain( s.App.Build( ), node => node.Payload is QuestionMarksVisual );
 

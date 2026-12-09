@@ -933,7 +933,8 @@ While it is off, `--status`, command listings and compositor activation flags st
 
 The **Show mark numbers on screen questions** switch is also in Settings › System › Daemon. It is on by default.
 Set `daemon.showQuestionMarkNumbers` to `false` to hide the numbers on the question canvas.
-The saved image always shows the numbers.
+The saved image shows the numbers assigned to marks.
+With live numbers hidden, select a mark to edit its note or numbering from the command palette or a shortcut.
 
 Screen questions keep their bundles in `capture-bundles` beside `capture.screenshotDirectory`.
 Wayscriber keeps each bundle until you delete it.

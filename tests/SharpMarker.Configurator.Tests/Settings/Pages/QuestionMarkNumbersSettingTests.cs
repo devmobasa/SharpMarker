@@ -12,9 +12,10 @@ public sealed class QuestionMarkNumbersSettingTests
     private const string Key = "showQuestionMarkNumbers";
 
     [AvaloniaTheory]
-    [InlineData( false, "Show mark numbers on screen questions", "mark numbers" )]
-    [InlineData( true, "显示屏幕标注编号", "屏幕标注编号" )]
-    public async Task TheSwitchIsSearchableAndSavesInBothLanguages( bool chinese, string label, string query )
+    [InlineData( false, "Show mark numbers on screen questions", "mark numbers",
+        "Number marks on the question canvas. The saved image shows the numbers assigned to marks." )]
+    [InlineData( true, "显示屏幕标注编号", "屏幕标注编号", "在屏幕标注画布上显示编号。保存的图像会显示已分配的编号。" )]
+    public async Task TheSwitchIsSearchableAndSavesInBothLanguages( bool chinese, string label, string query, string description )
     {
         var text = chinese ? ConfiguratorLanguages.Shipped.Resolve( UiLanguageNames.SimplifiedChinese, new( ) ) : ConfiguratorText.English;
 
@@ -22,7 +23,7 @@ public sealed class QuestionMarkNumbersSettingTests
         {
             var setting = SettingsCatalog.Setting( Section, Key, text );
             Assert.Equal( label, SettingsCatalog.Caption( Key, text ) );
-            Assert.NotEmpty( setting.Description );
+            Assert.Equal( description, setting.Description );
 
             SettingsSearchWindowTests.Search( window, query );
             var result = SearchResultsView.ResultName( SearchKind.Setting, Section, Key );

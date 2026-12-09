@@ -24,15 +24,23 @@ public sealed record SceneMetadata( SceneId Id, BoardId Board, string Name, Back
 
     public ImmutableArray<ShapeId> QuestionMarkOrder { get; init; } = [];
 
+    public ImmutableHashSet<ShapeId> UnnumberedQuestionMarks { get; init; } = ImmutableHashSet<ShapeId>.Empty;
+
     public static SceneMetadata From( Scene scene ) =>
         new( scene.Id, scene.Board, scene.Name, scene.Background, scene.NextCallout, scene.NextArrowLabel )
         {
             QuestionNotes = scene.QuestionNotes,
-            QuestionMarkOrder = scene.QuestionMarkOrder
+            QuestionMarkOrder = scene.QuestionMarkOrder,
+            UnnumberedQuestionMarks = scene.UnnumberedQuestionMarks
         };
 
     public Scene WithShapes( ImmutableArray<Shape> shapes ) =>
-        new( Id, Board, Name, Background, shapes, NextCallout, NextArrowLabel ) { QuestionNotes = QuestionNotes, QuestionMarkOrder = QuestionMarkOrder };
+        new( Id, Board, Name, Background, shapes, NextCallout, NextArrowLabel )
+        {
+            QuestionNotes = QuestionNotes,
+            QuestionMarkOrder = QuestionMarkOrder,
+            UnnumberedQuestionMarks = UnnumberedQuestionMarks
+        };
 }
 
 public sealed record IndexedShape( int Index, Shape Shape );

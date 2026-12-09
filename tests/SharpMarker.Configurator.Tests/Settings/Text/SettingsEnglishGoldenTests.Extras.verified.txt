@@ -3537,6 +3537,7 @@ Find by shortcut prompt | Name | Add a shortcut for Nudge selection left
 Find by shortcut prompt | Name | Add a shortcut for Nudge selection right
 Find by shortcut prompt | Name | Add a shortcut for Nudge selection up
 Find by shortcut prompt | Name | Add a shortcut for Nudge selection up (large)
+Find by shortcut prompt | Name | Add a shortcut for Number this mark
 Find by shortcut prompt | Name | Add a shortcut for Numbered arrows
 Find by shortcut prompt | Name | Add a shortcut for Object eraser
 Find by shortcut prompt | Name | Add a shortcut for Object eraser tool
@@ -3581,6 +3582,7 @@ Find by shortcut prompt | Name | Add a shortcut for Redo all, step by step
 Find by shortcut prompt | Name | Add a shortcut for Reduce motion
 Find by shortcut prompt | Name | Add a shortcut for Refresh zoom background
 Find by shortcut prompt | Name | Add a shortcut for Regular toolbar
+Find by shortcut prompt | Name | Add a shortcut for Remove mark number
 Find by shortcut prompt | Name | Add a shortcut for Rename board…
 Find by shortcut prompt | Name | Add a shortcut for Rename page…
 Find by shortcut prompt | Name | Add a shortcut for Repeat last object action
@@ -3695,7 +3697,7 @@ Find by shortcut prompt | Name | Add a shortcut for Zoom lock
 Find by shortcut prompt | Name | Add a shortcut for Zoom out
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill position…
-Find by shortcut prompt | Name | All, 339
+Find by shortcut prompt | Name | All, 341
 Find by shortcut prompt | Name | ArrowDown, shortcut for Nudge selection down
 Find by shortcut prompt | Name | ArrowLeft, shortcut for Nudge selection left
 Find by shortcut prompt | Name | ArrowRight, shortcut for Nudge selection right
@@ -3986,6 +3988,7 @@ Find by shortcut prompt | Name | Edit Nudge selection left shortcuts as text
 Find by shortcut prompt | Name | Edit Nudge selection right shortcuts as text
 Find by shortcut prompt | Name | Edit Nudge selection up (large) shortcuts as text
 Find by shortcut prompt | Name | Edit Nudge selection up shortcuts as text
+Find by shortcut prompt | Name | Edit Number this mark shortcuts as text
 Find by shortcut prompt | Name | Edit Numbered arrows shortcuts as text
 Find by shortcut prompt | Name | Edit Object eraser shortcuts as text
 Find by shortcut prompt | Name | Edit Object eraser tool shortcuts as text
@@ -4030,6 +4033,7 @@ Find by shortcut prompt | Name | Edit Redo shortcuts as text
 Find by shortcut prompt | Name | Edit Reduce motion shortcuts as text
 Find by shortcut prompt | Name | Edit Refresh zoom background shortcuts as text
 Find by shortcut prompt | Name | Edit Regular toolbar shortcuts as text
+Find by shortcut prompt | Name | Edit Remove mark number shortcuts as text
 Find by shortcut prompt | Name | Edit Rename board… shortcuts as text
 Find by shortcut prompt | Name | Edit Rename page… shortcuts as text
 Find by shortcut prompt | Name | Edit Repeat last object action shortcuts as text
@@ -4556,6 +4560,7 @@ Find by shortcut prompt | Name | Reset Nudge selection left to its default short
 Find by shortcut prompt | Name | Reset Nudge selection right to its default shortcut
 Find by shortcut prompt | Name | Reset Nudge selection up (large) to its default shortcut
 Find by shortcut prompt | Name | Reset Nudge selection up to its default shortcut
+Find by shortcut prompt | Name | Reset Number this mark to its default shortcut
 Find by shortcut prompt | Name | Reset Numbered arrows to its default shortcut
 Find by shortcut prompt | Name | Reset Object eraser to its default shortcut
 Find by shortcut prompt | Name | Reset Object eraser tool to its default shortcut
@@ -4600,6 +4605,7 @@ Find by shortcut prompt | Name | Reset Redo to its default shortcut
 Find by shortcut prompt | Name | Reset Reduce motion to its default shortcut
 Find by shortcut prompt | Name | Reset Refresh zoom background to its default shortcut
 Find by shortcut prompt | Name | Reset Regular toolbar to its default shortcut
+Find by shortcut prompt | Name | Reset Remove mark number to its default shortcut
 Find by shortcut prompt | Name | Reset Rename board… to its default shortcut
 Find by shortcut prompt | Name | Reset Rename page… to its default shortcut
 Find by shortcut prompt | Name | Reset Repeat last object action to its default shortcut
@@ -4740,7 +4746,7 @@ Find by shortcut prompt | Name | Stylus Primary, shortcut for Radial menu
 Find by shortcut prompt | Name | Stylus Secondary, shortcut for Erase while held
 Find by shortcut prompt | Name | T, shortcut for Text tool
 Find by shortcut prompt | Name | Tab, shortcut for Select next object
-Find by shortcut prompt | Name | Unbound, 191
+Find by shortcut prompt | Name | Unbound, 193
 Find by shortcut prompt | Name | V, shortcut for Select tool
 Find by shortcut prompt | Name | W, shortcut for Colour: White
 Find by shortcut prompt | Name | Y, shortcut for Colour: Yellow
@@ -4752,10 +4758,10 @@ Find by shortcut prompt | Text | +
 Find by shortcut prompt | Text | -
 Find by shortcut prompt | Text | 0
 Find by shortcut prompt | Text | 1
-Find by shortcut prompt | Text | 191
+Find by shortcut prompt | Text | 193
 Find by shortcut prompt | Text | 2
 Find by shortcut prompt | Text | 3
-Find by shortcut prompt | Text | 339
+Find by shortcut prompt | Text | 341
 Find by shortcut prompt | Text | 4
 Find by shortcut prompt | Text | 5
 Find by shortcut prompt | Text | 6
@@ -4994,6 +5000,7 @@ Find by shortcut prompt | Text | Nudge selection left
 Find by shortcut prompt | Text | Nudge selection right
 Find by shortcut prompt | Text | Nudge selection up
 Find by shortcut prompt | Text | Nudge selection up (large)
+Find by shortcut prompt | Text | Number this mark
 Find by shortcut prompt | Text | Numbered arrows
 Find by shortcut prompt | Text | O
 Find by shortcut prompt | Text | Object eraser
@@ -5047,6 +5054,7 @@ Find by shortcut prompt | Text | Redo all, step by step
 Find by shortcut prompt | Text | Reduce motion
 Find by shortcut prompt | Text | Refresh zoom background
 Find by shortcut prompt | Text | Regular toolbar
+Find by shortcut prompt | Text | Remove mark number
 Find by shortcut prompt | Text | Rename board…
 Find by shortcut prompt | Text | Rename page…
 Find by shortcut prompt | Text | Repeat last object action
@@ -5369,6 +5377,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection left
 Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection right
 Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection up
 Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection up (large)
+Find by shortcut prompt | Tooltip | Add a shortcut for Number this mark
 Find by shortcut prompt | Tooltip | Add a shortcut for Numbered arrows
 Find by shortcut prompt | Tooltip | Add a shortcut for Object eraser
 Find by shortcut prompt | Tooltip | Add a shortcut for Object eraser tool
@@ -5413,6 +5422,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Redo all, step by step
 Find by shortcut prompt | Tooltip | Add a shortcut for Reduce motion
 Find by shortcut prompt | Tooltip | Add a shortcut for Refresh zoom background
 Find by shortcut prompt | Tooltip | Add a shortcut for Regular toolbar
+Find by shortcut prompt | Tooltip | Add a shortcut for Remove mark number
 Find by shortcut prompt | Tooltip | Add a shortcut for Rename board…
 Find by shortcut prompt | Tooltip | Add a shortcut for Rename page…
 Find by shortcut prompt | Tooltip | Add a shortcut for Repeat last object action
@@ -5646,6 +5656,8 @@ Find by shortcut prompt | Tooltip | Command ID: input.open-command-palette
 Find by shortcut prompt | Tooltip | Command ID: input.open-session-panel
 Find by shortcut prompt | Tooltip | Command ID: input.question-make-mark-first
 Find by shortcut prompt | Tooltip | Command ID: input.question-mark-note
+Find by shortcut prompt | Tooltip | Command ID: input.question-number-this-mark
+Find by shortcut prompt | Tooltip | Command ID: input.question-remove-mark-number
 Find by shortcut prompt | Tooltip | Command ID: input.question-set-mark-number
 Find by shortcut prompt | Tooltip | Command ID: input.select-next-object
 Find by shortcut prompt | Tooltip | Command ID: input.select-previous-object

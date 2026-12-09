@@ -167,7 +167,9 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
             Write( storage, staging, MarksName, Manifest( marks ), stop );
             var guide = diagnostics is null ? text.BundleReadingGuide : text.ProblemReportReadingGuide;
-            Write( storage, staging, SummaryName, Encoding.UTF8.GetBytes( CaptureBundleMarks.Summary( question, marks, guide ) ), stop );
+            var summary = CaptureBundleMarks.Summary( question, marks, guide, text.UnnumberedMarksHeading );
+
+            Write( storage, staging, SummaryName, Encoding.UTF8.GetBytes( summary ), stop );
             if ( diagnostics is not null )
             {
                 Write( storage, staging, DebugInfoName, Encoding.UTF8.GetBytes( diagnostics.DebugInfo ), stop );
@@ -192,7 +194,12 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
 
     private static byte[] Manifest( CaptureBundleMark[] marks )
     {
-        var manifest = new CaptureBundleManifest( marks );
+        var firstUnnumbered = Array.FindIndex( marks, static mark => mark.Number is null );
+        var manifest = new CaptureBundleManifest( marks, null );
+        if ( firstUnnumbered >= 0 )
+        {
+            manifest = new( marks[..firstUnnumbered], marks[firstUnnumbered..] );
+        }
 
         return JsonSerializer.SerializeToUtf8Bytes( manifest, CaptureBundleJson.Default.CaptureBundleManifest );
     }

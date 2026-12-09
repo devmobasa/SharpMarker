@@ -76,6 +76,8 @@ public sealed partial class ScreenQuestion
         CommandNames.QuestionMarkNote,
         CommandNames.QuestionSetMarkNumber,
         CommandNames.QuestionMakeMarkFirst,
+        CommandNames.QuestionRemoveMarkNumber,
+        CommandNames.QuestionNumberThisMark,
         CommandNames.GroupSelection,
         CommandNames.UngroupSelection,
         CommandNames.LockSelection,
@@ -112,13 +114,31 @@ public sealed partial class ScreenQuestion
             return new( RefusalReason.NoSelection, text.Capture.MarkNoteNeedsMark );
         }
 
-        if ( command.Name is CommandNames.QuestionSetMarkNumber or CommandNames.QuestionMakeMarkFirst && question?.CanNumberSelection != true )
+        if ( IsNumberCommand( command.Name ) && NumberingRestriction( question, command.Name, text ) is { } refusal )
         {
-            return new( RefusalReason.NoSelection, text.Capture.MarkNumberNeedsSelection );
+            return refusal;
         }
 
         return question is not null && !Allows( command ) ? new( RefusalReason.Busy, text.Capture.QuestionFinishFirst ) : null;
     }
+
+    private static Availability? NumberingRestriction( ScreenQuestion? question, string command, UiText text )
+    {
+        if ( question?.CanNumberSelection != true )
+        {
+            return new( RefusalReason.NoSelection, text.Capture.MarkNumberNeedsSelection );
+        }
+
+        if ( command == CommandNames.QuestionNumberThisMark )
+        {
+            return question.SelectedMarkIsUnnumbered ? null : new( RefusalReason.InvalidValue, text.Capture.MarkAlreadyNumbered );
+        }
+
+        return question.SelectedMarkIsUnnumbered ? new( RefusalReason.InvalidValue, text.Capture.MarkNeedsNumber ) : null;
+    }
+
+    private static bool IsNumberCommand( string name ) => name is CommandNames.QuestionSetMarkNumber or CommandNames.QuestionMakeMarkFirst
+        or CommandNames.QuestionRemoveMarkNumber or CommandNames.QuestionNumberThisMark;
 
     /// <param name="name">A catalogue command, or null for a direct settings action outside the drawing commands.</param>
     internal static Outcome? RefuseCommand( InteractionRuntime owner, string? name = null ) =>

@@ -13,6 +13,8 @@ public sealed partial class ScreenQuestion
         if ( _stage is not QuestionStage.Marking marking ||
              state.Viewport.Frozen is not { Verified: true } || state.Scene.Shapes.IsEmpty )
         {
+            _markNumbers = null;
+
             return null;
         }
 
@@ -32,7 +34,7 @@ public sealed partial class ScreenQuestion
 
     private ShapeId? BadgeAt( Point2 point )
     {
-        if ( !_owner.State.Config.Daemon.ShowQuestionMarkNumbers || _markNumbers?.Payload is not QuestionMarksVisual layout )
+        if ( !CanTargetMark || !_owner.State.Config.Daemon.ShowQuestionMarkNumbers || _markNumbers?.Payload is not QuestionMarksVisual layout )
         {
             return null;
         }
@@ -75,7 +77,7 @@ public sealed partial class ScreenQuestion
 
     private void BuildMarkNumbers( DisplayListBuilder builder )
     {
-        if ( _owner.State.Config.Daemon.ShowQuestionMarkNumbers && MarkNumbers( ) is not null )
+        if ( _owner.State.Config.Daemon.ShowQuestionMarkNumbers && MarkNumbers( ) is { Badges.Count: > 0 } )
         {
             builder.Add( _markNumbers! );
         }

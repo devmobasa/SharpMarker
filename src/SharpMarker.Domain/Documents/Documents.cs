@@ -31,6 +31,9 @@ public sealed record Scene( SceneId Id, BoardId Board, string Name, Background B
     /// <summary>The number order chosen on a temporary question canvas.</summary>
     public ImmutableArray<ShapeId> QuestionMarkOrder { get; init; } = [];
 
+    /// <summary>Question marks that the user keeps in the image without a number.</summary>
+    public ImmutableHashSet<ShapeId> UnnumberedQuestionMarks { get; init; } = ImmutableHashSet<ShapeId>.Empty;
+
     public static Scene CreateFirstPage( BoardId? board = null ) => Create( NumberedPageName( 1 ), board: board );
 
     public static string NumberedPageName( int number ) => string.Create( CultureInfo.InvariantCulture, $"Page {number}" );

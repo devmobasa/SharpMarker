@@ -140,6 +140,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --do ID [value=…] 执行命令并报告结果
               --ask 问题 [--now] [--region|--window] [--json] [--timeout 秒数]
                               请用户标注屏幕，并等待截图包
+                              JSON 会列出带编号的标记、备注和未编号的标记
               --now             与 --ask 一起使用，立即截图
               --daemon-action NAME  --do 的别名
               --origin key|palette|cli|agent  指明 --do 的来源

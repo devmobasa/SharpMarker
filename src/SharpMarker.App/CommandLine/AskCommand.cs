@@ -10,6 +10,8 @@ internal static class AskCommand
 {
     private const string MarksProperty = "marks";
 
+    private const string UnnumberedProperty = "unnumbered";
+
     internal static RemoteCommandRequest RequestFor( LaunchOptions options ) => new( RemoteRequestKind.Question, Origin: options.RemoteOrigin,
         Wait: true, Language: RemoteCommands.ReplyLanguage( options.Language ),
         Question: new( options.Question!, options.QuestionTarget, options.QuestionTimeout, options.QuestionNow )
@@ -77,9 +79,12 @@ internal static class AskCommand
         var summary = string.Format( CultureInfo.InvariantCulture, text.Captions[CliCaption.QuestionSaved], bundle.MarkCount );
         if ( json )
         {
-            var marks = ReadMarks( bundle.Marks );
+            using var stream = File.OpenRead( bundle.Marks );
+            var (marks, unnumbered) = ReadMarkArrays( stream );
 
-            CliOutput.Write( output, new QuestionReport( bundle.Bundle, bundle.Image, marks, false, null, summary ), context => context.QuestionReport );
+            var report = new QuestionReport( bundle.Bundle, bundle.Image, marks, false, null, summary ) { Unnumbered = unnumbered };
+
+            CliOutput.Write( output, report, context => context.QuestionReport );
         }
         else
         {
@@ -90,14 +95,9 @@ internal static class AskCommand
         return CliExit.Done;
     }
 
-    internal static JsonElement ReadMarks( string path )
-    {
-        using var stream = File.OpenRead( path );
+    internal static JsonElement ReadMarks( Stream stream ) => ReadMarkArrays( stream ).Marks;
 
-        return ReadMarks( stream );
-    }
-
-    internal static JsonElement ReadMarks( Stream stream )
+    private static (JsonElement Marks, JsonElement? Unnumbered) ReadMarkArrays( Stream stream )
     {
         using var manifest = JsonDocument.Parse( stream );
         var root = manifest.RootElement;
@@ -106,7 +106,17 @@ internal static class AskCommand
             throw new JsonException( );
         }
 
-        return marks.Clone( );
+        if ( !root.TryGetProperty( UnnumberedProperty, out var unnumbered ) )
+        {
+            return (marks.Clone( ), null);
+        }
+
+        if ( unnumbered.ValueKind != JsonValueKind.Array )
+        {
+            throw new JsonException( );
+        }
+
+        return (marks.Clone( ), unnumbered.Clone( ));
     }
 
     private static string Describe( RemoteReplyCode code, CliText text ) => text.Captions[code switch
@@ -124,5 +134,8 @@ internal static class AskCommand
 
 internal sealed record QuestionReport( string? Bundle, string? Image, JsonElement? Marks, bool Cancelled, string? Code, string Message )
 {
+    [System.Text.Json.Serialization.JsonIgnore( Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull )]
+    public JsonElement? Unnumbered { get; init; }
+
     public int Version => CliOutput.Version;
 }

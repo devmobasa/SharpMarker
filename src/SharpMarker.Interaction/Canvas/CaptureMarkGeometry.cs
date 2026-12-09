@@ -4,32 +4,50 @@ using SharpMarker.Domain.Kinds;
 
 namespace SharpMarker.Interaction.Canvas;
 
-public readonly record struct VisibleCaptureMark( int Number, Shape Shape, Rect2 Pixels, bool Clipped, CaptureBadgeAnchor? Anchor );
+public readonly record struct VisibleCaptureMark( int? Number, Shape Shape, Rect2 Pixels, bool Clipped, CaptureBadgeAnchor? Anchor );
 
-/// <summary>Numbers the marks that intersect the saved raster, in their original drawing order.</summary>
+/// <summary>Lists marks in the crop in number order, followed by any marks without a number.</summary>
 public static class CaptureMarkGeometry
 {
-    public static List<VisibleCaptureMark> Read( ImmutableArray<Shape> shapes, ImmutableArray<ShapeId> drawingOrder, ShapeKindRegistry kinds,
+    public static List<VisibleCaptureMark> Read( Scene scene, ImmutableArray<ShapeId> drawingOrder, ShapeKindRegistry kinds,
         ShapeContext context, Viewport view, Affine2 toPixels, Rect2 crop, CancellationToken stop = default )
     {
         var visible = new List<VisibleCaptureMark>( );
         var image = new Rect2( 0, 0, crop.Width, crop.Height );
         var cropOffset = new Vector2( -crop.Left, -crop.Top );
 
-        foreach ( var shape in InDrawingOrder( shapes, drawingOrder ) )
+        List<VisibleCaptureMark>? unnumbered = null;
+        foreach ( var shape in InDrawingOrder( scene.Shapes, drawingOrder ) )
         {
             stop.ThrowIfCancellationRequested( );
 
-            if ( WithinCrop( shape, visible.Count + 1, kinds, context, view, toPixels, image, cropOffset ) is { } mark )
+            var number = scene.UnnumberedQuestionMarks.Contains( shape.Id ) ? ( int? ) null : visible.Count + 1;
+            var item = WithinCrop( shape, number, kinds, context, view, toPixels, image, cropOffset );
+            if ( item is not { } mark )
+            {
+                continue;
+            }
+
+            if ( number is null )
+            {
+                unnumbered ??= [];
+                unnumbered.Add( mark );
+            }
+            else
             {
                 visible.Add( mark );
             }
         }
 
+        if ( unnumbered is not null )
+        {
+            visible.AddRange( unnumbered );
+        }
+
         return visible;
     }
 
-    private static VisibleCaptureMark? WithinCrop( Shape shape, int number, ShapeKindRegistry kinds, ShapeContext context, Viewport view,
+    private static VisibleCaptureMark? WithinCrop( Shape shape, int? number, ShapeKindRegistry kinds, ShapeContext context, Viewport view,
         Affine2 toPixels, Rect2 image, Vector2 cropOffset )
     {
         var kind = kinds.For( shape );

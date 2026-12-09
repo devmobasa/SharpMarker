@@ -48,10 +48,10 @@ public sealed class CaptureBadgePlacementTests
         var size = new Size2( 160, 120 );
         var image = new Rect2( 0, 0, size.Width, size.Height );
         var kinds = KindCatalog.Create( );
-        var marks = CaptureMarkGeometry.Read( [shape], [], kinds, null!, new( size ), Affine2.Identity, image );
+        var marks = CaptureMarkGeometry.Read( Scene.CreateFirstPage( ) with { Shapes = [shape] }, [], kinds, null!, new( size ), Affine2.Identity, image );
 
         var mark = Assert.Single( marks );
-        var badge = Assert.Single( CaptureBadgeLayout.Place( [new( mark.Number, mark.Pixels, mark.Anchor, shape.Style.Stroke )], size, 1 ) );
+        var badge = Assert.Single( CaptureBadgeLayout.Place( [new( mark.Number!.Value, mark.Pixels, mark.Anchor, shape.Style.Stroke )], size, 1 ) );
 
         Assert.True( image.Encloses( badge.Bounds ) );
         Assert.InRange( (badge.Bounds.Center - anchor).Length, 7, 42 );

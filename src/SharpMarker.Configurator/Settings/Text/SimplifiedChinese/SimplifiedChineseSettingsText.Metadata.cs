@@ -251,7 +251,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.DaemonEnabled] = new( "允许 Wayscriber 在后台等待。" ),
         [LocalNames.DaemonTray] = new( "在守护进程模式下显示系统托盘图标。需要托盘宿主，并需重启守护进程。", Label: "系统托盘图标" ),
         [LocalNames.DaemonAllowRemoteControl] = new( "允许脚本和代理在 Linux 上执行命令。", Label: "允许脚本和代理控制 Wayscriber" ),
-        [LocalNames.DaemonShowQuestionMarkNumbers] = new( "在屏幕标注画布上显示编号。保存的图像始终显示编号。" ),
+        [LocalNames.DaemonShowQuestionMarkNumbers] = new( "在屏幕标注画布上显示编号。保存的图像会显示已分配的编号。" ),
         [SharpMarker.Config.ToggleShortcut.Path] = new( "GTK 加速键首选项，例如 <Super>g；留空使用 <Ctrl><Shift>g。读取快捷键会显示桌面绑定。",
             Label: "显示或隐藏叠层" ),
         [LocalNames.DaemonActivationSignal] = new( "设置显示或隐藏叠层的信号。" ),

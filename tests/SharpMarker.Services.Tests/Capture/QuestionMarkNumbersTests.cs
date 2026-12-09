@@ -68,6 +68,7 @@ public sealed partial class QuestionMarkNumbersTests : IDisposable
 
         using var manifest = JsonDocument.Parse( File.ReadAllBytes( bundle.Marks ) );
         var marks = manifest.RootElement.GetProperty( "marks" );
+        Assert.False( manifest.RootElement.TryGetProperty( "unnumbered", out _ ) );
         Assert.Equal( [1, 2, 3], marks.EnumerateArray( ).Select( mark => mark.GetProperty( "number" ).GetInt32( ) ) );
         Assert.True( marks[0].GetProperty( "pixels" ).GetProperty( "left" ).GetSingle( ) <
                      marks[2].GetProperty( "pixels" ).GetProperty( "left" ).GetSingle( ) );

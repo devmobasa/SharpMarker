@@ -100,6 +100,8 @@ internal sealed partial class CanvasCommands
         (CommandNames.FindText, static ( canvas, _ ) => canvas._owner.OpenFind( )),
         (CommandNames.QuestionSetMarkNumber, static ( canvas, call ) => canvas._owner.Publisher.Question?.SetMarkNumber( call.Value ) ?? Outcome.Consumed),
         (CommandNames.QuestionMakeMarkFirst, static ( canvas, _ ) => canvas._owner.Publisher.Question?.SetMarkNumber( 1 ) ?? Outcome.Consumed),
+        (CommandNames.QuestionRemoveMarkNumber, static ( canvas, _ ) => canvas._owner.Publisher.Question?.SetMarkNumbered( false ) ?? Outcome.Consumed),
+        (CommandNames.QuestionNumberThisMark, static ( canvas, _ ) => canvas._owner.Publisher.Question?.SetMarkNumbered( true ) ?? Outcome.Consumed),
         (CommandNames.QuestionMarkNote, static ( canvas, _ ) => canvas._owner.Publisher.Question?.EditMarkNote( ) ?? Outcome.Consumed),
         (CommandNames.OpenCommandPalette, static ( canvas, _ ) => canvas.Chrome.TogglePanel( "palette" )),
         (CommandNames.InspectShortcut, static ( canvas, _ ) => canvas.Chrome.OpenPaletteStep( CommandNames.InspectShortcut )),

@@ -1216,8 +1216,14 @@ The other marks shift to make room. New marks go at the end.
 With a mark selected, search for **Set mark number…** or **Make this mark 1** in the command palette.
 Use Undo or Redo to step through changes to the order.
 
+To keep a drawing without a badge, right-click the badge and choose **Remove number**.
+You can also select the mark and choose **Remove mark number** in the command palette.
+To restore a badge, select the mark and choose **Number this mark** in the palette. The mark goes at the end.
+The other numbers stay consecutive.
+
 To hide the live numbers, turn off **Show mark numbers on screen questions** in Settings › System › Daemon.
-The saved image always shows the numbers. You can still use the note shortcut and palette with the live numbers hidden.
+The saved image shows the numbers you assigned.
+With live badges hidden, select a mark to edit its note or numbering with the keyboard or palette.
 
 To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.
 Send or cancel the question before changing session settings, Pen Feel, or presets from the toolbar.
@@ -1240,8 +1246,9 @@ When you save a bundle, Wayscriber removes abandoned bundle folders older than o
 - `image.png` shows the capture with numbered marks. Moving a mark to another layer keeps its number.
   Wayscriber tries smaller numbers if the crop leaves too little room. If a number still cannot fit, find the mark in the list or summary.
 - `image-clean.png` shows the same pixels before marking. It includes anything a mark covers.
-- `marks.json` lists marks in number order, with their types, locations, colors, notes, labels, callout numbers, and arrow targets.
-- `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number.
+- `marks.json` lists numbered marks in order, with their types, locations, colors, notes, labels, callout numbers, and arrow targets.
+  If the image contains unnumbered marks, it lists them in a separate `unnumbered` array.
+- `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number. Its **Not numbered** section lists any unnumbered marks.
 - `ready` marks a complete bundle.
 
 The images exclude Wayscriber's toolbar, notice card, and palette.

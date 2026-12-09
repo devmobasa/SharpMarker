@@ -103,6 +103,16 @@ public abstract partial class CaptureText
 
     public abstract string MarkNumberNeedsSelection { get; }
 
+    public abstract string RemoveMarkNumber { get; }
+
+    public abstract string NumberThisMark { get; }
+
+    public abstract string MarkNeedsNumber { get; }
+
+    public abstract string MarkAlreadyNumbered { get; }
+
+    public abstract string UnnumberedMarksHeading { get; }
+
     public abstract string MarkNoteAction { get; }
 
     public abstract string MarkNotePlaceholder { get; }

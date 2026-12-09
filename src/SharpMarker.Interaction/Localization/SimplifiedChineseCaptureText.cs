@@ -13,6 +13,11 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
         MakeMarkFirst = transform( "设为 1 号" );
         MarkNumber = transform( "编号" );
         MarkNumberNeedsSelection = transform( "请先在屏幕标注画布上选择一个标记。" );
+        RemoveMarkNumber = transform( "移除编号" );
+        NumberThisMark = transform( "为此标记编号" );
+        MarkNeedsNumber = transform( "请选择“为此标记编号”来恢复编号。" );
+        MarkAlreadyNumbered = transform( "此标记已有编号。" );
+        UnnumberedMarksHeading = transform( "未编号" );
         MarkNoteAction = transform( "编辑标记备注" );
         MarkNotePlaceholder = transform( "标记备注" );
         MarkNoteHint = transform( "按 Enter 保存备注 · 按 Esc 取消 · 清空可删除备注" );
@@ -139,6 +144,16 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public override string MarkNumber { get; }
 
     public override string MarkNumberNeedsSelection { get; }
+
+    public override string RemoveMarkNumber { get; }
+
+    public override string NumberThisMark { get; }
+
+    public override string MarkNeedsNumber { get; }
+
+    public override string MarkAlreadyNumbered { get; }
+
+    public override string UnnumberedMarksHeading { get; }
 
     public override string MarkNoteAction { get; }
 

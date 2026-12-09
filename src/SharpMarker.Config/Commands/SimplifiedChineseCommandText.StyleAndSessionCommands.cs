@@ -21,6 +21,8 @@ public sealed partial class SimplifiedChineseCommandText : CommandText
         [new( CommandIds.ToolText )] = new( "文本工具", ToolsCategory, "输入 书写 文本 工具" ),
         [new( CommandIds.InputQuestionSetMarkNumber )] = new( "设置标记编号…", InputCategory, "屏幕标注 排序 编号" ),
         [new( CommandIds.InputQuestionMakeMarkFirst )] = new( "将此标记设为 1 号", InputCategory, "屏幕标注 排序 首位 编号" ),
+        [new( CommandIds.InputQuestionRemoveMarkNumber )] = new( "移除标记编号", InputCategory, "屏幕标注 编号 移除 强调" ),
+        [new( CommandIds.InputQuestionNumberThisMark )] = new( "为此标记编号", InputCategory, "屏幕标注 编号 恢复" ),
         [new( CommandIds.InputQuestionMarkNote )] = new( "添加或编辑标记备注…", InputCategory, "屏幕标注 备注 编辑 删除" ),
         [new( CommandIds.ToolStickyNote )] = new( "便签", ToolsCategory, "便签 卡片 插入 文本 背景" ),
         [new( CommandIds.ToolStamp )] = new( "印章工具", ToolsCategory, "印章 勾选 叉号 标记" ),

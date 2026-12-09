@@ -63,6 +63,11 @@ public sealed partial class EnglishCaptureText : CaptureText
         MakeMarkFirst = transform( "Make this 1" );
         MarkNumber = transform( "Number" );
         MarkNumberNeedsSelection = transform( "Select a mark on the question canvas first." );
+        RemoveMarkNumber = transform( "Remove number" );
+        NumberThisMark = transform( "Number this mark" );
+        MarkNeedsNumber = transform( "Choose Number this mark to restore its number." );
+        MarkAlreadyNumbered = transform( "This mark already has a number." );
+        UnnumberedMarksHeading = transform( "Not numbered" );
         MarkNoteAction = transform( "Edit mark note" );
         MarkNotePlaceholder = transform( "Mark note" );
         MarkNoteHint = transform( "Enter saves the mark note · Esc cancels · Clear the field to remove it" );
@@ -161,6 +166,16 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string MarkNumber { get; }
 
     public override string MarkNumberNeedsSelection { get; }
+
+    public override string RemoveMarkNumber { get; }
+
+    public override string NumberThisMark { get; }
+
+    public override string MarkNeedsNumber { get; }
+
+    public override string MarkAlreadyNumbered { get; }
+
+    public override string UnnumberedMarksHeading { get; }
 
     public override string MarkNoteAction { get; }
 

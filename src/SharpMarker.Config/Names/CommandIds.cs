@@ -138,6 +138,10 @@ public static partial class CommandIds
 
     public const string InputQuestionMakeMarkFirst = "input.question-make-mark-first";
 
+    public const string InputQuestionRemoveMarkNumber = "input.question-remove-mark-number";
+
+    public const string InputQuestionNumberThisMark = "input.question-number-this-mark";
+
     public const string InputQuestionMarkNote = "input.question-mark-note";
 
     public const string EditEditSelectionText = "edit.edit-selection-text";

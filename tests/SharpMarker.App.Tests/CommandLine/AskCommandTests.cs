@@ -78,14 +78,28 @@ public sealed class AskCommandTests
         Assert.Throws<ArgumentException>( ( ) => LaunchOptions.Parse( args ) );
     }
 
-    [Fact]
-    public void ASavedBundleReturnsTheNumberedMarksAndItsImage( )
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ASavedBundleReturnsTheNumberedMarksAndItsImage( bool withUnnumbered )
     {
         var folder = Directory.CreateTempSubdirectory( "sm-ask-report-" );
         try
         {
             var manifest = Path.Combine( folder.FullName, "marks.json" );
-            File.WriteAllText( manifest, """{"formatVersion":1,"marks":[{"number":1,"kind":"rectangle","note":"wrong colour"}]}""" );
+            var marks = """{"formatVersion":1,"marks":[{"number":1,"kind":"rectangle","note":"wrong colour"}]}""";
+            if ( withUnnumbered )
+            {
+                marks = """
+                    {
+                      "formatVersion": 1,
+                      "marks": [{"number": 1, "kind": "rectangle", "note": "wrong colour"}],
+                      "unnumbered": [{"kind": "line", "note": "emphasis"}]
+                    }
+                    """;
+            }
+
+            File.WriteAllText( manifest, marks );
             var image = Path.Combine( folder.FullName, "image.png" );
             var bundle = new SharpMarker.Services.Capture.CaptureBundle( folder.FullName, image, manifest, 1 );
             var data = JsonSerializer.SerializeToElement( bundle, CliJson.Default.CaptureBundle );
@@ -102,6 +116,14 @@ public sealed class AskCommandTests
             Assert.Equal( 1, json.RootElement.GetProperty( "version" ).GetInt32( ) );
             Assert.Equal( 1, mark.GetProperty( "number" ).GetInt32( ) );
             Assert.Equal( "wrong colour", mark.GetProperty( "note" ).GetString( ) );
+            Assert.Equal( withUnnumbered, json.RootElement.TryGetProperty( "unnumbered", out var unnumbered ) );
+
+            if ( withUnnumbered )
+            {
+                Assert.Equal( "line", unnumbered[0].GetProperty( "kind" ).GetString( ) );
+                Assert.Equal( "emphasis", unnumbered[0].GetProperty( "note" ).GetString( ) );
+                Assert.False( unnumbered[0].TryGetProperty( "number", out _ ) );
+            }
         }
         finally
         {

@@ -166,6 +166,10 @@ public static partial class CommandNames
 
     public const string QuestionMakeMarkFirst = "question_make_mark_first";
 
+    public const string QuestionRemoveMarkNumber = "question_remove_mark_number";
+
+    public const string QuestionNumberThisMark = "question_number_this_mark";
+
     public const string QuestionMarkNote = "question_mark_note";
 
     public const string EnterStickyNoteMode = "enter_sticky_note_mode";

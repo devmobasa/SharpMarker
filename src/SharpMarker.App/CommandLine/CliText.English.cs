@@ -142,6 +142,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --do ID [value=…] Run a command and report the result
               --ask QUESTION [--now] [--region|--window] [--json] [--timeout SECONDS]
                               Ask the user to mark the screen and wait for a capture bundle
+                              JSON lists numbered marks, notes, and any unnumbered marks
               --now             With --ask, capture immediately
               --daemon-action NAME  Alias for --do
               --origin key|palette|cli|agent  Identify who called --do

@@ -4149,6 +4149,7 @@ keybindings | Name | Add a shortcut for Nudge selection left
 keybindings | Name | Add a shortcut for Nudge selection right
 keybindings | Name | Add a shortcut for Nudge selection up
 keybindings | Name | Add a shortcut for Nudge selection up (large)
+keybindings | Name | Add a shortcut for Number this mark
 keybindings | Name | Add a shortcut for Numbered arrows
 keybindings | Name | Add a shortcut for Object eraser
 keybindings | Name | Add a shortcut for Object eraser tool
@@ -4193,6 +4194,7 @@ keybindings | Name | Add a shortcut for Redo all, step by step
 keybindings | Name | Add a shortcut for Reduce motion
 keybindings | Name | Add a shortcut for Refresh zoom background
 keybindings | Name | Add a shortcut for Regular toolbar
+keybindings | Name | Add a shortcut for Remove mark number
 keybindings | Name | Add a shortcut for Rename board…
 keybindings | Name | Add a shortcut for Rename page…
 keybindings | Name | Add a shortcut for Repeat last object action
@@ -4307,7 +4309,7 @@ keybindings | Name | Add a shortcut for Zoom lock
 keybindings | Name | Add a shortcut for Zoom out
 keybindings | Name | Add a shortcut for Zoom pill
 keybindings | Name | Add a shortcut for Zoom pill position…
-keybindings | Name | All, 339
+keybindings | Name | All, 341
 keybindings | Name | ArrowDown, shortcut for Nudge selection down
 keybindings | Name | ArrowLeft, shortcut for Nudge selection left
 keybindings | Name | ArrowRight, shortcut for Nudge selection right
@@ -4609,6 +4611,7 @@ keybindings | Name | Edit Nudge selection left shortcuts as text
 keybindings | Name | Edit Nudge selection right shortcuts as text
 keybindings | Name | Edit Nudge selection up (large) shortcuts as text
 keybindings | Name | Edit Nudge selection up shortcuts as text
+keybindings | Name | Edit Number this mark shortcuts as text
 keybindings | Name | Edit Numbered arrows shortcuts as text
 keybindings | Name | Edit Object eraser shortcuts as text
 keybindings | Name | Edit Object eraser tool shortcuts as text
@@ -4653,6 +4656,7 @@ keybindings | Name | Edit Redo shortcuts as text
 keybindings | Name | Edit Reduce motion shortcuts as text
 keybindings | Name | Edit Refresh zoom background shortcuts as text
 keybindings | Name | Edit Regular toolbar shortcuts as text
+keybindings | Name | Edit Remove mark number shortcuts as text
 keybindings | Name | Edit Rename board… shortcuts as text
 keybindings | Name | Edit Rename page… shortcuts as text
 keybindings | Name | Edit Repeat last object action shortcuts as text
@@ -5190,6 +5194,7 @@ keybindings | Name | Reset Nudge selection left to its default shortcut
 keybindings | Name | Reset Nudge selection right to its default shortcut
 keybindings | Name | Reset Nudge selection up (large) to its default shortcut
 keybindings | Name | Reset Nudge selection up to its default shortcut
+keybindings | Name | Reset Number this mark to its default shortcut
 keybindings | Name | Reset Numbered arrows to its default shortcut
 keybindings | Name | Reset Object eraser to its default shortcut
 keybindings | Name | Reset Object eraser tool to its default shortcut
@@ -5234,6 +5239,7 @@ keybindings | Name | Reset Redo to its default shortcut
 keybindings | Name | Reset Reduce motion to its default shortcut
 keybindings | Name | Reset Refresh zoom background to its default shortcut
 keybindings | Name | Reset Regular toolbar to its default shortcut
+keybindings | Name | Reset Remove mark number to its default shortcut
 keybindings | Name | Reset Rename board… to its default shortcut
 keybindings | Name | Reset Rename page… to its default shortcut
 keybindings | Name | Reset Repeat last object action to its default shortcut
@@ -5382,7 +5388,7 @@ keybindings | Name | T, shortcut for Text tool
 keybindings | Name | Tab, shortcut for Select next object
 keybindings | Name | Tablet and touch, 0 changed
 keybindings | Name | Toolbar, 0 changed
-keybindings | Name | Unbound, 191
+keybindings | Name | Unbound, 193
 keybindings | Name | V, shortcut for Select tool
 keybindings | Name | W, shortcut for Colour: White
 keybindings | Name | What's new, 0 changed
@@ -5397,10 +5403,10 @@ keybindings | Text | -
 keybindings | Text | <config>/config.json
 keybindings | Text | 0
 keybindings | Text | 1
-keybindings | Text | 191
+keybindings | Text | 193
 keybindings | Text | 2
 keybindings | Text | 3
-keybindings | Text | 339
+keybindings | Text | 341
 keybindings | Text | 4
 keybindings | Text | 5
 keybindings | Text | 6
@@ -5652,6 +5658,7 @@ keybindings | Text | Nudge selection left
 keybindings | Text | Nudge selection right
 keybindings | Text | Nudge selection up
 keybindings | Text | Nudge selection up (large)
+keybindings | Text | Number this mark
 keybindings | Text | Numbered arrows
 keybindings | Text | O
 keybindings | Text | Object eraser
@@ -5710,6 +5717,7 @@ keybindings | Text | Reduce motion
 keybindings | Text | Refresh zoom background
 keybindings | Text | Regular toolbar
 keybindings | Text | Reload
+keybindings | Text | Remove mark number
 keybindings | Text | Rename board…
 keybindings | Text | Rename page…
 keybindings | Text | Repeat last object action
@@ -6042,6 +6050,7 @@ keybindings | Tooltip | Add a shortcut for Nudge selection left
 keybindings | Tooltip | Add a shortcut for Nudge selection right
 keybindings | Tooltip | Add a shortcut for Nudge selection up
 keybindings | Tooltip | Add a shortcut for Nudge selection up (large)
+keybindings | Tooltip | Add a shortcut for Number this mark
 keybindings | Tooltip | Add a shortcut for Numbered arrows
 keybindings | Tooltip | Add a shortcut for Object eraser
 keybindings | Tooltip | Add a shortcut for Object eraser tool
@@ -6086,6 +6095,7 @@ keybindings | Tooltip | Add a shortcut for Redo all, step by step
 keybindings | Tooltip | Add a shortcut for Reduce motion
 keybindings | Tooltip | Add a shortcut for Refresh zoom background
 keybindings | Tooltip | Add a shortcut for Regular toolbar
+keybindings | Tooltip | Add a shortcut for Remove mark number
 keybindings | Tooltip | Add a shortcut for Rename board…
 keybindings | Tooltip | Add a shortcut for Rename page…
 keybindings | Tooltip | Add a shortcut for Repeat last object action
@@ -6319,6 +6329,8 @@ keybindings | Tooltip | Command ID: input.open-command-palette
 keybindings | Tooltip | Command ID: input.open-session-panel
 keybindings | Tooltip | Command ID: input.question-make-mark-first
 keybindings | Tooltip | Command ID: input.question-mark-note
+keybindings | Tooltip | Command ID: input.question-number-this-mark
+keybindings | Tooltip | Command ID: input.question-remove-mark-number
 keybindings | Tooltip | Command ID: input.question-set-mark-number
 keybindings | Tooltip | Command ID: input.select-next-object
 keybindings | Tooltip | Command ID: input.select-previous-object
@@ -7143,7 +7155,7 @@ daemon | Text | Keybindings
 daemon | Text | Let scripts and agents run commands on Linux.
 daemon | Text | Logging
 daemon | Text | Notify about updates
-daemon | Text | Number marks on the question canvas. The saved image always shows numbers.
+daemon | Text | Number marks on the question canvas. The saved image shows the numbers assigned to marks.
 daemon | Text | Output
 daemon | Text | Overlay
 daemon | Text | PDF export
@@ -8136,7 +8148,7 @@ Search save | Session | Setting | backupRetention | Backups | Rotated .bak copie
 Search save | Session | Setting | maxFileSizeMb | Max file size | The largest session file a save writes; a larger save is refused and the saved file stays as it was.
 Search save | Session | Group | saving | Saving | Whether drawings are saved, when unsaved work is, and undo history.
 Search save | Session | Group | session-files | Files | Backups, compression and the largest file a save writes.
-Search save | Daemon | Setting | showQuestionMarkNumbers | Show mark numbers on screen questions | Number marks on the question canvas. The saved image always shows numbers.
+Search save | Daemon | Setting | showQuestionMarkNumbers | Show mark numbers on screen questions | Number marks on the question canvas. The saved image shows the numbers assigned to marks.
 Index | ui | Section | ui | Interface | The language, theme, accent and motion of the interface.
 Index | ui | Group | general | General | Starting choices for this feature.
 Index | ui | Setting | language | Language / 语言 | Automatic follows the system language. Choose English or Simplified Chinese.
@@ -8590,6 +8602,8 @@ Index | keybindings | Command | tool.text | Text tool | Tools · T
 Index | keybindings | Command | tool.sticky-note | Sticky note | Tools · N
 Index | keybindings | Command | input.question-set-mark-number | Set mark number… | Input · unbound
 Index | keybindings | Command | input.question-make-mark-first | Make this mark 1 | Input · unbound
+Index | keybindings | Command | input.question-remove-mark-number | Remove mark number | Input · unbound
+Index | keybindings | Command | input.question-number-this-mark | Number this mark | Input · unbound
 Index | keybindings | Command | input.question-mark-note | Add or edit mark note… | Input · N
 Index | keybindings | Command | tool.stamp | Stamp tool | Tools · unbound
 Index | keybindings | Command | style.cycle-stamp-glyph | Next stamp glyph | Style · unbound
@@ -8799,7 +8813,7 @@ Index | daemon | Group | updates | Updates | Automatic checks, notifications and
 Index | daemon | Setting | enabled | Enabled | Allow Wayscriber to wait in the background.
 Index | daemon | Setting | tray | System tray icon | Show the system tray icon in daemon mode. Requires a tray host and a daemon restart.
 Index | daemon | Setting | allowRemoteControl | Allow scripts and agents to control Wayscriber | Let scripts and agents run commands on Linux.
-Index | daemon | Setting | showQuestionMarkNumbers | Show mark numbers on screen questions | Number marks on the question canvas. The saved image always shows numbers.
+Index | daemon | Setting | showQuestionMarkNumbers | Show mark numbers on screen questions | Number marks on the question canvas. The saved image shows the numbers assigned to marks.
 Index | daemon | Setting | toggleShortcut | Show or hide overlay | GTK accelerator preference, for example <Super>g; blank uses <Ctrl><Shift>g. Read shortcut shows the desktop binding.
 Index | daemon | Setting | activationSignal | Activation signal | Signal that shows or hides the overlay.
 Index | daemon | Setting | activationDebounceMs | Activation debounce | Repeated signals within this time are ignored.
@@ -12836,6 +12850,7 @@ Shortcut text editor | Name | Add a shortcut for Nudge selection left
 Shortcut text editor | Name | Add a shortcut for Nudge selection right
 Shortcut text editor | Name | Add a shortcut for Nudge selection up
 Shortcut text editor | Name | Add a shortcut for Nudge selection up (large)
+Shortcut text editor | Name | Add a shortcut for Number this mark
 Shortcut text editor | Name | Add a shortcut for Numbered arrows
 Shortcut text editor | Name | Add a shortcut for Object eraser
 Shortcut text editor | Name | Add a shortcut for Object eraser tool
@@ -12880,6 +12895,7 @@ Shortcut text editor | Name | Add a shortcut for Redo all, step by step
 Shortcut text editor | Name | Add a shortcut for Reduce motion
 Shortcut text editor | Name | Add a shortcut for Refresh zoom background
 Shortcut text editor | Name | Add a shortcut for Regular toolbar
+Shortcut text editor | Name | Add a shortcut for Remove mark number
 Shortcut text editor | Name | Add a shortcut for Rename board…
 Shortcut text editor | Name | Add a shortcut for Rename page…
 Shortcut text editor | Name | Add a shortcut for Repeat last object action
@@ -12994,7 +13010,7 @@ Shortcut text editor | Name | Add a shortcut for Zoom lock
 Shortcut text editor | Name | Add a shortcut for Zoom out
 Shortcut text editor | Name | Add a shortcut for Zoom pill
 Shortcut text editor | Name | Add a shortcut for Zoom pill position…
-Shortcut text editor | Name | All, 339
+Shortcut text editor | Name | All, 341
 Shortcut text editor | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut text editor | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut text editor | Name | ArrowRight, shortcut for Nudge selection right
@@ -13285,6 +13301,7 @@ Shortcut text editor | Name | Edit Nudge selection left shortcuts as text
 Shortcut text editor | Name | Edit Nudge selection right shortcuts as text
 Shortcut text editor | Name | Edit Nudge selection up (large) shortcuts as text
 Shortcut text editor | Name | Edit Nudge selection up shortcuts as text
+Shortcut text editor | Name | Edit Number this mark shortcuts as text
 Shortcut text editor | Name | Edit Numbered arrows shortcuts as text
 Shortcut text editor | Name | Edit Object eraser shortcuts as text
 Shortcut text editor | Name | Edit Object eraser tool shortcuts as text
@@ -13329,6 +13346,7 @@ Shortcut text editor | Name | Edit Redo shortcuts as text
 Shortcut text editor | Name | Edit Reduce motion shortcuts as text
 Shortcut text editor | Name | Edit Refresh zoom background shortcuts as text
 Shortcut text editor | Name | Edit Regular toolbar shortcuts as text
+Shortcut text editor | Name | Edit Remove mark number shortcuts as text
 Shortcut text editor | Name | Edit Rename board… shortcuts as text
 Shortcut text editor | Name | Edit Rename page… shortcuts as text
 Shortcut text editor | Name | Edit Repeat last object action shortcuts as text
@@ -13855,6 +13873,7 @@ Shortcut text editor | Name | Reset Nudge selection left to its default shortcut
 Shortcut text editor | Name | Reset Nudge selection right to its default shortcut
 Shortcut text editor | Name | Reset Nudge selection up (large) to its default shortcut
 Shortcut text editor | Name | Reset Nudge selection up to its default shortcut
+Shortcut text editor | Name | Reset Number this mark to its default shortcut
 Shortcut text editor | Name | Reset Numbered arrows to its default shortcut
 Shortcut text editor | Name | Reset Object eraser to its default shortcut
 Shortcut text editor | Name | Reset Object eraser tool to its default shortcut
@@ -13899,6 +13918,7 @@ Shortcut text editor | Name | Reset Redo to its default shortcut
 Shortcut text editor | Name | Reset Reduce motion to its default shortcut
 Shortcut text editor | Name | Reset Refresh zoom background to its default shortcut
 Shortcut text editor | Name | Reset Regular toolbar to its default shortcut
+Shortcut text editor | Name | Reset Remove mark number to its default shortcut
 Shortcut text editor | Name | Reset Rename board… to its default shortcut
 Shortcut text editor | Name | Reset Rename page… to its default shortcut
 Shortcut text editor | Name | Reset Repeat last object action to its default shortcut
@@ -14040,7 +14060,7 @@ Shortcut text editor | Name | Stylus Primary, shortcut for Radial menu
 Shortcut text editor | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut text editor | Name | T, shortcut for Text tool
 Shortcut text editor | Name | Tab, shortcut for Select next object
-Shortcut text editor | Name | Unbound, 191
+Shortcut text editor | Name | Unbound, 193
 Shortcut text editor | Name | V, shortcut for Select tool
 Shortcut text editor | Name | W, shortcut for Colour: White
 Shortcut text editor | Name | Y, shortcut for Colour: Yellow
@@ -14053,10 +14073,10 @@ Shortcut text editor | Text | +
 Shortcut text editor | Text | -
 Shortcut text editor | Text | 0
 Shortcut text editor | Text | 1
-Shortcut text editor | Text | 191
+Shortcut text editor | Text | 193
 Shortcut text editor | Text | 2
 Shortcut text editor | Text | 3
-Shortcut text editor | Text | 339
+Shortcut text editor | Text | 341
 Shortcut text editor | Text | 4
 Shortcut text editor | Text | 5
 Shortcut text editor | Text | 6
@@ -14297,6 +14317,7 @@ Shortcut text editor | Text | Nudge selection left
 Shortcut text editor | Text | Nudge selection right
 Shortcut text editor | Text | Nudge selection up
 Shortcut text editor | Text | Nudge selection up (large)
+Shortcut text editor | Text | Number this mark
 Shortcut text editor | Text | Numbered arrows
 Shortcut text editor | Text | O
 Shortcut text editor | Text | Object eraser
@@ -14349,6 +14370,7 @@ Shortcut text editor | Text | Redo all, step by step
 Shortcut text editor | Text | Reduce motion
 Shortcut text editor | Text | Refresh zoom background
 Shortcut text editor | Text | Regular toolbar
+Shortcut text editor | Text | Remove mark number
 Shortcut text editor | Text | Rename board…
 Shortcut text editor | Text | Rename page…
 Shortcut text editor | Text | Repeat last object action
@@ -14672,6 +14694,7 @@ Shortcut text editor | Tooltip | Add a shortcut for Nudge selection left
 Shortcut text editor | Tooltip | Add a shortcut for Nudge selection right
 Shortcut text editor | Tooltip | Add a shortcut for Nudge selection up
 Shortcut text editor | Tooltip | Add a shortcut for Nudge selection up (large)
+Shortcut text editor | Tooltip | Add a shortcut for Number this mark
 Shortcut text editor | Tooltip | Add a shortcut for Numbered arrows
 Shortcut text editor | Tooltip | Add a shortcut for Object eraser
 Shortcut text editor | Tooltip | Add a shortcut for Object eraser tool
@@ -14716,6 +14739,7 @@ Shortcut text editor | Tooltip | Add a shortcut for Redo all, step by step
 Shortcut text editor | Tooltip | Add a shortcut for Reduce motion
 Shortcut text editor | Tooltip | Add a shortcut for Refresh zoom background
 Shortcut text editor | Tooltip | Add a shortcut for Regular toolbar
+Shortcut text editor | Tooltip | Add a shortcut for Remove mark number
 Shortcut text editor | Tooltip | Add a shortcut for Rename board…
 Shortcut text editor | Tooltip | Add a shortcut for Rename page…
 Shortcut text editor | Tooltip | Add a shortcut for Repeat last object action
@@ -14949,6 +14973,8 @@ Shortcut text editor | Tooltip | Command ID: input.open-command-palette
 Shortcut text editor | Tooltip | Command ID: input.open-session-panel
 Shortcut text editor | Tooltip | Command ID: input.question-make-mark-first
 Shortcut text editor | Tooltip | Command ID: input.question-mark-note
+Shortcut text editor | Tooltip | Command ID: input.question-number-this-mark
+Shortcut text editor | Tooltip | Command ID: input.question-remove-mark-number
 Shortcut text editor | Tooltip | Command ID: input.question-set-mark-number
 Shortcut text editor | Tooltip | Command ID: input.select-next-object
 Shortcut text editor | Tooltip | Command ID: input.select-previous-object
@@ -15699,6 +15725,7 @@ Invalid shortcut text | Name | Add a shortcut for Nudge selection left
 Invalid shortcut text | Name | Add a shortcut for Nudge selection right
 Invalid shortcut text | Name | Add a shortcut for Nudge selection up
 Invalid shortcut text | Name | Add a shortcut for Nudge selection up (large)
+Invalid shortcut text | Name | Add a shortcut for Number this mark
 Invalid shortcut text | Name | Add a shortcut for Numbered arrows
 Invalid shortcut text | Name | Add a shortcut for Object eraser
 Invalid shortcut text | Name | Add a shortcut for Object eraser tool
@@ -15743,6 +15770,7 @@ Invalid shortcut text | Name | Add a shortcut for Redo all, step by step
 Invalid shortcut text | Name | Add a shortcut for Reduce motion
 Invalid shortcut text | Name | Add a shortcut for Refresh zoom background
 Invalid shortcut text | Name | Add a shortcut for Regular toolbar
+Invalid shortcut text | Name | Add a shortcut for Remove mark number
 Invalid shortcut text | Name | Add a shortcut for Rename board…
 Invalid shortcut text | Name | Add a shortcut for Rename page…
 Invalid shortcut text | Name | Add a shortcut for Repeat last object action
@@ -15857,7 +15885,7 @@ Invalid shortcut text | Name | Add a shortcut for Zoom lock
 Invalid shortcut text | Name | Add a shortcut for Zoom out
 Invalid shortcut text | Name | Add a shortcut for Zoom pill
 Invalid shortcut text | Name | Add a shortcut for Zoom pill position…
-Invalid shortcut text | Name | All, 339
+Invalid shortcut text | Name | All, 341
 Invalid shortcut text | Name | ArrowDown, shortcut for Nudge selection down
 Invalid shortcut text | Name | ArrowLeft, shortcut for Nudge selection left
 Invalid shortcut text | Name | ArrowRight, shortcut for Nudge selection right
@@ -16148,6 +16176,7 @@ Invalid shortcut text | Name | Edit Nudge selection left shortcuts as text
 Invalid shortcut text | Name | Edit Nudge selection right shortcuts as text
 Invalid shortcut text | Name | Edit Nudge selection up (large) shortcuts as text
 Invalid shortcut text | Name | Edit Nudge selection up shortcuts as text
+Invalid shortcut text | Name | Edit Number this mark shortcuts as text
 Invalid shortcut text | Name | Edit Numbered arrows shortcuts as text
 Invalid shortcut text | Name | Edit Object eraser shortcuts as text
 Invalid shortcut text | Name | Edit Object eraser tool shortcuts as text
@@ -16192,6 +16221,7 @@ Invalid shortcut text | Name | Edit Redo shortcuts as text
 Invalid shortcut text | Name | Edit Reduce motion shortcuts as text
 Invalid shortcut text | Name | Edit Refresh zoom background shortcuts as text
 Invalid shortcut text | Name | Edit Regular toolbar shortcuts as text
+Invalid shortcut text | Name | Edit Remove mark number shortcuts as text
 Invalid shortcut text | Name | Edit Rename board… shortcuts as text
 Invalid shortcut text | Name | Edit Rename page… shortcuts as text
 Invalid shortcut text | Name | Edit Repeat last object action shortcuts as text
@@ -16718,6 +16748,7 @@ Invalid shortcut text | Name | Reset Nudge selection left to its default shortcu
 Invalid shortcut text | Name | Reset Nudge selection right to its default shortcut
 Invalid shortcut text | Name | Reset Nudge selection up (large) to its default shortcut
 Invalid shortcut text | Name | Reset Nudge selection up to its default shortcut
+Invalid shortcut text | Name | Reset Number this mark to its default shortcut
 Invalid shortcut text | Name | Reset Numbered arrows to its default shortcut
 Invalid shortcut text | Name | Reset Object eraser to its default shortcut
 Invalid shortcut text | Name | Reset Object eraser tool to its default shortcut
@@ -16762,6 +16793,7 @@ Invalid shortcut text | Name | Reset Redo to its default shortcut
 Invalid shortcut text | Name | Reset Reduce motion to its default shortcut
 Invalid shortcut text | Name | Reset Refresh zoom background to its default shortcut
 Invalid shortcut text | Name | Reset Regular toolbar to its default shortcut
+Invalid shortcut text | Name | Reset Remove mark number to its default shortcut
 Invalid shortcut text | Name | Reset Rename board… to its default shortcut
 Invalid shortcut text | Name | Reset Rename page… to its default shortcut
 Invalid shortcut text | Name | Reset Repeat last object action to its default shortcut
@@ -16903,7 +16935,7 @@ Invalid shortcut text | Name | Stylus Primary, shortcut for Radial menu
 Invalid shortcut text | Name | Stylus Secondary, shortcut for Erase while held
 Invalid shortcut text | Name | T, shortcut for Text tool
 Invalid shortcut text | Name | Tab, shortcut for Select next object
-Invalid shortcut text | Name | Unbound, 191
+Invalid shortcut text | Name | Unbound, 193
 Invalid shortcut text | Name | V, shortcut for Select tool
 Invalid shortcut text | Name | W, shortcut for Colour: White
 Invalid shortcut text | Name | Y, shortcut for Colour: Yellow
@@ -16916,10 +16948,10 @@ Invalid shortcut text | Text | +
 Invalid shortcut text | Text | -
 Invalid shortcut text | Text | 0
 Invalid shortcut text | Text | 1
-Invalid shortcut text | Text | 191
+Invalid shortcut text | Text | 193
 Invalid shortcut text | Text | 2
 Invalid shortcut text | Text | 3
-Invalid shortcut text | Text | 339
+Invalid shortcut text | Text | 341
 Invalid shortcut text | Text | 4
 Invalid shortcut text | Text | 5
 Invalid shortcut text | Text | 6
@@ -17161,6 +17193,7 @@ Invalid shortcut text | Text | Nudge selection left
 Invalid shortcut text | Text | Nudge selection right
 Invalid shortcut text | Text | Nudge selection up
 Invalid shortcut text | Text | Nudge selection up (large)
+Invalid shortcut text | Text | Number this mark
 Invalid shortcut text | Text | Numbered arrows
 Invalid shortcut text | Text | O
 Invalid shortcut text | Text | Object eraser
@@ -17213,6 +17246,7 @@ Invalid shortcut text | Text | Redo all, step by step
 Invalid shortcut text | Text | Reduce motion
 Invalid shortcut text | Text | Refresh zoom background
 Invalid shortcut text | Text | Regular toolbar
+Invalid shortcut text | Text | Remove mark number
 Invalid shortcut text | Text | Rename board…
 Invalid shortcut text | Text | Rename page…
 Invalid shortcut text | Text | Repeat last object action
@@ -17536,6 +17570,7 @@ Invalid shortcut text | Tooltip | Add a shortcut for Nudge selection left
 Invalid shortcut text | Tooltip | Add a shortcut for Nudge selection right
 Invalid shortcut text | Tooltip | Add a shortcut for Nudge selection up
 Invalid shortcut text | Tooltip | Add a shortcut for Nudge selection up (large)
+Invalid shortcut text | Tooltip | Add a shortcut for Number this mark
 Invalid shortcut text | Tooltip | Add a shortcut for Numbered arrows
 Invalid shortcut text | Tooltip | Add a shortcut for Object eraser
 Invalid shortcut text | Tooltip | Add a shortcut for Object eraser tool
@@ -17580,6 +17615,7 @@ Invalid shortcut text | Tooltip | Add a shortcut for Redo all, step by step
 Invalid shortcut text | Tooltip | Add a shortcut for Reduce motion
 Invalid shortcut text | Tooltip | Add a shortcut for Refresh zoom background
 Invalid shortcut text | Tooltip | Add a shortcut for Regular toolbar
+Invalid shortcut text | Tooltip | Add a shortcut for Remove mark number
 Invalid shortcut text | Tooltip | Add a shortcut for Rename board…
 Invalid shortcut text | Tooltip | Add a shortcut for Rename page…
 Invalid shortcut text | Tooltip | Add a shortcut for Repeat last object action
@@ -17813,6 +17849,8 @@ Invalid shortcut text | Tooltip | Command ID: input.open-command-palette
 Invalid shortcut text | Tooltip | Command ID: input.open-session-panel
 Invalid shortcut text | Tooltip | Command ID: input.question-make-mark-first
 Invalid shortcut text | Tooltip | Command ID: input.question-mark-note
+Invalid shortcut text | Tooltip | Command ID: input.question-number-this-mark
+Invalid shortcut text | Tooltip | Command ID: input.question-remove-mark-number
 Invalid shortcut text | Tooltip | Command ID: input.question-set-mark-number
 Invalid shortcut text | Tooltip | Command ID: input.select-next-object
 Invalid shortcut text | Tooltip | Command ID: input.select-previous-object
@@ -18564,6 +18602,7 @@ Shortcut conflict | Name | Add a shortcut for Nudge selection left
 Shortcut conflict | Name | Add a shortcut for Nudge selection right
 Shortcut conflict | Name | Add a shortcut for Nudge selection up
 Shortcut conflict | Name | Add a shortcut for Nudge selection up (large)
+Shortcut conflict | Name | Add a shortcut for Number this mark
 Shortcut conflict | Name | Add a shortcut for Numbered arrows
 Shortcut conflict | Name | Add a shortcut for Object eraser
 Shortcut conflict | Name | Add a shortcut for Object eraser tool
@@ -18608,6 +18647,7 @@ Shortcut conflict | Name | Add a shortcut for Redo all, step by step
 Shortcut conflict | Name | Add a shortcut for Reduce motion
 Shortcut conflict | Name | Add a shortcut for Refresh zoom background
 Shortcut conflict | Name | Add a shortcut for Regular toolbar
+Shortcut conflict | Name | Add a shortcut for Remove mark number
 Shortcut conflict | Name | Add a shortcut for Rename board…
 Shortcut conflict | Name | Add a shortcut for Rename page…
 Shortcut conflict | Name | Add a shortcut for Repeat last object action
@@ -18722,7 +18762,7 @@ Shortcut conflict | Name | Add a shortcut for Zoom lock
 Shortcut conflict | Name | Add a shortcut for Zoom out
 Shortcut conflict | Name | Add a shortcut for Zoom pill
 Shortcut conflict | Name | Add a shortcut for Zoom pill position…
-Shortcut conflict | Name | All, 339
+Shortcut conflict | Name | All, 341
 Shortcut conflict | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut conflict | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut conflict | Name | ArrowRight, shortcut for Nudge selection right
@@ -19013,6 +19053,7 @@ Shortcut conflict | Name | Edit Nudge selection left shortcuts as text
 Shortcut conflict | Name | Edit Nudge selection right shortcuts as text
 Shortcut conflict | Name | Edit Nudge selection up (large) shortcuts as text
 Shortcut conflict | Name | Edit Nudge selection up shortcuts as text
+Shortcut conflict | Name | Edit Number this mark shortcuts as text
 Shortcut conflict | Name | Edit Numbered arrows shortcuts as text
 Shortcut conflict | Name | Edit Object eraser shortcuts as text
 Shortcut conflict | Name | Edit Object eraser tool shortcuts as text
@@ -19057,6 +19098,7 @@ Shortcut conflict | Name | Edit Redo shortcuts as text
 Shortcut conflict | Name | Edit Reduce motion shortcuts as text
 Shortcut conflict | Name | Edit Refresh zoom background shortcuts as text
 Shortcut conflict | Name | Edit Regular toolbar shortcuts as text
+Shortcut conflict | Name | Edit Remove mark number shortcuts as text
 Shortcut conflict | Name | Edit Rename board… shortcuts as text
 Shortcut conflict | Name | Edit Rename page… shortcuts as text
 Shortcut conflict | Name | Edit Repeat last object action shortcuts as text
@@ -19583,6 +19625,7 @@ Shortcut conflict | Name | Reset Nudge selection left to its default shortcut
 Shortcut conflict | Name | Reset Nudge selection right to its default shortcut
 Shortcut conflict | Name | Reset Nudge selection up (large) to its default shortcut
 Shortcut conflict | Name | Reset Nudge selection up to its default shortcut
+Shortcut conflict | Name | Reset Number this mark to its default shortcut
 Shortcut conflict | Name | Reset Numbered arrows to its default shortcut
 Shortcut conflict | Name | Reset Object eraser to its default shortcut
 Shortcut conflict | Name | Reset Object eraser tool to its default shortcut
@@ -19627,6 +19670,7 @@ Shortcut conflict | Name | Reset Redo to its default shortcut
 Shortcut conflict | Name | Reset Reduce motion to its default shortcut
 Shortcut conflict | Name | Reset Refresh zoom background to its default shortcut
 Shortcut conflict | Name | Reset Regular toolbar to its default shortcut
+Shortcut conflict | Name | Reset Remove mark number to its default shortcut
 Shortcut conflict | Name | Reset Rename board… to its default shortcut
 Shortcut conflict | Name | Reset Rename page… to its default shortcut
 Shortcut conflict | Name | Reset Repeat last object action to its default shortcut
@@ -19768,7 +19812,7 @@ Shortcut conflict | Name | Stylus Primary, shortcut for Radial menu
 Shortcut conflict | Name | Stylus Secondary, shortcut for Erase while held
 Shortcut conflict | Name | T, shortcut for Text tool
 Shortcut conflict | Name | Tab, shortcut for Select next object
-Shortcut conflict | Name | Unbound, 191
+Shortcut conflict | Name | Unbound, 193
 Shortcut conflict | Name | V, shortcut for Select tool
 Shortcut conflict | Name | W, shortcut for Colour: White
 Shortcut conflict | Name | Y, shortcut for Colour: Yellow
@@ -19780,10 +19824,10 @@ Shortcut conflict | Text | +
 Shortcut conflict | Text | -
 Shortcut conflict | Text | 0
 Shortcut conflict | Text | 1
-Shortcut conflict | Text | 191
+Shortcut conflict | Text | 193
 Shortcut conflict | Text | 2
 Shortcut conflict | Text | 3
-Shortcut conflict | Text | 339
+Shortcut conflict | Text | 341
 Shortcut conflict | Text | 4
 Shortcut conflict | Text | 5
 Shortcut conflict | Text | 6
@@ -20024,6 +20068,7 @@ Shortcut conflict | Text | Nudge selection left
 Shortcut conflict | Text | Nudge selection right
 Shortcut conflict | Text | Nudge selection up
 Shortcut conflict | Text | Nudge selection up (large)
+Shortcut conflict | Text | Number this mark
 Shortcut conflict | Text | Numbered arrows
 Shortcut conflict | Text | O
 Shortcut conflict | Text | Object eraser
@@ -20076,6 +20121,7 @@ Shortcut conflict | Text | Redo all, step by step
 Shortcut conflict | Text | Reduce motion
 Shortcut conflict | Text | Refresh zoom background
 Shortcut conflict | Text | Regular toolbar
+Shortcut conflict | Text | Remove mark number
 Shortcut conflict | Text | Rename board…
 Shortcut conflict | Text | Rename page…
 Shortcut conflict | Text | Repeat last object action
@@ -20401,6 +20447,7 @@ Shortcut conflict | Tooltip | Add a shortcut for Nudge selection left
 Shortcut conflict | Tooltip | Add a shortcut for Nudge selection right
 Shortcut conflict | Tooltip | Add a shortcut for Nudge selection up
 Shortcut conflict | Tooltip | Add a shortcut for Nudge selection up (large)
+Shortcut conflict | Tooltip | Add a shortcut for Number this mark
 Shortcut conflict | Tooltip | Add a shortcut for Numbered arrows
 Shortcut conflict | Tooltip | Add a shortcut for Object eraser
 Shortcut conflict | Tooltip | Add a shortcut for Object eraser tool
@@ -20445,6 +20492,7 @@ Shortcut conflict | Tooltip | Add a shortcut for Redo all, step by step
 Shortcut conflict | Tooltip | Add a shortcut for Reduce motion
 Shortcut conflict | Tooltip | Add a shortcut for Refresh zoom background
 Shortcut conflict | Tooltip | Add a shortcut for Regular toolbar
+Shortcut conflict | Tooltip | Add a shortcut for Remove mark number
 Shortcut conflict | Tooltip | Add a shortcut for Rename board…
 Shortcut conflict | Tooltip | Add a shortcut for Rename page…
 Shortcut conflict | Tooltip | Add a shortcut for Repeat last object action
@@ -20678,6 +20726,8 @@ Shortcut conflict | Tooltip | Command ID: input.open-command-palette
 Shortcut conflict | Tooltip | Command ID: input.open-session-panel
 Shortcut conflict | Tooltip | Command ID: input.question-make-mark-first
 Shortcut conflict | Tooltip | Command ID: input.question-mark-note
+Shortcut conflict | Tooltip | Command ID: input.question-number-this-mark
+Shortcut conflict | Tooltip | Command ID: input.question-remove-mark-number
 Shortcut conflict | Tooltip | Command ID: input.question-set-mark-number
 Shortcut conflict | Tooltip | Command ID: input.select-next-object
 Shortcut conflict | Tooltip | Command ID: input.select-previous-object

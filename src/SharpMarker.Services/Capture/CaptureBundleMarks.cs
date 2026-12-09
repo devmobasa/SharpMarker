@@ -10,7 +10,7 @@ using SharpMarker.Rendering;
 
 namespace SharpMarker.Services.Capture;
 
-internal sealed record CaptureBundleMark( int Number, string Kind, BundleBounds Fractions, BundleBounds Pixels, string Color, string? Text,
+internal sealed record CaptureBundleMark( int? Number, string Kind, BundleBounds Fractions, BundleBounds Pixels, string Color, string? Text,
         int? Callout, int? ArrowLabel, int? ArrowTarget, int? ArrowStartTarget, string? Note = null )
 {
     [JsonIgnore]
@@ -22,7 +22,7 @@ internal readonly record struct BundleBounds( float Left, float Top, float Right
     internal BundleBounds Divide( float width, float height ) => new( Left / width, Top / height, Right / width, Bottom / height );
 }
 
-internal sealed record CaptureBundleManifest( CaptureBundleMark[] Marks )
+internal sealed record CaptureBundleManifest( CaptureBundleMark[] Marks, CaptureBundleMark[]? Unnumbered )
 {
     private const int Version = 1;
 
@@ -41,13 +41,17 @@ internal static partial class CaptureBundleMarks
         using var layout = new SkiaTextLayoutEngine( );
         var kinds = KindCatalog.Create( );
         var context = new ShapeContext( layout, id => document.Assets.GetValueOrDefault( id ) );
-        var visible = CaptureMarkGeometry.Read( scene.Shapes, drawingOrder, kinds, context, view, toPixels, crop.Bounds, stop );
+        var visible = CaptureMarkGeometry.Read( scene, drawingOrder, kinds, context, view, toPixels, crop.Bounds, stop );
         var redactions = new List<Rect2>( );
         var numbers = new Dictionary<ShapeId, int>( visible.Count );
 
         foreach ( var mark in visible )
         {
-            numbers.Add( mark.Shape.Id, mark.Number );
+            if ( mark.Number is { } number )
+            {
+                numbers.Add( mark.Shape.Id, number );
+            }
+
             if ( hideObscuredDetails && RedactionKind.Hides( mark.Shape ) )
             {
                 redactions.Add( mark.Pixels );
@@ -60,7 +64,8 @@ internal static partial class CaptureBundleMarks
             var mark = visible[index];
             var note = scene.QuestionNotes.GetValueOrDefault( mark.Shape.Id );
             var hide = hideObscuredDetails && mark.Clipped || OverlapsAny( mark.Pixels, redactions );
-            marks[index] = Describe( mark.Shape, mark.Pixels, crop, kinds, numbers, hide ) with { Anchor = mark.Anchor, Note = note };
+            var details = Describe( mark.Shape, mark.Pixels, crop, kinds, numbers, hide );
+            marks[index] = details with { Anchor = mark.Anchor, Note = string.IsNullOrEmpty( note ) ? null : note };
         }
 
         return marks;
@@ -79,30 +84,49 @@ internal static partial class CaptureBundleMarks
         var otherTarget = NumberOf( numbers, details.ArrowStartTarget );
         var bounds = new BundleBounds( pixels.Left, pixels.Top, pixels.Right, pixels.Bottom );
 
-        return new( numbers[shape.Id], kinds.For( shape ).TypeName, bounds.Divide( crop.Width, crop.Height ), bounds, shape.Style.Stroke.ToHex( ),
+        return new( NumberOf( numbers, shape.Id ), kinds.For( shape ).TypeName, bounds.Divide( crop.Width, crop.Height ), bounds, shape.Style.Stroke.ToHex( ),
             details.Text, details.Callout, details.ArrowLabel, target, otherTarget );
     }
 
     private static int? NumberOf( Dictionary<ShapeId, int> numbers, ShapeId? shape ) =>
         shape is { } id && numbers.TryGetValue( id, out var number ) ? number : null;
 
-    internal static string Summary( string question, CaptureBundleMark[] marks, string guide )
+    internal static string Summary( string question, CaptureBundleMark[] marks, string guide, string unnumberedHeading )
     {
         var summary = new StringBuilder( Inline( question ) );
         summary.Append( '\n' ).Append( '\n' ).Append( guide ).Append( '\n' ).Append( '\n' );
+
+        var underHeading = false;
         foreach ( var mark in marks )
         {
-            summary.Append( CultureInfo.InvariantCulture, $"- #{mark.Number} {mark.Kind} ({mark.Fractions.Left:0.00}, {mark.Fractions.Top:0.00})" );
-            AppendDetails( summary, mark );
-            if ( mark.Note is { Length: > 0 } note )
+            if ( mark.Number is null && !underHeading )
             {
-                summary.Append( CultureInfo.InvariantCulture, $": {Inline( note )}" );
+                summary.Append( "\n## " ).Append( unnumberedHeading ).Append( "\n\n" );
+                underHeading = true;
             }
 
-            summary.Append( '\n' );
+            AppendMark( summary, mark );
         }
 
         return summary.ToString( );
+    }
+
+    private static void AppendMark( StringBuilder summary, CaptureBundleMark mark )
+    {
+        summary.Append( "- " );
+        if ( mark.Number is { } number )
+        {
+            summary.Append( CultureInfo.InvariantCulture, $"#{number} " );
+        }
+
+        summary.Append( CultureInfo.InvariantCulture, $"{mark.Kind} ({mark.Fractions.Left:0.00}, {mark.Fractions.Top:0.00})" );
+        AppendDetails( summary, mark );
+        if ( mark.Note is { Length: > 0 } note )
+        {
+            summary.Append( CultureInfo.InvariantCulture, $": {Inline( note )}" );
+        }
+
+        summary.Append( '\n' );
     }
 
     private static void AppendDetails( StringBuilder summary, CaptureBundleMark mark )
