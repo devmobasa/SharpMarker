@@ -28,7 +28,7 @@ internal sealed record ShowingSetup(
 /// decodes, with whether a showing owned the session; a board chosen in the tray makes the session the one to save; and a show refused
 /// while no overlay shows is told on the desktop.
 /// </summary>
-internal sealed record ShowingHooks( Action<bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened,
+internal sealed record ShowingHooks( Action<bool, bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened,
     Func<Session, UiText, CancellationToken, Task<RemoteCommandReply>> SaveAndReport,
     Func<QuestionResult.Send, string, UiText, CancellationToken, Task<RemoteCommandReply>>? WriteQuestion = null );
 
@@ -195,7 +195,7 @@ internal sealed partial class ShowingLifecycle(
         FinishRemoteWaits( );
     }
 
-    internal void HideForQuestion( ) => Transition( new ShowingEvent.ExitAsked( ) );
+    internal void HideForQuestion( ) => Transition( new ShowingEvent.ExitAsked( CountTourHide: false ) );
 
     /// <summary>The owner loop starts: requests from here on are debounced and resolved against whether a showing is wanted.</summary>
     internal void Start( ) =>

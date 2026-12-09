@@ -41,7 +41,7 @@ internal sealed partial class InteractionRuntime
         return false;
     }
 
-    internal Outcome Suspend( )
+    internal Outcome Suspend( bool countTourHide )
     {
         Results.EndShowing( );
         Onboarding.EndShowing( );
@@ -68,7 +68,7 @@ internal sealed partial class InteractionRuntime
         Dodges.Rest( State.Surfaces );
 
         // Hiding meets the tour's last goal, and what the tour saved goes out with the hide.
-        Onboarding.Meet( TourGoal.Hide );
+        Onboarding.Meet( TourGoal.Hide, counts: countTourHide );
         result = Settled( result );
         SettleView( );
         foreach ( var surface in State

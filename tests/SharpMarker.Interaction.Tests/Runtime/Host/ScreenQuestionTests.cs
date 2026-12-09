@@ -190,6 +190,33 @@ public sealed partial class ScreenQuestionTests
     }
 
     [Fact]
+    public void CancelingAQuestionAndHidingKeepTheSavedTourStepAndGoals( )
+    {
+        var s = Scenario.Start( size: new( 1280, 800 ) );
+        var before = new OnboardingDocument { Goals = ["Undo"] };
+        s.App.ConfigureOnboarding( before );
+        var question = Open( s, QuestionTarget.Screen );
+        s.Effects.Clear( );
+
+        s
+            .Press( 300, 500 )
+            .Move( 400, 530 )
+            .Release( );
+
+        Assert.Single( s.Scene.Shapes );
+        s.Key( TestKeys.Escape );
+        var closed = s.App.EndScreenQuestion( question );
+        var hidden = s.App.Suspend( countTourHide: false );
+
+        Assert.DoesNotContain( s.Effects, TourProgressChanged );
+        Assert.DoesNotContain( closed.Effects, TourProgressChanged );
+        Assert.DoesNotContain( hidden.Effects, TourProgressChanged );
+
+        bool TourProgressChanged( Effect effect ) => effect is SaveOnboarding { Document: var saved } &&
+            (saved.Step != before.Step || !saved.Goals.SequenceEqual( before.Goals ));
+    }
+
+    [Fact]
     public void CancelingAQuestionRestoresTheSelectionAndPrimaryShape( )
     {
         var s = Scenario

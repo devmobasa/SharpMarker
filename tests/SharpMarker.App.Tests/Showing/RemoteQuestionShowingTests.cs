@@ -116,6 +116,21 @@ public sealed class RemoteQuestionShowingTests
         Assert.True( daemon.CurrentShowing.WantsShowing );
     }
 
+    [Fact]
+    public void AutomaticallyHidingForAQuestionKeepsTheToursHideStepPending( )
+    {
+        using var daemon = new DaemonControlTests.Daemon( language: "en" );
+        daemon.Controller.ConfigureOnboarding( new( ) { Step = 4 } );
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
+
+        daemon.Showing.HideForQuestion( );
+        daemon.Showing.AfterStep( );
+        daemon.Controller.BeginOnboardingShowing( );
+
+        Assert.False( daemon.CurrentShowing.WantsShowing );
+        Assert.Contains( daemon.Controller.Build( ), node => node.Payload is TourCardVisual { Title: "Hide and come back" } );
+    }
+
     private static readonly FieldInfo QuestionStateField = typeof( QuestionRequests ).GetField( "_question", BindingFlags.Instance | BindingFlags.NonPublic )!;
 
     private static QuestionRequests Requests( DaemonControlTests.Daemon daemon ) =>

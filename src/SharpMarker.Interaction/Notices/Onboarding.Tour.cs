@@ -58,9 +58,9 @@ internal sealed partial class Onboarding
             .Combine( Outcome.Consumed );
     }
 
-    internal void Meet( TourGoal goal )
+    internal void Meet( TourGoal goal, bool counts = true )
     {
-        if ( !Touring || Met( goal ) )
+        if ( !counts || owner.Publisher.Question is not null || !Touring || Met( goal ) )
         {
             return;
         }
@@ -92,6 +92,11 @@ internal sealed partial class Onboarding
 
     private void ObserveTourStyles( )
     {
+        if ( owner.Publisher.Question is not null )
+        {
+            return;
+        }
+
         var tools = State.Session.Tools;
         if ( _tour is RunningTour { Started: var started } && !ReferenceEquals( tools, _compared ) && (!Met( TourGoal.Color ) || !Met( TourGoal.Size )) )
         {

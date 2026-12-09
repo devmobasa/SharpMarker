@@ -1146,6 +1146,7 @@ On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which 
 Wayscriber refuses the request while you are drawing, editing, or waiting for a canvas operation. Finish that work before trying again.
 Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
 Blur and Pixelate use the same screen capture throughout the question.
+Answering or canceling a question leaves the first-run tour at the same step.
 To change boards or pages, first send or cancel the question.
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
 Press Escape outside the editor to cancel.

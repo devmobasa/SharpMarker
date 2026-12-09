@@ -172,7 +172,7 @@ public sealed partial class InteractionController
         return _runtime.Passthrough.WithLeft( _runtime.PaletteHistory.SaveChangedRecents( prepared ) );
     }
 
-    public Outcome Suspend( ) => _runtime.Suspend( );
+    public Outcome Suspend( bool countTourHide = true ) => _runtime.Suspend( countTourHide );
 
     /// <summary>The recorder of the recording that began with <paramref name="start"/> stopped by itself, so what it wrote is saved.</summary>
     public Outcome RecordingEnded( OperationId start ) => _runtime.SettleAfterChange( _runtime.Recording.RecorderEnded( start ) );

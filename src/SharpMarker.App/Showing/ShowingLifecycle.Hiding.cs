@@ -68,11 +68,11 @@ internal sealed partial class ShowingLifecycle
         {
             TryShowOverlay( );
         }
-        else if ( queued is ShowingState.HideQueued { Reopen: var reopen } )
+        else if ( queued is ShowingState.HideQueued hiding )
         {
             // What the reopening opens with survives the hide's cleanup: its passthrough, drawing and commands.
-            Hide( reopen );
-            if ( reopen )
+            Hide( hiding.Reopen, hiding.CountTourHide );
+            if ( hiding.Reopen )
             {
                 TryShowOverlay( );
             }
@@ -89,7 +89,7 @@ internal sealed partial class ShowingLifecycle
     /// Hides the overlay. What the next showing opens with is dropped, except its activation token, which a hide has always left; when
     /// <paramref name="reopening"/>, a showing follows the hide and keeps the rest too, except a frozen opening, which a hide always ends.
     /// </summary>
-    private void Hide( bool reopening )
+    private void Hide( bool reopening, bool countTourHide = true )
     {
         _questions.Hiding( this, reopening );
 
@@ -106,6 +106,6 @@ internal sealed partial class ShowingLifecycle
         }
 
         _pending = reopening ? _pending with { Frozen = false } : PendingShowing.None with { ActivationToken = _pending.ActivationToken };
-        _hooks.Hidden( _hasActivated );
+        _hooks.Hidden( _hasActivated, countTourHide );
     }
 }
