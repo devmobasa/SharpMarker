@@ -1693,6 +1693,7 @@ On Linux, the **Desktop integration** card counts the service, desktop entry
 and show or hide shortcut that Wayscriber finds. **Set up** opens Settings.
 When Settings closes, Wayscriber updates that count and the shortcut on the
 final card.
+If **Ready** replaces **Desktop integration** while you hold Space, release Space and tap it again to finish.
 Press Y to install the
 prepared desktop entry and user service for the next login. **Next**, N or Space
 continues. Manage the service and desktop entry in Settings › Background.

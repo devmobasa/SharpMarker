@@ -99,17 +99,25 @@ internal sealed partial class CanvasSurface
             return SpaceCursor( );
         }
 
-        var tap = _spaceClaim == SpaceClaim.TourTap;
+        var tap = IsTourTapForCurrentCard( );
         var released = ReleaseSpace( );
 
         return tap ? released.Combine( _app.ContinueTourFromSpace( input ) ) : released;
     }
 
+    // Desktop setup can give way to Ready at the same tour index when the shortcut arrives.
+    private bool IsTourTapForCurrentCard( ) => _spaceClaim switch
+    {
+        SpaceClaim.TourTap => !_app.IsTourOnBackgroundStep,
+        SpaceClaim.BackgroundTourTap => _app.IsTourOnBackgroundStep,
+        _ => false
+    };
+
     private void ClaimSpaceFor( KeyEvent input )
     {
         if ( _app.CanStartTourTap( input ) )
         {
-            ClaimSpace( SpaceClaim.TourTap );
+            ClaimSpace( _app.IsTourOnBackgroundStep ? SpaceClaim.BackgroundTourTap : SpaceClaim.TourTap );
         }
         else if ( _app.BoardMovable && !_app.HasShortcut( input ) )
         {
@@ -127,7 +135,7 @@ internal sealed partial class CanvasSurface
 
     internal void CancelTourTap( )
     {
-        if ( _spaceClaim == SpaceClaim.TourTap )
+        if ( _spaceClaim is SpaceClaim.TourTap or SpaceClaim.BackgroundTourTap )
         {
             ClaimSpace( SpaceClaim.CanvasHold );
         }

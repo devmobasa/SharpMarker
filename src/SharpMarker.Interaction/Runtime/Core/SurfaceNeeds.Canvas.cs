@@ -30,6 +30,8 @@ internal interface ICanvasPointerInput
 
     bool CanStartTourTap( KeyEvent key );
 
+    bool IsTourOnBackgroundStep { get; }
+
     Outcome ContinueTourFromSpace( KeyEvent key );
 
     bool ContextMenu { get; }

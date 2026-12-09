@@ -97,6 +97,30 @@ public sealed class TourReadyTests
     }
 
     [Fact]
+    public void FinishingIntegrationDuringASpaceHoldKeepsReadyUntilAFreshTap( )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        string? bound = null;
+        s.App.ConfigureTourDesktop( ( ) => bound, integrationParts: 2 );
+        s.App.ConfigureOnboarding( new( ) { Step = 5 }, offerBackground: true );
+        Assert.Equal( "Desktop integration · 2 of 3 done", Card( s )!.Title );
+
+        s.Key( TestKeys.Space );
+        bound = "Super+G";
+        s.Key( TestKeys.Space, pressed: false );
+
+        var ready = Assert.IsType<TourCardVisual>( Card( s ) );
+        Assert.Equal( "Wayscriber is ready", ready.Title );
+        Assert.Equal( bound, ready.Tasks[0].Key );
+
+        s
+            .Key( TestKeys.Space )
+            .Key( TestKeys.Space, pressed: false );
+
+        Assert.Null( Card( s ) );
+    }
+
+    [Fact]
     public void FinishingIntegrationWhileReadyKeepsTheCardAndItsBackButtonWorks( )
     {
         var s = Scenario.Start( size: new( 1000, 700 ) );

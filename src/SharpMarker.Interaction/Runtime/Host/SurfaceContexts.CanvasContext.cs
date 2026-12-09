@@ -23,6 +23,8 @@ internal sealed class CanvasContext : DocumentReadContext, ICanvasContext
 
     public bool CanStartTourTap( KeyEvent key ) => _owner.Onboarding.CanNavigate( key );
 
+    public bool IsTourOnBackgroundStep => _owner.Onboarding.BackgroundStep;
+
     public Outcome ContinueTourFromSpace( KeyEvent key ) =>
         _owner.Onboarding.CanNavigate( key, pressed: false ) ? _owner.Onboarding.Continue( ) : Outcome.Ignored;
 

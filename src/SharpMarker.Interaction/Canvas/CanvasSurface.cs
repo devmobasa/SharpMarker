@@ -30,7 +30,7 @@ internal sealed partial class CanvasSurface : ISurface
 
     private enum SpaceClaim
     {
-        None, CanvasHold, TourTap
+        None, CanvasHold, TourTap, BackgroundTourTap
     }
 
     private Point2 _lastPointer;
