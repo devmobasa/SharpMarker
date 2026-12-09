@@ -61,13 +61,15 @@ internal sealed class QuestionBadgeLayer : IDisposable
         var kinds = KindCatalog.Create( );
         var context = new ShapeContext( text, id => marks.Assets.GetValueOrDefault( id ) );
         var visible = CaptureMarkGeometry.Read( marks.Shapes, marks.DrawingOrder, kinds, context, view, toPixels, pixels.Bounds );
-        var badges = MarkBadges.Layout( visible.Select( static mark => (mark.Number, mark.Pixels, mark.Shape.Style.Stroke) ),
-            new( pixels.Width, pixels.Height ), toPixels.M22 );
-        if ( badges.Count == 0 )
+        var sources = visible
+            .Select( static mark => new CaptureBadgeSource( mark.Number, mark.Pixels, mark.Anchor, mark.Shape.Style.Stroke ) );
+        var layout = CaptureBadgeLayout.Place( sources, new( pixels.Width, pixels.Height ), toPixels.M22 );
+        if ( layout.Count == 0 )
         {
             return (null, []);
         }
 
+        var badges = MarkBadges.Prepare( layout );
         var toOutput = Affine2.Scale( scale / toPixels.M11, scale / toPixels.M22 );
         var offset = new Vector2( pixels.Left, pixels.Top );
         var bounds = DeviceBounds( badges, offset, toOutput );

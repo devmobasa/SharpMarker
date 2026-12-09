@@ -1,4 +1,6 @@
 using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
+using SharpMarker.Interaction.Canvas;
 using SharpMarker.Rendering;
 using SkiaSharp;
 
@@ -15,7 +17,8 @@ internal static partial class CaptureBundleMarks
 
         using var bitmap = SKBitmap.Decode( png );
         using var canvas = new SKCanvas( bitmap );
-        var badges = MarkBadges.Layout( marks.Select( BadgeSource ), new( bitmap.Width, bitmap.Height ), scale, stop );
+        var layout = CaptureBadgeLayout.Place( marks.Select( BadgeSource ), new( bitmap.Width, bitmap.Height ), scale, stop );
+        var badges = MarkBadges.Prepare( layout );
 
         MarkBadges.Paint( canvas, badges, stop );
 
@@ -24,11 +27,11 @@ internal static partial class CaptureBundleMarks
         return encoded.ToArray( );
     }
 
-    private static (int Number, Rect2 Pixels, Rgba Color) BadgeSource( CaptureBundleMark mark )
+    private static CaptureBadgeSource BadgeSource( CaptureBundleMark mark )
     {
         Rgba.TryParseHex( mark.Color, out var fill );
-        var pixels = new Rect2( mark.Pixels.Left, mark.Pixels.Top, mark.Pixels.Right, mark.Pixels.Bottom );
+        var bounds = new Rect2( mark.Pixels.Left, mark.Pixels.Top, mark.Pixels.Right, mark.Pixels.Bottom );
 
-        return (mark.Number, pixels, fill);
+        return new( mark.Number, bounds, mark.Anchor, fill );
     }
 }

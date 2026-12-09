@@ -4,7 +4,7 @@ using SharpMarker.Domain.Kinds;
 
 namespace SharpMarker.Interaction.Canvas;
 
-public readonly record struct VisibleCaptureMark( int Number, Shape Shape, Rect2 Pixels, bool Clipped );
+public readonly record struct VisibleCaptureMark( int Number, Shape Shape, Rect2 Pixels, bool Clipped, CaptureBadgeAnchor? Anchor );
 
 /// <summary>Numbers the marks that intersect the saved raster, in their original drawing order.</summary>
 public static class CaptureMarkGeometry
@@ -20,16 +20,38 @@ public static class CaptureMarkGeometry
         {
             stop.ThrowIfCancellationRequested( );
 
-            var bounds = view.ToScreen( kinds.WorldBounds( shape, context ) );
-            var pixels = toPixels.Transform( bounds ).Translate( cropOffset );
-            if ( pixels.Intersect( image ) is { IsEmpty: false } part )
+            if ( WithinCrop( shape, visible.Count + 1, kinds, context, view, toPixels, image, cropOffset ) is { } mark )
             {
-                visible.Add( new( visible.Count + 1, shape, part, !image.Encloses( pixels ) ) );
+                visible.Add( mark );
             }
         }
 
         return visible;
     }
+
+    private static VisibleCaptureMark? WithinCrop( Shape shape, int number, ShapeKindRegistry kinds, ShapeContext context, Viewport view,
+        Affine2 toPixels, Rect2 image, Vector2 cropOffset )
+    {
+        var kind = kinds.For( shape );
+        var local = kind.LocalBounds( shape, context );
+        var placement = shape.Placement.Transform( local );
+        var bounds = view.ToScreen( placement.Transform( local ) );
+        var pixels = toPixels.Transform( bounds ).Translate( cropOffset );
+        var localToPixels = LocalToPixels( placement, view, toPixels, cropOffset );
+        var anchor = CaptureBadgeAnchor.For( shape, kind, context, pixels, localToPixels );
+        if ( pixels.IsEmpty && anchor is { } path )
+        {
+            pixels = pixels.Inflate( path.Clearance );
+        }
+
+        return pixels.Intersect( image ) is { IsEmpty: false } part ? new( number, shape, part, !image.Encloses( pixels ), anchor ) : null;
+    }
+
+    private static Affine2 LocalToPixels( Affine2 placement, Viewport view, Affine2 toPixels, Vector2 cropOffset ) => placement
+        .Then( Affine2.Scale( view.Zoom, view.Zoom ) )
+        .Then( Affine2.Translation( view.Origin ) )
+        .Then( toPixels )
+        .Then( Affine2.Translation( cropOffset ) );
 
     private static IEnumerable<Shape> InDrawingOrder( ImmutableArray<Shape> shapes, ImmutableArray<ShapeId> drawingOrder )
     {

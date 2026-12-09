@@ -11,7 +11,11 @@ using SharpMarker.Rendering;
 namespace SharpMarker.Services.Capture;
 
 internal sealed record CaptureBundleMark( int Number, string Kind, BundleBounds Fractions, BundleBounds Pixels, string Color, string? Text,
-    int? Callout, int? ArrowLabel, int? ArrowTarget, int? ArrowStartTarget );
+        int? Callout, int? ArrowLabel, int? ArrowTarget, int? ArrowStartTarget )
+{
+    [JsonIgnore]
+    internal CaptureBadgeAnchor? Anchor { get; init; }
+}
 
 internal readonly record struct BundleBounds( float Left, float Top, float Right, float Bottom )
 {
@@ -51,7 +55,7 @@ internal static partial class CaptureBundleMarks
         }
 
         return [.. visible.Select( mark => Describe( mark.Shape, mark.Pixels, crop, kinds, numbers,
-            (hideObscuredDetails && mark.Clipped) || OverlapsAny( mark.Pixels, redactions ) ) )];
+            (hideObscuredDetails && mark.Clipped) || OverlapsAny( mark.Pixels, redactions ) ) with { Anchor = mark.Anchor } )];
     }
 
     private static CaptureBundleMark Describe( Shape shape, Rect2 pixels, PixelCrop crop, ShapeKindRegistry kinds,
