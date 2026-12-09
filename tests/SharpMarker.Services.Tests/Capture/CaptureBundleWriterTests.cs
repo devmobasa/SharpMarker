@@ -184,9 +184,8 @@ public sealed partial class CaptureBundleWriterTests : IDisposable
 
         using var image = SKBitmap.Decode( bundle.Image );
         var column = ( int ) (bounds.Center.X * width / logicalWidth) - crop.Left;
-        var firstInk = Enumerable
-            .Range( 0, image.Height )
-            .First( row => image.GetPixel( column, row ) == SKColors.Red );
+        var row = ( int ) (bounds.Center.Y * height / logicalHeight) - crop.Top;
+        var firstInk = FirstInkInRun( image, column, row );
 
         Assert.Equal( (crop.Width, crop.Height), (image.Width, image.Height) );
         Assert.InRange( ( int ) MathF.Floor( top ), firstInk - 1, firstInk + 1 );
@@ -313,7 +312,7 @@ public sealed partial class CaptureBundleWriterTests : IDisposable
     [Fact]
     public void ATightCropKeepsPlacedBadgesAndListsMarksWhoseBadgesDoNotFit( )
     {
-        const int PlacedMarks = 2;
+        const int PlacedMarks = 4;
         const int CrowdedMarks = 5;
         var capture = FakeDesktopCapture.Solid( 25, 20, 255, 0, 0 );
         var original = Session.Create( );
@@ -331,8 +330,8 @@ public sealed partial class CaptureBundleWriterTests : IDisposable
 
         using var image = SKBitmap.Decode( placed.Image );
         using var overflow = SKBitmap.Decode( crowded.Image );
-        Assert.Equal( SKColors.Black, image.GetPixel( 1, 1 ) );
-        Assert.Equal( SKColors.Black, image.GetPixel( 24, 1 ) );
+        AssertTwoCompactBadgesAcross( image, 5 );
+        AssertTwoCompactBadgesAcross( image, 15 );
         Assert.Equal( image.Pixels, overflow.Pixels );
 
         using var manifest = JsonDocument.Parse( File.ReadAllBytes( crowded.Marks ) );

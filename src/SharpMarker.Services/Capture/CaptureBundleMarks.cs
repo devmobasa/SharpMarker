@@ -8,7 +8,6 @@ using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
-using SkiaSharp;
 
 namespace SharpMarker.Services.Capture;
 
@@ -31,16 +30,8 @@ internal sealed record CaptureBundleManifest( CaptureBundleMark[] Marks )
 [JsonSerializable( typeof( CaptureBundleManifest ) )]
 internal sealed partial class CaptureBundleJson : JsonSerializerContext;
 
-internal static class CaptureBundleMarks
+internal static partial class CaptureBundleMarks
 {
-    private const float NumberFontPixels = 13;
-
-    private const float NumberPaddingPixels = 3;
-
-    private const float SmallNumberFontPixels = 9;
-
-    private const float SmallNumberPaddingPixels = 2;
-
     internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, Affine2 toPixels, PixelCrop crop,
         ImmutableArray<ShapeId> drawingOrder, CancellationToken stop, bool hideObscuredDetails )
     {
@@ -148,117 +139,11 @@ internal static class CaptureBundleMarks
 
     private static string Inline( string text ) => MarkdownHeading.Escape( text.ReplaceLineEndings( " " ) );
 
-    internal static byte[] NumberedImage( byte[] png, CaptureBundleMark[] marks, CancellationToken stop )
-    {
-        if ( marks.Length == 0 )
-        {
-            return png;
-        }
-
-        using var bitmap = SKBitmap.Decode( png );
-        using var canvas = new SKCanvas( bitmap );
-        using var font = new SKFont( SKTypeface.Default, NumberFontPixels );
-        using var ink = new SKPaint { Color = SKColors.White, IsAntialias = true };
-        using var paper = new SKPaint { Color = SKColors.Black, IsAntialias = true };
-        var occupied = new List<Rect2>( marks.Length );
-        var size = new Size2( bitmap.Width, bitmap.Height );
-        foreach ( var mark in marks )
-        {
-            stop.ThrowIfCancellationRequested( );
-
-            var label = mark.Number.ToString( CultureInfo.InvariantCulture );
-            if ( LayoutBadge( mark, label, size, font, occupied ) is not { } placement )
-            {
-                continue;
-            }
-
-            var (bounds, padding) = placement;
-            occupied.Add( bounds );
-            canvas.DrawRect( bounds.Left, bounds.Top, bounds.Width, bounds.Height, paper );
-            canvas.DrawText( label, bounds.Left + padding, bounds.Top + font.Size, SKTextAlign.Left, font, ink );
-        }
-
-        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
-
-        return encoded.ToArray( );
-    }
-
-    private static (Rect2 Bounds, float Padding)? LayoutBadge( CaptureBundleMark mark, string label, Size2 size, SKFont font, List<Rect2> occupied )
-    {
-        font.Size = NumberFontPixels;
-        var preferred = BadgeNearMark( mark, label, size, font, NumberPaddingPixels );
-        if ( PlaceBadge( preferred, size, occupied ) is { } regular )
-        {
-            return (regular, NumberPaddingPixels);
-        }
-
-        font.Size = SmallNumberFontPixels;
-        var smaller = BadgeNearMark( mark, label, size, font, SmallNumberPaddingPixels );
-
-        return PlaceBadge( smaller, size, occupied ) is { } compact ? (compact, SmallNumberPaddingPixels) : null;
-    }
-
-    private static Rect2 BadgeNearMark( CaptureBundleMark mark, string label, Size2 size, SKFont font, float padding )
-    {
-        var width = font.MeasureText( label ) + padding * 2;
-        var height = font.Size + padding * 2;
-        var left = Math.Clamp( mark.Pixels.Left, 0, Math.Max( 0, size.Width - width ) );
-        var top = Math.Clamp( mark.Pixels.Top - height, 0, Math.Max( 0, size.Height - height ) );
-
-        return new( left, top, left + width, top + height );
-    }
-
-    private static Rect2? PlaceBadge( Rect2 preferred, Size2 image, List<Rect2> occupied )
-    {
-        var maxLeft = image.Width - preferred.Width;
-        var maxTop = image.Height - preferred.Height;
-        if ( maxLeft < 0 || maxTop < 0 )
-        {
-            return null;
-        }
-
-        if ( !OverlapsAny( preferred, occupied ) )
-        {
-            return preferred;
-        }
-
-        var size = new Size2( preferred.Width, preferred.Height );
-        var below = FreeBadgeInColumn( preferred.Left, preferred.Bottom, maxTop, size, occupied );
-        if ( below is { } nearby )
-        {
-            return nearby;
-        }
-
-        for ( var left = 0f; left <= maxLeft; left += size.Width )
-        {
-            if ( FreeBadgeInColumn( left, 0, maxTop, size, occupied ) is { } free )
-            {
-                return free;
-            }
-        }
-
-        return FreeBadgeInColumn( maxLeft, 0, maxTop, size, occupied );
-    }
-
-    private static Rect2? FreeBadgeInColumn( float left, float firstTop, float maxTop, Size2 size, List<Rect2> occupied )
-    {
-        for ( var top = firstTop; top <= maxTop; top += size.Height )
-        {
-            var candidate = new Rect2( left, top, left + size.Width, top + size.Height );
-            if ( !OverlapsAny( candidate, occupied ) )
-            {
-                return candidate;
-            }
-        }
-
-        return null;
-    }
-
     private static bool OverlapsAny( Rect2 candidate, List<Rect2> rectangles )
     {
         foreach ( var rectangle in rectangles )
         {
-            if ( candidate.Intersect( rectangle ) is { Width: > 0, Height: > 0 } )
+            if ( Overlaps( candidate, rectangle ) )
             {
                 return true;
             }

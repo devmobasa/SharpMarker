@@ -63,7 +63,7 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
         var report = diagnostics is not null;
         var (rendered, marksToPixels) = Render( desktop, clean, snapshot, view, toPixels, assets, antialiasing, colors, stop, report );
         var marks = CaptureBundleMarks.Read( scene, snapshot.Document, view, marksToPixels, crop, drawingOrder, stop, hideObscuredDetails: report );
-        var image = CaptureBundleMarks.NumberedImage( Crop( rendered, desktop, crop ), marks, stop );
+        var image = CaptureBundleMarks.NumberedImage( Crop( rendered, desktop, crop ), marks, marksToPixels.M22, stop );
         var cleanImage = report ? null : Crop( clean, desktop, crop );
 
         return Publish( captures, question, image, cleanImage, marks, text, stop, diagnostics, directoryResolved );
