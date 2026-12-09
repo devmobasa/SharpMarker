@@ -177,12 +177,17 @@ internal sealed partial class PassthroughController
         return TogglePassthrough( );
     }
 
-    /// <summary>Sticky drawing on or off; it enters passthrough first when needed. Any drawing request turns it off.</summary>
-    internal Outcome ToggleDrawing( )
+    /// <summary>Ends an active drawing request or starts one in passthrough. The portal can ask to start with a held request.</summary>
+    internal Outcome ToggleDrawing( bool held )
     {
         if ( LightMode && State.Drawing.Requested != DrawRequest.Off )
         {
             return Change( DrawingEvent.Stop );
+        }
+
+        if ( held )
+        {
+            return HoldDrawing( ).Result;
         }
 
         var result = LightMode ? Outcome.Consumed : TogglePassthrough( );

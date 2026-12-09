@@ -335,5 +335,30 @@ public sealed class PortalDrawToggleTests
         Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
     }
 
+    [Fact]
+    public void ThePortalDrawToggleClosesReplayBeforeTheFirstStroke( )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        daemon.ShowThroughApplication( );
+        daemon.PumpUntilShown( );
+
+        var app = daemon.Controller;
+        var now = time.GetTimestamp( );
+        daemon.Run( app.Handle( new PointerButton( now, new( 250, 300 ), MouseButton.Left, true, Modifiers.None ) ) );
+        daemon.Run( app.Handle( new PointerMoved( now, new( 400, 350 ), PointerButtons.Left, Modifiers.None ) ) );
+        daemon.Run( app.Handle( new PointerButton( now, new( 400, 350 ), MouseButton.Left, false, Modifiers.None ) ) );
+
+        daemon.Run( app.Execute( CommandNames.ReplayDrawing ) );
+
+        Assert.NotSame( app.State.Scene, app.State.ShownScene );
+
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Same( app.State.Scene, app.State.ShownScene );
+        Assert.Equal( DrawRequest.Held, app.State.Drawing.Requested );
+    }
+
     private static void PortalDrawToggle( Daemon daemon, bool pressed ) => daemon.Handle( new ShortcutReceived( new( "draw-toggle", pressed, 7 ) ) );
 }

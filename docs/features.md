@@ -854,6 +854,7 @@ With a layer-shell compositor and the desktop entry installed (`wayscriber --ins
 `wayscriber:draw-toggle` through the desktop portal. Press the key to start drawing as soon as the overlay gets the keyboard.
 Release before 250 ms to keep drawing on. Hold for 250 ms or longer and release to pass input through again.
 If drawing is already on, press the key to stop it.
+If Replay drawing is open, the key closes it before drawing starts.
 If a stroke is in progress on release, finish it before input returns to the desktop.
 
 `wayscriber:draw-hold` is available for a key that always stops drawing on release. Both holds end when the compositor reloads and

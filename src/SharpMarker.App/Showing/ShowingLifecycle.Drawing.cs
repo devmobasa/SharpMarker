@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Presentation;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.App;
 
@@ -10,6 +11,8 @@ internal sealed partial class ShowingLifecycle
 
     /// <summary>How long after a command-line release with no hold a press is taken as that key's late press, and ignored.</summary>
     internal static readonly TimeSpan TombstoneWindow = TimeSpan.FromMilliseconds( 250 );
+
+    private static readonly object HeldToggleRequest = DrawRequest.Held;
 
     /// <summary>The held request a release ends, by its generation, once the overlay applied it.</summary>
     private long? _heldGeneration;
@@ -154,7 +157,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        var (result, generation) = _controller.HoldDrawing( );
+        var (result, generation) = StartHeldDrawing( );
         _host.Run( result );
         _heldGeneration = generation;
         if ( generation is null && _controller.State.Notices.Text is { } refusal )
@@ -168,6 +171,20 @@ internal sealed partial class ShowingLifecycle
                 .Delay( HoldAcquireLimit, _time )
                 .ContinueWith( _ => _completions.Post( new HoldDeadline( held ) ), TaskScheduler.Default );
         }
+    }
+
+    private (Outcome Result, long? Generation) StartHeldDrawing( )
+    {
+        if ( !PortalToggleOwnsHold )
+        {
+            return _controller.HoldDrawing( );
+        }
+
+        _receipts.ObserveCommandRefusal( CommandNames.PassthroughDrawToggle, HeldToggleRequest );
+        var result = _controller.Execute( CommandNames.PassthroughDrawToggle, HeldToggleRequest );
+        var drawing = _controller.State.Drawing;
+
+        return (result, drawing.Requested == DrawRequest.Held ? drawing.Generation : null);
     }
 
     /// <summary>A hold that has not got the keyboard in time retires, so it can never start drawing later, as after a lock it never saw.</summary>

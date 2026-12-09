@@ -60,6 +60,34 @@ public sealed class PassthroughDrawingTests
     }
 
     [Fact]
+    public void TheHeldDrawToggleClosesReplayAndLetsTheFirstStrokeDraw( )
+    {
+        var s = Supported( );
+
+        s
+            .Press( 200, 300 )
+            .Move( 260, 340 )
+            .Release( )
+            .Command( CommandNames.ReplayDrawing );
+
+        Assert.NotNull( s.App.State.Replay );
+
+        s.Command( CommandNames.PassthroughDrawToggle, DrawRequest.Held );
+
+        Assert.Null( s.App.State.Replay );
+        Assert.Equal( DrawRequest.Held, s.App.State.Drawing.Requested );
+
+        Focus( s, true );
+
+        s
+            .Press( 300, 300 )
+            .Move( 360, 340 )
+            .Release( );
+
+        Assert.Equal( 2, s.Scene.Shapes.Length );
+    }
+
+    [Fact]
     public void AHeldRequestAcquiresTheKeyboardBeforeItTakesThePointer( )
     {
         var s = Supported( );
