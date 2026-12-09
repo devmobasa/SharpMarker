@@ -323,7 +323,9 @@ internal sealed partial class ActiveApplication
 
                     Sessions.Recoveries.Close( );
                     ShutdownWait.For( Sessions.Recoveries.Work, Remaining( reserveSave: true ) );
-                    ShutdownWait.For( _onboardingWork, Remaining( reserveSave: true ) );
+                    Onboarding.Cancel( );
+                    ShutdownWait.For( Onboarding.LoadWork, Remaining( reserveSave: true ) );
+                    ShutdownWait.For( Onboarding.ReleaseNoticeWork, Remaining( reserveSave: true ) );
                     ShutdownWait.For( Capture.WindowWork, Remaining( reserveSave: true ) );
                     ShutdownWait.For( watcher
                         .DisposeAsync( )

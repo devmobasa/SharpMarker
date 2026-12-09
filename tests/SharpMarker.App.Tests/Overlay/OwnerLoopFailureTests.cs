@@ -94,7 +94,8 @@ public sealed class OwnerLoopFailureTests
     public void ADisposalWaitThatFailsLetsTheRestOfTheDisposalRun( )
     {
         var daemon = new DaemonControlTests.Daemon( );
-        daemon.Field( "_onboardingWork", Task.FromException( new IOException( "The onboarding load failed." ) ) );
+        var onboarding = ( OnboardingStartup ) daemon.Field( "<Onboarding>k__BackingField" )!;
+        onboarding.LoadWork = Task.FromException( new IOException( "The onboarding load failed." ) );
         var workers = daemon.Field( "_workers" )!;
 
         daemon.Dispose( );

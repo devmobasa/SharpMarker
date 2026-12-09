@@ -377,7 +377,7 @@ public sealed class ShutdownSurfaceTests
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, displayName: server.SocketPath );
 
             ShowingInternals.Install( app.Showing, overlay );
-            type.GetField( "_onboardingWork", flags )!.SetValue( app, blocked.Task );
+            app.Onboarding.LoadWork = blocked.Task;
             ready.SetResult( queue );
             var status = app.RunLoop( );
             Assert.Equal( "Text survives early unmapping", Assert.IsType<TextShape>( Assert.Single( controller.State.Scene.Shapes ) )

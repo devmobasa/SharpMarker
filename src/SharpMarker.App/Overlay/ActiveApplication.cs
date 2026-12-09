@@ -47,8 +47,13 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
     private readonly FramePerformanceRing _performance;
 
+    private readonly OwnerContext _context;
+
     /// <summary>The owner collaborators, in the order effects, results and the work after each step are handed to them.</summary>
     private IOwnerParticipant[] _participants = [];
+
+    /// <summary>Onboarding state, desktop integration probes and installed-release notices.</summary>
+    internal OnboardingStartup Onboarding { get; }
 
     /// <summary>The overlay's showing lifecycle: the requests that show and hide it, its opening, and the stop.</summary>
     internal ShowingLifecycle Showing { get; }
@@ -142,7 +147,8 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
                     languageText.Services.StartupFailureTitle );
             }
 
-            LoadOnboarding( restored.Value is not null, desktopTools.DetectShortcutSetup );
+            Onboarding = new( _paths, _completions );
+            Onboarding.Load( restored.Value is not null, desktopTools.DetectShortcutSetup );
             var announceRestore = !_daemonMode && restored.Value is not null;
             var recoveryDirectory = Path.GetDirectoryName( _persistence.ActivePath )!;
             var cataloguePath = _paths.Catalogue;
@@ -189,6 +195,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             // The owner collaborators, given what they share.
             _failures = new( _controller, ( ) => Showing!.OpeningFinished );
             var context = new OwnerContext( _controller, _completions, _workers, _logger, _time, _paths, _launch, this );
+            _context = context;
             var receipts = new CommandReceipts( context );
             Content = new( context, _persistence, new( ( ) => Capture!.FrozenAsset, operation => Capture!.Acquisition( operation ), ( ) => PickerCommand( ) ) );
             Sessions = new( context, _persistence, _failures, home, startupScan, Content.Codec, ( ) => PickerCommand( session: true ), languages );

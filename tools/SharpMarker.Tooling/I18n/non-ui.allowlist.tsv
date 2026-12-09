@@ -4023,9 +4023,9 @@ d6d092f4bad21b6ce25a2850bb6184147d96d36e9d9be3949d1cfa044181a573	Windows UNC pat
 d217690cb62f0bb14ecc765e9cf23b8d9cf745ff43a3da348877e76e2cd32316	Tour card action identity for Next. The visible caption comes from TourText.
 db9ec4143fca2f311a07284b8fbac20d994be13e173ace3c35fa6ce5e14d23f7	Tour card action identity for Back. The visible caption comes from TourText.
 8fc704ab9b9c8a261af5b4631312931500267d6c683e15957a1d57285ce3dcab	Tour card action identity for declining setup. The visible caption comes from TourText.
-14653d67e4aa3a75307aa683bed198964ca1fe9faab1b5c0f6de498fbeb960fe	Intermediate Hyprland chord spelling passed to the existing key parser. The display uses the parsed chord.
-2fa82c7f85bdf9c2e6f4729bb1246e93382be02449836ea886bb7dfee1fa6ebe	Separator in the enum representation of a modifier mask.
-41271ef17a17bf9b3538d7b7cad028b67c45f0dbc89c7ad4fa11824ab15b64fb	Modifier separator expected by the key parser.
+77c5e938e5a794ec7f6e96605a09c0d117314f89643667fed0835b4adac6a951	Intermediate Hyprland chord spelling passed to the existing key parser. The display uses the parsed chord.
+589cf07696edb0fe73b0a9c8d5e0812f59d3d3b7835eaf92d978d32d2483f408	Separator in the enum representation of a modifier mask.
+54dd41d35d0b730c9b5011ea363ecca5e9b24f939e6dc2689f3e9a468f4a4bac	Modifier separator expected by the key parser.
 a5b791b14e0971879a882c2aaec0cc8df6c77de2ed50296cd1aad96176a73117	Invariant shell command assembled from the shipped executable and import flag.
 50967a17df58cbc4c61bca57e1d73b0a87fc69ee220b276f85f637b4fc221a3f	Invariant shell command with the importer's dry-run flag for the copied prompt.
 78ad52333caf158c979d2f93ab866e67fb9a5398840389a622acb3ec4fb2dcc4	Tour hit-test action identity, displayed through the selected tour text catalogue.

@@ -6,6 +6,6 @@ internal sealed partial class ActiveApplication
     {
         Capture.RefreshRecordingCondition( );
         Sessions.RefreshRecoveryConditions( );
-        ReadReleaseNotice( );
+        Onboarding.ReadReleaseNotice( _context, _failures.OpeningFinished );
     }
 }
