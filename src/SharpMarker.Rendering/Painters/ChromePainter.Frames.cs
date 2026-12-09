@@ -46,7 +46,7 @@ internal sealed partial class ChromePainter
                 _find.Highlight( canvas, bounds, highlight );
 
                 break;
-            case FindFieldVisual field:
+            case InlineTextFieldVisual field:
                 _find.Field( canvas, bounds, field );
 
                 break;

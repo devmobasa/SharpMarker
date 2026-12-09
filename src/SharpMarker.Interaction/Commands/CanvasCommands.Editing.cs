@@ -98,6 +98,7 @@ internal sealed partial class CanvasCommands
         (CommandNames.SelectNextObject, static ( canvas, _ ) => canvas.SelectNeighbour( 1 )),
         (CommandNames.SelectPreviousObject, static ( canvas, _ ) => canvas.SelectNeighbour( -1 )),
         (CommandNames.FindText, static ( canvas, _ ) => canvas._owner.OpenFind( )),
+        (CommandNames.QuestionMarkNote, static ( canvas, _ ) => canvas._owner.Publisher.Question?.EditMarkNote( ) ?? Outcome.Consumed),
         (CommandNames.OpenCommandPalette, static ( canvas, _ ) => canvas.Chrome.TogglePanel( "palette" )),
         (CommandNames.InspectShortcut, static ( canvas, _ ) => canvas.Chrome.OpenPaletteStep( CommandNames.InspectShortcut )),
         (CommandNames.OpenSessionPanel, static ( canvas, _ ) => canvas.Chrome.TogglePanel( "sessions" )),

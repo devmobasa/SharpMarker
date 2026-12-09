@@ -19,6 +19,7 @@ public sealed partial class SimplifiedChineseCommandText : CommandText
         [new( CommandIds.StyleCycleFontFamilyPrevious )] = new( "上一个字体族", StyleCategory, "文本 字体 循环 上一个 字体族" ),
         [new( CommandIds.InputSetFontFamily )] = new( "设置字体族", InputCategory, "文本 字体 字体族 设置" ),
         [new( CommandIds.ToolText )] = new( "文本工具", ToolsCategory, "输入 书写 文本 工具" ),
+        [new( CommandIds.InputQuestionMarkNote )] = new( "添加或编辑标记备注…", InputCategory, "屏幕标注 备注 编辑 删除" ),
         [new( CommandIds.ToolStickyNote )] = new( "便签", ToolsCategory, "便签 卡片 插入 文本 背景" ),
         [new( CommandIds.ToolStamp )] = new( "印章工具", ToolsCategory, "印章 勾选 叉号 标记" ),
         [new( CommandIds.StyleCycleStampGlyph )] = new( "下一个印章图案", StyleCategory, "印章 图案" ),

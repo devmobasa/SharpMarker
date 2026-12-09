@@ -3357,6 +3357,7 @@ Find by shortcut prompt | Name | 4, shortcut for Apply preset 4
 Find by shortcut prompt | Name | 5, shortcut for Apply preset 5
 Find by shortcut prompt | Name | =, shortcut for Increase thickness
 Find by shortcut prompt | Name | Add a shortcut for About Wayscriber…
+Find by shortcut prompt | Name | Add a shortcut for Add or edit mark note…
 Find by shortcut prompt | Name | Add a shortcut for Advanced toolbar
 Find by shortcut prompt | Name | Add a shortcut for Align bottom
 Find by shortcut prompt | Name | Add a shortcut for Align centres
@@ -3692,7 +3693,7 @@ Find by shortcut prompt | Name | Add a shortcut for Zoom lock
 Find by shortcut prompt | Name | Add a shortcut for Zoom out
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill position…
-Find by shortcut prompt | Name | All, 336
+Find by shortcut prompt | Name | All, 337
 Find by shortcut prompt | Name | ArrowDown, shortcut for Nudge selection down
 Find by shortcut prompt | Name | ArrowLeft, shortcut for Nudge selection left
 Find by shortcut prompt | Name | ArrowRight, shortcut for Nudge selection right
@@ -3803,6 +3804,7 @@ Find by shortcut prompt | Name | D, shortcut for Object eraser tool
 Find by shortcut prompt | Name | Delete, shortcut for Delete selected objects
 Find by shortcut prompt | Name | E, shortcut for Clear drawings
 Find by shortcut prompt | Name | Edit About Wayscriber… shortcuts as text
+Find by shortcut prompt | Name | Edit Add or edit mark note… shortcuts as text
 Find by shortcut prompt | Name | Edit Advanced toolbar shortcuts as text
 Find by shortcut prompt | Name | Edit Align bottom shortcuts as text
 Find by shortcut prompt | Name | Edit Align centres shortcuts as text
@@ -4188,6 +4190,7 @@ Find by shortcut prompt | Name | M, shortcut for Measure…
 Find by shortcut prompt | Name | Menu, shortcut for Context menu / selection properties…
 Find by shortcut prompt | Name | Modified, 0
 Find by shortcut prompt | Name | More keybinding actions
+Find by shortcut prompt | Name | N, shortcut for Add or edit mark note…
 Find by shortcut prompt | Name | N, shortcut for Sticky note
 Find by shortcut prompt | Name | O, shortcut for Colour: Orange
 Find by shortcut prompt | Name | P, shortcut for Colour: Pink
@@ -4369,6 +4372,7 @@ Find by shortcut prompt | Name | Remove [
 Find by shortcut prompt | Name | Remove ]
 Find by shortcut prompt | Name | Remove _
 Find by shortcut prompt | Name | Reset About Wayscriber… to its default shortcut
+Find by shortcut prompt | Name | Reset Add or edit mark note… to its default shortcut
 Find by shortcut prompt | Name | Reset Advanced toolbar to its default shortcut
 Find by shortcut prompt | Name | Reset Align bottom to its default shortcut
 Find by shortcut prompt | Name | Reset Align centres to its default shortcut
@@ -4745,7 +4749,7 @@ Find by shortcut prompt | Text | 1
 Find by shortcut prompt | Text | 189
 Find by shortcut prompt | Text | 2
 Find by shortcut prompt | Text | 3
-Find by shortcut prompt | Text | 336
+Find by shortcut prompt | Text | 337
 Find by shortcut prompt | Text | 4
 Find by shortcut prompt | Text | 5
 Find by shortcut prompt | Text | 6
@@ -4756,6 +4760,7 @@ Find by shortcut prompt | Text | =
 Find by shortcut prompt | Text | A
 Find by shortcut prompt | Text | A command with no key is still in the command palette: search for it there.
 Find by shortcut prompt | Text | About Wayscriber…
+Find by shortcut prompt | Text | Add or edit mark note…
 Find by shortcut prompt | Text | Advanced toolbar
 Find by shortcut prompt | Text | Align bottom
 Find by shortcut prompt | Text | Align centres
@@ -5176,6 +5181,7 @@ Find by shortcut prompt | Text | ]
 Find by shortcut prompt | Text | _
 Find by shortcut prompt | Text | …
 Find by shortcut prompt | Tooltip | Add a shortcut for About Wayscriber…
+Find by shortcut prompt | Tooltip | Add a shortcut for Add or edit mark note…
 Find by shortcut prompt | Tooltip | Add a shortcut for Advanced toolbar
 Find by shortcut prompt | Tooltip | Add a shortcut for Align bottom
 Find by shortcut prompt | Tooltip | Add a shortcut for Align centres
@@ -5628,6 +5634,7 @@ Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-up
 Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-up-large
 Find by shortcut prompt | Tooltip | Command ID: input.open-command-palette
 Find by shortcut prompt | Tooltip | Command ID: input.open-session-panel
+Find by shortcut prompt | Tooltip | Command ID: input.question-mark-note
 Find by shortcut prompt | Tooltip | Command ID: input.select-next-object
 Find by shortcut prompt | Tooltip | Command ID: input.select-previous-object
 Find by shortcut prompt | Tooltip | Command ID: input.set-selection-arrow-head-angle

@@ -72,6 +72,8 @@ public sealed partial class ScreenQuestion
         CommandNames.DuplicateSelected,
         CommandNames.EditSelectionText,
         CommandNames.OpenSelectionProperties,
+        CommandNames.OpenCommandPalette,
+        CommandNames.QuestionMarkNote,
         CommandNames.GroupSelection,
         CommandNames.UngroupSelection,
         CommandNames.LockSelection,
@@ -100,8 +102,16 @@ public sealed partial class ScreenQuestion
         command.Specification.CategoryId == CommandCategoryId.Tools && command.Name != CommandNames.ClearSavedToolState ||
         MarkCommands.Contains( command.Name ) || CanvasCommands.IsStyleValue( command.Name ) || CanvasCommands.IsNudge( command.Name );
 
-    internal static Availability? CommandRestriction( InteractionRuntime owner, CommandDef command, UiText text ) =>
-        owner.Publisher.Question is not null && !Allows( command ) ? new( RefusalReason.Busy, text.Capture.QuestionFinishFirst ) : null;
+    internal static Availability? CommandRestriction( InteractionRuntime owner, CommandDef command, UiText text )
+    {
+        var question = owner.Publisher.Question;
+        if ( command.Name == CommandNames.QuestionMarkNote && question?.CanTargetMark != true )
+        {
+            return new( RefusalReason.NoSelection, text.Capture.MarkNoteNeedsMark );
+        }
+
+        return question is not null && !Allows( command ) ? new( RefusalReason.Busy, text.Capture.QuestionFinishFirst ) : null;
+    }
 
     /// <param name="name">A catalogue command, or null for a direct settings action outside the drawing commands.</param>
     internal static Outcome? RefuseCommand( InteractionRuntime owner, string? name = null ) =>

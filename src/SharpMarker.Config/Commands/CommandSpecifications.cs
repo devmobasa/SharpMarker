@@ -6,8 +6,11 @@ namespace SharpMarker.Config;
 
 public static partial class CommandSpecifications
 {
+    private const string NoteKey = "N";
+
     public static ImmutableArray<DefaultCommandChordGroup> DefaultChordGroups { get; } =
     [
+        new( NoteKey, [new( CommandIds.InputQuestionMarkNote ), new( CommandIds.ToolStickyNote )] ),
         new( LocalNames.CtrlC, [new( CommandIds.EditCopy ), new( CommandIds.ShareCaptureClipboardFull )] ),
         new( "Ctrl+B", [new( CommandIds.StyleTextBold ), new( CommandIds.BackgroundToggleBlackboard )] )
     ];

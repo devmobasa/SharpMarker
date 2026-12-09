@@ -9,6 +9,11 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public SimplifiedChineseCaptureText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
+        MarkNoteAction = transform( "编辑标记备注" );
+        MarkNotePlaceholder = transform( "标记备注" );
+        MarkNoteHint = transform( "按 Enter 保存备注 · 按 Esc 取消 · 清空可删除备注" );
+        MarkNoteNeedsMark = transform( "请先在屏幕标注画布上绘制或选择一个标记。" );
+        _markNoteLength = transform( "标记备注限 {0} 个字符。" );
         PortalPurpose = transform( "桌面将询问是否共享屏幕，让 Wayscriber 在此设备上截图或使用绘图工具。" );
         PortalColorPurpose = transform( "桌面会请你选取一种颜色，供 Wayscriber 的绘图工具使用。" );
         PortalRecordingPurpose = transform( "桌面会请你共享一个屏幕，供 Wayscriber 录制。" );
@@ -122,6 +127,18 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public override string ProblemReportReadingGuide => "请先打开图像 image.png，再参照带编号的标记和诊断文件说明发生了什么。";
 
     public override string BundleReadingGuide => "先打开图像 image.png，再按标记编号回答。";
+
+    public override string MarkNoteAction { get; }
+
+    public override string MarkNotePlaceholder { get; }
+
+    public override string MarkNoteHint { get; }
+
+    public override string MarkNoteNeedsMark { get; }
+
+    private readonly string _markNoteLength;
+
+    public override string MarkNoteLengthLimit( int maximum ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, _markNoteLength, maximum );
 
     public override string QuestionCaption => "屏幕标注请求";
 

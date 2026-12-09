@@ -50,7 +50,6 @@ public sealed partial class ScreenQuestionTests
     [Theory]
     [InlineData( CommandNames.TogglePassthrough )]
     [InlineData( CommandNames.PeekBoards )]
-    [InlineData( CommandNames.OpenCommandPalette )]
     [InlineData( CommandNames.SaveSession )]
     [InlineData( CommandNames.PasteShapes )]
     public void AQuestionRefusesCommandsOutsideMarking( string command )

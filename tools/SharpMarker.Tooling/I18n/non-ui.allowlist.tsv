@@ -730,7 +730,6 @@ bb29fcd4c859c8bd08af61072a5c19e6ad9b4a3b75302d5e3d5a9259efe61e02	GNOME desktop i
 3dc0cc4085e954cdbaa5d5eda7387b3256e54604556bfa028d37d704a6c1523c	Command/property identity, history label, cancellation reason or separator; finished user feedback is composed separately. Reviewed occurrence in src/SharpMarker.Interaction/Commands/SceneCommands.Pages.cs: "Scene changed"
 3dc539b7b14996a2bec761e0f5bf2f8a8adf1e2a952a42a16d4d673485f8afd8	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Rotate counterclockwise 90°"
 3dc814616afde5b7ed6ca660d3d633cb30a0b90ac9e80cc18fd966d74b10ef65	Canonical command label/keyword metadata (D1); EnglishCommandText owns English display and SimplifiedChineseCommandText the Chinese. Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Record screen"
-3dd70c6d21f6db49ac3cf8c74597eab43d85badaa733cb5af97286c40787260b	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "N"
 3e20f8b81168d02af1b51f332cb0d359cd90c4d7bb24560a886c0aec406e8228	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.Toggles.cs: "Turn off laser pointer"
 3e29be87fc88205e4e950c900c212f28295e4bfd140ef500b43b4f8a34f79d81	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Nudge selection down (large)"
 3e5528620ecb9e5acd33ef916f716766612b86f9690aa36e5eefd4cf93bf71a9	Hyprland configuration syntax, physical key name, shell/Lua escaping or preserved print-binds CLI output; byte-pinned by CLI goldens.
@@ -4052,3 +4051,10 @@ bc35a2260cc3bf5b662bd4149a2db99f74c6f430f7cf991294f7e9c2c36b46ad	Hyprland CLI fl
 67fc855653c80321909aae7ca0dddf8a68e649386919729c4264bb3b04f62ebd	Display-list identifier for the question admission refusal.
 041bd6bbb75e93f6d92493b2e0fb516bddaef7c6bf8b7ba05f781a5a3dd5e0b9	Display-list identifier for the Mark now button.
 6b65cf53e3ea821d6ca31a246a3d88cd597a4a342c7820c74f43eb58752d9868	Display-list identifier for the pending question Cancel button.
+b256da491ee371d3ac199ae0152ad3fee1bf1dee86fee2eb70c52be527367059	Canonical English command metadata. SimplifiedChineseCommandText supplies the localized mark note caption.
+c157ffd9fe23633f17540c0f250364e6bf14fe473a36de4e65d7dacbb2e7a398	Canonical English search terms. SimplifiedChineseCommandText supplies the localized search terms.
+3c7bb42d4539fbb0fc5724efcb41389c1bce013bdca981f108ea3e1dadab548a	Default chord shared by the question mark note and sticky note commands.
+eb4d653b2464b9186644bada14f39070f4c3d16f28a627ebee0a0144db32d6f0	Space replacing line breaks in a single-line keyboard text field.
+76ffee49aaea608421ec63f12560045f2d653fcacfa15a5d6ce5cc45132cc2b3	Space replacing line breaks in a single-line text commit.
+3d96ff737d43de0458f51ad83b17f4c631514b6f59449d267a19c04a51988000	Stable surface identifier for the mark note editor.
+26bbb0e103e10418eb33f66bed5f5f77a2b2f86756c4a17dd67a276b2af2d0e0	Invariant Markdown separator before the note in a mark list entry.

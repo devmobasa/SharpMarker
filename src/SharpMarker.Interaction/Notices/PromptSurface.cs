@@ -3,6 +3,7 @@ using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Interaction.Text;
 using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Notices;
@@ -11,14 +12,18 @@ namespace SharpMarker.Interaction.Notices;
 /// A one-line text prompt. Enter accepts, as an outside press does unless told otherwise; Escape gives it up. A <paramref name="required"/>
 /// prompt keeps an empty field open with a word on why, though an outside press still leaves it.
 /// </summary>
-internal sealed class PromptSurface(
+internal sealed partial class PromptSurface(
     PromptContext app,
     string name,
     Func<string, Outcome> accept,
     Func<string, bool>? validate = null,
     bool acceptOutside = true,
-    bool required = false ) : ISurface
+    bool required = false, InlinePrompt? inline = null ) : ISurface
 {
+    private readonly InlinePrompt? _inline = inline;
+
+    private readonly TextEditorBuffer? _editor = inline is null ? null : new( inline.Initial );
+
     private string _text = "";
 
     public SurfaceId Id { get; } = new( name );
@@ -29,7 +34,18 @@ internal sealed class PromptSurface(
 
     public bool WantsKeys => true;
 
-    public TextInputSnapshot? TextInput => new( _text, Bounds );
+    public TextInputSnapshot? TextInput
+    {
+        get
+        {
+            if ( _editor is { } editor )
+            {
+                return InlineTextInput( editor, Bounds );
+            }
+
+            return new( _text, Bounds );
+        }
+    }
 
     internal Rect2 Bounds
     {
@@ -38,6 +54,11 @@ internal sealed class PromptSurface(
             var free = app.FreeArea;
             var width = MathF.Min( 300, free.Width );
             var height = MathF.Min( 40, free.Height );
+            if ( _inline is { } prompt )
+            {
+                return InlineBounds( free, prompt.Anchor, width, height );
+            }
+
             var left = Math.Clamp( 20, free.Left, free.Right - width );
 
             return new( left, free.Top, left + width, free.Top + height );
@@ -50,9 +71,24 @@ internal sealed class PromptSurface(
 
     public Outcome Handle( InputEvent input )
     {
+        if ( _editor is not null && input is TextPreedit preedit )
+        {
+            _composition = preedit;
+
+            return Outcome.Consumed;
+        }
+
         if ( input is TextCommit commit )
         {
-            _text = _text[..Math.Max( 0, _text.Length - Math.Max( 0, commit.DeleteBefore ) )] + commit.Text;
+            if ( _editor is { } editor )
+            {
+                _composition = null;
+                editor.ApplyCommit( commit with { Text = commit.Text.ReplaceLineEndings( " " ) }, join: true );
+            }
+            else
+            {
+                _text = _text[..Math.Max( 0, _text.Length - Math.Max( 0, commit.DeleteBefore ) )] + commit.Text;
+            }
 
             return Outcome.Consumed;
         }
@@ -66,7 +102,17 @@ internal sealed class PromptSurface(
         {
             if ( key.Key is KeyCode.Enter or KeyCode.Escape )
             {
+                if ( _editor is not null && key.Key == KeyCode.Enter && (key.Repeat || _composition is { Text.Length: > 0 }) )
+                {
+                    return Outcome.Consumed;
+                }
+
                 return Close( key.Key == KeyCode.Enter );
+            }
+
+            if ( _editor is { } editor )
+            {
+                return InlineKey( key, editor );
             }
 
             if ( key.Key == KeyCode.Backspace )
@@ -86,7 +132,21 @@ internal sealed class PromptSurface(
 
     private Outcome Close( bool save, bool outside = false )
     {
-        var value = _text.Trim( );
+        var value = (_editor?.Text ?? _text).Trim( );
+        if ( _inline is { } inlinePrompt )
+        {
+            if ( save && value.Length > inlinePrompt.MaximumCharacters )
+            {
+                app.Tell( inlinePrompt.LengthHint );
+
+                return Outcome.Consumed;
+            }
+
+            app.Close( Id );
+
+            return (save ? accept( value ) : Outcome.Consumed).Combine( Outcome.With( new EnableTextInput( null ) ) );
+        }
+
         if ( save && required && value.Length == 0 && !outside )
         {
             app.Tell( app.UiText.Prompt.ANameNeedsAtLeastOneCharacter );
@@ -106,8 +166,18 @@ internal sealed class PromptSurface(
         return (save && value.Length > 0 ? accept( value ) : Outcome.Consumed).Combine( Outcome.With( new EnableTextInput( null ) ) );
     }
 
-    public void Build( DisplayListBuilder builder, LayoutContext layout ) => builder.Add( new( new( NodeLayer.Overlay, Id.Value, 0 ), Bounds, NodeSpace.Screen,
-        new WidgetVisual( WidgetKinds.TextField, _text, Focused: true ) ) );
+    public void Build( DisplayListBuilder builder, LayoutContext layout )
+    {
+        var key = new NodeKey( NodeLayer.Overlay, Id.Value, 0 );
+        if ( _inline is { } prompt && _editor is { } editor )
+        {
+            builder.Add( InlineField( key, Bounds, prompt, editor ) );
+
+            return;
+        }
+
+        builder.Add( new( key, Bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.TextField, _text, Focused: true ) ) );
+    }
 
     public long? NextDeadline( long now ) => null;
 }

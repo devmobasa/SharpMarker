@@ -85,7 +85,7 @@ public sealed class AskCommandTests
         try
         {
             var manifest = Path.Combine( folder.FullName, "marks.json" );
-            File.WriteAllText( manifest, """{"formatVersion":1,"marks":[{"number":1,"kind":"rectangle"}]}""" );
+            File.WriteAllText( manifest, """{"formatVersion":1,"marks":[{"number":1,"kind":"rectangle","note":"wrong colour"}]}""" );
             var image = Path.Combine( folder.FullName, "image.png" );
             var bundle = new SharpMarker.Services.Capture.CaptureBundle( folder.FullName, image, manifest, 1 );
             var data = JsonSerializer.SerializeToElement( bundle, CliJson.Default.CaptureBundle );
@@ -98,7 +98,10 @@ public sealed class AskCommandTests
             Assert.Equal( 0, exit );
             Assert.Equal( folder.FullName, json.RootElement.GetProperty( "bundle" ).GetString( ) );
             Assert.Equal( image, json.RootElement.GetProperty( "image" ).GetString( ) );
-            Assert.Equal( 1, json.RootElement.GetProperty( "marks" )[0].GetProperty( "number" ).GetInt32( ) );
+            var mark = json.RootElement.GetProperty( "marks" )[0];
+            Assert.Equal( 1, json.RootElement.GetProperty( "version" ).GetInt32( ) );
+            Assert.Equal( 1, mark.GetProperty( "number" ).GetInt32( ) );
+            Assert.Equal( "wrong colour", mark.GetProperty( "note" ).GetString( ) );
         }
         finally
         {

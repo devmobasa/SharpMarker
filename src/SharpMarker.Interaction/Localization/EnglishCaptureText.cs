@@ -59,6 +59,11 @@ public sealed partial class EnglishCaptureText : CaptureText
         ProblemReportDiagnosticMissing = transform( "No information was available." );
         ProblemReportReadingGuide = transform( "Open image.png first. Use the numbered marks and the diagnostic files to describe what happened." );
         BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
+        MarkNoteAction = transform( "Edit mark note" );
+        MarkNotePlaceholder = transform( "Mark note" );
+        MarkNoteHint = transform( "Enter saves the mark note · Esc cancels · Clear the field to remove it" );
+        MarkNoteNeedsMark = transform( "Draw or select a mark on a screen question first." );
+        _markNoteLength = transform( "Keep the mark note to {0} characters." );
         QuestionCaption = transform( "Screen question" );
         QuestionCaptureUnavailable = transform( "Screen capture is unavailable." );
         QuestionMarkNow = transform( "Mark now" );
@@ -144,6 +149,18 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string ProblemReportReadingGuide { get; }
 
     public override string BundleReadingGuide { get; }
+
+    public override string MarkNoteAction { get; }
+
+    public override string MarkNotePlaceholder { get; }
+
+    public override string MarkNoteHint { get; }
+
+    public override string MarkNoteNeedsMark { get; }
+
+    private readonly string _markNoteLength;
+
+    public override string MarkNoteLengthLimit( int maximum ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, _markNoteLength, maximum );
 
     public override string QuestionCaption { get; }
 

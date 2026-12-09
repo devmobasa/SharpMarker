@@ -273,7 +273,8 @@ When a screen question is open, press <kbd>Enter</kbd> to send or <kbd>Escape</k
 To save a screenshot with diagnostics, open the command palette and choose **Report a problem**.
 
 While recording, press <kbd>Escape</kbd> from the canvas to stop and save. If an edit is open, Escape ends that edit first.
-Finish editing text or a note before you use these keys for the question. The editor keeps its usual keys.
+Press **N** after drawing or selecting a mark to open its note editor. You can rebind **Add or edit mark note…** in Settings.
+Enter saves the note and Escape cancels the edit. Finish editing before you use Enter or Escape for the question.
 
 ## Toolbar and app
 

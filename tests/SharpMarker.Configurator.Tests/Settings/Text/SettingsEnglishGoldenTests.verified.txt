@@ -3969,6 +3969,7 @@ keybindings | Name | 5, shortcut for Apply preset 5
 keybindings | Name | =, shortcut for Increase thickness
 keybindings | Name | About Wayscriber
 keybindings | Name | Add a shortcut for About Wayscriber…
+keybindings | Name | Add a shortcut for Add or edit mark note…
 keybindings | Name | Add a shortcut for Advanced toolbar
 keybindings | Name | Add a shortcut for Align bottom
 keybindings | Name | Add a shortcut for Align centres
@@ -4304,7 +4305,7 @@ keybindings | Name | Add a shortcut for Zoom lock
 keybindings | Name | Add a shortcut for Zoom out
 keybindings | Name | Add a shortcut for Zoom pill
 keybindings | Name | Add a shortcut for Zoom pill position…
-keybindings | Name | All, 336
+keybindings | Name | All, 337
 keybindings | Name | ArrowDown, shortcut for Nudge selection down
 keybindings | Name | ArrowLeft, shortcut for Nudge selection left
 keybindings | Name | ArrowRight, shortcut for Nudge selection right
@@ -4426,6 +4427,7 @@ keybindings | Name | Drawing
 keybindings | Name | Drawing: General, 0 changed
 keybindings | Name | E, shortcut for Clear drawings
 keybindings | Name | Edit About Wayscriber… shortcuts as text
+keybindings | Name | Edit Add or edit mark note… shortcuts as text
 keybindings | Name | Edit Advanced toolbar shortcuts as text
 keybindings | Name | Edit Align bottom shortcuts as text
 keybindings | Name | Edit Align centres shortcuts as text
@@ -4815,6 +4817,7 @@ keybindings | Name | M, shortcut for Measure…
 keybindings | Name | Menu, shortcut for Context menu / selection properties…
 keybindings | Name | Modified, 0
 keybindings | Name | More keybinding actions
+keybindings | Name | N, shortcut for Add or edit mark note…
 keybindings | Name | N, shortcut for Sticky note
 keybindings | Name | O, shortcut for Colour: Orange
 keybindings | Name | Output
@@ -5003,6 +5006,7 @@ keybindings | Name | Remove [
 keybindings | Name | Remove ]
 keybindings | Name | Remove _
 keybindings | Name | Reset About Wayscriber… to its default shortcut
+keybindings | Name | Reset Add or edit mark note… to its default shortcut
 keybindings | Name | Reset Advanced toolbar to its default shortcut
 keybindings | Name | Reset Align bottom to its default shortcut
 keybindings | Name | Reset Align centres to its default shortcut
@@ -5390,7 +5394,7 @@ keybindings | Text | 1
 keybindings | Text | 189
 keybindings | Text | 2
 keybindings | Text | 3
-keybindings | Text | 336
+keybindings | Text | 337
 keybindings | Text | 4
 keybindings | Text | 5
 keybindings | Text | 6
@@ -5402,6 +5406,7 @@ keybindings | Text | A
 keybindings | Text | A command with no key is still in the command palette: search for it there.
 keybindings | Text | About Wayscriber
 keybindings | Text | About Wayscriber…
+keybindings | Text | Add or edit mark note…
 keybindings | Text | Advanced toolbar
 keybindings | Text | Align bottom
 keybindings | Text | Align centres
@@ -5849,6 +5854,7 @@ keybindings | Text | …
 keybindings | Title | Wayscriber · Settings
 keybindings | Tooltip | <config>/config.json
 keybindings | Tooltip | Add a shortcut for About Wayscriber…
+keybindings | Tooltip | Add a shortcut for Add or edit mark note…
 keybindings | Tooltip | Add a shortcut for Advanced toolbar
 keybindings | Tooltip | Add a shortcut for Align bottom
 keybindings | Tooltip | Add a shortcut for Align centres
@@ -6301,6 +6307,7 @@ keybindings | Tooltip | Command ID: input.nudge-selection-up
 keybindings | Tooltip | Command ID: input.nudge-selection-up-large
 keybindings | Tooltip | Command ID: input.open-command-palette
 keybindings | Tooltip | Command ID: input.open-session-panel
+keybindings | Tooltip | Command ID: input.question-mark-note
 keybindings | Tooltip | Command ID: input.select-next-object
 keybindings | Tooltip | Command ID: input.select-previous-object
 keybindings | Tooltip | Command ID: input.set-selection-arrow-head-angle
@@ -8569,6 +8576,7 @@ Index | keybindings | Command | style.cycle-font-family | Next font family | Sty
 Index | keybindings | Command | style.cycle-font-family-previous | Previous font family | Style · unbound
 Index | keybindings | Command | tool.text | Text tool | Tools · T
 Index | keybindings | Command | tool.sticky-note | Sticky note | Tools · N
+Index | keybindings | Command | input.question-mark-note | Add or edit mark note… | Input · N
 Index | keybindings | Command | tool.stamp | Stamp tool | Tools · unbound
 Index | keybindings | Command | style.cycle-stamp-glyph | Next stamp glyph | Style · unbound
 Index | keybindings | Command | tool.callout | Callout tool | Tools · C
@@ -12634,6 +12642,7 @@ Shortcut text editor | Name | 4, shortcut for Apply preset 4
 Shortcut text editor | Name | 5, shortcut for Apply preset 5
 Shortcut text editor | Name | =, shortcut for Increase thickness
 Shortcut text editor | Name | Add a shortcut for About Wayscriber…
+Shortcut text editor | Name | Add a shortcut for Add or edit mark note…
 Shortcut text editor | Name | Add a shortcut for Advanced toolbar
 Shortcut text editor | Name | Add a shortcut for Align bottom
 Shortcut text editor | Name | Add a shortcut for Align centres
@@ -12969,7 +12978,7 @@ Shortcut text editor | Name | Add a shortcut for Zoom lock
 Shortcut text editor | Name | Add a shortcut for Zoom out
 Shortcut text editor | Name | Add a shortcut for Zoom pill
 Shortcut text editor | Name | Add a shortcut for Zoom pill position…
-Shortcut text editor | Name | All, 336
+Shortcut text editor | Name | All, 337
 Shortcut text editor | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut text editor | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut text editor | Name | ArrowRight, shortcut for Nudge selection right
@@ -13080,6 +13089,7 @@ Shortcut text editor | Name | D, shortcut for Object eraser tool
 Shortcut text editor | Name | Delete, shortcut for Delete selected objects
 Shortcut text editor | Name | E, shortcut for Clear drawings
 Shortcut text editor | Name | Edit About Wayscriber… shortcuts as text
+Shortcut text editor | Name | Edit Add or edit mark note… shortcuts as text
 Shortcut text editor | Name | Edit Advanced toolbar shortcuts as text
 Shortcut text editor | Name | Edit Align bottom shortcuts as text
 Shortcut text editor | Name | Edit Align centres shortcuts as text
@@ -13465,6 +13475,7 @@ Shortcut text editor | Name | M, shortcut for Measure…
 Shortcut text editor | Name | Menu, shortcut for Context menu / selection properties…
 Shortcut text editor | Name | Modified, 0
 Shortcut text editor | Name | More keybinding actions
+Shortcut text editor | Name | N, shortcut for Add or edit mark note…
 Shortcut text editor | Name | N, shortcut for Sticky note
 Shortcut text editor | Name | O, shortcut for Colour: Orange
 Shortcut text editor | Name | P, shortcut for Colour: Pink
@@ -13646,6 +13657,7 @@ Shortcut text editor | Name | Remove [
 Shortcut text editor | Name | Remove ]
 Shortcut text editor | Name | Remove _
 Shortcut text editor | Name | Reset About Wayscriber… to its default shortcut
+Shortcut text editor | Name | Reset Add or edit mark note… to its default shortcut
 Shortcut text editor | Name | Reset Advanced toolbar to its default shortcut
 Shortcut text editor | Name | Reset Align bottom to its default shortcut
 Shortcut text editor | Name | Reset Align centres to its default shortcut
@@ -14024,7 +14036,7 @@ Shortcut text editor | Text | 1
 Shortcut text editor | Text | 189
 Shortcut text editor | Text | 2
 Shortcut text editor | Text | 3
-Shortcut text editor | Text | 336
+Shortcut text editor | Text | 337
 Shortcut text editor | Text | 4
 Shortcut text editor | Text | 5
 Shortcut text editor | Text | 6
@@ -14035,6 +14047,7 @@ Shortcut text editor | Text | =
 Shortcut text editor | Text | A
 Shortcut text editor | Text | A command with no key is still in the command palette: search for it there.
 Shortcut text editor | Text | About Wayscriber…
+Shortcut text editor | Text | Add or edit mark note…
 Shortcut text editor | Text | Advanced toolbar
 Shortcut text editor | Text | Align bottom
 Shortcut text editor | Text | Align centres
@@ -14457,6 +14470,7 @@ Shortcut text editor | Text | _
 Shortcut text editor | Text | …
 Shortcut text editor | Title | Window
 Shortcut text editor | Tooltip | Add a shortcut for About Wayscriber…
+Shortcut text editor | Tooltip | Add a shortcut for Add or edit mark note…
 Shortcut text editor | Tooltip | Add a shortcut for Advanced toolbar
 Shortcut text editor | Tooltip | Add a shortcut for Align bottom
 Shortcut text editor | Tooltip | Add a shortcut for Align centres
@@ -14909,6 +14923,7 @@ Shortcut text editor | Tooltip | Command ID: input.nudge-selection-up
 Shortcut text editor | Tooltip | Command ID: input.nudge-selection-up-large
 Shortcut text editor | Tooltip | Command ID: input.open-command-palette
 Shortcut text editor | Tooltip | Command ID: input.open-session-panel
+Shortcut text editor | Tooltip | Command ID: input.question-mark-note
 Shortcut text editor | Tooltip | Command ID: input.select-next-object
 Shortcut text editor | Tooltip | Command ID: input.select-previous-object
 Shortcut text editor | Tooltip | Command ID: input.set-selection-arrow-head-angle
@@ -15478,6 +15493,7 @@ Invalid shortcut text | Name | 4, shortcut for Apply preset 4
 Invalid shortcut text | Name | 5, shortcut for Apply preset 5
 Invalid shortcut text | Name | =, shortcut for Increase thickness
 Invalid shortcut text | Name | Add a shortcut for About Wayscriber…
+Invalid shortcut text | Name | Add a shortcut for Add or edit mark note…
 Invalid shortcut text | Name | Add a shortcut for Advanced toolbar
 Invalid shortcut text | Name | Add a shortcut for Align bottom
 Invalid shortcut text | Name | Add a shortcut for Align centres
@@ -15813,7 +15829,7 @@ Invalid shortcut text | Name | Add a shortcut for Zoom lock
 Invalid shortcut text | Name | Add a shortcut for Zoom out
 Invalid shortcut text | Name | Add a shortcut for Zoom pill
 Invalid shortcut text | Name | Add a shortcut for Zoom pill position…
-Invalid shortcut text | Name | All, 336
+Invalid shortcut text | Name | All, 337
 Invalid shortcut text | Name | ArrowDown, shortcut for Nudge selection down
 Invalid shortcut text | Name | ArrowLeft, shortcut for Nudge selection left
 Invalid shortcut text | Name | ArrowRight, shortcut for Nudge selection right
@@ -15924,6 +15940,7 @@ Invalid shortcut text | Name | D, shortcut for Object eraser tool
 Invalid shortcut text | Name | Delete, shortcut for Delete selected objects
 Invalid shortcut text | Name | E, shortcut for Clear drawings
 Invalid shortcut text | Name | Edit About Wayscriber… shortcuts as text
+Invalid shortcut text | Name | Edit Add or edit mark note… shortcuts as text
 Invalid shortcut text | Name | Edit Advanced toolbar shortcuts as text
 Invalid shortcut text | Name | Edit Align bottom shortcuts as text
 Invalid shortcut text | Name | Edit Align centres shortcuts as text
@@ -16309,6 +16326,7 @@ Invalid shortcut text | Name | M, shortcut for Measure…
 Invalid shortcut text | Name | Menu, shortcut for Context menu / selection properties…
 Invalid shortcut text | Name | Modified, 0
 Invalid shortcut text | Name | More keybinding actions
+Invalid shortcut text | Name | N, shortcut for Add or edit mark note…
 Invalid shortcut text | Name | N, shortcut for Sticky note
 Invalid shortcut text | Name | O, shortcut for Colour: Orange
 Invalid shortcut text | Name | P, shortcut for Colour: Pink
@@ -16490,6 +16508,7 @@ Invalid shortcut text | Name | Remove [
 Invalid shortcut text | Name | Remove ]
 Invalid shortcut text | Name | Remove _
 Invalid shortcut text | Name | Reset About Wayscriber… to its default shortcut
+Invalid shortcut text | Name | Reset Add or edit mark note… to its default shortcut
 Invalid shortcut text | Name | Reset Advanced toolbar to its default shortcut
 Invalid shortcut text | Name | Reset Align bottom to its default shortcut
 Invalid shortcut text | Name | Reset Align centres to its default shortcut
@@ -16868,7 +16887,7 @@ Invalid shortcut text | Text | 1
 Invalid shortcut text | Text | 189
 Invalid shortcut text | Text | 2
 Invalid shortcut text | Text | 3
-Invalid shortcut text | Text | 336
+Invalid shortcut text | Text | 337
 Invalid shortcut text | Text | 4
 Invalid shortcut text | Text | 5
 Invalid shortcut text | Text | 6
@@ -16879,6 +16898,7 @@ Invalid shortcut text | Text | =
 Invalid shortcut text | Text | A
 Invalid shortcut text | Text | A command with no key is still in the command palette: search for it there.
 Invalid shortcut text | Text | About Wayscriber…
+Invalid shortcut text | Text | Add or edit mark note…
 Invalid shortcut text | Text | Advanced toolbar
 Invalid shortcut text | Text | Align bottom
 Invalid shortcut text | Text | Align centres
@@ -17302,6 +17322,7 @@ Invalid shortcut text | Text | _
 Invalid shortcut text | Text | …
 Invalid shortcut text | Title | Window
 Invalid shortcut text | Tooltip | Add a shortcut for About Wayscriber…
+Invalid shortcut text | Tooltip | Add a shortcut for Add or edit mark note…
 Invalid shortcut text | Tooltip | Add a shortcut for Advanced toolbar
 Invalid shortcut text | Tooltip | Add a shortcut for Align bottom
 Invalid shortcut text | Tooltip | Add a shortcut for Align centres
@@ -17754,6 +17775,7 @@ Invalid shortcut text | Tooltip | Command ID: input.nudge-selection-up
 Invalid shortcut text | Tooltip | Command ID: input.nudge-selection-up-large
 Invalid shortcut text | Tooltip | Command ID: input.open-command-palette
 Invalid shortcut text | Tooltip | Command ID: input.open-session-panel
+Invalid shortcut text | Tooltip | Command ID: input.question-mark-note
 Invalid shortcut text | Tooltip | Command ID: input.select-next-object
 Invalid shortcut text | Tooltip | Command ID: input.select-previous-object
 Invalid shortcut text | Tooltip | Command ID: input.set-selection-arrow-head-angle
@@ -18324,6 +18346,7 @@ Shortcut conflict | Name | 4, shortcut for Apply preset 4
 Shortcut conflict | Name | 5, shortcut for Apply preset 5
 Shortcut conflict | Name | =, shortcut for Increase thickness
 Shortcut conflict | Name | Add a shortcut for About Wayscriber…
+Shortcut conflict | Name | Add a shortcut for Add or edit mark note…
 Shortcut conflict | Name | Add a shortcut for Advanced toolbar
 Shortcut conflict | Name | Add a shortcut for Align bottom
 Shortcut conflict | Name | Add a shortcut for Align centres
@@ -18659,7 +18682,7 @@ Shortcut conflict | Name | Add a shortcut for Zoom lock
 Shortcut conflict | Name | Add a shortcut for Zoom out
 Shortcut conflict | Name | Add a shortcut for Zoom pill
 Shortcut conflict | Name | Add a shortcut for Zoom pill position…
-Shortcut conflict | Name | All, 336
+Shortcut conflict | Name | All, 337
 Shortcut conflict | Name | ArrowDown, shortcut for Nudge selection down
 Shortcut conflict | Name | ArrowLeft, shortcut for Nudge selection left
 Shortcut conflict | Name | ArrowRight, shortcut for Nudge selection right
@@ -18770,6 +18793,7 @@ Shortcut conflict | Name | D, shortcut for Object eraser tool
 Shortcut conflict | Name | Delete, shortcut for Delete selected objects
 Shortcut conflict | Name | E, shortcut for Clear drawings
 Shortcut conflict | Name | Edit About Wayscriber… shortcuts as text
+Shortcut conflict | Name | Edit Add or edit mark note… shortcuts as text
 Shortcut conflict | Name | Edit Advanced toolbar shortcuts as text
 Shortcut conflict | Name | Edit Align bottom shortcuts as text
 Shortcut conflict | Name | Edit Align centres shortcuts as text
@@ -19155,6 +19179,7 @@ Shortcut conflict | Name | M, shortcut for Measure…
 Shortcut conflict | Name | Menu, shortcut for Context menu / selection properties…
 Shortcut conflict | Name | Modified, 0
 Shortcut conflict | Name | More keybinding actions
+Shortcut conflict | Name | N, shortcut for Add or edit mark note…
 Shortcut conflict | Name | N, shortcut for Sticky note
 Shortcut conflict | Name | O, shortcut for Colour: Orange
 Shortcut conflict | Name | P, shortcut for Colour: Pink
@@ -19336,6 +19361,7 @@ Shortcut conflict | Name | Remove [
 Shortcut conflict | Name | Remove ]
 Shortcut conflict | Name | Remove _
 Shortcut conflict | Name | Reset About Wayscriber… to its default shortcut
+Shortcut conflict | Name | Reset Add or edit mark note… to its default shortcut
 Shortcut conflict | Name | Reset Advanced toolbar to its default shortcut
 Shortcut conflict | Name | Reset Align bottom to its default shortcut
 Shortcut conflict | Name | Reset Align centres to its default shortcut
@@ -19713,7 +19739,7 @@ Shortcut conflict | Text | 1
 Shortcut conflict | Text | 189
 Shortcut conflict | Text | 2
 Shortcut conflict | Text | 3
-Shortcut conflict | Text | 336
+Shortcut conflict | Text | 337
 Shortcut conflict | Text | 4
 Shortcut conflict | Text | 5
 Shortcut conflict | Text | 6
@@ -19724,6 +19750,7 @@ Shortcut conflict | Text | =
 Shortcut conflict | Text | A
 Shortcut conflict | Text | A command with no key is still in the command palette: search for it there.
 Shortcut conflict | Text | About Wayscriber…
+Shortcut conflict | Text | Add or edit mark note…
 Shortcut conflict | Text | Advanced toolbar
 Shortcut conflict | Text | Align bottom
 Shortcut conflict | Text | Align centres
@@ -20148,6 +20175,7 @@ Shortcut conflict | Text | _
 Shortcut conflict | Text | …
 Shortcut conflict | Title | Window
 Shortcut conflict | Tooltip | Add a shortcut for About Wayscriber…
+Shortcut conflict | Tooltip | Add a shortcut for Add or edit mark note…
 Shortcut conflict | Tooltip | Add a shortcut for Advanced toolbar
 Shortcut conflict | Tooltip | Add a shortcut for Align bottom
 Shortcut conflict | Tooltip | Add a shortcut for Align centres
@@ -20600,6 +20628,7 @@ Shortcut conflict | Tooltip | Command ID: input.nudge-selection-up
 Shortcut conflict | Tooltip | Command ID: input.nudge-selection-up-large
 Shortcut conflict | Tooltip | Command ID: input.open-command-palette
 Shortcut conflict | Tooltip | Command ID: input.open-session-panel
+Shortcut conflict | Tooltip | Command ID: input.question-mark-note
 Shortcut conflict | Tooltip | Command ID: input.select-next-object
 Shortcut conflict | Tooltip | Command ID: input.select-previous-object
 Shortcut conflict | Tooltip | Command ID: input.set-selection-arrow-head-angle

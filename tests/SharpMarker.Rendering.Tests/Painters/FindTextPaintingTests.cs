@@ -1,3 +1,4 @@
+using SharpMarker.Interaction.Runtime.Core;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using SharpMarker.Config;
@@ -72,8 +73,8 @@ public sealed class FindTextPaintingTests( ITestOutputHelper output )
         app.Handle( new TextCommit( 0, "missing", 0, 0 ) );
         var frame = app.Build( );
         composer.Render( target, frame, app.State.Viewport );
-        var field = frame.Single( node => node.Payload is FindFieldVisual );
-        Assert.True( Assert.IsType<FindFieldVisual>( field.Payload ).Error );
+        var field = frame.Single( node => node.Payload is InlineTextFieldVisual );
+        Assert.True( Assert.IsType<InlineTextFieldVisual>( field.Payload ).Error );
         var pixel = target.GetPixel( ( int ) field.Bounds.Left + 3, ( int ) field.Bounds.Center.Y );
         Assert.True( pixel.Red > pixel.Green );
         app.Handle( new KeyEvent( 0, KeyCode.Escape, "", true, false, Modifiers.None ) );

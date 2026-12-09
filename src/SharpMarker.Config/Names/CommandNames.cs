@@ -162,6 +162,8 @@ public static partial class CommandNames
 
     public const string EnterSelectMode = "enter_select_mode";
 
+    public const string QuestionMarkNote = "question_mark_note";
+
     public const string EnterStickyNoteMode = "enter_sticky_note_mode";
 
     public const string EnterTextMode = "enter_text_mode";

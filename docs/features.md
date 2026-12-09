@@ -1205,8 +1205,14 @@ Answering or canceling a question leaves the first-run tour at the same step.
 Use the drawing tools to add or edit marks. Undo and Redo work on the temporary canvas.
 
 The canvas numbers visible marks in drawing order so you can match them to the saved image.
+Arrows and lines get their badge near the starting point. Freehand strokes get a badge near the part of the stroke closest to its upper-left corner.
+
+To add a note, draw a mark or select one and press **N**. You can also search for **Add or edit mark note…** in the command palette.
+Enter saves the note, and Escape cancels the edit. To remove a note, clear the field and press Enter.
+A note can use up to 120 characters. Undo and Redo include note changes.
+The caption appears by the live badge and the note goes into `marks.json` and `summary.md`.
 To hide the live numbers, turn off **Show mark numbers on screen questions** in Settings › System › Daemon.
-The saved image always shows the numbers.
+The saved image always shows the numbers. You can still use the note shortcut and palette with the live numbers hidden.
 
 To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.
 Send or cancel the question before changing session settings, Pen Feel, or presets from the toolbar.

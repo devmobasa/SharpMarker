@@ -11,7 +11,7 @@ using SharpMarker.Rendering;
 namespace SharpMarker.Services.Capture;
 
 internal sealed record CaptureBundleMark( int Number, string Kind, BundleBounds Fractions, BundleBounds Pixels, string Color, string? Text,
-        int? Callout, int? ArrowLabel, int? ArrowTarget, int? ArrowStartTarget )
+        int? Callout, int? ArrowLabel, int? ArrowTarget, int? ArrowStartTarget, string? Note = null )
 {
     [JsonIgnore]
     internal CaptureBadgeAnchor? Anchor { get; init; }
@@ -54,8 +54,16 @@ internal static partial class CaptureBundleMarks
             }
         }
 
-        return [.. visible.Select( mark => Describe( mark.Shape, mark.Pixels, crop, kinds, numbers,
-            (hideObscuredDetails && mark.Clipped) || OverlapsAny( mark.Pixels, redactions ) ) with { Anchor = mark.Anchor } )];
+        var marks = new CaptureBundleMark[visible.Count];
+        for ( var index = 0; index < visible.Count; index++ )
+        {
+            var mark = visible[index];
+            var note = scene.QuestionNotes.GetValueOrDefault( mark.Shape.Id );
+            var hide = hideObscuredDetails && mark.Clipped || OverlapsAny( mark.Pixels, redactions );
+            marks[index] = Describe( mark.Shape, mark.Pixels, crop, kinds, numbers, hide ) with { Anchor = mark.Anchor, Note = note };
+        }
+
+        return marks;
     }
 
     private static CaptureBundleMark Describe( Shape shape, Rect2 pixels, PixelCrop crop, ShapeKindRegistry kinds,
@@ -86,6 +94,11 @@ internal static partial class CaptureBundleMarks
         {
             summary.Append( CultureInfo.InvariantCulture, $"- #{mark.Number} {mark.Kind} ({mark.Fractions.Left:0.00}, {mark.Fractions.Top:0.00})" );
             AppendDetails( summary, mark );
+            if ( mark.Note is { Length: > 0 } note )
+            {
+                summary.Append( CultureInfo.InvariantCulture, $": {Inline( note )}" );
+            }
+
             summary.Append( '\n' );
         }
 

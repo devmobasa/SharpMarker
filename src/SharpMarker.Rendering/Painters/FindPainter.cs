@@ -1,3 +1,4 @@
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Find;
 using SkiaSharp;
@@ -7,7 +8,7 @@ namespace SharpMarker.Rendering.Painters;
 /// <summary>Find on the page: the highlight over each match, the current one stronger, and the query field with its caret and selection.</summary>
 internal sealed class FindPainter( ChromeContext context ) : IDisposable
 {
-    private static readonly TextStyle FindStyle = new( FontNames.Sans, FindFieldVisual.FontSize );
+    private static readonly TextStyle FindStyle = new( FontNames.Sans, InlineTextFieldVisual.FontSize );
 
     private readonly SKPaint _paint = new( ) { IsAntialias = true };
 
@@ -32,7 +33,7 @@ internal sealed class FindPainter( ChromeContext context ) : IDisposable
         _paint.Style = SKPaintStyle.Fill;
     }
 
-    internal void Field( SKCanvas canvas, SKRect bounds, FindFieldVisual field )
+    internal void Field( SKCanvas canvas, SKRect bounds, InlineTextFieldVisual field )
     {
         context.ResetPaint( _paint );
         _paint.Color = field.Error ? LocalNames.ErrorColor.WithAlpha( LocalNames.ErrorAlpha ) : Panel;
@@ -47,7 +48,7 @@ internal sealed class FindPainter( ChromeContext context ) : IDisposable
         }
 
         using var scope = new CanvasScope( canvas );
-        bounds.Inflate( -FindFieldVisual.Padding, 0 );
+        bounds.Inflate( -InlineTextFieldVisual.Padding, 0 );
         canvas.ClipRect( bounds );
         var value = ComposedQuery( field );
         if ( value.Length == 0 )
@@ -56,8 +57,8 @@ internal sealed class FindPainter( ChromeContext context ) : IDisposable
             if ( field.Focused )
             {
                 _paint.Color = Ink;
-                canvas.DrawRect( bounds.Left, bounds.MidY - FindFieldVisual.FontSize / 2,
-                    LocalNames.CaretWidth, FindFieldVisual.FontSize, _paint );
+                canvas.DrawRect( bounds.Left, bounds.MidY - InlineTextFieldVisual.FontSize / 2,
+                    LocalNames.CaretWidth, InlineTextFieldVisual.FontSize, _paint );
             }
 
             return;
@@ -66,12 +67,12 @@ internal sealed class FindPainter( ChromeContext context ) : IDisposable
         PaintFindText( canvas, bounds, field, value );
     }
 
-    private void PaintFindText( SKCanvas canvas, SKRect bounds, FindFieldVisual field, string value )
+    private void PaintFindText( SKCanvas canvas, SKRect bounds, InlineTextFieldVisual field, string value )
     {
         var layout = context.TextEngine.Layout( value, FindStyle, null, context.Language );
         var caret = field.Preedit.Length > 0 ? Math.Min( field.Caret, field.Anchor ) + Math.Clamp( field.PreeditCaret, 0, field.Preedit.Length ) : field.Caret;
         var x = FindCaretX( layout, caret, field.CaretAlternative );
-        var left = bounds.Left - MathF.Max( 0, x - bounds.Width + FindFieldVisual.CaretRoom );
+        var left = bounds.Left - MathF.Max( 0, x - bounds.Width + InlineTextFieldVisual.CaretRoom );
         var top = bounds.MidY - layout.Size.Height / 2;
         if ( field.Preedit.Length == 0 && field.Caret != field.Anchor )
         {
@@ -99,7 +100,7 @@ internal sealed class FindPainter( ChromeContext context ) : IDisposable
         }
     }
 
-    private static string ComposedQuery( FindFieldVisual field )
+    private static string ComposedQuery( InlineTextFieldVisual field )
     {
         if ( field.Preedit.Length == 0 )
         {

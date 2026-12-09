@@ -14,7 +14,7 @@ using SkiaSharp;
 
 namespace SharpMarker.Services.Tests;
 
-public sealed class QuestionMarkNumbersTests : IDisposable
+public sealed partial class QuestionMarkNumbersTests : IDisposable
 {
     private const int Width = 1000;
 

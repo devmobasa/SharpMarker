@@ -307,6 +307,15 @@ internal sealed partial class ChromeCommands
         return Outcome.With( new EnableTextInput( prompt.Bounds ) );
     }
 
+    internal Outcome OpenInlinePrompt( string name, string hint, InlinePrompt inline, Func<string, Outcome> accepted )
+    {
+        State.Notices.Tell( hint );
+        var prompt = new PromptSurface( _owner.Prompts, name, accepted, acceptOutside: false, inline: inline );
+        State.Surfaces.Push( prompt );
+
+        return Outcome.With( new EnableTextInput( prompt.Bounds ) );
+    }
+
     internal Outcome SaveLibraryPrompt( bool palette ) => OpenPrompt( palette ? ProtocolNames.PaletteName : ProtocolNames.PresetName,
         _owner.UiText.ChromeNotices.EnterANameEnterSavesEscapeCancels, name => SaveLibrary( palette, name ),
         announce: palette || State.StyleLibrary.PresetToasts );

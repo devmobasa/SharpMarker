@@ -138,6 +138,7 @@ public sealed partial class ScreenQuestion
     private void Closed( )
     {
         Cancel( );
+        _owner.State.Surfaces.Remove( NoteEditor );
         _owner.Decisions.Remove( DecisionKind.ScreenQuestion );
     }
 
@@ -368,6 +369,8 @@ public sealed partial class ScreenQuestion
 internal static class QuestionNames
 {
     internal const string Surface = "screen_question";
+
+    internal const string NoteEditor = "question_mark_note";
 
     internal const string Space = " ";
 }
