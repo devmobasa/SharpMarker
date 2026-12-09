@@ -8,6 +8,28 @@ namespace SharpMarker.Interaction.Tests;
 
 public sealed partial class ScreenQuestionTests
 {
+    [Fact]
+    public void AnArmedOneStrokeRefusesAQuestionAndIsConsumedByTheNextStroke( )
+    {
+        var s = Scenario.Start( );
+        s.App.PassthroughSupported = true;
+        s.App.DirectCapture = true;
+        s.Command( CommandNames.PassthroughDrawStroke );
+
+        var armed = s.App.State.Drawing;
+        Assert.Equal( DrawRequest.OneStroke, armed.Requested );
+
+        var question = s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli );
+        var kept = s.App.State.Drawing;
+        s.Press( 240, 220 ).Move( 290, 240 ).Release( );
+
+        Assert.Null( question );
+        Assert.Equal( armed, kept );
+        Assert.IsType<StrokeShape>( Assert.Single( s.Scene.Shapes ) );
+        Assert.Equal( DrawRequest.Off, s.App.State.Drawing.Requested );
+        Assert.True( s.App.PassingThrough );
+    }
+
     [Theory]
     [InlineData( false )]
     [InlineData( true )]

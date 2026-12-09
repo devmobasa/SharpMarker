@@ -7,6 +7,7 @@ using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
+using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Capture;
@@ -239,6 +240,7 @@ public sealed partial class ScreenQuestion
         owner.Canvas.HasGesture || owner.Router.ButtonsHeld || owner.Router.Captured is not null || owner.Typing ||
         owner.Styles.Active is not null || owner.ImageCrop is not null || owner.Playback.Running ||
         owner.TouchInput.Recognizing || owner.Scenes.TouchView.Active || owner.RegionPicking.Picking ||
+        owner.State.Drawing.Requested == DrawRequest.OneStroke ||
         owner.State.Recording != RecordingPhase.Idle || owner.State.Operations.HasPending ||
         owner.State.Viewport.Frozen is { Verified: false } || owner.Publisher.Question is not null || HasOpenEditorOrPanel( owner );
 
