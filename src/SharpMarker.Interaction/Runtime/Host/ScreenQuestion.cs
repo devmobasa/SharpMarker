@@ -318,6 +318,12 @@ public sealed partial class ScreenQuestion
 
     private sealed class QuestionInput( ScreenQuestion question ) : ISurface
     {
+        private const float BadgeDragThresholdPixels = 4;
+
+        private readonly record struct BadgePress( ShapeId Mark, PointerButton Button );
+
+        private BadgePress? _badgePress;
+
         public SurfaceId Id => Surface;
 
         public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys;
@@ -331,14 +337,43 @@ public sealed partial class ScreenQuestion
         public Claim ClaimPointer( Point2 point, MouseButton? button ) =>
             (button is MouseButton.Left or MouseButton.Right && Contains( point )) ? Claim.Capture : Claim.None;
 
-        private Outcome HandleBadge( PointerButton button )
+        private BadgePress? BeginBadgePress( PointerButton button ) =>
+            question.BadgeAt( button.Position ) is { } mark ? new( mark, button ) : null;
+
+        private static bool HasDragged( BadgePress press, Point2 point ) =>
+            (point - press.Button.Position).Length >= BadgeDragThresholdPixels;
+
+        private Outcome HandleBadgePointer( InputEvent? input )
         {
-            if ( button is { Pressed: false, Button: MouseButton.Left or MouseButton.Right } && question.BadgeAt( button.Position ) is { } mark )
+            var press = _badgePress;
+            _badgePress = input switch
             {
-                return button.Button == MouseButton.Right ? question.OpenBadgeMenu( mark, button.Position ) : question.SelectBadge( mark );
+                PointerButton { Pressed: true, Button: MouseButton.Left or MouseButton.Right } button when press is null => BeginBadgePress( button ),
+                PointerButton button when button.Button == press?.Button.Button => null,
+                PointerMoved motion when press is { } started && HasDragged( started, motion.Position ) => null,
+                null or PointerLeft or InteractionCanceled => null,
+                _ => press
+            };
+
+            if ( input is PointerButton { Pressed: false } release && press is { } click && IsBadgeClick( click, release ) )
+            {
+                return FinishBadgeClick( click, release );
             }
 
-            return Outcome.Consumed;
+            return input is PointerButton ? Outcome.Consumed : Outcome.Ignored;
+        }
+
+        private bool IsBadgeClick( BadgePress press, PointerButton release ) =>
+            press.Button.Button == release.Button && !HasDragged( press, release.Position ) && question.BadgeAt( release.Position ) == press.Mark;
+
+        private Outcome FinishBadgeClick( BadgePress press, PointerButton release )
+        {
+            if ( release.Button == MouseButton.Right || (press.Button.Mods | release.Mods) == Modifiers.None )
+            {
+                return question.OpenBadgeMenu( press.Mark, release.Position );
+            }
+
+            return question.SelectBadge( press.Mark );
         }
 
         public long? NextDeadline( long now ) => null;
@@ -347,7 +382,11 @@ public sealed partial class ScreenQuestion
 
         public void Reflow( ) => question.Reflow( );
 
-        public void Closed( ) => question.Closed( );
+        public void Closed( )
+        {
+            HandleBadgePointer( null );
+            question.Closed( );
+        }
 
         public bool GuardsInput( InputEvent input ) => input is ViewGestureEvent ||
             input is Scrolled { Axis: ScrollAxis.Vertical } scroll && CanvasSurface.IsZoomWheel( scroll.Mods ) && !question._owner.Canvas.HoldsShapeDrag;
@@ -367,9 +406,9 @@ public sealed partial class ScreenQuestion
 
         public Outcome Handle( InputEvent input )
         {
-            if ( input is PointerButton button )
+            if ( input is PointerButton or PointerMoved or PointerLeft or InteractionCanceled )
             {
-                return HandleBadge( button );
+                return HandleBadgePointer( input );
             }
 
             if ( input is not KeyEvent key || !WantsKey( key ) )
