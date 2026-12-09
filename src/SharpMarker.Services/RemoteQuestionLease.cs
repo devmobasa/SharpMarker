@@ -41,18 +41,25 @@ public sealed class RemoteQuestionLease : IDisposable
             return RemoteReplyCode.TimedOut;
         }
 
-        if ( stopping || Stop.IsCancellationRequested )
+        if ( stopping )
         {
             return RemoteReplyCode.Unavailable;
         }
 
-        return remoteEnabled ? null : RemoteReplyCode.RemoteControlDisabled;
+        if ( !remoteEnabled )
+        {
+            return RemoteReplyCode.RemoteControlDisabled;
+        }
+
+        return Stop.IsCancellationRequested ? RemoteReplyCode.Unavailable : null;
     }
+
+    public void Cancel( ) => _stop.Cancel( );
 
     public void Dispose( )
     {
         _wake.Dispose( );
-        _stop.Cancel( );
+        Cancel( );
         _stop.Dispose( );
         _timeout.Dispose( );
     }

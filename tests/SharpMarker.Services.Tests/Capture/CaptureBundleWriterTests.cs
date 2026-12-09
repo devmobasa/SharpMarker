@@ -94,6 +94,29 @@ public sealed class CaptureBundleWriterTests : IDisposable
         Assert.Empty( Directory.EnumerateFileSystemEntries( Path.Combine( _root.FullName, "capture-bundles" ) ) );
     }
 
+    [Fact]
+    public void CancelingAsTheReadyMarkerIsWrittenLeavesNoPublishedBundle( )
+    {
+        using var stop = new CancellationTokenSource( );
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+        var files = SharpMarker.Config.Storage.FileOperations.Exports;
+        var writer = new CaptureBundleWriter( files with { WriteNewFile = WriteAndCancelAtReady } );
+
+        Assert.Throws<OperationCanceledException>( ( ) => writer.Save( Folder( ), "Which button?", desktop, Sample( ),
+            new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null, _ => null, UiText.English.Capture, stop.Token ) );
+
+        Assert.Empty( Directory.EnumerateFileSystemEntries( Path.Combine( _root.FullName, "capture-bundles" ) ) );
+
+        void WriteAndCancelAtReady( string path, Action<Stream> write )
+        {
+            files.WriteNewFile( path, write );
+            if ( Path.GetFileName( path ) == "ready" )
+            {
+                stop.Cancel( );
+            }
+        }
+    }
+
     private string Folder( ) => Path.Combine( _root.FullName, "screenshots" );
 
     private static Session Sample( )

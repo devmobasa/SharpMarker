@@ -10,6 +10,8 @@ internal sealed partial class ActivationListener
 {
     private static readonly TimeSpan StatusReplyBudget = TimeSpan.FromSeconds( 8 );
 
+    private static readonly TimeSpan QuestionReplyGrace = TimeSpan.FromSeconds( 5 );
+
     private Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? _remote;
 
     private readonly List<Task> _remoteReplies = [];
@@ -147,17 +149,12 @@ internal sealed partial class ActivationListener
         CancellationToken stop )
     {
         var question = request.Kind == RemoteRequestKind.Question ? request.Question : null;
-        var budget = question is { IsValid: true } ? TimeSpan.FromSeconds( question.TimeoutSeconds ) : CommandReplyBudget( request );
+        var budget = question is { IsValid: true } ? TimeSpan.FromSeconds( question.TimeoutSeconds ) + QuestionReplyGrace : CommandReplyBudget( request );
         using var replyTimeout = new CancellationTokenSource( budget, clock );
         using var reply = CancellationTokenSource.CreateLinkedTokenSource( stop, replyTimeout.Token );
-        try
-        {
-            return await ExchangeRemote( client, payload, reply.Token ).ConfigureAwait( false );
-        }
-        catch ( OperationCanceledException ) when ( question is not null && replyTimeout.IsCancellationRequested && !stop.IsCancellationRequested )
-        {
-            return new( RemoteReplyCode.TimedOut );
-        }
+
+        return await ExchangeRemote( client, payload, reply.Token )
+            .ConfigureAwait( false );
     }
 
     private static TimeSpan CommandReplyBudget( RemoteCommandRequest request ) => request.Wait ? Timeout.InfiniteTimeSpan : ReplyTime( request );

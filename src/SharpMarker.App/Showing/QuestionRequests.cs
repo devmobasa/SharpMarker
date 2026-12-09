@@ -42,15 +42,14 @@ internal sealed class QuestionRequests( OwnerContext context, ShowingHooks hooks
             return;
         }
 
-        if ( _question is RemoteQuestionState.Writing { Work.IsCompleted: true } writing )
+        var stop = call.Lease.StopReason( context.Host.Config.Daemon.AllowRemoteControl, showing.Stopped );
+        if ( _question is RemoteQuestionState.Writing writing )
         {
-            var reply = writing.Work.IsCompletedSuccessfully ? writing.Work.Result : new RemoteCommandReply( RemoteReplyCode.Refused );
-            FinishQuestion( showing, reply );
+            AdvanceWriting( showing, writing, stop );
 
             return;
         }
 
-        var stop = call.Lease.StopReason( context.Host.Config.Daemon.AllowRemoteControl, showing.Stopped );
         if ( stop is { } code )
         {
             FinishQuestion( showing, new( code ) );
@@ -73,6 +72,28 @@ internal sealed class QuestionRequests( OwnerContext context, ShowingHooks hooks
 
                 break;
         }
+    }
+
+    private void AdvanceWriting( ShowingLifecycle showing, RemoteQuestionState.Writing writing, RemoteReplyCode? stop )
+    {
+        if ( !writing.Work.IsCompleted )
+        {
+            if ( stop is not null )
+            {
+                writing.Call.Lease.Cancel( );
+            }
+
+            return;
+        }
+
+        // Publication wins once the directory has been moved. Before that point, the writer can still report cancellation.
+        var reply = writing.Work.IsCompletedSuccessfully ? writing.Work.Result : new RemoteCommandReply( RemoteReplyCode.Refused );
+        if ( reply.Code == RemoteReplyCode.Unavailable && stop is { } code )
+        {
+            reply = reply with { Code = code };
+        }
+
+        FinishQuestion( showing, reply );
     }
 
     private void OpenQuestion( ShowingLifecycle showing, RemoteQuestionState.Waiting waiting )

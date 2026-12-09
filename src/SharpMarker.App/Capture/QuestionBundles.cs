@@ -23,7 +23,7 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
         var antialiasing = context.Controller.Antialiasing;
         var colors = context.Controller.ExportColors;
 
-        return Task.Run( ( ) =>
+        var work = Task.Run( ( ) =>
         {
             using ( snapshot )
             {
@@ -53,5 +53,9 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
                 }
             }
         } );
+
+        context.Workers.JoinAtShutdown( work );
+
+        return work;
     }
 }

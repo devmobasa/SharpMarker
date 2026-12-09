@@ -40,7 +40,32 @@ public sealed class RemoteQuestionSocketTests : IDisposable
     }
 
     [Fact( Timeout = 10_000 )]
-    public async Task AQuestionTimesOutEvenIfTheOwnerHasNotAnswered( )
+    public async Task AQuestionCanReturnABundleDuringTheReplyGracePeriod( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
+        using var holder = DaemonInstance.TryAcquire( _cli.Paths.StateDirectory, daemon: true );
+        var started = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var published = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), TimeProvider.System, remote: ( _, abandoned ) =>
+        {
+            started.TrySetResult( );
+
+            return published.Task.WaitAsync( abandoned );
+        } );
+
+        var spec = new RemoteQuestionSpec( "Which button?", TimeoutSeconds: 5 );
+        var pending = DaemonInstance.RequestRemoteAsync( _cli.Paths.StateDirectory, new( RemoteRequestKind.Question, Wait: true, Question: spec ), time, stop );
+        await started.Task.WaitAsync( stop );
+
+        time.Advance( TimeSpan.FromSeconds( 5 ) );
+        published.SetResult( new( RemoteReplyCode.Done ) );
+
+        Assert.Equal( RemoteReplyCode.Done, (await pending).Code );
+    }
+
+    [Fact( Timeout = 10_000 )]
+    public async Task AQuestionWithNoOwnerReplyEventuallyReturnsUnavailable( )
     {
         var stop = TestContext.Current.CancellationToken;
         var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
@@ -57,9 +82,9 @@ public sealed class RemoteQuestionSocketTests : IDisposable
         var spec = new RemoteQuestionSpec( "Which button?", TimeoutSeconds: 5 );
         var pending = DaemonInstance.RequestRemoteAsync( _cli.Paths.StateDirectory, new( RemoteRequestKind.Question, Wait: true, Question: spec ), time, stop );
         await started.Task.WaitAsync( stop );
-        time.Advance( TimeSpan.FromSeconds( 5 ) );
+        time.Advance( TimeSpan.FromSeconds( 10 ) );
 
-        Assert.Equal( RemoteReplyCode.TimedOut, (await pending).Code );
+        Assert.Equal( RemoteReplyCode.Unavailable, (await pending).Code );
     }
 
     public void Dispose( ) => _cli.Dispose( );

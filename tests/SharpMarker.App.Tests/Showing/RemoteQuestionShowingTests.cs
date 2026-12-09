@@ -1,3 +1,4 @@
+using System.Reflection;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
@@ -62,6 +63,32 @@ public sealed class RemoteQuestionShowingTests
         Assert.Equal( code, (await question.Reply).Code );
         Assert.False( daemon.CurrentShowing.WantsShowing );
         Assert.Null( daemon.Overlay );
+    }
+
+    [Theory]
+    [InlineData( RemoteReplyCode.Done, RemoteReplyCode.Done )]
+    [InlineData( RemoteReplyCode.Unavailable, RemoteReplyCode.TimedOut )]
+    public async Task TheOwnerWaitsForPublicationToResolveAnExpiredQuestion( RemoteReplyCode written, RemoteReplyCode expected )
+    {
+        var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
+        using var daemon = new DaemonControlTests.Daemon( time: time );
+        var question = Ask( TestContext.Current.CancellationToken );
+        var lease = new RemoteQuestionLease( question.Request.Question!, question.Stop, time, static ( ) => { } );
+        var work = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
+        var requests = Assert.IsType<QuestionRequests>( ShowingInternals.Field( daemon.Showing, "_questions" ) );
+        var writing = new RemoteQuestionState.Writing( new( question, lease ), work.Task );
+        typeof( QuestionRequests ).GetField( "_question", BindingFlags.Instance | BindingFlags.NonPublic )!.SetValue( requests, writing );
+
+        time.Advance( TimeSpan.FromSeconds( 1 ) );
+        daemon.Showing.AfterStep( );
+
+        Assert.False( question.Reply.IsCompleted );
+        Assert.True( lease.Stop.IsCancellationRequested );
+
+        work.SetResult( new( written ) );
+        daemon.Showing.AfterStep( );
+
+        Assert.Equal( expected, (await question.Reply).Code );
     }
 
     private static RemoteAsked Ask( CancellationToken stop ) =>

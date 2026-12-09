@@ -242,6 +242,7 @@ The default capture covers the overlay's display. Add `--region` to draw a recta
 Add `--window` to choose a visible window on Hyprland or Sway. Both choices use the same frozen screen you mark.
 
 The command waits by default. Set `--timeout` to a whole number from 1 to 3600 seconds. The default is 120 seconds.
+The running app decides when the question expires. The command allows five extra seconds for the reply.
 Wayscriber accepts one question at a time. If the calling process exits, Wayscriber closes the question.
 The overlay then returns to its previous visibility and mode.
 
@@ -257,7 +258,7 @@ If the question fails, `code` gives the reason. The command uses these exit stat
 | Time expired | `timed-out` | 1 |
 | Remote control is off | `remote-control-disabled` | 1 |
 | Another question is open | `question-busy` | 1 |
-| Capture is unavailable or editing is in progress | `unavailable` | 1 |
+| Capture is unavailable, editing is in progress, or Wayscriber did not reply | `unavailable` | 1 |
 | Bundle could not be saved or read | `refused` | 1 |
 | Invalid arguments | `usage` | 2 |
 | Wayscriber is not running | `not-running` | 3 |
