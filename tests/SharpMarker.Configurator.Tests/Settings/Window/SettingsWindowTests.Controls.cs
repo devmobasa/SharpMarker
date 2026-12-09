@@ -202,7 +202,7 @@ public sealed partial class SettingsWindowTests
         .Items.OfType<ListBoxItem>( )
         .Select( item => item.Tag )
         .OfType<string>( )
-        .Where( section => section is not ("keybindings" or "background" or "presets" or "diagnostics") );
+        .Where( section => section != ConfiguratorSections.Keybindings && SettingsJson.Sections.Contains( section ) );
 
     /// <summary>
     /// The control that ends each shown row of these settings, unfolded, with where its right edge stands and its width. A setting of

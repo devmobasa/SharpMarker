@@ -1,4 +1,5 @@
 using Avalonia.Threading;
+using SharpMarker.Config;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -46,7 +47,7 @@ internal sealed partial class PreviewPanel
             }
 
             _profile = loaded.Profile;
-            ApplyProfilePreferences( loaded.Preferences );
+            ApplyProfilePreferences( loaded.Profile, loaded.Preferences );
             foreach ( var problem in loaded.Preferences.Problems )
             {
                 ReportSettingsError( problem );
@@ -87,8 +88,10 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private void ApplyProfilePreferences( PreviewPreferences preferences )
+    private void ApplyProfilePreferences( PreviewProfile profile, PreviewPreferences preferences )
     {
+        var commands = _session.Controller.Commands;
+
         _session.ApplyPreferences( preferences );
         _autosave.Observe( );
         RefreshLocalShortcut( );
@@ -96,6 +99,8 @@ internal sealed partial class PreviewPanel
         {
             RefreshDisplays( resetSelection: true );
         }
+
+        _settingsSaves.Save( commands.Get( CommandNames.OpenWhatsNew ).Label, profile.SeedReleaseMarker );
     }
 
     private void SaveSettings( PreviewSettingsChange change )

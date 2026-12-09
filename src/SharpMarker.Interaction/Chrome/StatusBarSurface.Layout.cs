@@ -93,8 +93,55 @@ internal sealed partial class StatusBarSurface
         shift = ClearToolbar( shift, size );
         Bounds = Bounds.Translate( shift );
         var parts = Parts( placed, top, height, shift );
+        if ( status.ReleaseCue is { } cue && !parts.IsEmpty && app.WaitingMessages == 0 && PlaceReleaseCue( cue, size ) is { } part )
+        {
+            parts = IsRight ? parts.Insert( 0, part ) : parts.Add( part );
+        }
 
         return status with { Parts = parts, Separators = [.. separators.Select( left => left + shift.X )] };
+    }
+
+    /// <summary>The cue can wait until its caption fits beside the existing controls.</summary>
+    internal bool FitsReleaseCue( ) => Placed( ) is not null && ReleaseCueRoom( app.Size ) >= Measure( StatusFormat.ReleaseCueCaption( app.UiText ) );
+
+    private StatusPart? PlaceReleaseCue( string cue, Size2 size )
+    {
+        var width = MathF.Min( Measure( cue ), ReleaseCueRoom( size ) );
+        if ( width < Measure( StatusFormat.ReleaseCueCaption( app.UiText ) ) )
+        {
+            return null;
+        }
+
+        // Extend inward from the anchored edge, keeping the original controls and their hit rectangles in place.
+        var x = IsRight ? Bounds.Left - Inset - width : Bounds.Right + Inset;
+        var hit = new Rect2( x, Bounds.Top, x + width, Bounds.Bottom );
+        Bounds = Bounds.Union( new( hit.Left - Inset, hit.Top, hit.Right + Inset, hit.Bottom ) );
+
+        return new( new( cue, StatusAction.WhatsNew ), x, width, hit );
+    }
+
+    private float ReleaseCueRoom( Size2 size )
+    {
+        var left = IsRight ? Margin : Bounds.Right;
+        var right = IsRight ? Bounds.Left : size.Width - Margin;
+        foreach ( var obstacle in _layoutObstacles )
+        {
+            if ( obstacle.Top >= Bounds.Bottom || obstacle.Bottom <= Bounds.Top )
+            {
+                continue;
+            }
+
+            if ( IsRight && obstacle.Left < right )
+            {
+                left = MathF.Max( left, obstacle.Right );
+            }
+            else if ( !IsRight && obstacle.Right > left )
+            {
+                right = MathF.Min( right, obstacle.Left );
+            }
+        }
+
+        return right - left - 2 * Inset;
     }
 
     private bool IsTop => app.StatusBarOptions.StatusBarPosition is BadgePosition.TopLeft or BadgePosition.TopRight;

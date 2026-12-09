@@ -21,7 +21,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         ["animatePalette"] = "Animate palette",
         ["paletteLanding"] = "Palette landing",
         ["paletteScale"] = "Palette scale",
-        ["paletteRows"] = "Palette rows",
+        [PaletteRowLimits.Key] = "Palette rows",
         ["applyToCanvas"] = "Apply to canvas",
         ["applyToUi"] = "Apply to UI",
         ["arrowHeadAngle"] = "Arrow head angle",

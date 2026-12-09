@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -22,10 +21,6 @@ public sealed partial class EditorWindow
     private const double HeaderMarginRight = 12;
 
     private const double HeaderMarginBottom = 4;
-
-    private const double AboutHeight = 28;
-
-    private const double AboutMargin = 8;
 
     /// <summary>
     /// The sidebar and the page pane above; below the page, a notice when one is needed and the save bar, with About beside
@@ -102,34 +97,17 @@ public sealed partial class EditorWindow
         var changed = ChangedButton( );
         DockPanel.SetDock( changed, Dock.Top );
         sidebar.Children.Add( changed );
-        sidebar.Children.Add( AboutButton( ) );
+        sidebar.Children.Add( SettingsSidebar.AboutButton( _text.Editor.About, ShowAbout ) );
         sidebar.Children.Add( new Panel { Children = { _sections, _search.Scopes } } );
 
         return sidebar;
     }
 
-    /// <summary>
-    /// About is information, not a settings action, so it is a compact button under the section list. It comes after the sections in the
-    /// Tab order, as it did when it sat level with the save bar.
-    /// </summary>
-    private Button AboutButton( )
+    private void DismissWhatsNew( )
     {
-        var about = new Button
-        {
-            Name = EditorNames.About,
-            Content = _text.Editor.About,
-            Theme = CompanionTheme.Kit.SecondaryButton,
-            Height = AboutHeight,
-            Margin = new Thickness( AboutMargin ),
-            FontSize = CompanionTheme.Type.Body.Size
-        };
-
-        AutomationProperties.SetName( about, _text.Editor.About );
-        about.Click += ( _, _ ) => ShowAbout( );
-        KeyboardNavigation.SetTabIndex( about, 1 );
-        DockPanel.SetDock( about, Dock.Bottom );
-
-        return about;
+        _search.Clear( );
+        ShowSection( UiLanguageNames.Section );
+        _search.Focus( );
     }
 
     private void ShowSection( string section )
@@ -142,8 +120,8 @@ public sealed partial class EditorWindow
         ShowPage( );
     }
 
-    /// <summary>A tool's Edit drags link on the Keybindings page: the section of the drags that pick the tool, with that setting revealed.</summary>
-    private void RevealDragSetting( string section, string key )
+    /// <summary>Follows a Settings field link and spotlights its row.</summary>
+    private void OpenSetting( string section, string key )
     {
         ShowSection( section );
         RevealSetting( section, key );

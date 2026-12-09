@@ -1,5 +1,10 @@
 # Configuration contracts
 
+**System › What's new** links to settings for features in the current release. **Try it** opens the setting.
+Use **Save & Apply All Changes** to apply edits.
+The state folder keeps the last release in `whats-new.json`. If the file is missing, Wayscriber records this version without showing the card.
+When an ordinary Settings launch shows the card for a newer release, Wayscriber records that version.
+
 `config.json` uses JSON with camel-case keys, and allows comments and trailing commas. A bad value or an unknown key is reported and falls back on its own. Malformed JSON or an unsupported schema version makes Wayscriber ignore the whole file. The running overlay and daemon reload the file when it changes. Wayscriber never changes it on its own. Two things write it: the configurator's **Save**, and overlay editors such as shortcut changes. Each save writes only what changed, keeps your comments, key order and unknown keys, and copies the previous file to a timestamped `config.json.YYYYMMDD_HHMMSS.bak` first; the five newest backups are kept.
 
 Preset slots, named style presets and quick-colour palettes live in `~/.local/state/wayscriber/styles.json`.

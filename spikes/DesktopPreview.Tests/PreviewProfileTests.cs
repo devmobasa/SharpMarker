@@ -2,12 +2,44 @@ using System.Text.Json;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Interaction;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class PreviewProfileTests
 {
+    [AvaloniaFact]
+    public async Task AContendedReleaseMarkerDoesNotDelayFirstRunOnboarding( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var marker = directory.File( "whats-new.json" );
+        var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ), seedOnboarding: false );
+
+        var held = FileOperations.Durable.TryLock( marker + PathNames.Lock );
+        Assert.NotNull( held );
+
+        var startup = Task.CompletedTask;
+        try
+        {
+            startup = panel.InitializeRecoveryAsync( );
+            await startup.WaitAsync( FileOperations.Durable.LockRetryBudget / 2 );
+
+            Assert.Equal( TourProgress.Pending, session.Preferences.Onboarding?.Tour );
+            Assert.False( File.Exists( marker ) );
+        }
+        finally
+        {
+            held.Dispose( );
+            await startup;
+            await panel.SettingsSaved;
+            await panel.CloseRecoveryAsync( );
+        }
+
+        Assert.True( File.Exists( marker ) );
+    }
+
     [AvaloniaFact]
     public async Task ToolbarSettingsAndStylesSurviveARestartAndTheHostsFixedValuesAreNeverWritten( )
     {

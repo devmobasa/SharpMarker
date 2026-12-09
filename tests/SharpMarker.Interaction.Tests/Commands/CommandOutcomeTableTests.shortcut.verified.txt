@@ -323,6 +323,7 @@ open_configurator_keybindings	handled	LaunchConfigurator	-	Select	None	+configur
 open_configurator_boards	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
 open_configurator_presets	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
 open_configurator_onboarding_hints	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
+open_whats_new	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
 open_input_hud_settings	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
 open_click_highlight_settings	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-
 open_session_settings	handled	LaunchConfigurator	-	Select	None	+configurator	-	-	-	-

@@ -43,7 +43,7 @@ public sealed partial class EditorWindow
         [(LocalNames.Toolbar, LocalNames.Layout)] = context => ToolbarLayoutPicker.Create( context, _text, Draft, ( ) => PreviewRenderer, _appearancePreviews ),
         [(TokenNames.Overlay, LocalNames.Profile)] = context => ProfileChoiceField.Create( context, _text, Draft, ( ) => PreviewRenderer, _appearancePreviews ),
         [(TokenNames.Overlay, LocalNames.PaletteScale)] = context => SliderFields.PaletteSize( context, _text ),
-        [(TokenNames.Overlay, LocalNames.PaletteRows)] = context => SliderFields.PaletteRowCount( context, _text ),
+        [(TokenNames.Overlay, PaletteRowLimits.Key)] = context => SliderFields.PaletteRowCount( context, _text ),
         [(TokenNames.Overlay, LocalNames.FloatingBadgePosition)] = context => Place( context, ScreenChrome.FloatingBadge, PickerPlaces.Corners ),
         [(TokenNames.Overlay, LocalNames.TimerPosition)] = context => Place( context, ScreenChrome.FloatingBadge, PickerPlaces.Corners ),
         [(ConfiguratorSections.InputHud, LocalNames.Position)] = context => Place( context, ScreenChrome.InputHud, PickerPlaces.Edges ),
@@ -146,8 +146,6 @@ file static class LocalNames
     internal const string PositionY = "positionY";
 
     internal const string PaletteScale = "paletteScale";
-
-    internal const string PaletteRows = "paletteRows";
 
     internal const string RecognitionSensitivity = "recognitionSensitivity";
 

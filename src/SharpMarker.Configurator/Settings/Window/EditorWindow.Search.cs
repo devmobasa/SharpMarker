@@ -27,11 +27,7 @@ public sealed partial class EditorWindow
         }
     }
 
-    /// <summary>
-    /// The first focus, when the window is shown and usable: the search box, with its caret after any launch text, so typing searches
-    /// at once; an explicit field target focuses and reveals that setting instead. The app opens the window disabled and enables it
-    /// once the files have loaded, so this runs on opening and again on enabling, and only the first call that finds both does anything.
-    /// </summary>
+    /// <summary>Focuses the startup field, automatic release heading or Search once the window is visible and enabled.</summary>
     private void FocusOnOpen( )
     {
         if ( _focusedOnOpen || !IsVisible || !IsEnabled )
@@ -40,13 +36,12 @@ public sealed partial class EditorWindow
         }
 
         _focusedOnOpen = true;
-        if ( _startupField is { } target )
+        UpdateLayout( );
+
+        var revealed = _startupField is { } target && RevealSetting( target.Section, target.Key );
+        if ( revealed || WhatsNewPage.TryFocusStartupHeading( _section, _page.Content ) )
         {
-            UpdateLayout( );
-            if ( RevealSetting( target.Section, target.Key ) )
-            {
-                return;
-            }
+            return;
         }
 
         _search.FocusAtEnd( );

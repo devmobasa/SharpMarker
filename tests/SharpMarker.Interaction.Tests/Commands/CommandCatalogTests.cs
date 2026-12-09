@@ -11,7 +11,7 @@ public sealed class CommandCatalogTests
     {
         var catalog = new CommandCatalog( new AppConfig( ), UiText.English.Commands, UiText.English.Drag );
         Assert.Empty( catalog.BindingIssues );
-        Assert.Equal( 362, CommandSpecifications.All.Length );
+        Assert.Equal( 363, CommandSpecifications.All.Length );
         var expected = File.ReadAllLines( Path.Combine( AppContext.BaseDirectory, "Fixtures", "legacy-actions.tsv" ) );
         Assert.Equal( 124, expected.Length );
         foreach ( var line in expected )
@@ -59,7 +59,7 @@ public sealed class CommandCatalogTests
             Assert.Equal( keys, string.Join( " / ", command.Specification.DefaultBindings ) );
         }
 
-        Assert.Equal( 317, catalog.Search( "" )
+        Assert.Equal( 318, catalog.Search( "" )
             .Count );
 
         foreach ( var name in new[]

@@ -20,8 +20,12 @@ binaries are built from the release commit, and the tag goes on the commit after
 1. **The release commit.** In one commit, set `"version": "1.0.0"` and `"releases": "https://github.com/devmobasa/wayscriber/releases"`
    in `packaging/identity.json`. They switch together: a build before 1.0.0 that read Wayscriber's page would announce Wayscriber
    0.9 as its update, and 1.0.0 on any other page would never see the next release. `smtool package identity --tag` refuses one
-   without the other, and the identity tests check the pair. Render the unpinned recipes again, without `--checksums`, check the
-   identity as the draft will, and run the native lane:
+   without the other, and the identity tests check the pair.
+
+   Update the bundled entries in `src/SharpMarker.Configurator/Settings/Text/WhatsNewText.cs` from the release notes.
+   Give each entry a working Settings field link. Review the English and Simplified Chinese text together.
+
+   Render the unpinned recipes again, without `--checksums`. Check the identity as the draft will, and run the native lane.
 
    ```sh
    dotnet build tools/SharpMarker.Tool -c Release

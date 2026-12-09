@@ -184,6 +184,7 @@ internal sealed partial class StatusBarSurface( IStatusBarContext app ) : IDodgi
         StatusAction.ActiveOutput => app.Execute( CommandNames.FocusNextOutput ),
         StatusAction.Activity => app.Execute( CommandNames.ShowActivity ),
         StatusAction.WaitingMessages => app.Execute( CommandNames.ShowWaitingMessages ),
+        StatusAction.WhatsNew => app.Execute( CommandNames.OpenWhatsNew ),
         StatusAction.About => app.Execute( CommandNames.OpenAbout ),
         _ => Outcome.Consumed
     };

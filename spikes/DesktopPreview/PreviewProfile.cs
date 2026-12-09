@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Styles;
 
 namespace SharpMarker.DesktopPreview;
@@ -10,6 +11,8 @@ namespace SharpMarker.DesktopPreview;
 internal sealed record PreviewPreferences( AppConfig Authored, ToolbarConfig Toolbar, OverlayPreferences Overlay, StyleLibrary Styles )
 {
     internal OnboardingDocument? Onboarding { get; init; }
+
+    internal string? ReleaseNotice { get; init; }
 
     internal PaletteRecents PaletteRecents { get; init; } = PaletteRecents.Empty;
 
@@ -103,6 +106,7 @@ internal sealed class PreviewProfile
         return new( authored, _toolbar, _overlay, styles.Value! )
         {
             Onboarding = onboarding,
+            ReleaseNotice = WhatsNewStore.PendingNotice( _paths, PreviewBuild.Version, onboarding.LastNotifiedRelease ),
             PaletteRecents = recents,
             Problems = problems.ToImmutable( ),
             DefaultSessionConfigReadable = !config.HasFileError &&
@@ -110,6 +114,8 @@ internal sealed class PreviewProfile
                 { Key: "session.path", Error: SettingsError.InvalidValue or SettingsError.DuplicateKey } )
         };
     }
+
+    internal void SeedReleaseMarker( ) => WhatsNewStore.Seed( _paths, PreviewBuild.Version );
 
     private bool HasExistingProfile( ) =>
         File.Exists( _paths.DefaultSession ) || File.Exists( UiPath ) || File.Exists( StylesPath ) || File.Exists( _paths.Catalogue ) ||

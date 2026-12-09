@@ -24,6 +24,11 @@ The running overlay reloads the saved files. If one file fails to save, Settings
 If a later edit blocks Save, the footer also shows what to fix.
 Select **Revert** to review the confirmation. Confirm to reload the saved values and discard pending edits across Settings.
 
+## Reopen the release card
+
+To find a feature from the release card again, open **Settings › System › What's new** and select **Try it**.
+If the card did not open by itself after an update, you can still open it there.
+
 ## A key runs a different command than expected
 
 Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,

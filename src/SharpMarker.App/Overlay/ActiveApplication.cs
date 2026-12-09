@@ -194,7 +194,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             Sessions = new( context, _persistence, _failures, home, startupScan, Content.Codec, ( ) => PickerCommand( session: true ), languages );
             var questions = new QuestionBundles( context, _persistence, ( ) => Capture!.FrozenAsset );
             Showing = new( context, _failures, receipts, new( CreateOverlay, _performance, announceRestore, activationToken, languages.ContainsGlyph ),
-                new( OverlayHidden, Sessions.Observe, CreateShowRefusalNotifier( desktopTools ), RefreshDecisionConditions,
+                new( OverlayHidden, Sessions.Observe, CreateShowRefusalNotifier( desktopTools ), OverlayOpened,
                     Sessions.SaveAndReport, questions.Write ) );
 
             var report = debugInfo ?? (stop => AppDoctor.BuildAsync( _time, stop ));

@@ -1917,6 +1917,7 @@ All-settings reset confirmation | Content | Save
 All-settings reset confirmation | Content | Session
 All-settings reset confirmation | Content | Tablet and touch
 All-settings reset confirmation | Content | Toolbar
+All-settings reset confirmation | Content | What's new
 All-settings reset confirmation | Help | 0
 All-settings reset confirmation | Help | 0.63
 All-settings reset confirmation | Help | 1×
@@ -1994,6 +1995,7 @@ All-settings reset confirmation | Name | Toolbar while presenting
 All-settings reset confirmation | Name | Toolbar, 0 changed
 All-settings reset confirmation | Name | Top left
 All-settings reset confirmation | Name | Top right
+All-settings reset confirmation | Name | What's new, 0 changed
 All-settings reset confirmation | Name | Zoom pill
 All-settings reset confirmation | Name | Zoom pill, 0 changed
 All-settings reset confirmation | Placeholder | Search settings (Ctrl+F)
@@ -2088,6 +2090,7 @@ All-settings reset confirmation | Text | Turn the input HUD on while presenting,
 All-settings reset confirmation | Text | Unsaved changes
 All-settings reset confirmation | Text | Wayscriber
 All-settings reset confirmation | Text | What hiding the toolbar leaves: nothing, or its Restore chip. A hidden toolbar stays hidden.
+All-settings reset confirmation | Text | What's new
 All-settings reset confirmation | Text | Width of the ink's bright core. Its glow is about three times as wide.
 All-settings reset confirmation | Text | Zoom pill
 All-settings reset confirmation | Text | ms
@@ -3682,13 +3685,14 @@ Find by shortcut prompt | Name | Add a shortcut for Undo all, step by step
 Find by shortcut prompt | Name | Add a shortcut for Ungroup selection
 Find by shortcut prompt | Name | Add a shortcut for Unlock selection
 Find by shortcut prompt | Name | Add a shortcut for What does this key do?…
+Find by shortcut prompt | Name | Add a shortcut for What's new…
 Find by shortcut prompt | Name | Add a shortcut for Whiteboard
 Find by shortcut prompt | Name | Add a shortcut for Zoom in
 Find by shortcut prompt | Name | Add a shortcut for Zoom lock
 Find by shortcut prompt | Name | Add a shortcut for Zoom out
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill position…
-Find by shortcut prompt | Name | All, 335
+Find by shortcut prompt | Name | All, 336
 Find by shortcut prompt | Name | ArrowDown, shortcut for Nudge selection down
 Find by shortcut prompt | Name | ArrowLeft, shortcut for Nudge selection left
 Find by shortcut prompt | Name | ArrowRight, shortcut for Nudge selection right
@@ -4127,6 +4131,7 @@ Find by shortcut prompt | Name | Edit Undo shortcuts as text
 Find by shortcut prompt | Name | Edit Ungroup selection shortcuts as text
 Find by shortcut prompt | Name | Edit Unlock selection shortcuts as text
 Find by shortcut prompt | Name | Edit What does this key do?… shortcuts as text
+Find by shortcut prompt | Name | Edit What's new… shortcuts as text
 Find by shortcut prompt | Name | Edit Whiteboard shortcuts as text
 Find by shortcut prompt | Name | Edit Zoom in shortcuts as text
 Find by shortcut prompt | Name | Edit Zoom lock shortcuts as text
@@ -4692,6 +4697,7 @@ Find by shortcut prompt | Name | Reset Undo to its default shortcut
 Find by shortcut prompt | Name | Reset Ungroup selection to its default shortcut
 Find by shortcut prompt | Name | Reset Unlock selection to its default shortcut
 Find by shortcut prompt | Name | Reset What does this key do?… to its default shortcut
+Find by shortcut prompt | Name | Reset What's new… to its default shortcut
 Find by shortcut prompt | Name | Reset Whiteboard to its default shortcut
 Find by shortcut prompt | Name | Reset Zoom in to its default shortcut
 Find by shortcut prompt | Name | Reset Zoom lock to its default shortcut
@@ -4724,7 +4730,7 @@ Find by shortcut prompt | Name | Stylus Primary, shortcut for Radial menu
 Find by shortcut prompt | Name | Stylus Secondary, shortcut for Erase while held
 Find by shortcut prompt | Name | T, shortcut for Text tool
 Find by shortcut prompt | Name | Tab, shortcut for Select next object
-Find by shortcut prompt | Name | Unbound, 188
+Find by shortcut prompt | Name | Unbound, 189
 Find by shortcut prompt | Name | V, shortcut for Select tool
 Find by shortcut prompt | Name | W, shortcut for Colour: White
 Find by shortcut prompt | Name | Y, shortcut for Colour: Yellow
@@ -4736,10 +4742,10 @@ Find by shortcut prompt | Text | +
 Find by shortcut prompt | Text | -
 Find by shortcut prompt | Text | 0
 Find by shortcut prompt | Text | 1
-Find by shortcut prompt | Text | 188
+Find by shortcut prompt | Text | 189
 Find by shortcut prompt | Text | 2
 Find by shortcut prompt | Text | 3
-Find by shortcut prompt | Text | 335
+Find by shortcut prompt | Text | 336
 Find by shortcut prompt | Text | 4
 Find by shortcut prompt | Text | 5
 Find by shortcut prompt | Text | 6
@@ -5154,6 +5160,7 @@ Find by shortcut prompt | Text | Unlock selection
 Find by shortcut prompt | Text | V
 Find by shortcut prompt | Text | W
 Find by shortcut prompt | Text | What does this key do?…
+Find by shortcut prompt | Text | What's new…
 Find by shortcut prompt | Text | Whiteboard
 Find by shortcut prompt | Text | X
 Find by shortcut prompt | Text | Y
@@ -5497,6 +5504,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Undo all, step by step
 Find by shortcut prompt | Tooltip | Add a shortcut for Ungroup selection
 Find by shortcut prompt | Tooltip | Add a shortcut for Unlock selection
 Find by shortcut prompt | Tooltip | Add a shortcut for What does this key do?…
+Find by shortcut prompt | Tooltip | Add a shortcut for What's new…
 Find by shortcut prompt | Tooltip | Add a shortcut for Whiteboard
 Find by shortcut prompt | Tooltip | Add a shortcut for Zoom in
 Find by shortcut prompt | Tooltip | Add a shortcut for Zoom lock
@@ -5520,6 +5528,7 @@ Find by shortcut prompt | Tooltip | Command ID: app.open-configurator-onboarding
 Find by shortcut prompt | Tooltip | Command ID: app.open-configurator-presets
 Find by shortcut prompt | Tooltip | Command ID: app.open-input-hud-settings
 Find by shortcut prompt | Tooltip | Command ID: app.open-session-settings
+Find by shortcut prompt | Tooltip | Command ID: app.open-whats-new
 Find by shortcut prompt | Tooltip | Command ID: app.replay-tour
 Find by shortcut prompt | Tooltip | Command ID: app.report-problem
 Find by shortcut prompt | Tooltip | Command ID: app.show-activity

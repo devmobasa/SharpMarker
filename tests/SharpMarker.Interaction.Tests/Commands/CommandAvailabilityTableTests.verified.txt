@@ -321,6 +321,7 @@ open_configurator_keybindings	-	-	-	-	-	-	-
 open_configurator_boards	-	-	-	-	-	-	-
 open_configurator_presets	-	-	-	-	-	-	-
 open_configurator_onboarding_hints	-	-	-	-	-	-	-
+open_whats_new	-	-	-	-	-	-	-
 open_input_hud_settings	-	-	-	-	-	-	-
 open_click_highlight_settings	-	-	-	-	-	-	-
 open_session_settings	-	-	-	-	-	-	-

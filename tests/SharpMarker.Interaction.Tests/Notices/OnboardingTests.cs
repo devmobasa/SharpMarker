@@ -15,8 +15,7 @@ public sealed partial class OnboardingTests
     private static readonly Size2 Screen = new( 1280, 800 );
 
     /// <summary>
-    /// A tour replayed before the saved state arrives keeps its own progress and takes every other field from the file, adding the palette
-    /// opens counted since. The document's fields are listed, so a field it gains has to say whose it is.
+    /// A replay keeps its progress and adds its palette opens to the saved count. The field lists say which values come from the file.
     /// </summary>
     [Fact]
     public void AStateArrivingAfterAReplayGivesEveryFieldButTheToursProgress( )
@@ -56,7 +55,8 @@ public sealed partial class OnboardingTests
     [
         nameof( OnboardingDocument.TipsShown ), nameof( OnboardingDocument.TipsAcknowledged ), nameof( OnboardingDocument.Discovery ),
         nameof( OnboardingDocument.ImportAnswered ),
-        nameof( OnboardingDocument.BackgroundAnswered ), nameof( OnboardingDocument.BackgroundEnabled ), nameof( OnboardingDocument.Unavailable )
+        nameof( OnboardingDocument.BackgroundAnswered ), nameof( OnboardingDocument.BackgroundEnabled ), nameof( OnboardingDocument.Unavailable ),
+        nameof( OnboardingDocument.LastNotifiedRelease )
     ];
 
     private static IEnumerable<string> DocumentFields( ) => typeof( OnboardingDocument )

@@ -320,6 +320,7 @@ app.open-configurator-keybindings	open_configurator_keybindings	Palette, Help	Al
 app.open-configurator-boards	open_configurator_boards	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-configurator-presets	open_configurator_presets	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-configurator-onboarding-hints	open_configurator_onboarding_hints	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-whats-new	open_whats_new	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
 app.open-input-hud-settings	open_input_hud_settings	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-click-highlight-settings	open_click_highlight_settings	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-session-settings	open_session_settings	Palette, Help	AllowDuringTextInput Bindable	-

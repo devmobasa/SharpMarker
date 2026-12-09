@@ -1788,6 +1788,15 @@ a593a5434185b744d5a3cf7571cf18856b0ba8c535798752047ab98c63bd6e88	D-Bus protocol 
 a5d352a4dc2b68ef46a3d355bd1274cac0527657fb6bedd81e7e59b10f37d16f	Canonical command label/keyword metadata (D1); EnglishCommandText owns English display and SimplifiedChineseCommandText the Chinese. Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "align right edge line up"
 a5da55da7dc8e4f1cd832f15031bd181e38bf2dd354c0e7729f7bdab6558e451	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "background black board chalk"
 a5e3c5a08bb88e26680846c8d5052ea4cd3ea2d6f6f056ef3070f9df3efa2ddf	Stable Configurator section identity. Reviewed occurrence in src/SharpMarker.Config/Commands/ConfiguratorSections.cs: "diagnostics"
+10f914b2e376243a313240de6f4970b580583514f71aa917e4a6f7fb6a04616f	Stable configuration key for the command palette row limit.
+1476ff9bae370e94591dbe3cd77f55943cbaf59395e5029670e3d034bd460dd0	Line geometry for the release page's sidebar icon.
+21b5a33beaa6a9f51f50ae6f8a7e5e1155e7fe87e9949430bb900c8d22684ef2	Prefix of a Try it button's automation identity.
+60462468222b19a41711e9d1381033de00eeb52a416ab2b1f26a8111480fe414	Stable Settings section name used in companion launch arguments.
+45e25dcae178df1e7a3b6c2a6d6de7278bfdde62235e8332ea30bbd482897545	File name for the profile release marker.
+9355a94e426d415645949ad0c06167e8fd2f228a86579433735406f8356993db	Automation identity of the release card's Dismiss button.
+a8100274241e01f373fcd7461c9a933939273aa2707249749097c137363d0557	Canonical palette search terms. The Chinese command catalogue supplies localized search terms.
+af6dd95c34b23da505abe17ba1de8fd936bcc29ad34dc0a2c0a548a174227b28	Canonical English command catalogue caption. The Chinese command catalogue supplies the localized caption.
+e1216f545390b3199229d147b75d4a4d29f143c932ee59849cf3db998e7533a5	Composes one Try it button's automation identity from its release entry ID.
 a5ec13cb82bd87861ec5d28d265c09cf709cf7b3835da8278d07417e5755a3d8	Authored capture filename/path default (D7). Reviewed occurrence in src/SharpMarker.Config/Settings/AppConfig.cs: "~/Pictures"
 a610c0be76169b1c486e0e9975e1de748e126e50a641002fdefb88448e528160	Invariant startup/command-line diagnostic. Reviewed occurrence in src/SharpMarker.App/Overlay/ActiveApplication.Loop.cs: "Unhandled application exception."
 a61cb98f490bccb0012c789c62e85cf66c44fc4cef2f8662d079cca793d8145f	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "Digit8"

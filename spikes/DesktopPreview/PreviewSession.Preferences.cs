@@ -84,7 +84,7 @@ internal sealed partial class PreviewSession
             configured = configured.Combine( Profile.ConfigureOnboarding( controller, onboarding ) );
         }
 
-        // As on Linux, the loaded profile owns reconciled overlay choices; all other cleanup effects still run.
+        // Use the loaded overlay choices and apply the other effects. Drawing readiness handles the release notice.
         return configured with { Effects = [.. configured.Effects.Where( effect => effect is not SaveOverlayPreferences )] };
     }
 

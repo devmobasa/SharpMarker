@@ -85,8 +85,11 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
                 {
                     await document.LoadAsync( );
                     await styles.LoadAsync( );
-                    window.AcceptLoaded( ConfiguratorLanguage.Resolve( language ?? document.Config.Ui.Language, environment ) );
+
+                    var releaseSection = await Task.Run( ( ) => TakeWhatsNewSection( paths, CompanionLaunch.OwnBuild, section, search ) );
+                    window.AcceptLoaded( ConfiguratorLanguage.Resolve( language ?? document.Config.Ui.Language, environment ), releaseSection );
                     window.IsEnabled = true;
+
                     if ( windows )
                     {
                         CompanionHost.Emit( new PngPickerMessage.Ready( ) );
@@ -103,6 +106,26 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
         }
 
         base.OnFrameworkInitializationCompleted( );
+    }
+
+    /// <summary>An explicit destination always wins. The automatic card stays inside Settings.</summary>
+    internal static string? TakeWhatsNewSection( AppPaths paths, string? build, string? section, string? search )
+    {
+        if ( section == ConfiguratorSections.WhatsNew && search is null )
+        {
+            WhatsNewStore.Take( paths, build );
+
+            return null;
+        }
+
+        if ( section is not null || search is not null )
+        {
+            WhatsNewStore.Seed( paths, build );
+
+            return null;
+        }
+
+        return WhatsNewStore.Take( paths, build ) ? ConfiguratorSections.WhatsNew : null;
     }
 
     /// <summary>

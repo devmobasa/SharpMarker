@@ -56,8 +56,11 @@ public sealed partial class EditorWindow
         _languageSwitch.Replay( drafts );
         UpdateLayout( );
         _page.Offset = offset;
-        Dispatcher.UIThread.Post( ( ) => RestoreLanguageFocus( focus, fromRead: readFocus is not null ), DispatcherPriority.Loaded );
-        readFocus?.LeaveRestorationToRebuild( );
+        if ( _focusedOnOpen )
+        {
+            Dispatcher.UIThread.Post( ( ) => RestoreLanguageFocus( focus, fromRead: readFocus is not null ), DispatcherPriority.Loaded );
+            readFocus?.LeaveRestorationToRebuild( );
+        }
 
         return true;
     }

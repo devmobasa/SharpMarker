@@ -12,7 +12,7 @@ All binding rows and toolbar | Content | Toolbar
 All binding rows and toolbar | Content | Tools
 All binding rows and toolbar | Content | Zoom
 All binding rows and toolbar | Content | …
-All binding rows and toolbar | Name | All, 335
+All binding rows and toolbar | Name | All, 336
 All binding rows and toolbar | Name | Conflicts, 0
 All binding rows and toolbar | Name | Find by shortcut
 All binding rows and toolbar | Name | Go to App
@@ -30,11 +30,11 @@ All binding rows and toolbar | Name | Go to Zoom
 All binding rows and toolbar | Name | Modified, 0
 All binding rows and toolbar | Name | More keybinding actions
 All binding rows and toolbar | Name | Search keybindings
-All binding rows and toolbar | Name | Unbound, 188
+All binding rows and toolbar | Name | Unbound, 189
 All binding rows and toolbar | Placeholder | Search by name, category or key
 All binding rows and toolbar | Text | 0
-All binding rows and toolbar | Text | 188
-All binding rows and toolbar | Text | 335
+All binding rows and toolbar | Text | 189
+All binding rows and toolbar | Text | 336
 All binding rows and toolbar | Text | All
 All binding rows and toolbar | Text | App
 All binding rows and toolbar | Text | Boards
@@ -106,7 +106,7 @@ Suggested shape keys preview | Content | Toolbar
 Suggested shape keys preview | Content | Tools
 Suggested shape keys preview | Content | Zoom
 Suggested shape keys preview | Content | …
-Suggested shape keys preview | Name | All, 335
+Suggested shape keys preview | Name | All, 336
 Suggested shape keys preview | Name | Conflicts, 0
 Suggested shape keys preview | Name | Find by shortcut
 Suggested shape keys preview | Name | Go to App
@@ -124,11 +124,11 @@ Suggested shape keys preview | Name | Go to Zoom
 Suggested shape keys preview | Name | Modified, 0
 Suggested shape keys preview | Name | More keybinding actions
 Suggested shape keys preview | Name | Search keybindings
-Suggested shape keys preview | Name | Unbound, 188
+Suggested shape keys preview | Name | Unbound, 189
 Suggested shape keys preview | Placeholder | Search by name, category or key
 Suggested shape keys preview | Text | 0
-Suggested shape keys preview | Text | 188
-Suggested shape keys preview | Text | 335
+Suggested shape keys preview | Text | 189
+Suggested shape keys preview | Text | 336
 Suggested shape keys preview | Text | All
 Suggested shape keys preview | Text | App
 Suggested shape keys preview | Text | Boards
@@ -209,7 +209,7 @@ Recorder | Content | Toolbar
 Recorder | Content | Tools
 Recorder | Content | Zoom
 Recorder | Content | …
-Recorder | Name | All, 335
+Recorder | Name | All, 336
 Recorder | Name | Conflicts, 0
 Recorder | Name | Find by shortcut
 Recorder | Name | Go to App
@@ -227,11 +227,11 @@ Recorder | Name | Go to Zoom
 Recorder | Name | Modified, 0
 Recorder | Name | More keybinding actions
 Recorder | Name | Search keybindings
-Recorder | Name | Unbound, 188
+Recorder | Name | Unbound, 189
 Recorder | Placeholder | Search by name, category or key
 Recorder | Text | 0
-Recorder | Text | 188
-Recorder | Text | 335
+Recorder | Text | 189
+Recorder | Text | 336
 Recorder | Text | All
 Recorder | Text | App
 Recorder | Text | Boards
@@ -299,7 +299,7 @@ Recorder shifted symbol refusal | Content | Toolbar
 Recorder shifted symbol refusal | Content | Tools
 Recorder shifted symbol refusal | Content | Zoom
 Recorder shifted symbol refusal | Content | …
-Recorder shifted symbol refusal | Name | All, 335
+Recorder shifted symbol refusal | Name | All, 336
 Recorder shifted symbol refusal | Name | Conflicts, 0
 Recorder shifted symbol refusal | Name | Find by shortcut
 Recorder shifted symbol refusal | Name | Go to App
@@ -317,11 +317,11 @@ Recorder shifted symbol refusal | Name | Go to Zoom
 Recorder shifted symbol refusal | Name | Modified, 0
 Recorder shifted symbol refusal | Name | More keybinding actions
 Recorder shifted symbol refusal | Name | Search keybindings
-Recorder shifted symbol refusal | Name | Unbound, 188
+Recorder shifted symbol refusal | Name | Unbound, 189
 Recorder shifted symbol refusal | Placeholder | Search by name, category or key
 Recorder shifted symbol refusal | Text | 0
-Recorder shifted symbol refusal | Text | 188
-Recorder shifted symbol refusal | Text | 335
+Recorder shifted symbol refusal | Text | 189
+Recorder shifted symbol refusal | Text | 336
 Recorder shifted symbol refusal | Text | All
 Recorder shifted symbol refusal | Text | App
 Recorder shifted symbol refusal | Text | Boards
@@ -389,7 +389,7 @@ Recorder Super refusal | Content | Toolbar
 Recorder Super refusal | Content | Tools
 Recorder Super refusal | Content | Zoom
 Recorder Super refusal | Content | …
-Recorder Super refusal | Name | All, 335
+Recorder Super refusal | Name | All, 336
 Recorder Super refusal | Name | Conflicts, 0
 Recorder Super refusal | Name | Find by shortcut
 Recorder Super refusal | Name | Go to App
@@ -407,11 +407,11 @@ Recorder Super refusal | Name | Go to Zoom
 Recorder Super refusal | Name | Modified, 0
 Recorder Super refusal | Name | More keybinding actions
 Recorder Super refusal | Name | Search keybindings
-Recorder Super refusal | Name | Unbound, 188
+Recorder Super refusal | Name | Unbound, 189
 Recorder Super refusal | Placeholder | Search by name, category or key
 Recorder Super refusal | Text | 0
-Recorder Super refusal | Text | 188
-Recorder Super refusal | Text | 335
+Recorder Super refusal | Text | 189
+Recorder Super refusal | Text | 336
 Recorder Super refusal | Text | All
 Recorder Super refusal | Text | App
 Recorder Super refusal | Text | Boards
@@ -479,7 +479,7 @@ Conflict with swap | Content | Toolbar
 Conflict with swap | Content | Tools
 Conflict with swap | Content | Zoom
 Conflict with swap | Content | …
-Conflict with swap | Name | All, 335
+Conflict with swap | Name | All, 336
 Conflict with swap | Name | Conflicts, 0
 Conflict with swap | Name | Find by shortcut
 Conflict with swap | Name | Go to App
@@ -497,11 +497,11 @@ Conflict with swap | Name | Go to Zoom
 Conflict with swap | Name | Modified, 0
 Conflict with swap | Name | More keybinding actions
 Conflict with swap | Name | Search keybindings
-Conflict with swap | Name | Unbound, 188
+Conflict with swap | Name | Unbound, 189
 Conflict with swap | Placeholder | Search by name, category or key
 Conflict with swap | Text | 0
-Conflict with swap | Text | 188
-Conflict with swap | Text | 335
+Conflict with swap | Text | 189
+Conflict with swap | Text | 336
 Conflict with swap | Text | All
 Conflict with swap | Text | App
 Conflict with swap | Text | Boards
@@ -587,7 +587,7 @@ Text editor | Content | Toolbar
 Text editor | Content | Tools
 Text editor | Content | Zoom
 Text editor | Content | …
-Text editor | Name | All, 335
+Text editor | Name | All, 336
 Text editor | Name | Conflicts, 0
 Text editor | Name | Find by shortcut
 Text editor | Name | Go to App
@@ -605,11 +605,11 @@ Text editor | Name | Go to Zoom
 Text editor | Name | Modified, 0
 Text editor | Name | More keybinding actions
 Text editor | Name | Search keybindings
-Text editor | Name | Unbound, 188
+Text editor | Name | Unbound, 189
 Text editor | Placeholder | Search by name, category or key
 Text editor | Text | 0
-Text editor | Text | 188
-Text editor | Text | 335
+Text editor | Text | 189
+Text editor | Text | 336
 Text editor | Text | All
 Text editor | Text | App
 Text editor | Text | Boards
@@ -687,7 +687,7 @@ Text error Ctrl+Nonsense | Content | Toolbar
 Text error Ctrl+Nonsense | Content | Tools
 Text error Ctrl+Nonsense | Content | Zoom
 Text error Ctrl+Nonsense | Content | …
-Text error Ctrl+Nonsense | Name | All, 335
+Text error Ctrl+Nonsense | Name | All, 336
 Text error Ctrl+Nonsense | Name | Conflicts, 0
 Text error Ctrl+Nonsense | Name | Find by shortcut
 Text error Ctrl+Nonsense | Name | Go to App
@@ -705,11 +705,11 @@ Text error Ctrl+Nonsense | Name | Go to Zoom
 Text error Ctrl+Nonsense | Name | Modified, 0
 Text error Ctrl+Nonsense | Name | More keybinding actions
 Text error Ctrl+Nonsense | Name | Search keybindings
-Text error Ctrl+Nonsense | Name | Unbound, 188
+Text error Ctrl+Nonsense | Name | Unbound, 189
 Text error Ctrl+Nonsense | Placeholder | Search by name, category or key
 Text error Ctrl+Nonsense | Text | 0
-Text error Ctrl+Nonsense | Text | 188
-Text error Ctrl+Nonsense | Text | 335
+Text error Ctrl+Nonsense | Text | 189
+Text error Ctrl+Nonsense | Text | 336
 Text error Ctrl+Nonsense | Text | All
 Text error Ctrl+Nonsense | Text | App
 Text error Ctrl+Nonsense | Text | Boards
@@ -788,7 +788,7 @@ Text error Ctrl+A+B | Content | Toolbar
 Text error Ctrl+A+B | Content | Tools
 Text error Ctrl+A+B | Content | Zoom
 Text error Ctrl+A+B | Content | …
-Text error Ctrl+A+B | Name | All, 335
+Text error Ctrl+A+B | Name | All, 336
 Text error Ctrl+A+B | Name | Conflicts, 0
 Text error Ctrl+A+B | Name | Find by shortcut
 Text error Ctrl+A+B | Name | Go to App
@@ -806,11 +806,11 @@ Text error Ctrl+A+B | Name | Go to Zoom
 Text error Ctrl+A+B | Name | Modified, 0
 Text error Ctrl+A+B | Name | More keybinding actions
 Text error Ctrl+A+B | Name | Search keybindings
-Text error Ctrl+A+B | Name | Unbound, 188
+Text error Ctrl+A+B | Name | Unbound, 189
 Text error Ctrl+A+B | Placeholder | Search by name, category or key
 Text error Ctrl+A+B | Text | 0
-Text error Ctrl+A+B | Text | 188
-Text error Ctrl+A+B | Text | 335
+Text error Ctrl+A+B | Text | 189
+Text error Ctrl+A+B | Text | 336
 Text error Ctrl+A+B | Text | All
 Text error Ctrl+A+B | Text | App
 Text error Ctrl+A+B | Text | Boards
@@ -889,7 +889,7 @@ Text error Ctrl | Content | Toolbar
 Text error Ctrl | Content | Tools
 Text error Ctrl | Content | Zoom
 Text error Ctrl | Content | …
-Text error Ctrl | Name | All, 335
+Text error Ctrl | Name | All, 336
 Text error Ctrl | Name | Conflicts, 0
 Text error Ctrl | Name | Find by shortcut
 Text error Ctrl | Name | Go to App
@@ -907,11 +907,11 @@ Text error Ctrl | Name | Go to Zoom
 Text error Ctrl | Name | Modified, 0
 Text error Ctrl | Name | More keybinding actions
 Text error Ctrl | Name | Search keybindings
-Text error Ctrl | Name | Unbound, 188
+Text error Ctrl | Name | Unbound, 189
 Text error Ctrl | Placeholder | Search by name, category or key
 Text error Ctrl | Text | 0
-Text error Ctrl | Text | 188
-Text error Ctrl | Text | 335
+Text error Ctrl | Text | 189
+Text error Ctrl | Text | 336
 Text error Ctrl | Text | All
 Text error Ctrl | Text | App
 Text error Ctrl | Text | Boards
@@ -990,7 +990,7 @@ Text error MouseLeft | Content | Toolbar
 Text error MouseLeft | Content | Tools
 Text error MouseLeft | Content | Zoom
 Text error MouseLeft | Content | …
-Text error MouseLeft | Name | All, 335
+Text error MouseLeft | Name | All, 336
 Text error MouseLeft | Name | Conflicts, 0
 Text error MouseLeft | Name | Find by shortcut
 Text error MouseLeft | Name | Go to App
@@ -1008,11 +1008,11 @@ Text error MouseLeft | Name | Go to Zoom
 Text error MouseLeft | Name | Modified, 0
 Text error MouseLeft | Name | More keybinding actions
 Text error MouseLeft | Name | Search keybindings
-Text error MouseLeft | Name | Unbound, 188
+Text error MouseLeft | Name | Unbound, 189
 Text error MouseLeft | Placeholder | Search by name, category or key
 Text error MouseLeft | Text | 0
-Text error MouseLeft | Text | 188
-Text error MouseLeft | Text | 335
+Text error MouseLeft | Text | 189
+Text error MouseLeft | Text | 336
 Text error MouseLeft | Text | All
 Text error MouseLeft | Text | App
 Text error MouseLeft | Text | Boards
@@ -1091,7 +1091,7 @@ Multiple conflicts | Content | Toolbar
 Multiple conflicts | Content | Tools
 Multiple conflicts | Content | Zoom
 Multiple conflicts | Content | …
-Multiple conflicts | Name | All, 335
+Multiple conflicts | Name | All, 336
 Multiple conflicts | Name | Conflicts, 0
 Multiple conflicts | Name | Find by shortcut
 Multiple conflicts | Name | Go to App
@@ -1109,11 +1109,11 @@ Multiple conflicts | Name | Go to Zoom
 Multiple conflicts | Name | Modified, 0
 Multiple conflicts | Name | More keybinding actions
 Multiple conflicts | Name | Search keybindings
-Multiple conflicts | Name | Unbound, 188
+Multiple conflicts | Name | Unbound, 189
 Multiple conflicts | Placeholder | Search by name, category or key
 Multiple conflicts | Text | 0
-Multiple conflicts | Text | 188
-Multiple conflicts | Text | 335
+Multiple conflicts | Text | 189
+Multiple conflicts | Text | 336
 Multiple conflicts | Text | All
 Multiple conflicts | Text | App
 Multiple conflicts | Text | Boards
@@ -1199,7 +1199,7 @@ Find prompt | Content | Toolbar
 Find prompt | Content | Tools
 Find prompt | Content | Zoom
 Find prompt | Content | …
-Find prompt | Name | All, 335
+Find prompt | Name | All, 336
 Find prompt | Name | Conflicts, 0
 Find prompt | Name | Find by shortcut
 Find prompt | Name | Go to App
@@ -1217,11 +1217,11 @@ Find prompt | Name | Go to Zoom
 Find prompt | Name | Modified, 0
 Find prompt | Name | More keybinding actions
 Find prompt | Name | Search keybindings
-Find prompt | Name | Unbound, 188
+Find prompt | Name | Unbound, 189
 Find prompt | Placeholder | Search by name, category or key
 Find prompt | Text | 0
-Find prompt | Text | 188
-Find prompt | Text | 335
+Find prompt | Text | 189
+Find prompt | Text | 336
 Find prompt | Text | All
 Find prompt | Text | App
 Find prompt | Text | Boards
@@ -1282,7 +1282,7 @@ Find prompt | Tooltip | Remove S
 Find prompt | Tooltip | Reset to default: S
 Find token and no match | Content | Reset shown (0)
 Find token and no match | Content | …
-Find token and no match | Name | All, 335
+Find token and no match | Name | All, 336
 Find token and no match | Name | Clear the shortcut filter
 Find token and no match | Name | Conflicts, 0
 Find token and no match | Name | Find by shortcut
@@ -1290,12 +1290,12 @@ Find token and no match | Name | Modified, 0
 Find token and no match | Name | More keybinding actions
 Find token and no match | Name | Search keybindings
 Find token and no match | Name | Showing commands bound to Ctrl+Shift+Alt+7
-Find token and no match | Name | Unbound, 188
+Find token and no match | Name | Unbound, 189
 Find token and no match | Placeholder | Search by name, category or key
 Find token and no match | Text | +
 Find token and no match | Text | 0
-Find token and no match | Text | 188
-Find token and no match | Text | 335
+Find token and no match | Text | 189
+Find token and no match | Text | 336
 Find token and no match | Text | 7
 Find token and no match | Text | All
 Find token and no match | Text | Alt
@@ -1315,17 +1315,17 @@ Find token and no match | Text | Suggest keys for shape tools
 Find token and no match | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
 Filter Modified | Content | Reset shown (0)
 Filter Modified | Content | …
-Filter Modified | Name | All, 335
+Filter Modified | Name | All, 336
 Filter Modified | Name | Conflicts, 0
 Filter Modified | Name | Find by shortcut
 Filter Modified | Name | Modified, 0
 Filter Modified | Name | More keybinding actions
 Filter Modified | Name | Search keybindings
-Filter Modified | Name | Unbound, 188
+Filter Modified | Name | Unbound, 189
 Filter Modified | Placeholder | Search by name, category or key
 Filter Modified | Text | 0
-Filter Modified | Text | 188
-Filter Modified | Text | 335
+Filter Modified | Text | 189
+Filter Modified | Text | 336
 Filter Modified | Text | All
 Filter Modified | Text | Conflicts
 Filter Modified | Text | Modified
@@ -1340,17 +1340,17 @@ Filter Modified | Text | Suggest keys for shape tools
 Filter Modified | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
 Filter Conflicts | Content | Reset shown (0)
 Filter Conflicts | Content | …
-Filter Conflicts | Name | All, 335
+Filter Conflicts | Name | All, 336
 Filter Conflicts | Name | Conflicts, 0
 Filter Conflicts | Name | Find by shortcut
 Filter Conflicts | Name | Modified, 0
 Filter Conflicts | Name | More keybinding actions
 Filter Conflicts | Name | Search keybindings
-Filter Conflicts | Name | Unbound, 188
+Filter Conflicts | Name | Unbound, 189
 Filter Conflicts | Placeholder | Search by name, category or key
 Filter Conflicts | Text | 0
-Filter Conflicts | Text | 188
-Filter Conflicts | Text | 335
+Filter Conflicts | Text | 189
+Filter Conflicts | Text | 336
 Filter Conflicts | Text | All
 Filter Conflicts | Text | Conflicts
 Filter Conflicts | Text | Modified
@@ -1377,7 +1377,7 @@ Filter Unbound | Content | Toolbar
 Filter Unbound | Content | Tools
 Filter Unbound | Content | Zoom
 Filter Unbound | Content | …
-Filter Unbound | Name | All, 335
+Filter Unbound | Name | All, 336
 Filter Unbound | Name | Conflicts, 0
 Filter Unbound | Name | Find by shortcut
 Filter Unbound | Name | Go to App
@@ -1395,11 +1395,11 @@ Filter Unbound | Name | Go to Zoom
 Filter Unbound | Name | Modified, 0
 Filter Unbound | Name | More keybinding actions
 Filter Unbound | Name | Search keybindings
-Filter Unbound | Name | Unbound, 188
+Filter Unbound | Name | Unbound, 189
 Filter Unbound | Placeholder | Search by name, category or key
 Filter Unbound | Text | 0
-Filter Unbound | Text | 188
-Filter Unbound | Text | 335
+Filter Unbound | Text | 189
+Filter Unbound | Text | 336
 Filter Unbound | Text | All
 Filter Unbound | Text | App
 Filter Unbound | Text | Boards
@@ -1426,17 +1426,17 @@ Filter Unbound | Text | Suggest keys for shape tools
 Filter Unbound | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
 No search match | Content | Reset shown (0)
 No search match | Content | …
-No search match | Name | All, 335
+No search match | Name | All, 336
 No search match | Name | Conflicts, 0
 No search match | Name | Find by shortcut
 No search match | Name | Modified, 0
 No search match | Name | More keybinding actions
 No search match | Name | Search keybindings
-No search match | Name | Unbound, 188
+No search match | Name | Unbound, 189
 No search match | Placeholder | Search by name, category or key
 No search match | Text | 0
-No search match | Text | 188
-No search match | Text | 335
+No search match | Text | 189
+No search match | Text | 336
 No search match | Text | All
 No search match | Text | Conflicts
 No search match | Text | Modified
@@ -1451,18 +1451,18 @@ No search match | Tooltip | Preview free single keys for unbound shape tools. Ap
 Paste as notes | Content | Edit
 Paste as notes | Content | Reset shown (0)
 Paste as notes | Content | …
-Paste as notes | Name | All, 335
+Paste as notes | Name | All, 336
 Paste as notes | Name | Conflicts, 0
 Paste as notes | Name | Find by shortcut
 Paste as notes | Name | Go to Edit
 Paste as notes | Name | Modified, 0
 Paste as notes | Name | More keybinding actions
 Paste as notes | Name | Search keybindings
-Paste as notes | Name | Unbound, 188
+Paste as notes | Name | Unbound, 189
 Paste as notes | Placeholder | Search by name, category or key
 Paste as notes | Text | 0
-Paste as notes | Text | 188
-Paste as notes | Text | 335
+Paste as notes | Text | 189
+Paste as notes | Text | 336
 Paste as notes | Text | All
 Paste as notes | Text | Conflicts
 Paste as notes | Text | Edit
@@ -1478,18 +1478,18 @@ Paste as notes | Tooltip | Preview free single keys for unbound shape tools. App
 Copy as Markdown | Content | Edit
 Copy as Markdown | Content | Reset shown (0)
 Copy as Markdown | Content | …
-Copy as Markdown | Name | All, 335
+Copy as Markdown | Name | All, 336
 Copy as Markdown | Name | Conflicts, 0
 Copy as Markdown | Name | Find by shortcut
 Copy as Markdown | Name | Go to Edit
 Copy as Markdown | Name | Modified, 0
 Copy as Markdown | Name | More keybinding actions
 Copy as Markdown | Name | Search keybindings
-Copy as Markdown | Name | Unbound, 188
+Copy as Markdown | Name | Unbound, 189
 Copy as Markdown | Placeholder | Search by name, category or key
 Copy as Markdown | Text | 0
-Copy as Markdown | Text | 188
-Copy as Markdown | Text | 335
+Copy as Markdown | Text | 189
+Copy as Markdown | Text | 336
 Copy as Markdown | Text | All
 Copy as Markdown | Text | Conflicts
 Copy as Markdown | Text | Edit
@@ -1514,18 +1514,18 @@ Copy as Markdown | Tooltip | Reset to default: none
 Save board as Markdown | Content | Reset shown (0)
 Save board as Markdown | Content | Share
 Save board as Markdown | Content | …
-Save board as Markdown | Name | All, 335
+Save board as Markdown | Name | All, 336
 Save board as Markdown | Name | Conflicts, 0
 Save board as Markdown | Name | Find by shortcut
 Save board as Markdown | Name | Go to Share
 Save board as Markdown | Name | Modified, 0
 Save board as Markdown | Name | More keybinding actions
 Save board as Markdown | Name | Search keybindings
-Save board as Markdown | Name | Unbound, 188
+Save board as Markdown | Name | Unbound, 189
 Save board as Markdown | Placeholder | Search by name, category or key
 Save board as Markdown | Text | 0
-Save board as Markdown | Text | 188
-Save board as Markdown | Text | 335
+Save board as Markdown | Text | 189
+Save board as Markdown | Text | 336
 Save board as Markdown | Text | All
 Save board as Markdown | Text | Conflicts
 Save board as Markdown | Text | Modified
@@ -1561,7 +1561,7 @@ Invalid collision and unsupported rows | Content | Toolbar
 Invalid collision and unsupported rows | Content | Tools
 Invalid collision and unsupported rows | Content | Zoom
 Invalid collision and unsupported rows | Content | …
-Invalid collision and unsupported rows | Name | All, 335
+Invalid collision and unsupported rows | Name | All, 336
 Invalid collision and unsupported rows | Name | Conflicts, 2
 Invalid collision and unsupported rows | Name | Find by shortcut
 Invalid collision and unsupported rows | Name | Go to App
@@ -1579,11 +1579,11 @@ Invalid collision and unsupported rows | Name | Go to Zoom
 Invalid collision and unsupported rows | Name | Modified, 2
 Invalid collision and unsupported rows | Name | More keybinding actions
 Invalid collision and unsupported rows | Name | Search keybindings
-Invalid collision and unsupported rows | Name | Unbound, 188
+Invalid collision and unsupported rows | Name | Unbound, 189
 Invalid collision and unsupported rows | Placeholder | Search by name, category or key
-Invalid collision and unsupported rows | Text | 188
+Invalid collision and unsupported rows | Text | 189
 Invalid collision and unsupported rows | Text | 2
-Invalid collision and unsupported rows | Text | 335
+Invalid collision and unsupported rows | Text | 336
 Invalid collision and unsupported rows | Text | All
 Invalid collision and unsupported rows | Text | App
 Invalid collision and unsupported rows | Text | Boards
@@ -1667,7 +1667,7 @@ Keep shared shortcut | Content | Input
 Keep shared shortcut | Content | Reset shown (1)
 Keep shared shortcut | Content | Tools
 Keep shared shortcut | Content | …
-Keep shared shortcut | Name | All, 335
+Keep shared shortcut | Name | All, 336
 Keep shared shortcut | Name | Conflicts, 2
 Keep shared shortcut | Name | Find by shortcut
 Keep shared shortcut | Name | Go to Input
@@ -1675,11 +1675,11 @@ Keep shared shortcut | Name | Go to Tools
 Keep shared shortcut | Name | Modified, 2
 Keep shared shortcut | Name | More keybinding actions
 Keep shared shortcut | Name | Search keybindings
-Keep shared shortcut | Name | Unbound, 188
+Keep shared shortcut | Name | Unbound, 189
 Keep shared shortcut | Placeholder | Search by name, category or key
-Keep shared shortcut | Text | 188
+Keep shared shortcut | Text | 189
 Keep shared shortcut | Text | 2
-Keep shared shortcut | Text | 335
+Keep shared shortcut | Text | 336
 Keep shared shortcut | Text | All
 Keep shared shortcut | Text | Conflicts
 Keep shared shortcut | Text | Input
@@ -1726,18 +1726,18 @@ Reset several | Content | Cancel
 Reset several | Content | Input
 Reset several | Content | Reset
 Reset several | Content | Tools
-Reset several | Name | All, 335
+Reset several | Name | All, 336
 Reset several | Name | Conflicts, 2
 Reset several | Name | Find by shortcut
 Reset several | Name | Go to Input
 Reset several | Name | Go to Tools
 Reset several | Name | Modified, 2
 Reset several | Name | Search keybindings
-Reset several | Name | Unbound, 188
+Reset several | Name | Unbound, 189
 Reset several | Placeholder | Search by name, category or key
-Reset several | Text | 188
+Reset several | Text | 189
 Reset several | Text | 2
-Reset several | Text | 335
+Reset several | Text | 336
 Reset several | Text | All
 Reset several | Text | Cancel
 Reset several | Text | Conflicts
@@ -1783,17 +1783,17 @@ Reset several | Tooltip | Reset to default: F
 Reset shown | Content | Cancel
 Reset shown | Content | Reset
 Reset shown | Content | Tools
-Reset shown | Name | All, 335
+Reset shown | Name | All, 336
 Reset shown | Name | Conflicts, 2
 Reset shown | Name | Find by shortcut
 Reset shown | Name | Go to Tools
 Reset shown | Name | Modified, 2
 Reset shown | Name | Search keybindings
-Reset shown | Name | Unbound, 188
+Reset shown | Name | Unbound, 189
 Reset shown | Placeholder | Search by name, category or key
-Reset shown | Text | 188
+Reset shown | Text | 189
 Reset shown | Text | 2
-Reset shown | Text | 335
+Reset shown | Text | 336
 Reset shown | Text | All
 Reset shown | Text | Cancel
 Reset shown | Text | Conflicts
@@ -1837,18 +1837,18 @@ Reset shown | Tooltip | Reset to default: F
 Reset takes another shortcut | Content | Cancel
 Reset takes another shortcut | Content | Reset
 Reset takes another shortcut | Content | Tools
-Reset takes another shortcut | Name | All, 335
+Reset takes another shortcut | Name | All, 336
 Reset takes another shortcut | Name | Conflicts, 0
 Reset takes another shortcut | Name | Find by shortcut
 Reset takes another shortcut | Name | Go to Tools
 Reset takes another shortcut | Name | Modified, 2
 Reset takes another shortcut | Name | Search keybindings
-Reset takes another shortcut | Name | Unbound, 188
+Reset takes another shortcut | Name | Unbound, 189
 Reset takes another shortcut | Placeholder | Search by name, category or key
 Reset takes another shortcut | Text | 0
-Reset takes another shortcut | Text | 188
+Reset takes another shortcut | Text | 189
 Reset takes another shortcut | Text | 2
-Reset takes another shortcut | Text | 335
+Reset takes another shortcut | Text | 336
 Reset takes another shortcut | Text | All
 Reset takes another shortcut | Text | Cancel
 Reset takes another shortcut | Text | Conflicts
@@ -1898,7 +1898,7 @@ Several owners of one chord | Content | Toolbar
 Several owners of one chord | Content | Tools
 Several owners of one chord | Content | Zoom
 Several owners of one chord | Content | …
-Several owners of one chord | Name | All, 335
+Several owners of one chord | Name | All, 336
 Several owners of one chord | Name | Conflicts, 2
 Several owners of one chord | Name | Find by shortcut
 Several owners of one chord | Name | Go to App
@@ -1916,12 +1916,12 @@ Several owners of one chord | Name | Go to Zoom
 Several owners of one chord | Name | Modified, 1
 Several owners of one chord | Name | More keybinding actions
 Several owners of one chord | Name | Search keybindings
-Several owners of one chord | Name | Unbound, 188
+Several owners of one chord | Name | Unbound, 189
 Several owners of one chord | Placeholder | Search by name, category or key
 Several owners of one chord | Text | 1
-Several owners of one chord | Text | 188
+Several owners of one chord | Text | 189
 Several owners of one chord | Text | 2
-Several owners of one chord | Text | 335
+Several owners of one chord | Text | 336
 Several owners of one chord | Text | All
 Several owners of one chord | Text | App
 Several owners of one chord | Text | Boards

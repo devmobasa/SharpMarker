@@ -20,7 +20,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         ["animatePalette"] = "命令面板动画",
         ["paletteLanding"] = "面板降落",
         ["paletteScale"] = "面板大小",
-        ["paletteRows"] = "面板行数",
+        [PaletteRowLimits.Key] = "面板行数",
         ["applyToCanvas"] = "应用到画布",
         ["applyToUi"] = "应用到界面",
         ["arrowHeadAngle"] = "箭头角度",

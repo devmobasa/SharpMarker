@@ -282,44 +282,45 @@
   280 All commands | app.open-configurator-boards | Edit board defaults… | available | App
   281 All commands | app.open-configurator-presets | Edit presets & colours… | available | App
   282 All commands | app.open-configurator-onboarding-hints | Tip settings… | available | App
-  283 All commands | app.open-input-hud-settings | Input HUD settings… | available | App
-  284 All commands | app.open-click-highlight-settings | Click highlight settings… | available | App
-  285 All commands | app.open-session-settings | Session settings… | available | App
-  286 All commands | app.interface-language | Interface language… | available | Automatic
-  287 All commands | tool.reset-defaults | Reset tool defaults | available | Tools
-  288 All commands | style.increase-pen-smoothing | More pen smoothing | available | Style
-  289 All commands | style.decrease-pen-smoothing | Less pen smoothing | available | Style
-  290 All commands | style.increase-shape-recognition-sensitivity | More forgiving shape detection | available | Style
-  291 All commands | style.decrease-shape-recognition-sensitivity | Stricter shape detection | available | Style
-  292 All commands | style.toggle-fill | Turn on fill | available | Style
-  293 All commands | share.copy-and-save-canvas-png | Copy and save canvas PNG | available | Share
-  294 All commands | app.show-activity | Show activity | available | App
-  295 All commands | app.report-problem | Report a problem | available | App
-  296 All commands | app.copy-debug-info | Copy debug info | available | App
-  297 All commands | present.render-profile-next | Next colour profile | available | Present
-  298 All commands | present.render-profile-previous | Previous colour profile | available | Present
-  299 All commands | present.render-profile-off | Colour profile off | available | Present
-  300 All commands | palette.palette-board | Go to board… | available | Undo
-  301 All commands | palette.palette-stamp | Stamp… | available | Check
-  302 All commands | palette.palette-colour | Colour… | available | Use #000000
-  303 All commands | palette.palette-text-weight | Text weight… | available | Regular
-  304 All commands | palette.palette-font | Font… | available | Sans
-  305 All commands | palette.palette-template | New board from template… | available | None
-  306 All commands | palette.palette-session | Open session… | available | Current
-  307 All commands | palette.palette-page | Go to page… | available | Rectangle tool
-  308 All commands | palette.palette-preset | Apply preset… | available | None
-  309 All commands | palette.palette-profile | Colour profile… | available | Normal
-  310 All commands | palette.palette-theme | Interface theme… | available | Auto
-  311 All commands | palette.palette-layout | Toolbar layout… | available | Regular
-  312 All commands | palette.palette-zoom-position | Zoom pill position… | available | Bottom right
-  313 All commands | palette.palette-status-position | Status bar position… | available | Bottom left
-  314 All commands | palette.palette-hud-position | Input HUD position… | available | Bottom centre
-  315 All commands | palette.palette-landing-style | Palette landing… | available | Off
-  316 All commands | palette.toggle-multi-monitor | Disable monitor switching | unavailable | App
-  317 All commands | palette.toggle-several-monitors | Drawing area… | unavailable | One monitor at a time
-  318 All commands | palette.toggle-reduced-motion | Allow motion | available | App
-  319 All commands | palette.toggle-palette-landing | Turn on palette landing | available | App
-  320 All commands | palette.toggle-palette-notices | Turn on palette notices | available | App
+  283 All commands | app.open-whats-new | What's new… | available | App
+  284 All commands | app.open-input-hud-settings | Input HUD settings… | available | App
+  285 All commands | app.open-click-highlight-settings | Click highlight settings… | available | App
+  286 All commands | app.open-session-settings | Session settings… | available | App
+  287 All commands | app.interface-language | Interface language… | available | Automatic
+  288 All commands | tool.reset-defaults | Reset tool defaults | available | Tools
+  289 All commands | style.increase-pen-smoothing | More pen smoothing | available | Style
+  290 All commands | style.decrease-pen-smoothing | Less pen smoothing | available | Style
+  291 All commands | style.increase-shape-recognition-sensitivity | More forgiving shape detection | available | Style
+  292 All commands | style.decrease-shape-recognition-sensitivity | Stricter shape detection | available | Style
+  293 All commands | style.toggle-fill | Turn on fill | available | Style
+  294 All commands | share.copy-and-save-canvas-png | Copy and save canvas PNG | available | Share
+  295 All commands | app.show-activity | Show activity | available | App
+  296 All commands | app.report-problem | Report a problem | available | App
+  297 All commands | app.copy-debug-info | Copy debug info | available | App
+  298 All commands | present.render-profile-next | Next colour profile | available | Present
+  299 All commands | present.render-profile-previous | Previous colour profile | available | Present
+  300 All commands | present.render-profile-off | Colour profile off | available | Present
+  301 All commands | palette.palette-board | Go to board… | available | Undo
+  302 All commands | palette.palette-stamp | Stamp… | available | Check
+  303 All commands | palette.palette-colour | Colour… | available | Use #000000
+  304 All commands | palette.palette-text-weight | Text weight… | available | Regular
+  305 All commands | palette.palette-font | Font… | available | Sans
+  306 All commands | palette.palette-template | New board from template… | available | None
+  307 All commands | palette.palette-session | Open session… | available | Current
+  308 All commands | palette.palette-page | Go to page… | available | Rectangle tool
+  309 All commands | palette.palette-preset | Apply preset… | available | None
+  310 All commands | palette.palette-profile | Colour profile… | available | Normal
+  311 All commands | palette.palette-theme | Interface theme… | available | Auto
+  312 All commands | palette.palette-layout | Toolbar layout… | available | Regular
+  313 All commands | palette.palette-zoom-position | Zoom pill position… | available | Bottom right
+  314 All commands | palette.palette-status-position | Status bar position… | available | Bottom left
+  315 All commands | palette.palette-hud-position | Input HUD position… | available | Bottom centre
+  316 All commands | palette.palette-landing-style | Palette landing… | available | Off
+  317 All commands | palette.toggle-multi-monitor | Disable monitor switching | unavailable | App
+  318 All commands | palette.toggle-several-monitors | Drawing area… | unavailable | One monitor at a time
+  319 All commands | palette.toggle-reduced-motion | Allow motion | available | App
+  320 All commands | palette.toggle-palette-landing | Turn on palette landing | available | App
+  321 All commands | palette.toggle-palette-notices | Turn on palette notices | available | App
 == en, 0 selected, [   ]
     0 # Recent pages
  >  1 Pages | Pages palette_page page board-2/2 | Page 2 | available | Sketches · 2/2
@@ -604,44 +605,45 @@
   280 All commands | app.open-configurator-boards | Edit board defaults… | available | App
   281 All commands | app.open-configurator-presets | Edit presets & colours… | available | App
   282 All commands | app.open-configurator-onboarding-hints | Tip settings… | available | App
-  283 All commands | app.open-input-hud-settings | Input HUD settings… | available | App
-  284 All commands | app.open-click-highlight-settings | Click highlight settings… | available | App
-  285 All commands | app.open-session-settings | Session settings… | available | App
-  286 All commands | app.interface-language | Interface language… | available | Automatic
-  287 All commands | tool.reset-defaults | Reset tool defaults | available | Tools
-  288 All commands | style.increase-pen-smoothing | More pen smoothing | available | Style
-  289 All commands | style.decrease-pen-smoothing | Less pen smoothing | available | Style
-  290 All commands | style.increase-shape-recognition-sensitivity | More forgiving shape detection | available | Style
-  291 All commands | style.decrease-shape-recognition-sensitivity | Stricter shape detection | available | Style
-  292 All commands | style.toggle-fill | Turn on fill | available | Style
-  293 All commands | share.copy-and-save-canvas-png | Copy and save canvas PNG | available | Share
-  294 All commands | app.show-activity | Show activity | available | App
-  295 All commands | app.report-problem | Report a problem | available | App
-  296 All commands | app.copy-debug-info | Copy debug info | available | App
-  297 All commands | present.render-profile-next | Next colour profile | available | Present
-  298 All commands | present.render-profile-previous | Previous colour profile | available | Present
-  299 All commands | present.render-profile-off | Colour profile off | available | Present
-  300 All commands | palette.palette-board | Go to board… | available | Undo
-  301 All commands | palette.palette-stamp | Stamp… | available | Check
-  302 All commands | palette.palette-colour | Colour… | available | Use #000000
-  303 All commands | palette.palette-text-weight | Text weight… | available | Regular
-  304 All commands | palette.palette-font | Font… | available | Sans
-  305 All commands | palette.palette-template | New board from template… | available | None
-  306 All commands | palette.palette-session | Open session… | available | Current
-  307 All commands | palette.palette-page | Go to page… | available | Rectangle tool
-  308 All commands | palette.palette-preset | Apply preset… | available | None
-  309 All commands | palette.palette-profile | Colour profile… | available | Normal
-  310 All commands | palette.palette-theme | Interface theme… | available | Auto
-  311 All commands | palette.palette-layout | Toolbar layout… | available | Regular
-  312 All commands | palette.palette-zoom-position | Zoom pill position… | available | Bottom right
-  313 All commands | palette.palette-status-position | Status bar position… | available | Bottom left
-  314 All commands | palette.palette-hud-position | Input HUD position… | available | Bottom centre
-  315 All commands | palette.palette-landing-style | Palette landing… | available | Off
-  316 All commands | palette.toggle-multi-monitor | Disable monitor switching | unavailable | App
-  317 All commands | palette.toggle-several-monitors | Drawing area… | unavailable | One monitor at a time
-  318 All commands | palette.toggle-reduced-motion | Allow motion | available | App
-  319 All commands | palette.toggle-palette-landing | Turn on palette landing | available | App
-  320 All commands | palette.toggle-palette-notices | Turn on palette notices | available | App
+  283 All commands | app.open-whats-new | What's new… | available | App
+  284 All commands | app.open-input-hud-settings | Input HUD settings… | available | App
+  285 All commands | app.open-click-highlight-settings | Click highlight settings… | available | App
+  286 All commands | app.open-session-settings | Session settings… | available | App
+  287 All commands | app.interface-language | Interface language… | available | Automatic
+  288 All commands | tool.reset-defaults | Reset tool defaults | available | Tools
+  289 All commands | style.increase-pen-smoothing | More pen smoothing | available | Style
+  290 All commands | style.decrease-pen-smoothing | Less pen smoothing | available | Style
+  291 All commands | style.increase-shape-recognition-sensitivity | More forgiving shape detection | available | Style
+  292 All commands | style.decrease-shape-recognition-sensitivity | Stricter shape detection | available | Style
+  293 All commands | style.toggle-fill | Turn on fill | available | Style
+  294 All commands | share.copy-and-save-canvas-png | Copy and save canvas PNG | available | Share
+  295 All commands | app.show-activity | Show activity | available | App
+  296 All commands | app.report-problem | Report a problem | available | App
+  297 All commands | app.copy-debug-info | Copy debug info | available | App
+  298 All commands | present.render-profile-next | Next colour profile | available | Present
+  299 All commands | present.render-profile-previous | Previous colour profile | available | Present
+  300 All commands | present.render-profile-off | Colour profile off | available | Present
+  301 All commands | palette.palette-board | Go to board… | available | Undo
+  302 All commands | palette.palette-stamp | Stamp… | available | Check
+  303 All commands | palette.palette-colour | Colour… | available | Use #000000
+  304 All commands | palette.palette-text-weight | Text weight… | available | Regular
+  305 All commands | palette.palette-font | Font… | available | Sans
+  306 All commands | palette.palette-template | New board from template… | available | None
+  307 All commands | palette.palette-session | Open session… | available | Current
+  308 All commands | palette.palette-page | Go to page… | available | Rectangle tool
+  309 All commands | palette.palette-preset | Apply preset… | available | None
+  310 All commands | palette.palette-profile | Colour profile… | available | Normal
+  311 All commands | palette.palette-theme | Interface theme… | available | Auto
+  312 All commands | palette.palette-layout | Toolbar layout… | available | Regular
+  313 All commands | palette.palette-zoom-position | Zoom pill position… | available | Bottom right
+  314 All commands | palette.palette-status-position | Status bar position… | available | Bottom left
+  315 All commands | palette.palette-hud-position | Input HUD position… | available | Bottom centre
+  316 All commands | palette.palette-landing-style | Palette landing… | available | Off
+  317 All commands | palette.toggle-multi-monitor | Disable monitor switching | unavailable | App
+  318 All commands | palette.toggle-several-monitors | Drawing area… | unavailable | One monitor at a time
+  319 All commands | palette.toggle-reduced-motion | Allow motion | available | App
+  320 All commands | palette.toggle-palette-landing | Turn on palette landing | available | App
+  321 All commands | palette.toggle-palette-notices | Turn on palette notices | available | App
 == en, 0 selected, [line]
     0 # Commands
  >  1 Commands | tool.line | Line tool | available | Tools
@@ -907,6 +909,7 @@
 == en, 0 selected, [update]
     0 # Commands
  >  1 Commands | app.check-updates | Check for updates | available | App
+    2 Commands | app.open-whats-new | What's new… | available | App
 == en, 0 selected, [cycle]
     0 # Commands
  >  1 Commands | toolbar.cycle-toolbar-display | Cycle toolbar display | available | Toolbar
@@ -1337,44 +1340,45 @@
   280 所有命令 | app.open-configurator-boards | 编辑画板默认值… | available | 应用
   281 所有命令 | app.open-configurator-presets | 编辑预设与颜色… | available | 应用
   282 所有命令 | app.open-configurator-onboarding-hints | 提示设置… | available | 应用
-  283 所有命令 | app.open-input-hud-settings | 输入提示设置… | available | 应用
-  284 所有命令 | app.open-click-highlight-settings | 点击高亮设置… | available | 应用
-  285 所有命令 | app.open-session-settings | 会话设置… | available | 应用
-  286 所有命令 | app.interface-language | 界面语言… | available | 自动
-  287 所有命令 | tool.reset-defaults | 重置工具默认值 | available | 工具
-  288 所有命令 | style.increase-pen-smoothing | 增加笔迹平滑 | available | 样式
-  289 所有命令 | style.decrease-pen-smoothing | 减少笔迹平滑 | available | 样式
-  290 所有命令 | style.increase-shape-recognition-sensitivity | 放宽形状识别 | available | 样式
-  291 所有命令 | style.decrease-shape-recognition-sensitivity | 收紧形状识别 | available | 样式
-  292 所有命令 | style.toggle-fill | 开启填充 | available | 样式
-  293 所有命令 | share.copy-and-save-canvas-png | 复制并保存画布 PNG | available | 分享
-  294 所有命令 | app.show-activity | 显示活动 | available | 应用
-  295 所有命令 | app.report-problem | 报告问题 | available | 应用
-  296 所有命令 | app.copy-debug-info | 复制调试信息 | available | 应用
-  297 所有命令 | present.render-profile-next | 下一个颜色配置 | available | 演示
-  298 所有命令 | present.render-profile-previous | 上一个颜色配置 | available | 演示
-  299 所有命令 | present.render-profile-off | 关闭颜色配置 | available | 演示
-  300 所有命令 | palette.palette-board | 转到画板…… | available | Undo
-  301 所有命令 | palette.palette-stamp | 印章…… | available | 勾选
-  302 所有命令 | palette.palette-colour | 颜色…… | available | 使用 #000000
-  303 所有命令 | palette.palette-text-weight | 字重…… | available | 常规
-  304 所有命令 | palette.palette-font | 字体…… | available | Sans
-  305 所有命令 | palette.palette-template | 从模板新建画板…… | available | 无
-  306 所有命令 | palette.palette-session | 打开会话…… | available | Current
-  307 所有命令 | palette.palette-page | 转到页面…… | available | Rectangle tool
-  308 所有命令 | palette.palette-preset | 应用预设…… | available | 无
-  309 所有命令 | palette.palette-profile | 颜色配置…… | available | 常规
-  310 所有命令 | palette.palette-theme | 界面主题…… | available | 自动
-  311 所有命令 | palette.palette-layout | 工具栏布局…… | available | 常规
-  312 所有命令 | palette.palette-zoom-position | 缩放标签片位置…… | available | 右下
-  313 所有命令 | palette.palette-status-position | 状态栏位置…… | available | 左下
-  314 所有命令 | palette.palette-hud-position | 输入提示位置…… | available | 底部居中
-  315 所有命令 | palette.palette-landing-style | 面板降落…… | available | 关
-  316 所有命令 | palette.toggle-multi-monitor | 禁止切换显示器 | unavailable | 应用
-  317 所有命令 | palette.toggle-several-monitors | 绘图范围…… | unavailable | 一次在一个显示器上绘图
-  318 所有命令 | palette.toggle-reduced-motion | 允许动效 | available | 应用
-  319 所有命令 | palette.toggle-palette-landing | 开启面板降落 | available | 应用
-  320 所有命令 | palette.toggle-palette-notices | 开启面板通知 | available | 应用
+  283 所有命令 | app.open-whats-new | 更新内容… | available | 应用
+  284 所有命令 | app.open-input-hud-settings | 输入提示设置… | available | 应用
+  285 所有命令 | app.open-click-highlight-settings | 点击高亮设置… | available | 应用
+  286 所有命令 | app.open-session-settings | 会话设置… | available | 应用
+  287 所有命令 | app.interface-language | 界面语言… | available | 自动
+  288 所有命令 | tool.reset-defaults | 重置工具默认值 | available | 工具
+  289 所有命令 | style.increase-pen-smoothing | 增加笔迹平滑 | available | 样式
+  290 所有命令 | style.decrease-pen-smoothing | 减少笔迹平滑 | available | 样式
+  291 所有命令 | style.increase-shape-recognition-sensitivity | 放宽形状识别 | available | 样式
+  292 所有命令 | style.decrease-shape-recognition-sensitivity | 收紧形状识别 | available | 样式
+  293 所有命令 | style.toggle-fill | 开启填充 | available | 样式
+  294 所有命令 | share.copy-and-save-canvas-png | 复制并保存画布 PNG | available | 分享
+  295 所有命令 | app.show-activity | 显示活动 | available | 应用
+  296 所有命令 | app.report-problem | 报告问题 | available | 应用
+  297 所有命令 | app.copy-debug-info | 复制调试信息 | available | 应用
+  298 所有命令 | present.render-profile-next | 下一个颜色配置 | available | 演示
+  299 所有命令 | present.render-profile-previous | 上一个颜色配置 | available | 演示
+  300 所有命令 | present.render-profile-off | 关闭颜色配置 | available | 演示
+  301 所有命令 | palette.palette-board | 转到画板…… | available | Undo
+  302 所有命令 | palette.palette-stamp | 印章…… | available | 勾选
+  303 所有命令 | palette.palette-colour | 颜色…… | available | 使用 #000000
+  304 所有命令 | palette.palette-text-weight | 字重…… | available | 常规
+  305 所有命令 | palette.palette-font | 字体…… | available | Sans
+  306 所有命令 | palette.palette-template | 从模板新建画板…… | available | 无
+  307 所有命令 | palette.palette-session | 打开会话…… | available | Current
+  308 所有命令 | palette.palette-page | 转到页面…… | available | Rectangle tool
+  309 所有命令 | palette.palette-preset | 应用预设…… | available | 无
+  310 所有命令 | palette.palette-profile | 颜色配置…… | available | 常规
+  311 所有命令 | palette.palette-theme | 界面主题…… | available | 自动
+  312 所有命令 | palette.palette-layout | 工具栏布局…… | available | 常规
+  313 所有命令 | palette.palette-zoom-position | 缩放标签片位置…… | available | 右下
+  314 所有命令 | palette.palette-status-position | 状态栏位置…… | available | 左下
+  315 所有命令 | palette.palette-hud-position | 输入提示位置…… | available | 底部居中
+  316 所有命令 | palette.palette-landing-style | 面板降落…… | available | 关
+  317 所有命令 | palette.toggle-multi-monitor | 禁止切换显示器 | unavailable | 应用
+  318 所有命令 | palette.toggle-several-monitors | 绘图范围…… | unavailable | 一次在一个显示器上绘图
+  319 所有命令 | palette.toggle-reduced-motion | 允许动效 | available | 应用
+  320 所有命令 | palette.toggle-palette-landing | 开启面板降落 | available | 应用
+  321 所有命令 | palette.toggle-palette-notices | 开启面板通知 | available | 应用
 == zh-CN, 0 selected, [   ]
     0 # 最近页面
  >  1 页面 | Pages palette_page page board-2/2 | Page 2 | available | Sketches · 第 2/2 页
@@ -1659,44 +1663,45 @@
   280 所有命令 | app.open-configurator-boards | 编辑画板默认值… | available | 应用
   281 所有命令 | app.open-configurator-presets | 编辑预设与颜色… | available | 应用
   282 所有命令 | app.open-configurator-onboarding-hints | 提示设置… | available | 应用
-  283 所有命令 | app.open-input-hud-settings | 输入提示设置… | available | 应用
-  284 所有命令 | app.open-click-highlight-settings | 点击高亮设置… | available | 应用
-  285 所有命令 | app.open-session-settings | 会话设置… | available | 应用
-  286 所有命令 | app.interface-language | 界面语言… | available | 自动
-  287 所有命令 | tool.reset-defaults | 重置工具默认值 | available | 工具
-  288 所有命令 | style.increase-pen-smoothing | 增加笔迹平滑 | available | 样式
-  289 所有命令 | style.decrease-pen-smoothing | 减少笔迹平滑 | available | 样式
-  290 所有命令 | style.increase-shape-recognition-sensitivity | 放宽形状识别 | available | 样式
-  291 所有命令 | style.decrease-shape-recognition-sensitivity | 收紧形状识别 | available | 样式
-  292 所有命令 | style.toggle-fill | 开启填充 | available | 样式
-  293 所有命令 | share.copy-and-save-canvas-png | 复制并保存画布 PNG | available | 分享
-  294 所有命令 | app.show-activity | 显示活动 | available | 应用
-  295 所有命令 | app.report-problem | 报告问题 | available | 应用
-  296 所有命令 | app.copy-debug-info | 复制调试信息 | available | 应用
-  297 所有命令 | present.render-profile-next | 下一个颜色配置 | available | 演示
-  298 所有命令 | present.render-profile-previous | 上一个颜色配置 | available | 演示
-  299 所有命令 | present.render-profile-off | 关闭颜色配置 | available | 演示
-  300 所有命令 | palette.palette-board | 转到画板…… | available | Undo
-  301 所有命令 | palette.palette-stamp | 印章…… | available | 勾选
-  302 所有命令 | palette.palette-colour | 颜色…… | available | 使用 #000000
-  303 所有命令 | palette.palette-text-weight | 字重…… | available | 常规
-  304 所有命令 | palette.palette-font | 字体…… | available | Sans
-  305 所有命令 | palette.palette-template | 从模板新建画板…… | available | 无
-  306 所有命令 | palette.palette-session | 打开会话…… | available | Current
-  307 所有命令 | palette.palette-page | 转到页面…… | available | Rectangle tool
-  308 所有命令 | palette.palette-preset | 应用预设…… | available | 无
-  309 所有命令 | palette.palette-profile | 颜色配置…… | available | 常规
-  310 所有命令 | palette.palette-theme | 界面主题…… | available | 自动
-  311 所有命令 | palette.palette-layout | 工具栏布局…… | available | 常规
-  312 所有命令 | palette.palette-zoom-position | 缩放标签片位置…… | available | 右下
-  313 所有命令 | palette.palette-status-position | 状态栏位置…… | available | 左下
-  314 所有命令 | palette.palette-hud-position | 输入提示位置…… | available | 底部居中
-  315 所有命令 | palette.palette-landing-style | 面板降落…… | available | 关
-  316 所有命令 | palette.toggle-multi-monitor | 禁止切换显示器 | unavailable | 应用
-  317 所有命令 | palette.toggle-several-monitors | 绘图范围…… | unavailable | 一次在一个显示器上绘图
-  318 所有命令 | palette.toggle-reduced-motion | 允许动效 | available | 应用
-  319 所有命令 | palette.toggle-palette-landing | 开启面板降落 | available | 应用
-  320 所有命令 | palette.toggle-palette-notices | 开启面板通知 | available | 应用
+  283 所有命令 | app.open-whats-new | 更新内容… | available | 应用
+  284 所有命令 | app.open-input-hud-settings | 输入提示设置… | available | 应用
+  285 所有命令 | app.open-click-highlight-settings | 点击高亮设置… | available | 应用
+  286 所有命令 | app.open-session-settings | 会话设置… | available | 应用
+  287 所有命令 | app.interface-language | 界面语言… | available | 自动
+  288 所有命令 | tool.reset-defaults | 重置工具默认值 | available | 工具
+  289 所有命令 | style.increase-pen-smoothing | 增加笔迹平滑 | available | 样式
+  290 所有命令 | style.decrease-pen-smoothing | 减少笔迹平滑 | available | 样式
+  291 所有命令 | style.increase-shape-recognition-sensitivity | 放宽形状识别 | available | 样式
+  292 所有命令 | style.decrease-shape-recognition-sensitivity | 收紧形状识别 | available | 样式
+  293 所有命令 | style.toggle-fill | 开启填充 | available | 样式
+  294 所有命令 | share.copy-and-save-canvas-png | 复制并保存画布 PNG | available | 分享
+  295 所有命令 | app.show-activity | 显示活动 | available | 应用
+  296 所有命令 | app.report-problem | 报告问题 | available | 应用
+  297 所有命令 | app.copy-debug-info | 复制调试信息 | available | 应用
+  298 所有命令 | present.render-profile-next | 下一个颜色配置 | available | 演示
+  299 所有命令 | present.render-profile-previous | 上一个颜色配置 | available | 演示
+  300 所有命令 | present.render-profile-off | 关闭颜色配置 | available | 演示
+  301 所有命令 | palette.palette-board | 转到画板…… | available | Undo
+  302 所有命令 | palette.palette-stamp | 印章…… | available | 勾选
+  303 所有命令 | palette.palette-colour | 颜色…… | available | 使用 #000000
+  304 所有命令 | palette.palette-text-weight | 字重…… | available | 常规
+  305 所有命令 | palette.palette-font | 字体…… | available | Sans
+  306 所有命令 | palette.palette-template | 从模板新建画板…… | available | 无
+  307 所有命令 | palette.palette-session | 打开会话…… | available | Current
+  308 所有命令 | palette.palette-page | 转到页面…… | available | Rectangle tool
+  309 所有命令 | palette.palette-preset | 应用预设…… | available | 无
+  310 所有命令 | palette.palette-profile | 颜色配置…… | available | 常规
+  311 所有命令 | palette.palette-theme | 界面主题…… | available | 自动
+  312 所有命令 | palette.palette-layout | 工具栏布局…… | available | 常规
+  313 所有命令 | palette.palette-zoom-position | 缩放标签片位置…… | available | 右下
+  314 所有命令 | palette.palette-status-position | 状态栏位置…… | available | 左下
+  315 所有命令 | palette.palette-hud-position | 输入提示位置…… | available | 底部居中
+  316 所有命令 | palette.palette-landing-style | 面板降落…… | available | 关
+  317 所有命令 | palette.toggle-multi-monitor | 禁止切换显示器 | unavailable | 应用
+  318 所有命令 | palette.toggle-several-monitors | 绘图范围…… | unavailable | 一次在一个显示器上绘图
+  319 所有命令 | palette.toggle-reduced-motion | 允许动效 | available | 应用
+  320 所有命令 | palette.toggle-palette-landing | 开启面板降落 | available | 应用
+  321 所有命令 | palette.toggle-palette-notices | 开启面板通知 | available | 应用
 == zh-CN, 0 selected, [line]
     0 # 命令
  >  1 命令 | tool.line | 直线工具 | available | 工具
@@ -1951,6 +1956,7 @@
 == zh-CN, 0 selected, [update]
     0 # 命令
  >  1 命令 | app.check-updates | 检查更新 | available | 应用
+    2 命令 | app.open-whats-new | 更新内容… | available | 应用
 == zh-CN, 0 selected, [cycle]
     0 # 命令
  >  1 命令 | toolbar.cycle-toolbar-display | 循环切换工具栏显示 | available | 工具栏
@@ -2420,44 +2426,45 @@
   281 All commands | app.open-configurator-boards | Edit board defaults… | available | App
   282 All commands | app.open-configurator-presets | Edit presets & colours… | available | App
   283 All commands | app.open-configurator-onboarding-hints | Tip settings… | available | App
-  284 All commands | app.open-input-hud-settings | Input HUD settings… | available | App
-  285 All commands | app.open-click-highlight-settings | Click highlight settings… | available | App
-  286 All commands | app.open-session-settings | Session settings… | available | App
-  287 All commands | app.interface-language | Interface language… | available | Automatic
-  288 All commands | tool.reset-defaults | Reset tool defaults | available | Tools
-  289 All commands | style.increase-pen-smoothing | More pen smoothing | available | Style
-  290 All commands | style.decrease-pen-smoothing | Less pen smoothing | available | Style
-  291 All commands | style.increase-shape-recognition-sensitivity | More forgiving shape detection | available | Style
-  292 All commands | style.decrease-shape-recognition-sensitivity | Stricter shape detection | available | Style
-  293 All commands | style.toggle-fill | Turn on fill | available | Style
-  294 All commands | share.copy-and-save-canvas-png | Copy and save canvas PNG | available | Share
-  295 All commands | app.show-activity | Show activity | available | App
-  296 All commands | app.report-problem | Report a problem | available | App
-  297 All commands | app.copy-debug-info | Copy debug info | available | App
-  298 All commands | present.render-profile-next | Next colour profile | available | Present
-  299 All commands | present.render-profile-previous | Previous colour profile | available | Present
-  300 All commands | present.render-profile-off | Colour profile off | available | Present
-  301 All commands | palette.palette-board | Go to board… | available | Undo
-  302 All commands | palette.palette-stamp | Stamp… | available | Check
-  303 All commands | palette.palette-colour | Colour… | available | Use #000000
-  304 All commands | palette.palette-text-weight | Text weight… | available | Regular
-  305 All commands | palette.palette-font | Font… | available | Sans
-  306 All commands | palette.palette-template | New board from template… | available | None
-  307 All commands | palette.palette-session | Open session… | available | Current
-  308 All commands | palette.palette-page | Go to page… | available | Rectangle tool
-  309 All commands | palette.palette-preset | Apply preset… | available | None
-  310 All commands | palette.palette-profile | Colour profile… | available | Normal
-  311 All commands | palette.palette-theme | Interface theme… | available | Auto
-  312 All commands | palette.palette-layout | Toolbar layout… | available | Regular
-  313 All commands | palette.palette-zoom-position | Zoom pill position… | available | Bottom right
-  314 All commands | palette.palette-status-position | Status bar position… | available | Bottom left
-  315 All commands | palette.palette-hud-position | Input HUD position… | available | Bottom centre
-  316 All commands | palette.palette-landing-style | Palette landing… | available | Off
-  317 All commands | palette.toggle-multi-monitor | Disable monitor switching | unavailable | App
-  318 All commands | palette.toggle-several-monitors | Drawing area… | unavailable | One monitor at a time
-  319 All commands | palette.toggle-reduced-motion | Allow motion | available | App
-  320 All commands | palette.toggle-palette-landing | Turn on palette landing | available | App
-  321 All commands | palette.toggle-palette-notices | Turn on palette notices | available | App
+  284 All commands | app.open-whats-new | What's new… | available | App
+  285 All commands | app.open-input-hud-settings | Input HUD settings… | available | App
+  286 All commands | app.open-click-highlight-settings | Click highlight settings… | available | App
+  287 All commands | app.open-session-settings | Session settings… | available | App
+  288 All commands | app.interface-language | Interface language… | available | Automatic
+  289 All commands | tool.reset-defaults | Reset tool defaults | available | Tools
+  290 All commands | style.increase-pen-smoothing | More pen smoothing | available | Style
+  291 All commands | style.decrease-pen-smoothing | Less pen smoothing | available | Style
+  292 All commands | style.increase-shape-recognition-sensitivity | More forgiving shape detection | available | Style
+  293 All commands | style.decrease-shape-recognition-sensitivity | Stricter shape detection | available | Style
+  294 All commands | style.toggle-fill | Turn on fill | available | Style
+  295 All commands | share.copy-and-save-canvas-png | Copy and save canvas PNG | available | Share
+  296 All commands | app.show-activity | Show activity | available | App
+  297 All commands | app.report-problem | Report a problem | available | App
+  298 All commands | app.copy-debug-info | Copy debug info | available | App
+  299 All commands | present.render-profile-next | Next colour profile | available | Present
+  300 All commands | present.render-profile-previous | Previous colour profile | available | Present
+  301 All commands | present.render-profile-off | Colour profile off | available | Present
+  302 All commands | palette.palette-board | Go to board… | available | Undo
+  303 All commands | palette.palette-stamp | Stamp… | available | Check
+  304 All commands | palette.palette-colour | Colour… | available | Use #000000
+  305 All commands | palette.palette-text-weight | Text weight… | available | Regular
+  306 All commands | palette.palette-font | Font… | available | Sans
+  307 All commands | palette.palette-template | New board from template… | available | None
+  308 All commands | palette.palette-session | Open session… | available | Current
+  309 All commands | palette.palette-page | Go to page… | available | Rectangle tool
+  310 All commands | palette.palette-preset | Apply preset… | available | None
+  311 All commands | palette.palette-profile | Colour profile… | available | Normal
+  312 All commands | palette.palette-theme | Interface theme… | available | Auto
+  313 All commands | palette.palette-layout | Toolbar layout… | available | Regular
+  314 All commands | palette.palette-zoom-position | Zoom pill position… | available | Bottom right
+  315 All commands | palette.palette-status-position | Status bar position… | available | Bottom left
+  316 All commands | palette.palette-hud-position | Input HUD position… | available | Bottom centre
+  317 All commands | palette.palette-landing-style | Palette landing… | available | Off
+  318 All commands | palette.toggle-multi-monitor | Disable monitor switching | unavailable | App
+  319 All commands | palette.toggle-several-monitors | Drawing area… | unavailable | One monitor at a time
+  320 All commands | palette.toggle-reduced-motion | Allow motion | available | App
+  321 All commands | palette.toggle-palette-landing | Turn on palette landing | available | App
+  322 All commands | palette.toggle-palette-notices | Turn on palette notices | available | App
 == en, 1 selected, [copy]
     0 # Selection
  >  1 Selection | edit.copy | Copy shapes | available | Edit

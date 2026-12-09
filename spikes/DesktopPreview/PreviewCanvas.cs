@@ -55,6 +55,16 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
 
     internal bool Drawing { get; set; } = true;
 
+    internal void SetDrawingReady( bool drawing )
+    {
+        Drawing = drawing;
+        var preferences = _session.Preferences;
+        if ( drawing && preferences.ReleaseNotice is { } release && preferences.Onboarding?.LastNotifiedRelease != release )
+        {
+            _session.Apply( _session.Controller.OfferInstalledRelease( release ) );
+        }
+    }
+
     private bool CanAcceptInput => Drawing && !_disposed && !_paused && !_cancelingInput;
 
     internal event Action? InputCancellationRequested;

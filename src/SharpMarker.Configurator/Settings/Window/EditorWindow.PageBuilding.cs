@@ -76,17 +76,17 @@ public sealed partial class EditorWindow
         RefreshStatus( );
     }
 
-    /// <summary>
-    /// The documents have loaded: a saved language other than the guessed one rebuilds as it switches, else the pages build here. Either way
-    /// the pages show the loaded documents. Nothing shown before the load is a draft, so the switch replays none: replaying would write the
-    /// defaults a page showed over the loaded values and open the window with them unsaved.
-    /// </summary>
-    internal void AcceptLoaded( ConfiguratorText text )
+    /// <summary>Shows loaded settings or a pending release card in the saved language, without replaying loading
+    /// defaults as drafts.</summary>
+    internal void AcceptLoaded( ConfiguratorText text, string? releaseSection = null )
     {
+        _section = releaseSection ?? _section;
         if ( !ApplyLanguage( text, replayDrafts: false ) )
         {
             Rebuild( );
         }
+
+        WhatsNewPage.PrepareStartupHeading( releaseSection, _page.Content, text );
     }
 
     /// <summary>A section's page, built the first time it is asked for, with its rows dimmed, marked and counted as the draft has them.</summary>
@@ -143,7 +143,7 @@ public sealed partial class EditorWindow
                 return new BoardsPage( _session.Document, RefreshStatusSoon, _text, _formatCulture, ( ) => PreviewRenderer, selectedBoard,
                     _session.CurrentBuild( ) );
             case ConfigTokens.TokenNames.Keybindings:
-                return new KeybindingsPage( _session.Document, search, RefreshStatusSoon, Rebuild, _text, _hyprland, RevealDragSetting, _launcher,
+                return new KeybindingsPage( _session.Document, search, RefreshStatusSoon, Rebuild, _text, _hyprland, OpenSetting, _launcher,
                     _session.CurrentBuild( ), windowsPreview: _platform.WindowsPreview );
             case PropertyNames.Background when _platform.MacPreview:
                 return new CompanionPlatform.UnavailablePage( _text.Interface.MacPreviewUnavailable );
@@ -159,6 +159,9 @@ public sealed partial class EditorWindow
             case ConfiguratorSections.Presets:
                 return new PresetsPage( _session.Styles, ( ) => _session.Document.Config, RefreshStatusSoon, _text, ( ) => PreviewRenderer,
                     _session.CurrentBuild( ) );
+            case ConfiguratorSections.WhatsNew:
+                return new WhatsNewPage( _text, BuildInfo.Parse( CompanionLaunch.OwnBuild ),
+                    target => OpenSetting( target.Section, target.Key ), DismissWhatsNew );
             default:
                 return GeneratedPageBuilder.Build( section, snapshot, PageHost( ), _pages );
         }

@@ -13,7 +13,7 @@ namespace SharpMarker.Interaction.Chrome;
 public enum StatusAction
 {
     None, Scenes, Background, Color, Tools, Style, ClickHighlights, Toolbar, Help, Board, Colors, ActiveOutput, About, SpotlightMagnification, Activity,
-    Palette, WaitingMessages
+    Palette, WaitingMessages, WhatsNew
 }
 
 /// <summary>
@@ -49,6 +49,8 @@ public sealed record StatusVisual( string Text, string? Notice )
     public Rgba? Background { get; init; }
 
     public Rgba? TextColor { get; init; }
+
+    internal string? ReleaseCue { get; init; }
 
     /// <summary>The painted line: a notice leads the status text.</summary>
     public string Line => Notice is { } notice ? notice + (Text.Length > 0 ? " · " + Text : "") : Text;
@@ -141,19 +143,29 @@ internal static partial class StatusFormat
             parts.Add( new( "Wayscriber " + state.ProductVersion, StatusAction.About, uiText.Status.AboutSharpMarker ) );
         }
 
+        if ( state.Notices.Kind == NoticeKind.InstalledRelease )
+        {
+            var cue = string.Join( Separator, ReleaseCueCaption( uiText ), state.Notices.Text );
+
+            return Styled( new( Join( parts ), null ) { Segments = [.. parts], ReleaseCue = cue }, options );
+        }
+
         return Styled( new( Join( parts ), state.Notices.Text ) { Segments = [.. parts] }, options );
     }
 
+    internal static string ReleaseCueCaption( UiText text ) => text.Commands.Entries[new( CommandIds.AppOpenWhatsNew )].Label;
+
     internal static StatusVisual WithoutStatus( AppState state, UiText text )
     {
+        var notice = state.Notices.Kind == NoticeKind.InstalledRelease ? null : state.Notices.Text;
         if ( state.WaitingMessages == 0 )
         {
-            return Styled( new( "", state.Notices.Text ), state.StatusBarOptions );
+            return Styled( new( "", notice ), state.StatusBarOptions );
         }
 
         var waiting = text.Decisions.Waiting( state.WaitingMessages );
 
-        return Styled( new( waiting, state.Notices.Text ) { Segments = [new( waiting, StatusAction.WaitingMessages )] }, state.StatusBarOptions );
+        return Styled( new( waiting, notice ) { Segments = [new( waiting, StatusAction.WaitingMessages )] }, state.StatusBarOptions );
     }
 
     /// <summary>

@@ -182,16 +182,21 @@ public sealed partial class SettingsWindowTests
 
     internal static async Task WithText( ConfiguratorText text, Func<EditorWindow, ConfigurationDocument, AppPaths, Task> test,
         string? section = null, string? search = null, UiLanguageEnvironment? languageEnvironment = null,
-        ConfiguratorLanguages? languages = null, ConfiguratorFieldTarget? field = null, bool minimum = false )
+        ConfiguratorLanguages? languages = null, ConfiguratorFieldTarget? field = null, bool minimum = false, bool loading = false )
     {
         var root = Directory.CreateTempSubdirectory( "sm-next-settings-window-" );
         try
         {
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
             var document = new ConfigurationDocument( new( paths ) );
-            await document.LoadAsync( );
+            if ( !loading )
+            {
+                await document.LoadAsync( );
+            }
+
             var window = new EditorWindow( document, text, languages ?? ConfiguratorLanguages.Shipped,
-                section: section, search: search, languageEnvironment: languageEnvironment, field: field );
+                section: section, search: search, languageEnvironment: languageEnvironment, field: field )
+            { IsEnabled = !loading };
 
             // A spotlight that never moves on its own: a test sees it until input ends it, and advances its own clock to see it fade.
             ManualSpotlightClock.Attach( window );

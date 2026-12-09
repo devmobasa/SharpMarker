@@ -43,8 +43,7 @@ internal sealed partial class ActiveApplication
     }
 
     /// <summary>
-    /// Workers' answers that ask the overlay for no frame after them, as an answer that changes what shows asks itself: the onboarding state
-    /// and the participants' answers, such as the output lookup and the desktop appearance.
+    /// Workers' answers that manage their own frame requests, including onboarding, output lookup, and desktop appearance.
     /// </summary>
     private bool TryAnswer( OwnerResult result )
     {
@@ -69,6 +68,13 @@ internal sealed partial class ActiveApplication
         if ( result is OnboardingFound found )
         {
             ConfigureOnboarding( found );
+
+            return true;
+        }
+
+        if ( result is InstalledReleaseFound release )
+        {
+            OfferReleaseNotice( release );
 
             return true;
         }
@@ -128,6 +134,11 @@ internal sealed partial class ActiveApplication
                 _workers.Complete( service.Operation );
                 try
                 {
+                    if ( _controller.State.Operations.TrySlot( service.Operation, out var slot ) && slot == OperationSlot.Configurator )
+                    {
+                        ReadReleaseNotice( afterSettings: true );
+                    }
+
                     Capture.CompleteAcquisition( service.Operation );
                 }
                 finally

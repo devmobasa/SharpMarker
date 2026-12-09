@@ -2,9 +2,10 @@ namespace SharpMarker.App;
 
 internal sealed partial class ActiveApplication
 {
-    private void RefreshDecisionConditions( )
+    private void OverlayOpened( )
     {
         Capture.RefreshRecordingCondition( );
         Sessions.RefreshRecoveryConditions( );
+        ReadReleaseNotice( );
     }
 }

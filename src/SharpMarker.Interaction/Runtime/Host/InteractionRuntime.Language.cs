@@ -39,7 +39,7 @@ internal sealed partial class InteractionRuntime
         UiText = text;
         Decisions.RefreshInterfaceFontCondition( );
 
-        return LanguageSurfaces.Close( State, RegionPicking, CancelLanguageSample( ) );
+        return LanguageSurfaces.Retext( State, RegionPicking, CancelLanguageSample( ), text, Onboarding.Progress?.LastNotifiedRelease );
     }
 
     private Outcome CancelLanguageSample( )
@@ -58,8 +58,13 @@ internal sealed partial class InteractionRuntime
 
 file static class LanguageSurfaces
 {
-    internal static Outcome Close( AppState state, RegionPicking regionPicking, Outcome result )
+    internal static Outcome Retext( AppState state, RegionPicking regionPicking, Outcome result, UiText text, string? release )
     {
+        if ( state.Notices.Kind == NoticeKind.InstalledRelease && release is not null )
+        {
+            state.Notices.Restore( (text.AppNotices.InstalledRelease( release ), NoticeKind.InstalledRelease, state.Notices.Deadline) );
+        }
+
         foreach ( var surface in state.Surfaces.Items.ToArray( ) )
         {
             if ( surface is RegionPickerSurface )

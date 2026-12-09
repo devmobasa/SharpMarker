@@ -870,6 +870,7 @@ No palette footer | Content | Save & Apply All Changes
 No palette footer | Content | Session
 No palette footer | Content | Tablet and touch
 No palette footer | Content | Toolbar
+No palette footer | Content | What's new
 No palette footer | Help | Drawing: expanded
 No palette footer | Help | Output: expanded
 No palette footer | Help | Overlay: expanded
@@ -919,6 +920,7 @@ No palette footer | Name | Shortcuts
 No palette footer | Name | System
 No palette footer | Name | Tablet and touch, 0 changed
 No palette footer | Name | Toolbar, 0 changed
+No palette footer | Name | What's new, 0 changed
 No palette footer | Placeholder | Preset name
 No palette footer | Placeholder | Search settings (Ctrl+F)
 No palette footer | Text | <config>/config.json
@@ -982,6 +984,7 @@ No palette footer | Text | The colours the overlay offers for the next drawing. 
 No palette footer | Text | Toolbar
 No palette footer | Text | Unsaved changes
 No palette footer | Text | Wayscriber
+No palette footer | Text | What's new
 No palette footer | Title | Wayscriber · Settings
 No palette footer | Tooltip | <config>/config.json
 No palette footer | Tooltip | Copy path
@@ -1173,6 +1176,7 @@ No preset footer | Content | Save & Apply All Changes
 No preset footer | Content | Session
 No preset footer | Content | Tablet and touch
 No preset footer | Content | Toolbar
+No preset footer | Content | What's new
 No preset footer | Help | Drawing: expanded
 No preset footer | Help | Hard to see on the blackboard
 No preset footer | Help | Hard to see on the whiteboard
@@ -1267,6 +1271,7 @@ No preset footer | Name | Tablet and touch, 0 changed
 No preset footer | Name | Toolbar, 0 changed
 No preset footer | Name | Wayscriber
 No preset footer | Name | Wayscriber 0.9
+No preset footer | Name | What's new, 0 changed
 No preset footer | Name | White
 No preset footer | Name | Yellow
 No preset footer | Placeholder | Palette name
@@ -1348,6 +1353,7 @@ No preset footer | Text | Unsaved changes
 No preset footer | Text | W
 No preset footer | Text | Wayscriber
 No preset footer | Text | Wayscriber 0.9
+No preset footer | Text | What's new
 No preset footer | Text | White
 No preset footer | Text | Y
 No preset footer | Text | Yellow
@@ -1487,6 +1493,7 @@ No colours footer | Content | Save & Apply All Changes
 No colours footer | Content | Session
 No colours footer | Content | Tablet and touch
 No colours footer | Content | Toolbar
+No colours footer | Content | What's new
 No colours footer | Help | Add at least one colour.
 No colours footer | Help | Drawing: expanded
 No colours footer | Help | Output: expanded
@@ -1541,6 +1548,7 @@ No colours footer | Name | System
 No colours footer | Name | Tablet and touch, 0 changed
 No colours footer | Name | Toolbar, 0 changed
 No colours footer | Name | Wayscriber
+No colours footer | Name | What's new, 0 changed
 No colours footer | Placeholder | Palette name
 No colours footer | Placeholder | Preset name
 No colours footer | Placeholder | Search settings (Ctrl+F)
@@ -1606,6 +1614,7 @@ No colours footer | Text | The colours the overlay offers for the next drawing. 
 No colours footer | Text | Toolbar
 No colours footer | Text | Unsaved changes
 No colours footer | Text | Wayscriber
+No colours footer | Text | What's new
 No colours footer | Title | Wayscriber · Settings
 No colours footer | Tooltip | <config>/config.json
 No colours footer | Tooltip | Add a colour
@@ -1935,6 +1944,7 @@ Too many colours footer | Content | Save & Apply All Changes
 Too many colours footer | Content | Session
 Too many colours footer | Content | Tablet and touch
 Too many colours footer | Content | Toolbar
+Too many colours footer | Content | What's new
 Too many colours footer | Help | A palette holds at most 32 colours.
 Too many colours footer | Help | Drawing: expanded
 Too many colours footer | Help | Output: expanded
@@ -2095,6 +2105,7 @@ Too many colours footer | Name | System
 Too many colours footer | Name | Tablet and touch, 0 changed
 Too many colours footer | Name | Toolbar, 0 changed
 Too many colours footer | Name | Wayscriber
+Too many colours footer | Name | What's new, 0 changed
 Too many colours footer | Name | White
 Too many colours footer | Name | Yellow
 Too many colours footer | Placeholder | Palette name
@@ -2177,6 +2188,7 @@ Too many colours footer | Text | Toolbar
 Too many colours footer | Text | Unsaved changes
 Too many colours footer | Text | W
 Too many colours footer | Text | Wayscriber
+Too many colours footer | Text | What's new
 Too many colours footer | Text | White
 Too many colours footer | Text | Y
 Too many colours footer | Text | Yellow
@@ -2444,6 +2456,7 @@ Long palette name footer | Content | Save & Apply All Changes
 Long palette name footer | Content | Session
 Long palette name footer | Content | Tablet and touch
 Long palette name footer | Content | Toolbar
+Long palette name footer | Content | What's new
 Long palette name footer | Help | Drawing: expanded
 Long palette name footer | Help | Hard to see on the whiteboard
 Long palette name footer | Help | Output: expanded
@@ -2521,6 +2534,7 @@ Long palette name footer | Name | Shortcuts
 Long palette name footer | Name | System
 Long palette name footer | Name | Tablet and touch, 0 changed
 Long palette name footer | Name | Toolbar, 0 changed
+Long palette name footer | Name | What's new, 0 changed
 Long palette name footer | Name | Yellow
 Long palette name footer | Name | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Long palette name footer | Placeholder | Palette name
@@ -2598,6 +2612,7 @@ Long palette name footer | Text | Toolbar
 Long palette name footer | Text | Unsaved changes
 Long palette name footer | Text | Use at most 64 characters.
 Long palette name footer | Text | Wayscriber
+Long palette name footer | Text | What's new
 Long palette name footer | Text | Y
 Long palette name footer | Text | Yellow
 Long palette name footer | Text | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
@@ -2832,6 +2847,7 @@ Control in name footer | Content | Save & Apply All Changes
 Control in name footer | Content | Session
 Control in name footer | Content | Tablet and touch
 Control in name footer | Content | Toolbar
+Control in name footer | Content | What's new
 Control in name footer | Help | Drawing: expanded
 Control in name footer | Help | Hard to see on the blackboard
 Control in name footer | Help | Hard to see on the whiteboard
@@ -2932,6 +2948,7 @@ Control in name footer | Name | Tablet and touch, 0 changed
 Control in name footer | Name | Toolbar, 0 changed
 Control in name footer | Name | Wayscriber
 Control in name footer | Name | Wayscriber 0.9
+Control in name footer | Name | What's new, 0 changed
 Control in name footer | Name | White
 Control in name footer | Name | Yellow
 Control in name footer | Placeholder | Palette name
@@ -3016,6 +3033,7 @@ Control in name footer | Text | Unsaved changes
 Control in name footer | Text | W
 Control in name footer | Text | Wayscriber
 Control in name footer | Text | Wayscriber 0.9
+Control in name footer | Text | What's new
 Control in name footer | Text | White
 Control in name footer | Text | Y
 Control in name footer | Text | Yellow
@@ -3270,6 +3288,7 @@ Duplicate names footer | Content | Save & Apply All Changes
 Duplicate names footer | Content | Session
 Duplicate names footer | Content | Tablet and touch
 Duplicate names footer | Content | Toolbar
+Duplicate names footer | Content | What's new
 Duplicate names footer | Help | Another one is named “Highlighter”.
 Duplicate names footer | Help | Drawing: expanded
 Duplicate names footer | Help | Hard to see on the blackboard
@@ -3370,6 +3389,7 @@ Duplicate names footer | Name | Tablet and touch, 0 changed
 Duplicate names footer | Name | Toolbar, 0 changed
 Duplicate names footer | Name | Wayscriber
 Duplicate names footer | Name | Wayscriber 0.9
+Duplicate names footer | Name | What's new, 0 changed
 Duplicate names footer | Name | White
 Duplicate names footer | Name | Yellow
 Duplicate names footer | Placeholder | Palette name
@@ -3454,6 +3474,7 @@ Duplicate names footer | Text | Unsaved changes
 Duplicate names footer | Text | W
 Duplicate names footer | Text | Wayscriber
 Duplicate names footer | Text | Wayscriber 0.9
+Duplicate names footer | Text | What's new
 Duplicate names footer | Text | White
 Duplicate names footer | Text | Y
 Duplicate names footer | Text | Yellow
@@ -3707,6 +3728,7 @@ Invalid slot count footer | Content | Save & Apply All Changes
 Invalid slot count footer | Content | Session
 Invalid slot count footer | Content | Tablet and touch
 Invalid slot count footer | Content | Toolbar
+Invalid slot count footer | Content | What's new
 Invalid slot count footer | Help | Drawing: expanded
 Invalid slot count footer | Help | Hard to see on the blackboard
 Invalid slot count footer | Help | Hard to see on the whiteboard
@@ -3806,6 +3828,7 @@ Invalid slot count footer | Name | Tablet and touch, 0 changed
 Invalid slot count footer | Name | Toolbar, 0 changed
 Invalid slot count footer | Name | Wayscriber
 Invalid slot count footer | Name | Wayscriber 0.9
+Invalid slot count footer | Name | What's new, 0 changed
 Invalid slot count footer | Name | White
 Invalid slot count footer | Name | Yellow
 Invalid slot count footer | Placeholder | Palette name
@@ -3890,6 +3913,7 @@ Invalid slot count footer | Text | Unsaved changes
 Invalid slot count footer | Text | W
 Invalid slot count footer | Text | Wayscriber
 Invalid slot count footer | Text | Wayscriber 0.9
+Invalid slot count footer | Text | What's new
 Invalid slot count footer | Text | White
 Invalid slot count footer | Text | Y
 Invalid slot count footer | Text | Yellow
@@ -4170,6 +4194,7 @@ Invalid polygon defaults footer | Content | Save & Apply All Changes
 Invalid polygon defaults footer | Content | Session
 Invalid polygon defaults footer | Content | Tablet and touch
 Invalid polygon defaults footer | Content | Toolbar
+Invalid polygon defaults footer | Content | What's new
 Invalid polygon defaults footer | Help | 100 %
 Invalid polygon defaults footer | Help | 18 px
 Invalid polygon defaults footer | Help | 35 %
@@ -4283,6 +4308,7 @@ Invalid polygon defaults footer | Name | Tablet and touch, 0 changed
 Invalid polygon defaults footer | Name | Toolbar, 0 changed
 Invalid polygon defaults footer | Name | Wayscriber
 Invalid polygon defaults footer | Name | Wayscriber 0.9
+Invalid polygon defaults footer | Name | What's new, 0 changed
 Invalid polygon defaults footer | Name | White
 Invalid polygon defaults footer | Name | Width
 Invalid polygon defaults footer | Name | Yellow
@@ -4375,6 +4401,7 @@ Invalid polygon defaults footer | Text | Unsaved changes
 Invalid polygon defaults footer | Text | W
 Invalid polygon defaults footer | Text | Wayscriber
 Invalid polygon defaults footer | Text | Wayscriber 0.9
+Invalid polygon defaults footer | Text | What's new
 Invalid polygon defaults footer | Text | White
 Invalid polygon defaults footer | Text | Width
 Invalid polygon defaults footer | Text | Width 18 px · Opacity 35 %
@@ -4658,6 +4685,7 @@ Invalid tool snapshot footer | Content | Save & Apply All Changes
 Invalid tool snapshot footer | Content | Session
 Invalid tool snapshot footer | Content | Tablet and touch
 Invalid tool snapshot footer | Content | Toolbar
+Invalid tool snapshot footer | Content | What's new
 Invalid tool snapshot footer | Help | 100 %
 Invalid tool snapshot footer | Help | 18 px
 Invalid tool snapshot footer | Help | 35 %
@@ -4771,6 +4799,7 @@ Invalid tool snapshot footer | Name | Tablet and touch, 0 changed
 Invalid tool snapshot footer | Name | Toolbar, 0 changed
 Invalid tool snapshot footer | Name | Wayscriber
 Invalid tool snapshot footer | Name | Wayscriber 0.9
+Invalid tool snapshot footer | Name | What's new, 0 changed
 Invalid tool snapshot footer | Name | White
 Invalid tool snapshot footer | Name | Width
 Invalid tool snapshot footer | Name | Yellow
@@ -4863,6 +4892,7 @@ Invalid tool snapshot footer | Text | Unsaved changes
 Invalid tool snapshot footer | Text | W
 Invalid tool snapshot footer | Text | Wayscriber
 Invalid tool snapshot footer | Text | Wayscriber 0.9
+Invalid tool snapshot footer | Text | What's new
 Invalid tool snapshot footer | Text | White
 Invalid tool snapshot footer | Text | Width
 Invalid tool snapshot footer | Text | Width 18 px · Opacity 35 %
@@ -5882,6 +5912,7 @@ Configuration load {broken | Content | Reset to defaults
 Configuration load {broken | Content | Session
 Configuration load {broken | Content | Tablet and touch
 Configuration load {broken | Content | Toolbar
+Configuration load {broken | Content | What's new
 Configuration load {broken | Content | auto
 Configuration load {broken | Help | Drawing: expanded
 Configuration load {broken | Help | Output: expanded
@@ -5924,6 +5955,7 @@ Configuration load {broken | Name | System
 Configuration load {broken | Name | Tablet and touch, 0 changed
 Configuration load {broken | Name | Theme
 Configuration load {broken | Name | Toolbar, 0 changed
+Configuration load {broken | Name | What's new, 0 changed
 Configuration load {broken | Placeholder | Search settings (Ctrl+F)
 Configuration load {broken | Text | <config>/config.json
 Configuration load {broken | Text | About Wayscriber
@@ -5977,6 +6009,7 @@ Configuration load {broken | Text | The settings file cannot be read. Replacing 
 Configuration load {broken | Text | Theme
 Configuration load {broken | Text | Toolbar
 Configuration load {broken | Text | Wayscriber
+Configuration load {broken | Text | What's new
 Configuration load {broken | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration load {broken | Title | Wayscriber · Settings
 Configuration load {broken | Tooltip | <config>/config.json
@@ -6009,6 +6042,7 @@ Configuration save {broken | Content | Save
 Configuration save {broken | Content | Session
 Configuration save {broken | Content | Tablet and touch
 Configuration save {broken | Content | Toolbar
+Configuration save {broken | Content | What's new
 Configuration save {broken | Content | auto
 Configuration save {broken | Help | Drawing: expanded
 Configuration save {broken | Help | Output: expanded
@@ -6051,6 +6085,7 @@ Configuration save {broken | Name | System
 Configuration save {broken | Name | Tablet and touch, 0 changed
 Configuration save {broken | Name | Theme
 Configuration save {broken | Name | Toolbar, 0 changed
+Configuration save {broken | Name | What's new, 0 changed
 Configuration save {broken | Placeholder | Search settings (Ctrl+F)
 Configuration save {broken | Text | <config>/config.json
 Configuration save {broken | Text | 1
@@ -6106,6 +6141,7 @@ Configuration save {broken | Text | Theme
 Configuration save {broken | Text | Toolbar
 Configuration save {broken | Text | Unsaved changes
 Configuration save {broken | Text | Wayscriber
+Configuration save {broken | Text | What's new
 Configuration save {broken | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration save {broken | Title | Wayscriber · Settings
 Configuration save {broken | Tooltip | <config>/config.json
@@ -6135,6 +6171,7 @@ Configuration load {"schemaVersion":999} | Content | Reset to defaults
 Configuration load {"schemaVersion":999} | Content | Session
 Configuration load {"schemaVersion":999} | Content | Tablet and touch
 Configuration load {"schemaVersion":999} | Content | Toolbar
+Configuration load {"schemaVersion":999} | Content | What's new
 Configuration load {"schemaVersion":999} | Content | auto
 Configuration load {"schemaVersion":999} | Help | Drawing: expanded
 Configuration load {"schemaVersion":999} | Help | Output: expanded
@@ -6177,6 +6214,7 @@ Configuration load {"schemaVersion":999} | Name | System
 Configuration load {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Configuration load {"schemaVersion":999} | Name | Theme
 Configuration load {"schemaVersion":999} | Name | Toolbar, 0 changed
+Configuration load {"schemaVersion":999} | Name | What's new, 0 changed
 Configuration load {"schemaVersion":999} | Placeholder | Search settings (Ctrl+F)
 Configuration load {"schemaVersion":999} | Text | <config>/config.json
 Configuration load {"schemaVersion":999} | Text | About Wayscriber
@@ -6228,6 +6266,7 @@ Configuration load {"schemaVersion":999} | Text | The language, theme, accent an
 Configuration load {"schemaVersion":999} | Text | Theme
 Configuration load {"schemaVersion":999} | Text | Toolbar
 Configuration load {"schemaVersion":999} | Text | Wayscriber
+Configuration load {"schemaVersion":999} | Text | What's new
 Configuration load {"schemaVersion":999} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration load {"schemaVersion":999} | Title | Wayscriber · Settings
 Configuration load {"schemaVersion":999} | Tooltip | <config>/config.json
@@ -6259,6 +6298,7 @@ Configuration save {"schemaVersion":999} | Content | Save
 Configuration save {"schemaVersion":999} | Content | Session
 Configuration save {"schemaVersion":999} | Content | Tablet and touch
 Configuration save {"schemaVersion":999} | Content | Toolbar
+Configuration save {"schemaVersion":999} | Content | What's new
 Configuration save {"schemaVersion":999} | Content | auto
 Configuration save {"schemaVersion":999} | Help | Drawing: expanded
 Configuration save {"schemaVersion":999} | Help | Output: expanded
@@ -6301,6 +6341,7 @@ Configuration save {"schemaVersion":999} | Name | System
 Configuration save {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Configuration save {"schemaVersion":999} | Name | Theme
 Configuration save {"schemaVersion":999} | Name | Toolbar, 0 changed
+Configuration save {"schemaVersion":999} | Name | What's new, 0 changed
 Configuration save {"schemaVersion":999} | Placeholder | Search settings (Ctrl+F)
 Configuration save {"schemaVersion":999} | Text | <config>/config.json
 Configuration save {"schemaVersion":999} | Text | 1
@@ -6354,6 +6395,7 @@ Configuration save {"schemaVersion":999} | Text | Theme
 Configuration save {"schemaVersion":999} | Text | Toolbar
 Configuration save {"schemaVersion":999} | Text | Unsaved changes
 Configuration save {"schemaVersion":999} | Text | Wayscriber
+Configuration save {"schemaVersion":999} | Text | What's new
 Configuration save {"schemaVersion":999} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration save {"schemaVersion":999} | Title | Wayscriber · Settings
 Configuration save {"schemaVersion":999} | Tooltip | <config>/config.json
@@ -6383,6 +6425,7 @@ Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Reset to d
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Session
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Tablet and touch
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Toolbar
+Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | What's new
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | auto
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Help | Drawing: expanded
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Help | Output: expanded
@@ -6425,6 +6468,7 @@ Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | System
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | Tablet and touch, 0 changed
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | Theme
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | Toolbar, 0 changed
+Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | What's new, 0 changed
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Placeholder | Search settings (Ctrl+F)
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | <config>/config.json
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | About Wayscriber
@@ -6476,6 +6520,7 @@ Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | The language,
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | Theme
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | Toolbar
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | Wayscriber
+Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | What's new
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Title | Wayscriber · Settings
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Tooltip | <config>/config.json
@@ -6506,6 +6551,7 @@ Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Reset to d
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Session
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Tablet and touch
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Toolbar
+Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | What's new
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | auto
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Help | Drawing: expanded
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Help | Output: expanded
@@ -6548,6 +6594,7 @@ Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | System
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | Tablet and touch, 0 changed
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | Theme
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | Toolbar, 0 changed
+Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | What's new, 0 changed
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Placeholder | Search settings (Ctrl+F)
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | <config>/config.json
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | 1
@@ -6599,6 +6646,7 @@ Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | The language,
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | Theme
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | Toolbar
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | Wayscriber
+Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | What's new
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Title | Wayscriber · Settings
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Tooltip | <config>/config.json
@@ -6635,6 +6683,7 @@ Style library load {broken | Content | Restore built-in palettes
 Style library load {broken | Content | Session
 Style library load {broken | Content | Tablet and touch
 Style library load {broken | Content | Toolbar
+Style library load {broken | Content | What's new
 Style library load {broken | Help | Drawing: expanded
 Style library load {broken | Help | Hard to see on the blackboard
 Style library load {broken | Help | Hard to see on the whiteboard
@@ -6734,6 +6783,7 @@ Style library load {broken | Name | Tablet and touch, 0 changed
 Style library load {broken | Name | Toolbar, 0 changed
 Style library load {broken | Name | Wayscriber
 Style library load {broken | Name | Wayscriber 0.9
+Style library load {broken | Name | What's new, 0 changed
 Style library load {broken | Name | White
 Style library load {broken | Name | Yellow
 Style library load {broken | Placeholder | Palette name
@@ -6818,6 +6868,7 @@ Style library load {broken | Text | Toolbar
 Style library load {broken | Text | W
 Style library load {broken | Text | Wayscriber
 Style library load {broken | Text | Wayscriber 0.9
+Style library load {broken | Text | What's new
 Style library load {broken | Text | White
 Style library load {broken | Text | Y
 Style library load {broken | Text | Yellow
@@ -6906,6 +6957,7 @@ Style library save {broken | Content | Save & Apply All Changes
 Style library save {broken | Content | Session
 Style library save {broken | Content | Tablet and touch
 Style library save {broken | Content | Toolbar
+Style library save {broken | Content | What's new
 Style library save {broken | Help | Drawing: expanded
 Style library save {broken | Help | Hard to see on the blackboard
 Style library save {broken | Help | Hard to see on the whiteboard
@@ -7007,6 +7059,7 @@ Style library save {broken | Name | Tablet and touch, 0 changed
 Style library save {broken | Name | Toolbar, 0 changed
 Style library save {broken | Name | Wayscriber
 Style library save {broken | Name | Wayscriber 0.9
+Style library save {broken | Name | What's new, 0 changed
 Style library save {broken | Name | White
 Style library save {broken | Name | Yellow
 Style library save {broken | Placeholder | Palette name
@@ -7093,6 +7146,7 @@ Style library save {broken | Text | Unsaved changes
 Style library save {broken | Text | W
 Style library save {broken | Text | Wayscriber
 Style library save {broken | Text | Wayscriber 0.9
+Style library save {broken | Text | What's new
 Style library save {broken | Text | White
 Style library save {broken | Text | Y
 Style library save {broken | Text | Yellow
@@ -7178,6 +7232,7 @@ Style library load {"schemaVersion":999} | Content | Restore built-in palettes
 Style library load {"schemaVersion":999} | Content | Session
 Style library load {"schemaVersion":999} | Content | Tablet and touch
 Style library load {"schemaVersion":999} | Content | Toolbar
+Style library load {"schemaVersion":999} | Content | What's new
 Style library load {"schemaVersion":999} | Help | Drawing: expanded
 Style library load {"schemaVersion":999} | Help | Hard to see on the blackboard
 Style library load {"schemaVersion":999} | Help | Hard to see on the whiteboard
@@ -7277,6 +7332,7 @@ Style library load {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Style library load {"schemaVersion":999} | Name | Toolbar, 0 changed
 Style library load {"schemaVersion":999} | Name | Wayscriber
 Style library load {"schemaVersion":999} | Name | Wayscriber 0.9
+Style library load {"schemaVersion":999} | Name | What's new, 0 changed
 Style library load {"schemaVersion":999} | Name | White
 Style library load {"schemaVersion":999} | Name | Yellow
 Style library load {"schemaVersion":999} | Placeholder | Palette name
@@ -7359,6 +7415,7 @@ Style library load {"schemaVersion":999} | Text | Toolbar
 Style library load {"schemaVersion":999} | Text | W
 Style library load {"schemaVersion":999} | Text | Wayscriber
 Style library load {"schemaVersion":999} | Text | Wayscriber 0.9
+Style library load {"schemaVersion":999} | Text | What's new
 Style library load {"schemaVersion":999} | Text | White
 Style library load {"schemaVersion":999} | Text | Y
 Style library load {"schemaVersion":999} | Text | Yellow
@@ -7446,6 +7503,7 @@ Style library save {"schemaVersion":999} | Content | Save & Apply All Changes
 Style library save {"schemaVersion":999} | Content | Session
 Style library save {"schemaVersion":999} | Content | Tablet and touch
 Style library save {"schemaVersion":999} | Content | Toolbar
+Style library save {"schemaVersion":999} | Content | What's new
 Style library save {"schemaVersion":999} | Help | Drawing: expanded
 Style library save {"schemaVersion":999} | Help | Hard to see on the blackboard
 Style library save {"schemaVersion":999} | Help | Hard to see on the whiteboard
@@ -7547,6 +7605,7 @@ Style library save {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Style library save {"schemaVersion":999} | Name | Toolbar, 0 changed
 Style library save {"schemaVersion":999} | Name | Wayscriber
 Style library save {"schemaVersion":999} | Name | Wayscriber 0.9
+Style library save {"schemaVersion":999} | Name | What's new, 0 changed
 Style library save {"schemaVersion":999} | Name | White
 Style library save {"schemaVersion":999} | Name | Yellow
 Style library save {"schemaVersion":999} | Placeholder | Palette name
@@ -7631,6 +7690,7 @@ Style library save {"schemaVersion":999} | Text | Unsaved changes
 Style library save {"schemaVersion":999} | Text | W
 Style library save {"schemaVersion":999} | Text | Wayscriber
 Style library save {"schemaVersion":999} | Text | Wayscriber 0.9
+Style library save {"schemaVersion":999} | Text | What's new
 Style library save {"schemaVersion":999} | Text | White
 Style library save {"schemaVersion":999} | Text | Y
 Style library save {"schemaVersion":999} | Text | Yellow

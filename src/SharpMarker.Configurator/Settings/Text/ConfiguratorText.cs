@@ -44,6 +44,8 @@ public sealed record ConfiguratorText(
 
     public required SavedSessionsText SavedSessions { get; init; }
 
+    internal WhatsNewText WhatsNew { get; init; } = new EnglishWhatsNewText( );
+
     public required SettingsSearchMetadata CanonicalSearch { get; init; }
 
     public static ConfiguratorText English { get; } = new( UiLanguageNames.English, new EnglishInterfaceText( ), new EnglishCompanionText( ),

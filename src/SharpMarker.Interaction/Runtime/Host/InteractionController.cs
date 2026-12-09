@@ -351,43 +351,6 @@ public sealed partial class InteractionController
         _runtime.SettleWithoutOutcome( );
     }
 
-    /// <summary>
-    /// The saved tour and tip state, read off the owner thread; until it arrives neither shows. What a tour replayed meanwhile did comes back
-    /// to be saved.
-    /// </summary>
-    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true, Func<string?>? showHideKey = null )
-    {
-        if ( showHideKey is not null )
-        {
-            _runtime.Onboarding.ConfigureDesktop( showHideKey, 0 );
-        }
-
-        _runtime.Onboarding.Configure( document, offerBackground, showing );
-
-        return _runtime.SettleAfterChange( Outcome.Ignored );
-    }
-
-    public void ConfigureTourImport( TourImportPreview preview ) => _runtime.Onboarding.ConfigureImport( preview );
-
-    /// <summary>Show an explicitly chosen startup board before offering the automatic tour on the next showing.</summary>
-    public void DeferAutomaticTour( ) => _runtime.Onboarding.SetAutomaticTourDeferred( true );
-
-    public void ConfigureTourPermission( Action? open ) => _runtime.Onboarding.ConfigurePermission( open );
-
-    public void ConfigureTourDesktop( Func<string?> showHideKey, int integrationParts = 0 ) =>
-        _runtime.Onboarding.ConfigureDesktop( showHideKey, integrationParts );
-
-    public Outcome BeginOnboardingShowing( )
-    {
-        _runtime.Decisions.Opening( );
-        _runtime.Onboarding.BeginShowing( );
-
-        return _runtime.SettleAfterChange( Outcome.Ignored );
-    }
-
-    public Outcome BackgroundModeFinished( string? path, string? failure, ConfiguratorFieldTarget? field = null ) =>
-        _runtime.SettleAfterChange( _runtime.Onboarding.BackgroundFinished( path, failure, field ) );
-
     public Session CreateSession( string name ) => SessionDefaults.NewSession( name, _time, State.Config );
 
     public void ConfigureSessions( SessionPanelInfo info )

@@ -27,7 +27,8 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.Presets] = new( "预设与颜色", "设置快捷颜色调色板、5 个预设槽位和命名预设，与设置一起保存在样式库中。" ),
         [ConfigTokens.PropertyNames.Keybindings] = new( "快捷键", "点击快捷键可录制新的快捷键，点击 + 可添加。如果其他命令已使用该快捷键，会先询问。" ),
         [LocalNames.Logging] = new( "日志", "设置 Wayscriber 运行时记录的诊断信息。" ),
-        [ConfiguratorSections.Diagnostics] = new( "诊断", "Wayscriber 在此系统上可用的内容：构建、桌面、Wayland 协议、门户、工具、后台服务和文件。复制调试信息可用于排查问题。" )
+        [ConfiguratorSections.Diagnostics] = new( "诊断", "Wayscriber 在此系统上可用的内容：构建、桌面、Wayland 协议、门户、工具、后台服务和文件。复制调试信息可用于排查问题。" ),
+        [ConfiguratorSections.WhatsNew] = new( "更新内容", "查看此版本的变化，并直接打开各项功能。" )
     };
 
     private static readonly Dictionary<string, SettingText> Settings = new( StringComparer.Ordinal )

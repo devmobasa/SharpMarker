@@ -1,6 +1,7 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services.Integration;
+using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App;
@@ -10,6 +11,8 @@ internal sealed partial class ActiveApplication
     private OnboardingStore? _onboarding;
 
     private Task _onboardingWork = Task.CompletedTask;
+
+    private long _releaseNoticeRevision;
 
     /// <summary>
     /// Reads <c>onboarding.json</c> off the owner thread, so opening never waits for it; until it arrives neither the tour nor a tip shows.
@@ -35,6 +38,8 @@ internal sealed partial class ActiveApplication
             var import = document is { Tour: TourProgress.Pending, ImportAnswered: false } ? ReadTourImport( ) : null;
 
             _completions.Post( new OnboardingFound( document, desktop.BackgroundInstalled, desktop.DesktopEntryInstalled, desktop.ToggleKey, import ) );
+
+            WhatsNewStore.Seed( _paths, AppBuild.InformationalVersion );
         } );
     }
 
@@ -47,12 +52,42 @@ internal sealed partial class ActiveApplication
             _controller.ConfigureTourImport( import );
         }
 
-        var offer = !_daemonMode;
-        foreach ( var effect in _controller.ConfigureOnboarding( found.Document, offer, _failures.OpeningFinished )
-                     .Effects )
+        Run( _controller.ConfigureOnboarding( found.Document, offerBackground: !_daemonMode, showing: _failures.OpeningFinished ) );
+
+        ReadReleaseNotice( );
+    }
+
+    /// <summary>Read the marker for this showing at opening and again when Settings gives the overlay back.</summary>
+    private void ReadReleaseNotice( bool afterSettings = false )
+    {
+        if ( !_failures.OpeningFinished || Overlay is not { } overlay || _controller.OnboardingProgress is not { } progress )
         {
-            Effects( effect );
+            return;
         }
+
+        if ( afterSettings )
+        {
+            // The old candidate can become eligible as soon as the overlay returns.
+            _releaseNoticeRevision++;
+            Run( _controller.OfferInstalledRelease( null ) );
+        }
+
+        var revision = _releaseNoticeRevision;
+        _ = Task.Run( ( ) =>
+        {
+            var release = WhatsNewStore.PendingNotice( _paths, AppBuild.InformationalVersion, progress.LastNotifiedRelease );
+            _completions.Post( new InstalledReleaseFound( overlay, release, revision ) );
+        } );
+    }
+
+    private void OfferReleaseNotice( InstalledReleaseFound found )
+    {
+        if ( !ReferenceEquals( found.Overlay, Overlay ) || found.Revision != _releaseNoticeRevision )
+        {
+            return;
+        }
+
+        Run( _controller.OfferInstalledRelease( found.Release ) );
     }
 
     private TourImportPreview? ReadTourImport( ) => OnboardingImport.Find( _paths,
