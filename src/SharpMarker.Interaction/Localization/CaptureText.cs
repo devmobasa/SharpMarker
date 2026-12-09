@@ -77,6 +77,12 @@ public abstract partial class CaptureText
 
     public abstract string QuestionCaptureUnavailable { get; }
 
+    public abstract string QuestionMarkNow { get; }
+
+    public abstract string QuestionChooseDisplay { get; }
+
+    public abstract string QuestionTimeLeft( int seconds );
+
     public abstract string QuestionFinishFirst { get; }
 
     public abstract string QuestionInstructions { get; }

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.Services.Processes;
@@ -21,9 +22,7 @@ public sealed class ActiveOutputLocator
             return null;
         }
 
-        var result = await new ProcessRunner( )
-            .RunAsync( command[0], command[1..], new( TimeSpan.FromSeconds( 2 ), OutputBytes: 64 * 1024, Lifetime: ChildLifetime.Owned ),
-                cancellationToken: cancellationToken )
+        var result = await ReadAsync( command[0], command[1..], cancellationToken )
             .ConfigureAwait( false );
 
         cancellationToken.ThrowIfCancellationRequested( );
@@ -41,6 +40,46 @@ public sealed class ActiveOutputLocator
             return null;
         }
     }
+
+    public async Task<Point2?> FindPointerAsync( CancellationToken stop )
+    {
+        if ( string.IsNullOrEmpty( Environment.GetEnvironmentVariable( EnvironmentNames.HYPRLANDINSTANCESIGNATURE ) ) )
+        {
+            return null;
+        }
+
+        var result = await ReadAsync( "hyprctl", ["-j", "cursorpos"], stop ).ConfigureAwait( false );
+        stop.ThrowIfCancellationRequested( );
+
+        return result.Success ? PointerPosition( result.Text ) : null;
+    }
+
+    internal static Point2? PointerPosition( string json )
+    {
+        try
+        {
+            using var document = JsonDocument.Parse( json );
+            var root = document.RootElement;
+            if ( root.ValueKind == JsonValueKind.Object && Coordinate( root, "x" ) is { } x && Coordinate( root, "y" ) is { } y )
+            {
+                return new( x, y );
+            }
+        }
+        catch ( JsonException )
+        {
+            return null;
+        }
+
+        return null;
+    }
+
+    private static float? Coordinate( JsonElement root, string name ) =>
+        root.TryGetProperty( name, out var value ) && value.ValueKind == JsonValueKind.Number && value.TryGetSingle( out var number ) &&
+        float.IsFinite( number ) ? number : null;
+
+    private static Task<ProcessResult> ReadAsync( string command, string[] arguments, CancellationToken stop ) =>
+        new ProcessRunner( ).RunAsync( command, arguments, new( TimeSpan.FromSeconds( 2 ), OutputBytes: 64 * 1024, Lifetime: ChildLifetime.Owned ),
+            cancellationToken: stop );
 
     internal static string? FocusedName( string json )
     {

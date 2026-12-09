@@ -174,7 +174,7 @@ public sealed partial class InteractionController
     /// Whether the background shown covers the desktop, as the board editor shows it while it is open; a replay may show a transparent frame of
     /// a scene now on a board.
     /// </summary>
-    public bool IsOpaque => State.ShownBackdrop.Board is { A: 255 };
+    public bool IsOpaque => !QuestionChipOnly && State.ShownBackdrop.Board is { A: 255 };
 
     /// <summary>
     /// What shutting down ends and saves. What an end of passthrough told goes out with it if it still waits for an entry point: none follows.
@@ -305,7 +305,16 @@ public sealed partial class InteractionController
     public bool Passthrough => State.ChromeMode == ChromeMode.Passthrough;
 
     /// <summary>Passthrough with input reaching the desktop now: no drawing, contact or drawing surface holds it.</summary>
-    public bool PassingThrough => _runtime.Passthrough.PassingThrough;
+    public bool PassingThrough => QuestionChipOnly || _runtime.Passthrough.PassingThrough;
+
+    public bool HasPendingQuestion => _runtime.Passthrough.Question.View is not null;
+
+    public bool QuestionChipOnly => _runtime.Passthrough.Question.ChipOnly;
+
+    public void SetPendingQuestion( PendingQuestionView? view, Action<bool> answer, bool keepEmpty ) =>
+        _runtime.Passthrough.Question.Set( view, answer, keepEmpty );
+
+    public void EndQuestionChipShowing( ) => _runtime.Passthrough.Question.EndShowing( );
 
     /// <summary>Passthrough with the keyboard wanted exclusively: drawing owns input, or a held request waits for the keyboard.</summary>
     public bool DrawingKeyboard => _runtime.Passthrough.OwnsInput || _runtime.Passthrough.AcquiringInput;
@@ -317,7 +326,7 @@ public sealed partial class InteractionController
     public bool AcquiringInput => _runtime.Passthrough.AcquiringInput;
 
     /// <summary>The part of the overlay that takes pointer input, in surface coordinates: all of it, or while input passes through only the chip.</summary>
-    public Rect2? InputArea => PassingThrough ? _runtime.Passthrough.Layout.InputArea : null;
+    public Rect2? InputArea => PassingThrough ? _runtime.Passthrough.InputArea : null;
 
     /// <summary>
     /// A held drawing key was pressed: passthrough starts if needed and draws until <see cref="ReleaseDrawing"/> with the returned

@@ -67,7 +67,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        if ( TryRefuseBusyShowing( ) )
+        if ( !_controller.QuestionChipOnly && TryRefuseBusyShowing( ) )
         {
             return;
         }

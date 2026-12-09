@@ -249,7 +249,7 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         State.Surfaces.Push( new BoardBadgeSurface( Panels ) );
         Timer = new( State.Clock );
         State.Surfaces.Push( new PresenterTimerSurface( Panels ) );
-        State.Surfaces.Push( new PassthroughChipSurface( Panels ) );
+        State.Surfaces.Push( new PassthroughChipSurface( Panels, Passthrough.Question ) );
         InputHud = new( State.Clock ) { On = State.Config.InputHud.Enabled };
         ConfigureOverlayPreferences( _overlayPreferences );
         State.Surfaces.Push( new InputHudSurface( Panels ) );

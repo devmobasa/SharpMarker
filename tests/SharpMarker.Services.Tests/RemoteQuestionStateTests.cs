@@ -23,7 +23,7 @@ public sealed class RemoteQuestionStateTests
         [
             new RemoteQuestionEvent.Requested( call, true ),
             new RemoteQuestionEvent.Requested( immediate, true ),
-            new RemoteQuestionEvent.Marked( ),
+            new RemoteQuestionEvent.Marked( LocateOutput: true ),
             new RemoteQuestionEvent.AdmissionRefused( busy ),
             new RemoteQuestionEvent.Opened( null! ),
             new RemoteQuestionEvent.Submitted( work ),
@@ -34,7 +34,7 @@ public sealed class RemoteQuestionStateTests
         (RemoteQuestionState Before, RemoteQuestionState[] After)[] rows =
         [
             (idle, [pending, waitingNow, idle, idle, idle, idle, idle, idle]),
-            (pending, [pending, pending, waiting, pending, pending, pending, pending with { HideAfter = false }, idle]),
+            (pending, [pending, pending, waiting with { LocateOutput = true }, pending, pending, pending, pending with { HideAfter = false }, idle]),
             (waiting, [waiting, waiting, waiting, pending with { Refusal = busy }, editing, waiting, waiting with { HideAfter = false }, idle]),
             (waitingNow, [waitingNow, waitingNow, waitingNow, waitingNow, editingNow, waitingNow, waitingNow with { HideAfter = false }, idle]),
             (editing, [editing, editing, editing, editing, editing, writing, editing with { HideAfter = false }, idle]),

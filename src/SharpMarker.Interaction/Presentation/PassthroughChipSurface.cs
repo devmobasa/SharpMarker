@@ -11,7 +11,7 @@ namespace SharpMarker.Interaction.Presentation;
 /// it is the only part of the overlay that takes input, and the keyboard is the desktop's. Its main button draws, or passes input through
 /// again while drawing; its × ends passthrough.
 /// </summary>
-internal sealed class PassthroughChipSurface( IPassthroughChipContext app ) : ISurface
+internal sealed class PassthroughChipSurface( IPassthroughChipContext app, QuestionChip question ) : ISurface
 {
     internal const string Name = "passthrough-chip";
 
@@ -47,7 +47,18 @@ internal sealed class PassthroughChipSurface( IPassthroughChipContext app ) : IS
     };
 
     /// <summary>The chip where <see cref="PassthroughLayout"/> puts it; none while it is hidden.</summary>
-    private Rect2? Chip => app.Passthrough ? app.PassthroughLayout.Chip : null;
+    private Rect2? Chip
+    {
+        get
+        {
+            if ( question.View is not null )
+            {
+                return question.Bounds( app.Size );
+            }
+
+            return app.Passthrough ? app.PassthroughLayout.Chip : null;
+        }
+    }
 
     public bool Contains( Point2 point ) => Chip?.Contains( point ) == true;
 
@@ -59,6 +70,7 @@ internal sealed class PassthroughChipSurface( IPassthroughChipContext app ) : IS
         if ( input is InteractionCanceled or FocusChanged { Gained: false } )
         {
             _pressed = 0;
+            question.Release( );
 
             return Outcome.Ignored;
         }
@@ -66,6 +78,14 @@ internal sealed class PassthroughChipSurface( IPassthroughChipContext app ) : IS
         if ( input is not PointerButton { Button: MouseButton.Left } button || Chip is not { } chip )
         {
             return Outcome.Ignored;
+        }
+
+        if ( question.View is not null )
+        {
+            _pressed = 0;
+            question.Press( chip, button.Position, button.Pressed );
+
+            return Outcome.Consumed;
         }
 
         // Apart from ×, the whole chip is the main button: until it is used, it is all the overlay offers.
@@ -90,7 +110,14 @@ internal sealed class PassthroughChipSurface( IPassthroughChipContext app ) : IS
 
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
-        if ( !app.Passthrough || app.PassthroughLayout is not { Chip: { } chip } shownLayout )
+        if ( question.View is not null )
+        {
+            question.Build( builder, layout.Viewport, app.UiText );
+
+            return;
+        }
+
+        if ( question.ChipOnly || !app.Passthrough || app.PassthroughLayout is not { Chip: { } chip } shownLayout )
         {
             return;
         }
@@ -139,7 +166,7 @@ internal sealed class PassthroughChipSurface( IPassthroughChipContext app ) : IS
             ];
     }
 
-    public long? NextDeadline( long now ) => null;
+    public long? NextDeadline( long now ) => question.NextDeadline( now );
 }
 
 file static class LocalNames

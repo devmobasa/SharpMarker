@@ -61,6 +61,9 @@ public sealed partial class EnglishCaptureText : CaptureText
         BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
         QuestionCaption = transform( "Screen question" );
         QuestionCaptureUnavailable = transform( "Screen capture is unavailable." );
+        QuestionMarkNow = transform( "Mark now" );
+        QuestionChooseDisplay = transform( "Select Mark now to use this display." );
+        _questionTimeLeft = transform( "{0}s left" );
         QuestionFinishFirst = transform( "Finish the screen question first." );
         QuestionInstructions = transform( "Finish text, notes, or polygons. Enter sends. Esc cancels." );
         QuestionOriginalPixels = transform( "Send includes original pixels under all marks." );
@@ -145,6 +148,14 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string QuestionCaption { get; }
 
     public override string QuestionCaptureUnavailable { get; }
+
+    public override string QuestionMarkNow { get; }
+
+    public override string QuestionChooseDisplay { get; }
+
+    private readonly string _questionTimeLeft;
+
+    public override string QuestionTimeLeft( int seconds ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, _questionTimeLeft, seconds );
 
     public override string QuestionFinishFirst { get; }
 

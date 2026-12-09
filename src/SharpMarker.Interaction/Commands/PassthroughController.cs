@@ -34,6 +34,7 @@ internal sealed partial class PassthroughController
     {
         _owner = owner;
         Tools = new( owner );
+        Question = new( State.Clock );
     }
 
     /// <summary>The tool passthrough draws with, and what leaving it restores.</summary>
@@ -62,6 +63,23 @@ internal sealed partial class PassthroughController
 
     /// <summary>Where the chip is and how it shows, for this output and the passthrough settings.</summary>
     internal PassthroughLayout Layout => PassthroughLayout.For( State.Viewport.Size, State.Config.Passthrough );
+
+    internal QuestionChip Question { get; }
+
+    private Rect2? ChipArea
+    {
+        get
+        {
+            if ( Question.View is not null )
+            {
+                return Question.Bounds( State.Viewport.Size );
+            }
+
+            return Question.ChipOnly ? null : Layout.Chip;
+        }
+    }
+
+    internal Rect2 InputArea => ChipArea ?? default;
 
     /// <summary>Light mode: passthrough is on, whether input passes through now or drawing has taken it.</summary>
     internal bool LightMode => State.ChromeMode == ChromeMode.Passthrough;
@@ -399,7 +417,7 @@ internal sealed partial class PassthroughController
     /// already queued or one at the edge of the input region, is dropped rather than drawing or changing the scene under the desktop's input.
     /// A press on another of the overlay's monitors, which the runtime sends only where the toolbar stays and the press may draw, draws there.
     /// </summary>
-    internal bool DropsInPassthrough( InputEvent input ) => PassingThrough &&
+    internal bool DropsInPassthrough( InputEvent input ) => (Question.ChipOnly || PassingThrough) &&
                                                             input switch
                                                             {
                                                                 KeyEvent or TextCommit or TextPreedit or Scrolled => true,
@@ -409,7 +427,7 @@ internal sealed partial class PassthroughController
                                                             };
 
     /// <summary>A press on this monitor away from the chip; a press on another monitor is not this monitor's input to pass through.</summary>
-    private bool IsDroppedPress( Point2 position ) => !IsOnAnotherMonitor( position ) && Layout.Chip?.Contains( position ) != true;
+    private bool IsDroppedPress( Point2 position ) => (Question.ChipOnly || !IsOnAnotherMonitor( position )) && ChipArea?.Contains( position ) != true;
 
     /// <summary>Whether a point lies beyond this monitor's surface, where only a press on another of the overlay's monitors arrives.</summary>
     private bool IsOnAnotherMonitor( Point2 position ) =>

@@ -108,7 +108,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
 
     public bool Failed => ExitRequested && !IsOrdinaryEnding( ExitReason );
 
-    public bool HasActivated => _activated || Toolbar.Mapped && Toolbar.Surface.AcceptsInput;
+    public bool HasActivated => _activated || !_controller.QuestionChipOnly && Toolbar.Mapped && Toolbar.Surface.AcceptsInput;
 
     public WaylandOverlayRuntime( InteractionController controller, Action<Effect> effects, Func<AssetId, ReadOnlyMemory<byte>?> assets, TimeProvider time,
         ILogger logger, WaylandRuntimeOptions? options = null, string? outputName = null, string? displayName = null, string? activationToken = null,
@@ -178,6 +178,8 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
 
             var environment = WaylandSessionEnvironment.CaptureCurrent( );
             _protocol = WaylandShellProtocolSelector.Select( _connection.Capabilities, environment.ShellPreference );
+            RequireLayerShellForQuestionChip( );
+
             _gnome = environment.IsGnomeDesktop;
             if ( _options.Fractional && _connection is { FractionalScales: null } or { Viewporter: null } )
             {
@@ -229,6 +231,15 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
             composer?.Dispose( );
 
             throw;
+        }
+    }
+
+    /// <summary>A pending question shows only its chip, which must not take focus, and only layer-shell can promise that.</summary>
+    private void RequireLayerShellForQuestionChip( )
+    {
+        if ( _controller.QuestionChipOnly && _protocol != WaylandShellProtocol.LayerShell )
+        {
+            throw new InvalidOperationException( "A pending question requires layer-shell to show without taking focus." );
         }
     }
 

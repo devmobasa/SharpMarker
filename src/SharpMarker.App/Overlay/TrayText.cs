@@ -11,6 +11,8 @@ internal abstract class TrayText
 
     internal abstract string TrayHideOverlay { get; }
 
+    internal abstract string TrayAnswerQuestion { get; }
+
     internal abstract string TrayInterfaceLanguage { get; }
 
     internal abstract string TraySettings { get; }
@@ -76,6 +78,7 @@ internal sealed class EnglishTrayText : TrayText
         transform ??= static value => value;
         TrayShowOverlay = transform( "Show overlay" );
         TrayHideOverlay = transform( "Hide overlay" );
+        TrayAnswerQuestion = transform( "Answer question…" );
         TrayInterfaceLanguage = transform( "Interface language…" );
         TraySettings = transform( "Settings…" );
         TrayGoLive = transform( "Go live" );
@@ -104,6 +107,8 @@ internal sealed class EnglishTrayText : TrayText
     internal override string TrayShowOverlay { get; }
 
     internal override string TrayHideOverlay { get; }
+
+    internal override string TrayAnswerQuestion { get; }
 
     internal override string TrayInterfaceLanguage { get; }
 

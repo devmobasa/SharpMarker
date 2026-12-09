@@ -9,7 +9,7 @@ internal abstract record RemoteQuestionState
 
     internal sealed record Pending( QuestionCall Call, bool HideAfter, Func<UiText, string>? Refusal = null ) : RemoteQuestionState;
 
-    internal sealed record Waiting( QuestionCall Call, bool HideAfter ) : RemoteQuestionState;
+    internal sealed record Waiting( QuestionCall Call, bool HideAfter, bool LocateOutput = false ) : RemoteQuestionState;
 
     internal sealed record Editing( QuestionCall Call, bool HideAfter, ScreenQuestion Question ) : RemoteQuestionState;
 
@@ -28,7 +28,7 @@ internal abstract record RemoteQuestionState
     {
         (Idle, RemoteQuestionEvent.Requested { Call.Request.Question.Now: false } requested ) => new Pending( requested.Call, requested.HideAfter ),
         (Idle, RemoteQuestionEvent.Requested requested ) => new Waiting( requested.Call, requested.HideAfter ),
-        (Pending pending, RemoteQuestionEvent.Marked ) => new Waiting( pending.Call, pending.HideAfter ),
+        (Pending pending, RemoteQuestionEvent.Marked marked ) => new Waiting( pending.Call, pending.HideAfter, marked.LocateOutput ),
         (Waiting { Call.Request.Question.Now: false } waiting, RemoteQuestionEvent.AdmissionRefused refused ) =>
             new Pending( waiting.Call, waiting.HideAfter, refused.Reason ),
         (Waiting waiting, RemoteQuestionEvent.Opened opened ) => new Editing( waiting.Call, waiting.HideAfter, opened.Question ),
@@ -45,7 +45,7 @@ internal abstract record RemoteQuestionEvent
 {
     internal sealed record Requested( QuestionCall Call, bool HideAfter ) : RemoteQuestionEvent;
 
-    internal sealed record Marked : RemoteQuestionEvent;
+    internal sealed record Marked( bool LocateOutput ) : RemoteQuestionEvent;
 
     internal sealed record AdmissionRefused( Func<UiText, string> Reason ) : RemoteQuestionEvent;
 

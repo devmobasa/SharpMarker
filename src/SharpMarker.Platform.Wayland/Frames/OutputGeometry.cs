@@ -1,3 +1,5 @@
+using SharpMarker.Domain;
+
 namespace SharpMarker.Platform.Wayland;
 
 /// <summary>Output orientation reported by <c>wl_output.transform</c>. Quarter turns exchange native axes.</summary>
@@ -27,6 +29,9 @@ internal readonly record struct PixelSize( int Width, int Height )
 internal readonly record struct LogicalRect( int X, int Y, int Width, int Height )
 {
     public PixelSize Size => new( Width, Height );
+
+    internal bool Contains( Point2 point ) =>
+        point.X >= X && point.X < ( long ) X + Width && point.Y >= Y && point.Y < ( long ) Y + Height;
 
     public override string ToString( ) => $"{Width}x{Height} at {X},{Y}";
 

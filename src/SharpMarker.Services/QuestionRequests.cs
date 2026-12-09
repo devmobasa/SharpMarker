@@ -23,6 +23,8 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         _ => null
     };
 
+    public bool IsLocatingOutput => _question is RemoteQuestionState.Waiting { LocateOutput: true };
+
     private static PendingQuestionView View( QuestionCall call, bool hideAfter, Func<UiText, string>? refusal = null ) =>
         new( call.Request.Question!.Text, call.Lease.Deadline, hideAfter, refusal );
 
@@ -48,11 +50,11 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
 
     public void KeepShowing( ) => ChangeQuestion( new RemoteQuestionEvent.ShowClaimed( ) );
 
-    public bool Mark( )
+    public bool Mark( bool locateOutput = true )
     {
         if ( _question is RemoteQuestionState.Pending )
         {
-            ChangeQuestion( new RemoteQuestionEvent.Marked( ) );
+            ChangeQuestion( new RemoteQuestionEvent.Marked( locateOutput ) );
 
             return true;
         }
@@ -76,7 +78,7 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         }
     }
 
-    public void Advance( QuestionShowing showing, bool remoteEnabled )
+    public void Advance( QuestionShowing showing, bool remoteEnabled, Func<CancellationToken, bool?>? prepareOutput = null )
     {
         var call = _question.Active;
         if ( call is null )
@@ -102,7 +104,7 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         switch ( _question )
         {
             case RemoteQuestionState.Waiting waiting when showing == QuestionShowing.Ready:
-                OpenQuestion( waiting );
+                OpenQuestion( waiting, prepareOutput );
 
                 break;
             case RemoteQuestionState.Waiting or RemoteQuestionState.Pending when showing == QuestionShowing.Hidden:
@@ -138,7 +140,7 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         FinishQuestion( reply );
     }
 
-    private void OpenQuestion( RemoteQuestionState.Waiting waiting )
+    private void OpenQuestion( RemoteQuestionState.Waiting waiting, Func<CancellationToken, bool?>? prepareOutput )
     {
         var request = waiting.Call.Request;
         var spec = request.Question!;
@@ -147,6 +149,20 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
             ChangeQuestion( new RemoteQuestionEvent.AdmissionRefused( refusal ) );
 
             return;
+        }
+
+        if ( waiting.LocateOutput && prepareOutput is not null )
+        {
+            var ready = prepareOutput( waiting.Call.Lease.Stop );
+            if ( ready == false )
+            {
+                ChangeQuestion( new RemoteQuestionEvent.AdmissionRefused( static text => text.Capture.QuestionChooseDisplay ) );
+            }
+
+            if ( ready != true )
+            {
+                return;
+            }
         }
 
         var question = controller.BeginScreenQuestion( spec.Text, spec.Target, request.Origin );
@@ -240,5 +256,28 @@ public sealed class QuestionRequests( InteractionController controller, TimeProv
         }
     }
 
-    private void ChangeQuestion( RemoteQuestionEvent change ) => _question = RemoteQuestionState.After( _question, change );
+    private void AnswerFromChip( bool mark )
+    {
+        if ( mark )
+        {
+            Mark( locateOutput: false );
+        }
+        else
+        {
+            CancelPending( );
+        }
+    }
+
+    private void ChangeQuestion( RemoteQuestionEvent change )
+    {
+        var previous = Pending;
+        _question = RemoteQuestionState.After( _question, change );
+        var next = Pending;
+        if ( previous != next )
+        {
+            var keepEmpty = previous is { ChipOnly: true } && _question is RemoteQuestionState.Idle;
+            controller.SetPendingQuestion( next, AnswerFromChip, keepEmpty );
+            apply( Outcome.Consumed );
+        }
+    }
 }

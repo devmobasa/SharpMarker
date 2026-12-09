@@ -91,6 +91,7 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     private void Hide( bool reopening, bool countTourHide = true )
     {
+        var chipOnly = _controller.QuestionChipOnly;
         _questions?.Hiding( reopening );
 
         CancelOutputLookup( );
@@ -99,6 +100,7 @@ internal sealed partial class ShowingLifecycle
         RecordActivation( sessionOwned: Overlay?.HasActivated == true );
         Overlay?.Dispose( );
         Transition( new ShowingEvent.OverlayGone( ) );
+        _controller.EndQuestionChipShowing( );
         Drawing.ResetForShowingEnd( reopening );
         if ( !reopening )
         {
@@ -106,6 +108,9 @@ internal sealed partial class ShowingLifecycle
         }
 
         _pending = reopening ? _pending with { Frozen = false } : PendingShowing.None with { ActivationToken = _pending.ActivationToken };
-        _hooks.Hidden( _hasActivated, countTourHide );
+        if ( !chipOnly )
+        {
+            _hooks.Hidden( _hasActivated, countTourHide );
+        }
     }
 }

@@ -27,6 +27,7 @@ internal sealed class TrayMenuModel
         bool Frozen,
         bool PassthroughSupported,
         bool PassingThrough,
+        bool HasPendingQuestion,
         AvailableRelease? Update, string Status, ImmutableArray<RecentCapture> Recent );
 
     private readonly Dictionary<BoardId, int> _boardIds = [];
@@ -84,7 +85,7 @@ internal sealed class TrayMenuModel
         var frozen = state.Viewport.Frozen is not null;
         var status = _status.Capture( controller, shown, controller.PassingThrough );
         var inputs = new Inputs( controller.UiText.Language, state.Session, state.Config, shown, ready, controller.Passthrough, frozen,
-            controller.PassthroughSupported, controller.PassingThrough, update, status, recent );
+            controller.PassthroughSupported, controller.PassingThrough, controller.HasPendingQuestion, update, status, recent );
 
         if ( _snapshot is { } cached && _inputs == inputs )
         {
@@ -106,7 +107,7 @@ internal sealed class TrayMenuModel
         _snapshot = new( icon, description, [
             new( LocalNames.LiveStateId, status, Enabled: false ),
             .. UpdateItems( update, text, ready ),
-            new( 1, shown ? text.TrayHideOverlay : text.TrayShowOverlay, new( TrayActionNames.Toggle ), ready ),
+            OverlayItem( inputs, text ),
             PassthroughItem( controller, shown, ready ),
             new( 3, frozen ? text.TrayGoLive : text.TrayFreeze, new( CommandNames.ToggleFreeze ), ready &&
                                                                                      shown &&
@@ -134,6 +135,10 @@ internal sealed class TrayMenuModel
 
         return _snapshot;
     }
+
+    private static TrayMenuItem OverlayItem( Inputs inputs, TrayText text ) =>
+        inputs.HasPendingQuestion ? new( LocalNames.AnswerQuestionId, text.TrayAnswerQuestion, new( TrayActionNames.AnswerQuestion ) ) :
+            new( 1, inputs.Shown ? text.TrayHideOverlay : text.TrayShowOverlay, new( TrayActionNames.Toggle ), inputs.Ready );
 
     private ImmutableArray<TrayMenuItem> Boards( InteractionController controller, bool ready )
     {
@@ -246,6 +251,8 @@ file static class LocalNames
     internal const int LiveStateId = 2003;
 
     internal const int RecentScreenshotsId = 31;
+
+    internal const int AnswerQuestionId = 32;
 
     internal const int ScreenshotIdStart = int.MaxValue;
 

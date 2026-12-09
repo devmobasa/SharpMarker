@@ -203,9 +203,9 @@ internal sealed partial class ShowingLifecycle(
     public void AfterStep( )
     {
         Drawing.SettleDrawToggle( );
-        _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );
+        AdvanceQuestion( );
         ApplyLifecycleAction( );
-        _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );
+        AdvanceQuestion( );
         FinishRemoteWaits( );
     }
 

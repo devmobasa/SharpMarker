@@ -150,6 +150,16 @@ internal sealed partial class DesktopIntegration
             return;
         }
 
+        if ( action.Command == TrayActionNames.AnswerQuestion )
+        {
+            if ( !_showing.AnswerQuestion( ) )
+            {
+                _receipts.RefuseReceipt( ReceivedCommandRefusal.Hidden );
+            }
+
+            return;
+        }
+
         if ( !TrayMenuModel.Ready( _controller ) )
         {
             RefuseTray( action.Command, _receipts.Receiving );

@@ -8,6 +8,8 @@ internal interface IShowingRequests
 {
     void Toggle( ToggleRequested request );
 
+    bool AnswerQuestion( );
+
     /// <summary>Turns passthrough on or off in the overlay shown, or shows a hidden overlay with it on.</summary>
     void Passthrough( );
 

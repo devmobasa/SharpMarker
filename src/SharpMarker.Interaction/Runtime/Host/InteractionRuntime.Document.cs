@@ -7,6 +7,7 @@ using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 
@@ -35,8 +36,8 @@ internal sealed partial class InteractionRuntime
         }
 
         var showPortalPurpose = State.Recording == RecordingPhase.Starting && State.Notices.Kind == NoticeKind.RecordingPortalPurpose;
-        FrameSurfaces.Add( State.Surfaces, builder, layout, recording, showPortalPurpose );
-        if ( !recording )
+        FrameSurfaces.Add( State.Surfaces, builder, layout, recording, showPortalPurpose, Passthrough.Question.ChipOnly );
+        if ( !recording && !Passthrough.Question.ChipOnly )
         {
             BuildDragToolHint( builder );
             TouchInput.BuildLongPress( builder );
@@ -217,8 +218,15 @@ internal sealed partial class InteractionRuntime
 
 file static class FrameSurfaces
 {
-    internal static void Add( SurfaceStack surfaces, DisplayListBuilder builder, LayoutContext layout, bool recording, bool showPortalPurpose )
+    internal static void Add( SurfaceStack surfaces, DisplayListBuilder builder, LayoutContext layout, bool recording, bool showPortalPurpose, bool chipOnly )
     {
+        if ( chipOnly )
+        {
+            surfaces.Find<PassthroughChipSurface>( )?.Build( builder, layout );
+
+            return;
+        }
+
         foreach ( var surface in surfaces.Items )
         {
             if ( recording && surface is not CanvasSurface && !(showPortalPurpose && surface is StatusBarSurface) )

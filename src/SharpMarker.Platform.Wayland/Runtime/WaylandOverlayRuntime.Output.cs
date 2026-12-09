@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Names;
 
 namespace SharpMarker.Platform.Wayland;
@@ -22,6 +23,58 @@ public sealed partial class WaylandOverlayRuntime
     {
         _pendingOutput ??= next;
         RequestFrame( );
+    }
+
+    public string? QuestionOutputUnderPointer( Point2? desktopPointer = null )
+    {
+        if ( desktopPointer is not { } point )
+        {
+            return _monitors.PointedOutput;
+        }
+
+        string? selected = null;
+        foreach ( var output in _connection.Outputs )
+        {
+            if ( output.Committed is { Name: { } name, Logical: { } logical } && logical.Contains( point ) )
+            {
+                if ( selected is not null )
+                {
+                    return null;
+                }
+
+                selected = name;
+            }
+        }
+
+        return selected;
+    }
+
+    /// <summary>Moves an admitted question to its selected output. Null means its first configured frame is still due.</summary>
+    public bool? PrepareQuestionOutput( string name )
+    {
+        if ( Toolbar.Surface.CaptureOutput?.Name == name )
+        {
+            return Toolbar.Mapped ? true : null;
+        }
+
+        var target = _connection.Outputs.FirstOrDefault( output => output.Committed?.Name == name );
+        if ( target is null || IsOutputBusy )
+        {
+            return false;
+        }
+
+        if ( _monitors.AcrossShowing )
+        {
+            return _monitors.MoveToQuestionOutput( target ) ? null : false;
+        }
+
+        Perform( _controller.PrepareOutputMove( ) );
+        _capture.AbandonRestoreWait( );
+        ReplaceSurface( Toolbar, target, KeyboardMode( ) );
+        RefreshOutputs( );
+        RequestFrame( );
+
+        return null;
     }
 
     private IWaylandShellAdapter CreateShell( string? activationToken = null )

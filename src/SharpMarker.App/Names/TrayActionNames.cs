@@ -5,6 +5,8 @@ namespace SharpMarker.App;
 /// <summary>The tray's own actions, which no catalogue command names but one; the menu builds them and the owner thread handles them.</summary>
 internal static class TrayActionNames
 {
+    internal const string AnswerQuestion = "answer_question";
+
     internal const string CopyScreenshot = "copy_recent_screenshot";
 
     internal const string RevealScreenshot = "reveal_recent_screenshot";

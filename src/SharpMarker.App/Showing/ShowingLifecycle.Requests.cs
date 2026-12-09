@@ -193,6 +193,11 @@ internal sealed partial class ShowingLifecycle
         var action = _daemonPolicy!.Toggle( request.Timestamp, Current.WantsShowing );
         if ( action != DaemonAction.None )
         {
+            if ( AnswerQuestion( ) )
+            {
+                return;
+            }
+
             var show = action == DaemonAction.Show;
             _pending = _pending with { Frozen = request.Frozen && show, ActivationToken = show ? request.ActivationToken : null };
             if ( show )
@@ -207,6 +212,8 @@ internal sealed partial class ShowingLifecycle
             }
         }
     }
+
+    public bool AnswerQuestion( ) => _questions?.Mark( ) == true;
 
     public void Stop( ) => Transition( new ShowingEvent.StopAsked( ) );
 

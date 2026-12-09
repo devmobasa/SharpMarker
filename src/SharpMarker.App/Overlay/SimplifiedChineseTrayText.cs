@@ -8,6 +8,8 @@ internal sealed class SimplifiedChineseTrayText : TrayText
 
     internal override string TrayHideOverlay => "隐藏叠层";
 
+    internal override string TrayAnswerQuestion => "回答屏幕标注请求…";
+
     internal override string TrayInterfaceLanguage => "界面语言…";
 
     internal override string TraySettings => "设置…";
