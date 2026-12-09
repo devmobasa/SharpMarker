@@ -78,7 +78,7 @@ public sealed class BindPrinterTests
     }
 
     [Theory]
-    [InlineData( "hyprland-lua", "-- ", "轻按可开启或关闭绘制。按住可绘制，松开即停止。", "如果应用没有收到松开操作，再按一次 Super+Alt+H 只会重置绑定，不会绘制。" )]
+    [InlineData( "hyprland-lua", "-- ", "轻按可开启或关闭绘制。按住可绘制，松开即停止。", "如果 Hyprland 的 Super+Alt+H 绑定没有收到松开操作，下一次按组合键只会重置绑定。再按一次即可绘制。重新加载 Hyprland 配置也可以重置绑定。" )]
     [InlineData( "hyprland-conf", "# ", "按住可绘制，松开即停止。轻按切换绘制需要 Lua 配置。", "没有 Scroll Lock 键时，请使用 Lua 示例中的组合键。" )]
     public void ThePortalBindingPrintsChineseSetupAndRecoveryInstructions( string syntax, string comment, string drawingHelp, string chordHelp )
     {
