@@ -67,5 +67,37 @@ public sealed class PaletteRecentsTests : IDisposable
         Assert.Equal( expected, latest.Recents.Pages );
     }
 
+    [Fact]
+    public void AQuestionKeepsAFullPageTrailThroughBothSessionSwaps( )
+    {
+        var s = Scenario.StartCanvas( );
+        for ( var page = 0; page < PaletteRecents.PageLimit; page++ )
+        {
+            s.Command( CommandNames.NewScene );
+        }
+
+        var current = s.Scene.Id;
+        var before = s.Effects.OfType<SavePaletteRecents>( ).Last( ).Recents.Pages;
+        Assert.Equal( PaletteRecents.PageLimit, before.Length );
+        s.Effects.Clear( );
+        s.App.DirectCapture = true;
+
+        var question = Assert.IsType<ScreenQuestion>( s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli ) );
+
+        Assert.Empty( question.Opening.Effects.OfType<SavePaletteRecents>( ) );
+
+        s.Key( TestKeys.Escape );
+        var closed = s.App.EndScreenQuestion( question );
+
+        Assert.Empty( s.Effects.OfType<SavePaletteRecents>( ) );
+        Assert.Empty( closed.Effects.OfType<SavePaletteRecents>( ) );
+        Assert.Equal( current, s.Scene.Id );
+
+        s.Command( CommandNames.NewScene );
+        var after = Assert.Single( s.Effects.OfType<SavePaletteRecents>( ) ).Recents.Pages;
+
+        Assert.Equal( [current.Value.ToString( ), .. before.Take( PaletteRecents.PageLimit - 1 )], after );
+    }
+
     public void Dispose( ) => _root.Delete( recursive: true );
 }

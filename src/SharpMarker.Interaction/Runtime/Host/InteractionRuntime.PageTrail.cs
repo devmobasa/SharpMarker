@@ -12,7 +12,7 @@ internal sealed partial class InteractionRuntime
 }
 
 /// <summary>The profile's recent commands and the current drawing's recent pages. Only the owner thread changes the lists.</summary>
-internal sealed class PaletteHistory( AppState state )
+internal sealed class PaletteHistory( InteractionRuntime owner )
 {
     private readonly List<SceneId> _pageTrail = [];
 
@@ -44,11 +44,13 @@ internal sealed class PaletteHistory( AppState state )
         }
     }
 
-    private bool IsOtherPage( SceneId page ) => page != state.Scene.Id && HoldsPage( page );
+    private Document SessionDocument => owner.Publisher.Question?.BeforeSession.Document ?? owner.State.Session.Document;
+
+    private bool IsOtherPage( SceneId page ) => page != SessionDocument.Active.Id && HoldsPage( page );
 
     private bool HoldsPage( SceneId page )
     {
-        foreach ( var scene in state.Session.Document.Scenes )
+        foreach ( var scene in SessionDocument.Scenes )
         {
             if ( scene.Id == page )
             {
@@ -61,7 +63,7 @@ internal sealed class PaletteHistory( AppState state )
 
     internal void NotePageLeft( SceneId page )
     {
-        if ( page == state.Scene.Id )
+        if ( page == owner.State.Scene.Id )
         {
             return;
         }

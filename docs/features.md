@@ -1155,6 +1155,7 @@ Finish any text, note, or polygon before you press Enter to send. If Enter finis
 Press Escape outside the editor to cancel.
 The overlay restores its previous visibility, mode, selection, and tools. If Presenter mode was active, its timer resumes from its previous reading.
 In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers the tool and pointer mode that Passthrough would restore on exit.
+Your recent pages stay in the same order.
 
 A capture bundle is a folder with two images, the marks, and a reading guide.
 The Send card says that the bundle includes the original pixels under every mark, including Secure redactions.

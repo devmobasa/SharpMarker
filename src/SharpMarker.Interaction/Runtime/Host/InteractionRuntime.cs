@@ -194,7 +194,7 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         IEnumerable<CommandChordGroup>? chordGroups = null, UiText? uiText = null )
     {
         State = new( config, time, layout, size, session );
-        PaletteHistory = new( State );
+        PaletteHistory = new( this );
         TouchInput = new( this );
         UiText = uiText ?? UiText.English;
         Publisher = new( this );

@@ -293,12 +293,16 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
         result = State.Publish( candidate, intent );
         if ( result == PublishResult.Published )
         {
-            if ( Question is { } question && !ReferenceEquals( page, State.Scene ) )
+            var question = Question;
+            if ( question is null )
+            {
+                owner.PaletteHistory.NotePageLeft( page.Id );
+            }
+            else if ( !ReferenceEquals( page, State.Scene ) )
             {
                 question.RememberMarks( State.Scene );
             }
 
-            owner.PaletteHistory.NotePageLeft( page.Id );
             owner.TemporaryEraser.ObserveToolChange( previousTool, candidate.Tools.CurrentTool );
             owner.Canvas.CancelStalePolygonDraft( );
             EndEditsBuiltOn( page );
