@@ -931,6 +931,10 @@ Set `daemon.allowRemoteControl` to `false` to turn it off. Changes apply to the 
 The switch also controls `--ask`. Turning it off closes a pending or open screen question.
 While it is off, `--status`, command listings and compositor activation flags still work.
 
+The **Show mark numbers on screen questions** switch is also in Settings › System › Daemon. It is on by default.
+Set `daemon.showQuestionMarkNumbers` to `false` to hide the numbers on the question canvas.
+The saved image always shows the numbers.
+
 Screen questions keep their bundles in `capture-bundles` beside `capture.screenshotDirectory`.
 Wayscriber keeps each bundle until you delete it.
 

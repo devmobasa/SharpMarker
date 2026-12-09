@@ -168,6 +168,7 @@ public sealed class ConfigurationTests : IDisposable
             "{\"gestures\":null,\"touchpadPinch\":true,\"twoFingerTapUndo\":true,\"threeFingerTapRedo\":false,\"fingerDrawing\":\"unlessPenNearby\"}" );
         expected["daemon"]!["toggleShortcut"] = null;
         expected["daemon"]!["allowRemoteControl"] = true;
+        expected["daemon"]!["showQuestionMarkNumbers"] = true;
         expected["toolbar"]!["strokeControls"] = "panel";
         expected["session"]!["maxShapesPerPage"] = 10000;
         expected["session"]!["maxPersistedUndoDepth"] = null;

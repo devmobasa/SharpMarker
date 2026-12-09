@@ -1,9 +1,10 @@
 using System.Runtime.InteropServices;
+using SharpMarker.Interaction.Canvas;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering;
 
-public sealed partial class FrameComposer
+internal sealed class ProfileComposite
 {
     private const uint AlphaAndGreenMask = 0xff00ff00;
 
@@ -12,6 +13,8 @@ public sealed partial class FrameComposer
     private const int RedShift = 16;
 
     private uint[] _profileBaseline = [];
+
+    internal void Clear( ) => _profileBaseline = [];
 
     /// <summary>A band of damaged rows and one span of damaged pixels across them, in device pixels, right and bottom excluded.</summary>
     private readonly record struct PixelRun( int Top, int Bottom, int Left, int Right );
@@ -24,9 +27,8 @@ public sealed partial class FrameComposer
     private readonly List<(int Left, int Right)> _profileSpans = [];
 
     /// <summary>Canvas pixels are finished before UI chrome; UI-only mapping compares against that unmodified baseline.</summary>
-    private void BeforeProfileUi( SKCanvas canvas, SKBitmap? target, DamageRegions damage )
+    internal void BeforeChrome( SKCanvas canvas, SKBitmap? target, DamageRegions damage, InkColors colors )
     {
-        var colors = _shapes.Colors;
         if ( target is null || colors.Mapping is not { IsEmpty: false } )
         {
             return;
@@ -35,7 +37,7 @@ public sealed partial class FrameComposer
         canvas.Flush( );
         if ( colors.ApplyToCanvas && !colors.ApplyToUi )
         {
-            RemapProfile( target, damage, false );
+            RemapProfile( target, damage, colors, false );
         }
         else if ( colors.ApplyToUi && !colors.ApplyToCanvas )
         {
@@ -65,25 +67,24 @@ public sealed partial class FrameComposer
         }
     }
 
-    private void AfterProfileUi( SKCanvas canvas, SKBitmap? target, DamageRegions damage )
+    internal void AfterChrome( SKCanvas canvas, SKBitmap? target, DamageRegions damage, InkColors colors )
     {
-        var colors = _shapes.Colors;
         if ( target is null || colors.Mapping is not { IsEmpty: false } || !colors.ApplyToUi )
         {
             return;
         }
 
         canvas.Flush( );
-        RemapProfile( target, damage, !colors.ApplyToCanvas );
+        RemapProfile( target, damage, colors, !colors.ApplyToCanvas );
     }
 
     /// <summary>
     /// Remap the damage's disjoint pixel runs once, so overlapping damage and chained mappings never remap a pixel twice. Runs of equal pixels
     /// are the usual case, so the last pixel mapped is remembered.
     /// </summary>
-    private void RemapProfile( SKBitmap target, DamageRegions damage, bool changedOnly )
+    private void RemapProfile( SKBitmap target, DamageRegions damage, InkColors colors, bool changedOnly )
     {
-        var mapping = _shapes.Colors.Mapping!;
+        var mapping = colors.Mapping!;
         var pixels = ProfilePixels( target );
         var stride = target.RowBytes / sizeof( uint );
         var rgba = target.ColorType == SKColorType.Rgba8888;

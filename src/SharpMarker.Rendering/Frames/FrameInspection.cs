@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering;
@@ -22,7 +23,8 @@ public static class FrameInspection
         using var pixels = new SKBitmap( ( int ) MathF.Round( viewport.Size.Width * scale, MidpointRounding.AwayFromZero ),
             ( int ) MathF.Round( viewport.Size.Height * scale, MidpointRounding.AwayFromZero ), SKColorType.Bgra8888, SKAlphaType.Premul );
 
-        composer.Render( pixels, nodes, viewport, scale, forceFull: true );
+        var captured = nodes.RemoveAll( static node => node.Payload is QuestionMarksVisual );
+        composer.Render( pixels, captured, viewport, scale, forceFull: true );
         using var image = SKImage.FromBitmap( pixels );
         using var data = image.Encode( SKEncodedImageFormat.Png, 100 );
 

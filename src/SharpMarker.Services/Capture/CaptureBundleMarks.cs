@@ -6,7 +6,6 @@ using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
-using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 
 namespace SharpMarker.Services.Capture;
@@ -38,46 +37,21 @@ internal static partial class CaptureBundleMarks
         using var layout = new SkiaTextLayoutEngine( );
         var kinds = KindCatalog.Create( );
         var context = new ShapeContext( layout, id => document.Assets.GetValueOrDefault( id ) );
-        var visible = new List<(Shape Shape, Rect2 Pixels, bool Clipped)>( );
+        var visible = CaptureMarkGeometry.Read( scene.Shapes, drawingOrder, kinds, context, view, toPixels, crop.Bounds, stop );
         var redactions = new List<Rect2>( );
-        var numbers = new Dictionary<ShapeId, int>( );
-        var image = new Rect2( 0, 0, crop.Width, crop.Height );
-        var cropOffset = new Vector2( -crop.Left, -crop.Top );
+        var numbers = new Dictionary<ShapeId, int>( visible.Count );
 
-        foreach ( var shape in InDrawingOrder( scene.Shapes, drawingOrder ) )
+        foreach ( var mark in visible )
         {
-            stop.ThrowIfCancellationRequested( );
-
-            var bounds = view.ToScreen( kinds.WorldBounds( shape, context ) );
-            var pixels = toPixels.Transform( bounds ).Translate( cropOffset );
-            if ( pixels.Intersect( image ) is { Width: > 0, Height: > 0 } part )
+            numbers.Add( mark.Shape.Id, mark.Number );
+            if ( hideObscuredDetails && RedactionKind.Hides( mark.Shape ) )
             {
-                visible.Add( (shape, part, hideObscuredDetails && !image.Encloses( pixels )) );
-                numbers.Add( shape.Id, visible.Count );
-                if ( hideObscuredDetails && RedactionKind.Hides( shape ) )
-                {
-                    redactions.Add( part );
-                }
+                redactions.Add( mark.Pixels );
             }
         }
 
-        return [.. visible.Select( item => Describe( item.Shape, item.Pixels, crop, kinds, numbers, item.Clipped || OverlapsAny( item.Pixels, redactions ) ) )];
-    }
-
-    private static IEnumerable<Shape> InDrawingOrder( ImmutableArray<Shape> shapes, ImmutableArray<ShapeId> drawingOrder )
-    {
-        if ( drawingOrder.IsDefaultOrEmpty )
-        {
-            return shapes;
-        }
-
-        var positions = new Dictionary<ShapeId, int>( drawingOrder.Length );
-        for ( var index = 0; index < drawingOrder.Length; index++ )
-        {
-            positions.TryAdd( drawingOrder[index], index );
-        }
-
-        return shapes.OrderBy( shape => positions.GetValueOrDefault( shape.Id, int.MaxValue ) );
+        return [.. visible.Select( mark => Describe( mark.Shape, mark.Pixels, crop, kinds, numbers,
+            (hideObscuredDetails && mark.Clipped) || OverlapsAny( mark.Pixels, redactions ) ) )];
     }
 
     private static CaptureBundleMark Describe( Shape shape, Rect2 pixels, PixelCrop crop, ShapeKindRegistry kinds,
@@ -143,7 +117,7 @@ internal static partial class CaptureBundleMarks
     {
         foreach ( var rectangle in rectangles )
         {
-            if ( Overlaps( candidate, rectangle ) )
+            if ( candidate.Intersect( rectangle ) is { IsEmpty: false } )
             {
                 return true;
             }

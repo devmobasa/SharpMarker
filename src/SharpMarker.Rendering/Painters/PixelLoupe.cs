@@ -176,7 +176,7 @@ internal sealed class PixelLoupe : IDisposable
             for ( var column = 0; column < window.Read.Width; column++ )
             {
                 var pixel = from[(window.Read.Top + row) * fromStride + window.Read.Left + column];
-                to[window.Offset / BytesPerPixel + row * toStride + column] = swap ? FrameComposer.SwapRedBlue( pixel ) : pixel;
+                to[window.Offset / BytesPerPixel + row * toStride + column] = swap ? ProfileComposite.SwapRedBlue( pixel ) : pixel;
             }
         }
 

@@ -1620,6 +1620,9 @@
         "allowRemoteControl": {
           "type": "boolean"
         },
+        "showQuestionMarkNumbers": {
+          "type": "boolean"
+        },
         "toggleShortcut": {
           "type": [
             "string",

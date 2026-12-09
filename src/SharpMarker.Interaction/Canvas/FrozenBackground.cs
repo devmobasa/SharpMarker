@@ -9,6 +9,9 @@ namespace SharpMarker.Interaction.Canvas;
 /// </summary>
 public sealed record FrozenBackground( AssetId Asset, bool Verified )
 {
+    /// <summary>The native dimensions of the raster saved for this monitor.</summary>
+    public Size2? PixelSize { get; init; }
+
     /// <summary>
     /// Every monitor's frozen desktop, one per monitor and the toolbar monitor's among them, under its own asset; none on one monitor or for
     /// a zoom, which magnifies one monitor.
@@ -32,7 +35,7 @@ public sealed record FrozenBackground( AssetId Asset, bool Verified )
         {
             if ( tile.Output == output && tile.Area == area )
             {
-                return this with { Asset = tile.Asset, Verified = tile.Verified };
+                return this with { Asset = tile.Asset, Verified = tile.Verified, PixelSize = tile.PixelSize };
             }
         }
 
@@ -47,7 +50,10 @@ public sealed record FrozenBackground( AssetId Asset, bool Verified )
 /// Another monitor's frozen desktop: its output's name, the asset of its pixels, whether they were read exactly, and where that monitor
 /// stood in the desktop layout, in logical pixels, when they were.
 /// </summary>
-public sealed record FrozenTile( string Output, AssetId Asset, bool Verified, Rect2 Area );
+public sealed record FrozenTile( string Output, AssetId Asset, bool Verified, Rect2 Area )
+{
+    public Size2? PixelSize { get; init; }
+}
 
 /// <summary>Where a monitor stands in the desktop layout, in logical pixels, under its output's name, as a freeze's tiles record it.</summary>
 public readonly record struct MonitorPlace( string Output, Rect2 Area );

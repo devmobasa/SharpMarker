@@ -7085,6 +7085,7 @@ daemon | Name | Search settings
 daemon | Name | Session, 0 changed
 daemon | Name | Settings sections
 daemon | Name | Shortcuts
+daemon | Name | Show mark numbers on screen questions
 daemon | Name | Show or hide overlay
 daemon | Name | System
 daemon | Name | System tray icon
@@ -7123,6 +7124,7 @@ daemon | Text | Keybindings
 daemon | Text | Let scripts and agents run commands on Linux.
 daemon | Text | Logging
 daemon | Text | Notify about updates
+daemon | Text | Number marks on the question canvas. The saved image always shows numbers.
 daemon | Text | Output
 daemon | Text | Overlay
 daemon | Text | PDF export
@@ -7139,6 +7141,7 @@ daemon | Text | Session
 daemon | Text | Settings
 daemon | Text | Shortcuts
 daemon | Text | Show a desktop notification once for each newer release an automatic check finds. The tray lists it either way.
+daemon | Text | Show mark numbers on screen questions
 daemon | Text | Show or hide overlay
 daemon | Text | Show the system tray icon in daemon mode. Requires a tray host and a daemon restart.
 daemon | Text | System
@@ -8114,6 +8117,7 @@ Search save | Session | Setting | backupRetention | Backups | Rotated .bak copie
 Search save | Session | Setting | maxFileSizeMb | Max file size | The largest session file a save writes; a larger save is refused and the saved file stays as it was.
 Search save | Session | Group | saving | Saving | Whether drawings are saved, when unsaved work is, and undo history.
 Search save | Session | Group | session-files | Files | Backups, compression and the largest file a save writes.
+Search save | Daemon | Setting | showQuestionMarkNumbers | Show mark numbers on screen questions | Number marks on the question canvas. The saved image always shows numbers.
 Index | ui | Section | ui | Interface | The language, theme, accent and motion of the interface.
 Index | ui | Group | general | General | Starting choices for this feature.
 Index | ui | Setting | language | Language / 语言 | Automatic follows the system language. Choose English or Simplified Chinese.
@@ -8773,6 +8777,7 @@ Index | daemon | Group | updates | Updates | Automatic checks, notifications and
 Index | daemon | Setting | enabled | Enabled | Allow Wayscriber to wait in the background.
 Index | daemon | Setting | tray | System tray icon | Show the system tray icon in daemon mode. Requires a tray host and a daemon restart.
 Index | daemon | Setting | allowRemoteControl | Allow scripts and agents to control Wayscriber | Let scripts and agents run commands on Linux.
+Index | daemon | Setting | showQuestionMarkNumbers | Show mark numbers on screen questions | Number marks on the question canvas. The saved image always shows numbers.
 Index | daemon | Setting | toggleShortcut | Show or hide overlay | GTK accelerator preference, for example <Super>g; blank uses <Ctrl><Shift>g. Read shortcut shows the desktop binding.
 Index | daemon | Setting | activationSignal | Activation signal | Signal that shows or hides the overlay.
 Index | daemon | Setting | activationDebounceMs | Activation debounce | Repeated signals within this time are ignored.

@@ -123,6 +123,8 @@ public sealed record InstallBackgroundPixels( AssetId Asset, RasterPixels? Pixel
 /// <summary>A frozen desktop: the raster to draw, with its PNG, or with no PNG yet when the capture was raw.</summary>
 public sealed record FrozenCaptured( SceneId Scene, FrozenBackground Background, ReadOnlyMemory<byte> Png, RasterPixels? Pixels = null )
 {
+    public FrozenBackground Background { get; init; } = Pixels is { } raw ? Background with { PixelSize = new( raw.Width, raw.Height ) } : Background;
+
     /// <summary>Completed source quality, shown only when this capture is accepted and installed.</summary>
     public bool LowerResolution { get; init; }
 

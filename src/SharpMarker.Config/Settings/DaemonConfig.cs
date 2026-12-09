@@ -8,6 +8,8 @@ public sealed record DaemonConfig
 
     public bool AllowRemoteControl { get; init; } = true;
 
+    public bool ShowQuestionMarkNumbers { get; init; } = true;
+
     public string? ToggleShortcut { get; init; }
 
     public string ActivationSignal { get; init; } = "SIGUSR1";

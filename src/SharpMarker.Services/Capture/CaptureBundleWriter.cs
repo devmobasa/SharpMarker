@@ -52,7 +52,12 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
     {
         stop.ThrowIfCancellationRequested( );
         var toPixels = Affine2.Scale( desktop.Width / view.Size.Width, desktop.Height / view.Size.Height );
-        var crop = CropOf( desktop, view.Size, region, toPixels );
+        var crop = PixelCrop.InViewport( view.Size, desktop.Width, desktop.Height, region, toPixels );
+        if ( crop is null )
+        {
+            throw new ArgumentException( "The region must lie inside the desktop" );
+        }
+
         var clean = CapturePixels.Png( desktop );
         if ( clean is null )
         {
@@ -62,32 +67,11 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
         var scene = snapshot.Document.Active;
         var report = diagnostics is not null;
         var (rendered, marksToPixels) = Render( desktop, clean, snapshot, view, toPixels, assets, antialiasing, colors, stop, report );
-        var marks = CaptureBundleMarks.Read( scene, snapshot.Document, view, marksToPixels, crop, drawingOrder, stop, hideObscuredDetails: report );
-        var image = CaptureBundleMarks.NumberedImage( Crop( rendered, desktop, crop ), marks, marksToPixels.M22, stop );
-        var cleanImage = report ? null : Crop( clean, desktop, crop );
+        var marks = CaptureBundleMarks.Read( scene, snapshot.Document, view, marksToPixels, crop.Value, drawingOrder, stop, hideObscuredDetails: report );
+        var image = CaptureBundleMarks.NumberedImage( Crop( rendered, desktop, crop.Value ), marks, marksToPixels.M22, stop );
+        var cleanImage = report ? null : Crop( clean, desktop, crop.Value );
 
         return Publish( captures, question, image, cleanImage, marks, text, stop, diagnostics, directoryResolved );
-    }
-
-    private static PixelCrop CropOf( RasterPixels desktop, Size2 size, Rect2? region, Affine2 toPixels )
-    {
-        if ( region is null )
-        {
-            return new( 0, 0, desktop.Width, desktop.Height );
-        }
-
-        var logical = new Rect2( 0, 0, size.Width, size.Height );
-        var raster = new Rect2( 0, 0, desktop.Width, desktop.Height );
-        var pixels = logical.Encloses( region.Value ) ? toPixels.Transform( region.Value ).Intersect( raster ) : null;
-
-        var output = new CaptureGeometry( null, 0, 0, desktop.Width, desktop.Height, desktop.Width, desktop.Height );
-        var crop = pixels is { } mapped ? PixelCrop.FromOutputRegion( output, mapped, desktop.Width, desktop.Height ) : null;
-        if ( crop is null )
-        {
-            throw new ArgumentException( "The region must lie inside the desktop" );
-        }
-
-        return crop.Value;
     }
 
     private static byte[] Crop( byte[] image, RasterPixels desktop, PixelCrop crop )

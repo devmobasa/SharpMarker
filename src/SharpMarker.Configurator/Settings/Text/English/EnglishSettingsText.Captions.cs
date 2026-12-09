@@ -17,6 +17,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         ["active"] = "Active",
         ["allowPortalFallback"] = "Allow portal fallback",
         [SettingsCatalogNames.DaemonAllowRemoteControlKey] = "Allow remote control",
+        [SettingsCatalogNames.DaemonShowQuestionMarkNumbersKey] = "Show mark numbers on screen questions",
         ["rememberRecordingScreen"] = "Remember recording screen",
         ["animatePalette"] = "Animate palette",
         ["paletteLanding"] = "Palette landing",

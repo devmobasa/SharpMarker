@@ -17,6 +17,24 @@ public readonly record struct PixelCrop( int Left, int Top, int Right, int Botto
 
     public int Height => Bottom - Top;
 
+    public Rect2 Bounds => new( Left, Top, Right, Bottom );
+
+    /// <summary>Maps a screen question's region into the frozen raster it will save.</summary>
+    public static PixelCrop? InViewport( Size2 viewport, int width, int height, Rect2? region, Affine2 toPixels )
+    {
+        if ( region is null )
+        {
+            return new( 0, 0, width, height );
+        }
+
+        var logical = new Rect2( 0, 0, viewport.Width, viewport.Height );
+        var raster = new Rect2( 0, 0, width, height );
+        var pixels = logical.Encloses( region.Value ) ? toPixels.Transform( region.Value ).Intersect( raster ) : null;
+        var output = new CaptureGeometry( null, 0, 0, width, height, width, height );
+
+        return pixels is { } mapped ? FromOutputRegion( output, mapped, width, height ) : null;
+    }
+
     /// <summary>Maps a global logical region wholly inside an output to outward-rounded edges of its captured raster.</summary>
     public static PixelCrop? FromOutputRegion( CaptureGeometry output, Rect2 region, int rasterWidth, int rasterHeight )
     {

@@ -1203,6 +1203,11 @@ Blur and Pixelate use the same screen capture throughout the question.
 If several displays are frozen, redactions near a display edge use pixels from both sides in the preview and the bundle.
 Answering or canceling a question leaves the first-run tour at the same step.
 Use the drawing tools to add or edit marks. Undo and Redo work on the temporary canvas.
+
+The canvas numbers visible marks in drawing order so you can match them to the saved image.
+To hide the live numbers, turn off **Show mark numbers on screen questions** in Settings › System › Daemon.
+The saved image always shows the numbers.
+
 To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.
 Send or cancel the question before changing session settings, Pen Feel, or presets from the toolbar.
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.

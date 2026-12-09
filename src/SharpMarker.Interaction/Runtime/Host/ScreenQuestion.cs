@@ -326,9 +326,7 @@ public sealed partial class ScreenQuestion
 
         public long? NextDeadline( long now ) => null;
 
-        public void Build( DisplayListBuilder builder, LayoutContext layout )
-        {
-        }
+        public void Build( DisplayListBuilder builder, LayoutContext layout ) => question.BuildMarkNumbers( builder );
 
         public void Reflow( ) => question.Reflow( );
 
