@@ -5483,7 +5483,6 @@ Folder and filename editors | Text | Text languages
 Folder and filename editors | Text | Text recognition
 Folder and filename editors | Text | Used when Enabled is on
 Folder and filename editors | Text | Where screenshots go and how the screen is captured.
-Slider units and named stops | Content | Regular
 Slider units and named stops | Content | Reset this page
 Slider units and named stops | Content | Restore built-in order
 Slider units and named stops | Content | Show all

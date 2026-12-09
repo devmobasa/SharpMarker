@@ -282,6 +282,8 @@ Include drawings (D) use the collapsed image.
 | <kbd>Ctrl+Q</kbd> | Close the overlay |
 
 Inside the command palette, **Ctrl+,** opens a setting-backed row in Settings at its field, with the existing spotlight.
+In **Settings › Toolbar**, tab to a layout card and press Space to select it. Use the horizontal and vertical position sliders
+to move the toolbar with the keyboard.
 In a value step, press Up or Down to preview a choice. Press Enter to confirm it. Each Enter press activates at most one row.
 Press Escape to return to the previous query and highlighted row. Backspace in an empty step field also goes back.
 Press Escape at the top level to close the palette. The palette key and an outside click close it from any step.

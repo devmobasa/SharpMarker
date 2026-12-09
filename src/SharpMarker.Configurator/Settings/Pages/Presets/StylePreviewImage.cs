@@ -60,7 +60,7 @@ internal sealed class StylePreviewImage : Image, IDisposable
         Request( );
     }
 
-    private void Request( )
+    internal void Request( )
     {
         if ( _queued || !CanRender( ) )
         {

@@ -19,14 +19,16 @@ internal static partial class SettingsTheme
     /// A place on a miniature screen: a dim slot that brightens under the pointer and turns accent, with its check showing, when it
     /// is the chosen place. Keyboard focus draws the 2-pixel ring the rest of Settings uses.
     /// </summary>
-    internal static readonly ControlTheme PositionSlot = PositionSlotTheme( );
+    internal static readonly ControlTheme PositionSlot = PositionSlotTheme( Brushes.Transparent );
 
-    private static ControlTheme PositionSlotTheme( )
+    internal static readonly ControlTheme PreviewChoice = PositionSlotTheme( CompanionTheme.Brushes.Text );
+
+    private static ControlTheme PositionSlotTheme( IBrush foreground )
     {
         var theme = new ControlTheme( typeof( RadioButton ) );
         theme.Setters.Add( new Setter( TemplatedControl.TemplateProperty, new FuncControlTemplate<RadioButton>( PositionSlotTemplate ) ) );
         theme.Setters.Add( new Setter( TemplatedControl.BackgroundProperty, CompanionTheme.Brushes.Track ) );
-        theme.Setters.Add( new Setter( TemplatedControl.ForegroundProperty, Brushes.Transparent ) );
+        theme.Setters.Add( new Setter( TemplatedControl.ForegroundProperty, foreground ) );
         theme.Setters.Add( new Setter( TemplatedControl.CornerRadiusProperty, new CornerRadius( SlotRadius ) ) );
         theme.Setters.Add( new Setter( TemplatedControl.PaddingProperty, new Thickness( 0 ) ) );
         theme.Setters.Add( new Setter( Control.FocusAdornerProperty, null ) );

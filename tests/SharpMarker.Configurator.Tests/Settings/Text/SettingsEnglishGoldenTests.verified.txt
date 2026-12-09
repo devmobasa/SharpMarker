@@ -1024,7 +1024,6 @@ toolbar appearance | Content | PDF export
 toolbar appearance | Content | Passthrough
 toolbar appearance | Content | Performance
 toolbar appearance | Content | Presets & colours
-toolbar appearance | Content | Regular
 toolbar appearance | Content | Reload
 toolbar appearance | Content | Reset this page
 toolbar appearance | Content | Reset to defaults

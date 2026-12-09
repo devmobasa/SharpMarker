@@ -2001,7 +2001,6 @@ Several owners of one chord | Tooltip | Ctrl+K: Open command palette… conflict
 Several owners of one chord | Tooltip | Edit as text
 Several owners of one chord | Tooltip | Remove Ctrl+K
 Several owners of one chord | Tooltip | Reset to default: S
-Layout grid defaults | Content | Regular
 Layout grid defaults | Content | Reset this page
 Layout grid defaults | Content | Restore built-in order
 Layout grid defaults | Content | Show all
@@ -2302,7 +2301,6 @@ Layout grid defaults | Tooltip | Move down
 Layout grid defaults | Tooltip | Move up
 Layout grid defaults | Tooltip | Turn off in every layout
 Layout grid defaults | Tooltip | Turn on in every layout
-Layout modified and unknown item | Content | Regular
 Layout modified and unknown item | Content | Reset this page
 Layout modified and unknown item | Content | Restore built-in order
 Layout modified and unknown item | Content | Show all
@@ -2613,7 +2611,6 @@ Layout modified and unknown item | Tooltip | Reset to default: built-in order
 Layout modified and unknown item | Tooltip | Reset to default: none hidden
 Layout modified and unknown item | Tooltip | Turn off in every layout
 Layout modified and unknown item | Tooltip | Turn on in every layout
-Several layouts hidden | Content | Regular
 Several layouts hidden | Content | Reset this page
 Several layouts hidden | Content | Restore built-in order
 Several layouts hidden | Content | Show all

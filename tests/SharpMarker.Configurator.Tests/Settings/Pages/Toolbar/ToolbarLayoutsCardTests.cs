@@ -156,7 +156,7 @@ public sealed class ToolbarLayoutsCardTests
             Assert.NotNull( Tint( window, "presets", ToolbarLayout.Regular ).Background );
             Assert.Null( Tint( window, "presets", ToolbarLayout.Simple ).Background );
 
-            Find<ComboBox>( window, FieldNames.Of( ToolbarLayoutSettings.Section, "layout" ) ).SelectedItem = "Simple";
+            ToolbarLayoutPickerTests.Choose( window, ToolbarLayout.Simple );
 
             Assert.Equal( ToolbarLayout.Simple, document.Config.Toolbar.Layout );
             Assert.True( Find<TextBlock>( window, ToolbarNames.Current( ToolbarNames.LayoutsPrefix, ToolbarLayout.Simple ) ).IsVisible );

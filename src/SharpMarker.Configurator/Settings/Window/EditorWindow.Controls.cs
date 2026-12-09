@@ -40,6 +40,7 @@ public sealed partial class EditorWindow
         [(LocalNames.Drawing, LocalNames.RecognitionSensitivity)] = context => SliderFields.Stops( context, _text.Editor.Recognition ),
         [(LocalNames.Toolbar, LocalNames.PositionX)] = context => SliderFields.PercentPosition( context, _text ),
         [(LocalNames.Toolbar, LocalNames.PositionY)] = context => PositionFields.VerticalPosition( context, _text, Draft, MoveToolbar ),
+        [(LocalNames.Toolbar, LocalNames.Layout)] = context => ToolbarLayoutPicker.Create( context, _text, Draft, ( ) => PreviewRenderer, _appearancePreviews ),
         [(TokenNames.Overlay, LocalNames.PaletteScale)] = context => SliderFields.PaletteSize( context, _text ),
         [(TokenNames.Overlay, LocalNames.PaletteRows)] = context => SliderFields.PaletteRowCount( context, _text ),
         [(TokenNames.Overlay, LocalNames.FloatingBadgePosition)] = context => Place( context, ScreenChrome.FloatingBadge, PickerPlaces.Corners ),
@@ -81,18 +82,8 @@ public sealed partial class EditorWindow
         }
 
         var control = Field( context.Section, context.Key, context.Value, context.Type, context.Unit );
-        if ( control is ComboBox combo && UsesSegments( context ) && combo.ItemCount is 2 or 3 )
-        {
-            return new FieldParts( new SegmentedChoice( combo, context.Name, context.Key, _text.Choices ), combo );
-        }
-
-        return new FieldParts( control, control );
+        return SegmentedChoice.Wrap( control, context, _text.Choices );
     }
-
-    private static bool UsesSegments( FieldContext context ) => (context.Section, context.Key) is
-        (SettingsCatalogNames.Overlay, LocalNames.DefaultMode ) or
-        (SettingsCatalogNames.Pdf, LocalNames.Orientation ) or
-        (SettingsCatalogNames.Toolbar, LocalNames.Display );
 
     private FieldParts FontFamilyField( FieldContext context ) => FontFields.Family( context, _text, _issueViews.Add, RefreshStatus );
 
@@ -121,11 +112,7 @@ file static class LocalNames
 {
     internal const string UiTheme = "theme";
 
-    internal const string DefaultMode = "defaultMode";
-
-    internal const string Orientation = "orientation";
-
-    internal const string Display = "display";
+    internal const string Layout = "layout";
 
     internal const string FilenameTemplate = "filenameTemplate";
 

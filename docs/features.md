@@ -1284,8 +1284,9 @@ row of its menus asks for that command's new key in the palette's panel.
 grid with one checkbox per layout: Simple, Regular and Advanced. The current layout's column is highlighted. A checkbox changes
 one layout; clicking a row's name turns it on or off in every layout. Customize items… shows the same grid for every toolbar
 item, with "—" where a layout does not have the item. The ⊞ button cycles the layouts. Settings › Toolbar shows the same two
-grids. The file keeps the value most layouts share and stores only the layouts that differ, under `toolbar.layoutOverrides`;
-when every layout agrees, nothing extra is written.
+grids. In **Toolbar › Appearance**, choose a layout from thumbnails of its visible tools. In **Toolbar › Position & memory**, drag
+the toolbar on the miniature screen or use the two position sliders. The file keeps the value most layouts share and stores only
+the layouts that differ, under `toolbar.layoutOverrides`. When every layout agrees, nothing extra is written.
 
 **The Shapes button.** Regular and Advanced show one Shapes button in the Polygon button's place. A click on its face picks the shape it
 shows, the one chosen last; its corner arrow, the keyboard, a text toolbar and a second click on the shape in use open the list of every

@@ -21,6 +21,11 @@ internal static class SettingFocus
 
     internal static bool Focus( Control control )
     {
+        if ( control is ToolbarLayoutPicker layout )
+        {
+            return layout.FocusChoice( );
+        }
+
         if ( control is ComboBox && control.GetVisualAncestors( ).OfType<SegmentedChoice>( ).FirstOrDefault( ) is { } choice )
         {
             return choice.FocusChoice( );

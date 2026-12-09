@@ -94,9 +94,10 @@ internal sealed partial class GeneratedSettingsPage
         }
 
         OpenSettingCard( key );
-        PageScroll.BringIntoView( row );
+        var target = setting.Primary is ToolbarLayoutPicker picker ? picker : ( Control ) row;
+        PageScroll.BringIntoView( target );
         var focused = SettingFocus.FocusRow( setting.Primary, row );
-        RowSpotlight.Show( row );
+        RowSpotlight.Show( target );
 
         return focused;
     }

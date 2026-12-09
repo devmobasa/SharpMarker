@@ -25,16 +25,7 @@ public sealed partial class StylePreviewRenderer
     /// <summary>A small toolbar drawn by the overlay composer, never re-created in Avalonia.</summary>
     public RasterPixels RenderChrome( UiConfig ui, int width, int height, double scale )
     {
-        ObjectDisposedException.ThrowIf( _disposed, this );
-
-        var accentText = ui.Accent == UiAccentNames.Desktop ? ui.DesktopAccent : ui.Accent;
-        Rgba? accent = Rgba.TryParseHex( accentText, out var parsed ) ? parsed : null;
-        using var composer = new FrameComposer( _text, lightChrome: ( ) => ui.LightChrome, chromeAccent: ( ) => accent );
-        using var bitmap = new SKBitmap( ( int ) Math.Ceiling( width * scale ), ( int ) Math.Ceiling( height * scale ),
-            SKColorType.Bgra8888, SKAlphaType.Premul );
-        var nodes = ImmutableArray.CreateBuilder<DisplayNode>( );
-        nodes.Add( new( new( NodeLayer.Chrome, ChromePreviewOwner, 0 ), new( 0, 0, width, height ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+        var nodes = ChromePanel( width, height );
         for ( var item = 0; item < ChromeButtons; item++ )
         {
             var left = ChromeInset + item * (ChromeButtonSize + ChromeInset);
@@ -43,7 +34,28 @@ public sealed partial class StylePreviewRenderer
                 new WidgetVisual( WidgetKinds.Button, "", Pressed: item == 1 ) { Checked = item == 0, IconKey = ChromeIcons[item] } ) );
         }
 
-        composer.Render( bitmap, nodes.ToImmutable( ), new( new( width, height ) ), ( float ) scale );
+        return RenderChromeNodes( ui, width, height, scale, nodes.ToImmutable( ) );
+    }
+
+    private static ImmutableArray<DisplayNode>.Builder ChromePanel( int width, int height )
+    {
+        var nodes = ImmutableArray.CreateBuilder<DisplayNode>( );
+        nodes.Add( new( new( NodeLayer.Chrome, ChromePreviewOwner, 0 ), new( 0, 0, width, height ), NodeSpace.Screen,
+            new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+
+        return nodes;
+    }
+
+    private RasterPixels RenderChromeNodes( UiConfig ui, int width, int height, double scale, ImmutableArray<DisplayNode> nodes )
+    {
+        ObjectDisposedException.ThrowIf( _disposed, this );
+
+        var accentText = ui.Accent == UiAccentNames.Desktop ? ui.DesktopAccent : ui.Accent;
+        Rgba? accent = Rgba.TryParseHex( accentText, out var parsed ) ? parsed : null;
+        using var composer = new FrameComposer( _text, lightChrome: ( ) => ui.LightChrome, chromeAccent: ( ) => accent );
+        using var bitmap = new SKBitmap( ( int ) Math.Ceiling( width * scale ), ( int ) Math.Ceiling( height * scale ),
+            SKColorType.Bgra8888, SKAlphaType.Premul );
+        composer.Render( bitmap, nodes, new( new( width, height ) ), ( float ) scale );
         var bytes = new byte[bitmap.ByteCount];
         Marshal.Copy( bitmap.GetPixels( ), bytes, 0, bytes.Length );
 

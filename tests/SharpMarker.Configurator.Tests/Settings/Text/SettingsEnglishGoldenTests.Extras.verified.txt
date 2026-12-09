@@ -958,7 +958,6 @@ Invalid drag colour | Text | °
 Invalid drag colour | Tooltip | Move down
 Invalid drag colour | Tooltip | Move up
 Invalid drag colour | Tooltip | Remove
-Toolbar layouts and items | Content | Regular
 Toolbar layouts and items | Content | Reset this page
 Toolbar layouts and items | Content | Restore built-in order
 Toolbar layouts and items | Content | Show all
