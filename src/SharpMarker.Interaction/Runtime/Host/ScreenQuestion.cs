@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
@@ -8,6 +10,7 @@ using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Capture;
+using SharpMarker.Interaction.Sessions;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 
@@ -45,6 +48,8 @@ public sealed partial class ScreenQuestion
 
     private readonly BoardId? _beforeBoard;
 
+    private EraserShape _beforeEraserShape;
+
     private readonly Dictionary<ShapeId, int> _drawingOrder = [];
 
     private ScreenQuestion( InteractionRuntime owner, string question, QuestionTarget target )
@@ -54,7 +59,8 @@ public sealed partial class ScreenQuestion
         Target = target;
         BeforeSession = owner.PersistenceSnapshot;
         _beforeView = owner.State.Viewport;
-        _restoreEditing = SaveEditingState( owner );
+        _beforeEraserShape = owner.State.EraserShape;
+        _restoreEditing = SaveEditingState( );
         _restoreMode = owner.State.ChromeMode switch
         {
             ChromeMode.Focus => owner.Chrome.ToggleFocus,
@@ -70,29 +76,29 @@ public sealed partial class ScreenQuestion
 
     internal QuestionTarget Target { get; }
 
-    internal Session BeforeSession { get; }
+    internal Session BeforeSession { get; private set; }
 
     public Outcome Opening { get; private set; } = Outcome.Ignored;
 
     public QuestionResult? Result => (_stage as QuestionStage.Finished)?.Result;
 
-    private static Action SaveEditingState( InteractionRuntime owner )
+    private Action SaveEditingState( )
     {
-        var state = owner.State;
+        var state = _owner.State;
         var selection = (state.Selection, state.Primary);
-        var tools = (state.StickyNoteMode, state.NextNoteColor, state.EraserMode, state.EraserShape, state.SpotlightMagnification);
-        var repeat = owner.Repeat;
-        var presentation = owner.Canvas.Presentation;
-        var pointer = (presentation.Mode, presentation.Clicks, owner.InputHud.On);
+        var tools = (state.StickyNoteMode, state.NextNoteColor, state.EraserMode, state.SpotlightMagnification);
+        var repeat = _owner.Repeat;
+        var presentation = _owner.Canvas.Presentation;
+        var pointer = (presentation.Mode, presentation.Clicks, _owner.InputHud.On);
 
         return ( ) =>
         {
             state.StickyNoteMode = tools.StickyNoteMode;
             state.NextNoteColor = tools.NextNoteColor;
             state.EraserMode = tools.EraserMode;
-            state.EraserShape = tools.EraserShape;
+            state.EraserShape = _beforeEraserShape;
             state.SpotlightMagnification = tools.SpotlightMagnification;
-            owner.Repeat = repeat;
+            _owner.Repeat = repeat;
 
             if ( presentation.Mode != pointer.Mode )
             {
@@ -100,9 +106,23 @@ public sealed partial class ScreenQuestion
             }
 
             presentation.SetClicks( pointer.Clicks );
-            owner.InputHud.On = pointer.On;
-            owner.Publisher.Select( selection.Selection, selection.Primary );
+            _owner.InputHud.On = pointer.On;
+            _owner.Publisher.Select( selection.Selection, selection.Primary );
         };
+    }
+
+    internal void ReloadDrawingSettings( DrawingConfig previous, DrawingConfig drawing )
+    {
+        var tools = SessionDefaults.ReloadDrawingTools( BeforeSession.Tools, previous, drawing );
+        if ( tools != BeforeSession.Tools )
+        {
+            BeforeSession = BeforeSession with { Tools = tools };
+        }
+
+        if ( drawing.EraserShape != previous.EraserShape )
+        {
+            _beforeEraserShape = _owner.State.EraserShape;
+        }
     }
 
     private void Reflow( )

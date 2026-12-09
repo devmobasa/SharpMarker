@@ -15,7 +15,7 @@ src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.SimplifiedChine
 src/SharpMarker.Interaction:SharpMarker.Interaction.Localization.SimplifiedChineseWorkerNoticesText	265	7	42
 src/SharpMarker.Interaction:SharpMarker.Interaction.Menus.CommandPanelSurface	1788	11	38
 src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.AppState	577	6	31
-src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.InteractionRuntime	3261	29	17
+src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.InteractionRuntime	3243	29	17
 src/SharpMarker.Platform.Mac:SharpMarker.Platform.Mac.MacScreenCaptureBackend	1737	11	0
 src/SharpMarker.Platform.Wayland:SharpMarker.Platform.Wayland.SeatInput	1427	7	45
 src/SharpMarker.Rendering:SharpMarker.Rendering.FrameComposer	2335	10	44

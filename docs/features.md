@@ -1155,6 +1155,7 @@ Finish any text, note, or polygon before you press Enter to send. If Enter finis
 Press Escape outside the editor to cancel.
 The overlay restores its previous visibility, mode, selection, and tools. If Presenter mode was active, its timer resumes from its previous reading.
 If a preset was active before the question, it stays selected. Choose it again to restore the tools you used before the preset.
+If you change drawing settings in the Settings app during a question, the restored canvas also uses the new settings.
 In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers the tool and pointer mode that Passthrough would restore on exit.
 Your recent pages stay in the same order.
 

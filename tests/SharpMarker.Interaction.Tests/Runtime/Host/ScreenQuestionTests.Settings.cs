@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.TestSupport;
@@ -84,6 +85,32 @@ public sealed partial class ScreenQuestionTests
 
         Assert.Null( s.App.State.StyleLibrary.ChosenPreset );
         Assert.Equal( original, s.Session.Tools );
+    }
+
+    [Fact]
+    public void SettingsReloadUpdatesTheRealToolsAfterEscape( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.SetColorBlue );
+
+        var pen = s.Session.Tools.StyleFor( Tool.Pen );
+        var config = s.App.State.Config;
+        var drawing = config.Drawing with { FontSize = 30, SmoothingPasses = 5, EraserShape = DefaultEraserShape.Rectangle };
+        var question = Open( s, QuestionTarget.Screen );
+        s.Command( CommandNames.SetColorGreen );
+
+        s.App.ApplyConfiguration( config with { Drawing = drawing } );
+        Assert.Equal( drawing.FontSize, s.Session.Tools.Text.Size );
+        Assert.Equal( drawing.SmoothingPasses, s.Session.Tools.SmoothingPasses );
+        s.Key( TestKeys.Escape );
+        s.App.EndScreenQuestion( question );
+
+        Assert.IsType<QuestionResult.Cancel>( question.Result );
+        Assert.Equal( drawing.FontSize, s.Session.Tools.Text.Size );
+        Assert.Equal( drawing.SmoothingPasses, s.Session.Tools.SmoothingPasses );
+        Assert.Equal( EraserShape.Rectangle, s.App.State.EraserShape );
+        Assert.Equal( pen, s.Session.Tools.StyleFor( Tool.Pen ) );
     }
 
     private static void ClickQuestionWidget( Scenario s, string owner )

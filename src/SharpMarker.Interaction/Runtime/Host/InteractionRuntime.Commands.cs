@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
@@ -281,28 +280,10 @@ internal sealed partial class InteractionRuntime
         }
 
         var overlay = ReconcileOverlayPreferences( );
-        var styles = previous.MinThickness == drawing.MinThickness && previous.MaxThickness == drawing.MaxThickness
-            ? tools.Styles
-            : tools.Styles.ToImmutableDictionary( pair => pair.Key,
-                pair => pair.Value with
-                {
-                    Width = previous.MinThickness != drawing.MinThickness || previous.MaxThickness != drawing.MaxThickness
-                        ? Math.Clamp( pair.Value.Width, drawing.MinThickness, drawing.MaxThickness )
-                        : pair.Value.Width
-                } );
+        var reloaded = SessionDefaults.ReloadDrawingTools( tools, previous, drawing );
 
-        var reloaded = tools.WithDrawingSettings( styles,
-            tools.Text with
-            {
-                Family = drawing.FontFamily == previous.FontFamily ? tools.Text.Family : drawing.FontFamily,
-                Size = drawing.FontSize == previous.FontSize ? tools.Text.Size : drawing.FontSize
-            }, drawing.MinThickness, drawing.MaxThickness,
-            drawing.SmoothingPasses == previous.SmoothingPasses ? tools.SmoothingPasses : drawing.SmoothingPasses );
-
-        Publisher.Publish( State.Session with
-        {
-            Tools = reloaded with { StampSize = drawing.StampSize == previous.StampSize ? tools.StampSize : drawing.StampSize }
-        } );
+        Publisher.Question?.ReloadDrawingSettings( previous, drawing );
+        Publisher.Publish( State.Session with { Tools = reloaded } );
 
         Commands = new( normalized, UiText.Commands, UiText.Drag, _chordGroups );
 
