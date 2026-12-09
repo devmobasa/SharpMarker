@@ -175,8 +175,16 @@ public sealed class ScreenQuestion
 
     internal static ScreenQuestion? Open( InteractionRuntime owner, string text, QuestionTarget target, ExternalCommandOrigin origin )
     {
-        if ( !CanOpen( owner ) )
+        if ( !owner.RegionPicking.DirectCapture || !owner.State.Config.Capture.Enabled )
         {
+            return null;
+        }
+
+        if ( HasWorkInProgress( owner ) )
+        {
+            owner.State.Notices.Tell( owner.UiText.AppNotices.OperationBusy );
+            owner.SettleWithoutOutcome( );
+
             return null;
         }
 
@@ -197,15 +205,15 @@ public sealed class ScreenQuestion
         return question;
     }
 
-    private static bool CanOpen( InteractionRuntime owner ) =>
-        owner.RegionPicking.DirectCapture && owner.State.Config.Capture.Enabled && !owner.RegionPicking.Picking &&
-        owner.State.Recording == RecordingPhase.Idle && !owner.IsOutputMoveBusy( ) && !HasWorkInProgress( owner ) &&
-        owner.State.Viewport.Frozen is not { Verified: false } && owner.Publisher.Question is null;
-
     private static bool HasWorkInProgress( InteractionRuntime owner ) =>
         owner.Canvas.HasGesture || owner.Router.ButtonsHeld || owner.Router.Captured is not null || owner.Typing ||
         owner.Styles.Active is not null || owner.ImageCrop is not null || owner.Playback.Running ||
-        owner.TouchInput.Recognizing || owner.Scenes.TouchView.Active;
+        owner.TouchInput.Recognizing || owner.Scenes.TouchView.Active || owner.RegionPicking.Picking ||
+        owner.State.Recording != RecordingPhase.Idle || owner.State.Operations.HasPending ||
+        owner.State.Viewport.Frozen is { Verified: false } || owner.Publisher.Question is not null || HasOpenEditorOrPanel( owner );
+
+    private static bool HasOpenEditorOrPanel( InteractionRuntime owner ) =>
+        owner.State.Surfaces.Any( static surface => !InteractionRuntime.Permanent( surface ) && InteractionRuntime.HoldsTheToolbar( surface ) );
 
     private Outcome StartCapture( )
     {

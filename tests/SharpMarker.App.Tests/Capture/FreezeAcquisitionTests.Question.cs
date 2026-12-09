@@ -19,8 +19,6 @@ public sealed partial class FreezeAcquisitionTests
             using var fixture = new FreezeFixture( capture, direct: true, wired: true, ext: new( FakeCaptureOutcome.Withheld, 800, 600 ) );
             var stop = TestContext.Current.CancellationToken;
             var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?" ) ), stop );
-            fixture.Controller.Execute( CommandNames.OpenCommandPalette );
-
             fixture.Ask( question );
             fixture.PumpUntil( ( ) => fixture.Requests.Contains( "ext.capture" ) );
 

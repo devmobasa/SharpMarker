@@ -1143,7 +1143,8 @@ named by `capture.ocrLanguages` (default `eng`; on Arch, `tesseract` and
 ### Capture bundles
 
 On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which button looks wrong?"`.
-Wayscriber refuses the request while you are drawing, editing, or waiting for a canvas operation. Finish that work before trying again.
+Wayscriber refuses the request while an editor, panel, or prompt is open, while you are drawing, or while an operation is pending.
+Finish that work before trying again.
 Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
 Blur and Pixelate use the same screen capture throughout the question.
 Answering or canceling a question leaves the first-run tour at the same step.

@@ -41,6 +41,8 @@ public sealed class OperationPolicy( InteractionClock clock )
 
     public long? NextDeadline => _table.NextDeadline;
 
+    internal bool HasPending => _table.HasPending;
+
     public bool IsBusy( OperationSlot slot ) => _table.IsBusy( slot );
 
     /// <summary>The operation live in <paramref name="slot"/>, if one is; a slot that replaces holds at most one.</summary>

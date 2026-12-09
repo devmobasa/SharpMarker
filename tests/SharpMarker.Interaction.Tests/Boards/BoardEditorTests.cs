@@ -1,5 +1,7 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.Interaction.Tests;
@@ -47,6 +49,22 @@ public sealed class BoardEditorTests
         Assert.Equal( BoardColors.Whiteboard, s.App.State.Backdrop.Color );
         Assert.Equal( BoardColors.Whiteboard, Whiteboard( s )
             .Look.Color );
+    }
+
+    [Fact]
+    public void AQuestionLeavesTheBoardDraftOpenForDone( )
+    {
+        var s = Open( );
+        Click( s, "board:color:3" );
+        s.App.DirectCapture = true;
+
+        var question = s.App.BeginScreenQuestion( "Which button?", QuestionTarget.Screen, ExternalCommandOrigin.Cli );
+
+        Assert.Null( question );
+
+        Click( s, "board:done" );
+
+        Assert.Equal( Slate, Whiteboard( s ).Look.Color );
     }
 
     [Theory]
