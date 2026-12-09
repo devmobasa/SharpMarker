@@ -200,7 +200,8 @@ public sealed partial class ScreenQuestion
         var settle = owner.Scenes.FinishForSceneChange( keepExistingText: true );
         var leaveMode = owner.Chrome.LeaveChromeMode( null );
         owner.Canvas.Presentation.ClearMode( );
-        var scratch = Session.Create( question.BeforeSession.Info.Name, start: BoardId.Overlay ) with { Tools = question.BeforeSession.Tools };
+        var before = question.BeforeSession;
+        var scratch = Session.Create( before.Info.Name, start: BoardId.Overlay ) with { Tools = before.Tools, CanvasAnchor = before.CanvasAnchor };
         owner.Publisher.SetQuestion( question );
         owner.State.Surfaces.Push( new QuestionInput( question ) );
         owner.Publisher.Publish( scratch );

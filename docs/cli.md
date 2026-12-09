@@ -239,7 +239,8 @@ Wayscriber opens a temporary canvas and shows the question. Draw with the usual 
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
 Press Escape outside the editor to cancel.
 
-The default capture covers the overlay's display. Add `--region` to draw a rectangle first.
+The default capture covers the display with the toolbar, even if the canvas spans several displays.
+Add `--region` to draw a rectangle first.
 Add `--window` to choose a visible window on Hyprland or Sway. Both choices use the same frozen screen you mark.
 
 The command waits by default. Set `--timeout` to a whole number from 1 to 3600 seconds. The default is 120 seconds.

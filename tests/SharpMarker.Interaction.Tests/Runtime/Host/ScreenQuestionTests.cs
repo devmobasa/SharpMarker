@@ -322,6 +322,23 @@ public sealed partial class ScreenQuestionTests
     }
 
     [Fact]
+    public void AQuestionKeepsTheSharedCanvasAnchorWhenTheToolbarIsOnAnotherDisplay( )
+    {
+        var s = Scenario.Start( );
+        var anchor = new Point2( 0, 0 );
+        var toolbar = new Point2( 800, 0 );
+        s.App.ConfigureOutputs( "Second display", 2, views: 2 );
+        s.App.AnchorCanvas( anchor );
+
+        var question = Open( s, QuestionTarget.Screen );
+        s.App.AnchorCanvas( toolbar );
+        s.Key( TestKeys.Enter );
+
+        var answer = Assert.IsType<QuestionResult.Send>( question.Result );
+        Assert.Equal( anchor, answer.Snapshot.CanvasAnchor );
+    }
+
+    [Fact]
     public void ABlurOnATwoDisplayQuestionUsesTheOriginalPixelsImmediately( )
     {
         var s = Scenario.Start( );
