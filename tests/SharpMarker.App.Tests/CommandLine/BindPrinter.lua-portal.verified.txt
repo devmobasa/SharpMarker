@@ -1,21 +1,30 @@
 -- Wayscriber passthrough bindings for Hyprland (desktop portal).
 -- Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon.
 hl.bind("SUPER + ALT + P", hl.dsp.global("wayscriber:toggle-passthrough"))
-hl.bind("Scroll_Lock", hl.dsp.global("wayscriber:draw-hold"), {locked=true, ignore_mods=true, transparent=true})
--- Sticky drawing and one stroke, on keys of your choice:
--- hl.bind("<key>", hl.dsp.global("wayscriber:draw-toggle"))
+-- Tap to switch drawing on or off. Hold to draw until you release.
+local draw_toggle = hl.dsp.global("wayscriber:draw-toggle")
+local draw_edge
+hl.on("input.keyboard.key", function(_, _, edge) draw_edge = edge end)
+hl.bind("Scroll_Lock", function()
+    if draw_edge == 1 then hl.dispatch(draw_toggle) end
+end, {ignore_mods=true, transparent=true})
+hl.bind("Scroll_Lock", function()
+    if draw_edge == 0 then hl.dispatch(draw_toggle) end
+end, {locked=true, release=true, ignore_mods=true, transparent=true})
+-- Optional keys for hold-only drawing and one stroke.
+-- hl.bind("<key>", hl.dsp.global("wayscriber:draw-hold"), {locked=true, ignore_mods=true, transparent=true})
 -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-stroke"))
--- Without Scroll Lock, replace the Scroll_Lock line with this guarded chord. An ordinary chord loses its release when a
+-- Without Scroll Lock, replace the Scroll Lock block above with this guarded chord. An ordinary chord loses its release when a
 -- modifier changes during the hold. If a release is ever lost, the helper stays armed: the next SUPER + ALT + H only re-arms it
 -- and draws nothing, and a configuration reload resets it.
 --[[
 local press, release
-local action = hl.dsp.global("wayscriber:draw-hold")
+local action = hl.dsp.global("wayscriber:draw-toggle")
 press = hl.bind("SUPER + ALT + H", function()
     hl.dispatch(action)
     press:set_enabled(false)
     release:set_enabled(true)
-end, {locked=true})
+end)
 release = hl.bind("H", function()
     hl.dispatch(action)
     release:set_enabled(false)

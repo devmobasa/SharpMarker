@@ -99,7 +99,16 @@ Linux 版 1.0 发布包为 x86-64 构建，需要 glibc 2.38 或更新版本。�
 - 演示计时器：显示在屏幕角落的倒计时
 - 输入提示（<kbd>Ctrl+Shift+K</kbd>）：在屏幕上用标签片显示按键和点击，适合演示和录屏
 - 测量（<kbd>M</kbd>）：用于区域和窗口的标尺，不捕获任何内容
-- 轻量穿透（layer-shell）：绘图时，输入可以穿透到下层应用。参阅[穿透](docs/features.md#passthrough)（英文）
+- 轻量穿透（layer-shell）：笔迹保留在屏幕上，输入可传给下方的应用。在桌面门户中绑定 `wayscriber:draw-toggle`，轻按可开启或关闭绘制，按住可绘制，松开即恢复穿透。运行 `wayscriber --print-binds hyprland-lua --language zh-CN` 查看 Hyprland 示例。参阅[按住绘制](docs/features.md#hold-to-draw)（英文）
+  如果松开快捷键后仍在绘制，按 Escape 或点击浮条上的**穿透**即可停止。停止后请再次按下绘制快捷键。
+  如果按住绘制因会话锁定而停止，请在解锁后再按绘制快捷键。
+  如果 Hyprland 的 Super+Alt+H 绑定没有收到松开操作，下一次按组合键只会重置绑定。再按一次即可绘制。重新加载 Hyprland 配置也可以重置绑定。
+  如果按键关闭绘制后系统漏报松开操作，请松开按键，等待一秒后再按。每次重复的按键事件都会重新计时。
+  轻按后，叠层必须在按下起一秒内获得键盘焦点，才能保持绘制。即使按住修饰键，Lua 的 Scroll Lock 和 Super+Alt+H 示例在锁屏时也只处理松开操作。请用新示例替换旧绑定，再重新加载 Hyprland 配置。传统配置示例（`hyprland-conf`）仅支持按住绘制。
+  使用传统配置时，如果在锁屏时松开，Wayscriber 收不到松开操作。解锁后如果仍在绘制，请按 Escape 停止。
+  如果叠层尚未打开，`--draw-toggle` 会取消 `wayscriber:draw-toggle` 尚未生效的绘制请求。
+  `--draw-off` 不会结束 `wayscriber:draw-toggle` 当前的按住绘制。
+  按下绘制快捷键开始绘制时，会先关闭绘图回放。
 
 缩放、冻结、聚光灯、激光指示、演示模式、计时器和输入提示的详细说明见[演示](docs/features.md#presenting)（英文）。
 

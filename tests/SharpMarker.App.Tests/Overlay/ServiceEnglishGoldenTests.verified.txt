@@ -84,7 +84,7 @@ Tray Passthrough | Passthrough · Transparent · Page 1/1 · Page 1
 7 | Quit (save and stop) | True |
 Portal | draw-hold | Draw while held, in passthrough
 Portal | draw-stroke | Draw one stroke, in passthrough
-Portal | draw-toggle | Drawing on or off, in passthrough
+Portal | draw-toggle | Tap to toggle drawing, or hold to draw, in passthrough
 Portal | toggle-overlay | Show or hide overlay
 Portal | toggle-passthrough | Passthrough on or off
 Recognition Copied | No text found

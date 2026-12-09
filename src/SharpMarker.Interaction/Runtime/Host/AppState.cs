@@ -164,8 +164,10 @@ public sealed partial class AppState
     /// <summary>What passthrough's drawing was asked to do; <see cref="DrawRequest.Off"/> outside passthrough.</summary>
     public PassthroughDrawing Drawing { get; internal set; }
 
-    /// <summary>Whether the overlay's surface has the keyboard focus, from the seat's keyboard enter and leave.</summary>
-    public bool KeyboardFocused { get; internal set; }
+    public bool KeyboardFocused => KeyboardFocusedSince is not null;
+
+    /// <summary>When the overlay received its current keyboard focus, or null while it has none.</summary>
+    public long? KeyboardFocusedSince { get; internal set; }
 
     /// <summary>The notice the status line leads with, its kind and when it goes.</summary>
     public NoticeBoard Notices { get; }
@@ -181,10 +183,8 @@ public sealed partial class AppState
     /// <summary>The presets, preset slots and palettes, and which of them are chosen.</summary>
     public StyleLibraryState StyleLibrary { get; } = new( );
 
-    /// <summary>
-    /// The board shown before the current one, where Whiteboard's and Blackboard's keys go back to when pressed on their own board. It
-    /// lasts while the overlay runs, and a session that is opened or started forgets it.
-    /// </summary>
+    /// <summary>The board shown before the current one, where Whiteboard's and Blackboard's keys go back to when pressed on their own board.
+    /// It lasts while the overlay runs, and a session that is opened or started forgets it.</summary>
     internal BoardId? PreviousBoard { get; set; }
 
     /// <summary>

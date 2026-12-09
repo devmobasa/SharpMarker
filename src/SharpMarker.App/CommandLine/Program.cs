@@ -70,7 +70,7 @@ internal static class Program
         { Status: true } => StatusCommand.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
         { ListLanguages: true } => LanguageListing.Print( Console.Out, options.Json ),
         { About: true } => About( options ),
-        { PrintBinds: { } syntax } => PrintBinds( syntax, options.CliBinds ),
+        { PrintBinds: { } syntax } => PrintBinds( syntax, options.CliBinds, options.Language ),
         { ImportWayscriber: true } => Import( options ),
         { Doctor: true } => DoctorCommand.Run( options, Console.Out, TimeProvider.System ),
         { CheckUpdate: true } => UpdateCheckCommand.Run( options, TimeProvider.System ),
@@ -126,7 +126,7 @@ internal static class Program
         return exit;
     }
 
-    private static int PrintBinds( string syntax, bool cliBinds )
+    private static int PrintBinds( string syntax, bool cliBinds, string? language )
     {
         string? commit = null;
         if ( Environment.GetEnvironmentVariable( LocalNames.HYPRLANDINSTANCESIGNATURE ) is { Length: > 0 } )
@@ -137,7 +137,11 @@ internal static class Program
                 .GetResult( );
         }
 
-        return BindPrinter.Print( syntax, cliBinds, BindPrinter.Launcher( ), commit, Console.Out );
+        var text = ApplicationLanguages.Shipped
+            .ForLaunch( language )
+            .Resolve( UiLanguageNames.Automatic ).Text.Services;
+
+        return BindPrinter.Print( syntax, cliBinds, BindPrinter.Launcher( ), commit, Console.Out, text );
     }
 
     private static int Import( LaunchOptions options ) =>

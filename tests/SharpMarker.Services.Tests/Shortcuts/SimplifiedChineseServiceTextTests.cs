@@ -20,6 +20,7 @@ public sealed class SimplifiedChineseServiceTextTests
         Assert.Equal( "Wayscriber 无法启动", chinese.StartupFailureTitle );
         Assert.NotEqual( english.StartupFailureTitle, chinese.StartupFailureTitle );
         Assert.Equal( "穿透时按住绘制", chinese.Shortcuts["draw-hold"] );
+        Assert.Equal( "穿透时轻按切换绘制，按住临时绘制", chinese.Shortcuts["draw-toggle"] );
         Assert.IsType<SimplifiedChineseFileChooserText>( chinese.FileChoosers );
     }
 

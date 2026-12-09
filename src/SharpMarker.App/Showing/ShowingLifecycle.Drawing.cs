@@ -1,11 +1,12 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Presentation;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.App;
 
 internal sealed partial class ShowingLifecycle
 {
-    /// <summary>How long a held request may wait for the keyboard: a hold that never gets it never draws, and must not draw later.</summary>
+    /// <summary>How long a held request or a portal tap may wait for the keyboard.</summary>
     internal static readonly TimeSpan HoldAcquireLimit = TimeSpan.FromSeconds( 1 );
 
     /// <summary>How long after a command-line release with no hold a press is taken as that key's late press, and ignored.</summary>
@@ -19,6 +20,8 @@ internal sealed partial class ShowingLifecycle
 
     private bool HoldPending => _heldGeneration is not null || _pending.Drawing == DrawRequest.Held;
 
+    private bool PortalToggleOwnsHold => _drawTogglePress is { OwnsHold: true };
+
     public void Draw( DrawRequested request )
     {
         if ( request.ClientTime is { } time && !AcceptCommandLine( request.Action, time ) )
@@ -26,12 +29,20 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
+        if ( request.Action == DrawAction.Release && PortalToggleOwnsHold )
+        {
+            return;
+        }
+
         if ( request.Action == DrawAction.Release )
         {
-            EndHold( );
+            FinishHold( keepDrawing: false );
 
             return;
         }
+
+        var pendingPortalToggle = _pending.Drawing == DrawRequest.Held && PortalToggleOwnsHold;
+        RetireDrawToggle( );
 
         var wanted = request.Action switch
         {
@@ -40,6 +51,11 @@ internal sealed partial class ShowingLifecycle
             _ => DrawRequest.Sticky
         };
 
+        RequestDrawing( wanted, pendingPortalToggle );
+    }
+
+    private void RequestDrawing( DrawRequest wanted, bool pendingPortalToggle = false )
+    {
         if ( Current is ShowingState.Open )
         {
             ApplyDrawing( wanted );
@@ -51,13 +67,14 @@ internal sealed partial class ShowingLifecycle
         // turns it off again.
         if ( ShowPassingThrough( ) )
         {
-            _pending = _pending with { Drawing = wanted == DrawRequest.Sticky && _pending.Drawing == DrawRequest.Sticky ? null : wanted };
+            var togglePending = _pending.Drawing == DrawRequest.Sticky || pendingPortalToggle;
+            _pending = _pending with { Drawing = wanted == DrawRequest.Sticky && togglePending ? null : wanted };
         }
     }
 
     /// <summary>
-    /// Orders the command line's separate press and release processes as well as their start times allow: a release with no hold leaves a
-    /// tombstone that swallows its key's late press, and a release never ends a hold pressed after it started.
+    /// Orders the command line's separate press and release processes as well as their start times allow. A release leaves a tombstone for
+    /// its key's late press when there is no hold or the portal toggle owns it. A release that started before a hold leaves that hold active.
     /// </summary>
     private bool AcceptCommandLine( DrawAction action, long time )
     {
@@ -81,7 +98,7 @@ internal sealed partial class ShowingLifecycle
             return true;
         }
 
-        if ( !HoldPending )
+        if ( !HoldPending || PortalToggleOwnsHold )
         {
             _tombstone = now;
 
@@ -104,6 +121,12 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     public void EndHold( )
     {
+        ChangeDrawTogglePress( null );
+        FinishHold( keepDrawing: false );
+    }
+
+    private void FinishHold( bool keepDrawing )
+    {
         if ( _pending.Drawing == DrawRequest.Held )
         {
             _pending = _pending with { Drawing = null };
@@ -117,7 +140,8 @@ internal sealed partial class ShowingLifecycle
         }
 
         _heldGeneration = null;
-        _host.Run( _controller.ReleaseDrawing( generation ) );
+        var result = keepDrawing ? _controller.KeepDrawing( generation ) : _controller.ReleaseDrawing( generation );
+        _host.Run( result );
     }
 
     private void ApplyDrawing( DrawRequest wanted )
@@ -131,12 +155,22 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        var (result, generation) = _controller.HoldDrawing( );
+        var (result, generation) = StartHeldDrawing( );
         _host.Run( result );
         _heldGeneration = generation;
         if ( generation is null && _controller.State.Notices.Text is { } refusal )
         {
             _receipts.RefuseReceipt( refusal );
+        }
+
+        if ( PortalToggleOwnsHold )
+        {
+            if ( generation is null )
+            {
+                ChangeDrawTogglePress( null );
+            }
+
+            return;
         }
 
         if ( generation is { } held && _controller.AcquiringInput )
@@ -145,6 +179,21 @@ internal sealed partial class ShowingLifecycle
                 .Delay( HoldAcquireLimit, _time )
                 .ContinueWith( _ => _completions.Post( new HoldDeadline( held ) ), TaskScheduler.Default );
         }
+    }
+
+    private (Outcome Result, long? Generation) StartHeldDrawing( )
+    {
+        if ( _drawTogglePress is not { OwnsHold: true } press )
+        {
+            return _controller.HoldDrawing( );
+        }
+
+        object focusDeadline = _controller.State.Clock.After( press.Timestamp, HoldAcquireLimit );
+        _receipts.ObserveCommandRefusal( CommandNames.PassthroughDrawToggle, focusDeadline );
+        var result = _controller.Execute( CommandNames.PassthroughDrawToggle, focusDeadline );
+        var drawing = _controller.State.Drawing;
+
+        return (result, drawing.Requested == DrawRequest.Held ? drawing.Generation : null);
     }
 
     /// <summary>A hold that has not got the keyboard in time retires, so it can never start drawing later, as after a lock it never saw.</summary>
@@ -200,11 +249,17 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     private void OpenDrawing( )
     {
+        SettleDrawToggle( );
+
         var drawing = _pending.Drawing;
         _pending = _pending with { Drawing = null };
         if ( drawing is { } wanted && _controller.Passthrough )
         {
             ApplyDrawing( wanted );
+        }
+        else if ( PortalToggleOwnsHold )
+        {
+            ChangeDrawTogglePress( null );
         }
     }
 }

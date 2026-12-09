@@ -17,7 +17,7 @@ internal sealed record RecentScreenshotsChanged( ImmutableArray<RecentCapture> C
 internal sealed record RecentScreenshotChecked( string Path, ulong Receipt, bool Found ) : OwnerResult;
 
 /// <summary>A global shortcut's edge, on the owner thread.</summary>
-internal sealed record ShortcutReceived( ShortcutEdge Edge ) : OwnerResult;
+internal sealed record ShortcutReceived( ShortcutEdge Edge, long? Timestamp = null ) : OwnerResult;
 
 /// <summary>A global shortcuts generation ended: its source can no longer deliver a held key's release.</summary>
 internal sealed record ShortcutsLost( long Generation ) : OwnerResult;

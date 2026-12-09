@@ -58,7 +58,7 @@ internal sealed partial class ChromeCommands
         (CommandNames.TogglePresenterMode, static ( chrome, _ ) => chrome._owner.Presenter.Toggle( )),
         (CommandNames.ToggleFocusMode, static ( chrome, _ ) => chrome.ToggleFocus( )),
         (CommandNames.TogglePassthrough, static ( chrome, _ ) => chrome._owner.Passthrough.TogglePassthrough( )),
-        (CommandNames.PassthroughDrawToggle, static ( chrome, _ ) => chrome._owner.Passthrough.ToggleDrawing( )),
+        (CommandNames.PassthroughDrawToggle, static ( chrome, call ) => chrome._owner.Passthrough.ToggleDrawing( call.Value as long? )),
         (CommandNames.PassthroughDrawStroke, static ( chrome, _ ) => chrome._owner.Passthrough.ArmStroke( )),
         (CommandNames.ToggleInputHud, static ( chrome, _ ) => chrome.ToggleInputHud( )),
         (CommandNames.CycleInputHudPosition, static ( chrome, _ ) => chrome.PlaceInputHud( NextHudPlace( chrome.State.InputHudOptions.Position ), true )),

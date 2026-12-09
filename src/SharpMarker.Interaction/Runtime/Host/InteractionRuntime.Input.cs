@@ -286,8 +286,8 @@ internal sealed partial class InteractionRuntime
             return Outcome.Ignored;
         }
 
-        var result = focus.Gained ? Outcome.Ignored : Passthrough.KeyboardLeft( );
-        State.KeyboardFocused = focus.Gained;
+        var result = focus.Gained ? Passthrough.KeyboardEntered( focus.Timestamp ) : Passthrough.KeyboardLeft( );
+        State.KeyboardFocusedSince = focus.Gained ? (State.KeyboardFocusedSince ?? focus.Timestamp) : null;
 
         return result;
     }

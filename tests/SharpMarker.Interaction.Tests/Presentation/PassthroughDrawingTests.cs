@@ -60,6 +60,57 @@ public sealed class PassthroughDrawingTests
     }
 
     [Fact]
+    public void TheHeldDrawToggleClosesReplayAndLetsTheFirstStrokeDraw( )
+    {
+        var s = Supported( );
+
+        s
+            .Press( 200, 300 )
+            .Move( 260, 340 )
+            .Release( )
+            .Command( CommandNames.ReplayDrawing );
+
+        Assert.NotNull( s.App.State.Replay );
+
+        s.Command( CommandNames.PassthroughDrawToggle, s.App.State.Clock.After( TimeSpan.FromSeconds( 1 ) ) );
+
+        Assert.Null( s.App.State.Replay );
+        Assert.Equal( DrawRequest.Held, s.App.State.Drawing.Requested );
+
+        Focus( s, true );
+
+        s
+            .Press( 300, 300 )
+            .Move( 360, 340 )
+            .Release( );
+
+        Assert.Equal( 2, s.Scene.Shapes.Length );
+    }
+
+    [Theory]
+    [InlineData( 999, DrawRequest.Held, 0 )]
+    [InlineData( 1000, DrawRequest.Off, 1 )]
+    public void KeyboardEnterAppliesTheHoldDeadlineBeforeTheNextKey( int focusMilliseconds, DrawRequest drawing, int remainingShapes )
+    {
+        var s = Supported( );
+        s
+            .Press( 200, 300 )
+            .Move( 260, 340 )
+            .Release( );
+
+        var deadline = s.App.State.Clock.After( TimeSpan.FromSeconds( 1 ) );
+        s.Command( CommandNames.PassthroughDrawToggle, deadline );
+        Assert.True( s.App.AcquiringInput );
+
+        s.Wait( focusMilliseconds );
+        Focus( s, true );
+        s.Key( TestKeys.CtrlZ );
+
+        Assert.Equal( drawing, s.App.State.Drawing.Requested );
+        Assert.Equal( remainingShapes, s.Scene.Shapes.Length );
+    }
+
+    [Fact]
     public void AHeldRequestAcquiresTheKeyboardBeforeItTakesThePointer( )
     {
         var s = Supported( );
@@ -108,6 +159,37 @@ public sealed class PassthroughDrawingTests
         s.App.ReleaseDrawing( newer!.Value );
 
         Assert.Equal( DrawRequest.Sticky, s.App.State.Drawing.Requested );
+    }
+
+    [Fact]
+    public void AShortReleaseKeepsOnlyTheCurrentHeldRequestAndPreservesInput( )
+    {
+        var s = Supported( );
+        var (_, older) = s.App.HoldDrawing( );
+        var (_, current) = s.App.HoldDrawing( );
+        Focus( s, true );
+
+        s.App.KeepDrawing( older!.Value );
+        Assert.Equal( DrawRequest.Held, s.App.State.Drawing.Requested );
+        s.App.KeepDrawing( current!.Value );
+        Focus( s, false );
+
+        Assert.Equal( DrawRequest.Sticky, s.App.State.Drawing.Requested );
+        Assert.False( s.App.PassingThrough );
+    }
+
+    [Fact]
+    public void AShortReleaseCannotRestoreAStoppedHeldRequest( )
+    {
+        var s = Supported( );
+        var (_, generation) = s.App.HoldDrawing( );
+        Focus( s, true );
+        Focus( s, false );
+
+        s.App.KeepDrawing( generation!.Value );
+
+        Assert.Equal( DrawRequest.Off, s.App.State.Drawing.Requested );
+        Assert.True( s.App.PassingThrough );
     }
 
     [Fact]

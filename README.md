@@ -97,7 +97,8 @@ Press <kbd>L</kbd> for the laser pointer, <kbd>Ctrl+Shift+F</kbd> to freeze the 
 - Presenter timer: a countdown in a corner of the screen
 - Input HUD (<kbd>Ctrl+Shift+K</kbd>): on-screen keystroke and click chips for demos and screencasts
 - Measure (<kbd>M</kbd>): a ruler for regions and windows that captures nothing
-- Light passthrough (layer-shell): draw while input passes through to the app underneath. See [Passthrough](docs/features.md#passthrough)
+- Light passthrough (layer-shell) keeps ink visible while input reaches the app underneath. Bind `wayscriber:draw-toggle` to tap to switch drawing or hold to draw until release.
+  Run `wayscriber --print-binds hyprland-lua` for an example. See [Hold to draw](docs/features.md#hold-to-draw)
 
 See [Presenting](docs/features.md#presenting) for zoom, freeze, spotlight, the laser, presenter mode, the timer and the input HUD.
 

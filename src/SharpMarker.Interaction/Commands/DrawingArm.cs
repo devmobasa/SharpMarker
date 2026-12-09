@@ -17,7 +17,7 @@ internal abstract record DrawingArm( long Generation )
 
     internal DrawingStep After( DrawingEvent change ) => (this, change) switch
     {
-        (_, DrawingEvent.HeldRequested ) => new( new Held( Next ) ),
+        (_, DrawingEvent.HeldRequested held ) => new( new Held( Next, held.FocusDeadline ) ),
         (_, DrawingEvent.StickyRequested ) => new( new Sticky( Next ) ),
         (OneStroke stroke, DrawingEvent.StrokeArmed armed ) => new( new OneStroke( Next, armed.Base, stroke.LaserDown ) ),
         (_, DrawingEvent.StrokeArmed armed ) => new( new OneStroke( Next, armed.Base, false ) ),
@@ -34,8 +34,8 @@ internal abstract record DrawingArm( long Generation )
     /// <summary>No drawing: input reaches the desktop once nothing on the overlay still holds it.</summary>
     internal sealed record Off( long Generation ) : DrawingArm( Generation );
 
-    /// <summary>Drawing while a key is held; only the release of this generation ends it.</summary>
-    internal sealed record Held( long Generation ) : DrawingArm( Generation );
+    /// <summary>Drawing while a key is held, with a deadline for the first keyboard enter when the source sets one.</summary>
+    internal sealed record Held( long Generation, long? FocusDeadline = null ) : DrawingArm( Generation );
 
     /// <summary>Drawing until the user turns it off.</summary>
     internal sealed record Sticky( long Generation ) : DrawingArm( Generation );
@@ -78,7 +78,7 @@ internal abstract record DrawingEvent
     internal static readonly DrawingEvent NotLaser = new LaserOff( );
 
     /// <summary>A held key asks for drawing until its release.</summary>
-    internal sealed record HeldRequested : DrawingEvent;
+    internal sealed record HeldRequested( long? FocusDeadline = null ) : DrawingEvent;
 
     /// <summary>The toggle asks for drawing until it is turned off.</summary>
     internal sealed record StickyRequested : DrawingEvent;

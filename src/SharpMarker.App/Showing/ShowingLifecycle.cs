@@ -189,9 +189,10 @@ internal sealed partial class ShowingLifecycle(
         }
     }
 
-    /// <summary>After each step, once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
+    /// <summary>After each step, portal drawing settles; once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
     public void AfterStep( )
     {
+        SettleDrawToggle( );
         _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );
         ApplyLifecycleAction( );
         _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );

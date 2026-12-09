@@ -315,6 +315,18 @@ Use `--list-commands --json` to inspect default and effective overlay shortcuts 
 
 A daemon with its desktop entry installed requests `toggle-overlay`, preferring **Ctrl+Shift+G**. Settings › Daemon can read or apply the desktop shortcut. A portal may choose a different key or ask to confirm it. GNOME runs the installed executable's full path with `--daemon-toggle`. For Hyprland, automatic application is unavailable; for the default key add `bind = CTRL SHIFT, G, exec, wayscriber --daemon-toggle` to your configuration.
 
+## Global drawing key on Linux
+
+| Desktop portal shortcut | Action |
+| --- | --- |
+| `wayscriber:draw-toggle` | Tap to switch drawing on or off. Hold to draw until you release. |
+| `wayscriber:draw-hold` | Draw while the key is held. |
+| `wayscriber:draw-stroke` | Draw one stroke, shape or text entry. |
+| `wayscriber:toggle-passthrough` | Switch passthrough on or off. |
+
+These shortcuts need a layer-shell compositor and a desktop portal. Holds also need the portal to report when you release the key.
+See [Hold to draw](features.md#hold-to-draw) for setup.
+
 ## Guidance keys
 
 Tap **Space** to continue through the tour. Hold **Space** and drag to pan a

@@ -13,6 +13,10 @@ internal interface IShowingRequests
 
     void Draw( DrawRequested request );
 
+    void DrawToggle( bool pressed, long session, long timestamp );
+
+    void LoseDrawingShortcuts( long session );
+
     /// <summary>The hold ends: its source can no longer deliver a release.</summary>
     void EndHold( );
 

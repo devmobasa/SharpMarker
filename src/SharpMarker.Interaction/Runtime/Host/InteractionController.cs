@@ -333,6 +333,9 @@ public sealed partial class InteractionController
     /// <summary>A held drawing key was released, or its source was lost: only the held request of that generation ends.</summary>
     public Outcome ReleaseDrawing( long generation ) => _runtime.SettleAfterChange( _runtime.Passthrough.ReleaseDrawing( generation ) );
 
+    /// <summary>A tap keeps drawing only if the press still owns the held request.</summary>
+    public Outcome KeepDrawing( long generation ) => _runtime.SettleAfterChange( _runtime.Passthrough.KeepDrawing( generation ) );
+
     /// <summary>Where the pointer last was, on screen.</summary>
     public Point2 Pointer => _runtime.Held.Pointer;
 

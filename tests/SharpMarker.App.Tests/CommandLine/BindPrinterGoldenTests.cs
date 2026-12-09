@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using SharpMarker.App;
+using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.App.Tests;
 
@@ -14,7 +15,7 @@ public sealed class BindPrinterGoldenTests
     public void OutputStaysByteIdentical( string syntax, bool cli, string fixture )
     {
         using var output = new StringWriter( );
-        BindPrinter.Print( syntax, cli, "/opt/sm/wayscriber", null, output );
+        BindPrinter.Print( syntax, cli, "/opt/sm/wayscriber", null, output, ServiceText.English );
         Assert.Equal( File.ReadAllText( Fixture( fixture ) ), output.ToString( ) );
     }
 

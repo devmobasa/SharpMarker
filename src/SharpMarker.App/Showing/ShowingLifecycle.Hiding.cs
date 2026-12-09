@@ -102,6 +102,7 @@ internal sealed partial class ShowingLifecycle
         _heldGeneration = null;
         if ( !reopening )
         {
+            ChangeDrawTogglePress( null );
             DropCommands( ReceivedCommandRefusal.Hidden );
         }
 

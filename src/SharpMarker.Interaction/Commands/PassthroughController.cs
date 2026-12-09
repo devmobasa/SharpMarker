@@ -202,12 +202,17 @@ internal sealed partial class PassthroughController
         return TogglePassthrough( );
     }
 
-    /// <summary>Sticky drawing on or off; it enters passthrough first when needed. Any drawing request turns it off.</summary>
-    internal Outcome ToggleDrawing( )
+    /// <summary>Ends an active drawing request or starts one. The portal supplies a focus deadline for its held request.</summary>
+    internal Outcome ToggleDrawing( long? focusDeadline )
     {
         if ( LightMode && State.Drawing.Requested != DrawRequest.Off )
         {
             return Change( DrawingEvent.Stop );
+        }
+
+        if ( focusDeadline is { } deadline )
+        {
+            return HoldDrawing( deadline ).Result;
         }
 
         var result = LightMode ? Outcome.Consumed : TogglePassthrough( );
@@ -216,8 +221,7 @@ internal sealed partial class PassthroughController
             return result;
         }
 
-        Change( DrawingEvent.Stick );
-        State.Notices.Tell( _owner.UiText.ChromeNotices.DrawingPassThroughOrEscapeToStop );
+        StickDrawing( );
 
         return result;
     }
@@ -226,7 +230,7 @@ internal sealed partial class PassthroughController
     /// A held key was pressed: drawing until its release. Returns the request's generation for that release, or null when passthrough was
     /// refused.
     /// </summary>
-    internal (Outcome Result, long? Generation) HoldDrawing( )
+    internal (Outcome Result, long? Generation) HoldDrawing( long? focusDeadline = null )
     {
         if ( ScreenQuestion.RefuseCommand( _owner, CommandNames.PassthroughDrawToggle ) is { } refusal )
         {
@@ -239,7 +243,8 @@ internal sealed partial class PassthroughController
             return (result, null);
         }
 
-        Change( DrawingEvent.Hold );
+        var hold = focusDeadline is null ? DrawingEvent.Hold : new DrawingEvent.HeldRequested( focusDeadline );
+        Change( hold );
 
         return (result, State.Drawing.Generation);
     }
@@ -261,6 +266,25 @@ internal sealed partial class PassthroughController
 
     /// <summary>A held key was released, or its source can no longer deliver the release: only that held request ends.</summary>
     internal Outcome ReleaseDrawing( long generation ) => Change( new DrawingEvent.Released( generation ) );
+
+    /// <summary>A tap keeps drawing only if the press still owns the held request.</summary>
+    internal Outcome KeepDrawing( long generation )
+    {
+        if ( _arm is not DrawingArm.Held held || held.Generation != generation )
+        {
+            return Outcome.Consumed;
+        }
+
+        StickDrawing( );
+
+        return Outcome.Consumed;
+    }
+
+    private void StickDrawing( )
+    {
+        Change( DrawingEvent.Stick );
+        State.Notices.Tell( _owner.UiText.ChromeNotices.DrawingPassThroughOrEscapeToStop );
+    }
 
     /// <summary>
     /// Drawing stops: text being typed is kept and its composition dropped, and input passes through once no contact or drawing surface still
@@ -349,6 +373,17 @@ internal sealed partial class PassthroughController
         }
 
         _ownedInput = owns;
+    }
+
+    /// <summary>Ends an expired hold before the keyboard can give that request ownership of input.</summary>
+    internal Outcome KeyboardEntered( long timestamp )
+    {
+        if ( State.KeyboardFocused || _arm is not DrawingArm.Held { FocusDeadline: { } deadline } held || timestamp < deadline )
+        {
+            return Outcome.Ignored;
+        }
+
+        return ReleaseDrawing( held.Generation );
     }
 
     /// <summary>
