@@ -3,6 +3,12 @@ namespace SharpMarker.App;
 internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
     [CliCaption.Help] = HelpText,
+    [CliCaption.CaptureOptions] = "Run --captures [show latest] on its own. You can add --language and --json.",
+    [CliCaption.NoCaptures] = "No saved screenshots.",
+    [CliCaption.CaptureRow] = "{0}\t{1}\t{2}\t{3}",
+    [CliCaption.CaptureDrawings] = "With drawings",
+    [CliCaption.CaptureClean] = "Without drawings",
+    [CliCaption.CaptureSourceUnknown] = "Source unknown",
     [CliCaption.StatusOptions] = "Run --status on its own. You can add --language and --json.",
     [CliCaption.StatusShown] = "shown",
     [CliCaption.StatusHidden] = "hidden",
@@ -163,6 +169,7 @@ internal sealed class EnglishCliText( ) : CliText( new Dictionary<CliCaption, st
               --check-update    Look for a newer version without downloading it
 
         Diagnostics
+              --captures [show latest] [--json]  Read recent saved screenshots without starting Wayscriber
               --status [--json]  Read the running instance and its capabilities
               --about           Print profile paths and open the About window
               --print-config    Print the effective configuration as JSON

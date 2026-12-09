@@ -1,6 +1,7 @@
 complete --command wayscriber --long-option about
 complete --command wayscriber --long-option active
 complete --command wayscriber --long-option ask --require-parameter --no-files
+complete --command wayscriber --long-option captures
 complete --command wayscriber --long-option check-config
 complete --command wayscriber --long-option check-update
 complete --command wayscriber --long-option clear-session

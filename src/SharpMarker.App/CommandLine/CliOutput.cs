@@ -87,6 +87,8 @@ internal sealed record CliError( string Code, string Message )
 [JsonSerializable( typeof( CommandList ) )]
 [JsonSerializable( typeof( RemoteCommandReport ) )]
 [JsonSerializable( typeof( QuestionReport ) )]
+[JsonSerializable( typeof( CaptureListing ) )]
+[JsonSerializable( typeof( LatestCaptureReport ) )]
 [JsonSerializable( typeof( SharpMarker.Services.Capture.CaptureBundle ) )]
 [JsonSerializable( typeof( StatusReport ) )]
 [JsonSerializable( typeof( StatusStopped ) )]

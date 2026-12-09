@@ -88,7 +88,7 @@ internal sealed partial class CaptureCoordinator
     }
 
     /// <summary>A region screenshot the picker chose: cropped from the frozen desktop, encoded and delivered on a worker.</summary>
-    private void CaptureFrozenRegion( CaptureScreen request, Rect2 region, AssetId asset )
+    internal void CaptureFrozenRegion( CaptureScreen request, Rect2 region, AssetId asset )
     {
         if ( HeldFrozen( asset ) is not { } frozen )
         {
@@ -134,8 +134,9 @@ internal sealed partial class CaptureCoordinator
                 return new OperationFailure( WorkerNoticeId.FrozenScreenCropFailed );
             }
 
-            var result = await new CaptureDeliveryService( _logger, Clipboard, exitAfterCapture: _launch.ExitAfterCapture )
-                .DeliverAsync( bytes, request.Sink, config, name, stop )
+            var result = await new CaptureDeliveryService( _logger, Clipboard, exitAfterCapture: _launch.ExitAfterCapture,
+                    recents: context.Captures, time: _time )
+                .DeliverAsync( bytes, request.Sink, config, name, stop, drawings: owned is not null && !snapshot.Document.Active.Shapes.IsEmpty )
                 .ConfigureAwait( false );
 
             return result.Success ? new OperationMessage( result.Feedback, result.Exit, result.SavedPath ) : new OperationFailure( result.Feedback );

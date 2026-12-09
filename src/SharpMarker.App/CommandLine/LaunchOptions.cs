@@ -37,7 +37,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.NoEnable, CliOptions.CheckUpdate, CliOptions.Portal, CliOptions.Cli, CliOptions.LightToggle, CliOptions.LightDrawOn,
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
         CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow, CliOptions.CheckConfig,
-        CliOptions.PrintKeymap, CliOptions.Status, CliOptions.Wait, CliOptions.Region, CliOptions.Window );
+        CliOptions.PrintKeymap, CliOptions.Captures, CliOptions.Status, CliOptions.Wait, CliOptions.Region, CliOptions.Window );
 
     internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
 
@@ -115,6 +115,10 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
                 }
 
                 options = options.WithFlag( name );
+                if ( name == CliOptions.Captures )
+                {
+                    options = options.WithCaptureSelector( args, ref index, language );
+                }
 
                 continue;
             }
@@ -141,6 +145,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
 
         options.ValidateWayscriber( seen.Count );
         options.ValidateDiagnosticOptions( seen );
+        options.ValidateCaptureOptions( seen );
         options.ValidateQuestionOptions( seen );
         options.ValidateRemoteOptions( seen );
         options.ValidateStatusOptions( seen );
@@ -219,6 +224,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Follow => this with { FollowLog = true },
         CliOptions.CheckConfig => this with { CheckConfig = true },
         CliOptions.PrintKeymap => this with { PrintKeymap = true },
+        CliOptions.Captures => this with { Captures = true },
         CliOptions.Frozen => this with { Frozen = true },
         CliOptions.Toggle => WithControl( DaemonControl.Toggle ),
         CliOptions.Stop => WithControl( DaemonControl.Stop ),
@@ -373,5 +379,5 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         Status ||
         ListLanguages ||
         ImportWayscriber ||
-        Doctor || Logs || CheckConfig || PrintKeymap || Completions is not null;
+        Doctor || Logs || CheckConfig || PrintKeymap || Captures || Completions is not null;
 }

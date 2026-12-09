@@ -6,80 +6,11 @@ using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Capture;
-using InteractionTokens = global::SharpMarker.Interaction.Names;
-using ServicesTokens = global::SharpMarker.Services;
 
 namespace SharpMarker.App;
 
 internal sealed partial class CaptureCoordinator
 {
-    private void Capture( CaptureScreen request )
-    {
-        var config = _host.Config.Capture;
-        var name = ShownName( );
-        if ( config.Format is not (ServicesTokens.TokenNames.Png or ServicesTokens.TokenNames.Jpg or ServicesTokens.TokenNames.Jpeg) )
-        {
-            _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.ScreenshotFormatUnsupported ) ) );
-
-            return;
-        }
-
-        _logger.LogDebug( "Capture {Operation} requested for {Area}.", request.Operation.Value, request.Area );
-        if ( request is { Region: { } region, Frozen: { } frozen } )
-        {
-            CaptureFrozenRegion( request, region, frozen );
-
-            return;
-        }
-
-        var geometry = Overlay!.CaptureGeometry;
-        var others = request.Area == InteractionTokens.TokenNames.Monitors ? Overlay.OtherMonitorGeometries : Overlay.OtherCaptureOutputs;
-        var views = Overlay.OtherMonitorViews;
-        var snapshot = _controller.State.Session;
-        var annotate = config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( snapshot );
-
-        // A capture that may read other monitors keeps the overlay hidden on all of them until every read is in, then draws on each.
-        var acrossMonitors = annotate && IsAcrossMonitors( request );
-        var owned = annotate ? _persistence.RetainSnapshot( snapshot ) : null;
-        var viewport = _controller.State.Viewport;
-        var frozenAsset = _frozenAsset;
-        var pending = _persistence.PendingAssets;
-        var antialiasing = _controller.Antialiasing;
-        var colors = _controller.ExportColors;
-
-        // An interactive portal crop has no coordinates for placing drawings. Keep the raw fallback opt-in explicit.
-        var deliveryConfig = annotate ? config with { AllowPortalFallback = false } : config;
-        var direct = DirectCapture( );
-        BeginAcquisition( request, async stop =>
-        {
-            IDesktopCapture capture = owned is null
-                ? direct
-                : new AnnotatedDesktopCapture( direct, snapshot, viewport, geometry, SnapshotAssets.Reader( owned, frozenAsset, pending, stop ), antialiasing,
-                    colors, acrossMonitors ? null : Acquisition( request.Operation ), views );
-
-            var delivery = new CaptureDeliveryService( _logger, Clipboard, new CaptureService( direct: capture ), exitAfterCapture: _launch.ExitAfterCapture );
-            var result = await delivery
-                .RunAsync( geometry, request.Area, request.Sink, deliveryConfig, name, stop,
-                    annotate && !acrossMonitors ? null : Acquisition( request.Operation ), others )
-                .ConfigureAwait( false );
-
-            _logger.LogDebug( "Capture {Operation} completed: {Success}, {Message}.", request.Operation.Value, result.Success, result.Feedback.Diagnostic );
-            WorkerNotice feedback = result.Feedback;
-            if ( !result.Success && annotate )
-            {
-                feedback = new CaptureNeedsDirectNotice( feedback );
-            }
-
-            return result.Success ? new OperationMessage( feedback, result.Exit, result.SavedPath ) : new OperationFailure( feedback );
-        }, owned );
-    }
-
-    /// <summary>
-    /// Across several monitors, a capture of anything but the toolbar's whole monitor, such as a window spanning two monitors or a picture
-    /// of all of them, may read the other monitors too.
-    /// </summary>
-    private bool IsAcrossMonitors( CaptureScreen request ) => Overlay!.MonitorCount > 1 && request.Area != LocalNames.Full;
-
     /// <summary>How long the eyedropper's direct read may take before the fallback picks.</summary>
     private static readonly TimeSpan SampleBudget = TimeSpan.FromSeconds( 1 );
 
@@ -335,8 +266,6 @@ internal sealed partial class CaptureCoordinator
 
 file static class LocalNames
 {
-    internal const string Full = "full";
-
     internal const string PixelsAcquired = "pixels_acquired";
 
     internal const string ServiceCompleted = "service_completed";

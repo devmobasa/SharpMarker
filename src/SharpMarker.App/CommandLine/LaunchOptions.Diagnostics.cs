@@ -5,6 +5,35 @@ namespace SharpMarker.App;
 
 internal sealed partial record LaunchOptions
 {
+    internal bool Captures { get; init; }
+
+    internal bool LatestCapture { get; init; }
+
+    private LaunchOptions WithCaptureSelector( string[] args, ref int index, string? language )
+    {
+        if ( index + 1 >= args.Length || args[index + 1].StartsWith( '-' ) )
+        {
+            return this;
+        }
+
+        if ( index + 2 >= args.Length || args[index + 1] != CliOptions.Show || args[index + 2] != CliOptions.Latest )
+        {
+            throw new ArgumentException( CliText.For( language ).Captions[CliCaption.CaptureOptions] );
+        }
+
+        index += 2;
+
+        return this with { LatestCapture = true };
+    }
+
+    private void ValidateCaptureOptions( HashSet<string> seen )
+    {
+        if ( Captures && !seen.IsSubsetOf( [CliOptions.Captures, CliOptions.Json, CliOptions.Language] ) )
+        {
+            throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.CaptureOptions] );
+        }
+    }
+
     internal const int DefaultLogLines = 50;
 
     internal bool Logs { get; init; }
@@ -62,6 +91,12 @@ internal sealed partial record LaunchOptions
 
 internal static partial class CliOptions
 {
+    internal const string Captures = "--captures";
+
+    internal const string Show = "show";
+
+    internal const string Latest = "latest";
+
     internal const string Logs = "--logs";
 
     internal const string Lines = "--lines";

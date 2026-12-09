@@ -11,6 +11,7 @@
 | `wayscriber --passthrough` | Turn passthrough on or off |
 | `wayscriber --do ID [value=…] [--json]` | Run a command in the running Linux instance and report its result |
 | `wayscriber --ask "QUESTION"` | Ask the user to mark the screen and wait for a capture bundle on Linux |
+| `wayscriber --captures [show latest]` | Read recent saved screenshots on Linux |
 | `wayscriber --daemon-action NAME` | Alias for `--do` |
 | `wayscriber --status [--json]` | Show the running instance, active tools and desktop capabilities on Linux |
 | `wayscriber --list-commands` | Print accepted names and labels; no daemon required |
@@ -270,6 +271,23 @@ If the question fails, `code` gives the reason. The command uses these exit stat
 
 Only a user cancellation sets `cancelled` to `true`.
 See [Capture bundles](features.md#capture-bundles) for the files and where Wayscriber keeps them.
+
+## Read recent screenshots
+
+Run `wayscriber --captures` to list the last 50 saved screenshots, newest first.
+Run `wayscriber --captures show latest` to see the latest entry.
+Both commands work when Wayscriber is closed.
+
+Add `--json` for versioned output. Both forms give `capturedAt`, `path`, and `drawings` for each capture.
+The `app` and `window` fields give the source when the compositor provides it.
+
+- `--captures --json` gives `version` and a `captures` array. For a bundle, each entry's `bundle` object gives the folder in
+  `bundle`, the marked image path in `image`, the mark file path in `marks`, and the count in `markCount`.
+- `--captures show latest --json` gives one capture with `version`, the image path in `image`, the folder path in `bundle`,
+  and the numbered marks as an array in `marks`.
+
+For an ordinary screenshot, `bundle` is `null` in both forms and `marks` is `null` in `show latest`.
+If there are no saved screenshots, `show latest` returns exit status 3.
 
 ## Wayscriber 0.9 names
 

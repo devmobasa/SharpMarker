@@ -14,6 +14,7 @@ internal enum CliCaption
     ConfigBinding, ConfigUnknownCommand, ConfigCollision, ConfigInvalidBinding, ConfigNoBinding, ConfigFontKept,
     KeymapOptions, KeymapReadFailed, KeymapRow, KeymapDefault, KeymapConfigured, KeymapConflicts, KeymapProblems,
     KeymapTextEditing, KeymapShapeDrag, KeymapOutsideShapeDrag, KeymapSelectTool, KeymapSelection, KeymapCanvas, KeymapCanvasConflict,
+    CaptureOptions, NoCaptures, CaptureRow, CaptureDrawings, CaptureClean, CaptureSourceUnknown,
     QuestionOptions,
     QuestionCrop,
     QuestionTimeout,

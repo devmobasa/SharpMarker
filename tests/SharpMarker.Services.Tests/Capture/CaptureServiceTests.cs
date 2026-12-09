@@ -236,6 +236,23 @@ public sealed class CaptureServiceTests
         Assert.Equal( new Rect2( 100, 200, 400, 350 ), CaptureService.HyprlandRectangle( window.RootElement ) );
     }
 
+    [Theory]
+    [InlineData( true, """{"at":[100,200],"size":[300,150],"class":"editor","title":"Notes"}""" )]
+    [InlineData( false, """
+        {"nodes":[{"focused":true,"rect":{"x":100,"y":200,"width":300,"height":150},"app_id":"editor","name":"Notes"}]}
+        """ )]
+    public void AWindowCaptureKeepsTheCompositorsSourceNames( bool hyprland, string json )
+    {
+        using var window = JsonDocument.Parse( json );
+
+        var capture = CaptureService.ReadWindow( window.RootElement, hyprland );
+
+        Assert.NotNull( capture );
+        Assert.Equal( new Rect2( 100, 200, 400, 350 ), capture.Bounds );
+        Assert.Equal( "editor", capture.App );
+        Assert.Equal( "Notes", capture.Title );
+    }
+
     [Fact]
     public void CompositorBoundsDoNotOverflowWhenPositionAndExtentExceedAnInteger( )
     {

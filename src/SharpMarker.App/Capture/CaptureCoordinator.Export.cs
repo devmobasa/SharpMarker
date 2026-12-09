@@ -17,7 +17,7 @@ internal sealed partial class CaptureCoordinator
     private sealed record ExportJob( Scene Scene, SharpMarker.Config.CaptureConfig Config, ExportPlan Plan, CaptureName Name );
 
     /// <summary>A screenshot or export of the page shown is named after it, on its board.</summary>
-    private CaptureName ShownName( ) => new( _controller.State.Scene.Name, _controller.State.Session.Document.ActiveBoard.Name, _controller.State.Scene.Name );
+    internal CaptureName ShownName( ) => new( _controller.State.Scene.Name, _controller.State.Session.Document.ActiveBoard.Name, _controller.State.Scene.Name );
 
     private void Export( ExportCanvas request ) => StartExport( request, request.Snapshot, request.Scene, request.Annotated, preview: false,
         ( image, job, stop ) => DeliverExport( image, job, ExportSink( request ), stop ) );
@@ -207,8 +207,10 @@ internal sealed partial class CaptureCoordinator
             budget.Token.ThrowIfCancellationRequested( );
             var png = ExportPixels.Crop( request.Png, request.Crop );
             budget.Token.ThrowIfCancellationRequested( );
-            var result = await new CaptureDeliveryService( _logger, Clipboard )
-                .DeliverAsync( png, request.Sink ?? (request.Clipboard ? "clipboard" : "file"), config, name, budget.Token )
+            var recents = request.ScreenshotDrawings is null ? null : context.Captures;
+            var result = await new CaptureDeliveryService( _logger, Clipboard, recents: recents, time: _time )
+                .DeliverAsync( png, request.Sink ?? (request.Clipboard ? "clipboard" : "file"), config, name, budget.Token,
+                    drawings: request.ScreenshotDrawings == true )
                 .ConfigureAwait( false );
 
             WorkerNotice message = result.Feedback;

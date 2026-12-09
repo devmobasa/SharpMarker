@@ -103,7 +103,7 @@ internal sealed partial class CaptureCoordinator( OwnerContext context, CaptureS
 
                 return true;
             case CaptureScreen screenshot:
-                Capture( screenshot );
+                new ScreenCaptures( context, this, _persistence ).Capture( screenshot );
 
                 return true;
             case ListWindows list:

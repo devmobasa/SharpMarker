@@ -296,6 +296,12 @@ Paths, including `session.path` and `capture.screenshotDirectory`, expand enviro
 `%NAME%`, then a leading `~` or `~/`, when resolved; an unset variable and `~user` stay as written. Capture-directory creation belongs
 to the capture operation, not config loading.
 
+### Recent screenshots
+
+Wayscriber keeps up to 50 saved screenshots in the profile's `capture-recents.json`.
+The list stores paths and capture details. Your files stay in the folders where you saved them.
+Changing `capture.screenshotDirectory` affects future saves.
+
 ### Status bar and zoom pill
 
 The zoom pill's four arrows need no extra setting or shortcut. They appear for touch or pen users in this overlay run:

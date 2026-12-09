@@ -70,14 +70,17 @@ public sealed class CaptureDeliveryTests : IDisposable
     public async Task BothKeepsTheSavedFileWhenTheFakeClipboardFails( )
     {
         using var copy = new StandInTool( "cat >/dev/null\nexit 2\n" );
-        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System, writer: copy.Path ) );
+        var history = new CaptureRecents( AppPaths.ForProfile( Path.Combine( _root, "profile" ) ) );
+        var delivery = new CaptureDeliveryService( NullLogger.Instance, new( TimeProvider.System, writer: copy.Path ), recents: history );
         var bytes = CapturePixels.Png( FakeDesktopCapture.Solid( 2, 2, 0, 0, 255 ) )!;
         var result = await delivery.DeliverAsync( bytes, "both", new( ) { ScreenshotDirectory = _root, CopyToClipboard = false }, new( "Review" ),
             TestContext.Current.CancellationToken );
 
         Assert.False( result.Success );
         Assert.Contains( "saved file was retained", result.Feedback.Format( UiText.English ), StringComparison.Ordinal );
-        Assert.Equal( bytes, File.ReadAllBytes( Assert.Single( Directory.GetFiles( _root ) ) ) );
+        var saved = Assert.Single( Directory.GetFiles( _root ) );
+        Assert.Equal( bytes, File.ReadAllBytes( saved ) );
+        Assert.Equal( saved, Assert.Single( history.Read( ) ).Path );
     }
 
     [Theory]

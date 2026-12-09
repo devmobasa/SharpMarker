@@ -20,6 +20,7 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
         var snapshot = persistence.RetainSnapshot( answer.Snapshot );
         var pending = persistence.PendingAssets;
         var captures = context.Host.Config.Capture.ScreenshotDirectory;
+        var capturedAt = context.Time.GetUtcNow( );
         var antialiasing = context.Controller.Antialiasing;
         var colors = context.Controller.ExportColors;
         var writer = new CaptureBundleWriter( context.Time.GetUtcNow( ) );
@@ -39,6 +40,8 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
                     var assets = SnapshotAssets.Reader( snapshot, frozen, pending, stop );
                     var bundle = writer.Save( captures, question, pixels.Value, answer.Snapshot, answer.View, answer.Region, assets,
                         text.Capture, stop, antialiasing, colors, answer.DrawingOrder );
+
+                    context.Captures.Record( new( capturedAt, bundle.Image, bundle.MarkCount != 0, Bundle: bundle ) );
 
                     return new RemoteCommandReply( RemoteReplyCode.Done, Data: JsonSerializer.SerializeToElement( bundle, CliJson.Default.CaptureBundle ) );
                 }

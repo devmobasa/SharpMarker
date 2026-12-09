@@ -30,4 +30,7 @@ public sealed record DeliverReview( OperationId Operation, ReadOnlyMemory<byte> 
 {
     /// <summary>An explicit region-review destination, independent of CopyToClipboard.</summary>
     public string? Sink { get; init; }
+
+    /// <summary>Whether a region screenshot includes the drawings. A canvas export has no screenshot metadata.</summary>
+    public bool? ScreenshotDrawings { get; init; }
 }

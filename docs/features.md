@@ -1144,6 +1144,11 @@ named by `capture.ocrLanguages` (default `eng`; on Arch, `tesseract` and
 `tesseract-data-eng`), and `wl-clipboard`. On a board, which hides the screen, it is refused with a notice that offers
 **Live desktop**.
 
+### Recent screenshots
+
+On Linux, run `wayscriber --captures` to see recent saved screenshots and screen questions.
+The list includes the time, path, and whether each capture includes drawings.
+
 ### Capture bundles
 
 On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which button looks wrong?"`.

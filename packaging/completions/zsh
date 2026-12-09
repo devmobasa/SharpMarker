@@ -3,6 +3,7 @@ _arguments \
   '--about' \
   '--active' \
   '--ask:value:' \
+  '--captures' \
   '--check-config' \
   '--check-update' \
   '--clear-session' \

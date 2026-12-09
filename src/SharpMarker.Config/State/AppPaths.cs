@@ -12,6 +12,8 @@ public sealed class AppPaths
 
     public string Ui => Path.Combine( StateDirectory, PathNames.UiJson );
 
+    public string CaptureRecents => Path.Combine( StateDirectory, PathNames.CaptureRecentsJson );
+
     public string PaletteRecents => Path.Combine( StateDirectory, PathNames.PaletteRecentsJson );
 
     public string DefaultSession => Path.Combine( StateDirectory, LocalNames.DefaultWayscriber );

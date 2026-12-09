@@ -66,6 +66,7 @@ internal static class Program
         { ListCommands: true } => CommandListing.Print( options, new AppPaths( ), Console.Out, TimeProvider.System ),
         { Question: not null } => AskCommand.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
         { RemoteCommand: not null } => RemoteCommands.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
+        { Captures: true } => CapturesCommand.Run( options, new AppPaths( ), Console.Out, Console.Error ),
         { Status: true } => StatusCommand.Run( options, new AppPaths( ), Console.Out, Console.Error, TimeProvider.System ),
         { ListLanguages: true } => LanguageListing.Print( Console.Out, options.Json ),
         { About: true } => About( options ),

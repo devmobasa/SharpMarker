@@ -226,7 +226,8 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
             return Outcome.Consumed;
         }
 
-        var admitted = app.Deliver( OutputImage, OutputCrop, clipboard, sink );
+        var screenshotDrawings = image.Region is null ? ( bool? ) null : _includeDrawings;
+        var admitted = app.Deliver( OutputImage, OutputCrop, clipboard, sink, screenshotDrawings );
         _delivery = admitted.Id;
         if ( _delivery is not null )
         {

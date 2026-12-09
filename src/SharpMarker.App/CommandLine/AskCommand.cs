@@ -60,12 +60,7 @@ internal static class AskCommand
         var summary = string.Format( CultureInfo.InvariantCulture, text.Captions[CliCaption.QuestionSaved], bundle.MarkCount );
         if ( json )
         {
-            using var stream = File.OpenRead( bundle.Marks );
-            using var manifest = JsonDocument.Parse( stream );
-            if ( !manifest.RootElement.TryGetProperty( MarksProperty, out var marks ) || marks.ValueKind != JsonValueKind.Array )
-            {
-                throw new JsonException( );
-            }
+            var marks = ReadMarks( bundle.Marks );
 
             CliOutput.Write( output, new QuestionReport( bundle.Bundle, bundle.Image, marks, false, null, summary ), context => context.QuestionReport );
         }
@@ -76,6 +71,19 @@ internal static class AskCommand
         }
 
         return CliExit.Done;
+    }
+
+    internal static JsonElement ReadMarks( string path )
+    {
+        using var stream = File.OpenRead( path );
+        using var manifest = JsonDocument.Parse( stream );
+        var root = manifest.RootElement;
+        if ( root.ValueKind != JsonValueKind.Object || !root.TryGetProperty( MarksProperty, out var marks ) || marks.ValueKind != JsonValueKind.Array )
+        {
+            throw new JsonException( );
+        }
+
+        return marks.Clone( );
     }
 
     private static string Describe( RemoteReplyCode code, CliText text ) => text.Captions[code switch

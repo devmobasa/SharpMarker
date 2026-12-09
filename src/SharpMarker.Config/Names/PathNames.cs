@@ -13,6 +13,8 @@ public static partial class PathNames
 
     public const string OnboardingJson = "onboarding.json";
 
+    public const string CaptureRecentsJson = "capture-recents.json";
+
     public const string PaletteRecentsJson = "palette-recents.json";
 
     public const string Owner = ".owner";

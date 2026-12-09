@@ -10,6 +10,12 @@ If the system intercepts the shortcut, the palette keeps waiting for a key. On H
 If Wayscriber is closed on Linux, run `wayscriber --print-keymap` to see which command owns each shortcut in your configuration.
 If a file fails to load, use `wayscriber --check-config` with the same `--config` option to find the problem.
 
+## A screenshot is missing from the recent list
+
+Save the screenshot to a file before you look it up.
+Wayscriber records new saves and skips files that you move or delete.
+Use the screenshot folder to find files you saved before the list existed.
+
 ## Daemon not starting after reboot
 
 If `--do` or `--ask` says that remote control is off, open Settings › System › Daemon.

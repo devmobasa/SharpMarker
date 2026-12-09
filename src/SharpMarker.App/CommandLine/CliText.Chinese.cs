@@ -3,6 +3,12 @@ namespace SharpMarker.App;
 internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliCaption, string>
 {
     [CliCaption.Help] = HelpText,
+    [CliCaption.CaptureOptions] = "单独运行 --captures [show latest]。可以加上 --language 和 --json。",
+    [CliCaption.NoCaptures] = "没有已保存的截图。",
+    [CliCaption.CaptureRow] = "{0}\t{1}\t{2}\t{3}",
+    [CliCaption.CaptureDrawings] = "含绘图",
+    [CliCaption.CaptureClean] = "无绘图",
+    [CliCaption.CaptureSourceUnknown] = "来源未知",
     [CliCaption.StatusOptions] = "单独运行 --status。可以加上 --language 和 --json。",
     [CliCaption.StatusShown] = "显示",
     [CliCaption.StatusHidden] = "隐藏",
@@ -161,6 +167,7 @@ internal sealed class SimplifiedChineseCliText( ) : CliText( new Dictionary<CliC
               --check-update    检查是否有新版本，无需下载
 
         诊断
+              --captures [show latest] [--json]  查看最近保存的截图，无需启动 Wayscriber
               --status [--json]  查看运行中的实例及其功能
               --about           输出配置路径并打开“关于”窗口
               --print-config    以 JSON 输出生效的配置
