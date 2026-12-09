@@ -1147,6 +1147,7 @@ Wayscriber refuses the request while an editor, panel, or prompt is open, while 
 Finish that work before trying again.
 Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
 Blur and Pixelate use the same screen capture throughout the question.
+If several displays are frozen, redactions near a display edge use pixels from both sides in the preview and the bundle.
 Answering or canceling a question leaves the first-run tour at the same step.
 Use the drawing tools to add or edit marks. Undo and Redo work on the temporary canvas.
 To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.

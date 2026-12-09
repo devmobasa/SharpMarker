@@ -95,8 +95,15 @@ public sealed class CaptureBundleWriter( DateTimeOffset now, FileOperations? fil
             throw new ArgumentException( "A drawing image is unavailable" );
         }
 
-        var id = new AssetId( Convert.ToHexStringLower( SHA256.HashData( clean ) ) );
-        var frozen = view with { Frozen = new( id, true ) };
+        var background = view.Frozen;
+        if ( background is not { Verified: true } )
+        {
+            var asset = new AssetId( Convert.ToHexStringLower( SHA256.HashData( clean ) ) );
+            background = new( asset, true );
+        }
+
+        var id = background.Asset;
+        var frozen = view with { Frozen = background };
 
         ReadOnlyMemory<byte>? Read( AssetId asset ) => asset == id ? clean : assets( asset );
 
