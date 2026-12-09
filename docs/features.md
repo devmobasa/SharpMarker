@@ -1148,6 +1148,10 @@ named by `capture.ocrLanguages` (default `eng`; on Arch, `tesseract` and
 
 On Linux, run `wayscriber --captures` to see recent saved screenshots and screen questions.
 The list includes the time, path, and whether each capture includes drawings.
+Open **Recent screenshots** in the tray to find the last five.
+On Linux, the tray refreshes the list when its menu opens and leaves out files you moved or deleted.
+The Windows tray loads the list at startup and updates it after each save.
+Choose **Copy** to copy an image. Choose **Show in folder** to find its file.
 
 ### Capture bundles
 

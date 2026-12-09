@@ -128,11 +128,11 @@ internal sealed partial class PreviewSession
 
             if ( displayCapture )
             {
-                return await _exports.DeliverCaptureAsync( bytes, bytes, request.Sink, config, name, stop );
+                return await Exports.DeliverCaptureAsync( bytes, bytes, request.Sink, config, name, stop, config.IncludeDrawings );
             }
 
             return ScreenCapture is { } service
-                ? await service.DeliverAsync( bytes, request.Sink, config, name, stop )
+                ? await service.DeliverAsync( bytes, request.Sink, config, name, stop, config.IncludeDrawings )
                 : request.Fail( WorkerNoticeId.FrozenScreenCropFailed );
         } );
     }

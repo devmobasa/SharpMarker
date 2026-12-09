@@ -40,7 +40,8 @@ internal interface IPreviewScreenCapture
         CancellationToken stop );
 
     /// <summary>Delivers an encoded screenshot to its file, the clipboard or both, through this capture's own clipboard.</summary>
-    Task<OperationCompletion<OperationMessage>> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name, CancellationToken stop );
+    Task<OperationCompletion<OperationMessage>> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name, CancellationToken stop,
+        bool drawings = false );
 }
 
 /// <summary>One capture batch on one display layout, with the geometry of the display it was made for.</summary>

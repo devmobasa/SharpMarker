@@ -20,7 +20,13 @@ internal sealed partial class RecentCapturesJson : JsonSerializerContext;
 /// <summary>A bounded profile list of screenshots that reached disk. Capture does not depend on the list being writable.</summary>
 public sealed class CaptureRecents( AppPaths paths )
 {
+    public const int MenuLimit = 5;
+
     private const int HistoryLimit = 50;
+
+    private const long MaximumClipboardImageMiB = 32;
+
+    public event Action<RecentCapture>? Recorded;
 
     private const int RecordAttempts = 5;
 
@@ -49,12 +55,20 @@ public sealed class CaptureRecents( AppPaths paths )
             }
 
             var list = WithCapture( read.Value ?? RecentCaptureList.Empty, capture );
-            if ( file.Save( list, read.Version ).Error != SettingsError.Conflict )
+            var saved = file.Save( list, read.Version );
+            if ( saved.Success )
+            {
+                Recorded?.Invoke( capture );
+            }
+
+            if ( saved.Error != SettingsError.Conflict )
             {
                 return;
             }
         }
     }
+
+    public static byte[] ReadImage( string path ) => NativeFiles.ReadRegular( path, MaximumClipboardImageMiB * 1024 * 1024 );
 
     private SettingsFile<RecentCaptureList> HistoryFile( ) =>
         new( paths.CaptureRecents, RecentCapturesJson.Default.RecentCaptureList, Normalize, FileOperations.Durable, MaximumHistoryKiB * 1024 );

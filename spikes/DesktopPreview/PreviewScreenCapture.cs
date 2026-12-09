@@ -9,10 +9,11 @@ using ImageFormats = SharpMarker.Services.TokenNames;
 
 namespace SharpMarker.DesktopPreview;
 
-internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IPreviewImageClipboard clipboard, IMacCaptureCatalog? catalog = null )
+internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IPreviewImageClipboard clipboard, IMacCaptureCatalog? catalog = null,
+    CaptureRecents? recents = null )
     : IPreviewScreenCapture
 {
-    private readonly PreviewExportService _delivery = new( clipboard );
+    private readonly PreviewExportService _delivery = new( clipboard, recents: recents );
 
     public bool HasAccess => capture.HasAccess( );
 
@@ -71,7 +72,7 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
     }
 
     public Task<OperationCompletion<OperationMessage>> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name,
-        CancellationToken stop )
+        CancellationToken stop, bool drawings = false )
     {
         var png = ClipboardPng( bytes, config.Format );
         if ( png is null )
@@ -79,10 +80,10 @@ internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IP
             return Task.FromResult( OperationCompletion<OperationMessage>.Failed( WorkerNoticeId.ScreenshotIncomplete ) );
         }
 
-        return _delivery.DeliverCaptureAsync( bytes, png, sink, config, name, stop );
+        return _delivery.DeliverCaptureAsync( bytes, png, sink, config, name, stop, drawings );
     }
 
-    private static byte[]? ClipboardPng( byte[]? bytes, string format )
+    internal static byte[]? ClipboardPng( byte[]? bytes, string format )
     {
         if ( bytes is null || format == ImageFormats.Png )
         {

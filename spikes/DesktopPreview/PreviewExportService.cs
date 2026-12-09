@@ -12,8 +12,10 @@ internal interface IPreviewImageClipboard
 }
 
 /// <summary>Portable rendering and durable naming, with an injected native clipboard.</summary>
-internal sealed class PreviewExportService( IPreviewImageClipboard clipboard, string? home = null )
+internal sealed class PreviewExportService( IPreviewImageClipboard clipboard, string? home = null, CaptureRecents? recents = null )
 {
+    internal CaptureRecents? RecentCaptures { get; } = recents;
+
     /// <param name="preview">True for the review card; false for a direct export, whose PNG is decoded in full and which makes no preview.</param>
     internal Task<ExportPrepared> PrepareAsync( Session snapshot, SceneId sceneId, Viewport viewport, float scale, bool annotated,
         bool antialiasing, InkColors colors, CancellationToken stop, Func<AssetId, ReadOnlyMemory<byte>?>? assets = null,
@@ -33,21 +35,21 @@ internal sealed class PreviewExportService( IPreviewImageClipboard clipboard, st
     }
 
     internal Task<OperationCompletion<OperationMessage>> DeliverAsync( byte[] png, string sink, CaptureConfig config, CaptureName name,
-        CancellationToken stop )
+        CancellationToken stop, bool? drawings = null )
     {
-        return DeliverImageAsync( png, png, sink, config, name, SharpMarker.Services.TokenNames.Png, false, stop );
+        return DeliverImageAsync( png, png, sink, config, name, SharpMarker.Services.TokenNames.Png, false, stop, drawings );
     }
 
     internal Task<OperationCompletion<OperationMessage>> DeliverCaptureAsync( byte[] bytes, byte[] png, string sink, CaptureConfig config, CaptureName name,
-        CancellationToken stop )
+        CancellationToken stop, bool drawings = false )
     {
         var exit = sink == ConfigTokens.Clipboard || config.ExitAfterCapture;
 
-        return DeliverImageAsync( bytes, png, sink, config, name, config.Format, exit, stop );
+        return DeliverImageAsync( bytes, png, sink, config, name, config.Format, exit, stop, drawings );
     }
 
     private async Task<OperationCompletion<OperationMessage>> DeliverImageAsync( byte[] bytes, byte[] png, string sink, CaptureConfig config,
-        CaptureName name, string format, bool exit, CancellationToken stop )
+        CaptureName name, string format, bool exit, CancellationToken stop, bool? drawings )
     {
         stop.ThrowIfCancellationRequested( );
         WorkerNotice? fileNotice = null;
@@ -57,7 +59,7 @@ internal sealed class PreviewExportService( IPreviewImageClipboard clipboard, st
         var copied = false;
         if ( sink != ConfigTokens.Clipboard )
         {
-            var saved = await SaveAsync( bytes, config, name, format, stop )
+            var saved = await SaveAsync( bytes, config, name, format, stop, drawings )
                 .ConfigureAwait( false );
             var file = saved switch
             {
@@ -101,7 +103,7 @@ internal sealed class PreviewExportService( IPreviewImageClipboard clipboard, st
         return new OperationMessage( feedback, exit, savedPath );
     }
 
-    private Task<CaptureFileResult> SaveAsync( byte[] bytes, CaptureConfig config, CaptureName name, string format, CancellationToken stop )
+    private Task<CaptureFileResult> SaveAsync( byte[] bytes, CaptureConfig config, CaptureName name, string format, CancellationToken stop, bool? drawings )
     {
         return Task.Run<CaptureFileResult>( ( ) =>
         {
@@ -109,14 +111,33 @@ internal sealed class PreviewExportService( IPreviewImageClipboard clipboard, st
             {
                 var directory = ResolveDirectory( config.ScreenshotDirectory, home ?? UserHome( ) );
 
-                return new CaptureFileSaver( ).Save( directory, config.FilenameTemplate, name,
-                    format, bytes, DateTimeOffset.Now, stop, directoryResolved: OperatingSystem.IsWindows( ) );
+                var now = DateTimeOffset.Now;
+                var result = new CaptureFileSaver( ).Save( directory, config.FilenameTemplate, name, format, bytes, now, stop,
+                    directoryResolved: OperatingSystem.IsWindows( ) );
+                if ( drawings is { } included && result is CaptureFileResult.Published saved )
+                {
+                    RecentCaptures?.Record( new( now.ToUniversalTime( ), saved.Path, included ) );
+                }
+
+                return result;
             }
             catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or ArgumentException )
             {
                 return new CaptureFileResult.NotPublished( new ScreenshotSaveFailedNotice( error.Message ) );
             }
         }, stop );
+    }
+
+    internal async Task CopyRecentScreenshotAsync( string path )
+    {
+        var png = await Task.Run( ( ) =>
+            PreviewScreenCapture.ClipboardPng( CaptureRecents.ReadImage( path ), Path.GetExtension( path ).TrimStart( '.' ) ) );
+        if ( png is null )
+        {
+            throw new IOException( "The saved screenshot could not be decoded." );
+        }
+
+        await clipboard.WritePngAsync( png, CancellationToken.None );
     }
 
     internal static string ResolveDirectory( string configured, string home )

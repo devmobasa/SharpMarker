@@ -34,6 +34,7 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
         XCutCtrlZUndoCtrlYRedoR = transform( "X 裁切 · Ctrl+Z 撤销 · Ctrl+Y 重做 · R 重置 · Esc 取消" );
         ThatCutWouldRemoveTheEntireRemainingImage = transform( "此裁切会移除整张剩余图像。" );
         Reset = transform( "重置图像" );
+        RecentScreenshotFormat = transform( "{0} · {1:yyyy/M/d HH:mm:ss}" );
         Copy = transform( "复制" );
         Save = transform( "保存" );
         Close = transform( "关闭" );
@@ -74,6 +75,16 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public override string ThatCutWouldRemoveTheEntireRemainingImage { get; }
 
     public override string Reset { get; }
+
+    public override string RecentScreenshots => "最近的截图";
+
+    protected override string RecentScreenshotFormat { get; }
+
+    public override string ShowScreenshotInFolder => "在文件夹中显示";
+
+    public override string RecentScreenshotMissing => "此截图已不存在。";
+
+    public override string RecentScreenshotCopyFailed => "无法复制此截图。";
 
     public override string Copy { get; }
 

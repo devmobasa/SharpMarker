@@ -108,6 +108,17 @@ internal sealed class TrayHost : IPathMethodHandler, IDisposable
         .CallMethodAsync( ActivateCall( ) )
         .WaitAsync( TimeSpan.FromSeconds( 5 ) );
 
+    internal Task OpenMenu( )
+    {
+        using var writer = _connection.GetMessageWriter( );
+        writer.WriteMethodCallHeader( Item, LocalNames.MenuBar, LocalNames.ComCanonicalDbusmenu, "AboutToShow", "i" );
+        writer.WriteInt32( 0 );
+
+        return _connection
+            .CallMethodAsync( writer.CreateMessage( ) )
+            .WaitAsync( TimeSpan.FromSeconds( 5 ) );
+    }
+
     internal MessageBuffer Call( string path, string contract, string member, string signature = "", string? argument = null )
     {
         using var writer = _connection.GetMessageWriter( );

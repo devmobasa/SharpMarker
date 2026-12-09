@@ -134,7 +134,9 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
             return request.Fail( WorkerNoticeId.CaptureDisplayChanged );
         }
 
-        return await exports.DeliverCaptureAsync( png, png, request.Sink, job.Config with { Format = ImageFormats.Png }, job.Name, stop );
+        var drawings = job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot );
+
+        return await exports.DeliverCaptureAsync( png, png, request.Sink, job.Config with { Format = ImageFormats.Png }, job.Name, stop, drawings );
     }
 
     private static DirectCaptureResult ComposeCapture( RasterPixels pixels, PreviewCaptureJob job, PreviewCaptureAssets assets, CancellationToken stop )

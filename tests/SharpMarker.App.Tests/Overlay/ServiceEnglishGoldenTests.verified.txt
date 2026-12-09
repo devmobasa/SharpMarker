@@ -4,6 +4,7 @@ Tray Hidden | Hidden · Transparent · Page 1/1 · Page 1
 2 | Turn on passthrough | True |
 3 | Freeze | False |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | True
@@ -24,6 +25,7 @@ Tray Shown | Shown · Transparent · Page 1/1 · Page 1
 2 | Turn on passthrough | True |
 3 | Freeze | True |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | True
@@ -44,6 +46,7 @@ Tray Whiteboard | Shown · Whiteboard · Page 1/1 · Page 1
 2 | Turn on passthrough | True |
 3 | Freeze | False |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | False
@@ -64,6 +67,7 @@ Tray Passthrough | Passthrough · Transparent · Page 1/1 · Page 1
 2 | Turn off passthrough | True |
 3 | Freeze | True |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | True

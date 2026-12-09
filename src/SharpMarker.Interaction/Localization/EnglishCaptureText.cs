@@ -34,6 +34,11 @@ public sealed partial class EnglishCaptureText : CaptureText
         XCutCtrlZUndoCtrlYRedoR = transform( "X Cut · Ctrl+Z Undo · Ctrl+Y Redo · R Reset · Esc Cancel" );
         ThatCutWouldRemoveTheEntireRemainingImage = transform( "That cut would remove the entire remaining image." );
         Reset = transform( "Reset" );
+        RecentScreenshotFormat = transform( "{0} · {1:yyyy-MM-dd HH:mm:ss}" );
+        RecentScreenshots = transform( "Recent screenshots" );
+        ShowScreenshotInFolder = transform( "Show in folder" );
+        RecentScreenshotMissing = transform( "This screenshot is no longer available." );
+        RecentScreenshotCopyFailed = transform( "Could not copy this screenshot." );
         Copy = transform( "Copy" );
         Save = transform( "Save" );
         Close = transform( "Close" );
@@ -83,6 +88,16 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string ThatCutWouldRemoveTheEntireRemainingImage { get; }
 
     public override string Reset { get; }
+
+    public override string RecentScreenshots { get; }
+
+    protected override string RecentScreenshotFormat { get; }
+
+    public override string ShowScreenshotInFolder { get; }
+
+    public override string RecentScreenshotMissing { get; }
+
+    public override string RecentScreenshotCopyFailed { get; }
 
     public override string Copy { get; }
 

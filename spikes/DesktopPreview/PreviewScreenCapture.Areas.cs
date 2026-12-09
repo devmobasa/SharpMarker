@@ -96,7 +96,8 @@ internal sealed partial class PreviewScreenCapture
         PreviewCaptureJob job, PreviewCaptureAssets assets, PreviewCaptureWindow? window, CancellationToken stop )
     {
         IDesktopCapture source = direct;
-        if ( job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot ) )
+        var drawings = job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot );
+        if ( drawings )
         {
             source = new AnnotatedDesktopCapture( direct, job.Snapshot, job.Viewport, direct.Geometry, id => assets.Read( id, stop ),
                 job.Antialiasing, job.Colors );
@@ -121,7 +122,7 @@ internal sealed partial class PreviewScreenCapture
             return request.Fail( WorkerNoticeId.ScreenshotIncomplete );
         }
 
-        return await DeliverAsync( bytes, request.Sink, job.Config, job.Name, stop )
+        return await DeliverAsync( bytes, request.Sink, job.Config, job.Name, stop, drawings )
             .ConfigureAwait( false );
     }
 

@@ -33,6 +33,14 @@ public abstract partial class CaptureText
 
     public abstract string Reset { get; }
 
+    public abstract string RecentScreenshots { get; }
+
+    public abstract string ShowScreenshotInFolder { get; }
+
+    public abstract string RecentScreenshotMissing { get; }
+
+    public abstract string RecentScreenshotCopyFailed { get; }
+
     public abstract string Copy { get; }
 
     public abstract string Save { get; }

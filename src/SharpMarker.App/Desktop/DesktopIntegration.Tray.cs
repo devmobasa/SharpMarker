@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Processes;
 using SharpMarker.Services.Tray;
@@ -10,6 +12,69 @@ namespace SharpMarker.App;
 
 internal sealed partial class DesktopIntegration
 {
+    private void StartRecentScreenshots( )
+    {
+        RecentCaptures.Recorded += CaptureRecorded;
+        RefreshRecentScreenshots( );
+    }
+
+    private void CaptureRecorded( RecentCapture _ ) => RefreshRecentScreenshots( );
+
+    private void RefreshRecentScreenshots( ) => _ = Task.Run( ReadRecentScreenshots );
+
+    private void ReadRecentScreenshots( )
+    {
+        // Keep each worker's history read and publication in order.
+        lock ( _trayMenu )
+        {
+            _completions.Post( new RecentScreenshotsChanged( RecentCaptures.Read( ) ) );
+        }
+    }
+
+    private void UseRecentScreenshot( string command, string path )
+    {
+        var text = _controller.UiText.Capture;
+        if ( !File.Exists( path ) )
+        {
+            _trayMenu.RecentScreenshots = _trayMenu.RecentScreenshots.RemoveAll( capture => capture.Path == path );
+            RefreshRecentScreenshots( );
+            _receipts.RefuseReceipt( text.RecentScreenshotMissing );
+            _ = Notifications.SendAsync( text.RecentScreenshots, text.RecentScreenshotMissing );
+
+            return;
+        }
+
+        if ( command == TrayActionNames.RevealScreenshot )
+        {
+            _host.Effects( new OpenFolder( path ) );
+
+            return;
+        }
+
+        var clipboard = _host.Clipboard;
+        _ = Task.Run( async ( ) =>
+        {
+            try
+            {
+                var bytes = CaptureRecents.ReadImage( path );
+                var result = await clipboard
+                    .WriteAsync( bytes, Path.GetExtension( path ), CancellationToken.None )
+                    .ConfigureAwait( false );
+                if ( result.Success )
+                {
+                    return;
+                }
+            }
+            catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
+            {
+            }
+
+            await Notifications
+                .SendAsync( text.RecentScreenshots, text.RecentScreenshotCopyFailed )
+                .ConfigureAwait( false );
+        } );
+    }
+
     private StatusNotifierTray? _tray;
 
     private readonly TrayMenuModel _trayMenu = new( );
@@ -19,13 +84,15 @@ internal sealed partial class DesktopIntegration
         if ( _daemonMode && _host.Config.Daemon.Tray && !_launch.NoTray )
         {
             _tray = new( Environment.GetEnvironmentVariable( ConfigTokens.EnvironmentNames.DBUSSESSIONBUSADDRESS ), TrayMenu( ),
-                action => _completions.Post( new TrayRequested( action ) ), _logger );
+                action => _completions.Post( new TrayRequested( action ) ), _logger, menuOpened: RefreshRecentScreenshots );
+            StartRecentScreenshots( );
         }
     }
 
     private void PublishTray( ) => _tray?.Publish( TrayMenu( ) );
 
-    private TraySnapshot TrayMenu( ) => _trayMenu.Capture( _controller, _host.Overlay is not null, _host.LanguageText.Tray, AvailableRelease );
+    private TraySnapshot TrayMenu( ) =>
+        _trayMenu.Capture( _controller, _host.Overlay is not null, _host.LanguageText.Tray, AvailableRelease, _trayMenu.RecentScreenshots );
 
     private void HandleTray( TrayAction action )
     {
@@ -72,6 +139,10 @@ internal sealed partial class DesktopIntegration
         else if ( IsTrayLink( action.Command ) )
         {
             OpenTrayLink( action.Command );
+        }
+        else if ( action is { Command: TrayActionNames.CopyScreenshot or TrayActionNames.RevealScreenshot, Value: string path } )
+        {
+            UseRecentScreenshot( action.Command, path );
         }
         else if ( action.Command == TrayActionNames.Toggle )
         {

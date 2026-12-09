@@ -2,10 +2,12 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Tray;
 
 namespace SharpMarker.App;
@@ -26,9 +28,18 @@ internal sealed class TrayMenuModel
         bool Frozen,
         bool PassthroughSupported,
         bool PassingThrough,
-        AvailableRelease? Update, string Live );
+        AvailableRelease? Update, string Live, ImmutableArray<RecentCapture> Recent );
 
     private readonly Dictionary<BoardId, int> _boardIds = [];
+
+    internal ImmutableArray<RecentCapture> RecentScreenshots { get; set; } = [];
+
+    internal void ReplaceRecentScreenshots( ImmutableArray<RecentCapture> captures ) =>
+        RecentScreenshots = [.. captures.DistinctBy( capture => capture.Path ).Take( CaptureRecents.MenuLimit )];
+
+    private readonly Dictionary<string, int> _screenshotIds = new( StringComparer.Ordinal );
+
+    private int _nextScreenshotId = LocalNames.ScreenshotIdStart;
 
     private Inputs _inputs;
 
@@ -76,7 +87,8 @@ internal sealed class TrayMenuModel
         or CommandNames.ToggleHelp
         or CommandNames.OpenCommandPalette;
 
-    internal TraySnapshot Capture( InteractionController controller, bool shown, TrayText text, AvailableRelease? update = null )
+    internal TraySnapshot Capture( InteractionController controller, bool shown, TrayText text, AvailableRelease? update = null,
+        ImmutableArray<RecentCapture> recent = default )
     {
         var state = controller.State;
         var document = state.Session.Document;
@@ -84,7 +96,7 @@ internal sealed class TrayMenuModel
         var frozen = state.Viewport.Frozen is not null;
         RefreshLive( controller, shown, text );
         var inputs = new Inputs( controller.UiText.Language, state.Session, state.Config, shown, ready, controller.Passthrough, frozen,
-            controller.PassthroughSupported, controller.PassingThrough, update, _live );
+            controller.PassthroughSupported, controller.PassingThrough, update, _live, recent );
 
         if ( _snapshot is { } cached && _inputs == inputs )
         {
@@ -118,6 +130,7 @@ internal sealed class TrayMenuModel
                                                                                      controller.Availability( CommandNames.ToggleFreeze )
                                                                                          .Available ),
             new( 11, text.TrayCapture, Children: CaptureItems( controller, shown, text, ready ) ),
+            RecentScreenshotsItem( recent, controller.UiText.Capture, ready ),
             InOverlay( controller, 30, CommandNames.OpenCommandPalette, text.TrayCommandPalette, shown, ready ),
             InOverlay( controller, 15, CommandNames.ToggleHelp, text.TrayHelp, shown, ready ),
 
@@ -233,6 +246,37 @@ internal sealed class TrayMenuModel
         return [new( 10, text.UpdateAvailable( update.Version ), new( TrayActionNames.OpenReleasePage ), ready ), new( 2002, "", Separator: true )];
     }
 
+    private TrayMenuItem RecentScreenshotsItem( ImmutableArray<RecentCapture> recent, CaptureText text, bool ready )
+    {
+        var visible = recent.IsDefault ? [] : recent.Take( CaptureRecents.MenuLimit ).ToArray( );
+        foreach ( var path in _screenshotIds.Keys.ToArray( ) )
+        {
+            if ( !visible.Any( capture => capture.Path == path ) )
+            {
+                _screenshotIds.Remove( path );
+            }
+        }
+
+        return new( LocalNames.RecentScreenshotsId, text.RecentScreenshots, Enabled: ready && visible.Length > 0,
+            Children: [.. visible.Select( capture => ScreenshotItem( capture, text, ready ) )] );
+    }
+
+    private TrayMenuItem ScreenshotItem( RecentCapture capture, CaptureText text, bool ready )
+    {
+        var path = capture.Path;
+        if ( !_screenshotIds.TryGetValue( path, out var id ) )
+        {
+            id = _nextScreenshotId;
+            _nextScreenshotId -= LocalNames.IdsPerScreenshot;
+            _screenshotIds.Add( path, id );
+        }
+
+        return new( id, text.RecentScreenshotLabel( Path.GetFileName( path ), capture.CapturedAt ), Enabled: ready, Children: [
+            new( id - 1, text.Copy, new( TrayActionNames.CopyScreenshot, path ), ready ),
+            new( id - 2, text.ShowScreenshotInFolder, new( TrayActionNames.RevealScreenshot, path ), ready )
+        ] );
+    }
+
     private static ImmutableArray<TrayMenuItem> CaptureItems( InteractionController controller, bool shown, TrayText text, bool ready ) =>
     [
         InOverlay( controller, 12, CommandNames.CaptureFullScreen, text.TrayCaptureFullScreen, shown, ready ),
@@ -264,6 +308,12 @@ internal sealed class TrayMenuModel
 file static class LocalNames
 {
     internal const int LiveStateId = 2003;
+
+    internal const int RecentScreenshotsId = 31;
+
+    internal const int ScreenshotIdStart = int.MaxValue;
+
+    internal const int IdsPerScreenshot = 3;
 
     internal const int LiveUpdateSeconds = 1;
 }

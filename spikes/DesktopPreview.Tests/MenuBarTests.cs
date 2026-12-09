@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using SharpMarker.Config;
+using SharpMarker.Services.Capture;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
@@ -66,5 +68,43 @@ public sealed class MenuBarTests
     {
         var item = menu.Items.OfType<NativeMenuItem>( ).Single( item => item.Header == label );
         item.Command!.Execute( null );
+    }
+
+    [AvaloniaFact]
+    public async Task RecentScreenshotsLoadAndUpdateWithoutANativeMenuOpenEvent( )
+    {
+        using var files = new PreviewTemporaryDirectory( );
+        var history = new CaptureRecents( AppPaths.ForProfile( files.Root ) );
+        var first = files.File( "first.png" );
+        var second = files.File( "second.png" );
+        File.WriteAllBytes( first, [1] );
+        File.WriteAllBytes( second, [2] );
+        var now = DateTimeOffset.UnixEpoch;
+        history.Record( new( now, first, false ) );
+        using var session = new PreviewSession( recents: history );
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, settingsPath: files.File( "settings.json" ) );
+
+        using var menuBar = new PreviewMenu( Application.Current!, panel, session );
+        var menu = menuBar.CreateMenu( );
+        var text = session.Controller.UiText.Capture;
+        var recent = menu.Items.OfType<NativeMenuItem>( ).Single( item => item.Header == text.RecentScreenshots );
+        await WaitForItemAsync( recent, text.RecentScreenshotLabel( "first.png", now ) );
+        await Task.Run( ( ) => history.Record( new( now.AddMinutes( 1 ), second, false ) ) );
+        await WaitForItemAsync( recent, text.RecentScreenshotLabel( "second.png", now.AddMinutes( 1 ) ) );
+
+        Assert.True( recent.IsEnabled );
+        Assert.Collection( recent.Menu!.Items,
+            item => Assert.Equal( text.RecentScreenshotLabel( "second.png", now.AddMinutes( 1 ) ), Assert.IsType<NativeMenuItem>( item ).Header ),
+            item => Assert.Equal( text.RecentScreenshotLabel( "first.png", now ), Assert.IsType<NativeMenuItem>( item ).Header ) );
+    }
+
+    private static async Task WaitForItemAsync( NativeMenuItem parent, string label )
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
+        timeout.CancelAfter( TimeSpan.FromSeconds( 5 ) );
+        while ( !parent.Menu!.Items.OfType<NativeMenuItem>( ).Any( item => item.Header == label ) )
+        {
+            await Task.Delay( 10, timeout.Token );
+        }
     }
 }

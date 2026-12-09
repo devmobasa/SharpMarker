@@ -1,6 +1,8 @@
+using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Shortcuts;
 using SharpMarker.Services.Tray;
@@ -9,6 +11,8 @@ using SharpMarker.Services.Updates;
 namespace SharpMarker.App;
 
 internal sealed record TrayRequested( TrayAction Action ) : OwnerResult;
+
+internal sealed record RecentScreenshotsChanged( ImmutableArray<RecentCapture> Captures ) : OwnerResult;
 
 /// <summary>A global shortcut's edge, on the owner thread.</summary>
 internal sealed record ShortcutReceived( ShortcutEdge Edge ) : OwnerResult;

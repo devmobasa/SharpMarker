@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform;
 using Avalonia.Themes.Fluent;
+using SharpMarker.Config;
 using SharpMarker.Platform.Mac;
+using SharpMarker.Services.Capture;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -76,7 +78,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         };
         if ( OperatingSystem.IsMacOS( ) )
         {
-            menu = new PreviewMenu( this, panel );
+            menu = new PreviewMenu( this, panel, session );
             _ = panel.Shortcuts.InitializeShortcutAsync( );
         }
     }
@@ -84,17 +86,20 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
     private static PreviewSession CreateSession( IPlatformSettings? platformSettings )
     {
         var images = new MacImageClipboard( );
+        var profile = Path.GetDirectoryName( PreviewFileIO.SettingsPath )!;
+        var recents = new CaptureRecents( AppPaths.ForProfile( profile ) );
         PreviewScreenCapture? capture = null;
         PreviewScreenRecording? recording = null;
         if ( MacCaptureSupport.IsSupported )
         {
             var backend = new MacScreenCaptureBackend( );
-            capture = new( new( backend ), images, backend );
-            var root = Path.Combine( Path.GetDirectoryName( PreviewFileIO.SettingsPath )!, RecordingFiles.Directory );
+            capture = new( new( backend ), images, backend, recents: recents );
+            var root = Path.Combine( profile, RecordingFiles.Directory );
             recording = new( root, backend );
         }
 
-        return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture, platformSettings: platformSettings )
+        return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture,
+            platformSettings: platformSettings, recents: recents )
         {
             TextRecognizer = new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
             PdfImporter = new( MacPdfDocument.Open ),

@@ -208,6 +208,7 @@ internal sealed class TrayMenuHandler( StatusNotifierTray tray ) : IPathMethodHa
             return;
         }
 
+        tray.MenuOpened( );
         using var writer = context.CreateReplyWriter( LocalNames.B );
         writer.WriteBool( false );
         context.Reply( writer.CreateMessage( ) );
@@ -219,11 +220,18 @@ internal sealed class TrayMenuHandler( StatusNotifierTray tray ) : IPathMethodHa
             .Request.GetBodyReader( )
             .ReadArrayOfInt32( );
 
+        var snapshot = tray.Snapshot;
+        var missing = ids
+            .Where( id => !snapshot.All.Any( item => item.Id == id ) )
+            .ToArray( );
+        if ( missing.Length < ids.Length )
+        {
+            tray.MenuOpened( );
+        }
+
         using var writer = context.CreateReplyWriter( LocalNames.Aiai );
         writer.WriteArray( System.Array.Empty<int>( ) );
-        writer.WriteArray( ids
-            .Where( id => !tray.Snapshot.All.Any( item => item.Id == id ) )
-            .ToArray( ) );
+        writer.WriteArray( missing );
 
         context.Reply( writer.CreateMessage( ) );
     }
