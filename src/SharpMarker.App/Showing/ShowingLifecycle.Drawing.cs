@@ -38,7 +38,7 @@ internal sealed partial class ShowingLifecycle
 
         if ( request.Action == DrawAction.Release )
         {
-            EndHold( );
+            FinishHold( keepDrawing: false );
 
             return;
         }
@@ -123,7 +123,7 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     public void EndHold( )
     {
-        RetireDrawToggle( );
+        ChangeDrawTogglePress( null );
         FinishHold( keepDrawing: false );
     }
 

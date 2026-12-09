@@ -197,6 +197,39 @@ public sealed class PortalDrawToggleTests
     }
 
     [Fact]
+    public void ANewPortalPressWorksAfterUnlockWithoutTheOldRelease( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        PortalDrawToggle( daemon, pressed: true );
+
+        daemon.Handle( new SessionLockChanged( Locked: true ) );
+        Assert.Null( daemon.Pending.Drawing );
+        daemon.Handle( new SessionLockChanged( Locked: false ) );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+    }
+
+    [Fact]
+    public void ANewPortalPressWorksAfterARefusedShowingWithoutTheOldRelease( )
+    {
+        using var daemon = new Daemon( time: new ManualTimeProvider( ) );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        var operation = daemon.Controller.State.Operations.Admit( OperationSlot.Configurator, daemon.Controller.UiText.Operations );
+        Assert.True( operation.Accepted );
+
+        PortalDrawToggle( daemon, pressed: true );
+        daemon.ApplyLifecycleWithoutCompositor( );
+
+        Assert.Null( daemon.Pending.Drawing );
+        Assert.True( daemon.Controller.State.Operations.Complete( operation.Id, out _ ) );
+        PortalDrawToggle( daemon, pressed: true );
+
+        Assert.Equal( DrawRequest.Held, daemon.Pending.Drawing );
+    }
+
+    [Fact]
     public void ANewPortalSessionCanDrawEvenIfTheOldReleaseNeverArrived( )
     {
         using var daemon = new Daemon( time: new ManualTimeProvider( ) );
@@ -215,7 +248,7 @@ public sealed class PortalDrawToggleTests
     }
 
     [Fact]
-    public void APortalDrawToggleWithoutKeyboardOrReleaseRetiresAndIgnoresRepeats( )
+    public void ANewPortalPressWorksAfterTheKeyboardDeadlineWithoutTheOldRelease( )
     {
         var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
         using var daemon = new Daemon( time: time );
@@ -229,9 +262,6 @@ public sealed class PortalDrawToggleTests
         daemon.PumpUntil( ( ) => daemon.Controller.PassingThrough && !daemon.Controller.AcquiringInput );
         PortalDrawToggle( daemon, pressed: true );
 
-        Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
-        PortalDrawToggle( daemon, pressed: false );
-        PortalDrawToggle( daemon, pressed: true );
         Assert.Equal( DrawRequest.Held, daemon.Controller.State.Drawing.Requested );
     }
 

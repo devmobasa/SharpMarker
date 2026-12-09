@@ -16,6 +16,7 @@ global shortcuts and the Global Shortcuts row in **Settings › Diagnostics**.
 
 If the overlay misses the release, press Escape or choose **Pass through** on the chip to stop drawing.
 The next press of the drawing shortcut works again. See [Hold to draw](features.md#hold-to-draw).
+If the session locks during a hold, the next press after unlock also works without the old release.
 
 ## Daemon not starting after reboot
 

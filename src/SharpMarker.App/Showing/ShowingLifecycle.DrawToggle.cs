@@ -86,11 +86,10 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        ChangeDrawTogglePress( null );
         EndHold( );
     }
 
-    // Keep ignoring repeats for a deadline or a drawing request that replaced this hold.
+    // Keep ignoring repeats when a different drawing request replaces this hold.
     private void RetireDrawToggle( )
     {
         if ( _drawTogglePress is { StartedAt: not null } press )
