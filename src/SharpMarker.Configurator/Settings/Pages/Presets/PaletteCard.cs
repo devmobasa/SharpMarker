@@ -82,6 +82,7 @@ internal sealed partial class PaletteCard
         _page = page;
         Index = index;
         _prefix = PresetsNames.Scope( PresetsNames.PalettePrefix, index );
+        Gallery = BuildGallery( );
         _name = NameBox( palette.Name );
         _delete = new ConfirmAction( _page.Text.Controls, _prefix + DeleteSuffix, _page.Text.Presets.DeletePalette, _page.Text.Presets.Delete,
             SettingsTheme.ControlHeight, ( ) => _page.DeletePalette( Index ) );
@@ -105,6 +106,7 @@ internal sealed partial class PaletteCard
         View = SettingsLayout.Card( rows );
         View.Name = _prefix + PresetsNames.CardPart;
         _built = true;
+        ShowGallery( palette );
     }
 
     internal Border View { get; }
@@ -130,6 +132,7 @@ internal sealed partial class PaletteCard
             return;
         }
 
+        ShowGallery( _page.Library.Palettes[Index] );
         for ( var slot = 0; slot < _chips.Count; slot++ )
         {
             var (field, line, caption) = _chips[slot];

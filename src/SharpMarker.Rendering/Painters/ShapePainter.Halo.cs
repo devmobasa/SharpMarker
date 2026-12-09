@@ -59,7 +59,7 @@ public sealed partial class ShapePainter
         paint.Style = dot is null ? SKPaintStyle.Stroke : SKPaintStyle.Fill;
         paint.StrokeWidth = shape is ArrowShape ? 2 * reach : shape.Style.Width + 2 * reach;
         paint.StrokeCap = ReferenceEquals( halo, path ) ? cap : SKStrokeCap.Round;
-        paint.Color = RenderPrimitives.Color( InkColors.HaloColor( ink ) with { A = 180 }, alpha );
+        paint.Color = RenderPrimitives.Color( InkColors.HaloColor( ink ) with { A = InkColors.StrokeHaloAlpha }, alpha );
         if ( through )
         {
             canvas.SaveLayer( );

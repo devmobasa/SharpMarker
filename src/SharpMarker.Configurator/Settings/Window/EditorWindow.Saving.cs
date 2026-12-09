@@ -77,7 +77,7 @@ public sealed partial class EditorWindow
         }
 
         using var focus = WaitFocus.Keep( this );
-        _failure = null;
+        _lastFileOperation = default;
         RefreshStatus( );
 
         try
@@ -89,7 +89,7 @@ public sealed partial class EditorWindow
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            _failure = _text.Editor.ReadFailure;
+            _lastFileOperation = (_text.Editor.ReadFailure, null);
             await Console.Error.WriteLineAsync( error.ToString( ) );
         }
 
@@ -111,7 +111,7 @@ public sealed partial class EditorWindow
             return false;
         }
 
-        _failure = null;
+        _lastFileOperation = default;
         using var focus = WaitFocus.Keep( this );
         _session.StartSaving( request, _languageSwitch.FocusIdentity( ) );
         var completion = _ownerExit.SaveStarted( );
@@ -123,7 +123,7 @@ public sealed partial class EditorWindow
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            _failure = _text.Editor.SaveFailure( error.Message );
+            _lastFileOperation = (_text.Editor.SaveFailure( error.Message ), null);
             await Console.Error.WriteLineAsync( DocumentDiagnostics.ExceptionInvariant( error.Message ) );
         }
         finally
@@ -149,7 +149,9 @@ public sealed partial class EditorWindow
             await WindowsSessionLocation.ValidateAsync( _session.Document, MonitorSettings.Discovery?.WindowsHeldSession, _platform.RequireSessionAvailable );
         }
 
-        var saved = await _session.WriteAsync( request );
+        var (saved, partialSaveFile) = await _session.WriteAsync( request );
+        _lastFileOperation = (null, partialSaveFile);
+
         if ( saved && !IsDirty )
         {
             ApplyLanguage( _languages.Resolve( _session.Document.Config.Ui.Language, _languageEnvironment ) );
@@ -190,7 +192,6 @@ public sealed partial class EditorWindow
     {
         _sections.IsEnabled = !busy;
         _page.IsEnabled = !busy;
-        _discard.IsEnabled = !busy;
         _reload.IsEnabled = !busy;
         _conflict.IsEnabled = !busy;
         _stylesConflict.IsEnabled = !busy;

@@ -196,15 +196,16 @@ public sealed partial class EditorWindow
     /// </summary>
     private Border Footer( )
     {
-        var reset = ResetAll( );
+        var actionHeight = 4.5 * CompanionTheme.Unit;
+        _revert = new ConfirmAction( _text.Controls, EditorNames.Discard, _text.Editor.Discard, _text.Editor.Revert, actionHeight,
+            async ( ) => await ReadAgainAsync( SaveScope.Both, discard: true ), destructive: true, askWhen: ( ) => IsColourPage );
+        _revert.Question = _text.Editor.RevertAllQuestion;
+
         ToolTip.SetTip( _reload, _text.Editor.ReloadHelp );
         _reload.Theme = CompanionTheme.Kit.GhostButton;
-        _discard.Theme = CompanionTheme.Kit.SecondaryButton;
         _save.Theme = CompanionTheme.Kit.PrimaryButton;
-        foreach ( var button in new[] { _reload, _discard, _save } )
-        {
-            button.Height = 4.5 * CompanionTheme.Unit;
-        }
+        _reload.Height = actionHeight;
+        _save.Height = actionHeight;
 
         var actions = new WrapPanel
         {
@@ -213,9 +214,9 @@ public sealed partial class EditorWindow
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                reset.View,
+                ResetAll( ).View,
                 _reload,
-                _discard,
+                _revert.Trigger,
                 _save
             }
         };
@@ -227,7 +228,7 @@ public sealed partial class EditorWindow
         _bar.BorderBrush = CompanionTheme.Brushes.BorderMuted;
         _bar.BorderThickness = new Thickness( 0, 1, 0, 0 );
         _bar.Padding = new Thickness( 4 * CompanionTheme.Unit, 1.75 * CompanionTheme.Unit, 3 * CompanionTheme.Unit, 1.75 * CompanionTheme.Unit + 1 );
-        _bar.Child = bar;
+        _bar.Child = new StackPanel { Spacing = CompanionTheme.Unit, Children = { _revert.Prompt, bar } };
 
         return _bar;
     }

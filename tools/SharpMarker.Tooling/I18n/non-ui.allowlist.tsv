@@ -4022,3 +4022,14 @@ a5b791b14e0971879a882c2aaec0cc8df6c77de2ed50296cd1aad96176a73117	Invariant shell
 50967a17df58cbc4c61bca57e1d73b0a87fc69ee220b276f85f637b4fc221a3f	Invariant shell command with the importer's dry-run flag for the copied prompt.
 78ad52333caf158c979d2f93ab866e67fb9a5398840389a622acb3ec4fb2dcc4	Tour hit-test action identity, displayed through the selected tour text catalogue.
 68a658f9330d9e68f9f1d24123b9a10d11c12785633a6d233bd80d2e0e7ecc04	Automation identity of the Background page's shortcut button.
+ceff6110dcbcb678e883ca765f69068a0d149251cc485e9db1f0bb6532258a60	Toolbar layout settings key. The text catalogue owns the labels.
+729eccdd8d5f081d64cfba294bd427c1f458f8894c13295d5c14746d10cd57a9	Control name suffix for the drawing sample.
+0e7e83150195e458d7b922eba42bf17511a343bf64579704849e137d2ec36e2e	Control name suffix for the thickness slider.
+314ffb1729ca424f331aac1d7843c54c3df3f92cc9b9d08edcd71aba2bb0471f	Drawing thickness settings key.
+df3e1ddb4354d4764b913069fe5c4cc91ad8e33b52fb97c44220c303110b460c	Drawing smoothing settings key.
+29581ec8c56657b0591b95316e67dcca4a9223b6ff2ad97b98d980c4406b7034	Control name for a swatch drawn in the gallery.
+52b49e0c5651260a0228de32c4db53f0214bbb2056638ed850fc35177b7642a0	Control name suffix for a thumbnail image.
+9be4fbabc411fadb3bb33540e6be26816dbe34657e221b884989e6f719ed22b6	Control name suffix for a palette gallery card.
+ec820aeac9388702c53ea038cdb7a1bb07fd605bed903a25e250ac7af2ad019c	Control and choice group name for a colour profile card.
+3f4fb2546268185dda3f9f8132d60b11874997c665425c192dffb652d1db6b1c	Control name prefix for swatches on a colour profile card.
+cf745cfb6f9ad04ac350c1d58b8297726aa84f52cdcc1c7064dbcd4e45c6f83c	Starting colour profile settings key. The choice text catalogue names the profiles.

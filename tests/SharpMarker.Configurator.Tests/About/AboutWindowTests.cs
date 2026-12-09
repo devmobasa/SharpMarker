@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Automation.Peers;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -432,6 +433,8 @@ public sealed class AboutWindowTests
             .First( control => control.Name == name );
 
     internal static void Click( Button button ) => button.RaiseEvent( new Avalonia.Interactivity.RoutedEventArgs( Button.ClickEvent ) );
+
+    internal static void SelectRadio( Window window, string name ) => new RadioButtonAutomationPeer( Find<RadioButton>( window, name ) ).Select( );
 
     internal static async Task Settle( )
     {

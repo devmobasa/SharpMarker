@@ -12,9 +12,18 @@ namespace SharpMarker.Configurator;
 internal static class PageScroll
 {
     /// <summary>Brings <paramref name="target"/> into view, ready for a control in it to take focus.</summary>
-    internal static void BringIntoView( Control target )
+    internal static void BringIntoView( Control target, Rect? area = null )
     {
-        target.BringIntoView( );
+        if ( area is { } rectangle )
+        {
+            target.BringIntoView( rectangle );
+        }
+        else
+        {
+            // Avalonia reads the whole control's bounds after layout when it queues the reveal.
+            target.BringIntoView( );
+        }
+
         target.UpdateLayout( );
     }
 

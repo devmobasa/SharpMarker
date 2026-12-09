@@ -1,8 +1,10 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
+using Avalonia.VisualTree;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
 using SharpMarker.Services.Previews;
@@ -49,6 +51,8 @@ internal sealed partial class RenderProfilesPage : ISettingsPage
         _changed = changed;
         View = SettingsLayout.Page( SettingsCatalog.Title( RenderProfileNames.Section, _text ),
             SettingsCatalog.SectionDescription( RenderProfileNames.Section, _text ) );
+
+        View.AttachedToVisualTree += ( _, _ ) => RefreshPreviews( );
         var rows = new StackPanel( );
         rows.Children.Add( Row( RenderProfileNames.ActiveKey, ProfileChoice( _active, false ) ) );
         rows.Children.Add( Row( RenderProfileFields.Canvas, Switch( document.Config.RenderProfiles.ApplyToCanvas,
@@ -96,13 +100,39 @@ internal sealed partial class RenderProfilesPage : ISettingsPage
 
     internal void Reveal( string field )
     {
-        if ( _fields.TryGetValue( field, out var control ) )
+        var control = _fields.GetValueOrDefault( field );
+        var row = _rows.GetValueOrDefault( field );
+        if ( field == RenderProfileNames.ActiveKey && SelectedCardChoice( ) is { } choice && choice.FindAncestorOfType<Border>( ) is { } card )
+        {
+            PageScroll.BringIntoView( card, CardSampleArea( card ) );
+            SettingFocus.Focus( choice );
+            RowSpotlight.Show( card );
+
+            return;
+        }
+
+        if ( control is not null )
         {
             PageScroll.BringIntoView( control );
             SettingFocus.Focus( control );
-            RowSpotlight.Show( _rows.GetValueOrDefault( field, control ) );
+            RowSpotlight.Show( row ?? control );
         }
     }
+
+    private static Rect? CardSampleArea( Border card )
+    {
+        // Reveal the header and sample even when the editor below them extends past the whole viewport.
+        var swatches = card.GetVisualDescendants( ).OfType<ColorSwatchStrip>( ).FirstOrDefault( );
+        var last = swatches is { IsVisible: true } ? ( Control ) swatches : card.GetVisualDescendants( ).OfType<StylePreviewImage>( ).FirstOrDefault( );
+        var bottom = last?.TranslatePoint( new Point( 0, last.Bounds.Height ), card );
+
+        return bottom is { } point ? new Rect( 0, 0, card.Bounds.Width, point.Y ) : null;
+    }
+
+    private RadioButton? SelectedCardChoice( ) => _cards
+        .GetVisualDescendants( )
+        .OfType<RadioButton>( )
+        .FirstOrDefault( button => button is { GroupName: ProfilePickPrefix, IsChecked: true } );
 
     private Border Row( string key, Control control )
     {
@@ -186,6 +216,7 @@ internal sealed partial class RenderProfilesPage : ISettingsPage
         _exportProfile.ItemsSource = choices;
         _active.SelectedItem = choices.First( choice => choice.Id == config.StartingId( _document.Config.Overlay.ColorProfile ) );
         _exportProfile.SelectedItem = choices.First( choice => choice.Id == (config.ExportProfile ?? RenderProfileNames.Normal) );
+        ShowActiveCards( );
     }
 
     private void Add( )
@@ -213,6 +244,7 @@ internal sealed partial class RenderProfilesPage : ISettingsPage
         _editors.Add( card );
         _cards.Children.Add( card.View );
         card.SetEditing( editing );
+        card.ShowActive( ActiveProfile( ) );
         if ( editing )
         {
             card.FocusName( );

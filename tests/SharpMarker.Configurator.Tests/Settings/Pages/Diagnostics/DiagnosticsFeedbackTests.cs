@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using SharpMarker.Config;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
@@ -71,13 +73,15 @@ public sealed class DiagnosticsFeedbackTests
     {
         var copied = new List<string>( );
         var clears = 0;
+        var revealAreas = new List<Rect>( );
+        var loading = new TaskCompletionSource<DoctorReport?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var report = DiagnosticsSamples.Report( ) with
         {
             CommandsReceived = new( ReceivedCommandsState.Available,
                 [new( DateTimeOffset.UnixEpoch, ReceivedCommandSource.Tray, "show_activity", null )] )
         };
 
-        var page = new DiagnosticsPage( ConfiguratorText.English, _ => Task.FromResult<DoctorReport?>( report ),
+        var page = new DiagnosticsPage( ConfiguratorText.English, _ => loading.Task,
             ( _, value ) =>
             {
                 copied.Add( value );
@@ -90,13 +94,34 @@ public sealed class DiagnosticsFeedbackTests
                 return Task.FromResult( new ReceivedCommandsReport( ReceivedCommandsState.Available, [] ) );
             } );
 
-        page.Reveal( DiagnosticsNames.CommandsKey );
         var window = Show( page );
+        var clock = ManualSpotlightClock.Attach( window );
+        var rowName = DiagnosticsNames.RowTarget( DoctorSectionId.CommandsReceived, 0 );
+        window.AddHandler( Control.RequestBringIntoViewEvent, ( _, args ) =>
+        {
+            if ( args.TargetObject is Control target && target.Name == rowName )
+            {
+                revealAreas.Add( args.TargetRect );
+            }
+        }, handledEventsToo: true );
+
         try
         {
+            await AboutWindowTests.Settle( );
+            page.Reveal( DiagnosticsNames.CommandsKey );
+            loading.SetResult( report );
             await Ready( window );
-            Assert.True( RowSpotlight.IsShown( AboutWindowTests.Find<Border>( window,
-                DiagnosticsNames.RowTarget( DoctorSectionId.CommandsReceived, 0 ) ) ) );
+
+            var row = AboutWindowTests.Find<Border>( window, rowName );
+            var layer = RowSpotlight.Of( window ).Layer;
+
+            Assert.Equal( new Rect( row.Bounds.Size ), Assert.Single( revealAreas ) );
+            Assert.True( RowSpotlight.IsShown( row ) );
+            var hole = Assert.IsType<RoundedRect>( layer.Hole( ) ).Rect;
+            Assert.True( hole.Contains( new Rect( row.TranslatePoint( default, layer )!.Value, row.Bounds.Size ) ) );
+
+            clock.Advance( SpotlightTimeline.Arrival );
+            await ScreenshotScales.CaptureAll( window, "diagnostics-commands-deferred-spotlight" );
 
             Assert.Equal( "show_activity", AboutWindowTests.Find<SelectableTextBlock>( window,
                 DiagnosticsNames.RowValue( DoctorSectionId.CommandsReceived, 0 ) ).Text );

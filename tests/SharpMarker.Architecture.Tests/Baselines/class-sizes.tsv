@@ -4,7 +4,7 @@ src/SharpMarker.App:SharpMarker.App.ActiveApplication	1582	9	20
 src/SharpMarker.App:SharpMarker.App.CaptureCoordinator	1416	11	19
 src/SharpMarker.App:SharpMarker.App.ShowingLifecycle	1505	8	29
 src/SharpMarker.Configurator:SharpMarker.Configurator.BoardsPage	1529	9	30
-src/SharpMarker.Configurator:SharpMarker.Configurator.EditorWindow	2802	23	72
+src/SharpMarker.Configurator:SharpMarker.Configurator.EditorWindow	2788	23	72
 src/SharpMarker.Configurator:SharpMarker.Configurator.EnglishKeybindingsText	402	3	38
 src/SharpMarker.Configurator:SharpMarker.Configurator.EnglishPresetsText	391	4	37
 src/SharpMarker.Interaction:SharpMarker.Interaction.Boards.BoardsPanelSurface	1415	5	37

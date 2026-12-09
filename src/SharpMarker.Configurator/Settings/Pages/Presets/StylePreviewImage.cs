@@ -5,11 +5,12 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SharpMarker.Domain;
 
 namespace SharpMarker.Configurator;
 
-/// <summary>Reuses a premultiplied bitmap and coalesces draft edits into one render-priority callback while visible.</summary>
+/// <summary>Reuses a premultiplied bitmap and coalesces draft edits into one render-priority callback while in the viewport.</summary>
 internal sealed class StylePreviewImage : Image, IDisposable
 {
     private const double Dpi = 96;
@@ -28,6 +29,8 @@ internal sealed class StylePreviewImage : Image, IDisposable
 
     private (int Width, int Height, double Scale) _size;
 
+    private Rect _effectiveViewport;
+
     private bool _queued;
 
     private bool _disposed;
@@ -38,18 +41,20 @@ internal sealed class StylePreviewImage : Image, IDisposable
         _render = render;
         _failure = failure;
         Stretch = Stretch.Fill;
-        AttachedToVisualTree += ( _, _ ) => Request( );
-        SizeChanged += ( _, _ ) => Request( );
-        PropertyChanged += ( _, args ) =>
+        EffectiveViewportChanged += ( _, args ) =>
         {
-            if ( args.Property == IsVisibleProperty )
-            {
-                Request( );
-            }
+            _effectiveViewport = args.EffectiveViewport;
+            Request( );
         };
+
+        DetachedFromVisualTree += ( _, _ ) => _effectiveViewport = default;
+        LayoutUpdated += ( _, _ ) => Request( );
     }
 
     internal int RenderCount { get; private set; }
+
+    internal bool IsInViewport => IsEffectivelyVisible && Bounds.Width > 0 && Bounds.Height > 0 &&
+        _effectiveViewport.Intersects( new Rect( Bounds.Size ) );
 
     // Image normally arranges to zero before it has a source. The first raster needs the allocated box instead.
     protected override Size ArrangeOverride( Size finalSize ) => finalSize;
@@ -60,9 +65,17 @@ internal sealed class StylePreviewImage : Image, IDisposable
         Request( );
     }
 
+    internal static void RequestVisible( Visual root )
+    {
+        foreach ( var image in root.GetVisualDescendants( ).OfType<StylePreviewImage>( ) )
+        {
+            image.Request( );
+        }
+    }
+
     private void Request( )
     {
-        if ( _queued || !CanRender( ) )
+        if ( _queued || !CanRender( ) || IsCurrent( RenderSize( ) ) )
         {
             return;
         }
@@ -74,21 +87,20 @@ internal sealed class StylePreviewImage : Image, IDisposable
     private void Paint( )
     {
         _queued = false;
-        if ( !CanRender( ) || !HasRenderArea( ) )
+        if ( !CanRender( ) )
         {
             return;
         }
 
-        var scale = TopLevel.GetTopLevel( this )?.RenderScaling ?? 1;
-        var size = (( int ) Math.Ceiling( Bounds.Width ), ( int ) Math.Ceiling( Bounds.Height ), scale);
-        if ( Equals( _painted, _requested ) && _size == size )
+        var size = RenderSize( );
+        if ( IsCurrent( size ) )
         {
             return;
         }
 
         try
         {
-            var pixels = _render( size.Item1, size.Item2, scale );
+            var pixels = _render( size.Width, size.Height, size.Scale );
             Copy( pixels );
             _painted = _requested;
             _size = size;
@@ -101,9 +113,12 @@ internal sealed class StylePreviewImage : Image, IDisposable
         }
     }
 
-    private bool CanRender( ) => !_disposed && _requested is not null && VisualRoot is not null && IsEffectivelyVisible;
+    private bool CanRender( ) => !_disposed && _requested is not null && VisualRoot is not null && IsInViewport;
 
-    private bool HasRenderArea( ) => Bounds.Width > 0 && Bounds.Height > 0;
+    private bool IsCurrent( (int Width, int Height, double Scale) size ) => Equals( _painted, _requested ) && _size == size;
+
+    private (int Width, int Height, double Scale) RenderSize( ) =>
+        (( int ) Math.Ceiling( Bounds.Width ), ( int ) Math.Ceiling( Bounds.Height ), TopLevel.GetTopLevel( this )?.RenderScaling ?? 1);
 
     private void Copy( RasterPixels pixels )
     {

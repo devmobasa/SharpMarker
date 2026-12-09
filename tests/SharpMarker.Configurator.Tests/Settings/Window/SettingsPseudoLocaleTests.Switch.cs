@@ -113,6 +113,7 @@ public partial class SettingsPseudoLocaleTests
             var draft = host.Find<TextBox>( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ) );
             host.Click( EditorNames.Save );
             await host.UntilIdleAsync( ( ) => host.Document.SaveConflict || host.Styles.SaveConflict );
+            Assert.Contains( configConflict ? "Saved styles.json." : "Saved config.json.", host.Text( EditorNames.SaveDetail ) );
             Assert.Equal( "Wayscriber · Settings", host.Window.Title );
             Assert.Same( shell, host.Window.Content );
             Assert.Same( draft, host.Find<TextBox>( draft.Name! ) );

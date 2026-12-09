@@ -40,7 +40,7 @@ public sealed partial class EditorWindow
 
         if ( kind is null )
         {
-            return parts;
+            return DrawingSampleField.Attach( context, parts, Draft, _text, ( ) => PreviewRenderer, _appearancePreviews );
         }
 
         var preview = new ChromePreviewRow( context.Name + LocalNames.PreviewSuffix, kind.Value, ( ) => _session.Document.Config,

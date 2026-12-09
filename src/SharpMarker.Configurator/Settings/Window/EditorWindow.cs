@@ -66,7 +66,7 @@ public sealed partial class EditorWindow : Window
 
     private readonly Button _save = new( ) { Name = EditorNames.Save, IsDefault = true };
 
-    private readonly Button _discard = new( ) { Name = EditorNames.Discard };
+    private ConfirmAction _revert = null!;
 
     private readonly Button _reload = new( ) { Name = EditorNames.Reload };
 
@@ -119,7 +119,7 @@ public sealed partial class EditorWindow : Window
 
     private bool _focusedOnOpen;
 
-    private string? _failure;
+    private (string? Failure, string? SavedFile) _lastFileOperation;
 
     /// <summary>Whether the controls are being brought up to date with the draft, which the fields with edit paths of their own read too.</summary>
     private readonly QuietUpdate _quiet = new( );
@@ -152,8 +152,6 @@ public sealed partial class EditorWindow : Window
         _text = text;
         _interfaceFontNotice = new( containsInterfaceGlyph ?? ContainsInterfaceGlyph );
         UpdateInterfaceFontNotice( );
-        _save.Content = _text.Editor.Save;
-        _discard.Content = _text.Editor.Discard;
         _reload.Content = _text.Editor.Reload;
         _broken.Content = _text.Editor.ReplaceBroken;
         _stylesBroken.Content = _text.Editor.ReplaceBroken;
@@ -169,7 +167,6 @@ public sealed partial class EditorWindow : Window
         SettingsTheme.ApplyText( this, _text.Controls );
 
         _save.Click += async ( _, _ ) => await SaveAsync( new SaveRequest( ) );
-        _discard.Click += async ( _, _ ) => await ReadAgainAsync( SaveScope.Both, discard: true );
         _reload.Click += async ( _, _ ) => await ReadAgainAsync( SaveScope.Both, discard: false );
         Closing += ( _, args ) => AskBeforeClosing( args );
 
@@ -242,7 +239,7 @@ public sealed partial class EditorWindow : Window
         Closed += ( _, _ ) => ClosePreviews( );
         ScalingChanged += ( _, _ ) =>
         {
-            _drawingPreview?.Refresh( );
+            StylePreviewImage.RequestVisible( this );
             foreach ( var page in _pages.Values )
             {
                 page.Rescale( );

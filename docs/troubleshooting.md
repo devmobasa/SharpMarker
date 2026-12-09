@@ -17,6 +17,13 @@ remove the old `bin` entry from your user PATH before adding the new one.
 To use file or image actions, choose **Skip tour** or press Shift+Escape to leave the practice board.
 To start again, open the command palette and choose **Replay the tour**.
 
+## The overlay still shows the old colours
+
+The samples in Settings show your draft. Select **Save & Apply All Changes** to save pending edits across Settings.
+The running overlay reloads the saved files. If one file fails to save, Settings names the file it saved and keeps the drafts for the failed file.
+If a later edit blocks Save, the footer also shows what to fix.
+Select **Revert** to review the confirmation. Confirm to reload the saved values and discard pending edits across Settings.
+
 ## A key runs a different command than expected
 
 Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,

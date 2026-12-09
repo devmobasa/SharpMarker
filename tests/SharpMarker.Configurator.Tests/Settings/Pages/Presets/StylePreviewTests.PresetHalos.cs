@@ -20,6 +20,10 @@ public sealed partial class StylePreviewTests
             await Settle( host );
             var slot = host.Find<StylePreviewImage>( PresetsNames.Scope( PresetsNames.SlotPrefix, 1 ) + StylePreviewNames.StripSuffix );
             var preset = host.Find<StylePreviewImage>( PresetsNames.Scope( PresetsNames.PresetPrefix, 0 ) + StylePreviewNames.StripSuffix );
+            PageScroll.BringIntoView( preset );
+            await Settle( host );
+            PageScroll.BringIntoView( slot );
+            await Settle( host );
             var slotCount = slot.RenderCount;
             var presetCount = preset.RenderCount;
             thickness.Value = 13;
@@ -33,6 +37,10 @@ public sealed partial class StylePreviewTests
             halo.SelectedItem = edited;
             await Settle( host );
             Assert.Equal( slotCount + 1, slot.RenderCount );
+
+            PageScroll.BringIntoView( preset );
+            await Settle( host );
+
             Assert.Equal( presetCount + 1, preset.RenderCount );
         }, seed: PresetsTestHost.Seeded( ), section: SettingsCatalogNames.Drawing );
     }

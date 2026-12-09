@@ -313,6 +313,7 @@ shows the report in cards, with a status, the value and a copy button on each ro
 The summary banner lists anything that needs attention; its links reveal and spotlight those rows. Hyprland conflicts link to Keybindings
 with its Hyprland filter, and a missing user service links to Background setup. The text report starts with the same summary.
 
+If you open **Commands received** from Settings search while the report loads, Settings reveals and spotlights the row when it is ready.
 **Commands received** lists the daemon's last 20 activation-socket, tray and portal-shortcut commands, with time, source and whether each
 ran or was refused. **Clear** clears that ring. Doctor asks over the private activation socket with a one-second limit; without a daemon
 it says “Daemon not running”. Older daemons report unsupported. JSON and Copy debug info include the same section.
@@ -1370,8 +1371,9 @@ row of its menus asks for that command's new key in the palette's panel.
 grid with one checkbox per layout: Simple, Regular and Advanced. The current layout's column is highlighted. A checkbox changes
 one layout; clicking a row's name turns it on or off in every layout. Customize items… shows the same grid for every toolbar
 item, with "—" where a layout does not have the item. The ⊞ button cycles the layouts. Settings › Toolbar shows the same two
-grids. The file keeps the value most layouts share and stores only the layouts that differ, under `toolbar.layoutOverrides`;
-when every layout agrees, nothing extra is written.
+grids. In **Toolbar › Appearance**, choose a layout from thumbnails of its visible tools. In **Toolbar › Position & memory**, drag
+the toolbar on the miniature screen or use the two position sliders. The file keeps the value most layouts share and stores only
+the layouts that differ, under `toolbar.layoutOverrides`. When every layout agrees, nothing extra is written.
 
 **The Shapes button.** Regular and Advanced show one Shapes button in the Polygon button's place. A click on its face picks the shape it
 shows, the one chosen last; its corner arrow, the keyboard, a text toolbar and a second click on the shape in use open the list of every
@@ -1663,11 +1665,27 @@ and mid-phrase Chinese. Saved names, key chords, configuration tokens and CLI ou
 local time as `M月d日 HH:mm`. Translation is machine-assisted; native review welcome.
 
 **Settings window.** Drawing starts with a live preview of unsaved pen, highlighter, arrow and text styles, using the overlay's own
-painters on the whiteboard, blackboard or both. The two halves stack in a narrow window, stay crisp at the window's display scale,
-and warn when the pen is hard to see without a covering halo. Search for "preview" or "sample" to reveal the card. Presets & colours
+painters on the whiteboard, blackboard or both. The two halves stack in a narrow window. The preview warns when neither the pen nor its
+halo stands out against the board in the starting colour profile.
+The preview uses the current display scale when you return to its tab. Search for "preview" or "sample" to reveal the card. Presets & colours
 shows each saved slot and named preset across light and dark boards; empty slots keep a dashed placeholder. Style edits update the
 samples, while renaming a preset keeps its pixels. The samples follow the draft's stroke halo and text-halo colour. Redaction presets
 obscure sample ink with their saved mode, area and strength; tools without a drawing sample show a translated “No preview for” card.
+
+The Ink group shows a complete stroke on each background. Move the thickness slider or change the starting colour or halo to see the draft.
+The Smoothing and recognition group shows how smoothing changes a stroke. The Text group shows the font and halo on both backgrounds.
+Samples outside the visible part of the page update when you scroll to them.
+In Simplified Chinese, the sample shows both Latin and Chinese characters.
+The main Drawing preview and the samples in each group show the starting colour profile when **Apply to canvas** is on.
+
+In Presets & colours, select a swatch card to open that palette's editor. The card follows the colours you edit.
+In Colour profiles, select a profile on its card. The stroke sample and swatches show how that profile changes colours.
+The sample follows draft changes to your drawing style, such as pen thickness.
+The built-in profile swatches follow edits to your quick colours.
+Open the Active profile search result to see the selected card's sample and swatches.
+You can select toolbar layouts and colour profiles with the keyboard or a screen reader.
+Select **Save & Apply All Changes** to save pending edits across Settings. If one file fails to save, Settings names the file it saved.
+Select **Revert** to review the confirmation. Confirm to reload the saved files and discard pending edits across Settings.
 
 Boards uses the same painters for its template gallery and selected editor. Paper spacing matches a board at 100% zoom, and each sample
 uses that board's starting pen colour. Search finds shipped and personal template names, then selects and spotlights the card. Tab reaches

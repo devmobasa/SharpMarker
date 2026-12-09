@@ -57,6 +57,31 @@ public abstract partial class EditorText
 
     public abstract string Save { get; }
 
+    public abstract string SaveAndApply { get; }
+
+    public abstract string SavedFile( string file );
+
+    internal string PartialSave( string file, IEnumerable<string> details, string? validation )
+    {
+        var lines = details.Append( SavedFile( file ) );
+
+        return string.Join( '\n', validation is null ? lines : lines.Prepend( validation ) );
+    }
+
+    internal string SaveStateCaption( bool loading, bool dirty )
+    {
+        if ( loading )
+        {
+            return Loading;
+        }
+
+        return dirty ? Unsaved : Saved;
+    }
+
+    public abstract string Revert { get; }
+
+    public abstract string RevertAllQuestion { get; }
+
     public abstract string Discard { get; }
 
     public abstract string Reload { get; }
@@ -95,6 +120,8 @@ public abstract partial class EditorText
 
 public sealed partial class EnglishEditorText : EditorText
 {
+    private readonly string _savedFile;
+
     public EnglishEditorText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
@@ -125,6 +152,10 @@ public sealed partial class EnglishEditorText : EditorText
         CopyPath = transform( "Copy path" );
         Search = transform( "Search settings" );
         Save = transform( "Save" );
+        SaveAndApply = transform( "Save & Apply All Changes" );
+        _savedFile = transform( "Saved {0}." );
+        Revert = transform( "Revert" );
+        RevertAllQuestion = transform( "Revert all unsaved Settings changes?" );
         Discard = transform( "Discard" );
         Reload = transform( "Reload" );
         ReplaceBroken = transform( "Replace the broken file" );
@@ -211,6 +242,14 @@ public sealed partial class EnglishEditorText : EditorText
     public override string Search { get; }
 
     public override string Save { get; }
+
+    public override string SaveAndApply { get; }
+
+    public override string SavedFile( string file ) => string.Format( CultureInfo.InvariantCulture, _savedFile, file );
+
+    public override string Revert { get; }
+
+    public override string RevertAllQuestion { get; }
 
     public override string Discard { get; }
 

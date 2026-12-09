@@ -49,7 +49,9 @@ internal sealed partial class RenderProfilesPage
 
         private readonly StylePreviewImage _preview;
 
-        private readonly TextBlock _title = new( );
+        private readonly RadioButton _title;
+
+        private readonly ColorSwatchStrip _swatches = new( );
 
         private readonly TextBox _name;
 
@@ -93,9 +95,12 @@ internal sealed partial class RenderProfilesPage
             SettingsLayout.Separate( rows );
             var content = new StackPanel { Spacing = CompanionTheme.Unit };
             _preview = _page.Preview( profile.Id, ( ) => _savedId );
-            _title.Text = profile.Name;
+            var title = profile.Name.Length == 0 ? profile.Id : profile.Name;
+            _title = _page.PickProfile( ProfilePickPrefix + _prefix, title, ( ) => _savedId );
+            _swatches.Show( SwatchColours( profile.Mappings ) );
             content.Children.Add( _title );
             content.Children.Add( _preview );
+            content.Children.Add( _swatches );
             var actions = new WrapPanel { ItemSpacing = CompanionTheme.Unit, LineSpacing = CompanionTheme.Unit };
             actions.Children.Add( Button( _prefix + EditSuffix, _page._text.Profiles.Edit, ( ) => SetEditing( !_editor.IsVisible ) ) );
             actions.Children.Add( Button( _prefix + DuplicateSuffix, _page._text.Profiles.Duplicate, ( ) => _page.Duplicate( _savedId ) ) );
@@ -106,7 +111,7 @@ internal sealed partial class RenderProfilesPage
             content.Children.Add( actions );
             content.Children.Add( _delete.Prompt );
             content.Children.Add( rows );
-            View = SettingsLayout.Card( content );
+            View = ProfileCardBorder( content );
             View.Name = _prefix;
             _editor.IsVisible = state.Editing;
             ShowProblem( state.Problem );
@@ -115,6 +120,8 @@ internal sealed partial class RenderProfilesPage
         private const string EditSuffix = "edit";
 
         private const string DuplicateSuffix = "duplicate";
+
+        internal void ShowActive( string active ) => _title.IsChecked = _savedId == active;
 
         internal void SetEditing( bool editing ) => _editor.IsVisible = editing;
 
@@ -198,7 +205,7 @@ internal sealed partial class RenderProfilesPage
         private void Edit( RenderProfileConfig draft )
         {
             _draft = draft;
-            _title.Text = draft.Name;
+            ShowCaption( _title, draft.Name.Length == 0 ? _savedId : draft.Name );
             RefreshOverrideMarkers( );
             _delete?.Withdraw( );
             var normalized = draft.Normalize( );
@@ -211,7 +218,9 @@ internal sealed partial class RenderProfilesPage
 
             _page.Update( config => Replace( config, normalized ) );
             _savedId = normalized.Id;
-            _preview.Show( normalized );
+            ShowActive( _page.ActiveProfile( ) );
+            _swatches.Show( SwatchColours( normalized.Mappings ) );
+            _page.ShowPreview( _preview, _savedId );
         }
 
         internal CardDraft CaptureDraft( ) => new( _savedId, _draft, _number, _mappingNumber,

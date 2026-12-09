@@ -1,10 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using SharpMarker.Config;
+using SharpMarker.Services.Previews;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -55,6 +58,38 @@ public sealed class DrawingAndToolbarTabsTests
             Assert.True( IsCardShown( window, SettingsCatalogNames.Drawing, StructureNames.Recognition ) );
 
             await Task.CompletedTask;
+        } );
+    }
+
+    [AvaloniaFact]
+    public async Task TheDrawingPreviewRescalesWhenReturningToInkAndText( )
+    {
+        await SettingsWindowTests.With( async ( window, _, _ ) =>
+        {
+            EditorTests.SelectSection( window, SettingsCatalogNames.Drawing );
+            window.SetRenderScaling( 1 );
+            window.UpdateLayout( );
+            await AboutWindowTests.Settle( );
+            var image = AboutWindowTests.Find<StylePreviewImage>( window, StylePreviewNames.Image( StylePreviewBoard.Whiteboard ) );
+            var before = Assert.IsType<WriteableBitmap>( image.Source ).PixelSize;
+            var logicalSize = image.Bounds.Size;
+
+            Click( Tab( window, SettingsCatalogNames.Drawing, SettingsTabNames.History ) );
+            window.UpdateLayout( );
+            Assert.False( image.IsEffectivelyVisible );
+            window.SetRenderScaling( 2 );
+            window.UpdateLayout( );
+            await AboutWindowTests.Settle( );
+            Assert.Equal( before, Assert.IsType<WriteableBitmap>( image.Source ).PixelSize );
+
+            Click( Tab( window, SettingsCatalogNames.Drawing, SettingsTabNames.Ink ) );
+            window.UpdateLayout( );
+            await AboutWindowTests.Settle( );
+
+            Assert.True( image.IsEffectivelyVisible );
+            Assert.Equal( logicalSize, image.Bounds.Size );
+            Assert.Equal( new PixelSize( before.Width * 2, before.Height * 2 ), Assert.IsType<WriteableBitmap>( image.Source ).PixelSize );
+            await ScreenshotScales.CaptureAll( window, "drawing-preview-after-hidden-scale-change" );
         } );
     }
 

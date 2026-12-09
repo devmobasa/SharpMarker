@@ -2,7 +2,8 @@
 
 `config.json` uses JSON with camel-case keys, and allows comments and trailing commas. A bad value or an unknown key is reported and falls back on its own. Malformed JSON or an unsupported schema version makes Wayscriber ignore the whole file. The running overlay and daemon reload the file when it changes. Wayscriber never changes it on its own. Two things write it: the configurator's **Save**, and overlay editors such as shortcut changes. Each save writes only what changed, keeps your comments, key order and unknown keys, and copies the previous file to a timestamped `config.json.YYYYMMDD_HHMMSS.bak` first; the five newest backups are kept.
 
-Preset slots, named style presets and quick-color palettes live in `~/.local/state/wayscriber/styles.json`. The configurator's Presets & colours page edits them, and a running overlay picks up the change.
+Preset slots, named style presets and quick-colour palettes live in `~/.local/state/wayscriber/styles.json`.
+In Settings › Presets & colours, select a swatch card to edit its palette. A running overlay reloads the saved colours.
 
 The command palette keeps recent command and page IDs in `palette-recents.json` in the state folder, beside `ui.json`.
 On Windows, the preview retries if another process locks or changes that file during a profile read.
@@ -813,7 +814,9 @@ not C. It uses final raster RGB after unpremultiplication; a blended or antialia
 `applyToCanvas` defaults to `true`, `applyToUi` to `false`. The latter affects custom profiles; built-ins retain their drawing-only
 transforms. `export` accepts `off`, `active` (default) or `profile`. `exportProfile` names the profile used only in `profile` mode.
 Exports select independently of both display switches. The settings reload live; unrelated changes keep a runtime command's selection.
-Settings → Colour profiles edits the selection, options, custom profiles and mappings. Invalid drafts keep the last usable saved value.
+In Settings › Colour profiles, choose a profile on its card and edit the options or custom mappings.
+The cards preview the draft. **Save & Apply All Changes** saves pending edits across Settings for the overlay to reload.
+Invalid drafts keep the last usable saved value.
 
 The unbound commands `render_profile_next`, `render_profile_previous`, `render_profile_off` have binding ids
 `present.render-profile-next`, `present.render-profile-previous`, `present.render-profile-off`. Their cycle is Normal, Print, High contrast,
@@ -1092,6 +1095,9 @@ This uses the same backups as Settings › Background.
 The tour keeps the practice board in memory. Session saves and recovery keep your own boards and undo history.
 
 ## Pen feel controls
+
+In Settings, the Ink sample follows the draft thickness, colour and stroke halo. The thickness slider uses the current minimum and
+maximum thickness. You can still enter a number in the thickness field.
 
 `toolbar.strokeControls` chooses `panel` (default), `meter` or `stepper`. Reading also accepts Wayscriber 0.9's `meters` and `steppers`
 aliases, writing the singular form. Inline modes replace the Pen feel chip and panel with smoothing and, for Shape Pen, Shape detection.

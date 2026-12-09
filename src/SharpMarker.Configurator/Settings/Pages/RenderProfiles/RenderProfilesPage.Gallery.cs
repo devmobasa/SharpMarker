@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using SharpMarker.Config;
@@ -9,7 +10,7 @@ namespace SharpMarker.Configurator;
 
 internal sealed partial class RenderProfilesPage
 {
-    private const double ProfilePreviewHeight = 100;
+    private const double ProfilePreviewHeight = 144;
 
     private const string PreviewPrefix = "profile_preview_";
 
@@ -19,7 +20,7 @@ internal sealed partial class RenderProfilesPage
 
     private readonly Func<IEnumerable<string>> _palette;
 
-    private readonly List<StylePreviewImage> _previews = [];
+    private readonly List<(StylePreviewImage Image, Func<string> Id)> _previews = [];
 
     private StylePreviewRenderer? _ownedRenderer;
 
@@ -30,8 +31,12 @@ internal sealed partial class RenderProfilesPage
         foreach ( var id in new[] { RenderProfileNames.Normal, RenderProfileNames.Print, RenderProfileNames.HighContrast } )
         {
             var content = new StackPanel { Spacing = CompanionTheme.Unit };
-            content.Children.Add( new TextBlock { Text = _text.Profiles.BuiltIns[id] } );
+            var choice = PickProfile( ProfilePickPrefix + id, _text.Profiles.BuiltIns[id], ( ) => id );
+            var swatches = new ColorSwatchStrip { Name = ProfileSwatchesPrefix + id };
+            _builtIns.Add( id, (choice, swatches) );
+            content.Children.Add( choice );
             content.Children.Add( Preview( id ) );
+            content.Children.Add( swatches );
             var actions = new WrapPanel { ItemSpacing = CompanionTheme.Unit, LineSpacing = CompanionTheme.Unit };
             actions.Children.Add( Button( EditBuiltInPrefix + id, _text.Profiles.Edit, ( ) => Duplicate( id ) ) );
             actions.Children.Add( Button( DuplicatePrefix + id, _text.Profiles.Duplicate, ( ) => Duplicate( id ) ) );
@@ -40,8 +45,18 @@ internal sealed partial class RenderProfilesPage
             ToolTip.SetTip( delete, _text.Profiles.BuiltIn );
             actions.Children.Add( delete );
             content.Children.Add( actions );
-            _cards.Children.Add( SettingsLayout.Card( content ) );
+            _cards.Children.Add( ProfileCardBorder( content ) );
         }
+
+        ShowBuiltInSwatches( );
+    }
+
+    private static Border ProfileCardBorder( StackPanel content )
+    {
+        var card = SettingsLayout.Card( content );
+        card.Padding = new Thickness( 2 * CompanionTheme.Unit );
+
+        return card;
     }
 
     private const string EditBuiltInPrefix = "profile_edit_";
@@ -50,13 +65,32 @@ internal sealed partial class RenderProfilesPage
 
     private StylePreviewImage Preview( string id, Func<string>? currentId = null )
     {
+        currentId ??= ( ) => id;
         var image = new StylePreviewImage( PreviewPrefix + id,
-            ( width, height, scale ) => Renderer.RenderProfile( currentId?.Invoke( ) ?? id, _document.Config, width, height, scale, _text.Previews ), _ => { } )
+            ( width, height, scale ) => Renderer.RenderProfile( currentId( ), _document.Config, width, height, scale, _text.Previews ), _ => { } )
         { Height = ProfilePreviewHeight };
-        image.Show( _document.Config.RenderProfiles );
-        _previews.Add( image );
+
+        ShowPreview( image, currentId( ) );
+        _previews.Add( (image, currentId) );
 
         return image;
+    }
+
+    private void ShowPreview( StylePreviewImage image, string id )
+    {
+        var config = _document.Config;
+        var custom = config.RenderProfiles.Profiles.FirstOrDefault( profile => profile.Id == id );
+        var scene = StylePreviewRenderer.ProfileSceneKey( config.Drawing );
+
+        image.Show( (scene, RenderProfileNames.BuiltIn( id ), custom?.Mappings ?? []) );
+    }
+
+    private void RefreshPreviews( )
+    {
+        foreach ( var (image, id) in _previews )
+        {
+            ShowPreview( image, id( ) );
+        }
     }
 
     private void Duplicate( string id )
@@ -90,6 +124,8 @@ internal sealed partial class RenderProfilesPage
             Update( _ => before );
             _editors.Add( card );
             _cards.Children.Insert( Math.Min( position, _cards.Children.Count ), card.View );
+            card.ShowActive( ActiveProfile( ) );
+            RefreshPreviews( );
         } );
         undo.Click += ( _, _ ) => _cards.Children.Remove( undo );
         _cards.Children.Insert( Math.Min( position, _cards.Children.Count ), undo );
@@ -99,7 +135,7 @@ internal sealed partial class RenderProfilesPage
 
     public void Dispose( )
     {
-        foreach ( var image in _previews )
+        foreach ( var (image, _) in _previews )
         {
             image.Dispose( );
         }

@@ -182,7 +182,7 @@ public sealed class ToolbarItemsCardTests
             Assert.Equal( 18, list.Items.Length );
             Assert.Equal( advanced, list.Items );
 
-            Find<ComboBox>( window, FieldNames.Of( ToolbarLayoutSettings.Section, "layout" ) ).SelectedItem = "Simple";
+            ToolbarLayoutPickerTests.Choose( window, ToolbarLayout.Simple );
 
             Assert.Equal( advanced, list.Items );
             Assert.Equal( "tool.rectangle", list.Items[12] );

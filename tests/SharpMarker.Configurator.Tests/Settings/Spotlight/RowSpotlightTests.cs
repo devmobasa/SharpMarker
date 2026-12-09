@@ -243,7 +243,7 @@ public sealed class RowSpotlightTests
 
     [AvaloniaTheory]
     [InlineData( "drawing.defaultThickness", "drawing_defaultThickness" )]
-    [InlineData( "renderProfiles.active", "renderProfiles_active" )]
+    [InlineData( "renderProfiles.active", "profile_pick_normal" )]
     [InlineData( "toolbar.idleFade", "toolbar_idleFade" )]
     public async Task ADeepLinkWithAFieldTargetSpotlightsTheFieldsRow( string target, string name )
     {

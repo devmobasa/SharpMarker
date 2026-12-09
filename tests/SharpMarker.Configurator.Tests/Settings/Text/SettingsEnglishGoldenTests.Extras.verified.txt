@@ -2,6 +2,10 @@ Profile mapping | Content | Add mapping
 Profile mapping | Content | Add profile
 Profile mapping | Content | Duplicate
 Profile mapping | Content | Edit
+Profile mapping | Content | High contrast
+Profile mapping | Content | Normal
+Profile mapping | Content | Print
+Profile mapping | Content | Profile 1
 Profile mapping | Content | Remove mapping
 Profile mapping | Content | Remove profile
 Profile mapping | Name | Active profile
@@ -10,8 +14,12 @@ Profile mapping | Name | Apply to canvas
 Profile mapping | Name | Export
 Profile mapping | Name | Export profile
 Profile mapping | Name | From RGB
+Profile mapping | Name | High contrast
 Profile mapping | Name | ID
 Profile mapping | Name | Name
+Profile mapping | Name | Normal
+Profile mapping | Name | Print
+Profile mapping | Name | Profile 1
 Profile mapping | Name | Remove profile
 Profile mapping | Name | To RGB
 Profile mapping | Text | Active
@@ -45,6 +53,10 @@ Invalid RGB mapping | Content | Add mapping
 Invalid RGB mapping | Content | Add profile
 Invalid RGB mapping | Content | Duplicate
 Invalid RGB mapping | Content | Edit
+Invalid RGB mapping | Content | High contrast
+Invalid RGB mapping | Content | Normal
+Invalid RGB mapping | Content | Print
+Invalid RGB mapping | Content | Profile 1
 Invalid RGB mapping | Content | Remove mapping
 Invalid RGB mapping | Content | Remove profile
 Invalid RGB mapping | Name | Active profile
@@ -53,8 +65,12 @@ Invalid RGB mapping | Name | Apply to canvas
 Invalid RGB mapping | Name | Export
 Invalid RGB mapping | Name | Export profile
 Invalid RGB mapping | Name | From RGB
+Invalid RGB mapping | Name | High contrast
 Invalid RGB mapping | Name | ID
 Invalid RGB mapping | Name | Name
+Invalid RGB mapping | Name | Normal
+Invalid RGB mapping | Name | Print
+Invalid RGB mapping | Name | Profile 1
 Invalid RGB mapping | Name | Remove profile
 Invalid RGB mapping | Name | To RGB
 Invalid RGB mapping | Text | Active
@@ -89,6 +105,10 @@ Empty profile identity | Content | Add mapping
 Empty profile identity | Content | Add profile
 Empty profile identity | Content | Duplicate
 Empty profile identity | Content | Edit
+Empty profile identity | Content | High contrast
+Empty profile identity | Content | Normal
+Empty profile identity | Content | Print
+Empty profile identity | Content | Profile 1
 Empty profile identity | Content | Remove mapping
 Empty profile identity | Content | Remove profile
 Empty profile identity | Name | Active profile
@@ -97,8 +117,12 @@ Empty profile identity | Name | Apply to canvas
 Empty profile identity | Name | Export
 Empty profile identity | Name | Export profile
 Empty profile identity | Name | From RGB
+Empty profile identity | Name | High contrast
 Empty profile identity | Name | ID
 Empty profile identity | Name | Name
+Empty profile identity | Name | Normal
+Empty profile identity | Name | Print
+Empty profile identity | Name | Profile 1
 Empty profile identity | Name | Remove profile
 Empty profile identity | Name | To RGB
 Empty profile identity | Text | Active
@@ -398,6 +422,7 @@ Drag tools and font list | Content | Whiteboard
 Drag tools and font list | Content | default
 Drag tools and font list | Content | off
 Drag tools and font list | Content | red
+Drag tools and font list | Help | 6px
 Drag tools and font list | Help | Forgiving
 Drag tools and font list | Help | Medium
 Drag tools and font list | Name | Animate strokes
@@ -445,6 +470,7 @@ Drag tools and font list | Name | Name recognized shapes
 Drag tools and font list | Name | Per-button mappings
 Drag tools and font list | Name | Plain drag
 Drag tools and font list | Name | Polygon sides
+Drag tools and font list | Name | Preview
 Drag tools and font list | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Drag tools and font list | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Drag tools and font list | Name | Recognition sensitivity
@@ -504,6 +530,7 @@ Drag tools and font list | Name | right Shift + drag colour
 Drag tools and font list | Name | right Shift + drag tool
 Drag tools and font list | Name | right Tab + drag colour
 Drag tools and font list | Name | right Tab + drag tool
+Drag tools and font list | Text | 6px
 Drag tools and font list | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Drag tools and font list | Text | Add
 Drag tools and font list | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -689,6 +716,7 @@ Invalid drag colour | Content | Whiteboard
 Invalid drag colour | Content | default
 Invalid drag colour | Content | off
 Invalid drag colour | Content | red
+Invalid drag colour | Help | 6px
 Invalid drag colour | Help | Forgiving
 Invalid drag colour | Help | Medium
 Invalid drag colour | Name | Animate strokes
@@ -736,6 +764,7 @@ Invalid drag colour | Name | Name recognized shapes
 Invalid drag colour | Name | Per-button mappings
 Invalid drag colour | Name | Plain drag
 Invalid drag colour | Name | Polygon sides
+Invalid drag colour | Name | Preview
 Invalid drag colour | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Invalid drag colour | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Invalid drag colour | Name | Recognition sensitivity
@@ -795,6 +824,7 @@ Invalid drag colour | Name | right Shift + drag colour
 Invalid drag colour | Name | right Shift + drag tool
 Invalid drag colour | Name | right Tab + drag colour
 Invalid drag colour | Name | right Tab + drag tool
+Invalid drag colour | Text | 6px
 Invalid drag colour | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Invalid drag colour | Text | Add
 Invalid drag colour | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -958,7 +988,6 @@ Invalid drag colour | Text | °
 Invalid drag colour | Tooltip | Move down
 Invalid drag colour | Tooltip | Move up
 Invalid drag colour | Tooltip | Remove
-Toolbar layouts and items | Content | Regular
 Toolbar layouts and items | Content | Reset this page
 Toolbar layouts and items | Content | Restore built-in order
 Toolbar layouts and items | Content | Show all
@@ -2125,6 +2154,7 @@ Added palette and slot editors | Name | Move preset down
 Added palette and slot editors | Name | Move preset up
 Added palette and slot editors | Name | Opacity
 Added palette and slot editors | Name | Orange
+Added palette and slot editors | Name | Palette 1
 Added palette and slot editors | Name | Palette name
 Added palette and slot editors | Name | Pink
 Added palette and slot editors | Name | Preset name
@@ -2149,6 +2179,8 @@ Added palette and slot editors | Name | Slot 2 · Pen
 Added palette and slot editors | Name | Slot 4 opacity
 Added palette and slot editors | Name | Slot 4 width
 Added palette and slot editors | Name | Slot 4 · Highlighter
+Added palette and slot editors | Name | Wayscriber
+Added palette and slot editors | Name | Wayscriber 0.9
 Added palette and slot editors | Name | White
 Added palette and slot editors | Name | Width
 Added palette and slot editors | Name | Yellow
@@ -2186,6 +2218,7 @@ Added palette and slot editors | Text | O
 Added palette and slot editors | Text | Opacity
 Added palette and slot editors | Text | Orange
 Added palette and slot editors | Text | P
+Added palette and slot editors | Text | Palette 1
 Added palette and slot editors | Text | Pink
 Added palette and slot editors | Text | Preset slots
 Added palette and slot editors | Text | Presets & colours
@@ -2204,6 +2237,8 @@ Added palette and slot editors | Text | Slot 4 · Highlighter
 Added palette and slot editors | Text | Slot 5 · Empty
 Added palette and slot editors | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Added palette and slot editors | Text | W
+Added palette and slot editors | Text | Wayscriber
+Added palette and slot editors | Text | Wayscriber 0.9
 Added palette and slot editors | Text | White
 Added palette and slot editors | Text | Width
 Added palette and slot editors | Text | Width 18 px · Opacity 35 %
@@ -2317,6 +2352,7 @@ Palette delete confirmation | Name | Move preset down
 Palette delete confirmation | Name | Move preset up
 Palette delete confirmation | Name | Opacity
 Palette delete confirmation | Name | Orange
+Palette delete confirmation | Name | Palette 1
 Palette delete confirmation | Name | Palette name
 Palette delete confirmation | Name | Pink
 Palette delete confirmation | Name | Preset name
@@ -2341,6 +2377,8 @@ Palette delete confirmation | Name | Slot 2 · Pen
 Palette delete confirmation | Name | Slot 4 opacity
 Palette delete confirmation | Name | Slot 4 width
 Palette delete confirmation | Name | Slot 4 · Highlighter
+Palette delete confirmation | Name | Wayscriber
+Palette delete confirmation | Name | Wayscriber 0.9
 Palette delete confirmation | Name | White
 Palette delete confirmation | Name | Width
 Palette delete confirmation | Name | Yellow
@@ -2380,6 +2418,7 @@ Palette delete confirmation | Text | O
 Palette delete confirmation | Text | Opacity
 Palette delete confirmation | Text | Orange
 Palette delete confirmation | Text | P
+Palette delete confirmation | Text | Palette 1
 Palette delete confirmation | Text | Pink
 Palette delete confirmation | Text | Preset slots
 Palette delete confirmation | Text | Presets & colours
@@ -2398,6 +2437,8 @@ Palette delete confirmation | Text | Slot 4 · Highlighter
 Palette delete confirmation | Text | Slot 5 · Empty
 Palette delete confirmation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Palette delete confirmation | Text | W
+Palette delete confirmation | Text | Wayscriber
+Palette delete confirmation | Text | Wayscriber 0.9
 Palette delete confirmation | Text | White
 Palette delete confirmation | Text | Width
 Palette delete confirmation | Text | Width 18 px · Opacity 35 %
@@ -2511,6 +2552,7 @@ Palette restore confirmation | Name | Move preset down
 Palette restore confirmation | Name | Move preset up
 Palette restore confirmation | Name | Opacity
 Palette restore confirmation | Name | Orange
+Palette restore confirmation | Name | Palette 1
 Palette restore confirmation | Name | Palette name
 Palette restore confirmation | Name | Pink
 Palette restore confirmation | Name | Preset name
@@ -2536,6 +2578,8 @@ Palette restore confirmation | Name | Slot 2 · Pen
 Palette restore confirmation | Name | Slot 4 opacity
 Palette restore confirmation | Name | Slot 4 width
 Palette restore confirmation | Name | Slot 4 · Highlighter
+Palette restore confirmation | Name | Wayscriber
+Palette restore confirmation | Name | Wayscriber 0.9
 Palette restore confirmation | Name | White
 Palette restore confirmation | Name | Width
 Palette restore confirmation | Name | Yellow
@@ -2574,6 +2618,7 @@ Palette restore confirmation | Text | O
 Palette restore confirmation | Text | Opacity
 Palette restore confirmation | Text | Orange
 Palette restore confirmation | Text | P
+Palette restore confirmation | Text | Palette 1
 Palette restore confirmation | Text | Pink
 Palette restore confirmation | Text | Preset slots
 Palette restore confirmation | Text | Presets & colours
@@ -2594,6 +2639,8 @@ Palette restore confirmation | Text | Slot 4 · Highlighter
 Palette restore confirmation | Text | Slot 5 · Empty
 Palette restore confirmation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Palette restore confirmation | Text | W
+Palette restore confirmation | Text | Wayscriber
+Palette restore confirmation | Text | Wayscriber 0.9
 Palette restore confirmation | Text | White
 Palette restore confirmation | Text | Width
 Palette restore confirmation | Text | Width 18 px · Opacity 35 %
@@ -2707,6 +2754,7 @@ Slot clear confirmation | Name | Move preset down
 Slot clear confirmation | Name | Move preset up
 Slot clear confirmation | Name | Opacity
 Slot clear confirmation | Name | Orange
+Slot clear confirmation | Name | Palette 1
 Slot clear confirmation | Name | Palette name
 Slot clear confirmation | Name | Pink
 Slot clear confirmation | Name | Preset name
@@ -2731,6 +2779,8 @@ Slot clear confirmation | Name | Slot 2 · Pen
 Slot clear confirmation | Name | Slot 4 opacity
 Slot clear confirmation | Name | Slot 4 width
 Slot clear confirmation | Name | Slot 4 · Highlighter
+Slot clear confirmation | Name | Wayscriber
+Slot clear confirmation | Name | Wayscriber 0.9
 Slot clear confirmation | Name | White
 Slot clear confirmation | Name | Width
 Slot clear confirmation | Name | Yellow
@@ -2770,6 +2820,7 @@ Slot clear confirmation | Text | O
 Slot clear confirmation | Text | Opacity
 Slot clear confirmation | Text | Orange
 Slot clear confirmation | Text | P
+Slot clear confirmation | Text | Palette 1
 Slot clear confirmation | Text | Pink
 Slot clear confirmation | Text | Preset slots
 Slot clear confirmation | Text | Presets & colours
@@ -2788,6 +2839,8 @@ Slot clear confirmation | Text | Slot 4 · Highlighter
 Slot clear confirmation | Text | Slot 5 · Empty
 Slot clear confirmation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Slot clear confirmation | Text | W
+Slot clear confirmation | Text | Wayscriber
+Slot clear confirmation | Text | Wayscriber 0.9
 Slot clear confirmation | Text | White
 Slot clear confirmation | Text | Width
 Slot clear confirmation | Text | Width 18 px · Opacity 35 %
@@ -2898,6 +2951,7 @@ Preset name validation | Name | Move preset down
 Preset name validation | Name | Move preset up
 Preset name validation | Name | Opacity
 Preset name validation | Name | Orange
+Preset name validation | Name | Palette 1
 Preset name validation | Name | Palette name
 Preset name validation | Name | Pink
 Preset name validation | Name | Preset name
@@ -2922,6 +2976,8 @@ Preset name validation | Name | Slot 2 · Pen
 Preset name validation | Name | Slot 4 opacity
 Preset name validation | Name | Slot 4 width
 Preset name validation | Name | Slot 4 · Highlighter
+Preset name validation | Name | Wayscriber
+Preset name validation | Name | Wayscriber 0.9
 Preset name validation | Name | White
 Preset name validation | Name | Width
 Preset name validation | Name | Yellow
@@ -2960,6 +3016,7 @@ Preset name validation | Text | O
 Preset name validation | Text | Opacity
 Preset name validation | Text | Orange
 Preset name validation | Text | P
+Preset name validation | Text | Palette 1
 Preset name validation | Text | Pink
 Preset name validation | Text | Preset name
 Preset name validation | Text | Preset slots
@@ -2979,6 +3036,8 @@ Preset name validation | Text | Slot 4 · Highlighter
 Preset name validation | Text | Slot 5 · Empty
 Preset name validation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Preset name validation | Text | W
+Preset name validation | Text | Wayscriber
+Preset name validation | Text | Wayscriber 0.9
 Preset name validation | Text | White
 Preset name validation | Text | Width
 Preset name validation | Text | Width 18 px · Opacity 35 %
@@ -3089,6 +3148,7 @@ Palette name validation and footer | Name | Move preset down
 Palette name validation and footer | Name | Move preset up
 Palette name validation and footer | Name | Opacity
 Palette name validation and footer | Name | Orange
+Palette name validation and footer | Name | Palette 1
 Palette name validation and footer | Name | Palette name
 Palette name validation and footer | Name | Pink
 Palette name validation and footer | Name | Preset name
@@ -3113,6 +3173,7 @@ Palette name validation and footer | Name | Slot 2 · Pen
 Palette name validation and footer | Name | Slot 4 opacity
 Palette name validation and footer | Name | Slot 4 width
 Palette name validation and footer | Name | Slot 4 · Highlighter
+Palette name validation and footer | Name | Wayscriber 0.9
 Palette name validation and footer | Name | White
 Palette name validation and footer | Name | Width
 Palette name validation and footer | Name | Yellow
@@ -3151,6 +3212,7 @@ Palette name validation and footer | Text | O
 Palette name validation and footer | Text | Opacity
 Palette name validation and footer | Text | Orange
 Palette name validation and footer | Text | P
+Palette name validation and footer | Text | Palette 1
 Palette name validation and footer | Text | Palette name
 Palette name validation and footer | Text | Pink
 Palette name validation and footer | Text | Preset name
@@ -3171,6 +3233,7 @@ Palette name validation and footer | Text | Slot 4 · Highlighter
 Palette name validation and footer | Text | Slot 5 · Empty
 Palette name validation and footer | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Palette name validation and footer | Text | W
+Palette name validation and footer | Text | Wayscriber 0.9
 Palette name validation and footer | Text | White
 Palette name validation and footer | Text | Width
 Palette name validation and footer | Text | Width 18 px · Opacity 35 %
