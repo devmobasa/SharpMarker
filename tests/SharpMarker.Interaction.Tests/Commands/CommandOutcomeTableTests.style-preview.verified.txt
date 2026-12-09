@@ -165,6 +165,11 @@ cycle_font_family_previous	handled	-	Finish the pointer interaction first	Pen	No
 set_font_family	handled	-	Finish the pointer interaction first	Pen	None	-	-	-	kept	-
 enter_text_mode	handled	-	-	Text	None	-	tools	-	ended	-
 enter_sticky_note_mode	handled	-	-	StickyNote	None	-	tools	-	ended	-
+question_set_mark_number	handled	-	-	Pen	None	-	-	-	ended	-
+question_make_mark_first	handled	-	-	Pen	None	-	-	-	ended	-
+question_remove_mark_number	handled	-	-	Pen	None	-	-	-	ended	-
+question_number_this_mark	handled	-	-	Pen	None	-	-	-	ended	-
+question_mark_note	handled	-	-	Pen	None	-	-	-	ended	-
 enter_stamp_mode	handled	-	-	Stamp	None	-	tools	-	ended	-
 cycle_stamp_glyph	handled	-	-	Pen	None	-	tools	-	ended	stamp=Cross
 enter_callout_mode	handled	-	-	Callout	None	-	tools	-	ended	-

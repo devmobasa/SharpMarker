@@ -364,9 +364,13 @@ public sealed class StickyNoteTests
     public void EveryNoteColorHasACatalogueCommand( )
     {
         var catalog = new CommandCatalog( new AppConfig( ), UiText.English.Commands, UiText.English.Drag );
+        var owners = catalog.Matches( new KeyEvent( 0, KeyCode.N, "n", true, false, Modifiers.None ) );
+
         Assert.Empty( catalog.BindingIssues );
-        var owner = Assert.Single( catalog.Matches( new KeyEvent( 0, KeyCode.N, "n", true, false, Modifiers.None ) ) );
-        Assert.Equal( "enter_sticky_note_mode", owner.Name );
+        Assert.Collection( owners,
+            owner => Assert.Equal( CommandNames.QuestionMarkNote, owner.Name ),
+            owner => Assert.Equal( CommandNames.EnterStickyNoteMode, owner.Name ) );
+
         foreach ( var color in SharpMarker.Domain.Kinds.StickyNotes.Colors )
         {
             var command = catalog.Get( "note_color_" + color.Key );

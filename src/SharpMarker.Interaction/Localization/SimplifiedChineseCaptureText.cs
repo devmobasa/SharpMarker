@@ -183,6 +183,14 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
 
     public override string QuestionBadgeTooltip => "点击可添加备注、调整顺序和编号";
 
+    protected override string QuestionBadgeAndKeyHint => "点击编号可添加备注或调整顺序。按 {0} 添加备注。";
+
+    protected override string QuestionBadgeOnlyHint => "点击编号可添加备注或调整顺序。";
+
+    protected override string QuestionSelectedMarkKeyHint => "选中标记后，按 {0} 添加备注。";
+
+    protected override string QuestionSelectedMarkPaletteHint => "选中标记后，在命令面板中选择“添加或编辑标记备注…”。";
+
     public override string QuestionOriginalPixels => "提交会包含所有标记下方的原始像素。";
 
     public override string QuestionNeedsSpace => "屏幕空间不足，无法显示标注卡片。";

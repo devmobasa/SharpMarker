@@ -56,7 +56,8 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
     private readonly List<DisplayNode> _nodes = [];
 
     /// <summary>What the nodes were laid out for: the card's place, its decision and state, the queue, the press, the focus and the language.</summary>
-    private (Rect2 Bounds, Decision Value, DecisionState State, int Count, int? Pressed, bool Focused, int Focus, string Language)? _laidFor;
+    private (Rect2 Bounds, Decision Value, DecisionState State, int Count, int? Pressed, bool Focused, int Focus, string Language,
+        string? QuestionHint)? _laidFor;
 
     internal DecisionBoard.Entry Entry => entry;
 
@@ -95,10 +96,12 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
         get
         {
             var viewport = app.Size;
-            var desired = MathF.Max( Width, MessageWidth( ) + LabelRoom );
+            var details = IsQuestion ? QuestionText( ) : default;
+            var minimumWidth = IsQuestion ? details.Width : Width;
+            var desired = MathF.Max( minimumWidth, MessageWidth( ) + LabelRoom );
             var width = MathF.Min( desired, MathF.Max( 0, viewport.Width - 2 * Inset ) );
             var left = Inset;
-            var height = IsQuestion ? QuestionHeight( Disclosure( ) ) : Height;
+            var height = IsQuestion ? Height + details.Height : Height;
             var top = MathF.Max( 0, viewport.Height - BottomGap - height );
             switch ( app.Position )
             {
@@ -341,7 +344,8 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         var bounds = LayoutBounds;
-        var shown = (bounds, entry.Value, entry.State, board.Count, _pressed, _focused, _focus, app.UiText.Language);
+        var hint = IsQuestion ? app.QuestionMarkHint : null;
+        var shown = (bounds, entry.Value, entry.State, board.Count, _pressed, _focused, _focus, app.UiText.Language, hint);
         if ( shown != _laidFor )
         {
             _laidFor = shown;
@@ -391,12 +395,12 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
         _nodes.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Mark, 0 ), bar, NodeSpace.Screen, visual ) );
     }
 
-    /// <summary>Lays out the heading and details, with a separate disclosure row for screen questions.</summary>
+    /// <summary>Lays out the heading and details, with help and disclosure rows for screen questions.</summary>
     private void LayMessage( Rect2 bounds )
     {
         if ( IsQuestion )
         {
-            bounds = LayDisclosure( bounds );
+            bounds = LayQuestionDetails( bounds );
         }
 
         var (heading, detail) = Lines;
@@ -412,10 +416,10 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
         LayLine( new( bounds.Left, middle, bounds.Right, bounds.Bottom ), WidgetKinds.NoticeDetail, detail, 1 );
     }
 
-    private void LayLine( Rect2 bounds, string kind, string text, int index )
+    private void LayLine( Rect2 bounds, string kind, string text, int index, string? owner = null )
     {
         var visual = new WidgetVisual( kind, text );
-        _nodes.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Label, index ), bounds, NodeSpace.Screen, visual ) );
+        _nodes.Add( new( new( NodeLayer.Overlay, owner ?? Id.Value + LocalNames.Label, index ), bounds, NodeSpace.Screen, visual ) );
     }
 
     private DecisionRole RoleAt( int index )

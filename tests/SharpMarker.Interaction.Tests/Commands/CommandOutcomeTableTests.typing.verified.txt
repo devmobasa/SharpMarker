@@ -165,6 +165,11 @@ cycle_font_family_previous	handled	-	Font catalogue is loading; try again shortl
 set_font_family	handled	-	Choose a font family first	Text	None	-	-	-	-	-
 enter_text_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
 enter_sticky_note_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
+question_set_mark_number	handled	-	Finish typing first	Text	None	-	-	-	-	-
+question_make_mark_first	handled	-	Finish typing first	Text	None	-	-	-	-	-
+question_remove_mark_number	handled	-	Finish typing first	Text	None	-	-	-	-	-
+question_number_this_mark	handled	-	Finish typing first	Text	None	-	-	-	-	-
+question_mark_note	handled	-	Finish typing first	Text	None	-	-	-	-	-
 enter_stamp_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-
 cycle_stamp_glyph	handled	-	Finish typing first	Text	None	-	-	-	-	-
 enter_callout_mode	handled	-	Finish typing first	Text	None	-	-	-	-	-

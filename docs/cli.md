@@ -265,6 +265,7 @@ A small question chip shows the prompt and the time left. If the overlay was hid
 Switch to the app or workspace you want to mark.
 When you are ready, click **Mark now**, choose **Answer question…** in the tray, or use your usual overlay shortcut (`wayscriber --toggle`).
 Wayscriber then captures the display and opens a temporary canvas. Draw with the usual tools.
+Click a number to add a note or change its order. The question card shows your note shortcut.
 If the overlay is busy, the chip says why. Finish the current task, then try again.
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
 While you wait, click **Cancel** on the chip. On the temporary canvas, press Escape outside the editor to cancel.

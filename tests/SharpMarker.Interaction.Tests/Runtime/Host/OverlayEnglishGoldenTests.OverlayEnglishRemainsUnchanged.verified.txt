@@ -76,6 +76,7 @@ Help | style.decrease-font-size | Style | Decrease font size
 Help | style.cycle-font-family | Style | Next font family
 Help | tool.text | Tools | Text tool
 Help | tool.sticky-note | Tools | Sticky note
+Help | input.question-mark-note | Input | Add or edit mark note…
 Help | tool.callout | Tools | Callout tool
 Help | tool.highlighter | Tools | Highlighter tool
 Help | tool.eraser | Tools | Object eraser tool
@@ -295,6 +296,11 @@ Palette  | style.cycle-font-family | Style | Next font family
 Palette  | style.cycle-font-family-previous | Style | Previous font family
 Palette  | tool.text | Tools | Text tool
 Palette  | tool.sticky-note | Tools | Sticky note
+Palette  | input.question-set-mark-number | Input | Set mark number…
+Palette  | input.question-make-mark-first | Input | Make this mark 1
+Palette  | input.question-remove-mark-number | Input | Remove mark number
+Palette  | input.question-number-this-mark | Input | Number this mark
+Palette  | input.question-mark-note | Input | Add or edit mark note…
 Palette  | tool.stamp | Tools | Stamp tool
 Palette  | style.cycle-stamp-glyph | Style | Next stamp glyph
 Palette  | tool.callout | Tools | Callout tool
@@ -859,6 +865,7 @@ Nudge selection left |  | ArrowLeft / Shift+ArrowLeft / Shift+PageUp
 Nudge selection right |  | ArrowRight / Shift+ArrowRight / Shift+PageDown
 Nudge selection up (large) |  | PageUp
 Nudge selection down (large) |  | PageDown
+Add or edit mark note… |  | N
 Toggle pixel eraser |  | Ctrl+Shift+E
 Freehand pen |  | Drag
 Straight line |  | Shift+Drag
@@ -897,7 +904,6 @@ Freeze screen |  | Ctrl+Shift+F
 Zoom in |  | Ctrl+Alt++ / Ctrl+Alt+=
 Zoom out |  | Ctrl+Alt+- / Ctrl+Alt+_
 Reset zoom |  | Ctrl+Alt+0
-Zoom lock |  | Ctrl+Alt+L
 --- Help empty
 ● Pen · 6 px · F1 Help | 
 ● | Colour: click to choose another

@@ -3974,6 +3974,7 @@ bc277a90398dc01daed3600532f288ba91f8490cf9d7a2cf5e83eba2dd7dc7b7	Flattens author
 6eab5f17076745c97bfffe5bacbc6b9756b148ca1ffaa7ff7afb0a90003a7649	Display node identity for the localized question badge tooltip.
 76736341b18f900fa09fa5d98b03e9bf96801a3b58a3de9bcd456eeb6b09b414	Cursor shape token for a clickable question badge.
 6d20b9d736a3d14058b470f34506490bfd1ab19d5c598d867bd67a9d249ea4cf	Cursor shape token when the pointer is outside a question badge.
+41edc0ec5b41f129be353c93755e28ca01c8d19e3269d96e74f06cb53fc1b727	Display node suffix for the localized question card hint.
 d7e59b627ea568676b9f13aeff780e496476064087f48e0a38f4e7325fdd95ee	Keeps the question on one notice heading line.
 41be1f8a6f3bafa3583e998bacbbbf0ee2b02d373f15bf8a893a7de820db41e0	Log entry for capture bundle write failures. The caller receives a localized refusal.
 5746c6bcdd2f2da202ca5d9af372e801d50920c45db607bd206d3999623be5b1	Screenshot request diagnostic in the log only.

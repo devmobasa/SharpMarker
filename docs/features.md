@@ -1207,23 +1207,27 @@ Use the drawing tools to add or edit marks. Undo and Redo work on the temporary 
 The canvas numbers visible marks in drawing order to start. The saved image uses the same numbers.
 Arrows and lines get their badge near the starting point. Freehand strokes get a badge near the part of the stroke closest to its upper-left corner.
 
-To add a note, draw a mark or select one and press **N**. You can also search for **Add or edit mark note…** in the command palette.
+Point to a number to see a hint. Click or right-click the number to open its menu.
+Choose **Add note…** to add a note. You can also draw or select a mark and press the note shortcut shown on the question card.
+The default shortcut is **N**. To use the command palette, search for **Add or edit mark note…**.
 Enter saves the note, and Escape cancels the edit. To remove a note, clear the field and press Enter.
 A note can use up to 120 characters. Undo and Redo include note changes.
 The caption appears by the live badge and the note goes into `marks.json` and `summary.md`.
-Right-click a number and choose **Make this 1** or choose a position under **Number**.
+
+To change the order, click a number and choose **Make this 1** or a position under **Number**.
 The other marks shift to make room. New marks go at the end.
 With a mark selected, search for **Set mark number…** or **Make this mark 1** in the command palette.
 Use Undo or Redo to step through changes to the order.
 
-To keep a drawing without a badge, right-click the badge and choose **Remove number**.
+To keep a drawing without a badge, click its number and choose **Remove number**.
 You can also select the mark and choose **Remove mark number** in the command palette.
 To restore a badge, select the mark and choose **Number this mark** in the palette. The mark goes at the end.
 The other numbers stay consecutive.
 
 To hide the live numbers, turn off **Show mark numbers on screen questions** in Settings › System › Daemon.
 The saved image shows the numbers you assigned.
-With live badges hidden, select a mark to edit its note or numbering with the keyboard or palette.
+With live badges hidden, select a mark and press the shortcut on the question card to add a note.
+You can also use the command palette to edit the selected mark's note or number.
 
 To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.
 Send or cancel the question before changing session settings, Pen Feel, or presets from the toolbar.

@@ -89,6 +89,22 @@ public abstract partial class CaptureText
 
     public abstract string QuestionBadgeTooltip { get; }
 
+    protected abstract string QuestionBadgeAndKeyHint { get; }
+
+    protected abstract string QuestionBadgeOnlyHint { get; }
+
+    protected abstract string QuestionSelectedMarkKeyHint { get; }
+
+    protected abstract string QuestionSelectedMarkPaletteHint { get; }
+
+    public string QuestionMarkHint( bool showBadges, string? noteKey ) => (showBadges, noteKey) switch
+    {
+        (true, null ) => QuestionBadgeOnlyHint,
+        (true, not null ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, QuestionBadgeAndKeyHint, noteKey ),
+        (false, null ) => QuestionSelectedMarkPaletteHint,
+        (false, not null ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, QuestionSelectedMarkKeyHint, noteKey )
+    };
+
     public abstract string QuestionOriginalPixels { get; }
 
     public abstract string QuestionNeedsSpace { get; }

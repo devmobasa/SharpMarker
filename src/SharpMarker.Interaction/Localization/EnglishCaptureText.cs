@@ -81,6 +81,10 @@ public sealed partial class EnglishCaptureText : CaptureText
         QuestionFinishFirst = transform( "Finish the screen question first." );
         QuestionInstructions = transform( "Finish text, notes, or polygons. Enter sends. Esc cancels." );
         QuestionBadgeTooltip = transform( "Click for note, order and number" );
+        QuestionBadgeAndKeyHint = transform( "Click a number to add a note or change its order. {0} adds a note." );
+        QuestionBadgeOnlyHint = transform( "Click a number to add a note or change its order." );
+        QuestionSelectedMarkKeyHint = transform( "Select a mark and press {0} to add a note." );
+        QuestionSelectedMarkPaletteHint = transform( "Select a mark and choose Add or edit mark note… in the command palette." );
         QuestionOriginalPixels = transform( "Send includes original pixels under all marks." );
         QuestionNeedsSpace = transform( "The display is too small to show the question card." );
         QuestionRegionLegend = transform( "Drag a region · Ctrl+A whole screen · Esc cancels" );
@@ -207,6 +211,14 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string QuestionInstructions { get; }
 
     public override string QuestionBadgeTooltip { get; }
+
+    protected override string QuestionBadgeAndKeyHint { get; }
+
+    protected override string QuestionBadgeOnlyHint { get; }
+
+    protected override string QuestionSelectedMarkKeyHint { get; }
+
+    protected override string QuestionSelectedMarkPaletteHint { get; }
 
     public override string QuestionOriginalPixels { get; }
 

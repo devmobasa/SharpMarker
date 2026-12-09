@@ -163,6 +163,11 @@ cycle_font_family_previous	-	-	-	-	-	-	-
 set_font_family	-	-	-	-	-	-	-
 enter_text_mode	-	-	-	-	TextInput	-	ToolLocked
 enter_sticky_note_mode	-	-	-	-	TextInput	-	ToolLocked
+question_set_mark_number	-	-	-	-	TextInput	-	-
+question_make_mark_first	-	-	-	-	TextInput	-	-
+question_remove_mark_number	-	-	-	-	TextInput	-	-
+question_number_this_mark	-	-	-	-	TextInput	-	-
+question_mark_note	-	-	-	-	TextInput	-	-
 enter_stamp_mode	-	-	-	-	TextInput	-	ToolLocked
 cycle_stamp_glyph	-	-	-	-	TextInput	-	-
 enter_callout_mode	-	-	-	-	TextInput	-	ToolLocked
