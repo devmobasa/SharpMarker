@@ -8,7 +8,7 @@ internal sealed partial record LaunchOptions
     /// <summary><c>--cli</c>: print the command-line bindings instead of the portal ones.</summary>
     internal bool CliBinds { get; init; }
 
-    private static string ParseBinds( string value ) => value is LocalNames.HyprlandLua or ProtocolNames.HyprlandConf
+    private static string ParseBinds( string value ) => value is ProtocolNames.HyprlandLua or ProtocolNames.HyprlandConf
         ? value
         : throw new ArgumentException( "--print-binds requires hyprland-lua or hyprland-conf." );
 
@@ -32,9 +32,4 @@ internal sealed partial record LaunchOptions
             throw new ArgumentException( "--print-binds cannot be combined with other actions or options." );
         }
     }
-}
-
-file static class LocalNames
-{
-    internal const string HyprlandLua = "hyprland-lua";
 }
