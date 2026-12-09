@@ -1,6 +1,6 @@
-using SharpMarker.Interaction.Localization;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services;
 using SharpMarker.Services.Processes;

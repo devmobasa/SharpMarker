@@ -1,9 +1,9 @@
 using System.Text.Json;
-using SharpMarker.Services;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Services;
 
 namespace SharpMarker.App;
 

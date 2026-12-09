@@ -1,8 +1,8 @@
 using System.Collections.Immutable;
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;

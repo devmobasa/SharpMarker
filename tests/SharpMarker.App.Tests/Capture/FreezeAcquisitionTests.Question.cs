@@ -1,10 +1,10 @@
+using System.Reflection;
+using System.Text.Json;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
-using SharpMarker.TestSupport;
-using System.Reflection;
-using System.Text.Json;
 using SharpMarker.Services;
+using SharpMarker.TestSupport;
 using SkiaSharp;
 
 namespace SharpMarker.App.Tests;

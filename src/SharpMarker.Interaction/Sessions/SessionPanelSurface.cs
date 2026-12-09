@@ -1,8 +1,8 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 

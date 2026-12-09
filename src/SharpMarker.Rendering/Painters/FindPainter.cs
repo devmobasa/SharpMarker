@@ -1,6 +1,6 @@
-using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Find;
+using SharpMarker.Interaction.Runtime.Core;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering.Painters;

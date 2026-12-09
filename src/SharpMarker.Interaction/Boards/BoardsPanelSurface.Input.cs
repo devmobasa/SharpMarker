@@ -1,7 +1,7 @@
 using SharpMarker.Config;
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Text;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;

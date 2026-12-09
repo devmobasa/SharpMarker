@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
-using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Persistence;

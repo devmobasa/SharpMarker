@@ -1,5 +1,5 @@
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Replay;
 using SharpMarker.Interaction.Widgets;

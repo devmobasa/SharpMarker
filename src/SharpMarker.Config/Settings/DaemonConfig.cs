@@ -40,4 +40,3 @@ public sealed record DaemonConfig
         UpdateFeedUrl = UpdateFeedUrl?.Trim( ) ?? ""
     };
 }
-

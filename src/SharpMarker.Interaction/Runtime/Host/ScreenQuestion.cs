@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
@@ -10,7 +11,6 @@ using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Sessions;
 
 namespace SharpMarker.Interaction.Runtime.Host;

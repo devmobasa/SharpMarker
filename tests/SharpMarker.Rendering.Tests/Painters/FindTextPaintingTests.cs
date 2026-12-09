@@ -1,8 +1,8 @@
-using SharpMarker.Interaction.Runtime.Core;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.TestSupport;
 using SkiaSharp;
 

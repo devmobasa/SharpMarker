@@ -1,5 +1,5 @@
-using SharpMarker.Services.Diagnostics;
 using SharpMarker.Config;
+using SharpMarker.Services.Diagnostics;
 
 namespace SharpMarker.App;
 

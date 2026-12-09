@@ -1,8 +1,8 @@
 using SharpMarker.Config;
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;

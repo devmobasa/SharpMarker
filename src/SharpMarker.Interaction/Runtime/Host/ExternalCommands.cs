@@ -2,8 +2,8 @@ using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
-using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Runtime.Host;

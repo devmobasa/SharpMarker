@@ -1,5 +1,5 @@
-using SharpMarker.Services.Diagnostics;
 using Microsoft.Extensions.Logging;
+using SharpMarker.Services.Diagnostics;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace SharpMarker.App;

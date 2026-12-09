@@ -1,6 +1,6 @@
-using SharpMarker.Interaction.Runtime.Core;
 using System.Collections.Immutable;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.Interaction.Tests;

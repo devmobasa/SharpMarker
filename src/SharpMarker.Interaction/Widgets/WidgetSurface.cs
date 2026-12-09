@@ -1,9 +1,9 @@
 using System.Globalization;
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 

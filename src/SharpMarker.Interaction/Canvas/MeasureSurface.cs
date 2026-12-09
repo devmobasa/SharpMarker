@@ -1,7 +1,7 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Canvas;

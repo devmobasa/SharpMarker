@@ -1,6 +1,6 @@
 using System.Diagnostics;
-using System.Runtime.Versioning;
 using System.Reflection.PortableExecutable;
+using System.Runtime.Versioning;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 

@@ -12,4 +12,3 @@ public sealed record InlineTextFieldVisual( string Text, string Preedit, int Car
 
     public bool CaretAlternative { get; init; }
 }
-

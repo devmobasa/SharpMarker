@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
-using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Notices;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.TestSupport;
 using static SharpMarker.Interaction.Tests.OnboardingTests;
 
