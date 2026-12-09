@@ -2,13 +2,14 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.Interaction.Tests;
 
-public sealed class ScreenQuestionTests
+public sealed partial class ScreenQuestionTests
 {
     private static readonly AssetId Desktop = new( new string( 'e', 64 ) );
 
@@ -158,6 +159,74 @@ public sealed class ScreenQuestionTests
 
         Assert.Same( before, s.App.PersistenceSnapshot );
         Assert.Equal( ChromeMode.Focus, s.App.State.ChromeMode );
+    }
+
+    [Fact]
+    public void CancelingAQuestionRestoresTheSelectionAndPrimaryShape( )
+    {
+        var s = Scenario
+            .Start( )
+            .Press( 240, 220 )
+            .Move( 290, 240 )
+            .Release( )
+            .Command( CommandNames.EnterSelectMode )
+            .Command( CommandNames.SelectAllObjects );
+
+        var selected = Assert.Single( s.App.State.Selection );
+        var question = Open( s, QuestionTarget.Screen );
+
+        s.Command( CommandNames.EnterPenMode );
+        s.Key( TestKeys.Escape );
+        s.App.EndScreenQuestion( question );
+
+        Assert.Equal( selected, Assert.Single( s.App.State.Selection ) );
+        Assert.Equal( selected, s.App.State.Primary );
+    }
+
+    [Fact]
+    public void CancelingAQuestionRearmsTheStickyNoteTool( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.EnterStickyNoteMode );
+
+        Assert.True( s.App.State.StickyNoteArmed );
+
+        var question = Open( s, QuestionTarget.Screen );
+        s.Command( CommandNames.EnterPenMode );
+        s.Key( TestKeys.Escape );
+        s.App.EndScreenQuestion( question );
+
+        Assert.True( s.App.State.StickyNoteArmed );
+    }
+
+    [Fact]
+    public void PresenterResumesItsTimerFromTheReadingBeforeTheQuestion( )
+    {
+        var config = new AppConfig { Overlay = new( ) { TimerStartsWithPresenter = true, TimerMinutes = 10 } };
+        var s = Scenario
+            .Start( config )
+            .Command( CommandNames.TogglePresenterMode )
+            .Advance( 20_000 );
+
+        var question = Open( s, QuestionTarget.Screen );
+        s.Advance( 5_000 );
+        s.Key( TestKeys.Escape );
+        s.App.EndScreenQuestion( question );
+
+        Assert.Equal( ChromeMode.Presenter, s.App.State.ChromeMode );
+        Assert.Equal( "09:40", TimerLabel( s ) );
+
+        s.Advance( 1_000 );
+
+        Assert.Equal( "09:39", TimerLabel( s ) );
+    }
+
+    private static string TimerLabel( Scenario s )
+    {
+        var node = Assert.Single( s.App.Build( ), node => node.Payload is TimerVisual );
+
+        return Assert.IsType<TimerVisual>( node.Payload ).Label;
     }
 
     [Fact]

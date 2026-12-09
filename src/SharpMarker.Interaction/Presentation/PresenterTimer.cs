@@ -107,6 +107,23 @@ internal sealed class PresenterTimer( InteractionClock clock )
         _due = null;
     }
 
+    internal Action SaveForQuestion( )
+    {
+        var (length, elapsed, shown, running) = (Length, Elapsed, Shown, Running);
+
+        return ( ) =>
+        {
+            Reset( length );
+            _banked = elapsed;
+            Shown = shown;
+
+            if ( running )
+            {
+                Start( );
+            }
+        };
+    }
+
     internal static string Format( int seconds, TimerPhase phase )
     {
         var hours = seconds / SecondsPerHour;

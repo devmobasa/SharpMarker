@@ -37,6 +37,8 @@ public sealed class ScreenQuestion
 
     private readonly Func<Outcome> _restoreMode;
 
+    private readonly Action _restoreEditing;
+
     private readonly BoardId? _beforeBoard;
 
     private ScreenQuestion( InteractionRuntime owner, string question, QuestionTarget target )
@@ -46,11 +48,12 @@ public sealed class ScreenQuestion
         Target = target;
         BeforeSession = owner.PersistenceSnapshot;
         _beforeView = owner.State.Viewport;
+        _restoreEditing = SaveEditingState( owner );
         _restoreMode = owner.State.ChromeMode switch
         {
             ChromeMode.Focus => owner.Chrome.ToggleFocus,
-            ChromeMode.Presenter => owner.Presenter.Toggle,
-            ChromeMode.Passthrough => owner.Passthrough.TogglePassthrough,
+            ChromeMode.Presenter => owner.Presenter.SaveForQuestion( ),
+            ChromeMode.Passthrough => owner.Passthrough.SaveForQuestion( ),
             _ => static ( ) => Outcome.Consumed
         };
         _beforeBoard = owner.State.PreviousBoard;
@@ -66,6 +69,35 @@ public sealed class ScreenQuestion
     public Outcome Opening { get; private set; } = Outcome.Ignored;
 
     public QuestionResult? Result => (_stage as QuestionStage.Finished)?.Result;
+
+    private static Action SaveEditingState( InteractionRuntime owner )
+    {
+        var state = owner.State;
+        var selection = (state.Selection, state.Primary);
+        var tools = (state.StickyNoteMode, state.NextNoteColor, state.EraserMode, state.EraserShape, state.SpotlightMagnification);
+        var repeat = owner.Repeat;
+        var presentation = owner.Canvas.Presentation;
+        var pointer = (presentation.Mode, presentation.Clicks, owner.InputHud.On);
+
+        return ( ) =>
+        {
+            state.StickyNoteMode = tools.StickyNoteMode;
+            state.NextNoteColor = tools.NextNoteColor;
+            state.EraserMode = tools.EraserMode;
+            state.EraserShape = tools.EraserShape;
+            state.SpotlightMagnification = tools.SpotlightMagnification;
+            owner.Repeat = repeat;
+
+            if ( presentation.Mode != pointer.Mode )
+            {
+                presentation.Toggle( pointer.Mode );
+            }
+
+            presentation.SetClicks( pointer.Clicks );
+            owner.InputHud.On = pointer.On;
+            owner.Publisher.Select( selection.Selection, selection.Primary );
+        };
+    }
 
     private void Reflow( )
     {
@@ -121,8 +153,8 @@ public sealed class ScreenQuestion
             return null;
         }
 
-        var settle = owner.Scenes.FinishForSceneChange( keepExistingText: true );
         var question = new ScreenQuestion( owner, text, target );
+        var settle = owner.Scenes.FinishForSceneChange( keepExistingText: true );
         var leaveMode = owner.Chrome.LeaveChromeMode( null );
         var scratch = Session.Create( question.BeforeSession.Info.Name, start: BoardId.Overlay ) with { Tools = question.BeforeSession.Tools };
         owner.Publisher.SetQuestion( question );
@@ -169,6 +201,7 @@ public sealed class ScreenQuestion
         var state = _owner.State;
         var view = RestoredView( state.Viewport );
         var settle = _owner.Scenes.FinishForSceneChange( );
+        var leaveMode = _owner.Chrome.LeaveChromeMode( null );
         _owner.Publisher.Publish( BeforeSession );
         _owner.Publisher.SetQuestion( null );
         state.PreviousBoard = _beforeBoard;
@@ -181,9 +214,10 @@ public sealed class ScreenQuestion
 
         _owner.ChangeView( view );
 
-        var mode = RestoreMode( );
+        var mode = _restoreMode( );
+        _restoreEditing( );
 
-        return _owner.SettleAfterChange( settle.Combine( cleanup ).Combine( mode ) );
+        return _owner.SettleAfterChange( settle.Combine( leaveMode ).Combine( cleanup ).Combine( mode ) );
     }
 
     private Viewport RestoredView( Viewport current )
@@ -194,13 +228,6 @@ public sealed class ScreenQuestion
         }
 
         return _beforeView.Frozen is { } before && current.Frozen?.Asset != before.Asset ? _beforeView.Reset( ) : _beforeView;
-    }
-
-    private Outcome RestoreMode( )
-    {
-        var outcome = _owner.Chrome.LeaveChromeMode( null );
-
-        return outcome.Combine( _restoreMode( ) );
     }
 
     private void Change( QuestionEvent change ) => _stage = QuestionStage.After( _stage, change );

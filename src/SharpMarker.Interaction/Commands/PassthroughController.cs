@@ -99,7 +99,7 @@ internal sealed partial class PassthroughController
         return surface is RadialMenuSurface or CommandPanelSurface or ShortcutCaptureSurface or FindTextSurface { HasKeyboardFocus: true };
     }
 
-    internal Outcome TogglePassthrough( )
+    internal Outcome TogglePassthrough( Action? restoreTool = null )
     {
         // Every way in comes here. In passthrough clicks go to the desktop, and the mark that stops a recording would stop answering.
         if ( State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing )
@@ -131,7 +131,15 @@ internal sealed partial class PassthroughController
 
         // Presenter mode ends first, taking the Laser it turned on, so the tool passthrough brings back on leaving is the user's own.
         _owner.Chrome.LeaveChromeMode( null );
-        Tools.Enter( );
+        if ( restoreTool is null )
+        {
+            Tools.Enter( );
+        }
+        else
+        {
+            restoreTool( );
+        }
+
         _owner.Publisher.Select( [] );
         var quiet = State.Notices.Save( );
         var entered = _owner.Chrome.EnterChromeMode( ChromeMode.Passthrough, _owner.UiText.ChromeNotices.Passthrough, CommandNames.TogglePassthrough );
@@ -151,6 +159,23 @@ internal sealed partial class PassthroughController
         }
 
         return result;
+    }
+
+    internal Func<Outcome> SaveForQuestion( )
+    {
+        var restoreTool = Tools.SaveForQuestion( );
+        var drawing = State.Drawing.Requested == DrawRequest.Sticky;
+
+        return ( ) =>
+        {
+            var outcome = TogglePassthrough( restoreTool );
+            if ( drawing && LightMode )
+            {
+                outcome = outcome.Combine( Change( DrawingEvent.Stick ) );
+            }
+
+            return outcome;
+        };
     }
 
     /// <summary>

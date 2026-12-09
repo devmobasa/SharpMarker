@@ -20,6 +20,18 @@ internal sealed class DrawingToolResolver( InteractionRuntime owner )
 
     private PresentationState Presentation => owner.Canvas.Presentation;
 
+    internal Action SaveForQuestion( )
+    {
+        var before = _before;
+        var chosen = _chosen;
+
+        return ( ) =>
+        {
+            _before = before;
+            _chosen = chosen;
+        };
+    }
+
     internal void Enter( )
     {
         _before = (owner.State.Session.Tools.CurrentTool, Presentation.Mode);

@@ -1147,7 +1147,8 @@ Wayscriber refuses the request while you are drawing, editing, or waiting for a 
 Wayscriber shows the question and freezes the screen. Draw on the temporary canvas.
 To change boards or pages, first send or cancel the question.
 Finish any text or note edit before you press Enter to send. Press Escape outside the editor to cancel.
-The overlay returns to its previous visibility and mode.
+The overlay restores its previous visibility, mode, selection, and tools. If Presenter mode was active, its timer resumes from its previous reading.
+In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers the tool and pointer mode that Passthrough would restore on exit.
 
 A capture bundle is a folder with two images, the marks, and a reading guide.
 Wayscriber writes each bundle in `capture-bundles`, beside your configured screenshot folder.

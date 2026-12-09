@@ -108,6 +108,22 @@ internal sealed class PresenterMode( InteractionRuntime owner )
             .Combine( entered );
     }
 
+    internal Func<Outcome> SaveForQuestion( )
+    {
+        var session = _session;
+        var restoreTimer = owner.Timer.SaveForQuestion( );
+
+        return ( ) =>
+        {
+            Change( session );
+            restoreTimer( );
+
+            var name = owner.UiText.ChromeNotices.PresenterMode;
+
+            return owner.Chrome.EnterChromeMode( ChromeMode.Presenter, name, CommandNames.TogglePresenterMode, tell: false );
+        };
+    }
+
     /// <summary>
     /// A reload while presenting brings click highlights, the input HUD and the Laser in line with changed settings: on where a setting now
     /// turns them on, off again where it no longer does and Presenter mode had turned them on. Only a changed tool behaviour reapplies the
