@@ -4,6 +4,7 @@ using System.Runtime.Versioning;
 using Avalonia;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.DesktopPreview;
 using SharpMarker.Services.Diagnostics;
 
 namespace SharpMarker.WindowsProof;
@@ -13,6 +14,11 @@ internal static class Program
     [STAThread]
     private static int Main( string[] args )
     {
+        if ( PreviewBuild.TryWriteVersion( args, Console.Out ) )
+        {
+            return 0;
+        }
+
         var profile = Path.Combine( Environment.GetFolderPath( Environment.SpecialFolder.LocalApplicationData ), WindowsProfileNames.Folder );
         var parsed = ProofOptions.Parse( args, profile );
         if ( parsed.Options is not { } options )

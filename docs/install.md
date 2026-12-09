@@ -4,7 +4,7 @@ The details behind the README's [Install](../README.md#installation) section.
 
 [Install](#install) · [Building from source](#building-from-source) · [NixOS and Home Manager](#nixos-and-home-manager) ·
 [Release archive](#release-archive-without-a-package) · [Optional tools](#optional-tools) · [Background service](#background-service) ·
-[System tray](#system-tray) · [One-shot mode](#one-shot-mode-alternative) · [Update check](#update-check)
+[System tray](#system-tray) · [One-shot mode](#one-shot-mode-alternative) · [Updates](#updates)
 
 ## Install
 
@@ -507,11 +507,36 @@ bind = SUPER, D, exec, wayscriber --active
 
 If a daemon is already running, `--active` shows the daemon's overlay instead. The same in-overlay shortcuts apply as in [First launch](../README.md#first-launch); <kbd>Escape</kbd> or <kbd>Ctrl+Q</kbd> exits.
 
-## Update check
-
 ## Updates
 
-Run `wayscriber --check-update`, **Check for updates** in the command palette, or the tray menu. The release feed compares
+The macOS and Windows downloads use manual updates. Close Wayscriber before you replace the app or run the Windows installer.
+
+### Move or remove the macOS command link
+
+If you move or uninstall Wayscriber, check where the command link points.
+Use these steps even if PATH lists a symbolic link to the command folder.
+
+```sh
+readlink "$HOME/.local/share/wayscriber/bin/wayscriber"
+```
+
+If this prints the path to the app you moved or removed, remove that link.
+
+```sh
+rm "$HOME/.local/share/wayscriber/bin/wayscriber"
+```
+
+To create the link again, open the app from `/Applications` or `~/Applications` and use **Create wayscriber command link** in
+Settings › System › Diagnostics.
+
+### Windows command location
+
+On Windows, use the same installation folder for updates and rollbacks. The `wayscriber` command in that folder's `bin` directory
+follows the active version. If you remove the installation, remove its `bin` folder from your user PATH.
+
+### Linux update checks
+
+On Linux, run `wayscriber --check-update` or choose **Check for updates** in the command palette or tray. The release feed compares
 `vMAJOR.MINOR.PATCH` with this build's numeric version, ignoring `+<commit>`. A newer release includes a link to its release page.
 The check never downloads or installs an update.
 

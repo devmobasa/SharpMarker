@@ -139,6 +139,9 @@ The overlay and daemon resolve on configuration reload. Open Help and command-pa
 after capture is cancelled. The tour keeps its step and completed tasks, shortcut tips refresh, and the input HUD keeps its input history.
 Existing notices and saved toasts keep their original wording and actions. Results owned by the overlay use its language when they complete.
 The tray menu and tooltip show the same status line in the selected language. They refresh together when the language changes.
+
+In Diagnostics, macOS offers **Create wayscriber command link** and Windows offers **Add wayscriber to PATH**.
+See [Command line](cli.md) for the terminal setup steps.
 Saved board, page and session names stay verbatim in menus, tooltips and notices.
 Settings changes its text only after the entire requested Save
 batch succeeds, including the style library. Partial or failed saves retain the previous text. Its selected section and draft owners survive;
@@ -553,7 +556,7 @@ five-second deadline and a 64 KiB streaming limit.
 Switching to the source fallback and back does not repeat either notice. Removing the record permits
 another notice. Explicit successful checks always show their result; automatic notices are deduplicated across daemon restarts.
 
-While a feed answer in this daemon run reports a newer release, the tray menu starts with **Update available: VERSION**, which opens
+While a feed answer in this daemon run reports a newer release, the tray menu offers **Update available: VERSION**, which opens
 that release page through the desktop portal or `xdg-open`; nothing is downloaded. A later feed answer without a newer release removes
 it. Failed checks, and source-checkout answers after a feed failure, keep what the tray showed. A daemon restart forgets it until its
 next check.

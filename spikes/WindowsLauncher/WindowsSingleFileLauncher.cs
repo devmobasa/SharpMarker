@@ -6,17 +6,17 @@ using SharpMarker.Config.Storage;
 
 namespace SharpMarker.WindowsLauncher;
 
-/// <summary>Validates the Windows GUI apphost and the .NET single-file bundle written by the publisher.</summary>
+/// <summary>Validates the Windows apphost and the .NET single-file bundle written by the publisher.</summary>
 [SupportedOSPlatform( "windows" )]
 internal static class WindowsSingleFileLauncher
 {
-    internal static void Require( string path )
+    internal static void Require( string path, Subsystem subsystem = Subsystem.WindowsGui )
     {
         using var handle = NativeFiles.OpenRegular( path );
         using var input = new FileStream( handle, FileAccess.Read );
         try
         {
-            if ( !IsStandaloneGui( input ) )
+            if ( !IsStandalone( input, subsystem ) )
             {
                 throw InvalidLauncher( path );
             }
@@ -27,11 +27,11 @@ internal static class WindowsSingleFileLauncher
         }
     }
 
-    private static bool IsStandaloneGui( Stream input )
+    private static bool IsStandalone( Stream input, Subsystem subsystem )
     {
         using var executable = new PEReader( input, PEStreamOptions.LeaveOpen );
         var headers = executable.PEHeaders;
-        if ( headers.PEHeader?.Subsystem != Subsystem.WindowsGui || headers.SectionHeaders.IsEmpty )
+        if ( headers.PEHeader?.Subsystem != subsystem || headers.SectionHeaders.IsEmpty )
         {
             return false;
         }
@@ -52,11 +52,13 @@ internal static class WindowsSingleFileLauncher
         }
 
         var offset = BinaryPrimitives.ReadInt64LittleEndian( image.AsSpan( marker - sizeof( long ) ) );
-        return offset >= imageEnd && offset < input.Length && HasRuntime( input, imageEnd, offset );
+        var app = subsystem == Subsystem.WindowsCui ? WindowsPreviewLayout.ConsoleApp : WindowsPreviewLayout.LauncherApp;
+
+        return offset >= imageEnd && offset < input.Length && HasRuntime( input, imageEnd, offset, app );
     }
 
     // .NET bundle v6 records file locations ahead of the manifest and compresses individual entries.
-    private static bool HasRuntime( Stream input, long imageEnd, long manifest )
+    private static bool HasRuntime( Stream input, long imageEnd, long manifest, string app )
     {
         input.Position = manifest;
         using var reader = new BinaryReader( input, Encoding.UTF8, leaveOpen: true );
@@ -93,7 +95,7 @@ internal static class WindowsSingleFileLauncher
             }
         }
 
-        return names.IsSupersetOf( RequiredLauncherEntries );
+        return names.IsSupersetOf( [$"{app}.dll", $"{app}.deps.json", $"{app}.runtimeconfig.json", "System.Private.CoreLib.dll"] );
     }
 
     private static string ReadString( BinaryReader reader )
@@ -114,7 +116,7 @@ internal static class WindowsSingleFileLauncher
     }
 
     private static IOException InvalidLauncher( string path, Exception? error = null ) =>
-        new( $"Use the self-contained Windows GUI launcher from a published bundle: {path}", error );
+        new( $"Use the self-contained Windows launcher from a published bundle: {path}", error );
 
     private const uint BundleMajor = 6;
 
@@ -131,9 +133,4 @@ internal static class WindowsSingleFileLauncher
     // The marker is part of the .NET apphost ABI. An unbundled GUI apphost has a zero header offset.
     private static readonly byte[] BundleMarker = Convert.FromHexString( "8B1202B96A612038727B930214D7A03213F5B9E6EFAE3318EE3B2DCE24B36AAE" );
 
-    private static readonly string[] RequiredLauncherEntries =
-    [
-        $"{WindowsPreviewLayout.LauncherApp}.dll", $"{WindowsPreviewLayout.LauncherApp}.deps.json",
-        $"{WindowsPreviewLayout.LauncherApp}.runtimeconfig.json", "System.Private.CoreLib.dll"
-    ];
 }

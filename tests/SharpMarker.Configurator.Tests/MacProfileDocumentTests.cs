@@ -32,16 +32,21 @@ public sealed class MacProfileDocumentTests
             try
             {
                 window.Rebuild( );
-                foreach ( var section in new[] { ConfiguratorSections.Background, ConfiguratorSections.Diagnostics } )
-                {
-                    EditorTests.SelectSection( window, section );
-                    window.UpdateLayout( );
-                    var messages = window
-                        .GetVisualDescendants( )
-                        .OfType<TextBlock>( );
+                EditorTests.SelectSection( window, ConfiguratorSections.Background );
+                window.UpdateLayout( );
+                var messages = window
+                    .GetVisualDescendants( )
+                    .OfType<TextBlock>( );
 
-                    Assert.Contains( messages, text => text.Text == "This Linux integration is unavailable on macOS." );
-                }
+                Assert.Contains( messages, text => text.Text == "This Linux integration is unavailable on macOS." );
+
+                EditorTests.SelectSection( window, ConfiguratorSections.Diagnostics );
+                window.UpdateLayout( );
+                var diagnostics = window
+                    .GetVisualDescendants( )
+                    .OfType<Button>( );
+
+                Assert.Contains( diagnostics, button => Equals( button.Content, "Add wayscriber to PATH" ) );
 
                 window.RefreshSidebarStatus( );
                 Assert.Equal( 0, diagnosticReads );

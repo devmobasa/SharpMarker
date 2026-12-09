@@ -232,9 +232,7 @@ jobs:
       - name: Seal the bundle
         run: dotnet run --file tools/PublishWindowsPreview.cs -- --seal (Join-Path $env:BUNDLES $env:FOLDER)
       - name: Install the sealed bundle into a private folder and start its launcher
-        # The installer's own checks: the bundle matches its inventory, the launcher is a single-file GUI executable and the installed
-        # copy is private to the runner's user. The launcher starts wayscriber.exe --help in the installed bundle; --background keeps a
-        # launch error out of a message box that nobody could close on a hosted runner.
+        # The installer checks both single-file launchers. Use flags that finish before opening a window.
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           $bundle = Join-Path $env:BUNDLES $env:FOLDER
@@ -244,6 +242,18 @@ jobs:
           $launcher = Start-Process -FilePath (Join-Path $root 'Wayscriber.exe') -ArgumentList '--help', '--background' -Wait -PassThru
           if ($launcher.ExitCode -ne 0) {
             throw "The installed launcher exited $($launcher.ExitCode)."
+          }
+          $env:PATH = "$(Join-Path $root 'bin');$env:PATH"
+          foreach ($flag in '--version', '-V') {
+            $reported = & wayscriber.exe $flag
+            if ("$reported".Trim() -ne $env:VERSION) {
+              throw "The installed console command reports '$reported' for $flag."
+            }
+          }
+          $PSNativeCommandUseErrorActionPreference = $false
+          $reported = & wayscriber.exe --invalid-test-option 2>&1
+          if ($LASTEXITCODE -ne 2 -or -not "$reported".Contains('--invalid-test-option')) {
+            throw "The installed console command did not forward the usage error."
           }
       - name: Archive the sealed bundle
         run: |

@@ -7,6 +7,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(WindowsConsoleLauncher)' == 'true'">
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Wayscriber.Console</AssemblyName>
+  </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SharpMarker.WindowsProof.Tests" />
     <ProjectReference Include="../../src/SharpMarker.Config/SharpMarker.Config.csproj" />

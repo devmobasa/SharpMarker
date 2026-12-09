@@ -17,9 +17,15 @@ internal static class Program
     [STAThread]
     private static int Main( string[] args )
     {
+        if ( PreviewBuild.TryWriteVersion( args, Console.Out ) )
+        {
+            return 0;
+        }
+
         if ( args is ["--help"] )
         {
-            Console.WriteLine( $"{BuildInfo.ProductName} [--software] [--windowed]\nApple Silicon, macOS 26+. US-layout keys; save drawings before quitting." );
+            Console.WriteLine( $"{BuildInfo.ProductName} [--software] [--windowed] | {PreviewBuild.VersionOption} | {PreviewBuild.ShortVersionOption}" );
+            Console.WriteLine( "Apple Silicon, macOS 26+. US-layout keys; save drawings before quitting." );
 
             return 0;
         }

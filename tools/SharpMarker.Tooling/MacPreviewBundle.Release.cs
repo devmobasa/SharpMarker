@@ -86,7 +86,8 @@ public static partial class MacPreviewBundle
                 .ConfigureAwait( false );
         }
 
-        var help = await Run( root, MacBundleNames.ExecutableIn( app ), HelpOption )
+        var main = MacBundleNames.ExecutableIn( app );
+        var help = await Run( root, main, HelpOption )
             .ConfigureAwait( false );
         var companion = Path.Combine( app, MacBundleNames.Contents, MacBundleNames.Code, ConfiguratorProfileNames.CompanionDirectory,
             ConfiguratorProfileNames.BundledExecutable );
@@ -98,6 +99,27 @@ public static partial class MacPreviewBundle
         {
             throw new InvalidDataException( $"The extracted app did not report {BuildInfo.ProductName} {version}: " +
                                             $"{help.StandardOutput.Trim( )} / {reported.StandardOutput.Trim( )}" );
+        }
+
+        await CheckCommandVersions( root, main, version )
+            .ConfigureAwait( false );
+    }
+
+    private static async Task CheckCommandVersions( string root, string executable, string version )
+    {
+        using var folder = new TemporaryDirectory( );
+        var link = Path.Combine( folder.Root, SharpMarker.Config.ProtocolNames.AppId );
+        File.CreateSymbolicLink( link, executable );
+
+        foreach ( var option in new[] { CommandLineNames.Version, CommandLineNames.VersionShort } )
+        {
+            var reported = await Run( root, link, option )
+                .ConfigureAwait( false );
+            var actual = reported.StandardOutput.Trim( );
+            if ( actual != version )
+            {
+                throw new InvalidDataException( $"The extracted app reported '{actual}' for {option}. Expected '{version}'." );
+            }
         }
     }
 

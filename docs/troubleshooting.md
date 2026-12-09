@@ -1,5 +1,17 @@
 # Troubleshooting
 
+## A terminal finds the wrong Wayscriber
+
+Open Settings › System › Diagnostics to see which command Settings finds on PATH and its version when readable.
+On macOS, Diagnostics reads the Settings app's PATH. Your shell can use a different PATH.
+On Windows, Diagnostics reads the registered Windows PATH. A PowerShell profile can change the search order.
+To see what your shell finds, run `command -v wayscriber` on macOS or `Get-Command wayscriber` in PowerShell.
+If your shell finds an older copy, remove its directory from PATH or reorder the directories. Then open a new terminal.
+On macOS, append the link folder to PATH after your other shell settings. See [Command line](cli.md).
+If Diagnostics says an entry already exists at the link path, see [Move or remove the macOS command link](install.md#move-or-remove-the-macos-command-link).
+On Windows, the command follows updates and rollbacks in the same installation. If you change the installation folder,
+remove the old `bin` entry from your user PATH before adding the new one.
+
 ## A key runs a different command than expected
 
 Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,

@@ -252,11 +252,11 @@ changes session history or changes the persisted UI preferences.
 
 ## Update notices
 
-**Check for updates** in the palette or tray, and `wayscriber --check-update`, ask the configured release feed for a newer version.
+On Linux, **Check for updates** in the palette or tray and `wayscriber --check-update` ask the configured release feed for a newer version.
 Notices include the release page. Nothing is downloaded or installed. Automatic checks stay off by default and announce each release
 once while the daemon is hidden; **Notify about updates** (`daemon.updateNotify`, on by default) turns those desktop notifications
-off. While a check knows a newer release, the tray menu starts with **Update available: VERSION**, which opens its release page,
-and About, opened from the running overlay or tray, shows the same **Update available: VERSION** as a button that opens that page.
+off. When a check finds a newer release, **Update available: VERSION** appears below the status line in the tray menu.
+It opens the release page. About shows the same button when you open it from the running overlay or tray.
 Source installs fall back to their recorded checkout when the feed fails. See
 [update settings](configuration.md#update-checks) and [installation](install.md#updates).
 
@@ -286,6 +286,12 @@ On Windows, long captions end with an ellipsis in both places so they fit the to
 The menu and tooltip both keep underscores in board and page names.
 
 ## Diagnostics
+
+On macOS, Settings › System › Diagnostics shows the first `wayscriber` command on the Settings app's PATH and its version when
+available. Your shell can use a different PATH. **Create wayscriber command link** puts a link in your home directory.
+Append its folder to your shell's PATH.
+On Windows, Diagnostics shows the command it finds on the registered Windows PATH and its version when available.
+**Add wayscriber to PATH** leaves an existing command in place. If you customize your shell, see [Command line](cli.md).
 
 `wayscriber --doctor` prints what Wayscriber can use on this system, and `--doctor --json` prints the same report as JSON. It needs no
 display and always exits 0: it reports, it does not decide whether Wayscriber may run. The report covers:

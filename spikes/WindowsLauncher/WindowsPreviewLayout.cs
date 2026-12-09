@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 
 namespace SharpMarker.WindowsLauncher;
 
@@ -15,7 +16,7 @@ internal static class WindowsPreviewLayout
     /// The app's executable, which Task Manager's details show: the command Linux packages install. The publisher renames the published
     /// executable to it, which still starts the assembly whose name was built into it.
     /// </summary>
-    internal const string PreviewFile = $"{ProtocolNames.AppId}.exe";
+    internal const string PreviewFile = WindowsBundlePath.Executable;
 
     /// <summary>The Settings executable in the bundle's companion folder, renamed in the same way.</summary>
     internal const string CompanionFile = $"{ConfiguratorProfileNames.BundledExecutable}.exe";
@@ -27,6 +28,8 @@ internal static class WindowsPreviewLayout
 
     /// <summary>The launcher's assembly name, which the project file sets and its executable and single-file entries take.</summary>
     internal const string LauncherApp = BuildInfo.ProductName;
+
+    internal const string ConsoleApp = $"{LauncherApp}.Console";
 
     internal const string LauncherFile = $"{LauncherApp}.exe";
 

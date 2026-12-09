@@ -105,6 +105,8 @@ dotnet "$smtool" package aur --identity packaging/identity.json --checksums ../p
 | draft, release | The files are exactly one release's, each archive matches its `.sha256` file, and the recipes render from `SHA256SUMS` |
 | channels | The release is published, and the tagged AUR, Nix and Homebrew recipes are the renderings of its `SHA256SUMS` |
 
+The macOS version check runs `--version` and `-V` through a temporary link to the extracted main executable.
+
 The macOS job also starts the extracted app once and records whether it rendered a frame (workflow artifact `macos-startup`). A
 hosted runner may have no display that renders, so that step never fails the release; check the app on a Mac instead.
 
