@@ -1464,6 +1464,8 @@ boards and their undo history stay as they were.
 If a paste is still in progress, the practice board opens when the paste finishes.
 If you enter Focus mode during practice, select **Restore** to bring back the
 toolbar and other controls.
+If your drawing is on the live desktop, passthrough and its draw shortcut
+return to that drawing and pause practice.
 To save, open, or switch sessions, choose **Skip tour** first. The same applies
 to canvas exports, copying the canvas as an image, and pasting or inserting
 images. On macOS and Windows, the native **Open drawing**, **Save drawing**, and

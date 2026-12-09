@@ -87,6 +87,46 @@ public sealed class TourPracticeTests
         Assert.Equal( Tool.Rectangle, s.Session.Tools.CurrentTool );
     }
 
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void HeldDesktopDrawingChecksTheBoardBehindPractice( bool boardCoversDesktop )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        s.App.PassthroughSupported = true;
+        if ( boardCoversDesktop )
+        {
+            s.Command( CommandNames.ToggleBlackboard );
+        }
+
+        s.Command( CommandNames.EnterRectangleMode );
+        var drawing = s.Session.Document;
+        s.App.ConfigureOnboarding( new( ) );
+        var practice = s.Session.Document;
+
+        var (_, generation) = s.App.HoldDrawing( );
+
+        if ( boardCoversDesktop )
+        {
+            Assert.Null( generation );
+            Assert.Same( practice, s.Session.Document );
+            Assert.NotNull( Card( s ) );
+
+            return;
+        }
+
+        Assert.NotNull( generation );
+        Assert.True( s.App.AcquiringInput );
+        Assert.Same( drawing, s.Session.Document );
+        Assert.Null( Card( s ) );
+
+        s.App.Suspend( );
+
+        Assert.Equal( Tool.Rectangle, s.Session.Tools.CurrentTool );
+        s.App.BeginOnboardingShowing( );
+        Assert.NotNull( Card( s ) );
+    }
+
     [Fact]
     public void OpeningHelpCanReachReadyWithoutClosingHelp( )
     {
