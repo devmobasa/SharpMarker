@@ -264,6 +264,25 @@ public sealed class PortalDrawToggleTests
         Assert.Null( daemon.Pending.Drawing );
     }
 
+    [Theory]
+    [InlineData( "--draw-toggle" )]
+    [InlineData( "--light-draw-toggle" )]
+    public void ACommandLineToggleCancelsThePendingPortalDrawToggle( string option )
+    {
+        var time = new ManualTimeProvider( );
+        using var daemon = new Daemon( time: time );
+        using var shortcuts = Shortcuts( daemon, generation: 7 );
+        var control = Assert.IsType<DaemonControl>( LaunchOptions.Parse( [option] ).Control );
+        PortalDrawToggle( daemon, pressed: true );
+
+        daemon.Handle( new ActivationRequested( new( control, time.GetTimestamp( ) ) ) );
+        PortalDrawToggle( daemon, pressed: true );
+        PortalDrawToggle( daemon, pressed: false );
+
+        Assert.True( daemon.Pending.Passthrough );
+        Assert.Null( daemon.Pending.Drawing );
+    }
+
     [Fact]
     public void AReleaseFromADifferentDrawingKeyDoesNotEndThePortalDrawToggle( )
     {

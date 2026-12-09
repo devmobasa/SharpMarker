@@ -38,7 +38,9 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
+        var pendingPortalToggle = _pending.Drawing == DrawRequest.Held && _drawTogglePress?.StartedAt is not null;
         RetireDrawToggle( );
+
         var wanted = request.Action switch
         {
             DrawAction.Press => DrawRequest.Held,
@@ -46,10 +48,10 @@ internal sealed partial class ShowingLifecycle
             _ => DrawRequest.Sticky
         };
 
-        RequestDrawing( wanted );
+        RequestDrawing( wanted, pendingPortalToggle );
     }
 
-    private void RequestDrawing( DrawRequest wanted )
+    private void RequestDrawing( DrawRequest wanted, bool pendingPortalToggle = false )
     {
         if ( Current is ShowingState.Open )
         {
@@ -62,7 +64,8 @@ internal sealed partial class ShowingLifecycle
         // turns it off again.
         if ( ShowPassingThrough( ) )
         {
-            _pending = _pending with { Drawing = wanted == DrawRequest.Sticky && _pending.Drawing == DrawRequest.Sticky ? null : wanted };
+            var togglePending = _pending.Drawing == DrawRequest.Sticky || pendingPortalToggle;
+            _pending = _pending with { Drawing = wanted == DrawRequest.Sticky && togglePending ? null : wanted };
         }
     }
 

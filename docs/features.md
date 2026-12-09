@@ -859,7 +859,8 @@ If a stroke is in progress on release, finish it before input returns to the des
 `wayscriber:draw-hold` is available for a key that always stops drawing on release. Both holds end when the compositor reloads and
 the portal session is lost, when the session locks, or when the overlay gets no keyboard within one second. Losing keyboard focus
 also ends a hold. While the desktop reports that the session is locked, Wayscriber ignores presses of the portal drawing keys.
-The command-line `--draw-toggle` switches drawing on or off each time it runs. Scripts can use `--draw-on`
+The command-line `--draw-toggle` switches drawing on or off each time it runs. If the portal drawing toggle is waiting for the overlay
+to open, `--draw-toggle` cancels that request. Scripts can use `--draw-on`
 on press and `--draw-off` on release, but two separate processes cannot promise their order.
 
 **Draw one stroke while passing through** (palette), `--draw-stroke` or `wayscriber:draw-stroke` draws one stroke, shape, polygon,
