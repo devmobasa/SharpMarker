@@ -17,7 +17,10 @@ public sealed class SimplifiedChineseServiceText : ServiceText
 
     public override string TapOrHoldBinding => "轻按可开启或关闭绘制。按住可绘制，松开即停止。";
 
-    public override string ClassicHoldBinding => "按住可绘制，松开即停止。轻按切换绘制需要 Lua 配置。也可以另设快捷键绘制一笔。";
+    public override string ClassicHoldBinding => """
+        按住可绘制，松开即停止。轻按切换绘制需要 Lua 配置。也可以另设快捷键绘制一笔。
+        如果在锁屏时松开，Wayscriber 收不到松开操作。解锁后如果仍在绘制，请按 Escape 停止。
+        """;
 
     public override string OptionalDrawingBindings => "也可以分别绑定按住绘制和绘制一笔。";
 

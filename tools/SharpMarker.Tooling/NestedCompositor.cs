@@ -69,7 +69,7 @@ public sealed class NestedCompositor : IOwnedCompositor
     public string Output => _processes.Output;
 
     public async Task Start( string weston = "weston", string hyprland = "Hyprland", CancellationToken cancellation = default,
-        string socketDirectory = "/tmp/.X11-unix", string lockDirectory = "/tmp" )
+        string socketDirectory = "/tmp/.X11-unix", string lockDirectory = "/tmp", string? classicConfiguration = null )
     {
         RequireSafeXDisplays( socketDirectory, lockDirectory );
 
@@ -92,9 +92,9 @@ public sealed class NestedCompositor : IOwnedCompositor
             .ConfigureAwait( false );
 
         Environment[EnvironmentNames.WAYLANDDISPLAY] = "parent";
-        var config = Path.Combine( Root, PathNames.HyprLua );
+        var config = Path.Combine( Root, classicConfiguration is null ? PathNames.HyprLua : LocalNames.HyprConf );
         await File
-            .WriteAllTextAsync( config, Configuration, cancellation )
+            .WriteAllTextAsync( config, classicConfiguration ?? Configuration, cancellation )
             .ConfigureAwait( false );
 
         var extra = _serverTrace ? new Dictionary<string, string> { [EnvironmentNames.WAYLANDDEBUG] = "server" } : null;
@@ -225,6 +225,8 @@ file static class LocalNames
     internal const string EGLVENDORLIBRARYFILENAMES = "__EGL_VENDOR_LIBRARY_FILENAMES";
 
     internal const string Height1080 = "--height=1080";
+
+    internal const string HyprConf = "hypr.conf";
 
     internal const string HYPRLANDNOSDNOTIFY = "HYPRLAND_NO_SD_NOTIFY";
 

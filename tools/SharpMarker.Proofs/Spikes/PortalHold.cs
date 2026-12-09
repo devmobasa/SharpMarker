@@ -34,7 +34,7 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
                                     end, {locked=true, release=true, ignore_mods=true})
                                     release:set_enabled(false)
                                     """,
-        _ => throw new ArgumentException( "--binding must be lua, guarded-lua or ignore-mods." )
+        _ => throw new ArgumentException( "--binding must be lua, guarded-lua, ignore-mods or conf." )
     };
 
     private async Task Check( string name, string[] keys, int actions = 1 )

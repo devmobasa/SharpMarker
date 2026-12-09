@@ -34,8 +34,10 @@ public sealed class EnglishServiceText : ServiceText
         StartupFailureTitle = transform( "Wayscriber could not start" );
         PortalBindingSetup = transform( "Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon." );
         TapOrHoldBinding = transform( "Tap to switch drawing on or off. Hold to draw until you release." );
-        ClassicHoldBinding = transform(
-            "Hold to draw until you release. Tap to toggle drawing requires the Lua configuration. The optional bind draws one stroke." );
+        ClassicHoldBinding = transform( """
+            Hold to draw until you release. Tap to toggle drawing requires the Lua configuration. The optional bind draws one stroke.
+            If you let go while the screen is locked, Hyprland drops the release. If drawing stays on after you unlock, press Escape.
+            """ );
         OptionalDrawingBindings = transform( "Optional keys for hold-only drawing and one stroke." );
         GuardedChordInstructions = transform( """
             Without Scroll Lock, replace the Scroll Lock block above with this guarded chord. An ordinary chord loses its release when a

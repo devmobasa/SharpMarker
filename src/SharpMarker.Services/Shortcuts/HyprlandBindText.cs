@@ -248,7 +248,7 @@ public static partial class HyprlandBindText
         : $$"""
           # {{text.PortalBindingSetup}}
           bind = SUPER ALT, P, global, wayscriber:toggle-passthrough
-          # {{text.ClassicHoldBinding}}
+          # {{text.ClassicHoldBinding.Replace( "\n", "\n# ", StringComparison.Ordinal )}}
           bindit = , Scroll_Lock, global, wayscriber:draw-hold
           # bind = <mods>, <key>, global, wayscriber:draw-stroke
           # {{text.GuardedChordLuaOnly}}

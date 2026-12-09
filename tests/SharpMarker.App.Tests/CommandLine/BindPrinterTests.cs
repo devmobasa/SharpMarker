@@ -91,6 +91,11 @@ public sealed class BindPrinterTests
         Assert.Contains( comment + drawingHelp, text, StringComparison.Ordinal );
         Assert.Contains( comment + "需要桌面条目。运行 wayscriber --install-desktop-entry，然后重启后台服务。", text, StringComparison.Ordinal );
         Assert.Contains( comment + chordHelp, text, StringComparison.Ordinal );
+
+        if ( syntax == "hyprland-conf" )
+        {
+            Assert.Contains( "# 如果在锁屏时松开，Wayscriber 收不到松开操作。解锁后如果仍在绘制，请按 Escape 停止。", text, StringComparison.Ordinal );
+        }
     }
 
     [Fact]
