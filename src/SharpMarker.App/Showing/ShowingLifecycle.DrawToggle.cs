@@ -2,7 +2,7 @@ using SharpMarker.Interaction.Presentation;
 
 namespace SharpMarker.App;
 
-/// <summary>A held request starts at Timestamp. A press without a hold suppresses repeats from Timestamp until release or expiry.</summary>
+/// <summary>Timestamp is the start of the hold or of the current repeat suppression interval.</summary>
 internal readonly record struct DrawTogglePress( long Session, long Timestamp, bool OwnsHold = true, bool TapReleased = false );
 
 internal sealed partial class ShowingLifecycle
@@ -26,8 +26,13 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        if ( _drawTogglePress is { TapReleased: false, Session: var active } && active == session )
+        if ( _drawTogglePress is { TapReleased: false } active && active.Session == session )
         {
+            if ( !active.OwnsHold )
+            {
+                ChangeDrawTogglePress( active with { Timestamp = timestamp } );
+            }
+
             return;
         }
 

@@ -128,9 +128,10 @@ public sealed partial class PortalDrawToggleTests
     }
 
     [Theory]
-    [InlineData( false )]
-    [InlineData( true )]
-    public void TheOffPressStopsSuppressingRepeatsWhenItsReleaseIsLost( bool shown )
+    [InlineData( false, 0 )]
+    [InlineData( true, 0 )]
+    [InlineData( false, 3 )]
+    public void TheOffPressStopsSuppressingRepeatsWhenItsReleaseIsLost( bool shown, int repeats )
     {
         var time = new ManualTimeProvider( );
         using var daemon = new Daemon( time: time );
@@ -148,12 +149,18 @@ public sealed partial class PortalDrawToggleTests
         var off = shown ? DrawRequest.Off : ( DrawRequest? ) null;
 
         PortalDrawToggle( daemon, pressed: true );
-        time.Advance( TimeSpan.FromMilliseconds( 999 ) );
-        PortalDrawToggle( daemon, pressed: true );
 
         Assert.Equal( off, Drawing( ) );
 
-        time.Advance( TimeSpan.FromMilliseconds( 1 ) );
+        for ( var repeat = 0; repeat < repeats; repeat++ )
+        {
+            time.Advance( TimeSpan.FromMilliseconds( 500 ) );
+            PortalDrawToggle( daemon, pressed: true );
+
+            Assert.Equal( off, Drawing( ) );
+        }
+
+        time.Advance( TimeSpan.FromSeconds( 1 ) );
         PortalDrawToggle( daemon, pressed: true );
 
         Assert.Equal( DrawRequest.Held, Drawing( ) );

@@ -855,7 +855,7 @@ With a layer-shell compositor and the desktop entry installed (`wayscriber --ins
 Release before 250 ms to keep drawing on. A tap expires if the overlay does not get the keyboard within one second of the press.
 Hold for 250 ms or longer and release to pass input through again.
 If drawing is already on, press the key to stop it.
-If that press loses its release, wait one second before pressing the key again.
+If the release is lost, let go of the key and wait one second before pressing it again. Each repeat restarts the wait.
 If Replay drawing is open, the key closes it before drawing starts.
 If a stroke is in progress on release, finish it before input returns to the desktop.
 
