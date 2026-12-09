@@ -1048,6 +1048,12 @@ On portal desktops it queries the daemon's observed trigger through the read-onl
 executing a command. It reports an unassigned or refused shortcut explicitly. With no daemon reply, the actual shortcut is unknown.
 The editable preference is never presented as the key the desktop assigned.
 
+### Drawing in passthrough
+
+Assign `wayscriber:draw-toggle` in the desktop's global shortcut settings, or run `wayscriber --print-binds hyprland-lua`
+for a Hyprland example. A release before 250 ms keeps drawing on. After a longer press, releasing the key returns input to the desktop.
+The threshold is fixed. [Hold to draw](features.md#hold-to-draw) lists the other ways to bind this action.
+
 ## Discovery guidance and background setup
 
 `overlay.onboardingHints` governs the automatic tour, discovery tips, the one-time hidden-toolbar reminder and shortcut coaching, as Wayscriber 0.9's `ui.show_onboarding_hints` does. There is no second switch by kind. Replay the tour remains available with hints off. `onboarding.json`, beside the other profile state, keeps showing counts, learned features, per-kind appearance counts and the background-mode answer. Older schema-1 files remain readable with empty discovery progress. An unreadable file stays in place and suppresses automatic guidance.

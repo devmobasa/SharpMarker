@@ -1,8 +1,9 @@
 # Wayscriber passthrough bindings for Hyprland (desktop portal).
-# The same bindings as the proven Lua forms. Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon.
+# Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon.
 bind = SUPER ALT, P, global, wayscriber:toggle-passthrough
-bindlit = , Scroll_Lock, global, wayscriber:draw-hold
-# Sticky drawing and one stroke, on keys of your choice:
-# bind = <mods>, <key>, global, wayscriber:draw-toggle
+# Tap to switch drawing on or off. Hold to draw until you release.
+bindlit = , Scroll_Lock, global, wayscriber:draw-toggle
+# Optional keys for hold-only drawing and one stroke.
+# bindlit = , <key>, global, wayscriber:draw-hold
 # bind = <mods>, <key>, global, wayscriber:draw-stroke
 # The guarded chord for keyboards without Scroll Lock needs the Lua configuration: wayscriber --print-binds hyprland-lua

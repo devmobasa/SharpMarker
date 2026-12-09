@@ -84,7 +84,8 @@ public sealed partial class EnglishDoctorText : DoctorText
         [DoctorFeature.ColorPicker] = "picking a screen colour through the portal",
         [DoctorFeature.FileDialogs] = "file dialogs",
         [DoctorFeature.OpenFolders] = "opening folders, files and pages",
-        [DoctorFeature.GlobalShortcuts] = "portal shortcuts for showing, hiding and passthrough",
+        [DoctorFeature.GlobalShortcuts] = "portal shortcuts for showing, hiding and passthrough, including " +
+                                          "wayscriber:draw-toggle (tap to switch drawing, hold to draw)",
         [DoctorFeature.CopyTextFromScreen] = "Copy text from screen",
         [DoctorFeature.Clipboard] = "copy and paste",
         [DoctorFeature.ReplayExport] = "Save replay as MP4 or GIF",

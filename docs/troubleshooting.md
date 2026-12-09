@@ -7,6 +7,16 @@ whether it came from `config.json` or the defaults, and any Wayscriber command i
 If the system intercepts the shortcut, the palette keeps waiting for a key. On Hyprland, check **Taken by Hyprland** in
 **Settings › Keybindings**.
 
+## Drawing stays on after I release the key
+
+Check the binding. The desktop portal must report both the press and release for `wayscriber:draw-toggle` to end a hold.
+A key that runs the command `wayscriber --draw-toggle` switches drawing on or off on each press. On Hyprland, use
+the portal example from `wayscriber --print-binds hyprland-lua`. On KDE Plasma, check the Wayscriber action in the desktop's
+global shortcuts and the Global Shortcuts row in **Settings › Diagnostics**.
+
+If release was lost while the overlay still has the keyboard, press Escape to stop drawing, or use **Pass through** on the chip.
+If the next key press is still ignored, release it before pressing again. See [Hold to draw](features.md#hold-to-draw).
+
 ## Daemon not starting after reboot
 
 Enabled user services start when you log in. The service waits up to ten seconds for the Wayland socket, so your graphical session must pass `WAYLAND_DISPLAY` to the systemd user manager. Most desktops do; with a bare compositor, run this from its autostart:

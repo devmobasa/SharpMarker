@@ -8,8 +8,7 @@ namespace SharpMarker.Services.Shortcuts;
 /// <summary>
 /// <c>--print-binds</c>: compositor bindings for passthrough, printed and never written. The portal forms bind global shortcuts, whose press
 /// and release arrive in order; they are the ones proven on Hyprland 0.56.2. The command-line forms run separate processes, so their order
-/// is best effort. The dedicated hold key comes first; the guarded chord for keyboards without Scroll Lock follows, commented out, since
-/// only one binding may hold to draw.
+/// is best effort. The tap-or-hold key comes first; the guarded chord for keyboards without Scroll Lock follows, commented out.
 /// </summary>
 public static partial class HyprlandBindText
 {
@@ -151,7 +150,7 @@ public static partial class HyprlandBindText
         return target.StartsWith( directory + Path.DirectorySeparatorChar, StringComparison.Ordinal ) ? launcher : null;
     }
 
-    public static int Print( string syntax, bool cli, string launcher, string? commit, TextWriter output )
+    public static int Print( string syntax, bool cli, string launcher, string? commit, TextWriter output, ServiceText text )
     {
         output.WriteLine( Comment( syntax, $"Wayscriber passthrough bindings for Hyprland ({(cli ? "command line, best effort" : "desktop portal")})." ) );
         if ( commit is not null and not HyprlandEvents.ProvenCommit )
@@ -161,7 +160,7 @@ public static partial class HyprlandBindText
                 $"{commit[..Math.Min( 7, commit.Length )]}. Check that a held key's release still arrives." ) );
         }
 
-        output.Write( syntax == LocalNames.HyprlandConf ? Conf( cli ) : Lua( cli, Command( launcher ) ) );
+        output.Write( syntax == LocalNames.HyprlandConf ? Conf( cli, text ) : Lua( cli, Command( launcher ), text ) );
 
         return 0;
     }
@@ -181,7 +180,7 @@ public static partial class HyprlandBindText
             .Replace( "]", "\\093", StringComparison.Ordinal );
     }
 
-    private static string Lua( bool cli, string command ) => cli
+    private static string Lua( bool cli, string command, ServiceText text ) => cli
         ? $$"""
             -- Separate processes: a press that arrives within 250 ms after its release is ignored; a later one draws until Escape.
             hl.bind("SUPER + ALT + P", hl.dsp.exec_cmd("{{command}} --passthrough"))
@@ -204,19 +203,18 @@ public static partial class HyprlandBindText
             ]]
 
             """
-        : """
-          -- Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon.
+        : $$"""
+          -- {{text.PortalBindingSetup}}
           hl.bind("SUPER + ALT + P", hl.dsp.global("wayscriber:toggle-passthrough"))
-          hl.bind("Scroll_Lock", hl.dsp.global("wayscriber:draw-hold"), {locked=true, ignore_mods=true, transparent=true})
-          -- Sticky drawing and one stroke, on keys of your choice:
-          -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-toggle"))
+          -- {{text.TapOrHoldBinding}}
+          hl.bind("Scroll_Lock", hl.dsp.global("wayscriber:draw-toggle"), {locked=true, ignore_mods=true, transparent=true})
+          -- {{text.OptionalDrawingBindings}}
+          -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-hold"), {locked=true, ignore_mods=true, transparent=true})
           -- hl.bind("<key>", hl.dsp.global("wayscriber:draw-stroke"))
-          -- Without Scroll Lock, replace the Scroll_Lock line with this guarded chord. An ordinary chord loses its release when a
-          -- modifier changes during the hold. If a release is ever lost, the helper stays armed: the next SUPER + ALT + H only re-arms it
-          -- and draws nothing, and a configuration reload resets it.
+          -- {{text.GuardedChordInstructions.Replace( "\n", "\n-- ", StringComparison.Ordinal )}}
           --[[
           local press, release
-          local action = hl.dsp.global("wayscriber:draw-hold")
+          local action = hl.dsp.global("wayscriber:draw-toggle")
           press = hl.bind("SUPER + ALT + H", function()
               hl.dispatch(action)
               press:set_enabled(false)
@@ -233,19 +231,20 @@ public static partial class HyprlandBindText
           """;
 
     /// <summary>The classic syntax's forms are the same bindings as the proven Lua ones; the command line has no proven classic form.</summary>
-    private static string Conf( bool cli ) => cli
+    private static string Conf( bool cli, ServiceText text ) => cli
         ? """
           # The command-line fallback has no proven hyprland.conf form; use the Lua one: wayscriber --print-binds hyprland-lua --cli
 
           """
-        : """
-          # The same bindings as the proven Lua forms. Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon.
+        : $$"""
+          # {{text.PortalBindingSetup}}
           bind = SUPER ALT, P, global, wayscriber:toggle-passthrough
-          bindlit = , Scroll_Lock, global, wayscriber:draw-hold
-          # Sticky drawing and one stroke, on keys of your choice:
-          # bind = <mods>, <key>, global, wayscriber:draw-toggle
+          # {{text.TapOrHoldBinding}}
+          bindlit = , Scroll_Lock, global, wayscriber:draw-toggle
+          # {{text.OptionalDrawingBindings}}
+          # bindlit = , <key>, global, wayscriber:draw-hold
           # bind = <mods>, <key>, global, wayscriber:draw-stroke
-          # The guarded chord for keyboards without Scroll Lock needs the Lua configuration: wayscriber --print-binds hyprland-lua
+          # {{text.GuardedChordLuaOnly}}
 
           """;
 }

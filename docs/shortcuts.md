@@ -299,6 +299,18 @@ Press Ctrl+E to rebind the command or Escape to go back.
 
 A daemon with its desktop entry installed requests `toggle-overlay`, preferring **Ctrl+Shift+G**. Settings › Daemon can read or apply the desktop shortcut. A portal may choose a different key or ask to confirm it. GNOME runs the installed executable's full path with `--daemon-toggle`. For Hyprland, automatic application is unavailable; for the default key add `bind = CTRL SHIFT, G, exec, wayscriber --daemon-toggle` to your configuration.
 
+## Global drawing key on Linux
+
+| Desktop portal shortcut | Action |
+| --- | --- |
+| `wayscriber:draw-toggle` | Tap to switch drawing on or off. Hold to draw until you release. |
+| `wayscriber:draw-hold` | Draw while the key is held. |
+| `wayscriber:draw-stroke` | Draw one stroke, shape or text entry. |
+| `wayscriber:toggle-passthrough` | Switch passthrough on or off. |
+
+These shortcuts need a layer-shell compositor and a desktop portal. Holds also need the portal to report when you release the key.
+See [Hold to draw](features.md#hold-to-draw) for setup.
+
 ## Guidance keys
 
 The optional final tour card offers **Y** for background setup at the next login and **N** to leave it for Settings › Background. These plain keys act only on that visible step, while no modal, text editor or drawing gesture owns input; chords keep their usual meaning. The card's buttons do the same things. Discovery tips read the current configured Help, palette, context-menu, zoom and toolbar keys rather than assuming defaults.

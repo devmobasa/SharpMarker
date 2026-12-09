@@ -850,33 +850,30 @@ Hiding the overlay ends it.
 
 ### Hold to draw
 
-**Hold to draw.** With the desktop entry installed (`wayscriber
---install-desktop-entry`), the daemon binds the global shortcuts
-`wayscriber:draw-hold`, `wayscriber:draw-toggle` and
-`wayscriber:toggle-passthrough` through the desktop portal, which delivers a
-key's press and release in order: drawing lasts while the key is held. On
-Hyprland bind them with the `global` dispatcher, for example
-`hl.bind("Scroll_Lock", hl.dsp.global("wayscriber:draw-hold"), {locked=true,
-ignore_mods=true, transparent=true})`. `--draw-on`, `--draw-off` and
-`--draw-toggle` do the same from scripts, but two separate processes cannot
-promise their order. **Draw one stroke while passing through** (palette),
-`--draw-stroke` or the `wayscriber:draw-stroke` shortcut draws one stroke,
-shape, polygon, callout or text, then passes input through again. Passthrough
-draws with the Pen, or the Laser if it was on; leaving restores your tool unless
-you chose another meanwhile. The `passthrough` settings move the chip
-(`chipPosition`: top, bottom or a corner), make it `Compact` or `Hidden` (leave
-with a binding or `wayscriber --passthrough`), choose the drawing tool
-(`drawTool`: Pen, Highlighter or Laser) and turn the entry `notice` off. A hold ends at its release, at a configuration reload, at a
-session lock, or when it gets no keyboard within a second.
+With a layer-shell compositor and the desktop entry installed (`wayscriber --install-desktop-entry`), the daemon offers
+`wayscriber:draw-toggle` through the desktop portal. Press the key to start drawing as soon as the overlay gets the keyboard.
+Release before 250 ms to keep drawing on. Hold for 250 ms or longer and release to pass input through again.
+If drawing is already on, press the key to stop it.
+If a stroke is in progress on release, finish it before input returns to the desktop.
 
-**Bindings.** `wayscriber --print-binds hyprland-lua` prints the portal
-bindings for a Lua configuration (`hyprland-conf` for the classic syntax):
-Scroll_Lock to hold, `SUPER + ALT + P` for passthrough, and, for keyboards
-without Scroll Lock, a guarded `SUPER + ALT + H` chord to paste in its place.
-Use one hold binding only. Nothing is written to your configuration; check the
-result with `hyprctl binds`. `--print-binds hyprland-lua --cli` prints the
-command-line fallback instead. Wayscriber 0.9's names work too: `--light-toggle`,
-`--light-draw-on`, `--light-draw-off` and `--light-draw-toggle`.
+`wayscriber:draw-hold` is available for a key that always stops drawing on release. Both holds end when the compositor reloads and
+the portal session is lost, when the session locks, or when the overlay gets no keyboard within one second. Losing keyboard focus
+also ends a hold. The command-line `--draw-toggle` switches drawing on or off each time it runs. Scripts can use `--draw-on`
+on press and `--draw-off` on release, but two separate processes cannot promise their order.
+
+**Draw one stroke while passing through** (palette), `--draw-stroke` or `wayscriber:draw-stroke` draws one stroke, shape, polygon,
+callout or text, then passes input through again. Passthrough draws with the Pen by default, or the Laser if it was on. Leaving
+restores your tool unless you chose another. Set `chipPosition` in `passthrough` to move the chip. Set `chip` to `Compact` or
+`Hidden` to change how it looks. If you hide the chip, use a binding or `wayscriber --passthrough` to leave passthrough.
+Set `drawTool` to Pen, Highlighter or Laser. Turn off `notice` to hide the message when passthrough starts.
+
+**Bindings.** Run `wayscriber --print-binds hyprland-lua` for the Lua configuration or use `hyprland-conf` for classic syntax.
+The examples use Scroll Lock to tap or hold, and Super+Alt+P to switch passthrough. The Lua output includes a guarded Super+Alt+H
+binding to use in place of Scroll Lock. The command only prints the examples. Check the installed bindings with `hyprctl binds`.
+On KDE Plasma, assign the drawing key in the desktop's global shortcut settings if the portal offers it.
+
+`wayscriber --print-binds hyprland-lua --cli` prints the command-line press and release fallback. Wayscriber 0.9's
+`--light-toggle`, `--light-draw-on`, `--light-draw-off` and `--light-draw-toggle` still work.
 
 ## Boards and pages
 

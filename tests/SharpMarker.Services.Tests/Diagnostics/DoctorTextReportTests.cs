@@ -12,6 +12,16 @@ public sealed class DoctorTextReportTests
     }
 
     [Fact]
+    public void TheGlobalShortcutsRowNamesTheTapOrHoldBindingInBothLanguages( )
+    {
+        var english = new EnglishDoctorText( ).Features[DoctorFeature.GlobalShortcuts];
+        var chinese = new SimplifiedChineseDoctorText( ).Features[DoctorFeature.GlobalShortcuts];
+
+        Assert.Contains( "wayscriber:draw-toggle (tap to switch drawing, hold to draw)", english, StringComparison.Ordinal );
+        Assert.Contains( "wayscriber:draw-toggle（轻按切换绘制，按住临时绘制）", chinese, StringComparison.Ordinal );
+    }
+
+    [Fact]
     public void TheReportListsEverySectionWithAlignedStatusLabelValueAndDetail( )
     {
         var text = DoctorSamples.Text( DoctorSamples.Report( ) );
