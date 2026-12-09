@@ -1051,7 +1051,9 @@ The editable preference is never presented as the key the desktop assigned.
 ### Drawing in passthrough
 
 Assign `wayscriber:draw-toggle` in the desktop's global shortcut settings, or run `wayscriber --print-binds hyprland-lua`
-for a Hyprland example. A release before 250 ms keeps drawing on. After a longer press, releasing the key returns input to the desktop.
+for a Hyprland example. To keep drawing on, release the key before 250 ms.
+The overlay also needs keyboard focus within one second of the press.
+After a longer press, releasing the key returns input to the desktop.
 The threshold is fixed. [Hold to draw](features.md#hold-to-draw) lists the other ways to bind this action.
 
 ## Discovery guidance and background setup

@@ -15,8 +15,12 @@ the portal example from `wayscriber --print-binds hyprland-lua`. On KDE Plasma, 
 global shortcuts and the Global Shortcuts row in **Settings › Diagnostics**.
 
 If the overlay misses the release, press Escape or choose **Pass through** on the chip to stop drawing.
-The next press of the drawing shortcut works again. See [Hold to draw](features.md#hold-to-draw).
-If the session locks during a hold, the next press after unlock also works without the old release.
+Try the shortcut again after drawing stops.
+If a session lock ends the hold, press the drawing shortcut again after unlocking.
+
+If Hyprland's guarded Super+Alt+H binding misses the release, the first press resets the binding.
+Press it again to draw. Reloading the Hyprland configuration also resets the binding.
+See [Hold to draw](features.md#hold-to-draw).
 
 ## Daemon not starting after reboot
 
