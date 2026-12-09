@@ -1151,6 +1151,7 @@ The overlay restores its previous visibility, mode, selection, and tools. If Pre
 In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers the tool and pointer mode that Passthrough would restore on exit.
 
 A capture bundle is a folder with two images, the marks, and a reading guide.
+The Send card says that the bundle includes the original pixels under every mark, including Secure redactions.
 Wayscriber writes each bundle in `capture-bundles`, beside your configured screenshot folder.
 Wayscriber keeps bundles until you delete them.
 

@@ -74,9 +74,9 @@ public sealed partial class ScreenQuestionTests
     }
 
     [Theory]
-    [InlineData( false, "Finish editing text. Enter sends. Esc cancels." )]
-    [InlineData( true, "先完成文字编辑。按 Enter 提交，按 Esc 取消。" )]
-    public void TheExistingCardShowsTheQuestionAndKeyboardInstructions( bool chinese, string instructions )
+    [InlineData( false, "Finish editing text. Enter sends. Esc cancels.", "Send includes original pixels under all marks." )]
+    [InlineData( true, "先完成文字编辑。按 Enter 提交，按 Esc 取消。", "提交会包含所有标记下方的原始像素。" )]
+    public void TheCardShowsTheQuestionInstructionsAndOriginalPixelsNotice( bool chinese, string instructions, string disclosure )
     {
         var text = chinese ? UiText.SimplifiedChinese : UiText.English;
         var s = Scenario.Start( uiText: text );
@@ -86,6 +86,7 @@ public sealed partial class ScreenQuestionTests
 
         Assert.Contains( nodes, node => node.Payload is WidgetVisual { Label: "Which button?" } );
         Assert.Contains( nodes, node => node.Payload is WidgetVisual visual && visual.Label == instructions );
+        Assert.Contains( nodes, node => node.Payload is WidgetVisual visual && visual.Label == disclosure );
     }
 
     [Fact]

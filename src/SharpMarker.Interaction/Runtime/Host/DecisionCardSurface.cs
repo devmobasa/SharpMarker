@@ -17,6 +17,8 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
 
     private const float Height = 96;
 
+    private const float QuestionDisclosureHeight = 22;
+
     private const float BottomGap = 36;
 
     private const float ButtonHeight = 30;
@@ -98,7 +100,8 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
             var desired = MathF.Max( Width, MessageWidth( ) + LabelRoom );
             var width = MathF.Min( desired, MathF.Max( 0, viewport.Width - 2 * Inset ) );
             var left = Inset;
-            var top = MathF.Max( 0, viewport.Height - BottomGap - Height );
+            var height = IsQuestion ? Height + QuestionDisclosureHeight : Height;
+            var top = MathF.Max( 0, viewport.Height - BottomGap - height );
             switch ( app.Position )
             {
                 case DecisionPosition.BottomRight:
@@ -112,11 +115,13 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
                     break;
             }
 
-            return new( left, top, left + width, MathF.Min( viewport.Height, top + Height ) );
+            return new( left, top, left + width, MathF.Min( viewport.Height, top + height ) );
         }
     }
 
     private int Buttons => entry.State is DecisionConfirming ? 3 : entry.Value.Actions.Length + 1;
+
+    private bool IsQuestion => entry.Value.Kind == DecisionKind.ScreenQuestion;
 
     /// <summary>
     /// The message as a heading over its details: the text before its first separator, then the rest, with the card's place in the queue at
@@ -156,7 +161,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         }
 
         var message = entry.Value.Message;
-        if ( board.Count > 1 && entry.Value.Kind != DecisionKind.ScreenQuestion )
+        if ( board.Count > 1 && !IsQuestion )
         {
             message += StatusVisual.Separator + app.UiText.Decisions.Position( 1, board.Count );
         }
@@ -164,7 +169,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         return message;
     }
 
-    /// <summary>The wider of the message's two lines, each in its own face.</summary>
+    /// <summary>The widest line on the card, measured in the face that paints it.</summary>
     private float MessageWidth( )
     {
         var (heading, detail) = Lines;
@@ -175,6 +180,11 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         }
 
         var width = MathF.Max( Measure( heading, HeadingFont ), Measure( detail, DetailFont ) );
+        if ( IsQuestion )
+        {
+            width = MathF.Max( width, Measure( app.UiText.Capture.QuestionOriginalPixels, DetailFont ) );
+        }
+
         _measured = (key, width);
 
         return width;
@@ -383,9 +393,16 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         _nodes.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Mark, 0 ), bar, NodeSpace.Screen, visual ) );
     }
 
-    /// <summary>The heading over its details, each in its half of the room, or a heading alone across all of it.</summary>
+    /// <summary>Lays out the heading and details, with a separate disclosure row for screen questions.</summary>
     private void LayMessage( Rect2 bounds )
     {
+        if ( IsQuestion )
+        {
+            var top = MathF.Max( bounds.Top, bounds.Bottom - QuestionDisclosureHeight );
+            LayLine( new( bounds.Left, top, bounds.Right, bounds.Bottom ), WidgetKinds.NoticeDetail, app.UiText.Capture.QuestionOriginalPixels, 2 );
+            bounds = new( bounds.Left, bounds.Top, bounds.Right, top );
+        }
+
         var (heading, detail) = Lines;
         if ( detail.Length == 0 )
         {

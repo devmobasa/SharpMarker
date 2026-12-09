@@ -49,6 +49,7 @@ public sealed partial class EnglishCaptureText : CaptureText
         QuestionCaption = transform( "Screen question" );
         QuestionFinishFirst = transform( "Finish the screen question first." );
         QuestionInstructions = transform( "Finish editing text. Enter sends. Esc cancels." );
+        QuestionOriginalPixels = transform( "Send includes original pixels under all marks." );
         QuestionRegionLegend = transform( "Drag a region · Ctrl+A whole screen · Esc cancels" );
         QuestionSend = transform( "Send" );
         QuestionWindowLegend = transform( "Click a window · Super+arrows choose · Enter picks · Esc cancels" );
@@ -111,6 +112,8 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string QuestionFinishFirst { get; }
 
     public override string QuestionInstructions { get; }
+
+    public override string QuestionOriginalPixels { get; }
 
     public override string QuestionRegionLegend { get; }
 
