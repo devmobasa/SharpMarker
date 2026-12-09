@@ -1,4 +1,5 @@
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services;
 
 namespace SharpMarker.App;
 
@@ -29,6 +30,14 @@ internal abstract record ShowingState
         HideQueued hiding => hiding.Reopen,
         Stopped stopped => stopped.Showing.WantsShowing,
         _ => false
+    };
+
+    internal QuestionShowing QuestionStatus => this switch
+    {
+        Hidden => QuestionShowing.Hidden,
+        Open { Finished: true } => QuestionShowing.Ready,
+        Stopped => QuestionShowing.Stopped,
+        _ => QuestionShowing.Opening
     };
 
     /// <summary>The state <paramref name="change"/> leads to.</summary>

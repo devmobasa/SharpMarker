@@ -91,7 +91,7 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     private void Hide( bool reopening, bool countTourHide = true )
     {
-        _questions.Hiding( this, reopening );
+        _questions?.Hiding( reopening );
 
         CancelOutputLookup( );
 

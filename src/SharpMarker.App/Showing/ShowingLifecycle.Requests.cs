@@ -31,7 +31,7 @@ internal sealed partial class ShowingLifecycle
 
                 break;
             case ShowRequested:
-                _questions.KeepShowing( );
+                _questions?.KeepShowing( );
                 Show( );
 
                 break;
@@ -46,7 +46,7 @@ internal sealed partial class ShowingLifecycle
     /// A show is asked of a showing not wanted, which cancels a hide or an exit queued; a newer show during an output lookup replaces that
     /// lookup with a fresh one. Any other wanted showing stays as it is.
     /// </summary>
-    internal void Show( )
+    private void Show( )
     {
         if ( ShouldAskShow( ) )
         {

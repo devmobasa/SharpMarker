@@ -1,0 +1,201 @@
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
+
+namespace SharpMarker.Services;
+
+/// <summary>The host's readiness to open a question on the owner thread.</summary>
+public enum QuestionShowing
+{
+    Hidden, Opening, Ready, Stopped
+}
+
+/// <summary>Owns admission, the question lease, canvas restoration and the reply on the host's owner thread.</summary>
+public sealed class QuestionRequests( InteractionController controller, TimeProvider time, Action wake, Action<Outcome> apply,
+    Action<bool> setShowing, Func<QuestionResult.Send, string, UiText, CancellationToken, Task<RemoteCommandReply>>? write )
+{
+    private RemoteQuestionState _question = new RemoteQuestionState.Idle( );
+
+    public void Request( RemoteCommandRequest request, CancellationToken disconnected, Action<RemoteCommandReply> complete, bool remoteEnabled,
+        bool wantsShowing, UiText? requestedText )
+    {
+        var refusal = RemoteQuestionLease.Refusal( request, remoteEnabled, _question.Active is not null );
+        if ( refusal is { } code )
+        {
+            complete( new( code ) );
+
+            return;
+        }
+
+        var lease = new RemoteQuestionLease( request.Question!, disconnected, time, wake );
+        var call = new QuestionCall( request, lease, complete, requestedText );
+        ChangeQuestion( new RemoteQuestionEvent.Requested( call, !wantsShowing ) );
+        if ( !wantsShowing )
+        {
+            setShowing( true );
+        }
+    }
+
+    public void KeepShowing( ) => ChangeQuestion( new RemoteQuestionEvent.ShowClaimed( ) );
+
+    public void Hiding( bool reopening )
+    {
+        if ( _question is RemoteQuestionState.Editing || !reopening && _question is RemoteQuestionState.Waiting )
+        {
+            FinishQuestion( new( RemoteReplyCode.Cancelled ), alreadyHiding: true );
+        }
+    }
+
+    public void Advance( QuestionShowing showing, bool remoteEnabled )
+    {
+        var call = _question.Active;
+        if ( call is null )
+        {
+            return;
+        }
+
+        var stop = call.Lease.StopReason( remoteEnabled, showing == QuestionShowing.Stopped );
+        if ( _question is RemoteQuestionState.Writing writing )
+        {
+            AdvanceWriting( writing, stop );
+
+            return;
+        }
+
+        if ( stop is { } code )
+        {
+            FinishQuestion( new( code ) );
+
+            return;
+        }
+
+        switch ( _question )
+        {
+            case RemoteQuestionState.Waiting waiting when showing == QuestionShowing.Ready:
+                OpenQuestion( waiting );
+
+                break;
+            case RemoteQuestionState.Waiting when showing == QuestionShowing.Hidden:
+                FinishQuestion( new( RemoteReplyCode.Unavailable ) );
+
+                break;
+            case RemoteQuestionState.Editing editing:
+                AdvanceQuestionEdit( editing );
+
+                break;
+        }
+    }
+
+    private void AdvanceWriting( RemoteQuestionState.Writing writing, RemoteReplyCode? stop )
+    {
+        if ( !writing.Work.IsCompleted )
+        {
+            if ( stop is not null )
+            {
+                writing.Call.Lease.Cancel( );
+            }
+
+            return;
+        }
+
+        // Publication wins once the directory has been moved. Before that point, the writer can still report cancellation.
+        var reply = writing.Work.IsCompletedSuccessfully ? writing.Work.Result : new RemoteCommandReply( RemoteReplyCode.Refused );
+        if ( reply.Code == RemoteReplyCode.Unavailable && stop is { } code )
+        {
+            reply = reply with { Code = code };
+        }
+
+        FinishQuestion( reply );
+    }
+
+    private void OpenQuestion( RemoteQuestionState.Waiting waiting )
+    {
+        var request = waiting.Call.Request;
+        var spec = request.Question!;
+        var question = controller.BeginScreenQuestion( spec.Text, spec.Target, request.Origin );
+        if ( question is null )
+        {
+            FinishQuestion( new( RemoteReplyCode.Unavailable ) );
+
+            return;
+        }
+
+        ChangeQuestion( new RemoteQuestionEvent.Opened( question ) );
+        apply( question.Opening );
+    }
+
+    private void AdvanceQuestionEdit( RemoteQuestionState.Editing editing )
+    {
+        switch ( editing.Question.Result )
+        {
+            case QuestionResult.Cancel:
+                FinishQuestion( new( RemoteReplyCode.Cancelled ) );
+
+                break;
+            case QuestionResult.Unavailable:
+                FinishQuestion( new( RemoteReplyCode.Unavailable ) );
+
+                break;
+            case QuestionResult.Send answer:
+                SubmitQuestion( editing, answer );
+
+                break;
+        }
+    }
+
+    private void SubmitQuestion( RemoteQuestionState.Editing editing, QuestionResult.Send answer )
+    {
+        var call = editing.Call;
+        var text = call.RequestedText ?? controller.UiText;
+        var work = write?.Invoke( answer, call.Request.Question!.Text, text, call.Lease.Stop );
+        if ( work is null )
+        {
+            FinishQuestion( new( RemoteReplyCode.Unavailable ) );
+
+            return;
+        }
+
+        ChangeQuestion( new RemoteQuestionEvent.Submitted( work ) );
+        RestoreQuestionShowing( editing.Question, editing.HideAfter );
+        _ = WakeAfterWriting( work );
+    }
+
+    private async Task WakeAfterWriting( Task work )
+    {
+        await work.ConfigureAwait( ConfigureAwaitOptions.SuppressThrowing );
+        wake( );
+    }
+
+    public void FinishQuestion( RemoteCommandReply reply, bool alreadyHiding = false )
+    {
+        var prior = _question;
+        if ( prior.Active is not { } call )
+        {
+            return;
+        }
+
+        ChangeQuestion( new RemoteQuestionEvent.Ended( ) );
+        if ( prior is RemoteQuestionState.Editing editing )
+        {
+            RestoreQuestionShowing( editing.Question, editing.HideAfter && !alreadyHiding );
+        }
+        else if ( prior is RemoteQuestionState.Waiting { HideAfter: true } && !alreadyHiding )
+        {
+            setShowing( false );
+        }
+
+        call.Lease.Dispose( );
+        call.Complete( reply );
+    }
+
+    private void RestoreQuestionShowing( ScreenQuestion question, bool hide )
+    {
+        apply( controller.EndScreenQuestion( question ) );
+        if ( hide )
+        {
+            setShowing( false );
+        }
+    }
+
+    private void ChangeQuestion( RemoteQuestionEvent change ) => _question = RemoteQuestionState.After( _question, change );
+}

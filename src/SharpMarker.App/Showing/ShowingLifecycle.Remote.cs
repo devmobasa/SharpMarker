@@ -21,7 +21,8 @@ internal sealed partial class ShowingLifecycle
         var request = received.Request;
         if ( request.Kind == RemoteRequestKind.Question )
         {
-            _questions.Request( this, received );
+            Questions.Request( request, received.Stop, received.Complete, _host.Config.Daemon.AllowRemoteControl, Current.WantsShowing,
+                received.RequestedText?.Runtime );
 
             return;
         }

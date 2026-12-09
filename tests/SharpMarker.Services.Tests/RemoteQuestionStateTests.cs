@@ -1,6 +1,4 @@
-using SharpMarker.Services;
-
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Services.Tests;
 
 public sealed class RemoteQuestionStateTests
 {
@@ -9,7 +7,7 @@ public sealed class RemoteQuestionStateTests
     {
         var request = new RemoteCommandRequest( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?" ) );
         using var lease = new RemoteQuestionLease( request.Question!, default, TimeProvider.System, static ( ) => { } );
-        var call = new QuestionCall( new( request, default ), lease );
+        var call = new QuestionCall( request, lease, static _ => { }, null );
         var work = Task.FromResult( new RemoteCommandReply( RemoteReplyCode.Done ) );
         var idle = new RemoteQuestionState.Idle( );
         var waiting = new RemoteQuestionState.Waiting( call, true );

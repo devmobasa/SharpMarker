@@ -1,7 +1,7 @@
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Host;
-using SharpMarker.Services;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Services;
 
 internal abstract record RemoteQuestionState
 {
@@ -46,6 +46,4 @@ internal abstract record RemoteQuestionEvent
     internal sealed record Ended : RemoteQuestionEvent;
 }
 
-internal sealed record QuestionCall( RemoteAsked Request, RemoteQuestionLease Lease );
-
-internal sealed record QuestionWake : OwnerResult;
+internal sealed record QuestionCall( RemoteCommandRequest Request, RemoteQuestionLease Lease, Action<RemoteCommandReply> Complete, UiText? RequestedText );

@@ -20,3 +20,5 @@ internal sealed record RemoteAsked( RemoteCommandRequest Request, CancellationTo
 
     internal void Abandon( ) => Complete( new( RemoteReplyCode.Unavailable ) );
 }
+
+internal sealed record QuestionWake : OwnerResult;

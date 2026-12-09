@@ -66,7 +66,10 @@ internal sealed partial class ShowingLifecycle(
 
     private readonly ShowingHooks _hooks = hooks;
 
-    private readonly QuestionRequests _questions = new( context, hooks );
+    private QuestionRequests? _questions;
+
+    private QuestionRequests Questions => _questions ??= new(
+        _controller, _time, ( ) => _completions.Post( new QuestionWake( ) ), _host.Run, SetQuestionShowing, _hooks.WriteQuestion );
 
     private readonly bool _daemonMode = context.Launch.Daemon;
 
@@ -189,13 +192,23 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>After each step, once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
     public void AfterStep( )
     {
-        _questions.Advance( this );
+        _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );
         ApplyLifecycleAction( );
-        _questions.Advance( this );
+        _questions?.Advance( State.QuestionStatus, _host.Config.Daemon.AllowRemoteControl );
         FinishRemoteWaits( );
     }
 
-    internal void HideForQuestion( ) => Transition( new ShowingEvent.ExitAsked( CountTourHide: false ) );
+    internal void SetQuestionShowing( bool show )
+    {
+        if ( show )
+        {
+            Show( );
+        }
+        else if ( !Stopped && Current.WantsShowing )
+        {
+            Transition( new ShowingEvent.ExitAsked( CountTourHide: false ) );
+        }
+    }
 
     /// <summary>The owner loop starts: requests from here on are debounced and resolved against whether a showing is wanted.</summary>
     internal void Start( ) =>
@@ -233,7 +246,7 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>Shutdown's first step: failures wait again, and the overlay is unmapped and disposed, keeping whether it activated or failed.</summary>
     internal void UnmapForShutdown( )
     {
-        _questions.FinishQuestion( this, new( RemoteReplyCode.Unavailable ), alreadyHiding: true );
+        _questions?.FinishQuestion( new( RemoteReplyCode.Unavailable ), alreadyHiding: true );
         var overlay = Overlay;
         Transition( new ShowingEvent.OverlayGone( ) );
         RecordActivation( sessionOwned: overlay?.HasActivated == true );
