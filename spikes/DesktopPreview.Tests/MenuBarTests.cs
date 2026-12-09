@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
 using SharpMarker.Config;
 using SharpMarker.Services.Capture;
 
@@ -96,6 +97,55 @@ public sealed class MenuBarTests
         Assert.Collection( recent.Menu!.Items,
             item => Assert.Equal( text.RecentScreenshotLabel( "second.png", now.AddMinutes( 1 ) ), Assert.IsType<NativeMenuItem>( item ).Header ),
             item => Assert.Equal( text.RecentScreenshotLabel( "first.png", now ), Assert.IsType<NativeMenuItem>( item ).Header ) );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( null )]
+    [InlineData( "Copy" )]
+    [InlineData( "Show in folder" )]
+    public async Task ATrayPopupOrStaleActionFillsSlotsWithOlderScreenshots( string? action )
+    {
+        const int newest = CaptureRecents.MenuLimit;
+        using var files = new PreviewTemporaryDirectory( );
+        var history = new CaptureRecents( AppPaths.ForProfile( files.Root ) );
+        var now = DateTimeOffset.UnixEpoch;
+        for ( var index = 0; index <= newest; index++ )
+        {
+            var path = files.File( $"capture-{index}.png" );
+            File.WriteAllBytes( path, [1] );
+            history.Record( new( now.AddMinutes( index ), path, false ) );
+        }
+
+        using var session = new PreviewSession( recents: history );
+        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session, settingsPath: files.File( "settings.json" ) );
+        var app = Application.Current!;
+        using var menuBar = new PreviewMenu( app, panel, session );
+        var menu = Assert.Single( TrayIcon.GetIcons( app )! ).Menu!;
+        var text = session.Controller.UiText.Capture;
+        var recent = menu.Items.OfType<NativeMenuItem>( ).Single( item => item.Header == text.RecentScreenshots );
+        await WaitForItemAsync( recent, text.RecentScreenshotLabel( $"capture-{newest}.png", now.AddMinutes( newest ) ) );
+        Assert.Equal( CaptureRecents.MenuLimit, recent.Menu!.Items.Count );
+
+        for ( var index = 1; index <= newest; index++ )
+        {
+            File.Delete( files.File( $"capture-{index}.png" ) );
+        }
+
+        if ( action is null )
+        {
+            var popup = new Window { Content = new MenuFlyoutPresenter { ItemsSource = menu.Items } };
+            popup.RaiseEvent( new RoutedEventArgs( Window.WindowOpenedEvent ) );
+        }
+        else
+        {
+            var stale = Assert.IsType<NativeMenuItem>( recent.Menu.Items[0] );
+            Invoke( stale.Menu!, action );
+        }
+
+        var oldest = text.RecentScreenshotLabel( "capture-0.png", now );
+        await WaitForItemAsync( recent, oldest );
+
+        Assert.Equal( oldest, Assert.IsType<NativeMenuItem>( Assert.Single( recent.Menu.Items ) ).Header );
     }
 
     private static async Task WaitForItemAsync( NativeMenuItem parent, string label )

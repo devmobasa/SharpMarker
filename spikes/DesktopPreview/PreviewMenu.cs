@@ -3,6 +3,7 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using SharpMarker.Services.Capture;
 using SkiaSharp;
@@ -14,6 +15,8 @@ internal sealed class PreviewMenu : IDisposable
     private readonly PreviewPanel _panel;
 
     private readonly TrayIcon _icon;
+
+    private readonly IDisposable? _trayOpened;
 
     private readonly PreviewSession? _session;
 
@@ -50,6 +53,7 @@ internal sealed class PreviewMenu : IDisposable
         UpdateDrawingItems( );
         if ( _history is not null )
         {
+            _trayOpened = Window.WindowOpenedEvent.AddClassHandler<Window>( TrayPopupOpened, RoutingStrategies.Direct );
             _history.Recorded += CaptureRecorded;
             ReadRecentScreenshots( );
         }
@@ -64,6 +68,7 @@ internal sealed class PreviewMenu : IDisposable
         }
 
         _panel.StateChanged -= UpdateDrawingItems;
+        _trayOpened?.Dispose( );
         _icon.Dispose( );
     }
 
@@ -114,6 +119,15 @@ internal sealed class PreviewMenu : IDisposable
 
     private void CaptureRecorded( RecentCapture _ ) => Dispatcher.UIThread.Post( ReadRecentScreenshots );
 
+    private void TrayPopupOpened( Window window, RoutedEventArgs _ )
+    {
+        // Win32 shows a managed popup with these items instead of raising NativeMenu.NeedsUpdate.
+        if ( window.Content is MenuFlyoutPresenter presenter && ReferenceEquals( presenter.ItemsSource, _icon.Menu?.Items ) )
+        {
+            ReadRecentScreenshots( );
+        }
+    }
+
     private void ReadRecentScreenshots( )
     {
         if ( !_disposed && _history is { } history )
@@ -145,7 +159,7 @@ internal sealed class PreviewMenu : IDisposable
         }
     }
 
-    private static void UpdateRecentMenu( NativeMenuItem parent, PreviewSession session, ImmutableArray<RecentCapture> captures )
+    private void UpdateRecentMenu( NativeMenuItem parent, PreviewSession session, ImmutableArray<RecentCapture> captures )
     {
         var text = session.Controller.UiText.Capture;
         var menu = new NativeMenu( );
@@ -163,7 +177,7 @@ internal sealed class PreviewMenu : IDisposable
         parent.Menu = menu;
     }
 
-    private static async Task CopyRecentScreenshotAsync( PreviewSession session, string path )
+    private async Task CopyRecentScreenshotAsync( PreviewSession session, string path )
     {
         try
         {
@@ -171,16 +185,18 @@ internal sealed class PreviewMenu : IDisposable
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or InvalidOperationException )
         {
+            ReadRecentScreenshots( );
             session.TellHostNotice( session.Controller.UiText.Capture.RecentScreenshotCopyFailed );
         }
     }
 
-    private static async Task RevealRecentScreenshotAsync( PreviewSession session, string path )
+    private async Task RevealRecentScreenshotAsync( PreviewSession session, string path )
     {
         var history = session.Exports.RecentCaptures;
         var capture = await Task.Run( ( ) => history?.ReadExisting( path ) );
         if ( capture is null )
         {
+            ReadRecentScreenshots( );
             session.TellHostNotice( session.Controller.UiText.Capture.RecentScreenshotMissing );
 
             return;
