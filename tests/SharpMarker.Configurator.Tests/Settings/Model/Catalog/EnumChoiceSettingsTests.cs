@@ -56,7 +56,6 @@ public sealed class EnumChoiceSettingsTests
 
     [AvaloniaTheory]
     [InlineData( "overlay", "defaultMode", "Transparent|Whiteboard|Blackboard" )]
-    [InlineData( "overlay", "colorProfile", "Normal|Print|HighContrast" )]
     [InlineData( "toolbar", "display", "Full|Micro|Hidden" )]
     [InlineData( "passthrough", "chip", "Full|Compact|Hidden" )]
     [InlineData( "passthrough", "chipPosition", "Top|Bottom|TopLeft|TopRight|BottomLeft|BottomRight" )]

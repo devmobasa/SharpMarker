@@ -36,11 +36,11 @@ public sealed partial class EditorWindow
         _noticeText.Text = NoticeText( );
 
         var loading = _session.Document.StatusInfo.Kind == DocumentStatusKind.Loading;
-        _state.Text = SaveStateCaption( loading, dirty );
+        _state.Text = _text.Editor.SaveStateCaption( loading, dirty );
         _state.Foreground = dirty ? CompanionTheme.Brushes.Text : CompanionTheme.Brushes.TextMuted;
         _dot.Fill = SaveIndicator( loading, dirty );
         _save.IsVisible = dirty && !_closing.IsVisible;
-        _discard.IsVisible = dirty && !_closing.IsVisible;
+        _revert.SetAvailability( _save.IsVisible, !busy );
         _reload.IsVisible = !dirty;
         _save.IsEnabled = errors.IsEmpty && !busy;
 
@@ -50,16 +50,6 @@ public sealed partial class EditorWindow
         _status.IsVisible = detail.Length > 0;
         RefreshMarkers( );
         UpdateSidebarStatus( );
-    }
-
-    private string SaveStateCaption( bool loading, bool dirty )
-    {
-        if ( loading )
-        {
-            return _text.Editor.Loading;
-        }
-
-        return dirty ? _text.Editor.Unsaved : _text.Editor.Saved;
     }
 
     private static IBrush SaveIndicator( bool loading, bool dirty )
@@ -108,23 +98,26 @@ public sealed partial class EditorWindow
         return string.Join( '\n', lines );
     }
 
-    /// <summary>
-    /// The line under the save state: a failure, then a binding error that blocks saving, then any document status beyond the
-    /// routine ones, then a count of keybinding conflicts.
-    /// </summary>
+    /// <summary>The save detail shows operation failures first, then current problems and the outcome of a partial save.</summary>
     private (string Text, IBrush Brush) Detail( ImmutableArray<string> errors, int conflicts )
     {
-        if ( (_failure ?? _copyPath.Failure) is { } failure )
+        if ( _lastFileOperation.SavedFile is null && (_lastFileOperation.Failure ?? _copyPath.Failure) is { } failure )
         {
             return (failure, CompanionTheme.Brushes.Danger.Foreground);
         }
 
-        if ( !errors.IsEmpty )
+        var validation = errors.IsEmpty ? null : _text.Editor.FixToSave( errors[0], errors.Length - 1 );
+        var notes = DocumentNotes( );
+        if ( _lastFileOperation.SavedFile is { } file )
         {
-            return (_text.Editor.FixToSave( errors[0], errors.Length - 1 ), CompanionTheme.Brushes.Danger.Foreground);
+            return (_text.Editor.PartialSave( file, notes.Select( note => note.Text ), validation ), CompanionTheme.Brushes.Danger.Foreground);
         }
 
-        var notes = DocumentNotes( );
+        if ( validation is not null )
+        {
+            return (validation, CompanionTheme.Brushes.Danger.Foreground);
+        }
+
         if ( notes.Length > 0 )
         {
             var text = string.Join( '\n', notes.Select( note => note.Text ) );

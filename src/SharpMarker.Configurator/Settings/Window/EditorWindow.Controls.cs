@@ -41,6 +41,7 @@ public sealed partial class EditorWindow
         [(LocalNames.Toolbar, LocalNames.PositionX)] = context => SliderFields.PercentPosition( context, _text ),
         [(LocalNames.Toolbar, LocalNames.PositionY)] = context => PositionFields.VerticalPosition( context, _text, Draft, MoveToolbar ),
         [(LocalNames.Toolbar, LocalNames.Layout)] = context => ToolbarLayoutPicker.Create( context, _text, Draft, ( ) => PreviewRenderer, _appearancePreviews ),
+        [(TokenNames.Overlay, LocalNames.Profile)] = context => ProfileChoiceField.Create( context, _text, Draft, ( ) => PreviewRenderer, _appearancePreviews ),
         [(TokenNames.Overlay, LocalNames.PaletteScale)] = context => SliderFields.PaletteSize( context, _text ),
         [(TokenNames.Overlay, LocalNames.PaletteRows)] = context => SliderFields.PaletteRowCount( context, _text ),
         [(TokenNames.Overlay, LocalNames.FloatingBadgePosition)] = context => Place( context, ScreenChrome.FloatingBadge, PickerPlaces.Corners ),
@@ -113,6 +114,8 @@ file static class LocalNames
     internal const string UiTheme = "theme";
 
     internal const string Layout = "layout";
+
+    internal const string Profile = "colorProfile";
 
     internal const string FilenameTemplate = "filenameTemplate";
 

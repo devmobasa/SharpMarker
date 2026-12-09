@@ -50,7 +50,6 @@ public sealed partial class EditorWindow
             _status,
             _copyPath.View,
             _save,
-            _discard,
             _reload
         ];
         foreach ( var control in retained )
@@ -68,8 +67,6 @@ public sealed partial class EditorWindow
 
         _sidebarStatuses.Clear( );
         Title = _text.Editor.WindowTitle;
-        _save.Content = _text.Editor.Save;
-        _discard.Content = _text.Editor.Discard;
         _reload.Content = _text.Editor.Reload;
         _broken.Content = _text.Editor.ReplaceBroken;
         _stylesBroken.Content = _text.Editor.ReplaceBroken;

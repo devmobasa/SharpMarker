@@ -88,13 +88,14 @@ public sealed class PresetsWindowTests
     }
 
     [AvaloniaFact]
-    public async Task DiscardBringsBackBothDocumentsAndTheirPages( )
+    public async Task RevertBringsBackBothDocumentsAndTheirPages( )
     {
         await PresetsTestHost.Run( async host =>
         {
             host.Type( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "Edited" );
             host.Document.Update( config => config with { Drawing = config.Drawing with { DefaultThickness = 17 } } );
             host.Click( EditorNames.Discard );
+            host.Click( EditorNames.Discard + ConfirmAction.ConfirmSuffix );
             await host.UntilIdleAsync( ( ) => host.Find<TextBox>( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ) ).Text == "Wayscriber" );
 
             Assert.Equal( "Wayscriber", host.Library.Palettes[0].Name );

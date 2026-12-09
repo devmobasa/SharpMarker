@@ -136,7 +136,6 @@ overlay opening | Content | Input HUD
 overlay opening | Content | Interface
 overlay opening | Content | Keybindings
 overlay opening | Content | Logging
-overlay opening | Content | Normal
 overlay opening | Content | PDF export
 overlay opening | Content | Passthrough
 overlay opening | Content | Performance
@@ -169,6 +168,7 @@ overlay opening | Name | Diagnostics, 0 changed
 overlay opening | Name | Draw across selected monitors
 overlay opening | Name | Drawing
 overlay opening | Name | Drawing: General, 0 changed
+overlay opening | Name | High contrast
 overlay opening | Name | Include new monitors
 overlay opening | Name | Input HUD, 0 changed
 overlay opening | Name | Interface, 0 changed
@@ -176,6 +176,7 @@ overlay opening | Name | Keybindings, 0 changed
 overlay opening | Name | Line down
 overlay opening | Name | Line up
 overlay opening | Name | Logging, 0 changed
+overlay opening | Name | Normal
 overlay opening | Name | Opening & monitors, 0 changed
 overlay opening | Name | Output
 overlay opening | Name | Overlay
@@ -190,6 +191,7 @@ overlay opening | Name | Position
 overlay opening | Name | Preferred output
 overlay opening | Name | Presenting, 0 changed
 overlay opening | Name | Presets & colours, 0 changed
+overlay opening | Name | Print
 overlay opening | Name | Reset this page
 overlay opening | Name | Reset to defaults
 overlay opening | Name | Search settings
@@ -232,6 +234,7 @@ overlay opening | Text | Focused output
 overlay opening | Text | Follows the pointer
 overlay opening | Text | Forget all monitors
 overlay opening | Text | General
+overlay opening | Text | High contrast
 overlay opening | Text | How the overlay opens, the monitors it covers, its status bar and badges, the palette and presenting.
 overlay opening | Text | Include new monitors
 overlay opening | Text | Input HUD
@@ -254,6 +257,7 @@ overlay opening | Text | Performance
 overlay opening | Text | Preferred output
 overlay opening | Text | Presenting
 overlay opening | Text | Presets & colours
+overlay opening | Text | Print
 overlay opening | Text | Reload
 overlay opening | Text | Reset this page
 overlay opening | Text | Reset to defaults
@@ -2054,14 +2058,17 @@ renderProfiles | Content | Diagnostics
 renderProfiles | Content | Duplicate
 renderProfiles | Content | Edit
 renderProfiles | Content | General
+renderProfiles | Content | High contrast
 renderProfiles | Content | Input HUD
 renderProfiles | Content | Interface
 renderProfiles | Content | Keybindings
 renderProfiles | Content | Logging
+renderProfiles | Content | Normal
 renderProfiles | Content | PDF export
 renderProfiles | Content | Passthrough
 renderProfiles | Content | Performance
 renderProfiles | Content | Presets & colours
+renderProfiles | Content | Print
 renderProfiles | Content | Reload
 renderProfiles | Content | Remove profile
 renderProfiles | Content | Reset to defaults
@@ -2090,12 +2097,14 @@ renderProfiles | Name | Drawing
 renderProfiles | Name | Drawing: General, 0 changed
 renderProfiles | Name | Export
 renderProfiles | Name | Export profile
+renderProfiles | Name | High contrast
 renderProfiles | Name | Input HUD, 0 changed
 renderProfiles | Name | Interface, 0 changed
 renderProfiles | Name | Keybindings, 0 changed
 renderProfiles | Name | Line down
 renderProfiles | Name | Line up
 renderProfiles | Name | Logging, 0 changed
+renderProfiles | Name | Normal
 renderProfiles | Name | Output
 renderProfiles | Name | Overlay
 renderProfiles | Name | Overlay: General, 0 changed
@@ -2106,6 +2115,7 @@ renderProfiles | Name | Passthrough, 0 changed
 renderProfiles | Name | Performance, 0 changed
 renderProfiles | Name | Position
 renderProfiles | Name | Presets & colours, 0 changed
+renderProfiles | Name | Print
 renderProfiles | Name | Reset to defaults
 renderProfiles | Name | Search settings
 renderProfiles | Name | Session, 0 changed
@@ -3192,6 +3202,8 @@ presets | Name | Shortcuts
 presets | Name | System
 presets | Name | Tablet and touch, 0 changed
 presets | Name | Toolbar, 0 changed
+presets | Name | Wayscriber
+presets | Name | Wayscriber 0.9
 presets | Name | White
 presets | Name | Yellow
 presets | Placeholder | Palette name
@@ -3272,6 +3284,7 @@ presets | Text | The colours the overlay offers for the next drawing. Click a co
 presets | Text | Toolbar
 presets | Text | W
 presets | Text | Wayscriber
+presets | Text | Wayscriber 0.9
 presets | Text | White
 presets | Text | Y
 presets | Text | Yellow
@@ -8684,21 +8697,25 @@ Profile editor | Content | Click highlight
 Profile editor | Content | Colour profiles
 Profile editor | Content | Daemon
 Profile editor | Content | Diagnostics
-Profile editor | Content | Discard
 Profile editor | Content | Duplicate
 Profile editor | Content | Edit
 Profile editor | Content | General
+Profile editor | Content | High contrast
 Profile editor | Content | Input HUD
 Profile editor | Content | Interface
 Profile editor | Content | Keybindings
 Profile editor | Content | Logging
+Profile editor | Content | Normal
 Profile editor | Content | PDF export
 Profile editor | Content | Passthrough
 Profile editor | Content | Performance
 Profile editor | Content | Presets & colours
+Profile editor | Content | Print
+Profile editor | Content | Profile 1
 Profile editor | Content | Remove profile
 Profile editor | Content | Reset to defaults
-Profile editor | Content | Save
+Profile editor | Content | Revert
+Profile editor | Content | Save & Apply All Changes
 Profile editor | Content | Session
 Profile editor | Content | Tablet and touch
 Profile editor | Content | Toolbar
@@ -8724,6 +8741,7 @@ Profile editor | Name | Drawing
 Profile editor | Name | Drawing: General, 0 changed
 Profile editor | Name | Export
 Profile editor | Name | Export profile
+Profile editor | Name | High contrast
 Profile editor | Name | ID
 Profile editor | Name | Input HUD, 0 changed
 Profile editor | Name | Interface, 0 changed
@@ -8732,6 +8750,7 @@ Profile editor | Name | Line down
 Profile editor | Name | Line up
 Profile editor | Name | Logging, 0 changed
 Profile editor | Name | Name
+Profile editor | Name | Normal
 Profile editor | Name | Output
 Profile editor | Name | Overlay
 Profile editor | Name | Overlay: General, 0 changed
@@ -8742,6 +8761,8 @@ Profile editor | Name | Passthrough, 0 changed
 Profile editor | Name | Performance, 0 changed
 Profile editor | Name | Position
 Profile editor | Name | Presets & colours, 0 changed
+Profile editor | Name | Print
+Profile editor | Name | Profile 1
 Profile editor | Name | Remove profile
 Profile editor | Name | Reset to defaults
 Profile editor | Name | Search settings
@@ -8769,7 +8790,6 @@ Profile editor | Text | Click highlight
 Profile editor | Text | Colour profiles
 Profile editor | Text | Daemon
 Profile editor | Text | Diagnostics
-Profile editor | Text | Discard
 Profile editor | Text | Drawing
 Profile editor | Text | Duplicate
 Profile editor | Text | Edit
@@ -8797,7 +8817,8 @@ Profile editor | Text | Remap drawings, board backgrounds, images and canvas pre
 Profile editor | Text | Remap overlay chrome with a custom profile; built-ins keep chrome unchanged.
 Profile editor | Text | Remove profile
 Profile editor | Text | Reset to defaults
-Profile editor | Text | Save
+Profile editor | Text | Revert
+Profile editor | Text | Save & Apply All Changes
 Profile editor | Text | Search settings (Ctrl+F)
 Profile editor | Text | Session
 Profile editor | Text | Settings
@@ -8824,21 +8845,25 @@ Invalid profile | Content | Click highlight
 Invalid profile | Content | Colour profiles
 Invalid profile | Content | Daemon
 Invalid profile | Content | Diagnostics
-Invalid profile | Content | Discard
 Invalid profile | Content | Duplicate
 Invalid profile | Content | Edit
 Invalid profile | Content | General
+Invalid profile | Content | High contrast
 Invalid profile | Content | Input HUD
 Invalid profile | Content | Interface
 Invalid profile | Content | Keybindings
 Invalid profile | Content | Logging
+Invalid profile | Content | Normal
 Invalid profile | Content | PDF export
 Invalid profile | Content | Passthrough
 Invalid profile | Content | Performance
 Invalid profile | Content | Presets & colours
+Invalid profile | Content | Print
+Invalid profile | Content | Profile 1
 Invalid profile | Content | Remove profile
 Invalid profile | Content | Reset to defaults
-Invalid profile | Content | Save
+Invalid profile | Content | Revert
+Invalid profile | Content | Save & Apply All Changes
 Invalid profile | Content | Session
 Invalid profile | Content | Tablet and touch
 Invalid profile | Content | Toolbar
@@ -8864,6 +8889,7 @@ Invalid profile | Name | Drawing
 Invalid profile | Name | Drawing: General, 0 changed
 Invalid profile | Name | Export
 Invalid profile | Name | Export profile
+Invalid profile | Name | High contrast
 Invalid profile | Name | ID
 Invalid profile | Name | Input HUD, 0 changed
 Invalid profile | Name | Interface, 0 changed
@@ -8872,6 +8898,7 @@ Invalid profile | Name | Line down
 Invalid profile | Name | Line up
 Invalid profile | Name | Logging, 0 changed
 Invalid profile | Name | Name
+Invalid profile | Name | Normal
 Invalid profile | Name | Output
 Invalid profile | Name | Overlay
 Invalid profile | Name | Overlay: General, 0 changed
@@ -8882,6 +8909,8 @@ Invalid profile | Name | Passthrough, 0 changed
 Invalid profile | Name | Performance, 0 changed
 Invalid profile | Name | Position
 Invalid profile | Name | Presets & colours, 0 changed
+Invalid profile | Name | Print
+Invalid profile | Name | Profile 1
 Invalid profile | Name | Remove profile
 Invalid profile | Name | Reset to defaults
 Invalid profile | Name | Search settings
@@ -8910,7 +8939,6 @@ Invalid profile | Text | Click highlight
 Invalid profile | Text | Colour profiles
 Invalid profile | Text | Daemon
 Invalid profile | Text | Diagnostics
-Invalid profile | Text | Discard
 Invalid profile | Text | Drawing
 Invalid profile | Text | Duplicate
 Invalid profile | Text | Edit
@@ -8938,7 +8966,8 @@ Invalid profile | Text | Remap drawings, board backgrounds, images and canvas pr
 Invalid profile | Text | Remap overlay chrome with a custom profile; built-ins keep chrome unchanged.
 Invalid profile | Text | Remove profile
 Invalid profile | Text | Reset to defaults
-Invalid profile | Text | Save
+Invalid profile | Text | Revert
+Invalid profile | Text | Save & Apply All Changes
 Invalid profile | Text | Search settings (Ctrl+F)
 Invalid profile | Text | Session
 Invalid profile | Text | Settings
@@ -9148,7 +9177,6 @@ Preset editor | Content | Daemon
 Preset editor | Content | Delete
 Preset editor | Content | Delete palette
 Preset editor | Content | Diagnostics
-Preset editor | Content | Discard
 Preset editor | Content | General
 Preset editor | Content | Input HUD
 Preset editor | Content | Interface
@@ -9161,7 +9189,8 @@ Preset editor | Content | Presets & colours
 Preset editor | Content | Reset this page
 Preset editor | Content | Reset to defaults
 Preset editor | Content | Restore built-in palettes
-Preset editor | Content | Save
+Preset editor | Content | Revert
+Preset editor | Content | Save & Apply All Changes
 Preset editor | Content | Session
 Preset editor | Content | Tablet and touch
 Preset editor | Content | Toolbar
@@ -9262,6 +9291,8 @@ Preset editor | Name | Shortcuts
 Preset editor | Name | System
 Preset editor | Name | Tablet and touch, 0 changed
 Preset editor | Name | Toolbar, 0 changed
+Preset editor | Name | Wayscriber
+Preset editor | Name | Wayscriber 0.9
 Preset editor | Name | White
 Preset editor | Name | Yellow
 Preset editor | Placeholder | Palette name
@@ -9286,7 +9317,6 @@ Preset editor | Text | Daemon
 Preset editor | Text | Delete
 Preset editor | Text | Delete palette
 Preset editor | Text | Diagnostics
-Preset editor | Text | Discard
 Preset editor | Text | Drawing
 Preset editor | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Preset editor | Text | Empty
@@ -9325,7 +9355,8 @@ Preset editor | Text | Red
 Preset editor | Text | Reset this page
 Preset editor | Text | Reset to defaults
 Preset editor | Text | Restore built-in palettes
-Preset editor | Text | Save
+Preset editor | Text | Revert
+Preset editor | Text | Save & Apply All Changes
 Preset editor | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Preset editor | Text | Search settings (Ctrl+F)
 Preset editor | Text | Session
@@ -9343,6 +9374,7 @@ Preset editor | Text | Toolbar
 Preset editor | Text | Unsaved changes
 Preset editor | Text | W
 Preset editor | Text | Wayscriber
+Preset editor | Text | Wayscriber 0.9
 Preset editor | Text | White
 Preset editor | Text | Y
 Preset editor | Text | Yellow
@@ -11428,6 +11460,8 @@ Seeded presets | Name | Slot 4 · Highlighter
 Seeded presets | Name | System
 Seeded presets | Name | Tablet and touch, 0 changed
 Seeded presets | Name | Toolbar, 0 changed
+Seeded presets | Name | Wayscriber
+Seeded presets | Name | Wayscriber 0.9
 Seeded presets | Name | White
 Seeded presets | Name | Width
 Seeded presets | Name | Yellow
@@ -11516,6 +11550,7 @@ Seeded presets | Text | The colours the overlay offers for the next drawing. Cli
 Seeded presets | Text | Toolbar
 Seeded presets | Text | W
 Seeded presets | Text | Wayscriber
+Seeded presets | Text | Wayscriber 0.9
 Seeded presets | Text | White
 Seeded presets | Text | Width
 Seeded presets | Text | Width 18 px · Opacity 35 %
@@ -11590,7 +11625,6 @@ Invalid palette | Content | Daemon
 Invalid palette | Content | Delete
 Invalid palette | Content | Delete palette
 Invalid palette | Content | Diagnostics
-Invalid palette | Content | Discard
 Invalid palette | Content | General
 Invalid palette | Content | Input HUD
 Invalid palette | Content | Interface
@@ -11603,7 +11637,8 @@ Invalid palette | Content | Presets & colours
 Invalid palette | Content | Reset this page
 Invalid palette | Content | Reset to defaults
 Invalid palette | Content | Restore built-in palettes
-Invalid palette | Content | Save
+Invalid palette | Content | Revert
+Invalid palette | Content | Save & Apply All Changes
 Invalid palette | Content | Session
 Invalid palette | Content | Tablet and touch
 Invalid palette | Content | Toolbar
@@ -11719,6 +11754,7 @@ Invalid palette | Name | Slot 4 · Highlighter
 Invalid palette | Name | System
 Invalid palette | Name | Tablet and touch, 0 changed
 Invalid palette | Name | Toolbar, 0 changed
+Invalid palette | Name | Wayscriber 0.9
 Invalid palette | Name | White
 Invalid palette | Name | Width
 Invalid palette | Name | Yellow
@@ -11752,7 +11788,6 @@ Invalid palette | Text | Daemon
 Invalid palette | Text | Delete
 Invalid palette | Text | Delete palette
 Invalid palette | Text | Diagnostics
-Invalid palette | Text | Discard
 Invalid palette | Text | Drawing
 Invalid palette | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Invalid palette | Text | Empty
@@ -11793,7 +11828,8 @@ Invalid palette | Text | Red
 Invalid palette | Text | Reset this page
 Invalid palette | Text | Reset to defaults
 Invalid palette | Text | Restore built-in palettes
-Invalid palette | Text | Save
+Invalid palette | Text | Revert
+Invalid palette | Text | Save & Apply All Changes
 Invalid palette | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Invalid palette | Text | Search settings (Ctrl+F)
 Invalid palette | Text | Session
@@ -11811,6 +11847,7 @@ Invalid palette | Text | Toolbar
 Invalid palette | Text | Unsaved changes
 Invalid palette | Text | W
 Invalid palette | Text | Wayscriber
+Invalid palette | Text | Wayscriber 0.9
 Invalid palette | Text | White
 Invalid palette | Text | Width
 Invalid palette | Text | Width 18 px · Opacity 35 %
@@ -11884,7 +11921,6 @@ Partial save | Content | Daemon
 Partial save | Content | Delete
 Partial save | Content | Delete palette
 Partial save | Content | Diagnostics
-Partial save | Content | Discard
 Partial save | Content | Discard my edits and reload
 Partial save | Content | General
 Partial save | Content | Input HUD
@@ -11899,7 +11935,8 @@ Partial save | Content | Replace the file with my version
 Partial save | Content | Reset this page
 Partial save | Content | Reset to defaults
 Partial save | Content | Restore built-in palettes
-Partial save | Content | Save
+Partial save | Content | Revert
+Partial save | Content | Save & Apply All Changes
 Partial save | Content | Session
 Partial save | Content | Tablet and touch
 Partial save | Content | Toolbar
@@ -11946,6 +11983,7 @@ Partial save | Name | Keybindings, 0 changed
 Partial save | Name | Line down
 Partial save | Name | Line up
 Partial save | Name | Logging, 0 changed
+Partial save | Name | Mine
 Partial save | Name | Move colour 1 left
 Partial save | Name | Move colour 1 right
 Partial save | Name | Move colour 10 left
@@ -12014,6 +12052,7 @@ Partial save | Name | Slot 4 · Highlighter
 Partial save | Name | System
 Partial save | Name | Tablet and touch, 0 changed
 Partial save | Name | Toolbar, 0 changed
+Partial save | Name | Wayscriber 0.9
 Partial save | Name | White
 Partial save | Name | Width
 Partial save | Name | Yellow
@@ -12048,7 +12087,6 @@ Partial save | Text | Daemon
 Partial save | Text | Delete
 Partial save | Text | Delete palette
 Partial save | Text | Diagnostics
-Partial save | Text | Discard
 Partial save | Text | Discard my edits and reload
 Partial save | Text | Drawing
 Partial save | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
@@ -12066,6 +12104,7 @@ Partial save | Text | Interface
 Partial save | Text | K
 Partial save | Text | Keybindings
 Partial save | Text | Logging
+Partial save | Text | Mine
 Partial save | Text | Named presets
 Partial save | Text | O
 Partial save | Text | Opacity
@@ -12080,7 +12119,7 @@ Partial save | Text | Pink
 Partial save | Text | Preset slots
 Partial save | Text | Presets & colours
 Partial save | Text | Presets & colours changed on disk after they were loaded.
-Partial save | Text | Presets & colours · Save failed: file changed elsewhere · edits retained
+Partial save | Text | Presets & colours · Save failed: file changed elsewhere · edits retained / Saved config.json.
 Partial save | Text | Purple
 Partial save | Text | Quick colours
 Partial save | Text | Quick-colour palettes, the five preset slots and named presets, saved with the settings in the style library.
@@ -12090,7 +12129,8 @@ Partial save | Text | Replace the file with my version
 Partial save | Text | Reset this page
 Partial save | Text | Reset to defaults
 Partial save | Text | Restore built-in palettes
-Partial save | Text | Save
+Partial save | Text | Revert
+Partial save | Text | Save & Apply All Changes
 Partial save | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Partial save | Text | Search settings (Ctrl+F)
 Partial save | Text | Session
@@ -12108,6 +12148,7 @@ Partial save | Text | Toolbar
 Partial save | Text | Unsaved changes
 Partial save | Text | W
 Partial save | Text | Wayscriber
+Partial save | Text | Wayscriber 0.9
 Partial save | Text | White
 Partial save | Text | Width
 Partial save | Text | Width 18 px · Opacity 35 %

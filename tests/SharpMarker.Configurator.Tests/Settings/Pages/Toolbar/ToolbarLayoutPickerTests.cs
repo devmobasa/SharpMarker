@@ -1,5 +1,6 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Automation.Peers;
 using Avalonia.Controls.Documents;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -14,10 +15,11 @@ public sealed class ToolbarLayoutPickerTests
     private static readonly string Field = FieldNames.Of( ToolbarLayoutSettings.Section, "layout" );
 
     [AvaloniaTheory]
-    [InlineData( ToolbarLayout.Simple, 0 )]
-    [InlineData( ToolbarLayout.Regular, 1 )]
-    [InlineData( ToolbarLayout.Advanced, 2 )]
-    public async Task TheLayoutCardsShowTheDraftAndSaveTheKeyboardChoice( ToolbarLayout layout, int index )
+    [InlineData( ToolbarLayout.Simple, 0, false )]
+    [InlineData( ToolbarLayout.Regular, 1, false )]
+    [InlineData( ToolbarLayout.Advanced, 2, false )]
+    [InlineData( ToolbarLayout.Advanced, 2, true )]
+    public async Task TheLayoutCardsShowTheDraftAndSaveTheChoice( ToolbarLayout layout, int index, bool automation )
     {
         await SettingsWindowTests.With( async ( window, document, paths ) =>
         {
@@ -33,9 +35,17 @@ public sealed class ToolbarLayoutPickerTests
             Assert.Equal( document.Config.Toolbar.Layout.ToString( ), AutomationProperties.GetName( Assert.Single( cards, card => card.IsChecked == true ) ) );
             Assert.All( cards, card => Assert.NotNull( Assert.Single( card.GetVisualDescendants( ).OfType<StylePreviewImage>( ) ).Source ) );
 
-            Assert.True( cards[index].Focus( NavigationMethod.Tab ) );
-            window.KeyPress( Key.Space, RawInputModifiers.None, PhysicalKey.Space, null );
-            window.KeyRelease( Key.Space, RawInputModifiers.None, PhysicalKey.Space, null );
+            if ( automation )
+            {
+                new RadioButtonAutomationPeer( cards[index] ).Select( );
+            }
+            else
+            {
+                Assert.True( cards[index].Focus( NavigationMethod.Tab ) );
+                window.KeyPress( Key.Space, RawInputModifiers.None, PhysicalKey.Space, null );
+                window.KeyRelease( Key.Space, RawInputModifiers.None, PhysicalKey.Space, null );
+            }
+
             Assert.Equal( layout, document.Config.Toolbar.Layout );
             Assert.True( await document.SaveAsync( ) );
 
@@ -48,7 +58,7 @@ public sealed class ToolbarLayoutPickerTests
     }
 
     internal static void Choose( EditorWindow window, ToolbarLayout layout ) =>
-        AboutWindowTests.Click( AboutWindowTests.Find<RadioButton>( window, Field + "_" + layout ) );
+        AboutWindowTests.SelectRadio( window, Field + "_" + layout );
 
     [AvaloniaFact]
     public async Task SearchShowsTheLayoutBreadcrumbAndSpotlightsTheCards( )

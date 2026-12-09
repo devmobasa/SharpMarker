@@ -79,6 +79,8 @@ wayscriber --check-config --config ~/custom.json
 
 `wayscriber --check-config` prints the chosen path, whether it exists, and any problems. It shows the value or binding
 that will take effect. It exits 1 if it finds a problem. Use `--print-config` to see the full effective configuration.
+After you select **Save & Apply All Changes** in Colour profiles, `--print-config` shows the saved profile settings.
+Quick-colour palettes live in the separate style library.
 
 `wayscriber --doctor` prints a readable report of what Wayscriber can use on this system: the build, the desktop and compositor, every
 Wayland global it binds (present or missing, with the advertised version and the features that need it), the desktop portals it calls,

@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using SharpMarker.Config;
+using SharpMarker.Configurator.Model;
 
 namespace SharpMarker.Configurator;
 
@@ -8,6 +10,8 @@ public sealed partial class EditorWindow
     private readonly Dictionary<string, Vector> _sectionOffsets = [];
 
     private string? _pageSection;
+
+    private bool IsColourPage => _pageSection is ConfiguratorSections.Presets or RenderProfileNames.Section;
 
     /// <summary>A section chosen with the keyboard: the results view closes and the section shows.</summary>
     private void OnSectionChosen( )
@@ -39,6 +43,8 @@ public sealed partial class EditorWindow
 
         _search.ShowContent( ( ) => ChangesPage( Snapshot.Changes ), ( ) => Page( _section ) );
         _pageSection = _search.View is PaneView.Section or PaneView.Opened ? _section : null;
+        _save.Content = IsColourPage ? _text.Editor.SaveAndApply : _text.Editor.Save;
+        _revert.Trigger.Content = IsColourPage ? _text.Editor.Revert : _text.Editor.Discard;
         UpdateLayout( );
         PageScroll.ScrollTo( _page, _pageSection is { } section ? _sectionOffsets.GetValueOrDefault( section ) : default );
     }

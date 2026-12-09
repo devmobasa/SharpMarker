@@ -21,7 +21,7 @@ internal static class SettingFocus
 
     internal static bool Focus( Control control )
     {
-        if ( control is ToolbarLayoutPicker layout )
+        if ( control is VisualChoices layout )
         {
             return layout.FocusChoice( );
         }

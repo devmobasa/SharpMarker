@@ -133,6 +133,11 @@ public sealed class SettingsDraftResetTests
             }
 
             host.Click( action );
+
+            if ( action == EditorNames.Discard && host.Showing( EditorNames.Discard + ConfirmAction.ConfirmSuffix ) )
+            {
+                host.Click( EditorNames.Discard + ConfirmAction.ConfirmSuffix );
+            }
         }
 
         await host.UntilIdleAsync( ( ) => !host.Exists( field ) || !ReferenceEquals( previous, host.Find<Control>( field ) ) );

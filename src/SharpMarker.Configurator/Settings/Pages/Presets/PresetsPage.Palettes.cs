@@ -17,6 +17,8 @@ internal sealed partial class PresetsPage
 {
     private readonly StackPanel _palettes = new( ) { Spacing = 2 * CompanionTheme.Unit };
 
+    private readonly WrapPanel _paletteGallery = new( ) { ItemSpacing = CompanionTheme.Unit, LineSpacing = CompanionTheme.Unit };
+
     private readonly Button _addPalette = new( );
 
     private readonly Button _addBuiltIn = new( );
@@ -38,6 +40,7 @@ internal sealed partial class PresetsPage
         View.Children.Add( SettingsLayout.Note( Text.Presets.QuickColorsHelp ) );
 
         View.Children.Add( _libraryProblem );
+        View.Children.Add( _paletteGallery );
         View.Children.Add( _palettes );
         View.Children.Add( PaletteButtons( ) );
         View.Children.Add( _restore!.Prompt );
@@ -79,6 +82,7 @@ internal sealed partial class PresetsPage
     private void FillPalettes( string? focus )
     {
         _palettes.Children.Clear( );
+        _paletteGallery.Children.Clear( );
         _paletteCards.Clear( );
         var library = Library;
         for ( var index = 0; index < library.Palettes.Length; index++ )
@@ -86,6 +90,7 @@ internal sealed partial class PresetsPage
             var card = new PaletteCard( this, index, library.Palettes[index], library.Palettes.Length > 1 );
             _paletteCards.Add( card );
             _palettes.Children.Add( card.View );
+            _paletteGallery.Children.Add( card.Gallery );
         }
 
         ShowIssues( PresetsValidation.Diagnose( library ) );

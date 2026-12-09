@@ -299,6 +299,7 @@ shows the report in cards, with a status, the value and a copy button on each ro
 The summary banner lists anything that needs attention; its links reveal and spotlight those rows. Hyprland conflicts link to Keybindings
 with its Hyprland filter, and a missing user service links to Background setup. The text report starts with the same summary.
 
+If you open **Commands received** from Settings search while the report loads, Settings reveals and spotlights the row when it is ready.
 **Commands received** lists the daemon's last 20 activation-socket, tray and portal-shortcut commands, with time, source and whether each
 ran or was refused. **Clear** clears that ring. Doctor asks over the private activation socket with a one-second limit; without a daemon
 it says “Daemon not running”. Older daemons report unsupported. JSON and Copy debug info include the same section.
@@ -1558,6 +1559,15 @@ The Smoothing and recognition group shows how smoothing changes a stroke. The Te
 Samples outside the visible part of the page update when you scroll to them.
 In Simplified Chinese, the sample shows both Latin and Chinese characters.
 The main Drawing preview and the samples in each group show the starting colour profile when **Apply to canvas** is on.
+
+In Presets & colours, select a swatch card to open that palette's editor. The card follows the colours you edit.
+In Colour profiles, select a profile on its card. The stroke sample and swatches show how that profile changes colours.
+The sample follows draft changes to your drawing style, such as pen thickness.
+The built-in profile swatches follow edits to your quick colours.
+Open the Active profile search result to see the selected card's sample and swatches.
+You can select toolbar layouts and colour profiles with the keyboard or a screen reader.
+Select **Save & Apply All Changes** to save pending edits across Settings. If one file fails to save, Settings names the file it saved.
+Select **Revert** to review the confirmation. Confirm to reload the saved files and discard pending edits across Settings.
 
 Boards uses the same painters for its template gallery and selected editor. Paper spacing matches a board at 100% zoom, and each sample
 uses that board's starting pen colour. Search finds shipped and personal template names, then selects and spotlights the card. Tab reaches

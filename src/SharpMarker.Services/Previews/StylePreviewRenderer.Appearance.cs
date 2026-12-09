@@ -65,6 +65,17 @@ public sealed partial class StylePreviewRenderer
         return new( bitmap.Width, bitmap.Height, bytes );
     }
 
+    /// <summary>The drawing inputs read by the profile's sample scene and its stroke halo.</summary>
+    public static object ProfileSceneKey( DrawingConfig drawing )
+    {
+        var thickness = Math.Clamp( drawing.DefaultThickness, drawing.MinThickness, drawing.MaxThickness );
+        var ink = (drawing.DefaultColor, thickness, drawing.SmoothingPasses, drawing.StrokeHalo, drawing.HighlighterOpacity);
+        var arrow = (drawing.ArrowStyle, drawing.ArrowHeads, drawing.ArrowHeadLength, drawing.ArrowHeadAngle);
+        var font = (drawing.FontFamily, drawing.FontSize, drawing.FontWeight, drawing.FontItalic);
+
+        return (ink, arrow, font, drawing.TextHalo, drawing.TextBackground);
+    }
+
     public RasterPixels RenderProfile( string id, AppConfig draft, int width, int height, double scale, StylePreviewText text )
     {
         ObjectDisposedException.ThrowIf( _disposed, this );

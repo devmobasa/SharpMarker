@@ -13,6 +13,36 @@ namespace SharpMarker.Configurator.Tests;
 public sealed class InlineDrawingSampleTests
 {
     [AvaloniaFact]
+    public async Task CanvasProfileEditsRepaintBothDrawingPreviews( )
+    {
+        await SettingsWindowTests.With( async ( window, _, _ ) =>
+        {
+            var image = await Sample( window, "defaultThickness" );
+            var before = image.RenderCount;
+            var large = AboutWindowTests.Find<StylePreviewImage>( window, StylePreviewNames.Image( StylePreviewBoard.Whiteboard ) );
+            large.BringIntoView( );
+            window.UpdateLayout( );
+            await AboutWindowTests.Settle( );
+            var largeBefore = large.RenderCount;
+            Assert.True( largeBefore > 0 );
+            EditorTests.SelectSection( window, RenderProfileNames.Section );
+
+            AboutWindowTests.SelectRadio( window, "profile_pick_print" );
+            var shown = await Sample( window, "defaultThickness" );
+
+            Assert.Same( image, shown );
+            Assert.True( image.RenderCount > before );
+
+            large.BringIntoView( );
+            window.UpdateLayout( );
+            await AboutWindowTests.Settle( );
+
+            Assert.True( large.RenderCount > largeBefore );
+            await ScreenshotScales.CaptureAll( window, "drawing-preview-starting-profile" );
+        }, section: SettingsCatalogNames.Drawing );
+    }
+
+    [AvaloniaFact]
     public async Task ThicknessEditsRepaintSmoothingOnceItScrollsIntoView( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>
