@@ -266,6 +266,7 @@ internal sealed partial class ShowingLifecycle(
         finally
         {
             overlay?.Dispose( );
+            _controller.EndQuestionChipShowing( );
         }
     }
 

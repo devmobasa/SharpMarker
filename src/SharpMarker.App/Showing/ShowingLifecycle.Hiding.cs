@@ -91,7 +91,7 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     private void Hide( bool reopening, bool countTourHide = true )
     {
-        var chipOnly = _controller.QuestionChipOnly;
+        var chipOnly = _controller.QuestionChipOnly && Overlay?.HasActivated != true;
         _questions?.Hiding( reopening );
 
         CancelOutputLookup( );

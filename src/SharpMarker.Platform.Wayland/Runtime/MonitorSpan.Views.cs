@@ -7,6 +7,75 @@ namespace SharpMarker.Platform.Wayland;
 /// <summary>The other monitors taking part, as a capture across monitors reads them and draws the overlay's drawing over each.</summary>
 internal sealed partial class MonitorSpan
 {
+    private const int MaximumOutputLabelCharacters = 32;
+
+    private WaylandConnection.OutputHost? _labelledOutput;
+
+    private string? _labelledName;
+
+    private string? _outputLabel;
+
+    private string? _labelledLanguage;
+
+    /// <summary>Runs on every loop pass, so the label is rebuilt only when the output, its committed name, or the language changes.</summary>
+    internal void RefreshOutputs( bool canChooseOutput )
+    {
+        // A shared canvas counts only the monitors taking part: Next and Previous monitor never take it to a monitor without a role.
+        var connected = connection.Outputs.Count( );
+        var count = AcrossShowing ? MonitorCount : connected;
+        var output = Toolbar.Surface.CaptureHost;
+        var name = output?.Committed?.Name;
+        if ( !ReferenceEquals( output, _labelledOutput ) || name != _labelledName || _labelledLanguage != controller.UiText.Language )
+        {
+            _labelledOutput = output;
+            _labelledName = name;
+            _labelledLanguage = controller.UiText.Language;
+            _outputLabel = OutputLabel( output, name );
+        }
+
+        var label = _outputLabel;
+        if ( controller.State.ActiveOutputName != label || controller.State.OutputCount != count )
+        {
+            owner.RequestFrame( );
+        }
+
+        controller.ConfigureOutputs( label, count, canChooseOutput, MonitorCount, connected );
+        JoinNewMonitors( );
+        FollowLayout( );
+        Policy.KeepActivePage( );
+    }
+
+    private string? OutputLabel( WaylandConnection.OutputHost? output, string? name )
+    {
+        var label = output is not null && string.IsNullOrWhiteSpace( name ) ? controller.OutputDisplayName( output.GlobalId ) : name;
+
+        return label is { Length: > MaximumOutputLabelCharacters } ? label[..(MaximumOutputLabelCharacters - 1)] + "…" : label;
+    }
+
+    internal string? OutputUnderPointer( Point2? desktopPointer )
+    {
+        if ( desktopPointer is not { } point )
+        {
+            return PointedOutput;
+        }
+
+        string? selected = null;
+        foreach ( var output in connection.Outputs )
+        {
+            if ( output.Committed is { Name: { } name, Logical: { } logical } && logical.Contains( point ) )
+            {
+                if ( selected is not null )
+                {
+                    return null;
+                }
+
+                selected = name;
+            }
+        }
+
+        return selected;
+    }
+
     /// <summary>
     /// The other monitors taking part, by output name: a freeze of every monitor reads each of them too, while the overlay is hidden on all of
     /// them, one showing a board among them, so the freeze has that monitor's own desktop wherever the toolbar goes.

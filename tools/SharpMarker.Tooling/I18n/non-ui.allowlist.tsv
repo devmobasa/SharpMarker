@@ -194,7 +194,7 @@ d23e257230fc27920036b32b0e88ed13ad6da27badf6380e8be24b2a2e5293b8	Canonical physi
 08c4767c419ea97ea6e68cbf508051876713d46e95ce77055b5c3ecc0e644441	Gesture history/cancellation name, cursor protocol token, node ID, or invariant numeric/symbol readout; not a display caption. Reviewed occurrence in src/SharpMarker.Interaction/Canvas/ImageCropSurface.cs: "default"
 08d50ff960078b1b70fe19d71d8a4ce0c290a1e550ef2acaa3f7585d10360025	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Increase highlighter opacity"
 09043bdc7dc6aefe9e7d07e229c31693abac6518ec17c6db25a7f9fe259fb39a	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Standard arrow"
-09266f75022365cfeb4b87616eace77df0f16873f89cefda81e28a1d6cbf1d30	Punctuation truncating a compositor-provided output name. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandOverlayRuntime.Output.cs: "label[..(MaximumOutputLabelCharacters - 1)] + \"…\""
+037a860908770067332567e2a8685b11af41fa4f44f3455104037e7e0d936f80	Punctuation truncating a compositor-provided output name. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandOverlayRuntime.Output.cs: "label[..(MaximumOutputLabelCharacters - 1)] + \"…\""
 b0e4fcb93c332552ead00cf0223d785a0faea9922a23a27a8c2bf10d1d0e2cd0	Invariant activation-client CLI/protocol diagnostic. Reviewed occurrence in src/SharpMarker.Services/ActivationListener.Commands.cs: "\"The running Wayscriber instance did not accept command '\" + name + \"'. Restart the daemon after an update and check --list-commands.\""
 09ab7d9cbe64bf1f97ad6e0aaf510704bb12df64d46343937b0c3b20be619a56	Curated GTK3/GTK4/XKB toggle key name; external accelerator syntax, not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutKeysyms.cs: "F1"
 09ac224adb1525571f82db8faaa9edba9020a50d08d85a1770ee00e0a7dd837e	Configuration section identity used to attach and reveal the preview, never a displayed caption. Reviewed occurrence in src/SharpMarker.Configurator/Settings/StylePreviewNames.cs: drawing
@@ -4042,3 +4042,13 @@ df3e1ddb4354d4764b913069fe5c4cc91ad8e33b52fb97c44220c303110b460c	Drawing smoothi
 ec820aeac9388702c53ea038cdb7a1bb07fd605bed903a25e250ac7af2ad019c	Control and choice group name for a colour profile card.
 3f4fb2546268185dda3f9f8132d60b11874997c665425c192dffb652d1db6b1c	Control name prefix for swatches on a colour profile card.
 cf745cfb6f9ad04ac350c1d58b8297726aa84f52cdcc1c7064dbcd4e45c6f83c	Starting colour profile settings key. The choice text catalogue names the profiles.
+bc35a2260cc3bf5b662bd4149a2db99f74c6f430f7cf991294f7e9c2c36b46ad	Hyprland CLI flag for JSON output.
+038e28e23cd4f5678a5ca13f5a625f36e23c3c3b2e8655041de081ab5350ebca	Hyprland CLI command for the pointer position.
+17a0fd6f04f77cf6ceaf7fbca916cb76bdeb29be7571aaf46407a28a1194909c	Hyprland JSON field for the horizontal pointer coordinate.
+86c6c4b7369977dcf5270910a3fdd6ab8e7141dc6cd0870396dfbb89d10c65f8	Hyprland JSON field for the vertical pointer coordinate.
+3f6f3d4309a3b62d38ec18b233913498a221329f9bb7106a33feeb95effdbd69	Display-list identifier for the pending question chip.
+80ea9d392f424c3d04c882fe18591e359fe22c4273818888e8c5b0b685b52cc6	Display-list identifier for the question text.
+81b8d7feb5f430e5e61f728c84a82c13fe0de95ad2614652a0ae623c9033adea	Display-list identifier for the remaining time.
+67fc855653c80321909aae7ca0dddf8a68e649386919729c4264bb3b04f62ebd	Display-list identifier for the question admission refusal.
+041bd6bbb75e93f6d92493b2e0fb516bddaef7c6bf8b7ba05f781a5a3dd5e0b9	Display-list identifier for the Mark now button.
+6b65cf53e3ea821d6ca31a246a3d88cd597a4a342c7820c74f43eb58752d9868	Display-list identifier for the pending question Cancel button.

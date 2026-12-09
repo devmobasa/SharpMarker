@@ -7,7 +7,7 @@ namespace SharpMarker.App;
 
 internal sealed partial class ShowingLifecycle
 {
-    private sealed record QuestionOutputLookup( CancellationToken Lease, Task<Point2?> Pointer );
+    private sealed record QuestionOutputLookup( CancellationToken Lease, Task<(string? Name, Point2? Position)> Output );
 
     private QuestionOutputLookup? _questionOutputLookup;
 
@@ -35,43 +35,42 @@ internal sealed partial class ShowingLifecycle
         var lookup = _questionOutputLookup;
         if ( lookup is null || lookup.Lease != lease )
         {
-            if ( overlay.QuestionOutputUnderPointer( ) is { } pointed )
-            {
-                return overlay.PrepareQuestionOutput( pointed );
-            }
-
-            var pointer = Task.Run( ( ) => FindQuestionPointer( lease ) );
-            _questionOutputLookup = lookup = new( lease, pointer );
-            _ = WakeAfterQuestionPointer( pointer );
+            var name = overlay.QuestionOutputUnderPointer( );
+            var outputLookup = name is null ? Task.Run( ( ) => FindQuestionPointer( lease ) ) : Task.FromResult<(string?, Point2?)>( (name, null) );
+            _questionOutputLookup = lookup = new( lease, outputLookup );
+            _ = WakeAfterQuestionPointer( outputLookup );
         }
 
-        if ( !lookup.Pointer.IsCompleted )
+        if ( !lookup.Output.IsCompleted )
         {
             return null;
         }
 
-        var output = lookup.Pointer.Result is { } point ? overlay.QuestionOutputUnderPointer( point ) : null;
+        var result = lookup.Output.Result;
+        var output = result.Position is { } point ? overlay.QuestionOutputUnderPointer( point ) : result.Name;
 
         return output is not null ? overlay.PrepareQuestionOutput( output ) : false;
     }
 
-    private async Task<Point2?> FindQuestionPointer( CancellationToken lease )
+    private async Task<(string? Name, Point2? Position)> FindQuestionPointer( CancellationToken lease )
     {
         try
         {
-            return await new ActiveOutputLocator( )
+            var pointer = await new ActiveOutputLocator( )
                 .FindPointerAsync( lease )
                 .ConfigureAwait( false );
+
+            return (null, pointer);
         }
         catch ( OperationCanceledException ) when ( lease.IsCancellationRequested )
         {
-            return null;
+            return default;
         }
         catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
         {
             _logger.LogWarning( error, "Pointer output lookup failed." );
 
-            return null;
+            return default;
         }
     }
 

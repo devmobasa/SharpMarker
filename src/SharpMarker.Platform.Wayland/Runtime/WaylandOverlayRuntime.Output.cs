@@ -6,17 +6,7 @@ namespace SharpMarker.Platform.Wayland;
 
 public sealed partial class WaylandOverlayRuntime
 {
-    private const int MaximumOutputLabelCharacters = 32;
-
     private bool? _pendingOutput;
-
-    private WaylandConnection.OutputHost? _labelledOutput;
-
-    private string? _labelledName;
-
-    private string? _outputLabel;
-
-    private string? _labelledLanguage;
 
     /// <summary>Queues a move for after native dispatch, so the current input callback never destroys its surface.</summary>
     public void FocusOutput( bool next )
@@ -25,29 +15,7 @@ public sealed partial class WaylandOverlayRuntime
         RequestFrame( );
     }
 
-    public string? QuestionOutputUnderPointer( Point2? desktopPointer = null )
-    {
-        if ( desktopPointer is not { } point )
-        {
-            return _monitors.PointedOutput;
-        }
-
-        string? selected = null;
-        foreach ( var output in _connection.Outputs )
-        {
-            if ( output.Committed is { Name: { } name, Logical: { } logical } && logical.Contains( point ) )
-            {
-                if ( selected is not null )
-                {
-                    return null;
-                }
-
-                selected = name;
-            }
-        }
-
-        return selected;
-    }
+    public string? QuestionOutputUnderPointer( Point2? desktopPointer = null ) => _monitors.OutputUnderPointer( desktopPointer );
 
     /// <summary>Moves an admitted question to its selected output. Null means its first configured frame is still due.</summary>
     public bool? PrepareQuestionOutput( string name )
@@ -86,46 +54,18 @@ public sealed partial class WaylandOverlayRuntime
 
         if ( _protocol == WaylandShellProtocol.XdgShell )
         {
+            if ( _controller.QuestionChipOnly )
+            {
+                throw new InvalidOperationException( "A pending question requires layer-shell to show without taking focus." );
+            }
+
             return new XdgShellAdapter( _logger, _gnome, activationToken );
         }
 
         throw new InvalidOperationException( "The requested shell protocol is unavailable." );
     }
 
-    /// <summary>Runs on every loop pass, so the label is rebuilt only when the output or its committed name changes.</summary>
-    private void RefreshOutputs( )
-    {
-        // A shared canvas counts only the monitors taking part: Next and Previous monitor never take it to a monitor without a role.
-        var connected = _connection.Outputs.Count( );
-        var count = _monitors.AcrossShowing ? _monitors.MonitorCount : connected;
-        var output = Toolbar.Surface.CaptureHost;
-        var name = output?.Committed?.Name;
-        if ( !ReferenceEquals( output, _labelledOutput ) || name != _labelledName || _labelledLanguage != _controller.UiText.Language )
-        {
-            _labelledOutput = output;
-            _labelledName = name;
-            _labelledLanguage = _controller.UiText.Language;
-            _outputLabel = OutputLabel( output, name );
-        }
-
-        var label = _outputLabel;
-        if ( _controller.State.ActiveOutputName != label || _controller.State.OutputCount != count )
-        {
-            RequestFrame( );
-        }
-
-        _controller.ConfigureOutputs( label, count, _protocol == WaylandShellProtocol.LayerShell || !_gnome, _monitors.MonitorCount, connected );
-        _monitors.JoinNewMonitors( );
-        _monitors.FollowLayout( );
-        _monitors.Policy.KeepActivePage( );
-    }
-
-    private string? OutputLabel( WaylandConnection.OutputHost? output, string? name )
-    {
-        var label = output is not null && string.IsNullOrWhiteSpace( name ) ? _controller.OutputDisplayName( output.GlobalId ) : name;
-
-        return label is { Length: > MaximumOutputLabelCharacters } ? label[..(MaximumOutputLabelCharacters - 1)] + "…" : label;
-    }
+    private void RefreshOutputs( ) => _monitors.RefreshOutputs( _protocol == WaylandShellProtocol.LayerShell || !_gnome );
 
     /// <summary>
     /// Something under way ties the toolbar to its monitor, so neither Next and Previous monitor nor the pointer moves it: its surface is
@@ -207,7 +147,7 @@ public sealed partial class WaylandOverlayRuntime
 
     private void ReplaceSurface( OverlayHost host, WaylandConnection.OutputHost? target, OverlayKeyboard keyboard )
     {
-        var replacement = new OverlaySurface( _connection, target, CreateShell( ), _logger, _time, host.Surface.Size );
+        var replacement = new OverlaySurface( _connection, target, CreateShell( ), _logger, _time, host.Surface.Size, _controller.QuestionChipOnly );
 
         var previous = host.ReplaceSurface( replacement, _connection, _options.Fractional, RequestFrame );
         host.Surface.ConfigurePacing( _options.FrameCallbacks );

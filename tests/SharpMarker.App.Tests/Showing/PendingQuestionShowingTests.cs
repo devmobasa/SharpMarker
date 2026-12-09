@@ -60,6 +60,7 @@ public sealed class PendingQuestionShowingTests
 
         daemon.ApplyLifecycle( );
         daemon.PumpUntilShown( );
+        daemon.PumpUntil( ( ) => daemon.Requests.Contains( "input populated" ) );
 
         var overlay = daemon.Overlay;
         Assert.NotNull( overlay );
@@ -69,6 +70,8 @@ public sealed class PendingQuestionShowingTests
         Assert.Same( before, daemon.Controller.PersistenceSnapshot );
         Assert.Equal( 0, overlay.ShownPixel( new( 100, 300 ) )!.Value.A );
         Assert.Contains( "zwlr_layer_surface_v1.set_keyboard_interactivity none", daemon.Requests );
+        Assert.Contains( "input populated", daemon.Requests );
+        Assert.DoesNotContain( "input full", daemon.Requests );
 
         var cancel = Assert.Single( daemon.Controller.Build( ),
             node => node.Payload is WidgetVisual visual && visual.Label == daemon.Controller.UiText.Capture.Cancel );

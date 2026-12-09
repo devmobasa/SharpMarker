@@ -121,7 +121,7 @@ public sealed class RemoteQuestionShowingTests
         var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
         daemon.Controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
 
-        var question = Ask( TestContext.Current.CancellationToken );
+        var question = Ask( TestContext.Current.CancellationToken, now: true );
         daemon.Handle( question );
         Assert.IsType<ShowingState.ShowQueued>( daemon.CurrentShowing );
         ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
@@ -199,7 +199,7 @@ public sealed class RemoteQuestionShowingTests
         var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
         daemon.Controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
 
-        var question = Ask( TestContext.Current.CancellationToken );
+        var question = Ask( TestContext.Current.CancellationToken, now: true );
         daemon.Handle( question );
         daemon.Showing.AfterStep( );
 
@@ -208,6 +208,6 @@ public sealed class RemoteQuestionShowingTests
             daemon.Controller.Availability( CommandNames.TogglePassthrough ).Text );
     }
 
-    private static RemoteAsked Ask( CancellationToken stop ) =>
-        new( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", QuestionTarget.Screen, 1, Now: true ) ), stop );
+    private static RemoteAsked Ask( CancellationToken stop, bool now = false ) =>
+        new( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", QuestionTarget.Screen, 1, now ) ), stop );
 }
