@@ -57,6 +57,9 @@ public sealed record FileOperations( Action<string, Action<Stream>> WriteNewFile
     /// </summary>
     public static FileOperations Exports { get; } = OperatingSystem.IsWindows( ) ? UserFiles : Durable;
 
+    /// <summary>Exports whose directory must restrict access to its contents, even under a shared export destination.</summary>
+    public static FileOperations PrivateExports { get; } = Exports with { CreatePrivateDirectory = CreatePrivateExportDirectory };
+
     /// <summary>The kind of entry at <paramref name="path"/>; none for one that vanished, which is then neither a file nor a folder.</summary>
     internal static FileAttributes? EntryType( string path )
     {
@@ -116,6 +119,20 @@ public sealed record FileOperations( Action<string, Action<Stream>> WriteNewFile
         {
             Directory.CreateDirectory( path );
         }
+    }
+
+    private static void CreatePrivateExportDirectory( string path )
+    {
+        if ( OperatingSystem.IsWindows( ) )
+        {
+            var directory = new DirectoryInfo( path );
+            directory.Parent?.Create( );
+            WindowsPrivateStorage.CreatePrivateDirectory( directory.FullName );
+
+            return;
+        }
+
+        CreateDirectory( path );
     }
 
     private static void Write( string path, Action<Stream> write )

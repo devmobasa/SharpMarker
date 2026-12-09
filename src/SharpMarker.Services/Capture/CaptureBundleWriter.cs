@@ -18,7 +18,7 @@ public sealed record CaptureBundle( string Bundle, string Image, string Marks, i
 /// <summary>Publishes a still capture from a chrome-free desktop raster and an immutable drawing snapshot.</summary>
 public sealed class CaptureBundleWriter( FileOperations? files = null )
 {
-    private readonly FileOperations _files = files ?? FileOperations.Exports;
+    private readonly FileOperations _files = files ?? FileOperations.PrivateExports;
 
     private const string DirectoryName = "capture-bundles";
 

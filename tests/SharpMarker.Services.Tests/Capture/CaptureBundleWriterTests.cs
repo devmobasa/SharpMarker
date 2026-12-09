@@ -1,4 +1,7 @@
 using System.Collections.Immutable;
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
@@ -193,6 +196,40 @@ public sealed class CaptureBundleWriterTests : IDisposable
             }
         }
     }
+
+    [Fact]
+    [Trait( "Category", "Windows" )]
+    [SupportedOSPlatform( "windows" )]
+    public void AWindowsBundleDoesNotInheritReadAccessFromASharedFolder( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "This test checks Windows access rules." );
+
+        var everyone = new SecurityIdentifier( WellKnownSidType.WorldSid, null );
+        var shared = _root.GetAccessControl( AccessControlSections.Access );
+        shared.AddAccessRule( new FileSystemAccessRule( everyone, FileSystemRights.ReadAndExecute,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow ) );
+
+        _root.SetAccessControl( shared );
+
+        var desktop = FakeDesktopCapture.Solid( 200, 160, 255, 0, 0 );
+
+        var bundle = new CaptureBundleWriter( ).Save( Folder( ), "Which button?", desktop, Sample( ),
+            new( new( 100, 80 ) ) { SurfaceOffset = new( 100, 0 ) }, null, _ => null, UiText.English.Capture, TestContext.Current.CancellationToken );
+
+        var folderAcl = new DirectoryInfo( bundle.Bundle ).GetAccessControl( AccessControlSections.Access );
+        var cleanAcl = new FileInfo( Path.Combine( bundle.Bundle, "image-clean.png" ) ).GetAccessControl( AccessControlSections.Access );
+
+        Assert.True( folderAcl.AreAccessRulesProtected );
+        Assert.False( GrantsReadTo( folderAcl, everyone ) );
+        Assert.False( GrantsReadTo( cleanAcl, everyone ) );
+    }
+
+    [SupportedOSPlatform( "windows" )]
+    private static bool GrantsReadTo( FileSystemSecurity acl, SecurityIdentifier identity ) => acl
+        .GetAccessRules( includeExplicit: true, includeInherited: true, typeof( SecurityIdentifier ) )
+        .OfType<FileSystemAccessRule>( )
+        .Any( rule => rule.IdentityReference.Equals( identity ) && rule.AccessControlType == AccessControlType.Allow &&
+            rule.FileSystemRights.HasFlag( FileSystemRights.ReadData ) );
 
     private string Folder( ) => Path.Combine( _root.FullName, "screenshots" );
 
