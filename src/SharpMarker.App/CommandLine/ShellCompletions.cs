@@ -19,6 +19,16 @@ internal static class ShellCompletions
 
     private const string Launcher = SharpMarker.Config.PathNames.Wayscriber;
 
+    private enum ValueKind
+    {
+        None,
+        Choices,
+        File,
+        FreeText
+    }
+
+    private readonly record struct ValueSpec( ValueKind Kind, string Choices = "" );
+
     internal static CompletionShell Parse( string value, string? language ) => value switch
     {
         BashName => CompletionShell.Bash,
@@ -29,7 +39,11 @@ internal static class ShellCompletions
 
     internal static int Print( CompletionShell shell, TextWriter output )
     {
-        var options = LaunchOptions.OptionNames( ).Order( StringComparer.Ordinal );
+        var options = LaunchOptions
+            .OptionNames( )
+            .Order( StringComparer.Ordinal )
+            .ToArray( );
+
         switch ( shell )
         {
             case CompletionShell.Bash:
@@ -46,22 +60,35 @@ internal static class ShellCompletions
         return CliExit.Done;
     }
 
-    private static string ValuesFor( string option ) => option switch
+    private static ValueSpec ValueFor( string option ) => LaunchOptions.CanonicalName( option ) switch
     {
-        CliOptions.Do or CliOptions.DaemonAction => string.Join( ' ', RemoteCommands.Names( ).Order( StringComparer.Ordinal ) ),
-        CliOptions.Origin => string.Join( ' ', Enum.GetValues<SharpMarker.Interaction.Runtime.Host.ExternalCommandOrigin>( ).Select( CliOutput.Token ) ),
-        CliOptions.Language => string.Join( ' ', UiLanguages.Interface.Select( language => language.Code ).Prepend( UiLanguageNames.Automatic ) ),
-        CliOptions.Completions => $"{BashName} {ZshName} {FishName}",
-        _ => ""
+        CliOptions.Do or CliOptions.DaemonAction => new( ValueKind.Choices, RemoteCommandValues( ) ),
+        CliOptions.Origin => new( ValueKind.Choices, OriginValues( ) ),
+        CliOptions.Language => new( ValueKind.Choices, LanguageValues( ) ),
+        CliOptions.Completions => new( ValueKind.Choices, $"{BashName} {ZshName} {FishName}" ),
+        CliOptions.PrintBinds => new( ValueKind.Choices, $"{ProtocolNames.HyprlandLua} {ProtocolNames.HyprlandConf}" ),
+        CliOptions.Mode => new( ValueKind.Choices, $"{SharpMarker.Config.TokenNames.Overlay} {TokenNames.Whiteboard} {TokenNames.Blackboard}" ),
+        CliOptions.Config or CliOptions.LogFile or CliOptions.Session => new( ValueKind.File ),
+        CliOptions.Ask or CliOptions.Timeout or CliOptions.Lines or CliOptions.RenameSession => new( ValueKind.FreeText ),
+        _ => new( ValueKind.None )
     };
 
-    private static void Bash( TextWriter output, IEnumerable<string> options )
+    private static string RemoteCommandValues( ) => string.Join( ' ', RemoteCommands
+        .Names( )
+        .Order( StringComparer.Ordinal ) );
+
+    private static string OriginValues( ) => string.Join( ' ', Enum
+        .GetValues<SharpMarker.Interaction.Runtime.Host.ExternalCommandOrigin>( )
+        .Select( CliOutput.Token ) );
+
+    private static string LanguageValues( ) => string.Join( ' ', UiLanguages.Interface
+        .Select( language => language.Code )
+        .Prepend( UiLanguageNames.Automatic ) );
+
+    private static void Bash( TextWriter output, IReadOnlyList<string> options )
     {
         var flags = string.Join( ' ', options );
-        var commands = ValuesFor( CliOptions.DaemonAction );
-        var languages = ValuesFor( CliOptions.Language );
-        var shells = ValuesFor( CliOptions.Completions );
-        var origins = ValuesFor( CliOptions.Origin );
+        var cases = BashCases( options );
         output.WriteLine( $$"""
             _{{Launcher}}() {
                 local word=${COMP_WORDS[COMP_CWORD]} before=${COMP_WORDS[COMP_CWORD-1]} prefix=
@@ -77,11 +104,7 @@ internal static class ShellCompletions
                 fi
                 local choices
                 case "$before" in
-                    {{CliOptions.Do}}|{{CliOptions.DaemonAction}}) choices='{{commands}}' ;;
-                    {{CliOptions.Language}}) choices='{{languages}}' ;;
-                    {{CliOptions.Origin}}) choices='{{origins}}' ;;
-                    {{CliOptions.Completions}}) choices='{{shells}}' ;;
-                    {{CliOptions.Ask}}|{{CliOptions.Timeout}}) return ;;
+            {{cases}}
                     *) choices='{{flags}}' ;;
                 esac
                 local candidate
@@ -93,58 +116,96 @@ internal static class ShellCompletions
             """ );
     }
 
-    private static void Zsh( TextWriter output, IEnumerable<string> options )
+    private static string BashCases( IReadOnlyList<string> options )
+    {
+        var entries = options
+            .Select( option => (Option: option, Spec: ValueFor( option )) )
+            .ToArray( );
+
+        var lines = new List<string>( );
+        foreach ( var group in entries
+            .Where( entry => entry.Spec.Kind == ValueKind.Choices )
+            .GroupBy( entry => entry.Spec.Choices, StringComparer.Ordinal ) )
+        {
+            var pattern = string.Join( '|', group.Select( entry => entry.Option ) );
+            lines.Add( $"        {pattern}) choices='{group.Key}' ;;" );
+        }
+
+        var fileOptions = entries
+            .Where( entry => entry.Spec.Kind == ValueKind.File )
+            .Select( entry => entry.Option )
+            .ToArray( );
+
+        if ( fileOptions.Length > 0 )
+        {
+            var pattern = string.Join( '|', fileOptions );
+            lines.Add( $$"""
+                        {{pattern}})
+                            compopt -o filenames 2>/dev/null
+                            local candidate
+                            while IFS= read -r candidate; do
+                                COMPREPLY+=("$prefix$candidate")
+                            done < <(compgen -f -- "$word")
+                            return
+                            ;;
+                """ );
+        }
+
+        var freeTextOptions = entries
+            .Where( entry => entry.Spec.Kind == ValueKind.FreeText )
+            .Select( entry => entry.Option )
+            .ToArray( );
+
+        if ( freeTextOptions.Length > 0 )
+        {
+            var pattern = string.Join( '|', freeTextOptions );
+            lines.Add( $"        {pattern}) return ;;" );
+        }
+
+        return string.Join( '\n', lines );
+    }
+
+    private static void Zsh( TextWriter output, IReadOnlyList<string> options )
     {
         output.WriteLine( $"#compdef {Launcher}" );
         output.Write( "_arguments" );
         foreach ( var option in options )
         {
-            var values = ValuesFor( option );
-            var suffix = ZshArgument( option, values );
+            var suffix = ZshArgument( option, ValueFor( option ) );
             output.Write( $" \\\n  '{option}{suffix}'" );
         }
 
         output.WriteLine( );
     }
 
-    private static string ZshArgument( string option, string values )
+    private static string ZshArgument( string option, ValueSpec spec )
     {
-        if ( values.Length > 0 )
-        {
-            return $"=-:value:({values})";
-        }
+        var separator = option.StartsWith( "--", StringComparison.Ordinal ) ? "=" : "";
 
-        if ( option is CliOptions.Ask or CliOptions.Timeout )
+        return spec.Kind switch
         {
-            return ":value:";
-        }
-
-        return LaunchOptions.TakesValue( option ) ? ":value:_files" : "";
+            ValueKind.Choices => $"{separator}:value:({spec.Choices})",
+            ValueKind.File => $"{separator}:file:_files",
+            ValueKind.FreeText => $"{separator}:value:",
+            _ => ""
+        };
     }
 
-    private static void Fish( TextWriter output, IEnumerable<string> options )
+    private static void Fish( TextWriter output, IReadOnlyList<string> options )
     {
         foreach ( var option in options )
         {
             var spelling = option.StartsWith( "--", StringComparison.Ordinal ) ? $"--long-option {option[2..]}" : $"--short-option {option[1..]}";
-            var values = ValuesFor( option );
-            var argument = FishArgument( option, values );
+            var argument = FishArgument( ValueFor( option ) );
             output.WriteLine( $"complete --command {Launcher} {spelling}{argument}" );
         }
     }
 
-    private static string FishArgument( string option, string values )
+    private static string FishArgument( ValueSpec spec ) => spec.Kind switch
     {
-        if ( values.Length > 0 )
-        {
-            return $" --require-parameter --no-files --arguments '{values}'";
-        }
-
-        if ( option is CliOptions.Ask or CliOptions.Timeout )
-        {
-            return " --require-parameter --no-files";
-        }
-
-        return LaunchOptions.TakesValue( option ) ? " --require-parameter" : "";
-    }
+        ValueKind.Choices => $" --require-parameter --no-files --arguments '{spec.Choices}'",
+        ValueKind.File => " --require-parameter",
+        ValueKind.FreeText => " --require-parameter --no-files",
+        _ => ""
+    };
 }

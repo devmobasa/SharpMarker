@@ -34,12 +34,12 @@ complete --command wayscriber --long-option light-draw-off
 complete --command wayscriber --long-option light-draw-on
 complete --command wayscriber --long-option light-draw-toggle
 complete --command wayscriber --long-option light-toggle
-complete --command wayscriber --long-option lines --require-parameter
+complete --command wayscriber --long-option lines --require-parameter --no-files
 complete --command wayscriber --long-option list-commands
 complete --command wayscriber --long-option list-languages
 complete --command wayscriber --long-option log-file --require-parameter
 complete --command wayscriber --long-option logs
-complete --command wayscriber --long-option mode --require-parameter
+complete --command wayscriber --long-option mode --require-parameter --no-files --arguments 'overlay whiteboard blackboard'
 complete --command wayscriber --long-option no-enable
 complete --command wayscriber --long-option no-exit-after-capture
 complete --command wayscriber --long-option no-resume-session
@@ -48,13 +48,13 @@ complete --command wayscriber --long-option now
 complete --command wayscriber --long-option origin --require-parameter --no-files --arguments 'cli key palette agent'
 complete --command wayscriber --long-option passthrough
 complete --command wayscriber --long-option portal
-complete --command wayscriber --long-option print-binds --require-parameter
+complete --command wayscriber --long-option print-binds --require-parameter --no-files --arguments 'hyprland-lua hyprland-conf'
 complete --command wayscriber --long-option print-config
 complete --command wayscriber --long-option print-keymap
 complete --command wayscriber --long-option region
 complete --command wayscriber --long-option remove-desktop-entry
 complete --command wayscriber --long-option remove-service
-complete --command wayscriber --long-option rename-session --require-parameter
+complete --command wayscriber --long-option rename-session --require-parameter --no-files
 complete --command wayscriber --long-option resume-session
 complete --command wayscriber --long-option service-status
 complete --command wayscriber --long-option session --require-parameter
@@ -75,6 +75,6 @@ complete --command wayscriber --short-option c --require-parameter
 complete --command wayscriber --short-option d
 complete --command wayscriber --short-option f
 complete --command wayscriber --short-option h
-complete --command wayscriber --short-option m --require-parameter
-complete --command wayscriber --short-option n --require-parameter
+complete --command wayscriber --short-option m --require-parameter --no-files --arguments 'overlay whiteboard blackboard'
+complete --command wayscriber --short-option n --require-parameter --no-files
 complete --command wayscriber --short-option v

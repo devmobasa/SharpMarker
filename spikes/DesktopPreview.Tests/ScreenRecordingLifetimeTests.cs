@@ -32,6 +32,17 @@ public sealed class ScreenRecordingLifetimeTests
         await session.ShutdownRecordingAsync( );
     }
 
+    [AvaloniaFact]
+    public async Task RestoreAcquisitionIgnoresMissingOperationsAndChecksTheOwnerThread( )
+    {
+        using var session = new PreviewSession( );
+        using var runner = new PreviewOperationRunner( session, TimeProvider.System );
+
+        runner.RestoreAcquisition( new OperationId( 999 ) );
+
+        await Task.Run( ( ) => Assert.Throws<InvalidOperationException>( ( ) => runner.RestoreAcquisition( new OperationId( 999 ) ) ) );
+    }
+
     [AvaloniaTheory]
     [InlineData( false )]
     [InlineData( true )]

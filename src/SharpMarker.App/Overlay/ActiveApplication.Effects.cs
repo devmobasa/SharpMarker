@@ -67,14 +67,14 @@ internal sealed partial class ActiveApplication
 
         if ( result is OnboardingFound found )
         {
-            ConfigureOnboarding( found );
+            Onboarding.Configure( found, _context, Desktop, _failures.OpeningFinished );
 
             return true;
         }
 
         if ( result is InstalledReleaseFound release )
         {
-            OfferReleaseNotice( release );
+            Onboarding.OfferReleaseNotice( release, _context );
 
             return true;
         }
@@ -136,7 +136,7 @@ internal sealed partial class ActiveApplication
                 {
                     if ( _controller.State.Operations.TrySlot( service.Operation, out var slot ) && slot == OperationSlot.Configurator )
                     {
-                        ReadReleaseNotice( afterSettings: true );
+                        Onboarding.ReadReleaseNotice( _context, _failures.OpeningFinished, afterSettings: true );
                     }
 
                     Capture.CompleteAcquisition( service.Operation );
@@ -161,7 +161,7 @@ internal sealed partial class ActiveApplication
         switch ( effect )
         {
             case SaveOnboarding onboarding:
-                SaveOnboarding( onboarding.Document );
+                Onboarding.Save( Settings, onboarding.Document );
 
                 break;
             case ReleaseOperationResult release:
@@ -250,18 +250,21 @@ internal sealed partial class ActiveApplication
     public void Dispose( )
     {
         Showing?.CancelOutputLookup( );
+        Onboarding?.Cancel( );
         try
         {
             // Each wait that times out or fails is logged, as a shutdown step is, so the disposal after it still runs.
             ShutdownStep( ( ) => ShutdownWait.For( Showing?.OutputLookups ?? Task.CompletedTask, OutputLookupShutdownTimeout ) );
 
             // The onboarding load may still be writing a new profile's state. Give it a bounded chance to finish.
-            ShutdownStep( ( ) => ShutdownWait.For( _onboardingWork, TimeSpan.FromSeconds( 5 ) ) );
+            ShutdownStep( ( ) => ShutdownWait.For( Onboarding?.LoadWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
+            ShutdownStep( ( ) => ShutdownWait.For( Onboarding?.ReleaseNoticeWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
             ShutdownStep( ( ) => Desktop?.Stop( ) );
             Showing?.DisposeOverlay( );
             _workers?.Dispose( );
             Capture?.Dispose( );
             Desktop?.Dispose( );
+            Onboarding?.Dispose( );
         }
         finally
         {

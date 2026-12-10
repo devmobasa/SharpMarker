@@ -1,3 +1,4 @@
+using System.Reflection;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Runtime.Host;
@@ -189,6 +190,77 @@ public sealed class RemoteQuestionShowingTests
 
         Assert.Equal( RemoteReplyCode.Done, (await question.Reply.WaitAsync( stop )).Code );
     }
+
+    [Fact]
+    public async Task ShowRequestedAfterAFinishedQuestionShowsTheOverlayAndStaysIdle( )
+    {
+        var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
+        using var daemon = new DaemonControlTests.Daemon( time: time );
+        daemon.Controller.DirectCapture = true;
+        var freeze = daemon.Controller.Execute( CommandNames.ToggleFreeze );
+        var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
+        var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
+        daemon.Controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
+
+        var question = Ask( TestContext.Current.CancellationToken, now: true );
+        daemon.Handle( question );
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
+        daemon.Showing.AfterStep( );
+
+        daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Escape, "", true, false, Modifiers.None ) );
+        daemon.Showing.AfterStep( );
+        Assert.Equal( RemoteReplyCode.Cancelled, (await question.Reply).Code );
+
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Hidden( ) );
+        var requests = QuestionRequestsOf( daemon );
+        Assert.Equal( "Idle", QuestionStateName( requests ) );
+
+        daemon.Handle( new ShowRequested( ) );
+
+        Assert.True( daemon.CurrentShowing.WantsShowing );
+        Assert.Equal( "Idle", QuestionStateName( requests ) );
+    }
+
+    [Fact]
+    public async Task ShowRequestedDuringQuestionWritingShowsTheOverlayAndStaysWriting( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var time = TimeProvider.System;
+        using var daemon = new DaemonControlTests.Daemon( );
+        var written = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
+        var requests = new QuestionRequests( daemon.Controller, time, static ( ) => { }, daemon.Run, static _ => { }, ( _, _, _, _ ) => written.Task );
+        ShowingInternals.Field( daemon.Showing, "_questions", requests );
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
+        daemon.Controller.DirectCapture = true;
+        var freeze = daemon.Controller.Execute( CommandNames.ToggleFreeze );
+        var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
+        var frozen = new FrozenCaptured( capture.Scene, new( new AssetId( new string( 'e', 64 ) ), true ), new byte[] { 1 } );
+        daemon.Controller.Handle( new Completed( time.GetTimestamp( ), capture.Operation, OperationCompletion.Of( frozen ) ) );
+
+        var question = new RemoteAsked( new( RemoteRequestKind.Question, Wait: true, Question: new( "Which button?", Now: true ) ), stop );
+        daemon.Showing.RequestRemoteCommand( question );
+        daemon.Showing.AfterStep( );
+        daemon.Controller.Handle( new KeyEvent( time.GetTimestamp( ), KeyCode.Enter, "", true, false, Modifiers.None ) );
+        daemon.Showing.AfterStep( );
+        Assert.Equal( "Writing", QuestionStateName( requests ) );
+
+        ShowingInternals.Move( daemon.Showing, new ShowingState.Hidden( ) );
+        daemon.Handle( new ShowRequested( ) );
+
+        Assert.True( daemon.CurrentShowing.WantsShowing );
+        Assert.Equal( "Writing", QuestionStateName( requests ) );
+
+        written.SetResult( new( RemoteReplyCode.Done ) );
+        daemon.Showing.AfterStep( );
+
+        Assert.Equal( RemoteReplyCode.Done, (await question.Reply.WaitAsync( stop )).Code );
+    }
+
+    private static QuestionRequests QuestionRequestsOf( DaemonControlTests.Daemon daemon ) =>
+        ( QuestionRequests ) typeof( ShowingLifecycle ).GetField( "_questions", BindingFlags.Instance | BindingFlags.NonPublic )!.GetValue( daemon.Showing )!;
+
+    private static string QuestionStateName( QuestionRequests requests ) =>
+        typeof( QuestionRequests ).GetField( "_question", BindingFlags.Instance | BindingFlags.NonPublic )!.GetValue( requests )!.GetType( ).Name;
 
     private static void OpenQuestionOnFrozenDesktop( DaemonControlTests.Daemon daemon )
     {

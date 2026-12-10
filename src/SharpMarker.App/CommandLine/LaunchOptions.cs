@@ -43,6 +43,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
 
     internal static bool TakesValue( string option ) => ValueOptions.Contains( Split( option ).Name );
 
+    internal static string CanonicalName( string option ) => Split( option ).Name;
+
     internal bool NoTray { get; init; }
 
     internal DaemonControl? Control { get; init; }

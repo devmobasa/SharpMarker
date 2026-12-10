@@ -46,7 +46,7 @@ internal sealed partial class DesktopIntegration
                 return new OperationFailure( failure );
             }
 
-            var desktop = await ActiveApplication.ReadTourDesktopAsync( _paths, _tools.DetectShortcutSetup, stop )
+            var desktop = await OnboardingStartup.ReadTourDesktopAsync( _paths, _tools.DetectShortcutSetup, stop )
                 .ConfigureAwait( false );
 
             stop.ThrowIfCancellationRequested( );

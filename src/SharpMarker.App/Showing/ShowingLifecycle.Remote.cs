@@ -233,7 +233,8 @@ internal sealed partial class ShowingLifecycle
         try
         {
             var text = received.ReplyText( _controller.UiText );
-            var reply = await _hooks.SaveAndReport( save.Snapshot, text, received.Stop ).ConfigureAwait( false );
+            var reply = await _hooks.SaveAndReport( save.Snapshot, text, received.Stop )
+                .ConfigureAwait( false );
             received.Complete( reply );
         }
         catch ( OperationCanceledException ) when ( received.Stop.IsCancellationRequested )

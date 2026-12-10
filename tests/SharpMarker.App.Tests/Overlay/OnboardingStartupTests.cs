@@ -60,7 +60,7 @@ public sealed class OnboardingStartupTests
             ]
             """ );
 
-        var key = ActiveApplication.TourToggleBinding( binds );
+        var key = OnboardingStartup.TourToggleBinding( binds );
 
         Assert.Equal( "Shift+Super+G", key );
     }
@@ -72,7 +72,7 @@ public sealed class OnboardingStartupTests
     {
         var setup = GnomeSetup( ( ) => installed );
 
-        var key = await ActiveApplication.TourToggleBindingAsync( setup, TestContext.Current.CancellationToken );
+        var key = await OnboardingStartup.TourToggleBindingAsync( setup, TestContext.Current.CancellationToken );
 
         Assert.Equal( installed ? "<Super>x" : null, key );
     }
@@ -89,8 +89,7 @@ public sealed class OnboardingStartupTests
             Assert.True( new OnboardingStore( paths.Onboarding ).Save( new( ) { Step = 5, ImportAnswered = true } ).Success );
             File.WriteAllText( Path.Combine( paths.StateDirectory, ConfiguratorProfileNames.BundledExecutable ), "" );
             using var app = StartWithShortcutSetup( paths, applyShortcut );
-            var work = ( Task ) typeof( ActiveApplication ).GetField( "_onboardingWork", Flags )!.GetValue( app )!;
-            Assert.True( SpinWait.SpinUntil( ( ) => work.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
             var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", Flags )!.GetValue( app )!;
             var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", Flags )!.GetValue( app )!;
             queue.Drain( app.Handle );
@@ -187,11 +186,10 @@ public sealed class OnboardingStartupTests
             }
 
             using var app = Start( paths );
-            var work = ( Task ) typeof( ActiveApplication ).GetField( "_onboardingWork", Flags )!.GetValue( app )!;
 
             // Spun for rather than awaited: an await that finds the load still running resumes on another thread, and the application must
             // be let go on the thread that made it, which owns its rendering.
-            Assert.True( SpinWait.SpinUntil( ( ) => work.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
             Assert.Equal( installed, DrainOnboarding( Completions( app ) )?.BackgroundInstalled );
         }
         finally
@@ -251,15 +249,12 @@ public sealed class OnboardingStartupTests
         try
         {
             var app = Start( Paths( root ) );
-            var field = typeof( ActiveApplication ).GetField( "_onboardingWork", Flags )!;
 
             // The real load finishes first, so nothing it writes outlives the test; a load still under way stands in for it.
-            var started = ( Task ) field.GetValue( app )!;
-
             // Spun for rather than awaited: the application is let go on the thread that made it, which owns its rendering.
-            Assert.True( SpinWait.SpinUntil( ( ) => started.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
             var load = new TaskCompletionSource( );
-            field.SetValue( app, load.Task );
+            app.Onboarding.LoadWork = load.Task;
             var finished = 0;
             _ = Task.Run( async ( ) =>
             {
@@ -274,6 +269,90 @@ public sealed class OnboardingStartupTests
             app.Dispose( );
 
             Assert.Equal( 1, Volatile.Read( ref finished ) );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
+    [Fact]
+    public void LettingTheApplicationGoWaitsForTheReleaseNoticeRead( )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-onboarding-release-wait-" );
+        try
+        {
+            var app = Start( Paths( root ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+
+            var release = new TaskCompletionSource( );
+            app.Onboarding.ReleaseNoticeWork = release.Task;
+            var finished = 0;
+            _ = Task.Run( async ( ) =>
+            {
+                await Task
+                    .Delay( 300 )
+                    .ConfigureAwait( false );
+
+                Volatile.Write( ref finished, 1 );
+                release.SetResult( );
+            }, TestContext.Current.CancellationToken );
+
+            app.Dispose( );
+
+            Assert.Equal( 1, Volatile.Read( ref finished ) );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
+    [Fact]
+    public void LettingTheApplicationGoCancelsTheOnboardingProbe( )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-onboarding-cancel-" );
+        try
+        {
+            var paths = Paths( root );
+            var entered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+            var cancelled = 0;
+            var config = new ConfigurationStore( paths );
+            Assert.True( config.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" }, Session = new( ) { Save = false } } )
+                .Success );
+
+            var launch = LaunchOptions.Parse( ["--active"] );
+            var tools = TestDesktopTools.Create( ) with
+            {
+                DetectShortcutSetup = async ( _, stop ) =>
+                {
+                    entered.TrySetResult( );
+                    try
+                    {
+                        await Task
+                            .Delay( Timeout.Infinite, stop )
+                            .ConfigureAwait( false );
+                    }
+                    catch ( OperationCanceledException )
+                    {
+                        Volatile.Write( ref cancelled, 1 );
+
+                        throw;
+                    }
+
+                    return new ShortcutSetup( ShortcutBackend.Manual, "", ( _, _ ) => throw new InvalidOperationException( ) );
+                }
+            };
+
+            var app = new ActiveApplication( launch, paths, config, config.Load( ), ApplicationLanguages.Shipped.ForLaunch( launch.Language ),
+                ( _, _ ) => Task.FromResult( new CompanionResult( null ) ), paths.StateDirectory, tools );
+
+            Assert.True( SpinWait.SpinUntil( ( ) => entered.Task.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+
+            app.Dispose( );
+
+            Assert.Equal( 1, Volatile.Read( ref cancelled ) );
+            Assert.True( app.Onboarding.LoadWork.IsCompleted );
         }
         finally
         {

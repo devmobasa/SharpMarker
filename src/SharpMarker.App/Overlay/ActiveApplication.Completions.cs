@@ -127,7 +127,9 @@ internal sealed partial class ActiveApplication
 
     private async Task<RemoteCommandReply> WithCapabilitiesAsync( Task<RemoteCommandReply> response, CancellationToken stop )
     {
-        var reply = await response.WaitAsync( stop ).ConfigureAwait( false );
+        var reply = await response
+            .WaitAsync( stop )
+            .ConfigureAwait( false );
         if ( reply is not { Code: RemoteReplyCode.Done, Data: { } data } )
         {
             return reply;
@@ -139,7 +141,8 @@ internal sealed partial class ActiveApplication
             return new( RemoteReplyCode.Unavailable );
         }
 
-        var capabilities = await AppDoctor.CaptureCapabilitiesAsync( status.CaptureEnabled, _time, stop ).ConfigureAwait( false );
+        var capabilities = await AppDoctor.CaptureCapabilitiesAsync( status.CaptureEnabled, _time, stop )
+            .ConfigureAwait( false );
         var snapshot = JsonSerializer.SerializeToElement( status with { Capabilities = capabilities }, CliJson.Default.StatusReport );
 
         return reply with { Data = snapshot };

@@ -60,7 +60,8 @@ internal static class LogTail
             }
 
             using var timer = new PeriodicTimer( TimeSpan.FromMilliseconds( PollMilliseconds ), time );
-            while ( await timer.WaitForNextTickAsync( stop ).ConfigureAwait( false ) )
+            while ( await timer.WaitForNextTickAsync( stop )
+                       .ConfigureAwait( false ) )
             {
                 Drain( reader, output );
                 var replacement = OpenReplacement( path, reader, open );

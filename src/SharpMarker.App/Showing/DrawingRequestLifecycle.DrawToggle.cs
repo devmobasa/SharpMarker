@@ -84,7 +84,8 @@ internal sealed partial class DrawingRequestLifecycle
         var waited = _time.GetElapsedTime( press.Timestamp, focusedSince ?? _time.GetTimestamp( ) );
         if ( HasCancelledDrawToggleHold( ) || waited >= HoldAcquireLimit )
         {
-            EndHold( );
+            RetireDrawToggle( );
+            FinishHold( keepDrawing: false );
 
             return;
         }
