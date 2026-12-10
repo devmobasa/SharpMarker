@@ -44,7 +44,7 @@ public sealed class PaletteDiscoverabilityTests
     public void FooterFollowsTheHighlightedRowAndKeepsItsRefusalReason( )
     {
         var s = Scenario.Start( ).Command( CommandNames.OpenCommandPalette ).Text( "Pen tool" );
-        Assert.Equal( "Run ↵ · Rebind Ctrl+E", Hint( s ) );
+        Assert.Equal( "Run Enter · Rebind Ctrl+E", Hint( s ) );
 
         s.Key( "Ctrl+U" ).Text( "Back to last page" );
 

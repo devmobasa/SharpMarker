@@ -42,9 +42,9 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
 
     public override string SearchCommands { get; }
 
-    public override string RunKey => _discoveryTransform( "Run ↵" );
+    public override string RunKey => _discoveryTransform( "Run Enter" );
 
-    public override string ChooseKey => _discoveryTransform( "Choose ↵" );
+    public override string ChooseKey => _discoveryTransform( "Choose Enter" );
 
     public override string RebindKey => _discoveryTransform( "Rebind Ctrl+E" );
 

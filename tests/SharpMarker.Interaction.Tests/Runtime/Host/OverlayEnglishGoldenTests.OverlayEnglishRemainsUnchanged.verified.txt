@@ -531,7 +531,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Search commands… |  | 
-Run ↵ · Rebind Ctrl+E |  | 
+Run Enter · Rebind Ctrl+E |  | 
 SUGGESTED |  | 
 Capture region with review | Share | Ctrl+Shift+C
 Copy text from screen | Edit | Ctrl+Shift+X
@@ -609,7 +609,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 line |  | 
-Run ↵ · Rebind Ctrl+E |  | 
+Run Enter · Rebind Ctrl+E |  | 
 COMMANDS |  | 
 Line tool | Tools | Shift + drag
 Shape Pen tool | Tools | S
@@ -702,7 +702,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 save |  | 
-Run ↵ · Rebind Ctrl+E |  | 
+Run Enter · Rebind Ctrl+E |  | 
 COMMANDS |  | 
 Save session now | Session | 
 Save style preset… | Style | Ctrl+Alt+S
