@@ -9,17 +9,7 @@ using SharpMarker.Domain;
 using SharpMarker.TestSupport;
 using MouseButton = Avalonia.Input.MouseButton;
 
-[assembly: AvaloniaTestApplication( typeof( SharpMarker.DesktopPreview.Tests.TestApplicationBuilder ) )]
-
 namespace SharpMarker.DesktopPreview.Tests;
-
-public static class TestApplicationBuilder
-{
-    public static AppBuilder BuildAvaloniaApp( ) => AppBuilder
-        .Configure<Application>( )
-        .UseSkia( )
-        .UseHeadless( new( ) { UseHeadlessDrawing = false } );
-}
 
 public sealed class CanvasTests
 {

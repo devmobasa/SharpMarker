@@ -22,53 +22,6 @@ namespace SharpMarker.DesktopPreview.Tests;
 public sealed class MenuBarTests
 {
     [AvaloniaFact]
-    public async Task TheTrayArmsItsClockOnlyUntilRecordingEnds( )
-    {
-        var clock = new ManualTimeProvider( );
-        using var files = new PreviewTemporaryDirectory( );
-        using var session = ScreenRecordingLifetimeTests.Session( files, new RecordingTestBackend( ), clock );
-        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
-        session.RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget );
-        using var menu = new PreviewMenu( Application.Current!, panel, session );
-        var field = typeof( PreviewMenu ).GetField( "_refresh", BindingFlags.Instance | BindingFlags.NonPublic );
-        var timer = Assert.IsType<DispatcherTimer>( field?.GetValue( menu ) );
-        var statusField = typeof( PreviewMenu ).GetField( "_status", BindingFlags.Instance | BindingFlags.NonPublic );
-        var status = Assert.IsType<TrayStatus>( statusField?.GetValue( menu ) );
-        var header = Assert.IsType<NativeMenuItem>( menu.CreateMenu( ).Items[0] );
-
-        Assert.False( timer.IsEnabled );
-
-        clock.Advance( TimeSpan.FromSeconds( 2 ) );
-        ScreenRecordingLifetimeTests.Begin( session );
-        await session.RecordingWork;
-        clock.Advance( TimeSpan.FromSeconds( 2 ) );
-        session.Apply( Outcome.Ignored );
-
-        Assert.Equal( "Recording 00:02", header.Header );
-        Assert.True( timer.IsEnabled );
-
-        var deadline = Assert.IsType<long>( status.RefreshAt );
-        clock.OnStamp = ( ) => clock.Advance( TimeSpan.FromMilliseconds( 1 ) );
-        for ( var offset = 0; offset < 4; offset++ )
-        {
-            session.Handle( new PointerMoved( clock.Timestamp, new( 300 + offset, 200 ), PointerButtons.None, Modifiers.None ) );
-
-            Assert.Equal( deadline, status.RefreshAt );
-        }
-
-        clock.OnStamp = null;
-        session.Execute( CommandNames.RecordScreen );
-        await session.RecordingWork;
-        clock.Advance( TimeSpan.FromSeconds( 2 ) );
-        session.Apply( Outcome.Ignored );
-
-        Assert.Equal( RecordingPhase.Idle, session.Controller.State.Recording );
-        Assert.StartsWith( "Hidden", header.Header );
-        Assert.False( timer.IsEnabled );
-        await session.ShutdownRecordingAsync( );
-    }
-
-    [AvaloniaFact]
     public void MenuCanRecoverHiddenControlsWithoutLosingInkAndToggleFromPassThrough( )
     {
         var session = new PreviewSession( );

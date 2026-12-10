@@ -38,4 +38,24 @@ internal static class PreviewTestSteps
         session.Handle( new PointerMoved( session.Now, new( 300, 250 ), PointerButtons.Left, Modifiers.None ) );
         session.Handle( new PointerButton( session.Now, new( 300, 250 ), MouseButton.Left, false, Modifiers.None ) );
     }
+
+    /// <summary>Starts a rectangle from (400, 350) and drags it to (500, 450) without releasing it.</summary>
+    internal static void BeginRectangle( PreviewSession session )
+    {
+        session.Execute( CommandNames.EnterRectangleMode );
+        session.Handle( new PointerButton( session.Now, new( 400, 350 ), MouseButton.Left, true, Modifiers.None ) );
+        session.Handle( new PointerMoved( session.Now, new( 500, 450 ), PointerButtons.Left, Modifiers.None ) );
+    }
+
+    /// <summary>The operation history's one PDF import.</summary>
+    internal static ActivityEntry PdfImportActivity( PreviewSession session )
+    {
+        var history = session.Controller.State.Operations.History;
+
+        return Enumerable
+            .Range( 0, history.Count )
+            .Select( index => history[index] )
+            .Single( entry => entry.Kind == OperationSlot.PdfImport );
+    }
+
 }

@@ -62,7 +62,7 @@ public sealed class ShortcutBindingTests
         host.Registrar.Unavailable.Add( PreviewShortcut.Default );
         await host.InitializeAsync( );
 
-        Assert.DoesNotContain( "Ctrl+Shift+D", host.Panel.ReturnToDrawInstruction );
+        Assert.DoesNotContain( ShortcutBindingHost.DefaultLabel, host.Panel.ReturnToDrawInstruction );
         Assert.StartsWith( "Choose Draw", host.Panel.ReturnToDrawInstruction );
 
         using var configured = new ShortcutBindingHost( );

@@ -328,6 +328,10 @@ jobs:
         # A hosted runner's display may not render, so this records evidence without failing the release; see docs/release.md.
         continue-on-error: true
         run: dotnet "$SMTOOL" mac-preview startup --app "$RUNNER_TEMP/mac/archive-check/Wayscriber.app" --output "$RUNNER_TEMP/mac-startup" --runs 1
+      - name: Start the extracted app as a person would and reach panel readiness
+        # The app composes its real panel and adapters in an isolated home, then quits. Like the startup check, it records evidence.
+        continue-on-error: true
+        run: dotnet "$SMTOOL" mac-preview launch --app "$RUNNER_TEMP/mac/archive-check/Wayscriber.app" --output "$RUNNER_TEMP/mac-startup/launch"
       - name: Remove the temporary keychain and API key
         if: always()
         run: |

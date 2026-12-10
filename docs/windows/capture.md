@@ -9,7 +9,7 @@ match the drawing viewport. Review can include the drawings rendered once over t
 capture, full-display annotated export, and Windows recording remain later milestones.
 [Windows frame source](../../spikes/WindowsProof/WindowsDisplayCapture.cs) ·
 [Screenshot command](../../spikes/DesktopPreview/PreviewSessionDisplayCapture.cs) ·
-[Recording coordinator](../../spikes/DesktopPreview/PreviewScreenRecording.cs)
+[Recording interface](../../spikes/DesktopPreview/IPreviewScreenRecording.cs)
 
 The frame source binds the selected `HMONITOR`, uses a free-threaded D3D11 frame pool, and validates the frame against the display
 bounds and geometry revision before delivery. Wayscriber suppresses its controls, drawing overlay, and layered passthrough window
@@ -51,8 +51,8 @@ the overlay returns to the correct mode without self-capture, stale pixels
 after failure, or duplicate ink. Leave the controls, toolbar, a notice, the colour palette and the pointer visible on the target display.
 In the saved PNG, make sure the committed ink is visible and every one of those controls is absent. Repeat with a region capture.
 Extend the
-[capture life cycle tests](../../spikes/DesktopPreview.Tests/ScreenCaptureLifetimeTests.cs) and
-[region capture tests](../../spikes/DesktopPreview.Tests/RegionCaptureTests.cs).
+[capture life cycle tests](../../spikes/DesktopPreview.Mac.Tests/ScreenCaptureLifetimeTests.cs) and
+[region capture tests](../../spikes/DesktopPreview.Mac.Tests/RegionCaptureTests.cs).
 
 ## B. OCR from a selected region
 

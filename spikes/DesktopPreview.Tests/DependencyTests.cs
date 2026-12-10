@@ -18,21 +18,28 @@ public sealed class DependencyTests
         Assert.DoesNotContain( parameters, parameter => parameter.ParameterType == typeof( CommandCatalog ) );
     }
 
-    [Fact]
-    public void MacNativeBoundaryDoesNotReferenceManagedFileOperations( )
+    /// <summary>The projects that may use Avalonia's unstable private APIs: the managed clock bootstrap's hosts and the tests that probe Avalonia.</summary>
+    private static readonly string[] PrivateApiProjects =
+    [
+        "SharpMarker.DesktopPreview.Mac", "SharpMarker.DesktopPreview.Tests", "SharpMarker.DesktopPreview.Mac.Tests", "SharpMarker.Configurator"
+    ];
+
+    /// <summary>The shared preview and the Windows proof reference no Mac project, so no Mac assembly can reach the Windows build.</summary>
+    [Theory]
+    [InlineData( "DesktopPreview", "SharpMarker.DesktopPreview.csproj" )]
+    [InlineData( "WindowsProof", "SharpMarker.WindowsProof.csproj" )]
+    public void ThePortablePreviewAndTheWindowsProofReferenceNoMacProject( string folder, string file )
     {
-        using var stream = File.OpenRead( typeof( SharpMarker.Platform.Mac.MacScreenCaptureBackend ).Assembly.Location );
-        using var pe = new PEReader( stream );
-        var metadata = pe.GetMetadataReader( );
-        foreach ( var handle in metadata.TypeReferences )
-        {
-            var type = metadata.GetTypeReference( handle );
-            if ( metadata.GetString( type.Namespace ) == "System.IO" )
-            {
-                var name = metadata.GetString( type.Name );
-                Assert.False( name.StartsWith( "File", StringComparison.Ordinal ) || name is "Directory" or "DirectoryInfo", name );
-            }
-        }
+        var path = Path.Combine( PreviewRepository.Root( ).FullName, "spikes", folder, file );
+
+        var references = XDocument
+            .Load( path )
+            .Descendants( "ProjectReference" )
+            .Select( element => Path.GetFileNameWithoutExtension( ( string? ) element.Attribute( "Include" ) ) )
+            .ToArray( );
+
+        Assert.DoesNotContain( "SharpMarker.Platform.Mac", references );
+        Assert.DoesNotContain( "SharpMarker.DesktopPreview.Mac", references );
     }
 
     [Fact]
@@ -45,11 +52,11 @@ public sealed class DependencyTests
         var references = metadata.AssemblyReferences.Select( handle => metadata.GetString( metadata.GetAssemblyReference( handle ).Name ) );
         var allowed = new[]
         {
-            "SharpMarker.Domain", "SharpMarker.Config", "SharpMarker.Interaction", "SharpMarker.Rendering", "SharpMarker.Services", "SharpMarker.Platform.Mac"
+            "SharpMarker.Domain", "SharpMarker.Config", "SharpMarker.Interaction", "SharpMarker.Rendering", "SharpMarker.Services"
         };
         Assert.DoesNotContain( references, name => name.StartsWith( "SharpMarker.", StringComparison.Ordinal ) && !allowed.Contains( name ) );
         AssertPortableServicesBoundary( metadata );
-        var root = FindRoot( );
+        var root = PreviewRepository.Root( );
         var project = XDocument.Load( Path.Combine( root.FullName, "spikes", "DesktopPreview", "SharpMarker.DesktopPreview.csproj" ) );
         var declared = project.Descendants( "ProjectReference" )
             .Select( element => Path.GetFileNameWithoutExtension( ( string? ) element.Attribute( "Include" ) ) );
@@ -57,26 +64,15 @@ public sealed class DependencyTests
     }
 
     [Fact]
-    public void MacCaptureHasNoAvaloniaOrServiceGraphDependencies( )
-    {
-        var assembly = typeof( SharpMarker.Platform.Mac.MacScreenCapture ).Assembly;
-        Assert.DoesNotContain( assembly.GetReferencedAssemblies( ), reference =>
-            reference.Name!.StartsWith( "Avalonia", StringComparison.Ordinal ) || reference.Name.StartsWith( "SharpMarker.", StringComparison.Ordinal ) );
-        var project = XDocument.Load( Path.Combine( FindRoot( ).FullName, "src", "SharpMarker.Platform.Mac", "SharpMarker.Platform.Mac.csproj" ) );
-        Assert.Empty( project.Descendants( "PackageReference" ) );
-        Assert.Empty( project.Descendants( "ProjectReference" ) );
-    }
-
-    [Fact]
     public void ManagedClockBootstrapIsConfinedToThePreviewAndPinnedAvaloniaVersion( )
     {
-        var root = FindRoot( );
+        var root = PreviewRepository.Root( );
         var packages = XDocument.Load( Path.Combine( root.FullName, "Directory.Packages.props" ) );
         var avalonia = packages.Descendants( "PackageVersion" ).Single( item => ( string? ) item.Attribute( "Include" ) == "Avalonia" );
         Assert.Equal( "12.2.0", ( string? ) avalonia.Attribute( "Version" ) );
         var configurator = XDocument.Load( Path.Combine( root.FullName, "src", "SharpMarker.Configurator", "SharpMarker.Configurator.csproj" ) );
         Assert.Contains( configurator.Descendants( "AvaloniaAccessUnstablePrivateApis" ), element => element.Value == "true" );
-        var preview = XDocument.Load( Path.Combine( root.FullName, "spikes", "DesktopPreview", "SharpMarker.DesktopPreview.csproj" ) );
+        var preview = XDocument.Load( Path.Combine( root.FullName, "spikes", "DesktopPreview.Mac", "SharpMarker.DesktopPreview.Mac.csproj" ) );
         Assert.Contains( preview.Descendants( "Compile" ), element =>
             ( string? ) element.Attribute( "Include" ) == "../../src/SharpMarker.Configurator/Companion/ManagedRenderServices.cs" );
         foreach ( var path in Directory.GetFiles( root.FullName, "*.csproj", SearchOption.AllDirectories ) )
@@ -85,23 +81,10 @@ public sealed class DependencyTests
             if ( project.Descendants( "AvaloniaAccessUnstablePrivateApis" ).Any( element => element.Value == "true" ) )
             {
                 var name = Path.GetFileNameWithoutExtension( path );
-                Assert.Contains( name, new[] { "SharpMarker.DesktopPreview", "SharpMarker.DesktopPreview.Tests", "SharpMarker.Configurator" } );
+                Assert.Contains( name, PrivateApiProjects );
                 Assert.Contains( project.Descendants( "MSBuildWarningsAsMessages" ), element => element.Value.Contains( "AVA3001", StringComparison.Ordinal ) );
             }
         }
-    }
-
-    private static DirectoryInfo FindRoot( )
-    {
-        var root = new DirectoryInfo( AppContext.BaseDirectory );
-        while ( root is not null && !File.Exists( Path.Combine( root.FullName, "SharpMarker.slnx" ) ) )
-        {
-            root = root.Parent;
-        }
-
-        Assert.NotNull( root );
-
-        return root;
     }
 
     private static void AssertPortableServicesBoundary( MetadataReader metadata )

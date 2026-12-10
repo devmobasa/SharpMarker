@@ -69,6 +69,8 @@ public sealed class WindowsPreviewPublisher
             }
         }
 
+        RefuseMacAssemblies( stage );
+
         if ( seal )
         {
             Seal( stage );
@@ -77,6 +79,18 @@ public sealed class WindowsPreviewPublisher
         Directory.Move( stage, destination );
 
         return destination;
+    }
+
+    /// <summary>A Windows bundle carries no Mac assembly; one there means a Mac project reached the Windows build.</summary>
+    private static void RefuseMacAssemblies( string stage )
+    {
+        foreach ( var file in Directory.EnumerateFiles( stage, "*", SearchOption.AllDirectories ) )
+        {
+            if ( MacAssemblies.Contains( Path.GetFileName( file ), StringComparer.OrdinalIgnoreCase ) )
+            {
+                throw new IOException( $"The {BuildInfo.ProductName} Windows bundle must not carry {Path.GetRelativePath( stage, file )}." );
+            }
+        }
     }
 
     private void Seal( string stage )
@@ -146,6 +160,9 @@ public sealed class WindowsPreviewPublisher
     private const string RuntimeIdentifier = "win-x64";
 
     private const string RuntimeLibrary = "coreclr.dll";
+
+    /// <summary>The Mac preview's assemblies, which only the Mac app ships.</summary>
+    private static readonly string[] MacAssemblies = ["SharpMarker.Platform.Mac.dll", "SharpMarker.DesktopPreview.Mac.dll"];
 
     private static readonly string PreviewProject = Path.Join( "spikes", "WindowsProof", "SharpMarker.WindowsProof.csproj" );
 

@@ -77,6 +77,33 @@ public sealed class MacPreviewBundleTests
     }
 
     [Fact]
+    public void BundleNamesItsAppIconSoMacOsNeverShowsThePlaceholder( )
+    {
+        using var folder = new TemporaryDirectory( );
+        File.WriteAllText( Path.Combine( folder.Root, "Directory.Build.props" ),
+            "<Project><PropertyGroup><SharpMarkerProductVersion>0.1.0</SharpMarkerProductVersion></PropertyGroup></Project>" );
+        var path = Path.Combine( folder.Root, "Info.plist" );
+
+        MacPreviewBundle.WriteManifest( path, folder.Root );
+
+        var manifest = XDocument.Load( path );
+        var icon = Assert.Single( manifest.Descendants( "key" ), item => item.Value == "CFBundleIconFile" );
+        Assert.Equal( "AppIcon.icns", Assert.IsType<XElement>( icon.NextNode ).Value );
+    }
+
+    [Fact]
+    public void RepositoryShipsAMacAppIconWithEverySizeFromSixteenToRetinaFiveTwelve( )
+    {
+        var path = Path.Combine( Workspace.Repository, "packaging/icons/application.icns" );
+
+        var chunks = MacIconChunks.Read( File.ReadAllBytes( path ) );
+
+        // ic04 and ic11 are 16 pt, ic05 and ic12 32 pt, ic07 and ic13 128 pt, ic08 and ic14 256 pt, ic09 and ic10 512 pt (@1x, @2x).
+        Assert.Superset( new HashSet<string>( StringComparer.Ordinal ) { "ic04", "ic11", "ic05", "ic12", "ic07", "ic13", "ic08", "ic14", "ic09", "ic10" },
+            new HashSet<string>( chunks, StringComparer.Ordinal ) );
+    }
+
+    [Fact]
     public void BundleExportsTheEditableShapePasteboardTypeWithItsExistingMimeTag( )
     {
         using var folder = new TemporaryDirectory( );

@@ -10,8 +10,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
     <IsPackable>false</IsPackable>
-    <!-- The proof references the Mac preview executable as a library; a self-contained proof publish carries it. -->
-    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SharpMarker.WindowsProof.Tests" />

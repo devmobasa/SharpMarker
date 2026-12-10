@@ -4072,3 +4072,5 @@ a15e1150d9d0376f849eadbdceaf329715fc952e3c81118ff259d66402eb1308	Canonical Engli
 2ac9b120a7b1ae2b6faa033286544752b448866ad778ef5a89a784434b281f91	Markdown list marker for a mark in the bundle summary.
 5707af3f6440262cf174fc5ff73633b267cdbe5cfa44829694510d604c96af98	Invariant mark number prefix in the Markdown summary.
 d49e2081522bbd63efd264722b6cdc86d519a589b483795656ac20dac41dedda	Invariant shape kind and fractional coordinates in the Markdown summary.
+876f96ed58349ba6dea911422234bdb1f1eb3c492d1b4be641ec8e23cd8d8a50	Mac preview launch-check CLI option or stdout protocol token that smtool mac-preview launch parses. Reviewed occurrence in src/SharpMarker.Config/Names/MacPreviewProtocol.cs: "--launch-check"
+f19d83b07da97e6bf35f3040deac71d3b4952559ab5f65d3956bd4bbc91cf781	Mac preview launch-check CLI option or stdout protocol token that smtool mac-preview launch parses. Reviewed occurrence in src/SharpMarker.Config/Names/MacPreviewProtocol.cs: "Wayscriber Mac launch check: panel ready"

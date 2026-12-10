@@ -2,7 +2,9 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Capture;
+using SkiaSharp;
 using ConfigTokens = SharpMarker.Config.TokenNames;
+using ImageFormats = SharpMarker.Services.TokenNames;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -138,7 +140,7 @@ internal sealed partial class PreviewExportService( IPreviewImageClipboard clipb
         }
 
         var png = await Task.Run( ( ) =>
-            PreviewScreenCapture.ClipboardPng( history.ReadImage( path ), Path.GetExtension( path ).TrimStart( '.' ) ) );
+            ClipboardPng( history.ReadImage( path ), Path.GetExtension( path ).TrimStart( '.' ) ) );
         if ( png is null )
         {
             throw new IOException( "The saved screenshot could not be decoded." );
@@ -202,6 +204,30 @@ internal sealed partial class PreviewExportService( IPreviewImageClipboard clipb
         var scene = snapshot.Document.Scenes.Single( item => item.Id == sceneId );
 
         return new( scene.Name, snapshot.Document.BoardOf( scene ).Name, scene.Name );
+    }
+
+    internal static byte[]? ClipboardPng( byte[]? bytes, string format )
+    {
+        if ( bytes is null || format == ImageFormats.Png )
+        {
+            return bytes;
+        }
+
+        // The native transport uses PNG/TIFF; keep the pixels of the configured JPEG, as Linux clipboard delivery does.
+        using var bitmap = SKBitmap.Decode( bytes );
+        if ( bitmap is null )
+        {
+            return null;
+        }
+
+        using var encoded = bitmap.Encode( SKEncodedImageFormat.Png, EncodingNames.PngQuality );
+
+        return encoded?.ToArray( );
+    }
+
+    private static class EncodingNames
+    {
+        internal const int PngQuality = 100;
     }
 }
 
