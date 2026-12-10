@@ -75,8 +75,12 @@ public sealed class ScreenRecordingTests
         await session.RecordingWork;
         Assert.True( panel.IsVisible );
         await session.ShutdownRecordingAsync( );
-        await panel.CloseRecoveryAsync( );
         panel.Close( );
+
+        // After the shutdown, the check for unfinished recordings takes the folder's lock again. Disposing the session lets go of it,
+        // which Windows needs before the folder can be deleted.
+        session.Dispose( );
+        await session.RecordingCleanup;
     }
 
     [AvaloniaFact]
