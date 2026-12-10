@@ -21,7 +21,8 @@ public static class ConfigurationSchema
         properties[SettingNames.SchemaVersion]!["const"] = SettingNames.CurrentSchemaVersion;
         properties[ConfiguratorSections.Toolbar]!["properties"]![StrokeControlNames.Key] = StrokeControlsSchema( );
 
-        return $"{schema.ToJsonString( new JsonSerializerOptions { WriteIndented = true } )}\n";
+        // The published file has LF line endings on every system.
+        return $"{schema.ToJsonString( new JsonSerializerOptions { WriteIndented = true, NewLine = "\n" } )}\n";
     }
 
     private static JsonObject StrokeControlsSchema( ) => new( )
