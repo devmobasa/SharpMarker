@@ -84,6 +84,9 @@ public sealed class MenuBarTests
     public async Task HideInkImmediatelyClearsTheBoardNameFromTheMenuAndTooltip( )
     {
         using var host = new ShortcutBindingHost( );
+        // Windows loads the profile here, and a new profile would open the tour on its practice board.
+        Assert.True( new OnboardingStore( AppPaths.ForProfile( host.DirectoryRoot ).Onboarding ).Save( OnboardingDocument.Seen ).Success );
+
         await host.InitializeAsync( );
         var application = Application.Current!;
         using var menuBar = new PreviewMenu( application, host.Panel, host.Session );

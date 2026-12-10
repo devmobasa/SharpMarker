@@ -33,6 +33,8 @@ public sealed class CapturePermissionExperienceTests
     [InlineData( "/tmp/wayscriber", null )]
     public void TheGrantHelperOnlyOffersToDragAndRelaunchAnAppBundle( string executable, string? bundle )
     {
+        Assert.SkipWhen( OperatingSystem.IsWindows( ), "These are macOS bundle paths." );
+
         Assert.Equal( bundle, PreviewPermissionHelper.BundlePath( executable ) );
     }
 

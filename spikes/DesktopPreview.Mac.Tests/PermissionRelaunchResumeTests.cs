@@ -11,6 +11,8 @@ public sealed class PermissionRelaunchResumeTests
     [InlineData( null )]
     public async Task PermissionRelaunchRestoresThePreviousOverlayModeAfterRecovery( bool? drawing )
     {
+        Assert.SkipWhen( OperatingSystem.IsWindows( ), "A permission relaunch is macOS only, and the Windows session path waits for the profile." );
+
         using var directory = new PreviewTemporaryDirectory( );
         using var saved = new PreviewSession( );
         using var session = new PreviewSession( );

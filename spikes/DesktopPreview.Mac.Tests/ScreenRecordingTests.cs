@@ -75,6 +75,7 @@ public sealed class ScreenRecordingTests
         await session.RecordingWork;
         Assert.True( panel.IsVisible );
         await session.ShutdownRecordingAsync( );
+        await panel.CloseRecoveryAsync( );
         panel.Close( );
     }
 
