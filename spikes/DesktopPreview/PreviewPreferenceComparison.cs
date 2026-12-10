@@ -17,6 +17,21 @@ internal static class PreviewPreferenceComparison
         IsSameValue( left.Onboarding, right.Onboarding, OnboardingJson.Default.OnboardingDocument ) &&
         IsSameValue( left.Styles, right.Styles, StyleLibraryJson.Default.StyleLibrary );
 
+    /// <summary>Whether loaded preferences differ from the running ones. A first profile also brings its palette history, which
+    /// <see cref="AreSame"/> leaves out.</summary>
+    internal static bool IsChange( PreviewPreferences loaded, PreviewPreferences running, bool firstProfile )
+    {
+        if ( !AreSame( loaded, running ) )
+        {
+            return true;
+        }
+
+        return firstProfile && !AreSameHistory( loaded.PaletteRecents, running.PaletteRecents );
+    }
+
+    private static bool AreSameHistory( PaletteRecents left, PaletteRecents right ) =>
+        left.Commands.SequenceEqual( right.Commands ) && left.Pages.SequenceEqual( right.Pages );
+
     private static bool IsSameValue<T>( T left, T right, JsonTypeInfo<T> type ) =>
         JsonSerializer.Serialize( left, type ) == JsonSerializer.Serialize( right, type );
 }

@@ -55,7 +55,7 @@ internal sealed partial class PreviewPanel
             }
 
             preferences = _profile is null ? preferences : preferences with { PaletteRecents = _session.Preferences.PaletteRecents };
-            var changed = _profile is null || !PreviewPreferenceComparison.AreSame( preferences, _session.Preferences );
+            var changed = PreviewPreferenceComparison.IsChange( preferences, _session.Preferences, firstProfile: _profile is null );
             if ( changed && _recovery.Start == RecoveryStart.AwaitingProfile && _session.Controller.HasGesture )
             {
                 RequestProfileReload( );
