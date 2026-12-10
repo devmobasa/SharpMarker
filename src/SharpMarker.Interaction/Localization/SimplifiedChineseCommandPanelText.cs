@@ -1,3 +1,5 @@
+using SharpMarker.Config;
+
 namespace SharpMarker.Interaction.Localization;
 
 public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
@@ -15,8 +17,6 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
         Actions = transform( "操作" );
         Navigation = transform( "导航" );
         SearchCommands = transform( "搜索命令…" );
-        PaletteKeysHint = transform( "Enter 执行 · Ctrl+E 更改快捷键 · Ctrl+R 重置 · Escape 关闭" );
-        EnterToRunEscapeToClose = transform( "Enter 执行 · Escape 关闭" );
         QuickHelp = transform( "快速帮助" );
         KeyboardHelp = transform( "键盘帮助" );
         UsefulKeys = transform( "常用按键" );
@@ -41,9 +41,38 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string SearchCommands { get; }
 
-    public override string PaletteKeysHint { get; }
+    public override string RunKey => "执行 Enter";
 
-    public override string EnterToRunEscapeToClose { get; }
+    public override string ChooseKey => "选择 Enter";
+
+    public override string RebindKey => "更改快捷键 Ctrl+E";
+
+    public override string BackKey => "返回 Esc";
+
+    public override string CloseKey => "关闭 Esc";
+
+    public override string NoCurrentValue => "无";
+
+    public override string SearchSettings( string query ) => $"在设置中搜索“{query}”";
+
+    public override string SearchShortcuts( string query ) => $"搜索快捷键“{query}”";
+
+    public override string ShowAllCommands => "显示所有命令";
+
+    public override string PressKey => "按下按键或组合键……";
+
+    public override string CompositorShortcutHint => "系统可能截获快捷键。使用 Hyprland 时，请在设置 › 快捷键中检查。";
+
+    public override string UnboundKey => "没有命令使用此快捷键";
+
+    public override string NoLastNotice => "没有可重新显示的通知";
+
+    public override string DefaultBinding => "默认";
+
+    public override string ConfiguredBinding => $"来自 {PathNames.ConfigJson}";
+
+    public override string BindingConflicts( string source, IEnumerable<string> commands ) =>
+        JoinHints( source, $"与{string.Join( "、", commands )}冲突" );
 
     public override string QuickHelp { get; }
 

@@ -15,6 +15,8 @@ internal sealed class ReviewContext( InteractionRuntime owner )
 {
     internal UiText UiText => owner.UiText;
 
+    internal string? FileActionRefusal => owner.Onboarding.FileActionRefusal;
+
     internal Size2 Size => owner.State.Viewport.Size;
 
     internal Outcome? OutputShortcut( KeyEvent key )
@@ -63,13 +65,18 @@ internal sealed class ReviewContext( InteractionRuntime owner )
         owner.State.Notices.Tell( message.Describe( UiText ) );
     }
 
-    internal (OperationId? Id, Outcome Outcome) Deliver( ReviewImage image, PixelCrop crop, bool clipboard, string? sink = null )
+    internal (OperationId? Id, Outcome Outcome) Deliver( ReviewImage image, PixelCrop crop, bool clipboard, string? sink, bool? screenshotDrawings )
     {
         var admission = owner.State.Operations.Admit( OperationSlot.ReviewDelivery, owner.UiText.Operations );
 
-        return admission.Accepted
-            ? (admission.Id, Outcome.With( new DeliverReview( admission.Id, image.Png, crop, clipboard ) { Sink = sink } ))
-            : (null, Outcome.Consumed);
+        if ( !admission.Accepted )
+        {
+            return (null, Outcome.Consumed);
+        }
+
+        var delivery = new DeliverReview( admission.Id, image.Png, crop, clipboard ) { Sink = sink, ScreenshotDrawings = screenshotDrawings };
+
+        return (admission.Id, Outcome.With( delivery ));
     }
 
     internal (OperationId? Id, Outcome Outcome) Board( ReviewImage image, RegionReviewImage region, PixelCrop crop, Rect2? outputBounds = null )

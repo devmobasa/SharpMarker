@@ -28,10 +28,10 @@ public sealed partial class SimplifiedChineseTourText : TourText
 
     private static readonly Dictionary<TourStepId, string> BodyCaptions = new( )
     {
-        [TourStepId.DrawAndUndo] = "随处拖动，用画笔绘制。其他工具在工具栏中。撤销可回退上一步。",
+        [TourStepId.DrawAndUndo] = "在示例白板上标出错误，然后撤销标记。",
         [TourStepId.Menus] = "右键打开菜单。在对象上右键可显示对象操作。中键打开工具和颜色的径向菜单。",
         [TourStepId.FindAnything] = "命令面板按名称查找命令，帮助列出所有按键。",
-        [TourStepId.HideAndComeBack] = "按 Escape 隐藏叠层，绘图保留至下次。可随时从命令面板重播导览。"
+        [TourStepId.HideAndComeBack] = "按 Escape 隐藏叠层。再次打开可查看快捷键。"
     };
 
     private static readonly Dictionary<DiscoveryTip, string> DiscoveryCaptions = new( )

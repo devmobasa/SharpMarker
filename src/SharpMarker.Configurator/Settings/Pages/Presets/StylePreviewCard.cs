@@ -63,9 +63,9 @@ internal sealed class StylePreviewCard : IDisposable
 
     internal void Refresh( )
     {
-        var drawing = _draft( ).Drawing;
-        _light.Show( drawing );
-        _dark.Show( drawing );
+        var key = StylePreviewRenderer.DrawingPreviewKey( _draft( ) );
+        _light.Show( key );
+        _dark.Show( key );
     }
 
     private WrapPanel Segments( )

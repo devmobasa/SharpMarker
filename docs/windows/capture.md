@@ -48,7 +48,9 @@ Capture a known pattern at 100%, 150%, and mixed DPI. Compare pixel bounds, rota
 monitors and a raw window capture from the system picker. Grow and shrink the target between acquisition and export on both capture
 paths. Exercise cancellation, target closure, display sleep and lock, a protected target, and desktop topology changes. Check that
 the overlay returns to the correct mode without self-capture, stale pixels
-after failure, or duplicate ink. Extend the
+after failure, or duplicate ink. Leave the controls, toolbar, a notice, the colour palette and the pointer visible on the target display.
+In the saved PNG, make sure the committed ink is visible and every one of those controls is absent. Repeat with a region capture.
+Extend the
 [capture life cycle tests](../../spikes/DesktopPreview.Mac.Tests/ScreenCaptureLifetimeTests.cs) and
 [region capture tests](../../spikes/DesktopPreview.Mac.Tests/RegionCaptureTests.cs).
 

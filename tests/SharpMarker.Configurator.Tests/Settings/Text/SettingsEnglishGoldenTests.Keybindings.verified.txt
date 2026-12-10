@@ -12,7 +12,7 @@ All binding rows and toolbar | Content | Toolbar
 All binding rows and toolbar | Content | Tools
 All binding rows and toolbar | Content | Zoom
 All binding rows and toolbar | Content | …
-All binding rows and toolbar | Name | All, 332
+All binding rows and toolbar | Name | All, 341
 All binding rows and toolbar | Name | Conflicts, 0
 All binding rows and toolbar | Name | Find by shortcut
 All binding rows and toolbar | Name | Go to App
@@ -30,11 +30,11 @@ All binding rows and toolbar | Name | Go to Zoom
 All binding rows and toolbar | Name | Modified, 0
 All binding rows and toolbar | Name | More keybinding actions
 All binding rows and toolbar | Name | Search keybindings
-All binding rows and toolbar | Name | Unbound, 185
+All binding rows and toolbar | Name | Unbound, 193
 All binding rows and toolbar | Placeholder | Search by name, category or key
 All binding rows and toolbar | Text | 0
-All binding rows and toolbar | Text | 185
-All binding rows and toolbar | Text | 332
+All binding rows and toolbar | Text | 193
+All binding rows and toolbar | Text | 341
 All binding rows and toolbar | Text | All
 All binding rows and toolbar | Text | App
 All binding rows and toolbar | Text | Boards
@@ -106,7 +106,7 @@ Suggested shape keys preview | Content | Toolbar
 Suggested shape keys preview | Content | Tools
 Suggested shape keys preview | Content | Zoom
 Suggested shape keys preview | Content | …
-Suggested shape keys preview | Name | All, 332
+Suggested shape keys preview | Name | All, 341
 Suggested shape keys preview | Name | Conflicts, 0
 Suggested shape keys preview | Name | Find by shortcut
 Suggested shape keys preview | Name | Go to App
@@ -124,11 +124,11 @@ Suggested shape keys preview | Name | Go to Zoom
 Suggested shape keys preview | Name | Modified, 0
 Suggested shape keys preview | Name | More keybinding actions
 Suggested shape keys preview | Name | Search keybindings
-Suggested shape keys preview | Name | Unbound, 185
+Suggested shape keys preview | Name | Unbound, 193
 Suggested shape keys preview | Placeholder | Search by name, category or key
 Suggested shape keys preview | Text | 0
-Suggested shape keys preview | Text | 185
-Suggested shape keys preview | Text | 332
+Suggested shape keys preview | Text | 193
+Suggested shape keys preview | Text | 341
 Suggested shape keys preview | Text | All
 Suggested shape keys preview | Text | App
 Suggested shape keys preview | Text | Boards
@@ -209,7 +209,7 @@ Recorder | Content | Toolbar
 Recorder | Content | Tools
 Recorder | Content | Zoom
 Recorder | Content | …
-Recorder | Name | All, 332
+Recorder | Name | All, 341
 Recorder | Name | Conflicts, 0
 Recorder | Name | Find by shortcut
 Recorder | Name | Go to App
@@ -227,11 +227,11 @@ Recorder | Name | Go to Zoom
 Recorder | Name | Modified, 0
 Recorder | Name | More keybinding actions
 Recorder | Name | Search keybindings
-Recorder | Name | Unbound, 185
+Recorder | Name | Unbound, 193
 Recorder | Placeholder | Search by name, category or key
 Recorder | Text | 0
-Recorder | Text | 185
-Recorder | Text | 332
+Recorder | Text | 193
+Recorder | Text | 341
 Recorder | Text | All
 Recorder | Text | App
 Recorder | Text | Boards
@@ -299,7 +299,7 @@ Recorder shifted symbol refusal | Content | Toolbar
 Recorder shifted symbol refusal | Content | Tools
 Recorder shifted symbol refusal | Content | Zoom
 Recorder shifted symbol refusal | Content | …
-Recorder shifted symbol refusal | Name | All, 332
+Recorder shifted symbol refusal | Name | All, 341
 Recorder shifted symbol refusal | Name | Conflicts, 0
 Recorder shifted symbol refusal | Name | Find by shortcut
 Recorder shifted symbol refusal | Name | Go to App
@@ -317,11 +317,11 @@ Recorder shifted symbol refusal | Name | Go to Zoom
 Recorder shifted symbol refusal | Name | Modified, 0
 Recorder shifted symbol refusal | Name | More keybinding actions
 Recorder shifted symbol refusal | Name | Search keybindings
-Recorder shifted symbol refusal | Name | Unbound, 185
+Recorder shifted symbol refusal | Name | Unbound, 193
 Recorder shifted symbol refusal | Placeholder | Search by name, category or key
 Recorder shifted symbol refusal | Text | 0
-Recorder shifted symbol refusal | Text | 185
-Recorder shifted symbol refusal | Text | 332
+Recorder shifted symbol refusal | Text | 193
+Recorder shifted symbol refusal | Text | 341
 Recorder shifted symbol refusal | Text | All
 Recorder shifted symbol refusal | Text | App
 Recorder shifted symbol refusal | Text | Boards
@@ -389,7 +389,7 @@ Recorder Super refusal | Content | Toolbar
 Recorder Super refusal | Content | Tools
 Recorder Super refusal | Content | Zoom
 Recorder Super refusal | Content | …
-Recorder Super refusal | Name | All, 332
+Recorder Super refusal | Name | All, 341
 Recorder Super refusal | Name | Conflicts, 0
 Recorder Super refusal | Name | Find by shortcut
 Recorder Super refusal | Name | Go to App
@@ -407,11 +407,11 @@ Recorder Super refusal | Name | Go to Zoom
 Recorder Super refusal | Name | Modified, 0
 Recorder Super refusal | Name | More keybinding actions
 Recorder Super refusal | Name | Search keybindings
-Recorder Super refusal | Name | Unbound, 185
+Recorder Super refusal | Name | Unbound, 193
 Recorder Super refusal | Placeholder | Search by name, category or key
 Recorder Super refusal | Text | 0
-Recorder Super refusal | Text | 185
-Recorder Super refusal | Text | 332
+Recorder Super refusal | Text | 193
+Recorder Super refusal | Text | 341
 Recorder Super refusal | Text | All
 Recorder Super refusal | Text | App
 Recorder Super refusal | Text | Boards
@@ -479,7 +479,7 @@ Conflict with swap | Content | Toolbar
 Conflict with swap | Content | Tools
 Conflict with swap | Content | Zoom
 Conflict with swap | Content | …
-Conflict with swap | Name | All, 332
+Conflict with swap | Name | All, 341
 Conflict with swap | Name | Conflicts, 0
 Conflict with swap | Name | Find by shortcut
 Conflict with swap | Name | Go to App
@@ -497,11 +497,11 @@ Conflict with swap | Name | Go to Zoom
 Conflict with swap | Name | Modified, 0
 Conflict with swap | Name | More keybinding actions
 Conflict with swap | Name | Search keybindings
-Conflict with swap | Name | Unbound, 185
+Conflict with swap | Name | Unbound, 193
 Conflict with swap | Placeholder | Search by name, category or key
 Conflict with swap | Text | 0
-Conflict with swap | Text | 185
-Conflict with swap | Text | 332
+Conflict with swap | Text | 193
+Conflict with swap | Text | 341
 Conflict with swap | Text | All
 Conflict with swap | Text | App
 Conflict with swap | Text | Boards
@@ -537,9 +537,9 @@ Conflict with swap | Name | Edit in Drawing · Pen tool
 Conflict with swap | Name | F, shortcut for Pen tool
 Conflict with swap | Name | Remove F
 Conflict with swap | Name | Reset Pen tool to its default shortcut
-Conflict with swap | Name | Show Open command palette
+Conflict with swap | Name | Show Open command palette…
 Conflict with swap | Text | Cancel
-Conflict with swap | Text | Ctrl+K is used by Open command palette.
+Conflict with swap | Text | Ctrl+K is used by Open command palette….
 Conflict with swap | Text | Edit in Drawing
 Conflict with swap | Text | F
 Conflict with swap | Text | Left + drag
@@ -551,12 +551,12 @@ Conflict with swap | Tooltip | Add a shortcut for Pen tool
 Conflict with swap | Tooltip | Click to record a different shortcut. Delete removes it.
 Conflict with swap | Tooltip | Command ID: tool.pen
 Conflict with swap | Tooltip | Edit as text
-Conflict with swap | Tooltip | Give Open command palette the shortcut this one had
+Conflict with swap | Tooltip | Give Open command palette… the shortcut this one had
 Conflict with swap | Tooltip | Leave the shortcuts as they are
 Conflict with swap | Tooltip | Remove F
 Conflict with swap | Tooltip | Replace the other shortcuts
 Conflict with swap | Tooltip | Reset to default: F
-Conflict with swap | Tooltip | Scroll to Open command palette
+Conflict with swap | Tooltip | Scroll to Open command palette…
 Conflict with swap | Content | Edit in Drawing
 Conflict with swap | Name | Add a shortcut for Shape Pen tool
 Conflict with swap | Name | Edit Shape Pen tool shortcuts as text
@@ -587,7 +587,7 @@ Text editor | Content | Toolbar
 Text editor | Content | Tools
 Text editor | Content | Zoom
 Text editor | Content | …
-Text editor | Name | All, 332
+Text editor | Name | All, 341
 Text editor | Name | Conflicts, 0
 Text editor | Name | Find by shortcut
 Text editor | Name | Go to App
@@ -605,11 +605,11 @@ Text editor | Name | Go to Zoom
 Text editor | Name | Modified, 0
 Text editor | Name | More keybinding actions
 Text editor | Name | Search keybindings
-Text editor | Name | Unbound, 185
+Text editor | Name | Unbound, 193
 Text editor | Placeholder | Search by name, category or key
 Text editor | Text | 0
-Text editor | Text | 185
-Text editor | Text | 332
+Text editor | Text | 193
+Text editor | Text | 341
 Text editor | Text | All
 Text editor | Text | App
 Text editor | Text | Boards
@@ -687,7 +687,7 @@ Text error Ctrl+Nonsense | Content | Toolbar
 Text error Ctrl+Nonsense | Content | Tools
 Text error Ctrl+Nonsense | Content | Zoom
 Text error Ctrl+Nonsense | Content | …
-Text error Ctrl+Nonsense | Name | All, 332
+Text error Ctrl+Nonsense | Name | All, 341
 Text error Ctrl+Nonsense | Name | Conflicts, 0
 Text error Ctrl+Nonsense | Name | Find by shortcut
 Text error Ctrl+Nonsense | Name | Go to App
@@ -705,11 +705,11 @@ Text error Ctrl+Nonsense | Name | Go to Zoom
 Text error Ctrl+Nonsense | Name | Modified, 0
 Text error Ctrl+Nonsense | Name | More keybinding actions
 Text error Ctrl+Nonsense | Name | Search keybindings
-Text error Ctrl+Nonsense | Name | Unbound, 185
+Text error Ctrl+Nonsense | Name | Unbound, 193
 Text error Ctrl+Nonsense | Placeholder | Search by name, category or key
 Text error Ctrl+Nonsense | Text | 0
-Text error Ctrl+Nonsense | Text | 185
-Text error Ctrl+Nonsense | Text | 332
+Text error Ctrl+Nonsense | Text | 193
+Text error Ctrl+Nonsense | Text | 341
 Text error Ctrl+Nonsense | Text | All
 Text error Ctrl+Nonsense | Text | App
 Text error Ctrl+Nonsense | Text | Boards
@@ -788,7 +788,7 @@ Text error Ctrl+A+B | Content | Toolbar
 Text error Ctrl+A+B | Content | Tools
 Text error Ctrl+A+B | Content | Zoom
 Text error Ctrl+A+B | Content | …
-Text error Ctrl+A+B | Name | All, 332
+Text error Ctrl+A+B | Name | All, 341
 Text error Ctrl+A+B | Name | Conflicts, 0
 Text error Ctrl+A+B | Name | Find by shortcut
 Text error Ctrl+A+B | Name | Go to App
@@ -806,11 +806,11 @@ Text error Ctrl+A+B | Name | Go to Zoom
 Text error Ctrl+A+B | Name | Modified, 0
 Text error Ctrl+A+B | Name | More keybinding actions
 Text error Ctrl+A+B | Name | Search keybindings
-Text error Ctrl+A+B | Name | Unbound, 185
+Text error Ctrl+A+B | Name | Unbound, 193
 Text error Ctrl+A+B | Placeholder | Search by name, category or key
 Text error Ctrl+A+B | Text | 0
-Text error Ctrl+A+B | Text | 185
-Text error Ctrl+A+B | Text | 332
+Text error Ctrl+A+B | Text | 193
+Text error Ctrl+A+B | Text | 341
 Text error Ctrl+A+B | Text | All
 Text error Ctrl+A+B | Text | App
 Text error Ctrl+A+B | Text | Boards
@@ -889,7 +889,7 @@ Text error Ctrl | Content | Toolbar
 Text error Ctrl | Content | Tools
 Text error Ctrl | Content | Zoom
 Text error Ctrl | Content | …
-Text error Ctrl | Name | All, 332
+Text error Ctrl | Name | All, 341
 Text error Ctrl | Name | Conflicts, 0
 Text error Ctrl | Name | Find by shortcut
 Text error Ctrl | Name | Go to App
@@ -907,11 +907,11 @@ Text error Ctrl | Name | Go to Zoom
 Text error Ctrl | Name | Modified, 0
 Text error Ctrl | Name | More keybinding actions
 Text error Ctrl | Name | Search keybindings
-Text error Ctrl | Name | Unbound, 185
+Text error Ctrl | Name | Unbound, 193
 Text error Ctrl | Placeholder | Search by name, category or key
 Text error Ctrl | Text | 0
-Text error Ctrl | Text | 185
-Text error Ctrl | Text | 332
+Text error Ctrl | Text | 193
+Text error Ctrl | Text | 341
 Text error Ctrl | Text | All
 Text error Ctrl | Text | App
 Text error Ctrl | Text | Boards
@@ -990,7 +990,7 @@ Text error MouseLeft | Content | Toolbar
 Text error MouseLeft | Content | Tools
 Text error MouseLeft | Content | Zoom
 Text error MouseLeft | Content | …
-Text error MouseLeft | Name | All, 332
+Text error MouseLeft | Name | All, 341
 Text error MouseLeft | Name | Conflicts, 0
 Text error MouseLeft | Name | Find by shortcut
 Text error MouseLeft | Name | Go to App
@@ -1008,11 +1008,11 @@ Text error MouseLeft | Name | Go to Zoom
 Text error MouseLeft | Name | Modified, 0
 Text error MouseLeft | Name | More keybinding actions
 Text error MouseLeft | Name | Search keybindings
-Text error MouseLeft | Name | Unbound, 185
+Text error MouseLeft | Name | Unbound, 193
 Text error MouseLeft | Placeholder | Search by name, category or key
 Text error MouseLeft | Text | 0
-Text error MouseLeft | Text | 185
-Text error MouseLeft | Text | 332
+Text error MouseLeft | Text | 193
+Text error MouseLeft | Text | 341
 Text error MouseLeft | Text | All
 Text error MouseLeft | Text | App
 Text error MouseLeft | Text | Boards
@@ -1091,7 +1091,7 @@ Multiple conflicts | Content | Toolbar
 Multiple conflicts | Content | Tools
 Multiple conflicts | Content | Zoom
 Multiple conflicts | Content | …
-Multiple conflicts | Name | All, 332
+Multiple conflicts | Name | All, 341
 Multiple conflicts | Name | Conflicts, 0
 Multiple conflicts | Name | Find by shortcut
 Multiple conflicts | Name | Go to App
@@ -1109,11 +1109,11 @@ Multiple conflicts | Name | Go to Zoom
 Multiple conflicts | Name | Modified, 0
 Multiple conflicts | Name | More keybinding actions
 Multiple conflicts | Name | Search keybindings
-Multiple conflicts | Name | Unbound, 185
+Multiple conflicts | Name | Unbound, 193
 Multiple conflicts | Placeholder | Search by name, category or key
 Multiple conflicts | Text | 0
-Multiple conflicts | Text | 185
-Multiple conflicts | Text | 332
+Multiple conflicts | Text | 193
+Multiple conflicts | Text | 341
 Multiple conflicts | Text | All
 Multiple conflicts | Text | App
 Multiple conflicts | Text | Boards
@@ -1148,10 +1148,10 @@ Multiple conflicts | Name | Edit in Drawing · Pen tool
 Multiple conflicts | Name | F, shortcut for Pen tool
 Multiple conflicts | Name | Remove F
 Multiple conflicts | Name | Reset Pen tool to its default shortcut
-Multiple conflicts | Name | Show Open command palette
+Multiple conflicts | Name | Show Open command palette…
 Multiple conflicts | Name | Show Whiteboard
 Multiple conflicts | Text | Cancel
-Multiple conflicts | Text | Ctrl+K is used by Open command palette.
+Multiple conflicts | Text | Ctrl+K is used by Open command palette….
 Multiple conflicts | Text | Ctrl+W is used by Whiteboard.
 Multiple conflicts | Text | Edit in Drawing
 Multiple conflicts | Text | F
@@ -1167,7 +1167,7 @@ Multiple conflicts | Tooltip | Leave the shortcuts as they are
 Multiple conflicts | Tooltip | Remove F
 Multiple conflicts | Tooltip | Replace the other shortcuts
 Multiple conflicts | Tooltip | Reset to default: F
-Multiple conflicts | Tooltip | Scroll to Open command palette
+Multiple conflicts | Tooltip | Scroll to Open command palette…
 Multiple conflicts | Tooltip | Scroll to Whiteboard
 Multiple conflicts | Content | Edit in Drawing
 Multiple conflicts | Name | Add a shortcut for Shape Pen tool
@@ -1199,7 +1199,7 @@ Find prompt | Content | Toolbar
 Find prompt | Content | Tools
 Find prompt | Content | Zoom
 Find prompt | Content | …
-Find prompt | Name | All, 332
+Find prompt | Name | All, 341
 Find prompt | Name | Conflicts, 0
 Find prompt | Name | Find by shortcut
 Find prompt | Name | Go to App
@@ -1217,11 +1217,11 @@ Find prompt | Name | Go to Zoom
 Find prompt | Name | Modified, 0
 Find prompt | Name | More keybinding actions
 Find prompt | Name | Search keybindings
-Find prompt | Name | Unbound, 185
+Find prompt | Name | Unbound, 193
 Find prompt | Placeholder | Search by name, category or key
 Find prompt | Text | 0
-Find prompt | Text | 185
-Find prompt | Text | 332
+Find prompt | Text | 193
+Find prompt | Text | 341
 Find prompt | Text | All
 Find prompt | Text | App
 Find prompt | Text | Boards
@@ -1282,7 +1282,7 @@ Find prompt | Tooltip | Remove S
 Find prompt | Tooltip | Reset to default: S
 Find token and no match | Content | Reset shown (0)
 Find token and no match | Content | …
-Find token and no match | Name | All, 332
+Find token and no match | Name | All, 341
 Find token and no match | Name | Clear the shortcut filter
 Find token and no match | Name | Conflicts, 0
 Find token and no match | Name | Find by shortcut
@@ -1290,12 +1290,12 @@ Find token and no match | Name | Modified, 0
 Find token and no match | Name | More keybinding actions
 Find token and no match | Name | Search keybindings
 Find token and no match | Name | Showing commands bound to Ctrl+Shift+Alt+7
-Find token and no match | Name | Unbound, 185
+Find token and no match | Name | Unbound, 193
 Find token and no match | Placeholder | Search by name, category or key
 Find token and no match | Text | +
 Find token and no match | Text | 0
-Find token and no match | Text | 185
-Find token and no match | Text | 332
+Find token and no match | Text | 193
+Find token and no match | Text | 341
 Find token and no match | Text | 7
 Find token and no match | Text | All
 Find token and no match | Text | Alt
@@ -1315,17 +1315,17 @@ Find token and no match | Text | Suggest keys for shape tools
 Find token and no match | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
 Filter Modified | Content | Reset shown (0)
 Filter Modified | Content | …
-Filter Modified | Name | All, 332
+Filter Modified | Name | All, 341
 Filter Modified | Name | Conflicts, 0
 Filter Modified | Name | Find by shortcut
 Filter Modified | Name | Modified, 0
 Filter Modified | Name | More keybinding actions
 Filter Modified | Name | Search keybindings
-Filter Modified | Name | Unbound, 185
+Filter Modified | Name | Unbound, 193
 Filter Modified | Placeholder | Search by name, category or key
 Filter Modified | Text | 0
-Filter Modified | Text | 185
-Filter Modified | Text | 332
+Filter Modified | Text | 193
+Filter Modified | Text | 341
 Filter Modified | Text | All
 Filter Modified | Text | Conflicts
 Filter Modified | Text | Modified
@@ -1340,17 +1340,17 @@ Filter Modified | Text | Suggest keys for shape tools
 Filter Modified | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
 Filter Conflicts | Content | Reset shown (0)
 Filter Conflicts | Content | …
-Filter Conflicts | Name | All, 332
+Filter Conflicts | Name | All, 341
 Filter Conflicts | Name | Conflicts, 0
 Filter Conflicts | Name | Find by shortcut
 Filter Conflicts | Name | Modified, 0
 Filter Conflicts | Name | More keybinding actions
 Filter Conflicts | Name | Search keybindings
-Filter Conflicts | Name | Unbound, 185
+Filter Conflicts | Name | Unbound, 193
 Filter Conflicts | Placeholder | Search by name, category or key
 Filter Conflicts | Text | 0
-Filter Conflicts | Text | 185
-Filter Conflicts | Text | 332
+Filter Conflicts | Text | 193
+Filter Conflicts | Text | 341
 Filter Conflicts | Text | All
 Filter Conflicts | Text | Conflicts
 Filter Conflicts | Text | Modified
@@ -1377,7 +1377,7 @@ Filter Unbound | Content | Toolbar
 Filter Unbound | Content | Tools
 Filter Unbound | Content | Zoom
 Filter Unbound | Content | …
-Filter Unbound | Name | All, 332
+Filter Unbound | Name | All, 341
 Filter Unbound | Name | Conflicts, 0
 Filter Unbound | Name | Find by shortcut
 Filter Unbound | Name | Go to App
@@ -1395,11 +1395,11 @@ Filter Unbound | Name | Go to Zoom
 Filter Unbound | Name | Modified, 0
 Filter Unbound | Name | More keybinding actions
 Filter Unbound | Name | Search keybindings
-Filter Unbound | Name | Unbound, 185
+Filter Unbound | Name | Unbound, 193
 Filter Unbound | Placeholder | Search by name, category or key
 Filter Unbound | Text | 0
-Filter Unbound | Text | 185
-Filter Unbound | Text | 332
+Filter Unbound | Text | 193
+Filter Unbound | Text | 341
 Filter Unbound | Text | All
 Filter Unbound | Text | App
 Filter Unbound | Text | Boards
@@ -1426,17 +1426,17 @@ Filter Unbound | Text | Suggest keys for shape tools
 Filter Unbound | Tooltip | Preview free single keys for unbound shape tools. Apply edits the draft; Discard undoes it.
 No search match | Content | Reset shown (0)
 No search match | Content | …
-No search match | Name | All, 332
+No search match | Name | All, 341
 No search match | Name | Conflicts, 0
 No search match | Name | Find by shortcut
 No search match | Name | Modified, 0
 No search match | Name | More keybinding actions
 No search match | Name | Search keybindings
-No search match | Name | Unbound, 185
+No search match | Name | Unbound, 193
 No search match | Placeholder | Search by name, category or key
 No search match | Text | 0
-No search match | Text | 185
-No search match | Text | 332
+No search match | Text | 193
+No search match | Text | 341
 No search match | Text | All
 No search match | Text | Conflicts
 No search match | Text | Modified
@@ -1451,18 +1451,18 @@ No search match | Tooltip | Preview free single keys for unbound shape tools. Ap
 Paste as notes | Content | Edit
 Paste as notes | Content | Reset shown (0)
 Paste as notes | Content | …
-Paste as notes | Name | All, 332
+Paste as notes | Name | All, 341
 Paste as notes | Name | Conflicts, 0
 Paste as notes | Name | Find by shortcut
 Paste as notes | Name | Go to Edit
 Paste as notes | Name | Modified, 0
 Paste as notes | Name | More keybinding actions
 Paste as notes | Name | Search keybindings
-Paste as notes | Name | Unbound, 185
+Paste as notes | Name | Unbound, 193
 Paste as notes | Placeholder | Search by name, category or key
 Paste as notes | Text | 0
-Paste as notes | Text | 185
-Paste as notes | Text | 332
+Paste as notes | Text | 193
+Paste as notes | Text | 341
 Paste as notes | Text | All
 Paste as notes | Text | Conflicts
 Paste as notes | Text | Edit
@@ -1478,18 +1478,18 @@ Paste as notes | Tooltip | Preview free single keys for unbound shape tools. App
 Copy as Markdown | Content | Edit
 Copy as Markdown | Content | Reset shown (0)
 Copy as Markdown | Content | …
-Copy as Markdown | Name | All, 332
+Copy as Markdown | Name | All, 341
 Copy as Markdown | Name | Conflicts, 0
 Copy as Markdown | Name | Find by shortcut
 Copy as Markdown | Name | Go to Edit
 Copy as Markdown | Name | Modified, 0
 Copy as Markdown | Name | More keybinding actions
 Copy as Markdown | Name | Search keybindings
-Copy as Markdown | Name | Unbound, 185
+Copy as Markdown | Name | Unbound, 193
 Copy as Markdown | Placeholder | Search by name, category or key
 Copy as Markdown | Text | 0
-Copy as Markdown | Text | 185
-Copy as Markdown | Text | 332
+Copy as Markdown | Text | 193
+Copy as Markdown | Text | 341
 Copy as Markdown | Text | All
 Copy as Markdown | Text | Conflicts
 Copy as Markdown | Text | Edit
@@ -1514,18 +1514,18 @@ Copy as Markdown | Tooltip | Reset to default: none
 Save board as Markdown | Content | Reset shown (0)
 Save board as Markdown | Content | Share
 Save board as Markdown | Content | …
-Save board as Markdown | Name | All, 332
+Save board as Markdown | Name | All, 341
 Save board as Markdown | Name | Conflicts, 0
 Save board as Markdown | Name | Find by shortcut
 Save board as Markdown | Name | Go to Share
 Save board as Markdown | Name | Modified, 0
 Save board as Markdown | Name | More keybinding actions
 Save board as Markdown | Name | Search keybindings
-Save board as Markdown | Name | Unbound, 185
+Save board as Markdown | Name | Unbound, 193
 Save board as Markdown | Placeholder | Search by name, category or key
 Save board as Markdown | Text | 0
-Save board as Markdown | Text | 185
-Save board as Markdown | Text | 332
+Save board as Markdown | Text | 193
+Save board as Markdown | Text | 341
 Save board as Markdown | Text | All
 Save board as Markdown | Text | Conflicts
 Save board as Markdown | Text | Modified
@@ -1561,7 +1561,7 @@ Invalid collision and unsupported rows | Content | Toolbar
 Invalid collision and unsupported rows | Content | Tools
 Invalid collision and unsupported rows | Content | Zoom
 Invalid collision and unsupported rows | Content | …
-Invalid collision and unsupported rows | Name | All, 332
+Invalid collision and unsupported rows | Name | All, 341
 Invalid collision and unsupported rows | Name | Conflicts, 2
 Invalid collision and unsupported rows | Name | Find by shortcut
 Invalid collision and unsupported rows | Name | Go to App
@@ -1579,11 +1579,11 @@ Invalid collision and unsupported rows | Name | Go to Zoom
 Invalid collision and unsupported rows | Name | Modified, 2
 Invalid collision and unsupported rows | Name | More keybinding actions
 Invalid collision and unsupported rows | Name | Search keybindings
-Invalid collision and unsupported rows | Name | Unbound, 185
+Invalid collision and unsupported rows | Name | Unbound, 193
 Invalid collision and unsupported rows | Placeholder | Search by name, category or key
-Invalid collision and unsupported rows | Text | 185
+Invalid collision and unsupported rows | Text | 193
 Invalid collision and unsupported rows | Text | 2
-Invalid collision and unsupported rows | Text | 332
+Invalid collision and unsupported rows | Text | 341
 Invalid collision and unsupported rows | Text | All
 Invalid collision and unsupported rows | Text | App
 Invalid collision and unsupported rows | Text | Boards
@@ -1618,7 +1618,7 @@ Invalid collision and unsupported rows | Name | Reset Pen tool to its default sh
 Invalid collision and unsupported rows | Text | +
 Invalid collision and unsupported rows | Text | Conflict
 Invalid collision and unsupported rows | Text | Ctrl
-Invalid collision and unsupported rows | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Invalid collision and unsupported rows | Text | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Invalid collision and unsupported rows | Text | Default: F
 Invalid collision and unsupported rows | Text | Edit in Drawing
 Invalid collision and unsupported rows | Text | K
@@ -1628,7 +1628,7 @@ Invalid collision and unsupported rows | Text | Pen tool
 Invalid collision and unsupported rows | Tooltip | Add a shortcut for Pen tool
 Invalid collision and unsupported rows | Tooltip | Click to record a different shortcut. Delete removes it.
 Invalid collision and unsupported rows | Tooltip | Command ID: tool.pen
-Invalid collision and unsupported rows | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Invalid collision and unsupported rows | Tooltip | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Invalid collision and unsupported rows | Tooltip | Edit as text
 Invalid collision and unsupported rows | Tooltip | Remove Ctrl+K
 Invalid collision and unsupported rows | Tooltip | Reset to default: F
@@ -1667,7 +1667,7 @@ Keep shared shortcut | Content | Input
 Keep shared shortcut | Content | Reset shown (1)
 Keep shared shortcut | Content | Tools
 Keep shared shortcut | Content | …
-Keep shared shortcut | Name | All, 332
+Keep shared shortcut | Name | All, 341
 Keep shared shortcut | Name | Conflicts, 2
 Keep shared shortcut | Name | Find by shortcut
 Keep shared shortcut | Name | Go to Input
@@ -1675,11 +1675,11 @@ Keep shared shortcut | Name | Go to Tools
 Keep shared shortcut | Name | Modified, 2
 Keep shared shortcut | Name | More keybinding actions
 Keep shared shortcut | Name | Search keybindings
-Keep shared shortcut | Name | Unbound, 185
+Keep shared shortcut | Name | Unbound, 193
 Keep shared shortcut | Placeholder | Search by name, category or key
-Keep shared shortcut | Text | 185
+Keep shared shortcut | Text | 193
 Keep shared shortcut | Text | 2
-Keep shared shortcut | Text | 332
+Keep shared shortcut | Text | 341
 Keep shared shortcut | Text | All
 Keep shared shortcut | Text | Conflicts
 Keep shared shortcut | Text | Input
@@ -1706,7 +1706,7 @@ Keep shared shortcut | Name | Reset Pen tool to its default shortcut
 Keep shared shortcut | Text | +
 Keep shared shortcut | Text | Conflict
 Keep shared shortcut | Text | Ctrl
-Keep shared shortcut | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Keep shared shortcut | Text | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Keep shared shortcut | Text | Default: F
 Keep shared shortcut | Text | Edit in Drawing
 Keep shared shortcut | Text | K
@@ -1717,7 +1717,7 @@ Keep shared shortcut | Text | Pen tool
 Keep shared shortcut | Tooltip | Add a shortcut for Pen tool
 Keep shared shortcut | Tooltip | Click to record a different shortcut. Delete removes it.
 Keep shared shortcut | Tooltip | Command ID: tool.pen
-Keep shared shortcut | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Keep shared shortcut | Tooltip | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Keep shared shortcut | Tooltip | Edit as text
 Keep shared shortcut | Tooltip | Keep the shared shortcut on this command and take it from the others
 Keep shared shortcut | Tooltip | Remove Ctrl+K
@@ -1726,18 +1726,18 @@ Reset several | Content | Cancel
 Reset several | Content | Input
 Reset several | Content | Reset
 Reset several | Content | Tools
-Reset several | Name | All, 332
+Reset several | Name | All, 341
 Reset several | Name | Conflicts, 2
 Reset several | Name | Find by shortcut
 Reset several | Name | Go to Input
 Reset several | Name | Go to Tools
 Reset several | Name | Modified, 2
 Reset several | Name | Search keybindings
-Reset several | Name | Unbound, 185
+Reset several | Name | Unbound, 193
 Reset several | Placeholder | Search by name, category or key
-Reset several | Text | 185
+Reset several | Text | 193
 Reset several | Text | 2
-Reset several | Text | 332
+Reset several | Text | 341
 Reset several | Text | All
 Reset several | Text | Cancel
 Reset several | Text | Conflicts
@@ -1764,7 +1764,7 @@ Reset several | Name | Reset Pen tool to its default shortcut
 Reset several | Text | +
 Reset several | Text | Conflict
 Reset several | Text | Ctrl
-Reset several | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset several | Text | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Reset several | Text | Default: F
 Reset several | Text | Edit in Drawing
 Reset several | Text | K
@@ -1775,7 +1775,7 @@ Reset several | Text | Pen tool
 Reset several | Tooltip | Add a shortcut for Pen tool
 Reset several | Tooltip | Click to record a different shortcut. Delete removes it.
 Reset several | Tooltip | Command ID: tool.pen
-Reset several | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset several | Tooltip | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Reset several | Tooltip | Edit as text
 Reset several | Tooltip | Keep the shared shortcut on this command and take it from the others
 Reset several | Tooltip | Remove Ctrl+K
@@ -1783,17 +1783,17 @@ Reset several | Tooltip | Reset to default: F
 Reset shown | Content | Cancel
 Reset shown | Content | Reset
 Reset shown | Content | Tools
-Reset shown | Name | All, 332
+Reset shown | Name | All, 341
 Reset shown | Name | Conflicts, 2
 Reset shown | Name | Find by shortcut
 Reset shown | Name | Go to Tools
 Reset shown | Name | Modified, 2
 Reset shown | Name | Search keybindings
-Reset shown | Name | Unbound, 185
+Reset shown | Name | Unbound, 193
 Reset shown | Placeholder | Search by name, category or key
-Reset shown | Text | 185
+Reset shown | Text | 193
 Reset shown | Text | 2
-Reset shown | Text | 332
+Reset shown | Text | 341
 Reset shown | Text | All
 Reset shown | Text | Cancel
 Reset shown | Text | Conflicts
@@ -1818,7 +1818,7 @@ Reset shown | Name | Reset Pen tool to its default shortcut
 Reset shown | Text | +
 Reset shown | Text | Conflict
 Reset shown | Text | Ctrl
-Reset shown | Text | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset shown | Text | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Reset shown | Text | Default: F
 Reset shown | Text | Edit in Drawing
 Reset shown | Text | K
@@ -1829,7 +1829,7 @@ Reset shown | Text | Pen tool
 Reset shown | Tooltip | Add a shortcut for Pen tool
 Reset shown | Tooltip | Click to record a different shortcut. Delete removes it.
 Reset shown | Tooltip | Command ID: tool.pen
-Reset shown | Tooltip | Ctrl+K: Open command palette conflicts with Pen tool; Pen tool wins (explicit binding)
+Reset shown | Tooltip | Ctrl+K: Open command palette… conflicts with Pen tool; Pen tool wins (explicit binding)
 Reset shown | Tooltip | Edit as text
 Reset shown | Tooltip | Keep the shared shortcut on this command and take it from the others
 Reset shown | Tooltip | Remove Ctrl+K
@@ -1837,18 +1837,18 @@ Reset shown | Tooltip | Reset to default: F
 Reset takes another shortcut | Content | Cancel
 Reset takes another shortcut | Content | Reset
 Reset takes another shortcut | Content | Tools
-Reset takes another shortcut | Name | All, 332
+Reset takes another shortcut | Name | All, 341
 Reset takes another shortcut | Name | Conflicts, 0
 Reset takes another shortcut | Name | Find by shortcut
 Reset takes another shortcut | Name | Go to Tools
 Reset takes another shortcut | Name | Modified, 2
 Reset takes another shortcut | Name | Search keybindings
-Reset takes another shortcut | Name | Unbound, 185
+Reset takes another shortcut | Name | Unbound, 193
 Reset takes another shortcut | Placeholder | Search by name, category or key
 Reset takes another shortcut | Text | 0
-Reset takes another shortcut | Text | 185
+Reset takes another shortcut | Text | 193
 Reset takes another shortcut | Text | 2
-Reset takes another shortcut | Text | 332
+Reset takes another shortcut | Text | 341
 Reset takes another shortcut | Text | All
 Reset takes another shortcut | Text | Cancel
 Reset takes another shortcut | Text | Conflicts
@@ -1898,7 +1898,7 @@ Several owners of one chord | Content | Toolbar
 Several owners of one chord | Content | Tools
 Several owners of one chord | Content | Zoom
 Several owners of one chord | Content | …
-Several owners of one chord | Name | All, 332
+Several owners of one chord | Name | All, 341
 Several owners of one chord | Name | Conflicts, 2
 Several owners of one chord | Name | Find by shortcut
 Several owners of one chord | Name | Go to App
@@ -1916,12 +1916,12 @@ Several owners of one chord | Name | Go to Zoom
 Several owners of one chord | Name | Modified, 1
 Several owners of one chord | Name | More keybinding actions
 Several owners of one chord | Name | Search keybindings
-Several owners of one chord | Name | Unbound, 185
+Several owners of one chord | Name | Unbound, 193
 Several owners of one chord | Placeholder | Search by name, category or key
 Several owners of one chord | Text | 1
-Several owners of one chord | Text | 185
+Several owners of one chord | Text | 193
 Several owners of one chord | Text | 2
-Several owners of one chord | Text | 332
+Several owners of one chord | Text | 341
 Several owners of one chord | Text | All
 Several owners of one chord | Text | App
 Several owners of one chord | Text | Boards
@@ -1949,7 +1949,7 @@ Several owners of one chord | Tooltip | Preview free single keys for unbound sha
 Several owners of one chord | Content | Cancel
 Several owners of one chord | Content | Edit in Drawing
 Several owners of one chord | Content | Replace
-Several owners of one chord | Content | Show Open command palette
+Several owners of one chord | Content | Show Open command palette…
 Several owners of one chord | Content | Show Shape Pen tool
 Several owners of one chord | Name | Add a shortcut for Pen tool
 Several owners of one chord | Name | Edit Pen tool shortcuts as text
@@ -1957,16 +1957,16 @@ Several owners of one chord | Name | Edit in Drawing · Pen tool
 Several owners of one chord | Name | F, shortcut for Pen tool
 Several owners of one chord | Name | Remove F
 Several owners of one chord | Name | Reset Pen tool to its default shortcut
-Several owners of one chord | Name | Show Open command palette
+Several owners of one chord | Name | Show Open command palette…
 Several owners of one chord | Name | Show Shape Pen tool
 Several owners of one chord | Text | Cancel
-Several owners of one chord | Text | Ctrl+K is used by Open command palette and Shape Pen tool.
+Several owners of one chord | Text | Ctrl+K is used by Open command palette… and Shape Pen tool.
 Several owners of one chord | Text | Edit in Drawing
 Several owners of one chord | Text | F
 Several owners of one chord | Text | Left + drag
 Several owners of one chord | Text | Pen tool
 Several owners of one chord | Text | Replace
-Several owners of one chord | Text | Show Open command palette
+Several owners of one chord | Text | Show Open command palette…
 Several owners of one chord | Text | Show Shape Pen tool
 Several owners of one chord | Tooltip | Add a shortcut for Pen tool
 Several owners of one chord | Tooltip | Click to record a different shortcut. Delete removes it.
@@ -1976,7 +1976,7 @@ Several owners of one chord | Tooltip | Leave the shortcuts as they are
 Several owners of one chord | Tooltip | Remove F
 Several owners of one chord | Tooltip | Replace the other shortcuts
 Several owners of one chord | Tooltip | Reset to default: F
-Several owners of one chord | Tooltip | Scroll to Open command palette
+Several owners of one chord | Tooltip | Scroll to Open command palette…
 Several owners of one chord | Tooltip | Scroll to Shape Pen tool
 Several owners of one chord | Content | Edit in Drawing
 Several owners of one chord | Name | Add a shortcut for Shape Pen tool
@@ -1988,7 +1988,7 @@ Several owners of one chord | Name | Reset Shape Pen tool to its default shortcu
 Several owners of one chord | Text | +
 Several owners of one chord | Text | Conflict
 Several owners of one chord | Text | Ctrl
-Several owners of one chord | Text | Ctrl+K: Open command palette conflicts with Shape Pen tool; Shape Pen tool wins (explicit binding)
+Several owners of one chord | Text | Ctrl+K: Open command palette… conflicts with Shape Pen tool; Shape Pen tool wins (explicit binding)
 Several owners of one chord | Text | Default: S
 Several owners of one chord | Text | Edit in Drawing
 Several owners of one chord | Text | K
@@ -1997,11 +1997,10 @@ Several owners of one chord | Text | Shape Pen tool
 Several owners of one chord | Tooltip | Add a shortcut for Shape Pen tool
 Several owners of one chord | Tooltip | Click to record a different shortcut. Delete removes it.
 Several owners of one chord | Tooltip | Command ID: tool.shape-pen
-Several owners of one chord | Tooltip | Ctrl+K: Open command palette conflicts with Shape Pen tool; Shape Pen tool wins (explicit binding)
+Several owners of one chord | Tooltip | Ctrl+K: Open command palette… conflicts with Shape Pen tool; Shape Pen tool wins (explicit binding)
 Several owners of one chord | Tooltip | Edit as text
 Several owners of one chord | Tooltip | Remove Ctrl+K
 Several owners of one chord | Tooltip | Reset to default: S
-Layout grid defaults | Content | Regular
 Layout grid defaults | Content | Reset this page
 Layout grid defaults | Content | Restore built-in order
 Layout grid defaults | Content | Show all
@@ -2110,10 +2109,10 @@ Layout grid defaults | Name | Object eraser tool in Advanced
 Layout grid defaults | Name | Object eraser tool in Regular
 Layout grid defaults | Name | Object eraser tool in Simple
 Layout grid defaults | Name | Object eraser tool in every layout
-Layout grid defaults | Name | Open command palette in Advanced
-Layout grid defaults | Name | Open command palette in Regular
-Layout grid defaults | Name | Open command palette in Simple
-Layout grid defaults | Name | Open command palette in every layout
+Layout grid defaults | Name | Open command palette… in Advanced
+Layout grid defaults | Name | Open command palette… in Regular
+Layout grid defaults | Name | Open command palette… in Simple
+Layout grid defaults | Name | Open command palette… in every layout
 Layout grid defaults | Name | Pen feel controls
 Layout grid defaults | Name | Pen tool in Advanced
 Layout grid defaults | Name | Pen tool in Regular
@@ -2240,7 +2239,7 @@ Layout grid defaults | Text | Move tools earlier or later; the list shows the to
 Layout grid defaults | Text | None hidden
 Layout grid defaults | Text | Object eraser tool
 Layout grid defaults | Text | Offer the floating toolbar at all.
-Layout grid defaults | Text | Open command palette
+Layout grid defaults | Text | Open command palette…
 Layout grid defaults | Text | Panel
 Layout grid defaults | Text | Pen feel controls
 Layout grid defaults | Text | Pen tool
@@ -2302,7 +2301,6 @@ Layout grid defaults | Tooltip | Move down
 Layout grid defaults | Tooltip | Move up
 Layout grid defaults | Tooltip | Turn off in every layout
 Layout grid defaults | Tooltip | Turn on in every layout
-Layout modified and unknown item | Content | Regular
 Layout modified and unknown item | Content | Reset this page
 Layout modified and unknown item | Content | Restore built-in order
 Layout modified and unknown item | Content | Show all
@@ -2412,10 +2410,10 @@ Layout modified and unknown item | Name | Object eraser tool in Advanced
 Layout modified and unknown item | Name | Object eraser tool in Regular
 Layout modified and unknown item | Name | Object eraser tool in Simple
 Layout modified and unknown item | Name | Object eraser tool in every layout
-Layout modified and unknown item | Name | Open command palette in Advanced
-Layout modified and unknown item | Name | Open command palette in Regular
-Layout modified and unknown item | Name | Open command palette in Simple
-Layout modified and unknown item | Name | Open command palette in every layout
+Layout modified and unknown item | Name | Open command palette… in Advanced
+Layout modified and unknown item | Name | Open command palette… in Regular
+Layout modified and unknown item | Name | Open command palette… in Simple
+Layout modified and unknown item | Name | Open command palette… in every layout
 Layout modified and unknown item | Name | Pen feel controls
 Layout modified and unknown item | Name | Pen tool in Advanced
 Layout modified and unknown item | Name | Pen tool in Regular
@@ -2548,7 +2546,7 @@ Layout modified and unknown item | Text | Micro
 Layout modified and unknown item | Text | Move tools earlier or later; the list shows the tools of every layout.
 Layout modified and unknown item | Text | Object eraser tool
 Layout modified and unknown item | Text | Offer the floating toolbar at all.
-Layout modified and unknown item | Text | Open command palette
+Layout modified and unknown item | Text | Open command palette…
 Layout modified and unknown item | Text | Panel
 Layout modified and unknown item | Text | Pen feel controls
 Layout modified and unknown item | Text | Pen tool
@@ -2613,7 +2611,6 @@ Layout modified and unknown item | Tooltip | Reset to default: built-in order
 Layout modified and unknown item | Tooltip | Reset to default: none hidden
 Layout modified and unknown item | Tooltip | Turn off in every layout
 Layout modified and unknown item | Tooltip | Turn on in every layout
-Several layouts hidden | Content | Regular
 Several layouts hidden | Content | Reset this page
 Several layouts hidden | Content | Restore built-in order
 Several layouts hidden | Content | Show all
@@ -2723,10 +2720,10 @@ Several layouts hidden | Name | Object eraser tool in Advanced
 Several layouts hidden | Name | Object eraser tool in Regular
 Several layouts hidden | Name | Object eraser tool in Simple
 Several layouts hidden | Name | Object eraser tool in every layout
-Several layouts hidden | Name | Open command palette in Advanced
-Several layouts hidden | Name | Open command palette in Regular
-Several layouts hidden | Name | Open command palette in Simple
-Several layouts hidden | Name | Open command palette in every layout
+Several layouts hidden | Name | Open command palette… in Advanced
+Several layouts hidden | Name | Open command palette… in Regular
+Several layouts hidden | Name | Open command palette… in Simple
+Several layouts hidden | Name | Open command palette… in every layout
 Several layouts hidden | Name | Pen feel controls
 Several layouts hidden | Name | Pen tool in Advanced
 Several layouts hidden | Name | Pen tool in Regular
@@ -2859,7 +2856,7 @@ Several layouts hidden | Text | Micro
 Several layouts hidden | Text | Move tools earlier or later; the list shows the tools of every layout.
 Several layouts hidden | Text | Object eraser tool
 Several layouts hidden | Text | Offer the floating toolbar at all.
-Several layouts hidden | Text | Open command palette
+Several layouts hidden | Text | Open command palette…
 Several layouts hidden | Text | Panel
 Several layouts hidden | Text | Pen feel controls
 Several layouts hidden | Text | Pen tool

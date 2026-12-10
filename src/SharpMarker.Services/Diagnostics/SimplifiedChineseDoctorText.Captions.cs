@@ -84,7 +84,7 @@ public sealed partial class SimplifiedChineseDoctorText : DoctorText
         [DoctorFeature.ColorPicker] = "通过门户选取屏幕颜色",
         [DoctorFeature.FileDialogs] = "文件对话框",
         [DoctorFeature.OpenFolders] = "打开文件夹、文件和网页",
-        [DoctorFeature.GlobalShortcuts] = "显示、隐藏和穿透的门户快捷键",
+        [DoctorFeature.GlobalShortcuts] = "显示、隐藏和穿透的门户快捷键，包括 wayscriber:draw-toggle（轻按切换绘制，按住临时绘制）",
         [DoctorFeature.CopyTextFromScreen] = "复制屏幕文字",
         [DoctorFeature.Clipboard] = "复制和粘贴",
         [DoctorFeature.ReplayExport] = "将回放保存为 MP4 或 GIF",

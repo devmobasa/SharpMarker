@@ -12,6 +12,11 @@ uses their former keys; bind them in Settings › Keybindings. Explicit `keybind
 A desktop binding wins over the overlay: under Hyprland, Settings › Keybindings lists the overlay's shortcuts that Hyprland takes first
 under "Taken by Hyprland".
 
+On Linux, run `wayscriber --print-keymap` to list the overlay shortcuts in effect, where they come from and any conflicts.
+The list works while Wayscriber is closed. It marks shortcuts for canvas text, shape drags and the Select tool.
+See the [keymap command](cli.md#keymap) for JSON output or to read another configuration file.
+`wayscriber --check-config` also reports problems with other settings.
+
 [Tools](#tools) · [Colours, width and presets](#colours-width-and-presets) · [Editing](#editing) · [Text editing](#text-editing) ·
 [Boards and pages](#boards-and-pages) · [Presenting and zoom](#presenting-and-zoom) · [Capture and export](#capture-and-export) ·
 [Toolbar and app](#toolbar-and-app)
@@ -264,6 +269,13 @@ Include drawings (D) use the collapsed image.
 | <kbd>Ctrl+Alt+Shift+V</kbd> | Review annotated screen PNG |
 | <kbd>Ctrl+Alt+O</kbd> | Open capture folder |
 
+When a screen question is open, press <kbd>Enter</kbd> to send or <kbd>Escape</kbd> to cancel.
+To save a screenshot with diagnostics, open the command palette and choose **Report a problem**.
+
+While recording, press <kbd>Escape</kbd> from the canvas to stop and save. If an edit is open, Escape ends that edit first.
+Press **N** after drawing or selecting a mark to open its note editor. You can rebind **Add or edit mark note…** in Settings.
+Enter saves the note and Escape cancels the edit. Finish editing before you use Enter or Escape for the question.
+
 ## Toolbar and app
 
 | Key | Action |
@@ -272,23 +284,59 @@ Include drawings (D) use the collapsed image.
 | <kbd>F2</kbd> / <kbd>Ctrl+F9</kbd> | Cycle toolbar display (Full / Micro / Hidden) |
 | <kbd>Shift+F8</kbd> | Focus toolbar |
 | <kbd>Ctrl+F</kbd> | Find text… on this page or all boards; Enter / Shift+Enter move through matching shapes; Escape closes |
-| <kbd>Ctrl+K</kbd> / <kbd>Ctrl+Shift+P</kbd> | Open command palette |
+| <kbd>Ctrl+K</kbd> / <kbd>Ctrl+Shift+P</kbd> | Open command palette… |
+| No default key | What's new… (opens the release card from the command palette) |
 | <kbd>F1</kbd> or <kbd>F10</kbd> / <kbd>Shift+F1</kbd> | Help / Quick help |
-| <kbd>F11</kbd> | Open configurator |
+| <kbd>F11</kbd> | Open configurator… |
 | <kbd>Escape</kbd> | Close what is open; with nothing open, close the overlay. After an Escape closes something, Escape is ignored for 400 ms |
 | <kbd>Ctrl+Q</kbd> | Close the overlay |
 
 Inside the command palette, **Ctrl+,** opens a setting-backed row in Settings at its field, with the existing spotlight.
-In a **›** step, Up/Down previews, Enter confirms, and Backspace with an empty query returns to the earlier query and focus.
-Escape, the palette key and an outside click close the palette and restore the preview.
+In **Settings › Toolbar**, tab to a layout card and press Space to select it. Use the horizontal and vertical position sliders
+to move the toolbar with the keyboard.
+In Presets & colours and Colour profiles, tab to a card and press Space to open its palette editor or select its profile.
+In a value step, press Up or Down to preview a choice. Press Enter to confirm it. Each Enter press activates at most one row.
+Press Escape to return to the previous query and highlighted row. Backspace in an empty step field also goes back.
+Press Escape at the top level to close the palette. The palette key and an outside click close it from any step.
+
+Choose **What does this key do?…** and press a shortcut to see its command, source and any binding conflict. The shortcut does not run.
+The inspector only sees shortcuts the overlay receives. If Hyprland takes a shortcut first, check **Taken by Hyprland** in **Settings › Keybindings**.
+Press Ctrl+E to rebind the command or Escape to go back.
+
+**Show last notice** has no default shortcut. Run it from the palette or assign a shortcut in **Settings › Keybindings**.
 
 **Interface language…** (`open_interface_language`) has no default key. Find it in the palette, Help or tray to open Settings at **Language / 语言**.
 **Session settings…** (`open_session_settings`) has no default key either; the palette, Help and tray open Settings at its Session page.
+The tray shows the current overlay state. Look in Help or the command palette for shortcut hints.
 
 ## Global overlay toggle
 
+On Linux, existing compositor bindings for `--toggle` and the activation signal still work when remote command control is off.
+Use `--list-commands --json` to inspect default and effective overlay shortcuts or find command IDs for compositor bindings.
+
 A daemon with its desktop entry installed requests `toggle-overlay`, preferring **Ctrl+Shift+G**. Settings › Daemon can read or apply the desktop shortcut. A portal may choose a different key or ask to confirm it. GNOME runs the installed executable's full path with `--daemon-toggle`. For Hyprland, automatic application is unavailable; for the default key add `bind = CTRL SHIFT, G, exec, wayscriber --daemon-toggle` to your configuration.
+
+## Global drawing key on Linux
+
+| Desktop portal shortcut | Action |
+| --- | --- |
+| `wayscriber:draw-toggle` | Tap to switch drawing on or off. Hold to draw until you release. |
+| `wayscriber:draw-hold` | Draw while the key is held. |
+| `wayscriber:draw-stroke` | Draw one stroke, shape or text entry. |
+| `wayscriber:toggle-passthrough` | Switch passthrough on or off. |
+
+These shortcuts need a layer-shell compositor and a desktop portal. Holds also need the portal to report when you release the key.
+See [Hold to draw](features.md#hold-to-draw) for setup.
 
 ## Guidance keys
 
-The optional final tour card offers **Y** for background setup at the next login and **N** to leave it for Settings › Background. These plain keys act only on that visible step, while no modal, text editor or drawing gesture owns input; chords keep their usual meaning. The card's buttons do the same things. Discovery tips read the current configured Help, palette, context-menu, zoom and toolbar keys rather than assuming defaults.
+Tap **Space** to continue through the tour. Hold **Space** and drag to pan a
+board. If the card changes while you hold **Space**, release it and tap again
+to continue from the new card. Press **Shift+Escape** to skip the tour. On the
+Wayscriber 0.9 import card, a tap of **Space** skips the import.
+The Linux setup card offers **Y** to start Wayscriber at login.
+Press **N** or **Space** to continue with your current setup. Space, Y and N work while their card is
+visible and no panel, text editor or drawing gesture owns input. Discovery tips
+use the current shortcuts for Help, the palette, the context menu, zoom and the toolbar.
+The final card shows the show or hide shortcut that Wayscriber finds and your
+effective shortcuts for the command palette and Undo.

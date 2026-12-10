@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Host;
 using FontNames = SharpMarker.Domain.FontNames;
@@ -12,7 +13,7 @@ namespace SharpMarker.Interaction.Chrome;
 public enum StatusAction
 {
     None, Scenes, Background, Color, Tools, Style, ClickHighlights, Toolbar, Help, Board, Colors, ActiveOutput, About, SpotlightMagnification, Activity,
-    Palette, WaitingMessages
+    Palette, WaitingMessages, WhatsNew
 }
 
 /// <summary>
@@ -49,6 +50,8 @@ public sealed record StatusVisual( string Text, string? Notice )
 
     public Rgba? TextColor { get; init; }
 
+    internal string? ReleaseCue { get; init; }
+
     /// <summary>The painted line: a notice leads the status text.</summary>
     public string Line => Notice is { } notice ? notice + (Text.Length > 0 ? " · " + Text : "") : Text;
 
@@ -73,6 +76,11 @@ internal static partial class StatusFormat
     internal static StatusVisual For( AppState state, PresentationMode mode, bool clicks, string helpBinding, UiText uiText,
         string restoreToolbar = "", string helpBindings = "", string paletteBinding = "" )
     {
+        if ( state.Notices.Kind == NoticeKind.RecordingPortalPurpose )
+        {
+            return Styled( new( "", state.Notices.Text ), state.StatusBarOptions );
+        }
+
         var text = uiText.Panels;
         var labels = uiText.Labels;
         if ( !state.StatusVisible )
@@ -135,19 +143,29 @@ internal static partial class StatusFormat
             parts.Add( new( "Wayscriber " + state.ProductVersion, StatusAction.About, uiText.Status.AboutSharpMarker ) );
         }
 
+        if ( state.Notices.Kind == NoticeKind.InstalledRelease )
+        {
+            var cue = string.Join( Separator, ReleaseCueCaption( uiText ), state.Notices.Text );
+
+            return Styled( new( Join( parts ), null ) { Segments = [.. parts], ReleaseCue = cue }, options );
+        }
+
         return Styled( new( Join( parts ), state.Notices.Text ) { Segments = [.. parts] }, options );
     }
 
+    internal static string ReleaseCueCaption( UiText text ) => text.Commands.Entries[new( CommandIds.AppOpenWhatsNew )].Label;
+
     internal static StatusVisual WithoutStatus( AppState state, UiText text )
     {
+        var notice = state.Notices.Kind == NoticeKind.InstalledRelease ? null : state.Notices.Text;
         if ( state.WaitingMessages == 0 )
         {
-            return Styled( new( "", state.Notices.Text ), state.StatusBarOptions );
+            return Styled( new( "", notice ), state.StatusBarOptions );
         }
 
         var waiting = text.Decisions.Waiting( state.WaitingMessages );
 
-        return Styled( new( waiting, state.Notices.Text ) { Segments = [new( waiting, StatusAction.WaitingMessages )] }, state.StatusBarOptions );
+        return Styled( new( waiting, notice ) { Segments = [new( waiting, StatusAction.WaitingMessages )] }, state.StatusBarOptions );
     }
 
     /// <summary>

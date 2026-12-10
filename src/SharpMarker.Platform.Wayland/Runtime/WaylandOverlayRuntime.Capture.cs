@@ -140,7 +140,13 @@ public sealed partial class WaylandOverlayRuntime
 #if WAYSCRIBER_DIAGNOSTICS
         var buildMs = System.Diagnostics.Stopwatch.GetElapsedTime( started ).TotalMilliseconds;
 #endif
-        var result = Toolbar.Composer.Render( bitmap, nodes, _controller.State.Viewport, units / 120f, forceFull: MustCommitWholeFrame,
+        var view = _controller.State.Viewport;
+        if ( _controller.QuestionChipOnly )
+        {
+            view = view with { Frozen = null };
+        }
+
+        var result = Toolbar.Composer.Render( bitmap, nodes, view, units / 120f, forceFull: MustCommitWholeFrame,
             transientView: _controller.IsViewGestureActive, refreshHz: Toolbar.Surface.RefreshHz );
 #if WAYSCRIBER_DIAGNOSTICS
         return result.ViewDiagnostics is { } metrics ? result with { ViewDiagnostics = metrics with { BuildMs = buildMs } } : result;
@@ -164,7 +170,7 @@ public sealed partial class WaylandOverlayRuntime
     /// <summary>How the showing host asks for the keyboard: normally, or in passthrough only while its drawing owns input.</summary>
     private OverlayKeyboard KeyboardMode( )
     {
-        if ( _options.HoldDrawingKeyboardUnderPointer && (_capture.Suppressed || ExitRequested) )
+        if ( _controller.QuestionChipOnly || _options.HoldDrawingKeyboardUnderPointer && (_capture.Suppressed || ExitRequested) )
         {
             return OverlayKeyboard.None;
         }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using SharpMarker.Domain;
 using SharpMarker.Tooling;
 using SkiaSharp;
 using ConfigTokens = global::SharpMarker.Config;
@@ -29,6 +30,8 @@ internal static class ScreenRecordingCapture
 
     /// <summary>The most it covers: more would be something else changing than the stroke.</summary>
     private const int MostStrokePixels = 12000;
+
+    private const int EncodedStrokeMarginPixels = 16;
 
     /// <summary>How far into a take a frame is taken from before the stroke is drawn, and from its end one after it.</summary>
     private const double BeforeStrokeSeconds = 1.2;
@@ -65,6 +68,10 @@ internal static class ScreenRecordingCapture
         var environment = await LoggingRecorder( overlay, cancellation )
             .ConfigureAwait( false );
 
+        using var desktop = Png.Load( await overlay
+            .Screenshot( LocalNames.DesktopPng )
+            .ConfigureAwait( false ) );
+
         var app = await overlay
             .Launch( "app", [CliOptions.Active, CliOptions.Verbose, CliOptions.Config, config], environment, gpu: true, cancellation: cancellation )
             .ConfigureAwait( false );
@@ -85,7 +92,7 @@ internal static class ScreenRecordingCapture
         var video = Path.Combine( overlay.Output, LocalNames.VideoMp4 );
         File.Copy( SavedVideos( folder )[0], video, overwrite: true );
 
-        var facts = await Examine( overlay, video, cancellation )
+        var facts = await Examine( overlay, video, desktop, cancellation )
             .ConfigureAwait( false );
 
         var choices = File.ReadAllLines( overlay.Private( LocalNames.TemporaryFolder, LocalNames.PickerLog ) ).Length;
@@ -192,7 +199,7 @@ internal static class ScreenRecordingCapture
         }
     }
 
-    /// <summary>Starts from the palette and the start dialog, draws while recording, and stops with the chip, as a person would.</summary>
+    /// <summary>Starts from the palette and the start dialog, draws while recording, and stops from the canvas.</summary>
     private static async Task Record( OwnedOverlay overlay, OverlayApp app, CancellationToken cancellation )
     {
         await overlay
@@ -208,9 +215,15 @@ internal static class ScreenRecordingCapture
             .Press( PropertyNames.Return )
             .ConfigureAwait( false );
 
-        var recording = await app
-            .SnapshotUntil( snapshot => snapshot.Nodes( LocalNames.Chip )
-                .Any( ), "The recording chip, which shows with the first frame", RecordingStartSeconds, cancellation )
+        var profile = overlay.Private( ConfigTokens.EnvironmentNames.XDGSTATEHOME, ConfigTokens.PathNames.Wayscriber );
+        var recordings = Path.Combine( profile, ConfigTokens.PathNames.Recordings );
+        await OwnedOverlay
+            .Wait( ( ) => FirstFrameArrived( recordings ), app.Process, "The recorder's first frame", RecordingStartSeconds, cancellation )
+            .ConfigureAwait( false );
+
+        await app
+            .SnapshotUntil( snapshot => snapshot.State[LocalNames.OverlayMapped]?.GetValue<bool>( ) == true,
+                "The drawing overlay returns after the chooser", RecordingStartSeconds, cancellation )
             .ConfigureAwait( false );
 
         await Task
@@ -221,16 +234,21 @@ internal static class ScreenRecordingCapture
             .Point( $"warp {Stroke.Left} {Stroke.Top}\ndown\nmove {Stroke.MidX} {Stroke.Bottom}\nmove {Stroke.Right} {Stroke.Top}\nup", cancellation )
             .ConfigureAwait( false );
 
+        await overlay
+            .Point( "warp 90 90", cancellation )
+            .ConfigureAwait( false );
+
         await Task
             .Delay( HoldMilliseconds, cancellation )
             .ConfigureAwait( false );
 
         await overlay
-            .Click( recording
-                .Nodes( LocalNames.Chip )
-                .Single( ), cancellation: cancellation )
+            .Press( ConfigTokens.PropertyNames.Escape )
             .ConfigureAwait( false );
     }
+
+    private static bool FirstFrameArrived( string root ) => Directory.Exists( root ) &&
+        Directory.EnumerateFiles( root, LocalNames.FirstFramePattern, SearchOption.AllDirectories ).Any( );
 
     private static string[] SavedVideos( string folder )
     {
@@ -241,11 +259,12 @@ internal static class ScreenRecordingCapture
     }
 
     /// <summary>What the video holds, and the two frames that show the overlay was captured.</summary>
-    private static async Task<JsonObject> Examine( OwnedOverlay overlay, string video, CancellationToken cancellation )
+    private static async Task<JsonObject> Examine( OwnedOverlay overlay, string video, SKBitmap desktop, CancellationToken cancellation )
     {
         var first = Path.Combine( overlay.Output, LocalNames.FirstPng );
         var before = Path.Combine( overlay.Output, LocalNames.BeforePng );
         var after = Path.Combine( overlay.Output, LocalNames.AfterPng );
+        var last = Path.Combine( overlay.Output, LocalNames.LastPng );
         await Frame( overlay, ["-i", video], first, cancellation )
             .ConfigureAwait( false );
 
@@ -255,11 +274,10 @@ internal static class ScreenRecordingCapture
         await Frame( overlay, ["-sseof", Seconds( -AfterStrokeSeconds ), "-i", video], after, cancellation )
             .ConfigureAwait( false );
 
-        using var unmarked = Png.Load( before );
-        using var marked = Png.Load( after );
-        var strokePixels = ChangedPixels( unmarked, marked, Stroke );
-        Proof.Require( unmarked.Width == Width && unmarked.Height == Height, $"The video is {unmarked.Width}x{unmarked.Height}, not the whole output" );
-        Proof.Require( strokePixels is >= LeastStrokePixels and <= MostStrokePixels, $"The stroke is not in the video: {strokePixels} pixels" );
+        await Frame( overlay, ["-sseof", Seconds( -AfterStrokeSeconds ), "-i", video, "-vf", "reverse"], last, cancellation )
+            .ConfigureAwait( false );
+
+        var strokePixels = ExamineFrames( first, before, after, last, desktop );
 
         var duration = await Probe( overlay, video, [LocalNames.Duration], cancellation )
             .ConfigureAwait( false );
@@ -275,6 +293,51 @@ internal static class ScreenRecordingCapture
             [LocalNames.TakeSeconds] = seconds,
             [LocalNames.StrokePixels] = strokePixels
         };
+    }
+
+    private static int ExamineFrames( string first, string before, string after, string last, SKBitmap desktop )
+    {
+        using var initial = Png.Load( first );
+        using var unmarked = Png.Load( before );
+        using var marked = Png.Load( after );
+        using var final = Png.Load( last );
+        using var paper = new SKBitmap( Width, Height );
+        var color = BoardColors.Whiteboard;
+        paper.Erase( new( color.R, color.G, color.B ) );
+        var expectedInk = Stroke;
+        expectedInk.Inflate( EncodedStrokeMarginPixels, EncodedStrokeMarginPixels );
+
+        Proof.Require( OutsideInkIsClean( initial, desktop, default ) || OutsideInkIsClean( initial, paper, default ), "Chrome in the first frame" );
+        Proof.Require( OutsideInkIsClean( unmarked, paper, default ), "Chrome before the stroke" );
+        Proof.Require( OutsideInkIsClean( marked, paper, expectedInk ), "Chrome outside the stroke" );
+        Proof.Require( OutsideInkIsClean( final, paper, expectedInk ), "Chrome in the last frame" );
+        var strokePixels = ChangedPixels( unmarked, marked, Stroke );
+        var finalInk = ChangedPixels( unmarked, final, Stroke );
+        Proof.Require( strokePixels is >= LeastStrokePixels and <= MostStrokePixels, $"The stroke is not in the video: {strokePixels} pixels" );
+        Proof.Require( finalInk is >= LeastStrokePixels and <= MostStrokePixels, $"The stroke is not in the last frame: {finalInk} pixels" );
+
+        return strokePixels;
+    }
+
+    internal static bool OutsideInkIsClean( SKBitmap delivered, SKBitmap reference, SKRectI ink )
+    {
+        if ( delivered.Width != reference.Width || delivered.Height != reference.Height )
+        {
+            return false;
+        }
+
+        for ( var y = 0; y < delivered.Height; y++ )
+        {
+            for ( var x = 0; x < delivered.Width; x++ )
+            {
+                if ( !ink.Contains( x, y ) && IsChanged( delivered.GetPixel( x, y ), reference.GetPixel( x, y ) ) )
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private static async Task Frame( OwnedOverlay overlay, IEnumerable<string> input, string image, CancellationToken cancellation )
@@ -331,9 +394,9 @@ file static class LocalNames
 
     internal const string BeforePng = "before-stroke.png";
 
-    internal const string Chip = "recording-chip:stop";
-
     internal const string ConfigJson = "recording.json";
+
+    internal const string DesktopPng = "desktop-before-recording.png";
 
     internal const string Duration = "format=duration";
 
@@ -345,11 +408,15 @@ file static class LocalNames
 
     internal const string FirstPng = "first-frame.png";
 
+    internal const string FirstFramePattern = "*.ts";
+
     internal const string Home = "HOME";
 
     internal const string Hypr = "hypr";
 
     internal const string LastPng = "last-frame.png";
+
+    internal const string OverlayMapped = "OverlayMapped";
 
     internal const string Picker = "pick-the-test-output";
 

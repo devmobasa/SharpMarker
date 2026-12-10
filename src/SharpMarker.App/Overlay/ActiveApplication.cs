@@ -47,8 +47,13 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
     private readonly FramePerformanceRing _performance;
 
+    private readonly OwnerContext _context;
+
     /// <summary>The owner collaborators, in the order effects, results and the work after each step are handed to them.</summary>
     private IOwnerParticipant[] _participants = [];
+
+    /// <summary>Onboarding state, desktop integration probes and installed-release notices.</summary>
+    internal OnboardingStartup Onboarding { get; }
 
     /// <summary>The overlay's showing lifecycle: the requests that show and hide it, its opening, and the stop.</summary>
     internal ShowingLifecycle Showing { get; }
@@ -142,7 +147,8 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
                     languageText.Services.StartupFailureTitle );
             }
 
-            LoadOnboarding( restored.Value is not null );
+            Onboarding = new( _paths, _completions );
+            Onboarding.Load( restored.Value is not null, desktopTools.DetectShortcutSetup );
             var announceRestore = !_daemonMode && restored.Value is not null;
             var recoveryDirectory = Path.GetDirectoryName( _persistence.ActivePath )!;
             var cataloguePath = _paths.Catalogue;
@@ -169,7 +175,8 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
                 var catalogue = new SessionCatalogue( cataloguePath );
                 var recent = catalogue
                     .Load( )
-                    .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing ) )
+                    .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing )
+                    { Id = item.Entry.Id } )
                     .ToImmutableArray( );
 
                 _completions.Post( new RecentSessionsFound( recent ) );
@@ -188,11 +195,14 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             // The owner collaborators, given what they share.
             _failures = new( _controller, ( ) => Showing!.OpeningFinished );
             var context = new OwnerContext( _controller, _completions, _workers, _logger, _time, _paths, _launch, this );
+            _context = context;
             var receipts = new CommandReceipts( context );
             Content = new( context, _persistence, new( ( ) => Capture!.FrozenAsset, operation => Capture!.Acquisition( operation ), ( ) => PickerCommand( ) ) );
             Sessions = new( context, _persistence, _failures, home, startupScan, Content.Codec, ( ) => PickerCommand( session: true ), languages );
+            var questions = new QuestionBundles( context, _persistence, ( ) => Capture!.FrozenAsset );
             Showing = new( context, _failures, receipts, new( CreateOverlay, _performance, announceRestore, activationToken, languages.ContainsGlyph ),
-                new( OverlayHidden, Sessions.Observe, CreateShowRefusalNotifier( desktopTools ), RefreshDecisionConditions ) );
+                new( OverlayHidden, Sessions.Observe, CreateShowRefusalNotifier( desktopTools ), OverlayOpened,
+                    Sessions.SaveAndReport, questions.Write ) );
 
             var report = debugInfo ?? (stop => AppDoctor.BuildAsync( _time, stop ));
             Desktop = new( context, Showing,
@@ -201,7 +211,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             Settings = new( context, _failures, _persistence, new( configuration, config, languageText, languages ),
                 new( Desktop.ConfigurationRead, ToggleShortcutChanged ) );
 
-            Capture = new( context, new( _persistence, recorder, Content.Codec, Content.Decodes ) );
+            Capture = new( context, new( _persistence, recorder, Content.Codec, Content.Decodes, Desktop.PrepareProblemReport ) );
             Capture.StartRecordingDiscovery( startupScan );
             _participants = [Showing, Desktop, Sessions, Settings, Capture, Content];
 
@@ -244,7 +254,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
     }
 
     /// <summary>Where the log is written, or would be once file logging is on: <c>--log-file</c>, else the state folder.</summary>
-    private string LogFile => _launch.LogFile ?? _paths.Log;
+    private string LogFile => _launch.ResolveLogPath( _paths );
 }
 
 file static class LocalNames

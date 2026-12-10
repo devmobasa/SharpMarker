@@ -54,7 +54,7 @@ internal sealed partial class ToolbarPopupSurface
                 {
                     TokenNames.Overflow => App.UiText.Popup.More,
                     TokenNames.Customize => App.UiText.Popup.CustomizeBack,
-                    _ => "‹ " + PaneCaption( _pane )
+                    _ => "‹ " + PaneCaption( _pane, App.UiText )
                 }
             } );
         }
@@ -332,13 +332,11 @@ internal sealed partial class ToolbarPopupSurface
     {
         foreach ( var pane in panes )
         {
-            rows.Add( new Button( pane, WidgetCommands.Pane + pane ) { Label = PaneCaption( pane ) + "…" } );
+            rows.Add( new Button( pane, WidgetCommands.Pane + pane ) { Label = PaneCaption( pane, App.UiText ) + "…" } );
         }
     }
 
     /// <summary>A row names its command, but the palette's says what it is for, to someone who does not know what a palette is.</summary>
-    private string RowLabel( CommandDef command ) => command.Name == CommandNames.OpenCommandPalette ? App.UiText.Menus.SearchAllCommands : command.Label;
-
     /// <summary>The Shapes fly-out's rows carry each tool's icon, so the list can be scanned.</summary>
     private void AddShapeRows( System.Collections.Generic.List<Widget> rows, string[] names )
     {
@@ -362,7 +360,7 @@ internal sealed partial class ToolbarPopupSurface
                         TokenNames.Regular => App.UiText.Popup.Regular,
                         _ => App.UiText.Popup.Advanced
                     }
-                    : RowLabel( command ),
+                    : command.Label,
                 Destructive = name == CommandNames.ClearCanvas,
                 Shortcut = string.Join( " / ", App
                     .Commands.Bindings( command.Id )

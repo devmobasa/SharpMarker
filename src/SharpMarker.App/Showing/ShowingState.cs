@@ -1,4 +1,5 @@
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services;
 
 namespace SharpMarker.App;
 
@@ -31,6 +32,14 @@ internal abstract record ShowingState
         _ => false
     };
 
+    internal QuestionShowing QuestionStatus => this switch
+    {
+        Hidden => QuestionShowing.Hidden,
+        Open { Finished: true } => QuestionShowing.Ready,
+        Stopped => QuestionShowing.Stopped,
+        _ => QuestionShowing.Opening
+    };
+
     /// <summary>The state <paramref name="change"/> leads to.</summary>
     internal abstract ShowingState After( ShowingEvent change );
 
@@ -46,13 +55,15 @@ internal abstract record ShowingState
     private static ShowingState Resumed( WaylandOverlayRuntime overlay, bool? passthrough, bool finished ) =>
         passthrough is { } wanted ? new Opening( overlay, wanted ) : new Open( overlay, finished );
 
+    private static bool ShouldCountHide( ShowingEvent change ) => change is not ShowingEvent.ExitAsked { CountTourHide: false };
+
     /// <summary>No overlay, and nothing asked of one.</summary>
     internal sealed record Hidden : ShowingState
     {
         internal override ShowingState After( ShowingEvent change ) => change switch
         {
             ShowingEvent.ShowAsked => new ShowQueued( ),
-            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( null, null, false ),
+            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( null, null, false, CountTourHide: ShouldCountHide( change ) ),
             ShowingEvent.ReopenDropped or ShowingEvent.Applied or ShowingEvent.LookupCancelled or ShowingEvent.OverlayGone => this,
             ShowingEvent.LookupStarted started => new FindingOutput( started.Id, started.Stop ),
             ShowingEvent.OverlayCreated created => new Opening( created.Overlay, created.Passthrough ),
@@ -67,7 +78,7 @@ internal abstract record ShowingState
         internal override ShowingState After( ShowingEvent change ) => change switch
         {
             ShowingEvent.ShowAsked or ShowingEvent.ReopenDropped or ShowingEvent.LookupCancelled or ShowingEvent.OverlayGone => this,
-            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( null, null, false ),
+            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( null, null, false, CountTourHide: ShouldCountHide( change ) ),
             ShowingEvent.Applied => new Hidden( ),
             ShowingEvent.OverlayCreated created => new Opening( created.Overlay, created.Passthrough ),
             ShowingEvent.StopAsked => new Stopped( this ),
@@ -85,7 +96,7 @@ internal abstract record ShowingState
         internal override ShowingState After( ShowingEvent change ) => change switch
         {
             ShowingEvent.ShowAsked => new ShowQueued( ),
-            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( null, null, false ),
+            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( null, null, false, CountTourHide: ShouldCountHide( change ) ),
             ShowingEvent.ReopenDropped or ShowingEvent.Applied or ShowingEvent.OverlayGone => this,
             ShowingEvent.LookupCancelled => new Hidden( ),
             ShowingEvent.StopAsked => new Stopped( new Hidden( ) ),
@@ -104,7 +115,7 @@ internal abstract record ShowingState
         internal override ShowingState After( ShowingEvent change ) => change switch
         {
             ShowingEvent.ShowAsked or ShowingEvent.ReopenDropped or ShowingEvent.Applied or ShowingEvent.LookupCancelled => this,
-            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( Runtime, Passthrough, false ),
+            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( Runtime, Passthrough, false, CountTourHide: ShouldCountHide( change ) ),
             ShowingEvent.OpeningPassthrough passthrough => this with { Passthrough = passthrough.Wanted },
             ShowingEvent.OpeningDecided => new Open( Runtime, false ),
             ShowingEvent.OverlayGone => new Hidden( ),
@@ -124,7 +135,7 @@ internal abstract record ShowingState
         internal override ShowingState After( ShowingEvent change ) => change switch
         {
             ShowingEvent.ShowAsked or ShowingEvent.ReopenDropped or ShowingEvent.Applied or ShowingEvent.LookupCancelled => this,
-            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( Runtime, null, false, Finished ),
+            ShowingEvent.ToggleHid or ShowingEvent.ExitAsked => new HideQueued( Runtime, null, false, Finished, ShouldCountHide( change ) ),
             ShowingEvent.OpeningFinished when !Finished => this with { Finished = true },
             ShowingEvent.OverlayGone => new Hidden( ),
             ShowingEvent.StopAsked => new Stopped( this ),
@@ -137,7 +148,8 @@ internal abstract record ShowingState
     /// overlay had yet to run; <paramref name="Reopen"/> shows again after the hide, as a request behind it asked. A show cancels the hide,
     /// and the overlay goes on as before, its opening <paramref name="Finished"/> as it was, since it does not run again.
     /// </summary>
-    internal sealed record HideQueued( WaylandOverlayRuntime? Runtime, bool? Passthrough, bool Reopen, bool Finished = false ) : ShowingState
+    internal sealed record HideQueued( WaylandOverlayRuntime? Runtime, bool? Passthrough, bool Reopen, bool Finished = false,
+        bool CountTourHide = true ) : ShowingState
     {
         internal override WaylandOverlayRuntime? Overlay => Runtime;
 
@@ -150,7 +162,7 @@ internal abstract record ShowingState
             ShowingEvent.ReopenAsked when Runtime is not null => this with { Reopen = true },
             ShowingEvent.OverlayCreated created when Runtime is null => this with { Runtime = created.Overlay, Passthrough = created.Passthrough },
             ShowingEvent.OpeningDecided when Passthrough is not null => this with { Passthrough = null },
-            ShowingEvent.OverlayGone => new HideQueued( null, null, Reopen ),
+            ShowingEvent.OverlayGone => new HideQueued( null, null, Reopen, CountTourHide: CountTourHide ),
             ShowingEvent.StopAsked => new Stopped( this ),
             _ => Refuse( change )
         };
@@ -182,7 +194,7 @@ internal abstract record ShowingEvent
     internal sealed record ToggleHid : ShowingEvent;
 
     /// <summary>An exit, or the overlay asking to close, hides the daemon; a reopening asked before it stays.</summary>
-    internal sealed record ExitAsked : ShowingEvent;
+    internal sealed record ExitAsked( bool CountTourHide = true ) : ShowingEvent;
 
     /// <summary>A request behind a pending hide shows again after it.</summary>
     internal sealed record ReopenAsked : ShowingEvent;

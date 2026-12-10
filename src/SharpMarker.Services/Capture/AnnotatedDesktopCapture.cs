@@ -58,7 +58,7 @@ public sealed class AnnotatedDesktopCapture(
                 .ConfigureAwait( false );
         }
 
-        return Annotate( read, pixels, snapshot.Document.Active, viewport, stop );
+        return Compose( read, pixels, snapshot, snapshot.Document.Active, viewport, assets, antialiasing, colors, stop );
     }
 
     /// <summary>
@@ -79,11 +79,12 @@ public sealed class AnnotatedDesktopCapture(
 
         var page = view.Page is { } kept ? snapshot.Document.Scenes.FirstOrDefault( scene => scene.Id == kept ) : null;
 
-        return Annotate( read, pixels, page ?? snapshot.Document.Active, view.Viewport, stop );
+        return Compose( read, pixels, snapshot, page ?? snapshot.Document.Active, view.Viewport, assets, antialiasing, colors, stop );
     }
 
     /// <summary>One output's read with the drawing of <paramref name="scene"/> rendered over it as <paramref name="shown"/> shows it.</summary>
-    private DirectCaptureResult Annotate( DirectCaptureResult read, RasterPixels pixels, Scene scene, Viewport shown, CancellationToken stop )
+    public static DirectCaptureResult Compose( DirectCaptureResult read, RasterPixels pixels, Session snapshot, Scene scene, Viewport shown,
+        Func<AssetId, ReadOnlyMemory<byte>?> assets, bool antialiasing, InkColors? colors, CancellationToken stop )
     {
         var backdrop = snapshot.Document.BackdropOf( scene );
         if ( backdrop.IsLive &&

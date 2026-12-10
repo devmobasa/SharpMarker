@@ -98,6 +98,11 @@ public sealed class FieldTargetCoverageTests
             return RenderProfileFields.Add;
         }
 
+        if ( target is { Section: RenderProfileNames.Section, Key: RenderProfileNames.ActiveKey } )
+        {
+            return "profile_pick_normal";
+        }
+
         if ( target is { Section: DragSettingNames.Drawing, Key: DragSettingNames.DragTools } )
         {
             return string.Join( '.', FieldNames.Of( target.Section, target.Key ), DragSettingNames.Left, DragSettingNames.DragTool );

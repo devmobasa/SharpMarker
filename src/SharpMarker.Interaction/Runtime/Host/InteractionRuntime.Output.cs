@@ -33,7 +33,7 @@ internal sealed partial class InteractionRuntime
     /// A menu, palette, picker, dialog or editor keeps the toolbar on its monitor; a tip or a toast that takes no keys and closes on its own
     /// does not, and moving the toolbar closes it.
     /// </summary>
-    private static bool HoldsTheToolbar( ISurface surface ) =>
+    internal static bool HoldsTheToolbar( ISurface surface ) =>
         (surface.Traits & (SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.DismissOnOutsidePress |
                            SurfaceTraits.Context)) !=
         SurfaceTraits.None;

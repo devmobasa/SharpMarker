@@ -7,6 +7,7 @@ public sealed partial class SimplifiedChineseSessionActionsText : SessionActions
         transform ??= static value => value;
         Unavailable = transform( "会话文件操作不可用" );
         FinishTheCurrentOperationFirst = transform( "请先完成当前操作" );
+        SkipTourFirst = transform( "请先选择“跳过导览”，再执行此操作。" );
         SessionNameEnterToConfirmEscapeToCancel = transform( "会话名称 · Enter 确认 · Escape 取消" );
         ValidNameHint = transform( "使用 1–64 个字符的名称，不含路径分隔符" );
         DamagedCopiesRetained = transform( "损坏副本可能仍保留私密页面和图像 · 查看" );
@@ -20,6 +21,8 @@ public sealed partial class SimplifiedChineseSessionActionsText : SessionActions
     }
 
     public override string FinishTheCurrentOperationFirst { get; }
+
+    public override string SkipTourFirst { get; }
 
     public override string SessionNameEnterToConfirmEscapeToCancel { get; }
 

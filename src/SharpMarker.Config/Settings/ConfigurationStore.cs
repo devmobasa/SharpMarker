@@ -7,7 +7,7 @@ public sealed record ConfigIssue( string Path, SettingsError Error, string? Key 
 
 public sealed record ConfigLoadResult( AppConfig Config, string WritePath, string? ReadPath, ImmutableArray<ConfigIssue> Issues )
 {
-    internal DrawingConfig? AuthoredDrawing { get; init; }
+    internal AppConfig? AuthoredConfig { get; init; }
 
     private static long _observations;
 
@@ -50,12 +50,13 @@ public sealed class ConfigurationStore
     {
         files ??= FileOperations.Durable;
         _primary = new( paths.Config, ConfigJson.Default.AppConfig, config => config.Normalize( ), files, StorageLimits.ConfigBytes, ConfigReader.Read,
-            ConfigReader.Write, editConfig: ConfigDocumentEdit.Write, preserveMode: true );
+            ConfigReader.Write, maximumSchemaVersion: SettingNames.CurrentSchemaVersion, editConfig: ConfigDocumentEdit.Write, preserveMode: true );
 
         _selected = string.IsNullOrWhiteSpace( customPath )
             ? _primary
             : new( Path.GetFullPath( customPath ), ConfigJson.Default.AppConfig, config => config.Normalize( ), files, StorageLimits.ConfigBytes,
-                ConfigReader.Read, ConfigReader.Write, editConfig: ConfigDocumentEdit.Write, preserveMode: true );
+                ConfigReader.Read, ConfigReader.Write, maximumSchemaVersion: SettingNames.CurrentSchemaVersion, editConfig: ConfigDocumentEdit.Write,
+                preserveMode: true );
     }
 
     /// <summary>Read and validate installed families on workers, without blocking the Settings UI.</summary>
@@ -90,7 +91,7 @@ public sealed class ConfigurationStore
                 return new( result.Value, WritePath, file.Path, issues.ToImmutable( ) )
                 {
                     Observation = observation,
-                    AuthoredDrawing = result.AuthoredValue?.Drawing,
+                    AuthoredConfig = result.AuthoredValue,
                     ReadVersion = result.Version,
                     Version = selectedVersion
                 };

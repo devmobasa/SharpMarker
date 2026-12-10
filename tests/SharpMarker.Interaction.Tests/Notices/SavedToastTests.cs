@@ -23,10 +23,12 @@ public sealed class SavedToastTests
         Assert.DoesNotContain( "saved", s.Surfaces );
     }
 
-    [Fact]
-    public void CopyPathWritesTheFullPathAndOpenFolderOpensItAndClosesTheOverlay( )
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void CopyPathAndOpenFolderKeepTheSavedPathEvenAfterReopening( bool reopen )
     {
-        var s = Saving( );
+        var s = Saving( reopen );
         Click( s, "saved:copy" );
 
         var write = Assert.Single( s.Effects.OfType<ClipboardWrite>( ) );
@@ -35,13 +37,13 @@ public sealed class SavedToastTests
         Assert.Equal( "Path copied", s.App.State.Notices.Text );
         Assert.DoesNotContain( "saved", s.Surfaces );
 
-        s = Saving( );
+        s = Saving( reopen );
         Click( s, "saved:open" );
 
         Assert.Equal( Saved, Assert.Single( s.Effects.OfType<OpenFolder>( ) )
             .File );
 
-        Assert.Single( s.Effects.OfType<Exit>( ) );
+        Assert.DoesNotContain( s.Effects, effect => effect is Exit );
     }
 
     [Fact]
@@ -59,7 +61,7 @@ public sealed class SavedToastTests
         Assert.DoesNotContain( "saved", s.Surfaces );
     }
 
-    private static Scenario Saving( )
+    private static Scenario Saving( bool reopen = false )
     {
         var s = Scenario
             .Start( size: new( 1280, 800 ) )
@@ -68,6 +70,14 @@ public sealed class SavedToastTests
         s.Complete( s
             .Effects.OfType<ExportCanvas>( )
             .Last( ), new OperationMessage( "Saved screenshot_2026-10-08_133300.png", SavedPath: Saved ) );
+
+        if ( reopen )
+        {
+            s.Advance( 8100 );
+            Assert.DoesNotContain( "saved", s.Surfaces );
+            s.Command( CommandNames.ShowLastNotice );
+            Assert.Contains( "saved", s.Surfaces );
+        }
 
         return s;
     }

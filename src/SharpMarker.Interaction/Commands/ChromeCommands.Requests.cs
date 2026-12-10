@@ -14,7 +14,7 @@ internal sealed partial class ChromeCommands
     private Effect Request( OperationCommand operation, OperationId id, string pageLabelFormat ) => operation switch
     {
         ReviewCommand review => new StartReviewPreparation( id, State.Session, review.Annotated ),
-        CaptureCommand capture => new CaptureScreen( id, capture.Area, capture.Sink ),
+        CaptureCommand capture => new CaptureScreen( id, capture.Area, capture.Sink ) { ProblemReport = capture.ProblemReport },
         ExportCommand export => new ExportCanvas( id, State.Session, State.Scene.Id, export.Annotated, export.Clipboard, export.AlsoSave ),
         MarkdownCommand => MarkdownRequest( id, pageLabelFormat ),
         PdfCommand pdf => PdfRequest( id, pdf.Scope ),

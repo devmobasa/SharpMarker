@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Styles;
 
 namespace SharpMarker.DesktopPreview;
@@ -10,6 +11,10 @@ namespace SharpMarker.DesktopPreview;
 internal sealed record PreviewPreferences( AppConfig Authored, ToolbarConfig Toolbar, OverlayPreferences Overlay, StyleLibrary Styles )
 {
     internal OnboardingDocument? Onboarding { get; init; }
+
+    internal string? ReleaseNotice { get; init; }
+
+    internal PaletteRecents PaletteRecents { get; init; } = PaletteRecents.Empty;
 
     internal ImmutableArray<string> Problems { get; init; } = [];
 
@@ -35,6 +40,8 @@ internal sealed class PreviewProfile
 
     private readonly OnboardingStore _onboarding;
 
+    private readonly PaletteRecentsStore _paletteRecents;
+
     private ToolbarConfig _toolbar = DefaultConfig.Toolbar;
 
     private OverlayPreferences _overlay = new( );
@@ -43,13 +50,19 @@ internal sealed class PreviewProfile
 
     private long _generation;
 
-    internal PreviewProfile( string directory )
+    internal PreviewProfile( string directory, bool keepPaletteRecents = false )
     {
         _paths = AppPaths.ForProfile( directory );
         _config = new( _paths );
         _styles = new( _paths.Styles );
         _onboarding = new( _paths.Onboarding );
+        _paletteRecents = new( _paths );
         _ui = new( _paths, DefaultConfig.Toolbar, overlayConfig: DefaultConfig );
+
+        if ( keepPaletteRecents )
+        {
+            _kept = _kept.Add( _paths.PaletteRecents );
+        }
     }
 
     internal static AppConfig DefaultConfig { get; } = new( ) { Toolbar = new( ) { PositionY = InitialToolbarY } };
@@ -59,6 +72,8 @@ internal sealed class PreviewProfile
     internal string UiPath => _paths.Ui;
 
     internal string StylesPath => _paths.Styles;
+
+    internal bool KeepsPaletteRecents => _kept.Contains( _paths.PaletteRecents );
 
     internal PreviewPreferences Load( )
     {
@@ -86,16 +101,21 @@ internal sealed class PreviewProfile
         PreserveProblem( StylesPath, styles.Error, problems );
 
         var onboarding = LoadOnboarding( existing, problems );
+        var recents = LoadPaletteRecents( problems );
 
         return new( authored, _toolbar, _overlay, styles.Value! )
         {
             Onboarding = onboarding,
+            ReleaseNotice = WhatsNewStore.PendingNotice( _paths, PreviewBuild.Version, onboarding.LastNotifiedRelease ),
+            PaletteRecents = recents,
             Problems = problems.ToImmutable( ),
             DefaultSessionConfigReadable = !config.HasFileError &&
                 !config.Issues.Any( issue => issue is { Key: "session", Error: SettingsError.InvalidValue } or
                 { Key: "session.path", Error: SettingsError.InvalidValue or SettingsError.DuplicateKey } )
         };
     }
+
+    internal void SeedReleaseMarker( ) => WhatsNewStore.Seed( _paths, PreviewBuild.Version );
 
     private bool HasExistingProfile( ) =>
         File.Exists( _paths.DefaultSession ) || File.Exists( UiPath ) || File.Exists( StylesPath ) || File.Exists( _paths.Catalogue ) ||
@@ -113,6 +133,38 @@ internal sealed class PreviewProfile
             RequireWritable( _paths.Onboarding );
             RequireSuccess( _paths.Onboarding, _onboarding.Save( snapshot ) );
         };
+    }
+
+    internal Action PreparePaletteRecents( PaletteRecents recents )
+    {
+        var generation = Volatile.Read( ref _generation );
+
+        return ( ) =>
+        {
+            RequireGeneration( generation );
+            RequireWritable( _paths.PaletteRecents );
+            RequireSuccess( _paths.PaletteRecents, _paletteRecents.Save( recents ) );
+        };
+    }
+
+    private PaletteRecents LoadPaletteRecents( ImmutableArray<string>.Builder problems )
+    {
+        if ( KeepsPaletteRecents )
+        {
+            return PaletteRecents.Empty;
+        }
+
+        var recents = _paletteRecents.Read( );
+        if ( OperatingSystem.IsWindows( ) && recents.Error == SettingsError.Io )
+        {
+            PreserveProblem( _paths.PaletteRecents, recents.Error, problems );
+        }
+        else
+        {
+            RequireReadable( recents.Error );
+        }
+
+        return recents.Value ?? PaletteRecents.Empty;
     }
 
     private OnboardingDocument LoadOnboarding( bool existing, ImmutableArray<string>.Builder problems )

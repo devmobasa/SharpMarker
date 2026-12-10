@@ -5,6 +5,7 @@ using SharpMarker.Foundation;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Rendering.Painters;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering;
@@ -48,6 +49,32 @@ public static class DocumentRaster
         using var text = new SkiaTextLayoutEngine( primaryFont );
         using var bitmap = Bitmap( scene, backdrop, viewport, width, height, assets,
             metadata, text, antialiasing, stop, colors );
+
+        return Png( bitmap, stop );
+    }
+
+    /// <summary>Paints a captured desktop and its marks at the raster's exact scale on each axis.</summary>
+    public static byte[] RenderOverDesktop( Scene scene, Viewport viewport, int width, int height, Affine2 toPixels, AssetId desktop,
+        Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata, bool antialiasing, CancellationToken stop, InkColors? colors )
+    {
+        stop.ThrowIfCancellationRequested( );
+        ValidateSize( width, height );
+
+        using var text = new SkiaTextLayoutEngine( );
+        var document = BuildDocument( scene, metadata, text, stop );
+        using var bitmap = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        using var canvas = new SKCanvas( bitmap );
+        using var painter = new ShapePainter( text, assets, ExportBudgets, stop: stop );
+        painter.Antialiasing = antialiasing;
+        painter.Colors = colors ?? InkColors.AsDrawn;
+        painter.PaintOver( Backdrop.Live, viewport );
+
+        text.BeginFrame( );
+        canvas.Clear( SKColors.Black );
+        canvas.Concat( new SKMatrix( toPixels.M11, toPixels.M21, toPixels.Dx, toPixels.M12, toPixels.M22, toPixels.Dy, 0, 0, 1 ) );
+        painter.PaintBackgroundImage( canvas, desktop, RenderPrimitives.Rect( viewport.ToScreen( viewport.DesktopArea ) ) );
+        painter.PaintDocument( canvas, document, viewport );
+        canvas.Flush( );
 
         return Png( bitmap, stop );
     }
@@ -96,24 +123,13 @@ public static class DocumentRaster
         Func<AssetId, SKImage?>? borrowedImages = null, float? pixelScale = null )
     {
         stop.ThrowIfCancellationRequested( );
-        if ( width <= 0 || height <= 0 || ( long ) width * height > MaxPixels )
-        {
-            throw new ArgumentException( "Export exceeds the pixel limit" );
-        }
+        ValidateSize( width, height );
 
-        var kinds = KindCatalog.Create( );
-        var context = new ShapeContext( text, metadata );
-        var shapes = ImmutableArray.CreateBuilder<DisplayNode>( scene.Shapes.Length );
-        foreach ( var shape in scene.Shapes )
-        {
-            stop.ThrowIfCancellationRequested( );
-            shapes.Add( DocumentNodes.Node( shape, kinds, context ) );
-        }
-
+        var document = BuildDocument( scene, metadata, text, stop );
         ImmutableArray<DisplayNode> nodes =
         [
             new( new( NodeLayer.Background, NodeOwners.Scene, 0 ), new( 0, 0, viewport.Size.Width, viewport.Size.Height ), NodeSpace.Screen, backdrop ),
-            new( new( NodeLayer.Document, NodeOwners.Document, 0 ), default, NodeSpace.World, new DocumentVisual( shapes.MoveToImmutable( ), null ) )
+            new( new( NodeLayer.Document, NodeOwners.Document, 0 ), default, NodeSpace.World, document )
         ];
 
         var bitmap = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
@@ -124,12 +140,34 @@ public static class DocumentRaster
         using ( var composer = new FrameComposer( text, images, ExportBudgets, antialiasing: ( ) => antialiasing, stop: stop,
                    colors: ( ) => colors ?? InkColors.AsDrawn ) )
         {
-            composer.Render( bitmap, nodes, viewport, pixelScale ?? width / viewport.Size.Width, forceFull: true );
+            composer.Render( bitmap, nodes, viewport, pixelScale ?? TargetPixelSize.ScaleFor( viewport.Size, width, height ), forceFull: true );
         }
 
         stop.ThrowIfCancellationRequested( );
         guard.Keep( );
 
         return bitmap;
+    }
+
+    private static void ValidateSize( int width, int height )
+    {
+        if ( width <= 0 || height <= 0 || ( long ) width * height > MaxPixels )
+        {
+            throw new ArgumentException( "Export exceeds the pixel limit" );
+        }
+    }
+
+    private static DocumentVisual BuildDocument( Scene scene, Func<AssetId, AssetInfo?> metadata, SkiaTextLayoutEngine text, CancellationToken stop )
+    {
+        var kinds = KindCatalog.Create( );
+        var context = new ShapeContext( text, metadata );
+        var shapes = ImmutableArray.CreateBuilder<DisplayNode>( scene.Shapes.Length );
+        foreach ( var shape in scene.Shapes )
+        {
+            stop.ThrowIfCancellationRequested( );
+            shapes.Add( DocumentNodes.Node( shape, kinds, context ) );
+        }
+
+        return new( shapes.MoveToImmutable( ), null );
     }
 }

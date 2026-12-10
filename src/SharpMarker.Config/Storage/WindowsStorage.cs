@@ -5,7 +5,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace SharpMarker.Config.Storage;
 
-/// <summary>Handle-based storage for ordinary local NTFS paths.</summary>
+/// <summary>Handle-based storage for local NTFS profiles and verified exports.</summary>
 internal static partial class WindowsStorage
 {
     internal static IDisposable PinParent( string path )
@@ -97,6 +97,8 @@ internal static partial class WindowsStorage
         return RequireType( Open( path, writable ? ReadWrite : Read, ShareAll ), path, directory: false );
     }
 
+    internal static SafeFileHandle OpenExport( string path, bool readContents ) => Open( path, readContents ? Read : ReadAttributes, ShareAll );
+
     private static SafeFileHandle RequireType( SafeFileHandle handle, string path, bool directory )
     {
         try
@@ -175,7 +177,7 @@ internal static partial class WindowsStorage
         }
     }
 
-    private static unsafe string FinalPath( SafeFileHandle handle )
+    internal static unsafe string FinalPath( SafeFileHandle handle )
     {
         var size = GetFinalPathNameByHandleW( handle, null, 0, 0 );
         if ( size == 0 )
@@ -192,7 +194,13 @@ internal static partial class WindowsStorage
                 throw Error( "Cannot resolve Windows storage path", Marshal.GetLastPInvokeError( ) );
             }
 
-            return new string( buffer, ExtendedPrefix.Length, ( int ) length - ExtendedPrefix.Length );
+            var full = new string( buffer, 0, ( int ) length );
+            if ( full.StartsWith( ExtendedUncPrefix, StringComparison.OrdinalIgnoreCase ) )
+            {
+                return $"{UncPrefix}{full[ExtendedUncPrefix.Length..]}";
+            }
+
+            return full[ExtendedPrefix.Length..];
         }
     }
 
@@ -267,7 +275,16 @@ internal static partial class WindowsStorage
         throw Error( "Cannot open Windows storage path " + path, error );
     }
 
-    private static string Extended( string path ) => ExtendedPrefix + Path.GetFullPath( path );
+    private static string Extended( string path )
+    {
+        var full = Path.GetFullPath( path );
+        if ( full.StartsWith( ExtendedPrefix, StringComparison.Ordinal ) )
+        {
+            return full;
+        }
+
+        return full.StartsWith( UncPrefix, StringComparison.Ordinal ) ? $"{ExtendedUncPrefix}{full[UncPrefix.Length..]}" : $"{ExtendedPrefix}{full}";
+    }
 
     private static IOException Error( string message, int code ) => code switch
     {
@@ -324,6 +341,10 @@ internal static partial class WindowsStorage
     }
 
     private const string ExtendedPrefix = @"\\?\";
+
+    private const string ExtendedUncPrefix = @"\\?\UNC\";
+
+    private const string UncPrefix = @"\\";
 
     private const uint Read = 0x80000000;
 

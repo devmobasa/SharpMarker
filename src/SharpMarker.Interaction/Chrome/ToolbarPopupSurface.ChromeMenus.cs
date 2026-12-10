@@ -2,6 +2,7 @@ using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;
@@ -16,15 +17,15 @@ internal sealed partial class ToolbarPopupSurface
     private (float, ToolbarConfig, PresentationConfig, InputHudPosition, BadgePosition) ChromeBasis =>
         (App.Viewport.Zoom, App.Toolbar, App.StatusBarOptions, App.InputHudPosition, App.Config.Overlay.FloatingBadgePosition);
 
-    private string ChromeTitle => _pane switch
+    private string ChromeTitle( UiText text ) => _pane switch
     {
-        ChromeMenuNames.Zoom => App.UiText.Popup.Chrome.Zoom,
-        ChromeMenuNames.Toolbar => App.UiText.Popup.Chrome.Toolbar,
-        ChromeMenuNames.Badge => App.UiText.Popup.Chrome.Badge,
-        ChromeMenuNames.Hud => App.UiText.Popup.InputHUD,
-        ChromeMenuNames.Timer => App.UiText.Popup.Chrome.Timer,
-        _ when ChromeMenuNames.IsReplayPane( _pane ) => ReplayTitle,
-        _ => App.Commands.Get( _pane[ChromeMenuNames.Item.Length..] ).Label
+        ChromeMenuNames.Zoom => text.Popup.Chrome.Zoom,
+        ChromeMenuNames.Toolbar => text.Popup.Chrome.Toolbar,
+        ChromeMenuNames.Badge => text.Popup.Chrome.Badge,
+        ChromeMenuNames.Hud => text.Popup.InputHUD,
+        ChromeMenuNames.Timer => text.Popup.Chrome.Timer,
+        _ when ChromeMenuNames.IsReplayPane( _pane ) => ReplayTitle( text ),
+        _ => text.Commands.Entries[App.Commands.Get( _pane[ChromeMenuNames.Item.Length..] ).Id].Label
     };
 
     private void AddChromeRows( List<Widget> rows )

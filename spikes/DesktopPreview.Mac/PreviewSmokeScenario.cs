@@ -37,6 +37,7 @@ internal sealed partial class PreviewSmokeScenario : IAsyncDisposable
         Directory.CreateDirectory( options.Output );
         Directory.CreateDirectory( options.Profile );
         Session = session ?? new( time ) { PdfImporter = new( MacPdfDocument.Open ) };
+        Session.Profile.OverlayShowing = static ( ) => false;
         _ownsSession = session is null;
         _profile = new( options.Profile );
         _files = new( options.Profile, ( ) => Session.ImageAssets );

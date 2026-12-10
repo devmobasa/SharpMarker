@@ -146,12 +146,13 @@ public sealed class CaptureAreaLifetimeTests
                 session.Restore( session.Snapshot );
             }
         };
-        var notices = 0;
-        session.HostNoticeChanged += _ => notices++;
+        var notices = new List<string>( );
+        session.HostNoticeChanged += notices.Add;
         session.Execute( CommandNames.CopyAnnotatedScreenPng );
         await session.CaptureWork;
 
-        Assert.Equal( 0, notices );
+        var trust = MacCapturePermissionText.For( UiLanguageNames.English ).Purpose;
+        Assert.Equal( trust, Assert.Single( notices ) );
         Assert.Equal( 0, backend.Captures );
         Assert.False( session.CapturePermissionDenied );
     }

@@ -1,10 +1,11 @@
 using System.Diagnostics;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 
 namespace SharpMarker.WindowsLauncher;
 
 /// <summary>
-/// Publishes the self-contained win-x64 app, its Settings companion and the single-file launcher into a stage beside the
+/// Publishes the self-contained win-x64 app, its Settings companion and the single-file launchers into a stage beside the
 /// destination. The stage becomes the destination only after every publish succeeds, each app has its executable and runtime, and,
 /// on Windows, the installer's checks have sealed the bundle's file inventory.
 /// </summary>
@@ -53,7 +54,13 @@ public sealed class WindowsPreviewPublisher
         var companion = Path.Combine( stage, ConfiguratorProfileNames.CompanionDirectory );
         PublishProject( CompanionProject, companion );
         RenameExecutable( companion, ConfiguratorProfileNames.Executable, WindowsPreviewLayout.CompanionFile );
-        PublishProject( LauncherProject, Path.Combine( stage, WindowsPreviewLayout.LauncherFolder ), LauncherProperties );
+        var launchers = Path.Combine( stage, WindowsPreviewLayout.LauncherFolder );
+        PublishProject( LauncherProject, launchers, LauncherProperties );
+
+        var console = Path.Combine( launchers, WindowsBundlePath.ConsoleFolder );
+        PublishProject( LauncherProject, console, [.. LauncherProperties, "-p:WindowsConsoleLauncher=true"] );
+        RenameExecutable( console, WindowsPreviewLayout.ConsoleApp, WindowsBundlePath.Executable );
+
         foreach ( var file in RequiredFiles )
         {
             if ( !File.Exists( Path.Combine( stage, file ) ) )
@@ -171,6 +178,7 @@ public sealed class WindowsPreviewPublisher
         WindowsPreviewLayout.PreviewFile, RuntimeLibrary,
         Path.Join( ConfiguratorProfileNames.CompanionDirectory, WindowsPreviewLayout.CompanionFile ),
         Path.Join( ConfiguratorProfileNames.CompanionDirectory, RuntimeLibrary ),
-        Path.Join( WindowsPreviewLayout.LauncherFolder, WindowsPreviewLayout.LauncherFile )
+        Path.Join( WindowsPreviewLayout.LauncherFolder, WindowsPreviewLayout.LauncherFile ),
+        WindowsBundlePath.Console( WindowsPreviewLayout.LauncherFolder )
     ];
 }

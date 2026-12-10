@@ -32,6 +32,16 @@ public sealed record ThrustersVisual( ImmutableArray<ThrusterJet> Jets, Immutabl
 /// </summary>
 internal static class PaletteLanding
 {
+    private const float DesiredPanelTopFraction = 0.2f;
+
+    internal static float PanelTop( Rect2 free, float height, float outputHeight )
+    {
+        var bottomLimit = free.Bottom - height;
+        var topLimit = MathF.Min( bottomLimit, free.Top + TopClearancePixels );
+
+        return Math.Clamp( outputHeight * DesiredPanelTopFraction, topLimit, bottomLimit );
+    }
+
     /// <summary>How long the panel takes to sink into its place.</summary>
     internal const double DescentMs = 460;
 

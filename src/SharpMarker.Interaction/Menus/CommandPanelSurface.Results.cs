@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
@@ -27,7 +28,7 @@ internal sealed partial class CommandPanelSurface
         _resultWords = _query.Split( ' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries );
         var rows = ImmutableArray.CreateBuilder<CommandPanelRow>( );
         _results.Clear( );
-        if ( _step is not null )
+        if ( StepCommand is not null )
         {
             AddStepResults( rows );
 
@@ -61,6 +62,14 @@ internal sealed partial class CommandPanelSurface
             AddCommandResults( rows, close.ToArray( ), _app.UiText.CommandPanel.CloseMatches, used );
         }
 
+        if ( rows.Count == 0 )
+        {
+            foreach ( var suggestion in PaletteFallbackRows.For( _query, _app.UiText.CommandPanel ) )
+            {
+                AddResult( rows, suggestion );
+            }
+        }
+
         return rows.ToImmutable( );
     }
 
@@ -88,7 +97,7 @@ internal sealed partial class CommandPanelSurface
 
     private void DiscardResults( )
     {
-        Closed( );
+        ClearPreview( );
         _entities = default;
         _previews.Clear( );
         InvalidateRows( );
@@ -98,10 +107,8 @@ internal sealed partial class CommandPanelSurface
     {
         for ( var index = _scroll; index < Count && index < _scroll + VisibleRows; index++ )
         {
-            PreparePaletteRow( index );
-
             // Only a step previews its focused row, so the top-level search prepares none.
-            if ( _step is not null && _results.TryGetValue( index, out var row ) && !row.More && !_previews.ContainsKey( row ) )
+            if ( StepCommand is not null && _results.TryGetValue( index, out var row ) && !row.More && !_previews.ContainsKey( row ) )
             {
                 _previews[row] = _app.PreparePreview( row );
             }
@@ -110,7 +117,7 @@ internal sealed partial class CommandPanelSurface
 
     private bool MatchesResult( PaletteResult row )
     {
-        if ( row.Kind == PaletteKind.DrawingAreas && _step is null )
+        if ( row.Kind == PaletteKind.DrawingAreas && StepCommand is null )
         {
             return false;
         }
@@ -180,14 +187,41 @@ internal sealed partial class CommandPanelSurface
         rows.Add( new( GroupTitle( row.Kind ), _app.Commands.Get( row.Command ) ) );
     }
 
-    private WidgetVisual ResultVisual( PaletteResult row ) => new( WidgetKinds.Command, row.Label, row.Availability.Available )
+}
+
+internal static class PaletteResultVisuals
+{
+    internal static WidgetVisual Visual( this PaletteResult row, string title, bool insideStep, LabelEmphasis? emphasis ) =>
+        new( WidgetKinds.Command, row.Label, row.Availability.Available )
+        {
+            Look = Widgets.WidgetLook.Action,
+            Detail = row.Availability.Text ?? row.Detail ?? title,
+            Checked = insideStep ? row.Current : null,
+            Decoration = row.Decoration ?? emphasis,
+            Color = row.Value is Rgba color ? color : null
+        };
+}
+
+internal enum PaletteFallback
+{
+    SearchSettings, SearchShortcuts, ShowAll
+}
+
+internal static class PaletteFallbackRows
+{
+    internal static IEnumerable<PaletteResult> For( string query, CommandPanelText text )
     {
-        Look = Widgets.WidgetLook.Action,
-        Detail = row.Availability.Text ?? row.Detail ?? GroupTitle( row.Kind ),
-        Checked = _step is null ? null : row.Current,
-        Decoration = row.Decoration ?? Emphasis( row.Label ),
-        Color = row.Value is SharpMarker.Domain.Rgba color ? color : null
-    };
+        yield return Row( text.SearchSettings( query ), PaletteFallback.SearchSettings );
+        if ( KeybindingSyntax.TryParse( query, out _, out _ ) )
+        {
+            yield return Row( text.SearchShortcuts( query ), PaletteFallback.SearchShortcuts );
+        }
+
+        yield return Row( text.ShowAllCommands, PaletteFallback.ShowAll );
+    }
+
+    private static PaletteResult Row( string label, PaletteFallback action ) =>
+        new( PaletteKind.Commands, label, CommandNames.OpenCommandPalette, action ) { Detail = "" };
 }
 
 internal sealed partial class HelpRows

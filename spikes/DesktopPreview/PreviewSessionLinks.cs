@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Interaction;
@@ -14,6 +15,10 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
     private readonly CancellationTokenSource _linkLifetime = new( );
 
     internal string? LogFolder => logFolder;
+
+    internal Func<long?>? ReadShowingEpoch { get; set; }
+
+    internal Func<string, bool> FileExists { get; set; } = File.Exists;
 
     /// <summary>Cancelled when the session is disposed.</summary>
     internal CancellationToken Lifetime => _linkLifetime.Token;
@@ -67,6 +72,8 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
 
     internal async Task OpenSavedFolderAsync( string file )
     {
+        session.CheckOwner( );
+
         // The session's end cancels and then disposes the lifetime, so a folder that its shutdown effects ask for opens nothing.
         if ( _linkLifetime.IsCancellationRequested )
         {
@@ -74,23 +81,71 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
         }
 
         var controller = session.Controller;
+        var readEpoch = ReadShowingEpoch;
+        var epoch = readEpoch?.Invoke( );
+        var fileExists = FileExists;
         var stop = _linkLifetime.Token;
+
         try
         {
-            await Task.Run( ( ) => launcher.OpenAsync( file, PreviewOpenKind.RevealFile, stop ), stop );
+            await Task
+                .Run( CheckAndOpenAsync, stop )
+                .ConfigureAwait( false );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            if ( session.CanRestoreOperations && ReferenceEquals( controller, session.Controller ) )
+            if ( !stop.IsCancellationRequested )
             {
-                session.Controller.Tell( error.Message );
-                session.NotifyOperationChanged( );
+                Console.Error.WriteLine( error );
             }
         }
+
+        async Task CheckAndOpenAsync( )
+        {
+            var exists = fileExists( file );
+            var open = await Dispatcher.UIThread
+                .InvokeAsync( ( ) => ApplyFolderCheck( exists, IsCurrent( ) ) )
+                .GetTask( )
+                .ConfigureAwait( false );
+
+            if ( open )
+            {
+                await launcher
+                    .OpenAsync( file, PreviewOpenKind.RevealFile, stop )
+                    .ConfigureAwait( false );
+            }
+        }
+
+        bool IsCurrent( ) => !stop.IsCancellationRequested && ReferenceEquals( controller, session.Controller ) &&
+            (readEpoch is null || epoch is not null && readEpoch( ) == epoch);
+    }
+
+    private bool ApplyFolderCheck( bool exists, bool current )
+    {
+        if ( !current )
+        {
+            Console.Error.WriteLine( "Discarded saved-folder check for an old overlay showing." );
+
+            return false;
+        }
+
+        if ( !exists )
+        {
+            var controller = session.Controller;
+            controller.Tell( controller.UiText.Workers.Messages[WorkerNoticeId.FolderNotOpened] );
+            session.NotifyOperationChanged( );
+
+            return false;
+        }
+
+        session.RequestHide( );
+
+        return true;
     }
 
     public void Dispose( )
     {
+        ReadShowingEpoch = null;
         _linkLifetime.Cancel( );
         _linkLifetime.Dispose( );
     }

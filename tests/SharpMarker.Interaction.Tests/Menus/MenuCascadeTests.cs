@@ -152,7 +152,7 @@ public sealed class MenuCascadeTests
                                                  s.App.Commands.Get( CommandNames.ZoomIn )
                                                      .Label );
 
-        Hover( s, "Search all commands…" )
+        Hover( s, "Open command palette…" )
             .Advance( 200 );
 
         Assert.Null( SubmenuOrNull( s ) );

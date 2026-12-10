@@ -30,5 +30,18 @@ public static class ArchivePaths
     /// <summary>The folders of the archive's <c>/usr</c> tree, which is all a package installs from it.</summary>
     public static IReadOnlyList<string> UsrTree { get; } = [Bin, Lib, Share];
 
+    internal const string BashCompletions = "share/bash-completion/completions";
+
+    internal const string ZshCompletions = "share/zsh/site-functions";
+
+    internal const string FishCompletions = "share/fish/vendor_completions.d";
+
+    public static IReadOnlyList<(string Shell, string Destination)> Completions( PackageIdentity identity ) =>
+    [
+        ("bash", $"{BashCompletions}/{identity.Binary}"),
+        ("zsh", $"{ZshCompletions}/_{identity.Binary}"),
+        ("fish", $"{FishCompletions}/{identity.Binary}.fish")
+    ];
+
     public static string Library( PackageIdentity identity ) => $"{Lib}/{identity.Package}";
 }

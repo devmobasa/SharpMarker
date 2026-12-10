@@ -2,6 +2,12 @@ namespace SharpMarker.Interaction.Localization;
 
 public sealed partial class SimplifiedChineseCaptureText
 {
+    public override string PortalPurpose { get; }
+
+    public override string PortalColorPurpose { get; }
+
+    public override string PortalRecordingPurpose { get; }
+
     public override string TextLegend { get; }
 
     public override string ImageLegend { get; }

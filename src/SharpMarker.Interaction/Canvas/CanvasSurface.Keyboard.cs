@@ -20,9 +20,9 @@ internal sealed partial class CanvasSurface
             return forwarded;
         }
 
-        if ( input.Key == KeyCode.Space && SpaceMovesBoard( input ) )
+        if ( input.Key == KeyCode.Space && SpaceKey( input ) is { } space )
         {
-            return HoldSpace( input.Pressed );
+            return space;
         }
 
         if ( !input.Pressed )
@@ -56,7 +56,7 @@ internal sealed partial class CanvasSurface
             return Outcome.Consumed;
         }
 
-        if ( input.Key == KeyCode.Escape )
+        if ( KeyChord.IsCanvasEscape( input.Key ) )
         {
             return Escape( input );
         }
@@ -79,38 +79,90 @@ internal sealed partial class CanvasSurface
     }
 
     /// <summary>
-    /// Over a board, Space held shows the grab hand and a press then moves the board, as Wayscriber's Space+drag, unless a shortcut is
-    /// bound to Space. Each first press decides afresh; its repeats and release follow it, since a repeat matches no shortcut that does
-    /// not repeat and asking again would take a held Space shortcut's key. Its release ends a move still going, and the pointer draws
-    /// again.
+    /// Space can pan a board or continue the tour. A canvas press or a change to the tour step leaves only the hold, so releasing it cannot continue.
+    /// Each fresh key press decides afresh; repeats and the release belong to that press.
     /// </summary>
-    private bool SpaceMovesBoard( KeyEvent input )
+    private Outcome? SpaceKey( KeyEvent input )
     {
         if ( input is { Pressed: true, Repeat: false } )
         {
-            _spaceClaimed = _app.BoardMovable && !_app.HasShortcut( input );
+            ClaimSpaceFor( input );
         }
 
-        return _spaceClaimed;
+        if ( _spaceClaim == SpaceClaim.None )
+        {
+            return null;
+        }
+
+        if ( input.Pressed )
+        {
+            return SpaceCursor( );
+        }
+
+        var tap = IsTourTapForCurrentCard( );
+        var released = ReleaseSpace( );
+
+        return tap ? released.Combine( _app.ContinueTourFromSpace( input ) ) : released;
+    }
+
+    // Desktop setup can give way to Ready at the same tour index when the shortcut arrives.
+    private bool IsTourTapForCurrentCard( ) => _spaceClaim switch
+    {
+        SpaceClaim.TourTap => !_app.IsTourOnBackgroundStep,
+        SpaceClaim.BackgroundTourTap => _app.IsTourOnBackgroundStep,
+        _ => false
+    };
+
+    private void ClaimSpaceFor( KeyEvent input )
+    {
+        if ( _app.CanStartTourTap( input ) )
+        {
+            ClaimSpace( _app.IsTourOnBackgroundStep ? SpaceClaim.BackgroundTourTap : SpaceClaim.TourTap );
+        }
+        else if ( _app.BoardMovable && !_app.HasShortcut( input ) )
+        {
+            ClaimSpace( SpaceClaim.CanvasHold );
+        }
+    }
+
+    private void ClaimSpaceForPointer( bool pressed )
+    {
+        if ( pressed )
+        {
+            CancelTourTap( );
+        }
+    }
+
+    internal void CancelTourTap( )
+    {
+        if ( _spaceClaim is SpaceClaim.TourTap or SpaceClaim.BackgroundTourTap )
+        {
+            ClaimSpace( SpaceClaim.CanvasHold );
+        }
     }
 
     /// <summary>
     /// A new Space press ends the claim on the last one, even when another surface takes it: the radial menu keeps keys while open,
     /// so a release it took or a Space shortcut it passed on never reaches the canvas, and a stale claim would move the board.
     /// </summary>
-    internal void ForgetSpaceClaim( ) => _spaceClaimed = false;
+    internal void ForgetSpaceClaim( ) => ClaimSpace( SpaceClaim.None );
 
-    private Outcome HoldSpace( bool pressed )
+    private void ClaimSpace( SpaceClaim claim ) => _spaceClaim = claim;
+
+    private Outcome ReleaseSpace( )
     {
-        _spaceClaimed = pressed;
-        if ( !pressed && _pointer is CanvasGesture.BoardMove )
+        ForgetSpaceClaim( );
+        if ( _pointer is CanvasGesture.BoardMove )
         {
             _pointer = _pointer.After( CanvasGestureEvent.SpaceReleased );
             State.SettleView( );
         }
 
-        return _app.PointerOwner?.Value is null or SurfaceNames.Canvas ? Outcome.With( new SetCursor( Cursor( _lastPointer ) ) ) : Outcome.Consumed;
+        return SpaceCursor( );
     }
+
+    private Outcome SpaceCursor( ) =>
+        _app.PointerOwner?.Value is null or SurfaceNames.Canvas ? Outcome.With( new SetCursor( Cursor( _lastPointer ) ) ) : Outcome.Consumed;
 
     /// <summary>
     /// Escape closes the innermost thing still open: a gesture, a pending job, the zoom, the selection, the freeze, passthrough's drawing,
@@ -179,10 +231,10 @@ internal sealed partial class CanvasSurface
             return Outcome.Consumed;
         }
 
-        return _app.Execute( CommandNames.Exit );
+        return _app.Execute( State.IsRecording ? CommandNames.RecordScreen : CommandNames.Exit );
     }
 
-    private static bool IsZoomWheel( Modifiers mods ) => mods.HasFlag( Modifiers.Ctrl ) && (mods.HasFlag( Modifiers.Alt ) || !mods.HasFlag( Modifiers.Shift ));
+    internal static bool IsZoomWheel( Modifiers mods ) => mods.HasFlag( Modifiers.Ctrl ) && (mods.HasFlag( Modifiers.Alt ) || !mods.HasFlag( Modifiers.Shift ));
 
     private Outcome Scroll( Scrolled input )
     {
@@ -306,23 +358,15 @@ internal sealed partial class CanvasSurface
     private Outcome LostFocus( )
     {
         _brush = null;
-        _spaceClaimed = false;
+        ForgetSpaceClaim( );
         Presentation.Leave( );
 
         return Cancel( );
     }
 
-    private Outcome Tick( long now )
-    {
-        Presentation.Tick( now, FrozenPresentation );
-        _recognitionChip?.Tick( now );
+    public void Build( DisplayListBuilder builder, LayoutContext layout ) => Build( builder, layout, recording: false );
 
-        return Outcome.Ignored;
-    }
-
-    internal void UpdatePresentationFreeze( ) => Presentation.Freeze( State.Clock.Timestamp, FrozenPresentation );
-
-    public void Build( DisplayListBuilder builder, LayoutContext layout )
+    internal void Build( DisplayListBuilder builder, LayoutContext layout, bool recording )
     {
         // A replay shows its frame in the scene's place; the session keeps the scene as it is.
         var scene = State.ShownScene;
@@ -347,6 +391,37 @@ internal sealed partial class CanvasSurface
                 added ) );
         }
 
+        if ( recording )
+        {
+            // Live pen ink is drawn by the gesture. Other gestures draw editing aids over the document preview.
+            (Gesture as DrawStrokeSession)?.Build( builder, layout );
+        }
+        else
+        {
+            BuildToolAids( builder, layout );
+        }
+
+        if ( _polygonDraft is { Stale: false } draft )
+        {
+            draft.Build( builder );
+        }
+
+        if ( !recording )
+        {
+            _selection.Build( builder, preview );
+        }
+
+        var penColor = State.Session.Tools.StyleFor( Tool.Pen ).Stroke;
+        Presentation.Build( builder, layout.Viewport, State.HidePresentation, State.PassingThrough, State.Clock.Timestamp,
+            State.PresentationConfig, State.SpotlightMagnification, penColor );
+        if ( !recording && !State.HidePresentation )
+        {
+            _recognitionChip?.Build( builder );
+        }
+    }
+
+    private void BuildToolAids( DisplayListBuilder builder, LayoutContext layout )
+    {
         Gesture?.Build( builder, layout );
         if ( BrushVisual( ) is { } brush )
         {
@@ -356,20 +431,6 @@ internal sealed partial class CanvasSurface
         }
 
         BuildToolPreview( builder, layout );
-
-        if ( _polygonDraft is { Stale: false } draft )
-        {
-            draft.Build( builder );
-        }
-
-        _selection.Build( builder, preview );
-        var penColor = State.Session.Tools.StyleFor( Tool.Pen ).Stroke;
-        Presentation.Build( builder, layout.Viewport, State.HidePresentation, State.PassingThrough, State.Clock.Timestamp,
-            State.PresentationConfig, State.SpotlightMagnification, penColor );
-        if ( !State.HidePresentation )
-        {
-            _recognitionChip?.Build( builder );
-        }
     }
 
     /// <summary>The board or desktop behind the drawing over the whole output, kept while the output and what it shows stay.</summary>
@@ -416,14 +477,6 @@ internal sealed partial class CanvasSurface
 
         return tool == Tool.Eraser && State.EraserMode == EraserMode.Pixel && Presentation.Mode == PresentationMode.None &&
                !State.HidePresentation && !State.Modal;
-    }
-
-    public long? NextDeadline( long now )
-    {
-        var presentation = Presentation.NextDeadline;
-        var chip = _recognitionChip?.NextDeadline;
-
-        return presentation is null ? chip : chip is null ? presentation : Math.Min( presentation.Value, chip.Value );
     }
 }
 

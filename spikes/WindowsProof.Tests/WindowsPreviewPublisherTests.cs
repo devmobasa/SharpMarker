@@ -29,6 +29,7 @@ public sealed class WindowsPreviewPublisherTests
         Assert.False( File.Exists( Path.Combine( fixture.Destination, "SharpMarker.WindowsProof.exe" ) ) );
         Assert.False( File.Exists( Path.Combine( fixture.Destination, "companion", "SharpMarker.Configurator.exe" ) ) );
         Assert.True( File.Exists( Path.Combine( fixture.Destination, "launcher", LauncherExecutable ) ) );
+        Assert.True( File.Exists( Path.Combine( fixture.Destination, "launcher", "bin", "wayscriber.exe" ) ) );
         Assert.All( fixture.Runs, run =>
         {
             Assert.Equal( Dotnet, run.FileName );
@@ -42,6 +43,10 @@ public sealed class WindowsPreviewPublisherTests
             [
                 "publish", LauncherProject, .. publish, Path.Combine( stage, "launcher" ), "-p:PublishSingleFile=true",
                 "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:DebugType=None"
+            ],
+            [
+                "publish", LauncherProject, .. publish, Path.Combine( stage, "launcher", "bin" ), "-p:PublishSingleFile=true",
+                "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:DebugType=None", "-p:WindowsConsoleLauncher=true"
             ]
         ];
         Assert.Equal( expected, fixture.Runs.Select( run => run.ArgumentList.ToArray( ) ) );
@@ -185,7 +190,8 @@ public sealed class WindowsPreviewPublisherTests
                 }
 
                 var output = Directory.CreateDirectory( start.ArgumentList[start.ArgumentList.IndexOf( "--output" ) + 1] ).FullName;
-                foreach ( var file in Outputs[project].Where( file => file != missing ) )
+                var files = start.ArgumentList.Contains( "-p:WindowsConsoleLauncher=true" ) ? ["Wayscriber.Console.exe"] : Outputs[project];
+                foreach ( var file in files.Where( file => file != missing ) )
                 {
                     File.WriteAllText( Path.Combine( output, file ), project );
                 }

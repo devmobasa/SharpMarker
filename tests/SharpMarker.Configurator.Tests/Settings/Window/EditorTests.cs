@@ -100,7 +100,7 @@ public sealed class EditorTests
 
             Assert.Equal( before, System.Text.Json.JsonSerializer.Serialize( document.Config, ConfigJson.Default.AppConfig ) );
             Assert.False( document.Dirty );
-            Assert.Equal( 20, Sections( window )
+            Assert.Equal( 21, Sections( window )
                     .Items.OfType<ListBoxItem>( )
                     .Count( item => item.Tag is string ) );
 

@@ -23,7 +23,7 @@ public sealed class CheckpointAppTests
     }
 
     [Theory]
-    [InlineData( "--version", "--invalid", 1 )]
+    [InlineData( "--version", "--invalid", 2 )]
     [InlineData( "--help", "--active", 0 )]
     public void InformationalOptionsStillValidateOtherArguments( string option, string extra, int code ) =>
         Assert.Equal( code, Program.Main( [option, extra] ) );

@@ -9,7 +9,7 @@ namespace SharpMarker.App;
 /// <summary>One language's complete daemon and overlay text, selected atomically at startup and reload.</summary>
 internal sealed record ApplicationText(
     UiText Runtime, TrayText Tray, ServiceText Services, SessionFailureText Sessions, SettingsWriteText Settings, DoctorText Report,
-    WayscriberText Wayscriber );
+    WayscriberText Wayscriber, CliText Cli );
 
 internal sealed record ApplicationLanguageSelection( UiLanguageResolution Resolution, ApplicationText Text );
 
@@ -49,9 +49,9 @@ internal sealed class ApplicationLanguages(
     }
 
     private static ApplicationText CreateEnglish( ) => new( UiText.English, TrayText.English, ServiceText.English,
-        new EnglishSessionFailureText( ), new EnglishSettingsWriteText( ), new EnglishDoctorText( ), new EnglishWayscriberText( ) );
+        new EnglishSessionFailureText( ), new EnglishSettingsWriteText( ), new EnglishDoctorText( ), new EnglishWayscriberText( ), new EnglishCliText( ) );
 
     private static ApplicationText CreateSimplifiedChinese( ) => new( UiText.SimplifiedChinese, new SimplifiedChineseTrayText( ),
         new SimplifiedChineseServiceText( ), new SimplifiedChineseSessionFailureText( ), new SimplifiedChineseSettingsWriteText( ),
-        new SimplifiedChineseDoctorText( ), new SimplifiedChineseWayscriberText( ) );
+        new SimplifiedChineseDoctorText( ), new SimplifiedChineseWayscriberText( ), new SimplifiedChineseCliText( ) );
 }

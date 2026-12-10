@@ -87,7 +87,7 @@ internal static class WindowsPrivateStorage
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform( "windows" )]
-    private static void CreatePrivateDirectory( string path )
+    internal static void CreatePrivateDirectory( string path )
     {
         using var identity = WindowsIdentity.GetCurrent( );
         var security = new DirectorySecurity( );

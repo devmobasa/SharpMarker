@@ -23,6 +23,14 @@ internal static class AppDoctor
         return DoctorReportBuilder.BuildAsync( Build( home ), system.Probes( ), time, DoctorReportBuilder.ProbeTimeout, stop );
     }
 
+    internal static async Task<StatusCapabilities> CaptureCapabilitiesAsync( bool enabled, TimeProvider time, CancellationToken stop )
+    {
+        var (desktop, wayland, portals) = await DoctorSystem.ReadCaptureEnvironmentAsync( Environment.GetEnvironmentVariable, ReadWaylandAsync, time, stop )
+            .ConfigureAwait( false );
+
+        return StatusCapabilities.From( desktop, wayland, portals, enabled );
+    }
+
     private static DoctorBuild Build( string home ) => DoctorReadings.ThisProcess( AppBuild.InformationalVersion, BindPrinter.Launcher( ), home );
 
     /// <summary>

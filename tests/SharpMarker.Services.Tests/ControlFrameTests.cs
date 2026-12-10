@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
 using SharpMarker.Services;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Services.Tests;
 
@@ -16,6 +17,18 @@ namespace SharpMarker.Services.Tests;
 public sealed partial class ControlFrameTests : IDisposable
 {
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-control-frames-" );
+
+    [Theory]
+    [InlineData( ( byte ) 'A', DaemonControlRefusal.ActiveOnly )]
+    [InlineData( ( byte ) 'X', DaemonControlRefusal.Stopping )]
+    public void ControlReplyBytesPreserveTheRefusalReason( byte reply, DaemonControlRefusal refusal )
+    {
+        var request = new ControlRequest( DaemonControl.Toggle, 0 );
+
+        var error = Assert.Throws<DaemonControlRefusedException>( ( ) => ActivationListener.ReadReply( reply, request ) );
+
+        Assert.Equal( refusal, error.Refusal );
+    }
 
     [Theory]
     [InlineData( DaemonControl.DrawOn, 123456789L )]
@@ -98,6 +111,31 @@ public sealed partial class ControlFrameTests : IDisposable
     }
 
     [Fact]
+    public async Task AFramedCommandWaitsForStartupAndDispatchesOnce( )
+    {
+        using var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
+        var requests = new ConcurrentQueue<RemoteCommandRequest>( );
+        var clock = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
+        var stop = TestContext.Current.CancellationToken;
+        var timeout = TimeSpan.FromSeconds( 5 );
+        var request = new RemoteCommandRequest( RemoteRequestKind.Command, "toggle_freeze" );
+
+        var sent = DaemonInstance.RequestRemoteAsync( _root.FullName, request, clock, stop );
+        Assert.True( SpinWait.SpinUntil( ( ) => clock.ArmedTimers( ).Count == 2 || sent.IsCompleted, timeout ) );
+        Assert.False( sent.IsCompleted );
+        holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( true ), TimeProvider.System, remote: ( command, _ ) =>
+        {
+            requests.Enqueue( command );
+
+            return Task.FromResult( new RemoteCommandReply( RemoteReplyCode.Done ) );
+        } );
+        clock.Advance( TimeSpan.FromSeconds( 1 ) );
+
+        Assert.Equal( RemoteReplyCode.Done, (await sent.WaitAsync( timeout, stop )).Code );
+        Assert.Equal( request, Assert.Single( requests ) );
+    }
+
+    [Fact]
     public async Task ADaemonThatStopsBeforeItCanActIsReportedAsNotRunning( )
     {
         var holder = DaemonInstance.TryAcquire( _root.FullName, daemon: true );
@@ -155,7 +193,7 @@ public sealed partial class ControlFrameTests : IDisposable
 
         var error = Record.Exception( ( ) => DaemonInstance.AcquireLeaseOrActivate( _root.FullName, active: true ) );
 
-        Assert.Contains( "instance is closing", Assert.IsType<InvalidOperationException>( error ).Message );
+        Assert.Equal( DaemonControlRefusal.Stopping, Assert.IsType<DaemonControlRefusedException>( error ).Refusal );
         Assert.Equal( DaemonControl.Show, Assert.Single( requests ).Control );
     }
 

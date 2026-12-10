@@ -39,6 +39,8 @@ Use the [Linux development handoff](linux-handoff.md) to pick up the implementat
 
 ## Known limits
 
+- Recent screenshots can include files from network shares and removable drives. Some destinations cannot give Wayscriber the file ID,
+  change time, or resolved path it needs to recognize the saved file. Screenshots still save there, but they stay out of the recent list.
 - Exporting to a chosen file replaces a file that is there only when the save dialog asked about it and the file is still unchanged.
   Otherwise the file stays as it is and the export asks for another name. Three narrow windows remain, because the dialog does not say
   what it asked and a replacing move cannot check what it replaces:

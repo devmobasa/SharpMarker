@@ -43,7 +43,7 @@ internal sealed class BoardsPanelContext( InteractionRuntime owner ) : IBoardsPa
 
     public long? NoticeDeadline => owner.State.Notices.Deadline;
 
-    public Availability Availability( string name, object? value = null ) => owner.Availability( name, value );
+    public Availability Availability( string name, object? value = null ) => owner.Availability( name, value, UiText );
 
     /// <summary>Runs a command for a board or page of the panel, given as its value, or with none for the shown one.</summary>
     public Outcome Run( string name, object? value = null ) => owner.Execute( name, value, slow: true );

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services;
 using SharpMarker.Services.Processes;
@@ -66,7 +67,7 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        if ( TryRefuseBusyShowing( ) )
+        if ( !_controller.QuestionChipOnly && TryRefuseBusyShowing( ) )
         {
             return;
         }
@@ -107,10 +108,10 @@ internal sealed partial class ShowingLifecycle
         // Everything the refused showing carried goes with it, as a hide drops it: a later showing must not inherit its drawing, held
         // press or one-time activation token, and its queued commands are refused.
         _logger.LogInformation( "Show overlay refused by operation {Operation} ({Kind}).", operation.Id.Value, OperationSpecs.For( operation.Slot ).Name );
-        var busy = OperationBusyReason( );
-        DropCommands( busy );
+        var busy = OperationBusyReason( _controller.UiText );
+        DropCommands( remote => OperationBusyReason( remote?.ReplyText( _controller.UiText ) ?? _controller.UiText ) );
         _pending = PendingShowing.None;
-        _heldGeneration = null;
+        Drawing.ResetForShowingEnd( reopening: false );
 
         // No overlay shows the notice, so the desktop tells it, as it tells a tray link's refusal.
         _controller.Tell( busy );
@@ -122,9 +123,8 @@ internal sealed partial class ShowingLifecycle
         return true;
     }
 
-    private string OperationBusyReason( )
+    private string OperationBusyReason( UiText text )
     {
-        var text = _controller.UiText;
         if ( _controller.State.Operations.Holding( OperationHold.Overlay ) is { } operation )
         {
             return text.AppNotices.OperationBlocked( text.Activity.Name( operation.Slot ) );

@@ -17,6 +17,6 @@ public sealed partial class SettingsWindowTests
         "Interface", "General", "Toolbar", "Click highlight", "Input HUD", "Passthrough", "Colour profiles", "General", "Tablet and touch",
         "Presets & colours", "Boards",
         "Capture", "PDF export", "Keybindings",
-        "Session", "Daemon", "Background", "Performance", "Logging", "Diagnostics"
+        "Session", "Daemon", "Background", "Performance", "Logging", "Diagnostics", "What's new"
     ];
 }

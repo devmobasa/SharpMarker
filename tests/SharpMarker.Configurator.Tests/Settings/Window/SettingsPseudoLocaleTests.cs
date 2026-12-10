@@ -75,7 +75,7 @@ public partial class SettingsPseudoLocaleTests
                 .Select( item => item.Tag )
                 .OfType<string>( )
                 .ToArray( );
-            Assert.Equal( 20, sections.Length );
+            Assert.Equal( 21, sections.Length );
             // A page in tabs is probed a tab at a time, and the Overlay page once more with the status bar's look unfolded.
             foreach ( var section in sections )
             {

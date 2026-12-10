@@ -5,6 +5,7 @@ using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Images;
 using SharpMarker.Services.Updates;
@@ -47,6 +48,8 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
     private readonly TimeProvider _time = context.Time;
 
     private readonly AppPaths _paths = context.Paths;
+
+    private CaptureRecents RecentCaptures => context.Captures;
 
     private readonly LaunchOptions _launch = context.Launch;
 
@@ -161,12 +164,24 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
                 AnswerCommandHistory( history.Request );
 
                 return true;
+            case RecentScreenshotsChanged recent:
+                _trayMenu.ReplaceRecentScreenshots( recent.Captures );
+
+                return true;
+            case RecentScreenshotChecked screenshot:
+                CompleteRecentScreenshotCheck( screenshot );
+
+                return true;
             case TrayRequested tray:
                 HandleTray( tray.Action );
 
                 return true;
             case ShortcutReceived or ShortcutsLost or SessionLocked:
                 Shortcut( result );
+
+                return true;
+            case TourDesktopFound desktop:
+                ConfigureTourDesktop( desktop.BackgroundInstalled, desktop.DesktopEntryInstalled, desktop.ToggleKey );
 
                 return true;
             default:
@@ -217,6 +232,7 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
     /// <summary>Shutdown's first step after the overlay is gone: the tray and the global shortcuts end.</summary>
     internal void EndForShutdown( )
     {
+        RecentCaptures.Recorded -= CaptureRecorded;
         _tray?.Dispose( );
         StopShortcuts( );
     }

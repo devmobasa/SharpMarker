@@ -109,6 +109,7 @@ public static partial class MacPreviewBundle
 
         StageCompanion( companion, code, resources );
         WriteManifest( Path.Combine( contents, "Info.plist" ), root );
+        WritePermissionStrings( resources );
         StageIcon( root, resources );
         CopyLicenses( root, resources );
         CopyPackageLicenses( Path.Combine( root, "src", ConfiguratorProfileNames.Executable, "obj", "project.assets.json" ),
@@ -315,13 +316,38 @@ public static partial class MacPreviewBundle
             Entry( "CFBundleShortVersionString", version ),
             Entry( "CFBundleVersion", "1" ),
             Entry( "LSMinimumSystemVersion", MinimumSystemVersion ),
-            Entry( "NSScreenCaptureUsageDescription",
-                "Capture your screen when you request screenshots, frozen drawing tools, sampling, text recognition or recording." ),
+            Entry( ScreenCaptureUsage, MacCapturePermissionText.For( UiLanguageNames.English ).Purpose ),
             new XElement( "key", "UTExportedTypeDeclarations" ),
             new XElement( "array", EditableShapeTypeDeclaration( ) ),
             new XElement( "key", "NSHighResolutionCapable" ), new XElement( "true" ),
             new XElement( "key", "LSUIElement" ), new XElement( "false" ) );
 
+        SavePropertyList( path, dictionary );
+    }
+
+    private const string ScreenCaptureUsage = "NSScreenCaptureUsageDescription";
+
+    private const string PermissionStrings = "InfoPlist.strings";
+
+    private const string EnglishResources = "en.lproj";
+
+    private const string SimplifiedChineseResources = "zh-Hans.lproj";
+
+    internal static void WritePermissionStrings( string resources )
+    {
+        WritePermissionStrings( resources, EnglishResources, UiLanguageNames.English );
+        WritePermissionStrings( resources, SimplifiedChineseResources, UiLanguageNames.SimplifiedChinese );
+    }
+
+    private static void WritePermissionStrings( string resources, string locale, string language )
+    {
+        var directory = Directory.CreateDirectory( Path.Combine( resources, locale ) );
+        var dictionary = new XElement( "dict", Entry( ScreenCaptureUsage, MacCapturePermissionText.For( language ).Purpose ) );
+        SavePropertyList( Path.Combine( directory.FullName, PermissionStrings ), dictionary );
+    }
+
+    private static void SavePropertyList( string path, XElement dictionary )
+    {
         new XDocument( new XDeclaration( "1.0", "UTF-8", null ),
                 new XDocumentType( "plist", "-//Apple//DTD PLIST 1.0//EN", "http://www.apple.com/DTDs/PropertyList-1.0.dtd", null ),
                 new XElement( "plist", new XAttribute( "version", "1.0" ), dictionary ) )

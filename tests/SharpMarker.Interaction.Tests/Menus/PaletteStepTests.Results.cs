@@ -141,7 +141,7 @@ public sealed partial class PaletteStepTests
         var depth = s.UndoCount;
         s
             .Command( CommandNames.OpenCommandPalette )
-            .Text( "Colour ›" )
+            .Text( "Colour…" )
             .Key( TestKeys.Enter )
             .Key( TestKeys.End );
 
@@ -151,9 +151,10 @@ public sealed partial class PaletteStepTests
         s.Key( TestKeys.Escape );
         Assert.Null( s.App.State.Preview );
         Assert.Same( before, s.Session );
+        s.Key( TestKeys.Escape );
         s
             .Command( CommandNames.OpenCommandPalette )
-            .Text( "Colour ›" )
+            .Text( "Colour…" )
             .Key( TestKeys.Enter )
             .Key( TestKeys.End )
             .Key( TestKeys.Enter );

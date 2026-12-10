@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Services.Diagnostics;
 
 namespace SharpMarker.App;
 
@@ -26,7 +27,12 @@ internal sealed partial class ShowingLifecycle
 
                 break;
             case HoldDeadline deadline:
-                ExpireHold( deadline );
+                Drawing.ExpireHold( deadline );
+
+                break;
+            case ShowRequested:
+                _questions?.KeepShowing( );
+                Show( );
 
                 break;
             default:
@@ -51,11 +57,68 @@ internal sealed partial class ShowingLifecycle
     private bool ShouldAskShow( ) => Current is ShowingState.FindingOutput || !Current.WantsShowing;
 
     /// <summary>
+    /// Shows a hidden or hiding overlay passing through, or makes the showing still to come open that way. Returns whether a showing will
+    /// apply the drawing, so a refused showing leaves none behind for a later one.
+    /// </summary>
+    internal bool ShowPassingThrough( )
+    {
+        if ( Current is ShowingState.FindingOutput )
+        {
+            _pending = _pending with { Passthrough = true };
+
+            return true;
+        }
+
+        if ( Overlay is null )
+        {
+            if ( Current is not ShowingState.ShowQueued )
+            {
+                Show( );
+            }
+
+            _pending = _pending with { Passthrough = Current is ShowingState.ShowQueued };
+
+            return _pending.Passthrough;
+        }
+
+        if ( Current is ShowingState.HideQueued )
+        {
+            Transition( new ShowingEvent.ReopenAsked( ) );
+            _pending = _pending with { Passthrough = true };
+
+            return true;
+        }
+
+        Transition( new ShowingEvent.OpeningPassthrough( true ) );
+
+        return true;
+    }
+
+    public void Draw( DrawRequested request ) => Drawing.Draw( request );
+
+    public void DrawToggle( bool pressed, long session, long timestamp ) => Drawing.DrawToggle( pressed, session, timestamp );
+
+    public void LoseDrawingShortcuts( long session ) => Drawing.LoseDrawingShortcuts( session );
+
+    public void EndHold( ) => Drawing.EndHold( );
+
+    public TimeSpan? NextDelay( ) => Drawing.NextDelay( );
+
+    /// <summary>
     /// <c>wayscriber --passthrough</c> turns passthrough on or off in the overlay shown, or shows a hidden overlay with it on. Bound to a
     /// compositor key, it toggles passthrough from anywhere, as the overlay's own key cannot while passthrough leaves it no keyboard.
     /// </summary>
     public void Passthrough( )
     {
+        if ( _controller.ScreenQuestionCommandRefusal( CommandNames.TogglePassthrough, _controller.UiText ) is { } refusal )
+        {
+            _receipts.RefuseReceipt( refusal );
+            _controller.Tell( refusal );
+            Overlay?.RequestFrame( );
+
+            return;
+        }
+
         if ( Current is ShowingState.FindingOutput )
         {
             _pending = _pending with { Passthrough = !_pending.Passthrough };
@@ -130,6 +193,11 @@ internal sealed partial class ShowingLifecycle
         var action = _daemonPolicy!.Toggle( request.Timestamp, Current.WantsShowing );
         if ( action != DaemonAction.None )
         {
+            if ( AnswerQuestion( ) )
+            {
+                return;
+            }
+
             var show = action == DaemonAction.Show;
             _pending = _pending with { Frozen = request.Frozen && show, ActivationToken = show ? request.ActivationToken : null };
             if ( show )
@@ -140,10 +208,12 @@ internal sealed partial class ShowingLifecycle
             {
                 // As an exit does, the hide queued makes failures from here on wait for the next showing, not the overlay about to hide.
                 Transition( new ShowingEvent.ToggleHid( ) );
-                DropCommands( HiddenRefusal );
+                DropCommands( ReceivedCommandRefusal.Hidden );
             }
         }
     }
+
+    public bool AnswerQuestion( ) => _questions?.Mark( ) == true;
 
     public void Stop( ) => Transition( new ShowingEvent.StopAsked( ) );
 
@@ -152,6 +222,11 @@ internal sealed partial class ShowingLifecycle
         // A deliberate tray choice owns the session even before a surface has ever been mapped.
         RecordActivation( sessionOwned: true, modeApplied: true );
         _hooks.SessionOwned( );
+
+        if ( Overlay is null || Current is ShowingState.Opening )
+        {
+            _controller.DeferAutomaticTour( );
+        }
 
         // Choosing a board from the tray while hidden shows the overlay on it.
         if ( Overlay is null )

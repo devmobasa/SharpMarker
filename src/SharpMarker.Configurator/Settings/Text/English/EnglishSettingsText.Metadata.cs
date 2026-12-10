@@ -28,7 +28,8 @@ public sealed partial class EnglishSettingsText : SettingsText
         [ConfigTokens.PropertyNames.Keybindings] = "Click a shortcut to record a new one, or + to add one. A shortcut another command uses asks first.",
         [LocalNames.Logging] = "Diagnostics that Wayscriber records while it runs.",
         [ConfiguratorSections.Diagnostics] = "What Wayscriber can use on this system: build, desktop, Wayland protocols, portals, tools, " +
-            "background service and files. Copy debug info for a bug report."
+            "background service and files. Copy debug info for a bug report.",
+        [ConfiguratorSections.WhatsNew] = "See the changes in this release and open each feature."
     };
 
     private const string ServiceRemovalExplanation = "To remove the service, close these Settings and run wayscriber --remove-service in a terminal, " +
@@ -306,7 +307,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.CaptureShowRegionLoupe] =
             new( "Show a magnified pixel grid beside the pointer while a region is dragged.", Label: "Region loupe" ),
         [LocalNames.CaptureExitAfterCapture] = new( "Close the overlay once a screenshot is delivered." ),
-        [LocalNames.CaptureAllowPortalFallback] = new( "Ask the desktop portal when direct capture fails." ),
+        [LocalNames.CaptureAllowPortalFallback] = new( "If direct capture fails, the desktop can ask to share an image that stays on this computer." ),
         [LocalNames.CaptureRememberRecordingScreen] = new( "Record the screen chosen last time instead of asking each time." ),
         [LocalNames.CaptureOcrLanguages] = new( "Tesseract languages for Copy text from screen, such as eng or eng+deu.", Label: "Text languages" ),
         [LocalNames.PdfPageSize] = new( "Screen keeps today's page size; A4, Letter and Custom use a paper size.", Label: "Page size" ),
@@ -329,6 +330,8 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.PdfLabelMargin] = new( $"Distance of labels from paper edges, {SettingRangeText.Margin} points; tiny pages omit labels.", "pt" ),
         [LocalNames.DaemonEnabled] = new( "Allow Wayscriber to wait in the background." ),
         [LocalNames.DaemonTray] = new( "Show the system tray icon in daemon mode. Requires a tray host and a daemon restart.", null, "System tray icon" ),
+        [LocalNames.DaemonAllowRemoteControl] = new( "Let scripts and agents run commands on Linux.", Label: "Allow scripts and agents to control Wayscriber" ),
+        [LocalNames.DaemonShowQuestionMarkNumbers] = new( "Number marks on the question canvas. The saved image shows the numbers assigned to marks." ),
         [SharpMarker.Config.ToggleShortcut.Path] = new(
             "GTK accelerator preference, for example <Super>g; blank uses <Ctrl><Shift>g. Read shortcut shows the desktop binding.",
             Label: "Show or hide overlay" ),

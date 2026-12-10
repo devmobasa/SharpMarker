@@ -165,7 +165,7 @@ public sealed partial class CommandLineTests
 
         var result = await Run( "--rename-session=Meeting", "--session", _paths.DefaultSession );
 
-        Assert.Equal( 1, result.ExitCode );
+        Assert.Equal( 3, result.ExitCode );
         Assert.Contains( "not renamed", result.Error );
         Assert.Equal( before, File.ReadAllBytes( _paths.DefaultSession ) );
         Assert.False( File.Exists( _paths.Catalogue ) );

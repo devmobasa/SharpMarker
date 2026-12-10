@@ -41,7 +41,7 @@ internal sealed partial class StyleCommands
 
         if ( slot is null )
         {
-            var save = PresetSlotLabels.Binding( Commands, PresetSlotCommands.Save( number ) );
+            var save = PresetSlotLabels.Binding( Commands, PresetSlotCommands.Save( number ), _owner.UiText.Commands );
             State.Notices.Tell( _owner.UiText.StyleNotices.PresetIsEmptySavesTheCurrentTool( number, save ) );
 
             return Outcome.Consumed;

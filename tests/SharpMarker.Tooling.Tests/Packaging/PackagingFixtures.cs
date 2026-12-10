@@ -133,7 +133,10 @@ internal static class PackagingFixtures
             new( licences + "/LICENSE", TarEntryType.RegularFile, Readable ),
             new( licences + "/THIRD-PARTY-NOTICES.md", TarEntryType.RegularFile, Readable ),
             new( licences + "/licenses/SkiaSharp-MIT.txt", TarEntryType.RegularFile, Readable ),
-            new( $"share/doc/{identity.Package}/README.md", TarEntryType.RegularFile, Readable )
+            new( $"share/doc/{identity.Package}/README.md", TarEntryType.RegularFile, Readable ),
+            new( $"share/bash-completion/completions/{identity.Binary}", TarEntryType.RegularFile, Readable ),
+            new( $"share/zsh/site-functions/_{identity.Binary}", TarEntryType.RegularFile, Readable ),
+            new( $"share/fish/vendor_completions.d/{identity.Binary}.fish", TarEntryType.RegularFile, Readable )
         ];
     }
 

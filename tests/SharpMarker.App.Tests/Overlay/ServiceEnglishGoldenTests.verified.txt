@@ -1,9 +1,10 @@
 Tray Hidden | Hidden · Transparent · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+2003 | Hidden · Transparent · Page 1/1 · Page 1 | False |
 1 | Show overlay | True |
 2 | Turn on passthrough | True |
 3 | Freeze | False |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | True
@@ -18,12 +19,13 @@ Tray Hidden | Hidden · Transparent · Page 1/1 · Page 1
 6 | About Wayscriber | True |
 8 | Check for updates | True |
 7 | Quit (save and stop) | True |
-Tray Shown | Shown · Transparent · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+Tray Shown | Drawing · Pen · Transparent
+2003 | Drawing · Pen · Transparent | False |
 1 | Hide overlay | True |
 2 | Turn on passthrough | True |
 3 | Freeze | True |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | True
@@ -38,12 +40,13 @@ Tray Shown | Shown · Transparent · Page 1/1 · Page 1
 6 | About Wayscriber | True |
 8 | Check for updates | True |
 7 | Quit (save and stop) | True |
-Tray Whiteboard | Shown · Whiteboard · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+Tray Whiteboard | Drawing · Pen · Whiteboard
+2003 | Drawing · Pen · Whiteboard | False |
 1 | Hide overlay | True |
 2 | Turn on passthrough | True |
 3 | Freeze | False |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | False
@@ -59,11 +62,12 @@ Tray Whiteboard | Shown · Whiteboard · Page 1/1 · Page 1
 8 | Check for updates | True |
 7 | Quit (save and stop) | True |
 Tray Passthrough | Passthrough · Transparent · Page 1/1 · Page 1
-2003 | Hidden · Transparent · page 1 of 1 | False |
+2003 | Passthrough · Transparent · Page 1/1 · Page 1 | False |
 1 | Hide overlay | True |
 2 | Turn off passthrough | True |
 3 | Freeze | True |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | True
@@ -80,7 +84,7 @@ Tray Passthrough | Passthrough · Transparent · Page 1/1 · Page 1
 7 | Quit (save and stop) | True |
 Portal | draw-hold | Draw while held, in passthrough
 Portal | draw-stroke | Draw one stroke, in passthrough
-Portal | draw-toggle | Drawing on or off, in passthrough
+Portal | draw-toggle | Tap to toggle drawing, or hold to draw, in passthrough
 Portal | toggle-overlay | Show or hide overlay
 Portal | toggle-passthrough | Passthrough on or off
 Recognition Copied | No text found

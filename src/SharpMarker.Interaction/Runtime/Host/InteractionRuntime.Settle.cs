@@ -50,6 +50,7 @@ internal sealed partial class InteractionRuntime
         var settled = Onboarding.Settle( );
         Styles.ReportFontWarnings( );
         result = settled.Handled ? result.Combine( settled ) : result;
+        result = PaletteHistory.SaveChangedRecents( result );
 
         return flushHighlightSave ? StyleView.SavePendingHighlight( result, tick ) : result;
     }

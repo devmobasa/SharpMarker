@@ -1,10 +1,33 @@
 # Configuration contracts
 
-`config.json` uses JSON with camel-case keys, and allows comments and trailing commas. A bad value or an unknown key is reported and falls back on its own; only malformed JSON makes Wayscriber ignore the whole file. The running overlay and daemon reload the file when it changes. Wayscriber never changes it on its own. Two things write it: the configurator's **Save**, and overlay editors such as shortcut changes. Each save writes only what changed, keeps your comments, key order and unknown keys, and copies the previous file to a timestamped `config.json.YYYYMMDD_HHMMSS.bak` first; the five newest backups are kept.
+**System › What's new** links to settings for features in the current release. **Try it** opens the setting.
+Use **Save & Apply All Changes** to apply edits.
+The state folder keeps the last release in `whats-new.json`. If the file is missing, Wayscriber records this version without showing the card.
+When an ordinary Settings launch shows the card for a newer release, Wayscriber records that version.
 
-Preset slots, named style presets and quick-color palettes live in `~/.local/state/wayscriber/styles.json`. The configurator's Presets & colours page edits them, and a running overlay picks up the change.
+`config.json` uses JSON with camel-case keys, and allows comments and trailing commas. A bad value or an unknown key is reported and falls back on its own. Malformed JSON or an unsupported schema version makes Wayscriber ignore the whole file. The running overlay and daemon reload the file when it changes. Wayscriber never changes it on its own. Two things write it: the configurator's **Save**, and overlay editors such as shortcut changes. Each save writes only what changed, keeps your comments, key order and unknown keys, and copies the previous file to a timestamped `config.json.YYYYMMDD_HHMMSS.bak` first; the five newest backups are kept.
+
+Preset slots, named style presets and quick-colour palettes live in `~/.local/state/wayscriber/styles.json`.
+In Settings › Presets & colours, select a swatch card to edit its palette. A running overlay reloads the saved colours.
+
+The command palette keeps recent command and page IDs in `palette-recents.json` in the state folder, beside `ui.json`.
+On Windows, the preview retries if another process locks or changes that file during a profile read.
+If the history file cannot be read for another I/O reason, the preview loads the rest of the profile, reports the problem, and keeps
+history writes blocked for the rest of the run. Fix or remove the file, then restart the preview to load and save history again.
 
 The toolbar's position, layout and display form, and the status bar, floating badge, zoom pill, input HUD and click-highlight choices you change in the overlay, are saved in `~/.local/state/wayscriber/ui.json`, apart from `config.json`. Each choice records the setting it overrode; changing that setting in `config.json` clears the choice. `toolbar.rememberState = false` stops remembering the toolbar.
+
+On Linux, run `wayscriber --check-config` to find unknown keys, invalid values and shortcut conflicts.
+The report shows the effective value after fallback or adjustment. An unknown key has no value to apply.
+If an explicit shortcut is invalid or loses a conflict, the report shows the shortcuts still available for that command.
+Use `--config PATH` to inspect a different file.
+
+Run `wayscriber --print-keymap` to see which overlay shortcuts the file sets and which come from the built-in defaults.
+See the [keymap command](cli.md#keymap) for the report and its options.
+
+The schema in `docs/config.schema.json` describes setting names and value types. Associate it with `config.json` in your editor.
+If you include `schemaVersion`, use `1`.
+Use `wayscriber --check-config` for rules that depend on other settings, for example shortcut conflicts.
 
 ## Key sections
 
@@ -121,7 +144,10 @@ back to English.
 The overlay and daemon resolve on configuration reload. Open Help and command-palette queries survive; captured menus, panels and pickers close
 after capture is cancelled. The tour keeps its step and completed tasks, shortcut tips refresh, and the input HUD keeps its input history.
 Existing notices and saved toasts keep their original wording and actions. Results owned by the overlay use its language when they complete.
-The tray menu and tooltip rebuild with the resolved language on reload; unchanged snapshots keep their menu revision.
+The tray menu and tooltip show the same status line in the selected language. They refresh together when the language changes.
+
+In Diagnostics, macOS offers **Create wayscriber command link** and Windows offers **Add wayscriber to PATH**.
+See [Command line](cli.md) for the terminal setup steps.
 Saved board, page and session names stay verbatim in menus, tooltips and notices.
 Settings changes its text only after the entire requested Save
 batch succeeds, including the style library. Partial or failed saves retain the previous text. Its selected section and draft owners survive;
@@ -225,6 +251,10 @@ The region picker has Wayscriber 0.9's three `[capture.region]` switches as type
 Missing or invalid values fall back to these defaults independently. They are read as each picker frame is built, so a reload applies
 them to a picker already open; Wayscriber 0.9 applies them to the next picker. The eyedropper's loupe has no switch, as in Wayscriber 0.9.
 
+On Linux, `capture.allowPortalFallback` lets the desktop offer to share an
+image when direct capture fails. Before the desktop prompt, Wayscriber says
+why it needs the image and where it processes it.
+
 Keybindings use stable `CommandId` keys, for example:
 
 ```json
@@ -279,6 +309,12 @@ Paths, including `session.path` and `capture.screenshotDirectory`, expand enviro
 `%NAME%`, then a leading `~` or `~/`, when resolved; an unset variable and `~user` stay as written. Capture-directory creation belongs
 to the capture operation, not config loading.
 
+### Recent screenshots
+
+Wayscriber keeps up to 50 saved screenshots in the profile's `capture-recents.json`.
+The list stores paths and capture details. Your files stay in the folders where you saved them.
+Changing `capture.screenshotDirectory` affects future saves.
+
 ### Status bar and zoom pill
 
 The zoom pill's four arrows need no extra setting or shortcut. They appear for touch or pen users in this overlay run:
@@ -321,7 +357,7 @@ F12/F4 still toggle the whole status bar.
 | `zoomPillBackground` | `null` | `#rgb`, `#rrggbb` or `#rrggbbaa`; null or invalid uses the theme. |
 | `zoomPillText` | `null` | `#rgb`, `#rrggbb` or `#rrggbbaa`; null or invalid uses the theme. |
 
-The Zoom pill position › palette step previews without saving, restores on cancel and remembers a committed corner in `ui.json` until
+The Zoom pill position… palette step previews without saving, restores on cancel and remembers a committed corner in `ui.json` until
 the authored `zoomPillPosition` changes. Settings keeps the pill's child rows editable and explains that they apply when Show zoom pill is on.
 
 Status-bar style defaults retain the existing Wayscriber appearance. As in the reference, its finite style numbers have no fixed authored range.
@@ -388,7 +424,7 @@ Wayscriber 0.9's remaining `[drawing]` defaults are flat `drawing` keys too, on 
 | `drawing.undoLimit` | 200 | 10–1000 undo steps per page |
 | `drawing.hitTolerance` | 6 px | 1–20 px; how near a click must land to select a shape or erase it as an object |
 
-The palette's **Text weight ›**, **Bold**, **Italic** and **Text halo** choices update the edited box or selected editable text
+The palette's **Text weight…**, **Bold**, **Italic** and **Text halo** choices update the edited box or selected editable text
 and the session's starting style for new text. They do not rewrite `drawing.fontWeight`, `drawing.fontItalic` or
 `drawing.textHalo`; those remain the Settings starting defaults. Ctrl+B / Ctrl+I apply bold / italic only while editing canvas
 text, and are bindable as `style.text-bold` and `style.text-italic`. Outside editing Ctrl+B keeps Blackboard and Ctrl+I does
@@ -536,7 +572,7 @@ five-second deadline and a 64 KiB streaming limit.
 Switching to the source fallback and back does not repeat either notice. Removing the record permits
 another notice. Explicit successful checks always show their result; automatic notices are deduplicated across daemon restarts.
 
-While a feed answer in this daemon run reports a newer release, the tray menu starts with **Update available: VERSION**, which opens
+While a feed answer in this daemon run reports a newer release, the tray menu offers **Update available: VERSION**, which opens
 that release page through the desktop portal or `xdg-open`; nothing is downloaded. A later feed answer without a newer release removes
 it. Failed checks, and source-checkout answers after a feed failure, keep what the tray showed. A daemon restart forgets it until its
 next check.
@@ -558,7 +594,7 @@ At `boards.maxCount` a slot key makes no boards and names the limit. A reload ap
 
 ## Session manager and persistence
 
-Session persistence is enabled by default. Manage it in the configurator (<kbd>F11</kbd> → Session page, also reachable from the tray menu's **Session settings…** entry), in the overlay's **Manage sessions** (command palette), or override it for one run with the CLI flags below. The default session is `~/.local/state/wayscriber/default.wayscriber`; `session.path` chooses another.
+Session persistence is enabled by default. Manage it in the configurator (<kbd>F11</kbd> → Session page, also reachable from the tray menu's **Session settings…** entry), in the overlay's **Manage sessions…** (command palette), or override it for one run with the CLI flags below. The default session is `~/.local/state/wayscriber/default.wayscriber`; `session.path` chooses another.
 
 Force resume (persist and restore all boards, history, and tool state):
 
@@ -783,7 +819,9 @@ not C. It uses final raster RGB after unpremultiplication; a blended or antialia
 `applyToCanvas` defaults to `true`, `applyToUi` to `false`. The latter affects custom profiles; built-ins retain their drawing-only
 transforms. `export` accepts `off`, `active` (default) or `profile`. `exportProfile` names the profile used only in `profile` mode.
 Exports select independently of both display switches. The settings reload live; unrelated changes keep a runtime command's selection.
-Settings → Colour profiles edits the selection, options, custom profiles and mappings. Invalid drafts keep the last usable saved value.
+In Settings › Colour profiles, choose a profile on its card and edit the options or custom mappings.
+The cards preview the draft. **Save & Apply All Changes** saves pending edits across Settings for the overlay to reload.
+Invalid drafts keep the last usable saved value.
 
 The unbound commands `render_profile_next`, `render_profile_previous`, `render_profile_off` have binding ids
 `present.render-profile-next`, `present.render-profile-previous`, `present.render-profile-off`. Their cycle is Normal, Print, High contrast,
@@ -886,6 +924,21 @@ Shift+F10) with nothing selected tells "The context menu is off in Settings" ins
 context key still opens Properties. A right button mapped to a tool in `drawing.dragTools.right` keeps drawing. The toolbar's More menu
 and the boards panel's own menus stay.
 
+## Remote control
+
+The **Allow scripts and agents to control Wayscriber** switch is in Settings › System › Daemon. It is on by default.
+Set `daemon.allowRemoteControl` to `false` to turn it off. Changes apply to the running Linux instance.
+The switch also controls `--ask`. Turning it off closes a pending or open screen question.
+While it is off, `--status`, command listings and compositor activation flags still work.
+
+The **Show mark numbers on screen questions** switch is also in Settings › System › Daemon. It is on by default.
+Set `daemon.showQuestionMarkNumbers` to `false` to hide the numbers on the question canvas.
+The saved image shows the numbers assigned to marks.
+With live numbers hidden, select a mark to edit its note or numbering from the command palette or a shortcut.
+
+Screen questions keep their bundles in `capture-bundles` beside `capture.screenshotDirectory`.
+Wayscriber keeps each bundle until you delete it.
+
 ## Palette notice
 
 `overlay.paletteNoticeMs` names a command run from the command palette in the status line for that many milliseconds, as Wayscriber 0.9's
@@ -956,8 +1009,10 @@ wayscriber --daemon --language en
 
 `--language` beats both `ui.language` and `WAYSCRIBER_LANGUAGE`, and like other
 launch options it cannot change a daemon that is already running. Typed text,
-board names and other content you create are never translated, and the command
-line and logs stay in English. The Chinese interface needs system CJK fonts; see
+board names and other content you create keep their original text. Command-line
+help and error messages can appear in English or Simplified Chinese. Choose the
+command-line language with `--language` or `WAYSCRIBER_LANGUAGE`. Logs stay English.
+The Chinese interface needs system CJK fonts. See
 [Simplified Chinese fonts](install.md#simplified-chinese-fonts). The
 translation is machine-assisted; native review is welcome.
 
@@ -1032,13 +1087,35 @@ On portal desktops it queries the daemon's observed trigger through the read-onl
 executing a command. It reports an unassigned or refused shortcut explicitly. With no daemon reply, the actual shortcut is unknown.
 The editable preference is never presented as the key the desktop assigned.
 
+### Drawing in passthrough
+
+Assign `wayscriber:draw-toggle` in the desktop's global shortcut settings, or run `wayscriber --print-binds hyprland-lua`
+for a Hyprland example. To keep drawing on, release the key before 250 ms.
+The overlay also needs keyboard focus within one second of the press.
+After a longer press, releasing the key returns input to the desktop.
+The threshold is fixed. [Hold to draw](features.md#hold-to-draw) lists the other ways to bind this action.
+
 ## Discovery guidance and background setup
 
 `overlay.onboardingHints` governs the automatic tour, discovery tips, the one-time hidden-toolbar reminder and shortcut coaching, as Wayscriber 0.9's `ui.show_onboarding_hints` does. There is no second switch by kind. Replay the tour remains available with hints off. `onboarding.json`, beside the other profile state, keeps showing counts, learned features, per-kind appearance counts and the background-mode answer. Older schema-1 files remain readable with empty discovery progress. An unreadable file stays in place and suppresses automatic guidance.
 
-Discovery counts visible overlay showings, including a daemon's later showings; a language or settings reload does not add one. Deferred tips repeat up to three times per kind, once per showing, unless learned or acknowledged; the hidden-toolbar reminder appears only once overall. The background question is only in the tour of a non-daemon launch without an installed user unit. Its Yes installs the prepared integration files and enables the service at login, using the same guarded backups as Settings › Background. It leaves the current foreground instance in charge of its profile.
+Discovery counts visible overlay showings, including a daemon's later showings. Language and settings reloads leave the count as it was.
+Deferred tips repeat up to three times per kind, once per showing. Got it stops a tip for that feature.
+The hidden-toolbar reminder appears once.
+
+The Linux tour offers desktop integration setup in a standalone launch when setup is incomplete.
+Settings › Background has actions for the service and desktop entry and a
+link to the show or hide shortcut in Settings › Keybindings.
+The setup card counts the service, desktop entry and show or hide shortcut that Wayscriber finds.
+Press Y to install the prepared files and enable the service at login.
+This uses the same backups as Settings › Background.
+
+The tour keeps the practice board in memory. Session saves and recovery keep your own boards and undo history.
 
 ## Pen feel controls
+
+In Settings, the Ink sample follows the draft thickness, colour and stroke halo. The thickness slider uses the current minimum and
+maximum thickness. You can still enter a number in the thickness field.
 
 `toolbar.strokeControls` chooses `panel` (default), `meter` or `stepper`. Reading also accepts Wayscriber 0.9's `meters` and `steppers`
 aliases, writing the singular form. Inline modes replace the Pen feel chip and panel with smoothing and, for Shape Pen, Shape detection.

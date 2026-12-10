@@ -27,7 +27,7 @@ public sealed class PaletteCloseMatchEmphasisTests
     [InlineData( "Rectangle tool", "rectangel", "[Rectangle] tool" )]
     [InlineData( "Rectangle tool", "rectag", "[Rectangle] tool" )]
     [InlineData( "Turn on highlight pointer", "hihglight", "Turn on [highlight] pointer" )]
-    [InlineData( "Interface theme ›", "intrface theme", "[Interface] [theme] ›" )]
+    [InlineData( "Interface theme…", "intrface theme", "[Interface] [theme]…" )]
     [InlineData( "Rectangle tool", "rectangel tool", "[Rectangle] [tool]" )]
     public void ATypoMarksTheWordItNamesAndALiteralWordKeepsItsMarks( string label, string query, string expected )
     {

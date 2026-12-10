@@ -108,6 +108,8 @@ present.record-screen	record_screen	Palette, Menu, Help	Bindable	-
 present.recover-recording	recover_recording	Palette, Menu, Help	Bindable	-
 present.discard-recording	discard_recording	Palette, Menu, Help	Bindable	-
 present.show-waiting-messages	show_waiting_messages	Palette, Menu, Help	Bindable	-
+present.show-last-notice	show_last_notice	Palette, Help	Bindable ShowInHelpWithoutBinding	-
+input.inspect-shortcut	inspect_shortcut	Palette, Help	Bindable ShowInHelpWithoutBinding	-
 edit.mark-replay-start	mark_replay_start	Palette, Help	Bindable	-
 edit.mark-replay-end	mark_replay_end	Palette, Help	Bindable	-
 edit.clear-replay-marks	clear_replay_marks	Palette, Help	Bindable	-
@@ -160,6 +162,11 @@ style.cycle-font-family-previous	cycle_font_family_previous	Palette, Menu, Toolb
 input.set-font-family	set_font_family	Menu, Toolbar	AllowDuringTextInput AllowWhenHelpVisible	-
 tool.text	enter_text_mode	Palette, Menu, Toolbar, Help	Bindable	-
 tool.sticky-note	enter_sticky_note_mode	Palette, Menu, Toolbar, Help	Bindable	-
+input.question-set-mark-number	question_set_mark_number	Palette	Bindable	-
+input.question-make-mark-first	question_make_mark_first	Palette	Bindable	-
+input.question-remove-mark-number	question_remove_mark_number	Palette	Bindable	-
+input.question-number-this-mark	question_number_this_mark	Palette	Bindable	-
+input.question-mark-note	question_mark_note	Palette, Help	Bindable	-
 tool.stamp	enter_stamp_mode	Palette, Menu, Toolbar, Help	Bindable	-
 style.cycle-stamp-glyph	cycle_stamp_glyph	Palette, Menu	Bindable	-
 tool.callout	enter_callout_mode	Palette, Menu, Toolbar, Help	Bindable	-
@@ -318,6 +325,7 @@ app.open-configurator-keybindings	open_configurator_keybindings	Palette, Help	Al
 app.open-configurator-boards	open_configurator_boards	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-configurator-presets	open_configurator_presets	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-configurator-onboarding-hints	open_configurator_onboarding_hints	Palette, Help	AllowDuringTextInput Bindable	-
+app.open-whats-new	open_whats_new	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
 app.open-input-hud-settings	open_input_hud_settings	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-click-highlight-settings	open_click_highlight_settings	Palette, Help	AllowDuringTextInput Bindable	-
 app.open-session-settings	open_session_settings	Palette, Help	AllowDuringTextInput Bindable	-
@@ -330,6 +338,7 @@ style.decrease-shape-recognition-sensitivity	decrease_shape_recognition_sensitiv
 style.toggle-fill	toggle_fill	Palette, Menu, Help	Bindable	-
 share.copy-and-save-canvas-png	copy_and_save_canvas_png	Palette, Menu, Help	Bindable	-
 app.show-activity	show_activity	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
+app.report-problem	report_problem	Palette, Help	Bindable	-
 app.copy-debug-info	copy_debug_info	Palette	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
 app.open-log-folder	open_log_folder	Palette	AllowDuringTextInput	-
 present.render-profile-next	render_profile_next	Palette, Menu, Help	Bindable	-

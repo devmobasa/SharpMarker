@@ -30,17 +30,12 @@ internal interface IReplayControls
     void CancelReplayCut( );
 }
 
-/// <summary>A screen recording's start, its stop and how long it has run.</summary>
+/// <summary>A screen recording’s start and cancel actions.</summary>
 internal interface IRecordingControls
 {
     Outcome StartRecording( );
 
     Outcome CancelRecording( );
-
-    Outcome StopRecording( );
-
-    /// <summary>How long the recording has run; nothing outside a running recording, which alone shows its mark.</summary>
-    TimeSpan RecordingElapsed { get; }
 }
 
 /// <summary>The presenter timer and whether an open surface hides the presentation chrome.</summary>

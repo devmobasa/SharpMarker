@@ -50,7 +50,7 @@ internal sealed partial class OverlaySurface : IDisposable, IWaylandShellEvents,
     private WaylandConnection.OutputHost? _output;
 
     internal OverlaySurface( WaylandConnection connection, WaylandConnection.OutputHost? output, IWaylandShellAdapter shell, ILogger logger,
-        TimeProvider? time = null, (int Width, int Height)? initialSize = null )
+        TimeProvider? time = null, (int Width, int Height)? initialSize = null, bool passive = false )
     {
         Size = initialSize ?? Size;
         _time = time ?? TimeProvider.System;
@@ -68,6 +68,12 @@ internal sealed partial class OverlaySurface : IDisposable, IWaylandShellEvents,
             Dispose( );
 
             throw new InvalidOperationException( "The selected shell could not assign an overlay role." );
+        }
+
+        if ( passive )
+        {
+            Keyboard( OverlayKeyboard.None );
+            InputArea = default( Rect2 );
         }
 
         ApplyRegions( false );

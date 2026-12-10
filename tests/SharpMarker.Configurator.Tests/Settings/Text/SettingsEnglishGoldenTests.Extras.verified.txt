@@ -2,6 +2,10 @@ Profile mapping | Content | Add mapping
 Profile mapping | Content | Add profile
 Profile mapping | Content | Duplicate
 Profile mapping | Content | Edit
+Profile mapping | Content | High contrast
+Profile mapping | Content | Normal
+Profile mapping | Content | Print
+Profile mapping | Content | Profile 1
 Profile mapping | Content | Remove mapping
 Profile mapping | Content | Remove profile
 Profile mapping | Name | Active profile
@@ -10,8 +14,12 @@ Profile mapping | Name | Apply to canvas
 Profile mapping | Name | Export
 Profile mapping | Name | Export profile
 Profile mapping | Name | From RGB
+Profile mapping | Name | High contrast
 Profile mapping | Name | ID
 Profile mapping | Name | Name
+Profile mapping | Name | Normal
+Profile mapping | Name | Print
+Profile mapping | Name | Profile 1
 Profile mapping | Name | Remove profile
 Profile mapping | Name | To RGB
 Profile mapping | Text | Active
@@ -45,6 +53,10 @@ Invalid RGB mapping | Content | Add mapping
 Invalid RGB mapping | Content | Add profile
 Invalid RGB mapping | Content | Duplicate
 Invalid RGB mapping | Content | Edit
+Invalid RGB mapping | Content | High contrast
+Invalid RGB mapping | Content | Normal
+Invalid RGB mapping | Content | Print
+Invalid RGB mapping | Content | Profile 1
 Invalid RGB mapping | Content | Remove mapping
 Invalid RGB mapping | Content | Remove profile
 Invalid RGB mapping | Name | Active profile
@@ -53,8 +65,12 @@ Invalid RGB mapping | Name | Apply to canvas
 Invalid RGB mapping | Name | Export
 Invalid RGB mapping | Name | Export profile
 Invalid RGB mapping | Name | From RGB
+Invalid RGB mapping | Name | High contrast
 Invalid RGB mapping | Name | ID
 Invalid RGB mapping | Name | Name
+Invalid RGB mapping | Name | Normal
+Invalid RGB mapping | Name | Print
+Invalid RGB mapping | Name | Profile 1
 Invalid RGB mapping | Name | Remove profile
 Invalid RGB mapping | Name | To RGB
 Invalid RGB mapping | Text | Active
@@ -89,6 +105,10 @@ Empty profile identity | Content | Add mapping
 Empty profile identity | Content | Add profile
 Empty profile identity | Content | Duplicate
 Empty profile identity | Content | Edit
+Empty profile identity | Content | High contrast
+Empty profile identity | Content | Normal
+Empty profile identity | Content | Print
+Empty profile identity | Content | Profile 1
 Empty profile identity | Content | Remove mapping
 Empty profile identity | Content | Remove profile
 Empty profile identity | Name | Active profile
@@ -97,8 +117,12 @@ Empty profile identity | Name | Apply to canvas
 Empty profile identity | Name | Export
 Empty profile identity | Name | Export profile
 Empty profile identity | Name | From RGB
+Empty profile identity | Name | High contrast
 Empty profile identity | Name | ID
 Empty profile identity | Name | Name
+Empty profile identity | Name | Normal
+Empty profile identity | Name | Print
+Empty profile identity | Name | Profile 1
 Empty profile identity | Name | Remove profile
 Empty profile identity | Name | To RGB
 Empty profile identity | Text | Active
@@ -398,6 +422,7 @@ Drag tools and font list | Content | Whiteboard
 Drag tools and font list | Content | default
 Drag tools and font list | Content | off
 Drag tools and font list | Content | red
+Drag tools and font list | Help | 6px
 Drag tools and font list | Help | Forgiving
 Drag tools and font list | Help | Medium
 Drag tools and font list | Name | Animate strokes
@@ -445,6 +470,7 @@ Drag tools and font list | Name | Name recognized shapes
 Drag tools and font list | Name | Per-button mappings
 Drag tools and font list | Name | Plain drag
 Drag tools and font list | Name | Polygon sides
+Drag tools and font list | Name | Preview
 Drag tools and font list | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Drag tools and font list | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Drag tools and font list | Name | Recognition sensitivity
@@ -504,6 +530,7 @@ Drag tools and font list | Name | right Shift + drag colour
 Drag tools and font list | Name | right Shift + drag tool
 Drag tools and font list | Name | right Tab + drag colour
 Drag tools and font list | Name | right Tab + drag tool
+Drag tools and font list | Text | 6px
 Drag tools and font list | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Drag tools and font list | Text | Add
 Drag tools and font list | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -689,6 +716,7 @@ Invalid drag colour | Content | Whiteboard
 Invalid drag colour | Content | default
 Invalid drag colour | Content | off
 Invalid drag colour | Content | red
+Invalid drag colour | Help | 6px
 Invalid drag colour | Help | Forgiving
 Invalid drag colour | Help | Medium
 Invalid drag colour | Name | Animate strokes
@@ -736,6 +764,7 @@ Invalid drag colour | Name | Name recognized shapes
 Invalid drag colour | Name | Per-button mappings
 Invalid drag colour | Name | Plain drag
 Invalid drag colour | Name | Polygon sides
+Invalid drag colour | Name | Preview
 Invalid drag colour | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Invalid drag colour | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Invalid drag colour | Name | Recognition sensitivity
@@ -795,6 +824,7 @@ Invalid drag colour | Name | right Shift + drag colour
 Invalid drag colour | Name | right Shift + drag tool
 Invalid drag colour | Name | right Tab + drag colour
 Invalid drag colour | Name | right Tab + drag tool
+Invalid drag colour | Text | 6px
 Invalid drag colour | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Invalid drag colour | Text | Add
 Invalid drag colour | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -958,7 +988,6 @@ Invalid drag colour | Text | °
 Invalid drag colour | Tooltip | Move down
 Invalid drag colour | Tooltip | Move up
 Invalid drag colour | Tooltip | Remove
-Toolbar layouts and items | Content | Regular
 Toolbar layouts and items | Content | Reset this page
 Toolbar layouts and items | Content | Restore built-in order
 Toolbar layouts and items | Content | Show all
@@ -1067,10 +1096,10 @@ Toolbar layouts and items | Name | Object eraser tool in Advanced
 Toolbar layouts and items | Name | Object eraser tool in Regular
 Toolbar layouts and items | Name | Object eraser tool in Simple
 Toolbar layouts and items | Name | Object eraser tool in every layout
-Toolbar layouts and items | Name | Open command palette in Advanced
-Toolbar layouts and items | Name | Open command palette in Regular
-Toolbar layouts and items | Name | Open command palette in Simple
-Toolbar layouts and items | Name | Open command palette in every layout
+Toolbar layouts and items | Name | Open command palette… in Advanced
+Toolbar layouts and items | Name | Open command palette… in Regular
+Toolbar layouts and items | Name | Open command palette… in Simple
+Toolbar layouts and items | Name | Open command palette… in every layout
 Toolbar layouts and items | Name | Pen feel controls
 Toolbar layouts and items | Name | Pen tool in Advanced
 Toolbar layouts and items | Name | Pen tool in Regular
@@ -1197,7 +1226,7 @@ Toolbar layouts and items | Text | Move tools earlier or later; the list shows t
 Toolbar layouts and items | Text | None hidden
 Toolbar layouts and items | Text | Object eraser tool
 Toolbar layouts and items | Text | Offer the floating toolbar at all.
-Toolbar layouts and items | Text | Open command palette
+Toolbar layouts and items | Text | Open command palette…
 Toolbar layouts and items | Text | Panel
 Toolbar layouts and items | Text | Pen feel controls
 Toolbar layouts and items | Text | Pen tool
@@ -1283,7 +1312,6 @@ Path editors | Text | Advanced
 Path editors | Text | Allow portal fallback
 Path editors | Text | Allow screenshots and screen capture.
 Path editors | Text | Also copy each screenshot to the clipboard.
-Path editors | Text | Ask the desktop portal when direct capture fails.
 Path editors | Text | Browse…
 Path editors | Text | Capture
 Path editors | Text | Close the overlay once a screenshot is delivered.
@@ -1295,6 +1323,7 @@ Path editors | Text | Filename template
 Path editors | Text | Files and delivery
 Path editors | Text | Folder for saved screenshots. ~ and variables expand.
 Path editors | Text | Format
+Path editors | Text | If direct capture fails, the desktop can ask to share an image that stays on this computer.
 Path editors | Text | Image format for saved screenshots.
 Path editors | Text | Include committed drawings in screenshots and start the region review toggle on.
 Path editors | Text | Include drawings
@@ -1888,6 +1917,7 @@ All-settings reset confirmation | Content | Save
 All-settings reset confirmation | Content | Session
 All-settings reset confirmation | Content | Tablet and touch
 All-settings reset confirmation | Content | Toolbar
+All-settings reset confirmation | Content | What's new
 All-settings reset confirmation | Help | 0
 All-settings reset confirmation | Help | 0.63
 All-settings reset confirmation | Help | 1×
@@ -1965,6 +1995,7 @@ All-settings reset confirmation | Name | Toolbar while presenting
 All-settings reset confirmation | Name | Toolbar, 0 changed
 All-settings reset confirmation | Name | Top left
 All-settings reset confirmation | Name | Top right
+All-settings reset confirmation | Name | What's new, 0 changed
 All-settings reset confirmation | Name | Zoom pill
 All-settings reset confirmation | Name | Zoom pill, 0 changed
 All-settings reset confirmation | Placeholder | Search settings (Ctrl+F)
@@ -2059,6 +2090,7 @@ All-settings reset confirmation | Text | Turn the input HUD on while presenting,
 All-settings reset confirmation | Text | Unsaved changes
 All-settings reset confirmation | Text | Wayscriber
 All-settings reset confirmation | Text | What hiding the toolbar leaves: nothing, or its Restore chip. A hidden toolbar stays hidden.
+All-settings reset confirmation | Text | What's new
 All-settings reset confirmation | Text | Width of the ink's bright core. Its glow is about three times as wide.
 All-settings reset confirmation | Text | Zoom pill
 All-settings reset confirmation | Text | ms
@@ -2125,6 +2157,7 @@ Added palette and slot editors | Name | Move preset down
 Added palette and slot editors | Name | Move preset up
 Added palette and slot editors | Name | Opacity
 Added palette and slot editors | Name | Orange
+Added palette and slot editors | Name | Palette 1
 Added palette and slot editors | Name | Palette name
 Added palette and slot editors | Name | Pink
 Added palette and slot editors | Name | Preset name
@@ -2149,6 +2182,8 @@ Added palette and slot editors | Name | Slot 2 · Pen
 Added palette and slot editors | Name | Slot 4 opacity
 Added palette and slot editors | Name | Slot 4 width
 Added palette and slot editors | Name | Slot 4 · Highlighter
+Added palette and slot editors | Name | Wayscriber
+Added palette and slot editors | Name | Wayscriber 0.9
 Added palette and slot editors | Name | White
 Added palette and slot editors | Name | Width
 Added palette and slot editors | Name | Yellow
@@ -2186,6 +2221,7 @@ Added palette and slot editors | Text | O
 Added palette and slot editors | Text | Opacity
 Added palette and slot editors | Text | Orange
 Added palette and slot editors | Text | P
+Added palette and slot editors | Text | Palette 1
 Added palette and slot editors | Text | Pink
 Added palette and slot editors | Text | Preset slots
 Added palette and slot editors | Text | Presets & colours
@@ -2204,6 +2240,8 @@ Added palette and slot editors | Text | Slot 4 · Highlighter
 Added palette and slot editors | Text | Slot 5 · Empty
 Added palette and slot editors | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Added palette and slot editors | Text | W
+Added palette and slot editors | Text | Wayscriber
+Added palette and slot editors | Text | Wayscriber 0.9
 Added palette and slot editors | Text | White
 Added palette and slot editors | Text | Width
 Added palette and slot editors | Text | Width 18 px · Opacity 35 %
@@ -2317,6 +2355,7 @@ Palette delete confirmation | Name | Move preset down
 Palette delete confirmation | Name | Move preset up
 Palette delete confirmation | Name | Opacity
 Palette delete confirmation | Name | Orange
+Palette delete confirmation | Name | Palette 1
 Palette delete confirmation | Name | Palette name
 Palette delete confirmation | Name | Pink
 Palette delete confirmation | Name | Preset name
@@ -2341,6 +2380,8 @@ Palette delete confirmation | Name | Slot 2 · Pen
 Palette delete confirmation | Name | Slot 4 opacity
 Palette delete confirmation | Name | Slot 4 width
 Palette delete confirmation | Name | Slot 4 · Highlighter
+Palette delete confirmation | Name | Wayscriber
+Palette delete confirmation | Name | Wayscriber 0.9
 Palette delete confirmation | Name | White
 Palette delete confirmation | Name | Width
 Palette delete confirmation | Name | Yellow
@@ -2380,6 +2421,7 @@ Palette delete confirmation | Text | O
 Palette delete confirmation | Text | Opacity
 Palette delete confirmation | Text | Orange
 Palette delete confirmation | Text | P
+Palette delete confirmation | Text | Palette 1
 Palette delete confirmation | Text | Pink
 Palette delete confirmation | Text | Preset slots
 Palette delete confirmation | Text | Presets & colours
@@ -2398,6 +2440,8 @@ Palette delete confirmation | Text | Slot 4 · Highlighter
 Palette delete confirmation | Text | Slot 5 · Empty
 Palette delete confirmation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Palette delete confirmation | Text | W
+Palette delete confirmation | Text | Wayscriber
+Palette delete confirmation | Text | Wayscriber 0.9
 Palette delete confirmation | Text | White
 Palette delete confirmation | Text | Width
 Palette delete confirmation | Text | Width 18 px · Opacity 35 %
@@ -2511,6 +2555,7 @@ Palette restore confirmation | Name | Move preset down
 Palette restore confirmation | Name | Move preset up
 Palette restore confirmation | Name | Opacity
 Palette restore confirmation | Name | Orange
+Palette restore confirmation | Name | Palette 1
 Palette restore confirmation | Name | Palette name
 Palette restore confirmation | Name | Pink
 Palette restore confirmation | Name | Preset name
@@ -2536,6 +2581,8 @@ Palette restore confirmation | Name | Slot 2 · Pen
 Palette restore confirmation | Name | Slot 4 opacity
 Palette restore confirmation | Name | Slot 4 width
 Palette restore confirmation | Name | Slot 4 · Highlighter
+Palette restore confirmation | Name | Wayscriber
+Palette restore confirmation | Name | Wayscriber 0.9
 Palette restore confirmation | Name | White
 Palette restore confirmation | Name | Width
 Palette restore confirmation | Name | Yellow
@@ -2574,6 +2621,7 @@ Palette restore confirmation | Text | O
 Palette restore confirmation | Text | Opacity
 Palette restore confirmation | Text | Orange
 Palette restore confirmation | Text | P
+Palette restore confirmation | Text | Palette 1
 Palette restore confirmation | Text | Pink
 Palette restore confirmation | Text | Preset slots
 Palette restore confirmation | Text | Presets & colours
@@ -2594,6 +2642,8 @@ Palette restore confirmation | Text | Slot 4 · Highlighter
 Palette restore confirmation | Text | Slot 5 · Empty
 Palette restore confirmation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Palette restore confirmation | Text | W
+Palette restore confirmation | Text | Wayscriber
+Palette restore confirmation | Text | Wayscriber 0.9
 Palette restore confirmation | Text | White
 Palette restore confirmation | Text | Width
 Palette restore confirmation | Text | Width 18 px · Opacity 35 %
@@ -2707,6 +2757,7 @@ Slot clear confirmation | Name | Move preset down
 Slot clear confirmation | Name | Move preset up
 Slot clear confirmation | Name | Opacity
 Slot clear confirmation | Name | Orange
+Slot clear confirmation | Name | Palette 1
 Slot clear confirmation | Name | Palette name
 Slot clear confirmation | Name | Pink
 Slot clear confirmation | Name | Preset name
@@ -2731,6 +2782,8 @@ Slot clear confirmation | Name | Slot 2 · Pen
 Slot clear confirmation | Name | Slot 4 opacity
 Slot clear confirmation | Name | Slot 4 width
 Slot clear confirmation | Name | Slot 4 · Highlighter
+Slot clear confirmation | Name | Wayscriber
+Slot clear confirmation | Name | Wayscriber 0.9
 Slot clear confirmation | Name | White
 Slot clear confirmation | Name | Width
 Slot clear confirmation | Name | Yellow
@@ -2770,6 +2823,7 @@ Slot clear confirmation | Text | O
 Slot clear confirmation | Text | Opacity
 Slot clear confirmation | Text | Orange
 Slot clear confirmation | Text | P
+Slot clear confirmation | Text | Palette 1
 Slot clear confirmation | Text | Pink
 Slot clear confirmation | Text | Preset slots
 Slot clear confirmation | Text | Presets & colours
@@ -2788,6 +2842,8 @@ Slot clear confirmation | Text | Slot 4 · Highlighter
 Slot clear confirmation | Text | Slot 5 · Empty
 Slot clear confirmation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Slot clear confirmation | Text | W
+Slot clear confirmation | Text | Wayscriber
+Slot clear confirmation | Text | Wayscriber 0.9
 Slot clear confirmation | Text | White
 Slot clear confirmation | Text | Width
 Slot clear confirmation | Text | Width 18 px · Opacity 35 %
@@ -2898,6 +2954,7 @@ Preset name validation | Name | Move preset down
 Preset name validation | Name | Move preset up
 Preset name validation | Name | Opacity
 Preset name validation | Name | Orange
+Preset name validation | Name | Palette 1
 Preset name validation | Name | Palette name
 Preset name validation | Name | Pink
 Preset name validation | Name | Preset name
@@ -2922,6 +2979,8 @@ Preset name validation | Name | Slot 2 · Pen
 Preset name validation | Name | Slot 4 opacity
 Preset name validation | Name | Slot 4 width
 Preset name validation | Name | Slot 4 · Highlighter
+Preset name validation | Name | Wayscriber
+Preset name validation | Name | Wayscriber 0.9
 Preset name validation | Name | White
 Preset name validation | Name | Width
 Preset name validation | Name | Yellow
@@ -2960,6 +3019,7 @@ Preset name validation | Text | O
 Preset name validation | Text | Opacity
 Preset name validation | Text | Orange
 Preset name validation | Text | P
+Preset name validation | Text | Palette 1
 Preset name validation | Text | Pink
 Preset name validation | Text | Preset name
 Preset name validation | Text | Preset slots
@@ -2979,6 +3039,8 @@ Preset name validation | Text | Slot 4 · Highlighter
 Preset name validation | Text | Slot 5 · Empty
 Preset name validation | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Preset name validation | Text | W
+Preset name validation | Text | Wayscriber
+Preset name validation | Text | Wayscriber 0.9
 Preset name validation | Text | White
 Preset name validation | Text | Width
 Preset name validation | Text | Width 18 px · Opacity 35 %
@@ -3089,6 +3151,7 @@ Palette name validation and footer | Name | Move preset down
 Palette name validation and footer | Name | Move preset up
 Palette name validation and footer | Name | Opacity
 Palette name validation and footer | Name | Orange
+Palette name validation and footer | Name | Palette 1
 Palette name validation and footer | Name | Palette name
 Palette name validation and footer | Name | Pink
 Palette name validation and footer | Name | Preset name
@@ -3113,6 +3176,7 @@ Palette name validation and footer | Name | Slot 2 · Pen
 Palette name validation and footer | Name | Slot 4 opacity
 Palette name validation and footer | Name | Slot 4 width
 Palette name validation and footer | Name | Slot 4 · Highlighter
+Palette name validation and footer | Name | Wayscriber 0.9
 Palette name validation and footer | Name | White
 Palette name validation and footer | Name | Width
 Palette name validation and footer | Name | Yellow
@@ -3151,6 +3215,7 @@ Palette name validation and footer | Text | O
 Palette name validation and footer | Text | Opacity
 Palette name validation and footer | Text | Orange
 Palette name validation and footer | Text | P
+Palette name validation and footer | Text | Palette 1
 Palette name validation and footer | Text | Palette name
 Palette name validation and footer | Text | Pink
 Palette name validation and footer | Text | Preset name
@@ -3171,6 +3236,7 @@ Palette name validation and footer | Text | Slot 4 · Highlighter
 Palette name validation and footer | Text | Slot 5 · Empty
 Palette name validation and footer | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Palette name validation and footer | Text | W
+Palette name validation and footer | Text | Wayscriber 0.9
 Palette name validation and footer | Text | White
 Palette name validation and footer | Text | Width
 Palette name validation and footer | Text | Width 18 px · Opacity 35 %
@@ -3256,16 +3322,16 @@ Replace or swap conflict | Content | Cancel
 Replace or swap conflict | Content | Replace
 Replace or swap conflict | Content | Show
 Replace or swap conflict | Content | Swap
-Replace or swap conflict | Name | Show Open command palette
+Replace or swap conflict | Name | Show Open command palette…
 Replace or swap conflict | Text | Cancel
-Replace or swap conflict | Text | Ctrl+K is used by Open command palette.
+Replace or swap conflict | Text | Ctrl+K is used by Open command palette….
 Replace or swap conflict | Text | Replace
 Replace or swap conflict | Text | Show
 Replace or swap conflict | Text | Swap
-Replace or swap conflict | Tooltip | Give Open command palette the shortcut this one had
+Replace or swap conflict | Tooltip | Give Open command palette… the shortcut this one had
 Replace or swap conflict | Tooltip | Leave the shortcuts as they are
 Replace or swap conflict | Tooltip | Replace the other shortcuts
-Replace or swap conflict | Tooltip | Scroll to Open command palette
+Replace or swap conflict | Tooltip | Scroll to Open command palette…
 Find by shortcut prompt | Content | App
 Find by shortcut prompt | Content | Boards
 Find by shortcut prompt | Content | Edit
@@ -3290,7 +3356,8 @@ Find by shortcut prompt | Name | 3, shortcut for Apply preset 3
 Find by shortcut prompt | Name | 4, shortcut for Apply preset 4
 Find by shortcut prompt | Name | 5, shortcut for Apply preset 5
 Find by shortcut prompt | Name | =, shortcut for Increase thickness
-Find by shortcut prompt | Name | Add a shortcut for About Wayscriber
+Find by shortcut prompt | Name | Add a shortcut for About Wayscriber…
+Find by shortcut prompt | Name | Add a shortcut for Add or edit mark note…
 Find by shortcut prompt | Name | Add a shortcut for Advanced toolbar
 Find by shortcut prompt | Name | Add a shortcut for Align bottom
 Find by shortcut prompt | Name | Add a shortcut for Align centres
@@ -3303,7 +3370,7 @@ Find by shortcut prompt | Name | Add a shortcut for Apply preset 2
 Find by shortcut prompt | Name | Add a shortcut for Apply preset 3
 Find by shortcut prompt | Name | Add a shortcut for Apply preset 4
 Find by shortcut prompt | Name | Add a shortcut for Apply preset 5
-Find by shortcut prompt | Name | Add a shortcut for Apply preset ›
+Find by shortcut prompt | Name | Add a shortcut for Apply preset…
 Find by shortcut prompt | Name | Add a shortcut for Apply style preset
 Find by shortcut prompt | Name | Add a shortcut for Arrow head at end
 Find by shortcut prompt | Name | Add a shortcut for Arrow head at start
@@ -3333,8 +3400,7 @@ Find by shortcut prompt | Name | Add a shortcut for Clear replay marks
 Find by shortcut prompt | Name | Add a shortcut for Click highlight settings…
 Find by shortcut prompt | Name | Add a shortcut for Click highlights
 Find by shortcut prompt | Name | Add a shortcut for Colour profile off
-Find by shortcut prompt | Name | Add a shortcut for Colour profile ›
-Find by shortcut prompt | Name | Add a shortcut for Colour ›
+Find by shortcut prompt | Name | Add a shortcut for Colour profile…
 Find by shortcut prompt | Name | Add a shortcut for Colour: Black
 Find by shortcut prompt | Name | Add a shortcut for Colour: Blue
 Find by shortcut prompt | Name | Add a shortcut for Colour: Green
@@ -3344,7 +3410,8 @@ Find by shortcut prompt | Name | Add a shortcut for Colour: Purple
 Find by shortcut prompt | Name | Add a shortcut for Colour: Red
 Find by shortcut prompt | Name | Add a shortcut for Colour: White
 Find by shortcut prompt | Name | Add a shortcut for Colour: Yellow
-Find by shortcut prompt | Name | Add a shortcut for Context menu / selection properties
+Find by shortcut prompt | Name | Add a shortcut for Colour…
+Find by shortcut prompt | Name | Add a shortcut for Context menu / selection properties…
 Find by shortcut prompt | Name | Add a shortcut for Copy and save canvas PNG
 Find by shortcut prompt | Name | Add a shortcut for Copy annotated screen PNG
 Find by shortcut prompt | Name | Add a shortcut for Copy as Markdown
@@ -3370,7 +3437,7 @@ Find by shortcut prompt | Name | Add a shortcut for Distribute horizontally
 Find by shortcut prompt | Name | Add a shortcut for Distribute vertically
 Find by shortcut prompt | Name | Add a shortcut for Draw one stroke while passing through
 Find by shortcut prompt | Name | Add a shortcut for Draw while passing through
-Find by shortcut prompt | Name | Add a shortcut for Drawing area ›
+Find by shortcut prompt | Name | Add a shortcut for Drawing area…
 Find by shortcut prompt | Name | Add a shortcut for Duplicate board
 Find by shortcut prompt | Name | Add a shortcut for Duplicate page
 Find by shortcut prompt | Name | Add a shortcut for Duplicate selected objects
@@ -3388,8 +3455,8 @@ Find by shortcut prompt | Name | Add a shortcut for Find text…
 Find by shortcut prompt | Name | Add a shortcut for Floating board/page badge
 Find by shortcut prompt | Name | Add a shortcut for Focus mode
 Find by shortcut prompt | Name | Add a shortcut for Focus toolbar
-Find by shortcut prompt | Name | Add a shortcut for Font picker
-Find by shortcut prompt | Name | Add a shortcut for Font ›
+Find by shortcut prompt | Name | Add a shortcut for Font picker…
+Find by shortcut prompt | Name | Add a shortcut for Font…
 Find by shortcut prompt | Name | Add a shortcut for Freeform polygon
 Find by shortcut prompt | Name | Add a shortcut for Freeze screen
 Find by shortcut prompt | Name | Add a shortcut for Freeze this monitor
@@ -3402,8 +3469,8 @@ Find by shortcut prompt | Name | Add a shortcut for Go to board 6
 Find by shortcut prompt | Name | Add a shortcut for Go to board 7
 Find by shortcut prompt | Name | Add a shortcut for Go to board 8
 Find by shortcut prompt | Name | Add a shortcut for Go to board 9
-Find by shortcut prompt | Name | Add a shortcut for Go to board ›
-Find by shortcut prompt | Name | Add a shortcut for Go to page ›
+Find by shortcut prompt | Name | Add a shortcut for Go to board…
+Find by shortcut prompt | Name | Add a shortcut for Go to page…
 Find by shortcut prompt | Name | Add a shortcut for Group selection
 Find by shortcut prompt | Name | Add a shortcut for Halo around ink
 Find by shortcut prompt | Name | Add a shortcut for Help
@@ -3417,21 +3484,22 @@ Find by shortcut prompt | Name | Add a shortcut for Increase highlighter opacity
 Find by shortcut prompt | Name | Add a shortcut for Increase spotlight magnification
 Find by shortcut prompt | Name | Add a shortcut for Increase thickness
 Find by shortcut prompt | Name | Add a shortcut for Input HUD
-Find by shortcut prompt | Name | Add a shortcut for Input HUD position ›
+Find by shortcut prompt | Name | Add a shortcut for Input HUD position…
 Find by shortcut prompt | Name | Add a shortcut for Input HUD settings…
 Find by shortcut prompt | Name | Add a shortcut for Insert image…
 Find by shortcut prompt | Name | Add a shortcut for Interface language…
-Find by shortcut prompt | Name | Add a shortcut for Interface theme ›
+Find by shortcut prompt | Name | Add a shortcut for Interface theme…
 Find by shortcut prompt | Name | Add a shortcut for Italic
 Find by shortcut prompt | Name | Add a shortcut for Laser pointer
 Find by shortcut prompt | Name | Add a shortcut for Less pen smoothing
 Find by shortcut prompt | Name | Add a shortcut for Line tool
 Find by shortcut prompt | Name | Add a shortcut for Live desktop
 Find by shortcut prompt | Name | Add a shortcut for Lock selection
-Find by shortcut prompt | Name | Add a shortcut for Manage sessions
+Find by shortcut prompt | Name | Add a shortcut for Make this mark 1
+Find by shortcut prompt | Name | Add a shortcut for Manage sessions…
 Find by shortcut prompt | Name | Add a shortcut for Mark replay end
 Find by shortcut prompt | Name | Add a shortcut for Mark replay start
-Find by shortcut prompt | Name | Add a shortcut for Measure
+Find by shortcut prompt | Name | Add a shortcut for Measure…
 Find by shortcut prompt | Name | Add a shortcut for More forgiving shape detection
 Find by shortcut prompt | Name | Add a shortcut for More pen smoothing
 Find by shortcut prompt | Name | Add a shortcut for Move board down
@@ -3443,7 +3511,7 @@ Find by shortcut prompt | Name | Add a shortcut for Move selection to left edge
 Find by shortcut prompt | Name | Add a shortcut for Move selection to right edge
 Find by shortcut prompt | Name | Add a shortcut for Move selection to top edge
 Find by shortcut prompt | Name | Add a shortcut for New board
-Find by shortcut prompt | Name | Add a shortcut for New board from template ›
+Find by shortcut prompt | Name | Add a shortcut for New board from template…
 Find by shortcut prompt | Name | Add a shortcut for New page
 Find by shortcut prompt | Name | Add a shortcut for Next Input HUD position
 Find by shortcut prompt | Name | Add a shortcut for Next arrow style
@@ -3469,14 +3537,15 @@ Find by shortcut prompt | Name | Add a shortcut for Nudge selection left
 Find by shortcut prompt | Name | Add a shortcut for Nudge selection right
 Find by shortcut prompt | Name | Add a shortcut for Nudge selection up
 Find by shortcut prompt | Name | Add a shortcut for Nudge selection up (large)
+Find by shortcut prompt | Name | Add a shortcut for Number this mark
 Find by shortcut prompt | Name | Add a shortcut for Numbered arrows
 Find by shortcut prompt | Name | Add a shortcut for Object eraser
 Find by shortcut prompt | Name | Add a shortcut for Object eraser tool
 Find by shortcut prompt | Name | Add a shortcut for Open capture folder
-Find by shortcut prompt | Name | Add a shortcut for Open command palette
-Find by shortcut prompt | Name | Add a shortcut for Open configurator
-Find by shortcut prompt | Name | Add a shortcut for Open session ›
-Find by shortcut prompt | Name | Add a shortcut for Palette landing ›
+Find by shortcut prompt | Name | Add a shortcut for Open command palette…
+Find by shortcut prompt | Name | Add a shortcut for Open configurator…
+Find by shortcut prompt | Name | Add a shortcut for Open session…
+Find by shortcut prompt | Name | Add a shortcut for Palette landing…
 Find by shortcut prompt | Name | Add a shortcut for Parallelogram
 Find by shortcut prompt | Name | Add a shortcut for Passthrough
 Find by shortcut prompt | Name | Add a shortcut for Paste
@@ -3513,11 +3582,13 @@ Find by shortcut prompt | Name | Add a shortcut for Redo all, step by step
 Find by shortcut prompt | Name | Add a shortcut for Reduce motion
 Find by shortcut prompt | Name | Add a shortcut for Refresh zoom background
 Find by shortcut prompt | Name | Add a shortcut for Regular toolbar
-Find by shortcut prompt | Name | Add a shortcut for Rename board
-Find by shortcut prompt | Name | Add a shortcut for Rename page
+Find by shortcut prompt | Name | Add a shortcut for Remove mark number
+Find by shortcut prompt | Name | Add a shortcut for Rename board…
+Find by shortcut prompt | Name | Add a shortcut for Rename page…
 Find by shortcut prompt | Name | Add a shortcut for Repeat last object action
 Find by shortcut prompt | Name | Add a shortcut for Replay drawing
 Find by shortcut prompt | Name | Add a shortcut for Replay the tour
+Find by shortcut prompt | Name | Add a shortcut for Report a problem
 Find by shortcut prompt | Name | Add a shortcut for Reset canvas position
 Find by shortcut prompt | Name | Add a shortcut for Reset image crop
 Find by shortcut prompt | Name | Add a shortcut for Reset presenter timer
@@ -3543,7 +3614,7 @@ Find by shortcut prompt | Name | Add a shortcut for Save board as Markdown…
 Find by shortcut prompt | Name | Add a shortcut for Save board as PDF
 Find by shortcut prompt | Name | Add a shortcut for Save board as SVG
 Find by shortcut prompt | Name | Add a shortcut for Save canvas PNG
-Find by shortcut prompt | Name | Add a shortcut for Save colour palette
+Find by shortcut prompt | Name | Add a shortcut for Save colour palette…
 Find by shortcut prompt | Name | Add a shortcut for Save page as PDF
 Find by shortcut prompt | Name | Add a shortcut for Save page as SVG
 Find by shortcut prompt | Name | Add a shortcut for Save preset 1
@@ -3555,7 +3626,7 @@ Find by shortcut prompt | Name | Add a shortcut for Save replay as GIF
 Find by shortcut prompt | Name | Add a shortcut for Save replay as MP4
 Find by shortcut prompt | Name | Add a shortcut for Save sanitized copy…
 Find by shortcut prompt | Name | Add a shortcut for Save session now
-Find by shortcut prompt | Name | Add a shortcut for Save style preset
+Find by shortcut prompt | Name | Add a shortcut for Save style preset…
 Find by shortcut prompt | Name | Add a shortcut for Screenshot: active window
 Find by shortcut prompt | Name | Add a shortcut for Screenshot: all monitors
 Find by shortcut prompt | Name | Add a shortcut for Screenshot: full screen
@@ -3574,6 +3645,7 @@ Find by shortcut prompt | Name | Add a shortcut for Select tool
 Find by shortcut prompt | Name | Add a shortcut for Send selection backward
 Find by shortcut prompt | Name | Add a shortcut for Send selection to back
 Find by shortcut prompt | Name | Add a shortcut for Session settings…
+Find by shortcut prompt | Name | Add a shortcut for Set mark number…
 Find by shortcut prompt | Name | Add a shortcut for Set selected arrow head angle
 Find by shortcut prompt | Name | Add a shortcut for Set selected arrow head length
 Find by shortcut prompt | Name | Add a shortcut for Set selected callout radius
@@ -3586,28 +3658,29 @@ Find by shortcut prompt | Name | Add a shortcut for Set selection text
 Find by shortcut prompt | Name | Add a shortcut for Set selection thickness
 Find by shortcut prompt | Name | Add a shortcut for Shape Pen tool
 Find by shortcut prompt | Name | Add a shortcut for Show activity
+Find by shortcut prompt | Name | Add a shortcut for Show last notice
 Find by shortcut prompt | Name | Add a shortcut for Show waiting messages
 Find by shortcut prompt | Name | Add a shortcut for Simple toolbar
 Find by shortcut prompt | Name | Add a shortcut for Smart guides
 Find by shortcut prompt | Name | Add a shortcut for Spotlight
 Find by shortcut prompt | Name | Add a shortcut for Stamp tool
-Find by shortcut prompt | Name | Add a shortcut for Stamp ›
+Find by shortcut prompt | Name | Add a shortcut for Stamp…
 Find by shortcut prompt | Name | Add a shortcut for Standard arrow
 Find by shortcut prompt | Name | Add a shortcut for Start or pause presenter timer
 Find by shortcut prompt | Name | Add a shortcut for Status bar
-Find by shortcut prompt | Name | Add a shortcut for Status bar position ›
+Find by shortcut prompt | Name | Add a shortcut for Status bar position…
 Find by shortcut prompt | Name | Add a shortcut for Step redo
 Find by shortcut prompt | Name | Add a shortcut for Step undo
 Find by shortcut prompt | Name | Add a shortcut for Sticky note
 Find by shortcut prompt | Name | Add a shortcut for Stricter shape detection
 Find by shortcut prompt | Name | Add a shortcut for Text halo
 Find by shortcut prompt | Name | Add a shortcut for Text tool
-Find by shortcut prompt | Name | Add a shortcut for Text weight ›
+Find by shortcut prompt | Name | Add a shortcut for Text weight…
 Find by shortcut prompt | Name | Add a shortcut for Tip settings…
 Find by shortcut prompt | Name | Add a shortcut for Toggle checkbox
 Find by shortcut prompt | Name | Add a shortcut for Toggle pixel eraser
 Find by shortcut prompt | Name | Add a shortcut for Toggle toolbar
-Find by shortcut prompt | Name | Add a shortcut for Toolbar layout ›
+Find by shortcut prompt | Name | Add a shortcut for Toolbar layout…
 Find by shortcut prompt | Name | Add a shortcut for Triangle
 Find by shortcut prompt | Name | Add a shortcut for Turn off palette landing
 Find by shortcut prompt | Name | Add a shortcut for Turn off palette notices
@@ -3616,13 +3689,15 @@ Find by shortcut prompt | Name | Add a shortcut for Undo all
 Find by shortcut prompt | Name | Add a shortcut for Undo all, step by step
 Find by shortcut prompt | Name | Add a shortcut for Ungroup selection
 Find by shortcut prompt | Name | Add a shortcut for Unlock selection
+Find by shortcut prompt | Name | Add a shortcut for What does this key do?…
+Find by shortcut prompt | Name | Add a shortcut for What's new…
 Find by shortcut prompt | Name | Add a shortcut for Whiteboard
 Find by shortcut prompt | Name | Add a shortcut for Zoom in
 Find by shortcut prompt | Name | Add a shortcut for Zoom lock
 Find by shortcut prompt | Name | Add a shortcut for Zoom out
 Find by shortcut prompt | Name | Add a shortcut for Zoom pill
-Find by shortcut prompt | Name | Add a shortcut for Zoom pill position ›
-Find by shortcut prompt | Name | All, 332
+Find by shortcut prompt | Name | Add a shortcut for Zoom pill position…
+Find by shortcut prompt | Name | All, 341
 Find by shortcut prompt | Name | ArrowDown, shortcut for Nudge selection down
 Find by shortcut prompt | Name | ArrowLeft, shortcut for Nudge selection left
 Find by shortcut prompt | Name | ArrowRight, shortcut for Nudge selection right
@@ -3657,11 +3732,11 @@ Find by shortcut prompt | Name | Ctrl+Alt+I, shortcut for Insert image…
 Find by shortcut prompt | Name | Ctrl+Alt+L, shortcut for Zoom lock
 Find by shortcut prompt | Name | Ctrl+Alt+N, shortcut for New page
 Find by shortcut prompt | Name | Ctrl+Alt+O, shortcut for Open capture folder
-Find by shortcut prompt | Name | Ctrl+Alt+P, shortcut for Context menu / selection properties
+Find by shortcut prompt | Name | Ctrl+Alt+P, shortcut for Context menu / selection properties…
 Find by shortcut prompt | Name | Ctrl+Alt+PageDown, shortcut for Next page
 Find by shortcut prompt | Name | Ctrl+Alt+PageUp, shortcut for Previous page
 Find by shortcut prompt | Name | Ctrl+Alt+R, shortcut for Refresh zoom background
-Find by shortcut prompt | Name | Ctrl+Alt+S, shortcut for Save style preset
+Find by shortcut prompt | Name | Ctrl+Alt+S, shortcut for Save style preset…
 Find by shortcut prompt | Name | Ctrl+Alt+V, shortcut for Paste
 Find by shortcut prompt | Name | Ctrl+Alt+X, shortcut for Toggle checkbox
 Find by shortcut prompt | Name | Ctrl+Alt+_, shortcut for Zoom out
@@ -3675,7 +3750,7 @@ Find by shortcut prompt | Name | Ctrl+F, shortcut for Find text…
 Find by shortcut prompt | Name | Ctrl+F9, shortcut for Cycle toolbar display
 Find by shortcut prompt | Name | Ctrl+Home, shortcut for Move selection to top edge
 Find by shortcut prompt | Name | Ctrl+I, shortcut for Italic
-Find by shortcut prompt | Name | Ctrl+K, shortcut for Open command palette
+Find by shortcut prompt | Name | Ctrl+K, shortcut for Open command palette…
 Find by shortcut prompt | Name | Ctrl+O, shortcut for Import image as page…
 Find by shortcut prompt | Name | Ctrl+Q, shortcut for Exit overlay
 Find by shortcut prompt | Name | Ctrl+R, shortcut for Repeat last object action
@@ -3698,7 +3773,7 @@ Find by shortcut prompt | Name | Ctrl+Shift+Alt+C, shortcut for Next colour pale
 Find by shortcut prompt | Name | Ctrl+Shift+Alt+D, shortcut for Copy annotated screen PNG
 Find by shortcut prompt | Name | Ctrl+Shift+Alt+E, shortcut for Copy canvas PNG
 Find by shortcut prompt | Name | Ctrl+Shift+Alt+P, shortcut for Next style preset
-Find by shortcut prompt | Name | Ctrl+Shift+Alt+S, shortcut for Save colour palette
+Find by shortcut prompt | Name | Ctrl+Shift+Alt+S, shortcut for Save colour palette…
 Find by shortcut prompt | Name | Ctrl+Shift+Alt+V, shortcut for Review annotated screen PNG
 Find by shortcut prompt | Name | Ctrl+Shift+ArrowLeft, shortcut for Previous board
 Find by shortcut prompt | Name | Ctrl+Shift+ArrowRight, shortcut for Next board
@@ -3714,7 +3789,7 @@ Find by shortcut prompt | Name | Ctrl+Shift+K, shortcut for Input HUD
 Find by shortcut prompt | Name | Ctrl+Shift+M, shortcut for Presenter mode
 Find by shortcut prompt | Name | Ctrl+Shift+N, shortcut for New board
 Find by shortcut prompt | Name | Ctrl+Shift+O, shortcut for Screenshot: active window
-Find by shortcut prompt | Name | Ctrl+Shift+P, shortcut for Open command palette
+Find by shortcut prompt | Name | Ctrl+Shift+P, shortcut for Open command palette…
 Find by shortcut prompt | Name | Ctrl+Shift+PageDown, shortcut for Move page later
 Find by shortcut prompt | Name | Ctrl+Shift+PageUp, shortcut for Move page earlier
 Find by shortcut prompt | Name | Ctrl+Shift+R, shortcut for Restart arrow labels
@@ -3732,7 +3807,8 @@ Find by shortcut prompt | Name | Ctrl+Z, shortcut for Undo
 Find by shortcut prompt | Name | D, shortcut for Object eraser tool
 Find by shortcut prompt | Name | Delete, shortcut for Delete selected objects
 Find by shortcut prompt | Name | E, shortcut for Clear drawings
-Find by shortcut prompt | Name | Edit About Wayscriber shortcuts as text
+Find by shortcut prompt | Name | Edit About Wayscriber… shortcuts as text
+Find by shortcut prompt | Name | Edit Add or edit mark note… shortcuts as text
 Find by shortcut prompt | Name | Edit Advanced toolbar shortcuts as text
 Find by shortcut prompt | Name | Edit Align bottom shortcuts as text
 Find by shortcut prompt | Name | Edit Align centres shortcuts as text
@@ -3745,7 +3821,7 @@ Find by shortcut prompt | Name | Edit Apply preset 2 shortcuts as text
 Find by shortcut prompt | Name | Edit Apply preset 3 shortcuts as text
 Find by shortcut prompt | Name | Edit Apply preset 4 shortcuts as text
 Find by shortcut prompt | Name | Edit Apply preset 5 shortcuts as text
-Find by shortcut prompt | Name | Edit Apply preset › shortcuts as text
+Find by shortcut prompt | Name | Edit Apply preset… shortcuts as text
 Find by shortcut prompt | Name | Edit Apply style preset shortcuts as text
 Find by shortcut prompt | Name | Edit Arrow head at end shortcuts as text
 Find by shortcut prompt | Name | Edit Arrow head at start shortcuts as text
@@ -3775,8 +3851,7 @@ Find by shortcut prompt | Name | Edit Clear replay marks shortcuts as text
 Find by shortcut prompt | Name | Edit Click highlight settings… shortcuts as text
 Find by shortcut prompt | Name | Edit Click highlights shortcuts as text
 Find by shortcut prompt | Name | Edit Colour profile off shortcuts as text
-Find by shortcut prompt | Name | Edit Colour profile › shortcuts as text
-Find by shortcut prompt | Name | Edit Colour › shortcuts as text
+Find by shortcut prompt | Name | Edit Colour profile… shortcuts as text
 Find by shortcut prompt | Name | Edit Colour: Black shortcuts as text
 Find by shortcut prompt | Name | Edit Colour: Blue shortcuts as text
 Find by shortcut prompt | Name | Edit Colour: Green shortcuts as text
@@ -3786,7 +3861,8 @@ Find by shortcut prompt | Name | Edit Colour: Purple shortcuts as text
 Find by shortcut prompt | Name | Edit Colour: Red shortcuts as text
 Find by shortcut prompt | Name | Edit Colour: White shortcuts as text
 Find by shortcut prompt | Name | Edit Colour: Yellow shortcuts as text
-Find by shortcut prompt | Name | Edit Context menu / selection properties shortcuts as text
+Find by shortcut prompt | Name | Edit Colour… shortcuts as text
+Find by shortcut prompt | Name | Edit Context menu / selection properties… shortcuts as text
 Find by shortcut prompt | Name | Edit Copy and save canvas PNG shortcuts as text
 Find by shortcut prompt | Name | Edit Copy annotated screen PNG shortcuts as text
 Find by shortcut prompt | Name | Edit Copy as Markdown shortcuts as text
@@ -3812,7 +3888,7 @@ Find by shortcut prompt | Name | Edit Distribute horizontally shortcuts as text
 Find by shortcut prompt | Name | Edit Distribute vertically shortcuts as text
 Find by shortcut prompt | Name | Edit Draw one stroke while passing through shortcuts as text
 Find by shortcut prompt | Name | Edit Draw while passing through shortcuts as text
-Find by shortcut prompt | Name | Edit Drawing area › shortcuts as text
+Find by shortcut prompt | Name | Edit Drawing area… shortcuts as text
 Find by shortcut prompt | Name | Edit Duplicate board shortcuts as text
 Find by shortcut prompt | Name | Edit Duplicate page shortcuts as text
 Find by shortcut prompt | Name | Edit Duplicate selected objects shortcuts as text
@@ -3830,8 +3906,8 @@ Find by shortcut prompt | Name | Edit Find text… shortcuts as text
 Find by shortcut prompt | Name | Edit Floating board/page badge shortcuts as text
 Find by shortcut prompt | Name | Edit Focus mode shortcuts as text
 Find by shortcut prompt | Name | Edit Focus toolbar shortcuts as text
-Find by shortcut prompt | Name | Edit Font picker shortcuts as text
-Find by shortcut prompt | Name | Edit Font › shortcuts as text
+Find by shortcut prompt | Name | Edit Font picker… shortcuts as text
+Find by shortcut prompt | Name | Edit Font… shortcuts as text
 Find by shortcut prompt | Name | Edit Freeform polygon shortcuts as text
 Find by shortcut prompt | Name | Edit Freeze screen shortcuts as text
 Find by shortcut prompt | Name | Edit Freeze this monitor shortcuts as text
@@ -3844,8 +3920,8 @@ Find by shortcut prompt | Name | Edit Go to board 6 shortcuts as text
 Find by shortcut prompt | Name | Edit Go to board 7 shortcuts as text
 Find by shortcut prompt | Name | Edit Go to board 8 shortcuts as text
 Find by shortcut prompt | Name | Edit Go to board 9 shortcuts as text
-Find by shortcut prompt | Name | Edit Go to board › shortcuts as text
-Find by shortcut prompt | Name | Edit Go to page › shortcuts as text
+Find by shortcut prompt | Name | Edit Go to board… shortcuts as text
+Find by shortcut prompt | Name | Edit Go to page… shortcuts as text
 Find by shortcut prompt | Name | Edit Group selection shortcuts as text
 Find by shortcut prompt | Name | Edit Halo around ink shortcuts as text
 Find by shortcut prompt | Name | Edit Help shortcuts as text
@@ -3858,22 +3934,23 @@ Find by shortcut prompt | Name | Edit Increase font size shortcuts as text
 Find by shortcut prompt | Name | Edit Increase highlighter opacity shortcuts as text
 Find by shortcut prompt | Name | Edit Increase spotlight magnification shortcuts as text
 Find by shortcut prompt | Name | Edit Increase thickness shortcuts as text
-Find by shortcut prompt | Name | Edit Input HUD position › shortcuts as text
+Find by shortcut prompt | Name | Edit Input HUD position… shortcuts as text
 Find by shortcut prompt | Name | Edit Input HUD settings… shortcuts as text
 Find by shortcut prompt | Name | Edit Input HUD shortcuts as text
 Find by shortcut prompt | Name | Edit Insert image… shortcuts as text
 Find by shortcut prompt | Name | Edit Interface language… shortcuts as text
-Find by shortcut prompt | Name | Edit Interface theme › shortcuts as text
+Find by shortcut prompt | Name | Edit Interface theme… shortcuts as text
 Find by shortcut prompt | Name | Edit Italic shortcuts as text
 Find by shortcut prompt | Name | Edit Laser pointer shortcuts as text
 Find by shortcut prompt | Name | Edit Less pen smoothing shortcuts as text
 Find by shortcut prompt | Name | Edit Line tool shortcuts as text
 Find by shortcut prompt | Name | Edit Live desktop shortcuts as text
 Find by shortcut prompt | Name | Edit Lock selection shortcuts as text
-Find by shortcut prompt | Name | Edit Manage sessions shortcuts as text
+Find by shortcut prompt | Name | Edit Make this mark 1 shortcuts as text
+Find by shortcut prompt | Name | Edit Manage sessions… shortcuts as text
 Find by shortcut prompt | Name | Edit Mark replay end shortcuts as text
 Find by shortcut prompt | Name | Edit Mark replay start shortcuts as text
-Find by shortcut prompt | Name | Edit Measure shortcuts as text
+Find by shortcut prompt | Name | Edit Measure… shortcuts as text
 Find by shortcut prompt | Name | Edit More forgiving shape detection shortcuts as text
 Find by shortcut prompt | Name | Edit More pen smoothing shortcuts as text
 Find by shortcut prompt | Name | Edit Move board down shortcuts as text
@@ -3884,7 +3961,7 @@ Find by shortcut prompt | Name | Edit Move selection to bottom edge shortcuts as
 Find by shortcut prompt | Name | Edit Move selection to left edge shortcuts as text
 Find by shortcut prompt | Name | Edit Move selection to right edge shortcuts as text
 Find by shortcut prompt | Name | Edit Move selection to top edge shortcuts as text
-Find by shortcut prompt | Name | Edit New board from template › shortcuts as text
+Find by shortcut prompt | Name | Edit New board from template… shortcuts as text
 Find by shortcut prompt | Name | Edit New board shortcuts as text
 Find by shortcut prompt | Name | Edit New page shortcuts as text
 Find by shortcut prompt | Name | Edit Next Input HUD position shortcuts as text
@@ -3911,14 +3988,15 @@ Find by shortcut prompt | Name | Edit Nudge selection left shortcuts as text
 Find by shortcut prompt | Name | Edit Nudge selection right shortcuts as text
 Find by shortcut prompt | Name | Edit Nudge selection up (large) shortcuts as text
 Find by shortcut prompt | Name | Edit Nudge selection up shortcuts as text
+Find by shortcut prompt | Name | Edit Number this mark shortcuts as text
 Find by shortcut prompt | Name | Edit Numbered arrows shortcuts as text
 Find by shortcut prompt | Name | Edit Object eraser shortcuts as text
 Find by shortcut prompt | Name | Edit Object eraser tool shortcuts as text
 Find by shortcut prompt | Name | Edit Open capture folder shortcuts as text
-Find by shortcut prompt | Name | Edit Open command palette shortcuts as text
-Find by shortcut prompt | Name | Edit Open configurator shortcuts as text
-Find by shortcut prompt | Name | Edit Open session › shortcuts as text
-Find by shortcut prompt | Name | Edit Palette landing › shortcuts as text
+Find by shortcut prompt | Name | Edit Open command palette… shortcuts as text
+Find by shortcut prompt | Name | Edit Open configurator… shortcuts as text
+Find by shortcut prompt | Name | Edit Open session… shortcuts as text
+Find by shortcut prompt | Name | Edit Palette landing… shortcuts as text
 Find by shortcut prompt | Name | Edit Parallelogram shortcuts as text
 Find by shortcut prompt | Name | Edit Passthrough shortcuts as text
 Find by shortcut prompt | Name | Edit Paste as notes shortcuts as text
@@ -3955,11 +4033,13 @@ Find by shortcut prompt | Name | Edit Redo shortcuts as text
 Find by shortcut prompt | Name | Edit Reduce motion shortcuts as text
 Find by shortcut prompt | Name | Edit Refresh zoom background shortcuts as text
 Find by shortcut prompt | Name | Edit Regular toolbar shortcuts as text
-Find by shortcut prompt | Name | Edit Rename board shortcuts as text
-Find by shortcut prompt | Name | Edit Rename page shortcuts as text
+Find by shortcut prompt | Name | Edit Remove mark number shortcuts as text
+Find by shortcut prompt | Name | Edit Rename board… shortcuts as text
+Find by shortcut prompt | Name | Edit Rename page… shortcuts as text
 Find by shortcut prompt | Name | Edit Repeat last object action shortcuts as text
 Find by shortcut prompt | Name | Edit Replay drawing shortcuts as text
 Find by shortcut prompt | Name | Edit Replay the tour shortcuts as text
+Find by shortcut prompt | Name | Edit Report a problem shortcuts as text
 Find by shortcut prompt | Name | Edit Reset canvas position shortcuts as text
 Find by shortcut prompt | Name | Edit Reset image crop shortcuts as text
 Find by shortcut prompt | Name | Edit Reset presenter timer shortcuts as text
@@ -3985,7 +4065,7 @@ Find by shortcut prompt | Name | Edit Save board as Markdown… shortcuts as tex
 Find by shortcut prompt | Name | Edit Save board as PDF shortcuts as text
 Find by shortcut prompt | Name | Edit Save board as SVG shortcuts as text
 Find by shortcut prompt | Name | Edit Save canvas PNG shortcuts as text
-Find by shortcut prompt | Name | Edit Save colour palette shortcuts as text
+Find by shortcut prompt | Name | Edit Save colour palette… shortcuts as text
 Find by shortcut prompt | Name | Edit Save page as PDF shortcuts as text
 Find by shortcut prompt | Name | Edit Save page as SVG shortcuts as text
 Find by shortcut prompt | Name | Edit Save preset 1 shortcuts as text
@@ -3997,7 +4077,7 @@ Find by shortcut prompt | Name | Edit Save replay as GIF shortcuts as text
 Find by shortcut prompt | Name | Edit Save replay as MP4 shortcuts as text
 Find by shortcut prompt | Name | Edit Save sanitized copy… shortcuts as text
 Find by shortcut prompt | Name | Edit Save session now shortcuts as text
-Find by shortcut prompt | Name | Edit Save style preset shortcuts as text
+Find by shortcut prompt | Name | Edit Save style preset… shortcuts as text
 Find by shortcut prompt | Name | Edit Screenshot: active window shortcuts as text
 Find by shortcut prompt | Name | Edit Screenshot: all monitors shortcuts as text
 Find by shortcut prompt | Name | Edit Screenshot: full screen shortcuts as text
@@ -4016,6 +4096,7 @@ Find by shortcut prompt | Name | Edit Select tool shortcuts as text
 Find by shortcut prompt | Name | Edit Send selection backward shortcuts as text
 Find by shortcut prompt | Name | Edit Send selection to back shortcuts as text
 Find by shortcut prompt | Name | Edit Session settings… shortcuts as text
+Find by shortcut prompt | Name | Edit Set mark number… shortcuts as text
 Find by shortcut prompt | Name | Edit Set selected arrow head angle shortcuts as text
 Find by shortcut prompt | Name | Edit Set selected arrow head length shortcuts as text
 Find by shortcut prompt | Name | Edit Set selected callout radius shortcuts as text
@@ -4028,15 +4109,16 @@ Find by shortcut prompt | Name | Edit Set selection text shortcuts as text
 Find by shortcut prompt | Name | Edit Set selection thickness shortcuts as text
 Find by shortcut prompt | Name | Edit Shape Pen tool shortcuts as text
 Find by shortcut prompt | Name | Edit Show activity shortcuts as text
+Find by shortcut prompt | Name | Edit Show last notice shortcuts as text
 Find by shortcut prompt | Name | Edit Show waiting messages shortcuts as text
 Find by shortcut prompt | Name | Edit Simple toolbar shortcuts as text
 Find by shortcut prompt | Name | Edit Smart guides shortcuts as text
 Find by shortcut prompt | Name | Edit Spotlight shortcuts as text
 Find by shortcut prompt | Name | Edit Stamp tool shortcuts as text
-Find by shortcut prompt | Name | Edit Stamp › shortcuts as text
+Find by shortcut prompt | Name | Edit Stamp… shortcuts as text
 Find by shortcut prompt | Name | Edit Standard arrow shortcuts as text
 Find by shortcut prompt | Name | Edit Start or pause presenter timer shortcuts as text
-Find by shortcut prompt | Name | Edit Status bar position › shortcuts as text
+Find by shortcut prompt | Name | Edit Status bar position… shortcuts as text
 Find by shortcut prompt | Name | Edit Status bar shortcuts as text
 Find by shortcut prompt | Name | Edit Step redo shortcuts as text
 Find by shortcut prompt | Name | Edit Step undo shortcuts as text
@@ -4044,12 +4126,12 @@ Find by shortcut prompt | Name | Edit Sticky note shortcuts as text
 Find by shortcut prompt | Name | Edit Stricter shape detection shortcuts as text
 Find by shortcut prompt | Name | Edit Text halo shortcuts as text
 Find by shortcut prompt | Name | Edit Text tool shortcuts as text
-Find by shortcut prompt | Name | Edit Text weight › shortcuts as text
+Find by shortcut prompt | Name | Edit Text weight… shortcuts as text
 Find by shortcut prompt | Name | Edit Tip settings… shortcuts as text
 Find by shortcut prompt | Name | Edit Toggle checkbox shortcuts as text
 Find by shortcut prompt | Name | Edit Toggle pixel eraser shortcuts as text
 Find by shortcut prompt | Name | Edit Toggle toolbar shortcuts as text
-Find by shortcut prompt | Name | Edit Toolbar layout › shortcuts as text
+Find by shortcut prompt | Name | Edit Toolbar layout… shortcuts as text
 Find by shortcut prompt | Name | Edit Triangle shortcuts as text
 Find by shortcut prompt | Name | Edit Turn off palette landing shortcuts as text
 Find by shortcut prompt | Name | Edit Turn off palette notices shortcuts as text
@@ -4058,11 +4140,13 @@ Find by shortcut prompt | Name | Edit Undo all, step by step shortcuts as text
 Find by shortcut prompt | Name | Edit Undo shortcuts as text
 Find by shortcut prompt | Name | Edit Ungroup selection shortcuts as text
 Find by shortcut prompt | Name | Edit Unlock selection shortcuts as text
+Find by shortcut prompt | Name | Edit What does this key do?… shortcuts as text
+Find by shortcut prompt | Name | Edit What's new… shortcuts as text
 Find by shortcut prompt | Name | Edit Whiteboard shortcuts as text
 Find by shortcut prompt | Name | Edit Zoom in shortcuts as text
 Find by shortcut prompt | Name | Edit Zoom lock shortcuts as text
 Find by shortcut prompt | Name | Edit Zoom out shortcuts as text
-Find by shortcut prompt | Name | Edit Zoom pill position › shortcuts as text
+Find by shortcut prompt | Name | Edit Zoom pill position… shortcuts as text
 Find by shortcut prompt | Name | Edit Zoom pill shortcuts as text
 Find by shortcut prompt | Name | Edit in Drawing · Arrow tool
 Find by shortcut prompt | Name | Edit in Drawing · Callout tool
@@ -4082,7 +4166,7 @@ Find by shortcut prompt | Name | Escape, shortcut for Exit overlay
 Find by shortcut prompt | Name | F, shortcut for Pen tool
 Find by shortcut prompt | Name | F1, shortcut for Help
 Find by shortcut prompt | Name | F10, shortcut for Help
-Find by shortcut prompt | Name | F11, shortcut for Open configurator
+Find by shortcut prompt | Name | F11, shortcut for Open configurator…
 Find by shortcut prompt | Name | F12, shortcut for Status bar
 Find by shortcut prompt | Name | F2, shortcut for Cycle toolbar display
 Find by shortcut prompt | Name | F3, shortcut for Peek at boards
@@ -4110,10 +4194,11 @@ Find by shortcut prompt | Name | K, shortcut for Colour: Black
 Find by shortcut prompt | Name | L, shortcut for Laser pointer
 Find by shortcut prompt | Name | Line down
 Find by shortcut prompt | Name | Line up
-Find by shortcut prompt | Name | M, shortcut for Measure
-Find by shortcut prompt | Name | Menu, shortcut for Context menu / selection properties
+Find by shortcut prompt | Name | M, shortcut for Measure…
+Find by shortcut prompt | Name | Menu, shortcut for Context menu / selection properties…
 Find by shortcut prompt | Name | Modified, 0
 Find by shortcut prompt | Name | More keybinding actions
+Find by shortcut prompt | Name | N, shortcut for Add or edit mark note…
 Find by shortcut prompt | Name | N, shortcut for Sticky note
 Find by shortcut prompt | Name | O, shortcut for Colour: Orange
 Find by shortcut prompt | Name | P, shortcut for Colour: Pink
@@ -4294,7 +4379,8 @@ Find by shortcut prompt | Name | Remove Y
 Find by shortcut prompt | Name | Remove [
 Find by shortcut prompt | Name | Remove ]
 Find by shortcut prompt | Name | Remove _
-Find by shortcut prompt | Name | Reset About Wayscriber to its default shortcut
+Find by shortcut prompt | Name | Reset About Wayscriber… to its default shortcut
+Find by shortcut prompt | Name | Reset Add or edit mark note… to its default shortcut
 Find by shortcut prompt | Name | Reset Advanced toolbar to its default shortcut
 Find by shortcut prompt | Name | Reset Align bottom to its default shortcut
 Find by shortcut prompt | Name | Reset Align centres to its default shortcut
@@ -4307,7 +4393,7 @@ Find by shortcut prompt | Name | Reset Apply preset 2 to its default shortcut
 Find by shortcut prompt | Name | Reset Apply preset 3 to its default shortcut
 Find by shortcut prompt | Name | Reset Apply preset 4 to its default shortcut
 Find by shortcut prompt | Name | Reset Apply preset 5 to its default shortcut
-Find by shortcut prompt | Name | Reset Apply preset › to its default shortcut
+Find by shortcut prompt | Name | Reset Apply preset… to its default shortcut
 Find by shortcut prompt | Name | Reset Apply style preset to its default shortcut
 Find by shortcut prompt | Name | Reset Arrow head at end to its default shortcut
 Find by shortcut prompt | Name | Reset Arrow head at start to its default shortcut
@@ -4337,8 +4423,7 @@ Find by shortcut prompt | Name | Reset Clear replay marks to its default shortcu
 Find by shortcut prompt | Name | Reset Click highlight settings… to its default shortcut
 Find by shortcut prompt | Name | Reset Click highlights to its default shortcut
 Find by shortcut prompt | Name | Reset Colour profile off to its default shortcut
-Find by shortcut prompt | Name | Reset Colour profile › to its default shortcut
-Find by shortcut prompt | Name | Reset Colour › to its default shortcut
+Find by shortcut prompt | Name | Reset Colour profile… to its default shortcut
 Find by shortcut prompt | Name | Reset Colour: Black to its default shortcut
 Find by shortcut prompt | Name | Reset Colour: Blue to its default shortcut
 Find by shortcut prompt | Name | Reset Colour: Green to its default shortcut
@@ -4348,7 +4433,8 @@ Find by shortcut prompt | Name | Reset Colour: Purple to its default shortcut
 Find by shortcut prompt | Name | Reset Colour: Red to its default shortcut
 Find by shortcut prompt | Name | Reset Colour: White to its default shortcut
 Find by shortcut prompt | Name | Reset Colour: Yellow to its default shortcut
-Find by shortcut prompt | Name | Reset Context menu / selection properties to its default shortcut
+Find by shortcut prompt | Name | Reset Colour… to its default shortcut
+Find by shortcut prompt | Name | Reset Context menu / selection properties… to its default shortcut
 Find by shortcut prompt | Name | Reset Copy and save canvas PNG to its default shortcut
 Find by shortcut prompt | Name | Reset Copy annotated screen PNG to its default shortcut
 Find by shortcut prompt | Name | Reset Copy as Markdown to its default shortcut
@@ -4374,7 +4460,7 @@ Find by shortcut prompt | Name | Reset Distribute horizontally to its default sh
 Find by shortcut prompt | Name | Reset Distribute vertically to its default shortcut
 Find by shortcut prompt | Name | Reset Draw one stroke while passing through to its default shortcut
 Find by shortcut prompt | Name | Reset Draw while passing through to its default shortcut
-Find by shortcut prompt | Name | Reset Drawing area › to its default shortcut
+Find by shortcut prompt | Name | Reset Drawing area… to its default shortcut
 Find by shortcut prompt | Name | Reset Duplicate board to its default shortcut
 Find by shortcut prompt | Name | Reset Duplicate page to its default shortcut
 Find by shortcut prompt | Name | Reset Duplicate selected objects to its default shortcut
@@ -4392,8 +4478,8 @@ Find by shortcut prompt | Name | Reset Find text… to its default shortcut
 Find by shortcut prompt | Name | Reset Floating board/page badge to its default shortcut
 Find by shortcut prompt | Name | Reset Focus mode to its default shortcut
 Find by shortcut prompt | Name | Reset Focus toolbar to its default shortcut
-Find by shortcut prompt | Name | Reset Font picker to its default shortcut
-Find by shortcut prompt | Name | Reset Font › to its default shortcut
+Find by shortcut prompt | Name | Reset Font picker… to its default shortcut
+Find by shortcut prompt | Name | Reset Font… to its default shortcut
 Find by shortcut prompt | Name | Reset Freeform polygon to its default shortcut
 Find by shortcut prompt | Name | Reset Freeze screen to its default shortcut
 Find by shortcut prompt | Name | Reset Freeze this monitor to its default shortcut
@@ -4406,8 +4492,8 @@ Find by shortcut prompt | Name | Reset Go to board 6 to its default shortcut
 Find by shortcut prompt | Name | Reset Go to board 7 to its default shortcut
 Find by shortcut prompt | Name | Reset Go to board 8 to its default shortcut
 Find by shortcut prompt | Name | Reset Go to board 9 to its default shortcut
-Find by shortcut prompt | Name | Reset Go to board › to its default shortcut
-Find by shortcut prompt | Name | Reset Go to page › to its default shortcut
+Find by shortcut prompt | Name | Reset Go to board… to its default shortcut
+Find by shortcut prompt | Name | Reset Go to page… to its default shortcut
 Find by shortcut prompt | Name | Reset Group selection to its default shortcut
 Find by shortcut prompt | Name | Reset Halo around ink to its default shortcut
 Find by shortcut prompt | Name | Reset Help to its default shortcut
@@ -4420,22 +4506,23 @@ Find by shortcut prompt | Name | Reset Increase font size to its default shortcu
 Find by shortcut prompt | Name | Reset Increase highlighter opacity to its default shortcut
 Find by shortcut prompt | Name | Reset Increase spotlight magnification to its default shortcut
 Find by shortcut prompt | Name | Reset Increase thickness to its default shortcut
-Find by shortcut prompt | Name | Reset Input HUD position › to its default shortcut
+Find by shortcut prompt | Name | Reset Input HUD position… to its default shortcut
 Find by shortcut prompt | Name | Reset Input HUD settings… to its default shortcut
 Find by shortcut prompt | Name | Reset Input HUD to its default shortcut
 Find by shortcut prompt | Name | Reset Insert image… to its default shortcut
 Find by shortcut prompt | Name | Reset Interface language… to its default shortcut
-Find by shortcut prompt | Name | Reset Interface theme › to its default shortcut
+Find by shortcut prompt | Name | Reset Interface theme… to its default shortcut
 Find by shortcut prompt | Name | Reset Italic to its default shortcut
 Find by shortcut prompt | Name | Reset Laser pointer to its default shortcut
 Find by shortcut prompt | Name | Reset Less pen smoothing to its default shortcut
 Find by shortcut prompt | Name | Reset Line tool to its default shortcut
 Find by shortcut prompt | Name | Reset Live desktop to its default shortcut
 Find by shortcut prompt | Name | Reset Lock selection to its default shortcut
-Find by shortcut prompt | Name | Reset Manage sessions to its default shortcut
+Find by shortcut prompt | Name | Reset Make this mark 1 to its default shortcut
+Find by shortcut prompt | Name | Reset Manage sessions… to its default shortcut
 Find by shortcut prompt | Name | Reset Mark replay end to its default shortcut
 Find by shortcut prompt | Name | Reset Mark replay start to its default shortcut
-Find by shortcut prompt | Name | Reset Measure to its default shortcut
+Find by shortcut prompt | Name | Reset Measure… to its default shortcut
 Find by shortcut prompt | Name | Reset More forgiving shape detection to its default shortcut
 Find by shortcut prompt | Name | Reset More pen smoothing to its default shortcut
 Find by shortcut prompt | Name | Reset Move board down to its default shortcut
@@ -4446,7 +4533,7 @@ Find by shortcut prompt | Name | Reset Move selection to bottom edge to its defa
 Find by shortcut prompt | Name | Reset Move selection to left edge to its default shortcut
 Find by shortcut prompt | Name | Reset Move selection to right edge to its default shortcut
 Find by shortcut prompt | Name | Reset Move selection to top edge to its default shortcut
-Find by shortcut prompt | Name | Reset New board from template › to its default shortcut
+Find by shortcut prompt | Name | Reset New board from template… to its default shortcut
 Find by shortcut prompt | Name | Reset New board to its default shortcut
 Find by shortcut prompt | Name | Reset New page to its default shortcut
 Find by shortcut prompt | Name | Reset Next Input HUD position to its default shortcut
@@ -4473,14 +4560,15 @@ Find by shortcut prompt | Name | Reset Nudge selection left to its default short
 Find by shortcut prompt | Name | Reset Nudge selection right to its default shortcut
 Find by shortcut prompt | Name | Reset Nudge selection up (large) to its default shortcut
 Find by shortcut prompt | Name | Reset Nudge selection up to its default shortcut
+Find by shortcut prompt | Name | Reset Number this mark to its default shortcut
 Find by shortcut prompt | Name | Reset Numbered arrows to its default shortcut
 Find by shortcut prompt | Name | Reset Object eraser to its default shortcut
 Find by shortcut prompt | Name | Reset Object eraser tool to its default shortcut
 Find by shortcut prompt | Name | Reset Open capture folder to its default shortcut
-Find by shortcut prompt | Name | Reset Open command palette to its default shortcut
-Find by shortcut prompt | Name | Reset Open configurator to its default shortcut
-Find by shortcut prompt | Name | Reset Open session › to its default shortcut
-Find by shortcut prompt | Name | Reset Palette landing › to its default shortcut
+Find by shortcut prompt | Name | Reset Open command palette… to its default shortcut
+Find by shortcut prompt | Name | Reset Open configurator… to its default shortcut
+Find by shortcut prompt | Name | Reset Open session… to its default shortcut
+Find by shortcut prompt | Name | Reset Palette landing… to its default shortcut
 Find by shortcut prompt | Name | Reset Parallelogram to its default shortcut
 Find by shortcut prompt | Name | Reset Passthrough to its default shortcut
 Find by shortcut prompt | Name | Reset Paste as notes to its default shortcut
@@ -4517,11 +4605,13 @@ Find by shortcut prompt | Name | Reset Redo to its default shortcut
 Find by shortcut prompt | Name | Reset Reduce motion to its default shortcut
 Find by shortcut prompt | Name | Reset Refresh zoom background to its default shortcut
 Find by shortcut prompt | Name | Reset Regular toolbar to its default shortcut
-Find by shortcut prompt | Name | Reset Rename board to its default shortcut
-Find by shortcut prompt | Name | Reset Rename page to its default shortcut
+Find by shortcut prompt | Name | Reset Remove mark number to its default shortcut
+Find by shortcut prompt | Name | Reset Rename board… to its default shortcut
+Find by shortcut prompt | Name | Reset Rename page… to its default shortcut
 Find by shortcut prompt | Name | Reset Repeat last object action to its default shortcut
 Find by shortcut prompt | Name | Reset Replay drawing to its default shortcut
 Find by shortcut prompt | Name | Reset Replay the tour to its default shortcut
+Find by shortcut prompt | Name | Reset Report a problem to its default shortcut
 Find by shortcut prompt | Name | Reset Reset canvas position to its default shortcut
 Find by shortcut prompt | Name | Reset Reset image crop to its default shortcut
 Find by shortcut prompt | Name | Reset Reset presenter timer to its default shortcut
@@ -4547,7 +4637,7 @@ Find by shortcut prompt | Name | Reset Save board as Markdown… to its default 
 Find by shortcut prompt | Name | Reset Save board as PDF to its default shortcut
 Find by shortcut prompt | Name | Reset Save board as SVG to its default shortcut
 Find by shortcut prompt | Name | Reset Save canvas PNG to its default shortcut
-Find by shortcut prompt | Name | Reset Save colour palette to its default shortcut
+Find by shortcut prompt | Name | Reset Save colour palette… to its default shortcut
 Find by shortcut prompt | Name | Reset Save page as PDF to its default shortcut
 Find by shortcut prompt | Name | Reset Save page as SVG to its default shortcut
 Find by shortcut prompt | Name | Reset Save preset 1 to its default shortcut
@@ -4559,7 +4649,7 @@ Find by shortcut prompt | Name | Reset Save replay as GIF to its default shortcu
 Find by shortcut prompt | Name | Reset Save replay as MP4 to its default shortcut
 Find by shortcut prompt | Name | Reset Save sanitized copy… to its default shortcut
 Find by shortcut prompt | Name | Reset Save session now to its default shortcut
-Find by shortcut prompt | Name | Reset Save style preset to its default shortcut
+Find by shortcut prompt | Name | Reset Save style preset… to its default shortcut
 Find by shortcut prompt | Name | Reset Screenshot: active window to its default shortcut
 Find by shortcut prompt | Name | Reset Screenshot: all monitors to its default shortcut
 Find by shortcut prompt | Name | Reset Screenshot: full screen to clipboard to its default shortcut
@@ -4578,6 +4668,7 @@ Find by shortcut prompt | Name | Reset Select tool to its default shortcut
 Find by shortcut prompt | Name | Reset Send selection backward to its default shortcut
 Find by shortcut prompt | Name | Reset Send selection to back to its default shortcut
 Find by shortcut prompt | Name | Reset Session settings… to its default shortcut
+Find by shortcut prompt | Name | Reset Set mark number… to its default shortcut
 Find by shortcut prompt | Name | Reset Set selected arrow head angle to its default shortcut
 Find by shortcut prompt | Name | Reset Set selected arrow head length to its default shortcut
 Find by shortcut prompt | Name | Reset Set selected callout radius to its default shortcut
@@ -4590,15 +4681,16 @@ Find by shortcut prompt | Name | Reset Set selection text to its default shortcu
 Find by shortcut prompt | Name | Reset Set selection thickness to its default shortcut
 Find by shortcut prompt | Name | Reset Shape Pen tool to its default shortcut
 Find by shortcut prompt | Name | Reset Show activity to its default shortcut
+Find by shortcut prompt | Name | Reset Show last notice to its default shortcut
 Find by shortcut prompt | Name | Reset Show waiting messages to its default shortcut
 Find by shortcut prompt | Name | Reset Simple toolbar to its default shortcut
 Find by shortcut prompt | Name | Reset Smart guides to its default shortcut
 Find by shortcut prompt | Name | Reset Spotlight to its default shortcut
 Find by shortcut prompt | Name | Reset Stamp tool to its default shortcut
-Find by shortcut prompt | Name | Reset Stamp › to its default shortcut
+Find by shortcut prompt | Name | Reset Stamp… to its default shortcut
 Find by shortcut prompt | Name | Reset Standard arrow to its default shortcut
 Find by shortcut prompt | Name | Reset Start or pause presenter timer to its default shortcut
-Find by shortcut prompt | Name | Reset Status bar position › to its default shortcut
+Find by shortcut prompt | Name | Reset Status bar position… to its default shortcut
 Find by shortcut prompt | Name | Reset Status bar to its default shortcut
 Find by shortcut prompt | Name | Reset Step redo to its default shortcut
 Find by shortcut prompt | Name | Reset Step undo to its default shortcut
@@ -4606,12 +4698,12 @@ Find by shortcut prompt | Name | Reset Sticky note to its default shortcut
 Find by shortcut prompt | Name | Reset Stricter shape detection to its default shortcut
 Find by shortcut prompt | Name | Reset Text halo to its default shortcut
 Find by shortcut prompt | Name | Reset Text tool to its default shortcut
-Find by shortcut prompt | Name | Reset Text weight › to its default shortcut
+Find by shortcut prompt | Name | Reset Text weight… to its default shortcut
 Find by shortcut prompt | Name | Reset Tip settings… to its default shortcut
 Find by shortcut prompt | Name | Reset Toggle checkbox to its default shortcut
 Find by shortcut prompt | Name | Reset Toggle pixel eraser to its default shortcut
 Find by shortcut prompt | Name | Reset Toggle toolbar to its default shortcut
-Find by shortcut prompt | Name | Reset Toolbar layout › to its default shortcut
+Find by shortcut prompt | Name | Reset Toolbar layout… to its default shortcut
 Find by shortcut prompt | Name | Reset Triangle to its default shortcut
 Find by shortcut prompt | Name | Reset Turn off palette landing to its default shortcut
 Find by shortcut prompt | Name | Reset Turn off palette notices to its default shortcut
@@ -4620,11 +4712,13 @@ Find by shortcut prompt | Name | Reset Undo all, step by step to its default sho
 Find by shortcut prompt | Name | Reset Undo to its default shortcut
 Find by shortcut prompt | Name | Reset Ungroup selection to its default shortcut
 Find by shortcut prompt | Name | Reset Unlock selection to its default shortcut
+Find by shortcut prompt | Name | Reset What does this key do?… to its default shortcut
+Find by shortcut prompt | Name | Reset What's new… to its default shortcut
 Find by shortcut prompt | Name | Reset Whiteboard to its default shortcut
 Find by shortcut prompt | Name | Reset Zoom in to its default shortcut
 Find by shortcut prompt | Name | Reset Zoom lock to its default shortcut
 Find by shortcut prompt | Name | Reset Zoom out to its default shortcut
-Find by shortcut prompt | Name | Reset Zoom pill position › to its default shortcut
+Find by shortcut prompt | Name | Reset Zoom pill position… to its default shortcut
 Find by shortcut prompt | Name | Reset Zoom pill to its default shortcut
 Find by shortcut prompt | Name | S, shortcut for Shape Pen tool
 Find by shortcut prompt | Name | Search keybindings
@@ -4640,8 +4734,8 @@ Find by shortcut prompt | Name | Shift+ArrowUp, shortcut for Nudge selection up
 Find by shortcut prompt | Name | Shift+E, shortcut for Object eraser tool
 Find by shortcut prompt | Name | Shift+F, shortcut for Spotlight
 Find by shortcut prompt | Name | Shift+F1, shortcut for Quick help
-Find by shortcut prompt | Name | Shift+F10, shortcut for Context menu / selection properties
-Find by shortcut prompt | Name | Shift+F2, shortcut for Rename page
+Find by shortcut prompt | Name | Shift+F10, shortcut for Context menu / selection properties…
+Find by shortcut prompt | Name | Shift+F2, shortcut for Rename page…
 Find by shortcut prompt | Name | Shift+F8, shortcut for Focus toolbar
 Find by shortcut prompt | Name | Shift+F9, shortcut for Toggle toolbar
 Find by shortcut prompt | Name | Shift+PageDown, shortcut for Nudge selection right
@@ -4652,7 +4746,7 @@ Find by shortcut prompt | Name | Stylus Primary, shortcut for Radial menu
 Find by shortcut prompt | Name | Stylus Secondary, shortcut for Erase while held
 Find by shortcut prompt | Name | T, shortcut for Text tool
 Find by shortcut prompt | Name | Tab, shortcut for Select next object
-Find by shortcut prompt | Name | Unbound, 185
+Find by shortcut prompt | Name | Unbound, 193
 Find by shortcut prompt | Name | V, shortcut for Select tool
 Find by shortcut prompt | Name | W, shortcut for Colour: White
 Find by shortcut prompt | Name | Y, shortcut for Colour: Yellow
@@ -4664,10 +4758,10 @@ Find by shortcut prompt | Text | +
 Find by shortcut prompt | Text | -
 Find by shortcut prompt | Text | 0
 Find by shortcut prompt | Text | 1
-Find by shortcut prompt | Text | 185
+Find by shortcut prompt | Text | 193
 Find by shortcut prompt | Text | 2
 Find by shortcut prompt | Text | 3
-Find by shortcut prompt | Text | 332
+Find by shortcut prompt | Text | 341
 Find by shortcut prompt | Text | 4
 Find by shortcut prompt | Text | 5
 Find by shortcut prompt | Text | 6
@@ -4677,7 +4771,8 @@ Find by shortcut prompt | Text | 9
 Find by shortcut prompt | Text | =
 Find by shortcut prompt | Text | A
 Find by shortcut prompt | Text | A command with no key is still in the command palette: search for it there.
-Find by shortcut prompt | Text | About Wayscriber
+Find by shortcut prompt | Text | About Wayscriber…
+Find by shortcut prompt | Text | Add or edit mark note…
 Find by shortcut prompt | Text | Advanced toolbar
 Find by shortcut prompt | Text | Align bottom
 Find by shortcut prompt | Text | Align centres
@@ -4693,7 +4788,7 @@ Find by shortcut prompt | Text | Apply preset 2
 Find by shortcut prompt | Text | Apply preset 3
 Find by shortcut prompt | Text | Apply preset 4
 Find by shortcut prompt | Text | Apply preset 5
-Find by shortcut prompt | Text | Apply preset ›
+Find by shortcut prompt | Text | Apply preset…
 Find by shortcut prompt | Text | Apply style preset
 Find by shortcut prompt | Text | Arrow head at end
 Find by shortcut prompt | Text | Arrow head at start
@@ -4731,8 +4826,7 @@ Find by shortcut prompt | Text | Click a shortcut to record a new one, or + to a
 Find by shortcut prompt | Text | Click highlight settings…
 Find by shortcut prompt | Text | Click highlights
 Find by shortcut prompt | Text | Colour profile off
-Find by shortcut prompt | Text | Colour profile ›
-Find by shortcut prompt | Text | Colour ›
+Find by shortcut prompt | Text | Colour profile…
 Find by shortcut prompt | Text | Colour: Black
 Find by shortcut prompt | Text | Colour: Blue
 Find by shortcut prompt | Text | Colour: Green
@@ -4742,8 +4836,9 @@ Find by shortcut prompt | Text | Colour: Purple
 Find by shortcut prompt | Text | Colour: Red
 Find by shortcut prompt | Text | Colour: White
 Find by shortcut prompt | Text | Colour: Yellow
+Find by shortcut prompt | Text | Colour…
 Find by shortcut prompt | Text | Conflicts
-Find by shortcut prompt | Text | Context menu / selection properties
+Find by shortcut prompt | Text | Context menu / selection properties…
 Find by shortcut prompt | Text | Copy and save canvas PNG
 Find by shortcut prompt | Text | Copy annotated screen PNG
 Find by shortcut prompt | Text | Copy as Markdown
@@ -4774,7 +4869,7 @@ Find by shortcut prompt | Text | Distribute horizontally
 Find by shortcut prompt | Text | Distribute vertically
 Find by shortcut prompt | Text | Draw one stroke while passing through
 Find by shortcut prompt | Text | Draw while passing through
-Find by shortcut prompt | Text | Drawing area ›
+Find by shortcut prompt | Text | Drawing area…
 Find by shortcut prompt | Text | Duplicate board
 Find by shortcut prompt | Text | Duplicate page
 Find by shortcut prompt | Text | Duplicate selected objects
@@ -4809,8 +4904,8 @@ Find by shortcut prompt | Text | Find text…
 Find by shortcut prompt | Text | Floating board/page badge
 Find by shortcut prompt | Text | Focus mode
 Find by shortcut prompt | Text | Focus toolbar
-Find by shortcut prompt | Text | Font picker
-Find by shortcut prompt | Text | Font ›
+Find by shortcut prompt | Text | Font picker…
+Find by shortcut prompt | Text | Font…
 Find by shortcut prompt | Text | Freeform polygon
 Find by shortcut prompt | Text | Freeze screen
 Find by shortcut prompt | Text | Freeze this monitor
@@ -4824,8 +4919,8 @@ Find by shortcut prompt | Text | Go to board 6
 Find by shortcut prompt | Text | Go to board 7
 Find by shortcut prompt | Text | Go to board 8
 Find by shortcut prompt | Text | Go to board 9
-Find by shortcut prompt | Text | Go to board ›
-Find by shortcut prompt | Text | Go to page ›
+Find by shortcut prompt | Text | Go to board…
+Find by shortcut prompt | Text | Go to page…
 Find by shortcut prompt | Text | Group selection
 Find by shortcut prompt | Text | H
 Find by shortcut prompt | Text | Halo around ink
@@ -4843,11 +4938,11 @@ Find by shortcut prompt | Text | Increase spotlight magnification
 Find by shortcut prompt | Text | Increase thickness
 Find by shortcut prompt | Text | Input
 Find by shortcut prompt | Text | Input HUD
-Find by shortcut prompt | Text | Input HUD position ›
+Find by shortcut prompt | Text | Input HUD position…
 Find by shortcut prompt | Text | Input HUD settings…
 Find by shortcut prompt | Text | Insert image…
 Find by shortcut prompt | Text | Interface language…
-Find by shortcut prompt | Text | Interface theme ›
+Find by shortcut prompt | Text | Interface theme…
 Find by shortcut prompt | Text | Italic
 Find by shortcut prompt | Text | K
 Find by shortcut prompt | Text | Keybindings
@@ -4859,10 +4954,11 @@ Find by shortcut prompt | Text | Line tool
 Find by shortcut prompt | Text | Live desktop
 Find by shortcut prompt | Text | Lock selection
 Find by shortcut prompt | Text | M
-Find by shortcut prompt | Text | Manage sessions
+Find by shortcut prompt | Text | Make this mark 1
+Find by shortcut prompt | Text | Manage sessions…
 Find by shortcut prompt | Text | Mark replay end
 Find by shortcut prompt | Text | Mark replay start
-Find by shortcut prompt | Text | Measure
+Find by shortcut prompt | Text | Measure…
 Find by shortcut prompt | Text | Menu
 Find by shortcut prompt | Text | Modified
 Find by shortcut prompt | Text | More forgiving shape detection
@@ -4877,7 +4973,7 @@ Find by shortcut prompt | Text | Move selection to right edge
 Find by shortcut prompt | Text | Move selection to top edge
 Find by shortcut prompt | Text | N
 Find by shortcut prompt | Text | New board
-Find by shortcut prompt | Text | New board from template ›
+Find by shortcut prompt | Text | New board from template…
 Find by shortcut prompt | Text | New page
 Find by shortcut prompt | Text | Next Input HUD position
 Find by shortcut prompt | Text | Next arrow style
@@ -4904,19 +5000,20 @@ Find by shortcut prompt | Text | Nudge selection left
 Find by shortcut prompt | Text | Nudge selection right
 Find by shortcut prompt | Text | Nudge selection up
 Find by shortcut prompt | Text | Nudge selection up (large)
+Find by shortcut prompt | Text | Number this mark
 Find by shortcut prompt | Text | Numbered arrows
 Find by shortcut prompt | Text | O
 Find by shortcut prompt | Text | Object eraser
 Find by shortcut prompt | Text | Object eraser tool
 Find by shortcut prompt | Text | Open capture folder
-Find by shortcut prompt | Text | Open command palette
-Find by shortcut prompt | Text | Open configurator
-Find by shortcut prompt | Text | Open session ›
+Find by shortcut prompt | Text | Open command palette…
+Find by shortcut prompt | Text | Open configurator…
+Find by shortcut prompt | Text | Open session…
 Find by shortcut prompt | Text | P
 Find by shortcut prompt | Text | PageDown
 Find by shortcut prompt | Text | PageUp
 Find by shortcut prompt | Text | Pages
-Find by shortcut prompt | Text | Palette landing ›
+Find by shortcut prompt | Text | Palette landing…
 Find by shortcut prompt | Text | Parallelogram
 Find by shortcut prompt | Text | Passthrough
 Find by shortcut prompt | Text | Paste
@@ -4957,11 +5054,13 @@ Find by shortcut prompt | Text | Redo all, step by step
 Find by shortcut prompt | Text | Reduce motion
 Find by shortcut prompt | Text | Refresh zoom background
 Find by shortcut prompt | Text | Regular toolbar
-Find by shortcut prompt | Text | Rename board
-Find by shortcut prompt | Text | Rename page
+Find by shortcut prompt | Text | Remove mark number
+Find by shortcut prompt | Text | Rename board…
+Find by shortcut prompt | Text | Rename page…
 Find by shortcut prompt | Text | Repeat last object action
 Find by shortcut prompt | Text | Replay drawing
 Find by shortcut prompt | Text | Replay the tour
+Find by shortcut prompt | Text | Report a problem
 Find by shortcut prompt | Text | Reset canvas position
 Find by shortcut prompt | Text | Reset image crop
 Find by shortcut prompt | Text | Reset presenter timer
@@ -4989,7 +5088,7 @@ Find by shortcut prompt | Text | Save board as Markdown…
 Find by shortcut prompt | Text | Save board as PDF
 Find by shortcut prompt | Text | Save board as SVG
 Find by shortcut prompt | Text | Save canvas PNG
-Find by shortcut prompt | Text | Save colour palette
+Find by shortcut prompt | Text | Save colour palette…
 Find by shortcut prompt | Text | Save page as PDF
 Find by shortcut prompt | Text | Save page as SVG
 Find by shortcut prompt | Text | Save preset 1
@@ -5001,7 +5100,7 @@ Find by shortcut prompt | Text | Save replay as GIF
 Find by shortcut prompt | Text | Save replay as MP4
 Find by shortcut prompt | Text | Save sanitized copy…
 Find by shortcut prompt | Text | Save session now
-Find by shortcut prompt | Text | Save style preset
+Find by shortcut prompt | Text | Save style preset…
 Find by shortcut prompt | Text | Screenshot: active window
 Find by shortcut prompt | Text | Screenshot: all monitors
 Find by shortcut prompt | Text | Screenshot: full screen
@@ -5022,6 +5121,7 @@ Find by shortcut prompt | Text | Send selection backward
 Find by shortcut prompt | Text | Send selection to back
 Find by shortcut prompt | Text | Session
 Find by shortcut prompt | Text | Session settings…
+Find by shortcut prompt | Text | Set mark number…
 Find by shortcut prompt | Text | Set selected arrow head angle
 Find by shortcut prompt | Text | Set selected arrow head length
 Find by shortcut prompt | Text | Set selected callout radius
@@ -5037,16 +5137,17 @@ Find by shortcut prompt | Text | Share
 Find by shortcut prompt | Text | Shift
 Find by shortcut prompt | Text | Shift + drag
 Find by shortcut prompt | Text | Show activity
+Find by shortcut prompt | Text | Show last notice
 Find by shortcut prompt | Text | Show waiting messages
 Find by shortcut prompt | Text | Simple toolbar
 Find by shortcut prompt | Text | Smart guides
 Find by shortcut prompt | Text | Spotlight
 Find by shortcut prompt | Text | Stamp tool
-Find by shortcut prompt | Text | Stamp ›
+Find by shortcut prompt | Text | Stamp…
 Find by shortcut prompt | Text | Standard arrow
 Find by shortcut prompt | Text | Start or pause presenter timer
 Find by shortcut prompt | Text | Status bar
-Find by shortcut prompt | Text | Status bar position ›
+Find by shortcut prompt | Text | Status bar position…
 Find by shortcut prompt | Text | Step redo
 Find by shortcut prompt | Text | Step undo
 Find by shortcut prompt | Text | Sticky note
@@ -5060,13 +5161,13 @@ Find by shortcut prompt | Text | Tab
 Find by shortcut prompt | Text | Tab + drag
 Find by shortcut prompt | Text | Text halo
 Find by shortcut prompt | Text | Text tool
-Find by shortcut prompt | Text | Text weight ›
+Find by shortcut prompt | Text | Text weight…
 Find by shortcut prompt | Text | Tip settings…
 Find by shortcut prompt | Text | Toggle checkbox
 Find by shortcut prompt | Text | Toggle pixel eraser
 Find by shortcut prompt | Text | Toggle toolbar
 Find by shortcut prompt | Text | Toolbar
-Find by shortcut prompt | Text | Toolbar layout ›
+Find by shortcut prompt | Text | Toolbar layout…
 Find by shortcut prompt | Text | Tools
 Find by shortcut prompt | Text | Triangle
 Find by shortcut prompt | Text | Turn off palette landing
@@ -5079,6 +5180,8 @@ Find by shortcut prompt | Text | Ungroup selection
 Find by shortcut prompt | Text | Unlock selection
 Find by shortcut prompt | Text | V
 Find by shortcut prompt | Text | W
+Find by shortcut prompt | Text | What does this key do?…
+Find by shortcut prompt | Text | What's new…
 Find by shortcut prompt | Text | Whiteboard
 Find by shortcut prompt | Text | X
 Find by shortcut prompt | Text | Y
@@ -5088,12 +5191,13 @@ Find by shortcut prompt | Text | Zoom in
 Find by shortcut prompt | Text | Zoom lock
 Find by shortcut prompt | Text | Zoom out
 Find by shortcut prompt | Text | Zoom pill
-Find by shortcut prompt | Text | Zoom pill position ›
+Find by shortcut prompt | Text | Zoom pill position…
 Find by shortcut prompt | Text | [
 Find by shortcut prompt | Text | ]
 Find by shortcut prompt | Text | _
 Find by shortcut prompt | Text | …
-Find by shortcut prompt | Tooltip | Add a shortcut for About Wayscriber
+Find by shortcut prompt | Tooltip | Add a shortcut for About Wayscriber…
+Find by shortcut prompt | Tooltip | Add a shortcut for Add or edit mark note…
 Find by shortcut prompt | Tooltip | Add a shortcut for Advanced toolbar
 Find by shortcut prompt | Tooltip | Add a shortcut for Align bottom
 Find by shortcut prompt | Tooltip | Add a shortcut for Align centres
@@ -5106,7 +5210,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Apply preset 2
 Find by shortcut prompt | Tooltip | Add a shortcut for Apply preset 3
 Find by shortcut prompt | Tooltip | Add a shortcut for Apply preset 4
 Find by shortcut prompt | Tooltip | Add a shortcut for Apply preset 5
-Find by shortcut prompt | Tooltip | Add a shortcut for Apply preset ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Apply preset…
 Find by shortcut prompt | Tooltip | Add a shortcut for Apply style preset
 Find by shortcut prompt | Tooltip | Add a shortcut for Arrow head at end
 Find by shortcut prompt | Tooltip | Add a shortcut for Arrow head at start
@@ -5136,8 +5240,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Clear replay marks
 Find by shortcut prompt | Tooltip | Add a shortcut for Click highlight settings…
 Find by shortcut prompt | Tooltip | Add a shortcut for Click highlights
 Find by shortcut prompt | Tooltip | Add a shortcut for Colour profile off
-Find by shortcut prompt | Tooltip | Add a shortcut for Colour profile ›
-Find by shortcut prompt | Tooltip | Add a shortcut for Colour ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Colour profile…
 Find by shortcut prompt | Tooltip | Add a shortcut for Colour: Black
 Find by shortcut prompt | Tooltip | Add a shortcut for Colour: Blue
 Find by shortcut prompt | Tooltip | Add a shortcut for Colour: Green
@@ -5147,7 +5250,8 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Colour: Purple
 Find by shortcut prompt | Tooltip | Add a shortcut for Colour: Red
 Find by shortcut prompt | Tooltip | Add a shortcut for Colour: White
 Find by shortcut prompt | Tooltip | Add a shortcut for Colour: Yellow
-Find by shortcut prompt | Tooltip | Add a shortcut for Context menu / selection properties
+Find by shortcut prompt | Tooltip | Add a shortcut for Colour…
+Find by shortcut prompt | Tooltip | Add a shortcut for Context menu / selection properties…
 Find by shortcut prompt | Tooltip | Add a shortcut for Copy and save canvas PNG
 Find by shortcut prompt | Tooltip | Add a shortcut for Copy annotated screen PNG
 Find by shortcut prompt | Tooltip | Add a shortcut for Copy as Markdown
@@ -5173,7 +5277,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Distribute horizontally
 Find by shortcut prompt | Tooltip | Add a shortcut for Distribute vertically
 Find by shortcut prompt | Tooltip | Add a shortcut for Draw one stroke while passing through
 Find by shortcut prompt | Tooltip | Add a shortcut for Draw while passing through
-Find by shortcut prompt | Tooltip | Add a shortcut for Drawing area ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Drawing area…
 Find by shortcut prompt | Tooltip | Add a shortcut for Duplicate board
 Find by shortcut prompt | Tooltip | Add a shortcut for Duplicate page
 Find by shortcut prompt | Tooltip | Add a shortcut for Duplicate selected objects
@@ -5191,8 +5295,8 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Find text…
 Find by shortcut prompt | Tooltip | Add a shortcut for Floating board/page badge
 Find by shortcut prompt | Tooltip | Add a shortcut for Focus mode
 Find by shortcut prompt | Tooltip | Add a shortcut for Focus toolbar
-Find by shortcut prompt | Tooltip | Add a shortcut for Font picker
-Find by shortcut prompt | Tooltip | Add a shortcut for Font ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Font picker…
+Find by shortcut prompt | Tooltip | Add a shortcut for Font…
 Find by shortcut prompt | Tooltip | Add a shortcut for Freeform polygon
 Find by shortcut prompt | Tooltip | Add a shortcut for Freeze screen
 Find by shortcut prompt | Tooltip | Add a shortcut for Freeze this monitor
@@ -5205,8 +5309,8 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Go to board 6
 Find by shortcut prompt | Tooltip | Add a shortcut for Go to board 7
 Find by shortcut prompt | Tooltip | Add a shortcut for Go to board 8
 Find by shortcut prompt | Tooltip | Add a shortcut for Go to board 9
-Find by shortcut prompt | Tooltip | Add a shortcut for Go to board ›
-Find by shortcut prompt | Tooltip | Add a shortcut for Go to page ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Go to board…
+Find by shortcut prompt | Tooltip | Add a shortcut for Go to page…
 Find by shortcut prompt | Tooltip | Add a shortcut for Group selection
 Find by shortcut prompt | Tooltip | Add a shortcut for Halo around ink
 Find by shortcut prompt | Tooltip | Add a shortcut for Help
@@ -5220,21 +5324,22 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Increase highlighter opac
 Find by shortcut prompt | Tooltip | Add a shortcut for Increase spotlight magnification
 Find by shortcut prompt | Tooltip | Add a shortcut for Increase thickness
 Find by shortcut prompt | Tooltip | Add a shortcut for Input HUD
-Find by shortcut prompt | Tooltip | Add a shortcut for Input HUD position ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Input HUD position…
 Find by shortcut prompt | Tooltip | Add a shortcut for Input HUD settings…
 Find by shortcut prompt | Tooltip | Add a shortcut for Insert image…
 Find by shortcut prompt | Tooltip | Add a shortcut for Interface language…
-Find by shortcut prompt | Tooltip | Add a shortcut for Interface theme ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Interface theme…
 Find by shortcut prompt | Tooltip | Add a shortcut for Italic
 Find by shortcut prompt | Tooltip | Add a shortcut for Laser pointer
 Find by shortcut prompt | Tooltip | Add a shortcut for Less pen smoothing
 Find by shortcut prompt | Tooltip | Add a shortcut for Line tool
 Find by shortcut prompt | Tooltip | Add a shortcut for Live desktop
 Find by shortcut prompt | Tooltip | Add a shortcut for Lock selection
-Find by shortcut prompt | Tooltip | Add a shortcut for Manage sessions
+Find by shortcut prompt | Tooltip | Add a shortcut for Make this mark 1
+Find by shortcut prompt | Tooltip | Add a shortcut for Manage sessions…
 Find by shortcut prompt | Tooltip | Add a shortcut for Mark replay end
 Find by shortcut prompt | Tooltip | Add a shortcut for Mark replay start
-Find by shortcut prompt | Tooltip | Add a shortcut for Measure
+Find by shortcut prompt | Tooltip | Add a shortcut for Measure…
 Find by shortcut prompt | Tooltip | Add a shortcut for More forgiving shape detection
 Find by shortcut prompt | Tooltip | Add a shortcut for More pen smoothing
 Find by shortcut prompt | Tooltip | Add a shortcut for Move board down
@@ -5246,7 +5351,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Move selection to left ed
 Find by shortcut prompt | Tooltip | Add a shortcut for Move selection to right edge
 Find by shortcut prompt | Tooltip | Add a shortcut for Move selection to top edge
 Find by shortcut prompt | Tooltip | Add a shortcut for New board
-Find by shortcut prompt | Tooltip | Add a shortcut for New board from template ›
+Find by shortcut prompt | Tooltip | Add a shortcut for New board from template…
 Find by shortcut prompt | Tooltip | Add a shortcut for New page
 Find by shortcut prompt | Tooltip | Add a shortcut for Next Input HUD position
 Find by shortcut prompt | Tooltip | Add a shortcut for Next arrow style
@@ -5272,14 +5377,15 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection left
 Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection right
 Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection up
 Find by shortcut prompt | Tooltip | Add a shortcut for Nudge selection up (large)
+Find by shortcut prompt | Tooltip | Add a shortcut for Number this mark
 Find by shortcut prompt | Tooltip | Add a shortcut for Numbered arrows
 Find by shortcut prompt | Tooltip | Add a shortcut for Object eraser
 Find by shortcut prompt | Tooltip | Add a shortcut for Object eraser tool
 Find by shortcut prompt | Tooltip | Add a shortcut for Open capture folder
-Find by shortcut prompt | Tooltip | Add a shortcut for Open command palette
-Find by shortcut prompt | Tooltip | Add a shortcut for Open configurator
-Find by shortcut prompt | Tooltip | Add a shortcut for Open session ›
-Find by shortcut prompt | Tooltip | Add a shortcut for Palette landing ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Open command palette…
+Find by shortcut prompt | Tooltip | Add a shortcut for Open configurator…
+Find by shortcut prompt | Tooltip | Add a shortcut for Open session…
+Find by shortcut prompt | Tooltip | Add a shortcut for Palette landing…
 Find by shortcut prompt | Tooltip | Add a shortcut for Parallelogram
 Find by shortcut prompt | Tooltip | Add a shortcut for Passthrough
 Find by shortcut prompt | Tooltip | Add a shortcut for Paste
@@ -5316,11 +5422,13 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Redo all, step by step
 Find by shortcut prompt | Tooltip | Add a shortcut for Reduce motion
 Find by shortcut prompt | Tooltip | Add a shortcut for Refresh zoom background
 Find by shortcut prompt | Tooltip | Add a shortcut for Regular toolbar
-Find by shortcut prompt | Tooltip | Add a shortcut for Rename board
-Find by shortcut prompt | Tooltip | Add a shortcut for Rename page
+Find by shortcut prompt | Tooltip | Add a shortcut for Remove mark number
+Find by shortcut prompt | Tooltip | Add a shortcut for Rename board…
+Find by shortcut prompt | Tooltip | Add a shortcut for Rename page…
 Find by shortcut prompt | Tooltip | Add a shortcut for Repeat last object action
 Find by shortcut prompt | Tooltip | Add a shortcut for Replay drawing
 Find by shortcut prompt | Tooltip | Add a shortcut for Replay the tour
+Find by shortcut prompt | Tooltip | Add a shortcut for Report a problem
 Find by shortcut prompt | Tooltip | Add a shortcut for Reset canvas position
 Find by shortcut prompt | Tooltip | Add a shortcut for Reset image crop
 Find by shortcut prompt | Tooltip | Add a shortcut for Reset presenter timer
@@ -5346,7 +5454,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Save board as Markdown…
 Find by shortcut prompt | Tooltip | Add a shortcut for Save board as PDF
 Find by shortcut prompt | Tooltip | Add a shortcut for Save board as SVG
 Find by shortcut prompt | Tooltip | Add a shortcut for Save canvas PNG
-Find by shortcut prompt | Tooltip | Add a shortcut for Save colour palette
+Find by shortcut prompt | Tooltip | Add a shortcut for Save colour palette…
 Find by shortcut prompt | Tooltip | Add a shortcut for Save page as PDF
 Find by shortcut prompt | Tooltip | Add a shortcut for Save page as SVG
 Find by shortcut prompt | Tooltip | Add a shortcut for Save preset 1
@@ -5358,7 +5466,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Save replay as GIF
 Find by shortcut prompt | Tooltip | Add a shortcut for Save replay as MP4
 Find by shortcut prompt | Tooltip | Add a shortcut for Save sanitized copy…
 Find by shortcut prompt | Tooltip | Add a shortcut for Save session now
-Find by shortcut prompt | Tooltip | Add a shortcut for Save style preset
+Find by shortcut prompt | Tooltip | Add a shortcut for Save style preset…
 Find by shortcut prompt | Tooltip | Add a shortcut for Screenshot: active window
 Find by shortcut prompt | Tooltip | Add a shortcut for Screenshot: all monitors
 Find by shortcut prompt | Tooltip | Add a shortcut for Screenshot: full screen
@@ -5377,6 +5485,7 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Select tool
 Find by shortcut prompt | Tooltip | Add a shortcut for Send selection backward
 Find by shortcut prompt | Tooltip | Add a shortcut for Send selection to back
 Find by shortcut prompt | Tooltip | Add a shortcut for Session settings…
+Find by shortcut prompt | Tooltip | Add a shortcut for Set mark number…
 Find by shortcut prompt | Tooltip | Add a shortcut for Set selected arrow head angle
 Find by shortcut prompt | Tooltip | Add a shortcut for Set selected arrow head length
 Find by shortcut prompt | Tooltip | Add a shortcut for Set selected callout radius
@@ -5389,28 +5498,29 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Set selection text
 Find by shortcut prompt | Tooltip | Add a shortcut for Set selection thickness
 Find by shortcut prompt | Tooltip | Add a shortcut for Shape Pen tool
 Find by shortcut prompt | Tooltip | Add a shortcut for Show activity
+Find by shortcut prompt | Tooltip | Add a shortcut for Show last notice
 Find by shortcut prompt | Tooltip | Add a shortcut for Show waiting messages
 Find by shortcut prompt | Tooltip | Add a shortcut for Simple toolbar
 Find by shortcut prompt | Tooltip | Add a shortcut for Smart guides
 Find by shortcut prompt | Tooltip | Add a shortcut for Spotlight
 Find by shortcut prompt | Tooltip | Add a shortcut for Stamp tool
-Find by shortcut prompt | Tooltip | Add a shortcut for Stamp ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Stamp…
 Find by shortcut prompt | Tooltip | Add a shortcut for Standard arrow
 Find by shortcut prompt | Tooltip | Add a shortcut for Start or pause presenter timer
 Find by shortcut prompt | Tooltip | Add a shortcut for Status bar
-Find by shortcut prompt | Tooltip | Add a shortcut for Status bar position ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Status bar position…
 Find by shortcut prompt | Tooltip | Add a shortcut for Step redo
 Find by shortcut prompt | Tooltip | Add a shortcut for Step undo
 Find by shortcut prompt | Tooltip | Add a shortcut for Sticky note
 Find by shortcut prompt | Tooltip | Add a shortcut for Stricter shape detection
 Find by shortcut prompt | Tooltip | Add a shortcut for Text halo
 Find by shortcut prompt | Tooltip | Add a shortcut for Text tool
-Find by shortcut prompt | Tooltip | Add a shortcut for Text weight ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Text weight…
 Find by shortcut prompt | Tooltip | Add a shortcut for Tip settings…
 Find by shortcut prompt | Tooltip | Add a shortcut for Toggle checkbox
 Find by shortcut prompt | Tooltip | Add a shortcut for Toggle pixel eraser
 Find by shortcut prompt | Tooltip | Add a shortcut for Toggle toolbar
-Find by shortcut prompt | Tooltip | Add a shortcut for Toolbar layout ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Toolbar layout…
 Find by shortcut prompt | Tooltip | Add a shortcut for Triangle
 Find by shortcut prompt | Tooltip | Add a shortcut for Turn off palette landing
 Find by shortcut prompt | Tooltip | Add a shortcut for Turn off palette notices
@@ -5419,12 +5529,14 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Undo all
 Find by shortcut prompt | Tooltip | Add a shortcut for Undo all, step by step
 Find by shortcut prompt | Tooltip | Add a shortcut for Ungroup selection
 Find by shortcut prompt | Tooltip | Add a shortcut for Unlock selection
+Find by shortcut prompt | Tooltip | Add a shortcut for What does this key do?…
+Find by shortcut prompt | Tooltip | Add a shortcut for What's new…
 Find by shortcut prompt | Tooltip | Add a shortcut for Whiteboard
 Find by shortcut prompt | Tooltip | Add a shortcut for Zoom in
 Find by shortcut prompt | Tooltip | Add a shortcut for Zoom lock
 Find by shortcut prompt | Tooltip | Add a shortcut for Zoom out
 Find by shortcut prompt | Tooltip | Add a shortcut for Zoom pill
-Find by shortcut prompt | Tooltip | Add a shortcut for Zoom pill position ›
+Find by shortcut prompt | Tooltip | Add a shortcut for Zoom pill position…
 Find by shortcut prompt | Tooltip | Click to record a different shortcut. Delete removes it.
 Find by shortcut prompt | Tooltip | Command ID: app.check-updates
 Find by shortcut prompt | Tooltip | Command ID: app.copy-debug-info
@@ -5442,7 +5554,9 @@ Find by shortcut prompt | Tooltip | Command ID: app.open-configurator-onboarding
 Find by shortcut prompt | Tooltip | Command ID: app.open-configurator-presets
 Find by shortcut prompt | Tooltip | Command ID: app.open-input-hud-settings
 Find by shortcut prompt | Tooltip | Command ID: app.open-session-settings
+Find by shortcut prompt | Tooltip | Command ID: app.open-whats-new
 Find by shortcut prompt | Tooltip | Command ID: app.replay-tour
+Find by shortcut prompt | Tooltip | Command ID: app.report-problem
 Find by shortcut prompt | Tooltip | Command ID: app.show-activity
 Find by shortcut prompt | Tooltip | Command ID: arrow.arrow-heads-both
 Find by shortcut prompt | Tooltip | Command ID: arrow.arrow-heads-end
@@ -5531,6 +5645,7 @@ Find by shortcut prompt | Tooltip | Command ID: image.insert
 Find by shortcut prompt | Tooltip | Command ID: image.resetcrop
 Find by shortcut prompt | Tooltip | Command ID: image.retry
 Find by shortcut prompt | Tooltip | Command ID: input.find-text
+Find by shortcut prompt | Tooltip | Command ID: input.inspect-shortcut
 Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-down
 Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-down-large
 Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-left
@@ -5539,6 +5654,11 @@ Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-up
 Find by shortcut prompt | Tooltip | Command ID: input.nudge-selection-up-large
 Find by shortcut prompt | Tooltip | Command ID: input.open-command-palette
 Find by shortcut prompt | Tooltip | Command ID: input.open-session-panel
+Find by shortcut prompt | Tooltip | Command ID: input.question-make-mark-first
+Find by shortcut prompt | Tooltip | Command ID: input.question-mark-note
+Find by shortcut prompt | Tooltip | Command ID: input.question-number-this-mark
+Find by shortcut prompt | Tooltip | Command ID: input.question-remove-mark-number
+Find by shortcut prompt | Tooltip | Command ID: input.question-set-mark-number
 Find by shortcut prompt | Tooltip | Command ID: input.select-next-object
 Find by shortcut prompt | Tooltip | Command ID: input.select-previous-object
 Find by shortcut prompt | Tooltip | Command ID: input.set-selection-arrow-head-angle
@@ -5595,6 +5715,7 @@ Find by shortcut prompt | Tooltip | Command ID: present.render-profile-next
 Find by shortcut prompt | Tooltip | Command ID: present.render-profile-off
 Find by shortcut prompt | Tooltip | Command ID: present.render-profile-previous
 Find by shortcut prompt | Tooltip | Command ID: present.reset-presenter-timer
+Find by shortcut prompt | Tooltip | Command ID: present.show-last-notice
 Find by shortcut prompt | Tooltip | Command ID: present.show-waiting-messages
 Find by shortcut prompt | Tooltip | Command ID: present.toggle-click-highlights
 Find by shortcut prompt | Tooltip | Command ID: present.toggle-floating-badge

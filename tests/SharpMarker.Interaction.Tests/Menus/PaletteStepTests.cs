@@ -61,7 +61,6 @@ public sealed partial class PaletteStepTests( ITestOutputHelper output )
     }
 
     [Theory]
-    [InlineData( TestKeys.Escape )]
     [InlineData( TestKeys.CtrlK )]
     [InlineData( "outside" )]
     [InlineData( "focus-lost" )]
@@ -81,6 +80,25 @@ public sealed partial class PaletteStepTests( ITestOutputHelper output )
         Assert.Same( session, s.Session );
         Assert.Same( config, s.App.State.Config );
         Assert.DoesNotContain( s.Effects, effect => effect is SaveConfiguration or SaveOverlayPreferences );
+        Assert.DoesNotContain( TestSurfaceNames.Palette, s.Surfaces );
+    }
+
+    [Fact]
+    public void EscapeReturnsFromAFilteredStepWithItsParentQueryAndFocus( )
+    {
+        var s = Ready( ).Command( CommandNames.OpenCommandPalette ).Text( "theme" );
+        var selected = Focused( s ).Label;
+        s.Key( TestKeys.Enter ).Text( "t" ).Key( TestKeys.End );
+        Assert.NotNull( Chip( s ) );
+        Assert.True( s.App.LightChrome );
+
+        s.Key( TestKeys.Escape );
+
+        Assert.Null( Chip( s ) );
+        Assert.Equal( "theme", Query( s ).Label );
+        Assert.Equal( selected, Focused( s ).Label );
+        Assert.False( s.App.LightChrome );
+        s.Key( TestKeys.Escape );
         Assert.DoesNotContain( TestSurfaceNames.Palette, s.Surfaces );
     }
 

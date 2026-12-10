@@ -43,7 +43,7 @@ internal sealed class TouchViewGesture( InteractionRuntime owner )
     private Outcome Start( ViewGestureStarted input )
     {
         var command = State.Viewport.Zoom >= Viewport.MaxZoom ? CommandNames.ZoomOut : CommandNames.ZoomIn;
-        var availability = owner.Availability( command );
+        var availability = owner.Availability( command, null, owner.UiText );
         if ( !availability.Available )
         {
             State.Notices.Tell( availability.Text ?? owner.UiText.Refusals.Reasons[availability.Reason] );

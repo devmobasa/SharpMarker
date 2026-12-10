@@ -19,4 +19,13 @@ internal sealed class PromptContext
     internal void Close( SurfaceId id ) => _owner.State.Surfaces.Remove( id );
 
     internal void Tell( string text ) => _owner.State.Notices.Tell( text );
+
+    internal void ClearHint( string hint, string lengthHint )
+    {
+        var notices = _owner.State.Notices;
+        if ( notices.Text == hint || notices.Text == lengthHint )
+        {
+            notices.Clear( );
+        }
+    }
 }

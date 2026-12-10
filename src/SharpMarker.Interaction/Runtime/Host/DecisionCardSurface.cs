@@ -9,7 +9,7 @@ using SharpMarker.Interaction.Runtime.Core;
 namespace SharpMarker.Interaction.Runtime.Host;
 
 /// <summary>The persistent condition card. Keyboard claims exist only after explicit focus; the canvas stays interactive.</summary>
-internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoard board, DecisionBoard.Entry entry ) : IDodging
+internal sealed partial class DecisionCardSurface( DecisionCardContext app, DecisionBoard board, DecisionBoard.Entry entry ) : IDodging
 {
     private const float Inset = 8;
 
@@ -56,7 +56,8 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
     private readonly List<DisplayNode> _nodes = [];
 
     /// <summary>What the nodes were laid out for: the card's place, its decision and state, the queue, the press, the focus and the language.</summary>
-    private (Rect2 Bounds, Decision Value, DecisionState State, int Count, int? Pressed, bool Focused, int Focus, string Language)? _laidFor;
+    private (Rect2 Bounds, Decision Value, DecisionState State, int Count, int? Pressed, bool Focused, int Focus, string Language,
+        string? QuestionHint)? _laidFor;
 
     internal DecisionBoard.Entry Entry => entry;
 
@@ -95,10 +96,13 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         get
         {
             var viewport = app.Size;
-            var desired = MathF.Max( Width, MessageWidth( ) + LabelRoom );
+            var details = IsQuestion ? QuestionText( ) : default;
+            var minimumWidth = IsQuestion ? details.Width : Width;
+            var desired = MathF.Max( minimumWidth, MessageWidth( ) + LabelRoom );
             var width = MathF.Min( desired, MathF.Max( 0, viewport.Width - 2 * Inset ) );
             var left = Inset;
-            var top = MathF.Max( 0, viewport.Height - BottomGap - Height );
+            var height = IsQuestion ? Height + details.Height : Height;
+            var top = MathF.Max( 0, viewport.Height - BottomGap - height );
             switch ( app.Position )
             {
                 case DecisionPosition.BottomRight:
@@ -112,11 +116,13 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
                     break;
             }
 
-            return new( left, top, left + width, MathF.Min( viewport.Height, top + Height ) );
+            return new( left, top, left + width, MathF.Min( viewport.Height, top + height ) );
         }
     }
 
     private int Buttons => entry.State is DecisionConfirming ? 3 : entry.Value.Actions.Length + 1;
+
+    private bool IsQuestion => entry.Value.Kind == DecisionKind.ScreenQuestion;
 
     /// <summary>
     /// The message as a heading over its details: the text before its first separator, then the rest, with the card's place in the queue at
@@ -156,7 +162,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         }
 
         var message = entry.Value.Message;
-        if ( board.Count > 1 )
+        if ( board.Count > 1 && !IsQuestion )
         {
             message += StatusVisual.Separator + app.UiText.Decisions.Position( 1, board.Count );
         }
@@ -164,7 +170,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         return message;
     }
 
-    /// <summary>The wider of the message's two lines, each in its own face.</summary>
+    /// <summary>The widest line on the card, measured in the face that paints it.</summary>
     private float MessageWidth( )
     {
         var (heading, detail) = Lines;
@@ -175,6 +181,11 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         }
 
         var width = MathF.Max( Measure( heading, HeadingFont ), Measure( detail, DetailFont ) );
+        if ( IsQuestion )
+        {
+            width = MathF.Max( width, Measure( app.UiText.Capture.QuestionOriginalPixels, DetailFont ) );
+        }
+
         _measured = (key, width);
 
         return width;
@@ -198,7 +209,9 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         }
     }
 
-    public bool WantsKey( KeyEvent key ) => _focused && NavigationModifiers( key ) && NavigationKey( key.Key );
+    public bool WantsKey( KeyEvent key ) =>
+        _focused && NavigationModifiers( key ) && NavigationKey( key.Key ) &&
+        (entry.Value.Kind != DecisionKind.ScreenQuestion || key.Key is not (KeyCode.Enter or KeyCode.Escape));
 
     private static bool NavigationModifiers( KeyEvent key ) => key.Mods == Modifiers.None || key.Key == KeyCode.Tab && key.Mods == Modifiers.Shift;
 
@@ -331,7 +344,8 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         var bounds = LayoutBounds;
-        var shown = (bounds, entry.Value, entry.State, board.Count, _pressed, _focused, _focus, app.UiText.Language);
+        var hint = IsQuestion ? app.QuestionMarkHint : null;
+        var shown = (bounds, entry.Value, entry.State, board.Count, _pressed, _focused, _focus, app.UiText.Language, hint);
         if ( shown != _laidFor )
         {
             _laidFor = shown;
@@ -381,9 +395,14 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         _nodes.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Mark, 0 ), bar, NodeSpace.Screen, visual ) );
     }
 
-    /// <summary>The heading over its details, each in its half of the room, or a heading alone across all of it.</summary>
+    /// <summary>Lays out the heading and details, with help and disclosure rows for screen questions.</summary>
     private void LayMessage( Rect2 bounds )
     {
+        if ( IsQuestion )
+        {
+            bounds = LayQuestionDetails( bounds );
+        }
+
         var (heading, detail) = Lines;
         if ( detail.Length == 0 )
         {
@@ -397,10 +416,10 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         LayLine( new( bounds.Left, middle, bounds.Right, bounds.Bottom ), WidgetKinds.NoticeDetail, detail, 1 );
     }
 
-    private void LayLine( Rect2 bounds, string kind, string text, int index )
+    private void LayLine( Rect2 bounds, string kind, string text, int index, string? owner = null )
     {
         var visual = new WidgetVisual( kind, text );
-        _nodes.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Label, index ), bounds, NodeSpace.Screen, visual ) );
+        _nodes.Add( new( new( NodeLayer.Overlay, owner ?? Id.Value + LocalNames.Label, index ), bounds, NodeSpace.Screen, visual ) );
     }
 
     private DecisionRole RoleAt( int index )
@@ -441,7 +460,7 @@ internal sealed class DecisionCardSurface( DecisionCardContext app, DecisionBoar
         var text = app.UiText.Decisions;
         if ( index == Buttons - 1 )
         {
-            return text.Later;
+            return entry.Value.Kind == DecisionKind.ScreenQuestion ? app.UiText.Capture.Cancel : text.Later;
         }
 
         if ( entry.State is DecisionConfirming )

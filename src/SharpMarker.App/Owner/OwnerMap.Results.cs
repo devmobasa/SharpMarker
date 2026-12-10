@@ -10,6 +10,7 @@ internal static partial class OwnerMap
         [typeof( DrawRequested )] = EffectOwner.Showing,
         [typeof( CommandRequested )] = EffectOwner.Showing,
         [typeof( HoldDeadline )] = EffectOwner.Showing,
+        [typeof( QuestionWake )] = EffectOwner.Showing,
         [typeof( StopRequested )] = EffectOwner.Showing,
         [typeof( FocusedOutputFound )] = EffectOwner.Showing,
         [typeof( ActivationRequested )] = EffectOwner.Desktop,
@@ -20,7 +21,10 @@ internal static partial class OwnerMap
         [typeof( SessionLocked )] = EffectOwner.Desktop,
         [typeof( ShortcutReceived )] = EffectOwner.Desktop,
         [typeof( ShortcutsLost )] = EffectOwner.Desktop,
+        [typeof( TourDesktopFound )] = EffectOwner.Desktop,
         [typeof( TrayRequested )] = EffectOwner.Desktop,
+        [typeof( RecentScreenshotsChanged )] = EffectOwner.Desktop,
+        [typeof( RecentScreenshotChecked )] = EffectOwner.Desktop,
         [typeof( UpdateChecked )] = EffectOwner.Desktop,
         [typeof( PendingAssetsChecked )] = EffectOwner.Sessions,
         [typeof( RecentSessionsFound )] = EffectOwner.Sessions,
@@ -44,6 +48,8 @@ internal static partial class OwnerMap
         [typeof( DiagnosticRequest )] = EffectOwner.Application,
 #endif
         [typeof( OnboardingFound )] = EffectOwner.Application,
+        [typeof( InstalledReleaseFound )] = EffectOwner.Application,
+        [typeof( RemoteAsked )] = EffectOwner.Application,
         [typeof( PortalLayoutRequest )] = EffectOwner.Application,
         [typeof( ServiceCompleted )] = EffectOwner.Application,
         [typeof( ServiceProgress )] = EffectOwner.Application

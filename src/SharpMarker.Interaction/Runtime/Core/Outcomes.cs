@@ -79,6 +79,8 @@ public sealed record ReplayFileOptions(
 /// </summary>
 public sealed record CaptureScreen( OperationId Operation, string Area, string Sink ) : OperationRequest<OperationMessage>( Operation )
 {
+    public bool ProblemReport { get; init; }
+
     public Rect2? Region { get; init; }
 
     public AssetId? Frozen { get; init; }
@@ -121,6 +123,8 @@ public sealed record InstallBackgroundPixels( AssetId Asset, RasterPixels? Pixel
 /// <summary>A frozen desktop: the raster to draw, with its PNG, or with no PNG yet when the capture was raw.</summary>
 public sealed record FrozenCaptured( SceneId Scene, FrozenBackground Background, ReadOnlyMemory<byte> Png, RasterPixels? Pixels = null )
 {
+    public FrozenBackground Background { get; init; } = Pixels is { } raw ? Background with { PixelSize = new( raw.Width, raw.Height ) } : Background;
+
     /// <summary>Completed source quality, shown only when this capture is accepted and installed.</summary>
     public bool LowerResolution { get; init; }
 
@@ -239,7 +243,7 @@ public sealed record RecognizeText( OperationId Operation, AssetId Screen, Rect2
 /// <summary>How many characters went to the clipboard, and whether some bytes were not valid text.</summary>
 public sealed record TextRecognized( int Characters, bool Unreadable );
 
-public sealed record LaunchConfigurator( OperationId Operation, string? Section = null, ConfiguratorFieldTarget? Field = null )
+public sealed record LaunchConfigurator( OperationId Operation, string? Section = null, ConfiguratorFieldTarget? Field = null, string? Search = null )
     : OperationRequest<OperationMessage>( Operation );
 
 /// <summary>Opens the companion About window for this overlay's build; the overlay is unmapped while it is open.</summary>
@@ -261,7 +265,7 @@ public sealed record EnableTextInput( Rect2? CursorRect ) : Effect;
 public sealed record Exit( string Reason ) : Effect;
 
 /// <summary>Opens the folder that holds a saved file in the desktop's file manager.</summary>
-public sealed record OpenFolder( string File ) : Effect;
+public sealed record OpenFolder( string File, bool FileVerified = false ) : Effect;
 
 /// <summary>Compares this build with the source repository's main branch; the result is shown when it arrives.</summary>
 public sealed record CheckForUpdates : Effect;
@@ -284,14 +288,20 @@ public sealed record Outcome( bool Handled, ImmutableArray<Effect> Effects )
     /// <summary>Whether the host should repaint after this input, independently of whether routing consumed it.</summary>
     public bool RequestsFrame { get; init; } = Handled;
 
+    internal WorkerNotice? Refusal { get; init; }
+
+    private bool HasResult => !Effects.IsEmpty || Refusal is not null;
+
     public static Outcome With( params Effect[] effects ) => new( true, [.. effects] );
+
+    internal static Outcome Refused( WorkerNotice reason ) => Consumed with { Refusal = reason };
 
     /// <summary>Both outcomes' effects, handled if either was; when one side adds nothing, the other side is the answer and nothing is made.</summary>
     public Outcome Combine( Outcome other )
     {
         var handled = Handled || other.Handled;
         var repaint = RequestsFrame || other.RequestsFrame;
-        if ( Effects.IsEmpty && other.Effects.IsEmpty )
+        if ( !HasResult && !other.HasResult )
         {
             return (handled, repaint) switch
             {
@@ -302,17 +312,17 @@ public sealed record Outcome( bool Handled, ImmutableArray<Effect> Effects )
             };
         }
 
-        if ( other.Effects.IsEmpty && Handled == handled && RequestsFrame == repaint )
+        if ( !other.HasResult && Handled == handled && RequestsFrame == repaint )
         {
             return this;
         }
 
-        if ( Effects.IsEmpty && other.Handled == handled && other.RequestsFrame == repaint )
+        if ( !HasResult && other.Handled == handled && other.RequestsFrame == repaint )
         {
             return other;
         }
 
-        return new( handled, Effects.AddRange( other.Effects ) ) { RequestsFrame = repaint };
+        return new( handled, Effects.AddRange( other.Effects ) ) { RequestsFrame = repaint, Refusal = Refusal ?? other.Refusal };
     }
 }
 

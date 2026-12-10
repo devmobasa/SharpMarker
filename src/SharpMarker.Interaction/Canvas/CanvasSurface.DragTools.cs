@@ -74,7 +74,7 @@ internal sealed partial class CanvasSurface
     private bool CanBeginRetractableDrawing( Tool tool ) =>
         _tools.ContainsKey( tool ) && (tool == Tool.Eraser || _app.CanAdmitNewShapes( 1 ));
 
-    private bool WouldMoveBoard( ) => _spaceClaimed && _app is { SpaceHeld: true, BoardMovable: true };
+    private bool WouldMoveBoard( ) => _spaceClaim != SpaceClaim.None && _app is { SpaceHeld: true, BoardMovable: true };
 
     private bool WouldAddPolygonPoint( Tool tool, Modifiers mods ) => CanAddFreeformPoint( mods, tool ) &&
         State.Session.Tools.Polygon.Kind == PolygonGeneratorKind.Freeform;

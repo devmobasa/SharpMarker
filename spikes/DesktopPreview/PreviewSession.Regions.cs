@@ -92,7 +92,7 @@ internal sealed partial class PreviewSession
 
     private Task CaptureFrozenRegionAsync( CaptureScreen request, Rect2 region, AssetId frozen )
     {
-        var snapshot = Snapshot;
+        var snapshot = Controller.State.Session;
         var assets = CaptureDesktopAssets( snapshot );
         var config = Controller.State.Config.Capture;
         var displayCapture = Display.DisplayCapture is not null;
@@ -128,11 +128,11 @@ internal sealed partial class PreviewSession
 
             if ( displayCapture )
             {
-                return await _exports.DeliverCaptureAsync( bytes, bytes, request.Sink, config, name, stop );
+                return await Exports.DeliverCaptureAsync( bytes, bytes, request.Sink, config, name, stop, config.IncludeDrawings );
             }
 
             return ScreenCapture is { } service
-                ? await service.DeliverAsync( bytes, request.Sink, config, name, stop )
+                ? await service.DeliverAsync( bytes, request.Sink, config, name, stop, config.IncludeDrawings )
                 : request.Fail( WorkerNoticeId.FrozenScreenCropFailed );
         } );
     }
@@ -200,7 +200,7 @@ internal sealed partial class PreviewSession
 
         try
         {
-            var desktop = await Task.Run( service.ReadDesktop, _links.Lifetime );
+            var desktop = await Task.Run( service.ReadDesktop, Links.Lifetime );
             if ( !_disposed && ReferenceEquals( controller, Controller ) && desktop is not null &&
                  PreviewCaptureLayout.Selected( desktop.Displays, target, viewport ) is { } display )
             {

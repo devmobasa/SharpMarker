@@ -22,7 +22,7 @@ internal sealed class BackgroundPage : ISettingsPage
     /// The page manages the current user's service and desktop entry whichever profile Settings edits: systemd runs a user's units for
     /// that user, so a profile has no service of its own to set up.
     /// </summary>
-    internal BackgroundPage( ConfiguratorText text, IntegrationSetup? setup = null, bool ownerBound = false )
+    internal BackgroundPage( ConfiguratorText text, IntegrationSetup? setup = null, bool ownerBound = false, Action? openShortcuts = null )
     {
         _text = text.Background;
         _status = SettingsLayout.Note( _text.InitialStatus );
@@ -46,6 +46,14 @@ internal sealed class BackgroundPage : ISettingsPage
 
         Add( _text.InstallDesktop, SetupAction.InstallDesktopEntry );
         Add( _text.RemoveDesktop, SetupAction.RemoveDesktopEntry );
+        if ( openShortcuts is not null )
+        {
+            var shortcuts = CreateButton( _text.OpenShortcuts, BackgroundNames.OpenShortcuts );
+            shortcuts.Click += ( _, _ ) => openShortcuts( );
+
+            _actions.Children.Add( shortcuts );
+        }
+
         page.Children.Add( SettingsLayout.Card( _actions ) );
         page.Children.Add( SettingsLayout.Note( text.Settings.BackgroundNote ) );
         View = page;
@@ -58,21 +66,7 @@ internal sealed class BackgroundPage : ISettingsPage
 
     private Button Add( string label, SetupAction action, bool enable = true )
     {
-        var button = new Button
-        {
-            Name = BackgroundNames.Action( action, enable ),
-            Content = label,
-            ContentTemplate = new FuncDataTemplate<string>( ( caption, _ ) => new TextBlock
-            {
-                Text = caption,
-                TextWrapping = TextWrapping.Wrap,
-                TextAlignment = TextAlignment.Center
-            } ),
-            Theme = CompanionTheme.Kit.SecondaryButton,
-            MinHeight = 4.5 * CompanionTheme.Unit,
-            HorizontalAlignment = HorizontalAlignment.Stretch
-        };
-
+        var button = CreateButton( label, BackgroundNames.Action( action, enable ) );
         button.Click += async ( _, _ ) =>
         {
             await RunAsync( action, enable );
@@ -89,6 +83,21 @@ internal sealed class BackgroundPage : ISettingsPage
 
         return button;
     }
+
+    private static Button CreateButton( string label, string name ) => new( )
+    {
+        Name = name,
+        Content = label,
+        ContentTemplate = new FuncDataTemplate<string>( ( caption, _ ) => new TextBlock
+        {
+            Text = caption,
+            TextWrapping = TextWrapping.Wrap,
+            TextAlignment = TextAlignment.Center
+        } ),
+        Theme = CompanionTheme.Kit.SecondaryButton,
+        MinHeight = 4.5 * CompanionTheme.Unit,
+        HorizontalAlignment = HorizontalAlignment.Stretch
+    };
 
     private async Task<string> ReadStatusAsync( )
     {

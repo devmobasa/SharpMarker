@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
 using SharpMarker.Config;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Processes;
 using SharpMarker.Services.Recording;
 using SharpMarker.TestSupport;
@@ -44,6 +45,21 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
     private string Root => Path.Combine( _folder, "takes" );
 
     private string Saved => Path.Combine( _folder, "saved" );
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ScreenRecordingExplicitlyDisablesTheCursor( bool rememberScreen )
+    {
+        var recording = Recorder( NoMuxer );
+        var take = RecordingTake.For( Root );
+
+        var arguments = recording.Arguments( take, rememberScreen ).ToList( );
+
+        var index = arguments.IndexOf( "-cursor" );
+        Assert.True( index >= 0 );
+        Assert.Equal( "no", arguments[index + 1] );
+    }
 
     private string Script( string body )
     {
@@ -131,6 +147,26 @@ public sealed partial class ScreenRecordingTests : IAsyncLifetime
 
         Assert.Contains( "no capture source", failure!.Format( UiText.English ), StringComparison.Ordinal );
         Assert.Empty( Directory.GetDirectories( Root ) );
+    }
+
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task RecordingWaitsForTheSharingExplanationBeforeStartingTheRecorder( )
+    {
+        var stop = TestContext.Current.CancellationToken;
+        var recording = Recorder( Script( Refuses ) );
+        var explained = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var lifecycle = new AcquisitionLifecycle( _ => Task.CompletedTask, token => explained.Task.WaitAsync( token ) );
+
+        var starting = recording.StartAsync( false, ( ) => { }, stop, lifecycle );
+
+        Assert.False( starting.IsCompleted );
+        Assert.False( Directory.Exists( Root ) );
+
+        explained.SetResult( );
+        var failure = await starting;
+
+        Assert.Contains( "no capture source", failure!.Format( UiText.English ), StringComparison.Ordinal );
     }
 
     /// <summary>Closing the screen chooser is a choice, not a failure, and leaves nothing behind.</summary>

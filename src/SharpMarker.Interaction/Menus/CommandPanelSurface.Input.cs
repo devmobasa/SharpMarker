@@ -3,13 +3,14 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Text;
 
 namespace SharpMarker.Interaction.Menus;
 
-internal sealed partial class CommandPanelSurface
+internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
 {
     public void Dodged( Vector2 shift ) => _shift = shift;
 
@@ -20,7 +21,7 @@ internal sealed partial class CommandPanelSurface
 
     public bool AllowsShortcut( CommandSpecification command ) => command.AllowWhenHelpVisible;
 
-    public string CommandRefusal => _app.UiText.CommandPanel.CloseTheCommandPaletteFirst;
+    public string CommandRefusal( UiText text ) => text.CommandPanel.CloseTheCommandPaletteFirst;
 
     public Outcome? HandleCommand( string name )
     {
@@ -42,19 +43,13 @@ internal sealed partial class CommandPanelSurface
 
     private bool IsListedPaletteCommand( CommandDef command ) => PaletteListing.Lists( command.Name, _app );
 
+    private string? WaitingShortcutHint => InspectingShortcut && _activeStep?.Key is null ? _app.UiText.CommandPanel.CompositorShortcutHint : null;
+
     private void RefreshRows( )
     {
         _help = Id.Value == SurfaceNames.Help ? new HelpRows( _app, Quick, _query, Bindings ).Build( ) : [];
         _rows = Id.Value switch
         {
-            SurfaceNames.Palette when string.IsNullOrWhiteSpace( _query ) =>
-            [
-                .. _app
-                    .Recent.Select( id => _app.Commands.Get( id.Value ) )
-                    .Concat( _app
-                        .Commands.Search( "" )
-                        .Where( command => !_app.Recent.Contains( command.Id ) ) )
-            ],
             SurfaceNames.Palette => [.. _app.Commands.Search( _query, _app.IsOn )],
             SurfaceNames.Help => [.. _app.Commands.Help( )],
             _ => []
@@ -68,7 +63,6 @@ internal sealed partial class CommandPanelSurface
         }
 
         _lastSources = _app.PaletteSources;
-        RefreshPaletteRows( );
         _lastPaletteRows = _app.PaletteRows;
         var size = LayoutSize;
         _lastSize = size;
@@ -83,14 +77,14 @@ internal sealed partial class CommandPanelSurface
         var width = MathF.Min( Quick ? 420 : wide ? 560 : 320, MathF.Max( 0, free.Width - (wide ? 16 : 0) ) );
         var rows = palette ? Math.Clamp( Count, 1, _app.PaletteRows ) : Math.Max( 1, Count );
         var padding = HelpPadding( width, free.Height );
-        var height = PanelHeight( rows, padding, free.Height );
+        var hint = WaitingShortcutHint;
+        var height = hint is null ? PanelHeight( rows, padding, free.Height ) : MathF.Min( ShortcutHintHeight( hint, width ), free.Height );
 
-        // Help opens top-centre in the free area and the palette a little lower, so they appear in the same place
-        // whichever key, button or pointer position opened them.
+        // Help opens top-centre and the palette a little lower, regardless of the key, button or pointer that opened them.
         var x = free.Left + MathF.Max( 0, free.Width - width ) / 2;
-        var y = palette ? PaletteTop( free, PanelHeight( _app.PaletteRows, padding, free.Height ), size.Height ) : free.Top;
+        var y = palette ? PaletteLanding.PanelTop( free, MathF.Max( height, PanelHeight( _app.PaletteRows, padding, free.Height ) ), size.Height ) : free.Top;
         _bounds = new( x, y, x + width, y + height );
-        if ( _step is not null )
+        if ( StepCommand is not null )
         {
             _chipWidth = MeasureChip( );
         }
@@ -106,14 +100,6 @@ internal sealed partial class CommandPanelSurface
         }
 
         EnsureVisible( );
-    }
-
-    private static float PaletteTop( Rect2 free, float height, float outputHeight )
-    {
-        var bottomLimit = free.Bottom - height;
-        var topLimit = MathF.Min( bottomLimit, free.Top + PaletteLanding.TopClearancePixels );
-
-        return Math.Clamp( outputHeight * 0.2f, topLimit, bottomLimit );
     }
 
     private bool Available( int index ) => !Grouped || _help[index].Command is not null || _help[index].Gesture is not null;
@@ -167,12 +153,20 @@ internal sealed partial class CommandPanelSurface
 
         if ( input is InteractionCanceled or FocusChanged { Keyboard: true, Gained: false } or KeyEvent { Pressed: true, Key: KeyCode.Escape } )
         {
-            _app.Close( Id );
+            if ( input is KeyEvent { Repeat: true } )
+            {
+                return Outcome.Consumed;
+            }
+
+            if ( input is not KeyEvent || !LeaveStep( ) )
+            {
+                _app.Close( Id );
+            }
 
             return Outcome.Consumed;
         }
 
-        if ( input is TextCommit commit && Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick )
+        if ( input is TextCommit commit && HasSearchField )
         {
             Query( TextEdit.RemoveTail( _query, commit.DeleteBefore ) + commit.Text );
 
@@ -181,7 +175,7 @@ internal sealed partial class CommandPanelSurface
 
         if ( input is KeyEvent { Pressed: true } key )
         {
-            return ResizeKey( key ) ?? Key( key );
+            return InspectingShortcut ? InspectShortcut( key ) : ResizeKey( key ) ?? Key( key );
         }
 
         if ( input is PointerMoved motion )
@@ -211,7 +205,7 @@ internal sealed partial class CommandPanelSurface
 
     internal void Query( string text )
     {
-        Closed( );
+        ClearPreview( );
         _query = TextEdit.Truncate( text, 64 );
         _focus = 0;
         _scroll = 0;
@@ -224,7 +218,7 @@ internal sealed partial class CommandPanelSurface
         _keyboard = true;
         if ( Id.Value == SurfaceNames.Palette && key is { Key: KeyCode.Comma, Mods: Modifiers.Ctrl } && Count > 0 )
         {
-            var field = PaletteSource.Setting( _step ) ?? PaletteSource.Setting( RowCommand( _focus ) );
+            var field = PaletteSource.Setting( StepCommand ) ?? PaletteSource.Setting( RowCommand( _focus ) );
             if ( field is not null )
             {
                 _app.Close( Id );
@@ -233,14 +227,14 @@ internal sealed partial class CommandPanelSurface
             }
         }
 
-        if ( key is { Key: KeyCode.Backspace, Repeat: false } && LeaveStep( ) )
+        if ( key is { Key: KeyCode.Backspace, Repeat: false } && _query.Length == 0 && LeaveStep( ) )
         {
             return Outcome.Consumed;
         }
 
-        if ( key.Key == KeyCode.Enter && IsHelpMissing )
+        if ( key.Key == KeyCode.Enter && ShouldHandleEnterBeforeShortcuts( key.Repeat ) )
         {
-            return SearchThePalette( _query );
+            return key.Repeat ? Outcome.Consumed : SearchThePalette( _query );
         }
 
         if ( Id.Value == SurfaceNames.Help && !AcceptsHelpKey( key ) )
@@ -364,6 +358,25 @@ internal sealed partial class CommandPanelSurface
         return true;
     }
 
+    private Outcome InspectShortcut( KeyEvent key )
+    {
+        if ( _activeStep is { Key: null } step && !key.Repeat && key.Key != KeyCode.None && !KeyChord.IsModifierKey( key.Key ) )
+        {
+            var chord = new KeyChord( key.Key, key.Mods );
+            ChangeStep( step with { Key = chord } );
+            _query = _app.Commands.EffectiveBinding( chord )?.Display ?? PaletteKeyInspection.UnboundDisplay( chord );
+            RefreshRows( );
+        }
+        else if ( key is { Key: KeyCode.E, Mods: Modifiers.Ctrl, Repeat: false } && InspectionCommand is { } command )
+        {
+            return _app.EditShortcut( command );
+        }
+
+        return Outcome.Consumed;
+    }
+
+    private CommandDef? InspectionCommand => _results.GetValueOrDefault( _focus )?.Value as CommandDef;
+
     private void EnsureVisible( )
     {
         _scroll = Math.Clamp( _scroll, 0, LastOffset );
@@ -393,26 +406,26 @@ internal sealed partial class CommandPanelSurface
             RefreshRows( );
         }
 
-        if ( IsLayoutStale( ) )
+        if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !ReferenceEquals( _lastCommands, _app.Commands ) )
         {
-            _hover = null;
-            _pressed = null;
-            RefreshRows( );
-        }
-        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !ReferenceEquals( _lastCommands, _app.Commands ) )
-        {
-            // A shortcut changed, from this palette or a reload: the rows are searched again, as a query for a key finds other commands now,
-            // and the focus stays on its command while it is listed. A press under way is dropped, as another row may be under it now.
+            // Refresh records the new catalogue, so discard its cached choices before any layout refresh.
             var focused = Id.Value == SurfaceNames.Palette && _focus < Count ? RowCommand( _focus ) : null;
+            var value = _results.GetValueOrDefault( _focus )?.Value;
             DiscardResults( );
             _hover = null;
             _pressed = null;
             RefreshRows( );
-            if ( focused is not null && CommandIndex( focused ) is >= 0 and var row )
+            if ( focused is not null && CommandIndex( focused, value ) is >= 0 and var row )
             {
                 _focus = row;
                 EnsureVisible( );
             }
+        }
+        else if ( IsLayoutStale( ) )
+        {
+            _hover = null;
+            _pressed = null;
+            RefreshRows( );
         }
     }
 }

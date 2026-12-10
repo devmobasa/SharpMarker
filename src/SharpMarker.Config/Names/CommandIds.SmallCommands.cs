@@ -18,6 +18,8 @@ public static partial class CommandIds
 
     public const string AppOpenConfiguratorOnboardingHints = "app.open-configurator-onboarding-hints";
 
+    public const string AppOpenWhatsNew = "app.open-whats-new";
+
     public const string AppInterfaceLanguage = "app.interface-language";
 
     public const string AppOpenInputHudSettings = "app.open-input-hud-settings";

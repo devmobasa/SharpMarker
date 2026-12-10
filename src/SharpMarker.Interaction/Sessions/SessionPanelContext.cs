@@ -12,7 +12,10 @@ using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.Interaction.Sessions;
 
-public sealed record RecentSessionItem( string Name, string Token, bool Missing = false );
+public sealed record RecentSessionItem( string Name, string Token, bool Missing = false )
+{
+    public Guid? Id { get; init; }
+}
 
 /// <summary>
 /// What the owner tells the session panel. <paramref name="HomeName"/> names the session the overlay started with when it was chosen at
@@ -28,6 +31,8 @@ public sealed record SessionPanelInfo(
     string? HomeName = null,
     bool AtHome = true )
 {
+    public string? ActiveToken { get; init; }
+
     public DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
 }
 
@@ -112,6 +117,8 @@ public sealed record SessionFileRequest( OperationId Operation, SessionFileActio
 /// <summary>With Adopt and no Session, acknowledges a stored revision without replacing the live drawing or view.</summary>
 public sealed record SessionFileResolved( Session? Session, bool Adopt, bool Success, string Notice )
 {
+    public WorkerNotice? FailureFeedback { get; init; }
+
     public RecentSessionRestore? Forgotten { get; init; }
 
     public string? RecoveryPath { get; init; }
@@ -171,12 +178,29 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
 
     internal void Close( ) => owner.State.Surfaces.Remove( new( SurfaceNames.Sessions ) );
 
-    internal Availability Availability => !Info.FileOperationsAvailable
-        ?
-        new( RefusalReason.InvalidValue, Info.Conflict ?? UiText.SessionActions.Unavailable )
-        : owner.State.Operations.IsBlocked( OperationSlot.SessionFile ) || owner.Canvas.HasGesture || owner.Styles.Active is not null
-            ? new( RefusalReason.Busy, UiText.SessionActions.FinishTheCurrentOperationFirst )
-            : Availability.Yes;
+    internal Availability Availability => AvailabilityFor( UiText );
+
+    internal Availability AvailabilityFor( UiText text )
+    {
+        if ( owner.Publisher.Question is not null )
+        {
+            return new( RefusalReason.Busy, text.Capture.QuestionFinishFirst );
+        }
+
+        if ( owner.Onboarding.SessionBeforePractice is not null )
+        {
+            return new( RefusalReason.Busy, text.SessionActions.SkipTourFirst );
+        }
+
+        if ( !Info.FileOperationsAvailable )
+        {
+            return new( RefusalReason.InvalidValue, Info.Conflict ?? text.SessionActions.Unavailable );
+        }
+
+        var busy = owner.State.Operations.IsBlocked( OperationSlot.SessionFile ) || owner.Canvas.HasGesture || owner.Styles.Active is not null;
+
+        return busy ? new( RefusalReason.Busy, text.SessionActions.FinishTheCurrentOperationFirst ) : Availability.Yes;
+    }
 
     private static bool ValidName( string name ) => name.Length is >= 1 and <= 64 &&
                                                     name.IndexOfAny( ['/', '\\', '\0'] ) < 0 &&
@@ -185,6 +209,11 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
     internal Outcome Request( SessionFileAction action, string? target = null, DamagedSessionCopies? confirmed = null,
         bool saveOriginal = true, RecentSessionRestore? restoreRecent = null )
     {
+        if ( owner.Onboarding.RefuseFileAction( ) )
+        {
+            return Outcome.Consumed;
+        }
+
         if ( !Availability.Available )
         {
             owner.State.Notices.Tell( Availability.Text! );

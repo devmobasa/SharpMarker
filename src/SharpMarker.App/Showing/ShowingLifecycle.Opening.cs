@@ -15,7 +15,7 @@ internal sealed partial class ShowingLifecycle
 
     private void ShowOverlay( )
     {
-        if ( TryRefuseBusyShowing( ) )
+        if ( !_controller.QuestionChipOnly && TryRefuseBusyShowing( ) )
         {
             return;
         }
@@ -86,6 +86,13 @@ internal sealed partial class ShowingLifecycle
     /// </summary>
     private void ScheduleOpening( bool frozen ) => Overlay!.BeforeShown( ( ) =>
     {
+        if ( _controller.QuestionChipOnly )
+        {
+            FinishQuestionChipOpening( );
+
+            return;
+        }
+
         ApplyMode( );
         _controller.ApplyShowAtStart( );
         TryAnnounceRestore( );
@@ -113,7 +120,7 @@ internal sealed partial class ShowingLifecycle
             }
         }
 
-        OpenDrawing( );
+        Drawing.OpenDrawing( );
         OpenCommands( );
         if ( Stopped || Current is ShowingState.HideQueued )
         {
@@ -130,6 +137,15 @@ internal sealed partial class ShowingLifecycle
 
         _host.Run( _controller.BeginOnboardingShowing( ) );
     } );
+
+    private void FinishQuestionChipOpening( )
+    {
+        if ( Current is ShowingState.Opening )
+        {
+            Transition( new ShowingEvent.OpeningDecided( ) );
+            Transition( new ShowingEvent.OpeningFinished( ) );
+        }
+    }
 
     /// <summary>Whether the opening still to run is to turn passthrough on; null once the first frame decided it, or with no overlay.</summary>
     private bool? OpeningPassthrough => Current switch
@@ -178,6 +194,8 @@ internal sealed partial class ShowingLifecycle
 
         // First activation establishes output geometry and acquisition ownership.
         RecordActivation( sessionOwned: false, modeApplied: true );
+        _controller.DeferAutomaticTour( );
+
         foreach ( var effect in _controller.ApplyStart( mode )
                      .Effects )
         {
@@ -203,7 +221,7 @@ internal sealed partial class ShowingLifecycle
         return new( performance.BufferCount, performance.UseFrameCallbacks, performance.LockShmPages, fractional, capture,
             _host.Config.Tablet.IsEnabled, fingerDrawing )
         {
-            Arrange = _host.Config.Overlay.UseSeveralMonitors ? ArrangeMonitors : null,
+            Arrange = _host.Config.Overlay.UseSeveralMonitors && !_controller.QuestionChipOnly ? ArrangeMonitors : null,
             PagePerMonitor = ( ) => _host.Config.Overlay.PagePerMonitor,
             HoldDrawingKeyboardUnderPointer = DrawingKeyboardPolicy.IsSway( Environment.GetEnvironmentVariable )
         };

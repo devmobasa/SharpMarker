@@ -248,6 +248,11 @@ internal sealed partial class ChromeCommands
     /// </summary>
     internal Outcome OpenContextSurface( ISurface surface )
     {
+        if ( State.ChromeMode == ChromeMode.Recording )
+        {
+            return Outcome.Consumed;
+        }
+
         State.Surfaces.Remove( PageTransitionSurface.SurfaceId );
         CloseContextSurfaces( surface is ContextMenuSurface or BoardEditorSurface ? BoardsPanelSurface.SurfaceId : null );
         State.Surfaces.Push( surface );
@@ -302,6 +307,15 @@ internal sealed partial class ChromeCommands
         return Outcome.With( new EnableTextInput( prompt.Bounds ) );
     }
 
+    internal Outcome OpenInlinePrompt( string name, InlinePrompt inline, Func<string, Outcome> accepted )
+    {
+        State.Notices.Tell( inline.Hint );
+        var prompt = new PromptSurface( _owner.Prompts, name, accepted, acceptOutside: false, inline: inline );
+        State.Surfaces.Push( prompt );
+
+        return Outcome.With( new EnableTextInput( prompt.Bounds ) );
+    }
+
     internal Outcome SaveLibraryPrompt( bool palette ) => OpenPrompt( palette ? ProtocolNames.PaletteName : ProtocolNames.PresetName,
         _owner.UiText.ChromeNotices.EnterANameEnterSavesEscapeCancels, name => SaveLibrary( palette, name ),
         announce: palette || State.StyleLibrary.PresetToasts );
@@ -344,8 +358,15 @@ internal sealed partial class ChromeCommands
         return Outcome.With( State.StyleLibrary.Save( ) with { AnnounceSuccess = announce } );
     }
 
-    internal Outcome OpenConfigurator( string? section = null, ConfiguratorFieldTarget? field = null ) =>
-        StartOperation( OperationSlot.Configurator, operation => new LaunchConfigurator( operation, section, field ) );
+    internal Outcome OpenConfigurator( string? section = null, ConfiguratorFieldTarget? field = null, string? search = null )
+    {
+        if ( section == ConfiguratorSections.WhatsNew && State.Notices.Kind == NoticeKind.InstalledRelease )
+        {
+            State.Notices.Clear( );
+        }
+
+        return StartOperation( OperationSlot.Configurator, operation => new LaunchConfigurator( operation, section, field, search ) );
+    }
 
     internal Outcome OpenAbout( ) => StartOperation( OperationSlot.About, operation => new LaunchAbout( operation ) );
 
@@ -413,10 +434,11 @@ internal sealed partial class ChromeCommands
 
         if ( operation is CaptureCommand screenshot )
         {
-            State.Operations.History.Describe( admission.Id, _owner.UiText.Activity.Screenshot( screenshot.Area ) );
+            var name = screenshot.ProblemReport ? _owner.UiText.Capture.ProblemReportTitle : _owner.UiText.Activity.Screenshot( screenshot.Area );
+            State.Operations.History.Describe( admission.Id, name );
         }
 
-        if ( effect is CaptureScreen capture )
+        if ( effect is CaptureScreen { ProblemReport: false } capture )
         {
             LabelCaptureDelivery( capture.Sink );
             _owner.AwaitCaptureFlash( capture );

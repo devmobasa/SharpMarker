@@ -12,6 +12,7 @@ internal sealed partial class DesktopFreeze
     {
         EndUserHold( );
         SettleZoom( owner );
+        owner.Publisher.Question?.CaptureFailed( );
         TellCaptureFailure( owner, owner.UiText.RuntimeNotices.DesktopFreezeTimedOutTryAgain );
     }
 
@@ -26,6 +27,7 @@ internal sealed partial class DesktopFreeze
         {
             SettleZoom( owner );
             state.Freeze.EndUserHold( );
+            owner.Publisher.Question?.CaptureFailed( );
             var capturing = owner.RegionPicking.Picking && state.Viewport.Frozen is null && owner.RegionPicking.Purpose is not TextPurpose;
             var waiting = owner.RegionPicking.Picking && state.Viewport.Frozen is null ? owner.RegionPicking.End( "" ) : Outcome.Consumed;
             var message = capturing ? owner.UiText.RuntimeNotices.RegionCaptureNeedsExactCapture : completion.Describe( owner.UiText );
@@ -52,6 +54,13 @@ internal sealed partial class DesktopFreeze
             SettleZoom( owner );
             state.Freeze.EndUserHold( );
             TellCaptureFailure( owner, owner.UiText.RuntimeNotices.FreezeScreenRequiresAVerifiedCaptureOfThisOutput );
+
+            return Outcome.With( new ReleaseOperationResult( completion ) );
+        }
+
+        if ( !captured.Background.Verified && owner.Publisher.Question is { } question )
+        {
+            question.CaptureFailed( );
 
             return Outcome.With( new ReleaseOperationResult( completion ) );
         }

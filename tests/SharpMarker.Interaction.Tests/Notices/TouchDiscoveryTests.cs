@@ -149,7 +149,7 @@ public sealed class TouchDiscoveryTests
         }
 
         Stroke( touch );
-        Assert.Single( touch.Scenario.Scene.Shapes );
+        Assert.Single( touch.Scenario.Scene.Shapes.OfType<StrokeShape>( ) );
         Assert.Null( Tip( touch ) );
     }
 

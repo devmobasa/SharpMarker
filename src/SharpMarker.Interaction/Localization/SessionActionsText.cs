@@ -5,6 +5,8 @@ public abstract partial class SessionActionsText
 {
     public abstract string FinishTheCurrentOperationFirst { get; }
 
+    public abstract string SkipTourFirst { get; }
+
     public abstract string SessionNameEnterToConfirmEscapeToCancel { get; }
 
     public abstract string ValidNameHint { get; }

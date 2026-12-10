@@ -16,6 +16,8 @@ public sealed partial class EnglishTourText : TourText
 
     private readonly string _tip;
 
+    private readonly string _continueHint;
+
     private readonly string _paletteTip;
 
     public EnglishTourText( Func<string, string>? transform = null ) : base( transform, TitleCaptions, GoalCaptions, BodyCaptions, DiscoveryCaptions )
@@ -31,14 +33,36 @@ public sealed partial class EnglishTourText : TourText
         TouchTapUndo = transform( "Tap with two fingers to undo." );
         Completed = transform( "Tour complete · Replay the tour from the command palette" );
         Skipped = transform( "Tour skipped · Replay the tour from the command palette" );
-        Finish = transform( "Finish" );
+        Finish = transform( "Done" );
         Next = transform( "Next" );
+        Back = transform( "Back" );
+        ReadyTitle = transform( "Wayscriber is ready" );
+        ReadyBody = transform( "Open the command palette to find more tools." );
+        ReadyAtLogin = transform( "Wayscriber starts at login. Open the command palette to find more tools." );
+        ShowHideOverlay = transform( "Show or hide overlay" );
+        Unbound = transform( "No shortcut" );
+        TryAgain = transform( "Try again" );
+        SetupPosition = transform( "First run" );
+        PermissionTitle = transform( "Screen Recording · 0 of 1 granted" );
+        PermissionBody = transform( "Wayscriber reads your screen for screenshots and drawing tools and processes the pixels on this Mac." );
+        PermissionAllow = transform( "Allow…" );
+        ImportTitle = transform( "Bring your Wayscriber 0.9 work" );
+        ImportCopied = transform( "Copied the import instructions." );
+        ImportCopyCommand = transform( "Copy command" );
+        ImportCopyPrompt = transform( "Copy prompt" );
+        ImportSkip = transform( "Skip import" );
+        _importPreview = transform(
+            "Dry run found {0} settings and {1} drawings. Your 0.9 files stay in place. Set up custom boards and old toolbar layouts by hand." );
+        _importPrompt = transform( "Preview my Wayscriber 0.9 import with {1}. Show me the report and wait for my approval before running {0}." );
+        _integrationProgress = transform( "Desktop integration · {0} of {1} done" );
+        PracticeBoard = transform( "Practice board" );
+        PracticeSample = transform( "4 + 3 = 8" );
+        _continueHint = transform( "{0} · Space" );
         Skip = transform( "Skip tour" );
         GotIt = transform( "Got it" );
-        BackgroundStep = new( transform( "Keep Wayscriber ready?" ), [], true );
-        BackgroundBody = transform( "Run the daemon at login so your shortcut opens the overlay quickly. You can change this later in Settings › Background." );
-        BackgroundYes = transform( "Yes (Y)" );
-        BackgroundNo = transform( "No (N)" );
+        BackgroundStep = new( IntegrationProgress( 0 ), [], true );
+        BackgroundBody = transform( "Set up the service, desktop entry and shortcut. Press Y to install the service and desktop entry now." );
+        IntegrationSetup = transform( "Set up…" );
         BackgroundLater = transform( "Set up background mode later in Settings › Background." );
         BackgroundDaemonDisabled = transform( "Daemon mode is disabled. Enable it in Settings › Daemon first." );
         _backgroundSucceeded = transform( "Background mode enabled for the next login. Service file: {0}" );
@@ -54,6 +78,57 @@ public sealed partial class EnglishTourText : TourText
     public override string Finish { get; }
 
     public override string Next { get; }
+
+    public override string Back { get; }
+
+    public override string ReadyTitle { get; }
+
+    public override string ReadyBody { get; }
+
+    public override string ReadyAtLogin { get; }
+
+    public override string ShowHideOverlay { get; }
+
+    public override string Unbound { get; }
+
+    public override string TryAgain { get; }
+
+    public override string SetupPosition { get; }
+
+    public override string PermissionTitle { get; }
+
+    public override string PermissionBody { get; }
+
+    public override string PermissionAllow { get; }
+
+    public override string ImportTitle { get; }
+
+    public override string ImportCopied { get; }
+
+    public override string ImportCopyCommand { get; }
+
+    public override string ImportCopyPrompt { get; }
+
+    public override string ImportSkip { get; }
+
+    private readonly string _importPreview;
+
+    private readonly string _importPrompt;
+
+    public override string ImportPreview( int settings, int drawings ) => string.Format( CultureInfo.InvariantCulture, _importPreview, settings, drawings );
+
+    public override string ImportPrompt( string command, string dryRun ) =>
+        string.Format( CultureInfo.InvariantCulture, _importPrompt, command, dryRun );
+
+    private readonly string _integrationProgress;
+
+    public override string IntegrationProgress( int done ) => string.Format( CultureInfo.InvariantCulture, _integrationProgress, done, IntegrationPartCount );
+
+    public override string PracticeBoard { get; }
+
+    public override string PracticeSample { get; }
+
+    public override string ContinueHint( string action ) => string.Format( CultureInfo.InvariantCulture, _continueHint, action );
 
     public override string Skip { get; }
 

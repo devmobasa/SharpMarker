@@ -9,9 +9,11 @@ namespace SharpMarker.Services.Diagnostics;
 /// Whether this profile's daemon runs: the lock it holds is tested, never taken. The process holding it is found through its open
 /// descriptors, which also give its start time.
 /// </summary>
-internal static class DaemonProbe
+public static class DaemonProbe
 {
-    internal static DoctorDaemon Read( string stateDirectory, TimeProvider time, string processes = DoctorNames.Proc )
+    public static DoctorDaemon Read( string stateDirectory, TimeProvider time ) => Read( stateDirectory, time, DoctorNames.Proc );
+
+    internal static DoctorDaemon Read( string stateDirectory, TimeProvider time, string processes )
     {
         var lockPath = Path.Combine( stateDirectory, DaemonInstance.LockFileName );
         if ( !IsHeld( lockPath ) )

@@ -262,7 +262,12 @@ internal sealed partial class SessionCoordinator
                     OperationCompletion.Of( new SessionFileResolved( session,
                         SessionFileDelivery.Adopts( delivery.Action ) && result.Active is not null, result.Success,
                         notice )
-                    { Created = result.Created, RecoveryPath = OpenableRecovery( delivery ), Forgotten = delivery.Forgotten } ) );
+                    {
+                        Created = result.Created,
+                        RecoveryPath = OpenableRecovery( delivery ),
+                        Forgotten = delivery.Forgotten,
+                        FailureFeedback = SessionFailureText.FailureFeedback( delivery )
+                    } ) );
             }
             finally
             {
@@ -324,7 +329,8 @@ internal sealed partial class SessionCoordinator
         new( Path.GetFileNameWithoutExtension( _persistence.ActivePath ), savedAtUtc, Recent: recent, FileOperationsAvailable: true,
             HomeName: _home.Named ? Path.GetFileNameWithoutExtension( _home.Path ) : null, AtHome: _persistence.ActivePath == _home.Path )
         {
-            DamagedCopies = _persistence.DamagedCopies
+            DamagedCopies = _persistence.DamagedCopies,
+            ActiveToken = _persistence.ActivePath
         };
 
     /// <summary>

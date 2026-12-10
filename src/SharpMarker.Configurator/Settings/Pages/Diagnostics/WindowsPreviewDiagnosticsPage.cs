@@ -41,6 +41,7 @@ internal sealed class WindowsPreviewDiagnosticsPage : ISettingsPage
         _copy.Click += async ( _, _ ) => await CopyReportAsync( );
 
         var page = SettingsLayout.Page( SettingsCatalog.Title( ConfiguratorSections.Diagnostics, text ), text.Diagnostics.WindowsPreviewHelp, _copy );
+        page.Children.Add( new CliPathCard( text.Diagnostics.CliPath ).View );
         page.Children.Add( _report );
         page.Children.Add( _status );
         if ( openLogFolder is not null )

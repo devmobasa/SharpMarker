@@ -95,7 +95,7 @@ internal sealed partial class CaptureCoordinator
     /// Direct capture for a worker, made on the owner: whether the overlay can capture is read here, as the overlay is owner state. The
     /// worker waits on the owner, which runs the capture on the overlay's connection.
     /// </summary>
-    private IDesktopCapture DirectCapture( ) => new OverlayCapture( this, Overlay is { DesktopCaptureBackends.Count: > 0 } );
+    internal IDesktopCapture DirectCapture( ) => new OverlayCapture( this, Overlay is { DesktopCaptureBackends.Count: > 0 } );
 
     /// <summary>Capture results for the owner: the region picker's windows, and direct capture requests and their abandonment.</summary>
     private void HandleDirect( OwnerResult result )

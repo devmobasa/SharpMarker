@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Notices;
@@ -17,6 +18,10 @@ namespace SharpMarker.Interaction.Runtime.Host;
 /// </summary>
 internal sealed class DocumentPublisher( InteractionRuntime owner )
 {
+    internal ScreenQuestion? Question { get; private set; }
+
+    internal void SetQuestion( ScreenQuestion? question ) => Question = question;
+
     private AppState State => owner.State;
 
     private UiText UiText => owner.UiText;
@@ -245,6 +250,13 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
         FailPublicationActivity( reason );
     }
 
+    internal Outcome RefuseInvalidProperty( )
+    {
+        TellRefusal( EditRefusal.InvalidValue );
+
+        return Outcome.Refused( new CommandRefusalNotice( static text => text.RuntimeNotices.SelectionCannotChangeInCurrentState ) );
+    }
+
     private void RefuseShapeLimit( )
     {
         owner.Results.Settings( ShapeLimitReached, ConfiguratorFieldTarget.ShapeLimit );
@@ -272,8 +284,10 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
 
     internal bool Publish( Session candidate, PublicationIntent intent = PublicationIntent.Edit ) => Publish( candidate, intent, out _ );
 
+    internal bool PublishPractice( Session candidate ) => Publish( candidate, PublicationIntent.Edit, out _, recordPageDeparture: false );
+
     /// <summary>Publishes a candidate and what follows it, or tells why it was refused and gives that reason in <paramref name="result"/>.</summary>
-    internal bool Publish( Session candidate, PublicationIntent intent, out PublishResult result )
+    internal bool Publish( Session candidate, PublicationIntent intent, out PublishResult result, bool recordPageDeparture = true )
     {
         var previousTool = State.Session.Tools.CurrentTool;
         var page = State.Scene;
@@ -281,7 +295,19 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
         result = State.Publish( candidate, intent );
         if ( result == PublishResult.Published )
         {
-            owner.NotePageLeft( page.Id );
+            var question = Question;
+            if ( question is null )
+            {
+                if ( recordPageDeparture && owner.Onboarding.SessionBeforePractice is null )
+                {
+                    owner.PaletteHistory.NotePageLeft( page.Id );
+                }
+            }
+            else if ( !ReferenceEquals( page, State.Scene ) )
+            {
+                question.RememberMarks( State.Scene );
+            }
+
             owner.TemporaryEraser.ObserveToolChange( previousTool, candidate.Tools.CurrentTool );
             owner.Canvas.CancelStalePolygonDraft( );
             EndEditsBuiltOn( page );

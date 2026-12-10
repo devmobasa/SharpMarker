@@ -42,7 +42,7 @@ public sealed partial class InputRouter
     }
 
     /// <summary>Modal surfaces handle their own commands or refuse them before the catalogue's shortcut rules apply.</summary>
-    public Outcome RouteCommand( string name, Func<string, Outcome> shortcut, Action<string> refuse, string defaultRefusal )
+    public Outcome RouteCommand( string name, Func<string, Outcome> shortcut, Action<string> refuse, Func<ISurface, string> describeRefusal )
     {
         var combined = Outcome.Ignored;
         foreach ( var surface in _stack.Items
@@ -57,7 +57,7 @@ public sealed partial class InputRouter
             var result = surface.HandleCommand( name );
             if ( result is null )
             {
-                refuse( surface.CommandRefusal ?? defaultRefusal );
+                refuse( describeRefusal( surface ) );
 
                 return combined.Combine( Outcome.Consumed );
             }

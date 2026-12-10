@@ -10,15 +10,13 @@ namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
-    private string? _step;
+    private PaletteStep? _activeStep;
 
-    private PaletteKind? _scope;
+    private string? StepCommand => _activeStep?.Command;
 
-    private (string Query, int Focus, int Scroll) _parent;
+    private PaletteKind? StepScope => _activeStep?.Scope;
 
-    private string _stepTitle = "";
-
-    private string _stepFooter = "";
+    private bool InspectingShortcut => StepCommand == CommandNames.InspectShortcut;
 
     private float _chipWidth;
 
@@ -33,24 +31,10 @@ internal sealed partial class CommandPanelSurface
 
     internal void EnterStep( string command, PaletteKind? scope = null )
     {
-        Closed( );
+        ClearPreview( );
 
-        // A step opened from inside another step returns, on Backspace, to the search the first one left.
-        if ( _step is null )
-        {
-            _parent = (_query, _focus, _scroll);
-        }
-
-        _step = command;
-        _scope = scope ?? PaletteCommands.StepKind( command );
-        _stepTitle = scope is { } kind ? GroupTitle( kind ) : _app.Commands.Get( command ).Label.TrimEnd( ' ', '›', '…' );
-        _stepFooter = _app.UiText.CommandPanel.StepKeys;
-        if ( PaletteSource.Setting( command ) is not null )
-        {
-            _stepFooter = _app.UiText.CommandPanel.SettingHint( _stepFooter );
-        }
-
-        _chipWidth = MeasureChip( );
+        var title = scope is { } kind ? GroupTitle( kind ) : _app.Commands.Get( command ).Label.TrimEnd( ' ', '›', '…' );
+        ChangeStep( new( command, scope ?? PaletteCommands.StepKind( command ), title, _activeStep, _query, _focus, _scroll ) );
         _query = StepQuery( scope );
         _focus = 0;
         _scroll = 0;
@@ -63,7 +47,6 @@ internal sealed partial class CommandPanelSurface
         }
 
         HoldFocusedThumbnail( );
-        InvalidateRows( );
     }
 
     /// <summary>
@@ -77,19 +60,19 @@ internal sealed partial class CommandPanelSurface
             return RenameValue( );
         }
 
-        return scope is null ? "" : _parent.Query;
+        return scope is null ? "" : _activeStep!.Query;
     }
 
     private float MeasureChip( )
     {
-        var text = _app.TextLayout.Layout( _stepTitle, new( FontNames.Sans, 12 ), null, _app.UiText.Language );
+        var text = _app.TextLayout.Layout( _activeStep!.Title, new( FontNames.Sans, 12 ), null, _app.UiText.Language );
 
         return MathF.Min( _bounds.Width / 2, text.Size.Width + ChipPadding );
     }
 
     private void HoldFocusedThumbnail( )
     {
-        if ( _step is not null && _results.GetValueOrDefault( _focus ) is { Thumbnail: not null } thumbnail )
+        if ( StepCommand is not null && _results.GetValueOrDefault( _focus ) is { Thumbnail: not null } thumbnail )
         {
             Preview( StepPreviewEvent.Held( thumbnail ) );
         }
@@ -109,33 +92,36 @@ internal sealed partial class CommandPanelSurface
         _landing = _landingPreview is null ? null : new( _app.Clock, _app.Clock.Timestamp, FrameSchedule.FrameMs );
     }
 
-    private bool RenameStep => _step is CommandNames.RenameBoard or CommandNames.RenameScene;
+    private bool RenameStep => StepCommand is CommandNames.RenameBoard or CommandNames.RenameScene;
 
-    private string RenameValue( ) => _step == CommandNames.RenameBoard ? _app.Session.Document.ActiveBoard.Name : _app.Scene.Name;
-
-    private string PaletteLabel( CommandDef command )
-    {
-        var label = _app.RowLabel( command );
-
-        return IsStepCommand( command.Name ) && !label.EndsWith( '›' ) ? _app.UiText.CommandPanel.ContinueLabel( label.TrimEnd( '…' ) ) : label;
-    }
+    private string RenameValue( ) => StepCommand == CommandNames.RenameBoard ? _app.Session.Document.ActiveBoard.Name : _app.Scene.Name;
 
     private static bool IsStepCommand( string name ) =>
-        PaletteCommands.StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene;
+        PaletteCommands.StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene or CommandNames.InspectShortcut;
 
     private void AddStepResults( ImmutableArray<CommandPanelRow>.Builder rows )
     {
-        if ( RenameStep )
+        if ( InspectingShortcut )
         {
-            if ( !string.IsNullOrWhiteSpace( _query ) )
+            if ( InspectedRow( ) is { } row )
             {
-                AddResult( rows, new( PaletteKind.Commands, _query, _step!, _query ) );
+                AddResult( rows, row );
             }
 
             return;
         }
 
-        if ( _scope == PaletteKind.Commands )
+        if ( RenameStep )
+        {
+            if ( !string.IsNullOrWhiteSpace( _query ) )
+            {
+                AddResult( rows, new( PaletteKind.Commands, _query, StepCommand!, _query ) );
+            }
+
+            return;
+        }
+
+        if ( StepScope == PaletteKind.Commands )
         {
             foreach ( var command in _rows )
             {
@@ -145,8 +131,8 @@ internal sealed partial class CommandPanelSurface
             return;
         }
 
-        var matches = _entities.Where( row => row.Kind == _scope && MatchesResult( row ) ).ToArray( );
-        AddResultGroup( rows, _scope!.Value, matches, capped: false );
+        var matches = _entities.Where( row => row.Kind == StepScope && MatchesResult( row ) ).ToArray( );
+        AddResultGroup( rows, StepScope!.Value, matches, capped: false );
         if ( matches.Length == 0 && !string.IsNullOrWhiteSpace( _query ) )
         {
             AddCreateResult( rows );
@@ -156,7 +142,7 @@ internal sealed partial class CommandPanelSurface
     private void AddCreateResult( ImmutableArray<CommandPanelRow>.Builder rows )
     {
         var text = _app.UiText.CommandPanel;
-        if ( _scope is PaletteKind.Boards or PaletteKind.Templates )
+        if ( StepScope is PaletteKind.Boards or PaletteKind.Templates )
         {
             var template = BoardTemplates.Whiteboard with { Name = _query };
             AddResult( rows, new( PaletteKind.Boards, text.NewBoard( _query ), PaletteCommandNames.Template, template )
@@ -164,14 +150,14 @@ internal sealed partial class CommandPanelSurface
                 Availability = _app.PaletteAvailability( PaletteCommandNames.Template, template )
             } );
         }
-        else if ( _scope == PaletteKind.Colours && Rgba.TryParseHex( _query, out var color ) )
+        else if ( StepScope == PaletteKind.Colours && Rgba.TryParseHex( _query, out var color ) )
         {
             AddResult( rows, new( PaletteKind.Colours, text.UseColour( color.ToHex( ) ), PaletteCommandNames.Colour, color )
             {
                 Availability = _app.PaletteAvailability( PaletteCommandNames.Colour, color )
             } );
         }
-        else if ( _scope == PaletteKind.Sessions )
+        else if ( StepScope == PaletteKind.Sessions )
         {
             AddResult( rows, new( PaletteKind.Sessions, text.NewSession( _query ), PaletteCommandNames.Session,
                 new SessionFileRequestChoice( SessionFileAction.New, _query ) )
@@ -181,30 +167,43 @@ internal sealed partial class CommandPanelSurface
 
     private bool LeaveStep( )
     {
-        if ( _step is null || _query.Length > 0 )
+        if ( _activeStep is not { } step )
         {
             return false;
         }
 
-        Closed( );
-        _step = null;
-        _scope = null;
-        _chipWidth = 0;
-        _query = _parent.Query;
-        _focus = _parent.Focus;
-        _scroll = _parent.Scroll;
+        _landing = step.Scope == PaletteKind.Landings ? null : _landing;
+        _landingPreview = null;
+        ClearPreview( );
+        ChangeStep( step.Parent );
+        _query = step.Query;
+        _focus = step.Focus;
+        _scroll = step.Scroll;
         RefreshRows( );
-        InvalidateRows( );
 
         return true;
     }
 
-    public void Closed( ) => Preview( StepPreviewEvent.Cleared );
+    public void Closed( )
+    {
+        ClearPreview( );
+        ChangeStep( null );
+    }
+
+    private void ChangeStep( PaletteStep? step )
+    {
+        _activeStep = step;
+        _chipWidth = step is null ? 0 : MeasureChip( );
+        _hover = null;
+        _pressed = null;
+    }
+
+    private void ClearPreview( ) => Preview( StepPreviewEvent.Cleared );
 
     /// <summary>The focused row, which only a step previews, is previewed as <paramref name="source"/> asks.</summary>
     private void FocusPreview( PreviewSource source )
     {
-        var row = _step is not null && _results.TryGetValue( _focus, out var result ) ? result : null;
+        var row = StepCommand is not null && _results.TryGetValue( _focus, out var result ) ? result : null;
 
         Preview( StepPreviewEvent.Focused( row, source, PreviewDue( row, source ) ) );
     }
@@ -257,6 +256,16 @@ internal sealed partial class CommandPanelSurface
 
     private Outcome ActivateResult( PaletteResult result )
     {
+        if ( InspectingShortcut )
+        {
+            return Outcome.Consumed;
+        }
+
+        if ( result.Value is PaletteFallback fallback )
+        {
+            return ActivateFallback( fallback );
+        }
+
         if ( result.More )
         {
             EnterStep( result.Command, result.Kind );
@@ -272,5 +281,20 @@ internal sealed partial class CommandPanelSurface
         _app.Close( Id );
 
         return _app.Execute( result.Command, _anchor, fromPalette: true, value: result.Value );
+    }
+
+    private Outcome ActivateFallback( PaletteFallback fallback )
+    {
+        if ( fallback == PaletteFallback.ShowAll )
+        {
+            Query( "" );
+
+            return Outcome.Consumed;
+        }
+
+        var query = _query;
+        _app.Close( Id );
+
+        return _app.SearchSettings( query, fallback == PaletteFallback.SearchShortcuts ? ConfiguratorSections.Keybindings : null );
     }
 }

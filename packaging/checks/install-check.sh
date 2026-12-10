@@ -184,6 +184,15 @@ check_integration()
             fail "icon $icon is missing"
         fi
     done
+
+    for completion in "$1/share/bash-completion/completions/$BINARY" "$1/share/zsh/site-functions/_$BINARY" \
+        "$1/share/fish/vendor_completions.d/$BINARY.fish"; do
+        if [ -s "$completion" ]; then
+            pass "completion $completion"
+        else
+            fail "completion $completion is missing or empty"
+        fi
+    done
 }
 
 check_package()

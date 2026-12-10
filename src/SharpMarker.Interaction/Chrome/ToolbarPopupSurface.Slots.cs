@@ -26,7 +26,7 @@ internal sealed partial class ToolbarPopupSurface
             {
                 Label = slot is null ? App.UiText.Popup.PresetEmpty( number ) : App.UiText.Popup.PresetDescription( number,
                      PresetSlotLabels.Describe( slot, App.UiText.Labels, App.UiText.Popup ) ),
-                Hint = PresetSlotLabels.Hint( App.Commands, number, slot, App.UiText.Labels, App.UiText.Popup ),
+                Hint = PresetSlotLabels.Hint( App.Commands, number, slot, App.UiText ),
                 Opens = true
             } );
 

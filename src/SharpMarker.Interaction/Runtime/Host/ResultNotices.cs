@@ -14,6 +14,34 @@ namespace SharpMarker.Interaction.Runtime.Host;
 /// <summary>Buttons for completed actions; every retained callback checks the state it would act on.</summary>
 internal sealed partial class ResultNotices( InteractionRuntime owner )
 {
+    internal Outcome Reopen( )
+    {
+        if ( owner.State.ChromeMode == ChromeMode.Recording )
+        {
+            return Outcome.Consumed;
+        }
+
+        switch ( owner.State.Notices.LastClosed )
+        {
+            case string text:
+                owner.State.Notices.Reopen( text );
+
+                break;
+            case ClosedNotice.Result result when result.Stands( ):
+                owner.CloseToast( );
+                owner.State.Surfaces.Push( new NoticeToastSurface( owner.Operations, result.Id.Value, result.Text, result.Action, result.Second,
+                    result.Stands ) );
+
+                break;
+            default:
+                owner.State.Notices.Tell( owner.UiText.CommandPanel.NoLastNotice, NoticeKind.ReplayUnavailable );
+
+                break;
+        }
+
+        return Outcome.Consumed;
+    }
+
     internal void Offer( string name, string message, NoticeAction action, NoticeAction? second, Func<bool>? stands )
     {
         action = Guard( action, stands );
@@ -131,7 +159,8 @@ internal sealed partial class ResultNotices( InteractionRuntime owner )
             return;
         }
 
-        owner.Offer( SurfaceNames.SavedToast, description, copy, open );
+        // The path can still be copied later. The host checks the target when opening its folder.
+        owner.Offer( SurfaceNames.SavedToast, description, copy, open, stands: static ( ) => true );
     }
 
     internal void Frozen( string message )

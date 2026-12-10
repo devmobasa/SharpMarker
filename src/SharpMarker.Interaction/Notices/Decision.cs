@@ -6,7 +6,7 @@ namespace SharpMarker.Interaction.Notices;
 public enum DecisionKind
 {
     UnfinishedRecording, RecoveryCopies, DamagedCopies, Configuration, SettingsWrite, SessionSave, SessionStorage,
-    MissingImages, ShapesOverLimit, StyleLibrary, InterfaceFont, RestoredDrawings
+    MissingImages, ShapesOverLimit, StyleLibrary, InterfaceFont, RestoredDrawings, ScreenQuestion
 }
 
 internal enum DecisionRole

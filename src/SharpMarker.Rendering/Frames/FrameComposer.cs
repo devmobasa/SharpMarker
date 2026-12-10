@@ -5,6 +5,7 @@ using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Rendering.Painters;
 using SkiaSharp;
 
@@ -24,6 +25,10 @@ public sealed partial class FrameComposer : IDisposable
     private readonly LiveRasterCache _liveRasters = new( );
 
     private readonly ChromePainter _chrome;
+
+    private readonly ProfileComposite _profile = new( );
+
+    private readonly QuestionBadgeLayer _questionBadges = new( );
 
     private readonly SpotlightMagnifier _spotlightMagnifier = new( );
 
@@ -195,16 +200,7 @@ public sealed partial class FrameComposer : IDisposable
         BeginMetrics( target, viewport );
 #endif
         _text.BeginFrame( );
-        ReadOnlyMemory<byte>? reviewPreview = null;
-        foreach ( var node in nodes )
-        {
-            if ( node.Payload is ReviewVisual review )
-            {
-                reviewPreview = review.Preview;
-            }
-        }
-
-        _chrome.RetainReview( reviewPreview );
+        var questionMarks = ReadFrameChrome( nodes );
         ValidateTarget( target, viewport, scale );
         RetireLiveRasterForDisplay( viewport, scale );
 
@@ -220,7 +216,7 @@ public sealed partial class FrameComposer : IDisposable
 
         var full = new Rect2( 0, 0, target.Width, target.Height );
         var adaptive = _viewPolicy.Choose( transientView, ( long ) target.Width * target.Height, refreshHz );
-        if ( UseCachedView( target, visual, background, viewport, scale, transientView,
+        if ( questionMarks is null && !_questionBadges.Visible && UseCachedView( target, visual, background, viewport, scale, transientView,
                 forceFull, adaptive ) )
         {
             return MeasuredTransform( target, nodes, viewport, scale, started );
@@ -236,6 +232,7 @@ public sealed partial class FrameComposer : IDisposable
             regions.Add( full );
         }
 
+        _questionBadges.Update( questionMarks, new( target.Width, target.Height ), scale, _text, regions );
         ChromeDamage( nodes, viewport, scale, regions );
         ExpandChromeDamage( regions, nodes, viewport, scale, full );
         regions.Clamp( full );
@@ -311,6 +308,28 @@ public sealed partial class FrameComposer : IDisposable
 #endif
     }
 
+    private QuestionMarksVisual? ReadFrameChrome( ImmutableArray<DisplayNode> nodes )
+    {
+        ReadOnlyMemory<byte>? reviewPreview = null;
+        QuestionMarksVisual? questionMarks = null;
+        foreach ( var node in nodes )
+        {
+            if ( node.Payload is QuestionMarksVisual marks )
+            {
+                questionMarks = marks;
+            }
+
+            if ( node.Payload is ReviewVisual review )
+            {
+                reviewPreview = review.Preview;
+            }
+        }
+
+        _chrome.RetainReview( reviewPreview );
+
+        return questionMarks;
+    }
+
     private void PreparePageSnapshots( ImmutableArray<DisplayNode> nodes, float scale, InkColors colors, bool antialiasing )
     {
         foreach ( var node in nodes )
@@ -340,7 +359,7 @@ public sealed partial class FrameComposer : IDisposable
         for ( var index = 0; index < nodes.Length; index++ )
         {
             var node = nodes[index];
-            if ( node.Key.Layer <= NodeLayer.Document )
+            if ( node.Key.Layer <= NodeLayer.Document || node.Payload is QuestionMarksVisual )
             {
                 _oldNodes.Remove( node.Key );
 
@@ -370,7 +389,7 @@ public sealed partial class FrameComposer : IDisposable
 
         foreach ( var old in _oldNodes.Values )
         {
-            if ( old.Key.Layer > NodeLayer.Document )
+            if ( old.Key.Layer > NodeLayer.Document && old.Payload is not QuestionMarksVisual )
             {
                 RemoveChromeText( old.Key );
                 if ( !DamageFor( old.Payload ).DamageChange( old, null, viewport, scale, damage ) )
@@ -383,118 +402,5 @@ public sealed partial class FrameComposer : IDisposable
 #if WAYSCRIBER_DIAGNOSTICS
         _metrics = _metrics with { ChromeDamageMs = Stopwatch.GetElapsedTime( started ).TotalMilliseconds };
 #endif
-    }
-
-    private int Composite( SKCanvas canvas, ImmutableArray<DisplayNode> nodes, Viewport viewport, float scale, DamageRegions damage,
-        Viewport? rasterViewport = null, SKBitmap? target = null, Action<SKCanvas>? exposed = null, (float X, float Y) shift = default )
-    {
-        var paints = 0;
-#if WAYSCRIBER_DIAGNOSTICS
-        var compositeStarted = Stopwatch.GetTimestamp( );
-        var beforeClamp = damage.Area;
-#endif
-        if ( target is not null )
-        {
-            damage.Clamp( new( 0, 0, target.Width, target.Height ) );
-        }
-
-        if ( damage.Bounds is { } )
-        {
-            using var canvasScope = new CanvasScope( canvas );
-            damage.Clip( canvas );
-            var scaled = rasterViewport is not null && rasterViewport.Zoom != viewport.Zoom;
-            if ( target is not null && (scaled || damage.BoundsCover( new( 0, 0, target.Width, target.Height ) )) )
-            {
-                LastCompositeUsedBands = true;
-                CompositeDocumentBands( canvas, target, viewport, scale, rasterViewport, shift,
-                    damage );
-            }
-            else
-            {
-                LastCompositeUsedBands = false;
-                CompositeDocument( canvas, viewport, scale, rasterViewport, shift );
-            }
-
-            exposed?.Invoke( canvas );
-#if WAYSCRIBER_DIAGNOSTICS
-            RecordDocumentComposite( viewport, rasterViewport, target, damage, beforeClamp, compositeStarted );
-            var chromeStarted = Stopwatch.GetTimestamp( );
-#endif
-
-            // A run of nodes below full opacity is painted into one layer, laid down at that opacity once the run ends, so that an
-            // island and the controls on it dim together instead of each over the other.
-            var remap = _shapes.Colors.Mapping is { IsEmpty: false };
-            var profileUiStarted = false;
-            var dimmed = 1f;
-            for ( var index = 0; index < nodes.Length; index++ )
-            {
-                var node = nodes[index];
-                if ( node.Key.Layer <= NodeLayer.Document || node.Payload is LoupeVisual || !damage.Overlaps( DeviceBounds( node, viewport, scale ) ) )
-                {
-                    continue;
-                }
-
-                if ( remap && !profileUiStarted && node.Key.Layer >= NodeLayer.Chrome )
-                {
-                    BeforeProfileUi( canvas, target, damage );
-                    profileUiStarted = true;
-                }
-
-                if ( node.Opacity != dimmed )
-                {
-                    Dim( canvas, dimmed, node.Opacity, RunBounds( nodes, index, viewport, scale, damage ) );
-                    dimmed = node.Opacity;
-                }
-
-                _text.BeginFrame( );
-                using var nodeScope = new CanvasScope( canvas );
-                canvas.Scale( scale );
-                if ( node.Offset != default )
-                {
-                    canvas.Translate( node.Offset.X, node.Offset.Y );
-                }
-
-                canvas.Scale( node.CoordinateScale );
-
-                if ( node.Space == NodeSpace.World )
-                {
-                    canvas.Translate( viewport.Origin.X, viewport.Origin.Y );
-                    canvas.Scale( viewport.Zoom );
-                }
-
-                var fullTarget = target is null ? new Rect2( 0, 0, _raster.Info.Width, _raster.Info.Height ) : new( 0, 0, target.Width, target.Height );
-                PaintMagnifier( canvas, node, viewport, scale, rasterViewport, shift );
-
-                if ( PaintLiveNode( canvas, node, fullTarget, viewport, scale ) )
-                {
-                    paints++;
-                }
-
-                canvas.Restore( );
-                RecordChromeText( node.Key );
-            }
-
-            Dim( canvas, dimmed, 1, default );
-            if ( remap )
-            {
-                if ( !profileUiStarted )
-                {
-                    BeforeProfileUi( canvas, target, damage );
-                }
-
-                AfterProfileUi( canvas, target, damage );
-            }
-
-            paints += PaintLoupes( canvas, nodes, viewport, scale, rasterViewport, shift, damage, target );
-            canvas.Restore( );
-#if WAYSCRIBER_DIAGNOSTICS
-            _metrics = _metrics with { ChromePaintMs = Stopwatch.GetElapsedTime( chromeStarted ).TotalMilliseconds };
-#endif
-        }
-
-        RetireHeldChromeText( );
-        canvas.Flush( );
-
-        return paints;
     }
 }

@@ -30,6 +30,8 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     /// <summary>What the end of a picker that left the stack tells the App, until the change that removed it returns it.</summary>
     private Outcome? _ended;
 
+    private Action<OperationId?, Func<UiText, string>?>? _screenshotFinished;
+
     /// <summary>Counts the pickers and rulers opened, so a window listing asked for by an earlier one is ignored.</summary>
     private int _generation;
 
@@ -64,9 +66,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         var native = DirectCapture && (State.Backdrop.IsLive || State.Config.Capture.IncludeDrawings || review);
         if ( review && !native )
         {
-            State.Notices.Tell( UiText.RuntimeNotices.RegionReviewNeedsDirectCaptureOfThisOutput );
-
-            return Outcome.Consumed;
+            return Refuse( static text => text.RuntimeNotices.RegionReviewNeedsDirectCaptureOfThisOutput );
         }
 
         return native
@@ -84,23 +84,19 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         var slot = purpose switch
         {
             TextPurpose => OperationSlot.TextRecognition,
-            ScreenshotPurpose => OperationSlot.Capture,
+            ScreenshotPurpose or QuestionPurpose => OperationSlot.Capture,
             _ => OperationSlot.ShapeClipboard
         };
 
         if ( State.Operations.IsBusy( slot ) )
         {
-            State.Notices.Tell( UiText.Operations.BusyLabels[slot] ?? UiText.Operations.Finish );
-
-            return Outcome.Consumed;
+            return Refuse( text => text.Operations.BusyLabels[slot] ?? text.Operations.Finish );
         }
 
         // A screenshot or an image object is saved exactly; only pixels read directly from this output are exact.
         if ( purpose is not TextPurpose && State.Viewport.Frozen is { Verified: false } )
         {
-            State.Notices.Tell( UiText.RuntimeNotices.RegionCaptureNeedsExactCapture );
-
-            return Outcome.Consumed;
+            return Refuse( static text => text.RuntimeNotices.RegionCaptureNeedsExactCapture );
         }
 
         var outcome = owner.EndInProgress( InProgress.StylePreview | InProgress.Text | InProgress.Capture, "Pick a region" );
@@ -109,16 +105,36 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         Windows = [];
         _generation++;
         owner.SettleView( );
-        State.Surfaces.Push( new RegionPickerSurface( Context, owner.Held.Pointer ) );
+        var target = (purpose as QuestionPurpose)?.Question.Target ?? QuestionTarget.Screen;
+        State.Surfaces.Push( new RegionPickerSurface( Context, owner.Held.Pointer, target ) );
         outcome = outcome.Combine( new( true, [
             new SetCursor( "crosshair" ),
-            .. State.Backdrop.IsLive ? new Effect[] { new ListWindows( _generation ) } : []
+            .. State.Backdrop.IsLive && target != QuestionTarget.Region ? new Effect[] { new ListWindows( _generation ) } : []
         ] ) );
 
         // A zoom freeze already on its way serves the picker as well.
         return State.Viewport.Frozen is not null || State.Freeze.Capturing
             ? outcome
             : outcome.Combine( owner.Scenes.RequestZoomCapture( verified: purpose is not TextPurpose ) );
+    }
+
+    private Outcome Refuse( Func<UiText, string> reason )
+    {
+        State.Notices.Tell( reason( UiText ) );
+
+        return Outcome.Refused( new CommandRefusalNotice( reason ) );
+    }
+
+    internal bool TryTrackScreenshot( string command, Action<OperationId?, Func<UiText, string>?> finished )
+    {
+        if ( Purpose is not ScreenshotPurpose screenshot || screenshot.Command != command || _screenshotFinished is not null )
+        {
+            return false;
+        }
+
+        _screenshotFinished = finished;
+
+        return true;
     }
 
     /// <summary>Whether the measure ruler is open.</summary>
@@ -163,6 +179,12 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         }
 
         Windows = [.. windows];
+        if ( windows.Count == 0 && Purpose is QuestionPurpose { Question.Target: QuestionTarget.Window } question )
+        {
+            question.Question.CaptureFailed( );
+
+            return End( "" );
+        }
 
         return Outcome.Consumed;
     }
@@ -185,7 +207,14 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         // A zoom's freeze still on its way when the picker opened may have come from the portal.
         if ( !frozen.Verified )
         {
-            return End( UiText.RuntimeNotices.RegionCaptureNeedsExactCapture );
+            return EndWithNotice( static text => text.RuntimeNotices.RegionCaptureNeedsExactCapture );
+        }
+
+        if ( purpose is QuestionPurpose question )
+        {
+            question.Question.Pick( region );
+
+            return End( "" );
         }
 
         if ( purpose is ScreenshotPurpose { Review: true } review )
@@ -197,7 +226,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             }
 
             var prepare = new PrepareRegionReview( preparing.Id, State.Session, viewport, frozen.Asset, region, review.IncludeDrawings );
-            var closed = End( "" );
+            var closed = End( "", preparing.Id );
             State.Surfaces.Push( new ProgressSurface( owner.Operations, OperationSlot.Review ) );
 
             return Outcome
@@ -226,7 +255,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         }
 
         // The pixels are already in hand, so the request starts as a delivery: its chip, not a modal acquisition, while it saves or copies.
-        var ended = End( "" );
+        var ended = End( "", admission.Id );
         State.Surfaces.Push( new DeliverySurface( owner.Operations, slot,
             purpose is ScreenshotPurpose ? owner.CaptureDeliveryCaption : static text => text.RuntimeNotices.AddingImage ) );
 
@@ -269,8 +298,9 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     }
 
     /// <summary>Closes the picker: taking it off the stack ends it, and what its end tells the App is returned here.</summary>
-    internal Outcome End( string notice )
+    internal Outcome End( string notice, OperationId? delivery = null, Func<UiText, string>? reason = null )
     {
+        var finished = TakeScreenshotWait( );
         if ( !State.Surfaces.Remove( RegionPickerSurface.SurfaceId ) )
         {
             Left( );
@@ -281,7 +311,19 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             State.Notices.Tell( notice );
         }
 
+        finished?.Invoke( delivery, reason ?? (notice.Length > 0 ? _ => notice : null) );
+
         return WithEnd( Outcome.Consumed );
+    }
+
+    private Outcome EndWithNotice( Func<UiText, string> notice ) => End( notice( UiText ), reason: notice );
+
+    private Action<OperationId?, Func<UiText, string>?>? TakeScreenshotWait( )
+    {
+        var finished = _screenshotFinished;
+        _screenshotFinished = null;
+
+        return finished;
     }
 
     /// <summary>
@@ -291,6 +333,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     /// </summary>
     internal void Left( )
     {
+        (Purpose as QuestionPurpose)?.Question.LeftPicker( );
         var keepsZoomFreeze = State.Backdrop.IsLive && State.Viewport.Zoom > 1;
         var own = _session.OwnFreeze is { } asset && !keepsZoomFreeze && State.Viewport.Frozen?.Asset == asset;
         Change( PickerEvent.Gone );
@@ -311,6 +354,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
         ] );
 
         _ended = _ended is { } earlier ? earlier.Combine( ended ) : ended;
+        TakeScreenshotWait( )?.Invoke( null, null );
     }
 
     /// <summary>
@@ -338,7 +382,7 @@ internal sealed class RegionPicking( InteractionRuntime owner )
     /// <summary>A freeze arriving at 100% for the picker is its own unless the user explicitly holds it.</summary>
     internal void ClaimFreeze( AssetId asset )
     {
-        if ( Picking && (State.Viewport.Zoom <= 1 || !State.Backdrop.IsLive) && !State.Freeze.HeldByUser )
+        if ( Picking && Purpose is not QuestionPurpose && (State.Viewport.Zoom <= 1 || !State.Backdrop.IsLive) && !State.Freeze.HeldByUser )
         {
             Change( new PickerEvent.FreezeClaimed( asset ) );
         }
@@ -353,9 +397,9 @@ internal sealed class RegionPicking( InteractionRuntime owner )
             return Outcome.Ignored;
         }
 
-        var text = UiText.RuntimeNotices;
-
-        return End( Purpose is TextPurpose ? text.ScreenCaptureForTextRecognitionFailed : text.ExactCaptureFailed );
+        return EndWithNotice( Purpose is TextPurpose
+            ? static text => text.RuntimeNotices.ScreenCaptureForTextRecognitionFailed
+            : static text => text.RuntimeNotices.ExactCaptureFailed );
     }
 }
 

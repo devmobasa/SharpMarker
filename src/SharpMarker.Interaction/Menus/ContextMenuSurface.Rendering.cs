@@ -157,28 +157,39 @@ internal sealed partial class ContextMenuSurface
             // A row for a board or page of the boards panel says what it does to that one, not whether the shown one has it.
             Destructive =
                 command == CommandNames.ClearCanvas || entry.Value is BoardId or SceneId && command is CommandNames.DeleteBoard or CommandNames.DeleteScene,
-            Checked =
+            Checked = entry.Selected ?? (
                 command is null or CommandNames.MovePageToBoard or CommandNames.CopyPageToBoard ||
                 ShowsToggleState( entry ) ||
                 entry.Value is SceneId or PageTransfer ||
                 entry.Value is BoardId && command != CommandNames.SwitchBoard
                     ? null
-                    : Chosen( entry ),
+                    : Chosen( entry )),
             Shortcut = command is null || entry.Value is not null ? null : FirstBinding( command )
         };
     }
 
     /// <summary>A command row's label: the entry's own for a row with its own words, else the command's, which for a toggle says what it does next.</summary>
     private string RowLabel( MenuEntry entry ) =>
-        entry is { Command: { } command, Value: null, Caption: null } ? _app.RowLabel( _app.Commands.Get( command ) ) : entry.Label;
+        _custom is null && entry is { Command: { } command, Value: null, Caption: null } ? _app.RowLabel( _app.Commands.Get( command ) ) : entry.Label;
 
     /// <summary>A toggle's row says what running it does next, so it carries no check.</summary>
     private bool ShowsToggleState( MenuEntry entry ) => entry is { Command: { } command, Value: null } && _app.Commands.Get( command ) is { Toggle: not null };
 
     /// <summary>Whether a row is the one chosen now: the shown board among the boards, or a command that is on.</summary>
-    private bool Chosen( MenuEntry entry ) => entry is { Command: CommandNames.SwitchBoard, Value: BoardId board }
-        ? board == _app.ActiveBoard
-        : entry.Command is { } command && _app.IsChecked( command );
+    private bool Chosen( MenuEntry entry )
+    {
+        if ( entry.Selected is { } selected )
+        {
+            return selected;
+        }
+
+        if ( entry is { Command: CommandNames.SwitchBoard, Value: BoardId board } )
+        {
+            return board == _app.ActiveBoard;
+        }
+
+        return entry.Command is { } command && _app.IsChecked( command );
+    }
 
     /// <summary>The menu shows one chord per row so its badges stay short and aligned; help and the palette list them all.</summary>
     private string? FirstBinding( string command )

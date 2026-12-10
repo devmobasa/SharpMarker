@@ -21,9 +21,7 @@ public static class DoctorReportBuilder
 
         var commands = Ask( probes.CommandsReceived, time, DaemonCommandHistory.Deadline, stop,
             _ => new ReceivedCommandsReport( ReceivedCommandsState.Timeout, [] ) );
-        var desktop = Ask( probes.Desktop, time, timeout, stop, _ => new DoctorDesktop( null, null, null, null ) );
-        var wayland = Ask( probes.Wayland, time, timeout, stop, detail => new DoctorWayland( DoctorReach.Failed, detail, [] ) );
-        var portals = Ask( probes.Portals, time, timeout, stop, detail => new DoctorPortals( DoctorReach.Failed, detail, [] ) );
+        var capture = ReadCaptureEnvironmentAsync( probes.Desktop, probes.Wayland, probes.Portals, time, timeout, stop );
         var tools = AskTools( probes.Tools, time, timeout, stop );
         var tray = Ask( probes.Tray, time, timeout, stop, detail => new DoctorTray( DoctorReach.Failed, null, detail ) );
         var daemon = Ask( probes.Daemon, time, timeout, stop, _ => new DoctorDaemon( false, null, null ) );
@@ -35,9 +33,7 @@ public static class DoctorReportBuilder
             _ => new DoctorLanguage( UiLanguageNames.English, UiLanguageNames.Automatic, null, null ) );
 
         var commandAnswer = await commands.ConfigureAwait( false );
-        var desktopAnswer = await desktop.ConfigureAwait( false );
-        var waylandAnswer = await wayland.ConfigureAwait( false );
-        var portalsAnswer = await portals.ConfigureAwait( false );
+        var (desktop, wayland, portals) = await capture.ConfigureAwait( false );
         var toolsAnswer = await tools.ConfigureAwait( false );
         var trayAnswer = await tray.ConfigureAwait( false );
         var daemonAnswer = await daemon.ConfigureAwait( false );
@@ -46,13 +42,24 @@ public static class DoctorReportBuilder
         var pathsAnswer = await paths.ConfigureAwait( false );
         var languageAnswer = await language.ConfigureAwait( false );
 
-        return new( DoctorReport.CurrentSchema, time.GetUtcNow( ), build, desktopAnswer, waylandAnswer, portalsAnswer, toolsAnswer,
+        return new( DoctorReport.CurrentSchema, time.GetUtcNow( ), build, desktop, wayland, portals, toolsAnswer,
             new( trayAnswer, daemonAnswer, serviceAnswer ), hyprlandAnswer, pathsAnswer, languageAnswer )
         {
             CommandsReceived = commandAnswer with { Performance = null },
             Performance = commandAnswer.Performance ?? FramePerformance.Unsupported,
             UnfinishedRecordings = await recordings.ConfigureAwait( false )
         };
+    }
+
+    public static async Task<(DoctorDesktop Desktop, DoctorWayland Wayland, DoctorPortals Portals)> ReadCaptureEnvironmentAsync(
+        Func<CancellationToken, Task<DoctorDesktop>> desktop, Func<CancellationToken, Task<DoctorWayland>> wayland,
+        Func<CancellationToken, Task<DoctorPortals>> portals, TimeProvider time, TimeSpan timeout, CancellationToken stop )
+    {
+        var desktopAnswer = Ask( desktop, time, timeout, stop, _ => new DoctorDesktop( null, null, null, null ) );
+        var waylandAnswer = Ask( wayland, time, timeout, stop, detail => new DoctorWayland( DoctorReach.Failed, detail, [] ) );
+        var portalsAnswer = Ask( portals, time, timeout, stop, detail => new DoctorPortals( DoctorReach.Failed, detail, [] ) );
+
+        return (await desktopAnswer.ConfigureAwait( false ), await waylandAnswer.ConfigureAwait( false ), await portalsAnswer.ConfigureAwait( false ));
     }
 
     private static async Task<ImmutableArray<DoctorTool>> AskTools( ImmutableArray<DoctorToolProbe> probes, TimeProvider time, TimeSpan timeout,

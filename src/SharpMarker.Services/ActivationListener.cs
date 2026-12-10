@@ -12,6 +12,8 @@ internal sealed partial class ActivationListener
 {
     private const byte StoppingReply = ( byte ) 'X';
 
+    private const byte ActiveOnlyReply = ( byte ) 'A';
+
     /// <summary>How long a connected Stop client waits for the daemon to dispatch Stop and close its endpoint.</summary>
     private static readonly TimeSpan StopReplyBudget = TimeSpan.FromSeconds( 60 );
 
@@ -51,7 +53,7 @@ internal sealed partial class ActivationListener
         }
 
         _daemon = daemon;
-        _path = Path.Combine( directory, LocalNames.ActivationSock );
+        _path = DaemonInstance.ActivationPath( directory );
         var bound = false;
         try
         {
@@ -91,8 +93,12 @@ internal sealed partial class ActivationListener
     }
 
     internal void Ready( Func<ControlRequest, ControlDispatchDeadline, Task<bool>> control, Action<Exception>? report = null,
-        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null, TimeProvider? dispatchClock = null )
+        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null, TimeProvider? dispatchClock = null,
+        Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? remote = null )
     {
+        _remote = remote;
+        _dispatchClock = dispatchClock;
+
         if ( report is not null )
         {
             _report = report;
@@ -112,7 +118,6 @@ internal sealed partial class ActivationListener
 
         _diagnostics = diagnostics;
         _refused = refused;
-        _dispatchClock = dispatchClock;
 
         // A daemon listens only once it can act. Until then its bound endpoint refuses connections and clients retry within their startup
         // budget, so a request sent while the daemon starts is delivered when it is ready instead of being accepted and then dropped.
@@ -139,7 +144,7 @@ internal sealed partial class ActivationListener
         {
             try
             {
-                using var client = await _listener
+                var client = await _listener
                     .AcceptAsync( _stop.Token )
                     .ConfigureAwait( false );
 
@@ -180,6 +185,8 @@ internal sealed partial class ActivationListener
 
     private async Task ServeClient( Socket client, bool daemon )
     {
+        using var ownership = new FailureGuard<Socket>( client );
+
         if ( !LocalSocketPeer.SameUser( client ) )
         {
             return;
@@ -195,6 +202,13 @@ internal sealed partial class ActivationListener
         if ( !await ReceiveAll( client, first, reading.Token )
                 .ConfigureAwait( false ) )
         {
+            return;
+        }
+
+        if ( first[0] == RemoteFrame.Request )
+        {
+            await StartRemote( client, ownership, reading.Token ).ConfigureAwait( false );
+
             return;
         }
 
@@ -237,31 +251,6 @@ internal sealed partial class ActivationListener
         await client
             .SendAsync( new byte[] { reply }, SocketFlags.None, waitForClose ? CancellationToken.None : deadline.Token )
             .ConfigureAwait( false );
-    }
-
-    private async Task<byte> ReplyFor( ControlRequest request, bool daemon, ControlDispatchDeadline deadline, bool waitForClose )
-    {
-        if ( !daemon )
-        {
-            return ( byte ) 'A';
-        }
-
-        var dispatched = await _control!( request, deadline )
-            .WaitAsync( waitForClose ? CancellationToken.None : deadline.Token )
-            .ConfigureAwait( false );
-
-        if ( !dispatched )
-        {
-            return StoppingReply;
-        }
-
-        if ( waitForClose )
-        {
-            await _endpointClosed.Task
-                .ConfigureAwait( false );
-        }
-
-        return ( byte ) request.Control;
     }
 
     private static bool IsOutOfMemory( Exception error ) => error is OutOfMemoryException ||
@@ -340,49 +329,54 @@ internal sealed partial class ActivationListener
     private static async Task<bool> RequestAsync( string directory, ControlRequest request, CancellationTokenSource budget, Action? waiting,
         TimeSpan stopReplyBudget )
     {
-        var lockPath = Path.Combine( directory, DaemonInstance.LockFileName );
-        while ( true )
+        using var client = await ConnectWhileStarting( directory, budget.Token, clock: null, waiting )
+            .ConfigureAwait( false );
+
+        if ( client is null )
         {
-            if ( !NativeFiles.IsLocked( lockPath ) )
-            {
-                return false;
-            }
-
-            if ( await ConnectAsync( directory, budget.Token )
-                    .ConfigureAwait( false ) is not { } client )
-            {
-                // The holder may still be starting. Retry only within the startup budget: once it is spent, the delay below ends the
-                // request as unanswered, also when the last connect failed just as the budget ran out.
-                waiting?.Invoke( );
-                await Task
-                    .Delay( 25, budget.Token )
-                    .ConfigureAwait( false );
-
-                continue;
-            }
-
-            using ( client )
-            {
-                using var stopReply = request.Control == DaemonControl.Stop ? new CancellationTokenSource( stopReplyBudget ) : null;
-                if ( stopReply is null )
-                {
-                    budget.CancelAfter( ReplyBudget );
-                }
-
-                try
-                {
-                    return await Exchange( client, request, stopReply?.Token ?? budget.Token )
-                        .ConfigureAwait( false );
-                }
-                catch ( SocketException error )
-                {
-                    // Written bytes are never sent again, so a connection lost now ends the request unanswered.
-                    var message = RequestFailure( request, "The running Wayscriber instance closed its request unanswered." );
-
-                    throw new InvalidOperationException( message, error );
-                }
-            }
+            return false;
         }
+
+        using var stopReply = request.Control == DaemonControl.Stop ? new CancellationTokenSource( stopReplyBudget ) : null;
+        if ( stopReply is null )
+        {
+            budget.CancelAfter( ReplyBudget );
+        }
+
+        try
+        {
+            return await Exchange( client, request, stopReply?.Token ?? budget.Token )
+                .ConfigureAwait( false );
+        }
+        catch ( SocketException error )
+        {
+            // Written bytes are never sent again, so a connection lost now ends the request unanswered.
+            var message = RequestFailure( request, "The running Wayscriber instance closed its request unanswered." );
+
+            throw new InvalidOperationException( message, error );
+        }
+    }
+
+    private static readonly TimeSpan StartupRetryInterval = TimeSpan.FromMilliseconds( 25 );
+
+    private static async Task<Socket?> ConnectWhileStarting( string directory, CancellationToken stop, TimeProvider? clock, Action? waiting = null )
+    {
+        var lockPath = Path.Combine( directory, DaemonInstance.LockFileName );
+        while ( NativeFiles.IsLocked( lockPath ) )
+        {
+            var client = await ConnectAsync( directory, stop ).ConfigureAwait( false );
+            if ( client is not null )
+            {
+                return client;
+            }
+
+            waiting?.Invoke( );
+            var retry = clock is null ? Task.Delay( StartupRetryInterval, stop ) : Task.Delay( StartupRetryInterval, clock, stop );
+
+            await retry.ConfigureAwait( false );
+        }
+
+        return null;
     }
 
     private static async Task<Socket?> ConnectAsync( string directory, CancellationToken stop )
@@ -428,27 +422,37 @@ internal sealed partial class ActivationListener
             .ReceiveAsync( reply, SocketFlags.None, stop )
             .ConfigureAwait( false );
 
-        if ( received == 1 && reply[0] == ( byte ) request.Control )
+        return ReadReply( received == 1 ? reply[0] : null, request );
+    }
+
+    internal static bool ReadReply( byte? reply, ControlRequest request )
+    {
+        if ( reply == ( byte ) request.Control )
         {
             return true;
         }
 
-        if ( received == 1 && reply[0] == StoppingReply )
+        if ( reply == StoppingReply )
         {
-            throw new InvalidOperationException( "The running Wayscriber instance is closing. Try again after it exits." );
+            throw new DaemonControlRefusedException( DaemonControlRefusal.Stopping,
+                "The running Wayscriber instance is closing. Try again after it exits." );
         }
 
-        throw new InvalidOperationException( received == 1 && reply[0] == ( byte ) 'A'
-            ? "A Wayscriber active instance is already running in this state profile."
-            : RequestFailure( request, "The running Wayscriber instance did not acknowledge its request." ) );
+        if ( reply == ActiveOnlyReply )
+        {
+            throw new DaemonControlRefusedException( DaemonControlRefusal.ActiveOnly,
+                "A Wayscriber active instance is already running in this state profile." );
+        }
+
+        throw new InvalidOperationException( RequestFailure( request, "The running Wayscriber instance did not acknowledge its request." ) );
     }
 
     private static UnixDomainSocketEndPoint Endpoint( Microsoft.Win32.SafeHandles.SafeFileHandle profile ) =>
-        new( LocalNames.ProcSelfFd + profile.DangerousGetHandle( ) + LocalNames.PathNamesActivationSock );
+        new( DaemonInstance.ActivationPath( $"{LocalNames.ProcSelfFd}{profile.DangerousGetHandle( )}" ) );
 
     internal Task Close( )
     {
-        var finished = Task.WhenAll( _stop.CancelAsync( ), _work ?? Task.CompletedTask );
+        var finished = Task.WhenAll( _stop.CancelAsync( ), FinishServing( ) );
         _ = finished.ContinueWith( task =>
         {
             _ = task.Exception;
@@ -473,9 +477,5 @@ internal sealed partial class ActivationListener
 
 file static class LocalNames
 {
-    internal const string ActivationSock = "activation.sock";
-
-    internal const string PathNamesActivationSock = "/activation.sock";
-
     internal const string ProcSelfFd = "/proc/self/fd/";
 }

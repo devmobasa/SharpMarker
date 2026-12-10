@@ -79,7 +79,7 @@ public sealed partial class ShortcutChoiceTests
             .Key( TestKeys.CtrlK )
             .Key( "Ctrl+Alt+K", repeat: true );
 
-        Assert.Equal( "Ctrl+K already runs Open command palette", Refusal( s ) );
+        Assert.Equal( "Ctrl+K already runs Open command palette…", Refusal( s ) );
         Assert.Contains( "shortcut-capture", s.Surfaces );
         Assert.Empty( s.Effects.OfType<SaveConfiguration>( ) );
     }

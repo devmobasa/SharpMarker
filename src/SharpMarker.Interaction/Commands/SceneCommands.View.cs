@@ -4,6 +4,7 @@ using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 
 namespace SharpMarker.Interaction.Commands;
 
@@ -39,6 +40,8 @@ internal sealed partial class SceneCommands
         return before.Combine( RequestZoomCapture( ) );
     }
 
+    private Outcome? RefuseSceneChangeDuringQuestion( ) => _owner.Publisher.Question is null ? null : ScreenQuestion.RefuseChange( _owner );
+
     /// <summary>Zooms in or out by one step about <paramref name="anchor"/>.</summary>
     private Outcome ZoomBy( float factor, Point2 anchor )
     {
@@ -61,7 +64,7 @@ internal sealed partial class SceneCommands
             command = CommandNames.ResetZoom;
         }
 
-        if ( !_owner.Availability( command ).Available )
+        if ( !_owner.Availability( command, null, _owner.UiText ).Available )
         {
             return before.Combine( Outcome.Consumed );
         }
@@ -97,6 +100,11 @@ internal sealed partial class SceneCommands
     /// </summary>
     internal Outcome ApplyStart( string id )
     {
+        if ( RefuseSceneChangeDuringQuestion( ) is { } refusal )
+        {
+            return refusal;
+        }
+
         var board = new BoardId( id );
         if ( board != BoardId.Overlay && (State.Session.Document.FindBoard( board ) is not null || BoardTemplates.BuiltIns.Any( item => item.Id == board )) )
         {

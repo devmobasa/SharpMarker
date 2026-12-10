@@ -56,6 +56,14 @@ public sealed partial class SimplifiedChineseEditorText : EditorText
 
     public override string Save => "保存";
 
+    public override string SaveAndApply => "保存并应用所有更改";
+
+    public override string SavedFile( string file ) => $"已保存 {file}。";
+
+    public override string Revert => "还原";
+
+    public override string RevertAllQuestion => "还原设置中所有未保存的更改？";
+
     public override string Discard => "放弃";
 
     public override string Reload => "重新加载";

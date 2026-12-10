@@ -95,6 +95,26 @@ public sealed class CatalogueTablesGoldenTests
     }
 
     [Fact]
+    public void TrayCaptions( )
+    {
+        var rows = new StringBuilder( );
+        foreach ( var key in Enum.GetValues<TrayStatusText.Key>( ) )
+        {
+            Row( rows, key.ToString( ), text => text.TrayStatus.Words[key] );
+        }
+
+        Verify( rows.ToString( ) );
+    }
+
+    [Fact]
+    public void MissingTrayCaptionsFailWhenTheCatalogueIsBuilt( )
+    {
+        Assert.Throws<KeyNotFoundException>( ( ) => new IncompleteTrayStatusText( ) );
+    }
+
+    private sealed class IncompleteTrayStatusText( ) : TrayStatusText( new Dictionary<Key, string>( ), null );
+
+    [Fact]
     public void HudButtons( )
     {
         var rows = new StringBuilder( );

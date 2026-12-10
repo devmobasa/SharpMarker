@@ -34,6 +34,7 @@ internal sealed partial class PassthroughController
     {
         _owner = owner;
         Tools = new( owner );
+        Question = new( State.Clock );
     }
 
     /// <summary>The tool passthrough draws with, and what leaving it restores.</summary>
@@ -62,6 +63,23 @@ internal sealed partial class PassthroughController
 
     /// <summary>Where the chip is and how it shows, for this output and the passthrough settings.</summary>
     internal PassthroughLayout Layout => PassthroughLayout.For( State.Viewport.Size, State.Config.Passthrough );
+
+    internal QuestionChip Question { get; }
+
+    private Rect2? ChipArea
+    {
+        get
+        {
+            if ( Question.View is not null )
+            {
+                return Question.Bounds( State.Viewport.Size );
+            }
+
+            return Question.ChipOnly ? null : Layout.Chip;
+        }
+    }
+
+    internal Rect2 InputArea => ChipArea ?? default;
 
     /// <summary>Light mode: passthrough is on, whether input passes through now or drawing has taken it.</summary>
     internal bool LightMode => State.ChromeMode == ChromeMode.Passthrough;
@@ -99,7 +117,7 @@ internal sealed partial class PassthroughController
         return surface is RadialMenuSurface or CommandPanelSurface or ShortcutCaptureSurface or FindTextSurface { HasKeyboardFocus: true };
     }
 
-    internal Outcome TogglePassthrough( )
+    internal Outcome TogglePassthrough( Action? restoreTool = null )
     {
         // Every way in comes here. In passthrough clicks go to the desktop, and the mark that stops a recording would stop answering.
         if ( State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing )
@@ -129,9 +147,17 @@ internal sealed partial class PassthroughController
         // The keys held now may never be released to the overlay, which drops keys while input passes through.
         _owner.ForgetHeldInput( );
 
-        // Presenter mode ends first, taking the Laser it turned on, so the tool passthrough brings back on leaving is the user's own.
-        _owner.Chrome.LeaveChromeMode( null );
-        Tools.Enter( );
+        // Leave Presenter and practice first so passthrough saves the user's own tool.
+        result = result.Combine( _owner.Chrome.PrepareForChromeMode( ) );
+        if ( restoreTool is null )
+        {
+            Tools.Enter( );
+        }
+        else
+        {
+            restoreTool( );
+        }
+
         _owner.Publisher.Select( [] );
         var quiet = State.Notices.Save( );
         var entered = _owner.Chrome.EnterChromeMode( ChromeMode.Passthrough, _owner.UiText.ChromeNotices.Passthrough, CommandNames.TogglePassthrough );
@@ -151,6 +177,23 @@ internal sealed partial class PassthroughController
         }
 
         return result;
+    }
+
+    internal Func<Outcome> SaveForQuestion( )
+    {
+        var restoreTool = Tools.SaveForQuestion( );
+        var drawing = State.Drawing.Requested == DrawRequest.Sticky;
+
+        return ( ) =>
+        {
+            var outcome = TogglePassthrough( restoreTool );
+            if ( drawing && LightMode )
+            {
+                outcome = outcome.Combine( Change( DrawingEvent.Stick ) );
+            }
+
+            return outcome;
+        };
     }
 
     /// <summary>
@@ -177,12 +220,17 @@ internal sealed partial class PassthroughController
         return TogglePassthrough( );
     }
 
-    /// <summary>Sticky drawing on or off; it enters passthrough first when needed. Any drawing request turns it off.</summary>
-    internal Outcome ToggleDrawing( )
+    /// <summary>Ends an active drawing request or starts one. The portal supplies a focus deadline for its held request.</summary>
+    internal Outcome ToggleDrawing( long? focusDeadline )
     {
         if ( LightMode && State.Drawing.Requested != DrawRequest.Off )
         {
             return Change( DrawingEvent.Stop );
+        }
+
+        if ( focusDeadline is { } deadline )
+        {
+            return HoldDrawing( deadline ).Result;
         }
 
         var result = LightMode ? Outcome.Consumed : TogglePassthrough( );
@@ -191,8 +239,7 @@ internal sealed partial class PassthroughController
             return result;
         }
 
-        Change( DrawingEvent.Stick );
-        State.Notices.Tell( _owner.UiText.ChromeNotices.DrawingPassThroughOrEscapeToStop );
+        StickDrawing( );
 
         return result;
     }
@@ -201,15 +248,21 @@ internal sealed partial class PassthroughController
     /// A held key was pressed: drawing until its release. Returns the request's generation for that release, or null when passthrough was
     /// refused.
     /// </summary>
-    internal (Outcome Result, long? Generation) HoldDrawing( )
+    internal (Outcome Result, long? Generation) HoldDrawing( long? focusDeadline = null )
     {
+        if ( ScreenQuestion.RefuseCommand( _owner, CommandNames.PassthroughDrawToggle ) is { } refusal )
+        {
+            return (refusal, null);
+        }
+
         var result = LightMode ? Outcome.Consumed : TogglePassthrough( );
         if ( !LightMode )
         {
             return (result, null);
         }
 
-        Change( DrawingEvent.Hold );
+        var hold = focusDeadline is null ? DrawingEvent.Hold : new DrawingEvent.HeldRequested( focusDeadline );
+        Change( hold );
 
         return (result, State.Drawing.Generation);
     }
@@ -231,6 +284,25 @@ internal sealed partial class PassthroughController
 
     /// <summary>A held key was released, or its source can no longer deliver the release: only that held request ends.</summary>
     internal Outcome ReleaseDrawing( long generation ) => Change( new DrawingEvent.Released( generation ) );
+
+    /// <summary>A tap keeps drawing only if the press still owns the held request.</summary>
+    internal Outcome KeepDrawing( long generation )
+    {
+        if ( _arm is not DrawingArm.Held held || held.Generation != generation )
+        {
+            return Outcome.Consumed;
+        }
+
+        StickDrawing( );
+
+        return Outcome.Consumed;
+    }
+
+    private void StickDrawing( )
+    {
+        Change( DrawingEvent.Stick );
+        State.Notices.Tell( _owner.UiText.ChromeNotices.DrawingPassThroughOrEscapeToStop );
+    }
 
     /// <summary>
     /// Drawing stops: text being typed is kept and its composition dropped, and input passes through once no contact or drawing surface still
@@ -321,6 +393,17 @@ internal sealed partial class PassthroughController
         _ownedInput = owns;
     }
 
+    /// <summary>Ends an expired hold before the keyboard can give that request ownership of input.</summary>
+    internal Outcome KeyboardEntered( long timestamp )
+    {
+        if ( State.KeyboardFocused || _arm is not DrawingArm.Held { FocusDeadline: { } deadline } held || timestamp < deadline )
+        {
+            return Outcome.Ignored;
+        }
+
+        return ReleaseDrawing( held.Generation );
+    }
+
     /// <summary>
     /// The keyboard leaves the overlay: a held request that had it can no longer be sure to see its release, as when the session locks or
     /// another surface takes the keyboard, so it ends.
@@ -334,7 +417,7 @@ internal sealed partial class PassthroughController
     /// already queued or one at the edge of the input region, is dropped rather than drawing or changing the scene under the desktop's input.
     /// A press on another of the overlay's monitors, which the runtime sends only where the toolbar stays and the press may draw, draws there.
     /// </summary>
-    internal bool DropsInPassthrough( InputEvent input ) => PassingThrough &&
+    internal bool DropsInPassthrough( InputEvent input ) => (Question.ChipOnly || PassingThrough) &&
                                                             input switch
                                                             {
                                                                 KeyEvent or TextCommit or TextPreedit or Scrolled => true,
@@ -344,7 +427,7 @@ internal sealed partial class PassthroughController
                                                             };
 
     /// <summary>A press on this monitor away from the chip; a press on another monitor is not this monitor's input to pass through.</summary>
-    private bool IsDroppedPress( Point2 position ) => !IsOnAnotherMonitor( position ) && Layout.Chip?.Contains( position ) != true;
+    private bool IsDroppedPress( Point2 position ) => (Question.ChipOnly || !IsOnAnotherMonitor( position )) && ChipArea?.Contains( position ) != true;
 
     /// <summary>Whether a point lies beyond this monitor's surface, where only a press on another of the overlay's monitors arrives.</summary>
     private bool IsOnAnotherMonitor( Point2 position ) =>
@@ -365,8 +448,15 @@ internal sealed partial class PassthroughController
     private string? PassthroughRefusal( ) =>
         !Supported ? _owner.UiText.ChromeNotices.PassthroughNeedsALayerShellCompositor :
         !PassthroughLayout.Fits( State.Viewport.Size, State.Config.Passthrough ) ? _owner.UiText.ChromeNotices.PassthroughNeedsRoomForItsDrawChip :
-        !State.Backdrop.IsLive ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktop :
+        !HasLiveDrawingBackdrop( ) ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktop :
         State.Viewport.Frozen is not null ? _owner.UiText.ChromeNotices.PassthroughNeedsTheLiveDesktopGoLiveFirst :
         State.Surfaces.Any( static surface => surface.Traits.HasFlag( SurfaceTraits.Modal ) && !IsDrawingSurface( surface ) ) ||
         Covering.Any( State.Operations.IsBusy ) ? _owner.UiText.ChromeNotices.PassthroughWaitsForWhatIsUnderWayToFinish : null;
+
+    private bool HasLiveDrawingBackdrop( )
+    {
+        var document = _owner.Onboarding.SessionBeforePractice?.Document ?? State.Session.Document;
+
+        return document.BackdropOf( document.Active ).IsLive;
+    }
 }

@@ -1,6 +1,6 @@
 using System.Diagnostics;
+using System.Reflection.PortableExecutable;
 using System.Runtime.Versioning;
-using System.Text;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 
@@ -40,9 +40,11 @@ public sealed class WindowsPreviewInstallation
 
     public string Launcher => Path.Combine( Root, WindowsPreviewLayout.LauncherFile );
 
-    private string Pointer => Path.Combine( Root, PointerFile );
+    public string ConsoleLauncher => WindowsBundlePath.Console( Root );
 
-    private string Bundles => Path.Combine( Root, BundleFolder );
+    private string Pointer => Path.Combine( Root, WindowsBundlePath.PointerFile );
+
+    private string Bundles => WindowsBundlePath.Bundles( Root );
 
     public string Install( string publishedBundle )
     {
@@ -55,9 +57,15 @@ public sealed class WindowsPreviewInstallation
         using var sourcePin = NativeFiles.OpenDirectory( source );
         var inventory = WindowsPreviewBundle.Verify( source );
         var launcher = PublishedLauncher( source );
+        var consoleLauncher = PublishedConsole( source );
         if ( !NativeFiles.Exists( Launcher ) )
         {
             WindowsSingleFileLauncher.Require( launcher );
+        }
+
+        if ( !NativeFiles.Exists( ConsoleLauncher ) )
+        {
+            WindowsSingleFileLauncher.Require( consoleLauncher, Subsystem.WindowsCui );
         }
 
         using var installPin = NativeFiles.PinWindowsProfile( Root );
@@ -68,7 +76,12 @@ public sealed class WindowsPreviewInstallation
         using var bundlesPin = tree.OpenPrivateDirectory( Bundles );
         var current = ReadPointer( tree );
         VerifyPreviousBundles( current, tree );
-        EnsureLauncher( launcher, tree );
+        EnsureLauncher( launcher, Launcher, Subsystem.WindowsGui, tree );
+
+        var console = Path.GetDirectoryName( ConsoleLauncher )!;
+        using var consoleFolder = NativeFiles.PinWindowsProfile( console );
+        using var consolePin = tree.OpenPrivateDirectory( console );
+        EnsureLauncher( consoleLauncher, ConsoleLauncher, Subsystem.WindowsCui, tree );
 
         return InstallVersion( source, inventory, current, tree );
     }
@@ -79,6 +92,7 @@ public sealed class WindowsPreviewInstallation
         var source = NativeFiles.ResolvePath( Path.GetFullPath( stage ) );
         using var pin = NativeFiles.OpenDirectory( source );
         WindowsSingleFileLauncher.Require( PublishedLauncher( source ) );
+        WindowsSingleFileLauncher.Require( PublishedConsole( source ), Subsystem.WindowsCui );
         WindowsPreviewBundle.AddInventory( source, WindowsPreviewBundle.Verify( source ) );
     }
 
@@ -126,21 +140,22 @@ public sealed class WindowsPreviewInstallation
         }
     }
 
-    private void EnsureLauncher( string publishedLauncher, WindowsInstallTree tree )
+    private void EnsureLauncher( string source, string destination, Subsystem subsystem, WindowsInstallTree tree )
     {
-        if ( NativeFiles.Exists( Launcher ) )
+        if ( NativeFiles.Exists( destination ) )
         {
-            tree.RequirePrivateFile( Launcher );
-            WindowsSingleFileLauncher.Require( Launcher );
+            tree.RequirePrivateFile( destination );
+            WindowsSingleFileLauncher.Require( destination, subsystem );
+
             return;
         }
 
-        var staged = Path.Combine( Root, $"{Guid.NewGuid( ):N}.launcher.tmp" );
+        var staged = Path.Combine( Path.GetDirectoryName( destination )!, $"{Guid.NewGuid( ):N}.launcher.tmp" );
         try
         {
-            _files.WriteNewFile( staged, stream => CopyFile( publishedLauncher, stream ) );
-            WindowsSingleFileLauncher.Require( staged );
-            _files.Move( staged, Launcher, false );
+            _files.WriteNewFile( staged, stream => CopyFile( source, stream ) );
+            WindowsSingleFileLauncher.Require( staged, subsystem );
+            _files.Move( staged, destination, false );
         }
         finally
         {
@@ -220,14 +235,14 @@ public sealed class WindowsPreviewInstallation
         WindowsSingleFileLauncher.Require( Launcher );
     }
 
-    internal ProcessStartInfo ChildStartInfo( IEnumerable<string> arguments )
+    internal ProcessStartInfo ChildStartInfo( IEnumerable<string> arguments, bool console = false )
     {
         var bundle = ActiveBundle( );
         var start = new ProcessStartInfo( Path.Combine( bundle, WindowsPreviewLayout.PreviewFile ) )
         {
             WorkingDirectory = Environment.CurrentDirectory,
             UseShellExecute = false,
-            CreateNoWindow = true
+            CreateNoWindow = !console
         };
         foreach ( var argument in arguments )
         {
@@ -248,34 +263,18 @@ public sealed class WindowsPreviewInstallation
         }
 
         tree.RequirePrivateFile( Pointer );
-        var bytes = NativeFiles.ReadRegular( Pointer, MaximumPointerBytes );
-        var parts = Encoding.UTF8.GetString( bytes ).Split( '\n' );
-        if ( parts is not [PointerVersion, var activeId, var previousId, ""] || !Guid.TryParseExact( activeId, "N", out var active ) ||
-             active == Guid.Empty )
-        {
-            throw new InvalidDataException( $"The {BuildInfo.ProductName} bundle pointer is invalid." );
-        }
-
-        if ( previousId.Length == 0 )
-        {
-            return new( active, null );
-        }
-
-        if ( !Guid.TryParseExact( previousId, "N", out var previous ) || previous == Guid.Empty || previous == active )
-        {
-            throw new InvalidDataException( $"The previous {BuildInfo.ProductName} bundle pointer is invalid." );
-        }
+        var (active, previous) = WindowsBundlePath.ReadPointer( Pointer );
 
         return new( active, previous );
     }
 
     private void SetPointer( BundlePointer pointer, bool replace )
     {
-        var bytes = Encoding.UTF8.GetBytes( $"{PointerVersion}\n{pointer.Active:N}\n{pointer.Previous:N}\n" );
+        var bytes = WindowsBundlePath.EncodePointer( pointer.Active, pointer.Previous );
         _files.Publish( Pointer, bytes, replace );
     }
 
-    private string Bundle( Guid id ) => Path.Combine( Bundles, id.ToString( "N" ) );
+    private string Bundle( Guid id ) => WindowsBundlePath.Version( Root, id );
 
     private static bool IsInside( string path, string parent )
     {
@@ -286,6 +285,8 @@ public sealed class WindowsPreviewInstallation
     }
 
     private static string PublishedLauncher( string root ) => Path.Combine( root, WindowsPreviewLayout.LauncherFolder, WindowsPreviewLayout.LauncherFile );
+
+    private static string PublishedConsole( string root ) => WindowsBundlePath.Console( Path.Combine( root, WindowsPreviewLayout.LauncherFolder ) );
 
     private void CopyBundle( string source, string destination, bool topLevel = true )
     {
@@ -317,14 +318,6 @@ public sealed class WindowsPreviewInstallation
 
     private sealed record BundlePointer( Guid Active, Guid? Previous );
 
-    internal const string PointerFile = "active-bundle";
-
-    private const string PointerVersion = "wayscriber-windows-preview-1";
-
-    private const string BundleFolder = "bundles";
-
     private const string InstallLease = "install.lock";
-
-    private const int MaximumPointerBytes = 256;
 
 }

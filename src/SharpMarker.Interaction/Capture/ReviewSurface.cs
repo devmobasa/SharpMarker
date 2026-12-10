@@ -18,7 +18,7 @@ public sealed record ReviewVisual( ReadOnlyMemory<byte> Preview, Rect2 ImageBoun
 }
 
 /// <summary>Modal review owns integer crop coordinates; workers receive one immutable delivery request.</summary>
-internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage image ) : ISurface
+internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage image ) : ILocalizedCommandRefusal
 {
     private PixelCrop _crop = new( 0, 0, image.Width, image.Height );
 
@@ -66,7 +66,7 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Capture.CloseReviewFirst;
+    public string CommandRefusal( UiText text ) => text.Capture.CloseReviewFirst;
 
     /// <summary>Monitor moves reach their command, as their keys do, so it explains why review must close first.</summary>
     public Outcome? HandleCommand( string name ) => name is CommandNames.FocusNextOutput or CommandNames.FocusPrevOutput ? Outcome.Ignored : null;
@@ -226,7 +226,8 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
             return Outcome.Consumed;
         }
 
-        var admitted = app.Deliver( OutputImage, OutputCrop, clipboard, sink );
+        var screenshotDrawings = image.Region is null ? ( bool? ) null : _includeDrawings;
+        var admitted = app.Deliver( OutputImage, OutputCrop, clipboard, sink, screenshotDrawings );
         _delivery = admitted.Id;
         if ( _delivery is not null )
         {

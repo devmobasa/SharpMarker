@@ -60,9 +60,11 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         // panel
         var clipboard = WindowsClipboard.Start( );
         PreviewPanel? panel = null;
+        var paths = profileAvailable ? AppPaths.ForProfile( options.ProfileDirectory ) : null;
         var session = new PreviewSession( imageClipboard: new WindowsImageClipboard( ( ) => panel?.Clipboard ),
             shapeClipboard: clipboard, displayCapture: new WindowsDisplayCapture( ),
-            logFolder: profileAvailable ? WindowsRunLog.DirectoryFor( AppPaths.ForProfile( options.ProfileDirectory ) ) : null )
+            logFolder: paths is null ? null : WindowsRunLog.DirectoryFor( paths ),
+            recents: paths is null ? null : new SharpMarker.Services.Capture.CaptureRecents( paths ), reportProfile: paths?.StateDirectory )
         {
             DisplayTextRecognizer = WindowsTextRecognition.Create( Environment.GetEnvironmentVariable( WindowsTextRecognition.EngineEnvironment ),
                 AppContext.BaseDirectory )
@@ -86,7 +88,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         }
 
         // tray
-        var menu = new PreviewMenu( this, panel );
+        var menu = new PreviewMenu( this, panel, session );
 
         // shutdown
         desktop.ShutdownRequested += ( _, args ) =>

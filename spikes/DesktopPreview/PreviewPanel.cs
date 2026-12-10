@@ -202,7 +202,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
             ("Medium", ( ) => Command( CommandNames.SetDrawingThickness, MediumWidth )),
             ("Thick", ( ) => Command( CommandNames.SetDrawingThickness, ThickWidth )) ) );
         content.Children.Add( _status );
-        content.Children.Add( CapturePermissionControls( ) );
+        content.Children.Add( _captureAccess );
         content.Children.Add( _metrics.Block );
         _status.Text = _session.Notice;
         UpdateDrawingStatus( );
@@ -297,7 +297,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         MonitorDiscoveryChanged?.Invoke( this, EventArgs.Empty );
     }
 
-    private static WrapPanel Row( params (string Label, Action Run)[] actions )
+    internal static WrapPanel Row( params (string Label, Action Run)[] actions )
     {
         var row = new WrapPanel( );
         foreach ( var action in actions )

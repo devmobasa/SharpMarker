@@ -119,7 +119,7 @@ public sealed partial class OnboardingTests
             .App.Build( )
             .Single( node => node.Key.Owner == "help:search" );
 
-        Assert.Equal( "Search all commands…  Ctrl+K", (( WidgetVisual ) button.Payload).Label );
+        Assert.Equal( "Open command palette…  Ctrl+K", (( WidgetVisual ) button.Payload).Label );
 
         var center = button.Bounds.Center;
         s.Press( center.X, center.Y ).Release( );

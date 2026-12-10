@@ -17,6 +17,8 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
 
     private IMacRecordingStream? _stream;
 
+    private IDisposable? _controls;
+
     private string? _active;
 
     public bool AuthorizeExplicit( )
@@ -41,7 +43,19 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
                 return new OperationFailure( WorkerNoticeId.RecordingCancelled );
             }
 
-            return await Task.Run( ( ) => BeginAsync( target.ToMac( ) with { IncludeApplication = true }, remember, ended, stop ), stop );
+            var controls = target.SuppressRecordingControls?.Invoke( );
+            try
+            {
+                var result = await Task.Run( ( ) => BeginAsync( target.ToMac( ) with { IncludeApplication = true }, remember, ended, stop ), stop );
+                _controls = controls;
+                controls = null;
+
+                return result;
+            }
+            finally
+            {
+                controls?.Dispose( );
+            }
         }
         catch ( MacRecordingException error )
         {
@@ -279,6 +293,13 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         {
             var active = _active;
             _active = null;
+            var controls = _controls;
+            _controls = null;
+            if ( controls is not null )
+            {
+                await Dispatcher.UIThread.InvokeAsync( controls.Dispose );
+            }
+
             if ( delete && active is not null )
             {
                 Directory.Delete( active, recursive: true );

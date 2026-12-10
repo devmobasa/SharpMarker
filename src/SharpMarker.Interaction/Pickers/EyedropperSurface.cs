@@ -2,6 +2,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
@@ -14,7 +15,7 @@ namespace SharpMarker.Interaction.Pickers;
 /// straight away, and the key that started it cancels it as Escape does. Wayscriber's loupe sits beside the pointer; the painter shows it
 /// only where the overlay's pixel under the pointer is opaque, where the click takes that pixel rather than the desktop through it.
 /// </summary>
-internal sealed class EyedropperSurface( OperationContext app, OperationId operation, bool alone = false ) : ISurface
+internal sealed class EyedropperSurface( OperationContext app, OperationId operation, bool alone = false ) : ILocalizedCommandRefusal
 {
     private bool _sampled;
 
@@ -31,7 +32,7 @@ internal sealed class EyedropperSurface( OperationContext app, OperationId opera
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Eyedropper.CloseTheColorPickerFirst;
+    public string CommandRefusal( UiText text ) => text.Eyedropper.CloseTheColorPickerFirst;
 
     public Outcome? HandleCommand( string name ) => alone && name == CommandNames.PickScreenColor ? Cancel( ) : null;
 

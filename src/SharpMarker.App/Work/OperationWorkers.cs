@@ -15,6 +15,8 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
 
     private readonly Dictionary<OperationId, Flight> _flights = [];
 
+    private readonly List<Task> _joined = [];
+
     private bool _closed;
 
     internal void CancelAll( OperationId? preserve = null, OperationPolicy? active = null )
@@ -89,6 +91,13 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
         }
     }
 
+    /// <summary>Tracks work with its own cancellation and reply, so shutdown still waits for it.</summary>
+    internal void JoinAtShutdown( Task work )
+    {
+        _joined.RemoveAll( static task => task.IsCompleted );
+        _joined.Add( work );
+    }
+
     internal void Finish( TimeSpan timeout )
     {
         foreach ( var flight in _flights.Values )
@@ -96,7 +105,11 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
             flight.Stop.Cancel( );
         }
 
-        ShutdownWait.For( Task.WhenAll( _flights.Values.Select( flight => flight.Work ) ), timeout );
+        var work = _flights.Values
+            .Select( flight => flight.Work )
+            .Concat( _joined );
+
+        ShutdownWait.For( Task.WhenAll( work ), timeout );
     }
 
     public void Dispose( )
@@ -110,5 +123,6 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
         }
 
         _flights.Clear( );
+        _joined.Clear( );
     }
 }

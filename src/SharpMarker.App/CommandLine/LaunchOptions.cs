@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
 using ConfigTokens = global::SharpMarker.Config;
 using InteractionTokens = global::SharpMarker.Interaction.Names;
@@ -18,11 +19,14 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         [CliOptions.VersionShort] = CliOptions.Version,
         [CliOptions.M] = CliOptions.Mode,
         [CliOptions.C] = CliOptions.Config,
-        [CliOptions.H] = CliOptions.Help
+        [CliOptions.H] = CliOptions.Help,
+        [CliOptions.LinesShort] = CliOptions.Lines,
+        [CliOptions.FollowShort] = CliOptions.Follow
     }.ToFrozenDictionary( StringComparer.Ordinal );
 
     private static readonly FrozenSet<string> ValueOptions = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Mode, CliOptions.Session, CliOptions.Config,
-        CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Language );
+        CliOptions.LogFile, CliOptions.RenameSession, CliOptions.PrintBinds, CliOptions.DaemonAction, CliOptions.Do, CliOptions.Origin, CliOptions.Language,
+        CliOptions.Lines, CliOptions.Completions, CliOptions.Ask, CliOptions.Timeout );
 
     private static readonly FrozenSet<string> Flags = FrozenSet.Create( StringComparer.Ordinal, CliOptions.Active, CliOptions.Daemon, CliOptions.Verbose,
         CliOptions.Help, CliOptions.Version, CliOptions.PrintConfig, CliOptions.Toggle, CliOptions.Stop, CliOptions.Signal,
@@ -32,7 +36,14 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.InstallService, CliOptions.RemoveService, CliOptions.ServiceStatus, CliOptions.InstallDesktopEntry, CliOptions.RemoveDesktopEntry,
         CliOptions.NoEnable, CliOptions.CheckUpdate, CliOptions.Portal, CliOptions.Cli, CliOptions.LightToggle, CliOptions.LightDrawOn,
         CliOptions.LightDrawOff, CliOptions.LightDrawToggle, CliOptions.ListCommands, CliOptions.ListLanguages, CliOptions.DaemonToggle,
-        CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun );
+        CliOptions.Doctor, CliOptions.Json, CliOptions.ImportWayscriber, CliOptions.DryRun, CliOptions.Logs, CliOptions.Follow, CliOptions.CheckConfig,
+        CliOptions.PrintKeymap, CliOptions.Captures, CliOptions.Status, CliOptions.Wait, CliOptions.Region, CliOptions.Window, CliOptions.Now );
+
+    internal static IEnumerable<string> OptionNames( ) => [.. Flags, .. ValueOptions, .. ShortAliases.Keys, CliOptions.SessionFile];
+
+    internal static bool TakesValue( string option ) => ValueOptions.Contains( Split( option ).Name );
+
+    internal static string CanonicalName( string option ) => Split( option ).Name;
 
     internal bool NoTray { get; init; }
 
@@ -61,6 +72,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
     internal static LaunchOptions Parse( string[] args, string home )
     {
         var options = new LaunchOptions( false, null, null, null, null, false );
+        var language = RequestedLanguage( args );
         var seen = new HashSet<string>( StringComparer.Ordinal );
         for ( var index = 0; index < args.Length; index++ )
         {
@@ -82,12 +94,14 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
             var (name, attached) = Split( args[index] );
             if ( name == CliOptions.RuntimeCapabilities )
             {
-                throw new ArgumentException( WayscriberText.For( RequestedLanguage( args ) ).Caption( WayscriberCaption.Capabilities ) );
+                throw new ArgumentException( WayscriberText.For( language ).Caption( WayscriberCaption.Capabilities ) );
             }
 
             if ( !ValueOptions.Contains( name ) && !Flags.Contains( name ) )
             {
-                throw new ArgumentException( "Unknown argument '" + args[index] + "'." );
+                var message = CliSuggestions.Describe( language, CliCaption.UnknownOption, args[index], name.TrimStart( '-' ), OptionNames( ) );
+
+                throw new ArgumentException( message );
             }
 
             if ( !seen.Add( name ) )
@@ -103,6 +117,10 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
                 }
 
                 options = options.WithFlag( name );
+                if ( name == CliOptions.Captures )
+                {
+                    options = options.WithCaptureSelector( args, ref index, language );
+                }
 
                 continue;
             }
@@ -113,7 +131,14 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
                 throw new ArgumentException( name + " requires a value." );
             }
 
-            options = options.WithValue( name, value, home );
+            if ( name is CliOptions.Do or CliOptions.DaemonAction )
+            {
+                options = options.WithRemoteCommand( value, args, ref index, language );
+
+                continue;
+            }
+
+            options = options.WithValue( name, value, home, language );
             if ( namedSession )
             {
                 options = options with { NamedSession = true };
@@ -121,6 +146,11 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         }
 
         options.ValidateWayscriber( seen.Count );
+        options.ValidateDiagnosticOptions( seen );
+        options.ValidateCaptureOptions( seen );
+        options.ValidateQuestionOptions( seen );
+        options.ValidateRemoteOptions( seen );
+        options.ValidateStatusOptions( seen );
 
         return options
             .WithNamedSession( )
@@ -184,10 +214,20 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.PrintConfig => this with { PrintConfig = true },
         CliOptions.About => this with { About = true },
         CliOptions.ListCommands => this with { ListCommands = true },
+        CliOptions.Status => this with { Status = true },
+        CliOptions.Wait => this with { Wait = true },
+        CliOptions.Region => this with { QuestionTarget = QuestionTarget.Region },
+        CliOptions.Window => this with { QuestionTarget = QuestionTarget.Window },
+        CliOptions.Now => this with { QuestionNow = true },
         CliOptions.ListLanguages => this with { ListLanguages = true },
         CliOptions.CheckUpdate => this with { CheckUpdate = true },
         CliOptions.Doctor => this with { Doctor = true },
         CliOptions.Json => this with { Json = true },
+        CliOptions.Logs => this with { Logs = true },
+        CliOptions.Follow => this with { FollowLog = true },
+        CliOptions.CheckConfig => this with { CheckConfig = true },
+        CliOptions.PrintKeymap => this with { PrintKeymap = true },
+        CliOptions.Captures => this with { Captures = true },
         CliOptions.Frozen => this with { Frozen = true },
         CliOptions.Toggle => WithControl( DaemonControl.Toggle ),
         CliOptions.Stop => WithControl( DaemonControl.Stop ),
@@ -219,7 +259,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         return this with { Control = control };
     }
 
-    private LaunchOptions WithValue( string name, string value, string home ) => name switch
+    private LaunchOptions WithValue( string name, string value, string home, string? language ) => name switch
     {
         CliOptions.Mode => this with { Mode = ParseMode( value ) },
         CliOptions.Language => this with { Language = ParseLanguage( value ) },
@@ -227,8 +267,12 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.Config => this with { Config = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.LogFile => this with { LogFile = ConfigPaths.Expand( value, home, requireHome: true ) },
         CliOptions.RenameSession => WithSessionCommand( SessionCommand.Rename ) with { SessionName = value },
-        CliOptions.DaemonAction => WithDaemonAction( value ),
+        CliOptions.Ask => this with { Question = value },
+        CliOptions.Timeout => this with { QuestionTimeout = ParseQuestionTimeout( value, language ) },
+        CliOptions.Origin => this with { RemoteOrigin = ParseRemoteOrigin( value, language ) },
         CliOptions.PrintBinds => this with { PrintBinds = ParseBinds( value ) },
+        CliOptions.Lines => this with { LogLines = ParseLogLines( value, language ) },
+        CliOptions.Completions => this with { Completions = ShellCompletions.Parse( value, language ) },
         _ => throw new ArgumentOutOfRangeException( nameof( name ), name, null )
     };
 
@@ -299,6 +343,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         ValidateBindOptions( overlayOptions );
         ValidateListings( overlayOptions );
         ValidateDoctor( overlayOptions );
+        ValidateJson( );
 
         if ( !HasAction )
         {
@@ -323,6 +368,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         Freeze ||
         Daemon ||
         Control is not null ||
+        RemoteCommand is not null ||
+        Question is not null ||
         PrintConfig ||
         About ||
         CheckUpdate ||
@@ -332,7 +379,8 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         Setup is not null ||
         PrintBinds is not null ||
         ListCommands ||
+        Status ||
         ListLanguages ||
         ImportWayscriber ||
-        Doctor;
+        Doctor || Logs || CheckConfig || PrintKeymap || Captures || Completions is not null;
 }

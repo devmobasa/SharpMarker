@@ -100,8 +100,9 @@ internal sealed partial class DesktopFreeze( AppState state )
     /// <summary>A capture of the desktop is on its way for the user's hold, a zoom or the picker.</summary>
     internal bool Capturing => state.Operations.IsBusy( OperationSlot.ZoomFreeze );
 
-    /// <summary>A user hold or zoom has neither pixels nor a running capture, as a capture that never answered leaves it.</summary>
-    internal bool IsCaptureStranded => (HeldByUser || _beforeZoom is not null) && state.Viewport.Frozen is null && !Capturing;
+    /// <summary>A user hold, zoom or question waits without pixels after its capture ended.</summary>
+    internal bool IsCaptureStranded => state.Viewport.Frozen is null && !Capturing &&
+        (HeldByUser || _beforeZoom is not null || state.Surfaces.Contains( ScreenQuestion.Surface ));
 
     /// <summary>The desktop shows frozen, held by the user or a blur or pixelate redaction.</summary>
     private bool FrozenForBlur => state.Viewport.Frozen is not null && IsHeld( FreezeHolders.User | FreezeHolders.Blur );
@@ -142,13 +143,15 @@ internal sealed partial class DesktopFreeze( AppState state )
             return true;
         }
 
-        if ( (among & FreezeHolders.Picker) != 0 && state.Surfaces.Contains( RegionPickerSurface.SurfaceId ) )
+        if ( (among & FreezeHolders.Picker) != 0 && IsHeldByPicker( ) )
         {
             return true;
         }
 
         return (among & FreezeHolders.Blur) != 0 && IsHeldByBlur( );
     }
+
+    private bool IsHeldByPicker( ) => state.Surfaces.Contains( RegionPickerSurface.SurfaceId ) || state.Surfaces.Contains( ScreenQuestion.Surface );
 
     /// <summary>The user froze every monitor taking part, or with <paramref name="oneMonitor"/> only the toolbar's.</summary>
     internal void Hold( bool oneMonitor ) => Change( oneMonitor ? UserFreezeEvent.HeldOneMonitor : UserFreezeEvent.HeldEveryMonitor );

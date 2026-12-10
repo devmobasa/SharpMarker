@@ -75,9 +75,9 @@ public sealed class MonitorSwitchPaintingTests
     {
         if ( chinese )
         {
-            return ["禁止切换显示器", "绘图范围 ›", "在每个显示器上分别选择页面"];
+            return ["禁止切换显示器", "绘图范围……", "在每个显示器上分别选择页面"];
         }
 
-        return ["Disable monitor switching", "Drawing area ›", "Choose pages separately on each monitor"];
+        return ["Disable monitor switching", "Drawing area…", "Choose pages separately on each monitor"];
     }
 }

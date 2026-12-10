@@ -1,8 +1,14 @@
+using System.Collections.Concurrent;
+
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>The command palette and Help: headings, hints and empty states.</summary>
 public abstract partial class CommandPanelText
 {
+    private const int MaximumFooterHintPairs = 64;
+
+    private readonly ConcurrentDictionary<(string First, string Second), string> _footerHints = new( );
+
     public abstract string CloseTheCommandPaletteFirst { get; }
 
     public abstract string Drawing { get; }
@@ -13,9 +19,55 @@ public abstract partial class CommandPanelText
 
     public abstract string SearchCommands { get; }
 
-    public abstract string PaletteKeysHint { get; }
+    public abstract string RunKey { get; }
 
-    public abstract string EnterToRunEscapeToClose { get; }
+    public abstract string ChooseKey { get; }
+
+    public abstract string RebindKey { get; }
+
+    public abstract string BackKey { get; }
+
+    public abstract string CloseKey { get; }
+
+    public abstract string NoCurrentValue { get; }
+
+    internal static string JoinHints( string first, string second ) => $"{first} · {second}";
+
+    internal string JoinFooterHints( string first, string second )
+    {
+        var pair = (first, second);
+        if ( _footerHints.TryGetValue( pair, out var footer ) )
+        {
+            return footer;
+        }
+
+        if ( _footerHints.Count >= MaximumFooterHintPairs )
+        {
+            _footerHints.Clear( );
+        }
+
+        return _footerHints.GetOrAdd( pair, static hints => JoinHints( hints.First, hints.Second ) );
+    }
+
+    public abstract string SearchSettings( string query );
+
+    public abstract string SearchShortcuts( string query );
+
+    public abstract string ShowAllCommands { get; }
+
+    public abstract string PressKey { get; }
+
+    public abstract string CompositorShortcutHint { get; }
+
+    public abstract string UnboundKey { get; }
+
+    public abstract string NoLastNotice { get; }
+
+    public abstract string DefaultBinding { get; }
+
+    public abstract string ConfiguredBinding { get; }
+
+    public abstract string BindingConflicts( string source, IEnumerable<string> commands );
 
     public abstract string QuickHelp { get; }
 

@@ -141,6 +141,19 @@ public sealed class DoctorReportBuilderTests
         return stop.IsCancellationRequested || time.ArmedTimers( ).Count == SilentProbeTimerCount;
     }
 
+    [Fact]
+    public async Task CaptureEnvironmentReadsDesktopWaylandAndPortals( )
+    {
+        var sample = DoctorSamples.Report( );
+        var probes = Answering( sample );
+        var time = new ManualTimeProvider( );
+
+        var capture = await DoctorReportBuilder.ReadCaptureEnvironmentAsync( probes.Desktop, probes.Wayland, probes.Portals, time, Generous,
+            TestContext.Current.CancellationToken );
+
+        Assert.Equal( (sample.Desktop, sample.Wayland, sample.Portals), capture );
+    }
+
     private static DoctorProbes Answering( DoctorReport sample )
     {
         return new(

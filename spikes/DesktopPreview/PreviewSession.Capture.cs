@@ -49,7 +49,7 @@ internal sealed partial class PreviewSession
         var command = _captureRetryCommand;
         var controller = Controller;
         var epoch = _capturePermissionEpoch;
-        if ( RequiresCaptureAuthorization( command ) && ScreenCapture is not null )
+        if ( PreviewCaptureRetry.RequiresAuthorization( command ) && ScreenCapture is not null )
         {
             var granted = await ResolveCaptureAccessAsync( );
             if ( !CanResolveCaptureAccess( controller, epoch ) )
@@ -76,22 +76,23 @@ internal sealed partial class PreviewSession
         Execute( command );
     }
 
-    internal async Task OpenCaptureSettingsAsync( )
+    internal Task OpenCaptureSettingsAsync( )
     {
         CheckOwner( );
         var controller = Controller;
-        try
-        {
-            await _links.OpenAsync( PreviewCaptureAccess.SettingsTarget( ScreenCapture ), PreviewOpenKind.ScreenCaptureSettings );
-        }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
-        {
-            if ( !_disposed && ReferenceEquals( controller, Controller ) )
-            {
-                var permission = new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ).Format( controller.UiText );
-                TellHostNotice( permission + " Open these settings manually: " + error.Message );
-            }
-        }
+        var epoch = _capturePermissionEpoch;
+        _captureSettingsOpened = true;
+
+        return CaptureSettings.OpenAsync( this, ( ) => CanResolveCaptureAccess( controller, epoch ), CaptureGrantSeen );
+    }
+
+    private bool CaptureGrantSeen( )
+    {
+        var opened = _captureSettingsOpened;
+        _captureSettingsOpened = false;
+        CapturePermissionDenied = false;
+
+        return opened;
     }
 
     private Task RunScreenCapture( CaptureScreen request )
@@ -109,7 +110,6 @@ internal sealed partial class PreviewSession
 
         var controller = Controller;
         var config = controller.State.Config.Capture;
-        var name = PreviewExportService.Name( Snapshot, Snapshot.Document.ActiveScene );
         var capture = ScreenCapture;
         var target = ReadCaptureTarget( );
         if ( _disposed || !ReferenceEquals( controller, Controller ) )
@@ -119,12 +119,8 @@ internal sealed partial class PreviewSession
 
         _captureRetryCommand = PreviewCaptureRetry.Command( request );
 
-        var snapshot = Snapshot;
-        var viewport = Controller.State.Viewport;
-        var antialiasing = Controller.Antialiasing;
-        var colors = Controller.ExportColors;
-        var job = new PreviewCaptureJob( snapshot, viewport, config, name, antialiasing, colors );
-        var assets = CaptureDesktopAssets( snapshot );
+        var job = PreviewCaptureJob.For( this, request );
+        var assets = CaptureDesktopAssets( job.Snapshot );
 
         return RunRetainedCapture( request, assets, async stop =>
         {
@@ -133,7 +129,7 @@ internal sealed partial class PreviewSession
             {
                 result = request.Fail( WorkerNoticeId.RegionUsesOverlayPicker );
             }
-            else if ( config.Format is not (ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg) )
+            else if ( !request.ProblemReport && config.Format is not (ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg) )
             {
                 result = request.Fail( WorkerNoticeId.ScreenshotFormatUnsupported );
             }
@@ -158,12 +154,8 @@ internal sealed partial class PreviewSession
             }
 
             return result;
-        }, authorize: CanAuthorizeScreenshot( request, capture, target, config.Format ) );
+        }, authorize: PreviewCaptureRetry.CanAuthorizeScreenshot( request, capture, target, config.Format ) );
     }
-
-    private static bool CanAuthorizeScreenshot( CaptureScreen request, IPreviewScreenCapture? capture, PreviewCaptureTarget? target, string format ) =>
-        request.Area != CaptureNames.RegionArea && capture is not null && target is not null &&
-        format is ImageFormats.Png or ImageFormats.Jpg or ImageFormats.Jpeg;
 
     private PreviewCaptureTarget? ReadCaptureTarget( )
     {
@@ -186,24 +178,17 @@ internal sealed partial class PreviewSession
 
     private void RememberCaptureIntent( string command )
     {
-        if ( IsRegionCommand( command ) || command is CommandNames.CopyAnnotatedScreenPng or
+        if ( PreviewCaptureRetry.IsRegionCommand( command ) || command is CommandNames.CopyAnnotatedScreenPng or
              CommandNames.SaveAnnotatedScreenPng or CommandNames.ReviewAnnotatedScreenPng )
         {
             _captureRetryCommand = command;
         }
     }
 
-    private static bool RequiresCaptureAuthorization( string command ) => IsRegionCommand( command ) ||
-        command is CommandNames.ToggleFreeze or CommandNames.ZoomIn or CommandNames.PickScreenColor;
-
     private bool IsRetryingPickerSample( string command ) => command == CommandNames.PickScreenColor &&
         Controller.State.Surfaces.Contains( new( global::SharpMarker.Interaction.Names.TokenNames.Picker ) );
 
-    internal static bool IsRegionCommand( string command ) => command is CommandNames.CaptureClipboardRegion or CommandNames.CaptureFileRegion or
-        CommandNames.CaptureClipboardSelection or CommandNames.CaptureFileSelection or CommandNames.CaptureSelection or
-        CommandNames.CaptureRegionInteractive or CommandNames.CaptureRegionObject or CommandNames.CopyTextFromScreen;
-
-    private bool IsPickingCaptureRegion( ) => IsRegionCommand( _captureRetryCommand ) &&
+    private bool IsPickingCaptureRegion( ) => PreviewCaptureRetry.IsRegionCommand( _captureRetryCommand ) &&
         Controller.State.Surfaces.Items.Any( surface => surface.Id.Value == CaptureNames.RegionPickerSurface );
 
     // Text is the only region picker that requests an unverified freeze, including routed shortcuts and toolbar commands.

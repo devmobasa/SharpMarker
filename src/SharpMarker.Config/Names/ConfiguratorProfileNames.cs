@@ -24,4 +24,6 @@ public static class ConfiguratorProfileNames
     public const string BuildArgument = "--app-build";
 
     public const string SectionArgument = "--section";
+
+    public const string SearchArgument = "--search";
 }

@@ -4,7 +4,7 @@ using SharpMarker.Interaction.Presentation;
 namespace SharpMarker.App;
 
 /// <summary>A daemon command queued for the showing to come, with the receipt its refusals are recorded against.</summary>
-internal readonly record struct QueuedCommand( string Name, ulong Receipt );
+internal readonly record struct QueuedCommand( string Name, ulong Receipt, RemoteAsked? Remote, bool FromActivationSocket );
 
 /// <summary>
 /// What the showing still to come opens with: frozen, passthrough and the activation token, which the overlay takes as it is made; the

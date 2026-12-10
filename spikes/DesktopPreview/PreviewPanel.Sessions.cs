@@ -199,7 +199,7 @@ internal sealed partial class PreviewPanel
                     SetDialogMode( true );
                 }
 
-                var decision = await PrepareReplacementAsync( );
+                var decision = await ResolveUnsavedDrawingAsync( );
                 if ( decision == UnsavedDecision.Cancel )
                 {
                     return request.Fail( "Session action canceled." );

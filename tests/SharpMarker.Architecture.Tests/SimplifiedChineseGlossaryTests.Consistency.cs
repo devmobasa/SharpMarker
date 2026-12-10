@@ -91,6 +91,7 @@ public sealed partial class SimplifiedChineseGlossaryTests
         "Medium", // Font weight versus smoothing level.
         "Light", // The chrome's light theme versus a pen smoothing level.
         "Right", // Mouse button versus the input HUD's place column.
-        "Colours" // A palette result group versus the number of colours a balanced palette makes.
+        "Colours", // A palette result group versus the number of colours a balanced palette makes.
+        "unavailable" // A command version that could not be read versus an absent process ID or commit.
     };
 }

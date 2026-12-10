@@ -14,7 +14,7 @@ public sealed class ToolbarCustomizeTests
         var s = Scenario.Start( size: new( 1920, 1080 ) );
         var button = s
             .App.Build( )
-            .Single( node => node.Payload is WidgetVisual { Label: "Open command palette" } );
+            .Single( node => node.Payload is WidgetVisual { Label: "Open command palette…" } );
 
         var center = button.Bounds.Center;
         s.Move( center.X, center.Y ).Advance( 1_000 );

@@ -67,6 +67,7 @@ public static class CiValidation
         {
             [PropertyNames.PATH] = "/usr/bin:/bin",
             [PropertyNames.HOME] = profile.Root,
+            [ConfigTokens.UiLanguageNames.Override] = ConfigTokens.UiLanguageNames.English,
             [ConfigTokens.EnvironmentNames.XDGCONFIGHOME] = profile.Root + "/config",
             [ConfigTokens.EnvironmentNames.XDGSTATEHOME] = profile.Root + "/state",
             [ConfigTokens.EnvironmentNames.XDGDATAHOME] = profile.Root + "/data"
@@ -76,11 +77,11 @@ public static class CiValidation
         {
             ([], 0, LocalNames.Help), ([LocalNames.Help], 0, CliOptions.Version), ([LocalNames.Help, CliOptions.Active], 0, CliOptions.Version),
             ([LocalNames.H], 0, CliOptions.Version), ([CliOptions.Version], 0, versionPrefix),
-            ([LocalNames.Invalid, CliOptions.Version], 1, "Unknown argument"), ([LocalNames.Invalid], 1, "Unknown argument"),
+            ([LocalNames.Invalid, CliOptions.Version], 2, "Unknown argument"), ([LocalNames.Invalid], 2, "Unknown argument"),
             ([LocalNames.PrintConfig], 0, "# Source: built-in defaults"),
-            ([CliOptions.C, "~/absent.json", LocalNames.PrintConfig], 0, "\"schemaVersion\": 1"), ([LocalNames.Toggle], 1, "Wayscriber is not running"),
-            ([LocalNames.Signal], 1, "Wayscriber is not running"), ([LocalNames.A, "--", "extra"], 1, "after --"),
-            ([LocalNames.About, CliOptions.Active], 1, "--about cannot be combined"), ([LocalNames.About, CliOptions.Version], 0, versionPrefix),
+            ([CliOptions.C, "~/absent.json", LocalNames.PrintConfig], 0, "\"schemaVersion\": 1"), ([LocalNames.Toggle], 3, "Wayscriber is not running"),
+            ([LocalNames.Signal], 3, "Wayscriber is not running"), ([LocalNames.A, "--", "extra"], 2, "after --"),
+            ([LocalNames.About, CliOptions.Active], 2, "--about cannot be combined"), ([LocalNames.About, CliOptions.Version], 0, versionPrefix),
             ([LocalNames.About], 1, "About")
         };
 

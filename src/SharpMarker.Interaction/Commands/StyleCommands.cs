@@ -149,9 +149,7 @@ internal sealed partial class StyleCommands
 
         if ( !ValidProperty( id, value, State.Scene.Shapes.Where( shape => applicable.Contains( shape.Id ) ) ) )
         {
-            _owner.Publisher.TellRefusal( EditRefusal.InvalidValue );
-
-            return Outcome.Consumed;
+            return _owner.Publisher.RefuseInvalidProperty( );
         }
 
         var result = SceneEdits.Transform( State.Scene, applicable, shape => applicable.Contains( shape.Id )
@@ -307,7 +305,7 @@ internal sealed partial class StyleCommands
         if ( id is DomainTokens.DrawingPropertyNames.Stroke or DomainTokens.DrawingPropertyNames.Width )
         {
             _owner.Canvas.RestyleShapeDrag( id );
-            State.StyleLibrary.ForgetPreset( );
+            _owner.StyleView.ForgetPresetAfterStyleEdit( );
         }
 
         return Outcome.Consumed;

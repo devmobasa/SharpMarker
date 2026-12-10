@@ -38,8 +38,14 @@ public sealed class InterfaceLanguageTests
 
             Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", UiLanguageNames.English );
             Assert.Equal( "en", ApplicationLanguages.Shipped.Resolve( UiLanguageNames.SimplifiedChinese ).Text.Runtime.Language );
-            Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", UiLanguageNames.SimplifiedChinese );
+            Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", " ZH-Hans " );
             Assert.Equal( "zh-CN", ApplicationLanguages.Shipped.Resolve( UiLanguageNames.English ).Text.Runtime.Language );
+            Assert.Equal( "zh-CN", RemoteCommands.ReplyLanguage( null ) );
+            Assert.Equal( "en", RemoteCommands.ReplyLanguage( UiLanguageNames.English ) );
+            Assert.Equal( expected, RemoteCommands.ReplyLanguage( UiLanguageNames.Automatic ) );
+
+            Environment.SetEnvironmentVariable( "WAYSCRIBER_LANGUAGE", "auto" );
+            Assert.Equal( expected, RemoteCommands.ReplyLanguage( null ) );
         }
         finally
         {
@@ -67,7 +73,8 @@ public sealed class InterfaceLanguageTests
         Assert.NotSame( before, after );
         Assert.Contains( after.Items, item => item.Label == PseudoLocale.Expand( "Hide overlay" ) );
         Assert.Same( after, model.Capture( s.App, shown: true, text ) );
-        Assert.Equal( Enum.GetValues<SharpMarker.Services.Tray.TrayIconState>( ).Order( ), text.States.Keys.Order( ) );
+        Assert.StartsWith( "[!! Dråwing", after.Description, StringComparison.Ordinal );
+        Assert.Equal( after.Description, after.Items[0].Label );
     }
 
 }

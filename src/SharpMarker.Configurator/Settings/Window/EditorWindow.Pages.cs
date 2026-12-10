@@ -3,7 +3,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
@@ -22,10 +21,6 @@ public sealed partial class EditorWindow
     private const double HeaderMarginRight = 12;
 
     private const double HeaderMarginBottom = 4;
-
-    private const double AboutHeight = 28;
-
-    private const double AboutMargin = 8;
 
     /// <summary>
     /// The sidebar and the page pane above; below the page, a notice when one is needed and the save bar, with About beside
@@ -102,34 +97,17 @@ public sealed partial class EditorWindow
         var changed = ChangedButton( );
         DockPanel.SetDock( changed, Dock.Top );
         sidebar.Children.Add( changed );
-        sidebar.Children.Add( AboutButton( ) );
+        sidebar.Children.Add( SettingsSidebar.AboutButton( _text.Editor.About, ShowAbout ) );
         sidebar.Children.Add( new Panel { Children = { _sections, _search.Scopes } } );
 
         return sidebar;
     }
 
-    /// <summary>
-    /// About is information, not a settings action, so it is a compact button under the section list. It comes after the sections in the
-    /// Tab order, as it did when it sat level with the save bar.
-    /// </summary>
-    private Button AboutButton( )
+    private void DismissWhatsNew( )
     {
-        var about = new Button
-        {
-            Name = EditorNames.About,
-            Content = _text.Editor.About,
-            Theme = CompanionTheme.Kit.SecondaryButton,
-            Height = AboutHeight,
-            Margin = new Thickness( AboutMargin ),
-            FontSize = CompanionTheme.Type.Body.Size
-        };
-
-        AutomationProperties.SetName( about, _text.Editor.About );
-        about.Click += ( _, _ ) => ShowAbout( );
-        KeyboardNavigation.SetTabIndex( about, 1 );
-        DockPanel.SetDock( about, Dock.Bottom );
-
-        return about;
+        _search.Clear( );
+        ShowSection( UiLanguageNames.Section );
+        _search.Focus( );
     }
 
     private void ShowSection( string section )
@@ -142,8 +120,8 @@ public sealed partial class EditorWindow
         ShowPage( );
     }
 
-    /// <summary>A tool's Edit drags link on the Keybindings page: the section of the drags that pick the tool, with that setting revealed.</summary>
-    private void RevealDragSetting( string section, string key )
+    /// <summary>Follows a Settings field link and spotlights its row.</summary>
+    private void OpenSetting( string section, string key )
     {
         ShowSection( section );
         RevealSetting( section, key );
@@ -196,15 +174,16 @@ public sealed partial class EditorWindow
     /// </summary>
     private Border Footer( )
     {
-        var reset = ResetAll( );
+        var actionHeight = 4.5 * CompanionTheme.Unit;
+        _revert = new ConfirmAction( _text.Controls, EditorNames.Discard, _text.Editor.Discard, _text.Editor.Revert, actionHeight,
+            async ( ) => await ReadAgainAsync( SaveScope.Both, discard: true ), destructive: true, askWhen: ( ) => IsColourPage );
+        _revert.Question = _text.Editor.RevertAllQuestion;
+
         ToolTip.SetTip( _reload, _text.Editor.ReloadHelp );
         _reload.Theme = CompanionTheme.Kit.GhostButton;
-        _discard.Theme = CompanionTheme.Kit.SecondaryButton;
         _save.Theme = CompanionTheme.Kit.PrimaryButton;
-        foreach ( var button in new[] { _reload, _discard, _save } )
-        {
-            button.Height = 4.5 * CompanionTheme.Unit;
-        }
+        _reload.Height = actionHeight;
+        _save.Height = actionHeight;
 
         var actions = new WrapPanel
         {
@@ -213,9 +192,9 @@ public sealed partial class EditorWindow
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                reset.View,
+                ResetAll( ).View,
                 _reload,
-                _discard,
+                _revert.Trigger,
                 _save
             }
         };
@@ -227,7 +206,7 @@ public sealed partial class EditorWindow
         _bar.BorderBrush = CompanionTheme.Brushes.BorderMuted;
         _bar.BorderThickness = new Thickness( 0, 1, 0, 0 );
         _bar.Padding = new Thickness( 4 * CompanionTheme.Unit, 1.75 * CompanionTheme.Unit, 3 * CompanionTheme.Unit, 1.75 * CompanionTheme.Unit + 1 );
-        _bar.Child = bar;
+        _bar.Child = new StackPanel { Spacing = CompanionTheme.Unit, Children = { _revert.Prompt, bar } };
 
         return _bar;
     }

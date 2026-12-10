@@ -26,7 +26,7 @@ internal sealed partial class ContextMenuSurface
         _lastSize = _app.Size;
         _lastFree = _app.FreeArea;
         var free = _lastFree;
-        var width = MathF.Min( Width, MathF.Max( 0, free.Width ) );
+        var width = MathF.Min( _custom?.Width ?? Width, MathF.Max( 0, free.Width ) );
         var height = MathF.Min( _root.RowsHeight( MathF.Max( 0, free.Height - Header - Footer ) ) + Header + Footer, free.Height );
         var x = Math.Clamp( _anchor.X + 2, free.Left, free.Right - width );
         var y = Math.Clamp( _anchor.Y + 2, free.Top, free.Bottom - height );
@@ -46,7 +46,7 @@ internal sealed partial class ContextMenuSurface
     {
         var free = _lastFree;
         var root = _root.Bounds;
-        var width = MathF.Min( Width, MathF.Max( 0, free.Width ) );
+        var width = MathF.Min( _custom?.Width ?? Width, MathF.Max( 0, free.Width ) );
         var x = root.Right + Gap + width <= free.Right ? root.Right + Gap : root.Left - Gap - width >= free.Left ? root.Left - Gap - width : free.Right - width;
         var covered = MathF.Max( 0, MathF.Min( root.Right, x + width ) - MathF.Max( root.Left, x ) );
         var covers = root.Width - covered < Uncovered;
@@ -56,7 +56,7 @@ internal sealed partial class ContextMenuSurface
             _pressed = _pressed is { Sub: true } ? null : _pressed;
             var focus = _sub?.Focus + (covers ? 1 : -1);
             _covers = covers;
-            var rows = MenuEntries.For( _open!, _app.UiText.Menus, _app.Session.Document, _subject, _app.BoardDefinitions );
+            var rows = _custom?.Submenu ?? MenuEntries.For( _open!, _app.UiText.Menus, _app.Session.Document, _subject, _app.BoardDefinitions );
             IReadOnlyList<MenuEntry> entries = covers ? [new( _app.UiText.ContextMenu.Back, Pane: Parent( _open! ) ) { Back = true }, .. rows] : rows;
 
             // Covering the menu, the submenu also covers its footer, so it carries one of its own.
@@ -114,7 +114,7 @@ internal sealed partial class ContextMenuSurface
     }
 
     /// <summary>The pane a submenu opens from: in the canvas menu, as the menu entries say; in a menu of one pane's rows, that menu.</summary>
-    private string Parent( string pane ) => _rootPane == TokenNames.Root ? MenuEntries.Parent( pane ) : "root";
+    private string Parent( string pane ) => _rootPane == TokenNames.Root && _custom is null ? MenuEntries.Parent( pane ) : "root";
 
     /// <summary>Closes the submenu; from the keyboard, the current row goes back to the row that opened it.</summary>
     private void CloseSubmenu( bool refocus )

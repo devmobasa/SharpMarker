@@ -87,6 +87,60 @@ public sealed class RegionCaptureTests
     }
 
     [AvaloniaFact]
+    public async Task FrozenRegionIncludesPracticeInkAndOmitsHiddenDrawingInk( )
+    {
+        const int width = 800;
+        const int height = 600;
+        using var files = new ExportTestDirectory( );
+        using var desktop = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+        desktop.Erase( SKColors.Red );
+        var target = ScreenCaptureTests.PreviewTarget with { PixelWidth = width, PixelHeight = height };
+        var backend = new FakeMacCaptureBackend { Result = new( new( target.DisplayId, width, height, [.. desktop.Bytes] ) ) };
+        var clipboard = new ExportTestClipboard( );
+        using var session = ScreenCaptureTests.Session( backend, files, clipboard );
+        session.CaptureTargetRequested = ( ) => target;
+        session.Resize( new( width, height ), 1 );
+        var capture = files.Config with { RegionReview = false, IncludeDrawings = true };
+        session.ApplyPreferences( session.Preferences with { Authored = session.Preferences.Authored with { Capture = capture } } );
+
+        DrawRectangle( session, new( 0, 255, 0, 255 ), 160 );
+        var original = session.Snapshot.Document;
+        Assert.Single( original.Active.Shapes.OfType<RectangleShape>( ) );
+
+        session.Execute( CommandNames.ReplayTour );
+        DrawRectangle( session, new( 0, 0, 255, 255 ), 190 );
+        Assert.Single( session.Controller.State.Scene.Shapes.OfType<RectangleShape>( ) );
+
+        session.Execute( CommandNames.CaptureClipboardRegion );
+        await session.CaptureWork;
+        PreviewTestSteps.ChooseRegion( session );
+        await session.CaptureWork;
+
+        Assert.Equal( 1, backend.Captures );
+        Assert.Same( original, session.Snapshot.Document );
+        Assert.NotNull( clipboard.Bytes );
+        using var png = SKBitmap.Decode( clipboard.Bytes );
+        Assert.Equal( 200, png.Width );
+        Assert.Equal( 150, png.Height );
+
+        // Sample the top edges of the original rectangle and the practice rectangle.
+        Assert.Equal( png.GetPixel( 100, 20 ), png.GetPixel( 100, 60 ) );
+        Assert.Equal( SKColors.Blue, png.GetPixel( 100, 90 ) );
+    }
+
+    private static void DrawRectangle( PreviewSession session, Rgba color, float top )
+    {
+        session.Execute( CommandNames.EnterRectangleMode );
+        session.Execute( CommandNames.SetDrawingColor, color );
+
+        var start = new Point2( 160, top );
+        var end = new Point2( 360, top + 140 );
+        session.Handle( new PointerButton( session.Now, start, MouseButton.Left, true, Modifiers.None ) );
+        session.Handle( new PointerMoved( session.Now, end, PointerButtons.Left, Modifiers.None ) );
+        session.Handle( new PointerButton( session.Now, end, MouseButton.Left, false, Modifiers.None ) );
+    }
+
+    [AvaloniaFact]
     public async Task FrozenAnnotatedExportNeedsNoNewCaptureAndIncludesDesktop( )
     {
         using var files = new ExportTestDirectory( );

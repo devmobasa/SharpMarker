@@ -91,7 +91,7 @@ public sealed class LiveConfiguration( ConfigurationStore store, ConfigLoadResul
             {
                 Observation = Math.Max( Snapshot.Observation, writes.Publication ),
                 Config = config,
-                AuthoredDrawing = config.Drawing.Normalize( ),
+                AuthoredConfig = config with { Drawing = config.Drawing.Normalize( ) },
                 ReadPath = Snapshot.WritePath,
                 Version = result.Version,
                 ReadVersion = result.Version

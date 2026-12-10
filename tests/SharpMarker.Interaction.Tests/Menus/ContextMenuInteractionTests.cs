@@ -302,7 +302,7 @@ public sealed class ContextMenuInteractionTests
             .Where( node => node.Key.Owner == TestNodeNames.MenuRow )
             .ToArray( );
 
-        foreach ( var label in new[] { "Open configurator", "About Wayscriber", "Clear drawings", "Exit overlay" } )
+        foreach ( var label in new[] { "Open configurator…", "About Wayscriber…", "Clear drawings", "Exit overlay" } )
         {
             Assert.Contains( rows, row => row.Payload is WidgetVisual widget && widget.Label == label );
         }
@@ -334,9 +334,9 @@ public sealed class ContextMenuInteractionTests
             "---",
             "Help",
             "Replay the tour",
-            "Open configurator",
-            "About Wayscriber",
-            "Search all commands…",
+            "Open configurator…",
+            "About Wayscriber…",
+            "Open command palette…",
             "---",
             "Clear drawings",
             "---",

@@ -90,9 +90,11 @@ public sealed class MarkdownExportTests
         Assert.Contains( nodes, node => node.Payload is WidgetVisual visual && visual.Label == notice.Format( ui ) );
         var open = nodes.Single( node => node.Key.Owner == "saved:open" );
         Assert.Equal( ui.Feedback.OpenFolder, Assert.IsType<WidgetVisual>( open.Payload ).Label );
+
         s.Press( open.Bounds.Center.X, open.Bounds.Center.Y ).Release( );
+
         Assert.Equal( path, Assert.Single( s.Effects.OfType<OpenFolder>( ) ).File );
-        Assert.Single( s.Effects.OfType<Exit>( ) );
+        Assert.DoesNotContain( s.Effects, effect => effect is Exit );
     }
 
     [Theory]

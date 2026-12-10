@@ -55,6 +55,16 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
 
     internal bool Drawing { get; set; } = true;
 
+    internal void SetDrawingReady( bool drawing )
+    {
+        Drawing = drawing;
+        var preferences = _session.Preferences;
+        if ( drawing && preferences.ReleaseNotice is { } release && preferences.Onboarding?.LastNotifiedRelease != release )
+        {
+            _session.Apply( _session.Controller.OfferInstalledRelease( release ) );
+        }
+    }
+
     private bool CanAcceptInput => Drawing && !_disposed && !_paused && !_cancelingInput;
 
     internal event Action? InputCancellationRequested;
@@ -92,6 +102,18 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
         {
             context.Custom( new BackendProbe( new Rect( Bounds.Size ), _backendRendered ) );
         }
+    }
+
+    internal bool RefuseTourFileAction( )
+    {
+        if ( !_session.Controller.RefuseTourFileAction( ) )
+        {
+            return false;
+        }
+
+        RequestFrame( );
+
+        return true;
     }
 
     internal void RequestFrame( )
@@ -183,6 +205,8 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
 
     internal void PrepareShowing( long generation )
     {
+        _session.Apply( _session.Controller.BeginOnboardingShowing( ) );
+
         _showingGeneration = generation;
         _freshShowingFrame = true;
         _presentationEpoch++;

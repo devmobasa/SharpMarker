@@ -1,3 +1,5 @@
+using SharpMarker.Services.Integration;
+
 namespace SharpMarker.App;
 
 internal sealed partial record LaunchOptions
@@ -5,20 +7,26 @@ internal sealed partial record LaunchOptions
     /// <summary><c>--doctor</c>: print the diagnostics report and exit 0; no overlay, lock or user state is involved.</summary>
     internal bool Doctor { get; init; }
 
-    /// <summary><c>--json</c>: with <c>--doctor</c>, print the report as JSON.</summary>
+    /// <summary><c>--json</c>: Print the selected report or control reply as JSON.</summary>
     internal bool Json { get; init; }
 
-    /// <summary>The report stands alone: <c>--json</c> is its only companion, and <c>--json</c> means nothing without it.</summary>
+    /// <summary>The doctor report stands alone except for <c>--json</c>.</summary>
     private void ValidateDoctor( bool overlayOptions )
     {
-        if ( Json && !Doctor )
-        {
-            throw new ArgumentException( "--json requires --doctor." );
-        }
-
         if ( Doctor && HasOtherThanDoctor( overlayOptions ) )
         {
             throw new ArgumentException( "--doctor can be combined only with --json." );
+        }
+    }
+
+    private void ValidateJson( )
+    {
+        var supportsJson = Doctor || Status || ListCommands || ListLanguages || PrintKeymap || Captures || SessionAction == SessionCommand.Info ||
+                           Setup == SetupAction.Status ||
+                           Control is not null || RemoteCommand is not null || Question is not null;
+        if ( Json && (!supportsJson || Help || Version) )
+        {
+            throw new ArgumentException( CliText.For( Language ).Captions[CliCaption.JsonRequiresCommand] );
         }
     }
 

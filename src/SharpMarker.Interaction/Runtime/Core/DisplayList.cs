@@ -337,12 +337,23 @@ public sealed record TourCardVisual(
 {
     public string SkipLabel { get; init; } = "";
 
-    /// <summary>The button held down: "skip" or "next".</summary>
+    public string? BackLabel { get; init; }
+
+    public string? LaterLabel { get; init; }
+
+    public string? SkipImportLabel { get; init; }
+
+    /// <summary>The button held down, if any.</summary>
     public string? Pressed { get; init; }
 }
 
 /// <summary>A task on the tour card: what to do, the key for it when it has one, and whether it is done.</summary>
-public sealed record TourTaskVisual( string Label, string? Key, bool Done );
+public sealed record TourImportPreview( int Settings, int Drawings, string Command, string DryRunCommand );
+
+public sealed record TourTaskVisual( string Label, string? Key, bool Done )
+{
+    public bool ShowCheck { get; init; } = true;
+}
 
 /// <summary>
 /// One Pen feel setting: its name, the chosen level's name and hint, the level, which lights the Off stop and that many bars, the

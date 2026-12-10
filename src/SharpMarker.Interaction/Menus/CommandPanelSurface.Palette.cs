@@ -2,23 +2,21 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
-    private const int RecentLimit = 5;
-
-    private readonly Dictionary<int, string> _paletteFooters = [];
-
-    private readonly Dictionary<int, string> _paletteDetails = [];
-
     private bool Grouped => Id.Value is SurfaceNames.Help or SurfaceNames.Palette;
+
+    private PaletteResult? InspectedRow( ) => _activeStep?.Key is { } key ? PaletteKeyInspection.Row( _app, key ) : null;
 
     private ImmutableArray<CommandPanelRow> PaletteEntries( )
     {
-        if ( _step is not null || !string.IsNullOrWhiteSpace( _query ) )
+        if ( StepCommand is not null || !string.IsNullOrWhiteSpace( _query ) )
         {
             return SearchEntries( );
         }
@@ -32,8 +30,9 @@ internal sealed partial class CommandPanelSurface
             AddCommandResults( builder, SelectionRows( ), GroupTitle( PaletteKind.Selection ), used );
         }
 
-        AddResultGroup( builder, PaletteKind.Pages, RecentPageRows( ), capped: false, _app.UiText.CommandPanel.RecentPages );
-        AddPaletteGroup( builder, used, _app.UiText.CommandPanel.Recent, _app.Recent.Take( RecentLimit ).Select( id => _app.Commands.Get( id.Value ) ) );
+        var pages = PaletteSource.RecentPageRows( _entities, _app.RecentPages );
+        AddResultGroup( builder, PaletteKind.Pages, pages, capped: false, _app.UiText.CommandPanel.RecentPages );
+        AddPaletteGroup( builder, used, _app.UiText.CommandPanel.Recent, _app.Recent.Select( id => _app.Commands.Get( id.Value ) ) );
         var suggested = LocalNames.Suggestions
             .Select( name => _app.Commands.Get( name ) )
             .Where( command => _app.Availability( command.Name ).Available );
@@ -41,15 +40,6 @@ internal sealed partial class CommandPanelSurface
         AddPaletteGroup( builder, used, _app.UiText.CommandPanel.AllCommands, _rows );
 
         return builder.ToImmutable( );
-    }
-
-    /// <summary>The pages just left, as their usual rows, so each says which board it is on.</summary>
-    private PaletteResult[] RecentPageRows( )
-    {
-        var pages = _entities.Where( row => row.Kind == PaletteKind.Pages ).ToDictionary( row => row.Value! );
-        var rows = _app.RecentPages.Take( LocalNames.RecentPageLimit ).Select( page => pages[page] );
-
-        return [.. rows];
     }
 
     private void AddPaletteGroup( ImmutableArray<CommandPanelRow>.Builder rows, HashSet<CommandId> used,
@@ -73,68 +63,40 @@ internal sealed partial class CommandPanelSurface
         }
     }
 
-    private void RefreshPaletteRows( )
+    private string PaletteFooter( )
     {
-        _paletteFooters.Clear( );
-        _paletteDetails.Clear( );
-    }
-
-    private void PreparePaletteRow( int index )
-    {
-        if ( Id.Value != SurfaceNames.Palette || _paletteDetails.ContainsKey( index ) || _help[index].Command is not { } command )
+        var text = _app.UiText.CommandPanel;
+        if ( InspectingShortcut )
         {
-            return;
+            return InspectionCommand is null ? text.BackKey : text.JoinFooterHints( text.RebindKey, text.BackKey );
         }
 
-        _paletteDetails[index] = PaletteDetail( command );
-
-        // A result row carries a palette command, whose shortcut is not the row's to change.
-        if ( !_results.ContainsKey( index ) )
+        if ( Count == 0 )
         {
-            _paletteFooters[index] = CommandFooter( command );
+            return text.JoinFooterHints( text.NoMatches, _activeStep is null ? text.CloseKey : text.BackKey );
         }
+
+        var result = _results.GetValueOrDefault( _focus );
+        var command = RowCommand( _focus );
+        var reason = DisabledReason( );
+        var choose = result is null ? command is not null && IsStepCommand( command ) : result.More;
+        var primary = reason ?? (choose ? text.ChooseKey : text.RunKey);
+        var field = PaletteSource.Setting( StepCommand ) ?? PaletteSource.Setting( command );
+        var secondary = field is not null ? text.ShowSetting : RebindOrBack( result is null ? command : null );
+
+        return text.JoinFooterHints( primary, secondary );
     }
 
-    /// <summary>What a command row offers: its shortcut actions, or the step's keys, with Ctrl+, where the command has a setting.</summary>
-    private string CommandFooter( CommandDef command )
+    private string RebindOrBack( string? command ) => command switch
     {
-        var keys = _app.Commands.Bindings( command.Id );
-        var defaults = DefaultShortcuts( command );
-        var footer = _app.UiText.CommandPanel.PaletteActions( command.Specification.Bindable, ModifiedBindings( command ), !keys.IsEmpty, defaults );
-        if ( _step is not null && _scope == PaletteKind.Commands )
-        {
-            footer = _app.UiText.CommandPanel.StepKeys;
-        }
-
-        if ( PaletteSource.Setting( command.Name ) is not null )
-        {
-            footer = _app.UiText.CommandPanel.SettingHint( footer );
-        }
-
-        return footer;
-    }
-
-    private string DefaultShortcuts( CommandDef command )
-    {
-        if ( command.Specification.DefaultBindings.IsEmpty )
-        {
-            return _app.UiText.CommandPanel.NotBound;
-        }
-
-        return string.Join( _app.UiText.CommandPanel.DefaultShortcutSeparator, command.Specification.DefaultBindings );
-    }
-
-    private bool ModifiedBindings( CommandDef command )
-    {
-        var keys = _app.Commands.Bindings( command.Id ).Select( chord => chord.Chord );
-        var defaults = command.Specification.DefaultBindings.Select( value => KeyChordParser.TryParse( value, out var chord, out _ ) ? chord.Chord : default );
-
-        return !keys.SequenceEqual( defaults );
-    }
+        not null when _app.Commands.Get( command ).Specification.Bindable => _app.UiText.CommandPanel.RebindKey,
+        _ when _activeStep is not null => _app.UiText.CommandPanel.BackKey,
+        _ => _app.UiText.CommandPanel.CloseKey
+    };
 
     private string PaletteDetail( CommandDef command )
     {
-        var live = _app.LiveValue( command.Name );
+        var live = _app.LiveValue( command.Name, _entities );
         if ( live is not null )
         {
             return live;
@@ -148,11 +110,11 @@ internal sealed partial class CommandPanelSurface
         return command.Category;
     }
 
-    private int CommandIndex( string? name )
+    private int CommandIndex( string name, object? value )
     {
         for ( var index = 0; index < _help.Length; index++ )
         {
-            if ( _help[index].Command?.Name == name )
+            if ( _help[index].Command?.Name == name && Equals( _results.GetValueOrDefault( index )?.Value, value ) )
             {
                 return index;
             }
@@ -164,11 +126,44 @@ internal sealed partial class CommandPanelSurface
 
 file static class LocalNames
 {
-    internal const int RecentPageLimit = 3;
-
     internal static readonly string[] Suggestions =
     [
         CommandNames.CaptureRegionInteractive, CommandNames.CopyTextFromScreen, CommandNames.ToggleWhiteboard,
         CommandNames.TogglePresenterMode, CommandNames.ClearCanvas, CommandNames.Undo
     ];
+}
+
+internal sealed record PaletteStep( string Command, PaletteKind? Scope, string Title, PaletteStep? Parent, string Query, int Focus, int Scroll )
+{
+    internal KeyChord? Key { get; init; }
+}
+
+internal static class PaletteKeyInspection
+{
+    internal static string UnboundDisplay( KeyChord chord )
+    {
+        var key = chord.Key is >= KeyCode.Digit0 and <= KeyCode.Digit9 ? (( char ) chord.Key).ToString( ) : chord.Key.ToString( );
+
+        return chord.Modifiers == Modifiers.None ? key : $"{chord.Modifiers.ToString( ).Replace( ", ", "+" )}+{key}";
+    }
+
+    internal static PaletteResult Row( ICommandPanelContext app, KeyChord chord )
+    {
+        var binding = app.Commands.EffectiveBinding( chord );
+        var text = app.UiText.CommandPanel;
+        if ( binding is null )
+        {
+            return new( PaletteKind.Commands, text.UnboundKey, CommandNames.InspectShortcut ) { Detail = "" };
+        }
+
+        var first = binding.Commands.FirstOrDefault( command => app.Availability( command.Name ).Available ) ?? binding.Commands[0];
+        var source = binding.Source == ShortcutSource.Configuration ? text.ConfiguredBinding : text.DefaultBinding;
+        var details = binding.Conflicts.IsEmpty ? source : text.BindingConflicts( source, binding.Conflicts.Select( command => command.Label ) );
+        if ( app.Availability( first.Name ).Text is { } reason )
+        {
+            details = CommandPanelText.JoinHints( details, reason );
+        }
+
+        return new( PaletteKind.Commands, first.Label, first.Name, first ) { Detail = details };
+    }
 }

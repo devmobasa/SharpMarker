@@ -4,6 +4,7 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
+using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
@@ -42,10 +43,27 @@ public sealed partial class InteractionController
 
     public AppState State => _runtime.State;
 
+    public string ToolName => StatusFormat.ToolName( State, State.Session.Tools.CurrentTool, UiText );
+
     public void ConfigureProductVersion( string version ) => State.ProductVersion = version;
 
     /// <summary>The committed session with the underlying tool while erasing temporarily; hold state and sticky-note mode remain runtime-only.</summary>
     public Session PersistenceSnapshot => _runtime.PersistenceSnapshot;
+
+    public Session? DrawingBeforeTour => _runtime.Onboarding.SessionBeforePractice;
+
+    /// <summary>Applies the tour's file-action rule to a host action with its own dialog or menu.</summary>
+    public bool RefuseTourFileAction( )
+    {
+        if ( !_runtime.Onboarding.RefuseFileAction( ) )
+        {
+            return false;
+        }
+
+        _runtime.SettleWithoutOutcome( );
+
+        return true;
+    }
 
     public InputRouter Router => _runtime.Router;
 
@@ -79,7 +97,7 @@ public sealed partial class InteractionController
 
     public TimeSpan? NextDelay( ) => _runtime.NextDelay( );
 
-    public Availability Availability( string name, object? value = null ) => _runtime.Availability( name, value );
+    public Availability Availability( string name, object? value = null ) => _runtime.Availability( name, value, UiText );
 
     public Outcome Execute( string name, object? value = null, Modifiers mods = Modifiers.None, Point2? anchor = null ) =>
         _runtime.Execute( name, value, mods, anchor );
@@ -156,7 +174,7 @@ public sealed partial class InteractionController
     /// Whether the background shown covers the desktop, as the board editor shows it while it is open; a replay may show a transparent frame of
     /// a scene now on a board.
     /// </summary>
-    public bool IsOpaque => State.ShownBackdrop.Board is { A: 255 };
+    public bool IsOpaque => !QuestionChipOnly && State.ShownBackdrop.Board is { A: 255 };
 
     /// <summary>
     /// What shutting down ends and saves. What an end of passthrough told goes out with it if it still waits for an entry point: none follows.
@@ -169,10 +187,10 @@ public sealed partial class InteractionController
             .Combine( _runtime.StyleView.FlushHighlightSave( ) )
             .Combine( _runtime.Onboarding.Settle( ) );
 
-        return _runtime.Passthrough.WithLeft( prepared );
+        return _runtime.Passthrough.WithLeft( _runtime.PaletteHistory.SaveChangedRecents( prepared ) );
     }
 
-    public Outcome Suspend( ) => _runtime.Suspend( );
+    public Outcome Suspend( bool countTourHide = true ) => _runtime.Suspend( countTourHide );
 
     /// <summary>The recorder of the recording that began with <paramref name="start"/> stopped by itself, so what it wrote is saved.</summary>
     public Outcome RecordingEnded( OperationId start ) => _runtime.SettleAfterChange( _runtime.Recording.RecorderEnded( start ) );
@@ -223,6 +241,23 @@ public sealed partial class InteractionController
         _runtime.SettleWithoutOutcome( );
     }
 
+    public void ShowRecordingPortalPurpose( string notice )
+    {
+        if ( State.Recording == RecordingPhase.Starting )
+        {
+            State.Notices.ShowRecordingPortalPurpose( notice );
+            _runtime.SettleWithoutOutcome( );
+        }
+    }
+
+    public void ClearRecordingPortalPurpose( )
+    {
+        if ( State.Notices.ClearRecordingPortalPurpose( ) )
+        {
+            _runtime.SettleWithoutOutcome( );
+        }
+    }
+
     /// <summary>Whether the independent Result slot currently contains a toast.</summary>
     public bool NoticeToastShown => _runtime.NoticeToastShown;
 
@@ -270,7 +305,16 @@ public sealed partial class InteractionController
     public bool Passthrough => State.ChromeMode == ChromeMode.Passthrough;
 
     /// <summary>Passthrough with input reaching the desktop now: no drawing, contact or drawing surface holds it.</summary>
-    public bool PassingThrough => _runtime.Passthrough.PassingThrough;
+    public bool PassingThrough => QuestionChipOnly || _runtime.Passthrough.PassingThrough;
+
+    public bool HasPendingQuestion => _runtime.Passthrough.Question.View is not null;
+
+    public bool QuestionChipOnly => _runtime.Passthrough.Question.ChipOnly;
+
+    public void SetPendingQuestion( PendingQuestionView? view, Action<bool> answer, bool keepEmpty ) =>
+        _runtime.Passthrough.Question.Set( view, answer, keepEmpty );
+
+    public void EndQuestionChipShowing( ) => _runtime.Passthrough.Question.EndShowing( );
 
     /// <summary>Passthrough with the keyboard wanted exclusively: drawing owns input, or a held request waits for the keyboard.</summary>
     public bool DrawingKeyboard => _runtime.Passthrough.OwnsInput || _runtime.Passthrough.AcquiringInput;
@@ -282,7 +326,7 @@ public sealed partial class InteractionController
     public bool AcquiringInput => _runtime.Passthrough.AcquiringInput;
 
     /// <summary>The part of the overlay that takes pointer input, in surface coordinates: all of it, or while input passes through only the chip.</summary>
-    public Rect2? InputArea => PassingThrough ? _runtime.Passthrough.Layout.InputArea : null;
+    public Rect2? InputArea => PassingThrough ? _runtime.Passthrough.InputArea : null;
 
     /// <summary>
     /// A held drawing key was pressed: passthrough starts if needed and draws until <see cref="ReleaseDrawing"/> with the returned
@@ -298,10 +342,20 @@ public sealed partial class InteractionController
     /// <summary>A held drawing key was released, or its source was lost: only the held request of that generation ends.</summary>
     public Outcome ReleaseDrawing( long generation ) => _runtime.SettleAfterChange( _runtime.Passthrough.ReleaseDrawing( generation ) );
 
+    /// <summary>A tap keeps drawing only if the press still owns the held request.</summary>
+    public Outcome KeepDrawing( long generation ) => _runtime.SettleAfterChange( _runtime.Passthrough.KeepDrawing( generation ) );
+
     /// <summary>Where the pointer last was, on screen.</summary>
     public Point2 Pointer => _runtime.Held.Pointer;
 
     /// <summary>The compositor's windows on this output, in scene coordinates, topmost first, for the region picker that asked for them.</summary>
+    public ScreenQuestion? BeginScreenQuestion( string question, QuestionTarget target, ExternalCommandOrigin origin ) =>
+        ScreenQuestion.Open( _runtime, question, target, origin );
+
+    public Func<UiText, string>? ScreenQuestionAdmissionRefusal( ) => ScreenQuestion.AdmissionRefusal( _runtime );
+
+    public Outcome EndScreenQuestion( ScreenQuestion question ) => question.Close( );
+
     public Outcome ShowPickerWindows( int picker, IReadOnlyList<PickerWindow> windows ) =>
         _runtime.SettleAfterChange( _runtime.RegionPicking.ShowWindows( picker, windows ) );
 
@@ -310,28 +364,6 @@ public sealed partial class InteractionController
         _runtime.Decisions.RecoveriesFound( count, condition );
         _runtime.SettleWithoutOutcome( );
     }
-
-    /// <summary>
-    /// The saved tour and tip state, read off the owner thread; until it arrives neither shows. What a tour replayed meanwhile did comes back
-    /// to be saved.
-    /// </summary>
-    public Outcome ConfigureOnboarding( OnboardingDocument document, bool offerBackground = false, bool showing = true )
-    {
-        _runtime.Onboarding.Configure( document, offerBackground, showing );
-
-        return _runtime.SettleAfterChange( Outcome.Ignored );
-    }
-
-    public Outcome BeginOnboardingShowing( )
-    {
-        _runtime.Decisions.Opening( );
-        _runtime.Onboarding.BeginShowing( );
-
-        return _runtime.SettleAfterChange( Outcome.Ignored );
-    }
-
-    public Outcome BackgroundModeFinished( string? path, string? failure, ConfiguratorFieldTarget? field = null ) =>
-        _runtime.SettleAfterChange( _runtime.Onboarding.BackgroundFinished( path, failure, field ) );
 
     public Session CreateSession( string name ) => SessionDefaults.NewSession( name, _time, State.Config );
 
@@ -376,6 +408,8 @@ public sealed partial class InteractionController
         _runtime.ConfigureOverlayPreferences( preferences );
         _runtime.SettleWithoutOutcome( );
     }
+
+    public void RestorePaletteRecents( PaletteRecents recents ) => _runtime.PaletteHistory.RestorePaletteRecents( recents );
 
     public Outcome OpenToolbarMenu( string pane, Rect2 anchor ) => SettledOutside( _runtime.ToolbarCommands.OpenToolbarMenu( pane, anchor ) );
 

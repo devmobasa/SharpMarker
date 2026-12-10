@@ -10,6 +10,24 @@ namespace SharpMarker.Proofs.Tests;
 public sealed class TrayTests
 {
     [Fact]
+    public async Task MenuOpeningRequestsARefreshEvenWhenNoActionWasClicked( )
+    {
+        using var bus = PrivateBus.Start( );
+        using var host = new TrayHost( bus.Address );
+        await host.Start( );
+        var opened = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var actions = new ConcurrentQueue<TrayAction>( );
+        using var tray = new StatusNotifierTray( bus.Address, Snapshot( ), actions.Enqueue, NullLogger.Instance,
+            menuOpened: ( ) => opened.TrySetResult( ) );
+        await host.Registered( );
+
+        await host.OpenMenu( );
+        await opened.Task.WaitAsync( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken );
+
+        Assert.Empty( actions );
+    }
+
+    [Fact]
     public async Task LateWatcherAndRestartRegisterTheSameItemAndDisposeRemovesIt( )
     {
         using var bus = PrivateBus.Start( );

@@ -20,10 +20,27 @@ public static class SceneEquality
 
 public sealed record SceneMetadata( SceneId Id, BoardId Board, string Name, Background Background, int NextCallout, int NextArrowLabel )
 {
-    public static SceneMetadata From( Scene scene ) => new( scene.Id, scene.Board, scene.Name, scene.Background, scene.NextCallout, scene.NextArrowLabel );
+    public ImmutableDictionary<ShapeId, string> QuestionNotes { get; init; } = ImmutableDictionary<ShapeId, string>.Empty;
 
-    public Scene WithShapes( ImmutableArray<Shape> shapes ) => new( Id, Board, Name, Background, shapes, NextCallout,
-        NextArrowLabel );
+    public ImmutableArray<ShapeId> QuestionMarkOrder { get; init; } = [];
+
+    public ImmutableHashSet<ShapeId> UnnumberedQuestionMarks { get; init; } = ImmutableHashSet<ShapeId>.Empty;
+
+    public static SceneMetadata From( Scene scene ) =>
+        new( scene.Id, scene.Board, scene.Name, scene.Background, scene.NextCallout, scene.NextArrowLabel )
+        {
+            QuestionNotes = scene.QuestionNotes,
+            QuestionMarkOrder = scene.QuestionMarkOrder,
+            UnnumberedQuestionMarks = scene.UnnumberedQuestionMarks
+        };
+
+    public Scene WithShapes( ImmutableArray<Shape> shapes ) =>
+        new( Id, Board, Name, Background, shapes, NextCallout, NextArrowLabel )
+        {
+            QuestionNotes = QuestionNotes,
+            QuestionMarkOrder = QuestionMarkOrder,
+            UnnumberedQuestionMarks = UnnumberedQuestionMarks
+        };
 }
 
 public sealed record IndexedShape( int Index, Shape Shape );

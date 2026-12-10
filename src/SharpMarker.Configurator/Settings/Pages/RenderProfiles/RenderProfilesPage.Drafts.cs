@@ -17,8 +17,9 @@ internal sealed partial class RenderProfilesPage
     internal void RestoreDrafts( DraftState state )
     {
         _cards.Children.Clear( );
+        _builtIns.Clear( );
         _editors.Clear( );
-        foreach ( var preview in _previews )
+        foreach ( var (preview, _) in _previews )
         {
             preview.Dispose( );
         }
@@ -32,5 +33,7 @@ internal sealed partial class RenderProfilesPage
             _editors.Add( card );
             _cards.Children.Add( card.View );
         }
+
+        ShowActiveCards( );
     }
 }

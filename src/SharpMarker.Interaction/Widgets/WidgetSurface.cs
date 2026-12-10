@@ -3,13 +3,14 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 
 namespace SharpMarker.Interaction.Widgets;
 
 /// <summary>Retains focus, hover and capture across layout rebuilds; delegates document changes to the owner.</summary>
-public partial class WidgetSurface : IDodging
+public partial class WidgetSurface : IDodging, ILocalizedCommandRefusal
 {
     public virtual bool IsTransitioning => false;
 
@@ -84,7 +85,7 @@ public partial class WidgetSurface : IDodging
 
     public virtual bool WantsKeys => Modal || _keyboardFocus || Entry is not null;
 
-    public virtual string CommandRefusal => _app.UiText.Feedback.ClosePanel;
+    public virtual string CommandRefusal( UiText text ) => text.Feedback.ClosePanel;
 
     public WidgetLayout Layout { get; } = new( );
 

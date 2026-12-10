@@ -5,6 +5,28 @@ namespace SharpMarker.Architecture.Tests;
 
 public sealed class EnglishTextRuleTests
 {
+    [Theory]
+    [InlineData( "For", "src/SharpMarker.Config/Localization/MacCapturePermissionText.cs", false )]
+    [InlineData( "Other", "src/SharpMarker.Config/Localization/MacCapturePermissionText.cs", true )]
+    [InlineData( "For", "src/SharpMarker.Config/Other.cs", true )]
+    public void OnlyTheSharedMacPermissionSelectorCanChooseItsLanguageCatalogue( string method, string path, bool violation )
+    {
+        var source = $$"""
+            namespace SharpMarker.Config;
+            abstract class MacCapturePermissionText
+            {
+                static MacCapturePermissionText {{method}}() => new EnglishMacCapturePermissionText();
+            }
+            sealed class EnglishMacCapturePermissionText : MacCapturePermissionText {}
+            """;
+        var assemblies = ( string ) AppContext.GetData( "TRUSTED_PLATFORM_ASSEMBLIES" )!;
+        var references = assemblies.Split( Path.PathSeparator ).Select( path => MetadataReference.CreateFromFile( path ) );
+        var tree = CSharpSyntaxTree.ParseText( source, path: path, cancellationToken: TestContext.Current.CancellationToken );
+        var compilation = CSharpCompilation.Create( "MacPermissionLanguageSelection", [tree], references );
+
+        Assert.Equal( violation, EnglishTextRules.Violations( compilation, tree ).Count > 0 );
+    }
+
     [Fact]
     public void OmittingRuntimeAreasIsACompilerError( )
     {

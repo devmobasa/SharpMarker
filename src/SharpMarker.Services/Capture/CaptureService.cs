@@ -10,6 +10,9 @@ namespace SharpMarker.Services.Capture;
 /// <param name="Pixels">Native pixels from direct capture, encoded by the caller once the overlay is back.</param>
 public sealed record CaptureResult( byte[]? Png, WorkerNotice? Failure, bool Canceled = false, Rect2? Region = null, RasterPixels? Pixels = null )
 {
+    public string? App { get; init; }
+
+    public string? Window { get; init; }
 
     public bool Success => (Png is { Length: > 0 } || Pixels is not null) && Failure is null;
 }
@@ -49,6 +52,7 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
         }
 
         Rect2? rectangle = null;
+        CaptureWindow? window = null;
         if ( area == InteractionTokens.TokenNames.Monitors )
         {
             rectangle = MonitorsArea( output, others ?? [] );
@@ -56,18 +60,26 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
         if ( area == LocalNames.Window )
         {
-            rectangle = await LocateWindowAsync( stop )
+            window = await LocateWindowAsync( stop )
                 .ConfigureAwait( false );
 
-            if ( rectangle is null )
+            if ( window is null )
             {
                 return new( null, WorkerNoticeId.ActiveWindowNotLocated );
             }
+
+            rectangle = window.Bounds;
         }
 
-        return await DirectAsync( direct, output, others ?? [], rectangle, stop )
-                   .ConfigureAwait( false ) ??
-               new( null, WorkerNoticeId.ScreenCaptureInexact );
+        var captured = await DirectAsync( direct, output, others ?? [], rectangle, stop )
+            .ConfigureAwait( false );
+
+        if ( captured is null )
+        {
+            return new( null, WorkerNoticeId.ScreenCaptureInexact );
+        }
+
+        return captured with { App = window?.App, Window = window?.Title };
     }
 
     /// <summary>
@@ -166,7 +178,7 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
                                                                            region.Top < output.Y + output.LogicalHeight &&
                                                                            region.Bottom > output.Y;
 
-    private async Task<Rect2?> LocateWindowAsync( CancellationToken stop )
+    private async Task<CaptureWindow?> LocateWindowAsync( CancellationToken stop )
     {
         var hyprland = !string.IsNullOrEmpty( Environment.GetEnvironmentVariable( EnvironmentNames.HYPRLANDINSTANCESIGNATURE ) );
         var sway = !string.IsNullOrEmpty( Environment.GetEnvironmentVariable( EnvironmentNames.SWAYSOCK ) );
@@ -189,7 +201,7 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
         {
             using var document = JsonDocument.Parse( result.Output );
 
-            return hyprland ? HyprlandRectangle( document.RootElement ) : SwayRectangle( document.RootElement );
+            return ReadWindow( document.RootElement, hyprland );
         }
         catch ( JsonException )
         {
@@ -199,7 +211,17 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
     internal static Rect2? HyprlandRectangle( JsonElement window ) => WindowGeometry.Hyprland( window, WindowPixelLimit );
 
-    private static Rect2? SwayRectangle( JsonElement window )
+    internal static CaptureWindow? ReadWindow( JsonElement window, bool hyprland ) =>
+        hyprland ? ReadHyprlandWindow( window ) : ReadSwayWindow( window );
+
+    private static CaptureWindow? ReadHyprlandWindow( JsonElement window )
+    {
+        var bounds = HyprlandRectangle( window );
+
+        return bounds is { } size ? new( size, WindowText( window, "class" ), WindowText( window, "title" ) ) : null;
+    }
+
+    private static CaptureWindow? ReadSwayWindow( JsonElement window )
     {
         if ( window.ValueKind != JsonValueKind.Object )
         {
@@ -211,7 +233,7 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
              focused.ValueKind == JsonValueKind.True &&
              WindowGeometry.Sway( window, WindowPixelLimit ) is { } bounds )
         {
-            return bounds;
+            return new( bounds, WindowText( window, "app_id" ), WindowText( window, "name" ) );
         }
 
         foreach ( var name in new[] { "nodes", ProtocolNames.FloatingNodes } )
@@ -220,7 +242,7 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
             {
                 foreach ( var node in nodes.EnumerateArray( ) )
                 {
-                    if ( SwayRectangle( node ) is { } found )
+                    if ( ReadSwayWindow( node ) is { } found )
                     {
                         return found;
                     }
@@ -230,6 +252,11 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
         return null;
     }
+
+    private static string? WindowText( JsonElement window, string name ) =>
+        window.TryGetProperty( name, out var value ) && value.ValueKind == JsonValueKind.String ? value.GetString( ) : null;
+
+    internal sealed record CaptureWindow( Rect2 Bounds, string? App, string? Title );
 }
 
 file static class LocalNames

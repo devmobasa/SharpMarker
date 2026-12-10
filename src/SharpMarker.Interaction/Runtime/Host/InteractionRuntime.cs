@@ -72,7 +72,7 @@ internal sealed partial class InteractionRuntime : ICommandRunner
 
     internal TemporaryEraser TemporaryEraser { get; }
 
-    internal Session PersistenceSnapshot => TemporaryEraser.PersistenceSnapshot;
+    internal Session PersistenceSnapshot => Publisher.Question?.BeforeSession ?? Onboarding.SessionBeforePractice ?? TemporaryEraser.PersistenceSnapshot;
 
     internal ChromeCommands Chrome { get; }
 
@@ -140,10 +140,6 @@ internal sealed partial class InteractionRuntime : ICommandRunner
 
     internal (string Name, object? Value, Modifiers Mods)? Repeat { get; set; }
 
-    private readonly List<CommandId> _recent = [];
-
-    internal IReadOnlyList<CommandId> Recent => _recent;
-
     internal CanvasContext CanvasView { get; }
 
     internal TextContext TextView { get; }
@@ -198,6 +194,7 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         IEnumerable<CommandChordGroup>? chordGroups = null, UiText? uiText = null )
     {
         State = new( config, time, layout, size, session );
+        PaletteHistory = new( this );
         TouchInput = new( this );
         UiText = uiText ?? UiText.English;
         Publisher = new( this );
@@ -238,9 +235,10 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         Sessions = new( this );
         PaletteSource = new( State, this, Styles, Sessions );
 
-        // Before the surfaces: the toolbar asks for its commands' availability, which reads whether a button is down.
+        // The toolbar reads held input and practice state when it builds command buttons.
         Router = new( State.Surfaces ) { Shortcuts = Shortcut };
         Held = new( Router );
+        Onboarding = new( this );
         Canvas = new( CanvasView );
         State.Surfaces.Push( Canvas );
         Toolbar = new( Widgets );
@@ -251,11 +249,10 @@ internal sealed partial class InteractionRuntime : ICommandRunner
         State.Surfaces.Push( new BoardBadgeSurface( Panels ) );
         Timer = new( State.Clock );
         State.Surfaces.Push( new PresenterTimerSurface( Panels ) );
-        State.Surfaces.Push( new PassthroughChipSurface( Panels ) );
+        State.Surfaces.Push( new PassthroughChipSurface( Panels, Passthrough.Question ) );
         InputHud = new( State.Clock ) { On = State.Config.InputHud.Enabled };
         ConfigureOverlayPreferences( _overlayPreferences );
         State.Surfaces.Push( new InputHudSurface( Panels ) );
-        Onboarding = new( this );
         PaletteCommands = new( State, this, Chrome, Styles, Scenes, Onboarding, Sessions );
         State.Surfaces.Push( new TourCardSurface( Onboarding ) );
         State.Surfaces.Push( new PlaybackGuardSurface( Playback ) );

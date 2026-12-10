@@ -48,18 +48,43 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
     private bool _dirty;
 
+    private readonly TourPracticeBoard _practice = new( owner );
+
+    private string? _releaseNotice;
+
     private AppState State => owner.State;
 
-    /// <summary>The tour runs: it started by itself for a new profile or was replayed, and is neither finished nor skipped.</summary>
-    internal bool Touring => _tour is RunningTour;
+    /// <summary>A replayed tour or an automatic tour that is active for this showing.</summary>
+    internal bool Touring => _tour is RunningTour run && (run.Replayed || !_automaticTourDeferred);
 
     /// <summary>The saved state has arrived, so the tour and the tips may show.</summary>
     private bool Arrived => _load.HasArrived( );
 
+    internal OnboardingDocument? Progress => Arrived ? _saved : null;
+
     internal int Step => _saved.Step;
 
+    private void ChangeTourCard( OnboardingDocument progress )
+    {
+        owner.Canvas.CancelTourTap( );
+        _saved = progress;
+        _dirty = true;
+    }
+
+    internal ImmutableArray<string> CompletedGoals => _saved.Goals;
+
+    internal void ConfigurePermission( Action? open )
+    {
+        if ( open is null && PermissionStep )
+        {
+            owner.Canvas.CancelTourTap( );
+        }
+
+        _openPermission = open;
+    }
+
     /// <summary>The card shows: the tour runs and nothing covers the chrome, as a modal panel or Presenter, Focus or passthrough would.</summary>
-    internal bool CardShown => Touring && _showing && !State.ChromeHidden && !ModalOpen;
+    internal bool CardShown => Touring && _showing && !State.ChromeHidden && owner.Publisher.Question is null && !ModalOpen;
 
     /// <summary>Presenter, Focus or passthrough hides the chrome, and with it the card and a tip.</summary>
     internal bool ChromeHidden => State.ChromeHidden;
@@ -104,11 +129,12 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// was. A tour replayed before the state arrived keeps what it did since, even once finished or skipped, and takes only the tips'
     /// counts from the file. Either way, the palette opens counted before the state arrived are added to the file's.
     /// </summary>
-    internal void Configure( OnboardingDocument document, bool offerBackground, bool showing )
+    internal void Configure( OnboardingDocument document, bool offerBackground, bool showing, string? releaseNotice )
     {
         var openedBefore = Arrived ? 0 : _saved.PaletteOpens;
         _backgroundAvailable = offerBackground;
         _showing = showing;
+        SetReleaseNotice( releaseNotice );
         Load( OnboardingLoadEvent.StateArrived );
         if ( _load.WasReplayedFirst( ) )
         {
@@ -135,6 +161,8 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
             Start( replayed: false );
         }
     }
+
+    internal void SetReleaseNotice( string? releaseNotice ) => _releaseNotice = releaseNotice;
 
     /// <summary>
     /// The state a tour replayed before it arrived goes on with: the tour's progress stays this run's, and everything else comes from the
@@ -170,11 +198,15 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
 
         if ( !Hints )
         {
-            Tour( TourEvent.HintsOff );
+            if ( Tour( TourEvent.HintsOff ) )
+            {
+                owner.Canvas.CancelTourTap( );
+            }
+
             _tip = null;
             CloseTip( );
         }
-        else if ( !Touring && _saved.Tour == TourProgress.Pending )
+        else if ( _tour is not RunningTour && _saved.Tour == TourProgress.Pending )
         {
             Start( replayed: false );
         }
@@ -197,6 +229,21 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>What the step says, with the keys the configuration gives the commands it names.</summary>
     internal string Body( int step )
     {
+        if ( PermissionStep )
+        {
+            return UiText.Tour.PermissionBody;
+        }
+
+        if ( ImportStep )
+        {
+            return ImportBody;
+        }
+
+        if ( ReadyStep )
+        {
+            return ReadyBody;
+        }
+
         if ( step == UiText.Tour.Steps.Length )
         {
             return UiText.Tour.BackgroundBody;
@@ -234,18 +281,41 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
     /// <summary>After each input and command: colour and size changes meet their goals, and a tip waiting for the panels to close shows.</summary>
     internal Outcome Settle( )
     {
-        ObserveTourStyles( );
+        if ( Touring )
+        {
+            ObserveTourStyles( );
+        }
+
+        var practice = SettlePractice( );
 
         SettleShortcutTip( );
+        OfferRelease( );
         SettleDiscovery( );
 
         if ( !_dirty || !Arrived || _saved.Unavailable )
         {
-            return Outcome.Ignored;
+            return practice;
         }
 
         _dirty = false;
 
-        return Outcome.With( new SaveOnboarding( _saved ) );
+        return practice.Combine( Outcome.With( new SaveOnboarding( _saved ) ) );
     }
+
+    private void OfferRelease( )
+    {
+        if ( _releaseNotice is not { } release || !CanOfferRelease( release ) )
+        {
+            return;
+        }
+
+        State.Notices.Tell( UiText.AppNotices.InstalledRelease( release ), NoticeKind.InstalledRelease );
+        _saved = _saved with { LastNotifiedRelease = release };
+        _dirty = true;
+    }
+
+    private bool CanOfferRelease( string release ) =>
+        owner.Publisher.Question is null && !_saved.Unavailable && _saved.LastNotifiedRelease != release && Hints && !Touring && TipShown && Quiet &&
+        !HasTip && !owner.NoticeToastShown && State.Notices.Text is null && State.WaitingMessages == 0 &&
+        State.StatusBarShown && State.StatusBarOptions.StatusBarInteractive && owner.ChromeLayout.FitsReleaseCue;
 }

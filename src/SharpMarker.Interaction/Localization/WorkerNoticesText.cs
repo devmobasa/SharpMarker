@@ -121,7 +121,6 @@ file static class EnglishWorkerMessages
         [WorkerNoticeId.ClipboardHelperMissing] = "Install wl-clipboard (wl-copy and wl-paste) to copy and paste",
         [WorkerNoticeId.NotificationHelperMissing] = "Install notify-send to show desktop notifications",
         [WorkerNoticeId.FeatureUnavailable] = "This feature is not available yet",
-        [WorkerNoticeId.FolderOpenTimeout] = "timed out",
         [WorkerNoticeId.KeyboardEmergencyKeys] = "Keyboard layout unavailable; using raw emergency keys.",
         [WorkerNoticeId.KeyboardFallback] = "Keyboard layout unavailable; using the US fallback.",
         [WorkerNoticeId.KeyboardPreviousLayout] = "Keyboard layout unavailable; keeping the previous layout.",

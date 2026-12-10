@@ -1,4 +1,6 @@
 
+using SharpMarker.Config;
+
 namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewPanel
@@ -47,28 +49,52 @@ internal sealed partial class PreviewPanel
             throw new IOException( "The recording display changed during selection." );
         }
 
-        var width = checked(( int ) Math.Round( display.LogicalSize.Width * display.BackingScale ));
-        var height = checked(( int ) Math.Round( display.LogicalSize.Height * display.BackingScale ));
+        var target = PreviewCaptureTarget.ForRecording( display, SuppressCaptureControls );
         Hide( );
 
-        return new( checked(( uint ) display.Id), width, height, Environment.ProcessId ) { IncludeApplication = true };
+        return target;
+    }
+}
+
+internal static class RecordingShutdownPolicy
+{
+    private const int GraceSeconds = 5;
+
+    internal static async Task<bool> SaveBeforePromptAsync( PreviewSession session, TimeProvider time )
+    {
+        if ( !await WaitForRecordingAsync( session.RecordingWork, time ) )
+        {
+            return false;
+        }
+
+        if ( session.Controller.State.Recording == RecordingPhase.Recording )
+        {
+            if ( !session.Controller.Availability( CommandNames.RecordScreen ).Available )
+            {
+                session.Suspend( );
+            }
+
+            session.Execute( CommandNames.RecordScreen );
+        }
+
+        return await WaitForRecordingAsync( session.RecordingWork, time );
     }
 
-    private async Task PrepareRecordingQuitAsync( )
+    internal static Task WaitForShutdownAsync( Task shutdown, TimeProvider time ) => WaitForRecordingAsync( shutdown, time );
+
+    private static async Task<bool> WaitForRecordingAsync( Task work, TimeProvider time )
     {
-        var shutdown = _session.ShutdownRecordingAsync( );
         try
         {
-            await shutdown.WaitAsync( TimeSpan.FromSeconds( RecordingShutdownPolicy.GraceSeconds ), _readinessTime );
+            await work.WaitAsync( TimeSpan.FromSeconds( GraceSeconds ), time );
+
+            return true;
         }
         catch ( TimeoutException )
         {
             Console.Error.WriteLine( "The recording writer did not finish before Quit; retained fragments will be offered on restart." );
+
+            return false;
         }
     }
-}
-
-file static class RecordingShutdownPolicy
-{
-    internal const int GraceSeconds = 5;
 }

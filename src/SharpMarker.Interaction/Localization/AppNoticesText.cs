@@ -20,6 +20,8 @@ public abstract partial class AppNoticesText
 
     public abstract string UpdateTitle { get; }
 
+    public abstract string InstalledRelease( string version );
+
     public abstract string ConfigurationSessionUnreadable { get; }
 
     public abstract string ConfigurationInvalidValues { get; }
@@ -103,6 +105,8 @@ public sealed partial class EnglishAppNoticesText : AppNoticesText
 
     private readonly string _updateDisabled;
 
+    private readonly string _installedRelease;
+
     private readonly string _styleRestoreFailed;
 
     private readonly string _styleReloadFailed;
@@ -161,6 +165,7 @@ public sealed partial class EnglishAppNoticesText : AppNoticesText
         _configurationNotApplied = transform( "Configuration not applied: {0} · keeping previous settings" );
         _configurationNotRead = transform( "Configuration not read: {0}" );
         _updateDisabled = transform( "Update check is off for this run ({0}=1)" );
+        _installedRelease = transform( "Updated to {0}" );
         _styleRestoreFailed = transform( "Style library could not be restored: {0}" );
         _styleReloadFailed = transform( "Style library not applied: {0} · keeping the current presets" );
         _styleConflictUnreadable = transform(
@@ -221,6 +226,8 @@ public sealed partial class EnglishAppNoticesText : AppNoticesText
 
     public override string UpdateDisabled( string environmentName ) =>
         string.Format( CultureInfo.InvariantCulture, _updateDisabled, environmentName );
+
+    public override string InstalledRelease( string version ) => string.Format( CultureInfo.InvariantCulture, _installedRelease, version );
 
     public override string StyleRestoreFailed( string error ) =>
         string.Format( CultureInfo.InvariantCulture, _styleRestoreFailed, error );

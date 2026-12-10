@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.Interaction.Tests;
@@ -231,7 +232,7 @@ public sealed partial class FindTextTests
 
     private static string Count( Scenario s ) => Assert.IsType<WidgetVisual>( Node( s, "find-text:count" ).Payload ).Label;
 
-    private static FindFieldVisual Field( Scenario s ) => Assert.IsType<FindFieldVisual>( Node( s, "find-text:field" ).Payload );
+    private static InlineTextFieldVisual Field( Scenario s ) => Assert.IsType<InlineTextFieldVisual>( Node( s, "find-text:field" ).Payload );
 
     private static void Click( Scenario s, string name )
     {

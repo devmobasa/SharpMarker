@@ -24,6 +24,8 @@ internal sealed class OperationTable
 
     internal event Action<OperationId, OperationSlot, OperationLifetimeChange>? OverlayLifetimeChanged;
 
+    internal bool HasPending => _live.Count > 0;
+
     internal long? NextDeadline
     {
         get

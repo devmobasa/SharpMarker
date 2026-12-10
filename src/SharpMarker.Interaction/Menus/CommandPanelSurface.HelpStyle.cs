@@ -86,8 +86,8 @@ internal sealed partial class CommandPanelSurface
         }
     }
 
-    /// <summary>Whether Help found nothing for what was typed, which the palette may still have: Help lists only what has a key.</summary>
-    private bool IsHelpMissing => Id.Value == SurfaceNames.Help && !Quick && Count == 0 && _query.Length > 0;
+    /// <summary>Consume a repeat or search the palette if full Help, which only lists bound commands, found no match.</summary>
+    private bool ShouldHandleEnterBeforeShortcuts( bool repeat ) => repeat || Id.Value == SurfaceNames.Help && !Quick && Count == 0 && _query.Length > 0;
 
     /// <summary>Leaves Help for the palette, with any words it found nothing for already typed.</summary>
     private Outcome SearchThePalette( string query )

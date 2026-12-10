@@ -6,6 +6,30 @@ namespace SharpMarker.Interaction.Tests;
 public sealed class PaletteLiveValueTests
 {
     [Fact]
+    public void ShapePenRowNamesTheActionItWillTake( )
+    {
+        var s = Scenario.StartCanvas( ).Command( CommandNames.ToggleShapePen );
+
+        s.Command( CommandNames.OpenCommandPalette ).Text( "Shape Pen tool" );
+
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "Return to pen", Focused: true, Checked: null } );
+    }
+
+    [Fact]
+    public void AValueStepShowsTheSameValueAsItsCheckedChoice( )
+    {
+        var s = Scenario.Start( new AppConfig { Ui = new( ) { Theme = UiTheme.Dark } } );
+
+        s.Command( CommandNames.OpenCommandPalette ).Text( "Interface theme" );
+        var value = s.App.Build( ).Select( node => node.Payload ).OfType<WidgetVisual>( )
+            .Single( row => row is { Focused: true, Kind: WidgetKinds.Command } ).Detail;
+        s.Key( TestKeys.Enter );
+
+        Assert.Equal( "Dark", value );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKinds.Command, Label: "Dark", Checked: true } );
+    }
+
+    [Fact]
     public void LiveValuesUseTheUpdateAnswerSavedTimeProfileAndToolbarLayout( )
     {
         var s = Scenario.Start( );

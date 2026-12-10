@@ -1,5 +1,5 @@
 using System.Reflection;
-using SharpMarker.Services.Tray;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
 
@@ -20,17 +20,15 @@ public sealed class SimplifiedChineseApplicationTextTests
             Assert.NotEqual( property.GetValue( english ), translated );
         }
 
-        AssertTranslatedTable( english.States, chinese.States );
-        foreach ( var state in english.States.Keys )
-        {
-            var description = chinese.Description( state, "Research Board", 2, 12, "Page 7" );
-            Assert.NotEqual( english.Description( state, "Research Board", 2, 12, "Page 7" ), description );
-            Assert.Contains( "Research Board", description, StringComparison.Ordinal );
-            Assert.Contains( "Page 7", description, StringComparison.Ordinal );
-            Assert.Contains( "页面 2/12", description, StringComparison.Ordinal );
-        }
+        var scenario = Scenario.Start( uiText: UiText.SimplifiedChinese );
+        var hidden = new TrayMenuModel( ).Capture( scenario.App, false, chinese );
+        var drawing = new TrayMenuModel( ).Capture( scenario.App, true, chinese );
+        var board = scenario.Session.Document.ActiveBoard.Name;
+        var page = scenario.Session.Document.Active.Name;
+        var tool = UiText.SimplifiedChinese.Labels.Tools[SharpMarker.Domain.Tool.Pen];
 
-        Assert.Equal( "已冻结 · Research Board · 页面 2/12 · Page 7", chinese.Description( TrayIconState.Frozen, "Research Board", 2, 12, "Page 7" ) );
+        Assert.Equal( $"隐藏 · {board} · 页面 1/1 · {page}", hidden.Description );
+        Assert.Equal( $"绘图 · {tool} · {board}", drawing.Description );
     }
 
     [Fact]

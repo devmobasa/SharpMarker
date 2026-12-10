@@ -148,8 +148,7 @@ public sealed class ShutdownSurfaceTests
     public async Task AShowRacingTheTransitionToStoppingIsRefused( )
     {
         using var daemon = new DaemonControlTests.Daemon( );
-        var app = ( ActiveApplication ) typeof( DaemonControlTests.Daemon ).GetField( "_app", InstanceFields )!.GetValue( daemon )!;
-        var request = ActivationOf( app );
+        var request = ActivationOf( ApplicationOf( daemon ) );
 
         var reply = new TaskCompletionSource<Task<bool>>( TaskCreationOptions.RunContinuationsAsynchronously );
         var listener = new Thread( ( ) => reply.SetResult( request( new( DaemonControl.Show, 0 ), default ) ) ) { IsBackground = true };
@@ -166,6 +165,23 @@ public sealed class ShutdownSurfaceTests
 
         Assert.False( await decision );
     }
+
+    [Fact]
+    public async Task DisabledRemoteControlRefusesTheLegacySocketAdmission( )
+    {
+        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) =>
+            Assert.True( store.Save( new( ) { Daemon = new( ) { AllowRemoteControl = false, Tray = false } } ).Success ) );
+        var request = new ControlRequest( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard );
+
+        var decision = ActivationOf( ApplicationOf( daemon ) )( request, default );
+        daemon.DrainUntil( ( ) => decision.IsCompleted );
+
+        Assert.False( await decision );
+        Assert.Empty( daemon.Pending.Commands );
+    }
+
+    private static ActiveApplication ApplicationOf( DaemonControlTests.Daemon daemon ) =>
+        ( ActiveApplication ) typeof( DaemonControlTests.Daemon ).GetField( "_app", InstanceFields )!.GetValue( daemon )!;
 
     private static Func<ControlRequest, ControlDispatchDeadline, Task<bool>> ActivationOf( ActiveApplication app )
     {
@@ -361,7 +377,7 @@ public sealed class ShutdownSurfaceTests
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, displayName: server.SocketPath );
 
             ShowingInternals.Install( app.Showing, overlay );
-            type.GetField( "_onboardingWork", flags )!.SetValue( app, blocked.Task );
+            app.Onboarding.LoadWork = blocked.Task;
             ready.SetResult( queue );
             var status = app.RunLoop( );
             Assert.Equal( "Text survives early unmapping", Assert.IsType<TextShape>( Assert.Single( controller.State.Scene.Shapes ) )

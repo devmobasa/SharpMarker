@@ -32,7 +32,7 @@ public sealed partial class PaletteCloseMatchTests
         var s = Palette( "intrface theme" );
 
         Assert.Equal( Heading, Rows( s )[0].Label );
-        Assert.Equal( "Interface theme ›", Focused( s ).Label );
+        Assert.Equal( "Interface theme…", Focused( s ).Label );
 
         s.Key( TestKeys.Enter );
 
@@ -65,7 +65,7 @@ public sealed partial class PaletteCloseMatchTests
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
         Assert.Equal( shapes, s.Scene.Shapes );
         Assert.Empty( s.Effects );
-        Assert.Equal( s.App.Availability( CommandNames.DuplicateSelected ).Text, Hint( s ) );
+        Assert.Equal( "Select an object first · Rebind Ctrl+E", Hint( s ) );
     }
 
     [Fact]
@@ -73,7 +73,16 @@ public sealed partial class PaletteCloseMatchTests
     {
         var s = Ready( )
             .Command( CommandNames.ToggleHelp )
-            .Text( "rectangel" )
+            .Key( TestKeys.Enter )
+            .Text( "rectangel" );
+
+        s.Key( TestKeys.Enter, repeat: true );
+
+        Assert.Contains( TestSurfaceNames.Help, s.Surfaces );
+        Assert.DoesNotContain( TestSurfaceNames.Palette, s.Surfaces );
+
+        s
+            .Key( TestKeys.Enter, pressed: false )
             .Key( TestKeys.Enter );
 
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );

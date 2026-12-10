@@ -14,7 +14,7 @@ public sealed class ToolbarOverflowInteractionTests
         s.App.OpenToolbarMenu( "overflow", new( 0, 0, 32, 32 ) );
         var nodes = s.App.Build( );
         Assert.DoesNotContain( nodes, node => node.Key.Owner == "toolbar-popup:scroll" );
-        Assert.Contains( nodes, node => node.Payload is WidgetVisual { Label: "Search all commands…", Shortcut: "Ctrl+K / Ctrl+Shift+P" } );
+        Assert.Contains( nodes, node => node.Payload is WidgetVisual { Label: "Open command palette…", Shortcut: "Ctrl+K / Ctrl+Shift+P" } );
         Assert.Single( nodes.Where( node => node.Key.Owner.StartsWith( "toolbar-popup:", StringComparison.Ordinal ) &&
                                             node.Payload is WidgetVisual { Kind: "Panel" } ) );
     }

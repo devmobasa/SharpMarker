@@ -51,8 +51,8 @@ internal sealed partial class ChromePainter
 
                 return true;
             case WidgetKinds.Hint when widget.Look == WidgetLook.Action:
-                PanelRule( canvas, bounds.Left + 8, bounds.Right - 8, bounds.Top );
-                _context.Text( canvas, _paint, widget.Label, new( bounds.Left + 16, bounds.Top, bounds.Right - 16, bounds.Bottom ), Soft, 11 );
+                PanelRule( canvas, bounds.Left + PanelGrid.TextInset, bounds.Right - PanelGrid.TextInset, bounds.Top );
+                HelpTextPainter.Footer( canvas, bounds, widget, _context, _paint );
 
                 return true;
             case LocalNames.Slider when widget.Slider is { Inline: true } slider:

@@ -53,7 +53,7 @@ public sealed class ShortcutEditingTests
 
         s.Key( TestKeys.CtrlK );
 
-        Assert.Equal( "Ctrl+K already runs Open command palette", Refusal( s ) );
+        Assert.Equal( "Ctrl+K already runs Open command palette…", Refusal( s ) );
         Assert.Empty( s.Effects.OfType<SaveConfiguration>( ) );
         s.Key( TestKeys.CtrlZ );
         Assert.Equal( "Ctrl+Z is already its shortcut", Refusal( s ) );

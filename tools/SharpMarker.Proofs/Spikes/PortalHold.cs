@@ -11,6 +11,8 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
     public static readonly Proof Proof = new( ProofGroups.Spike, ProtocolNames.PortalHold, "P0: real GlobalShortcuts hold edges in private Hyprland", [],
         [CliOptions.Binding], [CliOptions.WithoutLocked, CliOptions.ReloadHeld], Run );
 
+    private const string ScrollLockSessionLock = "scroll-lock-session-lock";
+
     private readonly JsonArray _cases = [];
 
     private static string ChordBinding( string binding ) => binding switch
@@ -32,7 +34,7 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
                                     end, {locked=true, release=true, ignore_mods=true})
                                     release:set_enabled(false)
                                     """,
-        _ => throw new ArgumentException( "--binding must be lua, guarded-lua or ignore-mods." )
+        _ => throw new ArgumentException( "--binding must be lua, guarded-lua, ignore-mods or conf." )
     };
 
     private async Task Check( string name, string[] keys, int actions = 1 )
@@ -201,28 +203,25 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
         throw new ProofFailure( "The private compositor event socket closed before reporting " + expected );
     }
 
-    private async Task CheckLock( )
+    private async Task CheckLock( string name, string[] keys, bool checkLockedTaps = false )
     {
         // Hyprland acknowledges a lock without surfaces after its five-second blank-frame deadline.
-        var keyboard = overlay.Spawn( [
-            WidgetCommands.Wtype, WidgetCommands.M, WidgetCommands.Logo, WidgetCommands.M, WidgetCommands.Alt, WidgetCommands.P, WidgetCommands.H,
-            WidgetCommands.S, WidgetCommands.Value10000, WidgetCommands.WidgetCommandsP, WidgetCommands.H, WidgetCommands.WidgetCommandsM, WidgetCommands.Alt,
-            WidgetCommands.WidgetCommandsM, WidgetCommands.Logo
-        ], ProtocolNames.LockKeyboard );
+        var keyboard = overlay.Spawn( [WidgetCommands.Wtype, .. keys], ProtocolNames.LockKeyboard );
 
         var edges = new JsonArray( await portal
             .Edge( cancellation )
             .ConfigureAwait( false ) );
 
         var socket = overlay.Private( EnvironmentNames.XDGRUNTIMEDIR, overlay.Environment[ToolingTokens.EnvironmentNames.WAYLANDDISPLAY] );
+        var lockTrace = checkLockedTaps ? ScrollLockSessionLock : ProtocolNames.SessionLock;
         var locker = overlay.Spawn( [overlay.Options.Dotnet, typeof( Program ).Assembly.Location, WidgetCommands.P0SessionLock, socket],
-            ProtocolNames.SessionLock, input: true );
+            lockTrace, input: true );
 
         try
         {
             await OwnedOverlay
                 .Wait( ( ) => overlay
-                    .Trace( ProtocolNames.SessionLock )
+                    .Trace( lockTrace )
                     .Contains( "locked\n", StringComparison.Ordinal ), locker, "The ext-session-lock locked event", cancellation: cancellation )
                 .ConfigureAwait( false );
         }
@@ -264,6 +263,13 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
             edges.Add( extra );
         }
 
+        Record( name, edges, !beforeRelease && OrderedPairs( edges, 1 ) );
+
+        if ( checkLockedTaps )
+        {
+            await TapScrollLockWithShift( ).ConfigureAwait( false );
+        }
+
         await locker
             .StandardInput.WriteLineAsync( "unlock".AsMemory( ), cancellation )
             .ConfigureAwait( false );
@@ -278,33 +284,53 @@ internal sealed partial class PortalHold( OwnedOverlay overlay, ShortcutPortal p
             .ConfigureAwait( false );
 
         Proof.Require( locker.ExitCode == 0, "The ext-session-lock fixture did not unlock cleanly." );
-        var releasedWhileLocked = !beforeRelease &&
-                                  edges.Count == 2 &&
-                                  edges[0]
-                                      ?.GetValue<string>( ) ==
-                                  TokenNames.Activated &&
-                                  edges[1]
-                                      ?.GetValue<string>( ) ==
-                                  TokenNames.Deactivated;
+        if ( checkLockedTaps )
+        {
+            await RecordLockedTaps( ).ConfigureAwait( false );
+        }
+    }
 
+    private async Task TapScrollLockWithShift( )
+    {
+        // wtype's modifier mask alone would let Hyprland forget its pending release between the taps.
+        var keyboard = await HoldKeyboardDriver
+            .Start( overlay, cancellation )
+            .ConfigureAwait( false );
+
+        string[] commands = [
+            "down Shift",
+            WidgetCommands.DownScrollLock,
+            WidgetCommands.UpScrollLock,
+            WidgetCommands.DownScrollLock,
+            WidgetCommands.UpScrollLock,
+            "up Shift"
+        ];
+        foreach ( var command in commands )
+        {
+            await keyboard
+                .Send( command )
+                .ConfigureAwait( false );
+        }
+
+        await keyboard
+            .Finish( )
+            .ConfigureAwait( false );
+    }
+
+    private async Task RecordLockedTaps( )
+    {
         await Task
             .Delay( 200, cancellation )
             .ConfigureAwait( false );
 
-        while ( portal.TryEdge( out var afterUnlock ) )
+        var edges = new JsonArray( );
+        while ( portal.TryEdge( out var edge ) )
         {
-            edges.Add( afterUnlock );
+            edges.Add( edge );
         }
 
-        var passed = releasedWhileLocked && edges.Count == 2;
-        _cases.Add( new JsonObject
-        {
-            [ToolingTokens.PropertyNames.Name] = "release during ext-session-lock",
-            [PropertyNames.Edges] = edges,
-            [ToolingTokens.PropertyNames.Passed] = passed
-        } );
-
-        Console.WriteLine( $"release during ext-session-lock: {edges.ToJsonString( )} ({(passed ? "PASS" : "FAIL")})" );
+        Record( "Scroll Lock tapped twice with Shift held before quick unlock", edges,
+            edges.Count == 2 && edges.All( edge => edge?.GetValue<string>( ) == TokenNames.Deactivated ) );
     }
 
     private void KeepCompositorLog( )

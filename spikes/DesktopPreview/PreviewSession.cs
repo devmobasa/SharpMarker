@@ -32,7 +32,7 @@ internal sealed partial class PreviewSession : IDisposable
 
     private readonly PreviewImageDecodes _decodes;
 
-    private readonly PreviewSessionLinks _links;
+    internal readonly PreviewSessionLinks Links;
 
     private bool _applying;
 
@@ -43,7 +43,7 @@ internal sealed partial class PreviewSession : IDisposable
     internal PreviewSession( TimeProvider? time = null, IPreviewImageClipboard? imageClipboard = null, IPreviewLauncher? launcher = null,
         IPreviewShapeClipboard? shapeClipboard = null, PreviewImageCodec? imageCodec = null, IPreviewScreenCapture? screenCapture = null,
         IPlatformSettings? platformSettings = null, Func<string, string?>? readEnvironment = null, IPreviewDisplayCapture? displayCapture = null,
-        string? logFolder = null )
+        string? logFolder = null, SharpMarker.Services.Capture.CaptureRecents? recents = null, string? reportProfile = null )
     {
         _time = time ?? TimeProvider.System;
         Profile = new( this, platformSettings, readEnvironment ?? Environment.GetEnvironmentVariable );
@@ -52,14 +52,14 @@ internal sealed partial class PreviewSession : IDisposable
 
         var memoryClipboard = new PreviewMemoryClipboard( );
         _imageClipboard = imageClipboard ?? memoryClipboard;
-        _exports = new( _imageClipboard );
+        Exports = new( _imageClipboard, recents: recents, reportProfile: reportProfile );
         ScreenCapture = screenCapture;
-        Display = new( this, displayCapture, _exports, _time );
+        Display = new( this, displayCapture, Exports, _time );
 
         _shapeTransport = shapeClipboard ?? memoryClipboard;
         _shapesClipboard = new( _shapeTransport, _imageCodec );
 
-        _links = new( this, launcher ?? new PreviewLauncher( ), logFolder );
+        Links = new( this, launcher ?? new PreviewLauncher( ), logFolder );
 
         _executor = new( this );
 
@@ -77,7 +77,7 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal InteractionController Controller { get; private set; }
 
-    internal Session Snapshot => Controller.State.Session;
+    internal Session Snapshot => Controller.DrawingBeforeTour ?? Controller.State.Session;
 
     internal bool HasChanges => _restoredChanges || HasDocumentChanges( );
 
@@ -192,8 +192,8 @@ internal sealed partial class PreviewSession : IDisposable
         }
 
         _operations.Refresh( );
-
         ObservePassthrough( );
+        StateApplied?.Invoke( );
         if ( !ReferenceEquals( Snapshot, _lastSnapshot ) )
         {
             _lastSnapshot = Snapshot;
@@ -275,7 +275,7 @@ internal sealed partial class PreviewSession : IDisposable
         _disposed = true;
         Profile.StopFollowingPlatformLanguage( );
         CancelDebugInfo( );
-        _links.Dispose( );
+        Links.Dispose( );
         _operations.Dispose( );
         _ = ShutdownRecordingAsync( );
         _decodes.Dispose( );

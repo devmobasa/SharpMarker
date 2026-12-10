@@ -1,4 +1,5 @@
 using Avalonia.Threading;
+using SharpMarker.Config;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -46,7 +47,7 @@ internal sealed partial class PreviewPanel
             }
 
             _profile = loaded.Profile;
-            ApplyProfilePreferences( loaded.Preferences );
+            ApplyProfilePreferences( loaded.Profile, loaded.Preferences );
             foreach ( var problem in loaded.Preferences.Problems )
             {
                 ReportSettingsError( problem );
@@ -78,7 +79,7 @@ internal sealed partial class PreviewPanel
         {
             try
             {
-                return await Task.Run( ( ) => LoadProfile( root ) );
+                return await Task.Run( ( ) => _settingsSaves.LoadProfile( root ) );
             }
             catch ( WindowsProfileBusyException ) when ( attempt < ProfileReloadTiming.WindowsAttempts && !_quitting )
             {
@@ -87,8 +88,10 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private void ApplyProfilePreferences( PreviewPreferences preferences )
+    private void ApplyProfilePreferences( PreviewProfile profile, PreviewPreferences preferences )
     {
+        var commands = _session.Controller.Commands;
+
         _session.ApplyPreferences( preferences );
         _autosave.Observe( );
         RefreshLocalShortcut( );
@@ -96,13 +99,8 @@ internal sealed partial class PreviewPanel
         {
             RefreshDisplays( resetSelection: true );
         }
-    }
 
-    private static (PreviewProfile Profile, PreviewPreferences Preferences) LoadProfile( string root )
-    {
-        var profile = new PreviewProfile( root );
-
-        return (profile, profile.Load( ));
+        _settingsSaves.Save( commands.Get( CommandNames.OpenWhatsNew ).Label, profile.SeedReleaseMarker );
     }
 
     private void SaveSettings( PreviewSettingsChange change )
@@ -125,38 +123,11 @@ internal sealed partial class PreviewPanel
 
         try
         {
-            QueueSettings( profile, change );
+            _settingsSaves.Save( profile, change );
         }
         catch ( InvalidDataException error )
         {
             ReportSettingsError( error.Message );
-        }
-    }
-
-    private void QueueSettings( PreviewProfile profile, PreviewSettingsChange change )
-    {
-        switch ( change )
-        {
-            case PreviewToolbarChange toolbar:
-                _settingsSaves.Save( "toolbar", profile.PrepareToolbar( toolbar.Toolbar ) );
-
-                break;
-            case PreviewOverlayChange overlay:
-                _settingsSaves.Save( "overlay choices", profile.PrepareOverlay( overlay.Overlay ) );
-
-                break;
-            case PreviewConfigChange config:
-                _settingsSaves.Save( "settings", profile.PrepareConfig( config.Authored ) );
-
-                break;
-            case PreviewStylesChange styles:
-                _settingsSaves.Save( "styles", profile.PrepareStyles( styles.Styles ) );
-
-                break;
-            case PreviewOnboardingChange onboarding:
-                _settingsSaves.Save( "tour progress", profile.PrepareOnboarding( onboarding.Document ) );
-
-                break;
         }
     }
 

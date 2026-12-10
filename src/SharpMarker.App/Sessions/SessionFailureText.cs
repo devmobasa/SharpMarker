@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Globalization;
+using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Localization;
@@ -26,12 +27,42 @@ internal abstract class SessionFailureText
             return SessionErrorNotices.DamagedCopyCleanup( result ).Format( text );
         }
 
-        var notice = result.Success ? OperationSummary( delivery, text, failures ) : text.AppNotices.SessionFailed( failures.For( result ) );
-        if ( !result.Success && delivery is { Action: SessionFileAction.Clear, RecoveryPath: { } recovery } && result.Active?.Path == recovery )
+        if ( !result.Success )
         {
-            return text.Sessions.ClearRefusedAtRecovery( notice, recovery );
+            return FormatFailure( result, RefusedClearRecovery( delivery ), text, failures );
         }
 
+        return FormatPublication( OperationSummary( delivery, text, failures ), result, text );
+    }
+
+    internal static WorkerNotice? FailureFeedback( SessionFileDelivery delivery )
+    {
+        var result = delivery.Result;
+        if ( result.Success )
+        {
+            return null;
+        }
+
+        if ( delivery.Action == SessionFileAction.RemoveDamagedCopies )
+        {
+            return SessionErrorNotices.DamagedCopyCleanup( result );
+        }
+
+        return new FileFailureNotice( result with { Active = null }, RefusedClearRecovery( delivery ) );
+    }
+
+    private static string? RefusedClearRecovery( SessionFileDelivery delivery ) =>
+        delivery.Action == SessionFileAction.Clear && delivery.Result.Active?.Path == delivery.RecoveryPath ? delivery.RecoveryPath : null;
+
+    private static string FormatFailure( SessionOperationResult result, string? recovery, UiText text, SessionFailureText failures )
+    {
+        var notice = text.AppNotices.SessionFailed( failures.For( result ) );
+
+        return recovery is null ? FormatPublication( notice, result, text ) : text.Sessions.ClearRefusedAtRecovery( notice, recovery );
+    }
+
+    private static string FormatPublication( string notice, SessionOperationResult result, UiText text )
+    {
         var deferred = result is { CleanupPending: true } or { CatalogueDeferred: true };
         if ( result.ConflictCopy && deferred )
         {
@@ -105,6 +136,18 @@ internal abstract class SessionFailureText
         }
 
         return OperationErrors[result.Error ?? SessionOperationError.Io];
+    }
+
+    private sealed record FileFailureNotice( SessionOperationResult Result, string? ClearRecoveryPath ) : WorkerNotice
+    {
+        public override string Format( UiText text )
+        {
+            var failures = ApplicationLanguages.Shipped
+                .ForLaunch( text.Language )
+                .Resolve( UiLanguageNames.Automatic ).Text.Sessions;
+
+            return FormatFailure( Result, ClearRecoveryPath, text, failures );
+        }
     }
 }
 

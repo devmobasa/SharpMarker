@@ -11,10 +11,10 @@ Steps[3].Tasks[0] Palette open_command_palette	Open the command palette	打开�
 Steps[3].Tasks[1] Help toggle_help	Open help	打开帮助
 Steps[4]	Hide and come back	隐藏后返回
 Steps[4].Tasks[0] Hide exit	Hide the overlay	隐藏叠层
-Bodies[0]	Drag anywhere to draw with the pen; the toolbar holds the other tools. Undo takes the last step back.	随处拖动，用画笔绘制。其他工具在工具栏中。撤销可回退上一步。
+Bodies[0]	Circle the mistake on the practice board, then undo your mark.	在示例白板上标出错误，然后撤销标记。
 Bodies[2]	Right-click for the menu, with an object's own actions on an object. The middle button opens a ring of tools and colours.	右键打开菜单。在对象上右键可显示对象操作。中键打开工具和颜色的径向菜单。
 Bodies[3]	The command palette finds any command by name, and help lists every key.	命令面板按名称查找命令，帮助列出所有按键。
-Bodies[4]	Escape hides the overlay, and your drawing stays for next time. Replay the tour any time from the command palette.	按 Escape 隐藏叠层，绘图保留至下次。可随时从命令面板重播导览。
+Bodies[4]	Press Escape to hide the overlay. Open it again to see your shortcuts.	按 Escape 隐藏叠层。再次打开可查看快捷键。
 TouchTapUndo	Tap with two fingers to undo.	双指轻点可撤销。
 DiscoveryMessages.Help	Find all shortcuts with {0}.	使用 {0} 查看全部快捷键。
 DiscoveryMessages.CommandPalette	Search commands with {0}.	使用 {0} 搜索命令。

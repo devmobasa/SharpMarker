@@ -18,7 +18,7 @@ public sealed class CaptureDeliveryService(
     CaptureService? capture = null,
     PortalCaptureService? portal = null,
     CaptureFileSaver? files = null,
-    bool? exitAfterCapture = null )
+    bool? exitAfterCapture = null, CaptureRecents? recents = null, TimeProvider? time = null )
 {
     private readonly CaptureService _capture = capture ?? new( );
 
@@ -28,7 +28,7 @@ public sealed class CaptureDeliveryService(
 
     /// <param name="others">The other outputs, for a region or window that reaches into them.</param>
     public async Task<CaptureDeliveryResult> RunAsync( CaptureGeometry output, string area, string sink, CaptureConfig config, CaptureName name,
-        CancellationToken stop, AcquisitionLifecycle? lifecycle = null, IReadOnlyList<CaptureGeometry>? others = null )
+        CancellationToken stop, AcquisitionLifecycle? lifecycle = null, IReadOnlyList<CaptureGeometry>? others = null, bool drawings = false )
     {
         var result = await _capture
             .CaptureAsync( output, area, stop, others )
@@ -68,11 +68,12 @@ public sealed class CaptureDeliveryService(
             return new( false, false, WorkerNoticeId.ScreenshotIncomplete );
         }
 
-        return await DeliverAsync( bytes, sink, config, name, stop )
+        return await DeliverAsync( bytes, sink, config, name, stop, drawings, result.App, result.Window )
             .ConfigureAwait( false );
     }
 
-    public async Task<CaptureDeliveryResult> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name, CancellationToken stop )
+    public async Task<CaptureDeliveryResult> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name, CancellationToken stop,
+        bool drawings = false, string? app = null, string? window = null )
     {
         WorkerNotice? fileNotice = null;
         var clipboardRequested = false;
@@ -83,7 +84,8 @@ public sealed class CaptureDeliveryService(
         if ( sink != ConfigTokens.TokenNames.Clipboard )
         {
             stop.ThrowIfCancellationRequested( );
-            var saved = _files.Save( config.ScreenshotDirectory, config.FilenameTemplate, name, config.Format, bytes, DateTimeOffset.Now,
+            var now = (time ?? TimeProvider.System).GetLocalNow( );
+            var saved = _files.Save( config.ScreenshotDirectory, config.FilenameTemplate, name, config.Format, bytes, now,
                 stop );
 
             // The notice names the file; the full path travels separately for Copy path and Open folder.
@@ -95,6 +97,11 @@ public sealed class CaptureDeliveryService(
                 CaptureFileResult.NotPublished failed => (Success: false, Path: ( string? ) null, Notice: failed.Failure),
                 null => throw new InvalidOperationException( )
             };
+
+            if ( file.Path is { } path )
+            {
+                recents?.Record( new( now.ToUniversalTime( ), path, drawings, app, window ) );
+            }
 
             success &= file.Success;
             savedPath = file.Path;

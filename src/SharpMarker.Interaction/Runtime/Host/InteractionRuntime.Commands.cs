@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
@@ -59,7 +58,7 @@ internal sealed partial class InteractionRuntime
             NoteProgressSurfaces( );
             var eyedropperExpired = State.Operations.NextDeadline <= tick.Timestamp && State.Operations.IsBusy( OperationSlot.ColorSample );
             var redactionExpired = State.Operations.NextDeadline <= tick.Timestamp && State.Operations.IsBusy( OperationSlot.RedactionFreeze );
-            var expired = State.Operations.Expire( tick.Timestamp, UiText.Workers.Messages[WorkerNoticeId.OperationTimeout] );
+            var expired = State.Operations.ExpireWithNotice( tick.Timestamp, UiText );
             var recording = expired.IsEmpty ? Outcome.Ignored : Recording.SettleExpiredRecording( );
 
             if ( State.Freeze.IsCaptureStranded )
@@ -187,7 +186,7 @@ internal sealed partial class InteractionRuntime
                 continue;
             }
 
-            var availability = command.CanRun( Context( command, key.Mods, null ) );
+            var availability = ScreenQuestion.CommandRestriction( this, command, UiText ) ?? command.CanRun( Context( command, key.Mods, null ) );
             if ( availability.Available )
             {
                 return Execute( command.Name, mods: key.Mods, fromKey: true );
@@ -218,7 +217,7 @@ internal sealed partial class InteractionRuntime
     }
 
     internal Outcome ExecuteShortcut( string name ) =>
-        SettleAfterChange( Router.RouteCommand( name, RunCommandShortcut, State.Notices.Tell, UiText.Feedback.ClosePanel ) );
+        SettleAfterChange( Router.RouteCommand( name, RunCommandShortcut, State.Notices.Tell, UiText.CommandRefusal ) );
 
     private Outcome RunCommandShortcut( string name )
     {
@@ -281,28 +280,10 @@ internal sealed partial class InteractionRuntime
         }
 
         var overlay = ReconcileOverlayPreferences( );
-        var styles = previous.MinThickness == drawing.MinThickness && previous.MaxThickness == drawing.MaxThickness
-            ? tools.Styles
-            : tools.Styles.ToImmutableDictionary( pair => pair.Key,
-                pair => pair.Value with
-                {
-                    Width = previous.MinThickness != drawing.MinThickness || previous.MaxThickness != drawing.MaxThickness
-                        ? Math.Clamp( pair.Value.Width, drawing.MinThickness, drawing.MaxThickness )
-                        : pair.Value.Width
-                } );
+        var reloaded = SessionDefaults.ReloadDrawingTools( tools, previous, drawing );
 
-        var reloaded = tools.WithDrawingSettings( styles,
-            tools.Text with
-            {
-                Family = drawing.FontFamily == previous.FontFamily ? tools.Text.Family : drawing.FontFamily,
-                Size = drawing.FontSize == previous.FontSize ? tools.Text.Size : drawing.FontSize
-            }, drawing.MinThickness, drawing.MaxThickness,
-            drawing.SmoothingPasses == previous.SmoothingPasses ? tools.SmoothingPasses : drawing.SmoothingPasses );
-
-        Publisher.Publish( State.Session with
-        {
-            Tools = reloaded with { StampSize = drawing.StampSize == previous.StampSize ? tools.StampSize : drawing.StampSize }
-        } );
+        Publisher.Question?.ReloadDrawingSettings( previous, drawing );
+        Publisher.Publish( State.Session with { Tools = reloaded } );
 
         Commands = new( normalized, UiText.Commands, UiText.Drag, _chordGroups );
 
@@ -321,11 +302,12 @@ internal sealed partial class InteractionRuntime
         return SettleAfterChange( canceled.Combine( overlay ), flushHighlightSave: false );
     }
 
-    public Availability Availability( string name, object? value = null )
+    public Availability Availability( string name, object? value, UiText text )
     {
         var command = Commands.Get( name );
 
-        return command.CanRun( Context( command, value, NotRun ) );
+        return ScreenQuestion.CommandRestriction( this, command, text ) ??
+            Onboarding.CommandAvailability( command, Context( command, value, NotRun, text ) );
     }
 
     Outcome ICommandRunner.Execute( string name, object? value ) => Execute( name, value );
@@ -341,7 +323,7 @@ internal sealed partial class InteractionRuntime
     {
         Actions++;
 
-        return SettleAfterChange( RunCommand( name, value, mods, anchor, fromPalette, fromKey, slow ) );
+        return SettleAfterChange( ScreenQuestion.RefuseCommand( this, name ) ?? RunCommand( name, value, mods, anchor, fromPalette, fromKey, slow ) );
     }
 
     private Outcome RunCommand( string name, object? value, Modifiers mods, Point2? anchor, bool fromPalette, bool fromKey, bool slow )
@@ -365,7 +347,7 @@ internal sealed partial class InteractionRuntime
             : Outcome.Ignored;
 
         var context = Context( command, mods, anchor, value, fromKey );
-        var availability = command.CanRun( context );
+        var availability = Onboarding.CommandAvailability( command, context );
         if ( !availability.Available )
         {
             TellUnavailable( name, availability );
@@ -405,12 +387,7 @@ internal sealed partial class InteractionRuntime
 
         if ( fromPalette && command.Specification.Exposure.HasFlag( CommandVisibility.Palette ) )
         {
-            _recent.Remove( command.Id );
-            _recent.Insert( 0, command.Id );
-            if ( _recent.Count > 5 )
-            {
-                _recent.RemoveAt( 5 );
-            }
+            PaletteHistory.NotePaletteCommand( command.Id );
         }
 
         return result;

@@ -83,7 +83,10 @@ internal static class FrozenTiles
         var output = read.Output!.Value;
         var area = new Rect2( output.X, output.Y, output.X + output.LogicalWidth, output.Y + output.LogicalHeight );
 
-        return (new( output.Name!, asset, read.Verified, area ), new( asset, read.Pixels!.Value ));
+        var pixels = read.Pixels!.Value;
+        var tile = new FrozenTile( output.Name!, asset, read.Verified, area ) { PixelSize = new( pixels.Width, pixels.Height ) };
+
+        return (tile, new( asset, pixels ));
     }
 
     private static AssetId NewAsset( ) => new( Convert.ToHexStringLower( RandomNumberGenerator.GetBytes( AssetIdBytes ) ) );

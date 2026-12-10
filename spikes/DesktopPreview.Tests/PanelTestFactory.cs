@@ -1,5 +1,6 @@
 using System.Reflection;
 using Avalonia.Controls;
+using SharpMarker.Config;
 
 namespace SharpMarker.DesktopPreview.Tests;
 
@@ -10,10 +11,16 @@ internal static class PanelTestFactory
 
     internal static PreviewPanel Create( bool windowed, Action quit, PreviewSession? session = null, IPreviewDialogs? dialogs = null,
         string? settingsPath = null, IPreviewLifecycleSource? lifecycleSource = null, IPreviewComposition? composition = null,
-        bool windowedSample = true, PreviewShortcutRegister? shortcutRegister = null, TimeProvider? readinessTime = null )
+        bool windowedSample = true, PreviewShortcutRegister? shortcutRegister = null, TimeProvider? readinessTime = null, bool seedOnboarding = true )
     {
         var temporary = settingsPath is null ? new PreviewTemporaryDirectory( ) : null;
         var path = settingsPath ?? temporary!.File( "settings.json" );
+        if ( seedOnboarding )
+        {
+            var profile = AppPaths.ForProfile( Path.GetDirectoryName( path )! );
+            new OnboardingStore( profile.Onboarding ).Load( existingProfile: true );
+        }
+
         // Drawing readiness runs on a clock only a test moves: on a loaded machine the real second it allows can pass before the first frame,
         // and the expired showing hides the overlay and cancels the input a test holds.
         var panel = new PreviewPanel( windowed, quit, session, dialogs, path, lifecycleSource, new WindowedDisplays( ),

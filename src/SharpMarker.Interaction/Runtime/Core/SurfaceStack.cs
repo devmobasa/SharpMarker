@@ -90,8 +90,6 @@ public interface ISurface
     /// <summary>Null refuses a command without a key; an unhandled outcome passes it down the stack.</summary>
     Outcome? HandleCommand( string name ) => null;
 
-    string? CommandRefusal => null;
-
     long KeyboardFocusVersion => 0;
 
     bool WantsKey( KeyEvent key ) => WantsKeys;

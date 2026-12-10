@@ -49,7 +49,7 @@ public sealed partial class FreezeAcquisitionTests
         /// </param>
         internal FreezeFixture( CaptureConfig? capture = null, bool direct = false, bool wired = false, bool openFrozen = false, string? mode = null,
             Action<FreezeFixture>? unseen = null, bool failedFrozenShow = false, FakeCapture? ext = null, bool frameCallbacks = true,
-            FakeGlobal[]? globals = null, string? outputName = null, FakeOutput? output = null )
+            FakeGlobal[]? globals = null, string? outputName = null, FakeOutput? output = null, WaylandRuntimeOptions? options = null )
         {
             try
             {
@@ -107,7 +107,8 @@ public sealed partial class FreezeAcquisitionTests
                 {
                     var effects = wired ? new Action<Effect>( _app.Effects ) : _ => { };
 
-                    Overlay = new( Controller, effects, readAsset, TimeProvider.System, NullLogger.Instance, new( FrameCallbacks: frameCallbacks ),
+                    var runtimeOptions = (options ?? new( )) with { FrameCallbacks = frameCallbacks };
+                    Overlay = new( Controller, effects, readAsset, TimeProvider.System, NullLogger.Instance, runtimeOptions,
                         outputName: outputName, displayName: _server.SocketPath, decodedAssets: decodes.ReadPixels, backgroundPending: decodes.IsPending,
                         pixelsConsumed: decodes.PixelsConsumed );
 
@@ -185,6 +186,13 @@ public sealed partial class FreezeAcquisitionTests
 
         /// <summary>Runs an effect through the application's own handler.</summary>
         internal void Effect( Effect effect ) => _app.Effects( effect );
+
+        internal void Ask( RemoteAsked question )
+        {
+            Controller.DirectCapture = true;
+            ShowingInternals.Move( _app.Showing, new ShowingState.Open( Overlay, true ) );
+            _app.Handle( question );
+        }
 
         /// <summary>Hands a sample request to the application, as its effect handler does.</summary>
         internal void Sample( SampleScreen request ) => Assert.True( _app.Capture.TryHandle( request ) );

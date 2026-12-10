@@ -18,7 +18,7 @@ internal sealed partial class ActiveApplication
     {
         if ( options.Control is { } control )
         {
-            return SendControl( options, paths, control, stopReplyBudget, errors ?? Console.Error );
+            return DaemonControlCommand.Run( options, paths, control, stopReplyBudget, errors ?? Console.Error );
         }
 
         var instance = AcquireProfile( options, paths.StateDirectory, waiting );
@@ -28,25 +28,6 @@ internal sealed partial class ActiveApplication
         }
 
         return RunProfile( options, paths, instance, create );
-    }
-
-    private static int SendControl( LaunchOptions options, AppPaths paths, DaemonControl control, TimeSpan? stopReplyBudget, TextWriter errors )
-    {
-        try
-        {
-            if ( DaemonInstance.RequestControl( paths.StateDirectory, control, Program.Started, options.CommandName, stopReplyBudget ) )
-            {
-                return 0;
-            }
-
-            errors.WriteLine( "Wayscriber is not running." );
-        }
-        catch ( InvalidOperationException error ) when ( control == DaemonControl.Stop && error.InnerException is OperationCanceledException )
-        {
-            errors.WriteLine( WayscriberText.For( options.Language ).Caption( WayscriberCaption.ShutdownUnconfirmed ) );
-        }
-
-        return 1;
     }
 
     /// <summary>Takes ownership of the acquired profile before reading any settings.</summary>
@@ -60,7 +41,7 @@ internal sealed partial class ActiveApplication
 
         if ( options.Daemon && !loaded.Config.Daemon.Enabled )
         {
-            throw new ArgumentException( "Daemon mode is disabled in config; enable it in the Configurator first." );
+            throw new InvalidOperationException( CliText.For( options.Language ).Captions[CliCaption.SettingsBackground] );
         }
 
         instance.BindActivation( options.Daemon );
@@ -82,7 +63,9 @@ internal sealed partial class ActiveApplication
         var instance = DaemonInstance.TryAcquireLease( stateDirectory );
         if ( instance is null )
         {
-            throw new DaemonAlreadyRunningException( "Launch overrides cannot change a running instance; stop it before launching with overrides." );
+            var message = CliText.For( options.Language ).Captions[CliCaption.LaunchOverridesRunning];
+
+            throw new DaemonAlreadyRunningException( message ) { HasLaunchOverrides = true };
         }
 
         return instance;
@@ -181,7 +164,7 @@ internal sealed partial class ActiveApplication
     {
         instance.RegisterDispatch( RequestActivation, _time,
             diagnostics: request => _completions.Post( new CommandHistoryAsked( request ) ),
-            refused: request => _completions.Post( new ActivationRequested( request, Rejected: true ) ) );
+            refused: request => _completions.Post( new ActivationRequested( request, Rejected: true ) ), remote: RequestRemote );
     }
 
     private Task<bool> RequestActivation( ControlRequest request, ControlDispatchDeadline deadline )
@@ -189,9 +172,9 @@ internal sealed partial class ActiveApplication
         lock ( Showing.StopGate )
         {
             var stopped = Showing.Stopped;
-            if ( request.Control == DaemonControl.Stop && !stopped )
+            if ( !stopped && request.Control is DaemonControl.Stop or DaemonControl.ExecuteCommand )
             {
-                return PostStop( request, deadline );
+                return PostActivationForDecision( request, deadline );
             }
 
             var queued = _completions.Post( new ActivationRequested( request ) );
@@ -200,7 +183,7 @@ internal sealed partial class ActiveApplication
         }
     }
 
-    private async Task<bool> PostStop( ControlRequest request, ControlDispatchDeadline deadline )
+    private async Task<bool> PostActivationForDecision( ControlRequest request, ControlDispatchDeadline deadline )
     {
         var decision = new ActivationDispatch( deadline );
         using var expiry = deadline.Token.Register( decision.Cancel );
@@ -340,7 +323,9 @@ internal sealed partial class ActiveApplication
 
                     Sessions.Recoveries.Close( );
                     ShutdownWait.For( Sessions.Recoveries.Work, Remaining( reserveSave: true ) );
-                    ShutdownWait.For( _onboardingWork, Remaining( reserveSave: true ) );
+                    Onboarding.Cancel( );
+                    ShutdownWait.For( Onboarding.LoadWork, Remaining( reserveSave: true ) );
+                    ShutdownWait.For( Onboarding.ReleaseNoticeWork, Remaining( reserveSave: true ) );
                     ShutdownWait.For( Capture.WindowWork, Remaining( reserveSave: true ) );
                     ShutdownWait.For( watcher
                         .DisposeAsync( )
@@ -350,6 +335,7 @@ internal sealed partial class ActiveApplication
                 } );
 
                 ShutdownStep( ( ) => _workers.Finish( Remaining( reserveSave: true ) ) );
+                ShutdownStep( Showing.FinishQuestionsForShutdown );
                 ShutdownStep( ( ) => ShutdownWait.For( Capture.EndRecordingForShutdownAsync( ), Remaining( reserveSave: true ) ) );
                 ShutdownStep( ( ) => Capture.FinishFrozenPngs( Remaining( reserveSave: true ) ) );
                 ShutdownStep( ( ) => _completions.Drain( Handle ) );
@@ -377,6 +363,9 @@ internal sealed partial class ActiveApplication
 
                 ShutdownStep( ( ) => ShutdownWait.For( Settings.Work, Remaining( ) ) );
                 ShutdownStep( ( ) => _completions.Drain( Handle ) );
+
+                // A one-shot showing can exit before its folder request reaches the portal.
+                ShutdownStep( ( ) => ShutdownWait.For( _openFolderWork, Remaining( ) ) );
 
                 // A slow reply or error report must leave the final saves their full budget.
                 ShutdownStep( ( ) => ShutdownWait.For( activationClosed, Remaining( ) ) );

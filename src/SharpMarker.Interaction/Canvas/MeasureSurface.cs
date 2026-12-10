@@ -1,6 +1,7 @@
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Canvas;
@@ -10,7 +11,7 @@ namespace SharpMarker.Interaction.Canvas;
 /// is outlined with its size, and a click measures it. The last measurement stays, with its size, until another drag replaces it; Escape,
 /// a right click or the command's key again closes the ruler. Sizes are in the desktop's logical pixels, whatever the zoom.
 /// </summary>
-internal sealed class MeasureSurface( IMeasureContext app ) : ISurface
+internal sealed class MeasureSurface( IMeasureContext app ) : ILocalizedCommandRefusal
 {
     internal static readonly SurfaceId SurfaceId = new( LocalNames.Measure );
 
@@ -32,7 +33,7 @@ internal sealed class MeasureSurface( IMeasureContext app ) : ISurface
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Ruler.CloseTheRulerFirst;
+    public string CommandRefusal( UiText text ) => text.Ruler.CloseTheRulerFirst;
 
     public Outcome? HandleCommand( string name ) => name == RegionPicking.MeasureCommand ? app.EndMeasure( ) : null;
 

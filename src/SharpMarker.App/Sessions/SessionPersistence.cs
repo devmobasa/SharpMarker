@@ -207,13 +207,13 @@ internal sealed partial class SessionPersistence : IDisposable
         _observed = session;
     }
 
-    internal void Save( Session snapshot, bool force = false )
+    internal void Save( Session snapshot, bool force = false, TaskCompletionSource<WorkerNotice?>? report = null )
     {
         if ( Saving )
         {
             if ( force )
             {
-                Apply( new SaveEvent.ExplicitRequested( ) );
+                Apply( new SaveEvent.ExplicitRequested( report ) );
             }
 
             return;
@@ -238,7 +238,7 @@ internal sealed partial class SessionPersistence : IDisposable
         var newAssets = _newAssets;
         var installs = _installs;
         var policy = Policy;
-        Apply( new SaveEvent.Started( _time.GetTimestamp( ), forced ) );
+        Apply( new SaveEvent.Started( _time.GetTimestamp( ), forced, report ) );
         _saving = Task.Run( ( ) =>
         {
             using var owned = captured;
@@ -273,12 +273,39 @@ internal sealed partial class SessionPersistence : IDisposable
         } );
     }
 
+    internal Task<WorkerNotice?> SaveAndReport( Session snapshot )
+    {
+        var report = (_state as SaveState.InFlight)?.QueuedCompletion ?? new( TaskCreationOptions.RunContinuationsAsynchronously );
+        Save( snapshot, force: true, report );
+
+        return report.Task;
+    }
+
     private WorkerNotice? _reportedStorageWarning;
 
     internal WorkerNotice? Accept( SaveCompleted completion )
     {
+        var flight = _state as SaveState.InFlight;
+        try
+        {
+            var notice = AcceptSave( completion, flight );
+            flight?.Completion?.TrySetResult( completion.Result.Success ? null : SaveFailure( completion.Result ) );
+
+            return notice;
+        }
+        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        {
+            var failure = new SessionSaveFailedNotice( null );
+            flight?.Completion?.TrySetResult( failure );
+            flight?.QueuedCompletion?.TrySetResult( failure );
+
+            throw;
+        }
+    }
+
+    private WorkerNotice? AcceptSave( SaveCompleted completion, SaveState.InFlight? flight )
+    {
         _saving = null;
-        var queued = _state is SaveState.InFlight { ExplicitQueued: true };
 
         // The save ends first: a step below that throws, such as an adoption with no lease, must not leave it in flight with no task,
         // which would stop every later autosave.
@@ -300,7 +327,7 @@ internal sealed partial class SessionPersistence : IDisposable
         UpdateDamagedCopies( completion.DamagedCopies );
         if ( !completion.Result.Success )
         {
-            RunQueuedExplicit( queued );
+            RunQueuedExplicit( flight );
 
             return notice;
         }
@@ -308,7 +335,7 @@ internal sealed partial class SessionPersistence : IDisposable
         _newAssets = _newAssets.RemoveRange( _stored!.RetainedAssets.Keys );
         _installedAt = _installedAt.RemoveRange( _stored.RetainedAssets.Keys );
         DropUnsaved( completion, _stored );
-        RunQueuedExplicit( queued );
+        RunQueuedExplicit( flight );
         var storageWarning = SessionStorageNotices.Storage( _stored );
         var newWarning = storageWarning == _reportedStorageWarning ? null : storageWarning;
         _reportedStorageWarning = storageWarning;
@@ -338,11 +365,11 @@ internal sealed partial class SessionPersistence : IDisposable
     }
 
     /// <summary>An explicit save asked for while one ran starts once it ends, with the latest session observed.</summary>
-    private void RunQueuedExplicit( bool queued )
+    private void RunQueuedExplicit( SaveState.InFlight? flight )
     {
-        if ( queued && _observed is { } latest )
+        if ( flight is { ExplicitQueued: true } && _observed is { } latest )
         {
-            Save( latest, force: true );
+            Save( latest, force: true, flight.QueuedCompletion );
         }
     }
 

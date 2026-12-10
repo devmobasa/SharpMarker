@@ -113,7 +113,7 @@ public sealed class ArrowKind( ) : ShapeKind<ArrowShape>( DrawingKindNames.Arrow
         return shape.Label is null ? bounds : bounds.Union( LabelBox( shape, context ) );
     }
 
-    private static Rect2 LabelBox( ArrowShape shape, ShapeContext context ) => ArrowCurveGeometry.LabelBox( shape,
+    internal static Rect2 LabelBox( ArrowShape shape, ShapeContext context ) => ArrowCurveGeometry.LabelBox( shape,
         context.TextLayout.Layout( shape.Label!.Value.ToString( System.Globalization.CultureInfo.InvariantCulture ), ArrowCurveGeometry.LabelStyle( shape ),
                 null )
             .Size );

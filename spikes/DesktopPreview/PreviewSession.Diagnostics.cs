@@ -84,7 +84,7 @@ internal sealed partial class PreviewSession
         }
     }
 
-    private string DescribeDebugInfo( )
+    internal string DescribeDebugInfo( )
     {
         var avalonia = typeof( Application ).Assembly.GetName( ).Version;
         var context = DiagnosticsRequested?.Invoke( ) ?? "Rendering backend: unknown (no canvas attached)";

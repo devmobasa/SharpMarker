@@ -62,7 +62,7 @@ internal sealed partial class OwnedOverlay : IAsyncDisposable
 
     /// <summary>Starts the compositor, a virtual keyboard that keeps one keymap and a pointer that reports barriers.</summary>
     public static async Task<OwnedOverlay> Start( ProofOptions options, int width, int height, double scale = 1, bool halfPixel = false,
-        CancellationToken cancellation = default, int transform = 0 )
+        CancellationToken cancellation = default, int transform = 0, string? classicConfiguration = null )
     {
         Directory.CreateDirectory( options.Output );
         var pointer = await HelperBuilder
@@ -77,7 +77,9 @@ internal sealed partial class OwnedOverlay : IAsyncDisposable
         {
             if ( nested is NestedCompositor hyprland )
             {
-                await hyprland.Start( cancellation: cancellation ).ConfigureAwait( false );
+                await hyprland
+                    .Start( cancellation: cancellation, classicConfiguration: classicConfiguration )
+                    .ConfigureAwait( false );
             }
             else if ( nested is Compositors.ContainerCompositor container )
             {

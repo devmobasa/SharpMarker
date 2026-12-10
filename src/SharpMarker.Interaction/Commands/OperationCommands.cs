@@ -49,10 +49,17 @@ public abstract record OperationCommand( OperationSlot Slot )
     public bool Choosing { get; init; }
 
     public CaptureGate Gate { get; init; }
+
+    internal bool UsesDrawingFilesOrClipboard => this is ExportCommand or ReviewCommand or PdfCommand or SvgCommand or MarkdownCommand or
+        ReplayCommand or ImageImportCommand or PdfImportCommand or
+        ShapeClipboardCommand { Action: not ShapeClipboardAction.CopyAsMarkdown };
 }
 
 /// <summary>A screenshot of an area ("full", "window", "region" or "monitors") delivered to a sink ("default", "clipboard" or "file").</summary>
-public sealed record CaptureCommand( string Area, string Sink ) : OperationCommand( OperationSlot.Capture );
+public sealed record CaptureCommand( string Area, string Sink ) : OperationCommand( OperationSlot.Capture )
+{
+    public bool ProblemReport { get; init; }
+}
 
 /// <param name="AlsoSave">Copy the image and save it as a file too, as <c>copy_and_save_canvas_png</c> does.</param>
 public sealed record ExportCommand( bool Annotated, bool Clipboard, bool AlsoSave = false ) : OperationCommand( OperationSlot.Export );
@@ -112,6 +119,7 @@ internal static class OperationCommands
         [CommandNames.ExportSvgBoard] = new SvgCommand( WholeBoard: true ) { Gate = CaptureGate.SvgExport },
         [CommandNames.ExportReplayMp4] = new ReplayCommand( ReplayFormat.Mp4 ) { Gate = CaptureGate.PngExport },
         [CommandNames.ExportReplayGif] = new ReplayCommand( ReplayFormat.Gif ) { Gate = CaptureGate.PngExport },
+        [CommandNames.ReportProblem] = new CaptureCommand( "full", "file" ) { Gate = CaptureGate.Screenshot, ProblemReport = true },
         [CommandNames.CaptureFullScreen] = new CaptureCommand( "full", "default" ) { Gate = CaptureGate.Screenshot },
         [CommandNames.CaptureActiveWindow] = new CaptureCommand( "window", "default" ) { Gate = CaptureGate.Screenshot },
         [CommandNames.CaptureAllMonitors] = new CaptureCommand( TokenNames.Monitors, "default" ) { Gate = CaptureGate.Screenshot },

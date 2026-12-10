@@ -24,7 +24,7 @@ public sealed class HoldLimitClockTests
         Assert.Equal( [.. armed, TimeSpan.FromSeconds( 1 )], time.ArmedTimers( ) );
 
         time.Advance( TimeSpan.FromSeconds( 1 ) );
-        daemon.PumpUntil( ( ) => daemon.ShowingField( "_heldGeneration" ) is null );
+        daemon.PumpUntil( ( ) => ShowingInternals.Field( daemon.Showing.Drawing, "_heldGeneration" ) is null );
 
         Assert.Equal( DrawRequest.Off, daemon.Controller.State.Drawing.Requested );
         Assert.True( daemon.Controller.PassingThrough );

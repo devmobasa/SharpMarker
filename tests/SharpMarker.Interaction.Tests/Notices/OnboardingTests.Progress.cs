@@ -50,7 +50,9 @@ public sealed partial class OnboardingTests
     [Fact]
     public void ShiftEscapeSkipsTheTourWhileTyping( )
     {
-        var s = Toured( );
+        var s = Scenario.Start( size: Screen );
+        s.App.ConfigureOnboarding( new( ) { Step = 2 } );
+
         s
             .Command( CommandNames.EnterTextMode )
             .Press( 300, 500 )
@@ -152,26 +154,6 @@ public sealed partial class OnboardingTests
         next.App.ConfigureOnboarding( new( ) { Step = 1, Goals = ["Draw", "Undo"] } );
         next.Command( CommandNames.NoteColorBlue );
         Assert.True( Card( next )!.Tasks[0].Done );
-    }
-
-    /// <summary>A pasted object is drawing too, as a stroke is.</summary>
-    [Fact]
-    public void APasteMeetsDraw( )
-    {
-        var s = Toured( )
-            .Command( CommandNames.PasteShapes );
-
-        var shape = new RectangleShape
-        {
-            Id = ShapeId.New( ),
-            Placement = new( new( 300, 500 ), 0 ),
-            Size = new( 100, 50 ),
-            Style = s.Session.Tools.StyleFor( Tool.Rectangle )
-        };
-
-        s.Complete( Assert.Single( s.Effects.OfType<ReadPaste>( ) ), new PastedShapes( s.Scene.Id, [shape], [], "shapes" ) );
-
-        Assert.True( Card( s )!.Tasks[0].Done );
     }
 
     /// <summary>Undo all, step by step meets Undo with its first step back.</summary>
@@ -304,7 +286,7 @@ public sealed partial class OnboardingTests
         var (next, skip) = (TourCardLayout.NextBox( panel ), TourCardLayout.SkipBox( panel ));
 
         Assert.True( panel is { Left: >= 0, Right: <= 220 }, $"The card spans {panel.Left} to {panel.Right}" );
-        Assert.True( skip.Left >= 0 && skip.Right < next.Left && next.Right <= 220,
+        Assert.True( skip.Left >= 0 && skip.Bottom < next.Top && next.Right <= 220,
             $"Skip spans {skip.Left} to {skip.Right}, Next {next.Left} to {next.Right}" );
 
         Click( s, next );

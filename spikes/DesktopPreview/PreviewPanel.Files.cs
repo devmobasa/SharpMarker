@@ -82,21 +82,15 @@ internal sealed partial class PreviewPanel
 
     private async Task QuitCoreAsync( )
     {
-        var decision = UnsavedDecision.Save;
-        if ( _session.HasChanges )
-        {
-            decision = await _dialogs.ConfirmUnsavedAsync( this );
-        }
+        _session.Apply( _session.Controller.PrepareShutdown( ) );
 
+        var decision = await ResolveUnsavedDrawingAsync( );
         if ( decision == UnsavedDecision.Cancel || _quitting )
         {
             return;
         }
 
-        if ( decision == UnsavedDecision.Save && _session.HasChanges && !await SaveDrawingCoreAsync( saveAs: false ) )
-        {
-            return;
-        }
+        HideOverlay( );
 
         await _recovery.RetainForQuitAsync( decision );
         if ( _quitting )
@@ -107,23 +101,41 @@ internal sealed partial class PreviewPanel
         await CloseWindowsCompanionAsync( ); // Keep the default session file's lease until Settings closes.
         await CloseRecoveryAsync( forQuit: true );
         await SettingsSaved;
-        await PrepareRecordingQuitAsync( );
+        await RecordingShutdownPolicy.WaitForShutdownAsync( _session.ShutdownRecordingAsync( ), _readinessTime );
         Dispose( );
         _quit( );
     }
 
-    private async Task RunFileActionAsync( Func<Task> action )
+    private async Task RunFileActionAsync( Func<Task> action, bool quitting = false )
     {
-        if ( _busy || _quitting )
+        var recording = _session.Controller.State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing;
+        if ( _busy || _quitting || !quitting && (recording || _canvas.RefuseTourFileAction( )) )
         {
             return;
         }
 
+        IDisposable? overlay = null;
+        var finishBeforePrompt = recording && _session.HasChanges;
         BeginBusy( );
-        HideOverlay( );
+
         try
         {
-            if ( _captureControls is { } suppression )
+            if ( finishBeforePrompt )
+            {
+                _canvas.CancelInput( );
+                finishBeforePrompt = await RecordingShutdownPolicy.SaveBeforePromptAsync( _session, _readinessTime );
+            }
+
+            if ( quitting )
+            {
+                overlay = SuppressAcquisition( );
+            }
+            else
+            {
+                HideOverlay( );
+            }
+
+            if ( (!recording || finishBeforePrompt) && _captureControls is { } suppression )
             {
                 await suppression.Released.Task;
             }
@@ -144,6 +156,7 @@ internal sealed partial class PreviewPanel
         }
         finally
         {
+            using var suppressedOverlay = overlay;
             EndBusy( );
 
             if ( !_quitting )
@@ -198,7 +211,7 @@ internal sealed partial class PreviewPanel
             return false;
         }
 
-        var decision = await PrepareReplacementAsync( );
+        var decision = await ResolveUnsavedDrawingAsync( );
         if ( decision == UnsavedDecision.Cancel || _quitting )
         {
             return false;
@@ -279,7 +292,7 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private async Task<UnsavedDecision> PrepareReplacementAsync( )
+    private async Task<UnsavedDecision> ResolveUnsavedDrawingAsync( )
     {
         if ( !_session.HasChanges )
         {
@@ -287,7 +300,7 @@ internal sealed partial class PreviewPanel
         }
 
         var decision = await _dialogs.ConfirmUnsavedAsync( this );
-        if ( decision == UnsavedDecision.Save && !await SaveDrawingCoreAsync( saveAs: false ) )
+        if ( _quitting || decision == UnsavedDecision.Save && _session.HasChanges && !await SaveDrawingCoreAsync( saveAs: false ) )
         {
             return UnsavedDecision.Cancel;
         }

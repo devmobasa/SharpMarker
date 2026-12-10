@@ -34,6 +34,7 @@
     <Compile Include="../DesktopPreview.Tests/PdfDocumentFake.cs" Link="Shared/PdfDocumentFake.cs" />
     <Compile Include="../DesktopPreview.Tests/PdfDialogs.cs" Link="Shared/PdfDialogs.cs" />
     <Compile Include="../DesktopPreview.Tests/PreviewTestSteps.cs" Link="Shared/PreviewTestSteps.cs" />
+    <Compile Include="../DesktopPreview.Tests/PreviewTestDispatcher.cs" Link="Shared/PreviewTestDispatcher.cs" />
     <Compile Include="../DesktopPreview.Tests/PreviewRepository.cs" Link="Shared/PreviewRepository.cs" />
   </ItemGroup>
 </Project>

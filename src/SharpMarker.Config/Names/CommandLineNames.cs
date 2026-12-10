@@ -9,6 +9,10 @@ public static class CommandLineNames
 
     public const string Doctor = "--doctor";
 
+    public const string Version = "--version";
+
+    public const string VersionShort = "-V";
+
     /// <summary>With <see cref="Doctor"/>, the report as JSON.</summary>
     public const string Json = "--json";
 }

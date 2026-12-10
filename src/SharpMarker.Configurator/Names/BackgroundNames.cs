@@ -5,6 +5,8 @@ namespace SharpMarker.Configurator;
 /// <summary>Control names on the Background page: one button for each setup action, and the status text.</summary>
 internal static class BackgroundNames
 {
+    internal const string OpenShortcuts = "BackgroundOpenShortcuts";
+
     internal const string Prefix = "background_";
 
     internal const string Status = "background_status";

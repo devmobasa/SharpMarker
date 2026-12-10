@@ -134,6 +134,16 @@ public static partial class CommandIds
 
     public const string EditDuplicateSelected = "edit.duplicate-selected";
 
+    public const string InputQuestionSetMarkNumber = "input.question-set-mark-number";
+
+    public const string InputQuestionMakeMarkFirst = "input.question-make-mark-first";
+
+    public const string InputQuestionRemoveMarkNumber = "input.question-remove-mark-number";
+
+    public const string InputQuestionNumberThisMark = "input.question-number-this-mark";
+
+    public const string InputQuestionMarkNote = "input.question-mark-note";
+
     public const string EditEditSelectionText = "edit.edit-selection-text";
 
     public const string EditGroupSelection = "edit.group-selection";
@@ -163,6 +173,10 @@ public static partial class CommandIds
     public const string PresentRecoverRecording = "present.recover-recording";
 
     public const string PresentShowWaitingMessages = "present.show-waiting-messages";
+
+    public const string PresentShowLastNotice = "present.show-last-notice";
+
+    public const string InputInspectShortcut = "input.inspect-shortcut";
 
     public const string PresentDiscardRecording = "present.discard-recording";
 

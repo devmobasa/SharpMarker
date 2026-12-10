@@ -7,11 +7,14 @@ namespace SharpMarker.Interaction.Chrome;
 
 internal static partial class StatusFormat
 {
+    internal static string ToolName( AppState state, Tool tool, UiText text ) =>
+        state.StickyNoteArmed ? text.Status.StickyNote : UiLabels.ToolName( tool, text.Labels, state.EraserMode );
+
     private static void AddToolSegments( AppState state, PresentationMode mode, List<StatusSegment> parts, LabelText labels, UiText uiText )
     {
         var options = state.StatusBarOptions;
         var tools = state.PreviewTools ?? state.Session.Tools;
-        var tool = state.StickyNoteArmed ? uiText.Status.StickyNote : UiLabels.ToolName( tools.CurrentTool, labels, state.EraserMode );
+        var tool = ToolName( state, tools.CurrentTool, uiText );
         var colored = mode == PresentationMode.None && !state.StickyNoteArmed && tools.CurrentTool is not (Tool.Select or Tool.Eraser or Tool.Redaction);
         if ( options.ShowStatusColor )
         {

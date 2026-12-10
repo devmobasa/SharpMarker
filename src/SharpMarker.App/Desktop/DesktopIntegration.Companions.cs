@@ -26,7 +26,7 @@ internal sealed partial class DesktopIntegration
 
     private void OpenConfigurator( LaunchConfigurator request )
     {
-        var command = CompanionCommand( ConfiguratorLaunchArguments.For( _configPath, request.Section, field: request.Field ) );
+        var command = CompanionCommand( ConfiguratorLaunchArguments.For( _configPath, request.Section, request.Search, request.Field ) );
         if ( command is null )
         {
             _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.SettingsCompanionMissing ) ) );
@@ -42,10 +42,24 @@ internal sealed partial class DesktopIntegration
             if ( result.Failure is { } failure )
             {
                 _logger.LogWarning( "Settings companion failed: {Failure}", failure.Diagnostic );
+
+                return new OperationFailure( failure );
             }
 
-            return result.Failure is null ? new OperationMessage( WorkerNoticeId.SettingsClosed ) : new OperationFailure( result.Failure );
+            var desktop = await OnboardingStartup.ReadTourDesktopAsync( _paths, _tools.DetectShortcutSetup, stop )
+                .ConfigureAwait( false );
+
+            stop.ThrowIfCancellationRequested( );
+            _completions.Post( desktop );
+
+            return new OperationMessage( WorkerNoticeId.SettingsClosed );
         } );
+    }
+
+    internal void ConfigureTourDesktop( bool backgroundInstalled, bool desktopEntryInstalled, string? toggleKey )
+    {
+        var installed = (backgroundInstalled ? 1 : 0) + (desktopEntryInstalled ? 1 : 0);
+        _controller.ConfigureTourDesktop( ( ) => Shortcuts?.ToggleState.TriggerDescription ?? toggleKey, installed );
     }
 
     /// <summary>

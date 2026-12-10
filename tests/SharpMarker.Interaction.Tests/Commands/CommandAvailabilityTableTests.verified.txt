@@ -109,6 +109,8 @@ record_screen	-	-	-	-	TextInput	-	-
 recover_recording	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	NoUndo	NoUndo
 discard_recording	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	NoUndo	NoUndo
 show_waiting_messages	-	-	-	-	TextInput	-	-
+show_last_notice	-	-	-	-	TextInput	-	-
+inspect_shortcut	-	-	-	-	TextInput	-	-
 mark_replay_start	-	-	-	-	TextInput	Busy	-
 mark_replay_end	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	Busy	NoUndo
 clear_replay_marks	NoUndo	NoUndo	NoUndo	NoUndo	TextInput	Busy	NoUndo
@@ -161,6 +163,11 @@ cycle_font_family_previous	-	-	-	-	-	-	-
 set_font_family	-	-	-	-	-	-	-
 enter_text_mode	-	-	-	-	TextInput	-	ToolLocked
 enter_sticky_note_mode	-	-	-	-	TextInput	-	ToolLocked
+question_set_mark_number	-	-	-	-	TextInput	-	-
+question_make_mark_first	-	-	-	-	TextInput	-	-
+question_remove_mark_number	-	-	-	-	TextInput	-	-
+question_number_this_mark	-	-	-	-	TextInput	-	-
+question_mark_note	-	-	-	-	TextInput	-	-
 enter_stamp_mode	-	-	-	-	TextInput	-	ToolLocked
 cycle_stamp_glyph	-	-	-	-	TextInput	-	-
 enter_callout_mode	-	-	-	-	TextInput	-	ToolLocked
@@ -319,6 +326,7 @@ open_configurator_keybindings	-	-	-	-	-	-	-
 open_configurator_boards	-	-	-	-	-	-	-
 open_configurator_presets	-	-	-	-	-	-	-
 open_configurator_onboarding_hints	-	-	-	-	-	-	-
+open_whats_new	-	-	-	-	-	-	-
 open_input_hud_settings	-	-	-	-	-	-	-
 open_click_highlight_settings	-	-	-	-	-	-	-
 open_session_settings	-	-	-	-	-	-	-
@@ -331,6 +339,7 @@ decrease_shape_recognition_sensitivity	-	-	-	-	TextInput	-	-
 toggle_fill	-	-	-	-	TextInput	-	-
 copy_and_save_canvas_png	-	-	-	-	TextInput	-	-
 show_activity	-	-	-	-	-	-	-
+report_problem	-	-	-	-	TextInput	-	-
 copy_debug_info	-	-	-	-	-	-	-
 open_log_folder	-	-	-	-	-	-	-
 render_profile_next	-	-	-	-	TextInput	-	-

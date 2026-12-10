@@ -57,6 +57,12 @@ public sealed class TextWeightPaletteTests
         }
 
         s.Key( commit ? TestKeys.Enter : TestKeys.Escape );
+        if ( !commit )
+        {
+            Assert.Contains( "palette", s.Surfaces );
+            s.Key( TestKeys.Escape );
+        }
+
         Assert.DoesNotContain( "palette", s.Surfaces );
         if ( editing )
         {

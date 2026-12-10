@@ -44,12 +44,27 @@ public readonly record struct ControlRequest( DaemonControl Control, long Client
 }
 
 /// <summary>A launch refused because another instance holds its state profile.</summary>
-public sealed class DaemonAlreadyRunningException( string message ) : InvalidOperationException( message );
+public sealed class DaemonAlreadyRunningException( string message ) : InvalidOperationException( message )
+{
+    public bool HasLaunchOverrides { get; init; }
+}
+
+public enum DaemonControlRefusal { ActiveOnly, Stopping }
+
+/// <summary>A control request refused by the running instance.</summary>
+public sealed class DaemonControlRefusedException( DaemonControlRefusal refusal, string message ) : InvalidOperationException( message )
+{
+    public DaemonControlRefusal Refusal { get; } = refusal;
+}
 
 /// <summary>One daemon per state profile. The stable lock inode is never removed while another process may use it.</summary>
 public sealed class DaemonInstance : IDisposable
 {
     internal const string LockFileName = "daemon.lock";
+
+    internal const string ActivationSocketName = "activation.sock";
+
+    public static string ActivationPath( string stateDirectory ) => Path.Combine( stateDirectory, ActivationSocketName );
 
     private static readonly TimeSpan ActivationCloseBudget = TimeSpan.FromSeconds( 2 );
 
@@ -122,8 +137,13 @@ public sealed class DaemonInstance : IDisposable
     /// The callback must observe the deadline until the owner claims Stop. A claimed Stop is acknowledged after the endpoint closes.
     /// </summary>
     public void RegisterDispatch( Func<ControlRequest, ControlDispatchDeadline, Task<bool>> control, TimeProvider clock, Action<Exception>? report = null,
-        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null ) =>
-        _activation?.Ready( control, report, diagnostics, refused, clock );
+        Action<CommandHistoryRequest>? diagnostics = null, Action<ControlRequest>? refused = null,
+        Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>? remote = null ) =>
+        _activation?.Ready( control, report, diagnostics, refused, clock, remote );
+
+    public static Task<RemoteCommandReply> RequestRemoteAsync( string stateDirectory, RemoteCommandRequest request, TimeProvider clock,
+        CancellationToken stop, Action? pending = null ) =>
+        ActivationListener.RequestRemoteAsync( stateDirectory, request, clock, stop, pending );
 
     public static DaemonInstance? AcquireOrActivate( string stateDirectory, bool daemon, bool active ) =>
         Publish( AcquireLeaseOrActivate( stateDirectory, active ), daemon );

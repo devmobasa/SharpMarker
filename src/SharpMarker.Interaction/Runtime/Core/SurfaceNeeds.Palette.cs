@@ -21,11 +21,13 @@ internal interface IPaletteRows
 
     PalettePreview? PreparePreview( PaletteResult row );
 
-    string? LiveValue( string command );
+    string? LiveValue( string command, ImmutableArray<PaletteResult> results );
 
     void PreviewPalette( PalettePreview? preview );
 
     Outcome ShowPaletteSetting( ConfiguratorFieldTarget field );
+
+    Outcome SearchSettings( string query, string? section );
 
     Outcome ResizePalette( float scale );
 

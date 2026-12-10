@@ -17,9 +17,15 @@ internal static class Program
     [STAThread]
     private static int Main( string[] args )
     {
+        if ( PreviewBuild.TryWriteVersion( args, Console.Out ) )
+        {
+            return 0;
+        }
+
         if ( args is ["--help"] )
         {
-            Console.WriteLine( $"{BuildInfo.ProductName} [--software] [--windowed]\nApple Silicon, macOS 26+. US-layout keys; save drawings before quitting." );
+            Console.WriteLine( $"{BuildInfo.ProductName} [--software] [--windowed] | {PreviewBuild.VersionOption} | {PreviewBuild.ShortVersionOption}" );
+            Console.WriteLine( "Apple Silicon, macOS 26+. US-layout keys; save drawings before quitting." );
 
             return 0;
         }
@@ -57,6 +63,7 @@ internal static class Program
 
         var software = args.Contains( SoftwareOption );
         var startupProbe = smoke is not null || args.Contains( MacPreviewProtocol.StartupProbeOption );
+        var resume = PreviewPermissionHelper.ResumeOverlay( args );
         var modes = software ? new[] { AvaloniaNativeRenderingMode.Software } :
             new[] { AvaloniaNativeRenderingMode.Metal, AvaloniaNativeRenderingMode.OpenGl, AvaloniaNativeRenderingMode.Software };
         Console.WriteLine( PreviewBuild.Identity );
@@ -67,7 +74,7 @@ internal static class Program
         try
         {
             return AppBuilder
-                .Configure<Application>( ( ) => new PreviewApplication( args.Contains( WindowedOption ), startupProbe, smoke,
+                .Configure<Application>( ( ) => new PreviewApplication( args.Contains( WindowedOption ), startupProbe, smoke, resume,
                     args.Contains( MacPreviewProtocol.LaunchCheckOption ) ) )
                 .UsePlatformDetect( )
                 .With( new AvaloniaNativePlatformOptions { RenderingMode = modes } )
@@ -84,8 +91,8 @@ internal static class Program
     }
 
     /// <summary>The options a launch accepts besides the smoke check's and the launch check's own.</summary>
-    private static bool IsKnownOption( string arg ) =>
-        arg is SoftwareOption or WindowedOption or MacPreviewProtocol.StartupProbeOption;
+    private static bool IsKnownOption( string arg ) => arg is SoftwareOption or WindowedOption or MacPreviewProtocol.StartupProbeOption or
+        PreviewPermissionHelper.ResumeDrawingOption or PreviewPermissionHelper.ResumePassThroughOption;
 
     internal const int MinimumMacVersion = 26;
 }

@@ -82,7 +82,7 @@ internal sealed partial class FindTextSurface
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Surface, 0 ), Bounds, NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.Panel, "" ) ) );
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Field, 0 ), Field, NodeSpace.Screen,
-            new FindFieldVisual( _editor.Text, _preedit, _editor.Caret, _editor.Anchor ?? _editor.Caret, text.Placeholder, empty,
+            new InlineTextFieldVisual( _editor.Text, _preedit, _editor.Caret, _editor.Anchor ?? _editor.Caret, text.Placeholder, empty,
                 _focused && _focus == FindControl.Query )
             {
                 PreeditCaret = _preeditCaret,
@@ -146,15 +146,3 @@ internal sealed partial class FindTextSurface
 public sealed record FindHighlightVisual( bool Current );
 
 /// <summary>A single-line query with a selection and input-method composition, painted without changing the document.</summary>
-public sealed record FindFieldVisual( string Text, string Preedit, int Caret, int Anchor, string Placeholder, bool Error, bool Focused )
-{
-    public const float FontSize = 13;
-
-    public const float Padding = 8;
-
-    public const float CaretRoom = 2;
-
-    public int PreeditCaret { get; init; }
-
-    public bool CaretAlternative { get; init; }
-}

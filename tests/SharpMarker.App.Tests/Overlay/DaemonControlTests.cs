@@ -151,17 +151,17 @@ public sealed partial class DaemonControlTests
                 Ui = new( ) { Language = language },
                 Overlay = new( ) { PreferredOutput = "TEST" },
                 Session = new( ) { Save = save, AutosaveSeconds = autosaveSeconds }
-            } )
-                .Success );
+            } ).Success );
 
             if ( saved is not null )
             {
                 using var sessions = new SessionStore( paths.DefaultSession );
-                Assert.True( sessions.Save( saved, 0 )
-                    .Success );
+                Assert.True( sessions.Save( saved, 0 ).Success );
             }
 
             prepare?.Invoke( paths, store );
+            new OnboardingStore( paths.Onboarding ).Load( existingProfile: true );
+
             string[] arguments = launch ?? (mode is null ? ["--daemon"] : ["--daemon", "--mode", mode]);
             _app = new( LaunchOptions.Parse( arguments ), paths, store, store.Load( ), languages ?? ApplicationLanguages.Shipped,
                 launcher ?? new ConfiguratorRunner( ).RunAsync, companionDirectory ?? _root.FullName, tools ?? TestDesktopTools.Create( ),
@@ -315,20 +315,20 @@ public sealed partial class DaemonControlTests
         internal void FinishLookup( ) => OnNewCompositor( ( ) => DrainUntil( ( ) => Overlay is not null ) );
 
         /// <summary>Runs the owner loop until the overlay shows a frame.</summary>
-        internal void PumpUntilShown( )
+        internal void PumpUntilShown( bool settleOwner = true )
         {
-            PumpUntil( ( ) => Overlay!.ShownPixel( new( 100, 300 ) ) is not null, TimeSpan.FromSeconds( 5 ) );
+            PumpUntil( ( ) => Overlay!.ShownPixel( new( 100, 300 ) ) is not null, TimeSpan.FromSeconds( 5 ), settleOwner );
 
             Assert.NotNull( Overlay!.ShownPixel( new( 100, 300 ) ) );
         }
 
         /// <summary>Runs the owner loop of the overlay shown until <paramref name="ready"/>, or until <paramref name="limit"/> passes.</summary>
-        internal void PumpUntil( Func<bool> ready, TimeSpan? limit = null )
+        internal void PumpUntil( Func<bool> ready, TimeSpan? limit = null, bool settleOwner = true )
         {
             var type = typeof( ActiveApplication );
             var queue = ( OwnerCompletionQueue<OwnerResult> ) Field( "_completions" )!;
             var handle = new Action<OwnerResult>( _app.Handle );
-            var afterStep = type.GetMethod( "AfterOwnerStep", Flags )!.CreateDelegate<Action>( _app );
+            Action afterStep = settleOwner ? type.GetMethod( "AfterOwnerStep", Flags )!.CreateDelegate<Action>( _app ) : static ( ) => { };
             var deadline = DateTime.UtcNow + (limit ?? TimeSpan.FromSeconds( 10 ));
             while ( !ready( ) && DateTime.UtcNow < deadline )
             {

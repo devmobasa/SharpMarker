@@ -1,5 +1,9 @@
+using System.Collections.Immutable;
+using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
+using SharpMarker.Services;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Clipboard;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Processes;
@@ -8,6 +12,48 @@ namespace SharpMarker.App;
 
 internal sealed partial class DesktopIntegration
 {
+    internal Func<CancellationToken, Task<CaptureReportDetails>> PrepareProblemReport( )
+    {
+        var refusals = _receipts.Snapshot( );
+        var words = _controller.UiText.Capture;
+        var doctor = _host.LanguageText.Report;
+
+        return stop => CollectProblemReportAsync( refusals, doctor, words.ProblemReportDiagnosticMissing, stop );
+    }
+
+    private async Task<CaptureReportDetails> CollectProblemReportAsync( ImmutableArray<ReceivedCommand> entries, DoctorText text, string missing,
+        CancellationToken stop )
+    {
+        var refusals = entries
+            .Where( entry => entry.Refusal is not null )
+            .Select( FormatRefusal )
+            .ToArray( );
+
+        var debug = await ProblemDebugInfoAsync( text, missing, stop )
+            .ConfigureAwait( false );
+        return new( debug, refusals.Length == 0 ? missing : string.Join( Environment.NewLine, refusals ) );
+    }
+
+    private static string FormatRefusal( ReceivedCommand entry ) =>
+        string.Create( CultureInfo.InvariantCulture, $"{entry.Time:O}\t{entry.Source}\t{entry.Command}\t{entry.Refusal}" );
+
+    private async Task<string> ProblemDebugInfoAsync( DoctorText text, string missing, CancellationToken stop )
+    {
+        try
+        {
+            var report = await _debugInfo( stop )
+                .ConfigureAwait( false );
+
+            return DoctorTextReport.Format( report, text );
+        }
+        catch ( Exception error ) when ( error is not OperationCanceledException && !FailurePolicy.IsOutOfMemory( error ) )
+        {
+            _logger.LogWarning( error, "Could not collect the problem report's debug information." );
+
+            return missing;
+        }
+    }
+
     private bool _copyingDebugInfo;
 
     /// <summary>

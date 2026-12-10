@@ -88,10 +88,10 @@ public sealed class KeybindingLanguageTests
             Assert.Equal( id, cell.Name );
             Assert.Equal( id, ControlAutomationPeer.CreatePeerForElement( cell )!.GetAutomationId( ) );
             Assert.Equal( "[!! [!! Show presets !!] in [!! Simple !!] !!]", AutomationProperties.GetName( cell ) );
-            var layout = Find<ComboBox>( window, "toolbar_layout" );
+            var layout = Find<RadioButton>( window, "toolbar_layout_Regular" );
             Assert.True( layout.IsEffectivelyVisible );
-            Assert.Contains( layout.GetVisualDescendants( ).OfType<TextBlock>( ), block =>
-                block.IsEffectivelyVisible && block.Text == "[!! Regular !!]" );
+            Assert.True( layout.IsChecked );
+            Assert.Equal( "[!! Regular !!]", AutomationProperties.GetName( layout ) );
             cell.IsChecked = false;
             ProbePage( window );
             document.Update( config => config with

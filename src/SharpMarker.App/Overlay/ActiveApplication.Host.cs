@@ -72,10 +72,10 @@ internal sealed partial class ActiveApplication
     /// check may run, the controller suspends, the workers of the showing are cancelled, the session it showed is saved when
     /// <paramref name="activated"/>, an acquisition's dialog is forgotten and the background pixels are retired.
     /// </summary>
-    private void OverlayHidden( bool activated )
+    private void OverlayHidden( bool activated, bool countTourHide )
     {
         Desktop.Hidden( );
-        foreach ( var effect in _controller.Suspend( )
+        foreach ( var effect in _controller.Suspend( countTourHide )
                      .Effects )
         {
             Effects( effect );

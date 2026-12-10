@@ -32,7 +32,8 @@ internal static class SectionIcons
         [ConfiguratorSections.Background] = "M 2.5 2.5 H 10 V 10 H 2.5 Z M 10 6 H 13.5 V 13.5 H 6 V 10",
         [SettingsCatalogNames.Performance] = "M 2.5 12 A 6 6 0 1 1 13.5 12 Z M 8 10 L 11 5.5 M 4.5 8 H 4.51 M 7 5 H 7.01",
         [SettingsCatalogNames.Logging] = "M 3 4 H 13 M 3 8 H 11 M 3 12 H 8",
-        [ConfiguratorSections.Diagnostics] = "M 2 8 H 5 L 7 3 L 9 13 L 11 8 H 14"
+        [ConfiguratorSections.Diagnostics] = "M 2 8 H 5 L 7 3 L 9 13 L 11 8 H 14",
+        [ConfiguratorSections.WhatsNew] = "M 8 2 L 9.5 6.5 L 14 8 L 9.5 9.5 L 8 14 L 6.5 9.5 L 2 8 L 6.5 6.5 Z"
     };
 
     private static readonly Dictionary<string, Geometry> Parsed = new( StringComparer.Ordinal );

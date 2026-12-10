@@ -83,7 +83,8 @@ internal static partial class SessionFileWork
     {
         var recent = input
             .Catalogue.Load( )
-            .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing ) )
+            .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing )
+            { Id = item.Entry.Id } )
             .ToImmutableArray( );
 
         var visualModes = input.Request.Action == SessionFileAction.Sanitized

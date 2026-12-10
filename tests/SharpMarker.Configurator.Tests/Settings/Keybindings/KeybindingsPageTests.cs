@@ -242,7 +242,7 @@ public sealed partial class KeybindingsPageTests
 
             Assert.True( host.Shows( KeybindingNames.Of( KeybindingNames.ConflictPanel, CommandIds.ToolPen ) ) );
             Assert.Contains( host.Window.GetVisualDescendants( ).OfType<TextBlock>( ),
-                text => text is { IsEffectivelyVisible: true, Text: "Ctrl+K is used by Open command palette." } );
+                text => text is { IsEffectivelyVisible: true, Text: "Ctrl+K is used by Open command palette…." } );
 
             Assert.False( host.Shows( KeybindingNames.Of( KeybindingNames.ConflictSwap, CommandIds.ToolPen ) ) );
             Assert.False( host.Document.Dirty );

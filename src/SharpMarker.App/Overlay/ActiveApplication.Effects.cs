@@ -21,6 +21,8 @@ internal sealed partial class ActiveApplication
 {
     private static readonly TimeSpan OutputLookupShutdownTimeout = TimeSpan.FromSeconds( 3 );
 
+    private Task _openFolderWork = Task.CompletedTask;
+
     public void Handle( OwnerResult result )
     {
         using ( result )
@@ -41,8 +43,7 @@ internal sealed partial class ActiveApplication
     }
 
     /// <summary>
-    /// Workers' answers that ask the overlay for no frame after them, as an answer that changes what shows asks itself: the onboarding state
-    /// and the participants' answers, such as the output lookup and the desktop appearance.
+    /// Workers' answers that manage their own frame requests, including onboarding, output lookup, and desktop appearance.
     /// </summary>
     private bool TryAnswer( OwnerResult result )
     {
@@ -53,9 +54,27 @@ internal sealed partial class ActiveApplication
             return true;
         }
 
+        if ( result is RemoteAsked remote )
+        {
+            HandleRemote( remote );
+            if ( remote.Request.Kind == RemoteRequestKind.Command )
+            {
+                Overlay?.RequestFrame( );
+            }
+
+            return true;
+        }
+
         if ( result is OnboardingFound found )
         {
-            ConfigureOnboarding( found );
+            Onboarding.Configure( found, _context, Desktop, _failures.OpeningFinished );
+
+            return true;
+        }
+
+        if ( result is InstalledReleaseFound release )
+        {
+            Onboarding.OfferReleaseNotice( release, _context );
 
             return true;
         }
@@ -115,6 +134,11 @@ internal sealed partial class ActiveApplication
                 _workers.Complete( service.Operation );
                 try
                 {
+                    if ( _controller.State.Operations.TrySlot( service.Operation, out var slot ) && slot == OperationSlot.Configurator )
+                    {
+                        Onboarding.ReadReleaseNotice( _context, _failures.OpeningFinished, afterSettings: true );
+                    }
+
                     Capture.CompleteAcquisition( service.Operation );
                 }
                 finally
@@ -137,7 +161,7 @@ internal sealed partial class ActiveApplication
         switch ( effect )
         {
             case SaveOnboarding onboarding:
-                SaveOnboarding( onboarding.Document );
+                Onboarding.Save( Settings, onboarding.Document );
 
                 break;
             case ReleaseOperationResult release:
@@ -154,7 +178,7 @@ internal sealed partial class ActiveApplication
 
                 break;
             case OpenFolder folder:
-                OpenFolderOf( folder.File );
+                OpenFolderOf( folder );
 
                 break;
             case CancelOperation cancel:
@@ -185,20 +209,36 @@ internal sealed partial class ActiveApplication
     };
 
     /// <summary>
-    /// Opens the saved file's folder through the desktop portal. The overlay closes right after so the file manager is visible,
-    /// so the request is sent before this returns; the portal answers within a few hundred milliseconds.
+    /// Checks an unverified file before hiding, then opens its folder on a worker through the desktop portal.
     /// </summary>
-    private void OpenFolderOf( string file )
+    private void OpenFolderOf( OpenFolder folder )
     {
-        var opening = new PortalFolderOpener( _logger ).OpenAsync( file, CancellationToken.None );
+        var file = folder.File;
+        if ( !folder.FileVerified && !File.Exists( file ) )
+        {
+            _controller.Tell( _controller.UiText.Workers.Messages[WorkerNoticeId.FolderNotOpened] );
+            Overlay?.RequestFrame( );
+
+            return;
+        }
+
+        Showing.TryHandle( new Exit( nameof( OpenFolder ) ) );
+        var opening = Task.Run( ( ) => LaunchSavedFolderAsync( file ) );
+        _openFolderWork = _openFolderWork.IsCompleted ? opening : Task.WhenAll( _openFolderWork, opening );
+    }
+
+    private async Task LaunchSavedFolderAsync( string file )
+    {
         WorkerNotice? failure;
         try
         {
-            failure = opening.Wait( TimeSpan.FromSeconds( 3 ) ) ? opening.Result : new FixedWorkerNotice( WorkerNoticeId.FolderOpenTimeout );
+            failure = await new PortalFolderOpener( _logger )
+                .OpenAsync( file, CancellationToken.None )
+                .ConfigureAwait( false );
         }
-        catch ( AggregateException error )
+        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
         {
-            failure = new DiagnosticWorkerNotice( error.InnerException?.Message ?? error.Message );
+            failure = new DiagnosticWorkerNotice( error.Message );
         }
 
         if ( failure is not null )
@@ -210,18 +250,21 @@ internal sealed partial class ActiveApplication
     public void Dispose( )
     {
         Showing?.CancelOutputLookup( );
+        Onboarding?.Cancel( );
         try
         {
             // Each wait that times out or fails is logged, as a shutdown step is, so the disposal after it still runs.
             ShutdownStep( ( ) => ShutdownWait.For( Showing?.OutputLookups ?? Task.CompletedTask, OutputLookupShutdownTimeout ) );
 
             // The onboarding load may still be writing a new profile's state. Give it a bounded chance to finish.
-            ShutdownStep( ( ) => ShutdownWait.For( _onboardingWork, TimeSpan.FromSeconds( 5 ) ) );
+            ShutdownStep( ( ) => ShutdownWait.For( Onboarding?.LoadWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
+            ShutdownStep( ( ) => ShutdownWait.For( Onboarding?.ReleaseNoticeWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
             ShutdownStep( ( ) => Desktop?.Stop( ) );
             Showing?.DisposeOverlay( );
             _workers?.Dispose( );
             Capture?.Dispose( );
             Desktop?.Dispose( );
+            Onboarding?.Dispose( );
         }
         finally
         {

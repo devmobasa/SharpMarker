@@ -27,12 +27,12 @@ internal sealed partial class InteractionRuntime
     private void TellPaletteRun( CommandDef command )
     {
         var duration = State.Config.Overlay.PaletteNoticeMs;
-        if ( duration == PaletteNoticeLimits.Off )
+        if ( duration == PaletteNoticeLimits.Off || command.Name == CommandNames.ShowLastNotice )
         {
             return;
         }
 
-        State.Notices.Tell( command.Label );
+        State.Notices.Tell( Panels.RowLabel( command ) );
         State.Notices.LastsUntil( State.Clock.After( TimeSpan.FromMilliseconds( duration ) ) );
     }
 

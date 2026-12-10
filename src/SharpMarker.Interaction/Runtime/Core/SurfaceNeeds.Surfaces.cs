@@ -21,11 +21,6 @@ internal interface IActivityContext : IPanelBasics, IPanelPlacement, IPanelComma
 {
 }
 
-/// <summary>What a running recording's chip uses.</summary>
-internal interface IRecordingChipContext : IPanelBasics, IRecordingControls
-{
-}
-
 /// <summary>What the card that offers to start a recording uses.</summary>
 internal interface IRecordingStartContext : IPanelBasics, IPanelPlacement, IRecordingControls
 {

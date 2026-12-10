@@ -26,7 +26,12 @@ internal sealed partial class CanvasSurface : ISurface
     private readonly ScrollAccumulator _highlightScroll = new( );
 
     /// <summary>The canvas took the Space press for the board, so no shortcut bound to Space ran.</summary>
-    private bool _spaceClaimed;
+    private SpaceClaim _spaceClaim;
+
+    private enum SpaceClaim
+    {
+        None, CanvasHold, TourTap, BackgroundTourTap
+    }
 
     private Point2 _lastPointer;
 
@@ -103,6 +108,24 @@ internal sealed partial class CanvasSurface : ISurface
 
     private bool FrozenPresentation => State.Modal || (_app.Captured ?? _app.PointerOwner)?.Value is not (null or SurfaceNames.Canvas or SurfaceNames.Text);
 
+    private Outcome Tick( long now )
+    {
+        Presentation.Tick( now, FrozenPresentation );
+        _recognitionChip?.Tick( now );
+
+        return Outcome.Ignored;
+    }
+
+    internal void UpdatePresentationFreeze( ) => Presentation.Freeze( State.Clock.Timestamp, FrozenPresentation );
+
+    public long? NextDeadline( long now )
+    {
+        var presentation = Presentation.NextDeadline;
+        var chip = _recognitionChip?.NextDeadline;
+
+        return presentation is null ? chip : chip is null ? presentation : Math.Min( presentation.Value, chip.Value );
+    }
+
     public string Cursor( Point2 point )
     {
         if ( _pointer is CanvasGesture.BoardMove )
@@ -110,7 +133,7 @@ internal sealed partial class CanvasSurface : ISurface
             return "grabbing";
         }
 
-        if ( _spaceClaimed && _app is { SpaceHeld: true, BoardMovable: true } && Gesture is null )
+        if ( WouldMoveBoard( ) && Gesture is null )
         {
             return "grab";
         }

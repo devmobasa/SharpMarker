@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Domain;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Platform.Wayland;
@@ -26,7 +28,9 @@ internal sealed record ShowingSetup(
 /// decodes, with whether a showing owned the session; a board chosen in the tray makes the session the one to save; and a show refused
 /// while no overlay shows is told on the desktop.
 /// </summary>
-internal sealed record ShowingHooks( Action<bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened );
+internal sealed record ShowingHooks( Action<bool, bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened,
+    Func<Session, UiText, CancellationToken, Task<RemoteCommandReply>> SaveAndReport,
+    Func<QuestionResult.Send, string, UiText, CancellationToken, Task<RemoteCommandReply>>? WriteQuestion = null );
 
 /// <summary>
 /// The overlay's showing lifecycle on the owner thread: the requests that show and hide it, the daemon policy that debounces them, the
@@ -62,6 +66,11 @@ internal sealed partial class ShowingLifecycle(
 
     private readonly ShowingHooks _hooks = hooks;
 
+    private QuestionRequests? _questions;
+
+    private QuestionRequests Questions => _questions ??= new(
+        _controller, _time, ( ) => _completions.Post( new QuestionWake( ) ), _host.Run, SetQuestionShowing, _hooks.WriteQuestion );
+
     private readonly bool _daemonMode = context.Launch.Daemon;
 
     private readonly bool _startVisible = context.Launch is { Active: true } or { Freeze: true };
@@ -73,6 +82,16 @@ internal sealed partial class ShowingLifecycle(
 
     /// <summary>What the showing still to come opens with; a launch with <c>--freeze</c> opens its first showing frozen.</summary>
     private PendingShowing _pending = PendingShowing.None with { Frozen = context.Launch.Freeze, ActivationToken = setup.ActivationToken };
+
+    internal PendingShowing Pending
+    {
+        get => _pending;
+        set => _pending = value;
+    }
+
+    private DrawingRequestLifecycle? _drawing;
+
+    internal DrawingRequestLifecycle Drawing => _drawing ??= new( this, _controller, _time, _host, _receipts, _completions );
 
     /// <summary>A showing owned the session, so a hide saves it: an overlay activated, or the tray chose a board. Never taken back.</summary>
     private bool _hasActivated;
@@ -121,7 +140,7 @@ internal sealed partial class ShowingLifecycle(
     internal Task OutputLookups => _outputLookupWork;
 
     /// <summary>The showing requests resolve against: the one a stop keeps, or the state itself.</summary>
-    private ShowingState Current => State is ShowingState.Stopped stopped ? stopped.Showing : State;
+    internal ShowingState Current => State is ShowingState.Stopped stopped ? stopped.Showing : State;
 
     public bool TryHandle( Effect effect )
     {
@@ -168,6 +187,8 @@ internal sealed partial class ShowingLifecycle(
                 Control( result );
 
                 return true;
+            case QuestionWake:
+                return true;
             case StopRequested stop:
                 Failed |= stop.Failed;
                 Transition( new ShowingEvent.StopAsked( ) );
@@ -178,8 +199,27 @@ internal sealed partial class ShowingLifecycle(
         }
     }
 
-    /// <summary>After each step, once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
-    public void AfterStep( ) => ApplyLifecycleAction( );
+    /// <summary>After each step, portal drawing settles; once the session has seen the overlay's activation, the pending show or hide is applied.</summary>
+    public void AfterStep( )
+    {
+        Drawing.SettleDrawToggle( );
+        AdvanceQuestion( );
+        ApplyLifecycleAction( );
+        AdvanceQuestion( );
+        FinishRemoteWaits( );
+    }
+
+    internal void SetQuestionShowing( bool show )
+    {
+        if ( show )
+        {
+            Show( );
+        }
+        else if ( !Stopped && Current.WantsShowing )
+        {
+            Transition( new ShowingEvent.ExitAsked( CountTourHide: false ) );
+        }
+    }
 
     /// <summary>The owner loop starts: requests from here on are debounced and resolved against whether a showing is wanted.</summary>
     internal void Start( ) =>
@@ -197,10 +237,7 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>The output a launch without the daemon opens on: the preferred one, or the one the compositor reported focused at start.</summary>
     internal void OpenOn( string? output ) => _output = output;
 
-    /// <summary>
-    /// After each step: an overlay that has activated applies a startup mode still waiting, and owns the session from now on. Returns whether
-    /// it has activated.
-    /// </summary>
+    /// <summary>Applies the waiting startup mode, transfers session ownership, and returns whether the overlay activated.</summary>
     internal bool TryApplyActivation( )
     {
         if ( Overlay?.HasActivated != true )
@@ -217,6 +254,7 @@ internal sealed partial class ShowingLifecycle(
     /// <summary>Shutdown's first step: failures wait again, and the overlay is unmapped and disposed, keeping whether it activated or failed.</summary>
     internal void UnmapForShutdown( )
     {
+        _questions?.Advance( QuestionShowing.Stopped, _host.Config.Daemon.AllowRemoteControl );
         var overlay = Overlay;
         Transition( new ShowingEvent.OverlayGone( ) );
         RecordActivation( sessionOwned: overlay?.HasActivated == true );
@@ -228,8 +266,11 @@ internal sealed partial class ShowingLifecycle(
         finally
         {
             overlay?.Dispose( );
+            _controller.EndQuestionChipShowing( );
         }
     }
+
+    internal void FinishQuestionsForShutdown( ) => _questions?.FinishShutdown( );
 
     /// <summary>
     /// The first activation's one writer: the session becomes the showing's to save once <paramref name="sessionOwned"/>, and the startup mode

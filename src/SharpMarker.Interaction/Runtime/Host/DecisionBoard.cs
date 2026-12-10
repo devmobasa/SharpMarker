@@ -1,4 +1,6 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Capture;
+using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Runtime.Core;
@@ -63,6 +65,11 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
     internal string? RecordingCondition => _recordings?.Condition;
 
     private bool CanShow => owner.State.Viewport.Size.Width >= LocalNames.MinimumWidth && owner.State.Viewport.Size.Height >= LocalNames.MinimumHeight;
+
+    internal bool CanShowQuestion => CanShow && DecisionCardSurface.QuestionFits( new( owner ) );
+
+    internal bool ShowsQuestionDisclosure =>
+        owner.State.Surfaces.Find<DecisionCardSurface>( ) is { Entry.Value.Kind: DecisionKind.ScreenQuestion } && CanShowQuestion;
 
     internal void RecordingFound( RecordingFacts? facts )
     {
@@ -135,7 +142,7 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
         var entry = _entries.FirstOrDefault( item => item.Value.Kind == decision.Kind );
         if ( entry is null )
         {
-            _entries.Add( new( decision ) );
+            Add( new( decision ) );
 
             return;
         }
@@ -143,12 +150,36 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
         if ( entry.Value.Condition != decision.Condition )
         {
             _entries.Remove( entry );
-            _entries.Add( entry );
+            Add( entry );
             Change( entry, new DecisionEvent.Changed( ) );
         }
 
         entry.Value = decision;
         Change( entry, new DecisionEvent.Found( ) );
+    }
+
+    private void Add( Entry entry )
+    {
+        if ( entry.Value.Kind == DecisionKind.ScreenQuestion )
+        {
+            _entries.Insert( 0, entry );
+        }
+        else
+        {
+            _entries.Add( entry );
+        }
+    }
+
+    internal void ShowQuestion( ScreenQuestion question ) => Offer( QuestionDecision( question ) );
+
+    private Decision QuestionDecision( ScreenQuestion question )
+    {
+        var text = owner.UiText.Capture;
+        var prompt = question.Question.ReplaceLineEndings( QuestionNames.Space ).Replace( StatusVisual.Separator, QuestionNames.Space );
+        var message = string.Concat( prompt, StatusVisual.Separator, text.QuestionInstructions );
+        DecisionAction send = new( QuestionNames.Surface, text.QuestionSend, DecisionRole.Primary, question.Send, Answers: false );
+
+        return new( DecisionKind.ScreenQuestion, QuestionNames.Surface, message, [send] );
     }
 
     internal void Remove( DecisionKind kind )
@@ -220,7 +251,17 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
         return Show( );
     }
 
-    internal void Later( Entry entry ) => Change( entry, new DecisionEvent.Deferred( owner.State.Config.Overlay.DecisionLater ) );
+    internal void Later( Entry entry )
+    {
+        if ( entry.Value.Kind == DecisionKind.ScreenQuestion )
+        {
+            owner.Publisher.Question?.Cancel( );
+
+            return;
+        }
+
+        Change( entry, new DecisionEvent.Deferred( owner.State.Config.Overlay.DecisionLater ) );
+    }
 
     internal void Keep( Entry entry ) => Change( entry, new DecisionEvent.Kept( ) );
 
@@ -317,6 +358,7 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
         DecisionKind.DamagedCopies => DamagedSessionCopiesSurface.CreateNotice( owner.Sessions ),
         DecisionKind.MissingImages => MissingImagesDecision( ),
         DecisionKind.RestoredDrawings => RestoredDrawingsDecision( ),
+        DecisionKind.ScreenQuestion when owner.Publisher.Question is { } question => QuestionDecision( question ),
         _ when _conditions.TryGetValue( decision.Kind, out var condition ) => ConditionDecision( condition.Value ),
         _ => throw new InvalidOperationException( )
     };

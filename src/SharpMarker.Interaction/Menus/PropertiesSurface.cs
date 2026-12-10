@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;
@@ -29,7 +30,7 @@ internal sealed class PropertiesSurface : WidgetSurface<IPropertiesContext>
 
     public override bool WantsKeys => true;
 
-    public override string CommandRefusal => App.UiText.Properties.ClosePropertiesFirst;
+    public override string CommandRefusal( UiText text ) => text.Properties.ClosePropertiesFirst;
 
     private readonly Point2 _anchor;
 

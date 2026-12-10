@@ -18,6 +18,7 @@ public sealed partial class RegionReviewTests
 
         var delivery = Assert.Single( s.Effects.OfType<DeliverReview>( ) );
         Assert.Equal( new byte[] { 1 }, delivery.Png.ToArray( ) );
+        Assert.False( delivery.ScreenshotDrawings );
         Assert.Equal( new PixelCrop( 0, 0, 800, 600 ), delivery.Crop );
     }
 

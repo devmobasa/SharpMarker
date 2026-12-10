@@ -12,7 +12,6 @@ using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Presentation;
-using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Sessions;
 
@@ -20,7 +19,7 @@ namespace SharpMarker.Interaction.Runtime.Host;
 
 internal sealed partial class InteractionRuntime
 {
-    private (OperationId Id, Func<UiText, string> Format)? _clipboardNotice;
+    private (OperationId Id, Func<UiText, string> OnSuccess)? _clipboardNotice;
 
     internal void ReportEditFailure( Exception error ) => EditFailed?.Invoke( error );
 
@@ -41,7 +40,7 @@ internal sealed partial class InteractionRuntime
         return false;
     }
 
-    internal Outcome Suspend( )
+    internal Outcome Suspend( bool countTourHide )
     {
         Results.EndShowing( );
         Onboarding.EndShowing( );
@@ -68,7 +67,7 @@ internal sealed partial class InteractionRuntime
         Dodges.Rest( State.Surfaces );
 
         // Hiding meets the tour's last goal, and what the tour saved goes out with the hide.
-        Onboarding.Meet( TourGoal.Hide );
+        Onboarding.Meet( TourGoal.Hide, counts: countTourHide );
         result = Settled( result );
         SettleView( );
         foreach ( var surface in State
@@ -100,7 +99,6 @@ internal sealed partial class InteractionRuntime
         or SurfaceNames.StatusBar
         or SurfaceNames.ZoomPill
         or InputHudSurface.Name
-        or RecordingChipSurface.Name
         or PassthroughChipSurface.Name
         or PresenterTimerSurface.Name
         or TourCardSurface.Name
@@ -130,7 +128,7 @@ internal sealed partial class InteractionRuntime
         ] );
     }
 
-    internal Outcome WriteColorClipboard( string text, Func<UiText, string>? done = null, string? name = null )
+    internal Outcome WriteClipboardText( string text, Func<UiText, string>? onSuccess = null, string? name = null )
     {
         var admission = State.Operations.Admit( OperationSlot.ColorCopy, UiText.Operations );
         if ( !admission.Accepted )
@@ -143,8 +141,8 @@ internal sealed partial class InteractionRuntime
             State.Operations.History.Describe( admission.Id, name );
         }
 
-        done ??= static current => current.RuntimeNotices.ColorCopied;
-        _clipboardNotice = (admission.Id, done);
+        onSuccess ??= static current => current.RuntimeNotices.ColorCopied;
+        _clipboardNotice = (admission.Id, onSuccess);
 
         return Outcome.With( new ClipboardWrite( LocalNames.TextPlain, text, admission.Id ) );
     }
@@ -288,8 +286,8 @@ internal sealed partial class InteractionRuntime
             return Outcome.Ignored;
         }
 
-        var result = focus.Gained ? Outcome.Ignored : Passthrough.KeyboardLeft( );
-        State.KeyboardFocused = focus.Gained;
+        var result = focus.Gained ? Passthrough.KeyboardEntered( focus.Timestamp ) : Passthrough.KeyboardLeft( );
+        State.KeyboardFocusedSince = focus.Gained ? (State.KeyboardFocusedSince ?? focus.Timestamp) : null;
 
         return result;
     }

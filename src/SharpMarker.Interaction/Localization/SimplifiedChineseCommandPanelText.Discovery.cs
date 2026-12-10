@@ -3,7 +3,6 @@ namespace SharpMarker.Interaction.Localization;
 
 public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 {
-    public override string DefaultShortcutSeparator => "、";
 
     public override string ProfileCaption( SharpMarker.Config.ColorProfile profile ) => profile switch
     {
@@ -16,28 +15,6 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string AllCommands => "所有命令";
 
-    public override string PaletteActions( bool bindable, bool changed, bool hasKeys, string defaults )
-    {
-        var parts = new List<string> { "Enter 运行" };
-        if ( bindable )
-        {
-            parts.Add( "Ctrl+E 更改快捷键" );
-        }
-
-        if ( bindable && changed )
-        {
-            parts.Add( $"Ctrl+R 重置为 {defaults}" );
-        }
-
-        if ( bindable && hasKeys )
-        {
-            parts.Add( "Ctrl+Delete 移除" );
-        }
-
-        parts.Add( "Escape 关闭" );
-
-        return string.Join( " · ", parts );
-    }
 
     public override string ShortcutChip( string key, bool yours ) => key + " · " + (yours ? "自定" : "默认");
 

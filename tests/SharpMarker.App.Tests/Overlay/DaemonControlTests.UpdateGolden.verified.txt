@@ -1,10 +1,11 @@
 Release available | Wayscriber 2.0.0 is available (this build is 1.0.0). Release notes: https://example.test/notes
-Tray after release available | Shown · Transparent · Page 1/1 · Page 1
-2003 | Shown · Transparent · page 1 of 1 | False |
+Tray after release available | Drawing · Pen · Transparent
+2003 | Drawing · Pen · Transparent | False |
 1 | Hide overlay | True |
 2 | Turn on passthrough | True |
 3 | Freeze | True |
 11 | Capture | True |
+31 | Recent screenshots | False |
 30 | Command palette… | True |
 15 | Help | True |
 100 | Transparent | True | True

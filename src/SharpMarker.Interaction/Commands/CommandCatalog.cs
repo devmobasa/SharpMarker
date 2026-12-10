@@ -17,6 +17,8 @@ public sealed partial class CommandCatalog
 
     private readonly HashSet<KeyChord> _explicitChords = [];
 
+    private readonly Dictionary<KeyChord, List<CommandDef>> _conflicts = [];
+
     private readonly bool _shapeDragModifierKeys;
 
     private readonly HashSet<CommandId> _dragCommands;
@@ -30,6 +32,8 @@ public sealed partial class CommandCatalog
 
     private static readonly CommandChordGroup[] DefaultGroups =
         [.. CommandSpecifications.DefaultChordGroups.Select( group => new CommandChordGroup( group.Binding, group.Commands ) )];
+
+    private static readonly Modifiers[] ShapeDragModifiers = [Modifiers.Ctrl, Modifiers.Shift, Modifiers.Ctrl | Modifiers.Shift];
 
     public CommandCatalog( AppConfig config, CommandText commandText, DragText dragText, IEnumerable<CommandChordGroup>? defaultGroups = null )
     {
@@ -87,6 +91,7 @@ public sealed partial class CommandCatalog
                     if ( existing.Id != command.Id )
                     {
                         issues.Add( $"{parsed.Display}: {command.Id.Value} conflicts with {existing.Id.Value}" );
+                        AddConflict( parsed.Chord, command );
                     }
 
                     continue;
@@ -371,6 +376,94 @@ public sealed partial class CommandCatalog
 
     /// <summary>A query naming a modifier searches the keys alone.</summary>
     private static bool IsShortcutQuery( string[] tokens ) => tokens.Any( token => token is LocalNames.Ctrl or LocalNames.Alt or LocalNames.Shift );
+
+    /// <summary>Uses the same owners and shared groups as input routing.</summary>
+    public EffectiveBinding? EffectiveBinding( KeyChord chord )
+    {
+        var owners = CommandsFor( chord );
+        if ( owners.IsEmpty )
+        {
+            return null;
+        }
+
+        var display = Bindings( owners[0].Id ).First( binding => binding.Chord == chord ).Display;
+        var source = _explicitChords.Contains( chord ) ? ShortcutSource.Configuration : ShortcutSource.Default;
+        var conflicts = _conflicts.TryGetValue( chord, out var displaced ) ? displaced.ToImmutableArray( ) : [];
+
+        return new( chord, display, source, owners, conflicts );
+    }
+
+    public IEnumerable<EffectiveBinding> EffectiveBindings( ) => _owners.Keys
+        .Union( _groups.Keys )
+        .Select( chord => EffectiveBinding( chord )! );
+
+    private IEnumerable<KeymapBinding> KeymapBindings( )
+    {
+        var bindings = EffectiveBindings( ).ToDictionary( binding => binding.Chord );
+        var exit = Get( CommandNames.Exit );
+        var escape = new KeyChord( KeyCode.Escape, Modifiers.None );
+        bindings.TryAdd( escape, new( escape, KeyNames.Escape, ShortcutSource.Default, [exit], [] ) );
+
+        var drag = ShapeDragBindings( bindings ).ToDictionary( row => row.Binding.Chord );
+
+        return bindings.Values
+            .Select( binding => OrdinaryBinding( binding, exit, IsCanvasEscape( binding ), drag.ContainsKey( binding.Chord ) ) )
+            .Concat( drag.Values );
+    }
+
+    // Forwarded shortcuts get a turn before the canvas handles Escape.
+    private static bool IsCanvasEscape( EffectiveBinding binding ) =>
+        KeyChord.IsCanvasEscape( binding.Chord.Key ) && !binding.Commands.Any( command => command.Specification.Forwarded );
+
+    private IEnumerable<KeymapBinding> ShapeDragBindings( Dictionary<KeyChord, EffectiveBinding> bindings )
+    {
+        if ( !_shapeDragModifierKeys )
+        {
+            yield break;
+        }
+
+        foreach ( var binding in bindings.Values.Where( binding => binding.Chord.Modifiers == Modifiers.None ) )
+        {
+            foreach ( var modifiers in ShapeDragModifiers )
+            {
+                var input = new KeyEvent( 0, binding.Chord.Key, "", Pressed: true, Repeat: false, modifiers );
+                if ( KeyChord.IsCanvasEscape( input.Key ) || ResolveShapeDragKey( input, shapeDrag: true ).Mods == modifiers )
+                {
+                    continue;
+                }
+
+                var chord = binding.Chord with { Modifiers = modifiers };
+                var prefix = modifiers.ToString( ).Replace( ", ", "+", StringComparison.Ordinal );
+                var display = bindings.GetValueOrDefault( chord )?.Display ?? $"{prefix}+{binding.Display}";
+
+                yield return new( binding with { Chord = chord, Display = display, Conflicts = [] }, KeymapScope.ShapeDrag );
+            }
+        }
+    }
+
+    private ImmutableArray<CommandDef> CommandsFor( KeyChord chord )
+    {
+        if ( _groups.TryGetValue( chord, out var group ) )
+        {
+            return group;
+        }
+
+        return _owners.TryGetValue( chord, out var command ) ? [command] : [];
+    }
+
+    private void AddConflict( KeyChord chord, CommandDef command )
+    {
+        if ( !_conflicts.TryGetValue( chord, out var displaced ) )
+        {
+            displaced = [];
+            _conflicts.Add( chord, displaced );
+        }
+
+        if ( !displaced.Contains( command ) )
+        {
+            displaced.Add( command );
+        }
+    }
 }
 
 public sealed record CommandChordGroup( string Binding, ImmutableArray<CommandId> Commands );
@@ -393,3 +486,12 @@ file static class LocalNames
 
     internal const string Shift = "shift";
 }
+
+public enum ShortcutSource
+{
+    Default, Configuration
+}
+
+/// <summary>A chord's effective candidates in routing order, with the origin and any commands displaced by a conflicting binding.</summary>
+public sealed record EffectiveBinding( KeyChord Chord, string Display, ShortcutSource Source, ImmutableArray<CommandDef> Commands,
+    ImmutableArray<CommandDef> Conflicts );

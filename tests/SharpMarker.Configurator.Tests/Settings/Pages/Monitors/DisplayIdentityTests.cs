@@ -134,6 +134,7 @@ public sealed class DisplayIdentityTests
         "decisionLater" => "Later hides decisions",
         "floatingBadgeAlways" => "Always show floating badge",
         "showActiveOutputAlways" => "Always show active output",
+        "showQuestionMarkNumbers" => "Show mark numbers on screen questions",
         _ => FormerKeyCaption( key )
     };
 

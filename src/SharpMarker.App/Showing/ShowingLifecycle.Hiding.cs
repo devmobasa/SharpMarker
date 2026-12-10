@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using SharpMarker.Services.Diagnostics;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace SharpMarker.App;
@@ -30,7 +31,7 @@ internal sealed partial class ShowingLifecycle
         {
             if ( Current is not ShowingState.HideQueued )
             {
-                DropCommands( HiddenRefusal );
+                DropCommands( ReceivedCommandRefusal.Hidden );
                 _logger.Log( level, "Overlay closed: {Reason}; hiding the daemon until its next activation.", reason );
             }
 
@@ -67,11 +68,11 @@ internal sealed partial class ShowingLifecycle
         {
             TryShowOverlay( );
         }
-        else if ( queued is ShowingState.HideQueued { Reopen: var reopen } )
+        else if ( queued is ShowingState.HideQueued hiding )
         {
             // What the reopening opens with survives the hide's cleanup: its passthrough, drawing and commands.
-            Hide( reopen );
-            if ( reopen )
+            Hide( hiding.Reopen, hiding.CountTourHide );
+            if ( hiding.Reopen )
             {
                 TryShowOverlay( );
             }
@@ -88,21 +89,28 @@ internal sealed partial class ShowingLifecycle
     /// Hides the overlay. What the next showing opens with is dropped, except its activation token, which a hide has always left; when
     /// <paramref name="reopening"/>, a showing follows the hide and keeps the rest too, except a frozen opening, which a hide always ends.
     /// </summary>
-    private void Hide( bool reopening )
+    private void Hide( bool reopening, bool countTourHide = true )
     {
+        var chipOnly = _controller.QuestionChipOnly && Overlay?.HasActivated != true;
+        _questions?.Hiding( reopening );
+
         CancelOutputLookup( );
 
         // Remove the surface before model cleanup or file publication; neither may hold the compositor hostage.
         RecordActivation( sessionOwned: Overlay?.HasActivated == true );
         Overlay?.Dispose( );
         Transition( new ShowingEvent.OverlayGone( ) );
-        _heldGeneration = null;
+        _controller.EndQuestionChipShowing( );
+        Drawing.ResetForShowingEnd( reopening );
         if ( !reopening )
         {
-            DropCommands( HiddenRefusal );
+            DropCommands( ReceivedCommandRefusal.Hidden );
         }
 
         _pending = reopening ? _pending with { Frozen = false } : PendingShowing.None with { ActivationToken = _pending.ActivationToken };
-        _hooks.Hidden( _hasActivated );
+        if ( !chipOnly )
+        {
+            _hooks.Hidden( _hasActivated, countTourHide );
+        }
     }
 }

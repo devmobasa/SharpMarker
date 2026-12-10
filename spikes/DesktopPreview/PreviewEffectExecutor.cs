@@ -66,6 +66,7 @@ internal sealed class PreviewEffectExecutor( PreviewSession session )
     {
         entries.Add( typeof( SaveToolbar ), new( MacEffectHandler.Preferences ) );
         entries.Add( typeof( SaveOverlayPreferences ), new( MacEffectHandler.Preferences ) );
+        entries.Add( typeof( SavePaletteRecents ), new( MacEffectHandler.Preferences ) );
         entries.Add( typeof( SaveConfiguration ), new( MacEffectHandler.Preferences ) );
         entries.Add( typeof( ChangeInterfaceLanguage ), new( MacEffectHandler.Preferences ) );
         entries.Add( typeof( SaveStyleLibrary ), new( MacEffectHandler.Preferences ) );

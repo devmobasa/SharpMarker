@@ -8,6 +8,8 @@ public sealed class InstallDocumentTests
 {
     private const string Install = "docs/install.md";
 
+    private const string Cli = "docs/cli.md";
+
     [Fact]
     public void ASourceBuildIsNotToldToRunACommandItsInstallerDoesNotCreate( )
     {
@@ -21,11 +23,34 @@ public sealed class InstallDocumentTests
     }
 
     [Fact]
+    public void TheReleaseCardExampleRequiresTheCompanionOnPath( )
+    {
+        var root = ProjectModel.RepositoryRoot( );
+        var lines = File.ReadAllLines( Path.Combine( root, Cli ) );
+
+        var command = Assert.Single( lines, line => line.Contains( "`wayscriber-configurator --section whats-new`", StringComparison.Ordinal ) );
+        Assert.Contains( "on your `PATH`", command );
+
+        var sourceInstall = Assert.Single( lines, line => line.Contains( "`install-local.sh`", StringComparison.Ordinal ) );
+        Assert.Contains( "**What's new** in the overlay's command palette", sourceInstall );
+    }
+
+    [Fact]
     public void TheGuideRetiresTheWayscriber09UserUnitThatWouldShadowThePackagedOne( )
     {
         var install = File.ReadAllText( Path.Combine( ProjectModel.RepositoryRoot( ), Install ) );
 
         Assert.Contains( "## Retiring earlier services, entries and shortcuts", install );
         Assert.Contains( "rm ~/.config/systemd/user/wayscriber.service", install );
+    }
+
+    [Fact]
+    public void TheContentsLinksDirectlyToTheOnlyUpdatesHeading( )
+    {
+        var lines = File.ReadAllLines( Path.Combine( ProjectModel.RepositoryRoot( ), Install ) );
+
+        Assert.Contains( lines, line => line.Contains( "[Updates](#updates)", StringComparison.Ordinal ) );
+        Assert.Single( lines, line => line == "## Updates" );
+        Assert.DoesNotContain( lines, line => line == "## Update check" );
     }
 }

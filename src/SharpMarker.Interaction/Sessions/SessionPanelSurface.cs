@@ -2,13 +2,14 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Sessions;
 
 /// <summary>Session controls use a narrow context and emit operations; metadata is supplied by the owner.</summary>
-internal sealed class SessionPanelSurface( SessionPanelContext app ) : ISurface
+internal sealed class SessionPanelSurface( SessionPanelContext app ) : ILocalizedCommandRefusal
 {
     private readonly ScrollAccumulator _wheel = new( );
 
@@ -49,7 +50,7 @@ internal sealed class SessionPanelSurface( SessionPanelContext app ) : ISurface
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Sessions.CloseManageSessionsFirst;
+    public string CommandRefusal( UiText text ) => text.Sessions.CloseManageSessionsFirst;
 
     public long KeyboardFocusVersion { get; private set; }
 

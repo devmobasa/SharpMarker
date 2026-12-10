@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
@@ -69,6 +70,27 @@ public static class SessionDefaults
 
     /// <summary>The CLI and in-app reset share this value change; document, history and assets are preserved.</summary>
     public static Session ClearToolState( Session session, AppConfig config ) => session with { Tools = DefaultTools( config ), RecentColors = [] };
+
+    internal static ToolSettings ReloadDrawingTools( ToolSettings tools, DrawingConfig previous, DrawingConfig drawing )
+    {
+        var styles = tools.Styles;
+        if ( previous.MinThickness != drawing.MinThickness || previous.MaxThickness != drawing.MaxThickness )
+        {
+            styles = styles.ToImmutableDictionary( static pair => pair.Key,
+                pair => pair.Value with { Width = Math.Clamp( pair.Value.Width, drawing.MinThickness, drawing.MaxThickness ) } );
+        }
+
+        var text = tools.Text with
+        {
+            Family = drawing.FontFamily == previous.FontFamily ? tools.Text.Family : drawing.FontFamily,
+            Size = drawing.FontSize == previous.FontSize ? tools.Text.Size : drawing.FontSize
+        };
+
+        var smoothing = drawing.SmoothingPasses == previous.SmoothingPasses ? tools.SmoothingPasses : drawing.SmoothingPasses;
+        var reloaded = tools.WithDrawingSettings( styles, text, drawing.MinThickness, drawing.MaxThickness, smoothing );
+
+        return reloaded with { StampSize = drawing.StampSize == previous.StampSize ? tools.StampSize : drawing.StampSize };
+    }
 
     public static ToolSettings DefaultTools( AppConfig config )
     {

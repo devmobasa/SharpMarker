@@ -8,15 +8,15 @@ using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Presentation;
-using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 
-internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarContext, IActivityContext, IRecordingChipContext, IRecordingStartContext,
+internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarContext, IActivityContext, IRecordingStartContext,
     IPresenterTimerContext, IInputHudContext, IPassthroughChipContext, IShortcutCaptureContext, IFontPickerContext, IZoomPillContext, IStatusBarContext,
     IContextMenuContext, IFindPlacement
 {
@@ -77,12 +77,6 @@ internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarConte
     public Outcome StartRecording( ) => _owner.Recording.StartRecording( );
 
     public Outcome CancelRecording( ) => _owner.Recording.CancelRecording( );
-
-    public Outcome StopRecording( ) => _owner.Recording.StopRecording( );
-
-    /// <summary>How long the recording has run; nothing outside a running recording, which alone shows its mark.</summary>
-    public TimeSpan RecordingElapsed =>
-        _owner.State.RecordingStage is RunningRecording running ? _owner.State.Clock.Elapsed( running.Since, _owner.State.Clock.Timestamp ) : TimeSpan.Zero;
 
     public Outcome StopReplay( ) => _owner.Playback.Stop( tell: false );
 
@@ -145,20 +139,25 @@ internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarConte
 
     /// <summary>
     /// The status line while it or a notice shows; the review screen has its own size line and hints instead. While Presenter or Focus mode
-    /// hides the status line, a notice shows alone.
+    /// hides the status line, a notice shows alone. During recording startup only the sharing explanation can show.
     /// </summary>
     public StatusVisual? Status
     {
         get
         {
             var state = _owner.State;
-            if ( state.ChromeMode == ChromeMode.Recording || state.Surfaces.Contains( new( SurfaceNames.Review ) ) ||
+            if ( state.ChromeMode == ChromeMode.Recording && state.Notices.Kind != NoticeKind.RecordingPortalPurpose )
+            {
+                return null;
+            }
+
+            if ( state.Surfaces.Contains( new( SurfaceNames.Review ) ) ||
                  state is { StatusVisible: false, Notices.Text: null, WaitingMessages: 0 } )
             {
                 return null;
             }
 
-            if ( state.ChromeHidesStatus )
+            if ( state.ChromeHidesStatus && state.ChromeMode != ChromeMode.Recording )
             {
                 return state.Notices.Text is not null || state.WaitingMessages > 0 ? StatusFormat.WithoutStatus( state, _owner.UiText ) : null;
             }
@@ -216,7 +215,7 @@ internal sealed partial class PanelContext : IBoardBadgeContext, IReplayBarConte
     /// <summary>The root menu header's muted detail: the tool, and the selection when there is one.</summary>
     public string MenuDetail => _owner.State.Selection.IsEmpty ? ToolName : UiText.ContextMenu.SelectionDetail( ToolName, _owner.State.Selection.Length );
 
-    public Availability Availability( string name, object? value = null ) => _owner.Availability( name, value );
+    public Availability Availability( string name, object? value = null ) => _owner.Availability( name, value, UiText );
 
     public Outcome Execute( string name, Point2? anchor = null, bool fromPalette = false, object? value = null ) =>
         _owner.Execute( name, value, anchor: anchor, fromPalette: fromPalette, slow: true );

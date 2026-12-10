@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Text;
@@ -11,7 +12,7 @@ using SharpMarker.Interaction.Widgets;
 namespace SharpMarker.Interaction.Pickers;
 
 /// <summary>The text-style family's modal list; it never enumerates fonts or owns rendering resources.</summary>
-internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, Rect2? candidates, Rect2? editedLine ) : ISurface
+internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, Rect2? candidates, Rect2? editedLine ) : ILocalizedCommandRefusal
 {
     private const float Header = 64;
 
@@ -63,7 +64,7 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.FontPicker.CloseTheFontPickerFirst;
+    public string CommandRefusal( UiText text ) => text.FontPicker.CloseTheFontPickerFirst;
 
     public long? NextDeadline( long now ) => null;
 

@@ -6,6 +6,31 @@ namespace SharpMarker.Services;
 
 internal sealed partial class ActivationListener
 {
+    private async Task<byte> ReplyFor( ControlRequest request, bool daemon, ControlDispatchDeadline deadline, bool waitForClose )
+    {
+        if ( !daemon )
+        {
+            return ActiveOnlyReply;
+        }
+
+        var dispatched = await _control!( request, deadline )
+            .WaitAsync( waitForClose ? CancellationToken.None : deadline.Token )
+            .ConfigureAwait( false );
+
+        if ( !dispatched )
+        {
+            return request.Control == DaemonControl.ExecuteCommand ? RejectedCommand : StoppingReply;
+        }
+
+        if ( waitForClose )
+        {
+            await _endpointClosed.Task
+                .ConfigureAwait( false );
+        }
+
+        return ( byte ) request.Control;
+    }
+
     private const byte RejectedCommand = ( byte ) 'R';
 
     private const int CommandHeaderBytes = 2;

@@ -219,6 +219,14 @@ internal sealed class StyleContext : DocumentReadContext
     internal void PublishDefaults( ToolSettings tools )
     {
         _owner.Publisher.Publish( _owner.State.Session with { Tools = tools } );
-        _owner.State.StyleLibrary.ForgetPreset( );
+        ForgetPresetAfterStyleEdit( );
+    }
+
+    internal void ForgetPresetAfterStyleEdit( )
+    {
+        if ( _owner.Publisher.Question is null )
+        {
+            _owner.State.StyleLibrary.ForgetPreset( );
+        }
     }
 }

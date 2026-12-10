@@ -29,9 +29,9 @@ internal sealed class PenFeelContext
     /// <summary>Shape detection shows only for the Shape Pen, the one tool it changes.</summary>
     internal bool ShapePen => _owner.State.Session.Tools.CurrentTool == Tool.ShapePen;
 
-    internal Outcome SetSmoothing( int level ) => _owner.SetPenSmoothing( level );
+    internal Outcome SetSmoothing( int level ) => ScreenQuestion.RefuseCommand( _owner ) ?? _owner.SetPenSmoothing( level );
 
-    internal Outcome SetDetection( int level ) => _owner.SetShapeDetection( level );
+    internal Outcome SetDetection( int level ) => ScreenQuestion.RefuseCommand( _owner ) ?? _owner.SetShapeDetection( level );
 
     internal void Close( ) => _owner.State.Surfaces.Remove( PenFeelSurface.SurfaceId );
 }

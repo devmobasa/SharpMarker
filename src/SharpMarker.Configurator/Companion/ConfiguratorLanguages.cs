@@ -56,6 +56,7 @@ internal sealed class ConfiguratorLanguages( IReadOnlyDictionary<string, Func<Co
         Diagnostics = new SimplifiedChineseDiagnosticsText( ),
         Structure = new SimplifiedChineseSettingsStructureText( ),
         SavedSessions = new SimplifiedChineseSavedSessionsText( ),
+        WhatsNew = new SimplifiedChineseWhatsNewText( ),
         CanonicalSearch = CreateEnglish( ).CanonicalSearch
     };
 }

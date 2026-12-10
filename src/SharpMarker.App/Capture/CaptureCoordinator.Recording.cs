@@ -22,19 +22,21 @@ internal sealed partial class CaptureCoordinator
     private void StartRecording( StartScreenRecording request )
     {
         _recordingConditions.Invalidate( );
-        BeginAcquisition( request, stop =>
+        BeginAcquisition( request.Operation, stop =>
         {
             var work = BeginRecording( request, stop );
             Volatile.Write( ref _recordingStart, work );
 
             return work;
-        } );
+        }, null, interactive: false );
     }
 
     private async Task<OperationCompletion<RecordingBegun>> BeginRecording( StartScreenRecording request, CancellationToken stop )
     {
+        var acquisition = Acquisition( request.Operation );
+
         var failure = await _recordingConditions.Recorder
-            .StartAsync( request.RememberScreen, ( ) => _completions.Post( new RecordingStopped( request.Operation ) ), stop )
+            .StartAsync( request.RememberScreen, ( ) => _completions.Post( new RecordingStopped( request.Operation ) ), stop, acquisition )
             .ConfigureAwait( false );
 
         if ( failure is not null )
@@ -44,9 +46,7 @@ internal sealed partial class CaptureCoordinator
 
         try
         {
-            stop.ThrowIfCancellationRequested( );
-            await Acquisition( request.Operation )
-                .PixelsAcquired( stop )
+            await acquisition.PixelsAcquired( stop )
                 .ConfigureAwait( false );
         }
         catch ( OperationCanceledException )

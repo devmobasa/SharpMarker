@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Xml.Linq;
@@ -6,6 +7,17 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class DependencyTests
 {
+    [Fact]
+    public void TheSettingsQueueTakesNoUiProfileDelivery( )
+    {
+        var parameters = typeof( PreviewSettingsQueue )
+            .GetMethods( BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly )
+            .SelectMany( method => method.GetParameters( ) );
+
+        Assert.DoesNotContain( parameters, parameter => parameter.ParameterType == typeof( Action<PreviewPreferences> ) );
+        Assert.DoesNotContain( parameters, parameter => parameter.ParameterType == typeof( CommandCatalog ) );
+    }
+
     /// <summary>The projects that may use Avalonia's unstable private APIs: the managed clock bootstrap's hosts and the tests that probe Avalonia.</summary>
     private static readonly string[] PrivateApiProjects =
     [
@@ -90,7 +102,9 @@ public sealed class DependencyTests
                 // Shared typed notice formatting; this static table does not construct a desktop service.
                 "SessionErrorNotices",
                 // Static validation of a custom Windows default session path; it opens no session store of its own.
-                "WindowsSessionPath"
+                "WindowsSessionPath",
+                // The profile's release marker uses only the shared file writer.
+                "WhatsNewStore"
             ],
             ["SharpMarker.Services.Images"] =
             [
@@ -106,6 +120,7 @@ public sealed class DependencyTests
                 "ExportPlan", "ExportRasterResolver", "ExportPixels", "SelectionImageExporter",
                 "CaptureFilename", "PdfExportService", "PdfPrepared", "SvgExportService", "SvgPrepared", "SvgFile",
                 "ReplayExportService", "ReplaySaved",
+                "CaptureRecents", "RecentCapture", "CaptureBundle", "CaptureBundleWriter", "CaptureReportDetails",
                 "CapturePixels", "AnnotatedDesktopCapture", "RegionReviewPreparation", "ReviewCutPreparation", "DirectCaptureResult",
                 // B5 reuses only PixelRegion's pure OCR coordinate rounding; it never constructs the Linux/Tesseract service.
                 "ScreenTextService",

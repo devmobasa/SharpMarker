@@ -35,6 +35,8 @@ internal sealed partial class SceneCommands
     /// <summary>A page command that no row takes goes the way of the page changes, as before, and is refused there.</summary>
     internal Outcome SceneCommand( CommandCall call ) => PageHandlers.Run( this, call ) ?? PageChanging( this, call );
 
+    private Outcome BackToLastPage( ) => SwitchScene( _owner.PaletteHistory.RecentPages.FirstOrDefault( ) );
+
     /// <summary>
     /// The board commands by id. The board editor and renaming ask first unless a value gives the edit; the changes to boards and their pages
     /// share <see cref="ManageBoards"/>, and the switches <see cref="GoToBoard"/>; the slot keys read their slot out of the name, so they are a

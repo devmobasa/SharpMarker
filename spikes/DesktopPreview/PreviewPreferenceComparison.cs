@@ -10,6 +10,7 @@ internal static class PreviewPreferenceComparison
 {
     internal static bool AreSame( PreviewPreferences left, PreviewPreferences right ) =>
         left.DefaultSessionConfigReadable == right.DefaultSessionConfigReadable &&
+        left.ReleaseNotice == right.ReleaseNotice &&
         ConfigurationStore.Format( left.Authored ) == ConfigurationStore.Format( right.Authored ) &&
         IsSameValue( left.Toolbar, right.Toolbar, ConfigJson.Default.ToolbarConfig ) &&
         IsSameValue( left.Overlay, right.Overlay, ConfigJson.Default.OverlayPreferences ) &&

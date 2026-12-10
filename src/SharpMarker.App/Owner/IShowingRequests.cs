@@ -8,16 +8,22 @@ internal interface IShowingRequests
 {
     void Toggle( ToggleRequested request );
 
+    bool AnswerQuestion( );
+
     /// <summary>Turns passthrough on or off in the overlay shown, or shows a hidden overlay with it on.</summary>
     void Passthrough( );
 
     void Draw( DrawRequested request );
 
+    void DrawToggle( bool pressed, long session, long timestamp );
+
+    void LoseDrawingShortcuts( long session );
+
     /// <summary>The hold ends: its source can no longer deliver a release.</summary>
     void EndHold( );
 
     /// <summary>Runs a daemon command in the overlay shown, or queues it for the showing it starts.</summary>
-    void RequestCommand( string name );
+    void RequestCommand( string name, bool fromActivationSocket = false );
 
     /// <summary>A daemon control request: show, show or hide, passthrough on or off, or its drawing.</summary>
     void Control( OwnerResult request );

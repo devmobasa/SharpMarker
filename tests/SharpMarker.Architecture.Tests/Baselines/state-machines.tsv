@@ -7,20 +7,33 @@
 # Phase-two observations use the same writer; undoable Clear bypasses confirmation without adding a state.
 # One preview key holder covers canvas and controls. Focus cancellation clears active holds.
 # A changed chord cancels its hold. Its physical key stays suppressed until key-up or application deactivation.
+# The macOS Capture permission watcher shares PreviewSession's existing permission epoch.
+# The permission card's presence is derived from the host's grant; the grant is never saved by the tour.
+# Portal consent restores the overlay to show its purpose, then suppresses it again before the desktop dialog.
+SharpMarker.App.AcquisitionBoundaryKind	src/SharpMarker.App/Work/AcquisitionBoundary.cs	not a machine
 SharpMarker.DesktopPreview.PreviewKeyState	spikes/DesktopPreview/PreviewKeyState.cs	spikes/DesktopPreview/PreviewKeys.Holds.cs
 SharpMarker.Interaction.Notices.DecisionState	src/SharpMarker.Interaction/Notices/DecisionState.cs	src/SharpMarker.Interaction/Runtime/Host/DecisionBoard.cs
 SharpMarker.Interaction.Notices.ToastLifetime	src/SharpMarker.Interaction/Notices/ToastLifetime.cs	src/SharpMarker.Interaction/Notices/NoticeToastSurface.cs
 SharpMarker.App.BackgroundDecode	src/SharpMarker.App/Work/BackgroundDecode.cs	src/SharpMarker.App/Work/ImageDecodeCoordinator.cs
 SharpMarker.App.ConditionRefreshStage	src/SharpMarker.App/Work/ConditionRefreshStage.cs	src/SharpMarker.App/Work/ConditionRefresh.cs
 SharpMarker.App.Logging.FileLoggerProvider.FileLoggerWriter.LogFileState	src/SharpMarker.App/Logging/FileLoggerProvider.cs	src/SharpMarker.App/Logging/FileLoggerProvider.cs
+# A save in flight carries the optional reply for that save and the queued explicit save.
 SharpMarker.App.SaveState	src/SharpMarker.App/Sessions/SaveState.cs	src/SharpMarker.App/Sessions/SessionPersistence.cs
 SharpMarker.App.SessionFileStage	src/SharpMarker.App/Sessions/SessionFileStage.cs	src/SharpMarker.App/Sessions/SessionCoordinator.Files.cs
+# RemoteCommandWait holds operation identities until their activity rows end or the caller leaves.
+SharpMarker.App.RemoteCommandWait	src/SharpMarker.App/Showing/RemoteCommandWait.cs	src/SharpMarker.App/Showing/ShowingLifecycle.Remote.cs
+# ActivationListener caps concurrent framed replies and joins the bounded exit reply after closing the endpoint.
+# RemoteAsked follows PendingShowing while opening. Queued socket commands recheck permission before dispatch.
+SharpMarker.App.RemoteAsked	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs	src/SharpMarker.App/Owner/Messages/RemoteAsked.cs;src/SharpMarker.App/Showing/ShowingLifecycle.Commands.cs
 SharpMarker.App.ShowingState	src/SharpMarker.App/Showing/ShowingState.cs	src/SharpMarker.App/Showing/ShowingLifecycle.cs
+SharpMarker.App.DrawTogglePress	src/SharpMarker.App/Showing/DrawingRequestLifecycle.DrawToggle.cs	src/SharpMarker.App/Showing/DrawingRequestLifecycle.DrawToggle.cs
 SharpMarker.Config.DefaultEraserMode	src/SharpMarker.Config/Settings/DrawingConfig.Defaults.cs	not a machine
 # DirectoryWatch is compiler-closed; its three value readers deliberately cover every state.
 SharpMarker.Config.DirectoryWatch	src/SharpMarker.Config/Settings/DirectoryWatch.cs	src/SharpMarker.Config/Settings/SettingsFileWatcher.cs
 SharpMarker.Config.OverlayMode	src/SharpMarker.Config/Settings/AppConfig.cs	not a machine
 SharpMarker.Configurator.DiagnosticsReportState	src/SharpMarker.Configurator/Settings/Pages/Diagnostics/DiagnosticsReportState.cs	src/SharpMarker.Configurator/Settings/Pages/Diagnostics/DiagnosticsPage.cs
+# CliPathCard.RefreshAsync gates its one in-flight read or add through the Add button's IsEnabled property.
+# PreviewMenu.ScheduleRefresh arms the desktop tray timer only at a TrayStatus deadline. The tick disarms it before refreshing.
 SharpMarker.Configurator.KeybindingInteraction	src/SharpMarker.Configurator/Settings/Keybindings/KeybindingInteraction.cs	src/SharpMarker.Configurator/Settings/Keybindings/KeybindingsPage.Editing.cs
 SharpMarker.Configurator.Model.SaveSession	src/SharpMarker.Configurator/Settings/Model/SaveSession.cs	src/SharpMarker.Configurator/Settings/Model/SettingsSession.cs
 SharpMarker.Configurator.PaneView	src/SharpMarker.Configurator/Settings/Search/PaneView.cs	src/SharpMarker.Configurator/Settings/Search/SearchController.Navigation.cs
@@ -28,23 +41,27 @@ SharpMarker.Configurator.SpotlightPhase	src/SharpMarker.Configurator/Settings/Sp
 SharpMarker.Domain.RedactionMode	src/SharpMarker.Domain/Shapes/Shapes.cs	not a machine
 SharpMarker.Interaction.Boards.PanelDrag	src/SharpMarker.Interaction/Boards/PanelDrag.cs	src/SharpMarker.Interaction/Boards/BoardsPanelSurface.Drag.cs
 SharpMarker.Interaction.Canvas.CanvasGesture	src/SharpMarker.Interaction/Canvas/CanvasGesture.cs	src/SharpMarker.Interaction/Canvas/CanvasSurface.DragTools.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Keyboard.cs;src/SharpMarker.Interaction/Canvas/CanvasSurface.Pointer.cs
+SharpMarker.Interaction.Canvas.CanvasSurface.SpaceClaim	src/SharpMarker.Interaction/Canvas/CanvasSurface.cs	src/SharpMarker.Interaction/Canvas/CanvasSurface.Keyboard.cs
 SharpMarker.Interaction.Canvas.ResizeMode	src/SharpMarker.Interaction/Canvas/DocumentVisual.cs	not a machine
 SharpMarker.Interaction.Capture.CutPreview	src/SharpMarker.Interaction/Capture/CutPreview.cs	src/SharpMarker.Interaction/Capture/ReviewSurface.Cuts.cs
+# A waiting socket reply follows the screenshot picker until it closes or hands off its capture operation.
 SharpMarker.Interaction.Capture.PickerSession	src/SharpMarker.Interaction/Capture/PickerSession.cs	src/SharpMarker.Interaction/Capture/RegionPicking.cs
 SharpMarker.Interaction.Commands.ChromeMode	src/SharpMarker.Interaction/Commands/ChromeCommands.Modes.cs	src/SharpMarker.Interaction/Commands/ChromeCommands.Modes.cs;src/SharpMarker.Interaction/Runtime/Host/AppState.Chrome.cs
+SharpMarker.Interaction.Runtime.Host.TrayStatus.Inputs	src/SharpMarker.Interaction/Runtime/Host/TrayStatus.cs	src/SharpMarker.Interaction/Runtime/Host/TrayStatus.cs
 SharpMarker.Interaction.Commands.DrawingArm	src/SharpMarker.Interaction/Commands/DrawingArm.cs	src/SharpMarker.Interaction/Commands/PassthroughController.OneStroke.cs
 SharpMarker.Interaction.Commands.EraserHold	src/SharpMarker.Interaction/Commands/EraserHold.cs	src/SharpMarker.Interaction/Commands/TemporaryEraser.cs
 SharpMarker.Interaction.Commands.Ownership	src/SharpMarker.Interaction/Commands/PresenterSession.cs	src/SharpMarker.Interaction/Commands/PresenterSession.cs
 SharpMarker.Interaction.Input.TouchPhase	src/SharpMarker.Interaction/Input/TouchEvent.cs	not a machine
 SharpMarker.Interaction.Input.TouchRecognitionState	src/SharpMarker.Interaction/Input/TouchRecognizer.cs	src/SharpMarker.Interaction/Input/TouchRecognizer.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.LongPress.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Sequence.cs;src/SharpMarker.Interaction/Input/TouchRecognizer.Taps.cs
 SharpMarker.Interaction.Notices.OnboardingLoad	src/SharpMarker.Interaction/Notices/OnboardingLoad.cs	src/SharpMarker.Interaction/Notices/Onboarding.cs
+# The tour persists whether the optional Wayscriber 0.9 import has been answered.
 SharpMarker.Interaction.Notices.TourRun	src/SharpMarker.Interaction/Notices/TourRun.cs	src/SharpMarker.Interaction/Notices/Onboarding.Tour.cs
 SharpMarker.Interaction.Operations.ActivityState	src/SharpMarker.Interaction/Operations/ActivityHistory.cs	src/SharpMarker.Interaction/Operations/ActivityHistory.cs
 SharpMarker.Interaction.Operations.OperationEntryState	src/SharpMarker.Interaction/Operations/OperationEntryState.cs	src/SharpMarker.Interaction/Operations/OperationTable.cs
 SharpMarker.Interaction.Presentation.PresentationMode	src/SharpMarker.Interaction/Presentation/PresentationMode.cs	src/SharpMarker.Interaction/Commands/EraserHold.cs;src/SharpMarker.Interaction/Presentation/PresentationState.cs
 SharpMarker.Interaction.Pickers.CaptureMode	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs
 SharpMarker.Interaction.Presentation.TimerPhase	src/SharpMarker.Interaction/Presentation/PresenterTimer.cs	not a machine
-SharpMarker.Interaction.Recording.RecordingPhase	src/SharpMarker.Interaction/Recording/RecordingChipSurface.cs	not a machine
+SharpMarker.Interaction.Recording.RecordingPhase	src/SharpMarker.Interaction/Recording/RecordingStartSurface.cs	not a machine
 SharpMarker.Interaction.Recording.RecordingStage	src/SharpMarker.Interaction/Recording/RecordingStage.cs	src/SharpMarker.Interaction/Runtime/Host/AppState.Chrome.cs
 SharpMarker.Interaction.Replay.PlaybackState	src/SharpMarker.Interaction/Replay/PlaybackState.cs	src/SharpMarker.Interaction/Replay/PlaybackController.cs
 SharpMarker.Interaction.Runtime.Host.EraserMode	src/SharpMarker.Interaction/Runtime/Host/AppState.cs	not a machine
@@ -65,6 +82,16 @@ SharpMarker.Services.Diagnostics.DoctorHyprlandState	src/SharpMarker.Services/Di
 SharpMarker.Services.Diagnostics.DoctorToolState	src/SharpMarker.Services/Diagnostics/DoctorReport.cs	not a machine
 SharpMarker.Services.Integration.SetupFileState	src/SharpMarker.Services/Integration/SetupResult.cs	not a machine
 SharpMarker.Services.Persistence.SavedSessionState	src/SharpMarker.Services/Persistence/SessionInspection.cs	not a machine
+SharpMarker.Services.Persistence.WhatsNewVersion	src/SharpMarker.Services/Persistence/WhatsNewStore.cs	src/SharpMarker.Services/Persistence/WhatsNewStore.cs
 SharpMarker.Services.ReceivedCommandsState	src/SharpMarker.Services/ReceivedCommandRing.cs	not a machine
 SharpMarker.Services.Recording.ScreenRecording.TakePhase	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs	src/SharpMarker.Services/Recording/ScreenRecording.Take.cs
 SharpMarker.Services.Tray.TrayIconState	src/SharpMarker.Services/Tray/TraySnapshot.cs	not a machine
+
+SharpMarker.Interaction.Runtime.Host.PaletteHistory	src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.PageTrail.cs	src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.cs
+SharpMarker.Interaction.Menus.PaletteStep	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Palette.cs	src/SharpMarker.Interaction/Menus/CommandPanelSurface.Steps.cs
+SharpMarker.Interaction.Notices.ClosedNotice	src/SharpMarker.Interaction/Notices/NoticeBoard.cs	src/SharpMarker.Interaction/Notices/NoticeBoard.cs
+SharpMarker.Interaction.Runtime.Host.QuestionStage	src/SharpMarker.Interaction/Runtime/Host/QuestionStage.cs	src/SharpMarker.Interaction/Runtime/Host/ScreenQuestion.cs
+SharpMarker.Interaction.Runtime.Host.ScreenQuestion.QuestionInput.BadgePress	src/SharpMarker.Interaction/Runtime/Host/ScreenQuestion.cs	src/SharpMarker.Interaction/Runtime/Host/ScreenQuestion.cs
+# A pending remote question waits for Mark; a refused marking attempt returns to Pending with its reason.
+SharpMarker.Services.RemoteQuestionState	src/SharpMarker.Services/RemoteQuestionState.cs	src/SharpMarker.Services/QuestionRequests.cs
+SharpMarker.Interaction.Runtime.Host.TourPracticeBoard.OriginalDrawing	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs	src/SharpMarker.Interaction/Runtime/Host/TourPracticeBoard.cs

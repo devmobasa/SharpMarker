@@ -24,22 +24,35 @@ internal sealed partial class RegionPickerSurface
     /// <summary>A press made while choosing windows, whose release picks; a release whose press dragged a region before Space picks nothing.</summary>
     private bool _windowPress;
 
-    private Rect2? Chosen => _chosen is { } index && index < app.Windows.Length ? app.Windows[index] : null;
+    private bool ChoosingWindows => WindowOnly || _choosingWindows;
+
+    private Rect2? Chosen
+    {
+        get
+        {
+            if ( _chosen is { } index && index < app.Windows.Length )
+            {
+                return app.Windows[index];
+            }
+
+            return WindowOnly && app.Ready ? app.WindowAt( _pointer )?.Screen : null;
+        }
+    }
 
     private Outcome WindowKey( KeyEvent key )
     {
         // A held Space repeats; only its first press switches, so holding it cannot flicker between the two.
-        if ( key.Key == KeyCode.Space )
+        if ( AllowsWindowToggle && key.Key == KeyCode.Space )
         {
             return key.Repeat ? Outcome.Consumed : ToggleWindows( );
         }
 
-        if ( _choosingWindows && key.Key == KeyCode.Enter && Chosen is { } window )
+        if ( ChoosingWindows && app.Ready && key.Key == KeyCode.Enter && Chosen is { } window )
         {
             return app.Choose( window );
         }
 
-        if ( _choosingWindows && key.Mods.HasFlag( Modifiers.Super ) && Direction( key.Key ) is { } direction )
+        if ( ChoosingWindows && app.Ready && key.Mods.HasFlag( Modifiers.Super ) && Direction( key.Key ) is { } direction )
         {
             _chosen = Step( app.Windows, _chosen, Chosen?.Center ?? _pointer, direction ) ?? _chosen;
         }
@@ -78,7 +91,7 @@ internal sealed partial class RegionPickerSurface
         var pressed = _windowPress;
         _windowPress = false;
 
-        return pressed && Chosen is { } window ? app.Choose( window ) : Outcome.Consumed;
+        return pressed && app.Ready && Chosen is { } window ? app.Choose( window ) : Outcome.Consumed;
     }
 
     /// <summary>Every listed window framed, the chosen one outlined and its size by the pointer, and the legend for these keys.</summary>
@@ -88,7 +101,10 @@ internal sealed partial class RegionPickerSurface
         var readout = Readout( chosen );
         var (chip, _) = PlaceReadout( readout, null, viewport );
 
-        return new( chosen, Legend( app.UiText.Capture.WindowLegend ), chosen is not null, readout, chip, app.Windows );
+        var keys = WindowOnly ? app.UiText.Capture.QuestionWindowLegend : app.UiText.Capture.WindowLegend;
+        var legend = app.Ready ? Legend( keys ) : app.UiText.Capture.FreezingTheScreen;
+
+        return new( chosen, legend, chosen is not null, readout, chip, app.Windows );
     }
 
     private static Vector2? Direction( KeyCode key ) => key switch

@@ -154,7 +154,7 @@ public sealed partial class RealRouterMatrixTests
     public void ShiftEscapeSkipsTheTourBeforeTheCaptureTheTextOrAPlaybackSeesIt( string state )
     {
         var s = Scenario.Start( size: Wide );
-        s.App.ConfigureOnboarding( new( ) );
+        s.App.ConfigureOnboarding( new( ) { Step = 2 } );
         switch ( state )
         {
             case "stroke":

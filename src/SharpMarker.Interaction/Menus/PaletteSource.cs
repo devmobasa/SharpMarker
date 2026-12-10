@@ -31,15 +31,31 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
 
     private Size2 Size => state.Viewport.Size;
 
+    private string CurrentFontFamily => styles.CurrentFontFamily;
+
     private int SelectionCount => state.Selection.Length;
+
+    private const int RecentPageRowsLimit = 3;
 
     internal PaletteSources Sources => new( styles.Fonts, state.StyleLibrary.Presets, state.StyleLibrary.Palettes, state.StyleLibrary.PresetSlots,
         PaletteSessions.Of( sessions.Info ) );
 
     internal Availability SessionAvailability => sessions.Availability;
 
+    /// <summary>The pages just left, as their usual rows, so each says which board it is on.</summary>
+    internal static PaletteResult[] RecentPageRows( ImmutableArray<PaletteResult> entities, IEnumerable<SceneId> recent )
+    {
+        var pages = entities
+            .Where( row => row.Kind == PaletteKind.Pages )
+            .ToDictionary( row => ( SceneId ) row.Value! );
+
+        return [.. recent.Where( pages.ContainsKey ).Take( RecentPageRowsLimit ).Select( page => pages[page] )];
+    }
+
     /// <summary>Whether a row's command may run, asked of the command it stands for.</summary>
-    internal Availability RowAvailability( string command, object? value = null )
+    internal Availability RowAvailability( string command, object? value = null ) => RowAvailability( command, value, UiText );
+
+    internal Availability RowAvailability( string command, object? value, UiText text )
     {
         var target = command switch
         {
@@ -54,7 +70,31 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
             _ => command
         };
 
-        return runtime.Availability( target, value );
+        var available = runtime.Availability( target, value, text );
+        if ( available.Available && EmptySlotRefusal( target, text ) is { } refusal )
+        {
+            return new( RefusalReason.NoPreset, refusal );
+        }
+
+        return available;
+    }
+
+    private string? EmptySlotRefusal( string name, UiText text )
+    {
+        if ( !PresetSlotCommands.TryParse( name, out var index ) || state.StyleLibrary.PresetSlots[index] is not null )
+        {
+            return null;
+        }
+
+        var number = index + 1;
+        if ( name.StartsWith( PresetSlotCommands.ApplyPrefix, StringComparison.Ordinal ) )
+        {
+            var save = PresetSlotLabels.Binding( Commands, PresetSlotCommands.Save( number ), text.Commands );
+
+            return text.Popup.EmptyPresetHint( number, save );
+        }
+
+        return name.StartsWith( PresetSlotCommands.ClearPrefix, StringComparison.Ordinal ) ? text.StyleNotices.PresetIsAlreadyEmpty( number ) : null;
     }
 
     internal static string LayoutCommand( ToolbarLayout layout ) => layout switch
@@ -102,7 +142,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         {
             rows.Add( new( PaletteKind.Fonts, font.Name, PaletteCommandNames.Font, font.Name )
             {
-                Current = font.Name.Equals( styles.CurrentFontFamily, StringComparison.OrdinalIgnoreCase )
+                Current = font.Name.Equals( CurrentFontFamily, StringComparison.OrdinalIgnoreCase )
             } );
         }
 
@@ -182,16 +222,9 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         {
             var slot = state.StyleLibrary.PresetSlots[index];
             var name = PresetSlotCommands.Apply( index + 1 );
-            var available = runtime.Availability( name );
-            if ( slot is null && available.Available )
-            {
-                var reason = PresetSlotLabels.Hint( Commands, index + 1, slot, UiText.Labels, UiText.Popup );
-                available = new( RefusalReason.NoPreset, reason );
-            }
-
             rows.Add( new( PaletteKind.Presets, Commands.Get( name ).Label, name, slot )
             {
-                Availability = available,
+                Availability = RowAvailability( name ),
                 Current = IsCurrentSlot( slot )
             } );
         }

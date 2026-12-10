@@ -8,6 +8,10 @@ counter brings deferred cards back. Recover and Discard on unfinished recordings
 before deleting. Recovery copies offer Open sessions and Dismiss all; dismissing keeps the files.
 
 Settings › Overlay › Palette & help › Messages controls Info and Result lifetimes, hover pause, the card's position and Later.
+Choose **Show last notice** in the command palette to reopen the latest closed Info message or a timed-out Result with a valid action.
+This includes saved screenshots. **Copy path** copies the original path. **Open folder** checks that the file still exists, then hides
+the overlay and opens its folder. If the file is gone, the overlay stays visible and shows a message. The command skips decisions
+and actions that Wayscriber can no longer verify.
 
 Results retain their buttons in the activity panel after the toast expires. Clear drawings offers Undo for that exact clear and names
 the configured Undo key; a later edit makes that button inactive. Forget recent offers Undo with the entry's original dates and place.
@@ -201,10 +205,14 @@ Keybindings' **…** menu reports its changes and offers the configuration path,
 first shortcut to keep application keys available. Commands needing a value cannot be run by these binds. Copied commands use the
 installed overlay launcher, and `--print-binds` shares the same builder.
 
-An empty command palette groups up to five Recent commands, then available everyday suggestions, then All commands. Section headings
-never take focus. Its footer follows the focused command's available shortcut actions. Update, session-save, colour-profile and toolbar
-layout rows show known live values. One-letter Latin searches keep plain labels; a single Chinese character can still be emphasised.
+An empty command palette groups up to five recent commands, then available suggestions, then all commands. Recent commands stay in the
+list across restarts. Use the footer to see up to two keys for the highlighted row and why a row is unavailable.
+Value steps show their current value on the right and mark it with a check in the list of choices. One-letter Latin searches keep plain
+labels. A single Chinese character can still be emphasised.
 The Ctrl+E editor marks each key **Default** or **Yours**.
+
+On Linux, run `wayscriber --print-keymap` to read your shortcut list while Wayscriber is closed.
+The [keymap command](cli.md#keymap) uses the same command labels as Help and the palette.
 
 Click-highlight, Laser and per-button drag colours use the colour picker; optional drag colours include **None**. Capture's file-name
 fields show a live example from the capture formatter, or explain an unknown placeholder. Settings remembers each section's scroll
@@ -217,8 +225,9 @@ an **All … ›** row for the rest. Selection actions come first while a drawin
 
 Typing the full name of a board or page, in any case, puts it on the top row, so Enter goes there; the page shown comes after any other of that name, and pages of your board come first. A command
 with exactly that name keeps its place. **Back to last page** (`back_to_last_page`), which has no default key, goes to the page you just left, on any board, and again returns you, so it flips
-between two pages. It adds no undo step and lasts for the run. The empty palette lists up to three pages you were just on under **Recent pages**, above Recent commands, with a thumbnail of the
-one focused.
+between two pages. It adds no undo step. The empty palette lists up to three pages you were just on under **Recent pages**, above Recent
+commands, with a thumbnail of the highlighted page. Recent pages stay in the list across restarts when the drawing still has those pages.
+The tour's practice board leaves the recent pages list in its original order, even if you quit during practice.
 
 When nothing matches what was typed, the palette shows up to five **Close matches** (相近结果): commands whose labels the query names as
 an abbreviation ("rct" for Rectangle tool, "shpen" for Shape Pen tool) or with a one-letter typo ("rectangel", "screnshot",
@@ -226,26 +235,29 @@ an abbreviation ("rct" for Rectangle tool, "shpen" for Shape Pen tool) or with a
 shortcut, and an unavailable one says why in the footer. The letters that matched are emphasised; a Chinese palette finds commands through
 their English labels and shows those rows plain. Whenever the search finds anything, the palette is exactly as before, and a step, a
 shortcut query, punctuation or a `#` colour shows no close matches. When Help's filter finds nothing, Enter opens the palette with the
-query, close matches included.
+query, close matches included. If the palette finds neither a match nor a close match, it offers to search Settings or show all commands.
+A query that looks like a shortcut can also open the Keybindings search.
 
 Rows marked **›** continue inside the palette. A chip names the step, **Choose…** invites filtering, and a check marks the current value.
-Up/Down previews a choice; pointer hover waits 150 ms, and font arrows wait 80 ms after the last choice. Colours, presets and fonts preview
-the selection or drawing defaults; profiles recolour ink, themes restyle chrome, layouts and positions move the actual chrome, and boards,
-pages and templates show scene thumbnails. Enter confirms through the command path. Escape, the palette key, a click outside or loss of
-focus closes the palette and drops the preview. Backspace with an empty query restores the previous query and focused row.
+Press Up or Down to preview a choice. The pointer previews a row after 150 ms, and the arrow keys preview fonts after 80 ms.
+Colours, presets and fonts preview the selection or drawing defaults. Profiles recolour ink, themes restyle chrome, and layouts and
+positions move the chrome. The board, page and template steps show thumbnails.
+Press Enter to apply the choice. Escape drops the preview and returns to the previous query and highlighted row.
+Backspace also goes back when the field is empty. The palette key, a click outside or loss of focus closes the palette.
 
-An unmatched board or session name offers creation; a valid unmatched hex colour offers **Use #…**. Rename page and Rename board prefill
-the step with the existing name. **Interface theme ›**, **Reduce motion / Allow motion**, palette landing and palette notices are commands.
+An unmatched board or session name offers to create it. A valid unmatched hex colour offers **Use #…**.
+**Rename page…** and **Rename board…** fill the step with the existing name.
+You can also find **Interface theme…**, **Reduce motion / Allow motion**, and the commands for palette landing and palette notices.
 **Ctrl+, Show in Settings** opens the setting-backed row's existing field deep link and spotlight. Previewing never writes configuration,
 changes session history or changes the persisted UI preferences.
 
 ## Update notices
 
-**Check for updates** in the palette or tray, and `wayscriber --check-update`, ask the configured release feed for a newer version.
+On Linux, **Check for updates** in the palette or tray and `wayscriber --check-update` ask the configured release feed for a newer version.
 Notices include the release page. Nothing is downloaded or installed. Automatic checks stay off by default and announce each release
 once while the daemon is hidden; **Notify about updates** (`daemon.updateNotify`, on by default) turns those desktop notifications
-off. While a check knows a newer release, the tray menu starts with **Update available: VERSION**, which opens its release page,
-and About, opened from the running overlay or tray, shows the same **Update available: VERSION** as a button that opens that page.
+off. When a check finds a newer release, **Update available: VERSION** appears below the status line in the tray menu.
+It opens the release page. About shows the same button when you open it from the running overlay or tray.
 Source installs fall back to their recorded checkout when the feed fails. See
 [update settings](configuration.md#update-checks) and [installation](install.md#updates).
 
@@ -266,10 +278,21 @@ While a job runs or a result is unread, the status bar has an Activity segment. 
 A job finishing with the panel closed leaves a dot there and on the floating board/page badge. Opening Activity marks everything seen;
 hovering does not. Activity chrome hides in Presenter, Focus and passthrough.
 
-PDF export and text recognition continue when the overlay hides and send a desktop notification when they finish. The tray starts with
-a muted board/page or running-job row, updated at most once a second.
+PDF export and text recognition continue when the overlay hides and send a desktop notification when they finish. The tray tooltip
+and the first row of its menu show the same status. While you draw, the line names the tool and board. It shows Sticky note when
+the sticky note tool is ready. It can also show a frozen screen, a running job, or the time since a recording started.
+The clock and job progress refresh at most once a second. When you change the interface language, the job name and state update together.
+On macOS and Windows, Hide ink removes the board and page names from the tray immediately.
+On Windows, long captions end with an ellipsis in both places so they fit the tooltip.
+The menu and tooltip both keep underscores in board and page names.
 
 ## Diagnostics
+
+On macOS, Settings › System › Diagnostics shows the first `wayscriber` command on the Settings app's PATH and its version when
+available. Your shell can use a different PATH. **Create wayscriber command link** puts a link in your home directory.
+Append its folder to your shell's PATH.
+On Windows, Diagnostics shows the command it finds on the registered Windows PATH and its version when available.
+**Add wayscriber to PATH** leaves an existing command in place. If you customize your shell, see [Command line](cli.md).
 
 `wayscriber --doctor` prints what Wayscriber can use on this system, and `--doctor --json` prints the same report as JSON. It needs no
 display and always exits 0: it reports, it does not decide whether Wayscriber may run. The report covers:
@@ -291,6 +314,7 @@ shows the report in cards, with a status, the value and a copy button on each ro
 The summary banner lists anything that needs attention; its links reveal and spotlight those rows. Hyprland conflicts link to Keybindings
 with its Hyprland filter, and a missing user service links to Background setup. The text report starts with the same summary.
 
+If you open **Commands received** from Settings search while the report loads, Settings reveals and spotlights the row when it is ready.
 **Commands received** lists the daemon's last 20 activation-socket, tray and portal-shortcut commands, with time, source and whether each
 ran or was refused. **Clear** clears that ring. Doctor asks over the private activation socket with a one-second limit; without a daemon
 it says “Daemon not running”. Older daemons report unsupported. JSON and Copy debug info include the same section.
@@ -308,9 +332,12 @@ endonyms **English** and **简体中文**. In the palette, **Interface language 
 one chosen at once; `Ctrl+,` on it opens the setting. The tray's **Interface language…** opens Settings at the same field.
 
 Save applies the language in Settings, and configuration reload applies it to the overlay and daemon. Help and palette queries survive.
-Open About and picker windows and existing notices keep their original language until reopened or replaced. Portal shortcut descriptions
-update at the next daemon start. Command search accepts Chinese, English and mixed queries; pinyin matching is not included.
-Drawing text and persisted names remain exact. The CLI and logs stay English. Chinese needs [system CJK fonts](install.md#simplified-chinese-fonts).
+Open About and picker windows keep their original language until reopened. Notices keep the language they were shown in, including
+their buttons when reopened with **Show last notice**. Portal shortcut descriptions update at the next daemon start. Command search
+accepts Chinese, English and mixed queries; pinyin matching is not included.
+Drawing text and persisted names remain exact. Command-line help and error messages can appear in English or Simplified Chinese.
+Choose a language with `--language` or `WAYSCRIBER_LANGUAGE`. Logs stay English. Chinese needs
+[system CJK fonts](install.md#simplified-chinese-fonts).
 Translations and the [Chinese README](../README.zh-CN.md) are machine-assisted; native review is welcome.
 
 Chinese composition uses the desktop input method in either interface language. The automated proofs cover fake Wayland protocol batches
@@ -379,7 +406,7 @@ too. These three settings apply live. GNOME's maximized XDG overlay cannot choos
 When the daemon shows again, it chooses the preferred output or the currently focused output afresh. A manual move lasts for that
 showing. There is one shared session; per-monitor sessions are not implemented.
 
-The command palette's **Drawing area ›** offers **One monitor at a time** and **Across selected monitors**. The current choice is
+The command palette's **Drawing area…** offers **One monitor at a time** and **Across selected monitors**. The current choice is
 marked, and both options say **Applies next time the overlay opens** before confirmation. Opening or cancelling the chooser changes
 nothing; confirming its current choice writes nothing. The selection changes only drawing coverage, keeping monitor-switching and
 page preferences. Settings names the same coverage switch **Draw across selected monitors**.
@@ -528,7 +555,7 @@ drawing presets, are refused during active gestures and foreground operations.
 Finish or cancel the interaction first. Other style commands keep their usual
 bend-settlement behaviour.
 
-**Text weight, italic and halo.** **Text weight ›** in the palette offers Light 300, Regular 400, Medium 500,
+**Text weight, italic and halo.** **Text weight…** in the palette offers Light 300, Regular 400, Medium 500,
 Semibold 600, Bold 700 and Black 900 where the current font resolves distinct faces. Each row uses its weight; arrows preview,
 Enter applies and Escape restores. **Bold**, **Italic** and **Text halo** toggle those styles. While typing canvas text,
 **Ctrl+B / Ctrl+I** toggle bold (700 ↔ 400) / italic; both commands can be rebound. Ctrl+B outside editing still selects
@@ -641,9 +668,14 @@ step ends. Reduced motion turns it off on screen, and a saved file with it runs 
 
 **Record screen**, in the Present menu and the palette, records the real screen as an MP4 in the screenshot folder, with your drawing in it. It is a different thing from a replay: a replay redraws your
 steps, while a recording keeps what was on screen, so a redaction drawn later does not hide what was already filmed, and the bar that offers to start says so. It needs `gpu-screen-recorder` on the PATH, which
-Wayscriber does not bundle, and a notice says so if it is missing. Start hides the overlay while the desktop asks which screen, each time unless `capture.rememberRecordingScreen` is on (**Remember recording screen** in Settings), and it comes back with the first frame. While recording, the toolbar, status line and
-notices are hidden so they stay out of the video, and drawing works as usual. A small timer in the corner shows it is recording, is in the video too, and stops the recording when clicked; **Record screen** stops it
-as well. A recording runs at 30 frames a second on the screen you chose, without sound, and hiding the overlay does not stop it. It is written to a private folder first, so if the app dies the take survives: the next
+Wayscriber does not bundle, and a notice says so if it is missing. Start hides the overlay while the desktop asks which screen, each time unless `capture.rememberRecordingScreen` is on (**Remember recording screen** in Settings), and it comes back with the first frame. The toolbar, menus, notices and editing guides stay out of the video.
+The video includes your drawing as you make it. Wayscriber asks the Linux recorder to hide the pointer.
+On macOS, the recording keeps the drawing visible after display selection and hides the pointer and the controls window.
+If you select **Show controls** while recording on macOS, the window opens after the recording stops.
+Stop the recording before opening a file dialog.
+If you quit with unsaved drawing changes, Wayscriber saves the recording before it asks what to do with the drawing.
+Press Escape from the canvas to stop and save.
+A recording runs at 30 frames a second on the screen you chose, without sound, and hiding the overlay does not stop it. It is written to a private folder first, so if the app dies the take survives: the next
 start says so, and **Recover recording** saves it or **Discard recording** deletes it. If `ffmpeg` is missing the take is saved as Matroska instead of MP4.
 
 **Mark replay start**, **Mark replay end** and **Clear replay marks**, in the palette with no default keys, mark the drawing as it stands while you work, so you can name the part worth
@@ -839,33 +871,41 @@ Hiding the overlay ends it.
 
 ### Hold to draw
 
-**Hold to draw.** With the desktop entry installed (`wayscriber
---install-desktop-entry`), the daemon binds the global shortcuts
-`wayscriber:draw-hold`, `wayscriber:draw-toggle` and
-`wayscriber:toggle-passthrough` through the desktop portal, which delivers a
-key's press and release in order: drawing lasts while the key is held. On
-Hyprland bind them with the `global` dispatcher, for example
-`hl.bind("Scroll_Lock", hl.dsp.global("wayscriber:draw-hold"), {locked=true,
-ignore_mods=true, transparent=true})`. `--draw-on`, `--draw-off` and
-`--draw-toggle` do the same from scripts, but two separate processes cannot
-promise their order. **Draw one stroke while passing through** (palette),
-`--draw-stroke` or the `wayscriber:draw-stroke` shortcut draws one stroke,
-shape, polygon, callout or text, then passes input through again. Passthrough
-draws with the Pen, or the Laser if it was on; leaving restores your tool unless
-you chose another meanwhile. The `passthrough` settings move the chip
-(`chipPosition`: top, bottom or a corner), make it `Compact` or `Hidden` (leave
-with a binding or `wayscriber --passthrough`), choose the drawing tool
-(`drawTool`: Pen, Highlighter or Laser) and turn the entry `notice` off. A hold ends at its release, at a configuration reload, at a
-session lock, or when it gets no keyboard within a second.
+With a layer-shell compositor and the desktop entry installed (`wayscriber --install-desktop-entry`), the daemon offers
+`wayscriber:draw-toggle` through the desktop portal. Press the key to start drawing as soon as the overlay gets the keyboard.
+Release before 250 ms to keep drawing on. A tap expires if the overlay does not get the keyboard within one second of the press.
+Hold for 250 ms or longer and release to pass input through again.
+If drawing is already on, press the key to stop it.
+If the release is lost, let go of the key and wait one second before pressing it again. Each repeat restarts the wait.
+If a screen question blocks the press, release the key and press it again after the question closes.
+If Replay drawing is open, the key closes it before drawing starts.
+If a stroke is in progress on release, finish it before input returns to the desktop.
 
-**Bindings.** `wayscriber --print-binds hyprland-lua` prints the portal
-bindings for a Lua configuration (`hyprland-conf` for the classic syntax):
-Scroll_Lock to hold, `SUPER + ALT + P` for passthrough, and, for keyboards
-without Scroll Lock, a guarded `SUPER + ALT + H` chord to paste in its place.
-Use one hold binding only. Nothing is written to your configuration; check the
-result with `hyprctl binds`. `--print-binds hyprland-lua --cli` prints the
-command-line fallback instead. Wayscriber 0.9's names work too: `--light-toggle`,
-`--light-draw-on`, `--light-draw-off` and `--light-draw-toggle`.
+`wayscriber:draw-hold` is available for a key that always stops drawing on release. Both holds end if the overlay gets no keyboard
+within one second or loses keyboard focus. A portal session loss or a lock notification from the desktop also ends a hold.
+The command-line `--draw-toggle` switches drawing on or off each time it runs. If the portal drawing toggle is waiting for the overlay
+to open, `--draw-toggle` cancels that request. Scripts can use `--draw-on`
+on press and `--draw-off` on release, but two separate processes cannot promise their order. A `--draw-off` release leaves a hold on
+the portal drawing toggle active.
+
+**Draw one stroke while passing through** (palette), `--draw-stroke` or `wayscriber:draw-stroke` draws one stroke, shape, polygon,
+callout or text, then passes input through again. Passthrough draws with the Pen by default, or the Laser if it was on. Leaving
+restores your tool unless you chose another. Set `chipPosition` in `passthrough` to move the chip. Set `chip` to `Compact` or
+`Hidden` to change how it looks. If you hide the chip, use a binding or `wayscriber --passthrough` to leave passthrough.
+Set `drawTool` to Pen, Highlighter or Laser. Turn off `notice` to hide the message when passthrough starts.
+
+**Bindings.** Run `wayscriber --print-binds hyprland-lua` for the Lua configuration. Scroll Lock supports tap or hold.
+The Scroll Lock and Super+Alt+H examples let only the release run while the screen is locked, even with a modifier held.
+If you copied an earlier example, replace it with the new output and reload Hyprland. For classic syntax,
+`wayscriber --print-binds hyprland-conf` prints a hold-only binding.
+If you let go while the screen is locked, Hyprland drops the release for the classic binding.
+If drawing stays on after you unlock, press Escape.
+Both configurations use Super+Alt+P to switch passthrough.
+The command only prints the examples. Check the installed bindings with `hyprctl binds`.
+On KDE Plasma, assign the drawing key in the desktop's global shortcut settings if the portal offers it.
+
+`wayscriber --print-binds hyprland-lua --cli` prints the command-line press and release fallback. Wayscriber 0.9's
+`--light-toggle`, `--light-draw-on`, `--light-draw-off` and `--light-draw-toggle` still work.
 
 ## Boards and pages
 
@@ -944,6 +984,9 @@ because nothing is deleted. The way home reads **Back to NAME** when the overlay
 **Default session** otherwise; it saves the active session, then opens home as Open would, starting a new session there if home was never
 saved. It is off while home is active. During a gesture, an open style edit or another session operation all three are refused with a
 notice.
+
+If the practice board is open, close Sessions and choose **Skip tour** before
+using session file actions.
 
 **Damaged copies and private pages.** A persistent review notice and **Review damaged copies…** in Manage sessions list the exact
 damaged-copy paths, including for the default session. These files may keep private pages and their images. Keep is selected first;
@@ -1126,6 +1169,96 @@ named by `capture.ocrLanguages` (default `eng`; on Arch, `tesseract` and
 `tesseract-data-eng`), and `wl-clipboard`. On a board, which hides the screen, it is refused with a notice that offers
 **Live desktop**.
 
+### Recent screenshots
+
+On Linux, run `wayscriber --captures` to see recent saved screenshots and screen questions.
+The list includes the time, path, and whether each capture includes drawings.
+Open **Recent screenshots** in the tray to find the last five.
+On Linux, the tray refreshes the list when its menu opens and leaves out files you moved or deleted.
+The Windows tray refreshes the list when its menu opens, after each save, and when an action finds a missing file.
+Choose **Copy** to copy an image. Choose **Show in folder** to find its file.
+On Linux, these actions check the saved file in the background, so a slow drive does not block drawing.
+
+### Report a problem
+
+Choose **Report a problem** in the command palette to save a capture bundle with your drawings.
+The bundle includes the same information as **Copy debug info** and the reasons for recent refused commands.
+The saved notice lists the contents and gives you an **Open folder** action. Open `summary.md` for a guide to the files.
+Review the screenshot and the diagnostic information before you share the folder.
+The report contains one screenshot with your drawings. It replaces Blur and Pixelate with solid covers.
+The report files leave out mark text and labels when a redaction touches the mark or the image cuts it off.
+If you report from a board or a frozen view, the screenshot uses the backdrop you see there.
+Wayscriber saves the bundle in `problem-reports` in your private profile. To share recent log lines too, review and add them yourself.
+On Linux, `wayscriber --logs -n 100` prints the latest 100 lines. On Windows, choose **Open log folder** to find the log.
+
+### Capture bundles
+
+On Linux, a script can ask you to mark the screen with `wayscriber --ask "Which button looks wrong?"`.
+The question chip shows the prompt and countdown while you switch to the app you want to mark.
+Choose **Mark now**, use your overlay shortcut, or choose **Answer question…** in the tray.
+Wayscriber then freezes the screen and opens a temporary canvas. Click **Cancel** to dismiss a pending question.
+If you are drawing, editing, using One Stroke, or holding the drawing shortcut, the chip asks you to finish that work first.
+Scripts can add `--now` to open the canvas immediately.
+Blur and Pixelate use the same screen capture throughout the question.
+If several displays are frozen, redactions near a display edge use pixels from both sides in the preview and the bundle.
+Answering or canceling a question leaves the first-run tour at the same step.
+Use the drawing tools to add or edit marks. Undo and Redo work on the temporary canvas.
+
+The canvas numbers visible marks in drawing order to start. The saved image uses the same numbers.
+Arrows and lines get their badge near the starting point. Freehand strokes get a badge near the part of the stroke closest to its upper-left corner.
+
+Point to a number to see a hint. Click or right-click the number to open its menu.
+Choose **Add note…** to add a note. You can also draw or select a mark and press the note shortcut shown on the question card.
+The default shortcut is **N**. To use the command palette, search for **Add or edit mark note…**.
+Enter saves the note, and Escape cancels the edit. To remove a note, clear the field and press Enter.
+A note can use up to 120 characters. Undo and Redo include note changes.
+The caption appears by the live badge and the note goes into `marks.json` and `summary.md`.
+
+To change the order, click a number and choose **Make this 1** or a position under **Number**.
+The other marks shift to make room. New marks go at the end.
+With a mark selected, search for **Set mark number…** or **Make this mark 1** in the command palette.
+Use Undo or Redo to step through changes to the order.
+
+To keep a drawing without a badge, click its number and choose **Remove number**.
+You can also select the mark and choose **Remove mark number** in the command palette.
+To restore a badge, select the mark and choose **Number this mark** in the palette. The mark goes at the end.
+The other numbers stay consecutive.
+
+To hide the live numbers, turn off **Show mark numbers on screen questions** in Settings › System › Daemon.
+The saved image shows the numbers you assigned.
+With live badges hidden, select a mark and press the shortcut on the question card to add a note.
+You can also use the command palette to edit the selected mark's note or number.
+
+To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.
+Send or cancel the question before changing session settings, Pen Feel, or presets from the toolbar.
+Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
+Press Escape outside the editor to cancel.
+The overlay restores its previous visibility, mode, selection, and tools. If Presenter mode was active, its timer resumes from its previous reading.
+If a preset was active before the question, it stays selected. Choose it again to restore the tools you used before the preset.
+If you change drawing settings in the Settings app during a question, the restored canvas also uses the new settings.
+In Passthrough, Sticky Draw resumes if it was active. Wayscriber also remembers the tool and pointer mode that Passthrough would restore on exit.
+Your recent pages stay in the same order.
+
+A capture bundle is a folder with two images, the marks, and a reading guide.
+The Send card says that the bundle includes the original pixels under every mark, including Secure redactions.
+Wayscriber needs enough space on the display to show the full warning and the Send and Cancel buttons.
+Wayscriber writes each bundle in `capture-bundles`, beside your configured screenshot folder.
+Each bundle uses private permissions even if the screenshot folder is shared.
+Wayscriber keeps completed bundles until you delete them.
+When you save a bundle, Wayscriber removes abandoned bundle folders older than one day. A folder that another save is still writing stays in place.
+
+- `image.png` shows the capture with numbered marks. Moving a mark to another layer keeps its number.
+  Wayscriber tries smaller numbers if the crop leaves too little room. If a number still cannot fit, find the mark in the list or summary.
+- `image-clean.png` shows the same pixels before marking. It includes anything a mark covers.
+- `marks.json` lists numbered marks in order, with their types, locations, colors, notes, labels, callout numbers, and arrow targets.
+  If the image contains unnumbered marks, it lists them in a separate `unnumbered` array.
+- `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number. Its **Not numbered** section lists any unnumbered marks.
+- `ready` marks a complete bundle.
+
+The images exclude Wayscriber's toolbar, notice card, and palette.
+On a display with fractional scaling, the marks and their recorded bounds line up with the captured pixels.
+See [Ask someone to mark the screen](cli.md#ask-someone-to-mark-the-screen) for options and reply codes.
+
 ## Importing a PDF
 
 **Import PDF as board…**, in the Insert menu and the palette, opens a chosen PDF as a new board named after the file, a page each, shown fitted to the screen, ready to draw on. Each page is the page's picture, so Save board as PDF
@@ -1239,9 +1372,13 @@ another page shows. There is no setting for it; `session.restoreOnStart` decides
 
 ## Commands from compositor bindings
 
-`wayscriber --daemon-action NAME` runs a bindable command without a value in the running daemon, showing a hidden overlay first.
-An open panel accepts commands its own keys would accept, such as closing itself, and refuses others with a notice; Help and text editing keep their shortcut restrictions.
-Use `--list-commands` to find names, including Wayscriber 0.9's ten names, and see [Command line](cli.md#daemon-commands) for a Hyprland binding.
+`wayscriber --do ID` runs a command in the running Linux instance. If the command needs the overlay, a hidden daemon shows it first.
+The command line reports what happened. If an open panel blocks the command, the reply gives the reason.
+The existing status line names commands from the command line and from agents.
+Use `--list-commands --json` for command IDs, values and current availability. The `--daemon-action` alias still works.
+See [Daemon commands](cli.md#daemon-commands) for a Hyprland binding and examples with values.
+Use `--status` to inspect the running instance. Add `--wait` to a command that starts a capture or saves the session to receive its final result.
+The Linux packages also install shell completions for Bash, Zsh and Fish.
 
 ## Toolbar, menus and help
 
@@ -1271,8 +1408,9 @@ row of its menus asks for that command's new key in the palette's panel.
 grid with one checkbox per layout: Simple, Regular and Advanced. The current layout's column is highlighted. A checkbox changes
 one layout; clicking a row's name turns it on or off in every layout. Customize items… shows the same grid for every toolbar
 item, with "—" where a layout does not have the item. The ⊞ button cycles the layouts. Settings › Toolbar shows the same two
-grids. The file keeps the value most layouts share and stores only the layouts that differ, under `toolbar.layoutOverrides`;
-when every layout agrees, nothing extra is written.
+grids. In **Toolbar › Appearance**, choose a layout from thumbnails of its visible tools. In **Toolbar › Position & memory**, drag
+the toolbar on the miniature screen or use the two position sliders. The file keeps the value most layouts share and stores only
+the layouts that differ, under `toolbar.layoutOverrides`. When every layout agrees, nothing extra is written.
 
 **The Shapes button.** Regular and Advanced show one Shapes button in the Polygon button's place. A click on its face picks the shape it
 shows, the one chosen last; its corner arrow, the keyboard, a text toolbar and a second click on the shape in use open the list of every
@@ -1440,15 +1578,47 @@ its limit is disabled. Accessible names and tooltips say **Scroll left**, **Scro
 Help and Quick help say **Zoom pill arrows** / **Scroll the view; hold to repeat** only while the arrows show. The reading order matches
 the visual order: −, %, +, ←, ↑, ↓, →, Reset. Two-finger dragging and keyboard arrows keep their existing meaning.
 
-**First-run tour.** A new profile opens with a card at the top right that walks
-through five core steps: draw and undo, colour and size, the menus, the command
-palette and help, and hiding. Each step goes on once it is done, however it is
-done, and a step done earlier is passed over; Next passes one unfinished, and
-Skip tour or Shift+Escape ends it. The card takes clicks on itself only and
+**First-run tour.** A new profile opens with a card at the top right.
+On Linux, if you choose a board from the tray before the overlay opens or use
+`--mode`, that board opens first. The tour starts the next time you open the
+overlay without choosing a board.
+The first two steps use a practice board. Circle the mistake on the sample and
+then undo your mark. Wayscriber discards the practice board when you leave those
+steps, hide the overlay, or enter a mode that hides the tour card. Your own
+boards and their undo history stay as they were.
+If a paste is still in progress, the practice board opens when the paste finishes.
+If you enter Focus mode during practice, select **Restore** to bring back the
+toolbar and other controls.
+If your drawing is on the live desktop, passthrough and its draw shortcut
+return to that drawing and pause practice.
+To save, open, or switch sessions, choose **Skip tour** first. The same applies
+to canvas exports, copying the canvas as an image, and pasting or inserting
+images. On macOS and Windows, the native **Open drawing**, **Save drawing**, and
+**Export PNG** actions also ask you to skip practice first.
+If a file action is disabled in the command palette, highlight it to see the reason.
+If **Board** asks you to skip the tour, close the review first.
+Choose **Skip tour**, then take the screenshot again.
+When a screenshot includes drawings, it uses the board on screen.
+The five steps cover drawing and undo, colour and size, menus, the command
+palette and help, and hiding. The tour passes steps you already completed.
+Use **Back** to revisit a step. Select **Next** or tap Space to continue.
+**Skip tour** stays in the top right of the card. Shift+Escape also ends the tour.
+The card takes clicks on itself only and
 hides under panels and in Presenter, Focus and passthrough. **Replay the tour**
 in the menu or the palette runs it again. After a command runs three times in a
 row from the toolbar, a menu or the palette, a tip names its key; Got it ends
 shortcut coaching. The discovery tips and optional background-mode step are described below. `overlay.onboardingHints` turns automatic guidance off.
+
+On macOS, the tour offers Screen Recording setup when access is missing.
+The card and the first capture that needs access explain why Wayscriber reads
+the screen. **Allow** opens System Settings, and a small helper shows what
+to grant. If you keep the helper open and stay in System Settings, Wayscriber
+comes back when macOS reports that access is ready.
+See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
+On Linux, Wayscriber explains why it needs the screen before the desktop asks
+you to share it for a screenshot or recording. The recording notice disappears
+before the screen chooser opens. If the eyedropper opens the desktop color
+picker, Wayscriber asks you to pick a color.
 
 ### Touch
 
@@ -1497,6 +1667,18 @@ rule can match it.
 
 ## Settings window
 
+Open **System › What's new** for a short list of changes in this release. You can also open it from the command palette.
+Select **Try it** to open and highlight the setting for that change. Select **Dismiss** to return to Interface settings.
+After an update, the card opens once when you next open Settings without a specific destination. If you already opened it from the
+command palette, Settings skips the automatic opening.
+If you draw before opening Settings, the interactive status bar offers **What's new** when the overlay is idle. The cue appears once
+per release when **Onboarding hints** are on. It appears beside the existing controls when there is room in the bar.
+If a screen question is open, the cue waits until you return to your drawing.
+Select the cue to open the card. It stays inside the bar when you point to it and follows the current interface language.
+If Settings already showed the card, the cue stays hidden when you return to the overlay and show the status bar.
+When Settings opens the card automatically, the heading receives focus first and gives screen readers the title and version.
+Press **Ctrl+F** (Linux and Windows) or **Cmd+F** (macOS) to focus Search. A fresh profile starts without the card.
+
 Long Settings pages split related options into titled cards. The three longest also open on tabs, each with a count of its changed
 settings: Overlay on **Opening & monitors**, **Status & badges**, **Zoom pill**, **Palette & help** and **Presenting**; Drawing on
 **Ink & text**, **Shapes & eraser**, **History & replay** and **Drag tools**, its preview showing on the first two; and Toolbar on
@@ -1532,11 +1714,27 @@ and mid-phrase Chinese. Saved names, key chords, configuration tokens and CLI ou
 local time as `M月d日 HH:mm`. Translation is machine-assisted; native review welcome.
 
 **Settings window.** Drawing starts with a live preview of unsaved pen, highlighter, arrow and text styles, using the overlay's own
-painters on the whiteboard, blackboard or both. The two halves stack in a narrow window, stay crisp at the window's display scale,
-and warn when the pen is hard to see without a covering halo. Search for "preview" or "sample" to reveal the card. Presets & colours
+painters on the whiteboard, blackboard or both. The two halves stack in a narrow window. The preview warns when neither the pen nor its
+halo stands out against the board in the starting colour profile.
+The preview uses the current display scale when you return to its tab. Search for "preview" or "sample" to reveal the card. Presets & colours
 shows each saved slot and named preset across light and dark boards; empty slots keep a dashed placeholder. Style edits update the
 samples, while renaming a preset keeps its pixels. The samples follow the draft's stroke halo and text-halo colour. Redaction presets
 obscure sample ink with their saved mode, area and strength; tools without a drawing sample show a translated “No preview for” card.
+
+The Ink group shows a complete stroke on each background. Move the thickness slider or change the starting colour or halo to see the draft.
+The Smoothing and recognition group shows how smoothing changes a stroke. The Text group shows the font and halo on both backgrounds.
+Samples outside the visible part of the page update when you scroll to them.
+In Simplified Chinese, the sample shows both Latin and Chinese characters.
+The main Drawing preview and the samples in each group show the starting colour profile when **Apply to canvas** is on.
+
+In Presets & colours, select a swatch card to open that palette's editor. The card follows the colours you edit.
+In Colour profiles, select a profile on its card. The stroke sample and swatches show how that profile changes colours.
+The sample follows draft changes to your drawing style, such as pen thickness.
+The built-in profile swatches follow edits to your quick colours.
+Open the Active profile search result to see the selected card's sample and swatches.
+You can select toolbar layouts and colour profiles with the keyboard or a screen reader.
+Select **Save & Apply All Changes** to save pending edits across Settings. If one file fails to save, Settings names the file it saved.
+Select **Revert** to review the confirmation. Confirm to reload the saved files and discard pending edits across Settings.
 
 Boards uses the same painters for its template gallery and selected editor. Paper spacing matches a board at 100% zoom, and each sample
 uses that board's starting pen colour. Search finds shipped and personal template names, then selects and spotlights the card. Tab reaches
@@ -1592,7 +1790,7 @@ Overlay Settings has a Zoom pill card for its corner, font family, font size, pa
 font-family picker. Both cards show a live preview through the overlay painters. Empty families and colours use the chrome theme.
 Both font fields use the searchable font picker and warn about unavailable families. Child rows explain their Show zoom pill or Show status bar prerequisite while remaining editable.
 
-Zoom pill position › in the command palette previews each corner live. Cancel restores the previous corner; choosing remembers it until
+Zoom pill position… in the command palette previews each corner live. Cancel restores the previous corner; choosing remembers it until
 the authored setting changes. When the pill and status bar share a corner they stack with an 8 px gap. Zoom controls grow with the font
 and padding while retaining usable button targets and the existing floating-control clearance and stroke dodging.
 
@@ -1646,7 +1844,26 @@ Board/page tips require an interactive segment that is actually drawn. The plain
 spends no appearance. Canvas tips require a visible More button, including on narrow outputs. Using a feature through its keys,
 toolbar, status controls, menus or palette records learning; wheel zoom and the zoom menu count too.
 
-A standalone launch with no prepared service gets a final **Keep Wayscriber ready?** tour card. **Yes (Y)** installs the prepared desktop entry and user unit, enables the service for the next login and reports the service path. **No (N)** points to Settings › Background. The answer, including an unsuccessful setup, is remembered; a failure gives its reason. A daemon launch, an existing service or an answered question omits this step.
+On Linux, the **Desktop integration** card counts the service, desktop entry
+and show or hide shortcut that Wayscriber finds. **Set up** opens Settings.
+When Settings closes, Wayscriber updates that count and the shortcut on the
+final card.
+If **Ready** replaces **Desktop integration** while you hold Space, release Space and tap it again to finish.
+Press Y to install the
+prepared desktop entry and user service for the next login. **Next**, N or Space
+continues. Manage the service and desktop entry in Settings › Background.
+Use **Set up the show or hide shortcut** to open Settings › Keybindings.
+
+If the Linux tour finds Wayscriber 0.9 settings, it shows what the importer
+can bring over. Copy the command to run it yourself, copy a prompt for your
+agent, or choose **Skip import**. If copying fails, the card stays open so you
+can try again. See [Coming from Wayscriber 0.9](cli.md#coming-from-wayscriber-09).
+
+The final card shows your shortcuts for showing or hiding the overlay, opening
+the command palette, and Undo. On Linux it reads the desktop shortcut,
+including a GNOME custom shortcut or a Hyprland binding for either
+`--daemon-toggle` or `--toggle`. **Try again** starts a new practice round.
+**Done** closes the tour.
 
 ## Inline Pen feel controls
 

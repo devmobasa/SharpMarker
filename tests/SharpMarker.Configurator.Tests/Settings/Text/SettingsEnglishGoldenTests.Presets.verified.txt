@@ -78,6 +78,8 @@ Saved slots and named presets | Name | Slot 2 · Pen
 Saved slots and named presets | Name | Slot 4 opacity
 Saved slots and named presets | Name | Slot 4 width
 Saved slots and named presets | Name | Slot 4 · Highlighter
+Saved slots and named presets | Name | Wayscriber
+Saved slots and named presets | Name | Wayscriber 0.9
 Saved slots and named presets | Name | White
 Saved slots and named presets | Name | Width
 Saved slots and named presets | Name | Yellow
@@ -133,6 +135,8 @@ Saved slots and named presets | Text | Slot 4 · Highlighter
 Saved slots and named presets | Text | Slot 5 · Empty
 Saved slots and named presets | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Saved slots and named presets | Text | W
+Saved slots and named presets | Text | Wayscriber
+Saved slots and named presets | Text | Wayscriber 0.9
 Saved slots and named presets | Text | White
 Saved slots and named presets | Text | Width
 Saved slots and named presets | Text | Width 18 px · Opacity 35 %
@@ -271,6 +275,8 @@ Named preset delete question | Name | Slot 2 · Pen
 Named preset delete question | Name | Slot 4 opacity
 Named preset delete question | Name | Slot 4 width
 Named preset delete question | Name | Slot 4 · Highlighter
+Named preset delete question | Name | Wayscriber
+Named preset delete question | Name | Wayscriber 0.9
 Named preset delete question | Name | White
 Named preset delete question | Name | Width
 Named preset delete question | Name | Yellow
@@ -328,6 +334,8 @@ Named preset delete question | Text | Slot 4 · Highlighter
 Named preset delete question | Text | Slot 5 · Empty
 Named preset delete question | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Named preset delete question | Text | W
+Named preset delete question | Text | Wayscriber
+Named preset delete question | Text | Wayscriber 0.9
 Named preset delete question | Text | White
 Named preset delete question | Text | Width
 Named preset delete question | Text | Width 18 px · Opacity 35 %
@@ -468,6 +476,8 @@ Unnamed palette delete question | Name | Slot 2 · Pen
 Unnamed palette delete question | Name | Slot 4 opacity
 Unnamed palette delete question | Name | Slot 4 width
 Unnamed palette delete question | Name | Slot 4 · Highlighter
+Unnamed palette delete question | Name | Wayscriber
+Unnamed palette delete question | Name | Wayscriber 0.9
 Unnamed palette delete question | Name | White
 Unnamed palette delete question | Name | Width
 Unnamed palette delete question | Name | Yellow
@@ -527,6 +537,8 @@ Unnamed palette delete question | Text | Slot 4 · Highlighter
 Unnamed palette delete question | Text | Slot 5 · Empty
 Unnamed palette delete question | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Unnamed palette delete question | Text | W
+Unnamed palette delete question | Text | Wayscriber
+Unnamed palette delete question | Text | Wayscriber 0.9
 Unnamed palette delete question | Text | White
 Unnamed palette delete question | Text | Width
 Unnamed palette delete question | Text | Width 18 px · Opacity 35 %
@@ -666,6 +678,8 @@ Preset reset question | Name | Slot 2 · Pen
 Preset reset question | Name | Slot 4 opacity
 Preset reset question | Name | Slot 4 width
 Preset reset question | Name | Slot 4 · Highlighter
+Preset reset question | Name | Wayscriber
+Preset reset question | Name | Wayscriber 0.9
 Preset reset question | Name | White
 Preset reset question | Name | Width
 Preset reset question | Name | Yellow
@@ -725,6 +739,8 @@ Preset reset question | Text | Slot 4 · Highlighter
 Preset reset question | Text | Slot 5 · Empty
 Preset reset question | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Preset reset question | Text | W
+Preset reset question | Text | Wayscriber
+Preset reset question | Text | Wayscriber 0.9
 Preset reset question | Text | White
 Preset reset question | Text | Width
 Preset reset question | Text | Width 18 px · Opacity 35 %
@@ -837,7 +853,6 @@ No palette footer | Content | Colour profiles
 No palette footer | Content | Daemon
 No palette footer | Content | Delete
 No palette footer | Content | Diagnostics
-No palette footer | Content | Discard
 No palette footer | Content | General
 No palette footer | Content | Input HUD
 No palette footer | Content | Interface
@@ -850,10 +865,12 @@ No palette footer | Content | Presets & colours
 No palette footer | Content | Reset this page
 No palette footer | Content | Reset to defaults
 No palette footer | Content | Restore built-in palettes
-No palette footer | Content | Save
+No palette footer | Content | Revert
+No palette footer | Content | Save & Apply All Changes
 No palette footer | Content | Session
 No palette footer | Content | Tablet and touch
 No palette footer | Content | Toolbar
+No palette footer | Content | What's new
 No palette footer | Help | Drawing: expanded
 No palette footer | Help | Output: expanded
 No palette footer | Help | Overlay: expanded
@@ -903,6 +920,7 @@ No palette footer | Name | Shortcuts
 No palette footer | Name | System
 No palette footer | Name | Tablet and touch, 0 changed
 No palette footer | Name | Toolbar, 0 changed
+No palette footer | Name | What's new, 0 changed
 No palette footer | Placeholder | Preset name
 No palette footer | Placeholder | Search settings (Ctrl+F)
 No palette footer | Text | <config>/config.json
@@ -919,7 +937,6 @@ No palette footer | Text | Colour profiles
 No palette footer | Text | Daemon
 No palette footer | Text | Delete
 No palette footer | Text | Diagnostics
-No palette footer | Text | Discard
 No palette footer | Text | Drawing
 No palette footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 No palette footer | Text | Empty
@@ -949,7 +966,8 @@ No palette footer | Text | Quick-colour palettes, the five preset slots and name
 No palette footer | Text | Reset this page
 No palette footer | Text | Reset to defaults
 No palette footer | Text | Restore built-in palettes
-No palette footer | Text | Save
+No palette footer | Text | Revert
+No palette footer | Text | Save & Apply All Changes
 No palette footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 No palette footer | Text | Search settings (Ctrl+F)
 No palette footer | Text | Session
@@ -966,6 +984,7 @@ No palette footer | Text | The colours the overlay offers for the next drawing. 
 No palette footer | Text | Toolbar
 No palette footer | Text | Unsaved changes
 No palette footer | Text | Wayscriber
+No palette footer | Text | What's new
 No palette footer | Title | Wayscriber · Settings
 No palette footer | Tooltip | <config>/config.json
 No palette footer | Tooltip | Copy path
@@ -1030,6 +1049,8 @@ No preset | Name | Remove colour 8
 No preset | Name | Remove colour 9
 No preset | Name | Reset this page
 No preset | Name | Restore built-in palettes
+No preset | Name | Wayscriber
+No preset | Name | Wayscriber 0.9
 No preset | Name | White
 No preset | Name | Yellow
 No preset | Placeholder | Palette name
@@ -1075,6 +1096,8 @@ No preset | Text | Slot 4 · Empty
 No preset | Text | Slot 5 · Empty
 No preset | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 No preset | Text | W
+No preset | Text | Wayscriber
+No preset | Text | Wayscriber 0.9
 No preset | Text | White
 No preset | Text | Y
 No preset | Text | Yellow
@@ -1136,7 +1159,6 @@ No preset footer | Content | Colour profiles
 No preset footer | Content | Daemon
 No preset footer | Content | Delete palette
 No preset footer | Content | Diagnostics
-No preset footer | Content | Discard
 No preset footer | Content | General
 No preset footer | Content | Input HUD
 No preset footer | Content | Interface
@@ -1149,10 +1171,12 @@ No preset footer | Content | Presets & colours
 No preset footer | Content | Reset this page
 No preset footer | Content | Reset to defaults
 No preset footer | Content | Restore built-in palettes
-No preset footer | Content | Save
+No preset footer | Content | Revert
+No preset footer | Content | Save & Apply All Changes
 No preset footer | Content | Session
 No preset footer | Content | Tablet and touch
 No preset footer | Content | Toolbar
+No preset footer | Content | What's new
 No preset footer | Help | Drawing: expanded
 No preset footer | Help | Hard to see on the blackboard
 No preset footer | Help | Hard to see on the whiteboard
@@ -1245,6 +1269,9 @@ No preset footer | Name | Shortcuts
 No preset footer | Name | System
 No preset footer | Name | Tablet and touch, 0 changed
 No preset footer | Name | Toolbar, 0 changed
+No preset footer | Name | Wayscriber
+No preset footer | Name | Wayscriber 0.9
+No preset footer | Name | What's new, 0 changed
 No preset footer | Name | White
 No preset footer | Name | Yellow
 No preset footer | Placeholder | Palette name
@@ -1267,7 +1294,6 @@ No preset footer | Text | Cyan
 No preset footer | Text | Daemon
 No preset footer | Text | Delete palette
 No preset footer | Text | Diagnostics
-No preset footer | Text | Discard
 No preset footer | Text | Drawing
 No preset footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 No preset footer | Text | Empty
@@ -1307,7 +1333,8 @@ No preset footer | Text | Red
 No preset footer | Text | Reset this page
 No preset footer | Text | Reset to defaults
 No preset footer | Text | Restore built-in palettes
-No preset footer | Text | Save
+No preset footer | Text | Revert
+No preset footer | Text | Save & Apply All Changes
 No preset footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 No preset footer | Text | Search settings (Ctrl+F)
 No preset footer | Text | Session
@@ -1325,6 +1352,8 @@ No preset footer | Text | Toolbar
 No preset footer | Text | Unsaved changes
 No preset footer | Text | W
 No preset footer | Text | Wayscriber
+No preset footer | Text | Wayscriber 0.9
+No preset footer | Text | What's new
 No preset footer | Text | White
 No preset footer | Text | Y
 No preset footer | Text | Yellow
@@ -1397,6 +1426,7 @@ No colours | Name | Palette name
 No colours | Name | Preset name
 No colours | Name | Reset this page
 No colours | Name | Restore built-in palettes
+No colours | Name | Wayscriber
 No colours | Placeholder | Palette name
 No colours | Placeholder | Preset name
 No colours | Text | Add at least one colour.
@@ -1427,6 +1457,7 @@ No colours | Text | Slot 3 · Empty
 No colours | Text | Slot 4 · Empty
 No colours | Text | Slot 5 · Empty
 No colours | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
+No colours | Text | Wayscriber
 No colours | Tooltip | Add a colour
 No colours | Tooltip | Keep at least one palette
 No colours | Tooltip | Keep at least one preset
@@ -1445,7 +1476,6 @@ No colours footer | Content | Daemon
 No colours footer | Content | Delete
 No colours footer | Content | Delete palette
 No colours footer | Content | Diagnostics
-No colours footer | Content | Discard
 No colours footer | Content | General
 No colours footer | Content | Input HUD
 No colours footer | Content | Interface
@@ -1458,10 +1488,12 @@ No colours footer | Content | Presets & colours
 No colours footer | Content | Reset this page
 No colours footer | Content | Reset to defaults
 No colours footer | Content | Restore built-in palettes
-No colours footer | Content | Save
+No colours footer | Content | Revert
+No colours footer | Content | Save & Apply All Changes
 No colours footer | Content | Session
 No colours footer | Content | Tablet and touch
 No colours footer | Content | Toolbar
+No colours footer | Content | What's new
 No colours footer | Help | Add at least one colour.
 No colours footer | Help | Drawing: expanded
 No colours footer | Help | Output: expanded
@@ -1515,6 +1547,8 @@ No colours footer | Name | Shortcuts
 No colours footer | Name | System
 No colours footer | Name | Tablet and touch, 0 changed
 No colours footer | Name | Toolbar, 0 changed
+No colours footer | Name | Wayscriber
+No colours footer | Name | What's new, 0 changed
 No colours footer | Placeholder | Palette name
 No colours footer | Placeholder | Preset name
 No colours footer | Placeholder | Search settings (Ctrl+F)
@@ -1534,7 +1568,6 @@ No colours footer | Text | Daemon
 No colours footer | Text | Delete
 No colours footer | Text | Delete palette
 No colours footer | Text | Diagnostics
-No colours footer | Text | Discard
 No colours footer | Text | Drawing
 No colours footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 No colours footer | Text | Empty
@@ -1563,7 +1596,8 @@ No colours footer | Text | Quick-colour palettes, the five preset slots and name
 No colours footer | Text | Reset this page
 No colours footer | Text | Reset to defaults
 No colours footer | Text | Restore built-in palettes
-No colours footer | Text | Save
+No colours footer | Text | Revert
+No colours footer | Text | Save & Apply All Changes
 No colours footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 No colours footer | Text | Search settings (Ctrl+F)
 No colours footer | Text | Session
@@ -1580,6 +1614,7 @@ No colours footer | Text | The colours the overlay offers for the next drawing. 
 No colours footer | Text | Toolbar
 No colours footer | Text | Unsaved changes
 No colours footer | Text | Wayscriber
+No colours footer | Text | What's new
 No colours footer | Title | Wayscriber · Settings
 No colours footer | Tooltip | <config>/config.json
 No colours footer | Tooltip | Add a colour
@@ -1714,6 +1749,7 @@ Too many colours | Name | Remove colour 8
 Too many colours | Name | Remove colour 9
 Too many colours | Name | Reset this page
 Too many colours | Name | Restore built-in palettes
+Too many colours | Name | Wayscriber
 Too many colours | Name | White
 Too many colours | Name | Yellow
 Too many colours | Placeholder | Palette name
@@ -1761,6 +1797,7 @@ Too many colours | Text | Slot 4 · Empty
 Too many colours | Text | Slot 5 · Empty
 Too many colours | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Too many colours | Text | W
+Too many colours | Text | Wayscriber
 Too many colours | Text | White
 Too many colours | Text | Y
 Too many colours | Text | Yellow
@@ -1890,7 +1927,6 @@ Too many colours footer | Content | Daemon
 Too many colours footer | Content | Delete
 Too many colours footer | Content | Delete palette
 Too many colours footer | Content | Diagnostics
-Too many colours footer | Content | Discard
 Too many colours footer | Content | General
 Too many colours footer | Content | Input HUD
 Too many colours footer | Content | Interface
@@ -1903,10 +1939,12 @@ Too many colours footer | Content | Presets & colours
 Too many colours footer | Content | Reset this page
 Too many colours footer | Content | Reset to defaults
 Too many colours footer | Content | Restore built-in palettes
-Too many colours footer | Content | Save
+Too many colours footer | Content | Revert
+Too many colours footer | Content | Save & Apply All Changes
 Too many colours footer | Content | Session
 Too many colours footer | Content | Tablet and touch
 Too many colours footer | Content | Toolbar
+Too many colours footer | Content | What's new
 Too many colours footer | Help | A palette holds at most 32 colours.
 Too many colours footer | Help | Drawing: expanded
 Too many colours footer | Help | Output: expanded
@@ -2066,6 +2104,8 @@ Too many colours footer | Name | Shortcuts
 Too many colours footer | Name | System
 Too many colours footer | Name | Tablet and touch, 0 changed
 Too many colours footer | Name | Toolbar, 0 changed
+Too many colours footer | Name | Wayscriber
+Too many colours footer | Name | What's new, 0 changed
 Too many colours footer | Name | White
 Too many colours footer | Name | Yellow
 Too many colours footer | Placeholder | Palette name
@@ -2091,7 +2131,6 @@ Too many colours footer | Text | Daemon
 Too many colours footer | Text | Delete
 Too many colours footer | Text | Delete palette
 Too many colours footer | Text | Diagnostics
-Too many colours footer | Text | Discard
 Too many colours footer | Text | Drawing
 Too many colours footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Too many colours footer | Text | Empty
@@ -2130,7 +2169,8 @@ Too many colours footer | Text | Red
 Too many colours footer | Text | Reset this page
 Too many colours footer | Text | Reset to defaults
 Too many colours footer | Text | Restore built-in palettes
-Too many colours footer | Text | Save
+Too many colours footer | Text | Revert
+Too many colours footer | Text | Save & Apply All Changes
 Too many colours footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Too many colours footer | Text | Search settings (Ctrl+F)
 Too many colours footer | Text | Session
@@ -2148,6 +2188,7 @@ Too many colours footer | Text | Toolbar
 Too many colours footer | Text | Unsaved changes
 Too many colours footer | Text | W
 Too many colours footer | Text | Wayscriber
+Too many colours footer | Text | What's new
 Too many colours footer | Text | White
 Too many colours footer | Text | Y
 Too many colours footer | Text | Yellow
@@ -2312,6 +2353,7 @@ Long palette name | Name | Remove colour 6
 Long palette name | Name | Reset this page
 Long palette name | Name | Restore built-in palettes
 Long palette name | Name | Yellow
+Long palette name | Name | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Long palette name | Placeholder | Palette name
 Long palette name | Placeholder | Preset name
 Long palette name | Text | Add built-in palette
@@ -2354,6 +2396,7 @@ Long palette name | Text | The colours the overlay offers for the next drawing. 
 Long palette name | Text | Use at most 64 characters.
 Long palette name | Text | Y
 Long palette name | Text | Yellow
+Long palette name | Text | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Long palette name | Tooltip | Add a colour
 Long palette name | Tooltip | Blue · shortcut B
 Long palette name | Tooltip | Green · shortcut G
@@ -2396,7 +2439,6 @@ Long palette name footer | Content | Daemon
 Long palette name footer | Content | Delete
 Long palette name footer | Content | Delete palette
 Long palette name footer | Content | Diagnostics
-Long palette name footer | Content | Discard
 Long palette name footer | Content | General
 Long palette name footer | Content | Input HUD
 Long palette name footer | Content | Interface
@@ -2409,10 +2451,12 @@ Long palette name footer | Content | Presets & colours
 Long palette name footer | Content | Reset this page
 Long palette name footer | Content | Reset to defaults
 Long palette name footer | Content | Restore built-in palettes
-Long palette name footer | Content | Save
+Long palette name footer | Content | Revert
+Long palette name footer | Content | Save & Apply All Changes
 Long palette name footer | Content | Session
 Long palette name footer | Content | Tablet and touch
 Long palette name footer | Content | Toolbar
+Long palette name footer | Content | What's new
 Long palette name footer | Help | Drawing: expanded
 Long palette name footer | Help | Hard to see on the whiteboard
 Long palette name footer | Help | Output: expanded
@@ -2490,7 +2534,9 @@ Long palette name footer | Name | Shortcuts
 Long palette name footer | Name | System
 Long palette name footer | Name | Tablet and touch, 0 changed
 Long palette name footer | Name | Toolbar, 0 changed
+Long palette name footer | Name | What's new, 0 changed
 Long palette name footer | Name | Yellow
+Long palette name footer | Name | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Long palette name footer | Placeholder | Palette name
 Long palette name footer | Placeholder | Preset name
 Long palette name footer | Placeholder | Search settings (Ctrl+F)
@@ -2511,7 +2557,6 @@ Long palette name footer | Text | Daemon
 Long palette name footer | Text | Delete
 Long palette name footer | Text | Delete palette
 Long palette name footer | Text | Diagnostics
-Long palette name footer | Text | Discard
 Long palette name footer | Text | Drawing
 Long palette name footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Long palette name footer | Text | Empty
@@ -2548,7 +2593,8 @@ Long palette name footer | Text | Red
 Long palette name footer | Text | Reset this page
 Long palette name footer | Text | Reset to defaults
 Long palette name footer | Text | Restore built-in palettes
-Long palette name footer | Text | Save
+Long palette name footer | Text | Revert
+Long palette name footer | Text | Save & Apply All Changes
 Long palette name footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Long palette name footer | Text | Search settings (Ctrl+F)
 Long palette name footer | Text | Session
@@ -2566,8 +2612,10 @@ Long palette name footer | Text | Toolbar
 Long palette name footer | Text | Unsaved changes
 Long palette name footer | Text | Use at most 64 characters.
 Long palette name footer | Text | Wayscriber
+Long palette name footer | Text | What's new
 Long palette name footer | Text | Y
 Long palette name footer | Text | Yellow
+Long palette name footer | Text | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Long palette name footer | Title | Wayscriber · Settings
 Long palette name footer | Tooltip | <config>/config.json
 Long palette name footer | Tooltip | Add a colour
@@ -2665,6 +2713,8 @@ Control in name | Name | Remove colour 8
 Control in name | Name | Remove colour 9
 Control in name | Name | Reset this page
 Control in name | Name | Restore built-in palettes
+Control in name | Name | Wayscriber
+Control in name | Name | Wayscriber 0.9
 Control in name | Name | White
 Control in name | Name | Yellow
 Control in name | Placeholder | Palette name
@@ -2713,6 +2763,8 @@ Control in name | Text | Slot 4 · Empty
 Control in name | Text | Slot 5 · Empty
 Control in name | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Control in name | Text | W
+Control in name | Text | Wayscriber
+Control in name | Text | Wayscriber 0.9
 Control in name | Text | White
 Control in name | Text | Y
 Control in name | Text | Yellow
@@ -2778,7 +2830,6 @@ Control in name footer | Content | Daemon
 Control in name footer | Content | Delete
 Control in name footer | Content | Delete palette
 Control in name footer | Content | Diagnostics
-Control in name footer | Content | Discard
 Control in name footer | Content | General
 Control in name footer | Content | Input HUD
 Control in name footer | Content | Interface
@@ -2791,10 +2842,12 @@ Control in name footer | Content | Presets & colours
 Control in name footer | Content | Reset this page
 Control in name footer | Content | Reset to defaults
 Control in name footer | Content | Restore built-in palettes
-Control in name footer | Content | Save
+Control in name footer | Content | Revert
+Control in name footer | Content | Save & Apply All Changes
 Control in name footer | Content | Session
 Control in name footer | Content | Tablet and touch
 Control in name footer | Content | Toolbar
+Control in name footer | Content | What's new
 Control in name footer | Help | Drawing: expanded
 Control in name footer | Help | Hard to see on the blackboard
 Control in name footer | Help | Hard to see on the whiteboard
@@ -2893,6 +2946,9 @@ Control in name footer | Name | Shortcuts
 Control in name footer | Name | System
 Control in name footer | Name | Tablet and touch, 0 changed
 Control in name footer | Name | Toolbar, 0 changed
+Control in name footer | Name | Wayscriber
+Control in name footer | Name | Wayscriber 0.9
+Control in name footer | Name | What's new, 0 changed
 Control in name footer | Name | White
 Control in name footer | Name | Yellow
 Control in name footer | Placeholder | Palette name
@@ -2917,7 +2973,6 @@ Control in name footer | Text | Daemon
 Control in name footer | Text | Delete
 Control in name footer | Text | Delete palette
 Control in name footer | Text | Diagnostics
-Control in name footer | Text | Discard
 Control in name footer | Text | Drawing
 Control in name footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Control in name footer | Text | Empty
@@ -2958,7 +3013,8 @@ Control in name footer | Text | Red
 Control in name footer | Text | Reset this page
 Control in name footer | Text | Reset to defaults
 Control in name footer | Text | Restore built-in palettes
-Control in name footer | Text | Save
+Control in name footer | Text | Revert
+Control in name footer | Text | Save & Apply All Changes
 Control in name footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Control in name footer | Text | Search settings (Ctrl+F)
 Control in name footer | Text | Session
@@ -2976,6 +3032,8 @@ Control in name footer | Text | Toolbar
 Control in name footer | Text | Unsaved changes
 Control in name footer | Text | W
 Control in name footer | Text | Wayscriber
+Control in name footer | Text | Wayscriber 0.9
+Control in name footer | Text | What's new
 Control in name footer | Text | White
 Control in name footer | Text | Y
 Control in name footer | Text | Yellow
@@ -3096,6 +3154,8 @@ Duplicate names | Name | Remove colour 8
 Duplicate names | Name | Remove colour 9
 Duplicate names | Name | Reset this page
 Duplicate names | Name | Restore built-in palettes
+Duplicate names | Name | Wayscriber
+Duplicate names | Name | Wayscriber 0.9
 Duplicate names | Name | White
 Duplicate names | Name | Yellow
 Duplicate names | Placeholder | Palette name
@@ -3144,6 +3204,8 @@ Duplicate names | Text | Slot 4 · Empty
 Duplicate names | Text | Slot 5 · Empty
 Duplicate names | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Duplicate names | Text | W
+Duplicate names | Text | Wayscriber
+Duplicate names | Text | Wayscriber 0.9
 Duplicate names | Text | White
 Duplicate names | Text | Y
 Duplicate names | Text | Yellow
@@ -3209,7 +3271,6 @@ Duplicate names footer | Content | Daemon
 Duplicate names footer | Content | Delete
 Duplicate names footer | Content | Delete palette
 Duplicate names footer | Content | Diagnostics
-Duplicate names footer | Content | Discard
 Duplicate names footer | Content | General
 Duplicate names footer | Content | Input HUD
 Duplicate names footer | Content | Interface
@@ -3222,10 +3283,12 @@ Duplicate names footer | Content | Presets & colours
 Duplicate names footer | Content | Reset this page
 Duplicate names footer | Content | Reset to defaults
 Duplicate names footer | Content | Restore built-in palettes
-Duplicate names footer | Content | Save
+Duplicate names footer | Content | Revert
+Duplicate names footer | Content | Save & Apply All Changes
 Duplicate names footer | Content | Session
 Duplicate names footer | Content | Tablet and touch
 Duplicate names footer | Content | Toolbar
+Duplicate names footer | Content | What's new
 Duplicate names footer | Help | Another one is named “Highlighter”.
 Duplicate names footer | Help | Drawing: expanded
 Duplicate names footer | Help | Hard to see on the blackboard
@@ -3324,6 +3387,9 @@ Duplicate names footer | Name | Shortcuts
 Duplicate names footer | Name | System
 Duplicate names footer | Name | Tablet and touch, 0 changed
 Duplicate names footer | Name | Toolbar, 0 changed
+Duplicate names footer | Name | Wayscriber
+Duplicate names footer | Name | Wayscriber 0.9
+Duplicate names footer | Name | What's new, 0 changed
 Duplicate names footer | Name | White
 Duplicate names footer | Name | Yellow
 Duplicate names footer | Placeholder | Palette name
@@ -3349,7 +3415,6 @@ Duplicate names footer | Text | Daemon
 Duplicate names footer | Text | Delete
 Duplicate names footer | Text | Delete palette
 Duplicate names footer | Text | Diagnostics
-Duplicate names footer | Text | Discard
 Duplicate names footer | Text | Drawing
 Duplicate names footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Duplicate names footer | Text | Empty
@@ -3389,7 +3454,8 @@ Duplicate names footer | Text | Red
 Duplicate names footer | Text | Reset this page
 Duplicate names footer | Text | Reset to defaults
 Duplicate names footer | Text | Restore built-in palettes
-Duplicate names footer | Text | Save
+Duplicate names footer | Text | Revert
+Duplicate names footer | Text | Save & Apply All Changes
 Duplicate names footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Duplicate names footer | Text | Search settings (Ctrl+F)
 Duplicate names footer | Text | Session
@@ -3407,6 +3473,8 @@ Duplicate names footer | Text | Toolbar
 Duplicate names footer | Text | Unsaved changes
 Duplicate names footer | Text | W
 Duplicate names footer | Text | Wayscriber
+Duplicate names footer | Text | Wayscriber 0.9
+Duplicate names footer | Text | What's new
 Duplicate names footer | Text | White
 Duplicate names footer | Text | Y
 Duplicate names footer | Text | Yellow
@@ -3526,6 +3594,8 @@ Invalid slot count | Name | Remove colour 8
 Invalid slot count | Name | Remove colour 9
 Invalid slot count | Name | Reset this page
 Invalid slot count | Name | Restore built-in palettes
+Invalid slot count | Name | Wayscriber
+Invalid slot count | Name | Wayscriber 0.9
 Invalid slot count | Name | White
 Invalid slot count | Name | Yellow
 Invalid slot count | Placeholder | Palette name
@@ -3574,6 +3644,8 @@ Invalid slot count | Text | Slot 4 · Empty
 Invalid slot count | Text | Slot 5 · Empty
 Invalid slot count | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Invalid slot count | Text | W
+Invalid slot count | Text | Wayscriber
+Invalid slot count | Text | Wayscriber 0.9
 Invalid slot count | Text | White
 Invalid slot count | Text | Y
 Invalid slot count | Text | Yellow
@@ -3639,7 +3711,6 @@ Invalid slot count footer | Content | Daemon
 Invalid slot count footer | Content | Delete
 Invalid slot count footer | Content | Delete palette
 Invalid slot count footer | Content | Diagnostics
-Invalid slot count footer | Content | Discard
 Invalid slot count footer | Content | General
 Invalid slot count footer | Content | Input HUD
 Invalid slot count footer | Content | Interface
@@ -3652,10 +3723,12 @@ Invalid slot count footer | Content | Presets & colours
 Invalid slot count footer | Content | Reset this page
 Invalid slot count footer | Content | Reset to defaults
 Invalid slot count footer | Content | Restore built-in palettes
-Invalid slot count footer | Content | Save
+Invalid slot count footer | Content | Revert
+Invalid slot count footer | Content | Save & Apply All Changes
 Invalid slot count footer | Content | Session
 Invalid slot count footer | Content | Tablet and touch
 Invalid slot count footer | Content | Toolbar
+Invalid slot count footer | Content | What's new
 Invalid slot count footer | Help | Drawing: expanded
 Invalid slot count footer | Help | Hard to see on the blackboard
 Invalid slot count footer | Help | Hard to see on the whiteboard
@@ -3753,6 +3826,9 @@ Invalid slot count footer | Name | Shortcuts
 Invalid slot count footer | Name | System
 Invalid slot count footer | Name | Tablet and touch, 0 changed
 Invalid slot count footer | Name | Toolbar, 0 changed
+Invalid slot count footer | Name | Wayscriber
+Invalid slot count footer | Name | Wayscriber 0.9
+Invalid slot count footer | Name | What's new, 0 changed
 Invalid slot count footer | Name | White
 Invalid slot count footer | Name | Yellow
 Invalid slot count footer | Placeholder | Palette name
@@ -3778,7 +3854,6 @@ Invalid slot count footer | Text | Daemon
 Invalid slot count footer | Text | Delete
 Invalid slot count footer | Text | Delete palette
 Invalid slot count footer | Text | Diagnostics
-Invalid slot count footer | Text | Discard
 Invalid slot count footer | Text | Drawing
 Invalid slot count footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Invalid slot count footer | Text | Empty
@@ -3818,7 +3893,8 @@ Invalid slot count footer | Text | Red
 Invalid slot count footer | Text | Reset this page
 Invalid slot count footer | Text | Reset to defaults
 Invalid slot count footer | Text | Restore built-in palettes
-Invalid slot count footer | Text | Save
+Invalid slot count footer | Text | Revert
+Invalid slot count footer | Text | Save & Apply All Changes
 Invalid slot count footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Invalid slot count footer | Text | Search settings (Ctrl+F)
 Invalid slot count footer | Text | Session
@@ -3836,6 +3912,8 @@ Invalid slot count footer | Text | Toolbar
 Invalid slot count footer | Text | Unsaved changes
 Invalid slot count footer | Text | W
 Invalid slot count footer | Text | Wayscriber
+Invalid slot count footer | Text | Wayscriber 0.9
+Invalid slot count footer | Text | What's new
 Invalid slot count footer | Text | White
 Invalid slot count footer | Text | Y
 Invalid slot count footer | Text | Yellow
@@ -3970,6 +4048,8 @@ Invalid polygon defaults | Name | Slot 2 · Pen
 Invalid polygon defaults | Name | Slot 4 opacity
 Invalid polygon defaults | Name | Slot 4 width
 Invalid polygon defaults | Name | Slot 4 · Highlighter
+Invalid polygon defaults | Name | Wayscriber
+Invalid polygon defaults | Name | Wayscriber 0.9
 Invalid polygon defaults | Name | White
 Invalid polygon defaults | Name | Width
 Invalid polygon defaults | Name | Yellow
@@ -4026,6 +4106,8 @@ Invalid polygon defaults | Text | Slot 4 · Highlighter
 Invalid polygon defaults | Text | Slot 5 · Empty
 Invalid polygon defaults | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Invalid polygon defaults | Text | W
+Invalid polygon defaults | Text | Wayscriber
+Invalid polygon defaults | Text | Wayscriber 0.9
 Invalid polygon defaults | Text | White
 Invalid polygon defaults | Text | Width
 Invalid polygon defaults | Text | Width 18 px · Opacity 35 %
@@ -4095,7 +4177,6 @@ Invalid polygon defaults footer | Content | Daemon
 Invalid polygon defaults footer | Content | Delete
 Invalid polygon defaults footer | Content | Delete palette
 Invalid polygon defaults footer | Content | Diagnostics
-Invalid polygon defaults footer | Content | Discard
 Invalid polygon defaults footer | Content | General
 Invalid polygon defaults footer | Content | Input HUD
 Invalid polygon defaults footer | Content | Interface
@@ -4108,10 +4189,12 @@ Invalid polygon defaults footer | Content | Presets & colours
 Invalid polygon defaults footer | Content | Reset this page
 Invalid polygon defaults footer | Content | Reset to defaults
 Invalid polygon defaults footer | Content | Restore built-in palettes
-Invalid polygon defaults footer | Content | Save
+Invalid polygon defaults footer | Content | Revert
+Invalid polygon defaults footer | Content | Save & Apply All Changes
 Invalid polygon defaults footer | Content | Session
 Invalid polygon defaults footer | Content | Tablet and touch
 Invalid polygon defaults footer | Content | Toolbar
+Invalid polygon defaults footer | Content | What's new
 Invalid polygon defaults footer | Help | 100 %
 Invalid polygon defaults footer | Help | 18 px
 Invalid polygon defaults footer | Help | 35 %
@@ -4223,6 +4306,9 @@ Invalid polygon defaults footer | Name | Slot 4 · Highlighter
 Invalid polygon defaults footer | Name | System
 Invalid polygon defaults footer | Name | Tablet and touch, 0 changed
 Invalid polygon defaults footer | Name | Toolbar, 0 changed
+Invalid polygon defaults footer | Name | Wayscriber
+Invalid polygon defaults footer | Name | Wayscriber 0.9
+Invalid polygon defaults footer | Name | What's new, 0 changed
 Invalid polygon defaults footer | Name | White
 Invalid polygon defaults footer | Name | Width
 Invalid polygon defaults footer | Name | Yellow
@@ -4256,7 +4342,6 @@ Invalid polygon defaults footer | Text | Daemon
 Invalid polygon defaults footer | Text | Delete
 Invalid polygon defaults footer | Text | Delete palette
 Invalid polygon defaults footer | Text | Diagnostics
-Invalid polygon defaults footer | Text | Discard
 Invalid polygon defaults footer | Text | Drawing
 Invalid polygon defaults footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Invalid polygon defaults footer | Text | Empty
@@ -4296,7 +4381,8 @@ Invalid polygon defaults footer | Text | Red
 Invalid polygon defaults footer | Text | Reset this page
 Invalid polygon defaults footer | Text | Reset to defaults
 Invalid polygon defaults footer | Text | Restore built-in palettes
-Invalid polygon defaults footer | Text | Save
+Invalid polygon defaults footer | Text | Revert
+Invalid polygon defaults footer | Text | Save & Apply All Changes
 Invalid polygon defaults footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Invalid polygon defaults footer | Text | Search settings (Ctrl+F)
 Invalid polygon defaults footer | Text | Session
@@ -4314,6 +4400,8 @@ Invalid polygon defaults footer | Text | Toolbar
 Invalid polygon defaults footer | Text | Unsaved changes
 Invalid polygon defaults footer | Text | W
 Invalid polygon defaults footer | Text | Wayscriber
+Invalid polygon defaults footer | Text | Wayscriber 0.9
+Invalid polygon defaults footer | Text | What's new
 Invalid polygon defaults footer | Text | White
 Invalid polygon defaults footer | Text | Width
 Invalid polygon defaults footer | Text | Width 18 px · Opacity 35 %
@@ -4451,6 +4539,8 @@ Invalid tool snapshot | Name | Slot 2 · Pen
 Invalid tool snapshot | Name | Slot 4 opacity
 Invalid tool snapshot | Name | Slot 4 width
 Invalid tool snapshot | Name | Slot 4 · Highlighter
+Invalid tool snapshot | Name | Wayscriber
+Invalid tool snapshot | Name | Wayscriber 0.9
 Invalid tool snapshot | Name | White
 Invalid tool snapshot | Name | Width
 Invalid tool snapshot | Name | Yellow
@@ -4507,6 +4597,8 @@ Invalid tool snapshot | Text | Slot 4 · Highlighter
 Invalid tool snapshot | Text | Slot 5 · Empty
 Invalid tool snapshot | Text | The colours the overlay offers for the next drawing. Click a colour to change it. Point at a colour, or Tab to it, to move it with the arrows or remove it with the cross; + adds one. The colour keys choose the first eight colours of the palette in use, Red to Black in order; past the end of a shorter palette they keep their built-in colours.
 Invalid tool snapshot | Text | W
+Invalid tool snapshot | Text | Wayscriber
+Invalid tool snapshot | Text | Wayscriber 0.9
 Invalid tool snapshot | Text | White
 Invalid tool snapshot | Text | Width
 Invalid tool snapshot | Text | Width 18 px · Opacity 35 %
@@ -4576,7 +4668,6 @@ Invalid tool snapshot footer | Content | Daemon
 Invalid tool snapshot footer | Content | Delete
 Invalid tool snapshot footer | Content | Delete palette
 Invalid tool snapshot footer | Content | Diagnostics
-Invalid tool snapshot footer | Content | Discard
 Invalid tool snapshot footer | Content | General
 Invalid tool snapshot footer | Content | Input HUD
 Invalid tool snapshot footer | Content | Interface
@@ -4589,10 +4680,12 @@ Invalid tool snapshot footer | Content | Presets & colours
 Invalid tool snapshot footer | Content | Reset this page
 Invalid tool snapshot footer | Content | Reset to defaults
 Invalid tool snapshot footer | Content | Restore built-in palettes
-Invalid tool snapshot footer | Content | Save
+Invalid tool snapshot footer | Content | Revert
+Invalid tool snapshot footer | Content | Save & Apply All Changes
 Invalid tool snapshot footer | Content | Session
 Invalid tool snapshot footer | Content | Tablet and touch
 Invalid tool snapshot footer | Content | Toolbar
+Invalid tool snapshot footer | Content | What's new
 Invalid tool snapshot footer | Help | 100 %
 Invalid tool snapshot footer | Help | 18 px
 Invalid tool snapshot footer | Help | 35 %
@@ -4704,6 +4797,9 @@ Invalid tool snapshot footer | Name | Slot 4 · Highlighter
 Invalid tool snapshot footer | Name | System
 Invalid tool snapshot footer | Name | Tablet and touch, 0 changed
 Invalid tool snapshot footer | Name | Toolbar, 0 changed
+Invalid tool snapshot footer | Name | Wayscriber
+Invalid tool snapshot footer | Name | Wayscriber 0.9
+Invalid tool snapshot footer | Name | What's new, 0 changed
 Invalid tool snapshot footer | Name | White
 Invalid tool snapshot footer | Name | Width
 Invalid tool snapshot footer | Name | Yellow
@@ -4737,7 +4833,6 @@ Invalid tool snapshot footer | Text | Daemon
 Invalid tool snapshot footer | Text | Delete
 Invalid tool snapshot footer | Text | Delete palette
 Invalid tool snapshot footer | Text | Diagnostics
-Invalid tool snapshot footer | Text | Discard
 Invalid tool snapshot footer | Text | Drawing
 Invalid tool snapshot footer | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Invalid tool snapshot footer | Text | Empty
@@ -4777,7 +4872,8 @@ Invalid tool snapshot footer | Text | Red
 Invalid tool snapshot footer | Text | Reset this page
 Invalid tool snapshot footer | Text | Reset to defaults
 Invalid tool snapshot footer | Text | Restore built-in palettes
-Invalid tool snapshot footer | Text | Save
+Invalid tool snapshot footer | Text | Revert
+Invalid tool snapshot footer | Text | Save & Apply All Changes
 Invalid tool snapshot footer | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Invalid tool snapshot footer | Text | Search settings (Ctrl+F)
 Invalid tool snapshot footer | Text | Session
@@ -4795,6 +4891,8 @@ Invalid tool snapshot footer | Text | Toolbar
 Invalid tool snapshot footer | Text | Unsaved changes
 Invalid tool snapshot footer | Text | W
 Invalid tool snapshot footer | Text | Wayscriber
+Invalid tool snapshot footer | Text | Wayscriber 0.9
+Invalid tool snapshot footer | Text | What's new
 Invalid tool snapshot footer | Text | White
 Invalid tool snapshot footer | Text | Width
 Invalid tool snapshot footer | Text | Width 18 px · Opacity 35 %
@@ -4877,6 +4975,7 @@ Empty font cycle | Content | Whiteboard
 Empty font cycle | Content | default
 Empty font cycle | Content | off
 Empty font cycle | Content | red
+Empty font cycle | Help | 6px
 Empty font cycle | Help | Forgiving
 Empty font cycle | Help | Medium
 Empty font cycle | Name | Animate strokes
@@ -4919,6 +5018,7 @@ Empty font cycle | Name | Name recognized shapes
 Empty font cycle | Name | Per-button mappings
 Empty font cycle | Name | Plain drag
 Empty font cycle | Name | Polygon sides
+Empty font cycle | Name | Preview
 Empty font cycle | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Empty font cycle | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Empty font cycle | Name | Recognition sensitivity
@@ -4977,6 +5077,7 @@ Empty font cycle | Name | right Shift + drag tool
 Empty font cycle | Name | right Tab + drag colour
 Empty font cycle | Name | right Tab + drag tool
 Empty font cycle | Text | 1
+Empty font cycle | Text | 6px
 Empty font cycle | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Empty font cycle | Text | Add
 Empty font cycle | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -5159,6 +5260,7 @@ Missing font | Content | Whiteboard
 Missing font | Content | default
 Missing font | Content | off
 Missing font | Content | red
+Missing font | Help | 6px
 Missing font | Help | Forgiving
 Missing font | Help | Medium
 Missing font | Name | Animate strokes
@@ -5201,6 +5303,7 @@ Missing font | Name | Name recognized shapes
 Missing font | Name | Per-button mappings
 Missing font | Name | Plain drag
 Missing font | Name | Polygon sides
+Missing font | Name | Preview
 Missing font | Name | Preview on the Blackboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Missing font | Name | Preview on the Whiteboard: red pen 6 px, halo off; pen, highlighter, arrow and text.
 Missing font | Name | Recognition sensitivity
@@ -5260,6 +5363,7 @@ Missing font | Name | right Shift + drag tool
 Missing font | Name | right Tab + drag colour
 Missing font | Name | right Tab + drag tool
 Missing font | Text | 2
+Missing font | Text | 6px
 Missing font | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
 Missing font | Text | Add
 Missing font | Text | An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.
@@ -5445,7 +5549,6 @@ Folder and filename editors | Text | Advanced
 Folder and filename editors | Text | Allow portal fallback
 Folder and filename editors | Text | Allow screenshots and screen capture.
 Folder and filename editors | Text | Also copy each screenshot to the clipboard.
-Folder and filename editors | Text | Ask the desktop portal when direct capture fails.
 Folder and filename editors | Text | Browse…
 Folder and filename editors | Text | Capture
 Folder and filename editors | Text | Close the overlay once a screenshot is delivered.
@@ -5457,6 +5560,7 @@ Folder and filename editors | Text | Filename template
 Folder and filename editors | Text | Files and delivery
 Folder and filename editors | Text | Folder for saved screenshots. ~ and variables expand.
 Folder and filename editors | Text | Format
+Folder and filename editors | Text | If direct capture fails, the desktop can ask to share an image that stays on this computer.
 Folder and filename editors | Text | Image format for saved screenshots.
 Folder and filename editors | Text | Include committed drawings in screenshots and start the region review toggle on.
 Folder and filename editors | Text | Include drawings
@@ -5483,7 +5587,6 @@ Folder and filename editors | Text | Text languages
 Folder and filename editors | Text | Text recognition
 Folder and filename editors | Text | Used when Enabled is on
 Folder and filename editors | Text | Where screenshots go and how the screen is captured.
-Slider units and named stops | Content | Regular
 Slider units and named stops | Content | Reset this page
 Slider units and named stops | Content | Restore built-in order
 Slider units and named stops | Content | Show all
@@ -5592,10 +5695,10 @@ Slider units and named stops | Name | Object eraser tool in Advanced
 Slider units and named stops | Name | Object eraser tool in Regular
 Slider units and named stops | Name | Object eraser tool in Simple
 Slider units and named stops | Name | Object eraser tool in every layout
-Slider units and named stops | Name | Open command palette in Advanced
-Slider units and named stops | Name | Open command palette in Regular
-Slider units and named stops | Name | Open command palette in Simple
-Slider units and named stops | Name | Open command palette in every layout
+Slider units and named stops | Name | Open command palette… in Advanced
+Slider units and named stops | Name | Open command palette… in Regular
+Slider units and named stops | Name | Open command palette… in Simple
+Slider units and named stops | Name | Open command palette… in every layout
 Slider units and named stops | Name | Pen feel controls
 Slider units and named stops | Name | Pen tool in Advanced
 Slider units and named stops | Name | Pen tool in Regular
@@ -5722,7 +5825,7 @@ Slider units and named stops | Text | Move tools earlier or later; the list show
 Slider units and named stops | Text | None hidden
 Slider units and named stops | Text | Object eraser tool
 Slider units and named stops | Text | Offer the floating toolbar at all.
-Slider units and named stops | Text | Open command palette
+Slider units and named stops | Text | Open command palette…
 Slider units and named stops | Text | Panel
 Slider units and named stops | Text | Pen feel controls
 Slider units and named stops | Text | Pen tool
@@ -5809,6 +5912,7 @@ Configuration load {broken | Content | Reset to defaults
 Configuration load {broken | Content | Session
 Configuration load {broken | Content | Tablet and touch
 Configuration load {broken | Content | Toolbar
+Configuration load {broken | Content | What's new
 Configuration load {broken | Content | auto
 Configuration load {broken | Help | Drawing: expanded
 Configuration load {broken | Help | Output: expanded
@@ -5851,6 +5955,7 @@ Configuration load {broken | Name | System
 Configuration load {broken | Name | Tablet and touch, 0 changed
 Configuration load {broken | Name | Theme
 Configuration load {broken | Name | Toolbar, 0 changed
+Configuration load {broken | Name | What's new, 0 changed
 Configuration load {broken | Placeholder | Search settings (Ctrl+F)
 Configuration load {broken | Text | <config>/config.json
 Configuration load {broken | Text | About Wayscriber
@@ -5904,6 +6009,7 @@ Configuration load {broken | Text | The settings file cannot be read. Replacing 
 Configuration load {broken | Text | Theme
 Configuration load {broken | Text | Toolbar
 Configuration load {broken | Text | Wayscriber
+Configuration load {broken | Text | What's new
 Configuration load {broken | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration load {broken | Title | Wayscriber · Settings
 Configuration load {broken | Tooltip | <config>/config.json
@@ -5936,6 +6042,7 @@ Configuration save {broken | Content | Save
 Configuration save {broken | Content | Session
 Configuration save {broken | Content | Tablet and touch
 Configuration save {broken | Content | Toolbar
+Configuration save {broken | Content | What's new
 Configuration save {broken | Content | auto
 Configuration save {broken | Help | Drawing: expanded
 Configuration save {broken | Help | Output: expanded
@@ -5978,6 +6085,7 @@ Configuration save {broken | Name | System
 Configuration save {broken | Name | Tablet and touch, 0 changed
 Configuration save {broken | Name | Theme
 Configuration save {broken | Name | Toolbar, 0 changed
+Configuration save {broken | Name | What's new, 0 changed
 Configuration save {broken | Placeholder | Search settings (Ctrl+F)
 Configuration save {broken | Text | <config>/config.json
 Configuration save {broken | Text | 1
@@ -6033,6 +6141,7 @@ Configuration save {broken | Text | Theme
 Configuration save {broken | Text | Toolbar
 Configuration save {broken | Text | Unsaved changes
 Configuration save {broken | Text | Wayscriber
+Configuration save {broken | Text | What's new
 Configuration save {broken | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration save {broken | Title | Wayscriber · Settings
 Configuration save {broken | Tooltip | <config>/config.json
@@ -6062,6 +6171,7 @@ Configuration load {"schemaVersion":999} | Content | Reset to defaults
 Configuration load {"schemaVersion":999} | Content | Session
 Configuration load {"schemaVersion":999} | Content | Tablet and touch
 Configuration load {"schemaVersion":999} | Content | Toolbar
+Configuration load {"schemaVersion":999} | Content | What's new
 Configuration load {"schemaVersion":999} | Content | auto
 Configuration load {"schemaVersion":999} | Help | Drawing: expanded
 Configuration load {"schemaVersion":999} | Help | Output: expanded
@@ -6104,6 +6214,7 @@ Configuration load {"schemaVersion":999} | Name | System
 Configuration load {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Configuration load {"schemaVersion":999} | Name | Theme
 Configuration load {"schemaVersion":999} | Name | Toolbar, 0 changed
+Configuration load {"schemaVersion":999} | Name | What's new, 0 changed
 Configuration load {"schemaVersion":999} | Placeholder | Search settings (Ctrl+F)
 Configuration load {"schemaVersion":999} | Text | <config>/config.json
 Configuration load {"schemaVersion":999} | Text | About Wayscriber
@@ -6155,6 +6266,7 @@ Configuration load {"schemaVersion":999} | Text | The language, theme, accent an
 Configuration load {"schemaVersion":999} | Text | Theme
 Configuration load {"schemaVersion":999} | Text | Toolbar
 Configuration load {"schemaVersion":999} | Text | Wayscriber
+Configuration load {"schemaVersion":999} | Text | What's new
 Configuration load {"schemaVersion":999} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration load {"schemaVersion":999} | Title | Wayscriber · Settings
 Configuration load {"schemaVersion":999} | Tooltip | <config>/config.json
@@ -6186,6 +6298,7 @@ Configuration save {"schemaVersion":999} | Content | Save
 Configuration save {"schemaVersion":999} | Content | Session
 Configuration save {"schemaVersion":999} | Content | Tablet and touch
 Configuration save {"schemaVersion":999} | Content | Toolbar
+Configuration save {"schemaVersion":999} | Content | What's new
 Configuration save {"schemaVersion":999} | Content | auto
 Configuration save {"schemaVersion":999} | Help | Drawing: expanded
 Configuration save {"schemaVersion":999} | Help | Output: expanded
@@ -6228,6 +6341,7 @@ Configuration save {"schemaVersion":999} | Name | System
 Configuration save {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Configuration save {"schemaVersion":999} | Name | Theme
 Configuration save {"schemaVersion":999} | Name | Toolbar, 0 changed
+Configuration save {"schemaVersion":999} | Name | What's new, 0 changed
 Configuration save {"schemaVersion":999} | Placeholder | Search settings (Ctrl+F)
 Configuration save {"schemaVersion":999} | Text | <config>/config.json
 Configuration save {"schemaVersion":999} | Text | 1
@@ -6281,6 +6395,7 @@ Configuration save {"schemaVersion":999} | Text | Theme
 Configuration save {"schemaVersion":999} | Text | Toolbar
 Configuration save {"schemaVersion":999} | Text | Unsaved changes
 Configuration save {"schemaVersion":999} | Text | Wayscriber
+Configuration save {"schemaVersion":999} | Text | What's new
 Configuration save {"schemaVersion":999} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration save {"schemaVersion":999} | Title | Wayscriber · Settings
 Configuration save {"schemaVersion":999} | Tooltip | <config>/config.json
@@ -6310,6 +6425,7 @@ Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Reset to d
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Session
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Tablet and touch
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | Toolbar
+Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | What's new
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Content | auto
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Help | Drawing: expanded
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Help | Output: expanded
@@ -6352,6 +6468,7 @@ Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | System
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | Tablet and touch, 0 changed
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | Theme
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | Toolbar, 0 changed
+Configuration load {"drawing":{"defaultThickness":"bad"}} | Name | What's new, 0 changed
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Placeholder | Search settings (Ctrl+F)
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | <config>/config.json
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | About Wayscriber
@@ -6403,6 +6520,7 @@ Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | The language,
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | Theme
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | Toolbar
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | Wayscriber
+Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | What's new
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Title | Wayscriber · Settings
 Configuration load {"drawing":{"defaultThickness":"bad"}} | Tooltip | <config>/config.json
@@ -6433,6 +6551,7 @@ Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Reset to d
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Session
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Tablet and touch
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | Toolbar
+Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | What's new
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Content | auto
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Help | Drawing: expanded
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Help | Output: expanded
@@ -6475,6 +6594,7 @@ Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | System
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | Tablet and touch, 0 changed
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | Theme
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | Toolbar, 0 changed
+Configuration save {"drawing":{"defaultThickness":"bad"}} | Name | What's new, 0 changed
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Placeholder | Search settings (Ctrl+F)
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | <config>/config.json
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | 1
@@ -6526,6 +6646,7 @@ Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | The language,
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | Theme
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | Toolbar
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | Wayscriber
+Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | What's new
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Text | When the WAYSCRIBER_LANGUAGE environment variable is set, it takes precedence over this choice.
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Title | Wayscriber · Settings
 Configuration save {"drawing":{"defaultThickness":"bad"}} | Tooltip | <config>/config.json
@@ -6562,6 +6683,7 @@ Style library load {broken | Content | Restore built-in palettes
 Style library load {broken | Content | Session
 Style library load {broken | Content | Tablet and touch
 Style library load {broken | Content | Toolbar
+Style library load {broken | Content | What's new
 Style library load {broken | Help | Drawing: expanded
 Style library load {broken | Help | Hard to see on the blackboard
 Style library load {broken | Help | Hard to see on the whiteboard
@@ -6659,6 +6781,9 @@ Style library load {broken | Name | Shortcuts
 Style library load {broken | Name | System
 Style library load {broken | Name | Tablet and touch, 0 changed
 Style library load {broken | Name | Toolbar, 0 changed
+Style library load {broken | Name | Wayscriber
+Style library load {broken | Name | Wayscriber 0.9
+Style library load {broken | Name | What's new, 0 changed
 Style library load {broken | Name | White
 Style library load {broken | Name | Yellow
 Style library load {broken | Placeholder | Palette name
@@ -6742,6 +6867,8 @@ Style library load {broken | Text | The colours the overlay offers for the next 
 Style library load {broken | Text | Toolbar
 Style library load {broken | Text | W
 Style library load {broken | Text | Wayscriber
+Style library load {broken | Text | Wayscriber 0.9
+Style library load {broken | Text | What's new
 Style library load {broken | Text | White
 Style library load {broken | Text | Y
 Style library load {broken | Text | Yellow
@@ -6812,7 +6939,6 @@ Style library save {broken | Content | Daemon
 Style library save {broken | Content | Delete
 Style library save {broken | Content | Delete palette
 Style library save {broken | Content | Diagnostics
-Style library save {broken | Content | Discard
 Style library save {broken | Content | General
 Style library save {broken | Content | Input HUD
 Style library save {broken | Content | Interface
@@ -6826,10 +6952,12 @@ Style library save {broken | Content | Replace the broken file
 Style library save {broken | Content | Reset this page
 Style library save {broken | Content | Reset to defaults
 Style library save {broken | Content | Restore built-in palettes
-Style library save {broken | Content | Save
+Style library save {broken | Content | Revert
+Style library save {broken | Content | Save & Apply All Changes
 Style library save {broken | Content | Session
 Style library save {broken | Content | Tablet and touch
 Style library save {broken | Content | Toolbar
+Style library save {broken | Content | What's new
 Style library save {broken | Help | Drawing: expanded
 Style library save {broken | Help | Hard to see on the blackboard
 Style library save {broken | Help | Hard to see on the whiteboard
@@ -6898,6 +7026,7 @@ Style library save {broken | Name | Overlay: General, 0 changed
 Style library save {broken | Name | PDF export, 0 changed
 Style library save {broken | Name | Page down
 Style library save {broken | Name | Page up
+Style library save {broken | Name | Palette 1
 Style library save {broken | Name | Palette name
 Style library save {broken | Name | Passthrough, 0 changed
 Style library save {broken | Name | Performance, 0 changed
@@ -6928,6 +7057,9 @@ Style library save {broken | Name | Shortcuts
 Style library save {broken | Name | System
 Style library save {broken | Name | Tablet and touch, 0 changed
 Style library save {broken | Name | Toolbar, 0 changed
+Style library save {broken | Name | Wayscriber
+Style library save {broken | Name | Wayscriber 0.9
+Style library save {broken | Name | What's new, 0 changed
 Style library save {broken | Name | White
 Style library save {broken | Name | Yellow
 Style library save {broken | Placeholder | Palette name
@@ -6952,7 +7084,6 @@ Style library save {broken | Text | Daemon
 Style library save {broken | Text | Delete
 Style library save {broken | Text | Delete palette
 Style library save {broken | Text | Diagnostics
-Style library save {broken | Text | Discard
 Style library save {broken | Text | Drawing
 Style library save {broken | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Style library save {broken | Text | Empty
@@ -6978,6 +7109,7 @@ Style library save {broken | Text | Output
 Style library save {broken | Text | Overlay
 Style library save {broken | Text | P
 Style library save {broken | Text | PDF export
+Style library save {broken | Text | Palette 1
 Style library save {broken | Text | Passthrough
 Style library save {broken | Text | Performance
 Style library save {broken | Text | Pink
@@ -6993,7 +7125,8 @@ Style library save {broken | Text | Replace the broken file
 Style library save {broken | Text | Reset this page
 Style library save {broken | Text | Reset to defaults
 Style library save {broken | Text | Restore built-in palettes
-Style library save {broken | Text | Save
+Style library save {broken | Text | Revert
+Style library save {broken | Text | Save & Apply All Changes
 Style library save {broken | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Style library save {broken | Text | Search settings (Ctrl+F)
 Style library save {broken | Text | Session
@@ -7012,6 +7145,8 @@ Style library save {broken | Text | Toolbar
 Style library save {broken | Text | Unsaved changes
 Style library save {broken | Text | W
 Style library save {broken | Text | Wayscriber
+Style library save {broken | Text | Wayscriber 0.9
+Style library save {broken | Text | What's new
 Style library save {broken | Text | White
 Style library save {broken | Text | Y
 Style library save {broken | Text | Yellow
@@ -7097,6 +7232,7 @@ Style library load {"schemaVersion":999} | Content | Restore built-in palettes
 Style library load {"schemaVersion":999} | Content | Session
 Style library load {"schemaVersion":999} | Content | Tablet and touch
 Style library load {"schemaVersion":999} | Content | Toolbar
+Style library load {"schemaVersion":999} | Content | What's new
 Style library load {"schemaVersion":999} | Help | Drawing: expanded
 Style library load {"schemaVersion":999} | Help | Hard to see on the blackboard
 Style library load {"schemaVersion":999} | Help | Hard to see on the whiteboard
@@ -7194,6 +7330,9 @@ Style library load {"schemaVersion":999} | Name | Shortcuts
 Style library load {"schemaVersion":999} | Name | System
 Style library load {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Style library load {"schemaVersion":999} | Name | Toolbar, 0 changed
+Style library load {"schemaVersion":999} | Name | Wayscriber
+Style library load {"schemaVersion":999} | Name | Wayscriber 0.9
+Style library load {"schemaVersion":999} | Name | What's new, 0 changed
 Style library load {"schemaVersion":999} | Name | White
 Style library load {"schemaVersion":999} | Name | Yellow
 Style library load {"schemaVersion":999} | Placeholder | Palette name
@@ -7275,6 +7414,8 @@ Style library load {"schemaVersion":999} | Text | The colours the overlay offers
 Style library load {"schemaVersion":999} | Text | Toolbar
 Style library load {"schemaVersion":999} | Text | W
 Style library load {"schemaVersion":999} | Text | Wayscriber
+Style library load {"schemaVersion":999} | Text | Wayscriber 0.9
+Style library load {"schemaVersion":999} | Text | What's new
 Style library load {"schemaVersion":999} | Text | White
 Style library load {"schemaVersion":999} | Text | Y
 Style library load {"schemaVersion":999} | Text | Yellow
@@ -7345,7 +7486,6 @@ Style library save {"schemaVersion":999} | Content | Daemon
 Style library save {"schemaVersion":999} | Content | Delete
 Style library save {"schemaVersion":999} | Content | Delete palette
 Style library save {"schemaVersion":999} | Content | Diagnostics
-Style library save {"schemaVersion":999} | Content | Discard
 Style library save {"schemaVersion":999} | Content | General
 Style library save {"schemaVersion":999} | Content | Input HUD
 Style library save {"schemaVersion":999} | Content | Interface
@@ -7358,10 +7498,12 @@ Style library save {"schemaVersion":999} | Content | Presets & colours
 Style library save {"schemaVersion":999} | Content | Reset this page
 Style library save {"schemaVersion":999} | Content | Reset to defaults
 Style library save {"schemaVersion":999} | Content | Restore built-in palettes
-Style library save {"schemaVersion":999} | Content | Save
+Style library save {"schemaVersion":999} | Content | Revert
+Style library save {"schemaVersion":999} | Content | Save & Apply All Changes
 Style library save {"schemaVersion":999} | Content | Session
 Style library save {"schemaVersion":999} | Content | Tablet and touch
 Style library save {"schemaVersion":999} | Content | Toolbar
+Style library save {"schemaVersion":999} | Content | What's new
 Style library save {"schemaVersion":999} | Help | Drawing: expanded
 Style library save {"schemaVersion":999} | Help | Hard to see on the blackboard
 Style library save {"schemaVersion":999} | Help | Hard to see on the whiteboard
@@ -7430,6 +7572,7 @@ Style library save {"schemaVersion":999} | Name | Overlay: General, 0 changed
 Style library save {"schemaVersion":999} | Name | PDF export, 0 changed
 Style library save {"schemaVersion":999} | Name | Page down
 Style library save {"schemaVersion":999} | Name | Page up
+Style library save {"schemaVersion":999} | Name | Palette 1
 Style library save {"schemaVersion":999} | Name | Palette name
 Style library save {"schemaVersion":999} | Name | Passthrough, 0 changed
 Style library save {"schemaVersion":999} | Name | Performance, 0 changed
@@ -7460,6 +7603,9 @@ Style library save {"schemaVersion":999} | Name | Shortcuts
 Style library save {"schemaVersion":999} | Name | System
 Style library save {"schemaVersion":999} | Name | Tablet and touch, 0 changed
 Style library save {"schemaVersion":999} | Name | Toolbar, 0 changed
+Style library save {"schemaVersion":999} | Name | Wayscriber
+Style library save {"schemaVersion":999} | Name | Wayscriber 0.9
+Style library save {"schemaVersion":999} | Name | What's new, 0 changed
 Style library save {"schemaVersion":999} | Name | White
 Style library save {"schemaVersion":999} | Name | Yellow
 Style library save {"schemaVersion":999} | Placeholder | Palette name
@@ -7484,7 +7630,6 @@ Style library save {"schemaVersion":999} | Text | Daemon
 Style library save {"schemaVersion":999} | Text | Delete
 Style library save {"schemaVersion":999} | Text | Delete palette
 Style library save {"schemaVersion":999} | Text | Diagnostics
-Style library save {"schemaVersion":999} | Text | Discard
 Style library save {"schemaVersion":999} | Text | Drawing
 Style library save {"schemaVersion":999} | Text | Each slot keeps one tool's next-drawing settings. A saved slot's colour, width and opacity can be changed here; the overlay saves the tool itself.
 Style library save {"schemaVersion":999} | Text | Empty
@@ -7510,6 +7655,7 @@ Style library save {"schemaVersion":999} | Text | Output
 Style library save {"schemaVersion":999} | Text | Overlay
 Style library save {"schemaVersion":999} | Text | P
 Style library save {"schemaVersion":999} | Text | PDF export
+Style library save {"schemaVersion":999} | Text | Palette 1
 Style library save {"schemaVersion":999} | Text | Passthrough
 Style library save {"schemaVersion":999} | Text | Performance
 Style library save {"schemaVersion":999} | Text | Pink
@@ -7524,7 +7670,8 @@ Style library save {"schemaVersion":999} | Text | Red
 Style library save {"schemaVersion":999} | Text | Reset this page
 Style library save {"schemaVersion":999} | Text | Reset to defaults
 Style library save {"schemaVersion":999} | Text | Restore built-in palettes
-Style library save {"schemaVersion":999} | Text | Save
+Style library save {"schemaVersion":999} | Text | Revert
+Style library save {"schemaVersion":999} | Text | Save & Apply All Changes
 Style library save {"schemaVersion":999} | Text | Saved in the overlay with Save style preset. Rename, reorder or delete them here; their settings are edited in the overlay.
 Style library save {"schemaVersion":999} | Text | Search settings (Ctrl+F)
 Style library save {"schemaVersion":999} | Text | Session
@@ -7542,6 +7689,8 @@ Style library save {"schemaVersion":999} | Text | Toolbar
 Style library save {"schemaVersion":999} | Text | Unsaved changes
 Style library save {"schemaVersion":999} | Text | W
 Style library save {"schemaVersion":999} | Text | Wayscriber
+Style library save {"schemaVersion":999} | Text | Wayscriber 0.9
+Style library save {"schemaVersion":999} | Text | What's new
 Style library save {"schemaVersion":999} | Text | White
 Style library save {"schemaVersion":999} | Text | Y
 Style library save {"schemaVersion":999} | Text | Yellow

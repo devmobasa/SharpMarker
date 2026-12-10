@@ -24,6 +24,8 @@ public sealed class StatusNotifierTray : IDisposable
 
     private readonly Action<TrayAction> _dispatch;
 
+    private readonly Action? _menuOpened;
+
     private readonly ILogger _logger;
 
     private readonly Channel<bool> _watcherChanges = Channel.CreateBounded<bool>( new BoundedChannelOptions( 1 )
@@ -39,10 +41,11 @@ public sealed class StatusNotifierTray : IDisposable
 
     private int _disposed;
 
-    public StatusNotifierTray( string? address, TraySnapshot snapshot, Action<TrayAction> dispatch, ILogger logger )
+    public StatusNotifierTray( string? address, TraySnapshot snapshot, Action<TrayAction> dispatch, ILogger logger, Action? menuOpened = null )
     {
         _publication = new( snapshot, 1 );
         _dispatch = dispatch;
+        _menuOpened = menuOpened;
         _logger = logger;
         Completion = Task.Run( ( ) => Run( address ) );
     }
@@ -52,6 +55,8 @@ public sealed class StatusNotifierTray : IDisposable
     internal TrayPublication Publication => Volatile.Read( ref _publication );
 
     internal TraySnapshot Snapshot => Publication.Snapshot;
+
+    internal void MenuOpened( ) => _menuOpened?.Invoke( );
 
     public void Publish( TraySnapshot snapshot )
     {

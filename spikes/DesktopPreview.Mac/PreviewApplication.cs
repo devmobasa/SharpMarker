@@ -5,11 +5,12 @@ using Avalonia.Platform;
 using Avalonia.Themes.Fluent;
 using SharpMarker.Config;
 using SharpMarker.Platform.Mac;
+using SharpMarker.Services.Capture;
 
 namespace SharpMarker.DesktopPreview;
 
-internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null, bool launchCheck = false )
-    : Application
+internal sealed class PreviewApplication( bool windowed, bool startupProbe = false, PreviewSmokeOptions? smoke = null,
+    PermissionRelaunchOverlay resumeOverlay = PermissionRelaunchOverlay.Hidden, bool launchCheck = false ) : Application
 {
     public override void Initialize( ) => Styles.Add( new FluentTheme( ) );
 
@@ -37,6 +38,8 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var platformSettings = OperatingSystem.IsMacOS( ) ? PlatformSettings : null;
         var session = CreateSession( platformSettings );
         var clipboard = new PreviewClipboard( ( ) => desktop.MainWindow?.Clipboard );
+        PermissionRelaunchOverlay? relaunchRequested = null;
+        PreviewPermissionHelper? permissionHelper = null;
 
         var approvedShutdown = false;
         PreviewPanel? owner = null;
@@ -49,16 +52,56 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             shortcutRegister: CreateShortcutRegister( ) );
 
         owner = panel;
+        var bundle = PreviewPermissionHelper.BundlePath( Environment.ProcessPath );
+        if ( OperatingSystem.IsMacOS( ) )
+        {
+            session.CaptureSettings.MayReturnFocus = MacWindow.CaptureSettingsInForeground;
+            session.CaptureSettings.ShowHelper = text =>
+            {
+                permissionHelper?.Dispose( );
+                permissionHelper = PreviewPermissionHelper.Show( panel, text, async ( ) =>
+                {
+                    if ( relaunchRequested is not null )
+                    {
+                        return;
+                    }
+
+                    relaunchRequested = OverlayToResume( panel );
+                    try
+                    {
+                        await panel.RequestQuitAsync( );
+                    }
+                    finally
+                    {
+                        relaunchRequested = null;
+                    }
+                } );
+
+                return permissionHelper;
+            };
+        }
+
         desktop.MainWindow = panel;
 
         var recovery = Task.CompletedTask;
-        panel.Opened += ( _, _ ) => recovery = panel.InitializeRecoveryAsync( );
+        panel.Opened += StartRecovery;
         PreviewMenu? menu = null;
         desktop.Exit += ( _, _ ) =>
         {
+            permissionHelper?.Dispose( );
             menu?.Dispose( );
             panel.Dispose( );
+            if ( relaunchRequested is { } overlay && bundle is not null )
+            {
+                PreviewPermissionHelper.Relaunch( bundle, overlay );
+            }
         };
+        void StartRecovery( object? sender, EventArgs args )
+        {
+            panel.Opened -= StartRecovery;
+            recovery = InitializePanelAsync( panel, resumeOverlay );
+        }
+
         desktop.ShutdownRequested += ( _, args ) =>
         {
             if ( approvedShutdown )
@@ -80,7 +123,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         var shortcuts = Task.CompletedTask;
         if ( OperatingSystem.IsMacOS( ) )
         {
-            menu = new PreviewMenu( this, panel );
+            menu = new PreviewMenu( this, panel, session );
             shortcuts = panel.Shortcuts.InitializeShortcutAsync( );
         }
 
@@ -94,20 +137,43 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         }
     }
 
+    private static PermissionRelaunchOverlay OverlayToResume( PreviewPanel panel ) => (panel.IsInkVisible, panel.IsDrawing) switch
+    {
+        (true, true ) => PermissionRelaunchOverlay.Drawing,
+        (true, false ) => PermissionRelaunchOverlay.PassThrough,
+        _ => PermissionRelaunchOverlay.Hidden
+    };
+
+    internal static async Task InitializePanelAsync( PreviewPanel panel, PermissionRelaunchOverlay resume )
+    {
+        await panel.InitializeRecoveryAsync( );
+        if ( resume == PermissionRelaunchOverlay.Drawing && !panel.IsDrawing )
+        {
+            panel.ToggleDrawing( );
+        }
+        else if ( resume == PermissionRelaunchOverlay.PassThrough )
+        {
+            panel.PassThrough( );
+        }
+    }
+
     private static PreviewSession CreateSession( IPlatformSettings? platformSettings )
     {
         var images = new MacImageClipboard( );
+        var profile = Path.GetDirectoryName( PreviewFileIO.SettingsPath )!;
+        var recents = new CaptureRecents( AppPaths.ForProfile( profile ) );
         PreviewScreenCapture? capture = null;
         PreviewScreenRecording? recording = null;
         if ( MacCaptureSupport.IsSupported )
         {
             var backend = new MacScreenCaptureBackend( );
-            capture = new( new( backend ), images, backend );
-            var root = Path.Combine( Path.GetDirectoryName( PreviewFileIO.SettingsPath )!, RecordingFiles.Directory );
+            capture = new( new( backend ), images, backend, recents: recents );
+            var root = Path.Combine( profile, RecordingFiles.Directory );
             recording = new( root, backend );
         }
 
-        return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture, platformSettings: platformSettings )
+        return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture,
+            platformSettings: platformSettings, recents: recents, reportProfile: profile )
         {
             TextRecognizer = new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
             PdfImporter = new( MacPdfDocument.Open ),

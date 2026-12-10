@@ -55,7 +55,7 @@ public sealed class ToolbarLayoutsScreenshotTests
 
         if ( state == "mixed-simple" )
         {
-            AboutWindowTests.Find<ComboBox>( window, FieldNames.Of( ToolbarLayoutSettings.Section, "layout" ) ).SelectedItem = "Simple";
+            ToolbarLayoutPickerTests.Choose( window, ToolbarLayout.Simple );
         }
 
         if ( state == "items-hidden" )

@@ -43,6 +43,12 @@ internal sealed class PendingRedactions( InteractionRuntime owner )
     /// </summary>
     internal bool NeedsFreeze( Scene after )
     {
+        // A question uses only its own capture. Send waits for those pixels even if a mark was made before they arrived.
+        if ( owner.Publisher.Question is not null )
+        {
+            return false;
+        }
+
         var redactions = DependentRedactions( after );
 
         return redactions.Count > 0 && !IsFrozenForRedaction( redactions );

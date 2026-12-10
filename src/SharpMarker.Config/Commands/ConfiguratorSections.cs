@@ -31,7 +31,9 @@ public static class ConfiguratorSections
     /// <summary>Settings › System › Diagnostics, which shows the <c>--doctor</c> report.</summary>
     public const string Diagnostics = "diagnostics";
 
+    public const string WhatsNew = "whats-new";
+
     public static bool IsValid( string section ) => section != SettingNames.SchemaVersion &&
-                                                  (section is Background or Presets or Diagnostics ||
+                                                  (section is Background or Presets or Diagnostics or WhatsNew ||
                                                    ConfigJson.Default.AppConfig.Properties.Any( property => property.Name == section ));
 }

@@ -1,11 +1,12 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
+using SharpMarker.Services.Capture;
 using SharpMarker.Services.Tray;
 
 namespace SharpMarker.App;
@@ -26,25 +27,25 @@ internal sealed class TrayMenuModel
         bool Frozen,
         bool PassthroughSupported,
         bool PassingThrough,
-        AvailableRelease? Update, string Live );
+        bool HasPendingQuestion,
+        AvailableRelease? Update, string Status, ImmutableArray<RecentCapture> Recent );
 
     private readonly Dictionary<BoardId, int> _boardIds = [];
 
+    internal ImmutableArray<RecentCapture> RecentScreenshots { get; set; } = [];
+
+    internal void ReplaceRecentScreenshots( ImmutableArray<RecentCapture> captures ) =>
+        RecentScreenshots = [.. captures.DistinctBy( capture => capture.Path ).Take( CaptureRecents.MenuLimit )];
+
+    private readonly Dictionary<string, int> _screenshotIds = new( StringComparer.Ordinal );
+
+    private int _nextScreenshotId = LocalNames.ScreenshotIdStart;
+
     private Inputs _inputs;
 
-    private long? _liveAt;
+    private readonly TrayStatus _status = new( );
 
-    internal long? LiveRefreshAt { get; private set; }
-
-    private string? _liveLanguage;
-
-    private string _live = "";
-
-    private long _liveVersion = -1;
-
-    private Session? _liveSession;
-
-    private bool _liveShown;
+    internal long? LiveRefreshAt => _status.RefreshAt;
 
     private TraySnapshot? _snapshot;
 
@@ -76,15 +77,15 @@ internal sealed class TrayMenuModel
         or CommandNames.ToggleHelp
         or CommandNames.OpenCommandPalette;
 
-    internal TraySnapshot Capture( InteractionController controller, bool shown, TrayText text, AvailableRelease? update = null )
+    internal TraySnapshot Capture( InteractionController controller, bool shown, TrayText text, AvailableRelease? update = null,
+        ImmutableArray<RecentCapture> recent = default )
     {
         var state = controller.State;
-        var document = state.Session.Document;
         var ready = Ready( controller );
         var frozen = state.Viewport.Frozen is not null;
-        RefreshLive( controller, shown, text );
+        var status = _status.Capture( controller, shown, controller.PassingThrough );
         var inputs = new Inputs( controller.UiText.Language, state.Session, state.Config, shown, ready, controller.Passthrough, frozen,
-            controller.PassthroughSupported, controller.PassingThrough, update, _live );
+            controller.PassthroughSupported, controller.PassingThrough, controller.HasPendingQuestion, update, status, recent );
 
         if ( _snapshot is { } cached && _inputs == inputs )
         {
@@ -97,27 +98,23 @@ internal sealed class TrayMenuModel
             frozen ? TrayIconState.Frozen : TrayIconState.Shown;
 
         var boards = Boards( controller, ready );
-        var page = document
-            .Scenes.Where( page => page.Board == document.ActiveBoard.Id )
-            .ToList( );
-
-        var number = page.FindIndex( page => page.Id == document.Active.Id ) + 1;
-        var description = text.Description( icon, document.ActiveBoard.Name, number, page.Count, document.Active.Name )
+        var description = status
             .Replace( "&", "&amp;", StringComparison.Ordinal )
             .Replace( "<", "&lt;", StringComparison.Ordinal )
             .Replace( ">", "&gt;", StringComparison.Ordinal );
 
         _inputs = inputs;
         _snapshot = new( icon, description, [
-            new( LocalNames.LiveStateId, _live, Enabled: false ),
+            new( LocalNames.LiveStateId, status, Enabled: false ),
             .. UpdateItems( update, text, ready ),
-            new( 1, shown ? text.TrayHideOverlay : text.TrayShowOverlay, new( TrayActionNames.Toggle ), ready ),
+            OverlayItem( inputs, text ),
             PassthroughItem( controller, shown, ready ),
             new( 3, frozen ? text.TrayGoLive : text.TrayFreeze, new( CommandNames.ToggleFreeze ), ready &&
                                                                                      shown &&
                                                                                      controller.Availability( CommandNames.ToggleFreeze )
                                                                                          .Available ),
             new( 11, text.TrayCapture, Children: CaptureItems( controller, shown, text, ready ) ),
+            RecentScreenshotsItem( recent, controller.UiText.Capture, ready ),
             InOverlay( controller, 30, CommandNames.OpenCommandPalette, text.TrayCommandPalette, shown, ready ),
             InOverlay( controller, 15, CommandNames.ToggleHelp, text.TrayHelp, shown, ready ),
 
@@ -139,52 +136,9 @@ internal sealed class TrayMenuModel
         return _snapshot;
     }
 
-    private void RefreshLive( InteractionController controller, bool shown, TrayText text )
-    {
-        var state = controller.State;
-        var history = state.Operations.History;
-        var clock = state.Clock;
-        if ( _liveVersion == history.Version && ReferenceEquals( _liveSession, state.Session ) && _liveShown == shown &&
-             _liveLanguage == controller.UiText.Language )
-        {
-            LiveRefreshAt = null;
-
-            return;
-        }
-
-        if ( _liveAt is { } last && clock.Elapsed( last, clock.Timestamp ) < TimeSpan.FromSeconds( LocalNames.LiveUpdateSeconds ) )
-        {
-            LiveRefreshAt = clock.After( last, TimeSpan.FromSeconds( LocalNames.LiveUpdateSeconds ) );
-
-            return;
-        }
-
-        LiveRefreshAt = null;
-        _liveLanguage = controller.UiText.Language;
-        _liveAt = clock.Timestamp;
-        _liveVersion = history.Version;
-        _liveSession = state.Session;
-        _liveShown = shown;
-        for ( var index = 0; index < history.Count; index++ )
-        {
-            var entry = history[index];
-            if ( entry.State == ActivityState.Running )
-            {
-                var activity = controller.UiText.Activity;
-                _live = entry.Name + StatusVisual.Separator + activity.State( entry.State );
-                if ( entry.Total > 0 )
-                {
-                    _live += StatusVisual.Separator + activity.Progress( entry.Done, entry.Total );
-                }
-
-                return;
-            }
-        }
-
-        var document = state.Session.Document;
-        var (page, count) = document.PagePlace( document.Active );
-        _live = text.LiveState( shown, document.ActiveBoard.Name, page + 1, count );
-    }
+    private static TrayMenuItem OverlayItem( Inputs inputs, TrayText text ) =>
+        inputs.HasPendingQuestion ? new( LocalNames.AnswerQuestionId, text.TrayAnswerQuestion, new( TrayActionNames.AnswerQuestion ) ) :
+            new( 1, inputs.Shown ? text.TrayHideOverlay : text.TrayShowOverlay, new( TrayActionNames.Toggle ), inputs.Ready );
 
     private ImmutableArray<TrayMenuItem> Boards( InteractionController controller, bool ready )
     {
@@ -222,7 +176,7 @@ internal sealed class TrayMenuModel
         return new( 2, label, new( CommandNames.TogglePassthrough ), enabled );
     }
 
-    /// <summary>The update notice leads the menu, above a divider, only while the update check knows a newer release.</summary>
+    /// <summary>The update notice follows the status row, above a divider, only while the update check knows a newer release.</summary>
     private static TrayMenuItem[] UpdateItems( AvailableRelease? update, TrayText text, bool ready )
     {
         if ( update is null )
@@ -231,6 +185,37 @@ internal sealed class TrayMenuModel
         }
 
         return [new( 10, text.UpdateAvailable( update.Version ), new( TrayActionNames.OpenReleasePage ), ready ), new( 2002, "", Separator: true )];
+    }
+
+    private TrayMenuItem RecentScreenshotsItem( ImmutableArray<RecentCapture> recent, CaptureText text, bool ready )
+    {
+        var visible = recent.IsDefault ? [] : recent.Take( CaptureRecents.MenuLimit ).ToArray( );
+        foreach ( var path in _screenshotIds.Keys.ToArray( ) )
+        {
+            if ( !visible.Any( capture => capture.Path == path ) )
+            {
+                _screenshotIds.Remove( path );
+            }
+        }
+
+        return new( LocalNames.RecentScreenshotsId, text.RecentScreenshots, Enabled: ready && visible.Length > 0,
+            Children: [.. visible.Select( capture => ScreenshotItem( capture, text, ready ) )] );
+    }
+
+    private TrayMenuItem ScreenshotItem( RecentCapture capture, CaptureText text, bool ready )
+    {
+        var path = capture.Path;
+        if ( !_screenshotIds.TryGetValue( path, out var id ) )
+        {
+            id = _nextScreenshotId;
+            _nextScreenshotId -= LocalNames.IdsPerScreenshot;
+            _screenshotIds.Add( path, id );
+        }
+
+        return new( id, text.RecentScreenshotLabel( Path.GetFileName( path ), capture.CapturedAt ), Enabled: ready, Children: [
+            new( id - 1, text.Copy, new( TrayActionNames.CopyScreenshot, path ), ready ),
+            new( id - 2, text.ShowScreenshotInFolder, new( TrayActionNames.RevealScreenshot, path ), ready )
+        ] );
     }
 
     private static ImmutableArray<TrayMenuItem> CaptureItems( InteractionController controller, bool shown, TrayText text, bool ready ) =>
@@ -265,5 +250,11 @@ file static class LocalNames
 {
     internal const int LiveStateId = 2003;
 
-    internal const int LiveUpdateSeconds = 1;
+    internal const int RecentScreenshotsId = 31;
+
+    internal const int AnswerQuestionId = 32;
+
+    internal const int ScreenshotIdStart = int.MaxValue;
+
+    internal const int IdsPerScreenshot = 3;
 }

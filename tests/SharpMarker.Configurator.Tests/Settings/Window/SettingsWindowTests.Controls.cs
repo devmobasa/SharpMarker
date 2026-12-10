@@ -202,11 +202,11 @@ public sealed partial class SettingsWindowTests
         .Items.OfType<ListBoxItem>( )
         .Select( item => item.Tag )
         .OfType<string>( )
-        .Where( section => section is not ("keybindings" or "background" or "presets" or "diagnostics") );
+        .Where( section => section != ConfiguratorSections.Keybindings && SettingsJson.Sections.Contains( section ) );
 
     /// <summary>
     /// The control that ends each shown row of these settings, unfolded, with where its right edge stands and its width. A setting of
-    /// several parts is judged by its whole control: the one that is the row's end.
+    /// several parts is judged by its whole control: the one that is the row's end. Preview cards span the page below the row.
     /// </summary>
     private static IEnumerable<(Control Control, double Edge, double Width)> RowEnds( Window window, HashSet<string> keys )
     {
@@ -220,7 +220,7 @@ public sealed partial class SettingsWindowTests
         return window
             .GetVisualDescendants( )
             .OfType<Control>( )
-            .Where( control => control is { Name: { } name, IsEffectivelyVisible: true } && keys.Contains( name ) )
+            .Where( control => control is not VisualChoices && control is { Name: { } name, IsEffectivelyVisible: true } && keys.Contains( name ) )
             .Select( control => control
                 .GetSelfAndVisualAncestors( )
                 .OfType<Control>( )

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services.Capture;
 
 namespace SharpMarker.App;
 
@@ -18,4 +19,7 @@ internal sealed record OwnerContext(
     TimeProvider Time,
     AppPaths Paths,
     LaunchOptions Launch,
-    IOwnerHost Host );
+    IOwnerHost Host )
+{
+    internal CaptureRecents Captures { get; } = new( Paths );
+}

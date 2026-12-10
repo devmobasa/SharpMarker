@@ -63,14 +63,14 @@ internal sealed class PaletteContext( InteractionRuntime owner ) : ICommandPanel
 
     public CommandCatalog Commands => owner.Commands;
 
-    public IReadOnlyList<CommandId> Recent => owner.Recent;
+    public IReadOnlyList<CommandId> Recent => owner.PaletteHistory.Recent;
 
-    public IEnumerable<SceneId> RecentPages => owner.RecentPages;
+    public IEnumerable<SceneId> RecentPages => owner.PaletteHistory.RecentPages;
 
     /// <summary>What the rows show besides their own input, which the context menu's rows show too.</summary>
     public PanelVisualState VisualState => owner.Panels.VisualState;
 
-    public Availability Availability( string name, object? value = null ) => owner.Availability( name, value );
+    public Availability Availability( string name, object? value = null ) => owner.Availability( name, value, UiText );
 
     public Outcome Execute( string name, Point2? anchor = null, bool fromPalette = false, object? value = null ) =>
         owner.Execute( name, value, anchor: anchor, fromPalette: fromPalette, slow: true );
@@ -92,27 +92,35 @@ internal sealed class PaletteContext( InteractionRuntime owner ) : ICommandPanel
     public string? PaletteKey => owner.Onboarding.Key( CommandNames.OpenCommandPalette );
 
     /// <summary>Asks, over the palette, for a new shortcut for a command.</summary>
-    public Outcome EditShortcut( CommandDef command ) => owner.Chrome.EditShortcut( command );
+    public Outcome EditShortcut( CommandDef command ) =>
+        ScreenQuestion.RefuseCommand( owner ) ?? owner.Chrome.EditShortcut( command );
 
-    public Outcome ClearShortcut( CommandDef command ) => owner.ClearShortcut( command );
+    public Outcome ClearShortcut( CommandDef command ) =>
+        ScreenQuestion.RefuseCommand( owner ) ?? owner.ClearShortcut( command );
 
-    public Outcome ResetShortcut( CommandDef command ) => owner.ResetShortcut( command );
+    public Outcome ResetShortcut( CommandDef command ) =>
+        ScreenQuestion.RefuseCommand( owner ) ?? owner.ResetShortcut( command );
 
     public PaletteSources PaletteSources => owner.PaletteSource.Sources;
 
     public Availability SessionAvailability => owner.PaletteSource.SessionAvailability;
 
-    public ImmutableArray<PaletteResult> PaletteResults( ) => owner.PaletteSource.Results( );
+    public ImmutableArray<PaletteResult> PaletteResults( ) => owner.Publisher.Question is null ? owner.PaletteSource.Results( ) : [];
 
     public Availability PaletteAvailability( string command, object? value = null ) => owner.PaletteSource.RowAvailability( command, value );
 
     public PalettePreview? PreparePreview( PaletteResult row ) => owner.PaletteSource.PreparePreview( row );
 
-    public string? LiveValue( string command ) => owner.PaletteSource.LiveValue( command );
+    public string? LiveValue( string command, ImmutableArray<PaletteResult> results ) => owner.PaletteSource.LiveValue( command, results );
 
     public void PreviewPalette( PalettePreview? preview ) => owner.PaletteCommands.Preview( preview );
 
-    public Outcome ShowPaletteSetting( ConfiguratorFieldTarget field ) => owner.PaletteCommands.ShowSetting( field );
+    public Outcome ShowPaletteSetting( ConfiguratorFieldTarget field ) =>
+        ScreenQuestion.RefuseCommand( owner ) ?? owner.PaletteCommands.ShowSetting( field );
 
-    public Outcome ResizePalette( float scale ) => owner.PaletteCommands.Resize( scale );
+    public Outcome SearchSettings( string query, string? section ) =>
+        ScreenQuestion.RefuseCommand( owner ) ?? owner.Chrome.OpenConfigurator( section, search: query );
+
+    public Outcome ResizePalette( float scale ) =>
+        ScreenQuestion.RefuseCommand( owner ) ?? owner.PaletteCommands.Resize( scale );
 }

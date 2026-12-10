@@ -110,6 +110,21 @@ public enum KeyCode : uint
 
 public readonly record struct KeyChord( KeyCode Key, Modifiers Modifiers )
 {
+    private const uint ShiftLeftKeysym = 0xffe1;
+
+    private const uint HyperRightKeysym = 0xffee;
+
+    private const uint IsoLevel3ShiftKeysym = 0xfe03;
+
+    private const uint IsoLevel5ShiftKeysym = 0xfe11;
+
+    private const uint ModeSwitchKeysym = 0xff7e;
+
+    internal static bool IsCanvasEscape( KeyCode key ) => key == KeyCode.Escape;
+
+    internal static bool IsModifierKey( KeyCode key ) =>
+        ( uint ) key is >= ShiftLeftKeysym and <= HyperRightKeysym or IsoLevel3ShiftKeysym or IsoLevel5ShiftKeysym or ModeSwitchKeysym;
+
     public bool Matches( KeyEvent input, bool repeatable = false ) =>
         input.Pressed && (!input.Repeat || repeatable) && input.Key == Key && input.Mods == Modifiers;
 

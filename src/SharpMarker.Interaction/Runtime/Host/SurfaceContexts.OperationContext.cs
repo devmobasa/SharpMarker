@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 
@@ -32,6 +33,8 @@ internal sealed class OperationContext
 
     internal void Close( SurfaceId id ) => _owner.State.Surfaces.Remove( id );
 
+    internal void RememberNotice( ClosedNotice.Result result ) => _owner.State.Notices.Remember( result );
+
     internal Outcome Cancel( OperationSlot slot ) => _owner.CancelSlot( slot );
 
     /// <summary>Whether <paramref name="key"/> is one of <paramref name="command"/>'s bindings, so the key that started a mode can end it.</summary>
@@ -44,7 +47,7 @@ internal sealed class OperationContext
     /// <summary>Where the pointer is now, so a surface opened by a key starts where the pointer already is.</summary>
     internal Point2 Pointer => _owner.Held.Pointer;
 
-    internal Outcome CopyPath( string path ) => _owner.WriteColorClipboard( path, static text => text.Feedback.PathCopied, UiText.Feedback.CopyPath );
+    internal Outcome CopyPath( string path ) => _owner.WriteClipboardText( path, static text => text.Feedback.PathCopied, UiText.Feedback.CopyPath );
 
-    internal Outcome OpenFolder( string path ) => Outcome.With( new OpenFolder( path ), new Exit( "Open folder" ) );
+    internal Outcome OpenFolder( string path ) => Outcome.With( new OpenFolder( path ) );
 }

@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SharpMarker.Config;
 
 namespace SharpMarker.Configurator.Tests;
@@ -72,6 +74,10 @@ public sealed class RenderProfilesPageTests
             SettingsWindowTests.Type( to, "#00FF00" );
             Assert.Equal( "#00FF00", document.Config.RenderProfiles.Profiles[0].Mappings[0].To );
             Assert.Null( AboutWindowTests.Find<TextBlock>( window, "profile_0_problem" ).Text );
+            var card = AboutWindowTests.Find<Border>( window, "profile_0_" );
+            var strip = Assert.Single( card.GetVisualDescendants( ).OfType<ColorSwatchStrip>( ) );
+            var swatch = Assert.IsType<Border>( Assert.Single( strip.Children ) );
+            Assert.Equal( Colors.Lime, Assert.IsAssignableFrom<ISolidColorBrush>( swatch.Background ).Color );
 
             var active = AboutWindowTests.Find<ComboBox>( window, "renderProfiles_active" );
             active.SelectedIndex = 3;

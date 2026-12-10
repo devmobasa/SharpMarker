@@ -15,6 +15,8 @@ internal sealed partial class SettingsCoordinator
 
     private UiPreferencesStore _uiStore = null!;
 
+    private readonly PaletteRecentsStore _paletteRecents = new( context.Paths );
+
     private StyleLibrarySync _styleSync = null!;
 
     private SettingsWriteKind? _failedWrite;
@@ -44,6 +46,7 @@ internal sealed partial class SettingsCoordinator
         var preferences = _uiStore.Load( );
         _controller.RestoreToolbar( preferences.Toolbar );
         _controller.ConfigureOverlayPreferences( preferences.Overlay );
+        _controller.RestorePaletteRecents( _paletteRecents.Load( ) );
         if ( preferences.NeedsSave )
         {
             WriteSettings( SettingsWriteKind.OverlayPreferences, _uiStore.PrepareSave( ), announceSuccess: false );
@@ -60,6 +63,10 @@ internal sealed partial class SettingsCoordinator
                 return true;
             case SaveOverlayPreferences overlay:
                 WriteSettings( SettingsWriteKind.OverlayPreferences, _uiStore.PrepareSave( overlay: overlay.Preferences ), announceSuccess: false );
+
+                return true;
+            case SavePaletteRecents palette:
+                WriteSettings( SettingsWriteKind.PaletteRecents, ( ) => _paletteRecents.Save( palette.Recents ), announceSuccess: false );
 
                 return true;
             case ChangeInterfaceLanguage language:

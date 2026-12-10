@@ -37,7 +37,12 @@ public sealed record OnboardingDocument( int SchemaVersion = 1 )
 
     public bool BackgroundAnswered { get; init; }
 
+    public bool ImportAnswered { get; init; }
+
     public bool BackgroundEnabled { get; init; }
+
+    [JsonIgnore( Condition = JsonIgnoreCondition.WhenWritingNull )]
+    public string? LastNotifiedRelease { get; init; }
 
     [JsonIgnore]
     public bool Unavailable { get; init; }

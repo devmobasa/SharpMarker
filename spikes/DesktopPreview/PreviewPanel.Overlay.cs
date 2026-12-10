@@ -65,7 +65,6 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
 
     private string? OverlayRefusal( ) => OverlayRefusals.For( _quitting, _quitRequest, _busy, _recovery.Start, _acquisition is not null, _lifecycle.CanShow );
 
-    /// <summary>Answers whether ink may not be shown now; when it may not, the status line tells why.</summary>
     private bool RefuseOverlay( )
     {
         if ( OverlayRefusal( ) is not { } refusal )
@@ -243,7 +242,7 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
         }
 
         var returned = _foregroundReturn.EndReturn( );
-        _canvas.Drawing = drawing;
+        _canvas.SetDrawingReady( drawing );
         if ( !_windowed )
         {
             _displayHost.ConfigurePanel( this );

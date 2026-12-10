@@ -18,7 +18,9 @@ internal static class UpdateCheckCommand
         var loaded = new ConfigurationStore( paths, options.Config ).Load( );
         if ( ReleaseUpdateCheck.HasInvalidConfiguration( loaded ) )
         {
-            Console.Error.WriteLine( "Update check skipped: configuration could not be read." );
+            var text = CliText.For( options.Language );
+            Console.Error.WriteLine( text.Captions[CliCaption.UpdateFailed] );
+            Console.Error.WriteLine( text.Captions[CliCaption.CheckConfiguration] );
 
             return 1;
         }
@@ -40,6 +42,11 @@ internal static class UpdateCheckCommand
 
         Console.WriteLine( result.Feedback.Diagnostic );
 
-        return result.Failed ? 1 : 0;
+        if ( result.Failed )
+        {
+            Console.Error.WriteLine( CliText.For( options.Language ).Captions[CliCaption.SeeDoctor] );
+        }
+
+        return result.Failed ? CliExit.Failed : CliExit.Done;
     }
 }

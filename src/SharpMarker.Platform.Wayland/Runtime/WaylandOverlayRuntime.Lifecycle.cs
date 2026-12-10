@@ -200,7 +200,7 @@ public sealed partial class WaylandOverlayRuntime
             _passNodes = null;
             SafeDispatch( this, static owner => owner.Paint( ) );
             SafeDispatch( this, static owner => owner.PaintMirrors( ) );
-            _activated |= Toolbar.Mapped && Toolbar.Surface.AcceptsInput;
+            _activated |= !_controller.QuestionChipOnly && Toolbar.Mapped && Toolbar.Surface.AcceptsInput;
             var final = _connection.Display.TryFlush( );
             TracePhase( "flush" );
             if ( final is { Succeeded: false, WouldBlock: false } )

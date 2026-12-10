@@ -15,8 +15,6 @@ internal sealed partial class SceneCommands
 {
     private Outcome ToggleSceneList( ) => State.Surfaces.Remove( BoardsPanelSurface.SurfaceId ) ? Outcome.Consumed : OpenBoardsPanel( null );
 
-    private Outcome BackToLastPage( ) => SwitchScene( _owner.RecentPages.FirstOrDefault( ) );
-
     /// <summary>Asks for a page's new name, the shown page's or the one a value names; a name given as the value renames the shown page.</summary>
     private Outcome RenameScene( string name, object? value )
     {
@@ -91,9 +89,22 @@ internal sealed partial class SceneCommands
             return preparation.Combine( switches ? RefreshForScene( ) : Outcome.Consumed );
         }
 
-        _owner.Publisher.TellRefusal( result.Refusal );
+        return preparation.Combine( RefuseEdit( result.Refusal ) );
+    }
 
-        return preparation.Combine( Outcome.Consumed );
+    private Outcome RefuseEdit( EditRefusal? refusal )
+    {
+        if ( refusal == EditRefusal.InvalidName )
+        {
+            var reason = new CommandRefusalNotice( static text => text.Prompt.NameLengthLimit );
+            _owner.Publisher.Refuse( reason.Format( _owner.UiText ) );
+
+            return Outcome.Refused( reason );
+        }
+
+        _owner.Publisher.TellRefusal( refusal );
+
+        return Outcome.Consumed;
     }
 
     private EditResult<Session> PageEdit( string name, object? value, Session session ) => name switch
@@ -165,6 +176,11 @@ internal sealed partial class SceneCommands
     /// </param>
     internal Outcome SwitchScene( SceneId id, Rect2? card = null, bool toolbarArrives = false )
     {
+        if ( RefuseSceneChangeDuringQuestion( ) is { } refusal )
+        {
+            return refusal;
+        }
+
         var touch = _owner.TouchInput.EndForViewCommand( );
 
         if ( id == State.Scene.Id )
@@ -463,7 +479,8 @@ internal sealed partial class SceneCommands
             .Freeze.CancelCapture( )
             .Select( id => ( Effect ) new CancelOperation( id ) );
 
-        var kept = State.Freeze.IsHeld( FreezeHolders.User | FreezeHolders.Blur ) ? State.Viewport.Frozen : null;
+        var keepsFreeze = State.Freeze.IsHeld( FreezeHolders.User | FreezeHolders.Blur );
+        var kept = keepsFreeze ? State.Viewport.Frozen : null;
         if ( kept is null )
         {
             State.Freeze.EndUserHold( );

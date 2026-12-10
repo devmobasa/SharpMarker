@@ -6,7 +6,7 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewSession
 {
-    private readonly PreviewExportService _exports;
+    internal readonly PreviewExportService Exports;
 
     internal Func<(Viewport Viewport, float Scale)>? ExportGeometryRequested { get; set; }
 
@@ -29,7 +29,7 @@ internal sealed partial class PreviewSession
 
             var delivery = ( DeliverReview ) request;
             var config = Controller.State.Config.Capture;
-            var name = PreviewExportService.Name( Snapshot, Snapshot.Document.ActiveScene );
+            var name = PreviewExportService.Name( controller.State.Session, controller.State.Session.Document.ActiveScene );
 
             return RunOperation( delivery, async stop =>
             {
@@ -37,8 +37,8 @@ internal sealed partial class PreviewSession
                     .Run( ( ) => ExportPixels.Crop( delivery.Png, delivery.Crop ), stop )
                     .ConfigureAwait( false );
 
-                return await _exports
-                    .DeliverAsync( png, PreviewExportService.Sink( delivery ), config, name, stop )
+                return await Exports
+                    .DeliverAsync( png, PreviewExportService.Sink( delivery ), config, name, stop, delivery.ScreenshotDrawings )
                     .ConfigureAwait( false );
             } );
         }
@@ -90,7 +90,7 @@ internal sealed partial class PreviewSession
                 direct = desktop.Desktop;
             }
 
-            var prepared = await _exports.PrepareAsync( snapshot, scene, viewport, scale, annotated, antialiasing, colors, stop,
+            var prepared = await Exports.PrepareAsync( snapshot, scene, viewport, scale, annotated, antialiasing, colors, stop,
                 id => assets.Read( id, stop ), direct?.Geometry, direct, preview );
             var completion = prepared switch
             {
@@ -118,7 +118,7 @@ internal sealed partial class PreviewSession
                     return OperationCompletion.Of( image );
                 }
 
-                return await _exports
+                return await Exports
                     .DeliverAsync( image.Png.ToArray( ), PreviewExportService.Sink( export ), config, name, stop )
                     .ConfigureAwait( false );
             }

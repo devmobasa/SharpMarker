@@ -27,6 +27,11 @@ public sealed record FixedWorkerNotice( WorkerNoticeId Kind ) : WorkerNotice
     public override string Format( UiText text ) => text.Workers.Messages[Kind];
 }
 
+internal sealed record CommandRefusalNotice( Func<UiText, string> Describe ) : WorkerNotice
+{
+    public override string Format( UiText text ) => Describe( text );
+}
+
 public sealed record MarkdownCopiedNotice( int ItemCount ) : WorkerNotice
 {
     public override string Format( UiText text )
@@ -71,7 +76,6 @@ public sealed record MissingImageNotice( SceneId Scene, AssetId Asset, ShapeId? 
 public enum WorkerNoticeId
 {
     FeatureUnavailable,
-    FolderOpenTimeout,
     KeyboardEmergencyKeys,
     KeyboardFallback,
     KeyboardPreviousLayout,

@@ -5,6 +5,7 @@ using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Commands;
@@ -23,6 +24,11 @@ internal sealed partial class ToolbarCommands
 
     internal Outcome ToolbarPreference( string command )
     {
+        if ( ScreenQuestion.RefuseCommand( _owner ) is { } refusal )
+        {
+            return refusal;
+        }
+
         if ( command.StartsWith( OverlayRowNames.PlacePrefix, StringComparison.Ordinal ) )
         {
             return Enum.TryParse<InputHudPosition>( command[OverlayRowNames.PlacePrefix.Length..], out var place ) && Enum.IsDefined( place )

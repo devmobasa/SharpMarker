@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
@@ -11,7 +12,7 @@ internal sealed partial class ShowingLifecycle
 {
     private const int MaximumPendingCommands = 16;
 
-    public void RequestCommand( string name )
+    public void RequestCommand( string name, bool fromActivationSocket = false )
     {
         if ( Stopped )
         {
@@ -42,12 +43,18 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
+        QueueCommand( name, fromActivationSocket: fromActivationSocket );
+    }
+
+    private void QueueCommand( string name, RemoteAsked? remote = null, bool fromActivationSocket = false )
+    {
         if ( Overlay is null && Current is not ShowingState.FindingOutput )
         {
             Show( );
             if ( Current is not ShowingState.ShowQueued )
             {
-                _receipts.RefuseReceipt( OperationBusyReason( ) );
+                _receipts.RefuseReceipt( OperationBusyReason( _controller.UiText ) );
+                remote?.Complete( new( RemoteReplyCode.Refused, OperationBusyReason( remote.ReplyText( _controller.UiText ) ) ) );
 
                 return;
             }
@@ -60,6 +67,7 @@ internal sealed partial class ShowingLifecycle
         if ( _pending.Commands.Length >= MaximumPendingCommands )
         {
             _receipts.RefuseReceipt( ReceivedCommandRefusal.QueueFull );
+            remote?.Complete( new( RemoteReplyCode.Refused, ReplyRefusal( ReceivedCommandRefusal.QueueFull, remote ) ) );
             if ( !_pending.QueueReported )
             {
                 _pending = _pending with { QueueReported = true };
@@ -69,7 +77,8 @@ internal sealed partial class ShowingLifecycle
             return;
         }
 
-        _pending = _pending with { Commands = _pending.Commands.Add( new( name, _receipts.Receiving ) ) };
+        var command = new QueuedCommand( name, _receipts.Receiving, remote, fromActivationSocket );
+        _pending = _pending with { Commands = _pending.Commands.Add( command ) };
     }
 
     private void ExitFromDaemonCommand( )
@@ -111,25 +120,41 @@ internal sealed partial class ShowingLifecycle
     /// Drops the commands queued for the showing to come, refusing each one's receipt with <paramref name="reason"/>, so the command history
     /// never records a dropped command as run.
     /// </summary>
-    private void DropCommands( string reason )
+    private void DropCommands( ReceivedCommandRefusal reason ) => DropCommands( remote => ReplyRefusal( reason, remote ) );
+
+    private void DropCommands( Func<RemoteAsked?, string> reason )
     {
         RefuseCommands( _pending.Commands, reason );
         ClearCommands( );
     }
 
-    private void RefuseCommands( ImmutableArray<QueuedCommand> commands, string reason )
+    private void RefuseCommands( ImmutableArray<QueuedCommand> commands, Func<RemoteAsked?, string> reason )
     {
         foreach ( var command in commands )
         {
-            _receipts.RefuseReceipt( command.Receipt, reason );
+            _receipts.RefuseReceipt( command.Receipt, reason( null ) );
+            command.Remote?.Complete( new( RemoteReplyCode.Refused, reason( command.Remote ) ) );
         }
     }
 
-    /// <summary>Why a hide drops the commands queued for the showing it ends.</summary>
-    private string HiddenRefusal => _receipts.RefusalText( ReceivedCommandRefusal.Hidden );
+    private string ReplyRefusal( ReceivedCommandRefusal reason, RemoteAsked? remote ) =>
+        remote?.RequestedText?.Report.CommandRefusal( reason ) ?? _receipts.RefusalText( reason );
 
-    /// <summary>Why an opening that ended in a stop or a hide drops the commands it had yet to run.</summary>
-    private string OpeningEndedRefusal => Stopped ? _receipts.RefusalText( ReceivedCommandRefusal.Stopping ) : HiddenRefusal;
+    private void RunQueuedCommand( QueuedCommand command )
+    {
+        if ( command.Remote is { } remote )
+        {
+            RunRemoteCommand( command.Name, remote );
+        }
+        else if ( command.FromActivationSocket && !_host.Config.Daemon.AllowRemoteControl )
+        {
+            _receipts.RefuseReceipt( _controller.UiText.Feedback.Results[ResultTextKey.RemoteControlDisabled] );
+        }
+        else
+        {
+            RunDaemonCommand( command.Name );
+        }
+    }
 
     private void OpenCommands( )
     {
@@ -141,7 +166,8 @@ internal sealed partial class ShowingLifecycle
             // An opening that ended in a stop or a hide runs no more of them; each one left is refused, so none is recorded as run.
             if ( Stopped || Current is ShowingState.HideQueued )
             {
-                RefuseCommands( commands[index..], OpeningEndedRefusal );
+                var reason = Stopped ? ReceivedCommandRefusal.Stopping : ReceivedCommandRefusal.Hidden;
+                RefuseCommands( commands[index..], remote => ReplyRefusal( reason, remote ) );
 
                 return;
             }
@@ -149,7 +175,7 @@ internal sealed partial class ShowingLifecycle
             _receipts.Receiving = commands[index].Receipt;
             try
             {
-                RunDaemonCommand( commands[index].Name );
+                RunQueuedCommand( commands[index] );
             }
             finally
             {

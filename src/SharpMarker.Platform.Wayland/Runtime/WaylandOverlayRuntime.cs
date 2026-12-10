@@ -108,7 +108,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
 
     public bool Failed => ExitRequested && !IsOrdinaryEnding( ExitReason );
 
-    public bool HasActivated => _activated || Toolbar.Mapped && Toolbar.Surface.AcceptsInput;
+    public bool HasActivated => _activated || !_controller.QuestionChipOnly && Toolbar.Mapped && Toolbar.Surface.AcceptsInput;
 
     public WaylandOverlayRuntime( InteractionController controller, Action<Effect> effects, Func<AssetId, ReadOnlyMemory<byte>?> assets, TimeProvider time,
         ILogger logger, WaylandRuntimeOptions? options = null, string? outputName = null, string? displayName = null, string? activationToken = null,
@@ -195,7 +195,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
 
             var shell = CreateShell( activationToken );
 
-            toolbar = new( new( _connection, target, shell, logger, time ), composer );
+            toolbar = new( new( _connection, target, shell, logger, time, passive: _controller.QuestionChipOnly ), composer );
             toolbar.Surface.ConfigurePacing( _options.FrameCallbacks );
             _monitors.Open( toolbar );
             _seat = new( _connection, toolbar.Surface, Dispatch, controller.Router.ResolveKeyOwner, time, logger );

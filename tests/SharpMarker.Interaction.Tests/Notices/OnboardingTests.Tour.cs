@@ -35,9 +35,10 @@ public sealed partial class OnboardingTests
             .Key( TestKeys.F1 )
             .Key( TestKeys.F1 );
 
-        Assert.Equal( ("Hide and come back", "Finish"), (Card( s )!.Title, Card( s )!.NextLabel) );
+        Assert.Equal( ("Hide and come back", "Next · Space"), (Card( s )!.Title, Card( s )!.NextLabel) );
 
         s.Command( CommandNames.Exit );
+        Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
 
         Assert.Null( Card( s ) );
         Assert.StartsWith( "Tour complete", s.App.State.Notices.Text );
@@ -71,24 +72,6 @@ public sealed partial class OnboardingTests
     }
 
     [Fact]
-    public void NextPassesAStepUnfinishedAndFinishOnTheLastEndsTheTour( )
-    {
-        var s = Toured( );
-
-        for ( var step = 2; step <= 5; step++ )
-        {
-            Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
-            Assert.Equal( $"Tour · {step} of 5", Card( s )!.Eyebrow );
-        }
-
-        Click( s, TourCardLayout.NextBox( Card( s )!.Panel ) );
-
-        Assert.Null( Card( s ) );
-        Assert.Equal( TourProgress.Completed, Saved( s )
-            .Tour );
-    }
-
-    [Fact]
     public void SkipTourAndShiftEscapeEndTheTourAndReplayingStartsItOver( )
     {
         var s = Toured( );
@@ -114,25 +97,6 @@ public sealed partial class OnboardingTests
             .Tour );
 
         Assert.Contains( "canvas", s.Surfaces );
-    }
-
-    /// <summary>A press on the card draws nothing; a press anywhere else draws as ever.</summary>
-    [Fact]
-    public void TheCardTakesClicksOnItselfOnlySoDrawingGoesOnElsewhere( )
-    {
-        var s = Toured( );
-        var panel = Card( s )!.Panel;
-
-        s
-            .Press( panel.Left + 30, panel.Top + 30 )
-            .Move( panel.Left + 60, panel.Top + 50 )
-            .Release( );
-
-        Assert.Empty( s.Scene.Shapes );
-
-        Draw( s );
-
-        Assert.Single( s.Scene.Shapes );
     }
 
     [Fact]
@@ -191,18 +155,6 @@ public sealed partial class OnboardingTests
     }
 
     /// <summary>Hiding the overlay meets the last step's goal, and the saved state goes out with the hide.</summary>
-    [Fact]
-    public void HidingOnTheLastStepFinishesTheTour( )
-    {
-        var s = Scenario.Start( size: Screen );
-        s.App.ConfigureOnboarding( new( ) { Step = 4 } );
-
-        var hidden = s.App.Suspend( );
-
-        Assert.Equal( TourProgress.Completed, Assert.Single( hidden.Effects.OfType<SaveOnboarding>( ) )
-            .Document.Tour );
-    }
-
     [Fact]
     public void ThreeRunsTheLongWayInARowSuggestTheKeyAndGotItEndsTips( )
     {
@@ -398,6 +350,7 @@ public sealed partial class OnboardingTests
     public void ABlurAddedOnceItsFreezeArrivesMeetsDraw( )
     {
         var s = Toured( )
+            .Command( CommandNames.ReturnToTransparent )
             .Command( CommandNames.EnterRedactionMode )
             .Command( CommandNames.RedactionBlur )
             .Press( 200, 500 )

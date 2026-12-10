@@ -1,6 +1,13 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Localization;
+
+/// <summary>A surface with its own reason for refusing commands.</summary>
+internal interface ILocalizedCommandRefusal : ISurface
+{
+    string CommandRefusal( UiText text );
+}
 
 /// <summary>An immutable runtime snapshot. Existing surface contexts reach it through their runtime owner.</summary>
 public sealed record UiText( string Language, CommandText Commands, PanelText Panels )
@@ -63,6 +70,8 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
 
     public required StatusText Status { get; init; }
 
+    public required TrayStatusText TrayStatus { get; init; }
+
     public required SharpMarker.Domain.CaptionsText Domain { get; init; }
 
     public required ZoomText Zoom { get; init; }
@@ -97,6 +106,9 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
 
     public DecisionText Decisions { get; init; } = new EnglishDecisionText( );
 
+    internal string CommandRefusal( ISurface surface ) =>
+        surface is ILocalizedCommandRefusal localized ? localized.CommandRefusal( this ) : Feedback.ClosePanel;
+
     public static UiText English { get; } = new( UiLanguageNames.English, EnglishCommandText.Instance, new EnglishPanelText( ) )
     {
         Platform = new EnglishPlatformNoticesText( ),
@@ -128,6 +140,7 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
         Sessions = new EnglishSessionsText( ),
         Paint = new EnglishPaintText( ),
         Status = new EnglishStatusText( ),
+        TrayStatus = new EnglishTrayStatusText( ),
         Domain = new SharpMarker.Domain.EnglishCaptionsText( ),
         Zoom = new EnglishZoomText( ),
         Hud = new EnglishHudText( ),
@@ -177,6 +190,7 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
         Sessions = new SimplifiedChineseSessionsText( ),
         Paint = new SimplifiedChinesePaintText( ),
         Status = new SimplifiedChineseStatusText( ),
+        TrayStatus = new SimplifiedChineseTrayStatusText( ),
         Domain = new SharpMarker.Domain.SimplifiedChineseCaptionsText( ),
         Zoom = new SimplifiedChineseZoomText( ),
         Hud = new SimplifiedChineseHudText( ),

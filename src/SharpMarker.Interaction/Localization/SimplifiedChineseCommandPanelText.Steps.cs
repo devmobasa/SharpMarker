@@ -6,15 +6,10 @@ namespace SharpMarker.Interaction.Localization;
 
 public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 {
-    public override string ContinueLabel( string label ) => string.Format( CultureInfo.InvariantCulture, "{0} ›", label );
 
     public override string ColourLabel( string name, string hex ) => string.Format( CultureInfo.InvariantCulture, "{0} · {1}", name, hex );
 
-    public override string SettingHint( string footer ) => string.Format( CultureInfo.InvariantCulture, "{0} · {1}", footer, ShowSetting );
-
     public override string Choose => "选择…";
-
-    public override string StepKeys => "↑↓ 预览 · Enter 确认 · Backspace 返回 · Escape 关闭";
 
     public override string ShowSetting => "Ctrl+, 在设置中显示";
 

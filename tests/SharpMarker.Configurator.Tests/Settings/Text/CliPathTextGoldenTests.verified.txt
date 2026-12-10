@@ -1,0 +1,16 @@
+Add	Add wayscriber to PATH	将 wayscriber 添加到 PATH
+Help	This checks the registered Windows PATH. If you customize your shell, run Get-Command wayscriber in PowerShell before adding.	这里检查 Windows 中已注册的 PATH。如果你自定义了 Shell，请先在 PowerShell 中运行 Get-Command wayscriber，再添加命令。
+Missing	No wayscriber command found on the registered Windows PATH.	在 Windows 中已注册的 PATH 上找不到 wayscriber 命令。
+MacAdd	Create wayscriber command link	创建 wayscriber 命令链接
+MacHelp	This checks the Settings PATH. Your shell can use a different PATH.	这里检查设置应用的 PATH。你的 Shell 可以使用不同的 PATH。
+MacMissing	No wayscriber command found on the Settings PATH.	在设置应用的 PATH 中找不到 wayscriber 命令。
+Binary	{0} · Version {1}	{0} · 版本 {1}
+NoVersion	unavailable	无法读取
+Present	{0} already points to this copy of Wayscriber.	{0} 已指向此 Wayscriber。
+Collision	Kept the existing command at {0}. Remove it from PATH before adding this copy.	已保留 {0} 中的现有命令。请先将其从 PATH 中移除，再添加此版本。
+Unavailable	Open Settings from an installed copy of Wayscriber to add the command.	请从已安装的 Wayscriber 打开设置，再添加命令。
+Failed	Could not add wayscriber to PATH. Check the folder permissions and try again.	无法将 wayscriber 添加到 PATH。请检查文件夹权限后重试。
+ShellPath	The link is at {0}. In your shell, append its folder to PATH, then open a new terminal.	链接位于 {0}。请在 Shell 中将该文件夹加到 PATH 的末尾，然后打开新终端。
+AddedOnWindows	Added the folder for {0} to PATH. Sign out of Windows and back in, then run wayscriber --version.	已将 {0} 所在的文件夹添加到 PATH。请退出 Windows 登录后重新登录，再运行 wayscriber --version。
+NeedsApplications	Move Wayscriber to Applications. Reopen Settings from that copy to create the command link.	请将 Wayscriber 移到“应用程序”，再从那里重新打开设置以创建命令链接。
+DestinationOccupied	An entry already exists at {0}. See the macOS command link steps in the install guide to check it with readlink and remove a stale link.	{0} 已有内容。请参阅安装文档中的 macOS 命令链接步骤，用 readlink 检查链接，再移除失效的链接。

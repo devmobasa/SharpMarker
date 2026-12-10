@@ -1,10 +1,14 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Presentation;
+using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Runtime.Host;
@@ -24,25 +28,20 @@ internal sealed partial class InteractionRuntime
         var builder = _displayBuilder;
         builder.Clear( );
         builder.ChromeLanguage = UiText.Language;
+        var recording = State.RecordingStage.HidesChrome;
         var layout = _layoutContext;
         if ( layout is null || layout.Viewport != State.Viewport.Size )
         {
             _layoutContext = layout = new( State.Viewport.Size );
         }
 
-        foreach ( var surface in State.Surfaces.Items )
+        var showPortalPurpose = State.Recording == RecordingPhase.Starting && State.Notices.Kind == NoticeKind.RecordingPortalPurpose;
+        FrameSurfaces.Add( State.Surfaces, builder, layout, recording, showPortalPurpose, Passthrough.Question.ChipOnly );
+        if ( !recording && !Passthrough.Question.ChipOnly )
         {
-            // Chrome that dodges a stroke is drawn where it is hit: its nodes take its shift.
-            builder.Offset = surface.Shift;
-            builder.CoordinateScale = surface.CoordinateScale;
-            surface.Build( builder, layout );
+            BuildDragToolHint( builder );
+            TouchInput.BuildLongPress( builder );
         }
-
-        builder.Offset = default;
-        builder.CoordinateScale = 1;
-
-        BuildDragToolHint( builder );
-        TouchInput.BuildLongPress( builder );
 
         return builder.Build( );
     }
@@ -214,5 +213,41 @@ internal sealed partial class InteractionRuntime
         return finished
             .Combine( Scenes.RefreshForScene( ) )
             .Combine( Outcome.With( new InstallImageAsset( imported.Asset.Id, imported.Png ) ) );
+    }
+}
+
+file static class FrameSurfaces
+{
+    internal static void Add( SurfaceStack surfaces, DisplayListBuilder builder, LayoutContext layout, bool recording, bool showPortalPurpose, bool chipOnly )
+    {
+        if ( chipOnly )
+        {
+            surfaces.Find<PassthroughChipSurface>( )?.Build( builder, layout );
+
+            return;
+        }
+
+        foreach ( var surface in surfaces.Items )
+        {
+            if ( recording && surface is not CanvasSurface && !(showPortalPurpose && surface is StatusBarSurface) )
+            {
+                continue;
+            }
+
+            // Chrome that dodges a stroke is drawn where it is hit: its nodes take its shift.
+            builder.Offset = surface.Shift;
+            builder.CoordinateScale = surface.CoordinateScale;
+            if ( recording && surface is CanvasSurface canvas )
+            {
+                canvas.Build( builder, layout, recording: true );
+            }
+            else
+            {
+                surface.Build( builder, layout );
+            }
+        }
+
+        builder.Offset = default;
+        builder.CoordinateScale = 1;
     }
 }

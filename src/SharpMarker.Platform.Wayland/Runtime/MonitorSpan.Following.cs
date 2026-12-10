@@ -84,6 +84,23 @@ internal sealed partial class MonitorSpan
     private (OverlayHost Host, bool Touched)? TakePressedElsewhere( ) =>
         Seat.TakePressedElsewhere( ) is { } pressed && HostOf( pressed.Surface ) is { } host ? (host, pressed.Touched) : null;
 
+    internal string? PointedOutput => Seat.PointerSurface is { } surface ? HostOf( surface )?.Surface.CaptureOutput?.Name : null;
+
+    internal bool MoveToQuestionOutput( WaylandConnection.OutputHost output )
+    {
+        foreach ( var mirror in Mirrors )
+        {
+            if ( ReferenceEquals( mirror.Surface.CaptureHost, output ) && !mirror.Surface.Closed )
+            {
+                Activate( mirror );
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>
     /// Moves the toolbar and keyboard to another monitor. That monitor asks for the keyboard before the old one gives it up, so the keyboard
     /// moves without a gap; the controller then works in its surface's coordinates, and the drawing stays where it is on the canvas.

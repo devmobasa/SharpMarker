@@ -2,12 +2,14 @@ using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Sessions;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services;
 using SharpMarker.Services.Images;
 using SharpMarker.Services.Persistence;
 
@@ -327,5 +329,21 @@ internal sealed partial class SessionCoordinator(
         }
 
         return SessionDefaults.ClearToolState( session, config );
+    }
+
+    internal async Task<RemoteCommandReply> SaveAndReport( Session snapshot, UiText text, CancellationToken stop )
+    {
+        if ( FileOperationRunning )
+        {
+            return new( RemoteReplyCode.Refused, text.SessionActions.FinishTheCurrentOperationFirst );
+        }
+
+        _persistence.Observe( snapshot );
+        var result = await _persistence
+            .SaveAndReport( snapshot )
+            .WaitAsync( stop )
+            .ConfigureAwait( false );
+
+        return result is null ? new( RemoteReplyCode.Done ) : new( RemoteReplyCode.Refused, result.Format( text ) );
     }
 }

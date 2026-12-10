@@ -1,6 +1,86 @@
 # Troubleshooting
 
+## A terminal finds the wrong Wayscriber
+
+Open Settings › System › Diagnostics to see which command Settings finds on PATH and its version when readable.
+On macOS, Diagnostics reads the Settings app's PATH. Your shell can use a different PATH.
+On Windows, Diagnostics reads the registered Windows PATH. A PowerShell profile can change the search order.
+To see what your shell finds, run `command -v wayscriber` on macOS or `Get-Command wayscriber` in PowerShell.
+If your shell finds an older copy, remove its directory from PATH or reorder the directories. Then open a new terminal.
+On macOS, append the link folder to PATH after your other shell settings. See [Command line](cli.md).
+If Diagnostics says an entry already exists at the link path, see [Move or remove the macOS command link](install.md#move-or-remove-the-macos-command-link).
+On Windows, the command follows updates and rollbacks in the same installation. If you change the installation folder,
+remove the old `bin` entry from your user PATH before adding the new one.
+
+## Return to your boards during the tour
+
+To use file or image actions, choose **Skip tour** or press Shift+Escape to leave the practice board.
+To start again, open the command palette and choose **Replay the tour**.
+
+## The overlay still shows the old colours
+
+The samples in Settings show your draft. Select **Save & Apply All Changes** to save pending edits across Settings.
+The running overlay reloads the saved files. If one file fails to save, Settings names the file it saved and keeps the drafts for the failed file.
+If a later edit blocks Save, the footer also shows what to fix.
+Select **Revert** to review the confirmation. Confirm to reload the saved values and discard pending edits across Settings.
+
+## Reopen the release card
+
+To find a feature from the release card again, open **Settings › System › What's new** and select **Try it**.
+If the card did not open by itself after an update, you can still open it there.
+
+## A key runs a different command than expected
+
+Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,
+whether it came from `config.json` or the defaults, and any Wayscriber command it displaced. Press Ctrl+E to change that binding.
+If the system intercepts the shortcut, the palette keeps waiting for a key. On Hyprland, check **Taken by Hyprland** in
+**Settings › Keybindings**.
+
+If Wayscriber is closed on Linux, run `wayscriber --print-keymap` to see which command owns each shortcut in your configuration.
+If a file fails to load, use `wayscriber --check-config` with the same `--config` option to find the problem.
+
+## Save details about a problem
+
+Draw on the part of the screen that shows the problem. Choose **Report a problem** in the command palette.
+Wayscriber uses direct screen capture for this report.
+If capture is unavailable, use **Copy debug info** to collect the diagnostic information.
+
+## A screenshot is missing from the recent list
+
+Save the screenshot to a file before you look it up.
+Wayscriber records new saves and skips files you move, replace or delete.
+If you change the screenshot folder, earlier saves stay on the list while their files remain in place.
+If an older history entry is missing, look for the file in its original screenshot folder.
+
+## Drawing stays on after I release the key
+
+Check the binding. The desktop portal must report both the press and release for `wayscriber:draw-toggle` to end a hold.
+A key that runs the command `wayscriber --draw-toggle` switches drawing on or off on each press. On Hyprland, use
+the portal example from `wayscriber --print-binds hyprland-lua`. On KDE Plasma, check the Wayscriber action in the desktop's
+global shortcuts and the Global Shortcuts row in **Settings › Diagnostics**.
+
+If the overlay misses the release, press Escape or choose **Pass through** on the chip to stop drawing.
+Try the shortcut again after drawing stops.
+If a session lock ends the hold, press the drawing shortcut again after unlocking.
+
+If Hyprland's guarded Super+Alt+H binding misses the release, the first press resets the binding.
+Press it again to draw. Reloading the Hyprland configuration also resets the binding.
+See [Hold to draw](features.md#hold-to-draw).
+
 ## Daemon not starting after reboot
+
+If `--do` or `--ask` says that remote control is off, open Settings › System › Daemon.
+Turn on **Allow scripts and agents to control Wayscriber**.
+If a target matches several items, use one of the full IDs in the reply.
+If a command times out, run `wayscriber --status` to check the current state before you retry.
+
+If `--ask --window` cannot list windows, use `--region` and drag around the window.
+Screen questions require direct screen capture. Run `wayscriber --doctor` to see which capture methods are available.
+If the question chip does not appear over a hidden overlay, make sure that the compositor supports layer-shell.
+If Enter finishes a text edit, press it again to send the question.
+
+When recording a screen, press Escape from the drawing canvas to stop and save.
+If Escape closes a text edit or another active interaction, press it again after a short pause.
 
 Enabled user services start when you log in. The service waits up to ten seconds for the Wayland socket, so your graphical session must pass `WAYLAND_DISPLAY` to the systemd user manager. Most desktops do; with a bare compositor, run this from its autostart:
 ```bash
@@ -80,9 +160,31 @@ The overlay names a configuration problem in a notice with a **Settings** button
 
 ## Freeze and Zoom capture logs
 
-The log is written to `~/.local/state/wayscriber/` by default (`logging.fileEnabled`); the tray's **Open log folder** opens it. `--log-file PATH` also writes it to another file, and `--verbose` adds debug messages.
+The log is written to `~/.local/state/wayscriber/` by default (`logging.fileEnabled`). The tray's **Open log folder** opens it.
+Use `--log-file PATH` to write the log to a different file. Use `--verbose` to add debug messages.
+
+On Linux, run `wayscriber --logs -n 100` to read the newest lines for a bug report.
+If you chose a custom log file at launch, give `--logs` the same `--log-file PATH`.
+Use `--follow` to read new lines as they arrive. Press Ctrl+C to stop.
+
+If a setting or shortcut does not work, run `wayscriber --check-config` to see the problem and the value in use.
+Run `wayscriber --about` to find the default configuration, state and log paths, and the daemon's process ID.
 
 Freeze needs direct screen capture. `wayscriber --doctor` reports `ext-image-copy-capture` and `wlr-screencopy` as present or missing, with the features that need them, and the screenshot portal Zoom and screenshots fall back to. When the portal's image does not match a known monitor layout, Zoom and text recognition refuse it with a notice.
+
+If Linux falls back to desktop sharing, Wayscriber shows its purpose before
+opening the desktop prompt. You can accept or cancel in that prompt.
+
+## Screen Recording on macOS
+
+If capture needs access, choose **Allow** in Wayscriber. In System Settings,
+go to **Privacy & Security › Screen Recording** and turn on Wayscriber.
+If Wayscriber is missing from the list, drag its icon from the helper into
+the list. Keep the helper open and stay in System Settings if you want
+Wayscriber to come back when macOS reports the grant. If macOS asks for a
+restart, use **Relaunch Wayscriber** in the helper. Wayscriber restores your
+drawing and reopens the overlay in its previous mode if it was open. Then
+retry capture. If you cancel the relaunch, the overlay returns with your drawing.
 
 ## Environment variables
 

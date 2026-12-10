@@ -8,7 +8,7 @@ internal sealed partial class PreviewPanel
 
     private void ShowHostNotice( string text )
     {
-        _captureAccess.IsVisible = _session.CapturePermissionDenied;
+        _captureAccess.IsVisible = PreviewPermissionHelper.UpdateInlineControls( _captureAccess, _session, OpenCaptureSettings );
         if ( !_quitting )
         {
             _shortcutNotice = null;

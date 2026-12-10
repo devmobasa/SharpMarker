@@ -188,23 +188,30 @@ internal sealed class SettingsSession
 
     /// <summary>
     /// Writes the settings, then the style library, each when the request asks for it; each failure stays with its document, which keeps its
-    /// edits. Says whether every write the request asked for succeeded.
+    /// edits. Reports whether every requested write succeeded and names the saved file when only one write succeeded.
     /// </summary>
-    internal async Task<bool> WriteAsync( SaveRequest request )
+    internal async Task<(bool Saved, string? PartialSaveFile)> WriteAsync( SaveRequest request )
     {
-        var saved = true;
+        bool? config = null;
         if ( request.Scope == SaveScope.Config || (request.Scope == SaveScope.Both && Document.Dirty) )
         {
-            saved = await Document.SaveAsync( request.Overwrite, request.ReplaceBrokenFile );
+            config = await Document.SaveAsync( request.Overwrite, request.ReplaceBrokenFile );
         }
 
+        bool? styles = null;
         if ( request.Scope == SaveScope.Styles || (request.Scope == SaveScope.Both && Styles.Dirty) )
         {
-            var stylesSaved = await Styles.SaveAsync( request.Overwrite, request.ReplaceBrokenFile );
-            saved = stylesSaved && saved;
+            styles = await Styles.SaveAsync( request.Overwrite, request.ReplaceBrokenFile );
         }
 
-        return saved;
+        var partialSaveFile = (config, styles) switch
+        {
+            (true, false ) => PathNames.ConfigJson,
+            (false, true ) => PathNames.StylesJson,
+            _ => null
+        };
+
+        return (config != false && styles != false, partialSaveFile);
     }
 
     /// <summary>

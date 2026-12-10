@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SkiaSharp;
 
@@ -7,6 +8,49 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class ImageDecodeTests
 {
+    [AvaloniaFact]
+    public async Task PracticeRefusesAPasteAndLeavingKeepsTheOriginalImage( )
+    {
+        var at = new Point2( 500, 450 );
+        var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
+        using var session = new PreviewSession( shapeClipboard: clipboard );
+        session.Resize( new( 1000, 700 ), 1 );
+        await PasteAt( session, at );
+        var original = session.Snapshot.Document;
+        var originalImage = Assert.IsType<ImageShape>( Assert.Single( original.Active.Shapes ) );
+        var originalBytes = session.ImageAssets[originalImage.Asset];
+
+        session.Apply( session.Controller.BeginOnboardingShowing( ) );
+        session.Execute( CommandNames.ReplayTour );
+        clipboard.Data = new( "image/png", TestImages.Png( SKColors.Lime ) );
+
+        await PasteAt( session, at );
+
+        Assert.Contains( "Skip tour", session.Controller.State.Notices.Text );
+        Assert.Empty( session.Controller.State.Scene.Shapes.OfType<ImageShape>( ) );
+        Assert.Equal( originalImage.Asset, Assert.Single( session.ImageAssets ).Key );
+
+        session.Handle( new KeyEvent( session.Now, KeyCode.Escape, "", true, false, Modifiers.Shift ) );
+        session.Execute( CommandNames.EnterPenMode );
+
+        session.Render( );
+        await WaitForDecode( session );
+        session.Render( );
+
+        Assert.Null( session.Controller.DrawingBeforeTour );
+        Assert.Same( original, session.Controller.State.Session.Document );
+        Assert.Same( originalBytes, Assert.Single( session.ImageAssets ).Value );
+        Assert.Equal( SKColors.Red, session.Target!.GetPixel( ( int ) at.X, ( int ) at.Y ) );
+    }
+
+    private static Task PasteAt( PreviewSession session, Point2 at )
+    {
+        session.Handle( new PointerMoved( session.Now, at, PointerButtons.None, Modifiers.None ) );
+        session.Execute( CommandNames.PasteShapes );
+
+        return session.ImageWork;
+    }
+
     [AvaloniaFact]
     public async Task DueRetryWaitsForTheBusyObjectSlotWithoutPolling( )
     {

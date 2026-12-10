@@ -162,6 +162,16 @@ public static partial class CommandNames
 
     public const string EnterSelectMode = "enter_select_mode";
 
+    public const string QuestionSetMarkNumber = "question_set_mark_number";
+
+    public const string QuestionMakeMarkFirst = "question_make_mark_first";
+
+    public const string QuestionRemoveMarkNumber = "question_remove_mark_number";
+
+    public const string QuestionNumberThisMark = "question_number_this_mark";
+
+    public const string QuestionMarkNote = "question_mark_note";
+
     public const string EnterStickyNoteMode = "enter_sticky_note_mode";
 
     public const string EnterTextMode = "enter_text_mode";
@@ -327,6 +337,10 @@ public static partial class CommandNames
     public const string RecoverRecording = "recover_recording";
 
     public const string ShowWaitingMessages = "show_waiting_messages";
+
+    public const string ShowLastNotice = "show_last_notice";
+
+    public const string InspectShortcut = "inspect_shortcut";
 
     public const string DiscardRecording = "discard_recording";
 

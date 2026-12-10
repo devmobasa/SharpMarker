@@ -39,6 +39,9 @@ public sealed class InkColors
     /// <summary>OKLab distance under which ink of too close a lightness is hard to see over what is beneath it.</summary>
     public const float HaloDistance = 0.35f;
 
+    /// <summary>The alpha of a fully opaque stroke's halo.</summary>
+    public const byte StrokeHaloAlpha = 180;
+
     public static readonly InkColors AsDrawn = new( ColorProfile.Normal, StrokeHalo.Off, null );
 
     public static readonly InkColors Print = new( ColorProfile.Print, StrokeHalo.Off, null );
@@ -265,6 +268,14 @@ public sealed class InkColors
 
     /// <summary>A halo's colour for ink as shown: black under light ink and white under dark ink, as text halos are.</summary>
     public static Rgba HaloColor( Rgba ink ) => ink.IsLight( ) ? new( 0, 0, 0 ) : new( 255, 255, 255 );
+
+    /// <summary>The colour where a stroke halo fully covers an opaque board, before final pixel mappings.</summary>
+    public static Rgba StrokeHaloOver( Rgba ink, Rgba board, float opacity )
+    {
+        var alpha = MathF.Round( StrokeHaloAlpha * (opacity * ink.A / byte.MaxValue) );
+
+        return Over( HaloColor( ink ), board, alpha / byte.MaxValue );
+    }
 
     /// <summary><paramref name="top"/> covering <paramref name="cover"/> of <paramref name="bottom"/>, mixed in sRGB as Skia blends.</summary>
     private static Rgba Over( Rgba top, Rgba bottom, float cover ) => new( Mix( top.R, bottom.R, cover ), Mix( top.G, bottom.G, cover ),

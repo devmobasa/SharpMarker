@@ -45,6 +45,21 @@ internal sealed class SegmentedChoice : Grid
 
     private double _windowWidth;
 
+    internal static FieldParts Wrap( Control control, FieldContext context, ChoiceText text )
+    {
+        if ( control is ComboBox combo && IsSegmentedSetting( context ) && combo.ItemCount is 2 or 3 )
+        {
+            return new( new SegmentedChoice( combo, context.Name, context.Key, text ), combo );
+        }
+
+        return new( control, control );
+    }
+
+    private static bool IsSegmentedSetting( FieldContext context ) => (context.Section, context.Key) is
+        (SettingsCatalogNames.Overlay, LocalNames.DefaultMode ) or
+        (SettingsCatalogNames.Pdf, LocalNames.Orientation ) or
+        (SettingsCatalogNames.Toolbar, LocalNames.Display );
+
     internal SegmentedChoice( ComboBox combo, string name, string key, ChoiceText text )
     {
         _combo = combo;
@@ -193,4 +208,13 @@ internal sealed class SegmentedChoice : Grid
         nameof( PdfOrientation.Auto ) => AutoIcon,
         _ => null
     };
+}
+
+file static class LocalNames
+{
+    internal const string DefaultMode = "defaultMode";
+
+    internal const string Orientation = "orientation";
+
+    internal const string Display = "display";
 }

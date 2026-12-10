@@ -6,7 +6,65 @@ namespace SharpMarker.Interaction.Tests;
 /// <summary>The stages of a real recording: said what it is, started, running with the chrome out of the video, and saved.</summary>
 public sealed partial class ScreenRecordingTests
 {
-    private const string Warning = "Everything on screen is recorded. Cover private content before it appears.";
+    private const string Warning = "Everything on screen is recorded. Cover private content before it appears. Press Escape to stop and save.";
+
+    [Fact]
+    public void TheRecordingKeepsInkWithoutOverlayControls( )
+    {
+        var s = Recording( );
+        s.Press( 100, 200 ).Move( 300, 260 ).Release( );
+        s.Command( CommandNames.OpenCommandPalette );
+
+        Assert.Single( s.Scene.Shapes );
+        Assert.Null( Label( s, "● 00:00" ) );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual );
+        Assert.Contains( s.App.Build( ), node => node.Key.Layer == NodeLayer.Document );
+    }
+
+    [Fact]
+    public void EscapeStopsAndSavesTheRecordingFromTheCanvas( )
+    {
+        var s = Recording( );
+
+        s.Key( "Escape" );
+
+        Assert.False( Assert.Single( s.Effects.OfType<FinishScreenRecording>( ) ).Recover );
+        Assert.Equal( RecordingPhase.Finishing, s.App.State.Recording );
+    }
+
+    [Fact]
+    public void TheRecordingShowsTypedInkWithoutTheTextEditorFrame( )
+    {
+        var s = Recording( ).Command( CommandNames.EnterTextMode );
+        s.Press( 300, 300 ).Release( ).Text( "note" );
+
+        var frame = s.App.Build( );
+
+        Assert.Contains( frame, node => node.Payload is Domain.TextShape { Text: "note" } );
+        Assert.DoesNotContain( frame, node => node.Payload is TextFrameVisual or WidgetVisual );
+    }
+
+    [Fact]
+    public void TheRecordingShowsARectangleInProgressWithoutItsSizeBadge( )
+    {
+        var s = Recording( ).Command( CommandNames.EnterRectangleMode );
+
+        s.Press( 100, 100 ).Move( 220, 180 );
+
+        var frame = s.App.Build( );
+        Assert.Contains( frame, node => node.Payload is Domain.RectangleShape );
+        Assert.DoesNotContain( frame, node => node.Payload is SizeBadgeVisual );
+    }
+
+    [Fact]
+    public void TheRecordingShowsPenInkBeforeTheStrokeEnds( )
+    {
+        var s = Recording( );
+
+        s.Press( 100, 100 ).Move( 220, 180 );
+
+        Assert.Contains( s.App.Build( ), node => node.Payload is InkVisual );
+    }
 
     /// <summary>Before anything records, it says what a recording keeps: a redaction drawn later cannot take it back.</summary>
     [Fact]
@@ -47,27 +105,19 @@ public sealed partial class ScreenRecordingTests
         Assert.Equal( "The recording is starting or saving", s.App.Availability( CommandNames.RecordScreen ).Text );
     }
 
-    /// <summary>All that shows goes in the video, so the chrome and notices go and only a small mark stays.</summary>
+    /// <summary>All that shows goes in the video, so chrome and notices stay hidden.</summary>
     [Fact]
-    public void WhileRecordingOnlyInkAndTheMarkShow( )
+    public void WhileRecordingChromeAndNoticesStayHidden( )
     {
         var s = Recording( );
 
         Assert.Equal( ChromeMode.Recording, s.App.State.ChromeMode );
         Assert.DoesNotContain( s.App.Build( ), node => node.Key.Owner.StartsWith( "toolbar", StringComparison.Ordinal ) );
-        Assert.NotNull( Label( s, "● 00:00" ) );
+        Assert.Null( Label( s, "● 00:00" ) );
 
         s.App.Tell( "Should not show" );
 
         Assert.NotEqual( "Should not show", s.App.State.Notices.Text );
-    }
-
-    [Fact]
-    public void TheMarkCountsTheTime( )
-    {
-        var s = Recording( ).Advance( 65_000 );
-
-        Assert.NotNull( Label( s, "● 01:05" ) );
     }
 
     [Fact]
@@ -78,19 +128,6 @@ public sealed partial class ScreenRecordingTests
         s.Press( 100, 200 ).Move( 300, 260 ).Release( );
 
         Assert.Single( s.Scene.Shapes );
-    }
-
-    [Fact]
-    public void AClickOnTheMarkStopsAndSaves( )
-    {
-        var s = Recording( );
-
-        Click( s, "● 00:00" );
-
-        Assert.False( Assert.Single( s.Effects.OfType<FinishScreenRecording>( ) ).Recover );
-        Assert.Equal( RecordingPhase.Finishing, s.App.State.Recording );
-        Assert.Equal( ChromeMode.Recording, s.App.State.ChromeMode );
-        Assert.Null( Label( s, "● 00:00" ) );
     }
 
     [Fact]
@@ -150,7 +187,7 @@ public sealed partial class ScreenRecordingTests
 
         Assert.Equal( RecordingPhase.Recording, s.App.State.Recording );
         Assert.Equal( ChromeMode.Recording, s.App.State.ChromeMode );
-        Assert.NotNull( Label( s, "● 00:00" ) );
+        Assert.Null( Label( s, "● 00:00" ) );
     }
 
     [Fact]
@@ -303,22 +340,6 @@ public sealed partial class ScreenRecordingTests
         Assert.True( running.App.Availability( CommandNames.RecordScreen ).Available );
     }
 
-    /// <summary>The owner loop only ticks when a deadline comes due, so the timer's must stand still until then or an idle screen never repaints it.</summary>
-    [Fact]
-    public void TheMarksDeadlineComesDue( )
-    {
-        var s = Recording( );
-
-        s.Wait( 1_000 );
-
-        Assert.Equal( TimeSpan.Zero, s.App.NextDelay( ) );
-
-        s.Advance( 0 );
-
-        Assert.NotNull( Label( s, "● 00:01" ) );
-        Assert.NotEqual( TimeSpan.Zero, s.App.NextDelay( ) );
-    }
-
     /// <summary>Every recorder reports its end, also one that was told to stop, and that report can arrive after the next recording has begun.</summary>
     [Fact]
     public void AnEarlierRecordersEndChangesNothing( )
@@ -337,7 +358,7 @@ public sealed partial class ScreenRecordingTests
         Assert.Single( s.Effects.OfType<FinishScreenRecording>( ) );
     }
 
-    /// <summary>The other chrome modes wait: passthrough sends clicks to the desktop, and the mark that stops the recording would stop answering.</summary>
+    /// <summary>The other chrome modes wait: passthrough sends clicks to the desktop, and the canvas would stop receiving Escape.</summary>
     [Theory]
     [InlineData( CommandNames.TogglePassthrough )]
     [InlineData( CommandNames.TogglePresenterMode )]
@@ -378,18 +399,6 @@ public sealed partial class ScreenRecordingTests
         s.Complete( s.Effects.OfType<ExportCanvas>( ).Last( ), new OperationMessage( "Saved two.png", false, "/tmp/two.png" ) );
 
         Assert.Null( Label( s, "Saved two.png" ) );
-    }
-
-    /// <summary>The mark stops a recording even while text is being typed, which a command would refuse with a notice that cannot show.</summary>
-    [Fact]
-    public void TheMarkStopsARecordingWhileTyping( )
-    {
-        var s = Recording( ).Command( CommandNames.EnterTextMode );
-        s.Press( 300, 300 ).Release( ).Text( "note" );
-
-        Click( s, "● 00:00" );
-
-        Assert.Single( s.Effects.OfType<FinishScreenRecording>( ) );
     }
 
     /// <summary>Every way into passthrough stays shut while recording, also the ones that draw through it.</summary>
@@ -445,14 +454,6 @@ public sealed partial class ScreenRecordingTests
 
         Assert.Equal( RecordingPhase.Idle, s.App.State.Recording );
         Assert.Equal( ChromeMode.None, s.App.State.ChromeMode );
-    }
-
-    [Fact]
-    public void TheMarkCountsHoursToo( )
-    {
-        var s = Recording( ).Advance( 3_900_000 );
-
-        Assert.NotNull( Label( s, "● 1:05:00" ) );
     }
 
     private static OperationId Start( Scenario s ) => s.Effects.OfType<StartScreenRecording>( ).Last( ).Operation;

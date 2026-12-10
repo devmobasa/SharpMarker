@@ -5,23 +5,12 @@ namespace SharpMarker.App;
 
 internal sealed partial record LaunchOptions
 {
-    internal string? CommandName { get; init; }
 
     internal bool ListCommands { get; init; }
 
     /// <summary><c>--list-languages</c>: print the interface languages Settings offers; no daemon, profile or configuration.</summary>
     internal bool ListLanguages { get; init; }
 
-    private LaunchOptions WithDaemonAction( string name )
-    {
-        var command = DaemonCommands.Resolve( name );
-        if ( command is null )
-        {
-            throw new ArgumentException( "Unknown command '" + name + "'. Run wayscriber --list-commands to see the names." );
-        }
-
-        return WithControl( command.Control ) with { CommandName = command.CommandName };
-    }
 
     /// <summary>A listing prints and exits, so it stands alone: with another action or option it is refused.</summary>
     private void ValidateListings( bool overlayOptions )
@@ -47,25 +36,22 @@ internal sealed partial record LaunchOptions
     }
 }
 
-internal static class CommandListing
-{
-    internal static int Print( TextWriter output )
-    {
-        foreach ( var command in DaemonCommands.All )
-        {
-            var alias = command.WayscriberAlias ? " (Wayscriber name)" : "";
-            output.WriteLine( command.Name + "\t" + command.Label + alias );
-        }
-
-        return 0;
-    }
-}
-
 /// <summary>The interface languages, one per line: the code <c>ui.language</c> takes, a tab, and the name Settings shows for it.</summary>
 internal static class LanguageListing
 {
-    internal static int Print( TextWriter output )
+    internal static int Print( TextWriter output, bool json = false )
     {
+        if ( json )
+        {
+            var entries = UiLanguages.Interface
+                .Select( language => new LanguageListEntry( language.Code, language.Endonym ) )
+                .ToArray( );
+
+            CliOutput.Write( output, new LanguageList( entries ), context => context.LanguageList );
+
+            return CliExit.Done;
+        }
+
         foreach ( var language in UiLanguages.Interface )
         {
             output.WriteLine( language.Code + "\t" + language.Endonym );
@@ -74,3 +60,11 @@ internal static class LanguageListing
         return 0;
     }
 }
+
+
+internal sealed record LanguageList( LanguageListEntry[] Languages )
+{
+    public int Version => CliOutput.Version;
+}
+
+internal sealed record LanguageListEntry( string Code, string Name );

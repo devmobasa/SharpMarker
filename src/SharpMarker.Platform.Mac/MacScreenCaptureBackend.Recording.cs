@@ -130,7 +130,7 @@ public sealed partial class MacScreenCaptureBackend : IMacRecordingBackend
             SetInteger( configuration, Sel( "setQueueDepth:" ), NativeNames.QueueFrames );
             SetTime( configuration, Sel( "setMinimumFrameInterval:" ), new( 1, NativeNames.FramesPerSecond ) );
             SendObject( configuration, Sel( "setColorSpaceName:" ), NativeNames.Srgb );
-            SetBoolean( configuration, Sel( "setShowsCursor:" ), 1 );
+            SetBoolean( configuration, Sel( "setShowsCursor:" ), 0 );
             SetBoolean( configuration, Sel( "setScalesToFit:" ), 0 );
             SetBoolean( configuration, Sel( "setCapturesAudio:" ), 0 );
 

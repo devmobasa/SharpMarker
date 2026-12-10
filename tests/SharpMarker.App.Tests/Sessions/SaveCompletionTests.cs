@@ -13,7 +13,7 @@ namespace SharpMarker.App.Tests;
 public sealed class SaveCompletionTests
 {
     [Fact]
-    public void ACompletionWhoseAdoptionThrowsLeavesNoSaveInFlight( )
+    public async Task ACompletionWhoseAdoptionThrowsLeavesNoSaveInFlight( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-save-completion-" );
         try
@@ -30,13 +30,68 @@ public sealed class SaveCompletionTests
             owner.Start( initial.Session );
             var edited = initial.Session with { Info = initial.Session.Info with { Name = "Edited" } };
             owner.Observe( edited );
-            owner.Save( edited );
+            var current = owner.SaveAndReport( edited );
+            var queued = owner.SaveAndReport( edited );
             owner.Wait( );
 
             var other = Path.Combine( root.FullName, "elsewhere.wayscriber" );
             queue.Drain( result => Accept( owner, result, other ) );
 
             Assert.False( owner.Saving );
+            Assert.True( current.IsCompletedSuccessfully );
+            Assert.True( queued.IsCompletedSuccessfully );
+            Assert.NotNull( await current );
+            Assert.NotNull( await queued );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task AnExplicitSaveReportsItsOwnResultAfterAnEarlierSave( bool fail )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-save-completion-" );
+        try
+        {
+            var path = Path.Combine( root.FullName, "session.json" );
+            using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
+            using var owner = new SessionPersistence( path, TimeProvider.System, queue );
+            var session = Session.Create( );
+            owner.Start( session );
+            if ( fail )
+            {
+                Directory.CreateDirectory( path );
+            }
+
+            owner.Save( session, force: true );
+            var reported = owner.SaveAndReport( session );
+
+            var accepted = 0;
+            void Accept( OwnerResult result )
+            {
+                using ( result )
+                {
+                    owner.Accept( Assert.IsType<SaveCompleted>( result ) );
+                    accepted++;
+                    if ( accepted == 1 )
+                    {
+                        Assert.False( reported.IsCompleted );
+                    }
+                }
+            }
+
+            owner.Wait( );
+            queue.Drain( Accept );
+            owner.Wait( );
+            queue.Drain( Accept );
+
+            Assert.Equal( 2, accepted );
+            Assert.True( reported.IsCompletedSuccessfully );
+            Assert.Equal( fail, await reported is not null );
         }
         finally
         {

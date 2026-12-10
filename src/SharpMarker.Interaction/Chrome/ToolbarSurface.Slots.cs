@@ -64,7 +64,7 @@ internal sealed partial class ToolbarSurface
                 Look = WidgetLook.PresetSlot,
                 IconKey = slot is null ? null : MenuEntries.ToolIcon( slot.Tool ),
                 Color = slot?.Style.Stroke,
-                Hint = PresetSlotLabels.Hint( App.Commands, number, slot, App.UiText.Labels, App.UiText.Popup )
+                Hint = PresetSlotLabels.Hint( App.Commands, number, slot, App.UiText )
             };
         }
     }

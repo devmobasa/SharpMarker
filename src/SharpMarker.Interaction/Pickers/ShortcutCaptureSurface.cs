@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;
@@ -17,7 +18,7 @@ namespace SharpMarker.Interaction.Pickers;
 /// goes back to the chips, or cancels, and a click outside cancels. A key another command has, or one that cannot be a shortcut, is
 /// refused with the reason, and the panel stays for another try. It takes no text, so an input method never sees the key.
 /// </summary>
-internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext app, CommandDef command ) : ISurface
+internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext app, CommandDef command ) : ILocalizedCommandRefusal
 {
     internal static readonly SurfaceId SurfaceId = new( LocalNames.ShortcutCapture );
 
@@ -40,7 +41,7 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
 
     public bool WantsKeys => true;
 
-    public string CommandRefusal => app.UiText.Shortcuts.CloseTheShortcutEditorFirst;
+    public string CommandRefusal( UiText text ) => text.Shortcuts.CloseTheShortcutEditorFirst;
 
     private Rect2 Bounds
     {
@@ -127,9 +128,8 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
             return Outcome.Consumed;
         }
 
-        // A modifier alone waits for the key it goes with: Shift to Hyper (keysyms 0xffe1 to 0xffee), and AltGr as ISO_Level3_Shift, Level 5 or
-        // Mode_switch. Any other key with no name is refused below.
-        if ( ( uint ) key.Key is >= 0xffe1 and <= 0xffee or 0xfe03 or 0xfe11 or 0xff7e )
+        // A modifier alone waits for the key it goes with.
+        if ( KeyChord.IsModifierKey( key.Key ) )
         {
             return Outcome.Consumed;
         }

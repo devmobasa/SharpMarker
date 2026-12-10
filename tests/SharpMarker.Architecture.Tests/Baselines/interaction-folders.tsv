@@ -840,10 +840,13 @@ Notices/Onboarding.cs	reference	Localization
 Notices/Onboarding.cs	reference	Menus
 Notices/Onboarding.cs	reference	Names
 Notices/Onboarding.cs	reference	Runtime/Host
+Notices/PromptSurface.Inline.cs	reference	Input
+Notices/PromptSurface.Inline.cs	reference	Text
 Notices/PromptSurface.cs	reference	Input
 Notices/PromptSurface.cs	reference	Localization
 Notices/PromptSurface.cs	reference	Names
 Notices/PromptSurface.cs	reference	Runtime/Host
+Notices/PromptSurface.cs	reference	Text
 Notices/ShortcutTipSurface.cs	reference	Chrome
 Notices/ShortcutTipSurface.cs	reference	Commands
 Notices/ShortcutTipSurface.cs	reference	Input
@@ -961,10 +964,9 @@ Presentation/PassthroughChipSurface.cs	reference	Names
 Presentation/PresenterTimerSurface.cs	reference	Chrome
 Presentation/PresenterTimerSurface.cs	reference	Input
 Presentation/PresenterTimerSurface.cs	reference	Names
-Recording/RecordingChipSurface.cs	reference	Input
-Recording/RecordingChipSurface.cs	reference	Localization
-Recording/RecordingChipSurface.cs	reference	Names
-Recording/RecordingLifecycle.cs	construction	SharpMarker.Interaction.Recording.RecordingChipSurface
+Recording/RecordingStartSurface.cs	reference	Input
+Recording/RecordingStartSurface.cs	reference	Localization
+Recording/RecordingStartSurface.cs	reference	Names
 Recording/RecordingLifecycle.cs	construction	SharpMarker.Interaction.Recording.RecordingStartSurface
 Recording/RecordingLifecycle.cs	reference	Chrome
 Recording/RecordingLifecycle.cs	reference	Commands
