@@ -71,14 +71,15 @@ public sealed partial class FrameComposer
     }
 
     private void PaintDocumentRegions( DocumentVisual visual, Backdrop background, Viewport viewport, float scale, DamageRegions regions,
-        bool clippedPreview = false )
+        int pressurePrefix )
     {
         // Release the sharing snapshot BEFORE mutation.
         var surface = _raster.BeginPaint( );
         _text.BeginFrame( );
         var canvas = surface.Canvas;
         using var canvasScope = new CanvasScope( canvas );
-        regions.Clip( canvas );
+        using var clip = new DamageClip( regions );
+        clip.Apply( canvas );
         canvas.Clear( SKColors.Transparent );
         if ( _raster.Backdrop is { } backdrop )
         {
@@ -89,18 +90,9 @@ public sealed partial class FrameComposer
             PaintBackground( canvas, background, viewport, scale, _raster.BoardOrigin );
         }
 
-        if ( clippedPreview )
-        {
-            _shapes.PaintOver( background, viewport );
-            _shapes.PaintDamagedDocument( canvas, visual, viewport, scale, _raster.Info, regions );
-            canvas.Restore( );
-        }
-        else
-        {
-            canvas.Restore( );
-            _shapes.PaintOver( background, viewport );
-            _shapes.PaintDamagedDocument( canvas, visual, viewport, scale, _raster.Info, regions );
-        }
+        canvas.Restore( );
+        _shapes.PaintOver( background, viewport );
+        _shapes.PaintDamagedDocument( canvas, visual, viewport, scale, _raster.Info, clip, pressurePrefix );
 
         _raster.EndPaint( );
     }

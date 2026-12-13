@@ -19,7 +19,7 @@ internal sealed record PressureRaster( PressureKey Key, SKImage Image, SKPointI 
 /// thousands of circles, and its halo a second one, which together take about a frame; a stroke that the composer repaints because something
 /// near it changed is laid down from its image instead, whole pixels with SrcOver. An image differs from a direct fill by a level or so on
 /// antialiased pixels, so every whole paint of a committed stroke onto the output goes through one, kept or made for that draw only, and a
-/// damaged frame equals a full repaint. A clip across the stroke fills it directly; the painter fills other canvases and previews directly.
+/// damaged frame equals a full repaint. An external clip across the stroke fills it directly; the painter fills other canvases and previews directly.
 /// Like the rest of the painter, it assumes no image callback paints with the painter while a paint is under way: a callback that did could
 /// change the colours, background or halo shift a fill reads after its key was made. The app's callbacks only hand over or queue pixels.
 /// </summary>
@@ -45,6 +45,8 @@ internal sealed class PressureRasters( ShapePainter painter, long budget ) : IDi
 
     private bool _reusing;
 
+    internal bool Enabled => budget > 0;
+
     internal CacheUsage Usage => _rasters.Usage;
 
     /// <summary>The bytes of the scratch surface held between frames that rasterize, or 0.</summary>
@@ -63,9 +65,9 @@ internal sealed class PressureRasters( ShapePainter painter, long budget ) : IDi
     /// Lays the stroke down from its image, kept or rasterized now, when the canvas's clip holds the stroke whole; false when it must be
     /// filled directly instead. The canvas is the composer's <paramref name="output"/>.
     /// </summary>
-    internal bool TryPaint( SKCanvas canvas, SKImageInfo output, StrokeShape stroke, SKPath path, SKColor color )
+    internal bool TryPaint( SKCanvas canvas, SKImageInfo output, StrokeShape stroke, SKPath path, SKColor color, DamageClip? damage )
     {
-        if ( budget <= 0 )
+        if ( !Enabled )
         {
             return false;
         }
@@ -92,6 +94,9 @@ internal sealed class PressureRasters( ShapePainter painter, long budget ) : IDi
         {
             using var scope = new CanvasScope( canvas );
             canvas.ResetMatrix( );
+
+            // Damage constrains only the final draw. The caller's clip, key and raster all describe the complete stroke.
+            damage?.Apply( canvas );
             canvas.DrawImage( raster.Image, raster.Origin.X, raster.Origin.Y, new SKSamplingOptions( SKFilterMode.Nearest ), null );
         }
         finally

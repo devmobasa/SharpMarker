@@ -180,27 +180,53 @@ internal sealed class DamageRegions
         }
     }
 
-    internal void Clip( SKCanvas canvas )
-    {
-        // Most frames damage one rectangle, which clips as its path would without building one.
-        if ( _regions.Count == 1 )
-        {
-            canvas.ClipRect( RenderPrimitives.Rect( _regions[0] ), SKClipOperation.Intersect, antialias: false );
-
-            return;
-        }
-
-        using var builder = new SKPathBuilder( );
-        foreach ( var region in _regions )
-        {
-            builder.AddRect( RenderPrimitives.Rect( region ) );
-        }
-
-        using var path = builder.Detach( );
-        canvas.ClipPath( path, antialias: false );
-    }
-
     internal ImmutableArray<Rect2> ToImmutable( ) => [.. _regions];
 
     internal void Clear( ) => _regions.Clear( );
+}
+
+/// <summary>One device clip shared by the clear and every clipped draw. The regions stay fixed for the duration of painting.</summary>
+internal readonly struct DamageClip( DamageRegions regions ) : IDisposable
+{
+    private readonly SKPath? _path = UnionPath( regions.Rectangles );
+
+    internal DamageRegions Regions { get; } = regions;
+
+    private static SKPath? UnionPath( IReadOnlyList<Rect2> rectangles )
+    {
+        if ( rectangles.Count == 1 )
+        {
+            return null;
+        }
+
+        using var builder = new SKPathBuilder( );
+        for ( var index = 0; index < rectangles.Count; index++ )
+        {
+            builder.AddRect( RenderPrimitives.Rect( rectangles[index] ) );
+        }
+
+        return builder.Detach( );
+    }
+
+    internal void Apply( SKCanvas canvas )
+    {
+        if ( _path is null )
+        {
+            canvas.ClipRect( RenderPrimitives.Rect( Regions.Rectangles[0] ), SKClipOperation.Intersect, antialias: false );
+        }
+        else
+        {
+            canvas.ClipPath( _path, antialias: false );
+        }
+    }
+
+    internal void ApplyToTransformedCanvas( SKCanvas canvas )
+    {
+        var matrix = canvas.TotalMatrix;
+        canvas.ResetMatrix( );
+        Apply( canvas );
+        canvas.SetMatrix( matrix );
+    }
+
+    public void Dispose( ) => _path?.Dispose( );
 }

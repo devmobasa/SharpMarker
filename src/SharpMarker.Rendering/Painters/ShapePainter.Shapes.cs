@@ -13,7 +13,7 @@ public sealed partial class ShapePainter
     /// <summary>
     /// Paints a shape; a committed pressure stroke painted onto the composer's <paramref name="output"/> is laid down from its image there.
     /// </summary>
-    private void Paint( SKCanvas canvas, Shape source, ShapePreviewVisual? preview, SKImageInfo? output )
+    private void Paint( SKCanvas canvas, Shape source, ShapePreviewVisual? preview, CommittedOutput? output )
     {
         _stop.ThrowIfCancellationRequested( );
         if ( IsQuarantined( source ) )
@@ -51,7 +51,7 @@ public sealed partial class ShapePainter
         }
     }
 
-    private void PaintCore( SKCanvas canvas, Shape source, ShapePreviewVisual? preview, SKImageInfo? output )
+    private void PaintCore( SKCanvas canvas, Shape source, ShapePreviewVisual? preview, CommittedOutput? output )
 
     {
         _owner.Check( );
@@ -186,14 +186,11 @@ public sealed partial class ShapePainter
         ? MathF.Min( 1, shape.Style.Opacity * 2 )
         : shape.Style.Opacity;
 
-    private void PaintPath( SKCanvas canvas, Shape shape, SKPath path, SKImageInfo? output = null )
+    private void PaintPath( SKCanvas canvas, Shape shape, SKPath path, CommittedOutput? output = null )
     {
         if ( shape is StrokeShape { Pressure: not null } pressure )
         {
-            if ( !TryPaintPressureRaster( canvas, output, pressure, path ) )
-            {
-                FillPressureInk( canvas, pressure, path );
-            }
+            PaintPressure( canvas, output, pressure, path );
 
             return;
         }

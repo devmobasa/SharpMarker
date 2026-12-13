@@ -20,11 +20,11 @@ public sealed partial class FrameComposer
     /// <summary>The shapes a changed preview lays text out for.</summary>
     private readonly HashSet<ShapeId> _previewTextIds = [];
 
-    private void ExpandDocumentDamage( DamageRegions damage, DocumentVisual visual, Viewport viewport, float scale, Rect2 full )
+    private int ExpandDocumentDamage( DamageRegions damage, DocumentVisual visual, Viewport viewport, float scale, Rect2 full, bool settled = false )
     {
         if ( damage.Rectangles.Count == 0 )
         {
-            return;
+            return 0;
         }
 
         var firstChanged = FirstChangedDocumentIndex( visual );
@@ -37,7 +37,7 @@ public sealed partial class FrameComposer
             for ( var index = 0; index < visual.Nodes.Length; index++ )
             {
                 var shape = ( Shape ) visual.Nodes[index].Payload;
-                if ( (index >= firstChanged || !_shapes.CanClipProcessedRedaction( shape, visual.Preview )) &&
+                if ( (index >= firstChanged || !_shapes.CanClipUnchanged( shape, visual.Preview, settled )) &&
                      ShapeBounds( shape, visual.Preview, viewport, scale ) is { } bounds )
                 {
                     candidates[count++] = bounds;
@@ -58,6 +58,8 @@ public sealed partial class FrameComposer
                 ArrayPool<Rect2>.Shared.Return( rented );
             }
         }
+
+        return settled ? firstChanged : 0;
     }
 
     private int FirstChangedDocumentIndex( DocumentVisual visual )
@@ -332,7 +334,8 @@ public sealed partial class FrameComposer
         if ( damage.Bounds is { } )
         {
             using var canvasScope = new CanvasScope( canvas );
-            damage.Clip( canvas );
+            using var clip = new DamageClip( damage );
+            clip.Apply( canvas );
             var scaled = rasterViewport is not null && rasterViewport.Zoom != viewport.Zoom;
             if ( target is not null && (scaled || damage.BoundsCover( new( 0, 0, target.Width, target.Height ) )) )
             {

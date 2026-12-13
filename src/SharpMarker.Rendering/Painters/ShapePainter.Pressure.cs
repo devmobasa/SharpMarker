@@ -7,9 +7,17 @@ namespace SharpMarker.Rendering.Painters;
 
 public sealed partial class ShapePainter
 {
-    /// <summary>Lays a committed pressure stroke down from its image of the output, when the document is painting it onto one.</summary>
-    private bool TryPaintPressureRaster( SKCanvas canvas, SKImageInfo? output, StrokeShape pressure, SKPath path ) =>
-        output is { } info && _pressure.TryPaint( canvas, info, pressure, path, _paint.Color );
+    private void PaintPressure( SKCanvas canvas, CommittedOutput? output, StrokeShape pressure, SKPath path )
+    {
+        if ( output is { } target && _pressure.TryPaint( canvas, target.Info, pressure, path, _paint.Color, target.Clip ) )
+        {
+            return;
+        }
+
+        // If a full image could not be allocated, a direct fill must still stay inside the cleared pixels.
+        output?.Clip?.ApplyToTransformedCanvas( canvas );
+        FillPressureInk( canvas, pressure, path );
+    }
 
     /// <summary>Fills a committed pressure stroke's halo, if any, and its ink with the paint's colour, onto what the canvas shows.</summary>
     internal void FillPressureInk( SKCanvas canvas, StrokeShape pressure, SKPath path )

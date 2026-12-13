@@ -81,7 +81,13 @@ public sealed partial class ShapePainter
 
     public static bool DependsOnBelow( Shape shape ) => shape is RedactionShape { Mode: RedactionMode.Blur or RedactionMode.Pixelate };
 
-    internal bool CanClipProcessedRedaction( Shape shape, ShapePreviewVisual? preview ) => PreviewShape( shape, preview ) is RedactionShape
+    internal bool CanClipUnchanged( Shape shape, ShapePreviewVisual? preview, bool settled ) =>
+        settled && CanRasterizePressure( shape, preview ) || CanClipProcessedRedaction( shape, preview );
+
+    private bool CanRasterizePressure( Shape shape, ShapePreviewVisual? preview ) =>
+        _pressure.Enabled && shape is StrokeShape { Pressure: not null } && !PreviewTargets( preview, shape.Id );
+
+    private bool CanClipProcessedRedaction( Shape shape, ShapePreviewVisual? preview ) => PreviewShape( shape, preview ) is RedactionShape
     {
         Mode: RedactionMode.Blur or RedactionMode.Pixelate, Placement.Rotation: 0, Area.Kind: RedactionAreaKind.Rectangle
     };
@@ -193,17 +199,18 @@ public sealed partial class ShapePainter
         PaintDocumentCore( canvas, document, viewport, deviceClip, scale, null, null );
 
     /// <summary>
-    /// Repaints the shapes that overlap <paramref name="regions"/> onto the composer's <paramref name="output"/>, where committed pressure
-    /// strokes are laid down from images of it.
+    /// Repaints the shapes that overlap <paramref name="damage"/> onto the composer's <paramref name="output"/>, where committed pressure
+    /// strokes are laid down from images of it. Only unchanged pressure strokes before <paramref name="pressurePrefix"/> may cross the cleared area.
     /// </summary>
     internal void PaintDamagedDocument( SKCanvas canvas, DocumentVisual document, Viewport viewport, float scale, SKImageInfo output,
-        DamageRegions regions ) => PaintDocumentCore( canvas, document, viewport, null, scale, output, regions );
+        DamageClip damage, int pressurePrefix = 0 ) => PaintDocumentCore( canvas, document, viewport, null, scale, output, damage, pressurePrefix );
 
     private void PaintDocumentCore( SKCanvas canvas, DocumentVisual document, Viewport viewport, Rect2? deviceClip, float scale, SKImageInfo? output,
-        DamageRegions? regions )
+        DamageClip? damage, int pressurePrefix = 0 )
     {
         _owner.Check( );
         _redaction.Document = document;
+        var regions = damage?.Regions;
         using var canvasScope = new CanvasScope( canvas );
         canvas.Scale( scale );
         canvas.Translate( viewport.Origin.X, viewport.Origin.Y );
@@ -226,15 +233,12 @@ public sealed partial class ShapePainter
             }
 
             // A committed shape painted onto the output may be laid down from a kept image; one that a preview changes is filled as it changes.
-            var committed = CommittedOutput( output, document.Preview, shape.Id );
-            if ( regions is not null && CanClipProcessedRedaction( shape, document.Preview ) )
+            var committed = OutputFor( output, document.Preview, shape, index < pressurePrefix ? damage : null );
+            if ( damage is { } filterClip && CanClipProcessedRedaction( shape, document.Preview ) )
             {
                 // Cached filters replace pixels. Preserve unchanged shapes above them outside damage.
                 using var filterScope = new CanvasScope( canvas );
-                var matrix = canvas.TotalMatrix;
-                canvas.ResetMatrix( );
-                regions.Clip( canvas );
-                canvas.Concat( matrix );
+                filterClip.ApplyToTransformedCanvas( canvas );
                 Paint( canvas, shape, document.Preview, committed );
             }
 
@@ -261,15 +265,16 @@ public sealed partial class ShapePainter
         canvas.Restore( );
     }
 
-    /// <summary>The output a shape is painted onto, while no preview changes it; a shape a preview changes gets none.</summary>
-    private SKImageInfo? CommittedOutput( SKImageInfo? output, ShapePreviewVisual? preview, ShapeId id )
+    private readonly record struct CommittedOutput( SKImageInfo Info, DamageClip? Clip );
+
+    private CommittedOutput? OutputFor( SKImageInfo? output, ShapePreviewVisual? preview, Shape shape, DamageClip? damage )
     {
-        if ( PreviewTargets( preview, id ) )
+        if ( output is null || !CanRasterizePressure( shape, preview ) )
         {
             return null;
         }
 
-        return output;
+        return new( output.Value, damage );
     }
 
     private static Rect2 DeviceRect( Rect2 bounds, float scale ) => new( MathF.Floor( bounds.Left * scale ), MathF.Floor( bounds.Top * scale ),

@@ -54,14 +54,15 @@ public sealed partial class FrameComposer
         _visual.Preview == visual.Preview &&
         _visual.Draft == visual.Draft;
 
-    private (DamageRegions Regions, bool Invalidated, bool NodesChanged, bool Placed) PrepareDocumentDamage( SKBitmap target, DocumentVisual visual,
-        Backdrop background, Viewport viewport, float scale, bool forceFull, Rect2 full )
+    private (DamageRegions Regions, bool Invalidated, bool NodesChanged, bool Placed, int PressurePrefix) PrepareDocumentDamage( SKBitmap target,
+        DocumentVisual visual, Backdrop background, Viewport viewport, float scale, bool forceFull, Rect2 full )
     {
         var invalidated = _raster.Invalidates( target.Info, viewport, scale ) || _background != background;
         var nodesChanged = visual.Nodes != _visual.Nodes;
         var documentChanged = nodesChanged || visual.Preview != _visual.Preview || visual.Draft != _visual.Draft;
         CollectPreviewTargets( _visual.Preview, visual.Preview );
         var regions = new DamageRegions( );
+        var pressurePrefix = 0;
         var reusedPan = invalidated && !forceFull && !_raster.Transformed && ReuseWholePixelPan( target, visual, background, viewport, scale, regions );
 
         // Painting all of it places the board afresh from the view: nothing kept needs the carried origin then, and held pans that rebuilt the
@@ -75,10 +76,10 @@ public sealed partial class FrameComposer
         else if ( documentChanged )
         {
             DocumentDamage( _visual, visual, viewport, scale, regions );
-            ExpandDocumentDamage( regions, visual, viewport, scale, full );
+            pressurePrefix = ExpandDocumentDamage( regions, visual, viewport, scale, full, settled: true );
         }
 
-        return (regions, invalidated, nodesChanged, placed);
+        return (regions, invalidated, nodesChanged, placed, pressurePrefix);
     }
 
     private FrameResult TransformView( SKBitmap target, ImmutableArray<DisplayNode> nodes, Viewport viewport, float scale )
@@ -153,13 +154,14 @@ public sealed partial class FrameComposer
             }
 
             using var scope = new CanvasScope( canvas );
-            exposure.Clip( canvas );
+            using var clip = new DamageClip( exposure );
+            clip.Apply( canvas );
             canvas.Clear( SKColors.Transparent );
 
             // The board moved with the kept pixels by the snapped whole pixels, so its paper joins theirs.
             PaintBackground( canvas, _background, preview, scale, (_raster.BoardOrigin.X + shift.X, _raster.BoardOrigin.Y + shift.Y) );
             _shapes.PaintOver( _background, preview );
-            _shapes.PaintDamagedDocument( canvas, _visual, preview, scale, target.Info, exposure );
+            _shapes.PaintDamagedDocument( canvas, _visual, preview, scale, target.Info, clip );
         }
 
         var rebased = ShouldRebaseSpotlightView( exposure, target, repainted, magnified );

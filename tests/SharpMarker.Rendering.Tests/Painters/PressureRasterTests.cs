@@ -167,6 +167,53 @@ public sealed class PressureRasterTests
     }
 
     [Fact]
+    public void DamageClipsOnlyTheDrawEvenWhenTheImageMustBeBuilt( )
+    {
+        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
+        using var painter = new ShapePainter( text );
+        using var target = PressureRepaintTests.Target( 1 );
+        using var canvas = new SKCanvas( target );
+        var ink = PressurePaintingTests.Stroke( );
+        var document = Document( ink );
+        var view = PressureRepaintTests.View;
+        var damage = new DamageRegions( );
+        damage.Add( new Rect2( 180, 130, 220, 170 ) );
+
+        using var clip = new DamageClip( damage );
+        canvas.Clear( SKColors.Transparent );
+        painter.PaintDamagedDocument( canvas, document, view, 1, target.Info, clip, pressurePrefix: 1 );
+        painter.EndFrame( );
+
+        Assert.Equal( SKColors.Black, target.GetPixel( 200, 150 ) );
+        Assert.Equal( 0, target.GetPixel( 100, 150 ).Alpha );
+        Assert.Equal( 1, painter.PressureRasterBuilds );
+
+        var full = new DamageRegions( );
+        full.Add( new Rect2( 0, 0, target.Width, target.Height ) );
+
+        using var whole = new DamageClip( full );
+        canvas.Clear( SKColors.Transparent );
+        painter.PaintDamagedDocument( canvas, document, view, 1, target.Info, whole );
+        painter.EndFrame( );
+
+        Assert.Equal( SKColors.Black, target.GetPixel( 100, 150 ) );
+        Assert.Equal( 1, painter.PressureRasterBuilds );
+
+        // An external clip forces the direct fallback. Both that clip and document damage must still apply.
+        canvas.Clear( SKColors.Transparent );
+        canvas.ClipRect( new( 0, 0, 200, target.Height ) );
+        var callerClip = canvas.DeviceClipBounds;
+        painter.PaintDamagedDocument( canvas, document, view, 1, target.Info, clip, pressurePrefix: 1 );
+        painter.EndFrame( );
+
+        Assert.Equal( callerClip, canvas.DeviceClipBounds );
+        Assert.Equal( SKColors.Black, target.GetPixel( 190, 150 ) );
+        Assert.Equal( 0, target.GetPixel( 100, 150 ).Alpha );
+        Assert.Equal( 0, target.GetPixel( 210, 150 ).Alpha );
+        Assert.Equal( 1, painter.PressureRasterBuilds );
+    }
+
+    [Fact]
     public void ARedactionAboveSamplesPressureInkFilledDirectly( )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
@@ -338,7 +385,8 @@ public sealed class PressureRasterTests
         var regions = new DamageRegions( );
         regions.Add( new Rect2( 0, 0, info.Width, info.Height ) );
 
-        painter.PaintDamagedDocument( output.Canvas, document, view ?? PressureRepaintTests.View, Scale, info, regions );
+        using var clip = new DamageClip( regions );
+        painter.PaintDamagedDocument( output.Canvas, document, view ?? PressureRepaintTests.View, Scale, info, clip );
 
         if ( endFrame )
         {

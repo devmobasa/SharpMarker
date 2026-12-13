@@ -222,8 +222,8 @@ public sealed partial class FrameComposer : IDisposable
             return MeasuredTransform( target, nodes, viewport, scale, started );
         }
 
-        var (documentRegions, invalidated, nodesChanged, placed) = PrepareDocumentDamage( target, visual, background, viewport, scale, forceFull || adaptive,
-            full );
+        var (documentRegions, invalidated, nodesChanged, placed, pressurePrefix) = PrepareDocumentDamage( target, visual, background, viewport, scale,
+            forceFull || adaptive, full );
 
         var regions = new DamageRegions( );
         regions.Add( documentRegions );
@@ -263,7 +263,7 @@ public sealed partial class FrameComposer : IDisposable
         var repainted = documentRegions.Bounds is { };
         if ( repainted )
         {
-            PaintDocumentRegions( visual, background, viewport, scale, documentRegions );
+            PaintDocumentRegions( visual, background, viewport, scale, documentRegions, pressurePrefix );
         }
 
 #if WAYSCRIBER_DIAGNOSTICS
