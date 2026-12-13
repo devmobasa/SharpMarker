@@ -78,8 +78,11 @@ public sealed class CaptureDeliveryTests : IDisposable
 
         Assert.False( result.Success );
         Assert.Contains( "saved file was retained", result.Feedback.Format( UiText.English ), StringComparison.Ordinal );
+        Assert.Null( Assert.IsType<CaptureDeliveredNotice>( result.Feedback ).ClipboardFailure );
         var saved = Assert.Single( Directory.GetFiles( _root ) );
         Assert.Equal( bytes, File.ReadAllBytes( saved ) );
+        Assert.False( result.Exit );
+        Assert.Equal( saved, result.SavedPath );
         Assert.Equal( saved, Assert.Single( history.Read( ) ).Path );
     }
 

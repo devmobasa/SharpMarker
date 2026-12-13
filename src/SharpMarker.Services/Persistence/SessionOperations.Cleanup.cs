@@ -174,7 +174,7 @@ public sealed partial class SessionOperations
                          .ToString( LocalNames.YyyyMMDdHHmmss, System.Globalization.CultureInfo.InvariantCulture ) +
                      ")";
 
-        stem = stem[..Math.Min( stem.Length, SessionNames.MaximumLength - suffix.Length - LocalNames.ConflictNumberCharacters )];
+        stem = DocumentNames.Prefix( stem, SessionNames.MaximumLength - suffix.Length - LocalNames.ConflictNumberCharacters );
         var parent = source.Files.Directory;
         var destination = Path.Combine( parent, stem + suffix + ConfigTokens.PathNames.SessionExtension );
         var number = 2;

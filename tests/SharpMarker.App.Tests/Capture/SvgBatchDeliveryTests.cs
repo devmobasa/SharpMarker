@@ -12,6 +12,48 @@ namespace SharpMarker.App.Tests;
 public sealed class SvgBatchDeliveryTests
 {
     [Fact]
+    public async Task EachBatchCollectsStaleFilesOnceAndKeepsRecentTemporaries( )
+    {
+        var root = Directory.CreateTempSubdirectory( );
+        try
+        {
+            var fresh = Path.Combine( root.FullName, $".capture.tmp-{Guid.NewGuid( ):N}" );
+            var stale = Path.Combine( root.FullName, $".capture.tmp-{Guid.NewGuid( ):N}" );
+            File.WriteAllText( fresh, "busy" );
+            File.WriteAllText( stale, "old" );
+            File.SetLastWriteTimeUtc( stale, DateTime.UnixEpoch );
+            var checks = 0;
+
+            bool Inspect( string path )
+            {
+                if ( path == fresh )
+                {
+                    checks++;
+                }
+
+                return FileOperations.Durable.IsRegularFile( path );
+            }
+
+            var files = FileOperations.Durable with { IsRegularFile = Inspect };
+            for ( var batch = 1; batch <= 2; batch++ )
+            {
+                using var result = await Deliver( root, files, TestContext.Current.CancellationToken );
+
+                Assert.Null( result.Failure );
+                Assert.Equal( batch, checks );
+                Assert.True( File.Exists( fresh ) );
+                Assert.False( File.Exists( stale ) );
+            }
+
+            Assert.Equal( 4, root.GetFiles( "*.svg" ).Length );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
+    [Fact]
     public async Task CancellationAfterTheFirstPublicationKeepsThatFileAndNamesIt( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-svg-cancel-" );

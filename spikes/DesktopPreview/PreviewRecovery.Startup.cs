@@ -260,9 +260,11 @@ internal sealed partial class PreviewRecovery
 
         _host.DrawingPath = IsDefaultCheckpoint( snapshot ) ? null : snapshot.FilePath;
         _session.Restore( WithRestoreTools( snapshot.Drawing ), snapshot.HasChanges );
-        if ( windows || snapshot.Retained is not null )
+
+        var source = windows ? _host.DrawingPath : RecoveredNamedPath( snapshot );
+        if ( windows || source is not null || snapshot.Retained is not null )
         {
-            _host.SessionFiles.RestoreAssets( snapshot.Retained, snapshot.Drawing, windows ? _host.DrawingPath : null );
+            _host.SessionFiles.RestoreAssets( snapshot.Retained, snapshot.Drawing, source );
         }
 
         if ( OperatingSystem.IsWindows( ) && snapshot.HasChanges )
@@ -281,6 +283,17 @@ internal sealed partial class PreviewRecovery
         Status = snapshot.HasChanges ? "Recovered unsaved drawing." : "Reopened last drawing. Choose Draw to show it.";
 
         return snapshot.HasChanges && !_session.Controller.State.Scene.Shapes.IsEmpty;
+    }
+
+    // Home can leave the default path on a checkpoint without an explicit default marker.
+    private string? RecoveredNamedPath( PreviewRecoverySnapshot snapshot )
+    {
+        if ( !snapshot.HasChanges || _host.DrawingPath is not { } path || _host.SessionFiles.IsDefault( path ) )
+        {
+            return null;
+        }
+
+        return path;
     }
 
     /// <summary>Whether the checkpoint was recorded for the default session.</summary>

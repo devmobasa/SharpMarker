@@ -10,6 +10,20 @@ public sealed class CaptureFileSaverTests : IDisposable
 
     private static CancellationToken Stop => TestContext.Current.CancellationToken;
 
+    [Theory]
+    [InlineData( "{board}-%Y", "Plan %Y-2026", null )]
+    [InlineData( "{board}%", "Plan %Y%", "%" )]
+    [InlineData( "{board}-%q", "Plan %Y-%q", "%q" )]
+    public void DateTokensOnlyExpandInTheTemplate( string template, string expected, string? unknown )
+    {
+        var now = new DateTimeOffset( 2026, 12, 12, 0, 0, 0, TimeSpan.Zero );
+
+        var name = CaptureFilename.Format( template, new( "Page", "Plan %Y" ), now );
+
+        Assert.Equal( expected, name );
+        Assert.Equal( unknown, CaptureFilename.UnknownPlaceholder( template ) );
+    }
+
     [Fact]
     [Trait( "Category", "Unix" )]
     public void NamingIsPrivateAndCollisionSafeWithoutTruncatingEarlierCaptures( )

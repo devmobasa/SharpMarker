@@ -32,7 +32,6 @@ public sealed partial class PaletteStepTests
     [InlineData( PaletteCommandNames.Layout )]
     [InlineData( PaletteCommandNames.StatusPosition )]
     [InlineData( PaletteCommandNames.HudPosition )]
-    [Trait( "Category", "Performance" )]
     public void WarmStepHoverAndRepaintStayWithinTheirAllocationBudgets( string command )
     {
         var s = Step( command );
@@ -81,7 +80,6 @@ public sealed partial class PaletteStepTests
     }
 
     [Fact]
-    [Trait( "Category", "Performance" )]
     public void WarmTypingAcrossEntityGroupsHasBoundedAllocation( )
     {
         var s = Ready( )

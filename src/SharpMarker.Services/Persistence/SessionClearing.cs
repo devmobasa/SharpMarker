@@ -1,3 +1,4 @@
+using SharpMarker.Domain;
 using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.Services.Persistence;
@@ -43,10 +44,9 @@ public static class SessionClearing
     public static string RecoveryPath( string path, Guid? id = null )
     {
         var stem = Path.GetFileNameWithoutExtension( path );
-        var name = stem[..Math.Min( RecoveryStemCharacters, stem.Length )] +
-                   StorageNames.Recovery +
-                   (id ?? Guid.NewGuid( )).ToString( ConfigTokens.GuidFormats.Compact ) +
-                   ConfigTokens.PathNames.SessionExtension;
+        var prefix = DocumentNames.Prefix( stem, RecoveryStemCharacters );
+        var identifier = (id ?? Guid.NewGuid( )).ToString( ConfigTokens.GuidFormats.Compact );
+        var name = $"{prefix}{StorageNames.Recovery}{identifier}{ConfigTokens.PathNames.SessionExtension}";
 
         return Path.Combine( Path.GetDirectoryName( path )!, name );
     }

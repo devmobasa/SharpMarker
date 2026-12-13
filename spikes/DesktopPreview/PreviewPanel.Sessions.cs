@@ -53,8 +53,6 @@ internal sealed partial class PreviewPanel
 
         try
         {
-            var files = SessionFiles;
-
             if ( HasRecoveredNamedDrawing )
             {
                 if ( !automatic )
@@ -65,7 +63,7 @@ internal sealed partial class PreviewPanel
                 return;
             }
 
-            var saved = await SaveSessionSnapshotAsync( snapshot, files.ActivePath );
+            var saved = await SaveSessionSnapshotAsync( snapshot );
             if ( !saved )
             {
                 _autosave.Failed( );
@@ -81,8 +79,10 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private async Task<bool> SaveSessionSnapshotAsync( Session snapshot, string path, bool explicitFile = false )
+    private async Task<bool> SaveSessionSnapshotAsync( Session snapshot, string? drawingPath = null, bool saveAs = false )
     {
+        var path = drawingPath ?? SessionFiles.ActivePath;
+
         await _sessionWriter.WaitAsync( );
         try
         {
@@ -94,7 +94,7 @@ internal sealed partial class PreviewPanel
             var files = SessionFiles;
             using var retained = files.Capture( snapshot );
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
-            var work = files.Prepare( retained, null, path, null, policy, CancellationToken.None );
+            var work = files.Prepare( retained, null, path, null, policy, CancellationToken.None, saveAs: saveAs );
             using var delivery = await Task.Run( work );
             if ( _quitting )
             {
@@ -104,14 +104,18 @@ internal sealed partial class PreviewPanel
             RequirePublished( delivery );
             files.Adopt( delivery );
             _session.ImagesPersisted( delivery.Result.Active!.Value );
-            if ( explicitFile || !files.IsDefault( path ) || OperatingSystem.IsWindows( ) && !files.AtDefault )
+            if ( files.ShouldAdoptDrawingPath( _drawingPath, explicitFile: drawingPath is not null ) )
             {
-                _drawingPath = OperatingSystem.IsWindows( ) && files.AtDefault ? null : delivery.Result.Active!.Path;
+                _drawingPath = delivery.DrawingPathAfter( _drawingPath, files.DefaultPath );
 
                 if ( delivery.Result.Success )
                 {
-                    var adoptsIdentity = explicitFile || OperatingSystem.IsWindows( ) && delivery.Result.ConflictCopy;
-                    MarkPublishedDrawing( snapshot, delivery.Result.Active!.Value.Session.Info, adoptsIdentity );
+                    if ( drawingPath is not null || delivery.Result.ConflictCopy )
+                    {
+                        _session.Controller.AdoptSavedIdentity( snapshot.Info.Id, delivery.Result.Active!.Value.Session.Info );
+                    }
+
+                    _session.MarkSaved( snapshot );
                 }
             }
 
@@ -128,22 +132,6 @@ internal sealed partial class PreviewPanel
             _sessionWriter.Release( );
         }
     }
-
-    private void MarkPublishedDrawing( Session snapshot, SessionInfo info, bool explicitFile )
-    {
-        if ( CanRestoreSavedIdentity( snapshot, info, explicitFile ) )
-        {
-            _session.Restore( _session.Snapshot with { Info = info } );
-        }
-        else
-        {
-            _session.MarkSaved( snapshot );
-        }
-    }
-
-    private bool CanRestoreSavedIdentity( Session snapshot, SessionInfo info, bool explicitFile ) =>
-        explicitFile && snapshot.Info != info && PreviewRecovery.IsSameDrawing( snapshot, _session.Snapshot ) &&
-        !_session.Controller.State.Operations.IsBusy( OperationSlot.SessionFile );
 
     private async Task RunSessionRequestAsync( SessionFileRequest request )
     {
@@ -178,7 +166,7 @@ internal sealed partial class PreviewPanel
         BeginBusy( );
         try
         {
-            var target = request.Target;
+            var target = request.Action == SessionFileAction.Clear ? SessionFiles.ActivePath : request.Target;
             if ( request.Action == SessionFileAction.Open && target is null )
             {
                 ShowControls( );
@@ -225,6 +213,13 @@ internal sealed partial class PreviewPanel
             stop.ThrowIfCancellationRequested( );
             var request = flight.Request;
             var files = SessionFiles;
+
+            // Both the prompt and a save ahead of this worker can adopt a conflict copy.
+            if ( request.Action == SessionFileAction.Clear && files.ClearRefusal( target, _drawingPath ) is { } refusal )
+            {
+                return request.Fail( refusal );
+            }
+
             using var retained = files.Capture( request.Snapshot );
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
             var initial = InitialSession( request, target );
@@ -236,7 +231,7 @@ internal sealed partial class PreviewPanel
 
             var result = transfer.Result;
             var adopts = AdoptsSession( request.Action ) && result.Active is not null;
-            var notice = transfer.Notice( _session.Controller.UiText, SessionNotice );
+            var notice = transfer.Notice( _session.Controller.UiText );
             var session = request.Action == SessionFileAction.RemoveDamagedCopies ? null : result.Active?.Value.Session;
 
             return OperationCompletion.Of( new SessionFileResolved( session, adopts, IsSuccessful( request.Action, result ),
@@ -270,16 +265,6 @@ internal sealed partial class PreviewPanel
     private static bool IsSuccessful( SessionFileAction action, SessionOperationResult result ) =>
         result.Success || action is SessionFileAction.ForgetRecent or SessionFileAction.Info && result.Error is null;
 
-    private static string SessionNotice( SessionOperationResult result )
-    {
-        if ( result.Error is { } error )
-        {
-            return $"Session action failed: {error} ({result.SaveError?.ToString( ) ?? result.LoadError?.ToString( )}).";
-        }
-
-        return result.ConflictCopy ? "Saved a conflict copy; the changed original was preserved." : "Session action completed.";
-    }
-
     private void AcceptSessionFile( PreviewSessionFileDelivery transfer )
     {
         transfer.Accepted = true;
@@ -310,7 +295,7 @@ internal sealed partial class PreviewPanel
     {
         if ( delivery.Result.Active is null )
         {
-            throw new IOException( SessionNotice( delivery.Result ) );
+            throw new IOException( delivery.SessionNotice( ) );
         }
     }
 

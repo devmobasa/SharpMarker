@@ -9,7 +9,6 @@ using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
 using ConfigTokens = global::SharpMarker.Config;
-using ServicesTokens = global::SharpMarker.Services;
 
 namespace SharpMarker.App;
 
@@ -413,13 +412,8 @@ internal sealed partial class SessionPersistence : IDisposable
     private string SaveRecovery( Session snapshot, TimeSpan timeout )
     {
         var captured = _stored! with { Session = snapshot };
-        var name = Path.GetFileNameWithoutExtension( ActivePath );
-        var suffix = ServicesTokens.StorageNames.Recovery +
-                     Guid
-                         .NewGuid( )
-                         .ToString( ConfigTokens.GuidFormats.Compact );
-
-        var destination = Path.Combine( _recoveryDirectory, name[..Math.Min( 20, name.Length )] + suffix + ConfigTokens.PathNames.SessionExtension );
+        var recoveryName = Path.GetFileName( SessionClearing.RecoveryPath( ActivePath ) );
+        var destination = Path.Combine( _recoveryDirectory, recoveryName );
         var newAssets = _newAssets;
         var operations = new SessionOperations( time: _time, policy: Policy );
         var recovery = Task.Factory.StartNew( ( ) =>

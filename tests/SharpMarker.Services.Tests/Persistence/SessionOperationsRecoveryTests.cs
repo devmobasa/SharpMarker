@@ -16,6 +16,45 @@ public sealed class SessionOperationsRecoveryTests : IDisposable
         Document = session.Document with { Scenes = [session.Document.Scenes[0] with { Name = scene }] }
     };
 
+    [Fact]
+    public void DuplicatedPageRoundTripsWithoutSplittingASurrogate( )
+    {
+        var prefix = new string( 'a', 58 );
+        var session = Session.Create( );
+        var page = session.Document.ActiveScene;
+        var named = DocumentEdits.Rename( session, page, $"{prefix}😀" );
+
+        var copy = DocumentEdits.Duplicate( named.Value, page );
+
+        Assert.Equal( $"{prefix} copy", copy.Value.Document.Active.Name );
+
+        using var store = new SessionStore( PathFor( "Drawing" ) );
+        using var saved = store.Save( copy.Value, 0 ).Value;
+        using var loaded = store.Load( ).Value;
+
+        Assert.Equal( $"{prefix} copy", loaded!.Session.Document.Active.Name );
+    }
+
+    [Fact]
+    public void RecoveryAndConflictKeepWholeCharactersInTheirStems( )
+    {
+        var recoveryStem = new string( 'r', 19 );
+        var conflictStem = new string( 'c', 30 );
+        var original = PathFor( $"{conflictStem}😀" );
+        using var store = new SessionStore( original );
+        using var first = store.Save( Session.Create( ), 0 ).Value!;
+        using var second = store.Save( first.Session, first.Revision ).Value;
+
+        var recovery = SessionClearing.RecoveryPath( PathFor( $"{recoveryStem}😀" ) );
+        var result = new SessionOperations( ).SaveOrConflict( store, first );
+        using var conflict = result.Active?.Value;
+
+        Assert.StartsWith( $"{recoveryStem}.recovery-", Path.GetFileName( recovery ), StringComparison.Ordinal );
+        Assert.True( result.ConflictCopy );
+        Assert.StartsWith( $"{conflictStem} (conflict ", Path.GetFileName( result.Active!.Path ), StringComparison.Ordinal );
+        Assert.True( File.Exists( result.Active.Path ) );
+    }
+
     // the next save then forks a spurious conflict copy and moves the active path.
     [Fact]
     [Trait( "Category", "MacKnownFailure" )]

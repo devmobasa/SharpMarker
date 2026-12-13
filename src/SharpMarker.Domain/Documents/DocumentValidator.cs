@@ -199,7 +199,7 @@ public static class DocumentValidator
                 errors.Add( new( ValidationCode.DuplicateBoardId ) );
             }
 
-            if ( string.IsNullOrWhiteSpace( board.Name ) || board.Name.Length > 64 )
+            if ( string.IsNullOrWhiteSpace( board.Name ) || board.Name.Length > DocumentNames.BoardNameCharacters )
             {
                 errors.Add( new( ValidationCode.InvalidName ) );
             }
@@ -306,7 +306,7 @@ public static class DocumentValidator
             errors.Add( new( ValidationCode.InvalidId, scene.Id ) );
         }
 
-        if ( string.IsNullOrWhiteSpace( scene.Name ) || scene.Name.Length > 64 )
+        if ( string.IsNullOrWhiteSpace( scene.Name ) || scene.Name.Length > DocumentNames.PageNameCharacters )
         {
             errors.Add( new( ValidationCode.InvalidName, scene.Id ) );
         }

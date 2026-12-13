@@ -108,8 +108,10 @@ public sealed class ResultDeliveryTests
         Assert.Single( s.Effects.OfType<CaptureBackground>( ) );
     }
 
-    [Fact]
-    public void ARepeatedClipboardFailureDoesNotRepeatTheSavedFileToast( )
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ARepeatedClipboardFailureDoesNotRepeatTheSavedFileToast( bool partialFailure )
     {
         var s = Scenario.StartCanvas( );
         for ( var attempt = 0; attempt < 2; attempt++ )
@@ -117,17 +119,85 @@ public sealed class ResultDeliveryTests
             var admission = s.App.State.Operations.Admit( OperationSlot.Export, UiText.English.Operations );
             var request = new ExportCanvas( admission.Id, s.Session, s.Scene.Id, false, false );
             var missing = new FixedWorkerNotice( WorkerNoticeId.ClipboardHelperMissing );
-            var notice = new CaptureDeliveredNotice( new CaptureSavedNotice( "drawing.png" ), true, false ) { ClipboardFailure = missing };
-            s.Complete( request, new OperationMessage( notice, savedPath: "/private/drawing.png" ) );
+            var name = $"drawing-{attempt}.png";
+            var notice = new CaptureDeliveredNotice( new CaptureSavedNotice( name ), true, false ) { ClipboardFailure = missing };
+            var path = Path.Combine( "/private", name );
+            OperationCompletion<OperationMessage> completion;
+            if ( partialFailure )
+            {
+                completion = new OperationFailure( notice ) { SavedPath = path };
+            }
+            else
+            {
+                completion = new OperationMessage( notice, savedPath: path );
+            }
+
+            s.Complete( request, completion );
+
             if ( attempt == 0 )
             {
                 Assert.Equal( "Setup check", ResultButtonTests.Action( s, "Setup check" ).Label );
+                Assert.Equal( "Open folder", ResultButtonTests.Action( s, "Open folder" ).Label );
+                var first = s.App.State.Operations.History[0];
+                Assert.Equal( "Setup check", first.First?.Label );
+                Assert.Equal( path, Assert.IsType<OpenFolder>( Assert.Single( first.Second!.Run( ).Effects ) ).File );
                 s.Advance( 9000 );
+            }
+            else
+            {
+                var latest = s.App.State.Operations.History[0];
+                Assert.Equal( partialFailure ? ActivityState.Failed : ActivityState.Done, latest.State );
+                AssertFileActions( latest, path );
             }
         }
 
         Assert.False( s.App.NoticeToastShown );
         Assert.Contains( "wl-clipboard", s.App.State.Notices.Text, StringComparison.Ordinal );
+    }
+
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void ClipboardWriterFailureKeepsActionsOnlyForConfirmedFiles( bool confirmed )
+    {
+        var s = Scenario.StartCanvas( );
+        var admission = s.App.State.Operations.Admit( OperationSlot.Export, UiText.English.Operations );
+        var request = new ExportCanvas( admission.Id, s.Session, s.Scene.Id, false, false );
+        const string Path = "/private/retained.png";
+        WorkerNotice file = confirmed ? new CaptureSavedNotice( "retained.png" ) : new ScreenshotDurabilityUnconfirmedNotice( "flush" );
+        var notice = new CaptureDeliveredNotice( file, true, false );
+        var failure = new OperationFailure( notice ) { SavedPath = confirmed ? Path : null };
+        s.App.Tell( "Previous message" );
+
+        s.Complete( request, failure );
+
+        var entry = s.App.State.Operations.History[0];
+        Assert.Equal( admission.Id, entry.Id );
+        Assert.Equal( ActivityState.Failed, entry.State );
+        Assert.False( s.App.NoticeToastShown );
+
+        s.Command( CommandNames.ShowLastNotice );
+
+        Assert.Equal( "Previous message", s.App.State.Notices.Text );
+        if ( confirmed )
+        {
+            AssertFileActions( entry, Path );
+        }
+        else
+        {
+            Assert.Null( entry.First );
+            Assert.Null( entry.Second );
+        }
+    }
+
+    private static void AssertFileActions( ActivityEntry entry, string path )
+    {
+        Assert.NotNull( entry.First );
+        Assert.NotNull( entry.Second );
+        Assert.Equal( "Copy path", entry.First.Label );
+        Assert.Equal( "Open folder", entry.Second.Label );
+        Assert.Equal( path, Assert.IsType<OpenFolder>( Assert.Single( entry.Second.Run( ).Effects ) ).File );
+        Assert.Equal( path, Assert.IsType<ClipboardWrite>( Assert.Single( entry.First.Run( ).Effects ) ).Text );
     }
 
     private static void Saved( Scenario s, OperationMessage message )

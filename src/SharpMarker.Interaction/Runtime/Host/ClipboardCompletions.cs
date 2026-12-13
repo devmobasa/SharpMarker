@@ -1,4 +1,5 @@
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Pickers;
@@ -29,11 +30,11 @@ internal static class ClipboardCompletions
         return Outcome.With( new ReleaseOperationResult( completion ) );
     }
 
-    internal static Outcome TextPaste( AppState state, UiText uiText, TextEditing editing, OperationCompletion<TextPaste> completion )
+    internal static Outcome TextPaste( AppState state, UiText uiText, TextEditing editing, OperationId operation, OperationCompletion<TextPaste> completion )
     {
         if ( completion.TryGetValue( out var paste ) && editing.Active is { } editor )
         {
-            return editor.CompletePaste( paste );
+            return editor.CompletePaste( operation, paste );
         }
 
         if ( completion.Failure is { } failure )

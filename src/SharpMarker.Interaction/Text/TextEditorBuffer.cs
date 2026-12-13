@@ -14,9 +14,11 @@ internal sealed partial class TextEditorBuffer
 
     internal readonly record struct SelectionRange( int Start, int End );
 
-    private readonly Stack<Saved> _undo = new( );
+    private readonly List<Saved> _undo = new( );
 
-    private readonly Stack<Saved> _redo = new( );
+    private readonly List<Saved> _redo = new( );
+
+    internal bool HistoryTrimmed { get; private set; }
 
     private bool _typing;
 
@@ -164,6 +166,29 @@ internal sealed partial class TextEditorBuffer
 
     internal bool Replace( string input, bool typing = false, bool join = false )
     {
+        var changed = ReplaceCore( input, typing, join );
+        if ( changed )
+        {
+            CompleteEdit( );
+        }
+
+        return changed;
+    }
+
+    // Compound edits replace or group snapshots by depth before the oldest entry may be dropped.
+    private void CompleteEdit( )
+    {
+        _redo.Clear( );
+
+        if ( _undo.Count > LocalLimits.DraftEdits )
+        {
+            _undo.RemoveAt( 0 );
+            HistoryTrimmed = true;
+        }
+    }
+
+    private bool ReplaceCore( string input, bool typing = false, bool join = false )
+    {
         var clean = Clean( input );
         var ranges = SelectionRanges;
         var selectedLength = ranges.Sum( range => range.End - range.Start );
@@ -211,7 +236,7 @@ internal sealed partial class TextEditorBuffer
 
         var count = _undo.Count;
         Select( start, end );
-        Replace( input );
+        ReplaceCore( input );
         if ( _undo.Count == count )
         {
             Caret = original.Caret;
@@ -223,8 +248,8 @@ internal sealed partial class TextEditorBuffer
             return;
         }
 
-        _undo.Pop( );
-        _undo.Push( original );
+        _undo[^1] = original;
+        CompleteEdit( );
 
         if ( preserveCaret )
         {
@@ -244,15 +269,22 @@ internal sealed partial class TextEditorBuffer
         var count = _undo.Count;
         if ( !Selected )
         {
-            var target = word ? Word( Caret, backwards ? -1 : 1 ) : backwards ? Previous( Caret ) : Next( Caret );
-            Anchor = target;
+            var direction = backwards ? -1 : 1;
+            if ( word )
+            {
+                Anchor = Word( Caret, direction );
+            }
+            else
+            {
+                Anchor = backwards ? Previous( Caret ) : Next( Caret );
+            }
         }
 
-        var changed = Replace( "" );
+        var changed = ReplaceCore( "" );
         if ( _undo.Count > count )
         {
-            _undo.Pop( );
-            _undo.Push( original );
+            _undo[^1] = original;
+            CompleteEdit( );
         }
 
         return changed;
@@ -266,21 +298,27 @@ internal sealed partial class TextEditorBuffer
         DeleteSurrounding( commit.DeleteBefore, commit.DeleteAfter );
         if ( commit.ReplaceSelection )
         {
-            Replace( commit.Text, typing: !surrounds, join: join );
+            ReplaceCore( commit.Text, typing: !surrounds, join: join );
         }
 
-        if ( surrounds && _undo.Count > count )
+        // Deleting and reinserting the same text must preserve both histories.
+        if ( Text == original.Text )
         {
-            while ( _undo.Count > count )
-            {
-                _undo.Pop( );
-            }
+            _undo.RemoveRange( count, _undo.Count - count );
 
-            _undo.Push( original );
+            return;
         }
+
+        if ( surrounds )
+        {
+            _undo.RemoveRange( count, _undo.Count - count );
+            _undo.Add( original );
+        }
+
+        CompleteEdit( );
     }
 
-    internal void DeleteSurrounding( int before, int after )
+    private void DeleteSurrounding( int before, int after )
     {
         var left = Math.Max( 0, Start - Math.Max( 0, before ) );
         var right = Math.Min( Text.Length, End + Math.Max( 0, after ) );
@@ -314,12 +352,15 @@ internal sealed partial class TextEditorBuffer
     {
         var source = redo ? _redo : _undo;
         var destination = redo ? _undo : _redo;
-        if ( !source.TryPop( out var state ) )
+        if ( source.Count == 0 )
         {
             return false;
         }
 
-        destination.Push( Snapshot );
+        var state = source[^1];
+        source.RemoveAt( source.Count - 1 );
+        destination.Add( Snapshot );
+
         Text = state.Text;
         Caret = state.Caret;
         Anchor = state.Anchor;
@@ -336,10 +377,9 @@ internal sealed partial class TextEditorBuffer
     {
         if ( !join )
         {
-            _undo.Push( Snapshot );
+            _undo.Add( Snapshot );
         }
 
-        _redo.Clear( );
         _typing = false;
     }
 
@@ -416,4 +456,9 @@ internal sealed partial class TextEditorBuffer
 
         return clean.ToString( );
     }
+}
+
+file static class LocalLimits
+{
+    internal const int DraftEdits = 200;
 }

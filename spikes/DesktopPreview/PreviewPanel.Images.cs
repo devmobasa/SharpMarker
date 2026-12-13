@@ -14,7 +14,7 @@ internal sealed partial class PreviewPanel
     {
         var policy = SessionStorePolicy.From( _session.Controller.State.Config );
 
-        // Recovery's safe save destination is independent of the named source whose missing image the user retries.
+        // Retry missing images at the drawing's source even before the first explicit save after recovery.
         return SessionFiles.PrepareImageReload( request, _session.Snapshot, policy, _drawingPath );
     }
 

@@ -56,11 +56,27 @@ jobs:
         run: >-
           dotnet test tests/SharpMarker.App.Tests -c Release --no-build --no-restore
           --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement' -- RunConfiguration.TreatNoTestsAsError=true
-      - name: Isolated live-frame budget
+      - name: Verify performance test discovery
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        # Shared runners vary in speed; log the measurements here and enforce the unchanged budgets in tools/check-ci.sh.
+        run: |
+          for project in Config Interaction Rendering
+          do
+            tests=$(dotnet test "tests/SharpMarker.$project.Tests" -c Release --no-build --no-restore --list-tests --filter 'Category=Performance')
+            printf '%s\n' "$tests"
+            grep -Fq "    SharpMarker.$project.Tests." <<< "$tests" || { echo "No performance cases in $project"; exit 1; }
+          done
+      - name: Isolated performance budgets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        # Shared runners vary in speed. Enforce all budgets locally and report every project here.
         continue-on-error: true
-        run: dotnet test tests/SharpMarker.Rendering.Tests -c Release --no-build --no-restore --filter 'Category=Performance'
+        run: |
+          result=0
+          for project in Config Interaction Rendering
+          do
+            dotnet test "tests/SharpMarker.$project.Tests" -c Release --no-build --no-restore \
+              --filter 'Category=Performance' -- RunConfiguration.TreatNoTestsAsError=true || result=1
+          done
+          exit "$result"
       - name: Readability build negative controls
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate readability

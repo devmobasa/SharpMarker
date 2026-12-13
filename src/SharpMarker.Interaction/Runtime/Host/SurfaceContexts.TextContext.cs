@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
@@ -37,11 +38,16 @@ internal sealed class TextContext : DocumentReadContext, ITextContext
             : Outcome.Consumed;
     }
 
-    public Outcome ReadText( Guid generation, int revision )
+    public (Outcome Outcome, OperationId? Operation) ReadText( Guid generation, int revision )
     {
         var operation = _owner.State.Operations.Admit( OperationSlot.TextPaste, _owner.UiText.Operations );
 
-        return operation.Accepted ? Outcome.With( new ReadTextClipboard( operation.Id, generation, revision ) ) : Outcome.Consumed;
+        if ( !operation.Accepted )
+        {
+            return (Outcome.Consumed, null);
+        }
+
+        return (Outcome.With( new ReadTextClipboard( operation.Id, generation, revision ) ), operation.Id);
     }
 
     public void TellCheckboxLimit( ) => _owner.State.Notices.Tell( UiText.CommandPanel.Lists[TextListKey.TooLong] );

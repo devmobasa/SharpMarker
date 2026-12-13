@@ -73,13 +73,8 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
 
             context.Logger.LogDebug( "Capture {Operation} completed: {Success}, {Message}.", request.Operation.Value, result.Success,
                 result.Feedback.Diagnostic );
-            WorkerNotice feedback = result.Feedback;
-            if ( !result.Success && annotate )
-            {
-                feedback = new CaptureNeedsDirectNotice( feedback );
-            }
 
-            return result.Success ? new OperationMessage( feedback, result.Exit, result.SavedPath ) : new OperationFailure( feedback );
+            return CaptureCompletion.Screenshot( result, annotate, config.AllowPortalFallback );
         }, owned );
     }
 

@@ -4,7 +4,7 @@ using SharpMarker.TestSupport;
 
 namespace SharpMarker.Interaction.Tests;
 
-public sealed class FullTextEditorTests
+public sealed partial class FullTextEditorTests
 {
     [Theory]
     [InlineData( "e\u0301" )]
@@ -261,6 +261,11 @@ public sealed class FullTextEditorTests
     [InlineData( "𠀀𠀁", "Ctrl+ArrowLeft", "𠀀X𠀁" )]
     [InlineData( "one two", "Ctrl+Backspace", "one X" )]
     [InlineData( "word_12!", "Ctrl+Backspace", "word_12X" )]
+    [InlineData( "two   ", "Ctrl+Backspace", "X" )]
+    [InlineData( "one two", "Ctrl+Shift+ArrowLeft", "one X" )]
+    [InlineData( "é 👩‍👩‍👧‍👦", "Ctrl+ArrowLeft", "é X👩‍👩‍👧‍👦" )]
+    [InlineData( "word é", "Ctrl+Backspace", "word X" )]
+    [InlineData( "abc שלום", "Ctrl+Backspace", "abc X" )]
     public void WordOperationsUseIndependentExpectedBoundaries( string input, string key, string expected )
     {
         var s = Draft( )
@@ -313,11 +318,14 @@ public sealed class FullTextEditorTests
         Assert.Equal( 0, s.UndoCount );
     }
 
-    [Fact]
-    public void DoubleClickSelectsAWordAndTripleClickSelectsItsParagraph( )
+    [Theory]
+    [InlineData( "one two", "one X" )]
+    [InlineData( "one     two", "oneXtwo" )]
+    [InlineData( "one !!!!", "one X" )]
+    public void DoubleClickSelectsAWordAndTripleClickSelectsItsParagraph( string text, string expected )
     {
         var word = Draft( )
-            .Text( "one two" )
+            .Text( text )
             .Press( 260, 185 )
             .Release( )
             .Press( 260, 185 )
@@ -325,11 +333,11 @@ public sealed class FullTextEditorTests
             .Text( "X" )
             .Key( TestKeys.Enter );
 
-        Assert.Equal( "one X", Assert.IsType<TextShape>( Assert.Single( word.Scene.Shapes ) )
+        Assert.Equal( expected, Assert.IsType<TextShape>( Assert.Single( word.Scene.Shapes ) )
             .Text );
 
         var paragraph = Draft( )
-            .Text( "one two\nother" )
+            .Text( $"{text}\nother" )
             .Press( 260, 185 )
             .Release( )
             .Press( 260, 185 )

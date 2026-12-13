@@ -10,8 +10,8 @@ namespace SharpMarker.App;
 
 internal sealed partial class CaptureCoordinator
 {
-    /// <summary>How long a worker may take to prepare and deliver a PNG, PDF or SVG export, on the owner's clock.</summary>
-    private static readonly TimeSpan ExportBudget = TimeSpan.FromSeconds( 30 );
+    internal static Deadline StartDeadline( OperationSlot slot, TimeProvider time, CancellationToken stop ) =>
+        Deadline.Start( OperationSpecs.For( slot ).Deadline!.Value, time, stop );
 
     /// <summary>What an export delivers its prepared image with: the scene, the PNG capture settings and the raster plan.</summary>
     private sealed record ExportJob( Scene Scene, SharpMarker.Config.CaptureConfig Config, ExportPlan Plan, CaptureName Name );
@@ -19,7 +19,7 @@ internal sealed partial class CaptureCoordinator
     /// <summary>A screenshot or export of the page shown is named after it, on its board.</summary>
     internal CaptureName ShownName( ) => new( _controller.State.Scene.Name, _controller.State.Session.Document.ActiveBoard.Name, _controller.State.Scene.Name );
 
-    private void Export( ExportCanvas request ) => StartExport( request, request.Snapshot, request.Scene, request.Annotated, preview: false,
+    private void Export( ExportCanvas request ) => StartExport( request, request.Snapshot, request.Scene, request.Annotated, OperationSlot.Export,
         ( image, job, stop ) => DeliverExport( image, job, ExportSink( request ), stop ) );
 
     /// <summary>The clipboard, the clipboard and a file, or null for the configured default.</summary>
@@ -27,9 +27,9 @@ internal sealed partial class CaptureCoordinator
         !request.Clipboard ? null : request.AlsoSave ? SharpMarker.Config.TokenNames.Both : SharpMarker.Config.TokenNames.Clipboard;
 
     private void PrepareReview( StartReviewPreparation request ) => StartExport( request, request.Snapshot, request.Snapshot.Document.ActiveScene,
-        request.Annotated, preview: true, ( image, _, _ ) => Task.FromResult<OperationCompletion<ReviewImage>>( image ) );
+        request.Annotated, OperationSlot.Review, ( image, _, _ ) => Task.FromResult<OperationCompletion<ReviewImage>>( image ) );
 
-    private void StartExport<T>( OperationRequest<T> request, Session snapshot, SceneId sceneId, bool annotated, bool preview,
+    private void StartExport<T>( OperationRequest<T> request, Session snapshot, SceneId sceneId, bool annotated, OperationSlot slot,
         Func<ReviewImage, ExportJob, CancellationToken, Task<OperationCompletion<T>>> finish ) where T : notnull
     {
         var operation = request.Operation;
@@ -77,11 +77,11 @@ internal sealed partial class CaptureCoordinator
 
         async Task<OperationCompletion<T>> Work( CancellationToken stop )
         {
-            using var budget = Deadline.Start( ExportBudget, _time, stop );
+            using var budget = StartDeadline( slot, _time, stop );
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, budget.Token );
             var prepared = await new ExportPreparationService( direct: direct )
                 .PrepareAsync( scene, backdrop, viewport, plan, snapshot.Document.Assets, readAsset,
-                    annotated, budget.Token, antialiasing, freshDesktop ? Acquisition( operation ) : null, colors, preview )
+                    annotated, budget.Token, antialiasing, freshDesktop ? Acquisition( operation ) : null, colors, slot == OperationSlot.Review )
                 .ConfigureAwait( false );
 
             var completion = prepared switch
@@ -128,7 +128,7 @@ internal sealed partial class CaptureCoordinator
         var frozen = _frozenAsset;
         _workers.Start( request, async stop =>
         {
-            using var budget = Deadline.Start( ExportBudget, _time, stop );
+            using var budget = StartDeadline( OperationSlot.Export, _time, stop );
             // The pages carry no desktop, but a live page's text halos read the frozen one, as on screen.
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, budget.Token );
             var prepared = PdfExportService.Prepare( request.Snapshot, request.Pages, request.Name, scale, readAsset, _time.GetLocalNow( ),
@@ -150,9 +150,7 @@ internal sealed partial class CaptureCoordinator
                     .DeliverAsync( pdf, "file", config, new( request.Name, request.Board, request.Page ), budget.Token )
                     .ConfigureAwait( false );
 
-                return result.Success
-                    ? new OperationMessage( result.Feedback, _launch.ExitAfterCapture == true, result.SavedPath )
-                    : new OperationFailure( result.Feedback );
+                return CaptureCompletion.From( result, _launch.ExitAfterCapture == true );
             }
         }, owned );
     }
@@ -169,7 +167,7 @@ internal sealed partial class CaptureCoordinator
 
         _workers.Start( request, stop =>
         {
-            using var budget = Deadline.Start( OperationSpecs.For( OperationSlot.Export ).Deadline!.Value, _time, stop );
+            using var budget = StartDeadline( OperationSlot.Export, _time, stop );
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, budget.Token );
             var result = new MarkdownExportService( )
                 .Save( request, capture, options, scale, readAsset, _time.GetLocalNow( ), budget.Token, colors,
@@ -192,9 +190,7 @@ internal sealed partial class CaptureCoordinator
             feedback = new BufferResolutionFallbackNotice( feedback );
         }
 
-        return result.Success
-            ? new OperationMessage( feedback, _launch.ExitAfterCapture == true, result.SavedPath )
-            : new OperationFailure( feedback );
+        return CaptureCompletion.From( result, _launch.ExitAfterCapture == true, feedback );
     }
 
     private void DeliverReviewCrop( DeliverReview request )
@@ -203,7 +199,7 @@ internal sealed partial class CaptureCoordinator
         var name = ShownName( );
         _workers.Start( request, async stop =>
         {
-            using var budget = Deadline.Start( ExportBudget, _time, stop );
+            using var budget = StartDeadline( OperationSlot.ReviewDelivery, _time, stop );
             budget.Token.ThrowIfCancellationRequested( );
             var png = ExportPixels.Crop( request.Png, request.Crop );
             budget.Token.ThrowIfCancellationRequested( );
@@ -219,7 +215,7 @@ internal sealed partial class CaptureCoordinator
                 message = new CopiedRegionNotice( request.Crop.Width, request.Crop.Height );
             }
 
-            return result.Success ? new OperationMessage( message, _launch.ExitAfterCapture == true, result.SavedPath ) : new OperationFailure( message );
+            return CaptureCompletion.From( result, _launch.ExitAfterCapture == true, message );
         } );
     }
 }

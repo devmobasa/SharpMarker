@@ -67,21 +67,21 @@ public sealed class FocusPassTests
         } );
     }
 
+    public static IEnumerable<object[]> AllSections => SettingsSections.Order.Select( section => new object[] { section } );
+
     [AvaloniaTheory]
-    [InlineData( "overlay" )]
-    [InlineData( "toolbar" )]
-    [InlineData( "drawing" )]
-    [InlineData( "tablet" )]
-    [InlineData( "boards" )]
-    [InlineData( "capture" )]
-    [InlineData( "pdf" )]
-    [InlineData( "keybindings" )]
-    [InlineData( "daemon" )]
+    [MemberData( nameof( AllSections ) )]
     public async Task EveryEnabledControlOnAPageIsReachableByTab( string page )
     {
         await SettingsWindowTests.With( async ( window, _, _ ) =>
         {
             EditorTests.SelectSection( window, page );
+            if ( page == "background" )
+            {
+                var shortcuts = AboutWindowTests.Find<Button>( window, BackgroundNames.OpenShortcuts );
+                await PathAndSliderControlsTests.WaitForAsync( ( ) => shortcuts.IsEffectivelyEnabled );
+            }
+
             var reached = new FocusPass( window ).Tab( );
             var skipped = Interactive( window )
                 .Where( control => !reached.Contains( control ) && !reached.Any( stop => stop.GetVisualAncestors( ).Contains( control ) ) )
@@ -91,7 +91,6 @@ public sealed class FocusPassTests
                 .ToArray( );
 
             Assert.True( skipped.Length == 0, string.Join( ", ", skipped ) );
-            await Task.CompletedTask;
         } );
     }
 

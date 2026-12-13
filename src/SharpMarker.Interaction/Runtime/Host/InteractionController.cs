@@ -367,6 +367,16 @@ public sealed partial class InteractionController
 
     public Session CreateSession( string name ) => SessionDefaults.NewSession( name, _time, State.Config );
 
+    /// <summary>A save can assign a new identity while edits continue. Publish only the metadata on the same live drawing.</summary>
+    public void AdoptSavedIdentity( Guid drawing, SessionInfo saved )
+    {
+        var current = State.Session;
+        if ( current.Info.Id == drawing && current.Info != saved )
+        {
+            _runtime.Publisher.Publish( current with { Info = saved } );
+        }
+    }
+
     public void ConfigureSessions( SessionPanelInfo info )
     {
         _runtime.ConfigureSessions( info );

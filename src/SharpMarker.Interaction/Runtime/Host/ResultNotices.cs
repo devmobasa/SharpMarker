@@ -145,22 +145,31 @@ internal sealed partial class ResultNotices( InteractionRuntime owner )
     internal void Saved( string path, OperationMessage message )
     {
         var description = message.Describe( owner.UiText );
-        NoticeAction copy = new( LocalNames.Copy, owner.UiText.Feedback.CopyPath, ( ) => owner.Operations.CopyPath( path ) );
-        NoticeAction open = new( LocalNames.Open, owner.UiText.Feedback.OpenFolder, ( ) => owner.Operations.OpenFolder( path ) );
         if ( IsRepeatedHelper( message.Feedback ) )
         {
-            if ( owner.CompletingActivity is { } operation )
-            {
-                owner.State.Operations.History.Actions( operation, copy, open );
-            }
-
+            AttachFileActions( path );
             owner.State.Notices.Tell( description );
 
             return;
         }
 
-        // The path can still be copied later. The host checks the target when opening its folder.
-        owner.Offer( SurfaceNames.SavedToast, description, copy, open, stands: static ( ) => true );
+        AttachFileActions( path, description );
+    }
+
+    private void AttachFileActions( string path, string? toast = null )
+    {
+        NoticeAction copy = new( LocalNames.Copy, owner.UiText.Feedback.CopyPath, ( ) => owner.Operations.CopyPath( path ) );
+        NoticeAction open = new( LocalNames.Open, owner.UiText.Feedback.OpenFolder, ( ) => owner.Operations.OpenFolder( path ) );
+
+        if ( toast is not null )
+        {
+            // The path can still be copied later. The host checks the target when opening its folder.
+            owner.Offer( SurfaceNames.SavedToast, toast, copy, open, stands: static ( ) => true );
+        }
+        else if ( owner.CompletingActivity is { } operation )
+        {
+            owner.State.Operations.History.Actions( operation, copy, open );
+        }
     }
 
     internal void Frozen( string message )

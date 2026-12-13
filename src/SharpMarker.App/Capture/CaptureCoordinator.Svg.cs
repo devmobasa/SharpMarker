@@ -1,4 +1,3 @@
-using SharpMarker.Foundation;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services.Capture;
@@ -22,7 +21,7 @@ internal sealed partial class CaptureCoordinator
         var frozen = _frozenAsset;
         _workers.Start( request, async stop =>
         {
-            using var budget = Deadline.Start( ExportBudget, _time, stop );
+            using var budget = StartDeadline( OperationSlot.Export, _time, stop );
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, budget.Token );
             var prepared = SvgExportService.Prepare( request.Snapshot, request.Pages, scale, readAsset, budget.Token, colors,
                 ( done, total ) => _completions.Post( new ServiceProgress( request.Operation, done, total ) ) );

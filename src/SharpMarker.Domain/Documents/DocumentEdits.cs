@@ -126,7 +126,7 @@ public static class DocumentEdits
         var suffix = " copy";
         var number = 2;
 
-        string Name( ) => page.Name[..Math.Min( page.Name.Length, 64 - suffix.Length )] + suffix;
+        string Name( ) => $"{DocumentNames.Prefix( page.Name, DocumentNames.PageNameCharacters - suffix.Length )}{suffix}";
 
         if ( !names.Contains( page.Name ) )
         {
@@ -135,7 +135,7 @@ public static class DocumentEdits
 
         while ( names.Contains( Name( ) ) )
         {
-            suffix = " copy " + number++;
+            suffix = $" copy {number++}";
         }
 
         return Name( );
@@ -150,7 +150,7 @@ public static class DocumentEdits
             return new( session, EditRefusal.MissingTarget );
         }
 
-        if ( name.Length is < 1 or > 64 )
+        if ( name.Length is < 1 or > DocumentNames.PageNameCharacters )
         {
             return new( session, EditRefusal.InvalidName );
         }

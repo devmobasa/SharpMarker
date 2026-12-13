@@ -5,17 +5,25 @@ namespace SharpMarker.Interaction.Text;
 
 internal sealed partial class TextEditorBuffer
 {
-    private int Class( int offset )
+    private enum WordClass
+    {
+        Space,
+        Word,
+        Punctuation,
+        Ideograph
+    }
+
+    private WordClass Class( int offset )
     {
         if ( offset >= Text.Length )
         {
-            return 0;
+            return WordClass.Space;
         }
 
         var rune = Rune.GetRuneAt( Text, offset );
         if ( Rune.IsWhiteSpace( rune ) )
         {
-            return 0;
+            return WordClass.Space;
         }
 
         if ( rune.Value is >= 0x3400 and <= 0x9fff
@@ -25,15 +33,39 @@ internal sealed partial class TextEditorBuffer
             or >= 0xff66 and <= 0xff9f
             or >= 0x1b000 and <= 0x1b16f )
         {
-            return 3;
+            return WordClass.Ideograph;
         }
 
         var category = Rune.GetUnicodeCategory( rune );
 
-        return Rune.IsLetterOrDigit( rune ) ||
-               category is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.ConnectorPunctuation
-            ? 1
-            : 2;
+        var word = Rune.IsLetterOrDigit( rune ) ||
+                   category is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark or UnicodeCategory.ConnectorPunctuation;
+
+        return word ? WordClass.Word : WordClass.Punctuation;
+    }
+
+    // Previous searches from the beginning for a grapheme boundary. Walking forward once avoids repeating that search for each letter.
+    private int RunStart( int end, bool skipSpaces )
+    {
+        var start = 0;
+        var lastWord = 0;
+        var previous = WordClass.Space;
+        for ( var position = 0; position < end; position = Next( position ) )
+        {
+            var kind = Class( position );
+            if ( kind != previous || kind == WordClass.Ideograph )
+            {
+                start = position;
+                previous = kind;
+            }
+
+            if ( kind != WordClass.Space )
+            {
+                lastWord = start;
+            }
+        }
+
+        return skipSpaces ? lastWord : start;
     }
 
     internal int Word( int offset, int direction )
@@ -41,27 +73,10 @@ internal sealed partial class TextEditorBuffer
         var current = Boundary( offset );
         if ( direction < 0 )
         {
-            while ( current > 0 && Class( Previous( current ) ) == 0 )
-            {
-                current = Previous( current );
-            }
-
-            if ( current == 0 )
-            {
-                return 0;
-            }
-
-            var category = Class( Previous( current ) );
-            current = Previous( current );
-            while ( current > 0 && category != 3 && Class( Previous( current ) ) == category )
-            {
-                current = Previous( current );
-            }
-
-            return current;
+            return RunStart( current, skipSpaces: true );
         }
 
-        while ( current < Text.Length && Class( current ) == 0 )
+        while ( current < Text.Length && Class( current ) == WordClass.Space )
         {
             current = Next( current );
         }
@@ -72,7 +87,7 @@ internal sealed partial class TextEditorBuffer
             current = Next( current );
         }
 
-        while ( current < Text.Length && kind != 3 && Class( current ) == kind )
+        while ( current < Text.Length && kind != WordClass.Ideograph && Class( current ) == kind )
         {
             current = Next( current );
         }
@@ -89,14 +104,10 @@ internal sealed partial class TextEditorBuffer
         }
 
         var category = Class( offset );
-        var start = offset;
-        while ( start > 0 && category != 3 && Class( Previous( start ) ) == category )
-        {
-            start = Previous( start );
-        }
-
         var end = Next( offset );
-        while ( end < Text.Length && category != 3 && Class( end ) == category )
+        var start = RunStart( end, skipSpaces: false );
+
+        while ( end < Text.Length && category != WordClass.Ideograph && Class( end ) == category )
         {
             end = Next( end );
         }

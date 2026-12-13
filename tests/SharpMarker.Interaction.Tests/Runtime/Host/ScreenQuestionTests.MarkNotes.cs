@@ -11,6 +11,28 @@ namespace SharpMarker.Interaction.Tests;
 public sealed partial class ScreenQuestionTests
 {
     [Fact]
+    public void InlinePromptStillCommitsAfterHistoryOverflows( )
+    {
+        var s = Scenario.Start( );
+        Open( s, QuestionTarget.Screen );
+        s.Press( 250, 220 )
+            .Move( 360, 260 )
+            .Release( )
+            .Key( "N" );
+
+        for ( var step = 0; step < 110; step++ )
+        {
+            s.Text( "x" )
+                .Key( TestKeys.Backspace );
+        }
+
+        s.Text( "final" )
+            .Key( TestKeys.Enter );
+
+        Assert.Equal( "final", Assert.Single( s.Scene.QuestionNotes ).Value );
+    }
+
+    [Fact]
     public void EnterSavesOnlyTheNoteAndEscapeCancelsOnlyTheDraft( )
     {
         var s = Scenario.Start( );

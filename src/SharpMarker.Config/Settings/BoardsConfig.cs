@@ -74,6 +74,8 @@ public sealed record BoardsConfig
 /// </summary>
 public sealed record BoardTemplateConfig
 {
+    public const int MaximumNameCharacters = 64;
+
     /// <summary>The longest a board id may be.</summary>
     public const int IdLength = 32;
 
@@ -118,7 +120,7 @@ public sealed record BoardTemplateConfig
         return normal switch
         {
             _ when !ValidId( normal.Id ) => BoardTemplateProblem.InvalidId,
-            { Name.Length: < 1 or > 64 } => BoardTemplateProblem.InvalidName,
+            { Name.Length: < 1 or > MaximumNameCharacters } => BoardTemplateProblem.InvalidName,
             { Color: { } color } when !HexColors.IsValid( color ) => BoardTemplateProblem.InvalidColor,
             { PenColor: { } pen } when !HexColors.IsValid( pen ) => BoardTemplateProblem.InvalidPenColor,
             _ when !Papers.Contains( normal.Paper ) => BoardTemplateProblem.UnknownPaper,

@@ -6,6 +6,36 @@ namespace SharpMarker.Domain.Tests;
 
 public sealed class ImageSceneTests
 {
+    [Theory]
+    [InlineData( 62, "😀" )]
+    [InlineData( 63, "" )]
+    public void ImportedNamesKeepWholeCharactersAtTheLimit( int length, string ending )
+    {
+        var asset = new AssetInfo( new( new string( 'a', 64 ) ), "image/png", 40, 20, 1024 );
+        var stem = new string( 'p', length );
+
+        var imported = ImageSceneEdits.Import( Session.Create( ), asset, $"{stem}😀", KindCatalog.Create( ) );
+
+        Assert.Equal( $"{stem}{ending}", imported.Value.Document.Active.Name );
+    }
+
+    [Fact]
+    public void NumberedImageNamesReserveTheEntireSuffixBeforeCutting( )
+    {
+        var asset = new AssetInfo( new( new string( 'a', 64 ) ), "image/png", 40, 20, 1024 );
+        var stem = new string( 'p', 59 );
+        var session = Session.Create( );
+        var kinds = KindCatalog.Create( );
+
+        for ( var number = 1; number <= 10; number++ )
+        {
+            session = ImageSceneEdits.Import( session, asset, $"{stem}😀", kinds ).Value;
+        }
+
+        Assert.Equal( $"{stem} (2)", session.Document.Scenes[2].Name );
+        Assert.Equal( $"{stem} (10)", session.Document.Active.Name );
+    }
+
     [Fact]
     public void ImportAddsAnActiveNamedImageSceneAndRegistersItsAssetOnce( )
     {

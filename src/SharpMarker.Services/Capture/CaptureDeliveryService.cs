@@ -72,8 +72,13 @@ public sealed class CaptureDeliveryService(
             .ConfigureAwait( false );
     }
 
+    public Task<CaptureDeliveryResult> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name, CancellationToken stop,
+        bool drawings = false, string? app = null, string? window = null ) =>
+        DeliverAsync( bytes, sink, config, name, stop, drawings, app, window, collectTemporaries: true );
+
+    /// <param name="collectTemporaries">Collect on the first file of a batch sharing one destination.</param>
     public async Task<CaptureDeliveryResult> DeliverAsync( byte[] bytes, string sink, CaptureConfig config, CaptureName name, CancellationToken stop,
-        bool drawings = false, string? app = null, string? window = null )
+        bool drawings, string? app, string? window, bool collectTemporaries )
     {
         WorkerNotice? fileNotice = null;
         var clipboardRequested = false;
@@ -86,7 +91,7 @@ public sealed class CaptureDeliveryService(
             stop.ThrowIfCancellationRequested( );
             var now = (time ?? TimeProvider.System).GetLocalNow( );
             var saved = _files.Save( config.ScreenshotDirectory, config.FilenameTemplate, name, config.Format, bytes, now,
-                stop );
+                stop, directoryResolved: false, collectTemporaries );
 
             // The notice names the file; the full path travels separately for Copy path and Open folder.
             var file = saved switch

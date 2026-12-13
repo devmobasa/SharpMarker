@@ -128,6 +128,9 @@ public sealed record RefusedOperationResult( OperationId Operation, OperationSlo
 /// <summary>Why an operation did not produce its payload.</summary>
 public sealed record OperationFailure( string Text )
 {
+    /// <summary>A confirmed file when a second destination failed.</summary>
+    public string? SavedPath { get; init; }
+
     public WorkerNotice? Feedback { get; init; }
 
     public OperationFailure( WorkerNotice feedback ) : this( "" ) => Feedback = feedback;

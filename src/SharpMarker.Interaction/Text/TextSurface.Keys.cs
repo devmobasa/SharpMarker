@@ -72,7 +72,8 @@ internal sealed partial class TextSurface
             var redo = key.Key == KeyCode.Y || key.Mods.HasFlag( Modifiers.Shift );
             if ( !_editor.Undo( redo ) && !redo )
             {
-                return _app.FinishText( false, false );
+                // An empty retained history can still start partway through a draft.
+                return _editor.HistoryTrimmed ? Outcome.Consumed : _app.FinishText( false, false );
             }
 
             _preedit = "";
@@ -273,11 +274,29 @@ internal sealed partial class TextSurface
         Changed( );
     }
 
-    private Outcome PasteText( ) => State.ReadText( _generation, _editor.Revision );
+    private sealed record PasteTarget( OperationId Operation, int Caret, ImmutableArray<TextEditorBuffer.SelectionRange> Ranges );
 
-    internal Outcome CompletePaste( TextPaste result )
+    private PasteTarget? _paste;
+
+    private Outcome PasteText( )
     {
-        if ( result.Generation != _generation || result.Revision != _editor.Revision )
+        var (outcome, admitted) = State.ReadText( _generation, _editor.Revision );
+        if ( admitted is { } operation )
+        {
+            _paste = new( operation, _editor.Caret, _editor.SelectionRanges );
+        }
+
+        return outcome;
+    }
+
+    private bool IsPasteTarget( OperationId operation, TextPaste result ) =>
+        !Composing && result.Generation == _generation && result.Revision == _editor.Revision &&
+        _paste is { } target && target.Operation == operation && target.Caret == _editor.Caret &&
+        target.Ranges.AsSpan( ).SequenceEqual( _editor.SelectionRanges.AsSpan( ) );
+
+    internal Outcome CompletePaste( OperationId operation, TextPaste result )
+    {
+        if ( !IsPasteTarget( operation, result ) )
         {
             return Outcome.Consumed;
         }

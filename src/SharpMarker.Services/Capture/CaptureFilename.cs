@@ -30,7 +30,7 @@ public static class CaptureFilename
             }
             else if ( template[index] == '%' )
             {
-                if ( index + 1 == template.Length || template[index + 1] is not ('Y' or 'm' or 'd' or 'H' or 'M' or 'S') )
+                if ( index + 1 == template.Length || DateFormat( template[index + 1] ) is null )
                 {
                     return template.Substring( index, Math.Min( 2, template.Length - index ) );
                 }
@@ -48,11 +48,7 @@ public static class CaptureFilename
 
     public static string Format( string template, CaptureName name, DateTimeOffset now )
     {
-        var value = Names( template, name );
-        foreach ( var (token, format) in new[] { ("%Y", "yyyy"), ("%m", "MM"), ("%d", "dd"), ("%H", "HH"), ("%M", "mm"), ("%S", "ss") } )
-        {
-            value = value.Replace( token, now.ToString( format, CultureInfo.InvariantCulture ), StringComparison.Ordinal );
-        }
+        var value = Expand( template, name, now );
 
         value = new string( value
             .Select( character => char.IsControl( character ) || character == '\\' || InvalidNameCharacters.Contains( character ) ? '_' : character )
@@ -94,13 +90,32 @@ public static class CaptureFilename
         return value[..length];
     }
 
-    /// <summary>The template with {scene}, {board} and {page} replaced in one pass, so a name that holds one of them is left as it is.</summary>
-    private static string Names( string template, CaptureName name )
+    private static string? DateFormat( char token ) => token switch
+    {
+        'Y' => "yyyy",
+        'm' => "MM",
+        'd' => "dd",
+        'H' => "HH",
+        'M' => "mm",
+        'S' => "ss",
+        _ => null
+    };
+
+    /// <summary>Expand tokens in the original template only. Inserted names are literal.</summary>
+    private static string Expand( string template, CaptureName name, DateTimeOffset now )
     {
         var builder = new StringBuilder( template.Length );
         var index = 0;
         while ( index < template.Length )
         {
+            if ( template[index] == '%' && index + 1 < template.Length && DateFormat( template[index + 1] ) is { } format )
+            {
+                builder.Append( now.ToString( format, CultureInfo.InvariantCulture ) );
+                index += 2;
+
+                continue;
+            }
+
             var token = Array.FindIndex( Tokens, token => template
                 .AsSpan( index )
                 .StartsWith( token, StringComparison.Ordinal ) );

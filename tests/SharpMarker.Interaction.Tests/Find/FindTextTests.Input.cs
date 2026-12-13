@@ -6,6 +6,27 @@ namespace SharpMarker.Interaction.Tests;
 public sealed partial class FindTextTests
 {
     [Fact]
+    public void FindUndoStopsAtTheOldestRetainedQuery( )
+    {
+        var query = new string( 'a', 210 );
+        var s = Start( [Text( "hello", 200, 200 )] )
+            .Key( TestKeys.CtrlF )
+            .Text( query );
+
+        for ( var step = 0; step < 200; step++ )
+        {
+            s.Key( TestKeys.Backspace );
+        }
+
+        for ( var step = 0; step <= 200; step++ )
+        {
+            s.Key( TestKeys.CtrlZ );
+        }
+
+        Assert.Equal( query, Field( s ).Text );
+    }
+
+    [Fact]
     public void CompositionIsVisibleButOnlyACommitSearchesAndEscapeFirstCancelsComposition( )
     {
         var s = Start( [Text( "中文测试", 200, 200 )] )

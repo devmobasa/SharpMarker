@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Xml;
 using System.Xml.Linq;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
@@ -76,7 +77,16 @@ public static class DocumentSvg
         var xml = XElement.Load( stream );
         xml.SetAttributeValue( LocalNames.ViewBox, string.Create( CultureInfo.InvariantCulture, $"0 0 {view.Size.Width} {view.Size.Height}" ) );
 
-        return Encoding.UTF8.GetBytes( xml.ToString( SaveOptions.DisableFormatting ) );
+        // Reuse the canvas buffer for the adjusted XML without an intermediate UTF-16 string.
+        stream.SetLength( 0 );
+        var settings = new XmlWriterSettings { Encoding = new UTF8Encoding( false ), OmitXmlDeclaration = true };
+
+        using ( var writer = XmlWriter.Create( stream, settings ) )
+        {
+            xml.WriteTo( writer );
+        }
+
+        return stream.ToArray( );
     }
 }
 

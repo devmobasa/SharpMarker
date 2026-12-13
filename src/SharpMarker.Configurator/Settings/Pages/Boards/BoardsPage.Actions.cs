@@ -5,14 +5,13 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
+using SharpMarker.Domain;
 
 namespace SharpMarker.Configurator;
 
 internal sealed partial class BoardsPage
 {
     private string? _confirmationStamp;
-
-    private const int MaximumTemplateNameLength = 64;
 
     internal void Withdraw( )
     {
@@ -83,7 +82,9 @@ internal sealed partial class BoardsPage
     private string CopyName( string source, int number )
     {
         var suffix = _text.Boards.CopyName( "", number );
-        var stem = source[..Math.Min( source.Length, MaximumTemplateNameLength - suffix.Length )].TrimEnd( );
+        var stem = DocumentNames
+            .Prefix( source, BoardTemplateConfig.MaximumNameCharacters - suffix.Length )
+            .TrimEnd( );
 
         return _text.Boards.CopyName( stem, number );
     }

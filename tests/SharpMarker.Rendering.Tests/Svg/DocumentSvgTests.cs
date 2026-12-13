@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using System.Xml.Linq;
 using SharpMarker.Domain;
@@ -8,7 +9,7 @@ using FontNames = SharpMarker.Domain.FontNames;
 namespace SharpMarker.Rendering.Tests;
 
 /// <summary>Pages as SVG: paths and embedded images in document units, outlined text, and nothing a redaction covers.</summary>
-public sealed class DocumentSvgTests
+public sealed class DocumentSvgTests( ITestOutputHelper output )
 {
     private static readonly Size2 Screen = new( 640, 400 );
 
@@ -126,6 +127,18 @@ public sealed class DocumentSvgTests
     [Fact]
     public void TextWithoutOutlinesBecomesAPictureInsteadOfVanishing( )
     {
+        using var picture = Assert.Single( Embedded( Render( EmojiPage( ) ) ) );
+
+        Assert.Equal( (640, 400), (picture.Width, picture.Height) );
+        Assert.Contains( picture.Pixels, pixel => pixel.Alpha > 0 );
+    }
+
+    [Fact]
+    [Trait( "Category", "Measurement" )]
+    public void MeasureGlyphFallback( ) => Measure( [EmojiPage( )], _ => null, _ => null );
+
+    private static PdfPage EmojiPage( )
+    {
         const int Emoji = 0x1F600;
         using var face = SKFontManager.Default.MatchCharacter( Emoji );
         using var font = face is null ? null : new SKFont( face, 24 );
@@ -147,9 +160,7 @@ public sealed class DocumentSvgTests
             }]
         };
 
-        using var picture = Assert.Single( Embedded( Render( Page( scene ) ) ) );
-
-        Assert.Contains( picture.Pixels, pixel => pixel.Alpha > 0 );
+        return Page( scene );
     }
 
     /// <summary>The layout cache must not hide a missing outline: a second page with the same emoji is a picture too.</summary>
@@ -267,5 +278,57 @@ public sealed class DocumentSvgTests
     private static XElement Render( PdfPage page, byte[] png, AssetInfo asset ) => Parse( DocumentSvg.Render( [page], 1,
         id => id == asset.Id ? png : null, id => id == asset.Id ? asset : null, ComposerTests.Font( ), TestContext.Current.CancellationToken )[0] );
 
-    private static XElement Parse( byte[] file ) => XElement.Parse( Encoding.UTF8.GetString( file ) );
+    private static XElement Parse( byte[] file )
+    {
+        Assert.False( file.AsSpan( ).StartsWith( Encoding.UTF8.Preamble ) );
+        var text = Encoding.UTF8.GetString( file );
+
+        Assert.DoesNotContain( "<?xml", text, StringComparison.Ordinal );
+
+        return XElement.Parse( text );
+    }
+
+    [Fact]
+    [Trait( "Category", "Measurement" )]
+    public void MeasureSharedImagePages( )
+    {
+        using var bitmap = new SKBitmap( 640, 400, SKColorType.Bgra8888, SKAlphaType.Premul );
+        var pixels = bitmap.GetPixelSpan( );
+        new Random( 42 ).NextBytes( pixels );
+
+        for ( var i = 3; i < pixels.Length; i += 4 )
+        {
+            pixels[i] = 255;
+        }
+
+        using var data = bitmap.Encode( SKEncodedImageFormat.Png, 100 );
+        var png = data.ToArray( );
+        var (asset, image) = Picture( png, 640, 400, default, Screen );
+        var pages = new List<PdfPage>( );
+        for ( var index = 0; index < 16; index++ )
+        {
+            var page = Scene.Create( $"Page {index}" ) with { Shapes = [image with { Id = ShapeId.New( ) }] };
+
+            pages.Add( new( page, Backdrop.Live, new( Screen ) ) );
+        }
+
+        Measure( pages, _ => png, _ => asset );
+    }
+
+    private void Measure( List<PdfPage> pages, Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata )
+    {
+        DocumentSvg.Render( [pages[0]], 1, assets, metadata );
+
+        for ( var trial = 0; trial < 3; trial++ )
+        {
+            var start = Stopwatch.GetTimestamp( );
+            var before = GC.GetAllocatedBytesForCurrentThread( );
+            var result = DocumentSvg.Render( pages, 1, assets, metadata );
+            var allocated = GC.GetAllocatedBytesForCurrentThread( ) - before;
+            var elapsed = Stopwatch.GetElapsedTime( start );
+
+            Assert.Equal( pages.Count, result.Count );
+            output.WriteLine( $"Pages {result.Count}, SVG {result.Sum( file => file.Length )}, allocated {allocated}, {elapsed.TotalMilliseconds:F3} ms" );
+        }
+    }
 }

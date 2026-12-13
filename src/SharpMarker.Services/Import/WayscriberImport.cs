@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Domain;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Services.Import;
@@ -113,8 +114,12 @@ public static class WayscriberImport
             throw new IOException( saved.Error + "/" + saved.SaveError );
         }
 
-        var label = "Wayscriber: " + Path.GetFileNameWithoutExtension( source );
-        label = new string( label.Where( character => !char.IsControl( character ) ).Take( SessionNames.MaximumLength ).ToArray( ) );
+        var label = $"Wayscriber: {Path.GetFileNameWithoutExtension( source )}";
+        var printable = label
+            .Where( character => !char.IsControl( character ) )
+            .ToArray( );
+
+        label = DocumentNames.Prefix( new string( printable ), SessionNames.MaximumLength );
         if ( !catalogue.RenameDisplayName( target, label ).Success )
         {
             throw new IOException( );

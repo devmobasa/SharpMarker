@@ -5,8 +5,6 @@ namespace SharpMarker.Domain;
 /// <summary>Image-scene publication and unique encoded-asset budgets, independent of files and pixels.</summary>
 public static class ImageSceneEdits
 {
-    private const int MostBoardNameCharacters = 64;
-
     public const int MaximumRetainedAssets = 256;
 
     public const long LiveBytes = 128L * 1024 * 1024;
@@ -131,13 +129,9 @@ public static class ImageSceneEdits
             return LocalNames.PdfBoard;
         }
 
-        var length = Math.Min( trimmed.Length, MostBoardNameCharacters );
-        if ( length < trimmed.Length && char.IsHighSurrogate( trimmed[length - 1] ) )
-        {
-            length--;
-        }
-
-        return trimmed[..length].TrimEnd( );
+        return DocumentNames
+            .Prefix( trimmed, DocumentNames.BoardNameCharacters )
+            .TrimEnd( );
     }
 
     private static Session? AddPage( Session session, BoardId board, AssetInfo asset, ShapeKindRegistry kinds, Rect2 view )
@@ -166,7 +160,7 @@ public static class ImageSceneEdits
     private static string UniqueName( Session session, string name )
     {
         name = name.Trim( );
-        name = name[..Math.Min( 64, name.Length )];
+        name = DocumentNames.Prefix( name, DocumentNames.PageNameCharacters );
         var names = session
             .Document.Scenes.Select( scene => scene.Name )
             .ToHashSet( StringComparer.Ordinal );
@@ -174,8 +168,9 @@ public static class ImageSceneEdits
         var next = name;
         for ( var number = 2; names.Contains( next ); number++ )
         {
-            var suffix = " (" + number + ")";
-            next = name[..Math.Min( name.Length, 64 - suffix.Length )] + suffix;
+            var suffix = $" ({number})";
+            var stem = DocumentNames.Prefix( name, DocumentNames.PageNameCharacters - suffix.Length );
+            next = $"{stem}{suffix}";
         }
 
         return next;

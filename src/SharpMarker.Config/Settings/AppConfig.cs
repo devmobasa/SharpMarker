@@ -310,20 +310,33 @@ public sealed partial record PresentationConfig
 
 public sealed record CaptureConfig
 {
+    private static class CaptureDefaults
+    {
+        internal const string ScreenshotDirectory = "~/Pictures";
+
+        internal const string FilenameTemplate = "screenshot_%Y-%m-%d_%H%M%S";
+
+        internal const string PdfFilenameTemplate = "{scene}_%Y-%m-%d_%H%M%S";
+
+        internal const string Format = "png";
+
+        internal const string OcrLanguages = "eng";
+    }
+
     public bool Enabled { get; init; } = true;
 
-    public string ScreenshotDirectory { get; init; } = "~/Pictures";
+    public string ScreenshotDirectory { get; init; } = CaptureDefaults.ScreenshotDirectory;
 
     /// <summary>A saved screenshot's name: {scene} and {page} are the shown page's name, {board} its board's, with date and time tokens.</summary>
-    public string FilenameTemplate { get; init; } = "screenshot_%Y-%m-%d_%H%M%S";
+    public string FilenameTemplate { get; init; } = CaptureDefaults.FilenameTemplate;
 
     /// <summary>
     /// A saved PDF's name, with the same date and time tokens: {scene} is what it holds, "Whiteboard - Page 2" for a page, the board's name for a
     /// board, the session's for every board; {board} the board's name, or "all boards"; {page} the page's name, or "all pages".
     /// </summary>
-    public string PdfFilenameTemplate { get; init; } = "{scene}_%Y-%m-%d_%H%M%S";
+    public string PdfFilenameTemplate { get; init; } = CaptureDefaults.PdfFilenameTemplate;
 
-    public string Format { get; init; } = "png";
+    public string Format { get; init; } = CaptureDefaults.Format;
 
     public bool CopyToClipboard { get; init; } = true;
 
@@ -350,18 +363,18 @@ public sealed record CaptureConfig
     public bool RememberRecordingScreen { get; init; }
 
     /// <summary>Tesseract's languages for Copy text from screen, such as eng or eng+deu; each needs its installed language data.</summary>
-    public string OcrLanguages { get; init; } = "eng";
+    public string OcrLanguages { get; init; } = CaptureDefaults.OcrLanguages;
 
     public CaptureConfig Normalize( ) => this with
     {
-        ScreenshotDirectory = ConfigValues.Text( ScreenshotDirectory, "~/Pictures" ),
-        FilenameTemplate = ConfigValues.Text( FilenameTemplate, "screenshot_%Y-%m-%d_%H%M%S" ),
-        PdfFilenameTemplate = ConfigValues.Text( PdfFilenameTemplate, "{scene}_%Y-%m-%d_%H%M%S" ),
+        ScreenshotDirectory = ConfigValues.Text( ScreenshotDirectory, CaptureDefaults.ScreenshotDirectory ),
+        FilenameTemplate = ConfigValues.Text( FilenameTemplate, CaptureDefaults.FilenameTemplate ),
+        PdfFilenameTemplate = ConfigValues.Text( PdfFilenameTemplate, CaptureDefaults.PdfFilenameTemplate ),
         Format = ConfigValues.Text( Format
             .Trim( )
             .TrimStart( '.' )
-            .ToLowerInvariant( ), "png" ),
-        OcrLanguages = ValidOcrLanguages( OcrLanguages ) ? OcrLanguages.Trim( ) : "eng"
+            .ToLowerInvariant( ), CaptureDefaults.Format ),
+        OcrLanguages = ValidOcrLanguages( OcrLanguages ) ? OcrLanguages.Trim( ) : CaptureDefaults.OcrLanguages
     };
 
     /// <summary>

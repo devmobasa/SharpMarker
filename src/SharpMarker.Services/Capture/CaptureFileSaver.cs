@@ -54,7 +54,11 @@ public sealed class CaptureFileSaver( FileOperations? files = null )
 
     /// <param name="directoryResolved">Use an already resolved path literally, including any environment-variable tokens in its name.</param>
     public CaptureFileResult Save( string directory, string template, CaptureName name, string extension, byte[] bytes, DateTimeOffset now,
-        CancellationToken stop, bool directoryResolved )
+        CancellationToken stop, bool directoryResolved ) =>
+        Save( directory, template, name, extension, bytes, now, stop, directoryResolved, collectTemporaries: true );
+
+    internal CaptureFileResult Save( string directory, string template, CaptureName name, string extension, byte[] bytes, DateTimeOffset now,
+        CancellationToken stop, bool directoryResolved, bool collectTemporaries )
     {
         var suffix = extension switch
         {
@@ -74,7 +78,11 @@ public sealed class CaptureFileSaver( FileOperations? files = null )
             }
 
             directory = directoryResolved ? Directory.CreateDirectory( directory ).FullName : PrepareDirectory( directory );
-            CaptureTemporaries.Collect( directory, now, _files );
+            if ( collectTemporaries )
+            {
+                CaptureTemporaries.Collect( directory, now, _files );
+            }
+
             var file = CaptureFilename.Format( template, name, now );
             temporary = Path.Combine( directory, LocalNames.CaptureTmp +
                                                  Guid

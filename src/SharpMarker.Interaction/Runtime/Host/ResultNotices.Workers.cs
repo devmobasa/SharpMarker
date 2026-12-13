@@ -27,7 +27,16 @@ internal sealed partial class ResultNotices
         }
         else
         {
-            TryWorker( completion.Failure?.Feedback ?? completion.Notice?.Feedback, completion.Describe( owner.UiText ) );
+            var feedback = completion.Failure?.Feedback ?? completion.Notice?.Feedback;
+            var path = completion.Failure?.SavedPath;
+            var repeated = path is not null && IsRepeatedHelper( feedback );
+            var handled = TryWorker( feedback, completion.Describe( owner.UiText ), path );
+
+            // The first missing-helper toast already supplies Setup and Open folder.
+            if ( path is not null && (repeated || !handled) )
+            {
+                AttachFileActions( path );
+            }
         }
     }
 

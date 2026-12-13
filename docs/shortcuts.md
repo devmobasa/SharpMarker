@@ -171,7 +171,7 @@ While a text block or sticky note is being edited, these keys belong to the edit
 | <kbd>Home</kbd> / <kbd>End</kbd> | Line start / end |
 | <kbd>Ctrl+Home</kbd> / <kbd>Ctrl+End</kbd> | Text start / end |
 | <kbd>Ctrl+C</kbd> / <kbd>Ctrl+X</kbd> / <kbd>Ctrl+V</kbd> | Copy / cut / paste |
-| <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> | Undo / redo typing |
+| <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> | Undo / redo the last 200 text edits. Consecutive typing can count as one edit. |
 | <kbd>Backspace</kbd> / <kbd>Delete</kbd> | Delete character |
 | <kbd>Ctrl+Backspace</kbd> / <kbd>Ctrl+Delete</kbd> | Delete word |
 | <kbd>Ctrl+B</kbd> / <kbd>Ctrl+I</kbd> | Bold / italic |
@@ -180,6 +180,9 @@ While a text block or sticky note is being edited, these keys belong to the edit
 | <kbd>Enter</kbd> or <kbd>Escape</kbd> | Finish editing |
 
 Caret movement and selection follow the rendered layout, so they behave correctly in wrapped text and in right-to-left or mixed-direction scripts. <kbd>Ctrl+C</kbd> and <kbd>Ctrl+X</kbd> only apply to a selection. Type `- ` or `* ` at the start of a line for a bullet, and `[ ] ` or `[x] ` for a checkbox. Copy, cut, and paste use the system clipboard via `wl-copy`/`wl-paste`. Chinese and other input methods work through your desktop's input method.
+
+If older edits have dropped out of the history, Undo stops at the oldest remaining edit and keeps the draft open.
+The editor ignores a late paste if the caret or selection has changed or you’re composing text when the clipboard responds.
 
 ## Boards and pages
 

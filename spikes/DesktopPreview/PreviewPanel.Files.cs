@@ -191,7 +191,7 @@ internal sealed partial class PreviewPanel
         }
 
         var snapshot = _session.Snapshot;
-        var saved = await SaveSessionSnapshotAsync( snapshot, path, explicitFile: true );
+        var saved = await SaveSessionSnapshotAsync( snapshot, path, saveAs );
         if ( !saved || _quitting )
         {
             return false;

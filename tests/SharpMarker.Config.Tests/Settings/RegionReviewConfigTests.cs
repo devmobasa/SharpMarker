@@ -7,6 +7,24 @@ public sealed class RegionReviewConfigTests : IDisposable
     private readonly string _root = Directory.CreateTempSubdirectory( "sharp-next-region-review-" ).FullName;
 
     [Theory]
+    [InlineData( "{}" )]
+    [InlineData( """{"screenshotDirectory":" ", "filenameTemplate":" ", "pdfFilenameTemplate":" ", "format":" ", "ocrLanguages":" "}""" )]
+    public void MissingAndBlankCaptureValuesUseTheSameDefaults( string section )
+    {
+        var store = new ConfigurationStore( AppPaths.ForProfile( _root ) );
+        Directory.CreateDirectory( Path.GetDirectoryName( store.WritePath )! );
+        File.WriteAllText( store.WritePath, $"{{\"capture\":{section}}}" );
+
+        var capture = store.Load( ).Config.Capture;
+
+        Assert.Equal( "~/Pictures", capture.ScreenshotDirectory );
+        Assert.Equal( "screenshot_%Y-%m-%d_%H%M%S", capture.FilenameTemplate );
+        Assert.Equal( "{scene}_%Y-%m-%d_%H%M%S", capture.PdfFilenameTemplate );
+        Assert.Equal( "png", capture.Format );
+        Assert.Equal( "eng", capture.OcrLanguages );
+    }
+
+    [Theory]
     [InlineData( "{}", true, true, 0 )]
     [InlineData( "{\"regionReview\":true,\"includeDrawings\":true}", true, true, 0 )]
     [InlineData( "{\"regionReview\":false,\"includeDrawings\":false}", false, false, 0 )]

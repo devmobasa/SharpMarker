@@ -19,6 +19,20 @@ public sealed partial class WayscriberImportTests : IDisposable
     public WayscriberImportTests( ) => Directory.CreateDirectory( Source );
 
     [Fact]
+    public void CatalogueLabelFitsThePrefixAndWholeSourceCharacters( )
+    {
+        var stem = new string( 'a', 51 );
+        File.WriteAllText( Path.Combine( Source, $"{stem}😀.wayscriber-session" ), Session( 8 ) );
+
+        var result = WayscriberImport.Run( Destination, Path.Combine( Source, "absent.toml" ), [Source], dryRun: false );
+
+        Assert.Equal( 1, result.ImportedSessions );
+        var catalogue = new SessionCatalogue( Destination.Catalogue );
+
+        Assert.Equal( $"Wayscriber: {stem}", Assert.Single( catalogue.Load( ).Entries ).Entry.DisplayName );
+    }
+
+    [Fact]
     [Trait( "Category", "MacKnownFailure" )]
     public void DryRunThenImportBacksUpConfigAndRepeatingImportWritesNothing( )
     {

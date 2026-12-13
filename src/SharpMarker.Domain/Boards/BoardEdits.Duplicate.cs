@@ -65,14 +65,10 @@ public static partial class BoardEdits
     private static string CopiedBoardName( string name )
     {
         const string suffix = " (copy)";
-        var length = Math.Min( name.Length, 64 - suffix.Length );
-        if ( length < name.Length && char.IsHighSurrogate( name[length - 1] ) )
-        {
-            length--;
-        }
+        var stem = DocumentNames
+            .Prefix( name, DocumentNames.BoardNameCharacters - suffix.Length )
+            .TrimEnd( );
 
-        return name[..length]
-                   .TrimEnd( ) +
-               suffix;
+        return $"{stem}{suffix}";
     }
 }

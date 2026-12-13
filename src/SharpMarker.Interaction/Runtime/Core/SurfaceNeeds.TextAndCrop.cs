@@ -20,7 +20,7 @@ internal interface ITextContext : ISceneRead, ISessionRead, IShapeGeometry, IInt
 
     Outcome WriteText( string text, TextCopied completion );
 
-    Outcome ReadText( Guid generation, int revision );
+    (Outcome Outcome, OperationId? Operation) ReadText( Guid generation, int revision );
 
     void GuardExit( );
 

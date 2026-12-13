@@ -8,6 +8,26 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewSessionFiles
 {
+    internal string? ClearRefusal( string? requestedPath, string? displayedPath )
+    {
+        if ( !SessionStore.PathComparer.Equals( requestedPath, ActivePath ) )
+        {
+            return "The active file changed while saving. Choose Clear again to clear the new file.";
+        }
+
+        if ( !SessionStore.PathComparer.Equals( displayedPath ?? DefaultPath, ActivePath ) )
+        {
+            return "The active file does not match the displayed drawing. Reopen the drawing you want to clear.";
+        }
+
+        if ( IsRecoveredNamed )
+        {
+            return "To clear the saved drawing, reopen it first. Your recovered changes are still available.";
+        }
+
+        return null;
+    }
+
     private static SessionOperationResult RunAdditionalAction( SessionOperations operations, SessionStore? source, StoredSession snapshot,
         SessionFileAction action, string destination, Session? initial, CancellationToken stop, Size2? canvas,
         IReadOnlyDictionary<AssetId, byte[]> pending )

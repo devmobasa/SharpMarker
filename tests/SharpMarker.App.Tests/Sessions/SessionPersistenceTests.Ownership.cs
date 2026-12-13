@@ -313,17 +313,24 @@ public sealed partial class SessionPersistenceTests
         Assert.Equal( 256, restored!.Session.Document.Assets.Count );
     }
 
-    [Fact]
-    public void AFailedFinalSaveWritesARecoveryCopyWithTheLatestEdits( )
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void AFailedFinalSaveWritesARecoveryCopyWithTheLatestEdits( bool named )
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        var folder = Path.GetDirectoryName( directory.Path )!;
+        var stem = new string( 'r', 19 );
+        var path = named ? Path.Combine( folder, $"{stem}😀.wayscriber" ) : directory.Path;
+        var destination = named ? Path.Combine( folder, "recovery" ) : folder;
+        using var owner = new SessionPersistence( path, TimeProvider.System, queue, recoveryDirectory: destination );
         var session = Session.Create( );
         owner.Start( session );
         var latest = session with { Info = session.Info with { Name = "Unsaved final edit" } };
         owner.Observe( latest );
-        Directory.CreateDirectory( directory.Path );
+        Directory.CreateDirectory( path );
+
         var recovery = owner.Finish( latest, result =>
         {
             using ( result )
@@ -333,6 +340,12 @@ public sealed partial class SessionPersistenceTests
         }, TimeSpan.FromSeconds( 5 ) );
 
         Assert.NotNull( recovery );
+        Assert.Equal( destination, Path.GetDirectoryName( recovery ) );
+        if ( named )
+        {
+            Assert.StartsWith( $"{stem}.recovery-", Path.GetFileName( recovery ), StringComparison.Ordinal );
+        }
+
         using var reader = new SessionStore( recovery );
         using var restored = reader.Load( ).Value;
 

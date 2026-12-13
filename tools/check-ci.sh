@@ -33,8 +33,16 @@ step 'Release build'
 "$sm_dotnet" build SharpMarker.slnx -c Release --no-restore -warnaserror --disable-build-servers -p:UseSharedCompilation=false $sm_nodes
 step 'Headless tests'
 "$sm_dotnet" test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
-step 'Isolated live-frame budget'
-"$sm_dotnet" test tests/SharpMarker.Rendering.Tests -c Release --no-build --no-restore --filter 'Category=Performance'
+step 'Isolated performance budgets'
+sm_performance_status=0
+for sm_project in Config Interaction Rendering
+do
+  "$sm_dotnet" test "tests/SharpMarker.$sm_project.Tests" -c Release --no-build --no-restore \
+    --filter 'Category=Performance' -- RunConfiguration.TreatNoTestsAsError=true || sm_performance_status=1
+done
+if [ "$sm_performance_status" -ne 0 ]; then
+  exit "$sm_performance_status"
+fi
 step 'Readability build negative controls'
 "$sm_dotnet" "$sm_tool" validate readability --dotnet "$sm_dotnet"
 step 'Interface text inventory'

@@ -7,6 +7,34 @@ namespace SharpMarker.Rendering.Tests;
 
 public sealed partial class BidirectionalEditingTests
 {
+    [Theory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public void DelayedPasteMatchesEveryVisualRangeEvenWhenTheCaretIsUnchanged( bool changeSelection )
+    {
+        const string Original = "ab אבג cd";
+        using var engine = new SkiaTextLayoutEngine( BidirectionalFonts.Hebrew( ) );
+        var app = Editor( engine, Original );
+        Key( app, KeyCode.Home );
+
+        for ( var step = 0; step < 4; step++ )
+        {
+            Key( app, KeyCode.ArrowRight, Modifiers.Shift );
+        }
+
+        var outcome = app.Handle( new KeyEvent( 11, KeyCode.V, "", true, false, Modifiers.Ctrl ) );
+        var read = Assert.Single( outcome.Effects.OfType<ReadTextClipboard>( ) );
+        if ( changeSelection )
+        {
+            app.Handle( new TextSelectionChanged( 12, 0, app.Router.TextInput!.Caret ) );
+        }
+
+        var paste = new TextPaste( read.Generation, read.Revision, "X" );
+        app.Handle( new Completed( 20, read.Operation, OperationCompletion.Of( paste ) ) );
+
+        Assert.Equal( changeSelection ? Original : "Xאב cd", app.Router.TextInput!.Text );
+    }
+
     [Fact]
     public void DelayedCutRejectsChangedVisualRangesWithTheSameLogicalBounds( )
     {

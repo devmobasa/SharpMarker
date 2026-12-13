@@ -10,7 +10,7 @@ internal sealed partial class PreviewPanel
     internal bool CheckSessionAutosave( ) => _autosave.Check( );
 
     private bool CanAutosave( ) => !_quitting && _recovery.Start != RecoveryStart.NotStarted &&
-                                 (!OperatingSystem.IsWindows( ) || !HasRecoveredNamedDrawing &&
+                                 !HasRecoveredNamedDrawing && (!OperatingSystem.IsWindows( ) ||
                                   _sessionFiles is { } files && (files.DefaultReady || files.OwnsNamedSession));
 
     private bool AutosaveBlocked( ) => _busy || !_sessionWork.IsCompleted || _session.Controller.HasGesture ||

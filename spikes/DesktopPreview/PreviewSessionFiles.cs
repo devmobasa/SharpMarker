@@ -4,7 +4,6 @@ using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Persistence;
-using ServiceTokens = global::SharpMarker.Services;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -24,14 +23,24 @@ internal sealed class PreviewSessionFileDelivery( SessionOperationResult result,
 
     internal DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
 
-    internal string Notice( UiText text, Func<SessionOperationResult, string> describe )
+    internal string Notice( UiText text )
     {
         if ( Action == SessionFileAction.RemoveDamagedCopies )
         {
             return SessionErrorNotices.DamagedCopyCleanup( Result ).Format( text );
         }
 
-        return Summary is { } summary ? text.Sessions.Describe( summary ) : describe( Result );
+        return Summary is { } summary ? text.Sessions.Describe( summary ) : SessionNotice( );
+    }
+
+    internal string SessionNotice( )
+    {
+        if ( Result.Error is { } error )
+        {
+            return $"Session action failed: {error} ({Result.SaveError?.ToString( ) ?? Result.LoadError?.ToString( )}).";
+        }
+
+        return Result.ConflictCopy ? "Saved a conflict copy; the changed original was preserved." : "Session action completed.";
     }
 
     internal SessionPanelInfo PanelInfo( string name, bool atHome ) =>
@@ -90,8 +99,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     private IDisposable? _ownership;
 
-    private bool _recovered;
-
     private bool _recoveredNamed;
 
     private string? _configuredDefaultPath;
@@ -120,12 +127,16 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     internal bool OwnsNamedSession => _ownership is not null && !AtDefault;
 
-    /// <summary>Whether the start reopened a named drawing that has not been saved since. Only the Windows start records its named source.</summary>
+    /// <summary>Whether the start reopened a named drawing that has not been saved since. Recovery checkpoints continue until an explicit save.</summary>
     internal bool IsRecoveredNamed => _recoveredNamed;
 
     internal bool DefaultReady { get; private set; } = !deferredDefault;
 
     internal bool IsDefault( string? path ) => SessionStore.PathComparer.Equals( path, DefaultPath );
+
+    // An untitled drawing keeps its Save prompt. An explicit Home drawing follows a conflict copy just like a named drawing.
+    internal bool ShouldAdoptDrawingPath( string? currentPath, bool explicitFile ) =>
+        explicitFile || !AtDefault && (currentPath is not null || OperatingSystem.IsWindows( ));
 
     internal void SetDefaultPath( string path )
     {
@@ -200,7 +211,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
         _active?.Value.Dispose( );
         _active = next;
-        _recovered = false;
         _recoveredNamed = false;
     }
 
@@ -213,8 +223,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         var folder = Path.GetFileNameWithoutExtension( path ) + StorageNames.Assets;
         _active = new( path, stored is null
             ? new( drawing, 0, folder, DateTimeOffset.MinValue )
-            : stored with { Revision = 0, AssetsDir = deferredDefault ? folder : stored.AssetsDir } );
-        _recovered = true;
+            : stored with { Revision = 0, AssetsDir = deferredDefault || namedSource is not null ? folder : stored.AssetsDir } );
         _recoveredNamed = namedSource is not null;
     }
 
@@ -227,12 +236,14 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     /// <summary>Capture every mutable ownership value on the owner before handing immutable inputs to a worker.</summary>
     internal Func<PreviewSessionFileDelivery> Prepare( StoredSession snapshot, SessionFileAction? action, string? target, Session? initial,
-        SessionStorePolicy policy, CancellationToken stop, Size2? canvas = null, DamagedSessionCopies? damagedCopies = null, bool startup = false )
+        SessionStorePolicy policy, CancellationToken stop, Size2? canvas = null, DamagedSessionCopies? damagedCopies = null,
+        bool startup = false, bool saveAs = false )
     {
-        var source = new FileSource( ActivePath, _ownership is not null, _active is null || _recovered,
+        var source = new FileSource( ActivePath, _ownership is not null, saveAs,
             DefaultPath, !deferredDefault || _defaultOwnership is not null && (DefaultReady || startup), deferredDefault,
             pending?.Invoke( ) ?? ImmutableDictionary<AssetId, byte[]>.Empty )
         {
+            RecoveredNamed = _recoveredNamed,
             DamagedCopies = damagedCopies ?? DamagedSessionCopies.None
         };
 
@@ -319,8 +330,7 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
         var activePath = fileSource.Path;
         var sameFile = SessionStore.PathComparer.Equals( destination, activePath );
-        var sourceRequired = !fileSource.DeferredDefault || sameFile ||
-            action is SessionFileAction.Rename or SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies;
+        var sourceRequired = RequiresSource( fileSource, action, sameFile );
         if ( fileSource.DeferredDefault && !fileSource.DefaultReady &&
              (SessionStore.PathComparer.Equals( destination, fileSource.DefaultPath ) ||
               sourceRequired && SessionStore.PathComparer.Equals( activePath, fileSource.DefaultPath )) )
@@ -340,12 +350,13 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             return operations.RemoveDamagedCopies( source!, snapshot, fileSource.DamagedCopies, fileSource.Assets );
         }
 
-        if ( action is null )
+        // Only a save back to the active file can conflict with its revision. Both Save As commands require a free destination.
+        if ( action is null && sameFile && !fileSource.SaveAs )
         {
-            return SaveSnapshot( operations, source, snapshot, destination, fileSource, policy, sameFile );
+            return operations.SaveOrConflict( source!, snapshot, fileSource.Assets );
         }
 
-        if ( action == SessionFileAction.SaveAs )
+        if ( action is null or SessionFileAction.SaveAs )
         {
             return SaveCopy( operations, source, snapshot, destination, fileSource.Assets );
         }
@@ -365,24 +376,10 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         return RunAdditionalAction( operations, source, snapshot, action.Value, destination, initial, stop, canvas, fileSource.Assets );
     }
 
-    private static SessionOperationResult SaveSnapshot( SessionOperations operations, SessionStore? source, StoredSession snapshot,
-        string destination, FileSource fileSource, SessionStorePolicy policy, bool sameFile )
-    {
-        if ( sameFile )
-        {
-            return operations.SaveOrConflict( source!, snapshot, fileSource.Assets );
-        }
-
-        if ( fileSource.Recovered && (File.Exists( destination ) ||
-             fileSource.DeferredDefault && File.Exists( destination + ServiceTokens.StorageNames.BackupSuffix )) )
-        {
-            using var changed = new SessionStore( destination, policy: policy );
-
-            return operations.SaveOrConflict( changed, snapshot, fileSource.Assets );
-        }
-
-        return SaveCopy( operations, source, snapshot, destination, fileSource.Assets );
-    }
+    // A named checkpoint owns its retained bytes. An unrelated destination needs only its own lease.
+    private static bool RequiresSource( FileSource source, SessionFileAction? action, bool sameFile ) =>
+        sameFile || action is SessionFileAction.Rename or SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies ||
+        !source.DeferredDefault && !source.RecoveredNamed;
 
     private static SessionOperationResult SaveCopy( SessionOperations operations, SessionStore? source, StoredSession snapshot, string destination,
         IReadOnlyDictionary<AssetId, byte[]> assets ) => source is null
@@ -439,9 +436,11 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         ReleaseDefaultOwnership( );
     }
 
-    private sealed record FileSource( string Path, bool Owned, bool Recovered, string DefaultPath, bool DefaultReady,
+    private sealed record FileSource( string Path, bool Owned, bool SaveAs, string DefaultPath, bool DefaultReady,
         bool DeferredDefault, ImmutableDictionary<AssetId, byte[]> Assets )
     {
+        internal bool RecoveredNamed { get; init; }
+
         internal DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
     }
 

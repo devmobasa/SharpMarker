@@ -139,7 +139,7 @@ internal sealed partial class CaptureCoordinator
                 .DeliverAsync( bytes, request.Sink, config, name, stop, drawings: owned is not null && !snapshot.Document.Active.Shapes.IsEmpty )
                 .ConfigureAwait( false );
 
-            return result.Success ? new OperationMessage( result.Feedback, result.Exit, result.SavedPath ) : new OperationFailure( result.Feedback );
+            return CaptureCompletion.From( result, result.Exit );
         }, owned );
     }
 

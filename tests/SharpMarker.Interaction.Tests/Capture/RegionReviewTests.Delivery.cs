@@ -40,6 +40,27 @@ public sealed partial class RegionReviewTests
     }
 
     [Fact]
+    public void ConfirmedFileWithClipboardFailureLeavesTheReviewAvailableForRetry( )
+    {
+        var s = Review( )
+            .Key( TestKeys.CtrlC );
+
+        var delivery = Assert.Single( s.Effects.OfType<DeliverReview>( ) );
+        var notice = new CaptureDeliveredNotice( new CaptureSavedNotice( "crop.png" ), true, false )
+        { ClipboardFailure = WorkerNoticeId.ClipboardHelperMissing };
+
+        s.Complete( delivery, new OperationFailure( notice ) { SavedPath = "/private/crop.png" } );
+
+        Assert.Contains( TestSurfaceNames.Review, s.Surfaces );
+        Assert.DoesNotContain( s.Effects, effect => effect is Exit );
+
+        s.Advance( 9000 )
+            .Key( TestKeys.CtrlC );
+
+        Assert.Equal( 2, s.Effects.OfType<DeliverReview>( ).Count( ) );
+    }
+
+    [Fact]
     public void CanceledReviewDeliveryCannotCloseTheOverlayWhenItsLateCaptureSucceeds( )
     {
         var s = Review( )

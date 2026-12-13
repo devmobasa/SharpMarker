@@ -44,16 +44,11 @@ public static partial class BoardEdits
     private static string Numbered( string name, int number )
     {
         var suffix = " " + number.ToString( System.Globalization.CultureInfo.InvariantCulture );
-        var cut = Math.Min( name.Length, 64 - suffix.Length );
-        if ( cut < name.Length && char.IsHighSurrogate( name[cut - 1] ) )
-        {
-            // A character outside the basic plane, such as an emoji, is cut whole, never between its halves.
-            cut--;
-        }
+        var stem = DocumentNames
+            .Prefix( name, DocumentNames.BoardNameCharacters - suffix.Length )
+            .TrimEnd( );
 
-        return name[..cut]
-                   .TrimEnd( ) +
-               suffix;
+        return $"{stem}{suffix}";
     }
 
     /// <summary>
@@ -70,7 +65,7 @@ public static partial class BoardEdits
         }
 
         var name = board.Name.Trim( );
-        if ( name.Length is < 1 or > 64 )
+        if ( name.Length is < 1 or > DocumentNames.BoardNameCharacters )
         {
             return new( session, EditRefusal.InvalidName );
         }
@@ -96,7 +91,7 @@ public static partial class BoardEdits
     {
         name = name.Trim( );
 
-        return name.Length is < 1 or > 64 ? null : board with { Name = name };
+        return name.Length is < 1 or > DocumentNames.BoardNameCharacters ? null : board with { Name = name };
     }, EditRefusal.InvalidName );
 
     /// <summary>
@@ -106,7 +101,7 @@ public static partial class BoardEdits
     public static EditResult<Session> Edit( Session session, Board edited )
     {
         var name = edited.Name.Trim( );
-        if ( name.Length is < 1 or > 64 )
+        if ( name.Length is < 1 or > DocumentNames.BoardNameCharacters )
         {
             return new( session, EditRefusal.InvalidName );
         }

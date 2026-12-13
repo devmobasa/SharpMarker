@@ -66,7 +66,7 @@ internal sealed partial class InteractionRuntime
     private Outcome Dispatch( OperationSlot slot, OperationCompletion completion, OperationId operation ) => slot switch
     {
         OperationSlot.RedactionFreeze => Redactions.Complete( completion.As<FrozenCaptured>( ) ),
-        OperationSlot.TextPaste => ClipboardCompletions.TextPaste( State, UiText, Text, completion.As<TextPaste>( ) ),
+        OperationSlot.TextPaste => ClipboardCompletions.TextPaste( State, UiText, Text, operation, completion.As<TextPaste>( ) ),
         OperationSlot.TextCopy => ClipboardCompletions.TextCopy( State, UiText, Text, completion.As<TextCopied>( ) ),
         OperationSlot.ObjectDecode => CompleteObjectDecode( completion.As<ObjectPixelsReady>( ) ),
         OperationSlot.ShapeClipboard => CompleteShapeClipboard( completion.As<ShapeClipboardResult>( ), operation ),

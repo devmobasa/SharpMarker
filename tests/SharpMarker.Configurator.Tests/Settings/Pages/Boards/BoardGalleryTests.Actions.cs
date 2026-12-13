@@ -10,6 +10,33 @@ namespace SharpMarker.Configurator.Tests;
 
 public sealed partial class BoardGalleryTests
 {
+    [AvaloniaTheory]
+    [InlineData( " copy" )]
+    [InlineData( " 副本" )]
+    public async Task TemplateCopyReservesTheLocalizedSuffixWithoutSplittingEmoji( string suffix )
+    {
+        var stem = new string( 'b', 64 - suffix.Length - 1 );
+        var notes = Seed.Boards.Templates[1] with { Name = $"{stem}😀" };
+        var boards = Seed.Boards with { Templates = Seed.Boards.Templates.SetItem( 1, notes ) };
+
+        await PresetsTestHost.Run( host =>
+        {
+            if ( suffix == " 副本" )
+            {
+                host.Window.ApplyLanguage( ConfiguratorLanguages.Shipped.Resolve( UiLanguageNames.SimplifiedChinese,
+                    new( UiLanguageNames.SimplifiedChinese, UiLanguageNames.SimplifiedChinese ) ) );
+            }
+
+            BoardGalleryTestActions.Invoke( host.Window, "notes", BoardsNames.Duplicate );
+
+            var copy = host.Document.Config.Boards.Templates[^1];
+            Assert.Equal( "notes-copy", copy.Id );
+            Assert.Equal( $"{stem}{suffix}", copy.Name );
+
+            return Task.CompletedTask;
+        }, section: ConfiguratorSections.Boards, initialConfig: Seed with { Boards = boards } );
+    }
+
     [AvaloniaFact]
     public async Task AnExplicitDesktopOverrideCanResetButNeverOffersDeleteOrAddsADefaultDesktopCard( )
     {

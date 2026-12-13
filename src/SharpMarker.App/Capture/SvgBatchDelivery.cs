@@ -25,7 +25,7 @@ internal static class SvgBatchDelivery
             {
                 var name = new CaptureName( SvgName( request, index ), request.Board, files[index].Page );
                 var result = await delivery
-                    .DeliverAsync( files[index].Svg, "file", config, name, stop )
+                    .DeliverAsync( files[index].Svg, "file", config, name, stop, drawings: false, app: null, window: null, collectTemporaries: index == 0 )
                     .ConfigureAwait( false );
 
                 if ( !result.Success || result.SavedPath is null )
