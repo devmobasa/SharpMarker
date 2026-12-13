@@ -79,7 +79,7 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
             var work = files.Prepare( captured, SessionFileAction.Open, path, null, policy, CancellationToken.None );
             using var delivery = await Task.Run( work );
-            RequirePublished( delivery );
+            delivery.RequirePublished( );
             files.Adopt( delivery );
 
             return delivery.Result.Active!.Value.Session;

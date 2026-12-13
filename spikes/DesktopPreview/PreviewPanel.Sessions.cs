@@ -11,7 +11,7 @@ internal sealed partial class PreviewPanel
 
     private readonly SemaphoreSlim _sessionWriter = new( 1 );
 
-    private readonly Dictionary<OperationId, PreviewSessionFileDelivery> _sessionTransfers = [];
+    private SessionFileFlight? _sessionFlight;
 
     private PreviewSessionFiles SessionFiles =>
         PreviewSessionFiles.RequireProfile( _profileAvailable, ref _sessionFiles, StateDirectory, ( ) => _session.ImageAssets );
@@ -28,12 +28,20 @@ internal sealed partial class PreviewPanel
                 TrackSessionWork( SaveSessionEffectAsync( save.Snapshot ) );
 
                 break;
+            case SessionFileRequest request when _busy || _quitting:
+                // Refuse before either the replacement or the file chooser hides the drawing.
+                using ( var failure = request.Fail( "Finish the current file action first." ) )
+                {
+                    _session.Handle( new Completed( _session.Now, request.Operation, failure ) );
+                }
+
+                break;
             case SessionFileRequest request:
                 TrackSessionWork( RunSessionRequestAsync( request ) );
 
                 break;
             case SessionFileAccepted accepted:
-                if ( _sessionTransfers.TryGetValue( accepted.Operation, out var transfer ) )
+                if ( _sessionFlight?.Request.Operation == accepted.Operation && _sessionFlight.Transfer is { } transfer )
                 {
                     AcceptSessionFile( transfer );
                 }
@@ -79,40 +87,52 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private async Task<bool> SaveSessionSnapshotAsync( Session snapshot, string? drawingPath = null, bool saveAs = false )
+    private async Task<bool> SaveSessionSnapshotAsync( Session snapshot, bool explicitFile = false, string? chosenPath = null, bool saveAs = false )
     {
-        var path = drawingPath ?? SessionFiles.ActivePath;
+        var files = SessionFiles;
+        var controller = _session.Controller;
+        var generation = files.DrawingGeneration;
+        var pending = _sessionFlight;
+
+        bool IsCurrentDrawing( ) => !_quitting && ReferenceEquals( controller, _session.Controller ) && generation == files.DrawingGeneration;
 
         await _sessionWriter.WaitAsync( );
         try
         {
-            if ( _quitting )
+            if ( !IsCurrentDrawing( ) )
             {
                 return false;
             }
 
-            var files = SessionFiles;
+            // Save As and Rename can already have published this exact snapshot under the new name.
+            if ( !explicitFile && pending?.HasSaved( snapshot ) == true )
+            {
+                return true;
+            }
+
+            // Only a picker fixes a destination. Otherwise Prepare snapshots the current path with its revision.
+            var drawingId = _session.Snapshot.Info.Id;
             using var retained = files.Capture( snapshot );
-            var policy = SessionStorePolicy.From( _session.Controller.State.Config );
-            var work = files.Prepare( retained, null, path, null, policy, CancellationToken.None, saveAs: saveAs );
+            var policy = SessionStorePolicy.From( controller.State.Config );
+            var work = files.Prepare( retained, null, chosenPath, null, policy, CancellationToken.None, saveAs: saveAs );
             using var delivery = await Task.Run( work );
-            if ( _quitting )
+            if ( !IsCurrentDrawing( ) )
             {
                 return false;
             }
 
-            RequirePublished( delivery );
+            delivery.RequirePublished( );
             files.Adopt( delivery );
             _session.ImagesPersisted( delivery.Result.Active!.Value );
-            if ( files.ShouldAdoptDrawingPath( _drawingPath, explicitFile: drawingPath is not null ) )
+            if ( files.ShouldAdoptDrawingPath( _drawingPath, explicitFile ) )
             {
                 _drawingPath = delivery.DrawingPathAfter( _drawingPath, files.DefaultPath );
 
                 if ( delivery.Result.Success )
                 {
-                    if ( drawingPath is not null || delivery.Result.ConflictCopy )
+                    if ( explicitFile || delivery.Result.ConflictCopy )
                     {
-                        _session.Controller.AdoptSavedIdentity( snapshot.Info.Id, delivery.Result.Active!.Value.Session.Info );
+                        controller.AdoptSavedIdentity( drawingId, delivery.Result.Active!.Value.Session.Info );
                     }
 
                     _session.MarkSaved( snapshot );
@@ -136,9 +156,11 @@ internal sealed partial class PreviewPanel
     private async Task RunSessionRequestAsync( SessionFileRequest request )
     {
         var flight = new SessionFileFlight( request );
+        using var overlay = flight.ReplacesDrawing ? SuppressAcquisition( ) : null;
+
         try
         {
-            await _session.RunOperation( request, stop => PrepareSessionRequestAsync( flight, stop ), suppress: NeedsReplacementDecision( request.Action ) );
+            await _session.RunOperation( request, stop => PrepareSessionRequestAsync( flight, stop ) );
             if ( flight.Transfer is { Accepted: true, Adopt: true } && !_quitting )
             {
                 await FlushRecoveryAsync( discardCurrentDrawing: flight.DiscardPrevious && flight.Transfer.Result.Success );
@@ -146,26 +168,37 @@ internal sealed partial class PreviewPanel
         }
         finally
         {
-            if ( _sessionTransfers.TryGetValue( request.Operation, out var current ) && ReferenceEquals( current, flight.Transfer ) )
+            // Until the controller handles the result, the old drawing and file are still visible to queued saves and Quit.
+            if ( flight.Transfer is { } transfer )
             {
-                _sessionTransfers.Remove( request.Operation );
+                try
+                {
+                    _sessionFlight = null;
+                    transfer.Dispose( );
+                }
+                finally
+                {
+                    _sessionWriter.Release( );
+                    EndBusy( );
+                }
             }
 
-            flight.Transfer?.Dispose( );
+            // Quit waits for EndBusy. Keep ink hidden until it closes the panel or the user cancels.
+            if ( overlay is not null && _quitRequest is { IsCompleted: false } quit )
+            {
+                await quit;
+            }
         }
     }
 
     private async Task<OperationCompletion> PrepareSessionRequestAsync( SessionFileFlight flight, CancellationToken stop )
     {
-        var request = flight.Request;
-        if ( _busy || _quitting )
-        {
-            return request.Fail( "Finish the current file action first." );
-        }
-
         BeginBusy( );
+        _sessionFlight = flight;
+
         try
         {
+            var request = flight.Request;
             var target = request.Action == SessionFileAction.Clear ? SessionFiles.ActivePath : request.Target;
             if ( request.Action == SessionFileAction.Open && target is null )
             {
@@ -179,7 +212,7 @@ internal sealed partial class PreviewPanel
             }
 
             stop.ThrowIfCancellationRequested( );
-            if ( NeedsReplacementDecision( request.Action ) )
+            if ( flight.ReplacesDrawing )
             {
                 if ( _session.HasChanges )
                 {
@@ -201,7 +234,11 @@ internal sealed partial class PreviewPanel
         finally
         {
             SetDialogMode( false );
-            EndBusy( );
+            if ( flight.Transfer is null )
+            {
+                _sessionFlight = null;
+                EndBusy( );
+            }
         }
     }
 
@@ -222,48 +259,22 @@ internal sealed partial class PreviewPanel
 
             using var retained = files.Capture( request.Snapshot );
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
-            var initial = InitialSession( request, target );
+            var initial = flight.InitialSession( _session, target );
             var work = files.Prepare( retained, request.Action, target, initial, policy, stop, request.Canvas, request.DamagedCopies );
             var transfer = await Task.Run( work, stop );
             flight.Transfer = transfer;
             stop.ThrowIfCancellationRequested( );
-            _sessionTransfers[request.Operation] = transfer;
 
-            var result = transfer.Result;
-            var adopts = AdoptsSession( request.Action ) && result.Active is not null;
-            var notice = transfer.Notice( _session.Controller.UiText );
-            var session = request.Action == SessionFileAction.RemoveDamagedCopies ? null : result.Active?.Value.Session;
-
-            return OperationCompletion.Of( new SessionFileResolved( session, adopts, IsSuccessful( request.Action, result ),
-                notice )
-            { Created = result.Created } );
+            return transfer.Completion( _session.Controller.UiText );
         }
         finally
         {
-            _sessionWriter.Release( );
+            if ( flight.Transfer is null )
+            {
+                _sessionWriter.Release( );
+            }
         }
     }
-
-    private static bool NeedsReplacementDecision( SessionFileAction action ) =>
-        action is SessionFileAction.New or SessionFileAction.Open or SessionFileAction.Home or SessionFileAction.Clear;
-
-    private Session? InitialSession( SessionFileRequest request, string? target ) => request.Action switch
-    {
-        SessionFileAction.New => _session.Controller.CreateSession( target! ),
-        SessionFileAction.Home => _session.Controller.CreateSession( "Default" ),
-        SessionFileAction.Clear => _session.Controller.CreateSession( _session.Snapshot.Info.Name ) with
-        {
-            Tools = request.Snapshot.Tools,
-            RecentColors = request.Snapshot.RecentColors
-        },
-        _ => null
-    };
-
-    private static bool AdoptsSession( SessionFileAction action ) =>
-        action is not (SessionFileAction.ForgetRecent or SessionFileAction.Info or SessionFileAction.Sanitized);
-
-    private static bool IsSuccessful( SessionFileAction action, SessionOperationResult result ) =>
-        result.Success || action is SessionFileAction.ForgetRecent or SessionFileAction.Info && result.Error is null;
 
     private void AcceptSessionFile( PreviewSessionFileDelivery transfer )
     {
@@ -291,14 +302,6 @@ internal sealed partial class PreviewPanel
         _session.Controller.ConfigureSessions( transfer.PanelInfo( name, SessionFiles.AtDefault ) );
     }
 
-    private static void RequirePublished( PreviewSessionFileDelivery delivery )
-    {
-        if ( delivery.Result.Active is null )
-        {
-            throw new IOException( delivery.SessionNotice( ) );
-        }
-    }
-
     private void RetireSessionFiles( )
     {
         var files = _sessionFiles;
@@ -321,15 +324,33 @@ internal sealed partial class PreviewPanel
             _sessionWriter.Release( );
         }
     }
+}
 
-    private sealed class SessionFileFlight( SessionFileRequest request )
+internal sealed class SessionFileFlight( SessionFileRequest request )
+{
+    internal SessionFileRequest Request { get; } = request;
+
+    internal PreviewSessionFileDelivery? Transfer { get; set; }
+
+    internal bool DiscardPrevious { get; set; }
+
+    internal bool ReplacesDrawing => PreviewSessionFiles.ReplacesDrawing( Request.Action );
+
+    internal Session? InitialSession( PreviewSession session, string? target ) => Request.Action switch
     {
-        internal SessionFileRequest Request { get; } = request;
+        SessionFileAction.New => session.Controller.CreateSession( target! ),
+        SessionFileAction.Home => session.Controller.CreateSession( "Default" ),
+        SessionFileAction.Clear => session.Controller.CreateSession( session.Snapshot.Info.Name ) with
+        {
+            Tools = Request.Snapshot.Tools,
+            RecentColors = Request.Snapshot.RecentColors
+        },
+        _ => null
+    };
 
-        internal PreviewSessionFileDelivery? Transfer { get; set; }
-
-        internal bool DiscardPrevious { get; set; }
-    }
+    internal bool HasSaved( Session snapshot ) =>
+        Request.Action is SessionFileAction.SaveAs or SessionFileAction.Rename &&
+        Transfer is { Accepted: true, Result.Success: true } && ReferenceEquals( Request.Snapshot, snapshot );
 }
 
 internal static class PreviewSessionFileNames

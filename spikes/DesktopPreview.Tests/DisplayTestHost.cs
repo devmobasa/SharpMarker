@@ -6,11 +6,11 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 internal sealed class DisplayTestHost : IDisposable
 {
-    private readonly PreviewTemporaryDirectory _directory = new( );
+    internal PreviewTemporaryDirectory Profile { get; } = new( );
 
-    internal DisplayTestHost( bool windowed = false )
+    internal DisplayTestHost( bool windowed = false, IPreviewDialogs? dialogs = null )
     {
-        Panel = new( windowed, ( ) => { }, Session, settingsPath: _directory.File( "settings.json" ), displays: Displays,
+        Panel = new( windowed, ( ) => { }, Session, dialogs, settingsPath: Profile.File( "settings.json" ), displays: Displays,
             composition: Composition, readinessTime: Time );
 
         Panel.Show( );
@@ -18,7 +18,7 @@ internal sealed class DisplayTestHost : IDisposable
 
     internal PreviewSession Session { get; } = new( );
 
-    internal string ProfileDirectory => _directory.Root;
+    internal string ProfileDirectory => Profile.Root;
 
     internal PreviewPanel Panel { get; }
 
@@ -49,7 +49,7 @@ internal sealed class DisplayTestHost : IDisposable
     {
         Panel.Dispose( );
         Panel.Close( );
-        _directory.Dispose( );
+        Profile.Dispose( );
     }
 
     internal static readonly PreviewDisplay BuiltIn = new( 10, "Built in", new( 0, 0, 960, 640 ), 1, 2, true, true );

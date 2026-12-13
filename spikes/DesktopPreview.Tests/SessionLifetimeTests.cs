@@ -326,7 +326,7 @@ public sealed partial class SessionLifetimeTests
         await panel.CloseRecoveryAsync( );
     }
 
-    private static async Task CreateCheckpointAsync( PreviewTemporaryDirectory directory, string path )
+    internal static async Task CreateCheckpointAsync( PreviewTemporaryDirectory directory, string path )
     {
         using var original = new PreviewSession( );
         original.AddTestScene( );

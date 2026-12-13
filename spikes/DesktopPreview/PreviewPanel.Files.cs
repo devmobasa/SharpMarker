@@ -178,20 +178,19 @@ internal sealed partial class PreviewPanel
 
     private async Task<bool> SaveDrawingCoreAsync( bool saveAs )
     {
-        var path = _drawingPath;
-        if ( saveAs || path is null )
+        string? chosenPath = null;
+        if ( saveAs || _drawingPath is null )
         {
-            path = await _dialogs.SaveFileAsync( this, "Save drawing", PreviewSessionFileNames.Extension,
+            chosenPath = await _dialogs.SaveFileAsync( this, "Save drawing", PreviewSessionFileNames.Extension,
                 Path.ChangeExtension( SuggestedDrawingPath( ), PreviewSessionFileNames.Extension ) );
+
+            if ( chosenPath is null || _quitting )
+            {
+                return false;
+            }
         }
 
-        if ( path is null || _quitting )
-        {
-            return false;
-        }
-
-        var snapshot = _session.Snapshot;
-        var saved = await SaveSessionSnapshotAsync( snapshot, path, saveAs );
+        var saved = await SaveSessionSnapshotAsync( _session.Snapshot, explicitFile: true, chosenPath, saveAs );
         if ( !saved || _quitting )
         {
             return false;
@@ -230,7 +229,7 @@ internal sealed partial class PreviewPanel
                 return false;
             }
 
-            RequirePublished( delivery );
+            delivery.RequirePublished( );
             _canvas.CancelInput( );
             _session.Restore( _recovery.WithRestoreTools( delivery.Result.Active!.Value.Session ) );
             AcceptSessionFile( delivery );

@@ -261,7 +261,7 @@ internal sealed partial class PreviewRecovery
         _host.DrawingPath = IsDefaultCheckpoint( snapshot ) ? null : snapshot.FilePath;
         _session.Restore( WithRestoreTools( snapshot.Drawing ), snapshot.HasChanges );
 
-        var source = windows ? _host.DrawingPath : RecoveredNamedPath( snapshot );
+        var source = windows ? _host.DrawingPath : RecoveredNamedPath( );
         if ( windows || source is not null || snapshot.Retained is not null )
         {
             _host.SessionFiles.RestoreAssets( snapshot.Retained, snapshot.Drawing, source );
@@ -285,10 +285,11 @@ internal sealed partial class PreviewRecovery
         return snapshot.HasChanges && !_session.Controller.State.Scene.Shapes.IsEmpty;
     }
 
+    // Keep even a clean checkpoint on its named source until opening it supplies a verified revision.
     // Home can leave the default path on a checkpoint without an explicit default marker.
-    private string? RecoveredNamedPath( PreviewRecoverySnapshot snapshot )
+    private string? RecoveredNamedPath( )
     {
-        if ( !snapshot.HasChanges || _host.DrawingPath is not { } path || _host.SessionFiles.IsDefault( path ) )
+        if ( _host.DrawingPath is not { } path || _host.SessionFiles.IsDefault( path ) )
         {
             return null;
         }

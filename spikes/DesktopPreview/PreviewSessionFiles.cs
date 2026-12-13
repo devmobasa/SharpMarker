@@ -23,7 +23,26 @@ internal sealed class PreviewSessionFileDelivery( SessionOperationResult result,
 
     internal DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
 
-    internal string Notice( UiText text )
+    internal void RequirePublished( )
+    {
+        if ( Result.Active is null )
+        {
+            throw new IOException( SessionNotice( ) );
+        }
+    }
+
+    internal OperationCompletion Completion( UiText text )
+    {
+        var adopts = Adopt && Result.Active is not null;
+        var session = Action == SessionFileAction.RemoveDamagedCopies ? null : Result.Active?.Value.Session;
+        var resolved = new SessionFileResolved( session, adopts, IsSuccessful, Notice( text ) ) { Created = Result.Created };
+
+        return OperationCompletion.Of( resolved );
+    }
+
+    private bool IsSuccessful => Result.Success || Action is SessionFileAction.ForgetRecent or SessionFileAction.Info && Result.Error is null;
+
+    private string Notice( UiText text )
     {
         if ( Action == SessionFileAction.RemoveDamagedCopies )
         {
@@ -33,7 +52,7 @@ internal sealed class PreviewSessionFileDelivery( SessionOperationResult result,
         return Summary is { } summary ? text.Sessions.Describe( summary ) : SessionNotice( );
     }
 
-    internal string SessionNotice( )
+    private string SessionNotice( )
     {
         if ( Result.Error is { } error )
         {
@@ -122,6 +141,12 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
     }
 
     internal string ActivePath => _active?.Path ?? DefaultPath;
+
+    // A conflict copy changes the path and stored ID without replacing the live drawing.
+    internal long DrawingGeneration { get; private set; }
+
+    internal static bool ReplacesDrawing( SessionFileAction? action ) =>
+        action is SessionFileAction.New or SessionFileAction.Open or SessionFileAction.Home or SessionFileAction.Clear;
 
     internal bool AtDefault => IsDefault( ActivePath );
 
@@ -212,6 +237,11 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         _active?.Value.Dispose( );
         _active = next;
         _recoveredNamed = false;
+
+        if ( ReplacesDrawing( delivery.Action ) )
+        {
+            DrawingGeneration++;
+        }
     }
 
     internal void RestoreAssets( StoredSession? stored, Session drawing, string? namedSource = null )

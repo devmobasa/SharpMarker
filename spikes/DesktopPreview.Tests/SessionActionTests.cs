@@ -1,5 +1,7 @@
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
+using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Persistence;
 
@@ -67,15 +69,7 @@ public sealed class SessionActionTests
         using var directory = new PreviewTemporaryDirectory( );
         var settings = directory.File( "settings.json" );
 
-        using ( var original = new PreviewSession( ) )
-        {
-            using var first = PanelTestFactory.Create( true, ( ) => { }, original, settingsPath: settings, windowedSample: false );
-            await first.InitializeRecoveryAsync( );
-            await Request( original, first, SessionFileAction.Home, null );
-            original.AddTestScene( );
-            await first.FlushRecoveryAsync( );
-            await first.CloseRecoveryAsync( );
-        }
+        await SaveHomeCheckpointAsync( settings );
 
         var time = new ReadinessTestTime( );
         using var session = new PreviewSession( time );
@@ -87,15 +81,13 @@ public sealed class SessionActionTests
 
         var home = host.SessionFiles.DefaultPath;
         var bytes = File.ReadAllBytes( home );
-        var before = panel.SessionWork;
 
         session.SetPassthrough( false );
         session.AddTestScene( );
+        Assert.True( session.HasChanges );
         Assert.Equal( 2, session.Snapshot.Document.Active.Shapes.Length );
 
         await AutosaveAsync( time, panel );
-
-        Assert.NotSame( before, panel.SessionWork );
 
         var copy = Assert.Single( Directory.GetFiles( directory.Root, "default (conflict *.wayscriber" ) );
         AssertActiveDrawing( panel, session, copy, 2 );
@@ -119,16 +111,143 @@ public sealed class SessionActionTests
         await panel.CloseRecoveryAsync( );
     }
 
-    private static async Task AutosaveAsync( ReadinessTestTime time, PreviewPanel panel )
+    private static async Task SaveHomeCheckpointAsync( string settings )
+    {
+        using var original = new PreviewSession( );
+        using var first = PanelTestFactory.Create( true, ( ) => { }, original, settingsPath: settings, windowedSample: false );
+        await first.InitializeRecoveryAsync( );
+        await Request( original, first, SessionFileAction.Home, null );
+        original.AddTestScene( );
+        await first.FlushRecoveryAsync( );
+        await first.CloseRecoveryAsync( );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( true )]
+    [InlineData( false )]
+    public async Task SaveQueuedBehindHomeAutosaveUpdatesTheConflictCopyAndRestartsCleanly( bool saveSession )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var settings = directory.File( "settings.json" );
+        await SaveHomeCheckpointAsync( settings );
+        var home = directory.File( "default.wayscriber" );
+        var bytes = File.ReadAllBytes( home );
+        var time = new ReadinessTestTime( );
+        string copy;
+        Session edited;
+
+        using ( var session = new PreviewSession( time ) )
+        {
+            using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: settings, windowedSample: false );
+            await panel.InitializeRecoveryAsync( );
+            session.SetPassthrough( false );
+            session.AddTestScene( );
+
+            var saving = QueueSaveDuringHomeAutosave( time, panel, session, ( ) => SaveAsync( panel, session, saveSession ) );
+            edited = session.Snapshot;
+            Assert.Equal( 3, edited.Document.Active.Shapes.Length );
+
+            await saving;
+
+            copy = Assert.Single( Directory.GetFiles( directory.Root, "default (conflict *.wayscriber" ) );
+            AssertActiveDrawing( panel, session, copy, 3 );
+            Assert.Equal( bytes, File.ReadAllBytes( home ) );
+            await panel.FlushRecoveryAsync( );
+            await panel.CloseRecoveryAsync( );
+        }
+
+        using var reopened = new PreviewSession( );
+        using var restart = PanelTestFactory.Create( true, ( ) => { }, reopened, settingsPath: settings, windowedSample: false );
+        await restart.InitializeRecoveryAsync( );
+
+        AssertActiveDrawing( restart, reopened, copy, 3 );
+        Assert.Equal( edited.Document.Active.Shapes.Select( shape => shape.Id ), reopened.Snapshot.Document.Active.Shapes.Select( shape => shape.Id ) );
+        await restart.CloseRecoveryAsync( );
+    }
+
+    [AvaloniaTheory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task QueuedSaveAsKeepsTheChosenPathOnlyForTheSameDrawing( bool replaceDrawing )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var settings = directory.File( "settings.json" );
+        await SaveHomeCheckpointAsync( settings );
+        var destination = directory.File( "Chosen.wayscriber" );
+        var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = destination };
+        var time = new ReadinessTestTime( );
+        using var session = new PreviewSession( time );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, settings, windowedSample: false );
+        await panel.InitializeRecoveryAsync( );
+        session.SetPassthrough( false );
+        session.AddTestScene( );
+
+        var saving = QueueSaveDuringHomeAutosave( time, panel, session, ( ) => panel.SaveDrawingAsync( saveAs: true ) );
+        if ( replaceDrawing )
+        {
+            session.Restore( Session.Create( "Replacement" ), hasChanges: true );
+        }
+
+        await saving;
+
+        if ( replaceDrawing )
+        {
+            Assert.False( File.Exists( destination ) );
+            Assert.True( session.HasChanges );
+            Assert.Equal( "Replacement", session.Snapshot.Info.Name );
+            Assert.Empty( session.Snapshot.Document.Active.Shapes );
+        }
+        else
+        {
+            AssertActiveDrawing( panel, session, destination, 3 );
+        }
+
+        var copy = Assert.Single( Directory.GetFiles( directory.Root, "default (conflict *.wayscriber" ) );
+        using var store = new SessionStore( copy );
+        using var saved = store.Load( ).Value;
+        Assert.Equal( 2, saved!.Session.Document.Active.Shapes.Length );
+        await panel.CloseRecoveryAsync( );
+    }
+
+    private static Task QueueSaveDuringHomeAutosave( ReadinessTestTime time, PreviewPanel panel, PreviewSession session, Func<Task> save )
+    {
+        // Keep the first write pending until the second request has joined the queue.
+        IPreviewRecoveryHost host = panel;
+        using var lease = NativeFiles.TryLock( host.SessionFiles.DefaultPath + PathNames.Lock );
+        Assert.NotNull( lease );
+
+        var autosave = AutosaveAsync( time, panel );
+        Assert.False( autosave.IsCompleted );
+        session.AddTestScene( );
+        var queued = save( );
+        Assert.False( queued.IsCompleted );
+
+        return Task.WhenAll( autosave, queued );
+    }
+
+    internal static Task SaveAsync( PreviewPanel panel, PreviewSession session, bool saveSession )
+    {
+        if ( !saveSession )
+        {
+            return panel.SaveDrawingAsync( );
+        }
+
+        session.Execute( CommandNames.SaveSession );
+
+        return panel.SessionWork;
+    }
+
+    private static Task AutosaveAsync( ReadinessTestTime time, PreviewPanel panel )
     {
         const int BeyondAutosaveIntervalMilliseconds = 31_000;
 
         time.Advance( BeyondAutosaveIntervalMilliseconds );
         Assert.True( panel.CheckSessionAutosave( ) );
-        await panel.SessionWork;
+
+        return panel.SessionWork;
     }
 
-    private static void AssertActiveDrawing( PreviewPanel panel, PreviewSession session, string path, int shapes )
+    internal static void AssertActiveDrawing( PreviewPanel panel, PreviewSession session, string path, int shapes )
     {
         IPreviewRecoveryHost host = panel;
         using var store = new SessionStore( path );
