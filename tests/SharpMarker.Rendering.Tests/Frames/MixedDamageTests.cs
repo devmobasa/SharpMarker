@@ -9,49 +9,59 @@ namespace SharpMarker.Rendering.Tests;
 
 public sealed class MixedDamageTests
 {
+    /// <summary>The amount that gives each operation the value the fixed sequences were written with.</summary>
+    private const float FixedAmount = 0.5f;
+
+    private const string DumpName = "mixed";
+
+    /// <summary>One edit, preview, view change or ink frame, with an amount from 0 to 1 that sets how far it goes.</summary>
+    private readonly record struct Step( int Operation, float Amount );
+
     [Theory]
-    [InlineData( 400, 300, 1, SKColorType.Rgba8888, false )]
-    [InlineData( 400, 300, 1, SKColorType.Rgba8888, true )]
-    [InlineData( 800, 600, 2, SKColorType.Bgra8888, false )]
-    [InlineData( 800, 600, 2, SKColorType.Bgra8888, true )]
-    [InlineData( 4608, 2592, 2, SKColorType.Bgra8888, false )]
-    [InlineData( 4608, 2592, 2, SKColorType.Bgra8888, true )]
-    public void MixedEditsAndPreviewsMatchFullPaintingOnRotatingTargets( int width, int height, int scale, SKColorType color, bool filters )
+    [InlineData( 400, 300, 1f, SKColorType.Rgba8888, false )]
+    [InlineData( 400, 300, 1f, SKColorType.Rgba8888, true )]
+    [InlineData( 500, 375, 1.25f, SKColorType.Rgba8888, false )]
+    [InlineData( 600, 450, 1.5f, SKColorType.Bgra8888, true )]
+    [InlineData( 800, 600, 2f, SKColorType.Bgra8888, false )]
+    [InlineData( 800, 600, 2f, SKColorType.Bgra8888, true )]
+    [InlineData( 4608, 2592, 2f, SKColorType.Bgra8888, false )]
+    [InlineData( 4608, 2592, 2f, SKColorType.Bgra8888, true )]
+    public void MixedEditsAndPreviewsMatchFullPaintingOnRotatingTargets( int width, int height, float scale, SKColorType color, bool filters )
     {
-        // Every operation is exercised, with generated ordering to expose stale pixels and dependency chains.
-        Gen
-            .Int[0, 17]
-            .Array[8, 16]
-            .Sample( random => Exercise( random, width, height, scale, color, filters ), iter: width > 1000 ? 2 : 12 );
+        // Every operation is exercised, with generated ordering and amounts to expose stale pixels and dependency chains.
+        Steps( )
+            .Sample( steps => Exercise( steps, width, height, scale, color, filters ), iter: width > 1000 ? 2 : 12 );
     }
 
     [Theory]
-    [InlineData( 400, 300, 1, SKColorType.Rgba8888 )]
-    [InlineData( 800, 600, 2, SKColorType.Bgra8888 )]
-    [InlineData( 4608, 2592, 2, SKColorType.Bgra8888 )]
-    public void ConsecutiveLongTranslucentInkFramesMatchFullPaintingWithChangingStatus( int width, int height, int scale, SKColorType color ) =>
-        Exercise( [11, 11, 1, 6, 8, 15, 15, 15, 15, 4, 15], width, height, scale, color, true );
+    [InlineData( 400, 300, 1f, SKColorType.Rgba8888 )]
+    [InlineData( 800, 600, 2f, SKColorType.Bgra8888 )]
+    [InlineData( 4608, 2592, 2f, SKColorType.Bgra8888 )]
+    public void ConsecutiveLongTranslucentInkFramesMatchFullPaintingWithChangingStatus( int width, int height, float scale, SKColorType color ) =>
+        Exercise( Fixed( 11, 11, 1, 6, 8, 15, 15, 15, 15, 4, 15 ), width, height, scale, color, true );
 
     [Theory]
-    [InlineData( 400, 300, 1, SKColorType.Rgba8888 )]
-    [InlineData( 800, 600, 2, SKColorType.Bgra8888 )]
-    public void ThickArrowEditsAndPreviewsMatchFullPainting( int width, int height, int scale, SKColorType color )
+    [InlineData( 400, 300, 1f, SKColorType.Rgba8888 )]
+    [InlineData( 800, 600, 2f, SKColorType.Bgra8888 )]
+    public void ThickArrowEditsAndPreviewsMatchFullPainting( int width, int height, float scale, SKColorType color )
     {
         // Heads that grow with the stroke must stay inside the damage their bounds report, through every edit and preview.
-        Gen
-            .Int[0, 17]
-            .Array[8, 16]
-            .Sample( random => Exercise( random, width, height, scale, color, false,
-                ThickArrows( ) ), iter: 6 );
+        Steps( )
+            .Sample( steps => Exercise( steps, width, height, scale, color, false, ThickArrows( ) ), iter: 6 );
     }
 
-    private static void Exercise( int[] random, int width, int height, int scale, SKColorType color, bool filters, ImmutableArray<Shape>? source = null )
+    private static Gen<Step[]> Steps( ) => Gen
+        .Select( Gen.Int[0, 17], Gen.Float[0, 1], ( operation, amount ) => new Step( operation, amount ) )
+        .Array[8, 16];
+
+    private static Step[] Fixed( params int[] operations ) => [.. operations.Select( operation => new Step( operation, FixedAmount ) )];
+
+    private static void Exercise( Step[] random, int width, int height, float scale, SKColorType color, bool filters,
+        ImmutableArray<Shape>? source = null )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
-        using var referenceText = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         var bytes = ScenePngBuilder.Image( 32, 32, PngColor.Rgba, ( x, y ) => new( ( byte ) (x * 8), ( byte ) (y * 8), 90 ) );
         using var partial = new FrameComposer( text, _ => bytes );
-        using var full = new FrameComposer( referenceText, _ => bytes );
         using var expected = new SKBitmap( width, height, color, SKAlphaType.Premul );
         var targets = Enumerable
             .Range( 0, 3 )
@@ -69,28 +79,28 @@ public sealed class MixedDamageTests
             }
 
             var initialCount = shapes.Length;
-            var viewport = new Viewport( new( ( float ) width / scale, ( float ) height / scale ) );
+            var viewport = new Viewport( new( width / scale, height / scale ) );
             var backdrop = new Backdrop( new( 245, 240, 230 ), null );
             var frameIndex = 0;
-            foreach ( var operation in Enumerable
-                         .Range( 0, 18 )
+            foreach ( var step in Fixed( [.. Enumerable.Range( 0, 18 )] )
                          .Concat( random ) )
             {
                 ShapePreviewVisual? preview = null;
                 var first = shapes[0];
                 var targetIds = new HashSet<ShapeId> { first.Id };
-                switch ( operation )
+                var amount = step.Amount - FixedAmount;
+                switch ( step.Operation )
                 {
                     case 0:
-                        shapes = shapes.SetItem( 0, first with { Placement = first.Placement with { Origin = new( 90, 105 ) } } );
+                        shapes = shapes.SetItem( 0, first with { Placement = first.Placement with { Origin = new( 90 + amount * 200, 105 - amount * 120 ) } } );
 
                         break;
                     case 1:
-                        shapes = shapes.SetItem( 0, first with { Style = first.Style with { Opacity = 0.4f } } );
+                        shapes = shapes.SetItem( 0, first with { Style = first.Style with { Opacity = 0.4f + amount * 0.7f } } );
 
                         break;
                     case 2:
-                        shapes = shapes.Insert( 2, ComposerTests.Box( 180, 90 ) );
+                        shapes = shapes.Insert( 2, ComposerTests.Box( 180 + amount * 160, 90 + amount * 100 ) );
 
                         break;
                     case 3:
@@ -101,15 +111,15 @@ public sealed class MixedDamageTests
 
                         break;
                     case 4:
-                        shapes = shapes.SetItem( 0, first with { Placement = first.Placement with { Rotation = 0.8f } } );
+                        shapes = shapes.SetItem( 0, first with { Placement = first.Placement with { Rotation = 0.8f + amount * 4 } } );
 
                         break;
                     case 5:
-                        viewport = viewport.ZoomAt( viewport.Zoom == 1 ? 1.3f : 1, new( 180, 140 ) );
+                        viewport = viewport.ZoomAt( ZoomFactor( viewport, amount ), new( 180 + amount * 160, 140 - amount * 120 ) );
 
                         break;
                     case 6:
-                        viewport = viewport with { Pan = new( frameIndex % 2 * 10, 12 ) };
+                        viewport = viewport with { Pan = new( frameIndex % 2 * 10 + amount * 9, 12 + amount * 9 ) };
 
                         break;
                     case 7:
@@ -122,15 +132,15 @@ public sealed class MixedDamageTests
 
                         break;
                     case 9:
-                        preview = new MoveVisual( targetIds, new( 25, -15 ), null );
+                        preview = new MoveVisual( targetIds, new( 25 + amount * 80, -15 - amount * 60 ), null );
 
                         break;
                     case 10:
-                        preview = new StyleVisual( targetIds, new( "width" ), new PropertyValue.Number( 15 ) );
+                        preview = new StyleVisual( targetIds, new( "width" ), new PropertyValue.Number( 15 + amount * 26 ) );
 
                         break;
                     case 11:
-                        preview = new ReplaceVisual( first with { Placement = new( new( 230, 160 ), -0.3f ) } );
+                        preview = new ReplaceVisual( first with { Placement = new( new( 230 + amount * 160, 160 - amount * 100 ), -0.3f + amount * 2 ) } );
 
                         break;
                     case 12:
@@ -144,7 +154,7 @@ public sealed class MixedDamageTests
                             [first.Id] = rotationKinds
                                 .For( first )
                                 .LocalBounds( first, new( text, _ => null ) )
-                        }, targetIds, new( 160, 140 ), 0.7f );
+                        }, targetIds, new( 160, 140 ), 0.7f + amount * 4 );
 
                         break;
                     case 16:
@@ -176,48 +186,17 @@ public sealed class MixedDamageTests
                     new StatusVisual( $"Zoom {viewport.Zoom:F2} · Frame {frameIndex}", null ) );
 
                 var frame = ComposerTests.Frame( shapes, chrome, preview: preview, backdrop: backdrop );
-                if ( operation is 14 or 15 )
+                if ( step.Operation is 14 or 15 )
                 {
-                    frame = frame.Add( Ink( operation, frameIndex ) );
+                    frame = frame.Add( Ink( step.Operation, frameIndex ) );
                 }
 
                 var actual = targets[frameIndex++ % targets.Length];
                 partial.Render( actual, frame, viewport, scale );
-                full.Render( expected, frame, viewport, scale, forceFull: true );
-                var actualBytes = actual.Bytes;
-                var expectedBytes = expected.Bytes;
-                if ( !actualBytes
-                        .AsSpan( )
-                        .SequenceEqual( expectedBytes ) )
-                {
-                    using var a = SKImage.FromBitmap( actual );
-                    using var e = SKImage.FromBitmap( expected );
-                    File.WriteAllBytes( Path.Combine( AppContext.BaseDirectory, "mixed-actual.png" ), a
-                        .Encode( )
-                        .ToArray( ) );
+                RenderFresh( expected, frame, viewport, scale, bytes );
 
-                    File.WriteAllBytes( Path.Combine( AppContext.BaseDirectory, "mixed-expected.png" ), e
-                        .Encode( )
-                        .ToArray( ) );
-
-                    var max = Enumerable
-                        .Range( 0, actualBytes.Length )
-                        .Max( i => Math.Abs( actualBytes[i] - expectedBytes[i] ) );
-
-                    var pixel = Enumerable
-                                    .Range( 0, actualBytes.Length )
-                                    .First( i => actualBytes[i] != expectedBytes[i] ) /
-                                4;
-
-                    var x = pixel % width;
-                    var y = pixel / width;
-                    Assert.Fail( $"First difference: {x},{y}: {actual.GetPixel( x, y )} vs {expected.GetPixel( x, y )}; op {operation}, max {max}." );
-                }
-
-                Assert.True( actualBytes
-                        .AsSpan( )
-                        .SequenceEqual( expectedBytes ),
-                    $"Partial/full mismatch at {width}x{height}, scale {scale}, operation {operation}, frame {frameIndex}." );
+                FramePixels.AssertSame( expected, actual, $"Partial/full mismatch at {width}x{height}, scale {scale}, {step}, frame {frameIndex}",
+                    DumpName );
             }
         }
         finally
@@ -228,6 +207,20 @@ public sealed class MixedDamageTests
             }
         }
     }
+
+    /// <summary>
+    /// The frame as a new composer paints it in full. It shares no cache with the composer under test, so a cache that went stale over the
+    /// earlier frames cannot paint the same wrong pixels in both.
+    /// </summary>
+    private static void RenderFresh( SKBitmap target, ImmutableArray<DisplayNode> frame, Viewport viewport, float scale, byte[] image )
+    {
+        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
+        using var composer = new FrameComposer( text, _ => image );
+        composer.Render( target, frame, viewport, scale, forceFull: true );
+    }
+
+    /// <summary>Zooms in from 100%, and zooms in or out once zoomed; the fixed amount zooms to 130% and then holds.</summary>
+    private static float ZoomFactor( Viewport viewport, float amount ) => viewport.Zoom == 1 ? 1.3f + amount * 1.2f : 1 + amount * 0.8f;
 
     internal static ImmutableArray<Shape> MixedShapes( )
     {

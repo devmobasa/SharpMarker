@@ -126,6 +126,8 @@ public sealed class DependencyTests
                 "ScreenTextService",
                 // The display text recognizer returns this transient OCR result; only WindowsProof constructs the Tesseract service.
                 "ScreenTextRead", "ScreenTextOutcome",
+                // Fills the page's redactions over the frozen desktop that recognition reads; it renders and runs no engine.
+                "ScreenTextSource",
                 // Optional constructor parameter on the portable preparer; the preview supplies no desktop backend in A1.
                 "IDesktopCapture", "AcquisitionLifecycle"
             ],
