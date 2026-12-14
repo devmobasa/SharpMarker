@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Runtime.CompilerServices;
 using System.Text;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Services.Import;
 using SharpMarker.Services.Persistence;
@@ -10,7 +11,9 @@ namespace SharpMarker.Services.Tests;
 
 public sealed partial class WayscriberImportTests : IDisposable
 {
-    private readonly string _root = Path.Combine( Path.GetTempPath( ), "wayscriber-import-" + Guid.NewGuid( ) );
+    // The import refuses a destination reached through a link, so the root starts resolved: on macOS the temporary folder lies behind
+    // the /var link to /private/var.
+    private readonly string _root = Path.Combine( NativeFiles.ResolvePath( Path.GetTempPath( ) ), "wayscriber-import-" + Guid.NewGuid( ) );
 
     private AppPaths Destination => AppPaths.ForProfile( Path.Combine( _root, "destination" ) );
 
@@ -33,7 +36,6 @@ public sealed partial class WayscriberImportTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void DryRunThenImportBacksUpConfigAndRepeatingImportWritesNothing( )
     {
         var configPath = Path.Combine( Source, "config.toml" );
@@ -91,7 +93,6 @@ public sealed partial class WayscriberImportTests : IDisposable
     [InlineData( 6, true )]
     [InlineData( 7, false )]
     [InlineData( 8, true )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ImportsSupportedVersionsPlainOrGzipAndContinuesPastCorruptAndEmptyFiles( int version, bool gzip )
     {
         var path = Path.Combine( Source, "session-wayland-1-DP-1.json" );
@@ -117,7 +118,6 @@ public sealed partial class WayscriberImportTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void InvalidConfigDoesNotReplaceDestinationAndSourceSymlinksAreRefused( )
     {
         var path = Path.Combine( Source, "config.toml" );
@@ -154,7 +154,6 @@ public sealed partial class WayscriberImportTests : IDisposable
     /// reads, leaves the 0.9 files as they are, and a second run finds its copies instead of writing again.
     /// </summary>
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ASourceFolderSharedWithTheDestinationImportsNewCopiesBesideItsSessions( )
     {
         var source = Destination.SessionsDirectory;
@@ -175,7 +174,6 @@ public sealed partial class WayscriberImportTests : IDisposable
     }
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void FutureSessionVersionsAreReportedAndNeverPublished( )
     {
         var source = Path.Combine( Source, "future.wayscriber-session" );
@@ -190,7 +188,6 @@ public sealed partial class WayscriberImportTests : IDisposable
     [Theory]
     [InlineData( "v0.9.25.json", 1 )]
     [InlineData( "v0.9.25.json.gz", 4 )]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ImportsRealReleaseCompatibilityFixtures( string fixture, int expectedShapes )
     {
         File.Copy( ReleaseFixture( fixture ), Path.Combine( Source, "release.wayscriber-session" ) );

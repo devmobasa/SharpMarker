@@ -71,18 +71,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | SessionStoreScaleTests | AnInterruptedLinkedBackupLeavesACompleteRevision | rows backup and publish only, skipped at run time on macOS; Assert.Equal() Failure: Values differ |
 | Services | SessionStoreTests | InterruptedSaveAlwaysLeavesACompleteRecoverableRevision | rows publish and directory only, skipped at run time on macOS; Assert.False() Failure |
 | Services | SessionStoreVerifiedAssetsTests | LibraryActionsKeepThePrimaryImagesWhenTheBackupFillsTheCache | Assert.Equal() Failure: Strings differ |
-| Services | WayscriberImportTests | ASourceFolderSharedWithTheDestinationImportsNewCopiesBesideItsSessions | System.ArgumentException : destination |
-| Services | WayscriberImportTests | ChangedSourceMakesAnotherCopyAndKeepsEditedImportedWork | System.ArgumentException : destination |
-| Services | WayscriberImportTests | ConvertsEverySupportedKindAndReportsUnsupportedObjectsAndHistory | System.ArgumentException : destination |
-| Services | WayscriberImportTests | DryRunThenImportBacksUpConfigAndRepeatingImportWritesNothing | System.ArgumentException : destination |
-| Services | WayscriberImportTests | FutureSessionVersionsAreReportedAndNeverPublished | System.ArgumentException : destination |
-| Services | WayscriberImportTests | ImportIntoAStateFolderThatIsTheDataFolderLeavesWayscribersSessionsJsonAlone | System.ArgumentException : destination |
-| Services | WayscriberImportTests | ImportIntoFoldersSharedWithWayscriberWritesOnlyThisAppsOwnFiles | System.ArgumentException : destination |
-| Services | WayscriberImportTests | ImportsRealReleaseCompatibilityFixtures | System.ArgumentException : destination |
-| Services | WayscriberImportTests | ImportsSupportedVersionsPlainOrGzipAndContinuesPastCorruptAndEmptyFiles | System.ArgumentException : destination |
-| Services | WayscriberImportTests | InvalidConfigDoesNotReplaceDestinationAndSourceSymlinksAreRefused | System.ArgumentException : destination |
-| Services | WayscriberImportTests | LinkedSourceDirectoriesAreReportedBeforeEnumeration | System.ArgumentException : destination |
-| Services | WayscriberImportTests | MalformedTuplesAreInvalidAndALaterValidFileStillImports | System.ArgumentException : destination |
 | WindowsProof | ProofStartupTests | (whole class) | [Test Case Cleanup Failure] System.TypeInitializationException : The type initializer for 'SkiaSharp.SkiaApi' threw an exception (libSkiaSharp is not loaded for the Windows target on macOS) |
 | WindowsProof | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
 | WindowsProof | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |

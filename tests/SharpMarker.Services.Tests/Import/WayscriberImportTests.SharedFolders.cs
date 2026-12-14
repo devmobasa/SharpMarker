@@ -15,7 +15,6 @@ public sealed partial class WayscriberImportTests
     ];
 
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ImportIntoFoldersSharedWithWayscriberWritesOnlyThisAppsOwnFiles( )
     {
         var paths = new AppPaths( Path.Combine( _root, "state" ), Path.Combine( _root, "config" ), _root, Path.Combine( _root, "data" ) );
@@ -39,7 +38,6 @@ public sealed partial class WayscriberImportTests
     /// its own, so an import there writes only this app's files.
     /// </summary>
     [Fact]
-    [Trait( "Category", "MacKnownFailure" )]
     public void ImportIntoAStateFolderThatIsTheDataFolderLeavesWayscribersSessionsJsonAlone( )
     {
         var data = Path.Combine( _root, "data" );
