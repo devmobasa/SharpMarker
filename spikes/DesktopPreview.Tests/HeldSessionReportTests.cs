@@ -34,7 +34,8 @@ public sealed class HeldSessionReportTests
     public async Task SettingsHearsTheHeldDefaultAsItOpensAndWhenTheLeaseIsWithdrawnOrTakenAgain( )
     {
         using var directory = new PreviewTemporaryDirectory( );
-        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { } );
+        var panel = PanelTestFactory.Create( windowed: true, ( ) => { } );
+        using var closing = PanelTestFactory.Closing( panel );
         using var files = new PreviewSessionFiles( directory.Root, deferredDefault: true );
         var path = directory.File( "default.wayscriber" );
         files.SetDefaultPath( path );

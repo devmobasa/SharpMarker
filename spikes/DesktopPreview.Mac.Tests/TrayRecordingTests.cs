@@ -28,7 +28,8 @@ public sealed class TrayRecordingTests
         var clock = new ManualTimeProvider( );
         using var files = new PreviewTemporaryDirectory( );
         using var session = ScreenRecordingLifetimeTests.Session( files, new RecordingTestBackend( ), clock );
-        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
+        var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
+        using var closing = PanelTestFactory.Closing( panel );
         session.RecordingDisplayRequested = ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( ScreenCaptureTests.PreviewTarget );
         using var menu = new PreviewMenu( Application.Current!, panel, session );
         var field = typeof( PreviewMenu ).GetField( "_refresh", BindingFlags.Instance | BindingFlags.NonPublic );

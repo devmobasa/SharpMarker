@@ -154,7 +154,9 @@ public sealed class PanelFilesTests
             await panel.RequestQuitAsync( );
             Assert.Equal( 0, quits );
             Assert.True( session.HasChanges );
-            dialogs.SavePath = directory.Root;
+            // Saving over a folder fails; one inside the test folder keeps the save's lease file there too.
+            dialogs.SavePath = directory.File( "folder" );
+            Directory.CreateDirectory( dialogs.SavePath );
             await panel.RequestQuitAsync( );
             Assert.Equal( 0, quits );
             Assert.True( session.HasChanges );
