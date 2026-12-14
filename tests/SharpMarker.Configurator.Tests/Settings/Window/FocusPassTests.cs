@@ -73,6 +73,9 @@ public sealed class FocusPassTests
     [MemberData( nameof( AllSections ) )]
     public async Task EveryEnabledControlOnAPageIsReachableByTab( string page )
     {
+        // The Mac app shows an unavailable page instead of the Linux Background page, whose service probe cannot start on macOS.
+        Assert.SkipWhen( page == ConfiguratorSections.Background && OperatingSystem.IsMacOS( ), "tests/known-failures.md lists this row." );
+
         await SettingsWindowTests.With( async ( window, _, _ ) =>
         {
             EditorTests.SelectSection( window, page );

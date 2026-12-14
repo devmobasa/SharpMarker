@@ -67,6 +67,7 @@ public sealed class CaptureDeliveryTests : IDisposable
     }
 
     [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task BothKeepsTheSavedFileWhenTheFakeClipboardFails( )
     {
         using var copy = new StandInTool( "cat >/dev/null\nexit 2\n" );
