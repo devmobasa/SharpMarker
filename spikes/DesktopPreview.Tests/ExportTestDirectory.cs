@@ -9,7 +9,11 @@ internal sealed class ExportTestDirectory : IDisposable
 
     internal CaptureConfig Config => new( ) { ScreenshotDirectory = Path, FilenameTemplate = "{page}", CopyToClipboard = false };
 
-    internal ExportTestDirectory( ) => Directory.CreateDirectory( Path );
+    internal ExportTestDirectory( )
+    {
+        PreviewTemporaryDirectory.ThrowIfExportsLeave( Path );
+        Directory.CreateDirectory( Path );
+    }
 
     public void Dispose( ) => Directory.Delete( Path, recursive: true );
 }
