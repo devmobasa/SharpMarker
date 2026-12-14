@@ -13,6 +13,9 @@ BenchmarkDotNet.Artifacts/
 # Snapshot output that a failing golden or Verify test writes beside its source
 *.received.*
 
+# The pinned .NET SDK that build.sh downloads
+/.dotnet/
+
 # Per-user caches that a test HOME may create inside the tree
 .local/
 .nuget/
