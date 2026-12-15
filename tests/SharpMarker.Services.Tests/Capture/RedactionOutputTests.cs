@@ -57,11 +57,18 @@ public sealed partial class RedactionOutputTests
         var cases = new TheoryData<string, RedactionMode>( );
         foreach ( var output in Outputs.Keys )
         {
-            cases.Add( output, RedactionMode.Secure );
-            cases.Add( output, RedactionMode.BlackOut );
+            cases.Add( OutputCase( output, RedactionMode.Secure ) );
+            cases.Add( OutputCase( output, RedactionMode.BlackOut ) );
         }
 
         return cases;
+    }
+
+    private static TheoryDataRow<string, RedactionMode> OutputCase( string output, RedactionMode mode )
+    {
+        var row = new TheoryDataRow<string, RedactionMode>( output, mode );
+
+        return output == Markdown ? row.WithTrait( "Category", "Linux" ) : row;
     }
 
     [Theory]
