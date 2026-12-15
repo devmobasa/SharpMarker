@@ -1,10 +1,10 @@
-using System.Reflection;
 using System.Runtime.InteropServices;
 using SharpMarker.App;
 using SharpMarker.Config;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Processes;
 using SharpMarker.TestSupport;
+using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -13,70 +13,41 @@ public sealed class RestoreNoticeTests
     [Fact]
     public void FailedSessionCompletionUsesAFriendlyReasonAndKeepsTheDrawing( )
     {
-        var root = Directory.CreateTempSubdirectory( "sm-session-notice-" );
-        try
-        {
-            var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
-            var store = new ConfigurationStore( paths );
-            Assert.True( store.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" } } )
-                .Success );
+        using var app = new Daemon( save: true, tray: true );
+        var controller = app.Controller;
+        var before = controller.State.Session;
+        var operation = controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
+        var completion = new SessionFileDelivery( new( null, SessionOperationError.Io ), [], SessionFileAction.Open );
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
+        app.Handle( new ServiceCompleted( operation.Id, OperationCompletion.Of( completion ) ) );
 
-            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", flags )!.GetValue( app )!;
-            var before = controller.State.Session;
-            var operation = controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
-            var completion = new SessionFileDelivery( new( null, SessionOperationError.Io ), [], SessionFileAction.Open );
-            var handle = new Action<OwnerResult>( app.Handle );
-            handle( new ServiceCompleted( operation.Id, OperationCompletion.Of( completion ) ) );
-            Assert.Equal( "Session operation failed: could not read or write session files", controller.State.Notices.Text );
-            Assert.Same( before, controller.State.Session );
-        }
-        finally
-        {
-            root.Delete( true );
-        }
+        Assert.Equal( "Session operation failed: could not read or write session files", controller.State.Notices.Text );
+        Assert.Same( before, controller.State.Session );
     }
 
     [Fact]
     public void CreatedSessionWithAnUnconfirmedFlushBecomesActiveAndSaysSo( )
     {
-        var root = Directory.CreateTempSubdirectory( "sm-session-unflushed-" );
-        try
-        {
-            var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
-            var store = new ConfigurationStore( paths );
-            Assert.True( store.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" } } )
-                .Success );
+        using var app = new Daemon( save: true, tray: true );
+        var controller = app.Controller;
+        var paths = ( AppPaths ) app.Field( "_paths" )!;
+        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
+        using var reservations = new SessionReservations( null );
+        var path = Path.Combine( paths.StateDirectory, "Created.wayscriber" );
+        var created = new SessionOperations( reserveDestination: reservations.Reserve ).Create( path );
+        Assert.True( created.Success );
 
-            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", flags )!.GetValue( app )!;
-            var persistence = typeof( ActiveApplication ).GetField( "_persistence", flags )!.GetValue( app )!;
-            using var reservations = new SessionReservations( null );
-            var created = new SessionOperations( reserveDestination: reservations.Reserve ).Create( Path.Combine( root.FullName, "Created.wayscriber" ) );
-            Assert.True( created.Success );
+        // The worker result for a root renamed into place whose directory flush then failed.
+        var unflushed = created with { Error = SessionOperationError.SavedNotFlushed, SaveError = SaveError.Io };
+        var operation = controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
+        var completion = new SessionFileDelivery( unflushed, [], SessionFileAction.New ) { Reservations = reservations };
 
-            // The worker result for a root renamed into place whose directory flush then failed.
-            var unflushed = created with { Error = SessionOperationError.SavedNotFlushed, SaveError = SaveError.Io };
-            var operation = controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
-            var completion = new SessionFileDelivery( unflushed, [], SessionFileAction.New ) { Reservations = reservations };
-            var handle = new Action<OwnerResult>( app.Handle );
-            handle( new ServiceCompleted( operation.Id, OperationCompletion.Of( completion ) ) );
+        app.Handle( new ServiceCompleted( operation.Id, OperationCompletion.Of( completion ) ) );
 
-            Assert.Equal( created.Active!.Value.Session.Info.Id, controller.State.Session.Info.Id );
-            Assert.Equal( created.Active.Path, persistence
-                .GetType( )
-                .GetProperty( "ActivePath", flags )!.GetValue( persistence ) );
-
-            Assert.Equal( "Session operation failed: publication could not be confirmed; check the saved copy before retrying", controller.State.Notices.Text );
-        }
-        finally
-        {
-            root.Delete( true );
-        }
+        Assert.Equal( created.Active!.Value.Session.Info.Id, controller.State.Session.Info.Id );
+        Assert.Equal( created.Active.Path, persistence.ActivePath );
+        Assert.Equal( "Session operation failed: publication could not be confirmed; check the saved copy before retrying", controller.State.Notices.Text );
     }
 
     /// <summary>
@@ -86,45 +57,30 @@ public sealed class RestoreNoticeTests
     [Fact]
     public void ARefusedNewSessionIsNotANewOne( )
     {
-        var root = Directory.CreateTempSubdirectory( "sm-session-refused-" );
-        try
-        {
-            var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
-            var store = new ConfigurationStore( paths );
-            Assert.True( store.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" } } )
-                .Success );
+        using var app = new Daemon( save: true, tray: true );
+        var controller = app.Controller;
+        controller.Execute( CommandNames.ToggleBlackboard );
+        var white = controller.State.Session.Tools.StyleFor( Domain.Tool.Pen ).Stroke;
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
+        var paths = ( AppPaths ) app.Field( "_paths" )!;
+        var path = Path.Combine( paths.StateDirectory, "Current.wayscriber" );
+        using var reservations = new SessionReservations( null );
+        Assert.True( reservations.Reserve( path ) );
 
-            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", flags )!.GetValue( app )!;
-            controller.Execute( CommandNames.ToggleBlackboard );
-            var white = controller.State.Session.Tools.StyleFor( Domain.Tool.Pen ).Stroke;
+        using var sessions = new SessionStore( path );
+        Assert.True( sessions.Save( controller.State.Session, 0 )
+            .Success );
 
-            var path = Path.Combine( root.FullName, "Current.wayscriber" );
-            using var reservations = new SessionReservations( null );
-            Assert.True( reservations.Reserve( path ) );
-            using var sessions = new SessionStore( path );
-            Assert.True( sessions.Save( controller.State.Session, 0 )
-                .Success );
+        var current = sessions.Load( ).Value!;
+        var operation = controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
+        var refused = new SessionOperationResult( new( path, current ), SessionOperationError.DestinationExists );
+        var completion = new SessionFileDelivery( refused, [], SessionFileAction.New ) { Reservations = reservations };
 
-            var current = sessions.Load( ).Value!;
+        app.Handle( new ServiceCompleted( operation.Id, OperationCompletion.Of( completion ) ) );
+        controller.Execute( CommandNames.ReturnToTransparent );
 
-            var operation = controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
-            var refused = new SessionOperationResult( new( path, current ), SessionOperationError.DestinationExists );
-            var handle = new Action<OwnerResult>( app.Handle );
-            handle( new ServiceCompleted( operation.Id,
-                OperationCompletion.Of( new SessionFileDelivery( refused, [], SessionFileAction.New ) { Reservations = reservations } ) ) );
-
-            controller.Execute( CommandNames.ReturnToTransparent );
-
-            Assert.Equal( white, controller.State.Session.Tools.StyleFor( Domain.Tool.Pen )
-                .Stroke );
-        }
-        finally
-        {
-            root.Delete( true );
-        }
+        Assert.Equal( white, controller.State.Session.Tools.StyleFor( Domain.Tool.Pen )
+            .Stroke );
     }
 
     [Fact]
