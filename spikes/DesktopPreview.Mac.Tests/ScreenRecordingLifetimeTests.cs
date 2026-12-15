@@ -9,7 +9,7 @@ public sealed class ScreenRecordingLifetimeTests
     [AvaloniaFact]
     public async Task ChooserRestoresAcquisitionBeforeTheFirstFrameAndUnexpectedStopSavesOnTheOwner( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         using var session = Session( files, native );
         var lease = new RecordingTestLease( );
@@ -48,7 +48,7 @@ public sealed class ScreenRecordingLifetimeTests
     [InlineData( true )]
     public async Task HiddenStartIsAbandonedEvenAfterAnUnboundedChoice( bool expire )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         var time = new ReadinessTestTime( );
         using var session = Session( files, native, time );
@@ -79,7 +79,7 @@ public sealed class ScreenRecordingLifetimeTests
     [InlineData( true )]
     public async Task ReplacementOrDisposalStopsNativeOwnershipAndRejectsLateEnd( bool dispose )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         var session = Session( files, native );
         Begin( session );
@@ -114,7 +114,7 @@ public sealed class ScreenRecordingLifetimeTests
     [AvaloniaFact]
     public async Task HidingKeepsTheRecordingRunningAndEscapeFromTheCanvasSavesIt( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         using var session = Session( files, native );
         Begin( session );
@@ -136,7 +136,7 @@ public sealed class ScreenRecordingLifetimeTests
     [AvaloniaFact]
     public async Task FailedStopReoffersRecoveryAndDiscardRemovesIt( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { FailRemux = true };
         using var session = Session( files, native );
         Begin( session );
@@ -165,7 +165,7 @@ public sealed class ScreenRecordingLifetimeTests
     [InlineData( true )]
     public async Task ReplacementOrDisposalAbandonsPendingFirstFrame( bool dispose )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         using var session = Session( files, native );
         Begin( session );
@@ -193,7 +193,7 @@ public sealed class ScreenRecordingLifetimeTests
     [AvaloniaFact]
     public async Task UnexpectedEndBeforeFirstFrameIsSavedAfterStartCompletes( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         using var session = Session( files, native );
         Begin( session );
@@ -212,7 +212,7 @@ public sealed class ScreenRecordingLifetimeTests
     [AvaloniaFact]
     public async Task DiscardFailureFromThePreviousControllerCannotReplaceTheNewNotice( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var blocked = files.File( "blocked" );
         File.WriteAllText( blocked, "file" );
         using var session = new PreviewSession( ) { ScreenRecording = new PreviewScreenRecording( blocked, new RecordingTestBackend( ), files.Root ) };
@@ -229,7 +229,7 @@ public sealed class ScreenRecordingLifetimeTests
     [AvaloniaFact]
     public async Task SuccessfulPermissionRetryNotifiesTheControlsToRetireTheDenial( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { Granted = false };
         using var session = Session( files, native );
         Begin( session );

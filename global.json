@@ -2,6 +2,7 @@
   "sdk": {
     "version": "11.0.100",
     "rollForward": "disable",
-    "allowPrerelease": false
+    "allowPrerelease": false,
+    "errorMessage": "The .NET SDK 11.0.100 that global.json pins is not installed. Install it from https://dotnet.microsoft.com/download/dotnet/11.0. On Linux, ./build.sh --development can download it into .dotnet/ instead; put that folder first on PATH to use it for other commands."
   }
 }

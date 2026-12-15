@@ -20,7 +20,7 @@ public sealed class ReplayExportTests
     {
         await RequireEncoderAsync( );
 
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayClipboard( );
 
         using var session = new PreviewSession( shapeClipboard: clipboard );
@@ -68,7 +68,7 @@ public sealed class ReplayExportTests
     {
         await RequireEncoderAsync( );
 
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayClipboard { After = after, Accepts = accepts };
 
         using var session = new PreviewSession( shapeClipboard: clipboard );
@@ -106,7 +106,7 @@ public sealed class ReplayExportTests
     [InlineData( "dispose" )]
     public async Task RetiredWorkCannotStartEncodingOrPublishAFileReference( string transition )
     {
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayClipboard { Pending = pending };
         using var session = new PreviewSession( shapeClipboard: clipboard );
@@ -143,7 +143,7 @@ public sealed class ReplayExportTests
     {
         await RequireEncoderAsync( );
 
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayClipboard { Pending = pending };
         using var session = new PreviewSession( shapeClipboard: clipboard );

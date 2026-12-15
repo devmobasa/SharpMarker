@@ -10,7 +10,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task StartWaitsForTheFirstAcceptedFrameAndIncludesInk( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         var recorder = new PreviewScreenRecording( files.Root, native, files.Root );
         var starting = Start( recorder, stop: TestContext.Current.CancellationToken );
@@ -31,7 +31,7 @@ public sealed class ScreenRecordingServiceTests
     [AvaloniaFact]
     public async Task DenialNeverChoosesOrCreatesATake( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { Granted = false };
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
         session.RecordingDisplayRequested = ( _, _ ) => throw new InvalidOperationException( );
@@ -46,7 +46,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task CancelledChooserAndCancelledFirstFrameLeaveNoTake( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         var recorder = new PreviewScreenRecording( files.Root, native, files.Root );
         using var cancelled = await recorder.StartAsync( false, ( _, _ ) => Task.FromResult<PreviewCaptureTarget?>( null ), ( ) => { },
@@ -67,7 +67,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task StopPublishesCollisionSafeMp4OnlyAfterRemuxAndRetiresTake( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         var recorder = new PreviewScreenRecording( files.File( "takes" ), native, files.Root );
         using var start = await Start( recorder, stop: TestContext.Current.CancellationToken );
@@ -88,7 +88,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task ShutdownRetainsTakeAndNewHostCanRecoverWithoutPermission( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var root = files.File( "takes" );
         var native = new RecordingTestBackend( );
         var recorder = new PreviewScreenRecording( root, native, files.Root );
@@ -109,7 +109,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task FailedRemuxAndFailedPublicationKeepRecoverableTakeAndDiscardOnlyTakes( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { FailRemux = true };
         var recorder = new PreviewScreenRecording( files.File( "takes" ), native, files.Root );
         using var start = await Start( recorder, stop: TestContext.Current.CancellationToken );
@@ -136,7 +136,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task AFailedSaveTellsTheRecordingNoticeWithoutTheExceptionText( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { FailRemux = true };
         var recorder = new PreviewScreenRecording( files.File( "takes" ), native, files.Root );
         using var start = await Start( recorder, stop: TestContext.Current.CancellationToken );
@@ -150,7 +150,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task RememberedDisplayUsesStableIdentityAndTurningOffForgetsIt( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         var recorder = new PreviewScreenRecording( files.Root, native, files.Root );
         using var first = await Start( recorder, remember: true, stop: TestContext.Current.CancellationToken );
@@ -181,7 +181,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task AnotherHostCannotRecoverOrDiscardAnActiveTake( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         var first = new PreviewScreenRecording( files.Root, native, files.Root );
         using var start = await Start( first, stop: TestContext.Current.CancellationToken );
@@ -196,7 +196,7 @@ public sealed class ScreenRecordingServiceTests
     [Fact]
     public async Task RevocationDuringSelectionUsesThePermissionNoticeAndCleansTheStart( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { FailStart = true };
         var recorder = new PreviewScreenRecording( files.Root, native, files.Root );
         using var result = await Start( recorder, stop: TestContext.Current.CancellationToken );

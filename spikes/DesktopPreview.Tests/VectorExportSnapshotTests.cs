@@ -10,7 +10,7 @@ public sealed class VectorExportSnapshotTests
     [AvaloniaFact]
     public async Task PdfSettingsAndSuggestedNameAreCapturedBeforeTheDialog( )
     {
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
 
         using var session = new PreviewSession( );
 
@@ -43,7 +43,7 @@ public sealed class VectorExportSnapshotTests
     [InlineData( CommandNames.ExportSvgPage, "svg", "data:image/png;base64," )]
     public async Task RetainedImageSurvivesSourceRemovalDuringTheDialog( string command, string extension, string embeddedImage )
     {
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
 
         using var source = new PreviewSession( );
         ImageFeatureTests.ImportScene( source );

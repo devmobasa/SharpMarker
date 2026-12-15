@@ -32,6 +32,12 @@ internal static class PanelTestFactory
         return panel;
     }
 
+    /// <summary>
+    /// Disposes and closes the panel when the test ends, as tests that close it in a finally block do. Closing also removes the profile
+    /// folder this factory made for it.
+    /// </summary>
+    internal static IDisposable Closing( PreviewPanel panel ) => new PanelClosing( panel );
+
     /// <summary>Exposes the recovery attempts that panel tests need to observe.</summary>
     internal static PreviewRecovery RecoveryOf( PreviewPanel panel )
     {
@@ -39,6 +45,15 @@ internal static class PanelTestFactory
         Assert.NotNull( field );
 
         return Assert.IsType<PreviewRecovery>( field.GetValue( panel ) );
+    }
+
+    private sealed class PanelClosing( PreviewPanel panel ) : IDisposable
+    {
+        public void Dispose( )
+        {
+            panel.Dispose( );
+            panel.Close( );
+        }
     }
 
     private sealed class WindowedDisplays : IPreviewDisplays

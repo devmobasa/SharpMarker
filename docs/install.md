@@ -40,6 +40,15 @@ sudo pacman -S --needed clang zlib fontconfig freetype2 wl-clipboard
 ./install-local.sh --uninstall    # remove this installation
 ```
 
+To build a Linux release archive like the ones the release workflow publishes, run `./build.sh --development` on Linux. It uses a
+`dotnet` on PATH that has the SDK that global.json pins, or else downloads that SDK into `.dotnet/` after checking its SHA-512.
+`--development` builds from any checkout and marks the archive and its notes as a development build. Without it, `./build.sh` packages
+only a release: a clean checkout whose HEAD is tagged `vX.Y.Z`, where X.Y.Z is the version the binaries report, or a clean checkout
+whose HEAD is the commit that `--revision` names. `./build.sh --help` lists the options.
+
+The archive and its manifest go in `artifacts/dist`. A manifest belongs to one commit and build type. When you change either,
+choose a fresh output folder, for example `OUTPUT=artifacts/dist-dev-2 ./build.sh --development`.
+
 The installer builds both programs as Native AOT, needs no sudo, and keeps previous releases for rollback. `PREFIX=/your/prefix ./install-local.sh` installs somewhere else. A running daemon restarts on the new build and keeps its session; set `WAYSCRIBER_NO_RESTART=1` to keep it on the previous build. The first build downloads NuGet packages; offline builds need a populated package cache.
 
 Run `./install-local.sh` to publish Release Native AOT and install the

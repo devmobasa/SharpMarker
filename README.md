@@ -627,6 +627,8 @@ dotnet format SharpMarker.slnx --verify-no-changes
 tools/check-ci.sh    # the local CI lane, before every commit
 ```
 
+- [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the code rules and pull requests; [SECURITY.md](SECURITY.md) says how to report
+  a vulnerability privately.
 - The [docs index](docs/README.md) lists the user documentation.
 - The recordings in this README are made in isolated test compositors, not on a real desktop.
 

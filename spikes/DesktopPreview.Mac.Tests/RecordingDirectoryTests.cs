@@ -11,7 +11,8 @@ public sealed class RecordingDirectoryTests
     [InlineData( true, true )]
     public async Task StopAndRecoveryUseTheSameMacCaptureDirectoryResolution( bool recover, bool homeRelative )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
+
         // Even the old resolver must only write inside the explicit temporary root during the red regression.
         var configured = "/home/.." + files.File( "unresolved" );
         if ( homeRelative )

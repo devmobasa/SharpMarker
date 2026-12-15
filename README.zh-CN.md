@@ -623,6 +623,7 @@ dotnet format SharpMarker.slnx --verify-no-changes
 tools/check-ci.sh    # the local CI lane, before every commit
 ```
 
+- [CONTRIBUTING.md](CONTRIBUTING.md) 说明开发环境、代码规则和拉取请求；[SECURITY.md](SECURITY.md) 说明如何私下报告安全漏洞。
 - [文档索引](docs/README.md)列出了用户文档。
 - 本 README 中的录屏在隔离的测试合成器中录制，而非真实桌面。
 

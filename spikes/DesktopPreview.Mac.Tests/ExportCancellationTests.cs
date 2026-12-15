@@ -109,7 +109,8 @@ public sealed class ExportCancellationTests
         var launcher = new PendingLauncher( );
         launcher.Finished.SetResult( );
         using var session = new PreviewSession( launcher: launcher );
-        using var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
+        var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
+        using var closing = PanelTestFactory.Closing( panel );
         session.Links.FileExists = Exists;
         panel.PassThrough( );
         Assert.True( panel.IsInkVisible );

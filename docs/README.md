@@ -11,6 +11,7 @@
 | Wayscriber for Windows | [Windows roadmap](windows/README.md) | Current Windows gaps, implementation plans, and acceptance tests |
 | Command line | [cli.md](cli.md) | The command line |
 | Troubleshooting | [troubleshooting.md](troubleshooting.md) | The daemon and service, the overlay, config issues, capture logs, environment variables and performance |
+| Contributing | [CONTRIBUTING.md](../CONTRIBUTING.md) | Building from source, the code rules and pull requests; [SECURITY.md](../SECURITY.md) for reporting a vulnerability |
 | Coming from Wayscriber 0.9 | [wayscriber-compatibility.md](wayscriber-compatibility.md) | Wayscriber 0.9 command compatibility and importing its settings and sessions |
 
 The recordings in [demos/showcase/](demos/showcase/) are the ones the [README](../README.md) shows. Licences and credits for bundled
