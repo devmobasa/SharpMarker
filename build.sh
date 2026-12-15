@@ -1,14 +1,16 @@
 #!/bin/sh
 # Builds the Linux release archive from this checkout, as the release workflow does, with the .NET SDK that global.json pins.
 # A dotnet on PATH that has that SDK is used. Otherwise the SDK is downloaded into .dotnet/ after its SHA-512 is checked; put that
-# folder first on PATH to use it for other dotnet commands in this checkout.
+# folder first on PATH to use it for other dotnet commands in this checkout. Runs on Linux only.
 #
-# Usage: [OUTPUT=folder] ./build.sh [options of smtool package archive]
+# Usage: [OUTPUT=folder] ./build.sh [--development | --revision SHA] [--version X.Y.Z]
 #   OUTPUT            where the archive, manifest.json and checksums.txt go (default: artifacts/dist)
-#   --version X.Y.Z   the version to build, when packaging/identity.json names none
-#   --revision SHA    package a clean commit that is not tagged vX.Y.Z
-#   --development     package a modified tree; the archive and its notes say so
+#   --development     build from any checkout, changed or untagged; the archive and its notes say it is a development build
+#   --revision SHA    build a clean checkout whose HEAD is SHA but is not tagged vX.Y.Z
+#   --version X.Y.Z   check that the binaries report X.Y.Z; it does not choose the version
 #
+# Without --development or --revision, the checkout must be clean and HEAD tagged vX.Y.Z, where X.Y.Z is the version the binaries
+# report: the one packaging/identity.json names, or else SharpMarkerProductVersion in Directory.Build.props.
 # Native AOT needs Clang and the zlib development files; docs/install.md lists them under "Building from source".
 
 set -eu
@@ -20,12 +22,14 @@ sdk_sha512_x64=1bec9cca2ec689b1e80245b84f2b53c9441d1aa6daccf2ceb27490768bffa9595
 sdk_sha512_arm64=cfa248bb1377606e868602fb5b4d66fa16b7546156593937d1982f7f2142e6ded76d71c4a26efdab99f87c46ab40c3c672ab1b57ef7fa25449efe5b140a55af4
 
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+script=$script_dir/$(basename -- "$0")
 cd "$script_dir"
 output=${OUTPUT:-artifacts/dist}
 local_dotnet="$script_dir/.dotnet/dotnet"
 
 if [ "$#" -eq 1 ] && { [ "$1" = "--help" ] || [ "$1" = "-h" ]; }; then
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    # The header: the comment lines from line 2 to the first blank line.
+    sed -n '2,/^$/s/^# \{0,1\}//p' "$script"
     exit 0
 fi
 

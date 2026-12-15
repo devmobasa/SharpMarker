@@ -11,8 +11,8 @@ support obligation. The [principles](https://wayscriber.com/docs/ethos/gift-exch
 
 ## Set up
 
-- The .NET SDK that [global.json](global.json) pins (11.0.100). If you do not have it, `./build.sh` downloads it into `.dotnet/` after
-  checking its SHA-512; put that folder first on `PATH` to use it for the commands below.
+- The .NET SDK that [global.json](global.json) pins (11.0.100). If you do not have it, on Linux `./build.sh --development` downloads it
+  into `.dotnet/` after checking its SHA-512; put that folder first on `PATH` to use it for the commands below.
 - On Linux, the packages that [docs/install.md](docs/install.md#building-from-source) lists: Clang and zlib for Native AOT,
   fontconfig, and `wl-clipboard`.
 
