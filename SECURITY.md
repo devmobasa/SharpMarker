@@ -7,11 +7,10 @@ long it still receives them.
 
 ## Reporting a vulnerability
 
-Please report it privately, not in a public issue: on GitHub, open **Security › Report a vulnerability**
-([direct link](https://github.com/devmobasa/wayscriber/security/advisories/new)). If you cannot use GitHub,
-[wayscriber.com/report](https://wayscriber.com/report) lists the other ways to reach the project.
+On GitHub, use **Security › [Report a vulnerability](https://github.com/devmobasa/wayscriber/security/advisories/new)**.
+If private reporting is unavailable, open a blank issue asking for a private contact. Leave all details out of the public issue.
 
-Include the version (`wayscriber --version`), your system and desktop, what an attacker can do, and the steps to show it. A small
+In the private report, include the version (`wayscriber --version`), your system and desktop, what an attacker can do, and the steps to show it. A small
 example file or configuration helps. Please do not include screenshots or recordings of real content.
 
 There is no fixed response time (see [CONTRIBUTING.md](CONTRIBUTING.md)), but security reports come first. You will hear back when

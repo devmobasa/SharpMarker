@@ -40,8 +40,12 @@ body:
       label: Diagnostics
       description: >
         In Wayscriber, open About → "Report a problem", or run
-        `wayscriber --doctor`, and paste the result here. It contains only your
-        version, install source, desktop, and enabled features.
+        `wayscriber --doctor`, and paste the result here. This issue is
+        public, so read the report before you post it. Besides the version
+        and desktop, it lists file paths, the background app's process and
+        the commands it received recently, unfinished recordings, and on
+        Hyprland, key bindings with the commands they run. Remove anything
+        you do not want to share.
       render: text
 
   - type: dropdown
