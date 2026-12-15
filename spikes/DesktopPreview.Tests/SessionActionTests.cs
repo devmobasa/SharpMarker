@@ -9,6 +9,10 @@ namespace SharpMarker.DesktopPreview.Tests;
 
 public sealed class SessionActionTests
 {
+    private const string ChosenDrawing = "Chosen.wayscriber";
+
+    private const string HomeConflictPattern = "default (conflict *.wayscriber";
+
     [AvaloniaTheory]
     [InlineData( SessionFileAction.Rename, "Renamed" )]
     [InlineData( SessionFileAction.Home, null )]
@@ -89,7 +93,7 @@ public sealed class SessionActionTests
 
         await AutosaveAsync( time, panel );
 
-        var copy = Assert.Single( Directory.GetFiles( directory.Root, "default (conflict *.wayscriber" ) );
+        var copy = Assert.Single( Directory.GetFiles( directory.Root, HomeConflictPattern ) );
         AssertActiveDrawing( panel, session, copy, 2 );
 
         session.AddTestScene( );
@@ -129,40 +133,75 @@ public sealed class SessionActionTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var settings = directory.File( "settings.json" );
+
         await SaveHomeCheckpointAsync( settings );
+
         var home = directory.File( "default.wayscriber" );
         var bytes = File.ReadAllBytes( home );
-        var time = new ReadinessTestTime( );
-        string copy;
-        Session edited;
 
+        var destination = directory.File( ChosenDrawing );
+        var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = destination };
+        var time = new ReadinessTestTime( );
+
+        string savedPath;
+        Session edited;
         using ( var session = new PreviewSession( time ) )
         {
-            using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: settings, windowedSample: false );
-            await panel.InitializeRecoveryAsync( );
-            session.SetPassthrough( false );
-            session.AddTestScene( );
+            using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, settings, windowedSample: false );
 
-            var saving = QueueSaveDuringHomeAutosave( time, panel, session, ( ) => SaveAsync( panel, session, saveSession ) );
-            edited = session.Snapshot;
-            Assert.Equal( 3, edited.Document.Active.Shapes.Length );
+            try
+            {
+                await panel.InitializeRecoveryAsync( );
+                session.SetPassthrough( false );
+                session.AddTestScene( );
 
-            await saving;
+                var saving = QueueSaveDuringHomeAutosave( time, panel, session, ( ) => SaveAsync( panel, session, saveSession ) );
 
-            copy = Assert.Single( Directory.GetFiles( directory.Root, "default (conflict *.wayscriber" ) );
-            AssertActiveDrawing( panel, session, copy, 3 );
-            Assert.Equal( bytes, File.ReadAllBytes( home ) );
-            await panel.FlushRecoveryAsync( );
-            await panel.CloseRecoveryAsync( );
+                edited = session.Snapshot;
+                Assert.Equal( 3, edited.Document.Active.Shapes.Length );
+
+                await saving;
+
+                // Windows restores Home as untitled. Save drawing asks for a filename before the autosave publishes its conflict copy.
+                var copy = Assert.Single( Directory.GetFiles( directory.Root, HomeConflictPattern ) );
+                savedPath = copy;
+                if ( !saveSession && OperatingSystem.IsWindows( ) )
+                {
+                    AssertAutosavedCopy( copy );
+                    savedPath = destination;
+                }
+
+                AssertActiveDrawing( panel, session, savedPath, 3 );
+                Assert.Equal( bytes, File.ReadAllBytes( home ) );
+
+                await panel.FlushRecoveryAsync( );
+            }
+            finally
+            {
+                // Drain the pending writer even after a failed assertion. On Windows a locked file can mask the failure during cleanup.
+                await panel.CloseRecoveryAsync( );
+            }
         }
 
+        await AssertReopenedDrawingAsync( settings, savedPath, edited );
+    }
+
+    private static async Task AssertReopenedDrawingAsync( string settings, string savedPath, Session edited )
+    {
         using var reopened = new PreviewSession( );
         using var restart = PanelTestFactory.Create( true, ( ) => { }, reopened, settingsPath: settings, windowedSample: false );
-        await restart.InitializeRecoveryAsync( );
 
-        AssertActiveDrawing( restart, reopened, copy, 3 );
-        Assert.Equal( edited.Document.Active.Shapes.Select( shape => shape.Id ), reopened.Snapshot.Document.Active.Shapes.Select( shape => shape.Id ) );
-        await restart.CloseRecoveryAsync( );
+        try
+        {
+            await restart.InitializeRecoveryAsync( );
+
+            AssertActiveDrawing( restart, reopened, savedPath, 3 );
+            Assert.Equal( edited.Document.Active.Shapes.Select( shape => shape.Id ), reopened.Snapshot.Document.Active.Shapes.Select( shape => shape.Id ) );
+        }
+        finally
+        {
+            await restart.CloseRecoveryAsync( );
+        }
     }
 
     [AvaloniaTheory]
@@ -172,41 +211,58 @@ public sealed class SessionActionTests
     {
         using var directory = new PreviewTemporaryDirectory( );
         var settings = directory.File( "settings.json" );
+
         await SaveHomeCheckpointAsync( settings );
-        var destination = directory.File( "Chosen.wayscriber" );
+
+        var destination = directory.File( ChosenDrawing );
         var dialogs = new SessionFeatureTests.SessionDialogs { SavePath = destination };
         var time = new ReadinessTestTime( );
+
         using var session = new PreviewSession( time );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, settings, windowedSample: false );
-        await panel.InitializeRecoveryAsync( );
-        session.SetPassthrough( false );
-        session.AddTestScene( );
 
-        var saving = QueueSaveDuringHomeAutosave( time, panel, session, ( ) => panel.SaveDrawingAsync( saveAs: true ) );
-        if ( replaceDrawing )
+        try
         {
-            session.Restore( Session.Create( "Replacement" ), hasChanges: true );
+            await panel.InitializeRecoveryAsync( );
+            session.SetPassthrough( false );
+            session.AddTestScene( );
+
+            var saving = QueueSaveDuringHomeAutosave( time, panel, session, ( ) => panel.SaveDrawingAsync( saveAs: true ) );
+            if ( replaceDrawing )
+            {
+                session.Restore( Session.Create( "Replacement" ), hasChanges: true );
+            }
+
+            await saving;
+
+            if ( replaceDrawing )
+            {
+                Assert.False( File.Exists( destination ) );
+                Assert.True( session.HasChanges );
+                Assert.Equal( "Replacement", session.Snapshot.Info.Name );
+                Assert.Empty( session.Snapshot.Document.Active.Shapes );
+            }
+            else
+            {
+                AssertActiveDrawing( panel, session, destination, 3 );
+            }
+
+            var copy = Assert.Single( Directory.GetFiles( directory.Root, HomeConflictPattern ) );
+            AssertAutosavedCopy( copy );
         }
-
-        await saving;
-
-        if ( replaceDrawing )
+        finally
         {
-            Assert.False( File.Exists( destination ) );
-            Assert.True( session.HasChanges );
-            Assert.Equal( "Replacement", session.Snapshot.Info.Name );
-            Assert.Empty( session.Snapshot.Document.Active.Shapes );
+            await panel.CloseRecoveryAsync( );
         }
-        else
-        {
-            AssertActiveDrawing( panel, session, destination, 3 );
-        }
+    }
 
-        var copy = Assert.Single( Directory.GetFiles( directory.Root, "default (conflict *.wayscriber" ) );
-        using var store = new SessionStore( copy );
+    private static void AssertAutosavedCopy( string path )
+    {
+        using var store = new SessionStore( path );
         using var saved = store.Load( ).Value;
-        Assert.Equal( 2, saved!.Session.Document.Active.Shapes.Length );
-        await panel.CloseRecoveryAsync( );
+
+        Assert.NotNull( saved );
+        Assert.Equal( 2, saved.Session.Document.Active.Shapes.Length );
     }
 
     private static Task QueueSaveDuringHomeAutosave( ReadinessTestTime time, PreviewPanel panel, PreviewSession session, Func<Task> save )
@@ -220,10 +276,14 @@ public sealed class SessionActionTests
         Assert.False( autosave.IsCompleted );
         session.AddTestScene( );
         var queued = save( );
-        Assert.False( queued.IsCompleted );
+        Assert.False( queued.IsCompleted, QueueState( host, queued, autosave ) );
 
         return Task.WhenAll( autosave, queued );
     }
+
+    // A save that finished first was not queued: on Windows the default drawing has no file name, so Save drawing asks for one.
+    private static string QueueState( IPreviewRecoveryHost host, Task queued, Task autosave ) =>
+        $"The save finished first: drawing path {host.DrawingPath ?? "none"}, save {queued.Status}, autosave {autosave.Status}.";
 
     internal static Task SaveAsync( PreviewPanel panel, PreviewSession session, bool saveSession )
     {
