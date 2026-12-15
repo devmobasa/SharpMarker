@@ -10,7 +10,7 @@ public sealed class SmokeScreenScenarioTests
     [AvaloniaFact]
     public async Task AbsentScreenPermissionProducesFourFailuresWithoutStartingAcquisition( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var capture = new FakeMacCaptureBackend { Granted = false };
         var recording = new RecordingTestBackend( );
         var screen = new PreviewSmokeScreen( capture, new Catalog( ), recording );
@@ -31,7 +31,7 @@ public sealed class SmokeScreenScenarioTests
     [AvaloniaFact]
     public async Task ExplicitScreenPhaseExercisesFourCommandsWithoutPermissionOrClipboardSideEffects( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var pixels = new byte[PreviewSizes.Width * PreviewSizes.Height * PreviewSizes.BytesPerPixel];
         Array.Fill( pixels, byte.MaxValue );
         var capture = new FakeMacCaptureBackend

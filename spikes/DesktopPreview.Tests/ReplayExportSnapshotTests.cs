@@ -13,7 +13,7 @@ public sealed class ReplayExportSnapshotTests
     {
         await ReplayExportTests.RequireEncoderAsync( );
 
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
 
         using var source = new PreviewSession( );
         ImageFeatureTests.ImportScene( source );
@@ -50,7 +50,7 @@ public sealed class ReplayExportSnapshotTests
     {
         await ReplayExportTests.RequireEncoderAsync( );
 
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayExportTests.ReplayClipboard { Pending = pending };
 

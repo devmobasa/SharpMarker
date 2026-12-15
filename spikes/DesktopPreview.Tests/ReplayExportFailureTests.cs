@@ -14,7 +14,7 @@ public sealed class ReplayExportFailureTests
     {
         await ReplayExportTests.RequireEncoderAsync( );
 
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayExportTests.ReplayClipboard { Before = null, ReadFails = throws };
 
         using var session = new PreviewSession( shapeClipboard: clipboard );
@@ -37,7 +37,7 @@ public sealed class ReplayExportFailureTests
     [InlineData( ReplayFormat.Gif )]
     public async Task MissingEncoderFailsAndRemovesTemporaryFilesWithoutCopying( ReplayFormat format )
     {
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayExportTests.ReplayClipboard( );
 
         using var session = new PreviewSession( shapeClipboard: clipboard );
@@ -62,7 +62,7 @@ public sealed class ReplayExportFailureTests
     [AvaloniaFact]
     public async Task AnUnwritableDestinationFailsWithoutCopying( )
     {
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var clipboard = new ReplayExportTests.ReplayClipboard( );
 
         using var session = new PreviewSession( shapeClipboard: clipboard );
@@ -84,7 +84,7 @@ public sealed class ReplayExportFailureTests
     [AvaloniaFact]
     public async Task DeadlineRejectsLateWorkWithoutPublishing( )
     {
-        using var directory = new PreviewTemporaryDirectory( );
+        using var directory = PreviewTemporaryDirectory.ForExports( );
         var pending = new TaskCompletionSource<string?>( TaskCreationOptions.RunContinuationsAsynchronously );
         var clipboard = new ReplayExportTests.ReplayClipboard { Pending = pending };
         var time = new ReadinessTestTime( );

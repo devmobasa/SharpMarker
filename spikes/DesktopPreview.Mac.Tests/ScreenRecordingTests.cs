@@ -19,7 +19,7 @@ public sealed class ScreenRecordingTests
     [InlineData( true )]
     public async Task OnlyAnAvailableRememberedDisplayBypassesTheChooser( bool remember )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         using var session = new PreviewSession( );
         var dialogs = new RecordingPickerDialogs( );
         using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, settingsPath: files.File( "settings.json" ) );
@@ -39,7 +39,7 @@ public sealed class ScreenRecordingTests
     [AvaloniaFact]
     public async Task ShowControlsWaitsUntilTheRecordingStops( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend { HoldFirstFrame = true };
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
         using var panel = new PreviewPanel( true, ( ) => { }, session, new RecordingPickerDialogs( ), files.File( "settings.json" ),
@@ -86,7 +86,7 @@ public sealed class ScreenRecordingTests
     [AvaloniaFact]
     public async Task ChooserCompletionCannotStartTheReplacementController( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var backend = new RecordingTestBackend( );
         using var session = ScreenRecordingLifetimeTests.Session( files, backend );
         session.RecordingDisplayRequested = ( _, _ ) =>
@@ -111,7 +111,7 @@ public sealed class ScreenRecordingTests
     [InlineData( true, true )]
     public async Task QuitWaitsForTheWriterBeforePromptingOrExiting( bool dirty, bool cancelQuit )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
         var exited = false;
@@ -171,7 +171,7 @@ public sealed class ScreenRecordingTests
     [AvaloniaFact]
     public async Task QuitPromptsAfterTheGracePeriodWhenTheRecordingWriterStalls( )
     {
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         var native = new RecordingTestBackend( );
         using var session = ScreenRecordingLifetimeTests.Session( files, native );
         var time = new ReadinessTestTime( );

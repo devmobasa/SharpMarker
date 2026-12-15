@@ -12,10 +12,10 @@ public sealed class ImageExportTests
     [Fact]
     public async Task ARecentNativeScreenshotCanBeCopiedFromItsSavedFile( )
     {
-        using var folder = new PreviewTemporaryDirectory( );
+        using var folder = PreviewTemporaryDirectory.ForExports( );
         var recents = new CaptureRecents( AppPaths.ForProfile( folder.File( "profile" ) ) );
         var clipboard = new ExportTestClipboard( );
-        var exports = new PreviewExportService( clipboard, recents: recents );
+        var exports = new PreviewExportService( clipboard, home: folder.Root, recents: recents );
         var config = new CaptureConfig { ScreenshotDirectory = folder.Root };
         var pixels = new RasterPixels( 1, 1, new byte[] { 0, 0, 255, 255 } );
         var png = Assert.IsType<byte[]>( CapturePixels.Png( pixels ) );
@@ -24,6 +24,7 @@ public sealed class ImageExportTests
         var entry = Assert.Single( recents.Read( ) );
         await exports.CopyRecentScreenshotAsync( entry.Path );
 
+        Assert.Equal( folder.Root, Path.GetDirectoryName( entry.Path ) );
         Assert.True( entry.Drawings );
         Assert.Equal( png, clipboard.Bytes );
     }

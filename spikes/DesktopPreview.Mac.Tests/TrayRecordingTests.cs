@@ -26,7 +26,7 @@ public sealed class TrayRecordingTests
     public async Task TheTrayArmsItsClockOnlyUntilRecordingEnds( )
     {
         var clock = new ManualTimeProvider( );
-        using var files = new PreviewTemporaryDirectory( );
+        using var files = PreviewTemporaryDirectory.ForExports( );
         using var session = ScreenRecordingLifetimeTests.Session( files, new RecordingTestBackend( ), clock );
         var panel = PanelTestFactory.Create( windowed: true, ( ) => { }, session );
         using var closing = PanelTestFactory.Closing( panel );
@@ -67,6 +67,8 @@ public sealed class TrayRecordingTests
         Assert.Equal( RecordingPhase.Idle, session.Controller.State.Recording );
         Assert.StartsWith( "Hidden", header.Header );
         Assert.False( timer.IsEnabled );
+        Assert.True( File.Exists( Path.Combine( files.File( "saved" ), "Recording.mp4" ) ) );
+
         await session.ShutdownRecordingAsync( );
     }
 }
