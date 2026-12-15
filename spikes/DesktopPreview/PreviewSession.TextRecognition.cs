@@ -29,10 +29,11 @@ internal sealed partial class PreviewSession
             return Display.RunDisplayTextRecognition( request );
         }
 
-        // Retain adapters and frozen input before the picker's cleanup effects run.
+        // Retain adapters, frozen input and the redactions on screen, the tour's included, before the picker's cleanup effects run.
         var controller = Controller;
         var recognizer = TextRecognizer;
         var write = RecognitionTextRequested;
+        var source = new ScreenTextSource( controller.State.Session, controller.State.Viewport, request.Screen );
         var assets = CaptureDesktopAssets( Snapshot );
 
         return RunRetainedCapture( request, assets, async stop =>
@@ -42,7 +43,7 @@ internal sealed partial class PreviewSession
                 return request.Fail( "Apple Vision text recognition is unavailable on this Mac." );
             }
 
-            var png = await Task.Run( ( ) => CropTextRegion( assets, request, stop ), stop );
+            var png = await Task.Run( ( ) => CropTextRegion( assets, request, source, stop ), stop );
             stop.ThrowIfCancellationRequested( );
             if ( png.IsEmpty )
             {
@@ -98,15 +99,14 @@ internal sealed partial class PreviewSession
         }
     }
 
-    private static ImmutableArray<byte> CropTextRegion( PreviewCaptureAssets assets, RecognizeText request, CancellationToken stop )
+    private static ImmutableArray<byte> CropTextRegion( PreviewCaptureAssets assets, RecognizeText request, ScreenTextSource source, CancellationToken stop )
     {
-        var screen = assets.Read( request.Screen, stop );
-        if ( screen is null )
+        if ( assets.Read( request.Screen, stop ) is not { } screen )
         {
             return [];
         }
 
-        var info = SKBitmap.DecodeBounds( screen.Value.Span );
+        var info = SKBitmap.DecodeBounds( screen.Span );
         var crop = ScreenTextService.PixelRegion( request.Region, request.Viewport, info.Width, info.Height );
         if ( crop is null )
         {
@@ -116,7 +116,7 @@ internal sealed partial class PreviewSession
         stop.ThrowIfCancellationRequested( );
 
         return ExportPixels
-            .Crop( screen.Value, crop.Value )
+            .Crop( source.Covered( screen, stop ), crop.Value )
             .ToImmutableArray( );
     }
 

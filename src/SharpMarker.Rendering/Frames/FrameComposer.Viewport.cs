@@ -246,13 +246,6 @@ public sealed partial class FrameComposer
 
     private void CompositeDocument( SKCanvas canvas, Viewport viewport, float scale, Viewport? rasterViewport, (float X, float Y) shift )
     {
-        if ( rasterViewport is null )
-        {
-            canvas.DrawImage( _raster.Image, 0, 0, new SKSamplingOptions( ), _replace );
-
-            return;
-        }
-
         var (ratio, left, top, board) = Composed( viewport, scale, rasterViewport, shift );
         if ( ratio == 1 && left == 0 && top == 0 )
         {
@@ -261,16 +254,7 @@ public sealed partial class FrameComposer
             return;
         }
 
-        var covered = SKRect.Create( left, top, _raster.Info.Width * ratio, _raster.Info.Height * ratio );
-        using ( var exposed = new CanvasScope( canvas ) )
-        {
-            canvas.ClipRect( covered, SKClipOperation.Difference );
-            if ( !canvas.IsClipEmpty )
-            {
-                canvas.Clear( SKColors.Transparent );
-                PaintBackground( canvas, _background, viewport, scale, board );
-            }
-        }
+        PaintUncovered( canvas, viewport, scale, ratio, left, top, board );
 
         using var transform = new CanvasScope( canvas );
         canvas.Translate( left, top );
@@ -283,19 +267,34 @@ public sealed partial class FrameComposer
         DamageRegions? damage = null )
     {
         var (ratio, left, top, board) = Composed( viewport, scale, rasterViewport, shift );
-        using ( var scope = new CanvasScope( canvas ) )
-        {
-            canvas.ClipRect( SKRect.Create( left, top, _raster.Info.Width * ratio, _raster.Info.Height * ratio ), SKClipOperation.Difference );
-            if ( !canvas.IsClipEmpty )
-            {
-                canvas.Clear( SKColors.Transparent );
-                PaintBackground( canvas, _background, viewport, scale, board );
-            }
-        }
+        PaintUncovered( canvas, viewport, scale, ratio, left, top, board );
 
         canvas.Flush( );
         RasterBands.Draw( _raster.Image!, target, left, top, ratio, SKFilterMode.Nearest,
             damage?.Rectangles );
+    }
+
+    /// <summary>Where the kept pixels fall short: the background, and after a zoom out the document over it, whose redactions hide the desktop.</summary>
+    private void PaintUncovered( SKCanvas canvas, Viewport viewport, float scale, float ratio, float left, float top, (double X, double Y)? board )
+    {
+        using var scope = new CanvasScope( canvas );
+        canvas.ClipRect( SKRect.Create( left, top, _raster.Info.Width * ratio, _raster.Info.Height * ratio ), SKClipOperation.Difference );
+        if ( canvas.IsClipEmpty )
+        {
+            return;
+        }
+
+        canvas.Clear( SKColors.Transparent );
+        PaintBackground( canvas, _background, viewport, scale, board );
+
+        // A pan leaves its exposed strips here, and its exposure paints them again with the document; only a zoom out leaves them to this paint.
+        if ( ratio == 1 )
+        {
+            return;
+        }
+
+        _shapes.PaintOver( _background, viewport );
+        _shapes.PaintDocument( canvas, _visual, viewport, new( 0, 0, viewport.Size.Width, viewport.Size.Height ), scale );
     }
 
     private static void ExposedStrips( float dx, float dy, int width, int height, DamageRegions exposed )

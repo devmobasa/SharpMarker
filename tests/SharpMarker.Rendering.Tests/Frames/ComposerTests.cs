@@ -264,8 +264,6 @@ public sealed class ComposerTests
             {
                 using var text = new SkiaTextLayoutEngine( Font( ) );
                 using var incremental = new FrameComposer( text );
-                using var fullText = new SkiaTextLayoutEngine( Font( ) );
-                using var full = new FrameComposer( fullText );
                 using var actual = Target( scale );
                 using var expected = Target( scale );
                 var shapes = ImmutableArray.Create<Shape>( Box( 70, 80 ), Box( 100, 100 ), Box( 200, 100 ) );
@@ -296,31 +294,19 @@ public sealed class ComposerTests
 
                     var frame = Frame( shapes, widget );
                     incremental.Render( actual, frame, viewport, scale );
-                    full.Render( expected, frame, viewport, scale, forceFull: true );
-                    if ( !actual
-                            .Bytes.AsSpan( )
-                            .SequenceEqual( expected.Bytes ) )
-                    {
-                        using var actualImage = SKImage.FromBitmap( actual );
-                        using var expectedImage = SKImage.FromBitmap( expected );
-                        File.WriteAllBytes( Path.Combine( AppContext.BaseDirectory, "partial-" + scale + ".png" ), actualImage
-                            .Encode( )
-                            .ToArray( ) );
+                    RenderFresh( expected, frame, viewport, scale );
 
-                        File.WriteAllBytes( Path.Combine( AppContext.BaseDirectory, "full-" + scale + ".png" ), expectedImage
-                            .Encode( )
-                            .ToArray( ) );
-
-                        var actualBytes = actual.Bytes;
-                        var expectedBytes = expected.Bytes;
-                        var differing = Enumerable
-                            .Range( 0, actualBytes.Length )
-                            .First( i => actualBytes[i] != expectedBytes[i] );
-
-                        Assert.Fail( $"Pixel {differing / 4 % actual.Width},{differing / 4 / actual.Width} differs after {operation}." );
-                    }
+                    FramePixels.AssertSame( expected, actual, $"Partial repaint after {operation}", $"partial-{scale}" );
                 }
             }, iter: 75 );
+    }
+
+    /// <summary>The frame as a new composer paints it in full, sharing no cache with the composer under test.</summary>
+    private static void RenderFresh( SKBitmap target, ImmutableArray<DisplayNode> frame, Viewport viewport, int scale )
+    {
+        using var text = new SkiaTextLayoutEngine( Font( ) );
+        using var composer = new FrameComposer( text );
+        composer.Render( target, frame, viewport, scale, forceFull: true );
     }
 
     [Fact]

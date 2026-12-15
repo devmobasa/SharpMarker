@@ -47,6 +47,7 @@ internal sealed partial class PreviewSessionDisplayCapture
         var geometry = FrozenDisplayGeometry( request.Screen );
         var engine = session.DisplayTextRecognizer;
         var write = session.RecognitionTextRequested;
+        var source = new ScreenTextSource( controller.State.Session, controller.State.Viewport, request.Screen );
         var assets = session.CaptureDesktopAssets( session.Snapshot );
 
         return session.RunRetainedCapture( request, assets, async stop =>
@@ -66,7 +67,7 @@ internal sealed partial class PreviewSessionDisplayCapture
                 return request.Fail( WorkerNoticeId.CaptureDisplayChanged );
             }
 
-            var read = await Task.Run( ( ) => ReadDisplayRegionTextAsync( request, assets, engine, stop ), stop );
+            var read = await Task.Run( ( ) => ReadDisplayRegionTextAsync( request, assets, source, engine, stop ), stop );
             if ( read.Failure is { } failure )
             {
                 return request.Fail( failure );
@@ -118,11 +119,12 @@ internal sealed partial class PreviewSessionDisplayCapture
         return new TextRecognized( new StringInfo( text ).LengthInTextElements, unreadable );
     }
 
-    private static async Task<DisplayTextRead> ReadDisplayRegionTextAsync( RecognizeText request, PreviewCaptureAssets assets,
+    /// <summary>Reads the picked region of the frozen desktop under the page's redactions, so text a redaction hides is never read.</summary>
+    private static async Task<DisplayTextRead> ReadDisplayRegionTextAsync( RecognizeText request, PreviewCaptureAssets assets, ScreenTextSource source,
         IPreviewDisplayTextRecognizer engine, CancellationToken stop )
     {
-        if ( assets.Pixels( request.Screen, stop ) is not { } desktop ||
-             ScreenTextService.PixelRegion( request.Region, request.Viewport, desktop.Width, desktop.Height ) is not { } crop )
+        if ( assets.Pixels( request.Screen, stop ) is not { } frozen ||
+             ScreenTextService.PixelRegion( request.Region, request.Viewport, frozen.Width, frozen.Height ) is not { } crop )
         {
             return new( null, false, WorkerNoticeId.RecognitionNoPixels );
         }
@@ -132,7 +134,9 @@ internal sealed partial class PreviewSessionDisplayCapture
             return new( null, false, WorkerNoticeId.RecognitionRegionTooLarge );
         }
 
-        if ( CapturePixels.Crop( desktop, crop ) is not { } region || CapturePixels.Png( region ) is not { } png )
+        if ( source.Covered( frozen, stop ) is not { } desktop ||
+             CapturePixels.Crop( desktop, crop ) is not { } region ||
+             CapturePixels.Png( region ) is not { } png )
         {
             return new( null, false, WorkerNoticeId.RecognitionNoPixels );
         }

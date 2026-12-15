@@ -11,6 +11,11 @@
 - Use interpolated strings for text that combines literals and values. Keep protocol and persisted formats culture-invariant where needed, and use path APIs for paths.
 - Write new standalone repository tools as C# runfiles. Keep Python out of official repository tools.
 
+## Tests that guard caches and redactions
+
+- Every cache, index, kept raster or partial repaint has a generated test (CsCheck) that runs random sequences of changes through it and compares each result with what a fresh instance makes from nothing. The reference shares no state with the code under test: build a new composer, painter or cache for each comparison, never a warm one. `MixedDamageTests` and `LiveInkDamageTests` are the models. Where Skia antialiases the same edge differently under another clip, turn antialiasing off in both and allow a few stray pixels, with the measured count in a comment; never allow a colour tolerance that would hide missing or stale content.
+- Every output that can carry what lies beneath a page (overlay frames, exports, copies, captures, bundles and the text that recognition reads) has a row in a redaction output table: `RedactionOutputTests` in `SharpMarker.Rendering.Tests` for what the overlay shows and the files it writes, and in `SharpMarker.Services.Tests` for what the workers deliver. Each row checks that what a Secure or Black-out redaction hides changes nothing in the output. A new output adds a row; an output that shows the desktop as it was by choice says so in the table's summary.
+
 ## C# readability
 
 Follow `.editorconfig` and run `dotnet format whitespace` before completing a work package.
