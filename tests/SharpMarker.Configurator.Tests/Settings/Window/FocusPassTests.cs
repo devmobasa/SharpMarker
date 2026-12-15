@@ -34,9 +34,10 @@ public sealed class FocusPassTests
     [InlineData( "background" )]
     [InlineData( "performance" )]
     [InlineData( "logging" )]
-    [Trait( "Category", "MacKnownFailure" )]
     public async Task EveryStopOnASettingsPageIsUsableAndShowsFocus( string page )
     {
+        SkipUnavailableBackground( page );
+
         await SettingsWindowTests.With( async ( window, _, _ ) =>
         {
             EditorTests.SelectSection( window, page );
@@ -73,13 +74,12 @@ public sealed class FocusPassTests
     [MemberData( nameof( AllSections ) )]
     public async Task EveryEnabledControlOnAPageIsReachableByTab( string page )
     {
-        // The Mac app shows an unavailable page instead of the Linux Background page, whose service probe cannot start on macOS.
-        Assert.SkipWhen( page == ConfiguratorSections.Background && OperatingSystem.IsMacOS( ), "tests/known-failures.md lists this row." );
+        SkipUnavailableBackground( page );
 
         await SettingsWindowTests.With( async ( window, _, _ ) =>
         {
             EditorTests.SelectSection( window, page );
-            if ( page == "background" )
+            if ( page == ConfiguratorSections.Background )
             {
                 var shortcuts = AboutWindowTests.Find<Button>( window, BackgroundNames.OpenShortcuts );
                 await PathAndSliderControlsTests.WaitForAsync( ( ) => shortcuts.IsEffectivelyEnabled );
@@ -95,6 +95,13 @@ public sealed class FocusPassTests
 
             Assert.True( skipped.Length == 0, string.Join( ", ", skipped ) );
         } );
+    }
+
+    private static void SkipUnavailableBackground( string page )
+    {
+        var unavailable = page == ConfiguratorSections.Background && OperatingSystem.IsMacOS( );
+
+        Assert.SkipWhen( unavailable, "The Mac app replaces the Background page because its Linux service probe cannot run on macOS." );
     }
 
     [AvaloniaFact]
