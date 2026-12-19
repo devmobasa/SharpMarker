@@ -1,7 +1,7 @@
 using SharpMarker.Config;
+using SharpMarker.Interaction.Names;
 using SharpMarker.TestSupport;
 using static SharpMarker.Interaction.Tests.ToolbarGridSupport;
-using SharpMarker.Interaction.Names;
 using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;

@@ -1,10 +1,10 @@
 using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Names;
 using SharpMarker.Rendering.Painters;
 using SharpMarker.TestSupport;
 using SkiaSharp;
-using SharpMarker.Interaction.Names;
 using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Rendering.Tests;

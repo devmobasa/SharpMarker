@@ -1,7 +1,7 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.TestSupport;
 using SharpMarker.Interaction.Names;
+using SharpMarker.TestSupport;
 using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
