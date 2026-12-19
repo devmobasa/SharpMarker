@@ -4,6 +4,8 @@ using SharpMarker.Domain;
 using SharpMarker.Rendering.Painters;
 using SharpMarker.TestSupport;
 using SkiaSharp;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Rendering.Tests;
 
@@ -29,7 +31,7 @@ public sealed class ToolbarScalePaintingTests
     [Trait( "Category", "Linux" )]
     public void ToolbarAndSettingsHaveStablePixelsOnTopOfOutputScaling( float scale, float outputScale )
     {
-        PaintGolden( scale, outputScale, "settings" );
+        PaintGolden( scale, outputScale, TokenNames.Settings );
     }
 
     [Theory]
@@ -115,9 +117,9 @@ public sealed class ToolbarScalePaintingTests
         var app = Start( scale, text );
         var grip = app.Build( ).Single( node => node.Key.Owner == TestNodeNames.ToolbarGrip );
         Assert.Equal( 36 * scale, grip.Bounds.Width, 0.01f );
-        if ( pane == "settings" )
+        if ( pane == TokenNames.Settings )
         {
-            app.OpenToolbarMenu( "settings", grip.Bounds );
+            app.OpenToolbarMenu( TokenNames.Settings, grip.Bounds );
         }
         else if ( pane == "picker" )
         {

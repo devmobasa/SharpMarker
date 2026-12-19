@@ -47,7 +47,7 @@ public abstract partial class PopupText
 
     public abstract string StatusBar { get; }
 
-    public abstract string OVERLAY { get; }
+    public abstract string OverlayHeading { get; }
 
     public abstract string InputHUD { get; }
 

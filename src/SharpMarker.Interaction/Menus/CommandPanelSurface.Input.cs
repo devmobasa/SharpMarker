@@ -117,8 +117,6 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
         return PaletteLanding.Animating( elapsed ) ? elapsed : null;
     }
 
-    private static Rect2 Lifted( Rect2 box, float lift ) => lift == 0 ? box : box.Translate( new( 0, -lift ) );
-
     public bool Contains( Point2 point ) => Drawn.Contains( point );
 
     public Claim ClaimPointer( Point2 point, MouseButton? button ) =>
@@ -134,7 +132,7 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
         var y = point.Y - drawn.Top - HelpInset - Header;
         var row = _scroll + ( int ) MathF.Floor( y / RowHeight );
 
-        return y >= 0 && row < Count && row < _scroll + VisibleRows && drawn.Contains( point ) ? row : null;
+        return y >= 0 && row < Count && row < _scroll + VisibleRows && drawn.Contains( point ) ? ShownRow( row ) : null;
     }
 
     private bool IsThumbnailColumn( Point2 point, Rect2 drawn ) =>
@@ -242,30 +240,11 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             return Outcome.Ignored;
         }
 
-        // The focused command's shortcut: Ctrl+E changes it, Ctrl+Delete takes it away and Ctrl+R gives the default back, before the palette's
-        // own key, which may be configured as one of them.
-        if ( Id.Value == SurfaceNames.Palette && key is { Mods: Modifiers.Ctrl, Key: KeyCode.E or KeyCode.Delete or KeyCode.R } && Count > 0 )
+        // The focused command's shortcut: Ctrl+Enter (or the older Ctrl+E) changes it, Ctrl+Delete takes it away and Ctrl+R gives the default
+        // back, before the palette's own key, which may be configured as one of them.
+        if ( Id.Value == SurfaceNames.Palette && PanelKeys.IsShortcutEditKey( key ) && Count > 0 )
         {
-            // One change a press: a held key would go on to the row a change brings into its place.
-            if ( key.Repeat )
-            {
-                return Outcome.Consumed;
-            }
-
-            // A result row, such as a board or "All N commands ›", carries a palette command whose shortcut is not the row's.
-            if ( _results.ContainsKey( _focus ) || RowCommand( _focus ) is not { } name )
-            {
-                return Outcome.Consumed;
-            }
-
-            var command = _app.Commands.Get( name );
-
-            return key.Key switch
-            {
-                KeyCode.E => _app.EditShortcut( command ),
-                KeyCode.Delete => _app.ClearShortcut( command ),
-                _ => _app.ResetShortcut( command )
-            };
+            return EditFocusedShortcut( key );
         }
 
         if ( Id.Value == SurfaceNames.Palette && IsPaletteKey( key ) )
@@ -289,7 +268,7 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             return Outcome.Ignored;
         }
 
-        SkipHeading( key );
+        _focus = PanelHeadings.SkipHeading( _help, _focus, PanelKeys.IsBackwards( key ) );
         if ( _focus != previousFocus )
         {
             EnsureVisible( );
@@ -297,6 +276,35 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
         }
 
         return Outcome.Consumed;
+    }
+
+    /// <summary>The row drawn in a place, as <see cref="PanelHeadings.Shown"/> says for the palette; Help draws every row where it is.</summary>
+    private int? ShownRow( int index ) => Id.Value == SurfaceNames.Palette ? PanelHeadings.Shown( _help, index, _scroll, _scroll + VisibleRows - 1 ) : index;
+
+    private bool IsShownCommand( int index ) => Available( index ) && ShownRow( index ) == index;
+
+    private Outcome EditFocusedShortcut( KeyEvent key )
+    {
+        // One change a press: a held key would go on to the row a change brings into its place.
+        if ( key.Repeat )
+        {
+            return Outcome.Consumed;
+        }
+
+        // A result row, such as a board or "All N commands ›", carries a palette command whose shortcut is not the row's; Ctrl+Enter runs it.
+        if ( _results.ContainsKey( _focus ) || RowCommand( _focus ) is not { } name )
+        {
+            return key.Key == KeyCode.Enter ? Activate( ) : Outcome.Consumed;
+        }
+
+        var command = _app.Commands.Get( name );
+
+        return key.Key switch
+        {
+            KeyCode.Enter or KeyCode.E => _app.EditShortcut( command ),
+            KeyCode.Delete => _app.ClearShortcut( command ),
+            _ => _app.ResetShortcut( command )
+        };
     }
 
     private bool IsPaletteKey( KeyEvent key ) => _app
@@ -367,7 +375,7 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             _query = _app.Commands.EffectiveBinding( chord )?.Display ?? PaletteKeyInspection.UnboundDisplay( chord );
             RefreshRows( );
         }
-        else if ( key is { Key: KeyCode.E, Mods: Modifiers.Ctrl, Repeat: false } && InspectionCommand is { } command )
+        else if ( key is { Key: KeyCode.Enter or KeyCode.E, Mods: Modifiers.Ctrl, Repeat: false } && InspectionCommand is { } command )
         {
             return _app.EditShortcut( command );
         }
@@ -388,6 +396,12 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
         while ( _focus >= _scroll + VisibleRows && _scroll < LastOffset )
         {
             _scroll++;
+        }
+
+        // The first row scrolled into a group lies under its heading, so the focus stays below it.
+        if ( _focus == _scroll && VisibleRows > 1 && !IsShownCommand( _focus ) )
+        {
+            _scroll--;
         }
 
         PrepareVisiblePreviews( );
@@ -428,4 +442,19 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             RefreshRows( );
         }
     }
+}
+
+/// <summary>Which way a key moves through the rows, and which keys change the chosen command's shortcut.</summary>
+file static class PanelKeys
+{
+    internal static bool IsBackwards( KeyEvent key ) =>
+        key.Key is KeyCode.ArrowUp or KeyCode.PageUp or KeyCode.End || key.Key == KeyCode.Tab && key.Mods.HasFlag( Modifiers.Shift );
+
+    internal static bool IsShortcutEditKey( KeyEvent key ) => key is { Mods: Modifiers.Ctrl, Key: KeyCode.Enter or KeyCode.E or KeyCode.Delete or KeyCode.R };
+}
+
+/// <summary>Where a landing panel draws a box: raised by the lift that is left of its landing.</summary>
+internal static class PanelLift
+{
+    internal static Rect2 Lifted( Rect2 box, float lift ) => lift == 0 ? box : box.Translate( new( 0, -lift ) );
 }

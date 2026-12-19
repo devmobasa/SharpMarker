@@ -53,7 +53,7 @@ public sealed partial class BoardPeekTests
 
         Assert.Single( Nodes( s, "peek:strip" ) );
         Assert.Equal( ["1. Page 1", "1. Page 1", "2. Page 2", "No pages yet"], Cards( s ) );
-        Assert.Equal( ["TRANSPARENT", "WHITEBOARD", "BLACKBOARD"], Labels( s, "peek:board" ) );
+        Assert.Equal( ["Transparent", "Whiteboard", "Blackboard"], Labels( s, "peek:board" ) );
         Assert.True( Card( s, 0 )
             .Checked );
 

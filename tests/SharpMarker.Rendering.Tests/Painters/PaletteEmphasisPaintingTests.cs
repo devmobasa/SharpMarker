@@ -197,10 +197,15 @@ public sealed class PaletteEmphasisPaintingTests( ITestOutputHelper output )
         return pixels;
     }
 
+    /// <summary>
+    /// The pixels of the command rows below the chosen one: the chosen row is filled with the accent and draws its matches in the fill's
+    /// ink, and its antialiased text on the fill can come near the match tint.
+    /// </summary>
     private static SKRectI RowPixels( IEnumerable<DisplayNode> nodes, int scale )
     {
         var rows = nodes
             .Where( node => node.Key.Owner == TestNodeNames.PaletteRow )
+            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKinds.Command, Focused: false, Hovered: false } )
             .Select( node => node.Bounds )
             .ToArray( );
 

@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.TestSupport;
 using static SharpMarker.Interaction.Tests.ToolbarGridSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -31,7 +33,7 @@ public sealed class ToolbarHistorySectionTests
     [Fact]
     public void TheSettingsGridSwitchesHistoryInOneLayoutAndTheCurrentToolbarFollows( )
     {
-        var s = Open( "settings", ToolbarLayout.Regular );
+        var s = Open( TokenNames.Settings, ToolbarLayout.Regular );
 
         Assert.Equal( "History", Visual( s, "setting-label:history" ).Label );
         Click( s, "setting:history:Regular" );

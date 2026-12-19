@@ -22,6 +22,9 @@ internal sealed record PaletteResult( PaletteKind Kind, string Label, string Com
 
     internal bool Current { get; init; }
 
+    /// <summary>The label as the row shows it, such as a page under its board's name; searches and exact names still go by the label.</summary>
+    internal string? Shown { get; init; }
+
     /// <summary>What the row says at its end in place of its group's name, such as the board and place of a page.</summary>
     internal string? Detail { get; init; }
 
@@ -30,6 +33,9 @@ internal sealed record PaletteResult( PaletteKind Kind, string Label, string Com
     internal SceneThumbnailVisual? Thumbnail { get; init; }
 
     internal bool More { get; init; }
+
+    /// <summary>The command that does exactly what this result does, such as Colour: Red for the first quick colour; null for none.</summary>
+    internal string? SameAs { get; init; }
 
     internal LabelDecoration? Decoration { get; init; }
 }

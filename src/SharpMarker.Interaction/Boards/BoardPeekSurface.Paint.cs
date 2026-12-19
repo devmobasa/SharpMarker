@@ -53,7 +53,7 @@ internal sealed partial class BoardPeekSurface
                     .Left, card.Top - BoardPeekLayout.Title, card.Right, card.Top );
 
                 builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekBoard, _first + start ), BoardTitleBounds( title ), NodeSpace.Screen,
-                    new WidgetVisual( WidgetKinds.SectionHeader, name.ToUpperInvariant( ) ) { Checked = _boards[item] == _app.Scene.Board } ) );
+                    new WidgetVisual( WidgetKinds.SectionHeader, name ) { Checked = _boards[item] == _app.Scene.Board } ) );
 
                 if ( _app.BoardHints )
                 {

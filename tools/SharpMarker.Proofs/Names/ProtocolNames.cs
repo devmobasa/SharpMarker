@@ -142,6 +142,8 @@ internal static partial class ProtocolNames
 
     internal const string Motion = "motion";
 
+    internal const string BoardsKeyboard = "boards-keyboard";
+
     internal const string CompanionSha256 = "companion_sha256";
 
     internal const string ComparedChannels = "compared_channels";

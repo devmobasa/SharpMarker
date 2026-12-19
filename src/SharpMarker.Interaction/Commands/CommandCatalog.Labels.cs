@@ -23,7 +23,7 @@ public sealed partial class CommandCatalog
     /// </param>
     public static ImmutableArray<LabelRun> Emphasis( string label, string query, bool close = false )
     {
-        var tokens = Tokens( query );
+        var tokens = SearchTokens( query );
         if ( tokens.Length == 0 || IsShortcutQuery( tokens ) || query.Trim( ) is { Length: 1 } single && char.IsAsciiLetter( single[0] ) )
         {
             return [];
@@ -49,6 +49,21 @@ public sealed partial class CommandCatalog
         }
 
         return matched ? Runs( label, marked ) : [];
+    }
+
+    /// <summary>
+    /// The words of <paramref name="text"/> as the search compares them, with American spellings spelled the British way the labels use, so that
+    /// "color" finds, ranks and marks "Colour" just as "colour" does.
+    /// </summary>
+    private static string[] SearchTokens( string text )
+    {
+        var tokens = Tokens( text );
+        for ( var index = 0; index < tokens.Length; index++ )
+        {
+            tokens[index] = Spellings.British( tokens[index] );
+        }
+
+        return tokens;
     }
 
     /// <summary>Marks where <paramref name="token"/> matches the label: each word start it begins, or else its first match anywhere.</summary>
@@ -169,4 +184,32 @@ public sealed partial class CommandCatalog
 
     private static IEnumerable<ToggleLabels> Languages( CommandDef command ) => new[] { command.Toggle, command.Specification.Toggle }
         .OfType<ToggleLabels>( );
+
+    /// <summary>
+    /// The extra score of a label that is the whole query, ignoring the ellipsis a step's label ends with, so that "Colour" puts Colour… above
+    /// Colour: Red, whose label only starts with it. A loop over spans, so that searching allocates nothing for it.
+    /// </summary>
+    private static int ExactLabelBonus( SearchLabel[] labels, string phrase )
+    {
+        foreach ( var label in labels )
+        {
+            if ( label.Text
+                .AsSpan( )
+                .TrimEnd( LabelSearchNames.Ellipsis )
+                .SequenceEqual( phrase ) )
+            {
+                return LabelSearchNames.ExactLabelScore;
+            }
+        }
+
+        return 0;
+    }
+}
+
+file static class LabelSearchNames
+{
+    internal const char Ellipsis = '…';
+
+    /// <summary>Above any sum of the scores of the query's words, so a label that is the whole query always comes first.</summary>
+    internal const int ExactLabelScore = 10_000;
 }

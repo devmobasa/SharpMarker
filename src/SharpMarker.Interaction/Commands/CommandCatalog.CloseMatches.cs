@@ -35,7 +35,7 @@ public sealed partial class CommandCatalog
     internal ReadOnlySpan<CommandDef> CloseMatches( string query, Func<string, bool>? isOn, Func<CommandDef, bool> listed,
         Func<CommandDef, bool> available )
     {
-        var tokens = Tokens( query );
+        var tokens = SearchTokens( query );
         if ( !IsCloseMatchQuery( query, tokens ) )
         {
             return [];

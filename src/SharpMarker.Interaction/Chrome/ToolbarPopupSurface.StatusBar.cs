@@ -8,7 +8,7 @@ namespace SharpMarker.Interaction.Chrome;
 
 internal sealed partial class ToolbarPopupSurface
 {
-    private string PaneTitle( string pane ) => PaneCaption( pane, App.UiText ).ToUpperInvariant( );
+    private string PaneTitle( string pane ) => PaneCaption( pane, App.UiText );
 
     private string PaneCaption( string pane, UiText text ) => ChromeMenuNames.IsPane( pane ) ? ChromeTitle( text ) : pane switch
     {
@@ -25,6 +25,7 @@ internal sealed partial class ToolbarPopupSurface
         TokenNames.Session => text.Popup.Session,
         TokenNames.Settings => text.Popup.Settings,
         StatusBarNames.Pane => text.Popup.StatusBarHeading,
+        TokenNames.Background => text.Properties.Background,
         _ => pane
     };
 

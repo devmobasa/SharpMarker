@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -109,7 +111,7 @@ public sealed class ToolbarIdleFadeTests
     public void ItsMenusTheKeyboardAndTheRestoreButtonKeepItAtFullStrength( )
     {
         var menu = Start( );
-        menu.App.OpenToolbarMenu( "settings", new( 900, 50, 940, 84 ) );
+        menu.App.OpenToolbarMenu( TokenNames.Settings, new( 900, 50, 940, 84 ) );
         menu
             .Advance( 5000 )
             .Advance( 300 );
@@ -145,7 +147,7 @@ public sealed class ToolbarIdleFadeTests
     public void DimWhenIdleTurnsOffInTheSettingsMenuAndIsSaved( )
     {
         var s = Start( );
-        s.App.OpenToolbarMenu( "settings", new( 900, 50, 940, 84 ) );
+        s.App.OpenToolbarMenu( TokenNames.Settings, new( 900, 50, 940, 84 ) );
         var fade = s
             .App.Build( )
             .Single( node => node.Key.Owner == "toolbar-popup:fade" );

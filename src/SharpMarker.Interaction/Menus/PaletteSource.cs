@@ -42,7 +42,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
 
     internal Availability SessionAvailability => sessions.Availability;
 
-    /// <summary>The pages just left, as their usual rows, so each says which board it is on.</summary>
+    /// <summary>The pages just left, as their usual rows, so each names the board it is on.</summary>
     internal static PaletteResult[] RecentPageRows( ImmutableArray<PaletteResult> entities, IEnumerable<SceneId> recent )
     {
         var pages = entities
@@ -175,7 +175,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
             }
         }
 
-        // Pages of the board shown come first; each says which board it is on, as two boards may both have a "Page 1".
+        // Pages of the board shown come first.
         rows.AddRange( currentPages );
         rows.AddRange( otherPages );
 
@@ -193,7 +193,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         }
     }
 
-    /// <summary>A page's result: its name, its board and place at the end, found also by the board's name and number.</summary>
+    /// <summary>A page's result: its name after its board's, as two boards may both have a "Page 1", found also by the board's name and number.</summary>
     private PaletteResult PageResult( Board board, int number, Scene[] pages, int index )
     {
         var page = pages[index];
@@ -201,7 +201,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         return new( PaletteKind.Pages, page.Name, PaletteCommandNames.Page, page.Id )
         {
             Current = page.Id == Scene.Id,
-            Detail = UiText.CommandPanel.PageOnBoard( board.Name, index + 1, pages.Length ),
+            Shown = UiText.CommandPanel.PageOnBoard( board.Name, page.Name ),
             Aliases = board.Name + " " + UiText.CommandPanel.BoardPage( number, index + 1 ) + " Board " + number + " page " + (index + 1),
             Thumbnail = new( page, Session.Document.BackdropOf( page ), Size )
         };
@@ -248,11 +248,13 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
         {
             var color = palette.Colors[index];
             var hex = color.ToHex( );
-            var name = index < QuickColorKeys.Commands.Length ? Commands.Get( QuickColorKeys.Commands[index] ).Label : palette.Name;
+            var keyed = index < QuickColorKeys.Commands.Length ? QuickColorKeys.Commands[index] : null;
+            var name = keyed is not null ? Commands.Get( keyed ).Label : palette.Name;
             rows.Add( new( PaletteKind.Colours, UiText.CommandPanel.ColourLabel( name, hex ), PaletteCommandNames.Colour, color )
             {
                 Current = color == current,
-                Aliases = ColourAliases( palette, index, hex )
+                Aliases = ColourAliases( palette, index, hex ),
+                SameAs = keyed
             } );
         }
     }

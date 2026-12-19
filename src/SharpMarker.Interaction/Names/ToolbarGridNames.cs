@@ -18,6 +18,9 @@ internal static class ToolbarGridNames
 
     internal const string PreferencesHeader = "preferences";
 
+    /// <summary>The Settings pane's heading over the overlay switches, which Tab and Shift+Tab reach the click highlights from.</summary>
+    internal const string OverlayHeader = "overlay-preferences";
+
 
     internal const string HeadRow = "grid-head";
 

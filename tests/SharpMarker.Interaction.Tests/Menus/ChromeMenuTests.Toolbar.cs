@@ -61,7 +61,7 @@ public sealed partial class ChromeMenuTests
         Click( s, "chrome:display:Full" );
         Assert.Equal( ToolbarDisplay.Full, s.App.State.Toolbar.Display );
         Click( s, "pane:customize" );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "SHOWN IN" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "Shown in" } );
     }
 
     [Theory]

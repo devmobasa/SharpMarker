@@ -1,7 +1,7 @@
 # Shortcuts
 
 The default keys, with the names the app shows in Help and the command palette. Change any shortcut in Settings ›
-Keybindings, from the command palette (<kbd>Ctrl+E</kbd> on a command), or with <kbd>Ctrl+Shift</kbd>+click on a toolbar
+Keybindings, from the command palette (<kbd>Ctrl+Enter</kbd> on a command), or with <kbd>Ctrl+Shift</kbd>+click on a toolbar
 button. Help (<kbd>F1</kbd>) lists your current keys.
 
 The defaults follow Wayscriber 0.9's keys. F9, F2 and F10 also have Shift+F9, Ctrl+F9 and F1, for desktops that take plain F-keys
@@ -304,7 +304,7 @@ Press Escape at the top level to close the palette. The palette key and an outsi
 
 Choose **What does this key do?…** and press a shortcut to see its command, source and any binding conflict. The shortcut does not run.
 The inspector only sees shortcuts the overlay receives. If Hyprland takes a shortcut first, check **Taken by Hyprland** in **Settings › Keybindings**.
-Press Ctrl+E to rebind the command or Escape to go back.
+Press Ctrl+Enter to rebind the command or Escape to go back.
 
 **Show last notice** has no default shortcut. Run it from the palette or assign a shortcut in **Settings › Keybindings**.
 

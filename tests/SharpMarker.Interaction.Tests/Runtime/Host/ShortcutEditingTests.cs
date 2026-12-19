@@ -6,11 +6,33 @@ using SharpMarker.TestSupport;
 namespace SharpMarker.Interaction.Tests;
 
 /// <summary>
-/// Shortcuts changed from the palette: Ctrl+E and a key give the focused command that key, Ctrl+Delete takes its keys away and Ctrl+R
+/// Shortcuts changed from the palette: Ctrl+Enter (or Ctrl+E) and a key give the focused command that key, Ctrl+Delete takes its keys away and Ctrl+R
 /// gives the default back. A key another command has is refused by name, the change is saved and takes effect at once.
 /// </summary>
 public sealed class ShortcutEditingTests
 {
+    [Fact]
+    public void CtrlEnterAsksForANewShortcutAsRexDoes( )
+    {
+        var s = Palette( "undo" )
+            .Key( "Ctrl+Enter" );
+
+        Assert.Equal( "Change the shortcut for Undo", Line( s, 0 ) );
+        Assert.Contains( "shortcut-capture", s.Surfaces );
+    }
+
+    [Fact]
+    public void CtrlEnterOnAResultRowRunsIt( )
+    {
+        var s = Scenario.StartCanvas( ).Command( CommandNames.NewScene ).Command( CommandNames.OpenCommandPalette );
+        var page = s.Session.Document.Scenes[0].Id;
+
+        s.Key( "Ctrl+Enter" );
+
+        Assert.Equal( page, s.Scene.Id );
+        Assert.DoesNotContain( "shortcut-capture", s.Surfaces );
+    }
+
     [Fact]
     public void CtrlEAndAKeyGiveTheFocusedCommandThatKey( )
     {

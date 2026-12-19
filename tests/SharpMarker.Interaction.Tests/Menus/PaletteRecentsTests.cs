@@ -24,7 +24,11 @@ public sealed class PaletteRecentsTests : IDisposable
         restarted.App.RestorePaletteRecents( new PaletteRecentsStore( paths ).Load( ) );
         restarted.Command( CommandNames.OpenCommandPalette ).Advance( 700 );
 
-        Assert.Contains( restarted.App.Build( ), node => node.Payload is WidgetVisual { Label: "Rectangle tool", Detail: "Recent" } );
+        var rows = restarted.App.Build( )
+            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow )
+            .Select( node => (( WidgetVisual ) node.Payload).Label )
+            .ToList( );
+        Assert.Equal( "Rectangle tool", rows[rows.IndexOf( "Recent" ) + 1] );
         Assert.True( restarted.App.Availability( CommandNames.BackToLastPage ).Available );
         restarted.Key( TestKeys.Escape ).Command( CommandNames.BackToLastPage );
         Assert.Equal( page, restarted.Scene.Id );

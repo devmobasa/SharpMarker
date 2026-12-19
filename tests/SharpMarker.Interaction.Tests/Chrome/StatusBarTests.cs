@@ -9,7 +9,7 @@ public sealed class StatusBarTests
 {
     [Theory]
     [InlineData( StatusAction.Scenes, TestSurfaceNames.Boards )]
-    [InlineData( StatusAction.Background, TestSurfaceNames.ToolbarPopup, "BACKGROUND" )]
+    [InlineData( StatusAction.Background, TestSurfaceNames.ToolbarPopup, "Background" )]
     [InlineData( StatusAction.Color, TestSurfaceNames.Picker )]
     [InlineData( StatusAction.Tools, TestSurfaceNames.RadialMenu )]
     [InlineData( StatusAction.Style, TestSurfaceNames.RadialMenu )]

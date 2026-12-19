@@ -90,7 +90,7 @@ internal sealed partial class CommandPanelSurface : IDodging
     private bool HasSearchField => Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick && !InspectingShortcut;
 
     public TextInputSnapshot? TextInput => HasSearchField
-        ? new( _query, new( ContentBounds.Left + _chipWidth, ContentBounds.Top, ContentBounds.Right, ContentBounds.Top + Header ) )
+        ? new( _query, SearchTextBounds )
         : null;
 
     public long KeyboardFocusVersion { get; private set; }
@@ -112,7 +112,7 @@ internal sealed partial class CommandPanelSurface : IDodging
     private float Lift => LandingElapsed( _app.Clock.Timestamp ) is { } elapsed ? PaletteLanding.Lift( elapsed, RoomAbove, LandingStyle ) : 0;
 
     /// <summary>Where the panel is drawn: above its place while it lands. The pointer finds rows where they are drawn.</summary>
-    private Rect2 Drawn => Lifted( _bounds, Lift );
+    private Rect2 Drawn => PanelLift.Lifted( _bounds, Lift );
 
     /// <summary>How far the panel's place is below the top of the free area, clear of the toolbar.</summary>
     private float RoomAbove => _bounds.Top - _lastFree.Top;
@@ -135,4 +135,7 @@ internal sealed partial class CommandPanelSurface : IDodging
 
 /// <summary>A section heading, a command, or a gesture and its action in Help.</summary>
 internal readonly record struct CommandPanelRow(
-    string Category, CommandDef? Command = null, string? Gesture = null, string? Action = null, bool Typing = false );
+    string Category, CommandDef? Command = null, string? Gesture = null, string? Action = null, bool Typing = false )
+{
+    internal bool IsHeading => Command is null && Gesture is null;
+}

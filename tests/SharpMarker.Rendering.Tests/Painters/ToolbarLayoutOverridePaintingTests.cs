@@ -2,6 +2,8 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
 using SkiaSharp;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Rendering.Tests;
 
@@ -23,7 +25,7 @@ public sealed class ToolbarLayoutOverridePaintingTests
             .WithValueIn( ToolbarLayout.Simple, ToolbarLayoutSetting.Presets, false )
             .WithValueIn( ToolbarLayout.Advanced, ToolbarLayoutSetting.ShortcutHints, true );
 
-        var s = Open( toolbar, "settings" );
+        var s = Open( toolbar, TokenNames.Settings );
         var nodes = s.App.Build( );
 
         AssertInside( nodes, "toolbar-popup:setting" );

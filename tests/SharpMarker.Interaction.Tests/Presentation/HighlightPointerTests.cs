@@ -255,7 +255,7 @@ public sealed class HighlightPointerTests
     public void AnExplicitOldClickHighlightBindingKeepsCtrlAltH( )
     {
         var config = new AppConfig( );
-        config = config with { Keybindings = config.Keybindings.Add( new( "present.toggle-click-highlights" ), ["Ctrl+Alt+H"] ) };
+        config = config with { Keybindings = config.Keybindings.Add( new( CommandIds.PresentToggleClickHighlights ), ["Ctrl+Alt+H"] ) };
         var s = Scenario.StartCanvas( config ).Key( "Ctrl+Alt+H" );
 
         Assert.True( s.App.Widgets.IsChecked( CommandNames.ToggleClickHighlights ) );

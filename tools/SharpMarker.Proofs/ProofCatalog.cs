@@ -38,6 +38,7 @@ internal static partial class ProofCatalog
         Demos.FontPicker.Proof, Demos.QuickHelp.Proof, Demos.BoardBadge.Proof, Demos.DuplicateBoard.Proof,
         .. Phase6, .. Phase7, .. Phase9,
         .. Overlay, .. Showcases.Showcase.Proofs, Spikes.PortalHold.Proof, Spikes.PortalHoldB.Proof, Tray.TrayDemo.Proof, Demos.ServiceSetup.Proof,
+        Showcases.BoardsKeyboardShowcase.Proof,
         Demos.PassthroughHold.Proof, Demos.PassthroughChips.Proof, Demos.PassthroughHoldCli.Proof, Demos.ScreenRecordingCapture.Proof,
         Ink.PressureRoundTrip.Proof, Ink.PressureFrames.Proof, Spikes.MonitorExperiment.Proof, Demos.Monitors.Proof, Demos.MonitorNewOutputs.Proof,
         Demos.MonitorLayouts.Proof, Demos.MonitorPages.Proof,

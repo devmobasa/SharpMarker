@@ -96,9 +96,6 @@ internal sealed partial class CommandPanelSurface
 
     private string RenameValue( ) => StepCommand == CommandNames.RenameBoard ? _app.Session.Document.ActiveBoard.Name : _app.Scene.Name;
 
-    private static bool IsStepCommand( string name ) =>
-        PaletteCommands.StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene or CommandNames.InspectShortcut;
-
     private void AddStepResults( ImmutableArray<CommandPanelRow>.Builder rows )
     {
         if ( InspectingShortcut )

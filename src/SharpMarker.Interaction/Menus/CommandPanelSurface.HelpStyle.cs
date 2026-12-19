@@ -42,10 +42,8 @@ internal sealed partial class CommandPanelSurface
         var border = Math.Clamp( HelpStyle.HelpBorderWidth, 0, HelpOverlayNames.MaximumBorderWidth );
 
         return new( size / HelpOverlayNames.DefaultFontSize, border,
-            HelpColor( HelpStyle.HelpBackground ), HelpColor( HelpStyle.HelpBorderColor ), HelpColor( HelpStyle.HelpTextColor ) );
+            HelpColors.Parse( HelpStyle.HelpBackground ), HelpColors.Parse( HelpStyle.HelpBorderColor ), HelpColors.Parse( HelpStyle.HelpTextColor ) );
     }
-
-    private static Rgba? HelpColor( string? value ) => Rgba.TryParseHex( value, out var color ) ? color : null;
 
     private float HelpPadding( float width, float availableHeight )
     {
@@ -97,4 +95,10 @@ internal sealed partial class CommandPanelSurface
 
         return _app.OpenPaletteSearching( query );
     }
+}
+
+/// <summary>A colour Help's style names, or none when the setting holds no valid hex colour.</summary>
+file static class HelpColors
+{
+    internal static Rgba? Parse( string? value ) => Rgba.TryParseHex( value, out var color ) ? color : null;
 }

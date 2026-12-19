@@ -126,8 +126,21 @@ public sealed class WindowsProfileReloadTests
         session.Controller.SettleVisualTransitions( );
         var line = session.Controller.Commands.Get( CommandNames.EnterLineMode ).Label;
         var recent = session.Controller.UiText.CommandPanel.Recent;
-        Assert.Contains( session.Controller.Build( ), node => node.Payload is WidgetVisual visual && visual.Label == line && visual.Detail == recent );
+        var shown = RowLabels( session );
+        var heading = shown.FindIndex( label => string.Equals( label, recent, StringComparison.OrdinalIgnoreCase ) );
+
+        Assert.InRange( heading, 0, shown.Count - 2 );
+        Assert.Equal( line, shown[heading + 1] );
     }
+
+    /// <summary>The labels of the widgets drawn, in order, so a row can be found under its heading.</summary>
+    private static List<string> RowLabels( PreviewSession session ) =>
+        session.Controller
+            .Build( )
+            .Select( node => node.Payload )
+            .OfType<WidgetVisual>( )
+            .Select( visual => visual.Label )
+            .ToList( );
 
     [AvaloniaFact]
     [Trait( "Category", "Windows" )]

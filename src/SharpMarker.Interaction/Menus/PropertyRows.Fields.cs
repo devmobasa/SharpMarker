@@ -461,7 +461,7 @@ internal sealed partial class PropertyRows
     }
 
     private void Section( string id, string title ) =>
-        Add( new SectionHeader( WidgetIds.Section + id ) { Label = title.ToUpperInvariant( ) }, PanelGrid.SectionHeight );
+        Add( new SectionHeader( WidgetIds.Section + id ) { Label = title }, PanelGrid.SectionHeight );
 
     /// <summary>A muted hint, shown once per panel and sized to its wrapped lines.</summary>
     private void Hint( string? text )

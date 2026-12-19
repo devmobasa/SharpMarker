@@ -50,8 +50,8 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
     public override string BoardPage( int board, int page ) =>
         string.Format( CultureInfo.InvariantCulture, _discoveryTransform( "Board {0} · page {1}" ), board, page );
 
-    public override string PageOnBoard( string board, int page, int count ) =>
-        string.Format( CultureInfo.InvariantCulture, _discoveryTransform( "{0} · {1}/{2}" ), board, page, count );
+    public override string PageOnBoard( string board, string page ) =>
+        string.Format( CultureInfo.InvariantCulture, _discoveryTransform( "{0} › {1}" ), board, page );
 
     public override string AutomaticLanguage => _discoveryTransform( "Automatic" );
 

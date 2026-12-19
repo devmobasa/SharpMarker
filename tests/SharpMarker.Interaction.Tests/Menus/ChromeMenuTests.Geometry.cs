@@ -68,7 +68,7 @@ public sealed partial class ChromeMenuTests
         var tools = Node( s, "toolbar:tools:panel" ).Bounds;
         var gap = new Point2( (grip.Right + tools.Left) / 2, grip.Center.Y );
         Open( s, gap );
-        Assert.Equal( "TOOLBAR", Visual( s, "title" ).Label );
+        Assert.Equal( "Toolbar", Visual( s, "title" ).Label );
         s.Key( TestKeys.Escape );
         s.Press( gap.X, gap.Y ).Move( gap.X, gap.Y + 40 ).Release( );
         Assert.Single( s.Scene.Shapes );

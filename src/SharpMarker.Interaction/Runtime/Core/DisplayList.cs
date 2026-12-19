@@ -202,6 +202,12 @@ public sealed record WidgetVisual(
     /// <summary>The row opens a submenu; painted as a chevron after its summary.</summary>
     public bool Opens { get; init; }
 
+    /// <summary>The label is a text field's placeholder, shown quieter until something is typed.</summary>
+    public bool Placeholder { get; init; }
+
+    /// <summary>A search field holds text, so it shows a button that clears it.</summary>
+    public bool Clearable { get; init; }
+
     /// <summary>Something needs attention, such as a colour hard to see on the board: painted as a small orange dot.</summary>
     public bool Warning { get; init; }
 }

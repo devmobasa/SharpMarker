@@ -149,7 +149,7 @@ public sealed partial class BoardPeekTests
 
         Held( s );
 
-        Assert.Equal( ["BLACKBOARD", "TRANSPARENT", "WHITEBOARD"], Labels( s, "peek:board" ) );
+        Assert.Equal( ["Blackboard", "Transparent", "Whiteboard"], Labels( s, "peek:board" ) );
     }
 
     /// <summary>A page shown mid-stroke would abandon the stroke, so F3 waits for it: refused with a notice, and the stroke is kept.</summary>

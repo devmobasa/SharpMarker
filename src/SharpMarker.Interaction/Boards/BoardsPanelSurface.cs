@@ -236,7 +236,9 @@ internal sealed partial class BoardsPanelSurface : ISurface
 
         // A change of the page shown, of the panel's shape or of what a list holds brings the focus back into view; a change within a page,
         // such as its drawing, leaves each list where the wheel put it.
-        Reveal( follow || relaid || !Same( boardsBefore, _boards, board => board.Id ), follow || relaid || !Same( pagesBefore, _pages, page => page.Id ) );
+        var revealBoards = follow || relaid || !ListOrder.Same( boardsBefore, _boards, board => board.Id );
+        var revealPages = follow || relaid || !ListOrder.Same( pagesBefore, _pages, page => page.Id );
+        Reveal( revealBoards, revealPages );
         _lastBoard = Math.Max( 0, BoardFocus );
         _lastPage = Math.Max( 0, PageFocus );
     }
@@ -329,14 +331,6 @@ internal sealed partial class BoardsPanelSurface : ISurface
                    .Pages( document, _board, _filter )
                    .All( item => item.Id != page );
     }
-
-    /// <summary>Whether a list holds the same items as before, in the same order, whatever has changed within them.</summary>
-    private static bool Same<T, TId>( ImmutableArray<T> before, ImmutableArray<T> after, Func<T, TId> id ) =>
-        before == after ||
-        before.Length == after.Length &&
-        before
-            .Select( id )
-            .SequenceEqual( after.Select( id ) );
 
     private bool Listed( BoardId board ) => BoardIndex( board ) >= 0;
 
@@ -443,22 +437,6 @@ internal sealed partial class BoardsPanelSurface : ISurface
         }
     }
 
-    /// <summary>Opens the focused board or offers the new boards; shows the focused page or adds one to the board browsed.</summary>
-    private Outcome Activate( )
-    {
-        if ( !_onPages )
-        {
-            var item = BoardFocus;
-
-            return item < 0 ? Outcome.Consumed : item >= _boards.Length ? NewBoard( item ) : _app.Run( CommandNames.SwitchBoard, _boards[item].Id );
-        }
-
-        var page = PageFocus;
-
-        return page < 0 ? Outcome.Consumed : page >= _pages.Length ? _app.Run( CommandNames.NewScene, _board ) :
-            _app.Show( _pages[page].Id, Layout.CardAt( page, _cardOffset ) );
-    }
-
     private Outcome NewBoard( int item )
     {
         var row = Layout.BoardRow( item, _boardOffset ) ?? Layout.Boards;
@@ -473,4 +451,15 @@ internal readonly record struct PanelHit( bool Pages, int Item, bool Menu = fals
 file static class LocalNames
 {
     internal const string Boards = "boards";
+}
+
+file static class ListOrder
+{
+    /// <summary>Whether a list holds the same items as before, in the same order, whatever has changed within them.</summary>
+    internal static bool Same<T, TId>( ImmutableArray<T> before, ImmutableArray<T> after, Func<T, TId> id ) =>
+        before == after ||
+        before.Length == after.Length &&
+        before
+            .Select( id )
+            .SequenceEqual( after.Select( id ) );
 }

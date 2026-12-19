@@ -7,7 +7,7 @@ public sealed partial class EnglishBoardsText : BoardsText
         transform ??= static value => value;
         _copyDrag = transform( "Copy · Alt" );
         _moveDrag = transform( "Move" );
-        BoardsFooter = transform( "↑↓ Browse · Enter Open · F2 Rename · Delete · Alt+↑↓ Move · Menu More · Tab Pages" );
+        BoardsFooter = transform( "Enter Pages · Shift+Enter Open · Tab Pages · ↑↓ Browse · F2 Rename · Delete · Menu More · Alt+↑↓ Move" );
         NewPage = transform( "+ New page" );
         KeyFallback = transform( "the key" );
         _noPages = transform( "{1}No pages yet" );
@@ -33,7 +33,7 @@ public sealed partial class EnglishBoardsText : BoardsText
         BoardsAndPages = transform( "Boards and pages" );
         TypeToFilter = transform( "Type to filter" );
         BoardsPanelKeysHint = transform(
-            "Arrows Choose · Enter Show · F2 Rename · Delete · Alt+Arrows Move · Menu More · Tab Boards" );
+            "Enter Open · Shift+Enter Keep open · Tab Boards · Arrows Choose · F2 Rename · Delete · Menu More · Alt+Arrows Move" );
         NoBoardsOrPagesMatch = transform( "No boards or pages match" );
         NoPagesMatch = transform( "No pages match" );
         More = transform( "More" );

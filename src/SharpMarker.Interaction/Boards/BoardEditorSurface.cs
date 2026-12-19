@@ -265,7 +265,7 @@ internal sealed class BoardEditorSurface : WidgetSurface<IBoardEditorWidgetsCont
     private void Look( System.Collections.Generic.List<Widget> rows )
     {
         var color = _draft.Look.Color;
-        rows.Add( new SectionHeader( WidgetIds.SectionColour ) { Label = App.UiText.BoardEditor.COLOUR, PreferredHeight = PanelGrid.SectionHeight } );
+        rows.Add( new SectionHeader( WidgetIds.SectionColour ) { Label = App.UiText.BoardEditor.ColourHeading, PreferredHeight = PanelGrid.SectionHeight } );
         Widget[] chips =
         [
             new Toggle( WidgetIds.BoardTransparent, WidgetCommands.BoardTransparent, color is null )
@@ -283,7 +283,7 @@ internal sealed class BoardEditorSurface : WidgetSurface<IBoardEditorWidgetsCont
 
         Chips( rows, WidgetIds.Colours, [.. chips.Take( chips.Length - 1 )] );
         rows.Add( chips[^1] );
-        rows.Add( new SectionHeader( WidgetIds.SectionPaper ) { Label = App.UiText.BoardEditor.PAPER, PreferredHeight = PanelGrid.SectionHeight } );
+        rows.Add( new SectionHeader( WidgetIds.SectionPaper ) { Label = App.UiText.BoardEditor.PaperHeading, PreferredHeight = PanelGrid.SectionHeight } );
         var tile = color ?? new Rgba( 128, 128, 128 );
         Chips( rows, WidgetIds.Papers, [
             .. Enum
@@ -316,7 +316,7 @@ internal sealed class BoardEditorSurface : WidgetSurface<IBoardEditorWidgetsCont
     private void Pen( System.Collections.Generic.List<Widget> rows )
     {
         var pen = _draft.Pen;
-        rows.Add( new SectionHeader( WidgetIds.SectionPen ) { Label = App.UiText.BoardEditor.PEN, PreferredHeight = PanelGrid.SectionHeight } );
+        rows.Add( new SectionHeader( WidgetIds.SectionPen ) { Label = App.UiText.BoardEditor.PenHeading, PreferredHeight = PanelGrid.SectionHeight } );
         rows.Add( new Row( WidgetIds.PenRow, [
             new Caption( WidgetIds.PenLabel ) { Label = App.UiText.BoardEditor.Pen, PreferredWidth = PanelGrid.ValueColumn - PanelGrid.ChipGap },
             Segment( WidgetIds.Keep, App.UiText.BoardEditor.KeepMine, pen is { Color: null, AutoContrast: false },

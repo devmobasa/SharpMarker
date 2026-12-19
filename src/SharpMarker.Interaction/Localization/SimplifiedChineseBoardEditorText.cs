@@ -14,14 +14,14 @@ public sealed partial class SimplifiedChineseBoardEditorText : BoardEditorText
         SaveItsPages = transform( "保存其页面" );
         Cancel = transform( "取消" );
         Done = transform( "完成" );
-        COLOUR = transform( "颜色" );
+        ColourHeading = transform( "颜色" );
         ClearTheLiveDesktopShowsThrough = transform( "透明：显示实时桌面" );
         Custom = transform( "自定义…" );
         ChooseAnyColour = transform( "选择任意颜色" );
-        PAPER = transform( "纸张" );
+        PaperHeading = transform( "纸张" );
         Spacing = transform( "间距" );
         ClearBoardHidesItsPaper = transform( "透明画板保留纸张，但不显示。" );
-        PEN = transform( "画笔" );
+        PenHeading = transform( "画笔" );
         Pen = transform( "画笔" );
         KeepMine = transform( "保留当前" );
         KeepTheColourYouHave = transform( "保留当前颜色" );
@@ -48,7 +48,7 @@ public sealed partial class SimplifiedChineseBoardEditorText : BoardEditorText
 
     public override string Done { get; }
 
-    public override string COLOUR { get; }
+    public override string ColourHeading { get; }
 
     public override string ClearTheLiveDesktopShowsThrough { get; }
 
@@ -56,13 +56,13 @@ public sealed partial class SimplifiedChineseBoardEditorText : BoardEditorText
 
     public override string ChooseAnyColour { get; }
 
-    public override string PAPER { get; }
+    public override string PaperHeading { get; }
 
     public override string Spacing { get; }
 
     public override string ClearBoardHidesItsPaper { get; }
 
-    public override string PEN { get; }
+    public override string PenHeading { get; }
 
     public override string Pen { get; }
 

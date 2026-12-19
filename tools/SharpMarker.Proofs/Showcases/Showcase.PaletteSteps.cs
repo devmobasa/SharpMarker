@@ -24,7 +24,7 @@ internal sealed partial class Showcase
         await OpenStep( LocalNames.ColourQuery, LocalNames.ColourStep )
             .ConfigureAwait( false );
 
-        await PreviewDown( 3, "Colour ›  /  Each colour previews on the selected drawing" )
+        await PreviewDown( 3, "Colour…  /  Each colour previews on the selected drawing" )
             .ConfigureAwait( false );
 
         await PressAndClose( PropertyNames.Return, "Enter  /  Applies the colour" )
@@ -33,7 +33,7 @@ internal sealed partial class Showcase
         await OpenStep( LocalNames.PageStepQuery, LocalNames.PageStep )
             .ConfigureAwait( false );
 
-        Caption( "Go to page ›  /  Every page, with its board and place" );
+        Caption( "Go to page…  /  Every page, with its board and place" );
         await Pause( 2200 )
             .ConfigureAwait( false );
 
@@ -46,10 +46,11 @@ internal sealed partial class Showcase
         await OpenStep( LocalNames.ThemeQuery, LocalNames.ThemeStep )
             .ConfigureAwait( false );
 
-        await PreviewDown( 2, "Interface theme ›  /  Each theme previews on the spot" )
+        await PreviewDown( 2, "Interface theme…  /  Each theme previews on the spot" )
             .ConfigureAwait( false );
 
-        await Pause( 1100 )
+        await overlay
+            .Press( LocalNames.Escape )
             .ConfigureAwait( false );
 
         await PressAndClose( LocalNames.Escape, "Esc  /  Leaves everything as it was" )
@@ -223,15 +224,15 @@ file static class LocalNames
 
     internal const string ColourQuery = "colour";
 
-    internal const string ColourStep = "Colour ›";
+    internal const string ColourStep = "Colour…";
 
     internal const string PageStepQuery = "go to page";
 
-    internal const string PageStep = "Go to page ›";
+    internal const string PageStep = "Go to page…";
 
     internal const string ThemeQuery = "theme";
 
-    internal const string ThemeStep = "Interface theme ›";
+    internal const string ThemeStep = "Interface theme…";
 
     internal const string PreviousPage = "Previous page";
 

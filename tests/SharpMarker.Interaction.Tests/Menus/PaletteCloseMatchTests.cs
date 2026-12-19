@@ -10,7 +10,7 @@ namespace SharpMarker.Interaction.Tests;
 /// </summary>
 public sealed partial class PaletteCloseMatchTests
 {
-    private const string Heading = "CLOSE MATCHES";
+    private const string Heading = "Close matches";
 
     [Fact]
     public void ATypoShowsCloseMatchesAndEnterRunsTheFirst( )
@@ -37,7 +37,7 @@ public sealed partial class PaletteCloseMatchTests
         s.Key( TestKeys.Enter );
 
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
-        Assert.Contains( Rows( s ), row => row.Kind == WidgetKinds.SectionHeader && row.Label == "INTERFACE THEME" );
+        Assert.Contains( Rows( s ), row => row.Kind == WidgetKinds.SectionHeader && row.Label == "Interface theme" );
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed partial class PaletteCloseMatchTests
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
         Assert.Equal( shapes, s.Scene.Shapes );
         Assert.Empty( s.Effects );
-        Assert.Equal( "Select an object first · Rebind Ctrl+E", Hint( s ) );
+        Assert.Equal( "Select an object first · Rebind Ctrl+Enter", Hint( s ) );
     }
 
     [Fact]

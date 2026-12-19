@@ -2,6 +2,8 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
 using SkiaSharp;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Rendering.Tests;
 
@@ -41,7 +43,11 @@ public sealed partial class SimplifiedChineseChromeTests
             }
         }
 
-        string[] panes = ["overflow", "style", "layout", "customize", "presets", "palette", "tools", "canvas", "session", "settings", "status-bar"];
+        string[] panes =
+        [
+            TokenNames.Overflow, TokenNames.Style, TokenNames.Layout, TokenNames.Customize, TokenNames.Presets, TokenNames.Palette, TokenNames.Tools,
+            TokenNames.Canvas, TokenNames.Session, TokenNames.Settings, "status-bar"
+        ];
         foreach ( var pane in panes )
         {
             var english = Start( text, UiText.English );

@@ -48,14 +48,14 @@ internal sealed partial class CommandPanelSurface
 
         var name = RowCommand( _focus )!;
         if ( Id.Value == SurfaceNames.Palette &&
-             (name == PaletteCommandNames.UseSeveralMonitors || !IsStepCommand( name )) &&
+             (name == PaletteCommandNames.UseSeveralMonitors || !PaletteCommands.IsStep( name )) &&
              !_app.Availability( name )
                  .Available )
         {
             return Outcome.Consumed;
         }
 
-        if ( Id.Value == SurfaceNames.Palette && IsStepCommand( name ) )
+        if ( Id.Value == SurfaceNames.Palette && PaletteCommands.IsStep( name ) )
         {
             EnterStep( name );
 
@@ -106,7 +106,7 @@ internal sealed partial class CommandPanelSurface
         var lift = PaletteLanding.Lift( elapsed, RoomAbove, LandingStyle );
         foreach ( var node in _painted )
         {
-            builder.Add( lift == 0 ? node : node with { Bounds = Lifted( node.Bounds, lift ) } );
+            builder.Add( lift == 0 ? node : node with { Bounds = PanelLift.Lifted( node.Bounds, lift ) } );
         }
     }
 
@@ -146,7 +146,11 @@ internal sealed partial class CommandPanelSurface
         var right = ContentBounds.Right - (FocusedThumbnail is null ? 0 : PaletteLayoutNames.ThumbnailWidth);
         for ( var index = _scroll; index < Count && index < _scroll + VisibleRows; index++ )
         {
-            builder.Add( RowNode( index, new( ContentBounds.Left, top, right, top + RowHeight ) ) );
+            if ( ShownRow( index ) is { } shown )
+            {
+                builder.Add( RowNode( shown, new( ContentBounds.Left, top, right, top + RowHeight ) ) );
+            }
+
             top += RowHeight;
         }
 
@@ -201,9 +205,9 @@ internal sealed partial class CommandPanelSurface
     {
         if ( _results.TryGetValue( index, out var result ) )
         {
-            var emphasis = result.Decoration is null ? Emphasis( result.Label ) : null;
+            var emphasis = result.Decoration is null ? Emphasis( result.Shown ?? result.Label ) : null;
 
-            return result.Visual( GroupTitle( result.Kind ), StepCommand is not null, emphasis );
+            return result.Visual( StepCommand is not null, emphasis );
         }
 
         if ( Grouped && _help[index] is { Gesture: { } gesture, Action: { } action } )
@@ -213,8 +217,7 @@ internal sealed partial class CommandPanelSurface
 
         if ( Grouped && _help[index].Command is null )
         {
-            return new( WidgetKinds.SectionHeader, _help[index]
-                .Category.ToUpperInvariant( ) );
+            return new( WidgetKinds.SectionHeader, _help[index].Category );
         }
 
         var command = RowCommand( index );
@@ -231,8 +234,8 @@ internal sealed partial class CommandPanelSurface
                 Look = Widgets.WidgetLook.Action,
                 IconKey = MenuEntries.CommandIcon( command ),
                 Detail = PaletteDetail( definition ),
-                Opens = IsStepCommand( command ),
-                Destructive = command == CommandNames.ClearCanvas,
+                Opens = PaletteCommands.IsStep( command ),
+                Destructive = DestructiveCommands.Includes( command ),
                 Checked = definition.Toggle is null ? _app.IsChecked( command ) : null,
                 Shortcut = Bindings( command ),
                 Decoration = Emphasis( label, IsCloseMatch( index ) )
@@ -242,7 +245,7 @@ internal sealed partial class CommandPanelSurface
         return new( WidgetKinds.Command, Label( index ), availability.Available )
         {
             Look = Widgets.WidgetLook.ListRow,
-            Destructive = command == CommandNames.ClearCanvas,
+            Destructive = DestructiveCommands.Includes( command ),
             Checked = command is null ? null : _app.IsChecked( command ),
             Shortcut = command is null ? null : Bindings( command )
         };

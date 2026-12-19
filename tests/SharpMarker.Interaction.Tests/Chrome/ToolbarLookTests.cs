@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -79,7 +81,7 @@ public sealed class ToolbarLookTests
     public void SettingsAndSessionOptionsAreCheckboxesWithPlainLabels( )
     {
         var s = Scenario.Start( );
-        s.App.OpenToolbarMenu( "settings", new( 100, 50, 150, 84 ) );
+        s.App.OpenToolbarMenu( TokenNames.Settings, new( 100, 50, 150, 84 ) );
 
         Assert.Equal( WidgetLook.Check, Visual( s.App.Build( ), "toolbar-popup:pin" )
             .Look );
@@ -317,7 +319,7 @@ public sealed class ToolbarLookTests
     public void TheSettingsMenuTurnsShortcutKeysOnAndSavesIt( )
     {
         var s = Scenario.Start( size: new( 1920, 1080 ) );
-        s.App.OpenToolbarMenu( "settings", new( 900, 50, 940, 84 ) );
+        s.App.OpenToolbarMenu( TokenNames.Settings, new( 900, 50, 940, 84 ) );
         var layout = s.App.State.Toolbar.Layout;
         var keys = s
             .App.Build( )

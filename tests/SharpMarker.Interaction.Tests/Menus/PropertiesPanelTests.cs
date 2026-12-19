@@ -9,12 +9,12 @@ namespace SharpMarker.Interaction.Tests;
 public sealed class PropertiesPanelTests
 {
     [Theory]
-    [InlineData( "text", "Text", "STYLE,TEXT,BACKGROUND,TRANSFORM,ARRANGE,OBJECT,PRESETS" )]
-    [InlineData( "note", "Sticky note", "STYLE,TEXT,BACKGROUND,TRANSFORM,ARRANGE,OBJECT,PRESETS" )]
-    [InlineData( "arrow", "Arrow", "STYLE,ARROW,TRANSFORM,ARRANGE,OBJECT,PRESETS" )]
-    [InlineData( "rectangle", "Rectangle", "STYLE,TRANSFORM,ARRANGE,OBJECT,PRESETS" )]
-    [InlineData( "redaction", "Redaction", "REDACTION,TRANSFORM,ARRANGE,OBJECT" )]
-    [InlineData( "image", "Image", "STYLE,IMAGE,TRANSFORM,ARRANGE,OBJECT" )]
+    [InlineData( "text", "Text", "Style,Text,Background,Transform,Arrange,Object,Presets" )]
+    [InlineData( "note", "Sticky note", "Style,Text,Background,Transform,Arrange,Object,Presets" )]
+    [InlineData( "arrow", "Arrow", "Style,Arrow,Transform,Arrange,Object,Presets" )]
+    [InlineData( "rectangle", "Rectangle", "Style,Transform,Arrange,Object,Presets" )]
+    [InlineData( "redaction", "Redaction", "Redaction,Transform,Arrange,Object" )]
+    [InlineData( "image", "Image", "Style,Image,Transform,Arrange,Object" )]
     public void OnlyTheSectionsThatApplyToTheSelectionAppearUnderItsName( string kind, string title, string sections )
     {
         var s = Open( kind, tall: true );

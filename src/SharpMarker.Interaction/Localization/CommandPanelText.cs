@@ -31,6 +31,19 @@ public abstract partial class CommandPanelText
 
     public abstract string NoCurrentValue { get; }
 
+    /// <summary>The footer's action names, each shown beside its key in a keycap.</summary>
+    public abstract string RunAction { get; }
+
+    public abstract string ChooseAction { get; }
+
+    public abstract string RebindAction { get; }
+
+    public abstract string BackAction { get; }
+
+    public abstract string CloseAction { get; }
+
+    public abstract string ShowSettingAction { get; }
+
     internal static string JoinHints( string first, string second ) => $"{first} · {second}";
 
     internal string JoinFooterHints( string first, string second )

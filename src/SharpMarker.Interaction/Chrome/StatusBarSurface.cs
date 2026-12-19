@@ -168,7 +168,7 @@ internal sealed partial class StatusBarSurface( IStatusBarContext app ) : IDodgi
         StatusAction.Scenes => app.Execute( CommandNames.ToggleSceneList ),
 
         // Menus open at the segment where it shows, aside from a stroke or not.
-        StatusAction.Background => app.OpenStatusMenu( "background", part.Hit.Translate( Shift ) ),
+        StatusAction.Background => app.OpenStatusMenu( Names.TokenNames.Background, part.Hit.Translate( Shift ) ),
         StatusAction.Color => app.OpenColorPicker( part.Hit.Translate( Shift ) ),
         StatusAction.SpotlightMagnification => app.OpenStatusMenu( "style", part.Hit.Translate( Shift ) ),
 

@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -53,7 +55,7 @@ public sealed class PresetNoticeTests
     [InlineData( TestKeys.Space )]
     public void ToolbarToggleWorksWithKeyboardAndReloadsWithoutChangingAuthoredToolbar( string key )
     {
-        var s = ToolbarGridSupport.Open( "settings" );
+        var s = ToolbarGridSupport.Open( TokenNames.Settings );
         ToolbarGridSupport.FocusByTab( s, "preset-toasts" );
         s.Key( TestKeys.ShiftTab );
         Assert.Equal( "remember", ToolbarGridSupport.Focused( s ) );

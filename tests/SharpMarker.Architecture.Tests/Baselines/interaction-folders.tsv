@@ -702,7 +702,6 @@ Localization/TourText.Guidance.cs	reference	Notices
 Localization/TourText.cs	reference	Notices
 Localization/WorkerDiagnosticText.cs	reference	Operations
 Localization/WorkerNoticesText.cs	reference	Operations
-Menus/CommandPanelSurface.Headings.cs	reference	Input
 Menus/CommandPanelSurface.HelpStyle.cs	reference	Names
 Menus/CommandPanelSurface.Input.cs	reference	Commands
 Menus/CommandPanelSurface.Input.cs	reference	Input

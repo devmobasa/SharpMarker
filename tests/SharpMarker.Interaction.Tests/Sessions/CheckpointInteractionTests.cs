@@ -186,7 +186,7 @@ public sealed class CheckpointInteractionTests
 
         string FirstRow( ) => scenario
             .App.Build( )
-            .First( node => node.Key.Owner == TestNodeNames.PaletteRow )
+            .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
             .Key.Local.ToString( );
 
         var first = FirstRow( );

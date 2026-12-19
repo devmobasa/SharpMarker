@@ -48,7 +48,7 @@ internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
             case KeyCode.Escape:
                 return Filtering ? Filter( "" ) : Close( );
             case KeyCode.Enter:
-                return key.Repeat ? Outcome.Consumed : Activate( );
+                return key.Repeat ? Outcome.Consumed : Activate( key.Mods.HasFlag( Modifiers.Shift ) );
             case KeyCode.Tab:
                 Switch( !_onPages );
 
@@ -258,9 +258,10 @@ internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
             return ItemMenu( button.Position );
         }
 
+        var stay = button.Mods.HasFlag( Modifiers.Shift );
         if ( released.Pages || released.Item >= _boards.Length )
         {
-            return Activate( );
+            return Activate( stay );
         }
 
         // A second click on a board soon after the first opens it.
@@ -276,8 +277,69 @@ internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
             _clickedBoard = board;
         }
 
-        return twice ? _app.Run( CommandNames.SwitchBoard, board ) : Outcome.Consumed;
+        return twice ? OpenBoard( board, stay ) : Outcome.Consumed;
     }
+
+    /// <summary>
+    /// Enter or a click on a page opens it and closes the panel; on + Page it adds a page. Enter on a board goes on to its pages, on its active
+    /// page, or opens a board with none listed; on + Board it offers the new boards. With <paramref name="stay"/>, as with Shift, the panel stays.
+    /// </summary>
+    private Outcome Activate( bool stay )
+    {
+        if ( !_onPages )
+        {
+            return ActivateBoard( BoardFocus, stay );
+        }
+
+        var page = PageFocus;
+        if ( page < 0 )
+        {
+            return Outcome.Consumed;
+        }
+
+        if ( page >= _pages.Length )
+        {
+            return _app.Run( CommandNames.NewScene, _board );
+        }
+
+        var chosen = _pages[page].Id;
+        var shown = _app.Show( chosen, Layout.CardAt( page, _cardOffset ) );
+
+        return CloseAfter( shown, stay || _app.Scene.Id != chosen );
+    }
+
+    private Outcome ActivateBoard( int item, bool stay )
+    {
+        if ( item < 0 )
+        {
+            return Outcome.Consumed;
+        }
+
+        if ( item >= _boards.Length )
+        {
+            return NewBoard( item );
+        }
+
+        if ( !stay && !_pages.IsEmpty )
+        {
+            Switch( pages: true );
+
+            return Outcome.Consumed;
+        }
+
+        return OpenBoard( _boards[item].Id, stay );
+    }
+
+    /// <summary>Shows a board's active page and closes the panel, or with <paramref name="stay"/> leaves it open.</summary>
+    private Outcome OpenBoard( BoardId board, bool stay )
+    {
+        var opened = _app.Run( CommandNames.SwitchBoard, board );
+
+        return CloseAfter( opened, stay || _app.Scene.Board != board );
+    }
+
+    /// <summary>Closes the panel once a page or board is open, unless it should stay open or the choice was refused and nothing changed.</summary>
+    private Outcome CloseAfter( Outcome chosen, bool keepOpen ) => keepOpen ? chosen : chosen.Combine( Close( ) );
 
     /// <summary>A secondary press on a board or page focuses it and opens its menu where it was pressed.</summary>
     private Outcome SecondaryPress( Point2 point )

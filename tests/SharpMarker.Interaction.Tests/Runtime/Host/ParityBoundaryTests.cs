@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -181,7 +183,7 @@ public sealed class ParityBoundaryTests
     public void ToolbarPreferencesPopupsNavigateAndEmitPersistenceEffects( )
     {
         var s = Scenario.Start( );
-        s.App.OpenToolbarMenu( "settings", new( 100, 50, 150, 84 ) );
+        s.App.OpenToolbarMenu( TokenNames.Settings, new( 100, 50, 150, 84 ) );
         Assert.Contains( TestSurfaceNames.ToolbarPopup, s.Surfaces );
         s
             .Key( TestKeys.End )

@@ -80,7 +80,7 @@ public sealed partial class SimplifiedChinesePopupText : PopupText
         CustomizeItems = transform( "自定义项目…" );
         _hiddenItems = transform( "已隐藏 {0} 项…" );
         StatusBar = transform( "状态栏…" );
-        OVERLAY = transform( "叠层" );
+        OverlayHeading = transform( "叠层" );
         InputHUD = transform( "输入提示" );
         ClickHighlights = transform( "点击高亮" );
         PinToolbar = transform( "固定工具栏" );
@@ -164,7 +164,7 @@ public sealed partial class SimplifiedChinesePopupText : PopupText
 
     public override string StatusBar { get; }
 
-    public override string OVERLAY { get; }
+    public override string OverlayHeading { get; }
 
     public override string InputHUD { get; }
 

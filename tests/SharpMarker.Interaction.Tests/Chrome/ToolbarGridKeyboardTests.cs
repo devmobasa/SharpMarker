@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.TestSupport;
 using static SharpMarker.Interaction.Tests.ToolbarGridSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -10,7 +12,7 @@ public sealed class ToolbarGridKeyboardTests
     [Fact]
     public void LeftAndRightMoveAlongASettingsRowAndStopAtItsEnds( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
         FocusByTab( s, "setting-label:presets" );
 
         s.Key( TestKeys.ArrowLeft );
@@ -34,7 +36,7 @@ public sealed class ToolbarGridKeyboardTests
     [Fact]
     public void UpAndDownKeepTheColumnAcrossSettingsRows( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
         FocusByTab( s, "setting:presets:Regular" );
 
         s.Key( TestKeys.ArrowDown );
@@ -58,7 +60,7 @@ public sealed class ToolbarGridKeyboardTests
     [Fact]
     public void LeavingTheGridUpOrDownContinuesTheNormalOrder( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
         FocusByTab( s, "setting:icons:Advanced" );
 
         s.Key( TestKeys.ArrowDown );
@@ -72,7 +74,7 @@ public sealed class ToolbarGridKeyboardTests
     [Fact]
     public void EnterAndSpaceActivateTheFocusedCellAndTheRowLabel( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
         FocusByTab( s, "setting:icons:Regular" );
 
         s.Key( TestKeys.Enter );

@@ -37,15 +37,15 @@ public sealed partial class EnglishPopupText : PopupText
         _turnOn = transform( "Turn {0} on in every layout" );
         _onIn = transform( "{0} in {1}: on" );
         _offIn = transform( "{0} in {1}: off" );
-        PreferencesTitle = transform( "TOOLBAR" );
-        ShownInLabel = transform( "SHOWN IN" );
+        PreferencesTitle = transform( "Toolbar" );
+        ShownInLabel = transform( "Shown in" );
         DragHint = transform( "Drag to reorder" );
         Layouts = new SharpMarker.Config.EnglishConfigurationChoicesText( transform ).ToolbarLayouts;
         Groups = new Dictionary<string, string>
         {
-            [SharpMarker.Config.ToolbarCatalog.ToolsId] = transform( "TOOLS" ),
-            [SharpMarker.Config.ToolbarCatalog.HistoryId] = transform( "HISTORY" ),
-            [SharpMarker.Config.ToolbarCatalog.WindowId] = transform( "WINDOW" )
+            [SharpMarker.Config.ToolbarCatalog.ToolsId] = transform( "Tools" ),
+            [SharpMarker.Config.ToolbarCatalog.HistoryId] = transform( "History" ),
+            [SharpMarker.Config.ToolbarCatalog.WindowId] = transform( "Window" )
         }.ToFrozenDictionary( );
 
         StepUndoRedo = transform( "Step undo/redo" );
@@ -76,7 +76,7 @@ public sealed partial class EnglishPopupText : PopupText
         CustomizeItems = transform( "Customize items…" );
         _hiddenItems = transform( "{0} hidden…" );
         StatusBar = transform( "Status bar…" );
-        OVERLAY = transform( "OVERLAY" );
+        OverlayHeading = transform( "Overlay" );
         InputHUD = transform( "Input HUD" );
         ClickHighlights = transform( "Click highlights" );
         PinToolbar = transform( "Pin toolbar" );
@@ -105,7 +105,7 @@ public sealed partial class EnglishPopupText : PopupText
         BottomCenter = transform( "Bottom centre" );
         InputHudSettings = transform( "Input HUD settings…" );
         ClickHighlightSettings = transform( "Click highlight settings…" );
-        HudPosition = transform( "POSITION" );
+        HudPosition = transform( "Position" );
         Top = transform( "Top" );
         Bottom = transform( "Bottom" );
         Left = transform( "Left" );
@@ -160,7 +160,7 @@ public sealed partial class EnglishPopupText : PopupText
 
     public override string StatusBar { get; }
 
-    public override string OVERLAY { get; }
+    public override string OverlayHeading { get; }
 
     public override string InputHUD { get; }
 

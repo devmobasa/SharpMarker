@@ -16,7 +16,7 @@ public sealed class TouchHelpTests
         var s = Scenario.Start( size: new( 1280, 1000 ) );
         var command = quick ? CommandNames.ToggleQuickHelp : CommandNames.ToggleHelp;
         s.Command( command );
-        Assert.DoesNotContain( Rows( s ), row => row.Label == "TOUCH" );
+        Assert.DoesNotContain( Rows( s ), row => row.Label == "Touch" );
         Assert.DoesNotContain( Rows( s ), row => row.Label == "Touchpad pinch" );
 
         s.Command( command );
@@ -24,13 +24,13 @@ public sealed class TouchHelpTests
         Assert.True( s.App.IsViewGestureActive );
         s.Send( new TouchpadPinchEnded( 0, false ) );
         s.Command( command );
-        Assert.DoesNotContain( Rows( s ), row => row.Label == "TOUCH" );
+        Assert.DoesNotContain( Rows( s ), row => row.Label == "Touch" );
 
         s.Command( command );
         s.Send( new TouchFrame( 0, 1, 0, [new( 1, TouchSurfaceIdentity, new( 300, 400 ), TouchPhase.Down, 0, 0 )], Modifiers.None, false ) );
         s.Send( new TouchCanceled( 0, 1, TouchCancelReason.Compositor, true ) );
         s.Command( command );
-        Assert.Contains( Rows( s ), row => row.Label == "TOUCH" );
+        Assert.Contains( Rows( s ), row => row.Label == "Touch" );
         Assert.Contains( Rows( s ), row => row.Label == "One finger" && row.Detail == "Draws, and taps buttons" );
         Assert.Contains( Rows( s ), row => row.Detail ==
             "Turn on Two-finger gestures in Settings › Drawing › Tablet and touch to pinch, move and tap." );
@@ -39,7 +39,7 @@ public sealed class TouchHelpTests
         s.Command( command );
         s.App.Suspend( );
         s.Command( command );
-        Assert.Contains( Rows( s ), row => row.Label == "TOUCH" );
+        Assert.Contains( Rows( s ), row => row.Label == "Touch" );
     }
 
     [Theory]
@@ -128,7 +128,7 @@ public sealed class TouchHelpTests
         }
 
         s.Command( quick ? CommandNames.ToggleQuickHelp : CommandNames.ToggleHelp );
-        Assert.Contains( Rows( s ), row => row.Label == "TOUCH" );
+        Assert.Contains( Rows( s ), row => row.Label == "Touch" );
         Assert.Equal( enabled, Rows( s ).Any( row => row.Label == "Touchpad pinch" && row.Detail == "Zoom" ) );
         if ( enabled )
         {

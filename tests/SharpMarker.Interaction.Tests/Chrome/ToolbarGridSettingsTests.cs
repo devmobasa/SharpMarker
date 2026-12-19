@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.TestSupport;
 using static SharpMarker.Interaction.Tests.ToolbarGridSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -18,7 +20,7 @@ public sealed class ToolbarGridSettingsTests
     [Fact]
     public void ThePaneHasTheGridAndNoInheritanceOrSharedPerLayoutToggles( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
 
         foreach ( var setting in Settings )
         {
@@ -32,7 +34,7 @@ public sealed class ToolbarGridSettingsTests
         }
 
         Assert.Equal( ["Simple", "Regular", "Advanced"], Layouts.Select( layout => Visual( s, "head:" + layout ).Label ) );
-        Assert.Equal( "SHOWN IN", Visual( s, "grid-shown-in" ).Label );
+        Assert.Equal( "Shown in", Visual( s, "grid-shown-in" ).Label );
         Assert.All( new[] { "pin", "fade", "remember", "customize" }, id => Assert.True( Has( s, id ), id ) );
         Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Label: var label } && IsInheritanceText( label ) );
         Assert.DoesNotContain( s.App.Build( ), node => node.Key.Owner.Contains( "only", StringComparison.Ordinal ) );
@@ -43,7 +45,7 @@ public sealed class ToolbarGridSettingsTests
     [MemberData( nameof( EachLayout ) )]
     public void ACellEditsOnlyItsLayoutAndTheToolbarUpdatesAtOnceInTheCurrentLayout( ToolbarLayout layout )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
         Assert.NotNull( ToolbarVisual( s, CommandIds.ToolPen ).IconKey );
 
         Click( s, "setting:icons:" + layout );
@@ -58,7 +60,7 @@ public sealed class ToolbarGridSettingsTests
     [Fact]
     public void ARowTogglesMixedToAllOnAndAllOnToAllOff( )
     {
-        var s = Open( "settings", toolbar: new ToolbarConfig( ).WithValueIn( ToolbarLayout.Regular, ToolbarLayoutSetting.Presets, false ) );
+        var s = Open( TokenNames.Settings, toolbar: new ToolbarConfig( ).WithValueIn( ToolbarLayout.Regular, ToolbarLayoutSetting.Presets, false ) );
         Assert.Equal( "Turn Presets on in every layout", HintOf( s, "setting-label:presets" ) );
 
         Click( s, "setting-label:presets" );
@@ -75,20 +77,20 @@ public sealed class ToolbarGridSettingsTests
     [Fact]
     public void TheCurrentLayoutsColumnIsHighlightedAndFollowsTheLayout( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
 
         AssertCurrentColumn( s, ToolbarLayout.Simple );
 
-        AssertCurrentColumn( Open( "settings", ToolbarLayout.Advanced ), ToolbarLayout.Advanced );
+        AssertCurrentColumn( Open( TokenNames.Settings, ToolbarLayout.Advanced ), ToolbarLayout.Advanced );
     }
 
     [Fact]
     public void TheReopenedPaneHighlightsTheLayoutThatWasChosen( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
 
         Click( s, CommandIds.ToolbarToolbarLayoutRegular );
-        s.App.OpenToolbarMenu( "settings", new( 1000, 50, 1040, 84 ) );
+        s.App.OpenToolbarMenu( TokenNames.Settings, new( 1000, 50, 1040, 84 ) );
 
         AssertCurrentColumn( s, ToolbarLayout.Regular );
     }
@@ -96,7 +98,7 @@ public sealed class ToolbarGridSettingsTests
     [Fact]
     public void AnEditIsSavedWithTheOverridesThatDifferAndRememberedLikeOtherToolbarChanges( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
 
         Click( s, "setting:keys:Advanced" );
 
@@ -118,7 +120,7 @@ public sealed class ToolbarGridSettingsTests
     [Fact]
     public void TheSharedPreferencesStayPlainCheckboxes( )
     {
-        var s = Open( "settings" );
+        var s = Open( TokenNames.Settings );
 
         Click( s, "pin" );
         Click( s, "fade" );
@@ -131,8 +133,8 @@ public sealed class ToolbarGridSettingsTests
     [Fact]
     public void AToolbarWithNoOverridesRendersExactlyAsBefore( )
     {
-        var plain = Open( "settings" );
-        var folded = Open( "settings", toolbar: new ToolbarConfig( )
+        var plain = Open( TokenNames.Settings );
+        var folded = Open( TokenNames.Settings, toolbar: new ToolbarConfig( )
             .WithValueIn( ToolbarLayout.Simple, ToolbarLayoutSetting.Presets, true )
             .WithItemShownIn( ToolbarLayout.Regular, CommandIds.ToolPen, true ) );
 

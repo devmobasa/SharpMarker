@@ -38,7 +38,7 @@ public sealed class CommandPaletteInteractionTests
             .App.Build( )
             .Single( node => node.Key.Owner == "palette:query" );
 
-        Assert.Equal( new Rect2( 120, 120, 680, 156 ), query.Bounds );
+        Assert.Equal( new Rect2( 158, 120, 644, 156 ), query.Bounds );
         Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "Rectangle tool" } );
         s
             .Text( "alpha beta" )

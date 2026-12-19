@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -30,15 +32,15 @@ public sealed class InterfaceLanguageToolbarPopupTests
     }
 
     [Theory]
-    [InlineData( "layout" )]
-    [InlineData( "customize" )]
-    [InlineData( "settings" )]
+    [InlineData( TokenNames.Layout )]
+    [InlineData( TokenNames.Customize )]
+    [InlineData( TokenNames.Settings )]
     public void OtherToolbarPanesDoNotReadCanonicalLayoutOrGroupCaptionsDirectly( string pane )
     {
         var s = Scenario.Start( uiText: PseudoLocale.Text );
         s.App.Widgets.OpenToolbarMenu( pane, new( 300, 100, 350, 130 ) );
         var labels = s.App.Build( ).Select( node => node.Payload ).OfType<WidgetVisual>( ).Select( visual => visual.Label ).ToArray( );
         Assert.NotEmpty( labels );
-        Assert.DoesNotContain( labels, label => label is "Simple" or "Regular" or "Advanced" or "TOOLS" or "HISTORY" or "WINDOW" );
+        Assert.DoesNotContain( labels, label => label is "Simple" or "Regular" or "Advanced" or "Tools" or "History" or "Window" );
     }
 }

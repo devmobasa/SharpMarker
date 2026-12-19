@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -96,9 +98,9 @@ public sealed class ClickHighlightTests
     [InlineData( TestKeys.Enter )]
     public void OverlaySettingsHaveTheirOwnHeadingAndBothTabDirectionsReachClickHighlights( string activation )
     {
-        var s = ToolbarGridSupport.Open( "settings" );
-        Assert.Equal( "OVERLAY", ToolbarGridSupport.Visual( s, "overlay-preferences" ).Label );
-        ToolbarGridSupport.FocusByTab( s, "present.toggle-click-highlights" );
+        var s = ToolbarGridSupport.Open( TokenNames.Settings );
+        Assert.Equal( "Overlay", ToolbarGridSupport.Visual( s, ToolbarGridNames.OverlayHeader ).Label );
+        ToolbarGridSupport.FocusByTab( s, CommandIds.PresentToggleClickHighlights );
         s.Key( TestKeys.ShiftTab );
         Assert.Equal( "hud-place:BottomRight", ToolbarGridSupport.Focused( s ) );
 

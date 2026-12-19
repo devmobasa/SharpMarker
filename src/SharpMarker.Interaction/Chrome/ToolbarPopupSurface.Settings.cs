@@ -20,8 +20,6 @@ internal sealed partial class ToolbarPopupSurface
 
     private const float DefaultPaneWidth = 280;
 
-    private const string OverlayHeader = "overlay-preferences";
-
     /// <summary>The width of a row's "…" settings button, which sits centred over the grids' last column.</summary>
     private const float MoreWidth = 32;
 
@@ -67,7 +65,7 @@ internal sealed partial class ToolbarPopupSurface
 
     private void AddOverlaySettingsRows( System.Collections.Generic.List<Widget> rows )
     {
-        rows.Add( new SectionHeader( OverlayHeader ) { Label = App.UiText.Popup.OVERLAY } );
+        rows.Add( new SectionHeader( ToolbarGridNames.OverlayHeader ) { Label = App.UiText.Popup.OverlayHeading } );
         rows.Add( FeatureRow( OverlayRowNames.InputHudRow, CommandIds.PresentToggleInputHud, CommandNames.ToggleInputHud, App.UiText.Popup.InputHUD,
             OverlayRowNames.InputHudMore, CommandNames.OpenInputHudSettings, App.UiText.Popup.InputHudSettings ) );
 

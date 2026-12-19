@@ -50,10 +50,6 @@ internal sealed partial class BoardsPanelSurface
         motion.WakeAt( next );
     }
 
-    private const double CardMotionMs = 150;
-
-    private const float DropGap = 8;
-
     private const float DragWidth = 144;
 
     private const float DragHeight = 96;
@@ -61,10 +57,6 @@ internal sealed partial class BoardsPanelSurface
     private const float DragPointerOffset = 16;
 
     private const float DragChipHeight = 24;
-
-    private const string DragPictureOwner = "boards:drag-picture";
-
-    private const string DragChipOwner = "boards:drag-chip";
 
     private readonly Dictionary<SceneId, Rect2> _cardPositions = [];
 
@@ -90,14 +82,14 @@ internal sealed partial class BoardsPanelSurface
 
         _cardMotionAt = now;
         var elapsed = motion.Elapsed( now );
-        if ( _app.MotionReduced || elapsed >= CardMotionMs )
+        if ( _app.MotionReduced || elapsed >= PanelMotion.CardMotionMs )
         {
             _cardMotion = null;
 
             return;
         }
 
-        motion.WakeAt( FrameSchedule.NextFrame( elapsed, CardMotionMs ) );
+        motion.WakeAt( FrameSchedule.NextFrame( elapsed, PanelMotion.CardMotionMs ) );
     }
 
     private Rect2 MovingCard( SceneId page, int item, Rect2 target )
@@ -105,33 +97,20 @@ internal sealed partial class BoardsPanelSurface
         if ( DragDrop is { Target.Pages: true, Edge: not 0 } drop )
         {
             var boundary = drop.Target.Item + (drop.Edge > 0 ? 1 : 0);
-            target = ShiftCard( target, DropGapShift( item, boundary ), 0 );
+            target = PanelMotion.ShiftCard( target, PanelMotion.DropGapShift( item, boundary ), 0 );
         }
 
         if ( !_app.MotionReduced && _cardMotion is { } motion && _cardFrom.TryGetValue( page, out var before ) )
         {
-            var amount = ( float ) Math.Clamp( motion.Elapsed( _cardMotionAt ) / CardMotionMs, 0, 1 );
+            var amount = ( float ) Math.Clamp( motion.Elapsed( _cardMotionAt ) / PanelMotion.CardMotionMs, 0, 1 );
             amount = 1 - MathF.Pow( 1 - amount, 3 );
-            target = ShiftCard( target, (before.Left - target.Left) * (1 - amount), (before.Top - target.Top) * (1 - amount) );
+            target = PanelMotion.ShiftCard( target, (before.Left - target.Left) * (1 - amount), (before.Top - target.Top) * (1 - amount) );
         }
 
         _cardPositions[page] = target;
 
         return target;
     }
-
-    /// <summary>The two cards beside the drop point part to show where the page lands; the others stay where they are.</summary>
-    private static float DropGapShift( int item, int boundary )
-    {
-        if ( item == boundary - 1 )
-        {
-            return -DropGap;
-        }
-
-        return item == boundary ? DropGap : 0;
-    }
-
-    private static Rect2 ShiftCard( Rect2 card, float x, float y ) => new( card.Left + x, card.Top + y, card.Right + x, card.Bottom + y );
 
     private void DragPicture( DisplayListBuilder builder )
     {
@@ -143,11 +122,36 @@ internal sealed partial class BoardsPanelSurface
         var left = Math.Clamp( dragging.Point.X + DragPointerOffset, Layout.Bounds.Left, Math.Max( Layout.Bounds.Left, Layout.Bounds.Right - DragWidth ) );
         var top = Math.Clamp( dragging.Point.Y + DragPointerOffset, Layout.Bounds.Top, Math.Max( Layout.Bounds.Top, Layout.Bounds.Bottom - DragHeight ) );
         var picture = new Rect2( left, top, left + DragWidth, top + DragHeight - DragChipHeight );
-        builder.Add( new( new( NodeLayer.Chrome, DragPictureOwner, 0 ), picture, NodeSpace.Screen,
+        builder.Add( new( new( NodeLayer.Chrome, PanelMotion.DragPictureOwner, 0 ), picture, NodeSpace.Screen,
             new SceneThumbnailVisual( page, _app.Document.BackdropOf( page ), _app.Size ) ) );
 
         var chip = new Rect2( left, picture.Bottom, left + DragWidth, top + DragHeight );
-        builder.Add( new( new( NodeLayer.Chrome, DragChipOwner, 0 ), chip, NodeSpace.Screen,
+        builder.Add( new( new( NodeLayer.Chrome, PanelMotion.DragChipOwner, 0 ), chip, NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.PageCard, _app.UiText.Boards.DragAction( dragging.Drop?.Copy ?? _app.AltHeld ) ) ) );
     }
+}
+
+/// <summary>How long cards take to move, how far they part at a drop, and the owners of the dragged picture's nodes.</summary>
+file static class PanelMotion
+{
+    internal const double CardMotionMs = 150;
+
+    internal const float DropGap = 8;
+
+    internal const string DragPictureOwner = "boards:drag-picture";
+
+    internal const string DragChipOwner = "boards:drag-chip";
+
+    /// <summary>The two cards beside the drop point part to show where the page lands; the others stay where they are.</summary>
+    internal static float DropGapShift( int item, int boundary )
+    {
+        if ( item == boundary - 1 )
+        {
+            return -DropGap;
+        }
+
+        return item == boundary ? DropGap : 0;
+    }
+
+    internal static Rect2 ShiftCard( Rect2 card, float x, float y ) => new( card.Left + x, card.Top + y, card.Right + x, card.Bottom + y );
 }

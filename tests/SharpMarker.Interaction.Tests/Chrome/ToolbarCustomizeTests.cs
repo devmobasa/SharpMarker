@@ -40,7 +40,7 @@ public sealed class ToolbarCustomizeTests
             "toolbar.cycle-toolbar-display", "app.exit"
         ], Rows( nodes ) );
 
-        Assert.Equal( ["TOOLS", "HISTORY", "WINDOW"], nodes
+        Assert.Equal( ["Tools", "History", "Window"], nodes
             .Where( node => node.Key.Owner.StartsWith( "toolbar-popup:group:", StringComparison.Ordinal ) )
             .OrderBy( node => node.Bounds.Top )
             .Select( node => Assert.IsType<WidgetVisual>( node.Payload )

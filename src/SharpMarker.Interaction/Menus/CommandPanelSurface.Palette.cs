@@ -63,48 +63,42 @@ internal sealed partial class CommandPanelSurface
         }
     }
 
-    private string PaletteFooter( )
+    private PaletteFooterParts FooterParts( )
     {
-        var text = _app.UiText.CommandPanel;
         if ( InspectingShortcut )
         {
-            return InspectionCommand is null ? text.BackKey : text.JoinFooterHints( text.RebindKey, text.BackKey );
+            return new( null, InspectionCommand is null ? null : PaletteHint.Rebind, PaletteHint.Back );
         }
 
         if ( Count == 0 )
         {
-            return text.JoinFooterHints( text.NoMatches, _activeStep is null ? text.CloseKey : text.BackKey );
+            return new( _app.UiText.CommandPanel.NoMatches, null, _activeStep is null ? PaletteHint.Close : PaletteHint.Back );
         }
 
         var result = _results.GetValueOrDefault( _focus );
         var command = RowCommand( _focus );
         var reason = DisabledReason( );
-        var choose = result is null ? command is not null && IsStepCommand( command ) : result.More;
-        var primary = reason ?? (choose ? text.ChooseKey : text.RunKey);
+        var choose = result is null ? command is not null && PaletteCommands.IsStep( command ) : result.More;
         var field = PaletteSource.Setting( StepCommand ) ?? PaletteSource.Setting( command );
-        var secondary = field is not null ? text.ShowSetting : RebindOrBack( result is null ? command : null );
+        var last = field is not null ? PaletteHint.ShowSetting : RebindOrBack( result is null ? command : null );
 
-        return text.JoinFooterHints( primary, secondary );
+        return PaletteFooterParts.ForRow( reason, choose, last );
     }
 
-    private string RebindOrBack( string? command ) => command switch
+    private PaletteHint RebindOrBack( string? command ) => command switch
     {
-        not null when _app.Commands.Get( command ).Specification.Bindable => _app.UiText.CommandPanel.RebindKey,
-        _ when _activeStep is not null => _app.UiText.CommandPanel.BackKey,
-        _ => _app.UiText.CommandPanel.CloseKey
+        not null when _app.Commands.Get( command ).Specification.Bindable => PaletteHint.Rebind,
+        _ when _activeStep is not null => PaletteHint.Back,
+        _ => PaletteHint.Close
     };
 
-    private string PaletteDetail( CommandDef command )
+    /// <summary>A live value, or the category where a search mixes them; under the empty palette's headings the heading names the group.</summary>
+    private string? PaletteDetail( CommandDef command )
     {
         var live = _app.LiveValue( command.Name, _entities );
-        if ( live is not null )
+        if ( live is not null || string.IsNullOrWhiteSpace( _query ) )
         {
             return live;
-        }
-
-        if ( string.IsNullOrWhiteSpace( _query ) && _app.Recent.Contains( command.Id ) )
-        {
-            return _app.UiText.CommandPanel.Recent;
         }
 
         return command.Category;
@@ -129,7 +123,7 @@ file static class LocalNames
     internal static readonly string[] Suggestions =
     [
         CommandNames.CaptureRegionInteractive, CommandNames.CopyTextFromScreen, CommandNames.ToggleWhiteboard,
-        CommandNames.TogglePresenterMode, CommandNames.ClearCanvas, CommandNames.Undo
+        CommandNames.TogglePresenterMode, PaletteCommandNames.Page, CommandNames.OpenSessionPanel
     ];
 }
 

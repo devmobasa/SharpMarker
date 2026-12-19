@@ -317,9 +317,9 @@ internal sealed partial class ToolbarPopupSurface
         }
 
         AddCommands( rows, CommandNames.CycleToolbarDisplay, CommandNames.ResetToolbarPosition );
-        AddPanes( rows, "layout", "customize", "presets", "palette" );
+        AddPanes( rows, TokenNames.Layout, TokenNames.Customize, TokenNames.Presets, TokenNames.Palette );
         rows.Add( new Separator( WidgetIds.Panes ) );
-        AddPanes( rows, "tools", "canvas", "session", "settings" );
+        AddPanes( rows, TokenNames.Tools, TokenNames.Canvas, TokenNames.Session, TokenNames.Settings );
         rows.Add( new Separator( WidgetIds.App ) );
         AddCommands( rows, CommandNames.ToggleHelp, CommandNames.OpenAbout, CommandNames.OpenCommandPalette );
 
@@ -361,7 +361,7 @@ internal sealed partial class ToolbarPopupSurface
                         _ => App.UiText.Popup.Advanced
                     }
                     : command.Label,
-                Destructive = name == CommandNames.ClearCanvas,
+                Destructive = DestructiveCommands.Includes( name ),
                 Shortcut = string.Join( " / ", App
                     .Commands.Bindings( command.Id )
                     .Select( chord => chord.Display ) ),

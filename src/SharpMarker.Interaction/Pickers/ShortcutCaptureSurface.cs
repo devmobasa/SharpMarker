@@ -12,7 +12,7 @@ using FontNames = SharpMarker.Domain.FontNames;
 namespace SharpMarker.Interaction.Pickers;
 
 /// <summary>
-/// Over the palette, Ctrl+E asks for a command's new shortcut: the next key pressed with its modifiers becomes it. A command with two keys
+/// Over the palette, Ctrl+Enter (or Ctrl+E) asks for a command's new shortcut: the next key pressed with its modifiers becomes it. A command with two keys
 /// or more shows them first as chips, with Add after them: the arrows choose one, Enter or a click records a key in its place or beside
 /// them, and Delete takes the chosen key away, so changing one key never loses the others. A modifier alone waits for the key; Escape
 /// goes back to the chips, or cancels, and a click outside cancels. A key another command has, or one that cannot be a shortcut, is

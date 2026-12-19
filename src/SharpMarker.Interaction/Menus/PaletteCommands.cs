@@ -81,6 +81,10 @@ internal sealed class PaletteCommands(
         return scenes.SwitchScene( page );
     }
 
+    /// <summary>The command opens a step of the palette instead of running at once.</summary>
+    internal static bool IsStep( string name ) =>
+        StepKind( name ) is not null || name is CommandNames.RenameBoard or CommandNames.RenameScene or CommandNames.InspectShortcut;
+
     internal static PaletteKind? StepKind( string command ) => command switch
     {
         PaletteCommandNames.Board => PaletteKind.Boards,

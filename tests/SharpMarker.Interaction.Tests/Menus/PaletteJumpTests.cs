@@ -14,7 +14,7 @@ public sealed class PaletteJumpTests
         var page = s.Scene.Id;
         s.Command( CommandNames.PreviousScene ).Command( CommandNames.OpenCommandPalette ).Text( "print notes" );
 
-        Assert.Equal( "Print notes", Rows( s ).Single( row => row.Focused ).Label );
+        Assert.Equal( $"{s.Session.Document.ActiveBoard.Name} › Print notes", Rows( s ).Single( row => row.Focused ).Label );
 
         s.Key( TestKeys.Enter );
 
@@ -135,8 +135,9 @@ public sealed class PaletteJumpTests
 
         var rows = Rows( s );
 
-        Assert.Equal( "RECENT PAGES", rows[0].Label );
-        Assert.Equal( ["Fifth", "Third", "Second"], rows.Skip( 1 ).Take( 3 ).Select( row => row.Label ) );
+        Assert.Equal( "Recent pages", rows[0].Label );
+        var board = s.Session.Document.ActiveBoard.Name;
+        Assert.Equal( [$"{board} › Fifth", $"{board} › Third", $"{board} › Second"], rows.Skip( 1 ).Take( 3 ).Select( row => row.Label ) );
         Assert.NotNull( Thumbnail( s ) );
     }
 
@@ -156,7 +157,7 @@ public sealed class PaletteJumpTests
     {
         var s = Scenario.StartCanvas( ).Command( CommandNames.OpenCommandPalette );
 
-        Assert.DoesNotContain( Rows( s ), row => row.Label == "RECENT PAGES" );
+        Assert.DoesNotContain( Rows( s ), row => row.Label == "Recent pages" );
         Assert.Null( Thumbnail( s ) );
     }
 

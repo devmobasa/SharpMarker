@@ -37,6 +37,9 @@ public static partial class WidgetKinds
 
     public const string PageCard = "PageCard";
 
+    /// <summary>The palette's search field: its filled plate, the magnifier when no step is open and the clear button once text is typed.</summary>
+    public const string SearchField = "SearchField";
+
     public const string Panel = "Panel";
 
     public const string PanelHeader = "PanelHeader";

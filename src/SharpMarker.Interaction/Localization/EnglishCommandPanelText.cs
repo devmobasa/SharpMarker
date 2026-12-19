@@ -46,13 +46,25 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
 
     public override string ChooseKey => _discoveryTransform( "Choose Enter" );
 
-    public override string RebindKey => _discoveryTransform( "Rebind Ctrl+E" );
+    public override string RebindKey => _discoveryTransform( "Rebind Ctrl+Enter" );
 
     public override string BackKey => _discoveryTransform( "Back Esc" );
 
     public override string CloseKey => _discoveryTransform( "Close Esc" );
 
     public override string NoCurrentValue => _discoveryTransform( "None" );
+
+    public override string RunAction => _discoveryTransform( "Run" );
+
+    public override string ChooseAction => _discoveryTransform( "Choose" );
+
+    public override string RebindAction => _discoveryTransform( "Rebind" );
+
+    public override string BackAction => _discoveryTransform( "Back" );
+
+    public override string CloseAction => _discoveryTransform( "Close" );
+
+    public override string ShowSettingAction => _discoveryTransform( "Show in Settings" );
 
     public override string SearchSettings( string query ) => FormatQuery( "Search Settings for “{0}”", query );
 

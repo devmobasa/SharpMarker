@@ -7,7 +7,7 @@ namespace SharpMarker.Interaction.Tests;
 public sealed class PaletteLookTests
 {
     [Fact]
-    public void PaletteRowsCarryAnIconTheirCategoryAndRecentUseFirst( )
+    public void PaletteRowsCarryAnIconAndLeaveTheirGroupToTheHeading( )
     {
         var s = Scenario
             .Start( size: new( 1280, 800 ) )
@@ -20,10 +20,9 @@ public sealed class PaletteLookTests
         var commands = Rows( s ).Where( row => row.Kind == WidgetKinds.Command ).ToArray( );
         var first = commands[0];
         Assert.Equal( "Rectangle tool", first.Label );
-        Assert.Equal( "Recent", first.Detail );
+        Assert.Null( first.Detail );
         Assert.Equal( "tool.rectangle", first.IconKey );
-        Assert.All( commands
-            .Skip( 1 ), row => Assert.False( string.IsNullOrEmpty( row.Detail ) || row.Detail == "Recent" ) );
+        Assert.All( commands, row => Assert.NotEqual( "Recent", row.Detail ) );
     }
 
     [Fact]

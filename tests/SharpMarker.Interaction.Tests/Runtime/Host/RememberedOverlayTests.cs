@@ -1,5 +1,7 @@
 using SharpMarker.Config;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -35,7 +37,7 @@ public sealed class RememberedOverlayTests : IDisposable
         Assert.Equal( seed, IsOn( scenario, command ) );
         if ( fromSettings )
         {
-            scenario.App.OpenToolbarMenu( "settings", new( 300, 50, 340, 84 ) );
+            scenario.App.OpenToolbarMenu( TokenNames.Settings, new( 300, 50, 340, 84 ) );
             var id = command == PresetNoticeNames.Command ? "preset-toasts" : scenario.App.Commands.Get( command ).Id.Value;
             ToolbarGridSupport.Click( scenario, id );
         }

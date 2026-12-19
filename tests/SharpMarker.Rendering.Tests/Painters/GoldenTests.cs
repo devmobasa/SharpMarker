@@ -3,6 +3,8 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
 using SkiaSharp;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Rendering.Tests;
 
@@ -256,7 +258,7 @@ public sealed partial class GoldenTests
 
                     break;
                 case "toolbar-popup":
-                    app.OpenToolbarMenu( "settings", new( 250, 84, 280, 100 ) );
+                    app.OpenToolbarMenu( TokenNames.Settings, new( 250, 84, 280, 100 ) );
 
                     break;
                 case "prompt":

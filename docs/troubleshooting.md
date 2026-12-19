@@ -32,7 +32,7 @@ If the card did not open by itself after an update, you can still open it there.
 ## A key runs a different command than expected
 
 Open the command palette and choose **What does this key do?…**. Press the key or chord. The palette shows the binding that won,
-whether it came from `config.json` or the defaults, and any Wayscriber command it displaced. Press Ctrl+E to change that binding.
+whether it came from `config.json` or the defaults, and any Wayscriber command it displaced. Press Ctrl+Enter to change that binding.
 If the system intercepts the shortcut, the palette keeps waiting for a key. On Hyprland, check **Taken by Hyprland** in
 **Settings › Keybindings**.
 

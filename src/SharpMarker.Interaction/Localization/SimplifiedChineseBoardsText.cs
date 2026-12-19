@@ -7,7 +7,7 @@ public sealed partial class SimplifiedChineseBoardsText : BoardsText
         transform ??= static value => value;
         _copyDrag = transform( "复制 · Alt" );
         _moveDrag = transform( "移动" );
-        BoardsFooter = transform( "↑↓ 浏览 · Enter 打开 · F2 重命名 · Delete 删除 · Alt+↑↓ 移动 · Menu 更多 · Tab 页面" );
+        BoardsFooter = transform( "Enter 页面 · Shift+Enter 打开 · Tab 页面 · ↑↓ 浏览 · F2 重命名 · Delete 删除 · Menu 更多 · Alt+↑↓ 移动" );
         NewPage = transform( "+ 新建页面" );
         KeyFallback = transform( "按键" );
         _noPages = transform( "{1}暂无页面" );
@@ -33,7 +33,7 @@ public sealed partial class SimplifiedChineseBoardsText : BoardsText
         BoardsAndPages = transform( "画板和页面" );
         TypeToFilter = transform( "输入以筛选" );
         BoardsPanelKeysHint = transform(
-            "方向键选择 · Enter 显示 · F2 重命名 · Delete 删除 · Alt+方向键 移动 · Menu 更多 · Tab 画板" );
+            "Enter 打开 · Shift+Enter 保持打开 · Tab 画板 · 方向键选择 · F2 重命名 · Delete 删除 · Menu 更多 · Alt+方向键 移动" );
         NoBoardsOrPagesMatch = transform( "无匹配画板或页面" );
         NoPagesMatch = transform( "无匹配页面" );
         More = transform( "更多" );

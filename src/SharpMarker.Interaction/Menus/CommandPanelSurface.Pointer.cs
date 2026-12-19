@@ -1,3 +1,4 @@
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
 namespace SharpMarker.Interaction.Menus;
@@ -40,7 +41,7 @@ internal sealed partial class CommandPanelSurface
         _scroll = Math.Clamp( _scroll - _wheel.Take( scroll ), 0, LastOffset );
         var visible = Enumerable
             .Range( _scroll, Math.Min( VisibleRows, Count - _scroll ) )
-            .Where( Available )
+            .Where( IsShownCommand )
             .ToArray( );
 
         var moved = false;
@@ -65,6 +66,13 @@ internal sealed partial class CommandPanelSurface
         if ( button is { Pressed: true, Button: MouseButton.Left } && HelpSearchBounds is { } search && search.Contains( button.Position ) )
         {
             return SearchThePalette( "" );
+        }
+
+        if ( button.Pressed && PaletteSearchField.IsOnClearButton( DrawnHeader, button.Position, ShowsClearButton ) )
+        {
+            Query( "" );
+
+            return Outcome.Consumed;
         }
 
         // A click is judged where the panel was when it began, so a landing panel cannot slide another row under the release.

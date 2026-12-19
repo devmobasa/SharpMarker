@@ -47,8 +47,7 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string BoardPage( int board, int page ) => string.Format( CultureInfo.InvariantCulture, "画板 {0} · 页面 {1}", board, page );
 
-    public override string PageOnBoard( string board, int page, int count ) =>
-        string.Format( CultureInfo.InvariantCulture, "{0} · 第 {1}/{2} 页", board, page, count );
+    public override string PageOnBoard( string board, string page ) => string.Format( CultureInfo.InvariantCulture, "{0} › {1}", board, page );
 
     public override string AutomaticLanguage => "自动";
 

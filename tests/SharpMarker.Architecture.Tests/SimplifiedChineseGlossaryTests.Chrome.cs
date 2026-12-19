@@ -153,6 +153,7 @@ public sealed partial class SimplifiedChineseGlossaryTests
         ("SharpMarker.Interaction.Localization.HudText.Repeat", "__glossary_argument__ ×1" or "__glossary_argument__ ×2" ) => true,
         // Palette labels preserve supplied names and hex values; only their punctuation is shared.
         ("SharpMarker.Interaction.Localization.CommandPanelText.ContinueLabel", "__glossary_argument__ ›" ) => true,
+        ("SharpMarker.Interaction.Localization.CommandPanelText.PageOnBoard", "__glossary_argument__ › __glossary_argument__" ) => true,
         ("SharpMarker.Interaction.Localization.CommandPanelText.ColourLabel", "__glossary_argument__ · __glossary_argument__" ) => true,
         // Domain's extension-property fallback preserves an unknown caller-supplied caption.
         ("SharpMarker.Domain.CaptionsText.Property.Label", LocalNames.Argument ) => true,

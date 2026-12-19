@@ -39,7 +39,7 @@ internal sealed partial class ChromePainter
 
                 return true;
             case WidgetKinds.Command when widget.Look is WidgetLook.Action or WidgetLook.Back:
-                MenuRow( canvas, bounds, widget );
+                MenuRowPainter.Paint( canvas, bounds, widget, _context, _paint );
 
                 return true;
             case WidgetKinds.Command when widget.Look == WidgetLook.ListRow:
@@ -69,6 +69,14 @@ internal sealed partial class ChromePainter
                 return true;
             case WidgetKinds.PageCard:
                 PageCard( canvas, bounds, widget );
+
+                return true;
+            case WidgetKinds.SearchField:
+                SearchFieldPainter.Field( canvas, bounds, widget, _context, _paint );
+
+                return true;
+            case WidgetKinds.TextField when widget.Look == WidgetLook.Search:
+                SearchFieldPainter.Query( canvas, bounds, widget, _context, _paint );
 
                 return true;
         }
@@ -248,12 +256,12 @@ internal sealed partial class ChromePainter
         }
     }
 
-    /// <summary>A rule with 8 px above it, then the muted uppercase name centred in the rest of the row.</summary>
+    /// <summary>A rule with 8 px above it, then the muted name in sentence case, centred in the rest of the row.</summary>
     private void SectionHeader( SKCanvas canvas, SKRect bounds, WidgetVisual widget )
     {
         PanelRule( canvas, bounds.Left, bounds.Right, bounds.Top + 8 );
         _context.Text( canvas, _paint, widget.Label,
-            new( bounds.Left + PanelGrid.TextInset, bounds.Top + 12, bounds.Right, bounds.Bottom ), Heading, 10, weight: 700 );
+            new( bounds.Left + PanelGrid.TextInset, bounds.Top + 12, bounds.Right, bounds.Bottom ), Heading, 11, weight: 600 );
     }
 
     private void PanelRule( SKCanvas canvas, float left, float right, float y )

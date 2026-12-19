@@ -8,7 +8,7 @@ public sealed partial class PaletteStepTests
 {
     [Theory]
     [InlineData( "Lecture board", "Lecture board" )]
-    [InlineData( "Lecture page", "Lecture page" )]
+    [InlineData( "Lecture page", "Lecture board › Lecture page" )]
     [InlineData( "Lecture ink", "Lecture ink" )]
     [InlineData( "Preset 1", "Apply preset 1" )]
     [InlineData( "#FF0000", "Colour: Red · #FF0000" )]
@@ -17,7 +17,7 @@ public sealed partial class PaletteStepTests
     [InlineData( "Lecture profile", "Lecture profile" )]
     [InlineData( "Lecture paper", "Lecture paper" )]
     [InlineData( "Advanced", "Advanced" )]
-    [InlineData( "Board 1 page 1", "Lecture page" )]
+    [InlineData( "Board 1 page 1", "Lecture board › Lecture page" )]
     public void EveryResultKindIsSearchableByItsNameOrNumber( string query, string expected )
     {
         var s = Ready( )
@@ -26,9 +26,9 @@ public sealed partial class PaletteStepTests
         Assert.Contains( Rows( s ), row => row.Label == expected && row.Kind == WidgetKinds.Command );
     }
 
-    /// <summary>Two boards can both have a "Page 1": each page says its board and place, and the board shown lists its pages first.</summary>
+    /// <summary>Two boards can both have a "Page 1": each page is named after its board, and the board shown lists its pages first.</summary>
     [Fact]
-    public void PagesSayTheirBoardAndPlaceAndTheShownBoardListsFirst( )
+    public void PagesNameTheirBoardFirstAndTheShownBoardListsFirst( )
     {
         var s = Ready( )
             .Command( CommandNames.NewScene );
@@ -40,10 +40,11 @@ public sealed partial class PaletteStepTests
         var pages = Rows( s )
             .Where( row => row.Kind == WidgetKinds.Command )
             .ToArray( );
-        Assert.Equal( ["Lecture board · 1/2", "Lecture board · 2/2"], pages[..2].Select( row => row.Detail ) );
+        Assert.All( pages[..2], row => Assert.StartsWith( "Lecture board › ", row.Label, StringComparison.Ordinal ) );
         Assert.NotEmpty( pages[2..] );
-        Assert.All( pages[2..], row => Assert.DoesNotContain( "Lecture board", row.Detail, StringComparison.Ordinal ) );
-        Assert.All( pages, row => Assert.Matches( @" · \d+/\d+$", row.Detail ) );
+        Assert.All( pages[2..], row => Assert.DoesNotContain( "Lecture board", row.Label, StringComparison.Ordinal ) );
+        Assert.All( pages, row => Assert.Contains( " › ", row.Label, StringComparison.Ordinal ) );
+        Assert.All( pages, row => Assert.Null( row.Detail ) );
     }
 
     [Fact]
@@ -61,16 +62,42 @@ public sealed partial class PaletteStepTests
             .Command( CommandNames.OpenCommandPalette )
             .Text( "Lecture page" );
         var rows = Rows( s );
-        Assert.Contains( rows, row => row.Kind == WidgetKinds.SectionHeader && row.Label == "PAGES" );
-        Assert.Equal( 5, rows.Count( row => row.Label.StartsWith( "Lecture page", StringComparison.Ordinal ) ) );
+        Assert.Contains( rows, row => row.Kind == WidgetKinds.SectionHeader && row.Label == "Pages" );
+        Assert.Equal( 5, rows.Count( row => row.Label.StartsWith( "Lecture board › Lecture page", StringComparison.Ordinal ) ) );
         var all = RowNode( s, "All 8 pages ›" ).Bounds.Center;
         s
             .Press( all.X, all.Y )
             .Release( );
         Assert.NotNull( Chip( s ) );
         Assert.Equal( "Lecture page", Query( s ).Label );
-        Assert.Equal( 8, Rows( s ).Count( row => row.Label.StartsWith( "Lecture page", StringComparison.Ordinal ) ) );
+        Assert.Equal( 8, Rows( s ).Count( row => row.Label.StartsWith( "Lecture board › Lecture page", StringComparison.Ordinal ) ) );
         Assert.Equal( 8, Rows( s ).Count( row => row.Kind == WidgetKinds.Command ) );
+    }
+
+    [Fact]
+    public void AQuickColourListedAsACommandIsNotRepeatedAmongTheColours( )
+    {
+        var s = Ready( )
+            .Command( CommandNames.OpenCommandPalette )
+            .Text( "colour red" );
+
+        var labels = Rows( s )
+            .Select( row => row.Label )
+            .ToArray( );
+
+        Assert.Contains( "Colour: Red", labels );
+        Assert.DoesNotContain( "Colour: Red · #FF0000", labels );
+    }
+
+    [Theory]
+    [InlineData( "color red" )]
+    [InlineData( "colour red" )]
+    public void AStepFindsEitherSpelling( string query )
+    {
+        var s = Step( PaletteCommandNames.Colour )
+            .Text( query );
+
+        Assert.Equal( "Colour: Red · #FF0000", Focused( s ).Label );
     }
 
     [Theory]
@@ -225,7 +252,7 @@ public sealed partial class PaletteStepTests
     {
         var s = Selected( )
             .Command( CommandNames.OpenCommandPalette );
-        Assert.Equal( "SELECTION", Rows( s )[0].Label );
+        Assert.Equal( "Selection", Rows( s )[0].Label );
     }
 
     private static Scenario Selected( )

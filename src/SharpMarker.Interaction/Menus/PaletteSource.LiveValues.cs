@@ -19,8 +19,6 @@ internal sealed partial class PaletteSource
         PaletteCommandNames.UseSeveralMonitors => DrawingAreaValue( ),
         CommandNames.ColorProfileNormal or CommandNames.ColorProfilePrint or CommandNames.ColorProfileHighContrast =>
             ProfileValue( ),
-        CommandNames.ToolbarLayoutSimple or CommandNames.ToolbarLayoutRegular or CommandNames.ToolbarLayoutAdvanced =>
-            UiText.Popup.Layouts[state.Toolbar.Layout],
         CommandNames.RenameBoard => Session.Document.ActiveBoard.Name,
         CommandNames.RenameScene => Scene.Name,
         PaletteCommandNames.Font => CurrentFontFamily,

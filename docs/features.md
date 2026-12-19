@@ -205,11 +205,18 @@ Keybindings' **…** menu reports its changes and offers the configuration path,
 first shortcut to keep application keys available. Commands needing a value cannot be run by these binds. Copied commands use the
 installed overlay launcher, and `--print-binds` shares the same builder.
 
-An empty command palette groups up to five recent commands, then available suggestions, then all commands. Recent commands stay in the
-list across restarts. Use the footer to see up to two keys for the highlighted row and why a row is unavailable.
+An empty command palette groups up to five recent commands, then available suggestions, then all commands. The suggestions lead somewhere
+(capture, recognised text, the whiteboard, presenter mode, pages and sessions) and never include a command that throws work away. Each
+group's heading names it, so rows under a heading show only their keys and any current value; a search, whose results mix groups, also
+shows each command's category. While the list is scrolled, the heading of the group at the top stays in view. Recent commands stay in the
+list across restarts. Use the footer to see up to two keys for the highlighted row and why a row is unavailable; it names each action beside
+its key in a keycap, such as Run [Enter] and Rebind [Ctrl+Enter]. The highlighted row is filled with the accent colour, in the palette and
+in every list menu. Click the × at the end of the search field to clear what you typed. A command named exactly what you typed comes
+first, and American spellings find the British ones the labels use, so color finds Colour… just as colour does, inside a step too. A colour search
+lists each quick colour once, as its command with its key; the Colours group adds only colours no listed command chooses.
 Value steps show their current value on the right and mark it with a check in the list of choices. One-letter Latin searches keep plain
 labels. A single Chinese character can still be emphasised.
-The Ctrl+E editor marks each key **Default** or **Yours**.
+The Ctrl+Enter editor marks each key **Default** or **Yours**.
 
 On Linux, run `wayscriber --print-keymap` to read your shortcut list while Wayscriber is closed.
 The [keymap command](cli.md#keymap) uses the same command labels as Help and the palette.
@@ -225,13 +232,14 @@ an **All … ›** row for the rest. Selection actions come first while a drawin
 
 Typing the full name of a board or page, in any case, puts it on the top row, so Enter goes there; the page shown comes after any other of that name, and pages of your board come first. A command
 with exactly that name keeps its place. **Back to last page** (`back_to_last_page`), which has no default key, goes to the page you just left, on any board, and again returns you, so it flips
-between two pages. It adds no undo step. The empty palette lists up to three pages you were just on under **Recent pages**, above Recent
+between two pages. It adds no undo step. Page rows name their board first, such as **Transparent › Page 1**, as two boards may both have a "Page 1". The empty palette lists up to
+three pages you were just on under **Recent pages**, above Recent
 commands, with a thumbnail of the highlighted page. Recent pages stay in the list across restarts when the drawing still has those pages.
 The tour's practice board leaves the recent pages list in its original order, even if you quit during practice.
 
 When nothing matches what was typed, the palette shows up to five **Close matches** (相近结果): commands whose labels the query names as
 an abbreviation ("rct" for Rectangle tool, "shpen" for Shape Pen tool) or with a one-letter typo ("rectangel", "screnshot",
-"whitebaord"). They are ordinary command rows: Enter runs the first available one, a **›** row opens its step, Ctrl+E changes its
+"whitebaord"). They are ordinary command rows: Enter runs the first available one, a **›** row opens its step, Ctrl+Enter changes its
 shortcut, and an unavailable one says why in the footer. The letters that matched are emphasised; a Chinese palette finds commands through
 their English labels and shows those rows plain. Whenever the search finds anything, the palette is exactly as before, and a step, a
 shortcut query, punctuation or a `#` colour shows no close matches. When Help's filter finds nothing, Enter opens the palette with the
@@ -914,8 +922,9 @@ are boards, and each keeps its own pages: Ctrl+W, Ctrl+B and Ctrl+Shift+T switch
 boards, Ctrl+Shift+N adds one, New board › in the canvas menu's Board list
 starts one as Whiteboard, Blackboard, Graph paper or Blueprint, and the Board and
 Pages lists hold the rest. **Boards and pages** (Ctrl+Shift+B, or F3 tapped) shows the
-boards beside pictures of their pages: browse a board, open it or a page with
-Enter or a click, add a page, type to filter by board and page name, and manage
+boards beside pictures of their pages: browse a board and press Enter to go on to its pages (a board with no pages opens at once),
+open a page with Enter or a click, which closes the panel (Shift+Enter or a Shift-click shows it and leaves the panel open),
+double-click a board to open it, add a page, type to filter by board and page name, and manage
 each from its ⋯ menu or a right click, or with F2, Delete and Alt+arrows; drag a page onto another
 board to move it (Alt copies), or a page or board onto another to take its place. Board templates in
 the config (`boards.templates`, or the Boards page in Settings) set the built-in boards of a new session or are
@@ -1448,10 +1457,10 @@ keeps it open. Left or Escape closes it.
 selection says "The context menu is off in Settings" instead of opening the canvas menu. Properties for a selection, the toolbar's More
 menu and the boards panel's own menus stay.
 
-**Change a shortcut from the palette.** In the command palette, Ctrl+E on a
-command asks for its new key, Ctrl+Delete takes its keys away and Ctrl+R gives
+**Change a shortcut from the palette.** In the command palette, Ctrl+Enter (or
+Ctrl+E) on a command asks for its new key, Ctrl+Delete takes its keys away and Ctrl+R gives
 its default back. A command with two keys or more, such as Redo, shows each key
-in a badge of its own. Ctrl+E then shows them as chips with Add after them:
+in a badge of its own. Ctrl+Enter then shows them as chips with Add after them:
 choose one with the arrows, then Enter or a click records a key in its place,
 or beside them for Add, and Delete removes only the chosen key. A key another
 command has is refused with that command's name; a change takes effect at once,

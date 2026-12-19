@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -97,7 +99,7 @@ public sealed partial class InputHudTests
     [InlineData( TestKeys.Enter )]
     public void TheSettingsHudToggleCanBeReachedInBothTabDirectionsAndActivated( string activation )
     {
-        var s = ToolbarGridSupport.Open( "settings" );
+        var s = ToolbarGridSupport.Open( TokenNames.Settings );
         ToolbarGridSupport.FocusByTab( s, "present.toggle-input-hud" );
         s.Key( TestKeys.ShiftTab );
         Assert.NotEqual( "present.toggle-input-hud", ToolbarGridSupport.Focused( s ) );

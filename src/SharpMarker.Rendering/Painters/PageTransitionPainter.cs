@@ -56,7 +56,7 @@ internal sealed class PageTransitionPainter( SkiaTextLayoutEngine text, Func<Ass
         _paint.BlendMode = SKBlendMode.SrcOver;
         if ( visual.Card is { } card && !visual.FadeOnly )
         {
-            Draw( canvas, _before!, bounds, 1 - visual.Progress, 0 );
+            Draw( canvas, _before!, bounds, PreviousOpacity( visual ), 0 );
             var target = ExpandCard( card, bounds, visual.Progress );
             Draw( canvas, _after!, target, visual.Progress, 0 );
         }
@@ -73,6 +73,13 @@ internal sealed class PageTransitionPainter( SkiaTextLayoutEngine text, Func<Ass
             Draw( canvas, _after!, bounds, 1, visual.Direction * (1 - visual.Progress) * bounds.Width );
         }
     }
+
+    /// <summary>
+    /// How much of the page left shows under the card growing into the new one. Toward a page with paper of its own it stays whole, and the
+    /// card covers it as it finishes: fading it would let the desktop show through both papers. Toward the live desktop it fades, so its
+    /// ink goes as the desktop comes back.
+    /// </summary>
+    private static float PreviousOpacity( PageTransitionVisual visual ) => visual.After.IsLive ? 1 - visual.Progress : 1;
 
     private static Rect2 ExpandCard( Rect2 card, Rect2 canvas, float progress ) => new(
         card.Left + (canvas.Left - card.Left) * progress, card.Top + (canvas.Top - card.Top) * progress,

@@ -257,7 +257,8 @@ public sealed partial class CommandCatalog
     /// </summary>
     public IReadOnlyList<CommandDef> Search( string query, Func<string, bool>? isOn = null )
     {
-        var tokens = Tokens( query );
+        var tokens = SearchTokens( query );
+        var phrase = string.Join( ' ', tokens );
         var shortcutQuery = IsShortcutQuery( tokens );
         var ranked = new List<(CommandDef Command, int Score, int Order)>( );
         var palette = PaletteCommands;
@@ -278,7 +279,7 @@ public sealed partial class CommandCatalog
             var score = Score( tokens, shortcutQuery, data.Labels, data.Keywords, data.Shortcut );
             if ( score >= 0 )
             {
-                ranked.Add( (command, score, index) );
+                ranked.Add( (command, score + ExactLabelBonus( data.Labels, phrase ), index) );
             }
         }
 

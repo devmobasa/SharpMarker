@@ -41,7 +41,33 @@ public sealed partial class BoardsPanelTests
     }
 
     [Fact]
-    public void EnterOnABoardOpensItAndThePanelStaysOpen( )
+    public void EnterOnABoardGoesOnToItsPagesAndEnterOnAPageOpensItAndCloses( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.ToggleWhiteboard )
+            .Command( CommandNames.NewScene )
+            .Command( CommandNames.ReturnToTransparent )
+            .Command( CommandNames.ToggleSceneList )
+            .Key( TestKeys.Tab )
+            .Key( TestKeys.Down )
+            .Key( TestKeys.Enter );
+
+        Assert.Equal( BoardId.Overlay, s.Scene.Board );
+        Assert.Contains( TestSurfaceNames.Boards, s.Surfaces );
+        Assert.Equal( "2. Page 2", Focused( s, TestNodeNames.BoardsCard ) );
+
+        s
+            .Key( TestKeys.Left )
+            .Key( TestKeys.Enter );
+
+        Assert.Equal( BoardId.Whiteboard, s.Scene.Board );
+        Assert.Equal( "Page 1", s.Scene.Name );
+        Assert.DoesNotContain( TestSurfaceNames.Boards, s.Surfaces );
+    }
+
+    [Fact]
+    public void EnterOnABoardWithoutPagesOpensItAndCloses( )
     {
         var s = Scenario
             .Start( )
@@ -52,8 +78,39 @@ public sealed partial class BoardsPanelTests
             .Key( TestKeys.Enter );
 
         Assert.Equal( BoardId.Blackboard, s.Scene.Board );
+        Assert.DoesNotContain( TestSurfaceNames.Boards, s.Surfaces );
+    }
+
+    [Fact]
+    public void ShiftEnterOnABoardOpensItAndThePanelStaysOpen( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.ToggleSceneList )
+            .Key( TestKeys.Tab )
+            .Key( TestKeys.Down )
+            .Key( TestKeys.Down )
+            .Key( TestKeys.ShiftEnter );
+
+        Assert.Equal( BoardId.Blackboard, s.Scene.Board );
         Assert.Contains( TestSurfaceNames.Boards, s.Surfaces );
         Assert.Equal( "Blackboard", Focused( s, TestNodeNames.BoardsBoard ) );
+        Assert.True( Card( s, "1. Page 1" )
+            .Checked );
+    }
+
+    [Fact]
+    public void ShiftEnterOnAPageShowsItAndThePanelStaysOpen( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.NewScene )
+            .Command( CommandNames.ToggleSceneList )
+            .Key( TestKeys.Left )
+            .Key( TestKeys.ShiftEnter );
+
+        Assert.Equal( "Page 1", s.Scene.Name );
+        Assert.Contains( TestSurfaceNames.Boards, s.Surfaces );
         Assert.True( Card( s, "1. Page 1" )
             .Checked );
     }
@@ -80,11 +137,11 @@ public sealed partial class BoardsPanelTests
             .Release( );
 
         Assert.Equal( BoardId.Whiteboard, s.Scene.Board );
-        Assert.Contains( TestSurfaceNames.Boards, s.Surfaces );
+        Assert.DoesNotContain( TestSurfaceNames.Boards, s.Surfaces );
     }
 
     [Fact]
-    public void AClickOnAPageShowsItAndThePanelStaysOpen( )
+    public void AClickOnAPageShowsItAndClosesThePanelAndAShiftClickKeepsItOpen( )
     {
         var s = Scenario
             .Start( )
@@ -94,13 +151,22 @@ public sealed partial class BoardsPanelTests
         var first = Node( s, TestNodeNames.BoardsCard, "1. Page 1" ).Bounds.Center;
 
         s
-            .Press( first.X, first.Y )
-            .Release( );
+            .Press( first.X, first.Y, Modifiers.Shift )
+            .Release( Modifiers.Shift );
 
         Assert.Equal( "Page 1", s.Scene.Name );
         Assert.Contains( TestSurfaceNames.Boards, s.Surfaces );
         Assert.True( Card( s, "1. Page 1" )
             .Checked );
+
+        var second = Node( s, TestNodeNames.BoardsCard, "2. Page 2" ).Bounds.Center;
+
+        s
+            .Press( second.X, second.Y )
+            .Release( );
+
+        Assert.Equal( "Page 2", s.Scene.Name );
+        Assert.DoesNotContain( TestSurfaceNames.Boards, s.Surfaces );
     }
 
     /// <summary>+ Page on a board without pages gives it exactly one, shown, as on any other board.</summary>

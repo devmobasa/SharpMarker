@@ -52,7 +52,7 @@ internal sealed partial class CommandPanelSurface
         AddCommandResults( rows, _rows, GroupTitle( PaletteKind.Commands ), used );
         foreach ( var group in groups.Where( group => !group.Any( exact.Contains ) ) )
         {
-            AddResultGroup( rows, group.Key, group.ToArray( ), capped: true );
+            AddResultGroup( rows, group.Key, PaletteRepeats.Without( group, used, _app.Commands ), capped: true );
         }
 
         // Only when nothing else is found: the commands the query nearly names.
@@ -124,7 +124,7 @@ internal sealed partial class CommandPanelSurface
 
         foreach ( var word in _resultWords )
         {
-            if ( !row.SearchText.Contains( word, StringComparison.OrdinalIgnoreCase ) )
+            if ( !PaletteWords.IsFoundIn( row.SearchText, word ) )
             {
                 return false;
             }
@@ -191,11 +191,12 @@ internal sealed partial class CommandPanelSurface
 
 internal static class PaletteResultVisuals
 {
-    internal static WidgetVisual Visual( this PaletteResult row, string title, bool insideStep, LabelEmphasis? emphasis ) =>
-        new( WidgetKinds.Command, row.Label, row.Availability.Available )
+    /// <summary>A result row under the heading of its group, which names the group, so the row's end says only what is its own.</summary>
+    internal static WidgetVisual Visual( this PaletteResult row, bool insideStep, LabelEmphasis? emphasis ) =>
+        new( WidgetKinds.Command, row.Shown ?? row.Label, row.Availability.Available )
         {
             Look = Widgets.WidgetLook.Action,
-            Detail = row.Availability.Text ?? row.Detail ?? title,
+            Detail = row.Availability.Text ?? row.Detail,
             Checked = insideStep ? row.Current : null,
             Decoration = row.Decoration ?? emphasis,
             Color = row.Value is Rgba color ? color : null
@@ -328,4 +329,22 @@ file static class LocalNames
     [
         CommandNames.CopyShapes, CommandNames.CutShapes, CommandNames.DuplicateSelected, CommandNames.DeleteSelected, CommandNames.OpenSelectionProperties
     ];
+}
+
+/// <summary>
+/// A group's results less those that only repeat a command listed above them, such as the first quick colour under Colour: Red, whose row
+/// also shows its key. Results no listed command repeats, such as a colour of the palette's own, stay.
+/// </summary>
+file static class PaletteRepeats
+{
+    internal static PaletteResult[] Without( IEnumerable<PaletteResult> group, HashSet<CommandId> listed, CommandCatalog commands ) =>
+        [.. group.Where( row => row.SameAs is not { } command || !listed.Contains( commands.Get( command ).Id ) )];
+}
+
+/// <summary>How a result search finds a typed word: anywhere in the result's text, spelled as typed or the British way the labels use.</summary>
+file static class PaletteWords
+{
+    internal static bool IsFoundIn( string text, string word ) =>
+        text.Contains( word, StringComparison.OrdinalIgnoreCase ) ||
+        text.Contains( Spellings.British( word.ToLowerInvariant( ) ), StringComparison.OrdinalIgnoreCase );
 }

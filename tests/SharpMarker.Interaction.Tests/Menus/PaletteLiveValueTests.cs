@@ -30,7 +30,7 @@ public sealed class PaletteLiveValueTests
     }
 
     [Fact]
-    public void LiveValuesUseTheUpdateAnswerSavedTimeProfileAndToolbarLayout( )
+    public void LiveValuesUseTheUpdateAnswerSavedTimeProfileAndToolbarLayoutStep( )
     {
         var s = Scenario.Start( );
         s.App.ConfigurePaletteUpdate( new( s.App.State.Clock.UtcNow.AddHours( -2 ), null ) );
@@ -41,7 +41,8 @@ public sealed class PaletteLiveValueTests
         Assert.Equal( "Saved 14:02", Detail( s, CommandNames.SaveSession ) );
         s.Command( CommandNames.ColorProfilePrint );
         Assert.Equal( "Print", Detail( s, CommandNames.ColorProfileNormal ) );
-        Assert.Equal( "Regular", Detail( s, CommandNames.ToolbarLayoutSimple ) );
+        Assert.Equal( "Regular", Detail( s, PaletteCommandNames.Layout ) );
+        Assert.Equal( "Toolbar", Detail( s, CommandNames.ToolbarLayoutSimple ) );
     }
 
     private static string? Detail( Scenario s, string command )

@@ -18,7 +18,7 @@ public sealed partial class ChromeMenuTests
         var bounds = Node( s, owner ).Bounds;
         Open( s, bounds.Center );
         Assert.Contains( TestSurfaceNames.ToolbarPopup, s.Surfaces );
-        Assert.Equal( title.ToUpperInvariant( ), Visual( s, "title" ).Label );
+        Assert.Equal( title, Visual( s, "title" ).Label );
         Assert.DoesNotContain( TestSurfaceNames.Menu, s.Surfaces );
         Assert.DoesNotContain( TestSurfaceNames.RadialMenu, s.Surfaces );
         Assert.Empty( s.Scene.Shapes );

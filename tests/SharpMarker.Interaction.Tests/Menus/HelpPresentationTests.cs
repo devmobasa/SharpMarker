@@ -33,14 +33,14 @@ public sealed class HelpPresentationTests
 
         Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "Keyboard help", Detail: "Type to filter" } );
         var rows = HelpRows( s );
-        Assert.Equal( "TOOLS", rows[0].Label );
+        Assert.Equal( "Tools", rows[0].Label );
         Assert.Equal( "SectionHeader", rows[0].Kind );
         Assert.DoesNotContain( rows, row => row.Label.Contains( " · ", StringComparison.Ordinal ) );
 
         s.Text( "toolbar" );
 
         rows = HelpRows( s );
-        Assert.Equal( "TOOLBAR", rows[0].Label );
+        Assert.Equal( "Toolbar", rows[0].Label );
         Assert.Contains( rows, row => row is { Label: "Toggle toolbar", Shortcut: "F9 / Shift+F9" } );
         Assert.All( rows.Skip( 1 ), row => Assert.Equal( "Command", row.Kind ) );
 

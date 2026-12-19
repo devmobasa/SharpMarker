@@ -22,7 +22,7 @@ public sealed class PaletteLandingTests
         var tops = new List<float>( );
         for ( var step = 0; step <= 30; step++ )
         {
-            tops.Add( Query( s )
+            tops.Add( Field( s )
                 .Bounds.Top );
 
             Assert.Equal( 4, Thrusters( s )!.Jets.Length );
@@ -36,7 +36,7 @@ public sealed class PaletteLandingTests
 
         s.Advance( LandedMs - 31 * 16 );
 
-        Assert.Equal( place, Query( s )
+        Assert.Equal( place, Field( s )
             .Bounds.Top );
 
         Assert.Null( Thrusters( s ) );
@@ -161,7 +161,7 @@ public sealed class PaletteLandingTests
         {
             // Each top nozzle rises 24 px above its mouth.
             Assert.All( Thrusters( s )!.Jets.Take( 2 ), jet => Assert.True( jet.Mouth.Y - 24 >= free, $"{jet.Mouth.Y - 24} above {free}" ) );
-            Assert.True( Query( s )
+            Assert.True( Field( s )
                              .Bounds.Top >=
                          free );
 
@@ -198,7 +198,7 @@ public sealed class PaletteLandingTests
         // The panel is still well above its place, by more than half a row, so its place's row would be another.
         Assert.True( Settled( "line" )
                          .Bounds.Top -
-                     Query( s )
+                     Field( s )
                          .Bounds.Top >
                      16 );
 
@@ -216,7 +216,7 @@ public sealed class PaletteLandingTests
             .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
             .Payload );
 
-        Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, "Recent"), (recent.Label, recent.Detail) );
+        Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, null), (recent.Label, recent.Detail) );
     }
 
     [Fact]
@@ -233,14 +233,14 @@ public sealed class PaletteLandingTests
 
         var label = Assert.IsType<WidgetVisual>( second.Payload ).Label;
 
-        var before = Query( s ).Bounds.Top;
+        var before = Field( s ).Bounds.Top;
 
         // The panel sinks by more than half a row while the button is held.
         s
             .Press( second.Bounds.Center.X, second.Bounds.Center.Y )
             .Advance( 120 );
 
-        Assert.True( Query( s )
+        Assert.True( Field( s )
                          .Bounds.Top -
                      before >
                      16 );
@@ -257,7 +257,7 @@ public sealed class PaletteLandingTests
             .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
             .Payload );
 
-        Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, "Recent"), (recent.Label, recent.Detail) );
+        Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, null), (recent.Label, recent.Detail) );
     }
 
     [Fact]
@@ -281,7 +281,7 @@ public sealed class PaletteLandingTests
 
         var place = Settled( size: new( 400, 300 ) ).Bounds.Top;
 
-        Assert.Equal( place, Query( s )
+        Assert.Equal( place, Field( s )
             .Bounds.Top );
 
         Assert.NotNull( Thrusters( s ) );
@@ -300,7 +300,7 @@ public sealed class PaletteLandingTests
             .Command( CommandNames.OpenCommandPalette );
 
         Assert.Equal( Settled( )
-            .Bounds.Top, Query( s )
+            .Bounds.Top, Field( s )
             .Bounds.Top );
 
         Assert.Null( Thrusters( s ) );
@@ -328,11 +328,11 @@ public sealed class PaletteLandingTests
 
         Assert.Equal( 5, jets.Length );
         Assert.True( jets[^1].Flame > jets[0].Flame * 3 );
-        Assert.Equal( Query( s ).Bounds.Center.X, jets[^1].Mouth.X, 0 );
+        Assert.Equal( Field( s ).Bounds.Center.X, jets[^1].Mouth.X, 0 );
 
         s.Advance( 540 );
 
-        Assert.Contains( Thrusters( s )!.Puffs, puff => puff.Center.X < Query( s ).Bounds.Left );
+        Assert.Contains( Thrusters( s )!.Puffs, puff => puff.Center.X < Field( s ).Bounds.Left );
     }
 
     /// <summary>Big rockets keeps the four, made large, with the same legs and blast.</summary>
@@ -361,7 +361,7 @@ public sealed class PaletteLandingTests
         s.Advance( 530 );
 
         Assert.Equal( 0, Thrusters( s )!.Legs!.Value.Open );
-        Assert.Equal( Settled( ).Bounds.Top, Query( s ).Bounds.Top );
+        Assert.Equal( Settled( ).Bounds.Top, Field( s ).Bounds.Top );
     }
 
     /// <summary>Palette landing lists all four. Each row lands the palette that way as it is reached, and only Enter keeps it.</summary>
@@ -413,7 +413,7 @@ public sealed class PaletteLandingTests
     {
         var s = OpenAsUsual( ).Advance( 545 );
         var settled = Settled( ).Bounds.Top;
-        var shown = Query( s ).Bounds.Top;
+        var shown = Field( s ).Bounds.Top;
 
         Assert.True( shown > settled, "The panel should be pressed down past its place at this moment" );
 
@@ -460,7 +460,7 @@ public sealed class PaletteLandingTests
         .Start( Scenario.StillToolbar( new AppConfig { Overlay = new( ) { PaletteLanding = style } } ), size: new( 1920, 1080 ) )
         .Command( CommandNames.OpenCommandPalette );
 
-    /// <summary>The query field where it settles, from the same palette opened with the animation off.</summary>
+    /// <summary>The search field where it settles, from the same palette opened with the animation off.</summary>
     private static DisplayNode Settled( string query = "", Size2? size = null )
     {
         var s = Scenario
@@ -472,12 +472,13 @@ public sealed class PaletteLandingTests
             s.Text( query );
         }
 
-        return Query( s );
+        return Field( s );
     }
 
-    private static DisplayNode Query( Scenario s ) => s
+    /// <summary>The search field's plate, centred in the panel's header.</summary>
+    private static DisplayNode Field( Scenario s ) => s
         .App.Build( )
-        .Single( node => node.Key.Owner == "palette:query" );
+        .Single( node => node.Key.Owner == "palette:field" );
 
     private static ThrustersVisual? Thrusters( Scenario s ) => s
         .App.Build( )

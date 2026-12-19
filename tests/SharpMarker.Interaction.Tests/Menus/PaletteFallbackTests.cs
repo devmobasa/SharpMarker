@@ -36,7 +36,7 @@ public sealed class PaletteFallbackTests
 
         s.Key( TestKeys.End ).Key( TestKeys.Enter );
 
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKinds.SectionHeader, Label: "ALL COMMANDS" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKinds.SectionHeader, Label: "All commands" } );
         Assert.Empty( s.Effects.OfType<LaunchConfigurator>( ) );
     }
 

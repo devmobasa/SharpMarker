@@ -19,7 +19,7 @@ public abstract partial class BoardEditorText
 
     public abstract string Done { get; }
 
-    public abstract string COLOUR { get; }
+    public abstract string ColourHeading { get; }
 
     public abstract string ClearTheLiveDesktopShowsThrough { get; }
 
@@ -27,13 +27,13 @@ public abstract partial class BoardEditorText
 
     public abstract string ChooseAnyColour { get; }
 
-    public abstract string PAPER { get; }
+    public abstract string PaperHeading { get; }
 
     public abstract string Spacing { get; }
 
     public abstract string ClearBoardHidesItsPaper { get; }
 
-    public abstract string PEN { get; }
+    public abstract string PenHeading { get; }
 
     public abstract string Pen { get; }
 

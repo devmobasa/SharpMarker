@@ -294,7 +294,7 @@ Blackboard |
 More | 
 New board | 
 + New page | 
-↑↓ Browse · Enter Open · F2 Rename · Delete · Alt+↑↓ Move · Menu More · Tab Pages | 
+Enter Pages · Shift+Enter Open · Tab Pages · ↑↓ Browse · F2 Rename · Delete · Menu More · Alt+↑↓ Move | 
  | 
 − | 
 100% | 
@@ -368,7 +368,7 @@ Blackboard |
 More | 
 New board | 
 + New page | 
-↑↓ Browse · Enter Open · F2 Rename · Delete · Alt+↑↓ Move · Menu More · Tab Pages | 
+Enter Pages · Shift+Enter Open · Tab Pages · ↑↓ Browse · F2 Rename · Delete · Menu More · Alt+↑↓ Move | 
  | 
 − | 
 100% | 
@@ -445,7 +445,7 @@ New board |
 1. Page 1 | 
 More | 
 + New page | 
-Arrows Choose · Enter Show · F2 Rename · Delete · Alt+Arrows Move · Menu More · Tab Boards | 
+Enter Open · Shift+Enter Keep open · Tab Boards · Arrows Choose · F2 Rename · Delete · Menu More · Alt+Arrows Move | 
  | 
 − | 
 100% | 

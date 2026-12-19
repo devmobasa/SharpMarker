@@ -25,7 +25,7 @@ public static partial class CommandSpecifications
     /// <summary>The American spelling of each British spelling <paramref name="labels"/> use, space-separated; empty for none.</summary>
     private static string AmericanSpellings( string labels )
     {
-        var american = LocalSpellings
+        var american = Spellings
             .BritishToAmerican.Where( spelling => labels.Contains( spelling.British, StringComparison.OrdinalIgnoreCase ) )
             .Select( spelling => spelling.American );
 
@@ -45,13 +45,13 @@ public static partial class CommandSpecifications
     }
 
     private static bool HasBritishSpelling( string word ) =>
-        LocalSpellings.BritishToAmerican.Any( spelling => word.Contains( spelling.British, StringComparison.Ordinal ) );
+        Spellings.BritishToAmerican.Any( spelling => word.Contains( spelling.British, StringComparison.Ordinal ) );
 
     /// <summary><paramref name="word"/> with each British spelling in it spelled the American way.</summary>
     private static string AmericanWord( string word )
     {
         var american = word;
-        foreach ( var spelling in LocalSpellings.BritishToAmerican )
+        foreach ( var spelling in Spellings.BritishToAmerican )
         {
             american = american.Replace( spelling.British, spelling.American, StringComparison.Ordinal );
         }
@@ -68,14 +68,4 @@ public static partial class CommandSpecifications
 
         return command.Label;
     }
-}
-
-/// <summary>A class of its own, so the table is ready whichever partial file's static initializer builds the commands first.</summary>
-file static class LocalSpellings
-{
-    /// <summary>Each British spelling the labels use, with the American spelling that finds it.</summary>
-    internal static readonly (string British, string American)[] BritishToAmerican =
-    [
-        ("colour", "color"), ("centre", "center"), ("behaviour", "behavior")
-    ];
 }

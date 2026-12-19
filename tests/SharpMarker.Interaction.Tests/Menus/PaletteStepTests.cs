@@ -8,19 +8,19 @@ namespace SharpMarker.Interaction.Tests;
 public sealed partial class PaletteStepTests( ITestOutputHelper output )
 {
     [Theory]
-    [InlineData( PaletteCommandNames.Board, "BOARDS" )]
-    [InlineData( PaletteCommandNames.Page, "PAGES" )]
-    [InlineData( PaletteCommandNames.Preset, "PRESETS" )]
-    [InlineData( PaletteCommandNames.Colour, "COLOURS" )]
-    [InlineData( PaletteCommandNames.Font, "FONTS" )]
-    [InlineData( PaletteCommandNames.Profile, "COLOUR PROFILES" )]
-    [InlineData( PaletteCommandNames.Theme, "INTERFACE THEME" )]
-    [InlineData( PaletteCommandNames.Template, "BOARD TEMPLATES" )]
-    [InlineData( PaletteCommandNames.Session, "SESSIONS" )]
-    [InlineData( PaletteCommandNames.Layout, "TOOLBAR LAYOUTS" )]
-    [InlineData( PaletteCommandNames.StatusPosition, "STATUS BAR POSITION" )]
-    [InlineData( PaletteCommandNames.ZoomPosition, "ZOOM PILL POSITION" )]
-    [InlineData( PaletteCommandNames.HudPosition, "INPUT HUD POSITION" )]
+    [InlineData( PaletteCommandNames.Board, "Boards" )]
+    [InlineData( PaletteCommandNames.Page, "Pages" )]
+    [InlineData( PaletteCommandNames.Preset, "Presets" )]
+    [InlineData( PaletteCommandNames.Colour, "Colours" )]
+    [InlineData( PaletteCommandNames.Font, "Fonts" )]
+    [InlineData( PaletteCommandNames.Profile, "Colour profiles" )]
+    [InlineData( PaletteCommandNames.Theme, "Interface theme" )]
+    [InlineData( PaletteCommandNames.Template, "Board templates" )]
+    [InlineData( PaletteCommandNames.Session, "Sessions" )]
+    [InlineData( PaletteCommandNames.Layout, "Toolbar layouts" )]
+    [InlineData( PaletteCommandNames.StatusPosition, "Status bar position" )]
+    [InlineData( PaletteCommandNames.ZoomPosition, "Zoom pill position" )]
+    [InlineData( PaletteCommandNames.HudPosition, "Input HUD position" )]
     public void EveryStepStaysInThePaletteAndBackspaceRestoresQueryAndFocus( string command, string heading )
     {
         var s = Ready( );

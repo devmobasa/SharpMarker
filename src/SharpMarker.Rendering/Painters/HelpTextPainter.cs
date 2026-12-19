@@ -41,6 +41,11 @@ internal static class HelpTextPainter
         }
 
         var label = new SKRect( bounds.Left + inset, labelTop, bounds.Right - inset, bounds.Bottom );
+        if ( widget.Decoration is KeyHints hints && FooterHintsPainter.TryDraw( canvas, label, hints, context, paint ) )
+        {
+            return;
+        }
+
         context.Text( canvas, paint, widget.Label, label, context.Palette.Soft, PanelGrid.HintFontSize );
     }
 

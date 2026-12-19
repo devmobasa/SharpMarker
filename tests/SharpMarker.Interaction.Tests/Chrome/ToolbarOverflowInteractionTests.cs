@@ -1,6 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
@@ -47,7 +49,7 @@ public sealed class ToolbarOverflowInteractionTests
     public void ToolbarSettingsUseReadableNames( )
     {
         var scenario = Scenario.Start( size: new( 1920, 1080 ) );
-        scenario.App.OpenToolbarMenu( "settings", new( 100, 100, 150, 140 ) );
+        scenario.App.OpenToolbarMenu( TokenNames.Settings, new( 100, 100, 150, 140 ) );
         var labels = scenario
             .App.Build( )
             .Where( n => n.Payload is WidgetVisual )

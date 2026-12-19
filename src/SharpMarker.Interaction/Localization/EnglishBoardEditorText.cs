@@ -14,14 +14,14 @@ public sealed partial class EnglishBoardEditorText : BoardEditorText
         SaveItsPages = transform( "Save its pages" );
         Cancel = transform( "Cancel" );
         Done = transform( "Done" );
-        COLOUR = transform( "COLOUR" );
+        ColourHeading = transform( "Colour" );
         ClearTheLiveDesktopShowsThrough = transform( "Clear: the live desktop shows through" );
         Custom = transform( "Custom…" );
         ChooseAnyColour = transform( "Choose any colour" );
-        PAPER = transform( "PAPER" );
+        PaperHeading = transform( "Paper" );
         Spacing = transform( "Spacing" );
         ClearBoardHidesItsPaper = transform( "A clear board keeps its paper but does not show it." );
-        PEN = transform( "PEN" );
+        PenHeading = transform( "Pen" );
         Pen = transform( "Pen" );
         KeepMine = transform( "Keep mine" );
         KeepTheColourYouHave = transform( "Keep the colour you have" );
@@ -48,7 +48,7 @@ public sealed partial class EnglishBoardEditorText : BoardEditorText
 
     public override string Done { get; }
 
-    public override string COLOUR { get; }
+    public override string ColourHeading { get; }
 
     public override string ClearTheLiveDesktopShowsThrough { get; }
 
@@ -56,13 +56,13 @@ public sealed partial class EnglishBoardEditorText : BoardEditorText
 
     public override string ChooseAnyColour { get; }
 
-    public override string PAPER { get; }
+    public override string PaperHeading { get; }
 
     public override string Spacing { get; }
 
     public override string ClearBoardHidesItsPaper { get; }
 
-    public override string PEN { get; }
+    public override string PenHeading { get; }
 
     public override string Pen { get; }
 

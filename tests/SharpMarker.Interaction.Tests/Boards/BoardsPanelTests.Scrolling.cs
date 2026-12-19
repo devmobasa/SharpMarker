@@ -106,7 +106,7 @@ public sealed partial class BoardsPanelTests
         s
             .Command( CommandNames.ToggleSceneList )
             .Key( TestKeys.Home )
-            .Key( TestKeys.Enter )
+            .Key( TestKeys.ShiftEnter )
             .Key( TestKeys.End )
             .Key( TestKeys.Enter );
 

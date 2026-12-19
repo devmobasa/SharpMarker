@@ -17,31 +17,12 @@ internal sealed partial class BoardsPanelSurface
 
     private ImmutableArray<DisplayNode> _painted;
 
-    private PaintKey? _paintKey;
-
-    /// <summary>What the panel's picture depends on; the same key paints the same nodes.</summary>
-    private readonly record struct PaintKey(
-        Document? Document,
-        SceneId Shown,
-        string Filter,
-        BoardId Board,
-        bool OnPages,
-        int BoardFocus,
-        int PageFocus,
-        int BoardOffset,
-        int CardOffset,
-        PanelHit? Hover,
-        PanelHit? Pressed,
-        bool Keyboard,
-        string? Notice,
-        BoardsPanelLayout Layout,
-        bool Dragging,
-        PanelDrop? Drop, string Language, bool BoardHints, Point2 DragPoint, long Motion );
+    private BoardsPanelPaintKey? _paintKey;
 
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         Refresh( );
-        var key = new PaintKey( _listed, _shown, _filter, _board, _onPages, BoardFocus,
+        var key = new BoardsPanelPaintKey( _listed, _shown, _filter, _board, _onPages, BoardFocus,
             PageFocus, _boardOffset, _cardOffset, _hover, _pressed, _keyboard,
             _app.Notice, Layout, IsDragging, DragDrop, _app.UiText.Language, _app.BoardHints, DragPoint, _cardMotionAt );
 
@@ -255,6 +236,25 @@ internal sealed partial class BoardsPanelSurface
         return Deadlines.Earlier( due, _app.MotionReduced ? null : _cardMotion?.Due );
     }
 }
+
+/// <summary>What the boards and pages panel's picture depends on; the same key paints the same nodes.</summary>
+internal readonly record struct BoardsPanelPaintKey(
+    Document? Document,
+    SceneId Shown,
+    string Filter,
+    BoardId Board,
+    bool OnPages,
+    int BoardFocus,
+    int PageFocus,
+    int BoardOffset,
+    int CardOffset,
+    PanelHit? Hover,
+    PanelHit? Pressed,
+    bool Keyboard,
+    string? Notice,
+    BoardsPanelLayout Layout,
+    bool Dragging,
+    PanelDrop? Drop, string Language, bool BoardHints, Point2 DragPoint, long Motion );
 
 file static class LocalNames
 {

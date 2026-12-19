@@ -110,6 +110,10 @@ See [Presenting](docs/features.md#presenting) for zoom, freeze, spotlight, the l
 
 *Hold <kbd>F3</kbd>, choose a page, and release to switch.*
 
+![In Boards and pages, Enter goes from a board to its pages, and Enter on a page opens it and closes the panel](docs/demos/showcase/boards-keyboard.gif)
+
+*In Boards and pages, <kbd>Enter</kbd> goes from a board to its pages and opens the page you choose; <kbd>Shift+Enter</kbd> keeps the panel open.*
+
 - Named boards over the transparent overlay or with their own backgrounds; new boards start from Whiteboard, Blackboard, Graph paper or Blueprint
 - Grid, dots, ruled lines, isometric lines, and isometric dots with adjustable spacing
 - Isolated pages per board, and a pen color per board: black on the whiteboard, white on the blackboard
@@ -161,6 +165,10 @@ Boards, pages, undo/redo history, and tool state survive restarts. Session persi
 ![The command palette opens, then a search finds and runs a command](docs/demos/showcase/command-palette.gif)
 
 *The command palette finds commands by name, shows their shortcuts, and runs them.*
+
+![Palette steps preview each colour on the selected drawing, list every page with its board, and preview each theme until Esc puts it back](docs/demos/showcase/palette-steps.gif)
+
+*Steps such as Colour…, Go to page… and Interface theme… preview each choice as you move; <kbd>Enter</kbd> keeps it and <kbd>Esc</kbd> leaves everything as it was.*
 
 See [Toolbar, menus and help](docs/features.md#toolbar-menus-and-help) for the toolbar layouts, the command palette, the status bar and Help.
 

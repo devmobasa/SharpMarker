@@ -176,7 +176,7 @@ public sealed partial class WidgetContext : DocumentReadContext, IToolbarContext
         }
     }
 
-    /// <summary>Asks for a new shortcut for a command, as Ctrl+E does in the palette.</summary>
+    /// <summary>Asks for a new shortcut for a command, as Ctrl+Enter does in the palette.</summary>
     internal Outcome EditShortcut( string command ) => _owner.Chrome.EditShortcut( _owner.Commands.Get( command ) );
 
     public PresentationMode PresentationMode => _owner.Canvas.Presentation.Mode;

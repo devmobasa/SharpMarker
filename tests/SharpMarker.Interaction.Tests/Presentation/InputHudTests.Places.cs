@@ -1,13 +1,15 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.TestSupport;
+using SharpMarker.Interaction.Names;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Tests;
 
 /// <summary>Where the chips sit, chosen in the overlay: the Settings pane's grid of places and Next Input HUD position.</summary>
 public sealed partial class InputHudTests
 {
-    private const string SettingsPane = "settings";
+    private const string SettingsPane = TokenNames.Settings;
 
     private const string Popup = "toolbar-popup";
 
@@ -98,7 +100,7 @@ public sealed partial class InputHudTests
         s.Key( TestKeys.ArrowDown );
         Assert.Equal( "hud-place:BottomCenter", ToolbarGridSupport.Focused( s ) );
         s.Key( TestKeys.ArrowDown );
-        Assert.Equal( "present.toggle-click-highlights", ToolbarGridSupport.Focused( s ) );
+        Assert.Equal( CommandIds.PresentToggleClickHighlights, ToolbarGridSupport.Focused( s ) );
 
         ToolbarGridSupport.FocusByTab( s, "hud-place:TopRight" );
         s.Key( TestKeys.ArrowUp );

@@ -29,11 +29,11 @@ internal sealed partial class Showcase( OwnedOverlay overlay, OverlayApp app, Fr
 
     private int _y = 650;
 
-    private OwnedOverlay Overlay => overlay;
+    internal OwnedOverlay Overlay => overlay;
 
     private OverlayApp Application => app;
 
-    private static Proof Make( string name, Func<Showcase, Task> scene ) => new( ProofGroups.Showcase, name,
+    internal static Proof Make( string name, Func<Showcase, Task> scene ) => new( ProofGroups.Showcase, name,
         "Record a captioned " + name + " GIF using only an owned output.", [ProofOptions.AppOption], [], [],
         ( options, cancellation ) => Run( options, name, scene, cancellation ) );
 
@@ -45,7 +45,7 @@ internal sealed partial class Showcase( OwnedOverlay overlay, OverlayApp app, Fr
             .Start( options, 1280, 800, ShowcaseScale( name ), cancellation: cancellation )
             .ConfigureAwait( false );
 
-        await Desktop( overlay, cancellation )
+        await ShowcaseDesktop.Show( overlay, cancellation )
             .ConfigureAwait( false );
 
         await overlay
@@ -168,7 +168,7 @@ internal sealed partial class Showcase( OwnedOverlay overlay, OverlayApp app, Fr
                 {
                     [PropertyNames.DefaultMode] =
                         name is ProtocolNames.BoardPeek or ProtocolNames.FontPicker || ShowcaseChapters.Contains( name ) ? "whiteboard" :
-                        name == ProtocolNames.CommandPalette ? "blackboard" : "transparent",
+                        name is ProtocolNames.CommandPalette or ProtocolNames.BoardsKeyboard ? "blackboard" : "transparent",
                     [PropertyNames.OnboardingHints] = false,
                     [ToolingTokens.PropertyNames.PreferredOutput] = "TEST"
                 },

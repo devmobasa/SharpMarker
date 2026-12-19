@@ -139,7 +139,7 @@ internal sealed partial class Showcase
             .ConfigureAwait( false );
     }
 
-    private async Task Text( string text, int x, int y )
+    internal async Task Text( string text, int x, int y )
     {
         await overlay
             .Press( PropertyNames.T )

@@ -34,25 +34,29 @@ internal static class KeycapPainter
     /// the rest, as the single key pill Help drew before ended its list in one. A first key with no room for the ellipsis beside it is
     /// shown alone, shortened to fit if it must be.
     /// </summary>
-    internal static float Draw( SKCanvas canvas, SKPaint paint, ChromeContext context, string shortcut, SKRect room, bool enabled )
+    internal static float Draw( SKCanvas canvas, SKPaint paint, ChromeContext context, string shortcut, SKRect room, bool enabled ) =>
+        Draw( canvas, paint, context, shortcut, room, context.Palette.Badge, enabled ? context.Palette.Soft : context.Palette.Muted );
+
+    /// <summary>Draws the keys as the other overload does, on caps of <paramref name="plate"/> with the keys in <paramref name="ink"/>.</summary>
+    internal static float Draw( SKCanvas canvas, SKPaint paint, ChromeContext context, string shortcut, SKRect room, SKColor plate, SKColor ink )
     {
         var keys = context.Keys( shortcut );
         var whole = WholeKeys( context, keys, room.Width );
-        var ink = enabled ? context.Palette.Soft : context.Palette.Muted;
+        var colors = new KeycapColors( plate, ink );
         if ( whole == 0 )
         {
-            return Keycap( canvas, paint, context, keys[0], room, room.Right, ink ) - LeadingGap;
+            return Keycap( canvas, paint, context, keys[0], room, room.Right, colors ) - LeadingGap;
         }
 
         var right = room.Right;
         if ( whole < keys.Length )
         {
-            right = Keycap( canvas, paint, context, Ellipsis, room, right, ink ) - Gap;
+            right = Keycap( canvas, paint, context, Ellipsis, room, right, colors ) - Gap;
         }
 
         for ( var index = whole - 1; index >= 0; index-- )
         {
-            right = Keycap( canvas, paint, context, keys[index], room, right, ink ) - (index == 0 ? LeadingGap : Gap);
+            right = Keycap( canvas, paint, context, keys[index], room, right, colors ) - (index == 0 ? LeadingGap : Gap);
         }
 
         return right;
@@ -85,15 +89,21 @@ internal static class KeycapPainter
     }
 
     /// <summary>Draws one keycap ending at <paramref name="right"/>, shortened at the room's left edge, and answers where it starts.</summary>
-    private static float Keycap( SKCanvas canvas, SKPaint paint, ChromeContext context, string key, SKRect room, float right, SKColor ink )
+    private static float Keycap( SKCanvas canvas, SKPaint paint, ChromeContext context, string key, SKRect room, float right, KeycapColors colors )
     {
         var left = MathF.Max( room.Left, right - KeycapWidth( context, key ) );
         var cap = new SKRect( left, room.Top, right, room.Bottom );
-        ChromeContext.Plate( canvas, paint, cap, context.Palette.Badge, Radius );
-        context.Text( canvas, paint, key, cap, ink, FontSize, LabelAlign.Center );
+        ChromeContext.Plate( canvas, paint, cap, colors.Plate, Radius );
+        context.Text( canvas, paint, key, cap, colors.Ink, FontSize, LabelAlign.Center );
 
         return left;
     }
 
+    /// <summary>How wide one key's cap is.</summary>
+    internal static float Width( ChromeContext context, string key ) => KeycapWidth( context, key );
+
     private static float KeycapWidth( ChromeContext context, string key ) => context.Measure( key, FontSize, FontWeight ) + 2 * Padding;
 }
+
+/// <summary>A keycap's plate and the colour of the key on it.</summary>
+internal readonly record struct KeycapColors( SKColor Plate, SKColor Ink );

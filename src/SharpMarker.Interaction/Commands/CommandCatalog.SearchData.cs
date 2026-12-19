@@ -24,7 +24,7 @@ public sealed partial class CommandCatalog
         }
 
         var labels = SearchLabels( command, isOn );
-        var keywords = Tokens( string.Join( ' ', command.Keywords, command.Category, command.Description,
+        var keywords = SearchTokens( string.Join( ' ', command.Keywords, command.Category, command.Description,
             command.EnglishSearchText, command.Specification.InvariantAliases, OtherStateLabels( command, isOn ) ) );
         var bindings = _bindings[command.Id];
         var shortcut = Tokens( string.Join( " / ", bindings.Select( binding => binding.SearchText ) ) );

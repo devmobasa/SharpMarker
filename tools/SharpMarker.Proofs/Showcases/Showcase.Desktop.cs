@@ -2,10 +2,10 @@ using SkiaSharp;
 
 namespace SharpMarker.Proofs.Showcases;
 
-internal sealed partial class Showcase
+/// <summary>A repository-owned editor fixture, shown by imv beneath the real overlay, with light and dark areas for contrast.</summary>
+internal static class ShowcaseDesktop
 {
-    /// <summary>A repository-owned editor fixture, shown by imv beneath the real overlay, with light and dark areas for contrast.</summary>
-    private static async Task Desktop( OwnedOverlay overlay, CancellationToken cancellation )
+    internal static async Task Show( OwnedOverlay overlay, CancellationToken cancellation )
     {
         var image = overlay.Private( "TMPDIR", LocalNames.ShowcaseEditorPng );
         using ( var bitmap = new SKBitmap( 1280, 800 ) )

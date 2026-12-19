@@ -45,13 +45,25 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
 
     public override string ChooseKey => "选择 Enter";
 
-    public override string RebindKey => "更改快捷键 Ctrl+E";
+    public override string RebindKey => "更改快捷键 Ctrl+Enter";
 
     public override string BackKey => "返回 Esc";
 
     public override string CloseKey => "关闭 Esc";
 
     public override string NoCurrentValue => "无";
+
+    public override string RunAction => "执行";
+
+    public override string ChooseAction => "选择";
+
+    public override string RebindAction => "更改快捷键";
+
+    public override string BackAction => "返回";
+
+    public override string CloseAction => "关闭";
+
+    public override string ShowSettingAction => "在设置中显示";
 
     public override string SearchSettings( string query ) => $"在设置中搜索“{query}”";
 
