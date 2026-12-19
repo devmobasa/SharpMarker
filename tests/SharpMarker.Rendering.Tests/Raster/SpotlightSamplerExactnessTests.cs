@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using CsCheck;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering.Tests;
@@ -51,6 +52,100 @@ public sealed class SpotlightSamplerExactnessTests
 
         var expected = Expected( Pixels( sourcePixels ), width, height, sampled, opening is null ? null : Pixels( opening ), swapped );
         Assert.Equal( expected, Pixels( actual ) );
+    }
+
+    [Fact]
+    public void RandomCropsMasksAndPixelOrdersMatchTheScalarReference( )
+    {
+        var generator = Gen.Select(
+            Gen.Int[1, 64],
+            Gen.Int[1, 48],
+            Gen.Int[-20, 80],
+            Gen.Int[-15, 50],
+            Gen.Int[1, 40],
+            Gen.Int[1, 30],
+            Gen.Bool,
+            Gen.Bool );
+
+        generator.Sample( ( width, height, leftQuarter, topQuarter, spanWidth, spanHeight, masked, swapped ) =>
+        {
+            var order = swapped ? SKColorType.Rgba8888 : SKColorType.Bgra8888;
+            using var sourcePixels = Source( order );
+            using var source = SKImage.FromBitmap( sourcePixels );
+            using var opening = masked ? Opening( width, height ) : null;
+            using var openingPixels = opening?.PeekPixels( );
+            using var actual = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+            using var sampler = new SpotlightSampler( );
+            var sampled = SKRect.Create( leftQuarter * 0.25f, topQuarter * 0.25f, spanWidth * 0.5f, spanHeight * 0.5f );
+
+            Assert.True( sampler.TrySample( source, actual, sampled, openingPixels ) );
+
+            var expected = Expected( Pixels( sourcePixels ), width, height, sampled, opening is null ? null : Pixels( opening ), swapped );
+            Assert.Equal( expected, Pixels( actual ) );
+        }, iter: 80 );
+    }
+
+    [Fact]
+    public void PaddedRowStridesMatchUnpaddedReference( )
+    {
+        const int width = 21;
+        const int height = 17;
+        const int extraRowBytes = 32;
+        using var unpaddedSource = Source( SKColorType.Bgra8888 );
+        using var unpaddedOpening = Opening( width, height );
+        var sourceRowBytes = SourceWidth * sizeof( uint ) + extraRowBytes;
+        var targetRowBytes = width * sizeof( uint ) + extraRowBytes;
+        var sourceBuffer = CopyWithStride( unpaddedSource, sourceRowBytes );
+        var openingBuffer = CopyWithStride( unpaddedOpening, targetRowBytes );
+        var targetBuffer = new byte[targetRowBytes * height];
+        var sourcePin = GCHandle.Alloc( sourceBuffer, GCHandleType.Pinned );
+        var openingPin = GCHandle.Alloc( openingBuffer, GCHandleType.Pinned );
+        var targetPin = GCHandle.Alloc( targetBuffer, GCHandleType.Pinned );
+        try
+        {
+            var sourceInfo = unpaddedSource.Info;
+            var targetInfo = new SKImageInfo( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
+            using var source = SKImage.FromPixels( sourceInfo, sourcePin.AddrOfPinnedObject( ), sourceRowBytes );
+            using var opening = new SKPixmap( targetInfo, openingPin.AddrOfPinnedObject( ), targetRowBytes );
+            using var actual = new SKBitmap( );
+            Assert.True( actual.InstallPixels( targetInfo, targetPin.AddrOfPinnedObject( ), targetRowBytes ) );
+
+            using var sampler = new SpotlightSampler( );
+            var sampled = SKRect.Create( 8.25f, 5.5f, width * 0.6f, height * 0.75f );
+
+            Assert.True( sampler.TrySample( source, actual, sampled, opening ) );
+
+            var expected = Expected( Pixels( unpaddedSource ), width, height, sampled, Pixels( unpaddedOpening ), swapped: false );
+            var actualPixels = new uint[width * height];
+            for ( var y = 0; y < height; y++ )
+            {
+                var row = MemoryMarshal.Cast<byte, uint>( targetBuffer.AsSpan( y * targetRowBytes, width * sizeof( uint ) ) );
+                row.CopyTo( actualPixels.AsSpan( y * width, width ) );
+            }
+
+            Assert.Equal( expected, actualPixels );
+        }
+        finally
+        {
+            targetPin.Free( );
+            openingPin.Free( );
+            sourcePin.Free( );
+        }
+    }
+
+    private static byte[] CopyWithStride( SKBitmap bitmap, int rowBytes )
+    {
+        var buffer = new byte[rowBytes * bitmap.Height];
+        var packed = bitmap.GetPixelSpan( );
+        var packedRowBytes = bitmap.Width * sizeof( uint );
+        for ( var y = 0; y < bitmap.Height; y++ )
+        {
+            packed
+                .Slice( y * bitmap.RowBytes, packedRowBytes )
+                .CopyTo( buffer.AsSpan( y * rowBytes, packedRowBytes ) );
+        }
+
+        return buffer;
     }
 
     // A gradient with flat blocks, so both the interpolating and the uniform shortcut run, and alpha below every channel.

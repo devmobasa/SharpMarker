@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+using SharpMarker.Config.Native;
 
 namespace SharpMarker.App;
 
@@ -36,7 +36,7 @@ public enum MallocTuningOutcome
 /// it once at startup, before large allocations; the setting applies to the whole process. A
 /// threshold chosen in the environment always wins.
 /// </remarks>
-public static partial class GlibcMallocTuning
+public static class GlibcMallocTuning
 {
     /// <summary>
     /// Allocations of at least this size are mmapped, and unmapped when freed. 4 MiB is far below a
@@ -59,12 +59,6 @@ public static partial class GlibcMallocTuning
     private const int MmapThresholdParameter = -3;
 
     /// <summary>
-    /// glibc's shared-object name. Other C libraries do not provide it, so the call fails to bind
-    /// there and is skipped. It is resolved at the first call, also in Native AOT builds.
-    /// </summary>
-    private const string GlibcLibrary = "libc.so.6";
-
-    /// <summary>
     /// Sets glibc's mmap threshold to <see cref="MmapThresholdBytes"/>, unless the environment
     /// already sets it. Does nothing on other platforms or C libraries; the outcome is for the
     /// startup log.
@@ -76,7 +70,8 @@ public static partial class GlibcMallocTuning
             return MallocTuningOutcome.NotLinux;
         }
 
-        return FixMmapThreshold( Environment.GetEnvironmentVariable( MmapThresholdVariable ), Environment.GetEnvironmentVariable( TunablesVariable ), mallopt );
+        return FixMmapThreshold( Environment.GetEnvironmentVariable( MmapThresholdVariable ), Environment.GetEnvironmentVariable( TunablesVariable ),
+            NativeSystem.SetGlibcMallocOption );
     }
 
     /// <summary>
@@ -129,13 +124,4 @@ public static partial class GlibcMallocTuning
 
         return false;
     }
-
-    /// <summary>glibc <c>int mallopt(int param, int value)</c>; returns 1 on success and 0 on error.</summary>
-    [LibraryImport( GlibcLibrary, EntryPoint = LocalNames.Mallopt )]
-    private static partial int mallopt( int parameter, int value );
-}
-
-file static class LocalNames
-{
-    internal const string Mallopt = "mallopt";
 }

@@ -150,7 +150,7 @@ public static partial class NativeFiles
         throw new IOException( "Storage path is not a regular file: " + path );
     }
 
-    public static unsafe int ReadAt( SafeFileHandle handle, Span<byte> buffer, long offset )
+    public static int ReadAt( SafeFileHandle handle, Span<byte> buffer, long offset )
     {
         if ( OperatingSystem.IsWindows( ) )
         {
@@ -164,19 +164,16 @@ public static partial class NativeFiles
             }
         }
 
-        fixed ( byte* pointer = buffer )
+        var read = ReadPlatform( handle, buffer, ( nuint ) buffer.Length, offset );
+        if ( read < 0 )
         {
-            var read = ReadPlatform( handle, pointer, ( nuint ) buffer.Length, offset );
-            if ( read < 0 )
-            {
-                var error = Marshal.GetLastPInvokeError( );
-                var path = ReadDescriptorPath( handle );
+            var error = Marshal.GetLastPInvokeError( );
+            var path = ReadDescriptorPath( handle );
 
-                throw new IOException( "Cannot read retained storage file: " + path, error );
-            }
-
-            return checked(( int ) read);
+            throw new IOException( "Cannot read retained storage file: " + path, error );
         }
+
+        return checked(( int ) read);
     }
 
     private static string ReadDescriptorPath( SafeFileHandle handle )
@@ -198,15 +195,8 @@ public static partial class NativeFiles
         }
     }
 
-    private static unsafe nint ReadPlatform( SafeFileHandle handle, byte* buffer, nuint count, long offset )
-    {
-        if ( OperatingSystem.IsMacOS( ) )
-        {
-            return DarwinPRead( handle, buffer, count, offset );
-        }
-
-        return PRead( handle, buffer, count, offset );
-    }
+    private static nint ReadPlatform( SafeFileHandle handle, Span<byte> buffer, nuint count, long offset ) =>
+        OperatingSystem.IsMacOS( ) ? DarwinPRead( handle, buffer, count, offset ) : PRead( handle, buffer, count, offset );
 
     public static bool Exists( string path ) => FileStatus.OfLink( path ) is not null;
 
@@ -411,7 +401,7 @@ public static partial class NativeFiles
     public static IDisposable PinWindowsProfile( string path ) => WindowsPrivateStorage.PinProfile( path );
 
     [LibraryImport( NativeNames.Libc, EntryPoint = "pread", SetLastError = true )]
-    private static unsafe partial nint DarwinPRead( SafeFileHandle handle, byte* buffer, nuint count, long offset );
+    private static partial nint DarwinPRead( SafeFileHandle handle, Span<byte> buffer, nuint count, long offset );
 
     [LibraryImport( NativeNames.Libc, EntryPoint = NativeNames.Open, StringMarshalling = StringMarshalling.Utf8, SetLastError = true )]
     private static partial int DarwinOpenWithMode( string path, int flags, nint x2, nint x3, nint x4, nint x5, nint x6, nint x7, uint mode );
@@ -419,7 +409,7 @@ public static partial class NativeFiles
     private static bool IsLockContention( int error ) => error == (OperatingSystem.IsMacOS( ) ? DarwinOpen.WouldBlock : LinuxOpen.WouldBlock);
 
     [LibraryImport( NativeNames.Libc, EntryPoint = NativeNames.Pread64, SetLastError = true )]
-    private static unsafe partial nint PRead( SafeFileHandle handle, byte* buffer, nuint count, long offset );
+    private static partial nint PRead( SafeFileHandle handle, Span<byte> buffer, nuint count, long offset );
 
     [LibraryImport( NativeNames.Libc, EntryPoint = NativeNames.Realpath, StringMarshalling = StringMarshalling.Utf8, SetLastError = true )]
     private static partial IntPtr RealPath( string path, IntPtr buffer );

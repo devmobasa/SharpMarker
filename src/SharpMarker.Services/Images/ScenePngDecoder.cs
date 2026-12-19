@@ -36,7 +36,7 @@ internal abstract record ScenePngDecode
 internal static class ScenePngDecoder
 {
     /// <summary>Inspects, then decodes <paramref name = "png"/>. A partial decode is refused, never returned.</summary>
-    public static unsafe ScenePngDecode Decode( byte[] png )
+    public static ScenePngDecode Decode( byte[] png )
     {
         ArgumentNullException.ThrowIfNull( png );
         var inspection = PngAdmission.Inspect( png );
@@ -46,17 +46,14 @@ internal static class ScenePngDecoder
         }
 
         var size = (( PngInspection.Accepted ) inspection).Size;
-        fixed ( byte* bytes = png )
-        {
-            return DecodeAdmitted( bytes, png.Length, size );
-        }
+
+        return DecodeAdmitted( png, size );
     }
 
-    /// <summary>Decodes pinned PNG bytes whose header size is <paramref name = "size"/>. The bytes stay pinned for the whole call.</summary>
-    private static unsafe ScenePngDecode DecodeAdmitted( byte* bytes, int length, PixelSize size )
+    /// <summary>Decodes PNG bytes whose header size is <paramref name = "size"/>.</summary>
+    private static ScenePngDecode DecodeAdmitted( byte[] png, PixelSize size )
     {
-        // Wraps the pinned bytes without copying; the codec and data are released before this method returns.
-        using var data = SKData.Create( ( IntPtr ) bytes, length );
+        using var data = SKData.CreateCopy( png );
         using var codec = SKCodec.Create( data );
         if ( codec is null || codec.EncodedFormat != SKEncodedImageFormat.Png )
         {

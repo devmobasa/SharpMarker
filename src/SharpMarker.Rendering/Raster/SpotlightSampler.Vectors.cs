@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
 namespace SharpMarker.Rendering;
@@ -10,7 +9,7 @@ namespace SharpMarker.Rendering;
 /// </summary>
 internal sealed partial class SpotlightSampler
 {
-    private unsafe int SampleVectors( uint* output, uint* above, uint* below, uint* mask, int weight, bool swap )
+    private int SampleVectors( Span<uint> output, ReadOnlySpan<uint> above, ReadOnlySpan<uint> below, ReadOnlySpan<uint> mask, int weight, bool swap )
     {
         var x = _firstColumn;
         if ( !Vector128.IsHardwareAccelerated )
@@ -18,28 +17,31 @@ internal sealed partial class SpotlightSampler
             return x;
         }
 
-        ref var left = ref MemoryMarshal.GetArrayDataReference( _left );
-        ref var right = ref MemoryMarshal.GetArrayDataReference( _right );
-
+        var left = _left.AsSpan( );
+        var right = _right.AsSpan( );
+        var weights = _weights.AsSpan( );
         var vertical = Vector128.Create( ( uint ) weight );
         for ( ; x + Vector128<uint>.Count <= _lastColumn; x += Vector128<uint>.Count )
         {
             var alpha = OpeningAlpha( mask, x );
             if ( Vector128.EqualsAll( alpha, Vector128<uint>.Zero ) )
             {
-                Vector128<uint>.Zero.Store( output + x );
+                Vector128<uint>.Zero.CopyTo( output.Slice( x, Vector128<uint>.Count ) );
 
                 continue;
             }
 
-            var a = Columns( above, ref left, x );
-            var b = Columns( above, ref right, x );
-            var c = Columns( below, ref left, x );
-            var d = Columns( below, ref right, x );
+            var a = Columns( above, left, x );
+            var b = Columns( above, right, x );
+            var c = Columns( below, left, x );
+            var d = Columns( below, right, x );
             var pixel = a;
             if ( !IsUniform( a, b, c, d ) )
             {
-                var horizontal = Vector128.LoadUnsafe( ref _weights[x] ).AsUInt32( );
+                var horizontal = Vector128
+                    .Create( weights.Slice( x, Vector128<uint>.Count ) )
+                    .AsUInt32( );
+
                 var upper = InterpolateVector( a, b, horizontal );
                 var lower = InterpolateVector( c, d, horizontal );
                 pixel = InterpolateVector( upper, lower, vertical );
@@ -51,7 +53,7 @@ internal sealed partial class SpotlightSampler
                 pixel = SwapRedBlueVector( pixel );
             }
 
-            pixel.Store( output + x );
+            pixel.CopyTo( output.Slice( x, Vector128<uint>.Count ) );
         }
 
         return x;
@@ -66,25 +68,26 @@ internal sealed partial class SpotlightSampler
 
     /// <summary>The source pixels at four mapped columns of one row.</summary>
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
-    private static unsafe Vector128<uint> Columns( uint* row, ref int map, int x )
+    private static Vector128<uint> Columns( ReadOnlySpan<uint> row, ReadOnlySpan<int> map, int x )
     {
-        var first = row[Unsafe.Add( ref map, x )];
-        var second = row[Unsafe.Add( ref map, x + 1 )];
-        var third = row[Unsafe.Add( ref map, x + 2 )];
-        var fourth = row[Unsafe.Add( ref map, x + 3 )];
+        var columns = map.Slice( x, Vector128<uint>.Count );
+        var first = row[columns[0]];
+        var second = row[columns[1]];
+        var third = row[columns[2]];
+        var fourth = row[columns[3]];
 
         return Vector128.Create( first, second, third, fourth );
     }
 
     [MethodImpl( MethodImplOptions.AggressiveInlining )]
-    private static unsafe Vector128<uint> OpeningAlpha( uint* mask, int x )
+    private static Vector128<uint> OpeningAlpha( ReadOnlySpan<uint> mask, int x )
     {
-        if ( mask is null )
+        if ( mask.IsEmpty )
         {
             return Vector128.Create( ( uint ) byte.MaxValue );
         }
 
-        return Vector128.Load( mask + x ) >>> AlphaShiftBits;
+        return Vector128.Create( mask.Slice( x, Vector128<uint>.Count ) ) >>> AlphaShiftBits;
     }
 
     [MethodImpl( MethodImplOptions.AggressiveInlining )]

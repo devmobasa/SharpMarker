@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Runtime.InteropServices;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
@@ -59,8 +58,9 @@ public sealed partial class StylePreviewRenderer
         using var composer = new FrameComposer( _text, lightChrome: ( ) => ui.LightChrome, chromeAccent: ( ) => accent );
         using var bitmap = new SKBitmap( size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Premul );
         composer.Render( bitmap, nodes, viewport, pixelScale );
-        var bytes = new byte[bitmap.ByteCount];
-        Marshal.Copy( bitmap.GetPixels( ), bytes, 0, bytes.Length );
+        var bytes = bitmap
+            .GetPixelSpan( )
+            .ToArray( );
 
         return new( bitmap.Width, bitmap.Height, bytes );
     }

@@ -177,31 +177,28 @@ internal static partial class WindowsStorage
         }
     }
 
-    internal static unsafe string FinalPath( SafeFileHandle handle )
+    internal static string FinalPath( SafeFileHandle handle )
     {
-        var size = GetFinalPathNameByHandleW( handle, null, 0, 0 );
+        var size = GetFinalPathNameByHandleW( handle, Span<ushort>.Empty, 0, 0 );
         if ( size == 0 )
         {
             throw Error( "Cannot resolve Windows storage path", Marshal.GetLastPInvokeError( ) );
         }
 
-        var buffer = new char[size];
-        fixed ( char* pointer = buffer )
+        var buffer = new ushort[size];
+        var length = GetFinalPathNameByHandleW( handle, buffer, size, 0 );
+        if ( length == 0 || length >= size )
         {
-            var length = GetFinalPathNameByHandleW( handle, pointer, size, 0 );
-            if ( length == 0 || length >= size )
-            {
-                throw Error( "Cannot resolve Windows storage path", Marshal.GetLastPInvokeError( ) );
-            }
-
-            var full = new string( buffer, 0, ( int ) length );
-            if ( full.StartsWith( ExtendedUncPrefix, StringComparison.OrdinalIgnoreCase ) )
-            {
-                return $"{UncPrefix}{full[ExtendedUncPrefix.Length..]}";
-            }
-
-            return full[ExtendedPrefix.Length..];
+            throw Error( "Cannot resolve Windows storage path", Marshal.GetLastPInvokeError( ) );
         }
+
+        var full = new string( MemoryMarshal.Cast<ushort, char>( buffer.AsSpan( 0, ( int ) length ) ) );
+        if ( full.StartsWith( ExtendedUncPrefix, StringComparison.OrdinalIgnoreCase ) )
+        {
+            return $"{UncPrefix}{full[ExtendedUncPrefix.Length..]}";
+        }
+
+        return full[ExtendedPrefix.Length..];
     }
 
     internal static SafeFileHandle? TryLock( string path, bool create )
@@ -421,7 +418,7 @@ internal static partial class WindowsStorage
     private static partial bool CaseSensitivity( SafeFileHandle handle, int kind, out uint flags, uint size );
 
     [LibraryImport( "kernel32.dll", SetLastError = true )]
-    private static unsafe partial uint GetFinalPathNameByHandleW( SafeFileHandle handle, char* path, uint size, uint flags );
+    private static partial uint GetFinalPathNameByHandleW( SafeFileHandle handle, Span<ushort> path, uint size, uint flags );
 
     [LibraryImport( "kernel32.dll", SetLastError = true )]
     [return: MarshalAs( UnmanagedType.Bool )]

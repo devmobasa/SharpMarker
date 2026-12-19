@@ -2,9 +2,9 @@ using System.Diagnostics;
 using PlatformWaylandTokens = global::SharpMarker.Platform.Wayland;
 
 #if WAYSCRIBER_DIAGNOSTICS
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SharpMarker.Config.Native;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Chrome;
@@ -83,12 +83,12 @@ internal sealed partial class ActiveApplication
             GC.WaitForPendingFinalizers( );
             GC.Collect( GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true );
             var gc = GC.GetGCMemoryInfo( );
-            var before = AllocatorInfo.Read( );
+            var before = NativeSystem.ReadGlibcAllocatorInfo( );
             var smapsBefore = File.ReadAllText( "/proc/self/smaps_rollup" );
-            AllocatorInfo.Trim( );
+            NativeSystem.TrimGlibcMalloc( 0 );
             var sample = new MemoryReceipt( true, gc.HeapSizeBytes, gc.FragmentedBytes, gc.TotalCommittedBytes,
             GC.CollectionCount( 0 ), GC.CollectionCount( 2 ), FrameInspection.ResourceBytes, FrameInspection.FontBytes,
-                Overlay.CacheUsage, before, AllocatorInfo.Read( ), smapsBefore, File.ReadAllText( "/proc/self/smaps_rollup" ) );
+                Overlay.CacheUsage, before, NativeSystem.ReadGlibcAllocatorInfo( ), smapsBefore, File.ReadAllText( "/proc/self/smaps_rollup" ) );
             File.WriteAllBytes( request.Path, JsonSerializer.SerializeToUtf8Bytes( sample, DiagnosticJson.Default.MemoryReceipt ) );
         }
         _memoryRequests.Clear( );
@@ -249,20 +249,7 @@ internal sealed record DiagnosticState( Guid[] Selection, Viewport Viewport, int
 
 internal sealed record MemoryReceipt( bool SharpBarrier, long ManagedHeapBytes, long FragmentedBytes, long CommittedBytes, int Gen0, int Gen2,
     long SkiaResourceBytes, long SkiaFontBytes, (CacheUsage Paths, CacheUsage Images, CacheUsage Text, CacheUsage Fonts, CacheUsage PressureRasters) AppCaches,
-    AllocatorInfo BeforeTrim, AllocatorInfo AfterTrim, string SmapsBefore, string SmapsAfter );
-
-[StructLayout( LayoutKind.Sequential )]
-internal readonly record struct AllocatorInfo( ulong Arena, ulong Ordblks, ulong Smblks, ulong Hblks, ulong Hblkhd, ulong Usmblks,
-    ulong Fsmblks, ulong Uordblks, ulong Fordblks, ulong Keepcost )
-{
-    [DllImport( "libc.so.6", EntryPoint = "mallinfo2" )]
-    internal static extern AllocatorInfo Read( );
-
-    [DllImport( "libc.so.6", EntryPoint = "malloc_trim" )]
-    private static extern int MallocTrim( nuint padding );
-
-    internal static void Trim( ) => MallocTrim( 0 );
-}
+    GlibcAllocatorInfo BeforeTrim, GlibcAllocatorInfo AfterTrim, string SmapsBefore, string SmapsAfter );
 
 [JsonSourceGenerationOptions( IncludeFields = true, WriteIndented = true )]
 [JsonSerializable( typeof( DiagnosticState ) )]

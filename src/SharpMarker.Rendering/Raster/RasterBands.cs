@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using SharpMarker.Domain;
 using SkiaSharp;
 
@@ -109,7 +110,7 @@ internal static class RasterBands
         Parallel.For( 0, count, paint );
     }
 
-    private static unsafe void Nearest( SKPixmap source, SKBitmap target, float left, float top, float ratio, IReadOnlyList<Rect2>? damage,
+    private static void Nearest( SKPixmap source, SKBitmap target, float left, float top, float ratio, IReadOnlyList<Rect2>? damage,
         int count )
     {
         var firstX = Math.Clamp( ( int ) MathF.Floor( left + 0.5f ), 0, target.Width );
@@ -136,42 +137,48 @@ internal static class RasterBands
 
         var sourceWidth = source.Width;
         var sourceHeight = source.Height;
-        var sourcePixels = source.GetPixels( );
-        var targetPixels = target.GetPixels( );
+        var targetWidth = target.Width;
         var sourceStride = source.RowBytes;
         var targetStride = target.RowBytes;
         RunBands( count, band =>
         {
             var begin = firstY + (lastY - firstY) * band / count;
             var end = firstY + (lastY - firstY) * (band + 1) / count;
+            var sourceBytes = source.GetPixelSpan( );
+            var targetBytes = target.GetPixelSpan( );
 
-            void CopyRegion( int first, int last, int beginRow, int endRow )
+            void CopyRegion( ReadOnlySpan<byte> sourcePixels, Span<byte> targetPixels, int first, int last, int beginRow, int endRow )
             {
                 // At 1:1 a row is one copy, unless a half-pixel shift leaves its last pixels past the source's edge: they repeat the edge pixel.
                 var copiesRows = ratio == 1 && indices[first] + (last - first) <= sourceWidth;
+                var spanLength = last - first;
+                var sourceStart = indices[first];
+                var map = indices.AsSpan( first, spanLength );
                 for ( var y = beginRow; y < endRow; y++ )
                 {
                     var sourceY = Math.Clamp( ( int ) ((y + 0.5f - top) / ratio), 0, sourceHeight - 1 );
-                    var input = ( int* ) (sourcePixels + ( nint ) sourceY * sourceStride);
-                    var output = ( int* ) (targetPixels + ( nint ) y * targetStride);
+                    var input = MemoryMarshal.Cast<byte, int>( sourcePixels.Slice( sourceY * sourceStride, sourceWidth * sizeof( int ) ) );
+                    var output = MemoryMarshal.Cast<byte, int>( targetPixels.Slice( y * targetStride, targetWidth * sizeof( int ) ) );
+                    var outputRow = output.Slice( first, spanLength );
                     if ( copiesRows )
                     {
-                        var length = (last - first) * sizeof( int );
-                        Buffer.MemoryCopy( input + indices[first], output + first, length, length );
+                        input
+                            .Slice( sourceStart, spanLength )
+                            .CopyTo( outputRow );
 
                         continue;
                     }
 
-                    for ( var x = first; x < last; x++ )
+                    for ( var index = 0; index < outputRow.Length; index++ )
                     {
-                        output[x] = input[indices[x]];
+                        outputRow[index] = input[map[index]];
                     }
                 }
             }
 
             if ( damage is null )
             {
-                CopyRegion( firstX, lastX, begin, end );
+                CopyRegion( sourceBytes, targetBytes, firstX, lastX, begin, end );
             }
             else
             {
@@ -184,7 +191,7 @@ internal static class RasterBands
                     var endRow = Math.Min( end, ( int ) box.Bottom );
                     if ( last > first && endRow > row )
                     {
-                        CopyRegion( first, last, row, endRow );
+                        CopyRegion( sourceBytes, targetBytes, first, last, row, endRow );
                     }
                 }
             }

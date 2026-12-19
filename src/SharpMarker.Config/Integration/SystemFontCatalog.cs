@@ -30,6 +30,9 @@ internal static partial class Fontconfig
 
     private const int DifferentLanguageResult = 2;
 
+    /// <summary>Byte offset of <c>FcPattern** fonts</c> in <c>FcFontSet { int nfont; int sfont; FcPattern** fonts; }</c>.</summary>
+    private const int FontsPointerOffset = 2 * sizeof( int );
+
     internal static FontCatalog Load( )
     {
         try
@@ -42,7 +45,7 @@ internal static partial class Fontconfig
         }
     }
 
-    private static unsafe FontCatalog Enumerate( )
+    private static FontCatalog Enumerate( )
     {
         using var config = new Handle( FcInitLoadConfigAndFonts( ), Kind.Config );
         using var pattern = new Handle( FcPatternCreate( ), Kind.Pattern );
@@ -63,11 +66,13 @@ internal static partial class Fontconfig
             throw new InvalidOperationException( "Fontconfig could not list installed families." );
         }
 
-        var set = ( FontSet* ) fonts.DangerousGetHandle( );
+        var handle = fonts.DangerousGetHandle( );
+        var count = Marshal.ReadInt32( handle );
+        var list = Marshal.ReadIntPtr( handle, FontsPointerOffset );
         var families = new List<FontFamily>( );
-        for ( var index = 0; index < set->Count; index++ )
+        for ( var index = 0; index < count; index++ )
         {
-            var font = set->Fonts[index];
+            var font = Marshal.ReadIntPtr( list, index * nint.Size );
             var monospace = FcPatternGetInteger( font, "spacing", 0, out var spacing ) == 0 && spacing is 100 or 110;
             var chinese = FcPatternGetLangSet( font, "lang", 0, out var languages ) == 0 &&
                 FcLangSetHasLang( languages, "zh-cn" ) < DifferentLanguageResult;
@@ -83,16 +88,6 @@ internal static partial class Fontconfig
         GC.KeepAlive( fonts );
 
         return families.Count > 0 ? new( families ) : new( [], issue: new FontCatalogIssue( FontCatalogIssueKind.NoFonts ) );
-    }
-
-    [StructLayout( LayoutKind.Sequential )]
-    private unsafe struct FontSet
-    {
-        public int Count;
-
-        public int Capacity;
-
-        public nint* Fonts;
     }
 
     private enum Kind

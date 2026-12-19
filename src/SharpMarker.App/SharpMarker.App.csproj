@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Version>$(SharpMarkerProductVersion)</Version>
     <!-- The overlay formats and sorts nothing in the user's culture, so it does not load ICU, which saves memory. -->
     <InvariantGlobalization>true</InvariantGlobalization>
