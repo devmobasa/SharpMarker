@@ -36,8 +36,9 @@ public static class DocumentRaster
         using var ownedText = text is null ? new SkiaTextLayoutEngine( primaryFont ) : null;
         using var bitmap = Bitmap( scene, backdrop, viewport, size.Width, size.Height, assets, metadata, text ?? ownedText!, antialiasing, stop, colors,
             pixelScale: pixelScale );
-        var bytes = new byte[bitmap.ByteCount];
-        System.Runtime.InteropServices.Marshal.Copy( bitmap.GetPixels( ), bytes, 0, bytes.Length );
+        var bytes = bitmap
+            .GetPixelSpan( )
+            .ToArray( );
 
         return new( bitmap.Width, bitmap.Height, bytes );
     }

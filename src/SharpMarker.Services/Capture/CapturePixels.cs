@@ -66,7 +66,7 @@ public static class CapturePixels
     /// Encodes a desktop raster as a screenshot in its configured format. PNG keeps alpha, so a gap between outputs stays transparent; JPEG
     /// has none, so a gap is black. The source stays alive and unchanged until synchronous encoding returns.
     /// </summary>
-    public static unsafe byte[]? Encode( RasterPixels pixels, string format )
+    public static byte[]? Encode( RasterPixels pixels, string format )
     {
         if ( format is not (TokenNames.Png or TokenNames.Jpg or TokenNames.Jpeg) ||
              pixels.Width <= 0 ||
@@ -79,13 +79,10 @@ public static class CapturePixels
         using var space = SKColorSpace.CreateSrgb( );
         var png = format == TokenNames.Png;
         var info = new SKImageInfo( pixels.Width, pixels.Height, SKColorType.Bgra8888, png ? SKAlphaType.Premul : SKAlphaType.Opaque, space );
-        fixed ( byte* source = pixels.Bgra.Span )
-        {
-            using var pixmap = new SKPixmap( info, ( nint ) source, info.RowBytes );
-            using var encoded = pixmap.Encode( png ? SKEncodedImageFormat.Png : SKEncodedImageFormat.Jpeg, 95 );
+        using var image = SKImage.FromPixelCopy( info, pixels.Bgra.Span );
+        using var encoded = image.Encode( png ? SKEncodedImageFormat.Png : SKEncodedImageFormat.Jpeg, 95 );
 
-            return encoded?.ToArray( );
-        }
+        return encoded?.ToArray( );
     }
 
     /// <summary>

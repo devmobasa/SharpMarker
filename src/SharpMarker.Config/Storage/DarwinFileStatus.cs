@@ -25,13 +25,13 @@ internal static partial class DarwinFileStatus
 
     private const uint DeviceMinorMask = 0xFFFFFF;
 
-    public static unsafe FileStatus? OfLink( string path )
+    public static FileStatus? OfLink( string path )
     {
         EnsureArm64( );
-        var buffer = stackalloc byte[StatBytes];
+        Span<byte> buffer = stackalloc byte[StatBytes];
         if ( LStat( path, buffer ) == 0 )
         {
-            return Read( new ReadOnlySpan<byte>( buffer, StatBytes ) );
+            return Read( buffer );
         }
 
         var error = Marshal.GetLastPInvokeError( );
@@ -43,12 +43,12 @@ internal static partial class DarwinFileStatus
         throw new IOException( "Cannot inspect storage path.", error );
     }
 
-    public static unsafe FileStatus? OfDescriptor( int descriptor )
+    public static FileStatus? OfDescriptor( int descriptor )
     {
         EnsureArm64( );
-        var buffer = stackalloc byte[StatBytes];
+        Span<byte> buffer = stackalloc byte[StatBytes];
 
-        return FStat( descriptor, buffer ) == 0 ? Read( new ReadOnlySpan<byte>( buffer, StatBytes ) ) : null;
+        return FStat( descriptor, buffer ) == 0 ? Read( buffer ) : null;
     }
 
     private static FileStatus Read( ReadOnlySpan<byte> buffer )
@@ -71,8 +71,8 @@ internal static partial class DarwinFileStatus
     }
 
     [LibraryImport( NativeNames.Libc, EntryPoint = "lstat", StringMarshalling = StringMarshalling.Utf8, SetLastError = true )]
-    private static unsafe partial int LStat( string path, byte* buffer );
+    private static partial int LStat( string path, Span<byte> buffer );
 
     [LibraryImport( NativeNames.Libc, EntryPoint = "fstat", SetLastError = true )]
-    private static unsafe partial int FStat( int descriptor, byte* buffer );
+    private static partial int FStat( int descriptor, Span<byte> buffer );
 }

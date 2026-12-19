@@ -79,19 +79,19 @@ internal readonly partial record struct LinuxFileStatus(
     public static LinuxFileStatus? OfLink( string path ) => OfPath( path, DoNotFollowLinks );
 
     /// <summary>The file an open descriptor refers to; <see langword="null"/> when it cannot be inspected.</summary>
-    public static unsafe LinuxFileStatus? OfDescriptor( int descriptor )
+    public static LinuxFileStatus? OfDescriptor( int descriptor )
     {
-        var buffer = stackalloc byte[StatxBytes];
+        Span<byte> buffer = stackalloc byte[StatxBytes];
 
-        return Statx( descriptor, string.Empty, EmptyPath, RequestedFields, buffer ) == 0 ? Read( new ReadOnlySpan<byte>( buffer, StatxBytes ) ) : null;
+        return Statx( descriptor, string.Empty, EmptyPath, RequestedFields, buffer ) == 0 ? Read( buffer ) : null;
     }
 
-    private static unsafe LinuxFileStatus? OfPath( string path, int flags )
+    private static LinuxFileStatus? OfPath( string path, int flags )
     {
-        var buffer = stackalloc byte[StatxBytes];
+        Span<byte> buffer = stackalloc byte[StatxBytes];
         if ( Statx( CurrentDirectory, path, flags, RequestedFields, buffer ) == 0 )
         {
-            return Read( new ReadOnlySpan<byte>( buffer, StatxBytes ) );
+            return Read( buffer );
         }
 
         var error = Marshal.GetLastPInvokeError( );
@@ -119,5 +119,5 @@ internal readonly partial record struct LinuxFileStatus(
     }
 
     [LibraryImport( NativeNames.Libc, EntryPoint = NativeNames.Statx, StringMarshalling = StringMarshalling.Utf8, SetLastError = true )]
-    private static unsafe partial int Statx( int directory, string path, int flags, uint mask, byte* buffer );
+    private static partial int Statx( int directory, string path, int flags, uint mask, Span<byte> buffer );
 }

@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using SharpMarker.App.Logging;
 using SharpMarker.Config;
+using SharpMarker.Config.Native;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Sessions;
 using SharpMarker.Platform.Wayland;
@@ -102,7 +103,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             _daemonMode = options.Daemon;
             var activationToken = Environment.GetEnvironmentVariable( LocalNames.XDGACTIVATIONTOKEN );
             Environment.SetEnvironmentVariable( LocalNames.XDGACTIVATIONTOKEN, null );
-            NativeEnvironment.Unset( LocalNames.XDGACTIVATIONTOKEN );
+            NativeSystem.UnsetEnvironmentVariable( LocalNames.XDGACTIVATIONTOKEN );
             _paths = paths;
             var recorder = RecordingConditions.CreateRecorder( paths );
             _configStore = configStore;

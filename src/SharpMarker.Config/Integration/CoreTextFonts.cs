@@ -42,16 +42,13 @@ internal static partial class CoreTextFonts
         }
     }
 
-    private static unsafe FontFamily ReadFamily( nint name )
+    private static FontFamily ReadFamily( nint name )
     {
         var length = CFStringGetLength( name );
-        var characters = new char[checked(( int ) length)];
-        fixed ( char* buffer = characters )
-        {
-            CFStringGetCharacters( name, new( 0, length ), buffer );
-        }
+        var characters = new ushort[checked(( int ) length)];
+        CFStringGetCharacters( name, new( 0, length ), characters );
 
-        var family = new string( characters );
+        var family = new string( MemoryMarshal.Cast<ushort, char>( characters ) );
 
         var font = CTFontCreateWithName( name, EnumerationFontSizePoints, 0 );
         if ( font == 0 )
@@ -61,9 +58,8 @@ internal static partial class CoreTextFonts
 
         try
         {
-            var sample = ChineseSample;
-            ushort glyph = 0;
-            var chinese = CTFontGetGlyphsForCharacters( font, &sample, &glyph, 1 ) != 0 && glyph != 0;
+            var sample = ( ushort ) ChineseSample;
+            var chinese = CTFontGetGlyphsForCharacters( font, ref sample, out var glyph, 1 ) != 0 && glyph != 0;
             var monospace = (CTFontGetSymbolicTraits( font ) & MonospaceTrait) != 0;
 
             return new( family, monospace, chinese );
@@ -97,7 +93,7 @@ internal static partial class CoreTextFonts
     private static partial uint CTFontGetSymbolicTraits( nint font );
 
     [LibraryImport( CoreText )]
-    private static unsafe partial byte CTFontGetGlyphsForCharacters( nint font, char* characters, ushort* glyphs, nint count );
+    private static partial byte CTFontGetGlyphsForCharacters( nint font, ref ushort characters, out ushort glyphs, nint count );
 
     [LibraryImport( CoreFoundation )]
     private static partial void CFRelease( nint value );
@@ -112,5 +108,5 @@ internal static partial class CoreTextFonts
     private static partial nint CFStringGetLength( nint text );
 
     [LibraryImport( CoreFoundation )]
-    private static unsafe partial void CFStringGetCharacters( nint text, Range range, char* buffer );
+    private static partial void CFStringGetCharacters( nint text, Range range, Span<ushort> buffer );
 }

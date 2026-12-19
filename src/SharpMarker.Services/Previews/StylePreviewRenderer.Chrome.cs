@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Runtime.InteropServices;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
@@ -62,7 +61,9 @@ public sealed partial class StylePreviewRenderer
         };
 
         _chromePreview.Render( target, nodes, new Viewport( new( width, height ) ), ( float ) scale, forceFull: true );
-        Marshal.Copy( target.GetPixels( ), _chromePixels, 0, _chromePixels.Length );
+        target
+            .GetPixelSpan( )
+            .CopyTo( _chromePixels );
 
         return new( target.Width, target.Height, _chromePixels );
     }

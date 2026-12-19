@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering;
@@ -100,27 +101,30 @@ internal sealed partial class SpotlightSampler : IDisposable
         }
     }
 
-    private unsafe void SampleRows( SKBitmap target, SKRect source, SKPixmap? opening )
+    private void SampleRows( SKBitmap target, SKRect source, SKPixmap? opening )
     {
         var pixels = _pixels;
-        var input = pixels.GetPixels( );
-        var output = target.GetPixels( );
+        var sourceBytes = pixels.GetPixelSpan( );
+        var targetBytes = target.GetPixelSpan( );
+        var maskBytes = opening is null ? ReadOnlySpan<byte>.Empty : opening.GetPixelSpan( );
         var width = target.Width;
         var height = target.Height;
+        var sourceWidth = pixels.Width;
         var sourceHeight = pixels.Height;
         var sourceStride = pixels.RowBytes;
         var targetStride = target.RowBytes;
-        var maskPixels = opening?.GetPixels( ) ?? IntPtr.Zero;
         var maskStride = opening?.RowBytes ?? 0;
         var step = source.Height / height;
         var swap = pixels.ColorType != target.ColorType;
+        var rowBytes = width * sizeof( uint );
+        var sourceRowBytes = sourceWidth * sizeof( uint );
         for ( var y = 0; y < height; y++ )
         {
-            var row = ( uint* ) (output + ( nint ) y * targetStride);
+            var row = MemoryMarshal.Cast<byte, uint>( targetBytes.Slice( y * targetStride, rowBytes ) );
             var sample = source.Top + (y + 0.5f) * step;
             if ( sample < 0 || sample >= sourceHeight )
             {
-                new Span<uint>( row, width ).Clear( );
+                row.Clear( );
 
                 continue;
             }
@@ -128,30 +132,36 @@ internal sealed partial class SpotlightSampler : IDisposable
             var coordinate = sample - 0.5f;
             var top = ( int ) MathF.Floor( coordinate );
             var weight = ( int ) MathF.Round( (coordinate - top) * WeightScale );
-            var above = ( uint* ) (input + ( nint ) Math.Clamp( top, 0, sourceHeight - 1 ) * sourceStride);
-            var below = ( uint* ) (input + ( nint ) Math.Clamp( top + 1, 0, sourceHeight - 1 ) * sourceStride);
-            var mask = maskPixels == IntPtr.Zero ? null : ( uint* ) (maskPixels + ( nint ) y * maskStride);
+            var topRow = Math.Clamp( top, 0, sourceHeight - 1 );
+            var bottomRow = Math.Clamp( top + 1, 0, sourceHeight - 1 );
+            var above = MemoryMarshal.Cast<byte, uint>( sourceBytes.Slice( topRow * sourceStride, sourceRowBytes ) );
+            var below = MemoryMarshal.Cast<byte, uint>( sourceBytes.Slice( bottomRow * sourceStride, sourceRowBytes ) );
+            var mask = ReadOnlySpan<uint>.Empty;
+            if ( opening is not null )
+            {
+                mask = MemoryMarshal.Cast<byte, uint>( maskBytes.Slice( y * maskStride, rowBytes ) );
+            }
+
             SampleRow( row, above, below, mask, weight, swap );
         }
     }
 
-    private unsafe void SampleRow( uint* output, uint* above, uint* below, uint* mask, int weight, bool swap )
+    private void SampleRow( Span<uint> output, ReadOnlySpan<uint> above, ReadOnlySpan<uint> below, ReadOnlySpan<uint> mask, int weight, bool swap )
     {
         if ( _firstColumn >= _lastColumn )
         {
-            new Span<uint>( output, _left.Length ).Clear( );
+            output.Clear( );
 
             return;
         }
 
-        new Span<uint>( output, _firstColumn ).Clear( );
-        new Span<uint>( output + _lastColumn, _left.Length - _lastColumn ).Clear( );
+        output[.._firstColumn].Clear( );
+        output[_lastColumn..].Clear( );
         var first = SampleVectors( output, above, below, mask, weight, swap );
         VectorWork.AddSpotlightPixels( first - _firstColumn );
         for ( var x = first; x < _lastColumn; x++ )
         {
-
-            var alpha = mask is null ? byte.MaxValue : mask[x] >> AlphaShiftBits;
+            var alpha = mask.IsEmpty ? byte.MaxValue : mask[x] >> AlphaShiftBits;
             if ( alpha == 0 )
             {
                 output[x] = 0;
