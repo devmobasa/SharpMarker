@@ -9,6 +9,14 @@ namespace SharpMarker.Platform.Wayland;
 /// <summary>Owns protocol batches and byte offsets; editor offsets are UTF-16 code points.</summary>
 internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
 {
+    private const int MinimumCursorWidth = 1;
+
+    private const int MaximumCursorWidth = 4;
+
+    private const int MinimumCursorHeight = 1;
+
+    private readonly record struct CommittedState( string Surrounding, int CaretBytes, int AnchorBytes, int Left, int Top, int Width, int Height );
+
     private readonly ZwpTextInputV3 _input;
 
     private WlSurface _surface;
@@ -44,6 +52,8 @@ internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
     private bool _applying;
 
     private long _revision;
+
+    private CommittedState? _lastCommitted;
 
     internal ImeInput( ZwpTextInputV3 input, WlSurface surface, Action<InputEvent> dispatch, TimeProvider time )
     {
@@ -82,34 +92,55 @@ internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
     {
         if ( _rect is { } cursor )
         {
+            var window = SurroundingTextWindow.Create( _surrounding, _caret, _anchor );
+            var outgoing = WireState( cursor, window );
+            if ( Enabled && _lastCommitted == outgoing )
+            {
+                return;
+            }
+
             if ( !Enabled )
             {
                 _input.Enable( );
+                Enabled = true;
+                _lastCommitted = null;
             }
 
-            Enabled = true;
-            var window = SurroundingTextWindow.Create( _surrounding, _caret, _anchor );
             _input.SetContentType( ZwpTextInputV3.ContentHintEnum.None, ZwpTextInputV3.ContentPurposeEnum.Normal );
             _input.SetTextChangeCause( fromIme ? ZwpTextInputV3.ChangeCauseEnum.InputMethod : ZwpTextInputV3.ChangeCauseEnum.Other );
-            _input.SetSurroundingText( window.Text, window.CaretBytes, window.AnchorBytes );
-            _input.SetCursorRectangle( ( int ) cursor.Left, ( int ) cursor.Top, Math.Clamp( ( int ) MathF.Ceiling( cursor.Width ), 1, 4 ),
-                Math.Max( 1, ( int ) MathF.Ceiling( cursor.Height ) ) );
+            _input.SetSurroundingText( outgoing.Surrounding, outgoing.CaretBytes, outgoing.AnchorBytes );
+            _input.SetCursorRectangle( outgoing.Left, outgoing.Top, outgoing.Width, outgoing.Height );
+            _input.Commit( );
+            _serial++;
+            _lastCommitted = outgoing;
+
+            return;
         }
-        else
+
+        if ( !Enabled )
         {
-            if ( Enabled )
-            {
-                _input.Disable( );
-            }
+            _lastCommitted = null;
 
-            Enabled = false;
-            Composing = false;
-            Reset( );
+            return;
         }
 
+        _input.Disable( );
+        Enabled = false;
+        Composing = false;
+        _lastCommitted = null;
+        Reset( );
         _input.Commit( );
         _serial++;
     }
+
+    private static CommittedState WireState( Rect2 cursor, SurroundingTextWindow window ) => new(
+        window.Text,
+        window.CaretBytes,
+        window.AnchorBytes,
+        ( int ) cursor.Left,
+        ( int ) cursor.Top,
+        Math.Clamp( ( int ) MathF.Ceiling( cursor.Width ), MinimumCursorWidth, MaximumCursorWidth ),
+        Math.Max( MinimumCursorHeight, ( int ) MathF.Ceiling( cursor.Height ) ) );
 
     /// <summary>Text input moves to another of the overlay's surfaces: the old one is left, and the new one's enter follows its keyboard.</summary>
     internal void Retarget( WlSurface surface )
@@ -132,6 +163,7 @@ internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
         _entered = surface == _surface;
         if ( _entered )
         {
+            _lastCommitted = null;
             SendState( false );
         }
     }
@@ -143,6 +175,7 @@ internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
             _entered = false;
             Enabled = false;
             Composing = false;
+            _lastCommitted = null;
             Reset( );
             _dispatch( new TextPreedit( _time.GetTimestamp( ), "", 0, 0, ReplaceSelection: false ) );
         }
@@ -180,6 +213,21 @@ internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
             return;
         }
 
+        var hasTextEdit = commit is not null || before > 0 || after > 0;
+        var applied = hasTextEdit || preedit.Length > 0 || Composing;
+        if ( applied )
+        {
+            ApplyDone( commit, preedit, begin, finish, start, end, before, after, hasTextEdit );
+        }
+
+        if ( fresh )
+        {
+            SendState( true );
+        }
+    }
+
+    private void ApplyDone( string? commit, string preedit, int begin, int finish, int start, int end, int before, int after, bool hasTextEdit )
+    {
         var timestamp = _time.GetTimestamp( );
         var revision = _revision;
         var old = _surrounding;
@@ -187,7 +235,7 @@ internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
         _applying = true;
         try
         {
-            if ( commit is not null || before > 0 || after > 0 )
+            if ( hasTextEdit )
             {
                 _dispatch( new TextCommit( timestamp, commit ?? "", before, after, ReplaceSelection: commit is not null ) );
             }
@@ -212,11 +260,6 @@ internal sealed class ImeInput : IDisposable, ZwpTextInputV3.IEvents
         finally
         {
             _applying = false;
-        }
-
-        if ( fresh )
-        {
-            SendState( true );
         }
     }
 

@@ -199,10 +199,134 @@ public sealed class FullImeTests
         f.Connection.Display.Roundtrip( );
         var sent = f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" );
         f.Server.CommitText( "再" );
-        f.Server.TextDone( 3 );
+        f.Server.TextDone( 2 );
         f.Connection.Display.Roundtrip( );
         f.Connection.Display.Roundtrip( );
         Assert.Equal( sent + 1, f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" ) );
+    }
+
+    [Fact]
+    public void EmptyDoneEchoOnEveryCommitSettlesWithoutLoopingOrPreedit( )
+    {
+        using var f = new Fixture( );
+        f.Input.Configure( new( 1, 2, 2, 20 ), "hello" );
+        f.Server.TextEnter( );
+        f.Connection.Display.Roundtrip( );
+        f.Connection.Display.Roundtrip( );
+        var commits = f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" );
+        Assert.Equal( 1, commits );
+
+        for ( var round = 0; round < 5; round++ )
+        {
+            f.Server.TextDone( ( uint ) commits );
+            f.Connection.Display.Roundtrip( );
+            f.Connection.Display.Roundtrip( );
+        }
+
+        Assert.Equal( 1, f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" ) );
+        Assert.Empty( f.Events.OfType<TextPreedit>( ) );
+    }
+
+    [Fact]
+    public void PreeditCursorMoveAndHiddenCursorStillDispatchWithSameText( )
+    {
+        using var f = new Fixture( );
+        f.Input.Configure( new( 1, 2, 2, 20 ), "" );
+        f.Server.TextEnter( );
+        f.Connection.Display.Roundtrip( );
+
+        f.Server.Preedit( "漢", 0, 3 );
+        f.Server.TextDone( 1 );
+        f.Connection.Display.Roundtrip( );
+
+        f.Server.Preedit( "漢", 0, 0 );
+        f.Server.TextDone( 1 );
+        f.Connection.Display.Roundtrip( );
+
+        f.Server.Preedit( "漢", -1, -1 );
+        f.Server.TextDone( 1 );
+        f.Connection.Display.Roundtrip( );
+
+        var preedits = f.Events.OfType<TextPreedit>( ).ToArray( );
+        Assert.Equal( 3, preedits.Length );
+        Assert.Equal( (0, 1), (preedits[0].CursorBegin, preedits[0].CursorEnd) );
+        Assert.Equal( (0, 0), (preedits[1].CursorBegin, preedits[1].CursorEnd) );
+        Assert.Equal( (-1, -1), (preedits[2].CursorBegin, preedits[2].CursorEnd) );
+    }
+
+    [Fact]
+    public void StaleDoneFollowedByFreshEmptyDoneFlushesPendingSurroundingText( )
+    {
+        using var f = new Fixture( );
+        f.Input.Configure( new( 1, 2, 2, 20 ), "a" );
+        f.Server.TextEnter( );
+        f.Connection.Display.Roundtrip( );
+        f.Connection.Display.Roundtrip( );
+        var commitsBefore = f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" );
+
+        f.Server.CommitText( "b" );
+        f.Server.TextDone( 0 );
+        f.Connection.Display.Roundtrip( );
+        f.Connection.Display.Roundtrip( );
+        Assert.Equal( commitsBefore, f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" ) );
+
+        f.Server.TextDone( 1 );
+        f.Connection.Display.Roundtrip( );
+        f.Connection.Display.Roundtrip( );
+        Assert.Equal( commitsBefore + 1, f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" ) );
+        Assert.Equal( "ab", f.Server.SurroundingTexts.Last( ) );
+    }
+
+    [Fact]
+    public void SubpixelCursorRectangleJitterDoesNotResendCommit( )
+    {
+        using var f = new Fixture( );
+        f.Input.Configure( new( 20.1f, 30.2f, 21.1f, 50.2f ), "text" );
+        f.Server.TextEnter( );
+        f.Connection.Display.Roundtrip( );
+        f.Connection.Display.Roundtrip( );
+        var commitsBefore = f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" );
+
+        f.Input.Configure( new( 20.8f, 30.7f, 21.8f, 50.7f ), "text" );
+        f.Connection.Display.Roundtrip( );
+        Assert.Equal( commitsBefore, f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" ) );
+    }
+
+    [Fact]
+    public void ResentIdenticalPreeditStillDispatchesAfterEditorClearsPreedit( )
+    {
+        using var f = new Fixture( );
+        f.Input.Configure( new( 1, 2, 2, 20 ), "hello" );
+        f.Server.TextEnter( );
+        f.Connection.Display.Roundtrip( );
+
+        f.Server.Preedit( "漢", 0, 3 );
+        f.Server.TextDone( 1 );
+        f.Connection.Display.Roundtrip( );
+
+        f.Server.Preedit( "漢", 0, 3 );
+        f.Server.TextDone( 1 );
+        f.Connection.Display.Roundtrip( );
+
+        var preedits = f.Events.OfType<TextPreedit>( ).ToArray( );
+        Assert.Equal( 2, preedits.Length );
+        Assert.Equal( "漢", preedits[1].Text );
+    }
+
+    [Fact]
+    public void EnterWithoutPrecedingLeaveResendsCurrentWireState( )
+    {
+        using var f = new Fixture( );
+        f.Input.Configure( new( 1, 2, 2, 20 ), "hello" );
+        f.Server.TextEnter( );
+        f.Connection.Display.Roundtrip( );
+        f.Connection.Display.Roundtrip( );
+        var commitsBefore = f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" );
+
+        f.Server.TextEnter( );
+        f.Connection.Display.Roundtrip( );
+        f.Connection.Display.Roundtrip( );
+        Assert.Equal( commitsBefore + 1, f.Server.Requests.Count( request => request == "zwp_text_input_v3.commit" ) );
     }
 
     private sealed class Fixture : IDisposable

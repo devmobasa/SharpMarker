@@ -239,10 +239,10 @@ public sealed partial class InputRouter
 
         if ( input is TextCommit or TextPreedit or TextSelectionChanged )
         {
-            foreach ( var surface in _stack
-                         .Items.Reverse( )
-                         .ToArray( ) )
+            var surfaces = _stack.Items;
+            for ( var index = surfaces.Count - 1; index >= 0; index-- )
             {
+                var surface = surfaces[index];
                 if ( surface.Traits.HasFlag( SurfaceTraits.AcceptsText ) )
                 {
                     return surface.Handle( input );
