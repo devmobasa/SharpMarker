@@ -254,12 +254,20 @@ internal sealed partial class TextSurface : ISurface
 
     private Outcome Preedit( TextPreedit preedit )
     {
+        var clearedSelection = false;
         if ( preedit is { ReplaceSelection: true, Text.Length: > 0 } && _editor.Selected )
         {
             _editor.Replace( "" );
+            clearedSelection = true;
         }
 
-        _preedit = TextEdit.Truncate( TextEditorBuffer.Clean( preedit.Text ), TextLimits.MaximumCharacters - Text.Length );
+        var next = TextEdit.Truncate( TextEditorBuffer.Clean( preedit.Text ), TextLimits.MaximumCharacters - Text.Length );
+        if ( !clearedSelection && next == _preedit && preedit.CursorEnd == _preeditCaret && preedit.CandidateRect == _candidateRect )
+        {
+            return Outcome.Ignored;
+        }
+
+        _preedit = next;
         _preeditCaret = preedit.CursorEnd;
         _candidateRect = preedit.CandidateRect;
         Changed( );

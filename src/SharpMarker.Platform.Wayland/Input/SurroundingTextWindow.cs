@@ -2,50 +2,103 @@ using System.Text;
 
 namespace SharpMarker.Platform.Wayland;
 
-internal sealed record SurroundingTextWindow( string Text, int CaretBytes, int AnchorBytes )
+internal readonly record struct SurroundingTextWindow( string Text, int CaretBytes, int AnchorBytes )
 {
+    private const int MaximumWindowBytes = 4000;
+
+    private const int HalfWindowBytes = MaximumWindowBytes / 2;
+
     internal static SurroundingTextWindow Create( string text, int caret, int anchor )
     {
         caret = Math.Clamp( caret < 0 ? text.Length : caret, 0, text.Length );
         anchor = Math.Clamp( anchor < 0 ? caret : anchor, 0, text.Length );
-        var stops = new List<(int Characters, int Bytes)> { (0, 0) };
+
+        var characters = 0;
+        var bytes = 0;
+        var caretByte = 0;
+        var anchorByte = 0;
+        foreach ( var rune in text.EnumerateRunes( ) )
+        {
+            characters += rune.Utf16SequenceLength;
+            bytes += rune.Utf8SequenceLength;
+            if ( characters <= caret )
+            {
+                caretByte = bytes;
+            }
+
+            if ( characters <= anchor )
+            {
+                anchorByte = bytes;
+            }
+        }
+
+        if ( bytes <= MaximumWindowBytes )
+        {
+            return new( text, caretByte, anchorByte );
+        }
+
+        var centre = (caretByte + anchorByte) / 2;
+        var leftTarget = Math.Clamp( centre - HalfWindowBytes, 0, Math.Max( 0, bytes - MaximumWindowBytes ) );
+        var (leftChars, leftBytes, rightChars, rightBytes) = SliceBounds( text, leftTarget );
+
+        return new( text[leftChars..rightChars], Math.Clamp( caretByte - leftBytes, 0, rightBytes - leftBytes ),
+            Math.Clamp( anchorByte - leftBytes, 0, rightBytes - leftBytes ) );
+    }
+
+    private static (int LeftChars, int LeftBytes, int RightChars, int RightBytes) SliceBounds( string text, int leftTarget )
+    {
+        var leftFound = leftTarget == 0;
+        var leftChars = 0;
+        var leftBytes = 0;
+        var rightChars = 0;
+        var rightBytes = 0;
         var characters = 0;
         var bytes = 0;
         foreach ( var rune in text.EnumerateRunes( ) )
         {
             characters += rune.Utf16SequenceLength;
             bytes += rune.Utf8SequenceLength;
-            stops.Add( (characters, bytes) );
+            if ( !leftFound && bytes >= leftTarget )
+            {
+                leftFound = true;
+                leftChars = characters;
+                leftBytes = bytes;
+                rightChars = characters;
+                rightBytes = bytes;
+            }
+
+            if ( leftFound && bytes <= leftBytes + MaximumWindowBytes )
+            {
+                rightChars = characters;
+                rightBytes = bytes;
+            }
         }
 
-        var caretByte = stops.Last( stop => stop.Characters <= caret ).Bytes;
-
-        var anchorByte = stops.Last( stop => stop.Characters <= anchor ).Bytes;
-
-        var centre = (caretByte + anchorByte) / 2;
-        var leftByte = Math.Clamp( centre - 2000, 0, Math.Max( 0, bytes - 4000 ) );
-        var left = stops.First( stop => stop.Bytes >= leftByte );
-        var right = stops.Last( stop => stop.Bytes <= left.Bytes + 4000 );
-
-        return new( text[left.Characters..right.Characters], Math.Clamp( caretByte - left.Bytes, 0, right.Bytes - left.Bytes ),
-            Math.Clamp( anchorByte - left.Bytes, 0, right.Bytes - left.Bytes ) );
+        return (leftChars, leftBytes, rightChars, rightBytes);
     }
 
     internal static int DeleteBefore( string text, int offset, uint count )
     {
-        var bytes = ( long ) count;
-        var characters = 0;
-        foreach ( var rune in text[..offset]
-                     .EnumerateRunes( )
-                     .Reverse( ) )
+        if ( count == 0 || offset <= 0 )
         {
-            if ( bytes <= 0 )
+            return 0;
+        }
+
+        var remaining = ( long ) count;
+        var characters = 0;
+        var span = text.AsSpan( 0, offset );
+        while ( remaining > 0 && !span.IsEmpty )
+        {
+            var status = Rune.DecodeLastFromUtf16( span, out var rune, out var consumed );
+            if ( status != System.Buffers.OperationStatus.Done )
             {
-                break;
+                consumed = 1;
+                rune = Rune.ReplacementChar;
             }
 
-            characters += rune.Utf16SequenceLength;
-            bytes -= rune.Utf8SequenceLength;
+            characters += consumed;
+            remaining -= rune.Utf8SequenceLength;
+            span = span[..^consumed];
         }
 
         return characters;
@@ -53,18 +106,22 @@ internal sealed record SurroundingTextWindow( string Text, int CaretBytes, int A
 
     internal static int DeleteAfter( string text, int offset, uint count )
     {
-        var bytes = ( long ) count;
-        var characters = 0;
-        foreach ( var rune in text[offset..]
-                     .EnumerateRunes( ) )
+        if ( count == 0 || offset >= text.Length )
         {
-            if ( bytes <= 0 )
+            return 0;
+        }
+
+        var remaining = ( long ) count;
+        var characters = 0;
+        foreach ( var rune in text.AsSpan( offset ).EnumerateRunes( ) )
+        {
+            if ( remaining <= 0 )
             {
                 break;
             }
 
             characters += rune.Utf16SequenceLength;
-            bytes -= rune.Utf8SequenceLength;
+            remaining -= rune.Utf8SequenceLength;
         }
 
         return characters;
