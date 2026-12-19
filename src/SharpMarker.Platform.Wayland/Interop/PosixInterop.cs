@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace SharpMarker.Platform.Wayland;
 
-internal static class PosixInterop
+internal static partial class PosixInterop
 {
     private const string LibC = "libc";
 
@@ -48,7 +48,7 @@ internal static class PosixInterop
         return fd;
     }
 
-    internal static unsafe IntPtr Map( int fd, int length )
+    internal static IntPtr Map( int fd, int length )
     {
         var ptr = mmap( IntPtr.Zero, ( UIntPtr ) length, PROT_READ | PROT_WRITE, MAP_SHARED, fd, IntPtr.Zero );
         if ( ptr == ( IntPtr ) MAP_FAILED )
@@ -123,31 +123,30 @@ internal static class PosixInterop
         return fd >= 0 ? fd : throw new InvalidOperationException( $"eventfd failed (errno {Marshal.GetLastPInvokeError( )})." );
     }
 
-    internal static unsafe void SignalEventFd( int fd )
+    internal static void SignalEventFd( int fd )
     {
         ulong value = 1;
-        var result = write( fd, &value, ( UIntPtr ) sizeof( ulong ) );
+        var result = write( fd, in value, ( nuint ) sizeof( ulong ) );
         if ( result < 0 && Marshal.GetLastPInvokeError( ) != EAGAIN )
         {
             throw new InvalidOperationException( $"eventfd write failed (errno {Marshal.GetLastPInvokeError( )})." );
         }
     }
 
-    internal static unsafe void DrainEventFd( int fd )
+    internal static void DrainEventFd( int fd )
     {
-        ulong value;
-        var result = read( fd, &value, ( UIntPtr ) sizeof( ulong ) );
+        var result = read( fd, out _, ( nuint ) sizeof( ulong ) );
         if ( result < 0 && Marshal.GetLastPInvokeError( ) != EAGAIN )
         {
             throw new InvalidOperationException( $"eventfd read failed (errno {Marshal.GetLastPInvokeError( )})." );
         }
     }
 
-    internal static unsafe PollResult Poll( int waylandFd, int wakeFd, bool waitForWaylandWritable, int timeoutMilliseconds = -1 )
+    internal static PollResult Poll( int waylandFd, int wakeFd, bool waitForWaylandWritable, int timeoutMilliseconds = -1 )
     {
         ArgumentOutOfRangeException.ThrowIfLessThan( timeoutMilliseconds, -1 );
 
-        PollFd* descriptors = stackalloc PollFd[2];
+        Span<PollFd> descriptors = stackalloc PollFd[2];
         descriptors[0] = new PollFd( waylandFd, GetWaylandPollEvents( waitForWaylandWritable ), 0 );
         descriptors[1] = new PollFd( wakeFd, POLLIN, 0 );
 
@@ -188,7 +187,7 @@ internal static class PosixInterop
     /// Polls for the owner loop's <paramref name="wait"/>: in milliseconds as the other overload does, or to the nanosecond through
     /// <c>ppoll</c> when the wait is exact. A signal ends an exact wait as if nothing were ready, and the loop polls again.
     /// </summary>
-    internal static unsafe PollResult Poll( int waylandFd, int wakeFd, bool waitForWaylandWritable, PollWait wait )
+    internal static PollResult Poll( int waylandFd, int wakeFd, bool waitForWaylandWritable, PollWait wait )
     {
         if ( wait.Nanoseconds is not { } nanoseconds )
         {
@@ -197,12 +196,12 @@ internal static class PosixInterop
 
         ArgumentOutOfRangeException.ThrowIfNegative( nanoseconds );
 
-        PollFd* descriptors = stackalloc PollFd[2];
+        Span<PollFd> descriptors = stackalloc PollFd[2];
         descriptors[0] = new PollFd( waylandFd, GetWaylandPollEvents( waitForWaylandWritable ), 0 );
         descriptors[1] = new PollFd( wakeFd, POLLIN, 0 );
         var timeout = new Timespec( nanoseconds / NanosecondsPerSecond, nanoseconds % NanosecondsPerSecond );
 
-        var result = ppoll( descriptors, 2, &timeout, null );
+        var result = ppoll( descriptors, 2, in timeout, NoSignalMask );
         var error = Marshal.GetLastPInvokeError( );
         if ( result < 0 && error == EINTR )
         {
@@ -218,7 +217,7 @@ internal static class PosixInterop
     }
 
     /// <summary>Which descriptors the poll found ready or failed.</summary>
-    private static unsafe PollResult Ready( PollFd* descriptors ) =>
+    private static PollResult Ready( ReadOnlySpan<PollFd> descriptors ) =>
         new( (descriptors[0].Revents & POLLIN) != 0, (descriptors[0].Revents & POLLOUT) != 0,
             (descriptors[0].Revents & (POLLERR | POLLHUP | POLLNVAL)) != 0, (descriptors[1].Revents & POLLIN) != 0,
             (descriptors[1].Revents & (POLLERR | POLLHUP | POLLNVAL)) != 0 );
@@ -257,6 +256,8 @@ internal static class PosixInterop
 
     private const long NanosecondsPerSecond = 1_000_000_000;
 
+    private const nint NoSignalMask = 0;
+
     /// <summary>A <c>struct timespec</c>.</summary>
     [StructLayout( LayoutKind.Sequential )]
     private readonly record struct Timespec( long Seconds, long Nanoseconds );
@@ -280,39 +281,39 @@ internal static class PosixInterop
 
     internal readonly record struct PollResult( bool WaylandReadable, bool WaylandWritable, bool WaylandFailed, bool WakeReadable, bool WakeFailed );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern int memfd_create( [MarshalAs( UnmanagedType.LPStr )] string name, uint flags );
+    [LibraryImport( LibC, SetLastError = true, StringMarshalling = StringMarshalling.Utf8 )]
+    private static partial int memfd_create( string name, uint flags );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern int ftruncate( int fd, long length );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int ftruncate( int fd, long length );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern IntPtr mmap( IntPtr addr, UIntPtr length, int prot, int flags, int fd, IntPtr offset );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial IntPtr mmap( IntPtr addr, UIntPtr length, int prot, int flags, int fd, IntPtr offset );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern int munmap( IntPtr addr, UIntPtr length );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int munmap( IntPtr addr, UIntPtr length );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern int mlock( IntPtr addr, UIntPtr len );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int mlock( IntPtr addr, UIntPtr len );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern int munlock( IntPtr addr, UIntPtr len );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int munlock( IntPtr addr, UIntPtr len );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern int close( int fd );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int close( int fd );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern int eventfd( uint initval, int flags );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int eventfd( uint initval, int flags );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern unsafe nint write( int fd, void* buffer, UIntPtr count );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial nint write( int fd, in ulong value, nuint count );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern unsafe nint read( int fd, void* buffer, UIntPtr count );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial nint read( int fd, out ulong value, nuint count );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern unsafe int poll( PollFd* fds, nuint count, int timeout );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int poll( Span<PollFd> fds, nuint count, int timeout );
 
-    [DllImport( LibC, SetLastError = true, ExactSpelling = true )]
-    private static extern unsafe int ppoll( PollFd* fds, nuint count, Timespec* timeout, void* signals );
+    [LibraryImport( LibC, SetLastError = true )]
+    private static partial int ppoll( Span<PollFd> fds, nuint count, in Timespec timeout, nint signals );
 }

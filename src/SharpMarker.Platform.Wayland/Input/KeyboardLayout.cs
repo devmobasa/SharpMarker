@@ -87,13 +87,13 @@ internal sealed class KeyboardLayout : IDisposable
     private bool Active( string modifier ) => XkbNative.ModifierActive( _state, modifier, 1u << 3 ) > 0;
 
     /// <summary>Resolve symbols in the active group at level zero as well as the shifted state.</summary>
-    public unsafe KeyChord ResolveChord( uint evdevKey )
+    public KeyChord ResolveChord( uint evdevKey )
     {
         var key = evdevKey + 8;
         var symbol = XkbNative.KeySym( _state, key );
-        uint* plain;
-        var count = XkbNative.SymbolsByLevel( _keymap, key, XkbNative.KeyLayout( _state, key ), 0, &plain );
-        var unmodified = count > 0 ? plain[0] : symbol;
+        // Borrowed from _keymap; valid only while _keymap stays alive (used again below).
+        var count = XkbNative.SymbolsByLevel( _keymap, key, XkbNative.KeyLayout( _state, key ), 0, out var plain );
+        var unmodified = count > 0 && plain != 0 ? ( uint ) Marshal.ReadInt32( plain ) : symbol;
         var shiftIndex = XkbNative.ModifierIndex( _keymap, "Shift" );
         var consumed = shiftIndex < 32 && (XkbNative.ConsumedModifiers( _state, key ) & (1u << ( int ) shiftIndex)) != 0;
 
@@ -156,13 +156,13 @@ internal sealed class XkbHandle : SafeHandleZeroOrMinusOneIsInvalid
     }
 }
 
-internal static unsafe partial class XkbNative
+internal static partial class XkbNative
 {
     [LibraryImport( LocalNames.LibxkbcommonSo0, EntryPoint = LocalNames.XkbStateKeyGetLayout )]
     internal static partial uint KeyLayout( XkbHandle state, uint key );
 
     [LibraryImport( LocalNames.LibxkbcommonSo0, EntryPoint = LocalNames.XkbKeymapKeyGetSymsByLevel )]
-    internal static partial int SymbolsByLevel( XkbHandle keymap, uint key, uint layout, uint level, uint** symbols );
+    internal static partial int SymbolsByLevel( XkbHandle keymap, uint key, uint layout, uint level, out nint symbols );
 
     [LibraryImport( LocalNames.LibxkbcommonSo0, EntryPoint = LocalNames.XkbStateUpdateKey )]
     internal static partial uint UpdateKey( XkbHandle state, uint key, int direction );
