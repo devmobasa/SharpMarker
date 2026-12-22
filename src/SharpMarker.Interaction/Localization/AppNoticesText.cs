@@ -68,11 +68,11 @@ public abstract partial class AppNoticesText
 
     public abstract string RecentSessionMissing( string name );
 
-    public abstract string SessionConflictCopy( string notice );
+    public abstract string SessionConflictCopy( string notice, string copy );
 
     public abstract string SessionDeferredCleanup( string notice );
 
-    public abstract string SessionConflictDeferredCleanup( string notice );
+    public abstract string SessionConflictDeferredCleanup( string notice, string copy );
 
     public abstract string VisualOnlyWarning( string modes );
 
@@ -83,6 +83,8 @@ public abstract partial class AppNoticesText
     public abstract string AnnotatedCaptureUnavailable( string reason );
 
     public abstract string RestoredAnnotations( int count );
+
+    public abstract string PreferredOutputMissing( string name );
 }
 
 public sealed partial class EnglishAppNoticesText : AppNoticesText
@@ -137,14 +139,16 @@ public sealed partial class EnglishAppNoticesText : AppNoticesText
 
     private readonly string _restoredAnnotationsMany;
 
+    private readonly string _preferredOutputMissing;
+
     public EnglishAppNoticesText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
         InitializeDebugInfo( transform );
         _recentSessionMissing = transform( "{0} · missing" );
-        _sessionConflictCopy = transform( "{0} · original preserved; using conflict copy" );
+        _sessionConflictCopy = transform( "{0} · original preserved; changes saved as {1}" );
         _sessionDeferredCleanup = transform( "{0} · cleanup or recent-list update deferred" );
-        _sessionConflictDeferredCleanup = transform( "{0} · original preserved; using conflict copy · cleanup or recent-list update deferred" );
+        _sessionConflictDeferredCleanup = transform( "{0} · original preserved; changes saved as {1} · cleanup or recent-list update deferred" );
         _visualOnlyWarning = transform( " · visual only: {0}" );
         TrayBusy = transform( "Finish the current interaction before using the tray" );
         OperationBusy = transform( "Finish the current operation first" );
@@ -183,6 +187,7 @@ public sealed partial class EnglishAppNoticesText : AppNoticesText
         _annotatedCaptureUnavailable = transform( "Annotated capture is unavailable: {0}" );
         _restoredAnnotationsOne = transform( "Restored {0} annotation from last session" );
         _restoredAnnotationsMany = transform( "Restored {0} annotations from last session" );
+        _preferredOutputMissing = transform( "Preferred monitor {0} is not connected · opened on another monitor" );
     }
 
 
@@ -271,17 +276,19 @@ public sealed partial class EnglishAppNoticesText : AppNoticesText
     public override string RestoredAnnotations( int count ) =>
         string.Format( CultureInfo.InvariantCulture, count == 1 ? _restoredAnnotationsOne : _restoredAnnotationsMany, count );
 
+    public override string PreferredOutputMissing( string name ) => string.Format( CultureInfo.InvariantCulture, _preferredOutputMissing, name );
+
     public override string RecentSessionMissing( string name ) =>
         string.Format( CultureInfo.InvariantCulture, _recentSessionMissing, name );
 
-    public override string SessionConflictCopy( string notice ) =>
-        string.Format( CultureInfo.InvariantCulture, _sessionConflictCopy, notice );
+    public override string SessionConflictCopy( string notice, string copy ) =>
+        string.Format( CultureInfo.InvariantCulture, _sessionConflictCopy, notice, copy );
 
     public override string SessionDeferredCleanup( string notice ) =>
         string.Format( CultureInfo.InvariantCulture, _sessionDeferredCleanup, notice );
 
-    public override string SessionConflictDeferredCleanup( string notice ) =>
-        string.Format( CultureInfo.InvariantCulture, _sessionConflictDeferredCleanup, notice );
+    public override string SessionConflictDeferredCleanup( string notice, string copy ) =>
+        string.Format( CultureInfo.InvariantCulture, _sessionConflictDeferredCleanup, notice, copy );
 
     public override string VisualOnlyWarning( string modes ) =>
         string.Format( CultureInfo.InvariantCulture, _visualOnlyWarning, modes );

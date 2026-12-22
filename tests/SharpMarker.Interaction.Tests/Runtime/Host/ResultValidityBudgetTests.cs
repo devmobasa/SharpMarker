@@ -16,6 +16,7 @@ public sealed class ResultValidityBudgetTests
     [InlineData( "image" )]
     [InlineData( "live-board" )]
     [InlineData( "live-image" )]
+    [InlineData( "preset" )]
     public void UnchangedResultValidityChecksAllocateNothing( string kind )
     {
         var s = Result( kind );
@@ -43,6 +44,14 @@ public sealed class ResultValidityBudgetTests
         if ( kind == "clear" )
         {
             return s.Command( CommandNames.ClearCanvas );
+        }
+
+        if ( kind == "preset" )
+        {
+            return s
+                .Command( PresetSlotCommands.Save( 1 ) )
+                .Command( CommandNames.EnterRectangleMode )
+                .Command( PresetSlotCommands.Save( 1 ) );
         }
 
         if ( kind == "chrome" )

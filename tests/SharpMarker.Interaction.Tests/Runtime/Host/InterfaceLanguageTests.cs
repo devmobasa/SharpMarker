@@ -33,7 +33,7 @@ public sealed class InterfaceLanguageTests
         Assert.Equal( Enum.GetValues<SharpMarker.Domain.PaperKind>( ).Order( ), UiText.English.Labels.Papers.Keys.Order( ) );
         Assert.Equal( Enum.GetValues<PresentationMode>( ).Order( ), UiText.English.Labels.Presentations.Keys.Order( ) );
         Assert.Equal( new[] { "tool", "selection", "background", "present", "zoom", "scenes", "insert", "share", "session", "new-board",
-             "move-page", "copy-page" }.Order( ),
+             "move-page", "copy-page", "view", "record" }.Order( ),
             UiText.English.Menus.Panes.Keys.Order( ) );
         var pseudo = Scenario.Start( uiText: PseudoLocale.Text );
         Assert.Equal( "Undo", CommandSpecifications.All.Single( command => command.Name == CommandNames.Undo ).Label );

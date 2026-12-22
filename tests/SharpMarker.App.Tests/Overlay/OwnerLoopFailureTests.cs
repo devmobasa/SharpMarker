@@ -1,8 +1,10 @@
 using System.Reflection;
+using System.Runtime.Versioning;
 using SharpMarker.App;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Persistence;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
 
@@ -53,7 +55,7 @@ public sealed class OwnerLoopFailureTests
 
     /// <summary>
     /// The global shortcuts fail as shutdown ends them: the failure is logged, and the steps after it still run, so the board chosen in the
-    /// tray is saved.
+    /// tray is saved. The user asked for the stop, so the exit code is the one that the service unit does not restart for.
     /// </summary>
     [Fact]
     public void ADesktopIntegrationThatFailsToEndStillLetsTheFinalSaveRun( )
@@ -63,13 +65,54 @@ public sealed class OwnerLoopFailureTests
         daemon.Handle( new TrayRequested( new( "switch_board", BoardId.Whiteboard ) ) );
         daemon.Handle( new TrayRequested( new( "stop" ) ) );
 
-        Assert.Equal( 1, daemon.RunLoop( ) );
+        Assert.Equal( 4, daemon.RunLoop( ) );
 
         var path = (( SessionPersistence ) daemon.Field( "_persistence" )!).ActivePath;
         using var store = new SessionStore( path );
         using var saved = store.Load( ).Value!;
 
         Assert.Equal( BoardId.Whiteboard, saved.Session.Document.ActiveBoard.Id );
+    }
+
+    /// <summary>
+    /// Neither the session nor its recovery copy can be written as the daemon stops. The overlay is gone, so a desktop notification says that
+    /// the latest changes are lost, and why.
+    /// </summary>
+    [Fact]
+    [SupportedOSPlatform( "linux" )]
+    public async Task EditsThatNoFileCanKeepAreToldInADesktopNotification( )
+    {
+        await using var recorded = new RecordedTool( 1, "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
+        using var daemon = new DaemonControlTests.Daemon( save: true, tools: TestDesktopTools.Create( ) with { Notifier = recorded.Tool.Path } );
+        var persistence = ( SessionPersistence ) daemon.Field( "_persistence" )!;
+        persistence.RecoveryFileBytes = 1;
+        Directory.CreateDirectory( persistence.ActivePath );
+        daemon.Handle( new TrayRequested( new( "switch_board", BoardId.Whiteboard ) ) );
+        daemon.Handle( new TrayRequested( new( "stop" ) ) );
+
+        var status = daemon.RunLoop( );
+
+        Assert.Equal( 4, status );
+        var call = Assert.Single( recorded.Tool.Calls( ) );
+        Assert.Contains( "Latest changes not saved", call, StringComparison.Ordinal );
+        Assert.Contains( Path.GetFileName( persistence.ActivePath ), call, StringComparison.Ordinal );
+    }
+
+    /// <summary>The waits for background work are steps of their own: one that fails leaves the others to run, and work still busy is waited for.</summary>
+    [Fact]
+    public void AFailedWaitAtShutdownDoesNotSkipTheWaitsAfterIt( )
+    {
+        using var daemon = new DaemonControlTests.Daemon( );
+        var onboarding = ( OnboardingStartup ) daemon.Field( "<Onboarding>k__BackingField" )!;
+        var busy = Task.Delay( TimeSpan.FromSeconds( 1 ), TestContext.Current.CancellationToken );
+        onboarding.LoadWork = Task.FromException( new IOException( "The onboarding load failed." ) );
+        onboarding.ReleaseNoticeWork = busy;
+        Post( daemon, new StopRequested( ) );
+
+        var status = daemon.RunLoop( );
+
+        Assert.True( busy.IsCompleted, "The shutdown did not wait for the release notice." );
+        Assert.Equal( 4, status );
     }
 
     /// <summary>Global shortcuts that never contact a portal and throw when they are ended.</summary>

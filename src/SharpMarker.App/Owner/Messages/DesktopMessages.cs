@@ -72,4 +72,8 @@ internal sealed record DebugInfoCopied( bool Copied, WorkerNotice? Feedback = nu
 
 internal sealed record BackgroundSetupFinished( string? Path, string? Failure, ConfiguratorFieldTarget? Field = null ) : OwnerResult;
 
-internal sealed record DesktopNotificationFinished( WorkerNotice? Failure ) : OwnerResult;
+/// <summary>
+/// A desktop notification's helper ended. <paramref name="Problem"/> says for the log why it showed nothing, and <paramref name="Unseen"/> is
+/// the message that the next showing tells instead.
+/// </summary>
+internal sealed record DesktopNotificationFinished( WorkerNotice? Failure, string? Problem = null, string? Unseen = null ) : OwnerResult;

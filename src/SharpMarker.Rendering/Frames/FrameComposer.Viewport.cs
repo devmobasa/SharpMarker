@@ -44,6 +44,7 @@ public sealed partial class FrameComposer
         bool adaptive ) => transient &&
                            !adaptive &&
                            !forceFull &&
+                           !_documentDamage.ShowsArrivals( visual ) &&
                            CanTransformView( target, visual, background, viewport, scale ) &&
                            (_raster.View != viewport || _raster.Transformed);
 
@@ -54,15 +55,16 @@ public sealed partial class FrameComposer
         _visual.Preview == visual.Preview &&
         _visual.Draft == visual.Draft;
 
-    private (DamageRegions Regions, bool Invalidated, bool NodesChanged, bool Placed, int PressurePrefix) PrepareDocumentDamage( SKBitmap target,
+    private (DamageRegions Regions, bool Invalidated, bool NodesChanged, bool Placed, int PressurePrefix, int Appended) PrepareDocumentDamage( SKBitmap target,
         DocumentVisual visual, Backdrop background, Viewport viewport, float scale, bool forceFull, Rect2 full )
     {
         var invalidated = _raster.Invalidates( target.Info, viewport, scale ) || _background != background;
         var nodesChanged = visual.Nodes != _visual.Nodes;
         var documentChanged = nodesChanged || visual.Preview != _visual.Preview || visual.Draft != _visual.Draft;
-        CollectPreviewTargets( _visual.Preview, visual.Preview );
+        _documentDamage.CollectPreviewTargets( _visual.Preview, visual.Preview );
         var regions = new DamageRegions( );
-        var pressurePrefix = 0;
+        var (pressurePrefix, appended) = (0, 0);
+        var arrived = _documentDamage.ShowsArrivals( visual );
         var reusedPan = invalidated && !forceFull && !_raster.Transformed && ReuseWholePixelPan( target, visual, background, viewport, scale, regions );
 
         // Painting all of it places the board afresh from the view: nothing kept needs the carried origin then, and held pans that rebuilt the
@@ -71,15 +73,14 @@ public sealed partial class FrameComposer
         if ( placed )
         {
             regions.Add( full );
-            _raster.BoardOrigin = Placement( viewport, scale );
+            _raster.BoardOrigin = BackdropPainter.Placement( viewport, scale );
         }
-        else if ( documentChanged )
+        else if ( documentChanged || arrived )
         {
-            DocumentDamage( _visual, visual, viewport, scale, regions );
-            pressurePrefix = ExpandDocumentDamage( regions, visual, viewport, scale, full, settled: true );
+            (pressurePrefix, appended) = _documentDamage.Collect( regions, _visual, visual, viewport, scale, full );
         }
 
-        return (regions, invalidated, nodesChanged, placed, pressurePrefix);
+        return (regions, invalidated, nodesChanged, placed, pressurePrefix, appended);
     }
 
     private FrameResult TransformView( SKBitmap target, ImmutableArray<DisplayNode> nodes, Viewport viewport, float scale )
@@ -119,7 +120,7 @@ public sealed partial class FrameComposer
         }
 
         var magnified = HasMagnifiedSpotlight( nodes, viewport );
-        if ( magnified && _raster.View!.Zoom > viewport.Zoom )
+        if ( magnified && _raster.View!.Zoom > viewport.Zoom || _viewPolicy.PrefersRebase( viewport.Zoom / _raster.View!.Zoom ) )
         {
             RebaseCachedZoom( target, viewport, scale );
         }
@@ -138,7 +139,7 @@ public sealed partial class FrameComposer
             };
 
             shift = (dx, dy);
-            ExposedStrips( dx, dy, target.Width, target.Height, exposure );
+            exposure.AddExposed( dx, dy, target.Width, target.Height );
             repainted = exposure.Area == target.Width * ( double ) target.Height;
             if ( dx != 0 || dy != 0 )
             {
@@ -159,7 +160,7 @@ public sealed partial class FrameComposer
             canvas.Clear( SKColors.Transparent );
 
             // The board moved with the kept pixels by the snapped whole pixels, so its paper joins theirs.
-            PaintBackground( canvas, _background, preview, scale, (_raster.BoardOrigin.X + shift.X, _raster.BoardOrigin.Y + shift.Y) );
+            _backdrop.Paint( canvas, _background, preview, scale, (_raster.BoardOrigin.X + shift.X, _raster.BoardOrigin.Y + shift.Y) );
             _shapes.PaintOver( _background, preview );
             _shapes.PaintDamagedDocument( canvas, _visual, preview, scale, target.Info, clip );
         }
@@ -218,7 +219,7 @@ public sealed partial class FrameComposer
 
         CompositeDocumentBands( spare.Canvas, bitmap, viewport, scale, _raster.View, default );
         _raster.Promote( viewport );
-        _raster.BoardOrigin = Placement( viewport, scale );
+        _raster.BoardOrigin = BackdropPainter.Placement( viewport, scale );
         _raster.MarkTransformed( );
     }
 
@@ -277,15 +278,16 @@ public sealed partial class FrameComposer
     /// <summary>Where the kept pixels fall short: the background, and after a zoom out the document over it, whose redactions hide the desktop.</summary>
     private void PaintUncovered( SKCanvas canvas, Viewport viewport, float scale, float ratio, float left, float top, (double X, double Y)? board )
     {
+        var kept = _raster.Placed( left, top, ratio );
         using var scope = new CanvasScope( canvas );
-        canvas.ClipRect( SKRect.Create( left, top, _raster.Info.Width * ratio, _raster.Info.Height * ratio ), SKClipOperation.Difference );
+        canvas.ClipRect( RenderPrimitives.Rect( kept ), SKClipOperation.Difference );
         if ( canvas.IsClipEmpty )
         {
             return;
         }
 
         canvas.Clear( SKColors.Transparent );
-        PaintBackground( canvas, _background, viewport, scale, board );
+        _backdrop.Paint( canvas, _background, viewport, scale, board );
 
         // A pan leaves its exposed strips here, and its exposure paints them again with the document; only a zoom out leaves them to this paint.
         if ( ratio == 1 )
@@ -293,43 +295,15 @@ public sealed partial class FrameComposer
             return;
         }
 
-        _shapes.PaintOver( _background, viewport );
-        _shapes.PaintDocument( canvas, _visual, viewport, new( 0, 0, viewport.Size.Width, viewport.Size.Height ), scale );
+        _shapes.PaintAround( canvas, _visual, _background, viewport, scale, DamageRegions.Around( kept, _raster.Placed( 0, 0, 1 ) ) );
     }
-
-    private static void ExposedStrips( float dx, float dy, int width, int height, DamageRegions exposed )
-    {
-        if ( MathF.Abs( dx ) >= width || MathF.Abs( dy ) >= height )
-        {
-            exposed.Add( new Rect2( 0, 0, width, height ) );
-
-            return;
-        }
-
-        if ( dx != 0 )
-        {
-            exposed.Add( new Rect2( dx > 0 ? 0 : width + dx, 0, dx > 0 ? dx : width, height ) );
-        }
-
-        if ( dy != 0 )
-        {
-            exposed.Add( new Rect2( MathF.Max( 0, dx ), dy > 0 ? 0 : height + dy, MathF.Min( width, width + dx ), dy > 0 ? dy : height ) );
-        }
-    }
-
-    /// <summary>
-    /// Where the board's origin lies on a canvas painting this view, in device pixels: the scale times the view's origin, worked out in single
-    /// precision as the canvas does.
-    /// </summary>
-    private static (double X, double Y) Placement( Viewport viewport, float scale ) =>
-        (( float ) (scale * viewport.Origin.X), ( float ) (scale * viewport.Origin.Y));
 
     private bool ReuseWholePixelPan( SKBitmap target, DocumentVisual visual, Backdrop background, Viewport viewport, float scale, DamageRegions exposed,
         bool expandEdges = true )
     {
         var rasterView = _raster.View;
         if ( !CanTransformView( target, visual, background, viewport, scale ) ||
-             rasterView!.Zoom != viewport.Zoom ||
+             rasterView!.Zoom != viewport.Zoom || _documentDamage.ShowsArrivals( visual ) ||
              expandEdges && visual.Nodes.Any( node => ShapePainter.DependsOnBelow( ( Shape ) node.Payload ) ) )
         {
             return false;
@@ -344,43 +318,16 @@ public sealed partial class FrameComposer
 
         _raster.Shift( target.Info, dx, dy );
         _raster.BoardOrigin = (_raster.BoardOrigin.X + dx, _raster.BoardOrigin.Y + dy);
-        if ( dx != 0 )
-        {
-            exposed.Add( new Rect2( dx > 0 ? 0 : target.Width + dx, 0, dx > 0 ? dx : target.Width, target.Height ) );
-        }
-
-        if ( dy != 0 )
-        {
-            exposed.Add( new Rect2( MathF.Max( 0, dx ), dy > 0 ? 0 : target.Height + dy, MathF.Min( target.Width, target.Width + dx ),
-                dy > 0 ? dy : target.Height ) );
-        }
-
+        exposed.AddExposed( dx, dy, target.Width, target.Height );
         var full = new Rect2( 0, 0, target.Width, target.Height );
         if ( !expandEdges )
         {
             return true;
         }
 
-        foreach ( var node in visual.Nodes )
-        {
-            var shape = ( Shape ) node.Payload;
-            var before = ShapeBounds( shape, visual.Preview, rasterView, scale );
-            var after = ShapeBounds( shape, visual.Preview, viewport, scale );
-            if ( TouchesEdge( before, full ) || TouchesEdge( after, full ) )
-            {
-                exposed.Add( after );
-            }
-        }
-
-        ExpandDocumentDamage( exposed, visual, viewport, scale, full );
+        _documentDamage.AddCutShapes( visual, rasterView, viewport, scale, full, exposed );
+        _documentDamage.Expand( exposed, _visual, visual, viewport, scale, full, settled: false );
 
         return true;
     }
-
-    private static bool TouchesEdge( Rect2? bounds, Rect2 full ) => bounds is { } box &&
-                                                                    box.Intersect( full ) is not null &&
-                                                                    (box.Left <= full.Left ||
-                                                                     box.Top <= full.Top ||
-                                                                     box.Right >= full.Right ||
-                                                                     box.Bottom >= full.Bottom);
 }

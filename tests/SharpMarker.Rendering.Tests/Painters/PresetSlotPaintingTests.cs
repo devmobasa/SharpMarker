@@ -43,6 +43,8 @@ public sealed class PresetSlotPaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text );
         var s = Scenario.Start( Scenario.StillToolbar( ), size: new( OutputWidth, OutputHeight ) );
+        s.Command( PresetSlotCommands.Save( 1 ) );
+
         var bounds = s
             .App.Build( )
             .Single( node => node.Key.Owner == "toolbar:slot:2" ).Bounds;

@@ -210,7 +210,7 @@ internal sealed partial class PreviewSession
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( "Window snapping is unavailable; drag a region instead: " + error.Message );
+            Links.Failures.Report( PreviewFailureNames.WindowList, error );
         }
     }
 }

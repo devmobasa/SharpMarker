@@ -85,9 +85,21 @@ public sealed class FontAndListControlsTests
             Assert.Equal( "Sans", document.Config.Drawing.FontFamily );
             Assert.Equal( "Sans", combo.Value );
             Assert.False( issue.IsVisible );
-            Assert.Equal( "Font family", AutomationProperties.GetName( combo.Button ) );
+            Assert.Equal( "Font family, Sans", AutomationProperties.GetName( combo.Button ) );
             await Task.CompletedTask;
         } );
+    }
+
+    [AvaloniaFact]
+    public void TheFamilyButtonsNameSaysTheFamily( )
+    {
+        var field = new FontField( ConfiguratorText.English.Controls, "font", "Font family", _ => { }, ConfiguratorText.English.Structure );
+
+        field.Show( "Alpha Sans" );
+        Assert.Equal( "Font family, Alpha Sans", AutomationProperties.GetName( field.Button ) );
+
+        field.Show( null );
+        Assert.Equal( "Font family, None", AutomationProperties.GetName( field.Button ) );
     }
 
     [AvaloniaFact]
@@ -126,6 +138,7 @@ public sealed class FontAndListControlsTests
             }
 
             Assert.Empty( document.Config.Drawing.FontCycle );
+            Assert.True( adder.Button.IsFocused );
             Assert.True( empty.IsVisible );
             Assert.Equal( "Empty disables cycling.", empty.Text );
             await Task.CompletedTask;

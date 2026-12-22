@@ -33,7 +33,7 @@ public sealed class SavedFileClipboardTests
     {
         using var reader = new StandInTool( Unchanged );
         using var writer = new StandInTool( Recorder );
-        var files = new SavedFileClipboard( new ClipboardService( TimeProvider.System, reader: reader.Path, writer: writer.Path ) );
+        var files = new SavedFileClipboard( new ClipboardService( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path ) );
         var stop = TestContext.Current.CancellationToken;
 
         var before = await files.BeforeAsync( stop );
@@ -50,7 +50,7 @@ public sealed class SavedFileClipboardTests
     {
         using var reader = new StandInTool( Changing );
         using var writer = new StandInTool( Recorder );
-        var files = new SavedFileClipboard( new ClipboardService( TimeProvider.System, reader: reader.Path, writer: writer.Path ) );
+        var files = new SavedFileClipboard( new ClipboardService( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path ) );
         var stop = TestContext.Current.CancellationToken;
 
         var before = await files.BeforeAsync( stop );
@@ -64,7 +64,7 @@ public sealed class SavedFileClipboardTests
     public async Task AWriterThatFailsSaysSo( )
     {
         var runner = new SavedFileRunner( );
-        var files = new SavedFileClipboard( new ClipboardService( TimeProvider.System, runner ) );
+        var files = new SavedFileClipboard( new ClipboardService( ManualTimeProvider.Still( ), runner ) );
         var stop = TestContext.Current.CancellationToken;
         var before = await files.BeforeAsync( stop );
 
@@ -81,7 +81,7 @@ public sealed class SavedFileClipboardTests
     public async Task AFailedFingerprintReadLeavesTheClipboardAlone( int failedRead )
     {
         var runner = new SavedFileRunner( failedRead );
-        var files = new SavedFileClipboard( new ClipboardService( TimeProvider.System, runner ) );
+        var files = new SavedFileClipboard( new ClipboardService( ManualTimeProvider.Still( ), runner ) );
         var stop = TestContext.Current.CancellationToken;
         var before = await files.BeforeAsync( stop );
 

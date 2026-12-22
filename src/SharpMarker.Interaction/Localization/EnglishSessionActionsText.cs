@@ -8,7 +8,7 @@ public sealed partial class EnglishSessionActionsText : SessionActionsText
         Unavailable = transform( "Session file operations are unavailable" );
         FinishTheCurrentOperationFirst = transform( "Finish the current operation first" );
         SkipTourFirst = transform( "Choose Skip tour before using this action." );
-        SessionNameEnterToConfirmEscapeToCancel = transform( "Session name · Enter to confirm · Escape to cancel" );
+        SessionNameEnterToConfirmEscapeToCancel = transform( "Session name · Enter to confirm · Esc to cancel" );
         ValidNameHint = transform( "Use a name of 1–64 characters without path separators" );
         DamagedCopiesRetained = transform( "Damaged copies may keep private pages and images · Review" );
         ReviewDamagedCopies = transform( "Review damaged copies…" );

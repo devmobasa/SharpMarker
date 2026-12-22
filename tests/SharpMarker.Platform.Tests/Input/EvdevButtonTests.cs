@@ -65,15 +65,15 @@ public sealed class EvdevButtonTests
         using var surface = new OverlaySurface( owner, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
         var events = new List<InputEvent>( );
         using var seat = new SeatInput( owner, surface, events.Add, _ => default, TimeProvider.System, NullLogger.Instance );
-        seat.OnEnter( 1, surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
-        seat.Flush( );
+        seat.Mouse.OnEnter( 1, surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+        seat.Mouse.Flush( );
         events.Clear( );
 
-        seat.OnButton( 2, 0, 0x117, WlPointer.ButtonStateEnum.Pressed );
-        seat.OnMotion( 0, new WlFixed( 30 ), new WlFixed( 40 ) );
-        seat.Flush( );
-        seat.OnButton( 3, 0, 0x117, WlPointer.ButtonStateEnum.Released );
-        seat.OnButton( 4, 0, 0x11b, WlPointer.ButtonStateEnum.Pressed );
+        seat.Mouse.OnButton( 2, 0, 0x117, WlPointer.ButtonStateEnum.Pressed );
+        seat.Mouse.OnMotion( 0, new WlFixed( 30 ), new WlFixed( 40 ) );
+        seat.Mouse.Flush( );
+        seat.Mouse.OnButton( 3, 0, 0x117, WlPointer.ButtonStateEnum.Released );
+        seat.Mouse.OnButton( 4, 0, 0x11b, WlPointer.ButtonStateEnum.Pressed );
 
         Assert.Equal( [MouseButton.Extra1, MouseButton.Extra1], events.OfType<PointerButton>( )
             .Select( button => button.Button ) );
@@ -91,7 +91,7 @@ public sealed class EvdevButtonTests
     {
         using var probe = new SeatProbe( );
 
-        probe.Seat.OnButton( 2, 0, 0x117, WlPointer.ButtonStateEnum.Pressed );
+        probe.Seat.Mouse.OnButton( 2, 0, 0x117, WlPointer.ButtonStateEnum.Pressed );
         probe.Touch.OnDown( 3, 0, probe.Surface.Surface, 5, new WlFixed( 100 ), new WlFixed( 120 ) );
 
         Assert.Contains( probe.Events.OfType<PointerButton>( ), button => button is { Button: MouseButton.Left, Pressed: true } );
@@ -105,8 +105,8 @@ public sealed class EvdevButtonTests
 
         probe.Touch.OnDown( 2, 0, probe.Surface.Surface, 5, new WlFixed( 100 ), new WlFixed( 120 ) );
         probe.Events.Clear( );
-        probe.Seat.OnButton( 3, 0, 0x116, WlPointer.ButtonStateEnum.Pressed );
-        probe.Seat.OnButton( 4, 0, 0x116, WlPointer.ButtonStateEnum.Released );
+        probe.Seat.Mouse.OnButton( 3, 0, 0x116, WlPointer.ButtonStateEnum.Pressed );
+        probe.Seat.Mouse.OnButton( 4, 0, 0x116, WlPointer.ButtonStateEnum.Released );
 
         Assert.Equal( [true, false], probe.Events.OfType<PointerButton>( )
             .Where( button => button.Button == MouseButton.Back )
@@ -128,8 +128,8 @@ public sealed class EvdevButtonTests
             _connection.Initialize( );
             Surface = new( _connection, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
             Seat = new( _connection, Surface, new TouchPointerSink( Events.Add ).Handle, _ => default, TimeProvider.System, NullLogger.Instance );
-            Seat.OnEnter( 1, Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
-            Seat.Flush( );
+            Seat.Mouse.OnEnter( 1, Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+            Seat.Mouse.Flush( );
             Events.Clear( );
         }
 

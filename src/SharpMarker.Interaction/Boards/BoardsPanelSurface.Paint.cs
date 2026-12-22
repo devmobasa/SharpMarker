@@ -22,7 +22,7 @@ internal sealed partial class BoardsPanelSurface
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         Refresh( );
-        var key = new BoardsPanelPaintKey( _listed, _shown, _filter, _board, _onPages, BoardFocus,
+        var key = new BoardsPanelPaintKey( _listed, _shown, FilterVersion, _board, _onPages, BoardFocus,
             PageFocus, _boardOffset, _cardOffset, _hover, _pressed, _keyboard,
             _app.Notice, Layout, IsDragging, DragDrop, _app.UiText.Language, _app.BoardHints, DragPoint, _cardMotionAt );
 
@@ -45,10 +45,7 @@ internal sealed partial class BoardsPanelSurface
         var bounds = Layout.Bounds;
         builder.Add( new( new( NodeLayer.Chrome, LocalNames.BoardsPanel, 0 ), bounds, NodeSpace.Screen, PanelVisual ) );
         builder.Add( new( new( NodeLayer.Chrome, LocalNames.BoardsHeader, 0 ),
-            new( bounds.Left, bounds.Top, bounds.Right, bounds.Top + BoardsPanelLayout.Header ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.PanelHeader,
-                 _app.UiText.Boards.BoardsAndPages )
-            { Detail = Filtering ? _app.UiText.Boards.Filter( _filter ) : _app.UiText.Boards.TypeToFilter } ) );
+            new( bounds.Left, bounds.Top, bounds.Right, bounds.Top + BoardsPanelLayout.Header ), NodeSpace.Screen, Header ) );
 
         Boards( builder );
         Cards( builder );
@@ -241,7 +238,7 @@ internal sealed partial class BoardsPanelSurface
 internal readonly record struct BoardsPanelPaintKey(
     Document? Document,
     SceneId Shown,
-    string Filter,
+    int Filter,
     BoardId Board,
     bool OnPages,
     int BoardFocus,

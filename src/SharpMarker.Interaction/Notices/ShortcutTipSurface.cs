@@ -10,8 +10,9 @@ namespace SharpMarker.Interaction.Notices;
 
 /// <summary>
 /// A tip near the top of the output, below the toolbar, naming the key for a command just run three times the long way. Got it ends
-/// tips for good; a click anywhere else on it closes it, and it closes itself after eight seconds. It takes clicks on itself only, so
-/// drawing goes on, and hides under a modal panel or a chrome mode, as the tour card does.
+/// tips for good; a click anywhere else on it closes it, and it closes itself once it has shown for eight seconds. It takes clicks on
+/// itself only, so drawing goes on, and hides under a modal panel or a chrome mode, as the tour card does; the time it is hidden for does
+/// not count.
 /// </summary>
 internal sealed class ShortcutTipSurface( Onboarding app, CommandId command = default, DiscoveryTip? discovery = null ) : IDodging
 {
@@ -23,7 +24,11 @@ internal sealed class ShortcutTipSurface( Onboarding app, CommandId command = de
 
     private const float Height = 36, ButtonWidth = 76;
 
-    private readonly long _deadline = app.Clock.After( Shown );
+    /// <summary>When the tip closes, or null while it is hidden and its time stands still.</summary>
+    private long? _deadline = app.Clock.After( Shown );
+
+    /// <summary>The time that a hidden tip still has to show for.</summary>
+    private TimeSpan _remaining;
 
     private string? _pressed;
 
@@ -91,7 +96,7 @@ internal sealed class ShortcutTipSurface( Onboarding app, CommandId command = de
 
     public Outcome Handle( InputEvent input )
     {
-        if ( input is Tick tick && tick.Timestamp >= _deadline )
+        if ( input is Tick tick && app.TipShown && tick.Timestamp >= _deadline )
         {
             app.CloseTip( );
 
@@ -156,6 +161,21 @@ internal sealed class ShortcutTipSurface( Onboarding app, CommandId command = de
 
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutTipGotIt, 0 ), GotItBounds, NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.ActionButton, app.UiText.Tour.GotIt, Pressed: _pressed == LocalNames.GotIt ) { Centered = true } ) );
+    }
+
+    /// <summary>Stops the tip's time while a panel, a mode or a stroke hides it, and lets it go on once it shows again.</summary>
+    public void Reflow( )
+    {
+        if ( !app.TipShown && _deadline is { } deadline )
+        {
+            var now = app.Clock.Timestamp;
+            _remaining = app.Clock.Elapsed( now, Math.Max( now, deadline ) );
+            _deadline = null;
+        }
+        else if ( app.TipShown && _deadline is null )
+        {
+            _deadline = app.Clock.After( _remaining );
+        }
     }
 
     public long? NextDeadline( long now ) => _deadline;

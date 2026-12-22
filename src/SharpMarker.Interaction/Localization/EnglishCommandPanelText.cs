@@ -12,7 +12,7 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
         _discoveryTransform = transform;
         NoMatches = transform( "No commands match — try fewer words" );
         _filter = transform( "Filter: {0}" );
-        _escapeCloseScroll = transform( "{0} / Escape Close · ↑↓ Scroll" );
+        _escapeCloseScroll = transform( "{0} / Esc Close · ↑↓ Scroll" );
         CloseTheCommandPaletteFirst = transform( "Close the command palette first" );
         Drawing = transform( "Drawing" );
         Actions = transform( "Actions" );
@@ -23,7 +23,7 @@ public sealed partial class EnglishCommandPanelText : CommandPanelText
         UsefulKeys = transform( "Useful keys" );
         TypeToFilter = transform( "Type to filter" );
         NoShortcutsMatchEnterSearches = transform( "No shortcuts match · Enter searches all commands · Backspace" );
-        TypeToFilterScrollF1EscapeClose = transform( "Type to filter · ↑↓ Scroll · F1 / Escape Close" );
+        TypeToFilterScrollF1EscapeClose = transform( "Type to filter · ↑↓ Scroll · F1 / Esc Close" );
         NotBound = transform( "Not bound" );
         Recent = transform( "Recent" );
         IncludeNewMonitors = transform( "Include new monitors" );

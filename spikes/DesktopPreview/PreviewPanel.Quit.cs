@@ -38,7 +38,7 @@ internal sealed partial class PreviewPanel
     {
         if ( !_settingsSaves.DrainForShutdown( TimeSpan.FromSeconds( SettingsShutdownTimeoutSeconds ) ) )
         {
-            Console.Error.WriteLine( "Settings shutdown deadline expired; pending profile changes may not have been saved." );
+            _session.Links.Failures.Report( PreviewFailureNames.SettingsShutdown );
         }
     }
 

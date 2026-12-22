@@ -68,11 +68,13 @@ internal static class FontFields
     internal static FieldParts Cycle( FieldContext context, ConfiguratorText text, Action<Action<ImmutableArray<SettingsIssue>>> addIssueView,
         Action fontsLoaded )
     {
-        var list = new ListEditor( text.Controls, context.Name + FieldNames.ListSuffix, text.Editor.EmptyFontCycle,
-            family => family, items => context.Change( Array( items ) ) );
-        list.Show( Items( context.Value ) );
         var adder = new FontField( text.Controls, context.Name, text.Editor.AddFontLabel( context.Label ), _ => { }, text.Structure );
         ConnectFonts( adder, fontsLoaded );
+        var list = new ListEditor( text.Controls, context.Name + FieldNames.ListSuffix, text.Editor.EmptyFontCycle,
+            family => family, items => context.Change( Array( items ) ) )
+        { Adder = adder.Button };
+
+        list.Show( Items( context.Value ) );
         var add = new Button { Name = context.Name + FieldNames.AddSuffix, Content = text.Editor.AddFont, Theme = CompanionTheme.Kit.SecondaryButton };
         add.Height = SettingsTheme.ControlHeight;
         add.Click += ( _, _ ) => AddFamily( list, adder );

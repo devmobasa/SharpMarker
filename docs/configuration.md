@@ -5,6 +5,10 @@ Use **Save & Apply All Changes** to apply edits.
 The state folder keeps the last release in `whats-new.json`. If the file is missing, Wayscriber records this version without showing the card.
 When an ordinary Settings launch shows the card for a newer release, Wayscriber records that version.
 
+If Settings has to close with unsaved changes, for example because Wayscriber quits, the state folder keeps them in `settings-draft.json`.
+Only you can read the file. Settings offers the changes the next time it opens and removes the file after you save or discard them.
+A settings file that you name with `--config` has a draft of its own.
+
 `config.json` uses JSON with camel-case keys, and allows comments and trailing commas. A bad value or an unknown key is reported and falls back on its own. Malformed JSON or an unsupported schema version makes Wayscriber ignore the whole file. The running overlay and daemon reload the file when it changes. Wayscriber never changes it on its own. Two things write it: the configurator's **Save**, and overlay editors such as shortcut changes. Each save writes only what changed, keeps your comments, key order and unknown keys, and copies the previous file to a timestamped `config.json.YYYYMMDD_HHMMSS.bak` first; the five newest backups are kept.
 
 Preset slots, named style presets and quick-colour palettes live in `~/.local/state/wayscriber/styles.json`.
@@ -25,7 +29,9 @@ Use `--config PATH` to inspect a different file.
 Run `wayscriber --print-keymap` to see which overlay shortcuts the file sets and which come from the built-in defaults.
 See the [keymap command](cli.md#keymap) for the report and its options.
 
-The schema in `docs/config.schema.json` describes setting names and value types. Associate it with `config.json` in your editor.
+The schema in `docs/config.schema.json` describes setting names, value types and the range of most numbers. Associate it with `config.json`
+in your editor, or name it in the first line of the file, for example `"$schema": "file:///home/me/config.schema.json"`. Wayscriber ignores
+that line and keeps it on a save.
 If you include `schemaVersion`, use `1`.
 Use `wayscriber --check-config` for rules that depend on other settings, for example shortcut conflicts.
 
@@ -173,7 +179,7 @@ Monitor preferences live in Settings › Overlay:
 | `overlay.monitors.includeNew` | `false` | Across monitors, outputs matching no role join at their desktop position while connected, showing the primary canvas’s page. No role or page binding is saved. Ambiguous matches and outputs without logical geometry stay left out; an existing host departs if hotplug makes its role ambiguous. Settings › Overlay › Monitors offers Include new monitors and a live list from the running app. Give it a role adds a draft role by make and model, otherwise output name, which it also uses when another connected monitor has the same make and model; Save saves it with the page. Removing a draft role immediately enables assigning it again without waiting for discovery. Standalone Settings explains that discovery is unavailable. |
 | `overlay.showActiveOutput` | `true` | Give the current output its own status segment when at least two outputs are connected. |
 | `overlay.showActiveOutputAlways` | `false` | Show that segment with one output too, while `showActiveOutput` is on. |
-| `overlay.preferredOutput` | `null` | Output name for each showing; empty uses the focused output as before. |
+| `overlay.preferredOutput` | `null` | Output name for each showing; empty uses the focused output as before. When the named output is not connected, the compositor chooses the monitor and a notice says so. |
 
 The palette's Drawing area chooser saves `useSeveralMonitors`: One monitor at a time or Across selected monitors. It marks the saved
 choice and explains, before confirmation, that coverage changes apply next time the overlay opens. Choosing the current value does
@@ -216,17 +222,25 @@ Input remains overlay-only. Existing display-time (300–10000 ms), chip-count (
 `$XDG_CONFIG_HOME/wayscriber/config.json` uses schema version 1, camel-case properties, string enums, partial sections, comments and trailing commas. Keys are matched without regard to case. Bad leaf values and unknown keys produce typed issues and fall back independently; valid siblings survive. Case aliases are diagnosed, duplicate valid keys use the last value, and only malformed JSON or unsupported schema discards the file. Larger integer versions are preserved and refused by the writer. Malformed schema values (including strings, null and fractional numbers) are repairable `InvalidJson`; a Configurator save can repair malformed JSON.
 
 Saving from Settings or the overlay keeps comments, unknown keys, key order and formatting. Only changed settings are written into the
-authored document, using its indentation and trailing-comma style for additions. A save also repairs invalid values, canonicalises case
+authored document, using its indentation and trailing-comma style for additions. A save also resets invalid values, canonicalises case
 aliases and removes earlier duplicate known keys. Clearing an optional override removes only known members below it. Sections with
 unknown children and their comments remain; sections with no unknown children are removed, keeping comments as adjacent trivia.
 Unknown keys stay as written. An unchanged save leaves the file alone.
 
+A board template or colour profile that cannot be used, for example one with a wrong colour, is left out while Wayscriber runs, but no save
+removes or changes it - it stays in `boards.templates` or `renderProfiles.profiles` exactly as written until you correct or remove it in
+the file. An entry that repeats the ID of an earlier one stays the same way, and goes when you delete the board or profile with that ID.
+`renderProfiles.active` and `renderProfiles.exportProfile` are single values, so a save resets one that names a profile it cannot use.
+Settings lists every value and entry it could not use in the save bar, with a Show button for its page, until a save or a reload of the file
+resolves it.
+
 Before replacing an existing configuration, Wayscriber saves its exact previous bytes beside the configured path as
 `config.json.YYYYMMDD_HHMMSS.bak`, adding `-1`, `-2`, and so on before `.bak` when a name is taken. A custom filename uses that filename
 as its prefix. Backups copy the configuration's permissions, including private mode 0600. The new backup and four newest older backups
-are kept, ordered by the timestamp and numeric suffix in their names. For a symlink, backups sit beside the link. The live file and its
-resolved target never count as backups or qualify for pruning, even when their names match the backup pattern. Plain `.bak` files and
-other names without a complete timestamp are left alone, as are directories and symlinks named like backups. Pruning is best effort:
+are kept, ordered by when each file was written. Names carry local time, which goes back an hour when daylight saving ends, so the
+timestamp and suffix decide only between backups written at the same moment. The live file never counts
+as a backup or qualifies for pruning, even when its name matches the backup pattern. Plain `.bak` files and other names
+without a complete timestamp are left alone, as are directories and symlinks named like backups. Pruning is best effort:
 unreadable or undeletable entries are skipped, so extra backups can remain until a later save. If a backup cannot be written and flushed,
 the save fails and the configuration stays unchanged.
 Malformed or empty JSON is backed up before a full replacement. Each edited document is read back before publication; if it cannot
@@ -286,8 +300,10 @@ sent to the desktop's global-shortcut portal. The Configurator records Back and 
 enter Extra 1 to Extra 4 and stylus buttons with "Edit as text".
 
 `ConfigurationStore` retains the selected write target independently of reading. A missing or invalid custom path can read the primary
-file or defaults, with typed issues; saving still targets the custom path. Configuration file symlinks are refused at load/save with
-`Io`; their targets and links stay unchanged. Parent-directory links remain supported for ordinary configuration use; the importer
+file or defaults, with typed issues; saving still targets the custom path. A configuration file, style library or other settings file
+that is a symbolic link is refused at load and save with `SymbolicLink`; Settings says "config.json is a symbolic link, which
+Wayscriber does not follow" with the file's own name, the overlay's notice gives the same reason, and the link and its target stay
+unchanged. Put a real file at the path to use it. Parent-directory links remain supported for ordinary configuration use; the importer
 additionally rejects source/destination ancestor links. Ordinary-file replacement preserves permissions; new files use mode 0600.
 Permission failures are `Io`, not missing files; dangling links cannot create destination folders.
 Config and UI publication share one source-generated settings writer with a FIFO writer queue, a separate file lock, same-directory
@@ -370,7 +386,7 @@ including on disk, so reverting the config cannot revive an old override. Style 
 from item visibility and remains first while zoomed. Empty contents hide the pill and allow the floating badge fallback. Save/delivery
 controls and Zoom/Frozen retain their bottom-right position; a narrow status pill shortens or moves clear of them.
 
-Named sessions use `$XDG_DATA_HOME/wayscriber/sessions/`; the default session and the recent-session list, `recent-sessions.json`, remain under `$XDG_STATE_HOME/wayscriber/`. The list's name is not Wayscriber 0.9's `sessions.json`, so the two never share a file, even when `$XDG_STATE_HOME` and `$XDG_DATA_HOME` are the same folder. Folder ownership identifies both the session id and its root filename, preventing a second filename from claiming the original asset directory. Save As gets a new identity. A durable, mode-0600 `.copy` admission record retains that identity and the source identity/path before asset publication; Create uses the same admission mechanism. Restart retries do not require the caller to remember `destinationId`. The record is removed after successful publication; interrupted cleanup may leave it for recovery. An owned orphan folder can be reclaimed only when its identity matches that operation; a fresh operation refuses a foreign folder. Empty or recognized owner-temporary-only crash folders are recoverable. Rename preserves the source identity, advances its revision, and removes only the unchanged old pair after durable publication. A cleanup interruption can retain extra files. The new active destination stays usable.
+Named sessions use `$XDG_DATA_HOME/wayscriber/sessions/`; the default session and the recent-session list, `recent-sessions.json`, remain under `$XDG_STATE_HOME/wayscriber/`. The list's name is not Wayscriber 0.9's `sessions.json`, so the two never share a file, even when `$XDG_STATE_HOME` and `$XDG_DATA_HOME` are the same folder. Folder ownership identifies both the session id and its root filename, preventing a second filename from claiming the original asset directory. Opening a session does not need that ownership. A session file that was renamed, copied or restored without its image folder opens, reads the images it names after checking their size and hash, and counts absent ones as missing; a folder that is a symbolic link is refused. When the folder is not its own, the first save gives the session a new id and a folder named `<start of name>-<id>.assets`, so the other file's folder is never changed or shared. Saving, collecting and deleting images still require ownership. Save As gets a new identity. A durable, mode-0600 `.copy` admission record retains that identity and the source identity/path before asset publication; Create uses the same admission mechanism. Restart retries do not require the caller to remember `destinationId`. The record is removed after successful publication; interrupted cleanup may leave it for recovery. An owned orphan folder can be reclaimed only when its identity matches that operation; a fresh operation refuses a foreign folder. Empty or recognized owner-temporary-only crash folders are recoverable. Rename preserves the source identity, advances its revision, and removes only the unchanged old pair after durable publication. A cleanup interruption can retain extra files. The new active destination stays usable.
 
 Loaded/saved `StoredSession` values retain `RetainedAssets` for reachable content. Unpublished assets own one managed byte buffer; verified durable assets share open read-only file descriptors across immutable snapshots. The descriptors survive unlinking by another process without retaining large managed payloads. Content is checked before a transfer publishes it, and verified files are reused only while inode, device, size and change-time identity match. Failed preparations do not become a payload cache. `StoredSession`, `SessionStore` and retained snapshot leases have deterministic disposal. Stored values and record copies own independent reference-counted leases; durable descriptors are shared across store objects by verified identity and close immediately when the last owner releases them. Finalization is only a fallback for abandoned owners. Keep a stored value with the live session, retain it for worker jobs, and dispose replaced values and completed jobs. `ProtectSnapshot(StoredSession)` retains content as well as pinning reachability without waiting for I/O. Sessions are limited to 256 reachable assets, with a process-wide 512-descriptor budget and typed `AssetLimit` refusals before exhaustion.
 
@@ -405,7 +421,7 @@ Wayscriber 0.9's remaining `[drawing]` defaults are flat `drawing` keys too, on 
 
 | Key | Default | Range or choices |
 | --- | --- | --- |
-| `drawing.highlighterOpacity` | 0.35 | 0.05–0.9; the highlighter's starting opacity, which its opacity commands step |
+| `drawing.highlighterOpacity` | 0.35 | 0.05–0.9; the highlighter's starting opacity, which its opacity slider and commands change |
 | `drawing.polygonSides` | 5 | 3–12; sides of new regular polygons |
 | `drawing.stampSize` | 48 px | 8–1000 px; the size of a stamp placed with a click |
 | `drawing.smartGuides` | `true` | Moving and resizing snap to other shapes' edges and centres and the page's, with a guide line |
@@ -542,6 +558,9 @@ Settings › System › Daemon lists these controls together. Changes apply to t
 | `updateFeedUrl` | `""` | Empty uses the GitHub feed of the release page in `packaging/identity.json`, which the build embeds: this project's own feed before 1.0.0, and from 1.0.0 Wayscriber's, `https://api.github.com/repos/devmobasa/wayscriber/releases/latest`. A custom URL must be HTTPS without credentials, query or fragment. |
 | `updateIncludePreReleases` | `false` | Allow pre-releases supplied by the feed. Drafts are always ignored. GitHub's `releases/latest` returns stable releases only; use a custom feed to advertise pre-releases. |
 
+The same settings apply to Wayscriber for macOS and Windows. It checks while the ink is hidden, and shows each newer release once in the
+controls window instead of as a desktop notification.
+
 `WAYSCRIBER_DISABLE_UPDATE_CHECK=1` disables all checks for that run, including explicit checks. An unreadable or unparseable
 configuration, or invalid update setting types, skips the check. After a failed reload, automatic checks stay disabled until a valid
 configuration arrives. Missing configuration uses defaults, with automatic checks off.
@@ -608,6 +627,11 @@ Disable resume for this run:
 wayscriber --active --no-resume-session
 ```
 
+`session.restoreOnStart` decides which session a launch begins with. When it is off, each launch begins a new session named after the
+default one with the date and time, for example `default 2026-12-22 101500`. It is saved in `~/.local/share/wayscriber/sessions` and added to
+the recent sessions once something is drawn in it; a launch in which nothing is drawn leaves no file. The drawing saved before is not
+changed, and **Default session** or the recent list opens it. `--session PATH` still creates the session at PATH when nothing is saved there.
+
 Inspect saved sessions:
 
 ```bash
@@ -647,7 +671,7 @@ Ten `session` settings match Wayscriber 0.9's `[session]` keys, in Settings › 
 | JSON key | Default | Range or choices | What it does |
 | --- | --- | --- | --- |
 | `session.autosaveIdleMs` | `5000` | 1000–3600000 | How long editing must pause before unsaved work is saved (Wayscriber 0.9's `autosave_idle_ms`) |
-| `session.autosaveFailureBackoffMs` | `5000` | 1000–3600000 | How long a failed save waits before it is tried again (`autosave_failure_backoff_ms`) |
+| `session.autosaveFailureBackoffMs` | `5000` | 1000–3600000 | How long a failed save waits before the first retry; each later wait doubles, up to 5 minutes or this value if it is longer (`autosave_failure_backoff_ms`) |
 | `session.persistHistory` | `true` | `true`, `false` | Writes each page's undo and redo steps; off, a save writes none and a restart opens with no history (`persist_history`) |
 | `session.maxShapesPerPage` | `10000` | 1–2147483647 | Refuses starting new content; drafts and asynchronous additions already started always commit; edits, history, reads and saves keep every shape (`max_shapes_per_frame`) |
 | `session.maxPersistedUndoDepth` | `null` | null or 10–1000 | Null follows `drawing.undoLimit`; otherwise keep at most that many newest undo and redo steps per page, bounded by the runtime limit (`max_persisted_undo_depth`) |
@@ -821,7 +845,7 @@ transforms. `export` accepts `off`, `active` (default) or `profile`. `exportProf
 Exports select independently of both display switches. The settings reload live; unrelated changes keep a runtime command's selection.
 In Settings › Colour profiles, choose a profile on its card and edit the options or custom mappings.
 The cards preview the draft. **Save & Apply All Changes** saves pending edits across Settings for the overlay to reload.
-Invalid drafts keep the last usable saved value.
+An invalid draft stays on its card as an unsaved change, and Settings cannot save `config.json` until you correct or discard it.
 
 The unbound commands `render_profile_next`, `render_profile_previous`, `render_profile_off` have binding ids
 `present.render-profile-next`, `present.render-profile-previous`, `present.render-profile-off`. Their cycle is Normal, Print, High contrast,
@@ -853,8 +877,8 @@ Menus and the command palette keep their own typography. Help uses the existing 
 `toolbar.showPresetToasts` defaults to `true`. Settings › Toolbar edits its authored seed.
 More › Settings › Toolbar › **Preset notices** changes the overlay choice and remembers it in `ui.json`
 as `toolbarPresetToasts`, independently of `toolbar.rememberState`. An unrelated reload keeps that choice;
-a changed authored seed drops it. Off suppresses success notices for applying, saving and clearing slots,
-choosing a named style preset and saving a named preset. A named save requests no success announcement when
+a changed authored seed drops it. Off suppresses success notices for applying and saving slots,
+choosing a named style preset and saving a named preset. Clearing a slot or replacing its tool still shows its Undo message. A named save requests no success announcement when
 started with notices off. Empty slots, unavailable persistence, refused edits and write failures still report
 why the action failed. Palette notices keep their existing behavior.
 
@@ -891,8 +915,12 @@ tab, which a click or Focus toolbar (Shift+F8) opens to the full toolbar, so it 
 `toolbar.rememberState` on, the form the toolbar was left in wins until the authored toolbar changes, as Wayscriber 0.9's runtime
 preference wins over `top_minimized`.
 
-`toolbar.showAtStart`, on by default, decides whether the toolbar is there each time the overlay opens. Off, every showing opens with it
-hidden, whatever the last one left, and Toggle toolbar (F9) shows it for that showing only; it is **Show at start** in the toolbar's
+`toolbar.visible`, on by default, is whether the toolbar shows. Toggle toolbar (F9) changes it, and with `toolbar.rememberState` on the
+last choice is kept.
+
+`toolbar.showAtStart`, on by default, opens the overlay with the toolbar as `toolbar.visible` and `toolbar.display` leave it. Off, every
+showing opens with it hidden, whatever the last one left, and Toggle toolbar shows it for that showing only; it never shows a toolbar that
+those two hide. It is **Show at start** in the toolbar's
 right-click menu and Settings › Toolbar. Wayscriber 0.9's pin keeps its toolbar open at start; Wayscriber's `toolbar.pinned` only locks the
 toolbar where it stands. Saved toolbar snapshots from before this key stay valid while it is on.
 
@@ -1034,8 +1062,8 @@ Named choices are written in lower case; another value is a normal configuration
 runtime preferences and never become stored configuration. They are read at startup and on configuration reload. An unavailable portal
 keeps the dark theme, default accent and full motion. The accent's OKLCH variants retain its hue; text on the accent uses whichever of
 white and near-black has better contrast.
-`overlay.animatePalette` still turns the palette's landing off on its own; reduced motion turns it off too. `overlay.paletteLanding` chooses how it lands: `classic`, `rocket` (the default) or `bigRockets`. The Settings window keeps its own
-look.
+`overlay.animatePalette` still turns the palette's landing off on its own; reduced motion turns it off too. `overlay.paletteLanding` chooses how it lands: `classic`, `rocket` (the default) or `bigRockets`. The Settings and About windows
+stay dark whatever `ui.theme` says.
 
 `overlay.paletteScale` is the size the command palette is drawn at, from 0.8 to 2.5 and 1 by default, in addition to the output's device scale. A value too
 large for the output draws as large as fits. While the palette is open, Ctrl+= and Ctrl+-, Ctrl with the wheel, and Ctrl+0 change and save it.
@@ -1115,11 +1143,72 @@ The tour keeps the practice board in memory. Session saves and recovery keep you
 ## Pen feel controls
 
 In Settings, the Ink sample follows the draft thickness, colour and stroke halo. The thickness slider uses the current minimum and
-maximum thickness. You can still enter a number in the thickness field.
+maximum thickness. You can still enter a number in the thickness field. The two limits hold the default thickness and the eraser size
+between them. Only the number you leave in a limit's field counts - a number passed while you type or step to it changes neither for good.
 
 `toolbar.strokeControls` chooses `panel` (default), `meter` or `stepper`. Reading also accepts Wayscriber 0.9's `meters` and `steppers`
 aliases, writing the singular form. Inline modes replace the Pen feel chip and panel with smoothing and, for Shape Pen, Shape detection.
 Click a level or −/+, scroll over a control, or focus it with Tab and use Left/Right. The setting and its levels apply on live reload.
+
+## Other settings
+
+These keys have no section of their own. Their rows in Settings say the same.
+
+| Key | Default | Range or choices |
+| --- | --- | --- |
+| `overlay.defaultMode` | `Transparent` | `Transparent`, `Whiteboard` or `Blackboard`; the board of a new session when `boards.start` names none |
+| `overlay.floatingBadgeAlways` | `false` | Shows the floating badge beside the status bar too |
+| `overlay.floatingBadgePosition` | `TopLeft` | `TopLeft`, `TopRight`, `BottomLeft` or `BottomRight` |
+| `toolbar.idleFade` | `true` | Dims the toolbar four seconds after the last stroke |
+| `toolbar.useIcons` | `true` | Icons instead of text labels |
+| `toolbar.shortcutHints` | `false` | Shows each button's key |
+| `toolbar.positionX` | 0.5 | 0–1; from the left edge of the output to the right |
+| `toolbar.positionY` | 0 | 0–1; from the top edge of the output to the bottom |
+| `toolbar.hiddenItems` | `[]` | Names of the items hidden in every layout without a list of its own |
+| `toolbar.itemOrder` | `[]` | Names of tools in the order the toolbar shows them; empty keeps the built-in order |
+| `toolbar.layoutOverrides.simple`, `.regular`, `.advanced` | none | What one layout shows differently: `presets`, `quickColors`, `shortcutHints`, `useIcons`, `history` and `hiddenItems` |
+| `inputHud.showMouse` | `true` | Shows mouse buttons and wheel turns too |
+| `inputHud.maxEntries` | 6 | 1–12 chips at once |
+| `inputHud.combineRepeats` | `true` | Counts a repeated key on one chip |
+| `drawing.minThickness` | 1 px | 0.5–12 px |
+| `drawing.maxThickness` | 50 px | 0.5–96 px, and never below `drawing.minThickness` |
+| `drawing.fontFamily` | `Sans` | Family of new text |
+| `drawing.fontCycle` | `["Sans", "Monospace", "Serif"]` | Families that **Next font family** goes through |
+| `capture.filenameTemplate` | `screenshot_%Y-%m-%d_%H%M%S` | File name without extension; `{page}` and `{board}` name the page and its board |
+| `capture.format` | `png` | `png`, `jpg` or `jpeg` |
+| `capture.copyToClipboard` | `true` | Also copies each screenshot |
+| `capture.exitAfterCapture` | `false` | Closes the overlay after a screenshot |
+| `capture.rememberRecordingScreen` | `false` | Records the screen chosen last time without asking |
+| `capture.ocrLanguages` | `eng` | Tesseract languages joined by `+`, for example `eng+deu` |
+| `pdf.pageSize` | `Screen` | `Screen`, `A4`, `Letter` or `Custom` |
+| `pdf.orientation` | `Auto` | `Auto`, `Portrait` or `Landscape` |
+| `pdf.fit` | `Viewport` | `Viewport`, `FitViewportToPage` or `FitContentToPage` |
+| `pdf.customWidth`, `pdf.customHeight` | 800, 600 pt | 1–14400 pt; the paper of `Custom` |
+| `pdf.pageMargin` | 0 pt | 0–240 pt |
+| `pdf.contentSourcePadding` | 24 | 0–1000 scene units around the drawings with `FitContentToPage` |
+| `pdf.labelPosition` | `BottomCenter` | `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight` or `BottomCenter` |
+| `pdf.labelContent` | `CustomTemplate` | `CustomTemplate`, `BoardAndPage`, `DocumentPage`, `BoardName` or `PageName` |
+| `pdf.labelTemplate` | `{board_name} - {page_name} ({document_page}/{document_pages})` | The label of `CustomTemplate` |
+| `pdf.labelFontSize` | 10 pt | 1–72 pt |
+| `pdf.labelMargin` | 12 pt | 0–240 pt |
+| `pdf.importDpi` | 150 | 72–300; how finely Import PDF renders a page |
+| `daemon.tray` | `true` | Shows the tray icon |
+| `daemon.activationSignal` | `SIGUSR1` | `SIGUSR1` or `SIGUSR2`; shows or hides the overlay |
+| `daemon.activationDebounceMs` | 250 ms | 0–10000 ms; repeated signals within this time are ignored |
+| `passthrough.chip` | `Full` | `Full`, `Compact` or `Hidden` |
+| `passthrough.chipPosition` | `Top` | `Top`, `Bottom`, `TopLeft`, `TopRight`, `BottomLeft` or `BottomRight` |
+| `passthrough.drawTool` | `Pen` | `Pen`, `Highlighter` or `Laser` |
+| `passthrough.notice` | `true` | Says where input goes when passthrough starts |
+| `performance.preferFractionalScaling` | `true` | Renders at the output's exact scale |
+| `performance.bufferCount` | 3 | 1–4 frame buffers |
+| `performance.useFrameCallbacks` | `true` | Paces drawing to the compositor |
+| `performance.lockShmPages` | `false` | Keeps the frame buffers in RAM |
+| `performance.enableAntialiasing` | `true` | Smooths the edges of strokes and shapes |
+| `boards.templates[].penColor` | none | Hex colour the pen takes on the board, which needs a `color` too |
+| `boards.templates[].penContrast` | `true` | Without `penColor`, the pen takes a colour that contrasts with the board |
+| `boards.templates[].persist` | `true` | Saves the board's pages with the session |
+| `logging.minimumLevel` | `Information` | `Trace`, `Debug`, `Information`, `Warning`, `Error`, `Critical` or `None` |
+| `logging.fileEnabled` | `true` | Also writes the log to a file |
 
 ## Importing Wayscriber 0.9 settings
 

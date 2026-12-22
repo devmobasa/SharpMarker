@@ -60,6 +60,10 @@ internal static class PseudoLocale
             Find = new EnglishFindText( transform ),
             Eyedropper = new EnglishEyedropperText( transform ),
             SessionActions = new EnglishSessionActionsText( transform ),
+            HostNotices = new EnglishHostNoticesText( transform ),
+            HostRecovery = new EnglishHostRecoveryText( transform ),
+            HostFiles = new EnglishHostFilesText( transform ),
+            HostProfile = new EnglishHostProfileText( transform ),
             Decisions = new EnglishDecisionText( transform )
         };
 }

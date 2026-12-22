@@ -14,11 +14,11 @@ internal sealed partial class ShowingLifecycle
     private Task _outputLookupWork = Task.CompletedTask;
 
     /// <summary>
-    /// The output a launch without the daemon opens on, when no output is preferred: asked of the compositor at start, so the helper runs
+    /// The output a launch without the daemon opens on, when no output is preferred: asked of the compositor at start, so the answer comes
     /// while the session is restored. A daemon asks at each showing instead.
     /// </summary>
-    internal static Task<string?>? StartOutputLookup( bool daemon, AppConfig config ) =>
-        !daemon && config.Overlay.PreferredOutput is null ? new ActiveOutputLocator( ).FindAsync( ) : null;
+    internal static Task<string?>? StartOutputLookup( bool daemon, AppConfig config, TimeProvider time ) =>
+        !daemon && config.Overlay.PreferredOutput is null ? new ActiveOutputLocator( time ).FindAsync( ) : null;
 
     private void BeginOutputLookup( )
     {
@@ -37,7 +37,7 @@ internal sealed partial class ShowingLifecycle
         Exception? failure = null;
         try
         {
-            output = await new ActiveOutputLocator( )
+            output = await new ActiveOutputLocator( _time )
                 .FindAsync( stop )
                 .ConfigureAwait( false );
         }
@@ -78,15 +78,7 @@ internal sealed partial class ShowingLifecycle
         }
 
         _output = _host.Config.Overlay.PreferredOutput ?? found.Output;
-        try
-        {
-            CreateOverlay( );
-        }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
-        {
-            _logger.LogWarning( error, "Overlay show failed; daemon retained for its next activation." );
-            Hide( );
-        }
+        TryShow( CreateOverlay );
     }
 
     /// <summary>Cancels the lookup a pending show waits for; its answer, if it still comes, is ignored.</summary>
@@ -117,8 +109,27 @@ internal sealed partial class ShowingLifecycle
         _controller.Tell( busy );
         if ( Overlay is null )
         {
-            _hooks.ShowRefused( busy );
+            _hooks.Notices.Refused( busy );
         }
+
+        return true;
+    }
+
+    /// <summary>
+    /// A hide would close the Settings window the overlay opened, with whatever is unsaved in it, so a toggle is refused while it is open, as
+    /// one is while Settings holds a hidden overlay. The overlay is unmapped behind Settings, so the desktop tells the notice.
+    /// </summary>
+    private bool TryRefuseEndingSettings( )
+    {
+        if ( !_controller.State.Operations.IsBusy( OperationSlot.Configurator ) )
+        {
+            return false;
+        }
+
+        _logger.LogInformation( "Hide refused while Settings is open." );
+        var busy = OperationBusyReason( _controller.UiText );
+        _controller.Tell( busy );
+        _hooks.Notices.Refused( busy );
 
         return true;
     }

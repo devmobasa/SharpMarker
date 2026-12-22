@@ -17,6 +17,9 @@ public sealed partial class EditorWindow
 
     private readonly CultureInfo _originalUiCulture = CultureInfo.CurrentUICulture;
 
+    /// <summary>After a complete save: applies the language the settings now hold.</summary>
+    private void ApplySavedLanguage( ) => ApplyLanguage( _languages.Resolve( _session.Document.Config.Ui.Language, _languageEnvironment ) );
+
     /// <summary>
     /// After a reload or discard took new text: applies the settings' language when the settings hold no unsaved edit, so a language only
     /// drafted never applies, as when only the style library was discarded. Says whether that rebuilt the window.

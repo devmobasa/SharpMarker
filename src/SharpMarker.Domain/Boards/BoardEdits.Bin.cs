@@ -71,7 +71,7 @@ public static partial class BoardEdits
     /// Brings back the newest deleted board where it stood, with its pages after every other page, and shows it when it has pages. An id
     /// taken in the meantime gets a suffix. Refused at <paramref name="limit"/> boards or when its pages would pass the page limit.
     /// </summary>
-    public static EditResult<Session> Restore( Session session, int limit = DefaultLimit )
+    public static EditResult<Session> Restore( Session session, ShapeKindRegistry kinds, int limit = DefaultLimit )
     {
         var document = session.Document;
         if ( document.DeletedBoards.IsEmpty )
@@ -114,6 +114,6 @@ public static partial class BoardEdits
 
         var candidate = session with { Document = board.ActivePage is { } opened ? restored.Activate( opened ) : restored, Histories = histories };
 
-        return ImageSceneEdits.WithinBudget( candidate, Kinds.KindCatalog.Create( ) ) ? new( candidate ) : new( session, EditRefusal.AssetBudget );
+        return ImageSceneEdits.WithinBudget( candidate, kinds ) ? new( candidate ) : new( session, EditRefusal.AssetBudget );
     }
 }

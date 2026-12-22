@@ -3,7 +3,7 @@ using InteractionTokens = global::SharpMarker.Interaction.Names;
 
 namespace SharpMarker.Platform.Wayland;
 
-/// <summary>Maps the shared pointer and tablet cursor names to the native shape protocol.</summary>
+/// <summary>Maps the shared pointer and tablet cursor names to the native shape protocol, or to the overlay's own pictures.</summary>
 internal static class CursorShapeMapping
 {
     internal static WpCursorShapeDeviceV1.ShapeEnum ShapeFor( string name ) => name switch
@@ -21,6 +21,13 @@ internal static class CursorShapeMapping
         _ => WpCursorShapeDeviceV1.ShapeEnum.@default
     };
 
+    /// <summary>The overlay draws only the images that aim; the arrow stands for every other name.</summary>
+    internal static CursorPicture PictureFor( string name ) => name switch
+    {
+        LocalNames.Crosshair => CursorPicture.Crosshair,
+        LocalNames.Text => CursorPicture.TextBeam,
+        _ => CursorPicture.Arrow
+    };
 }
 
 file static class LocalNames

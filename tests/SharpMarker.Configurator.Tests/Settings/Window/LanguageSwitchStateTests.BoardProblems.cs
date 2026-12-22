@@ -24,7 +24,7 @@ public sealed partial class LanguageSwitchStateTests
             Assert.Null( BoardProblem( host, 0 ) );
             Assert.Equal( problem, BoardProblem( host, 1 ) );
 
-            await Switch( host );
+            await SwitchOverDrafts( host );
 
             Assert.Null( BoardProblem( host, 0 ) );
             Assert.Equal( "[!! " + problem + " !!]", BoardProblem( host, 1 ) );

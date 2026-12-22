@@ -201,14 +201,15 @@ internal sealed class PendingRedactions( InteractionRuntime owner )
         {
             if ( edit.Before.Id != State.Scene.Id )
             {
-                if ( AddSecureFallback( edit ) )
+                var refused = AddSecureFallback( edit );
+                if ( refused is null )
                 {
                     installed = installed.Combine( InstallPendingAssets( edit ) );
                     State.Notices.Tell( UiText.RuntimeNotices.RedactionAddedAsSecure );
                 }
                 else
                 {
-                    RejectPendingRedaction( edit, reason: null );
+                    RejectPendingRedaction( edit, refused );
                 }
 
                 continue;
@@ -297,21 +298,25 @@ internal sealed class PendingRedactions( InteractionRuntime owner )
         _pending.Clear( );
         var canceled = State.Operations.Cancel( OperationSlot.RedactionFreeze );
         var added = false;
+        var dropped = false;
         var installed = Outcome.Consumed;
         foreach ( var edit in edits )
         {
-            if ( AddSecureFallback( edit ) )
+            var refusal = AddSecureFallback( edit );
+            if ( refusal is null )
             {
                 added = true;
                 installed = installed.Combine( InstallPendingAssets( edit ) );
             }
             else
             {
-                RejectPendingRedaction( edit, reason: null );
+                dropped = true;
+                RejectPendingRedaction( edit, refusal );
             }
         }
 
-        if ( added )
+        // One notice shows at a time. A redaction added as Secure is seen on the page, and one that was dropped is seen nowhere else.
+        if ( added && !dropped )
         {
             State.Notices.Tell( deliberate ? UiText.RuntimeNotices.RedactionAddedAsSecure : UiText.RuntimeNotices.DesktopFreezeFailedRedactionAddedAsSecure );
         }
@@ -323,10 +328,10 @@ internal sealed class PendingRedactions( InteractionRuntime owner )
         new( true, [.. edit.Assets.Select( asset => ( Effect ) new InstallImageAsset( asset.Metadata.Id, asset.Bytes ) )] );
 
     /// <summary>
-    /// An edit that waited for a freeze is dropped; its operation fails for <paramref name="reason"/>, what was told, or none when nothing
-    /// was, rather than for whatever notice shows.
+    /// An edit that waited for a freeze is dropped; its operation fails for <paramref name="reason"/>, what was told, rather than for whatever
+    /// notice shows.
     /// </summary>
-    private void RejectPendingRedaction( PendingRedaction edit, string? reason )
+    private void RejectPendingRedaction( PendingRedaction edit, string reason )
     {
         if ( edit.Operation is { } operation )
         {
@@ -338,12 +343,16 @@ internal sealed class PendingRedactions( InteractionRuntime owner )
         }
     }
 
-    private bool AddSecureFallback( PendingRedaction edit )
+    /// <summary>Adds the redactions of an edit as Secure to its page, or tells why that was refused and returns the reason.</summary>
+    private string? AddSecureFallback( PendingRedaction edit )
     {
         var target = State.Session.Document.Scenes.FirstOrDefault( scene => scene.Id == edit.Before.Id );
         if ( target is null || RebaseRedaction( edit, target ) is not { } after )
         {
-            return false;
+            var targetChanged = UiText.RuntimeNotices.RedactionCanceledBecauseItsTargetChanged;
+            State.Notices.Tell( targetChanged );
+
+            return targetChanged;
         }
 
         var originals = edit.Before.Shapes.ToDictionary( shape => shape.Id );
@@ -375,17 +384,17 @@ internal sealed class PendingRedactions( InteractionRuntime owner )
         var changed = HistoryEdits.Commit( candidate, after.Id, after, edit.Label, State.Kinds, cap: State.Config.Drawing.UndoLimit, at: State.Clock.UtcNow );
         if ( !changed.Success || ImageSceneEdits.BudgetRefusal( changed.Value, State.Kinds ) is not null )
         {
-            return false;
+            return owner.Publisher.TellRefusal( changed.Refusal ?? EditRefusal.AssetLimit );
         }
 
-        if ( !owner.Publisher.Publish( WithRedactionTool( changed.Value, edit ), edit.Intent ) )
+        if ( !owner.Publisher.Publish( WithRedactionTool( changed.Value, edit ), edit.Intent, out var result ) )
         {
-            return false;
+            return owner.Publisher.PublishRefusal( result );
         }
 
         CompletePendingRedaction( edit );
 
-        return true;
+        return null;
     }
 
     private Session WithRedactionTool( Session session, PendingRedaction edit ) =>

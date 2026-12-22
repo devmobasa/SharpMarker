@@ -37,7 +37,6 @@ Boards/BoardsPanelSurface.Input.cs	reference	Commands
 Boards/BoardsPanelSurface.Input.cs	reference	Input
 Boards/BoardsPanelSurface.Input.cs	reference	Localization
 Boards/BoardsPanelSurface.Input.cs	reference	Names
-Boards/BoardsPanelSurface.Input.cs	reference	Text
 Boards/BoardsPanelSurface.Motion.cs	reference	Chrome
 Boards/BoardsPanelSurface.Motion.cs	reference	Localization
 Boards/BoardsPanelSurface.Motion.cs	reference	Names
@@ -120,7 +119,6 @@ Canvas/SelectionSessions.cs	reference	Names
 Canvas/ShapeSizeBadge.cs	reference	Localization
 Canvas/StyleEditSession.cs	reference	Boards
 Canvas/StyleEditSession.cs	reference	Chrome
-Canvas/StyleEditSession.cs	reference	Commands
 Canvas/StyleEditSession.cs	reference	Runtime/Host
 Canvas/StyleEditSession.cs	reference	Text
 Canvas/StyleEditSession.cs	reference	Widgets
@@ -839,8 +837,6 @@ Notices/Onboarding.cs	reference	Localization
 Notices/Onboarding.cs	reference	Menus
 Notices/Onboarding.cs	reference	Names
 Notices/Onboarding.cs	reference	Runtime/Host
-Notices/PromptSurface.Inline.cs	reference	Input
-Notices/PromptSurface.Inline.cs	reference	Text
 Notices/PromptSurface.cs	reference	Input
 Notices/PromptSurface.cs	reference	Localization
 Notices/PromptSurface.cs	reference	Names

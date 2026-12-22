@@ -56,6 +56,9 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
     /// <summary>The most sessions the recent list keeps; older entries fall off when a new one is recorded.</summary>
     public const int MaximumEntries = 20;
 
+    /// <summary>The most recovery copies the list keeps, beside the sessions, so copies found by a scan never push a session out.</summary>
+    public const int MaximumRecoveries = 10;
+
     /// <summary>
     /// How close a save's time may be to the one the list holds and leave the list unwritten: the list shows minutes, and an autosave every
     /// few seconds would otherwise rewrite and flush it each time.
@@ -84,6 +87,30 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
             .Append( updated )
             .ToImmutableArray( );
     } );
+
+    /// <summary>
+    /// Adds the session file at <paramref name="file"/> when it is not listed, from its header alone; the file is only read. One whose header
+    /// does not read is left out.
+    /// </summary>
+    public void RecordFile( string file )
+    {
+        if ( Load( ).Entries.Any( item => item.Entry.Path == file ) )
+        {
+            return;
+        }
+
+        try
+        {
+            if ( NativeFiles.IsRegularFile( file ) && SessionEnvelope.Read( file )?.Info is { } info )
+            {
+                Record( new( info.Id, info.Name, file, info.CreatedUtc, null, File.GetLastWriteTimeUtc( file ) ) );
+            }
+        }
+        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or JsonException )
+        {
+            // The file stays where it is; opening it says what is wrong with it.
+        }
+    }
 
     /// <summary>The save time to keep: the one held while a later save comes within <see cref="SavedTimeResolution"/> of it.</summary>
     private static DateTimeOffset? SavedTime( DateTimeOffset? saved, DateTimeOffset? held )
@@ -203,10 +230,7 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
                 var read = entries;
                 entries = edit( entries );
                 Validate( entries );
-                entries = entries
-                    .OrderByDescending( RecentTime )
-                    .Take( MaximumEntries )
-                    .ToImmutableArray( );
+                entries = KeepMostRecent( entries );
 
                 changed = !read.SequenceEqual( entries );
                 revision = PublishChanged( read, entries, revision );
@@ -234,6 +258,24 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
         {
             return new( [], CatalogueError.Io );
         }
+    }
+
+    /// <summary>The newest sessions and the newest recovery copies, each within its own limit, in one order.</summary>
+    private static ImmutableArray<CatalogueEntry> KeepMostRecent( ImmutableArray<CatalogueEntry> entries )
+    {
+        var kept = ImmutableArray.CreateBuilder<CatalogueEntry>( );
+        var sessions = 0;
+        var recoveries = 0;
+        foreach ( var entry in entries.OrderByDescending( RecentTime ) )
+        {
+            var fits = RecoverySessions.IsRecoveryCopy( entry.Path ) ? recoveries++ < MaximumRecoveries : sessions++ < MaximumEntries;
+            if ( fits )
+            {
+                kept.Add( entry );
+            }
+        }
+
+        return kept.ToImmutable( );
     }
 
     private static bool IsCurrentRevision( Guid? expected, Guid current ) => expected is null || expected != Guid.Empty && expected == current;
@@ -292,7 +334,7 @@ public sealed class SessionCatalogue( string path, FileOperations? files = null 
         }
 
         Validate( dto.Sessions );
-        if ( dto.Sessions.Length > MaximumEntries )
+        if ( dto.Sessions.Length > MaximumEntries + MaximumRecoveries )
         {
             throw new JsonException( "Too many recent sessions." );
         }

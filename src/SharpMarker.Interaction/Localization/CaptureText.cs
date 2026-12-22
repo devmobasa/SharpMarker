@@ -71,6 +71,9 @@ public abstract partial class CaptureText
 
     public abstract string ProblemReportReadingGuide { get; }
 
+    /// <summary>What a Markdown export or a question's mark list says in place of a text under a Secure or Black-out redaction.</summary>
+    public abstract string HiddenText { get; }
+
     public abstract string BundleReadingGuide { get; }
 
     public abstract string QuestionCaption { get; }

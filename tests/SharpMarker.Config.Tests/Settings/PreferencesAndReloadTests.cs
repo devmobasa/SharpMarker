@@ -81,7 +81,7 @@ public sealed class PreferencesAndReloadTests : IDisposable
 
         var link = Path.Combine( _root, "link.json" );
         File.CreateSymbolicLink( link, config.WritePath );
-        Assert.Equal( SettingsError.Io, new ConfigurationStore( Paths, link ).Save( new( ) )
+        Assert.Equal( SettingsError.SymbolicLink, new ConfigurationStore( Paths, link ).Save( new( ) )
             .Error );
 
         Assert.Equal( original, File.ReadAllBytes( config.WritePath ) );

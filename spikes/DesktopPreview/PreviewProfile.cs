@@ -4,6 +4,7 @@ using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Styles;
+using SharpMarker.Services.Updates;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -16,9 +17,12 @@ internal sealed record PreviewPreferences( AppConfig Authored, ToolbarConfig Too
 
     internal PaletteRecents PaletteRecents { get; init; } = PaletteRecents.Empty;
 
-    internal ImmutableArray<string> Problems { get; init; } = [];
+    internal ImmutableArray<PreviewNotice> Problems { get; init; } = [];
 
     internal bool DefaultSessionConfigReadable { get; init; } = true;
+
+    /// <summary>Whether the file's update settings could not be read, which holds back every release check.</summary>
+    internal bool UpdateSettingsInvalid { get; init; }
 
     internal static PreviewPreferences Defaults { get; } = new( PreviewProfile.DefaultConfig, PreviewProfile.DefaultConfig.Toolbar, new( ),
         StyleLibrary.BuiltIns );
@@ -50,8 +54,11 @@ internal sealed class PreviewProfile
 
     private long _generation;
 
-    internal PreviewProfile( string directory, bool keepPaletteRecents = false )
+    private readonly PreviewFailures _failures;
+
+    internal PreviewProfile( string directory, bool keepPaletteRecents = false, PreviewFailures? failures = null )
     {
+        _failures = failures ?? new( );
         _paths = AppPaths.ForProfile( directory );
         _config = new( _paths );
         _styles = new( _paths.Styles );
@@ -81,7 +88,7 @@ internal sealed class PreviewProfile
 
         // Check before any store creates state, as on Linux. Recovery copies also establish an existing profile.
         var existing = HasExistingProfile( );
-        var problems = ImmutableArray.CreateBuilder<string>( );
+        var problems = ImmutableArray.CreateBuilder<PreviewNotice>( );
         var config = _config.Load( );
         RequireReadable( config.FileIssue?.Error );
         PreserveProblem( ConfigPath, config.FileIssue?.Error, problems );
@@ -109,6 +116,7 @@ internal sealed class PreviewProfile
             ReleaseNotice = WhatsNewStore.PendingNotice( _paths, PreviewBuild.Version, onboarding.LastNotifiedRelease ),
             PaletteRecents = recents,
             Problems = problems.ToImmutable( ),
+            UpdateSettingsInvalid = ReleaseUpdateCheck.HasInvalidConfiguration( config ),
             DefaultSessionConfigReadable = !config.HasFileError &&
                 !config.Issues.Any( issue => issue is { Key: "session", Error: SettingsError.InvalidValue } or
                 { Key: "session.path", Error: SettingsError.InvalidValue or SettingsError.DuplicateKey } )
@@ -147,7 +155,7 @@ internal sealed class PreviewProfile
         };
     }
 
-    private PaletteRecents LoadPaletteRecents( ImmutableArray<string>.Builder problems )
+    private PaletteRecents LoadPaletteRecents( ImmutableArray<PreviewNotice>.Builder problems )
     {
         if ( KeepsPaletteRecents )
         {
@@ -167,7 +175,7 @@ internal sealed class PreviewProfile
         return recents.Value ?? PaletteRecents.Empty;
     }
 
-    private OnboardingDocument LoadOnboarding( bool existing, ImmutableArray<string>.Builder problems )
+    private OnboardingDocument LoadOnboarding( bool existing, ImmutableArray<PreviewNotice>.Builder problems )
     {
         var file = new SettingsFile<OnboardingDocument>( _paths.Onboarding, OnboardingJson.Default.OnboardingDocument, document => document.Normalize( ),
             FileOperations.Durable, StorageLimits.OnboardingBytes );
@@ -176,7 +184,7 @@ internal sealed class PreviewProfile
         if ( read.Error is not (null or SettingsError.NotFound) )
         {
             _kept = _kept.Add( _paths.Onboarding );
-            problems.Add( $"onboarding.json could not be used and is kept unchanged; the tour stays off. {read.Error}" );
+            problems.Add( text => text.HostProfile.TourStaysOff( Path.GetFileName( _paths.Onboarding ), text.Configuration.Error( read.Error ) ) );
         }
 
         return _onboarding.Load( existing );
@@ -214,7 +222,7 @@ internal sealed class PreviewProfile
     {
         if ( StyleLibraryStore.Problem( library ) is { } problem )
         {
-            throw new InvalidDataException( "The style library cannot be saved: " + problem.Kind );
+            throw new PreviewNoticeException( text => text.HostProfile.StylesNotSaved( problem.Kind.ToString( ) ) );
         }
 
         var generation = Volatile.Read( ref _generation );
@@ -245,7 +253,7 @@ internal sealed class PreviewProfile
     {
         if ( generation != Volatile.Read( ref _generation ) )
         {
-            throw new IOException( "Settings changed during reload; retry the edit against the reloaded profile." );
+            throw new PreviewNoticeException( static text => text.HostProfile.ReloadedMeanwhile );
         }
     }
 
@@ -253,7 +261,7 @@ internal sealed class PreviewProfile
     {
         if ( _kept.Contains( path ) )
         {
-            throw new IOException( $"{Path.GetFileName( path )} is kept unchanged; fix or remove it to save again." );
+            throw new PreviewNoticeException( text => text.HostProfile.FileKept( Path.GetFileName( path ) ) );
         }
     }
 
@@ -261,11 +269,11 @@ internal sealed class PreviewProfile
     {
         if ( !result.Success )
         {
-            throw new IOException( $"{Path.GetFileName( path )} could not be saved: {result.Error}." );
+            throw new PreviewNoticeException( text => text.HostProfile.FileNotSaved( Path.GetFileName( path ), text.Configuration.Error( result.Error ) ) );
         }
     }
 
-    private void PreserveProblem( string path, SettingsError? error, ImmutableArray<string>.Builder problems )
+    private void PreserveProblem( string path, SettingsError? error, ImmutableArray<PreviewNotice>.Builder problems )
     {
         if ( error is null or SettingsError.NotFound )
         {
@@ -280,16 +288,16 @@ internal sealed class PreviewProfile
                 _kept = _kept.Add( path );
             }
 
-            problems.Add( $"{name} could not be used and its original bytes were kept. {error}" );
+            problems.Add( text => text.HostProfile.OriginalKept( name, text.Configuration.Error( error ) ) );
         }
         else if ( TryPreserveDamaged( path ) )
         {
-            problems.Add( $"{name} could not be used, so its defaults apply; a copy is kept as {name}{DamagedSuffix}. {error}" );
+            problems.Add( text => text.HostProfile.DefaultsWithCopy( name, name + DamagedSuffix, text.Configuration.Error( error ) ) );
         }
         else
         {
             _kept = _kept.Add( path );
-            problems.Add( $"{name} could not be used and is kept unchanged; its defaults apply until it is fixed. {error}" );
+            problems.Add( text => text.HostProfile.DefaultsUntilFixed( name, text.Configuration.Error( error ) ) );
         }
     }
 
@@ -302,7 +310,7 @@ internal sealed class PreviewProfile
 
         if ( OperatingSystem.IsWindows( ) && error == SettingsError.Io )
         {
-            throw new IOException( "The Windows profile could not be read consistently. " + error );
+            throw new PreviewNoticeException( text => text.HostProfile.Unreadable( text.Configuration.Error( error ) ) );
         }
     }
 
@@ -332,7 +340,7 @@ internal sealed class PreviewProfile
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
         {
-            Console.Error.WriteLine( error.Message );
+            _failures.Report( PreviewFailureNames.DamagedSettingsCopy, error );
 
             return false;
         }
@@ -340,7 +348,7 @@ internal sealed class PreviewProfile
 
     private const int WindowsDamagedCopyLimit = 3;
 
-    private static bool TryPreserveDamaged( string path )
+    private bool TryPreserveDamaged( string path )
     {
         try
         {
@@ -350,7 +358,7 @@ internal sealed class PreviewProfile
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
         {
-            Console.Error.WriteLine( error );
+            _failures.Report( PreviewFailureNames.DamagedSettingsCopy, error );
 
             return false;
         }
@@ -362,4 +370,4 @@ internal sealed class PreviewProfile
     private const float InitialToolbarY = 0.12f;
 }
 
-internal sealed class WindowsProfileBusyException( ) : IOException( "A Windows settings file is changing or held by another process." );
+internal sealed class WindowsProfileBusyException( ) : PreviewNoticeException( static text => text.HostProfile.Busy );

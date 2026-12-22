@@ -1,3 +1,4 @@
+using CsCheck;
 using SharpMarker.Domain;
 using SharpMarker.Services.Capture;
 using SharpMarker.TestSupport;
@@ -9,12 +10,18 @@ namespace SharpMarker.Services.Tests;
 /// copy, a copied selection, the capture bundle's marked image, a problem report's image, the frames of a replay, the pictures of a Markdown
 /// export and the text that copy text from screen reads. Each output is made over three
 /// versions of what lies beneath: as it is, changed only well inside the redactions, and changed only outside them. The first two must give
-/// the same bytes, and the third must not, so the output is known to show what lies beneath at all. The Rendering tests hold the rows for
+/// the same bytes, and the third must not, so the output is known to show what lies beneath at all. The page has nothing but its redactions, or
+/// ink and text above them whose halos look at what is beneath, or a blur and a pixelate partly below them. Random pages then mix all of these
+/// with pictures and hidden shapes. The Rendering tests hold the rows for
 /// what the overlay shows and the files it writes; a new output adds a row to one of the two tables. A region capture without drawings and
-/// the bundle's clean image are the desktop as it was by choice, and have no row.
+/// the bundle's clean image are the desktop as it was by choice, and have no row. A bundle also numbers the marks under a redaction by choice:
+/// the number is there in the mark's colour, so the hidden shapes of the random pages have none.
 /// </summary>
 public sealed partial class RedactionOutputTests
 {
+    /// <summary>How many random pages each output is made of, twice each.</summary>
+    private const int GeneratedPages = 12;
+
     private const string Screenshot = nameof( Screenshot );
 
     private const string RegionCapture = nameof( RegionCapture );
@@ -37,52 +44,78 @@ public sealed partial class RedactionOutputTests
 
     private const string PixelTextRecognition = nameof( PixelTextRecognition );
 
-    private static readonly Dictionary<string, Func<RedactionMode, byte[], Task<byte[]>>> Outputs = new( )
+    private static readonly Dictionary<string, Func<RedactedContent, Task<byte[]>>> Outputs = new( )
     {
-        [Screenshot] = ( mode, png ) => Task.FromResult( ScreenshotPng( mode, png ) ),
-        [RegionCapture] = ( mode, png ) => Task.FromResult( RegionCapturePng( mode, png ) ),
+        [Screenshot] = page => Task.FromResult( ScreenshotPng( page ) ),
+        [RegionCapture] = page => Task.FromResult( RegionCapturePng( page ) ),
         [Export] = ExportPngAsync,
-        [SanitizedCopy] = ( mode, png ) => Task.FromResult( SanitizedCopyPng( mode, png ) ),
-        [SelectionImage] = ( mode, png ) => Task.FromResult( SelectionPng( mode, png ) ),
-        [BundleImage] = ( mode, png ) => Task.FromResult( BundlePng( mode, png ) ),
-        [ProblemReport] = ( mode, png ) => Task.FromResult( ProblemReportPng( mode, png ) ),
-        [Replay] = ( mode, png ) => Task.FromResult( ReplayFrames( mode, png ) ),
-        [Markdown] = ( mode, png ) => Task.FromResult( MarkdownPng( mode, png ) ),
-        [TextRecognition] = ( mode, png ) => Task.FromResult( RecognizedPng( mode, png ) ),
-        [PixelTextRecognition] = ( mode, png ) => Task.FromResult( RecognizedPixels( mode, png ) )
+        [SanitizedCopy] = page => Task.FromResult( SanitizedCopyPng( page ) ),
+        [SelectionImage] = page => Task.FromResult( SelectionPng( page ) ),
+        [BundleImage] = page => Task.FromResult( BundlePng( page ) ),
+        [ProblemReport] = page => Task.FromResult( ProblemReportPng( page ) ),
+        [Replay] = page => Task.FromResult( ReplayFrames( page ) ),
+        [Markdown] = page => Task.FromResult( MarkdownFile( page, document: false ) ),
+        [TextRecognition] = page => Task.FromResult( RecognizedPng( page ) ),
+        [PixelTextRecognition] = page => Task.FromResult( RecognizedPixels( page ) )
     };
 
-    public static TheoryData<string, RedactionMode> Cases( )
+    public static TheoryData<string> Names( )
     {
-        var cases = new TheoryData<string, RedactionMode>( );
+        var names = new TheoryData<string>( );
         foreach ( var output in Outputs.Keys )
         {
-            cases.Add( OutputCase( output, RedactionMode.Secure ) );
-            cases.Add( OutputCase( output, RedactionMode.BlackOut ) );
+            names.Add( Named( output, new TheoryDataRow<string>( output ) ) );
+        }
+
+        return names;
+    }
+
+    public static TheoryData<string, RedactionMode, RedactedMarks> Cases( )
+    {
+        var cases = new TheoryData<string, RedactionMode, RedactedMarks>( );
+        foreach ( var output in Outputs.Keys )
+        {
+            foreach ( var marks in Enum.GetValues<RedactedMarks>( ) )
+            {
+                cases.Add( Named( output, new TheoryDataRow<string, RedactionMode, RedactedMarks>( output, RedactionMode.Secure, marks ) ) );
+                cases.Add( Named( output, new TheoryDataRow<string, RedactionMode, RedactedMarks>( output, RedactionMode.BlackOut, marks ) ) );
+            }
         }
 
         return cases;
     }
 
-    private static TheoryDataRow<string, RedactionMode> OutputCase( string output, RedactionMode mode )
-    {
-        var row = new TheoryDataRow<string, RedactionMode>( output, mode );
-
-        return output == Markdown ? row.WithTrait( "Category", "Linux" ) : row;
-    }
+    /// <summary>The row of an output, kept to Linux for those that only Linux makes.</summary>
+    private static TRow Named<TRow>( string output, TRow row ) where TRow : TheoryDataRowBase =>
+        output is Markdown or BoardDocument ? row.WithTrait( "Category", "Linux" ) : row;
 
     [Theory]
     [MemberData( nameof( Cases ) )]
-    public async Task WhatARedactionHidesChangesNothingInTheOutput( string output, RedactionMode mode )
+    public async Task WhatARedactionHidesChangesNothingInTheOutput( string output, RedactionMode mode, RedactedMarks marks )
     {
         var make = Outputs[output];
 
-        var original = await make( mode, RedactedPage.Png( Beneath.Original ) );
-        var hidden = await make( mode, RedactedPage.Png( Beneath.Hidden ) );
-        var shown = await make( mode, RedactedPage.Png( Beneath.Shown ) );
+        var original = await make( RedactedPage.Content( mode, marks, Beneath.Original ) );
+        var hidden = await make( RedactedPage.Content( mode, marks, Beneath.Hidden ) );
+        var shown = await make( RedactedPage.Content( mode, marks, Beneath.Shown ) );
 
         Assert.True( original.AsSpan( ).SequenceEqual( hidden ), $"The {output} output changed with what the redactions hide." );
         Assert.False( original.AsSpan( ).SequenceEqual( shown ), $"The {output} output did not change with what lies outside the redactions." );
+    }
+
+    [Theory]
+    [MemberData( nameof( Names ) )]
+    public async Task WhatTheRedactionsOfARandomPageHideChangesNothingInTheOutput( string output )
+    {
+        var make = Outputs[output];
+
+        await RedactedStacks.Pages.SampleAsync( async pieces =>
+        {
+            var original = await make( RedactedStacks.Content( pieces, changed: false ) );
+            var hidden = await make( RedactedStacks.Content( pieces, changed: true ) );
+
+            Assert.True( original.AsSpan( ).SequenceEqual( hidden ), $"The {output} output changed with what the redactions hide." );
+        }, iter: GeneratedPages, threads: 1 );
     }
 
     /// <summary>Copy text from screen reads the desktop with every redaction filled, so even a blurred one hides its text from recognition.</summary>
@@ -91,9 +124,9 @@ public sealed partial class RedactionOutputTests
     [InlineData( RedactionMode.Pixelate )]
     public void TextRecognitionReadsNothingAFilteredRedactionCovers( RedactionMode mode )
     {
-        var original = RecognizedPng( mode, RedactedPage.Png( Beneath.Original ) );
+        var original = RecognizedPng( RedactedPage.Content( mode, RedactedMarks.None, Beneath.Original ) );
 
-        var hidden = RecognizedPng( mode, RedactedPage.Png( Beneath.Hidden ) );
+        var hidden = RecognizedPng( RedactedPage.Content( mode, RedactedMarks.None, Beneath.Hidden ) );
 
         Assert.Equal( original, hidden );
     }
@@ -118,7 +151,7 @@ public sealed partial class RedactionOutputTests
     {
         var png = RedactedPage.Png( Beneath.Original );
 
-        var read = RecognizedPng( RedactionMode.Secure, png );
+        var read = RecognizedPng( RedactedPage.Content( RedactionMode.Secure, RedactedMarks.None, Beneath.Original ) );
 
         Assert.Equal( AroundRedactions( Pixels( png ) ), AroundRedactions( Pixels( read ) ) );
     }
@@ -134,8 +167,9 @@ public sealed partial class RedactionOutputTests
     {
         var png = ScenePngBuilder.Image( pixelWidth, pixelHeight, PngColor.Rgb, ScenePixels.Pattern );
         var desktop = Pixels( png );
-        var view = new Viewport( new( width, height ) ) { Frozen = new( Picture, true ) };
-        var source = new ScreenTextSource( Page( RedactionMode.Secure ), view, Picture );
+        var view = new Viewport( new( width, height ) ) { Frozen = new( RedactedPage.Picture, true ) };
+        var page = Page( RedactedPage.Content( RedactionMode.Secure, RedactedMarks.None, Beneath.Original ) );
+        var source = new ScreenTextSource( page, view, RedactedPage.Picture );
 
         var read = Pixels( source.Covered( png, TestContext.Current.CancellationToken ).ToArray( ) );
 
@@ -149,7 +183,7 @@ public sealed partial class RedactionOutputTests
     public void TextRecognitionReadsAPageWithoutRedactionsAsItWasFrozen( )
     {
         var png = RedactedPage.Png( Beneath.Original );
-        var source = new ScreenTextSource( Session.Create( ), Desktop( ), Picture );
+        var source = new ScreenTextSource( Session.Create( ), Desktop( ), RedactedPage.Picture );
 
         var read = source.Covered( png, TestContext.Current.CancellationToken );
 

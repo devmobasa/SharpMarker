@@ -58,7 +58,7 @@ internal sealed partial class PreviewSession
         catch ( Exception error ) when ( error is not (OutOfMemoryException or OperationCanceledException) )
         {
             granted = false;
-            Console.Error.WriteLine( "Screen Recording authorization failed: " + error.Message );
+            Links.Failures.Report( PreviewFailureNames.CapturePermission, error );
         }
 
         stop.ThrowIfCancellationRequested( );

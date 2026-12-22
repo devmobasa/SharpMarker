@@ -84,10 +84,7 @@ public sealed class CaptureFileSaver( FileOperations? files = null )
             }
 
             var file = CaptureFilename.Format( template, name, now );
-            temporary = Path.Combine( directory, LocalNames.CaptureTmp +
-                                                 Guid
-                                                     .NewGuid( )
-                                                     .ToString( ConfigTokens.GuidFormats.Compact ) );
+            temporary = TemporaryIn( directory );
 
             _files.WriteNewFile( temporary, stream =>
             {
@@ -133,13 +130,16 @@ public sealed class CaptureFileSaver( FileOperations? files = null )
     /// <summary>
     /// Moves a finished file into place under the template's name, without replacing an earlier one. When the folder's flush after the move
     /// fails, the file is published all the same and comes back with <paramref name="unconfirmed"/>, as a screenshot comes back with its
-    /// warning.
+    /// warning. A file on another filesystem, which no rename can move, is copied and flushed beside its name first, so the name still
+    /// appears only with the whole file behind it. The original then stays, for the caller to remove once it needs it no more.
     /// </summary>
-    /// <param name="stop">Checked before the move, which is the point of no return: once the file is in place it stays published.</param>
+    /// <param name="stop">
+    /// Checked between the chunks of a copy and before the move, which is the point of no return: once the file is in place it stays published.
+    /// </param>
     public CaptureFileResult Publish( string directory, string template, CaptureName name, string suffix, string temporary, DateTimeOffset now,
         WorkerNotice unconfirmed, CancellationToken stop = default )
     {
-        var path = MoveToFreeName( directory, CaptureFilename.Format( template, name, now ), suffix, temporary, stop );
+        var path = BringToFreeName( directory, CaptureFilename.Format( template, name, now ), suffix, temporary, stop );
         if ( path is null )
         {
             return new CaptureFileResult.NotPublished( WorkerNoticeId.ScreenshotNamesExhausted );
@@ -155,6 +155,57 @@ public sealed class CaptureFileSaver( FileOperations? files = null )
         }
 
         return new CaptureFileResult.Published( path );
+    }
+
+    /// <summary>Moves <paramref name="source"/> to the first free name, or a copy of it when it lies on another filesystem.</summary>
+    private string? BringToFreeName( string directory, string file, string suffix, string source, CancellationToken stop )
+    {
+        try
+        {
+            return MoveToFreeName( directory, file, suffix, source, stop );
+        }
+        catch ( IOException error ) when ( NativeFiles.IsAcrossFilesystems( error ) )
+        {
+            return CopyToFreeName( directory, file, suffix, source, stop );
+        }
+    }
+
+    /// <summary>Copies <paramref name="source"/> into the folder under a temporary name and moves the copy into place; a copy cut short is removed.</summary>
+    private string? CopyToFreeName( string directory, string file, string suffix, string source, CancellationToken stop )
+    {
+        var copy = TemporaryIn( directory );
+        try
+        {
+            _files.WriteNewFile( copy, output => CopyInChunks( source, output, stop ) );
+
+            return MoveToFreeName( directory, file, suffix, copy, stop );
+        }
+        finally
+        {
+            if ( _files.Exists( copy ) )
+            {
+                _files.Delete( copy );
+            }
+        }
+    }
+
+    private static void CopyInChunks( string source, Stream output, CancellationToken stop )
+    {
+        using var input = File.OpenRead( source );
+        var chunk = new byte[Chunk];
+        int read;
+        while ( (read = input.Read( chunk )) > 0 )
+        {
+            stop.ThrowIfCancellationRequested( );
+            output.Write( chunk, 0, read );
+        }
+    }
+
+    private static string TemporaryIn( string directory )
+    {
+        var id = Guid.NewGuid( ).ToString( ConfigTokens.GuidFormats.Compact );
+
+        return Path.Combine( directory, LocalNames.CaptureTmp + id );
     }
 
     /// <summary>

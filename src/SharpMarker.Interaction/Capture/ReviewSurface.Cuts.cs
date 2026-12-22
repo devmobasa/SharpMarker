@@ -106,9 +106,11 @@ internal sealed partial class ReviewSurface
         }
     }
 
+    private bool CanCutAt( Point2 point ) => _cutArmed && CutPreviewReady && CollapsedBounds.Contains( point );
+
     private void BeginCut( Point2 point )
     {
-        if ( !_cutArmed || !CutPreviewReady || !CollapsedBounds.Contains( point ) )
+        if ( !CanCutAt( point ) )
         {
             return;
         }

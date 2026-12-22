@@ -19,6 +19,13 @@ internal sealed class SettingsSession
     /// <summary>Whether the window shows a setting, when it hides some, as the Windows preview does; the snapshots count the changes of those.</summary>
     private readonly Func<string, string, bool>? _shown;
 
+    /// <summary>The edit of one setting that goes on: its section before the edit's first value, and as its last value left it.</summary>
+    private (string Section, string Key, JsonObject Start, JsonObject Result)? _edit;
+
+    private SettingsVersion? _foundConfig;
+
+    private SettingsVersion? _foundStyles;
+
     internal SettingsSession( ConfigurationDocument document, StyleLibraryDocument styles, Func<string, string, bool>? shown = null )
     {
         Document = document;
@@ -92,21 +99,44 @@ internal sealed class SettingsSession
 
     /// <summary>
     /// Writes one setting into the draft. Only the edited section is read back, from a copy of its JSON, so every other section stays the
-    /// same instance.
+    /// same instance. One setting can limit another, as the maximum thickness does the default thickness, and the draft holds every value on
+    /// the way to the one meant, such as the 4 of a typed 40. So the values of one control apply to the section as it was before the first of
+    /// them, until <see cref="EndEdit"/> or another change of the section.
     /// </summary>
     internal void Edit( string section, string key, JsonNode? edited )
     {
-        Document.Update( config =>
+        var start = StartOfEdit( section, key );
+        var settings = start
+            .DeepClone( )
+            .AsObject( );
+
+        settings[key] = edited;
+        Document.Update( config => SettingsJson.With( config, section, settings ) );
+        _edit = new( section, key, start, Snapshot.Section( section ) );
+    }
+
+    /// <summary>
+    /// The focus left the control that was edited: the value it holds is the one meant, with what it limits. A save takes the focus only
+    /// while it runs, so an edit saved halfway goes on after it.
+    /// </summary>
+    internal void EndEdit( )
+    {
+        if ( Save is not SaveSession.Saving )
         {
-            var settings = new ConfigSnapshot( config, _snapshot )
-                .Section( section )
-                .DeepClone( )
-                .AsObject( );
+            _edit = null;
+        }
+    }
 
-            settings[key] = edited;
+    /// <summary>The section that a control's next value applies to: as the control found it, unless something else changed it since.</summary>
+    private JsonObject StartOfEdit( string section, string key )
+    {
+        var current = Snapshot.Section( section );
+        if ( _edit is { } edit && edit.Section == section && edit.Key == key && JsonNode.DeepEquals( edit.Result, current ) )
+        {
+            return edit.Start;
+        }
 
-            return SettingsJson.With( config, section, settings );
-        } );
+        return current;
     }
 
     /// <summary>
@@ -169,7 +199,7 @@ internal sealed class SettingsSession
 
     /// <summary>
     /// A reload or a discard starts reading the files, unless a save or another read runs or the window is closing; says whether it may. The
-    /// session reads until <see cref="ReadAgainAsync"/> ends.
+    /// session reads until <see cref="ReadAsync"/> ends.
     /// </summary>
     internal bool StartReading( )
     {
@@ -216,17 +246,55 @@ internal sealed class SettingsSession
 
     /// <summary>
     /// Reads the files of <paramref name="scope"/> again, taking back their edits when <paramref name="discard"/>; says whether either document
-    /// took new text, which the pages then show. A read that <see cref="StartReading"/> started ends here, whatever its outcome, and the
-    /// close question that showed then shows again until a refresh finds nothing unsaved.
+    /// took new text, which the pages then show.
     /// </summary>
-    internal async Task<bool> ReadAgainAsync( SaveScope scope, bool discard )
+    internal Task<bool> ReadAgainAsync( SaveScope scope, bool discard ) => ReadAsync( ( ) => ReloadAsync( scope, discard ) );
+
+    /// <summary>Whether a file was found at another version than its document knows, which <see cref="FollowAsync"/> looks into.</summary>
+    internal bool HasFoundChange => IsChange( _foundConfig, Document.Version ) || IsChange( _foundStyles, Styles.Version );
+
+    /// <summary>The watch of the settings file found it at this version; the document's own save is found this way too.</summary>
+    internal void FoundConfig( SettingsVersion? version ) => _foundConfig = version;
+
+    internal void FoundStyles( SettingsVersion? version ) => _foundStyles = version;
+
+    /// <summary>
+    /// Follows each file that was found changed: its document takes it, or keeps its edits and reports the conflict. Says whether either
+    /// document took new text. <paramref name="keep"/> when the pages hold something unsaved that the documents do not.
+    /// </summary>
+    internal async Task<bool> FollowAsync( bool keep )
+    {
+        var configChanged = IsChange( _foundConfig, Document.Version );
+        var stylesChanged = IsChange( _foundStyles, Styles.Version );
+        _foundConfig = null;
+        _foundStyles = null;
+
+        var config = configChanged && await Document.FollowAsync( keep );
+        var styles = stylesChanged && await Styles.FollowAsync( keep );
+
+        return config || styles;
+    }
+
+    private static bool IsChange( SettingsVersion? found, SettingsVersion? known ) => found is not null && found != known;
+
+    private async Task<bool> ReloadAsync( SaveScope scope, bool discard )
+    {
+        var config = scope != SaveScope.Styles && await Document.ReloadAsync( discard );
+        var styles = scope != SaveScope.Config && await Styles.ReloadAsync( discard );
+
+        return config || styles;
+    }
+
+    /// <summary>
+    /// Runs <paramref name="read"/>, which gives the documents new content and says whether either took it. The read that
+    /// <see cref="StartReading"/> started ends here, whatever its outcome, and the close question that showed then shows again until a refresh
+    /// finds nothing unsaved.
+    /// </summary>
+    internal async Task<bool> ReadAsync( Func<Task<bool>> read )
     {
         try
         {
-            var config = scope != SaveScope.Styles && await Document.ReloadAsync( discard );
-            var styles = scope != SaveScope.Config && await Styles.ReloadAsync( discard );
-
-            return config || styles;
+            return await read( );
         }
         finally
         {

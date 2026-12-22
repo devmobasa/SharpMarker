@@ -43,6 +43,11 @@ public interface ISurface
     {
     }
 
+    /// <summary>A frame that shows what the surface built last was handed to the screen.</summary>
+    void FrameShown( )
+    {
+    }
+
     SurfaceId Id { get; }
 
     SurfaceTraits Traits { get; }
@@ -140,6 +145,14 @@ public sealed class SurfaceStack
     internal event Action<ISurface>? Added;
 
     public SurfaceItems Items => _view;
+
+    internal void FrameShown( )
+    {
+        for ( var index = 0; index < _surfaces.Count; index++ )
+        {
+            _surfaces[index].FrameShown( );
+        }
+    }
 
     /// <summary>Whether a modal surface other than a context menu is open, such as a panel that holds the document.</summary>
     internal bool HasModalPanel( )

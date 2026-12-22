@@ -17,7 +17,18 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
 
     internal bool HasDisplayCapture => DisplayCapture?.IsAvailable == true;
 
-    internal WorkerNoticeId? DisplayCaptureRefusal( string command )
+    /// <summary>Why this host cannot run the command, for the menus and the command panel; null when it can.</summary>
+    internal WorkerNoticeId? CommandRefusal( string command )
+    {
+        if ( PreviewEffectExecutor.IsPendingCommand( command ) )
+        {
+            return WorkerNoticeId.FeatureUnavailable;
+        }
+
+        return DisplayCapture is null ? null : DisplayCaptureRefusal( command );
+    }
+
+    private WorkerNoticeId? DisplayCaptureRefusal( string command )
     {
         if ( command is CommandNames.CaptureFullScreen or CommandNames.CaptureClipboardFull or CommandNames.CaptureFileFull or CommandNames.ReportProblem )
         {
@@ -78,7 +89,7 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( $"The capture display could not be read: {error.Message}" );
+            session.Links.Failures.Report( PreviewFailureNames.CaptureTarget, error );
 
             return null;
         }
@@ -93,7 +104,7 @@ internal sealed partial class PreviewSessionDisplayCapture( PreviewSession sessi
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( $"The app's windows could not be excluded from the capture: {error.Message}" );
+            session.Links.Failures.Report( PreviewFailureNames.CaptureExclusion, error );
 
             return null;
         }

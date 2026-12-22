@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
 using SharpMarker.Services.Diagnostics;
@@ -53,11 +54,7 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
                 window.WindowsLog = new( ( ) => WindowsFolderOpener.Open( WindowsRunLog.DirectoryFor( paths ) ), log );
             }
 
-            if ( windows && ownerBound )
-            {
-                owner.BeforeExit = window.DrainSaveForOwnerExitAsync;
-            }
-
+            KeepEditsOnExit( owner, window );
             if ( ownerBound )
             {
                 if ( !windows )
@@ -85,10 +82,13 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
                 {
                     await document.LoadAsync( );
                     await styles.LoadAsync( );
+                    await window.Saving.Draft.OpenAsync( new( paths, document.WritePath ) );
 
                     var releaseSection = await Task.Run( ( ) => TakeWhatsNewSection( paths, CompanionLaunch.OwnBuild, section, search ) );
                     window.AcceptLoaded( ConfiguratorLanguage.Resolve( language ?? document.Config.Ui.Language, environment ), releaseSection );
                     window.IsEnabled = true;
+                    StayOpenOnFailure( window );
+                    FollowFiles( window );
 
                     if ( windows )
                     {
@@ -106,6 +106,39 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
         }
 
         base.OnFrameworkInitializationCompleted( );
+    }
+
+    /// <summary>Whatever ends Settings from outside, its owner or a signal, first keeps the unsaved edits and lets a save finish.</summary>
+    internal static void KeepEditsOnExit( PickerOwner owner, EditorWindow window )
+    {
+        owner.BeforeExit = window.DrainSaveForOwnerExitAsync;
+
+        // A Windows app of this kind gets no signals; its owner ends it through the pipe.
+        if ( !OperatingSystem.IsWindows( ) )
+        {
+            var signals = new ExitSignals( window.DrainSaveForOwnerExitAsync );
+            window.Closed += ( _, _ ) => signals.Dispose( );
+        }
+    }
+
+    /// <summary>From now until the window closes, the pages follow what the overlay and other programs write to the files.</summary>
+    private void FollowFiles( EditorWindow window )
+    {
+        var follower = new SettingsFileFollower( new( paths, path ), new( paths.Styles ), window.Saving );
+        window.Closed += async ( _, _ ) => await follower.DisposeAsync( );
+    }
+
+    /// <summary>
+    /// From now until the window closes, an exception that leaves a handler no longer ends Settings. Before that there is nothing to keep, and
+    /// the owner is told that Settings could not start.
+    /// </summary>
+    internal static void StayOpenOnFailure( EditorWindow window )
+    {
+        void Survive( object sender, DispatcherUnhandledExceptionEventArgs args ) =>
+            args.Handled = args.Handled || window.Saving.SurviveFailure( args.Exception );
+
+        Dispatcher.UIThread.UnhandledException += Survive;
+        window.Closed += ( _, _ ) => Dispatcher.UIThread.UnhandledException -= Survive;
     }
 
     /// <summary>An explicit destination always wins. The automatic card stays inside Settings.</summary>

@@ -12,7 +12,7 @@ public sealed partial class SimplifiedChineseCanvasText : CanvasText
         Triangle = transform( "三角形" );
         _recognizedWithKey = transform( "{0} · {1} 保留笔迹" );
         _recognizedUndo = transform( "{0} · 撤销保留笔迹" );
-        CropHint = transform( "裁剪 · Enter 应用 · Escape 取消" );
+        CropHint = transform( "裁剪 · Enter 应用 · Esc 取消" );
         InvalidPolygon = transform( "多边形至少需要 3 个不共线的不同点。" );
         DesktopCaptureDisabledUseSecure = transform( "桌面截图已禁用；请使用安全遮盖、涂黑或画板背景" );
         FinishCroppingWithEnterOrCancelWithEscape = transform( "按 Enter 完成裁剪，或按 Escape 取消" );

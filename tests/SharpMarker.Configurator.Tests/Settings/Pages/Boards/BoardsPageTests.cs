@@ -45,10 +45,10 @@ public sealed class BoardsPageTests
             Show( window, document );
             var start = AboutWindowTests.Find<ComboBox>( window, FieldNames.Of( ConfiguratorSections.Boards, BoardKeys.Start ) );
             Assert.Equal( ["The default mode's board", "Transparent", "Paper", "Blackboard", "Graph paper", "Blueprint", "Kanban"], start
-                .Items.OfType<BoardsPage.StartChoice>( )
+                .Items.OfType<BoardStartChoice>( )
                 .Select( choice => choice.Label ) );
 
-            Assert.Equal( "Kanban", (( BoardsPage.StartChoice ) start.SelectedItem!).Label );
+            Assert.Equal( "Kanban", (( BoardStartChoice ) start.SelectedItem!).Label );
 
             Assert.True( start.Focus( NavigationMethod.Tab ) );
             window.KeyTextInput( "Bla" );
@@ -112,7 +112,7 @@ public sealed class BoardsPageTests
             Assert.Equal( BoardsNames.Template( 2, BoardsNames.Name ), Focused( window ) );
             Assert.Contains( "Board 1", AboutWindowTests
                 .Find<ComboBox>( window, FieldNames.Of( ConfiguratorSections.Boards, BoardKeys.Start ) )
-                .Items.OfType<BoardsPage.StartChoice>( )
+                .Items.OfType<BoardStartChoice>( )
                 .Select( choice => choice.Label ) );
 
             BoardGalleryTestActions.Select( window, "kanban" );

@@ -1,4 +1,5 @@
 using System.Globalization;
+using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App;
 
@@ -59,10 +60,27 @@ internal abstract class TrayText
     internal abstract string LogFolderNotOpened( string reason );
 
     internal abstract string ReleasePageNotOpened( string reason );
+
+    /// <summary>The title of the notification about an overlay that failed to open.</summary>
+    internal abstract string OverlayNotOpened { get; }
+
+    /// <summary>Why an overlay closed by itself before it took input.</summary>
+    internal abstract string OverlayClosed( OverlayExitReason reason );
+
+    /// <summary>Why a daemon whose compositor has ended saves and stops when a showing is asked.</summary>
+    internal abstract string DesktopSessionEnded { get; }
 }
 
 internal sealed class EnglishTrayText : TrayText
 {
+    private readonly string _keyboardNotGiven;
+
+    private readonly string _buffersUnavailable;
+
+    private readonly string _overlayFailed;
+
+    private readonly string _closedByCompositor;
+
     private readonly string _updateAvailable;
 
     private readonly string _missing;
@@ -102,6 +120,12 @@ internal sealed class EnglishTrayText : TrayText
         _configFileNotOpened = transform( "Could not open the config file: {0}" );
         _logFolderNotOpened = transform( "Could not open the log folder: {0}" );
         _releasePageNotOpened = transform( "Could not open the release page: {0}" );
+        OverlayNotOpened = transform( "Could not open the overlay" );
+        _keyboardNotGiven = transform( "The compositor did not give the overlay the keyboard." );
+        _buffersUnavailable = transform( "The display buffers could not be allocated." );
+        _overlayFailed = transform( "The overlay failed repeatedly." );
+        _closedByCompositor = transform( "The compositor closed the overlay." );
+        DesktopSessionEnded = transform( "The desktop session that started Wayscriber has ended. Wayscriber saves and stops. Start it again." );
     }
 
     internal override string TrayShowOverlay { get; }
@@ -155,4 +179,16 @@ internal sealed class EnglishTrayText : TrayText
     internal override string LogFolderNotOpened( string reason ) => string.Format( CultureInfo.InvariantCulture, _logFolderNotOpened, reason );
 
     internal override string ReleasePageNotOpened( string reason ) => string.Format( CultureInfo.InvariantCulture, _releasePageNotOpened, reason );
+
+    internal override string OverlayNotOpened { get; }
+
+    internal override string DesktopSessionEnded { get; }
+
+    internal override string OverlayClosed( OverlayExitReason reason ) => reason switch
+    {
+        OverlayExitReason.ActivationNotObserved => _keyboardNotGiven,
+        OverlayExitReason.BuffersUnavailable => _buffersUnavailable,
+        OverlayExitReason.HandlerFailures => _overlayFailed,
+        _ => _closedByCompositor
+    };
 }

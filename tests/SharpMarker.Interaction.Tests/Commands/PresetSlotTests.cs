@@ -47,7 +47,7 @@ public sealed class PresetSlotTests
 
         s.Key( "Ctrl+" + number );
         Assert.Null( s.App.State.StyleLibrary.PresetSlots[number - 1] );
-        Assert.Equal( $"Cleared preset {number}", s.App.State.Notices.Text );
+        Assert.Equal( $"Cleared preset {number}", ResultButtonTests.Message( s ) );
         Assert.Null( s.Effects
             .OfType<SaveStyleLibrary>( )
             .Last( )

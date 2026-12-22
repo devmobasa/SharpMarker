@@ -76,7 +76,9 @@ public sealed class BoardsPanelManagingTests
             .Key( TestKeys.Down )
             .Key( "F2" );
 
-        s.Key( TestKeys.Enter );
+        s
+            .Key( TestKeys.Backspace )
+            .Key( TestKeys.Enter );
 
         Assert.Contains( "rename-board", s.Surfaces );
         Assert.Equal( "A name needs at least one character", s.App.State.Notices.Text );

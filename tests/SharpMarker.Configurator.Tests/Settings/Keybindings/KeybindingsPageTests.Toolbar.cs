@@ -273,7 +273,8 @@ public sealed partial class KeybindingsPageTests
         {
             Assert.Equal( "Ctrl+Shift+Alt+1, shortcut for Pen tool",
                 AutomationProperties.GetName( host.Find<Button>( KeybindingNames.Of( KeybindingNames.Chip, CommandIds.ToolPen, 0 ) ) ) );
-            Assert.Equal( "Remove Ctrl+Shift+Alt+1", AutomationProperties.GetName( host.Find<Button>( KeybindingNames.Of( KeybindingNames.RemoveChip,
+            Assert.Equal( "Remove Ctrl+Shift+Alt+1, shortcut for Pen tool",
+                AutomationProperties.GetName( host.Find<Button>( KeybindingNames.Of( KeybindingNames.RemoveChip,
                 CommandIds.ToolPen, 0 ) ) ) );
             Assert.Equal( "Add a shortcut for Pen tool",
                 AutomationProperties.GetName( host.Find<Button>( KeybindingNames.Of( KeybindingNames.Add, CommandIds.ToolPen ) ) ) );

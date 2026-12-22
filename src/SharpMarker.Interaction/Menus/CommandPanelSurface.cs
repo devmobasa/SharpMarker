@@ -29,8 +29,6 @@ internal sealed partial class CommandPanelSurface : IDodging
 
     private CommandCatalog? _lastCommands;
 
-    private string _query = "";
-
     private int _focus;
 
     private int _scroll;
@@ -86,12 +84,7 @@ internal sealed partial class CommandPanelSurface : IDodging
 
     public IReadOnlyList<Rect2> Avoid => Quick && _app.DrawnToolbarBounds is { } toolbar ? [toolbar.Inflate( 8 )] : [];
 
-    /// <summary>The input method's window opens where the query field settles, rather than chasing it down as the palette lands.</summary>
     private bool HasSearchField => Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !Quick && !InspectingShortcut;
-
-    public TextInputSnapshot? TextInput => HasSearchField
-        ? new( _query, SearchTextBounds )
-        : null;
 
     public long KeyboardFocusVersion { get; private set; }
 
@@ -130,7 +123,7 @@ internal sealed partial class CommandPanelSurface : IDodging
 
     private PanelVisualState _paintState;
 
-    private (Rect2 Bounds, int Focus, int Scroll, int? Hover, int? Pressed, string Query, bool Keyboard) _paintKey;
+    private (Rect2 Bounds, int Focus, int Scroll, int? Hover, int? Pressed, int Search, bool Keyboard) _paintKey;
 }
 
 /// <summary>A section heading, a command, or a gesture and its action in Help.</summary>

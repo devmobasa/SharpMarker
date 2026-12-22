@@ -99,10 +99,6 @@ internal sealed partial class FakeWaylandCompositor
                 GetDevice( request, args );
 
                 break;
-            case "wl_pointer/0": // set_cursor
-                Record( "wl_pointer.set_cursor " + CursorSurface( args ) );
-
-                break;
             case "wl_surface/0"
                 or "wl_region/0"
                 or "wl_shm_pool/1"
@@ -415,9 +411,6 @@ internal sealed partial class FakeWaylandCompositor
 
         return true;
     }
-
-    /// <summary>Whether <c>wl_pointer.set_cursor</c> gives a surface or hides the pointer with null.</summary>
-    private static string CursorSurface( ReadOnlySpan<byte> args ) => BinaryPrimitives.ReadUInt32LittleEndian( args[4..] ) == 0 ? "null" : "surface";
 
     internal uint Create( ReadOnlySpan<byte> args, string @interface )
     {

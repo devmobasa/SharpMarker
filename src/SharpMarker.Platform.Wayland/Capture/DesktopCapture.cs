@@ -302,6 +302,27 @@ internal sealed partial class DesktopCapture( WaylandConnection connection, Time
         public List<WorkerNotice> Errors { get; } = [];
     }
 
+    /// <summary>
+    /// The preferred offered format: BGRA in memory first, then RGBA, and those with ten bits a colour, which are cut to eight, only when
+    /// no other is offered; null when none is accepted.
+    /// </summary>
+    internal static WlShm.FormatEnum? Choose( IEnumerable<WlShm.FormatEnum> offered )
+    {
+        WlShm.FormatEnum[] preference =
+        [
+            WlShm.FormatEnum.Xrgb8888, WlShm.FormatEnum.Argb8888, WlShm.FormatEnum.Xbgr8888,
+            WlShm.FormatEnum.Abgr8888, WlShm.FormatEnum.Xrgb2101010, WlShm.FormatEnum.Argb2101010, WlShm.FormatEnum.Xbgr2101010,
+            WlShm.FormatEnum.Abgr2101010
+        ];
+
+        var set = offered.ToHashSet( );
+
+        return preference
+            .Where( set.Contains )
+            .Select( format => ( WlShm.FormatEnum? ) format )
+            .FirstOrDefault( );
+    }
+
     /// <summary>One backend's try at the capture. It owns its protocol objects and the storage it attached.</summary>
     private abstract class Attempt( DesktopCapture owner, long deadline )
     {
@@ -317,23 +338,6 @@ internal sealed partial class DesktopCapture( WaylandConnection connection, Time
 
         /// <summary>Destroys this attempt's protocol objects with their destroy requests; safe to call more than once.</summary>
         internal abstract void Close( );
-
-        /// <summary>The preferred offered format: BGRA in memory first, then RGBA; null when none is accepted.</summary>
-        protected static WlShm.FormatEnum? Choose( IEnumerable<WlShm.FormatEnum> offered )
-        {
-            WlShm.FormatEnum[] preference =
-            [
-                WlShm.FormatEnum.Xrgb8888, WlShm.FormatEnum.Argb8888, WlShm.FormatEnum.Xbgr8888,
-                WlShm.FormatEnum.Abgr8888
-            ];
-
-            var set = offered.ToHashSet( );
-
-            return preference
-                .Where( set.Contains )
-                .Select( format => ( WlShm.FormatEnum? ) format )
-                .FirstOrDefault( );
-        }
     }
 }
 

@@ -6,6 +6,12 @@ namespace SharpMarker.Rendering;
 /// </summary>
 internal sealed class ViewRenderPolicy
 {
+    /// <summary>
+    /// How far, along each side, the kept pixels shrink in a zoom out before a slow gesture folds the ring painted around them into them. Each
+    /// time resamples them once more, so they do not follow every frame.
+    /// </summary>
+    private const float LeastKept = 0.9f;
+
     /// <summary>The view settled, or in a gesture with the choice it made; one value, moved only by <see cref="Choose"/>.</summary>
     private enum ViewMotion
     {
@@ -75,6 +81,13 @@ internal sealed class ViewRenderPolicy
     // A measured cost per pixel replaces the seed; a slow repaint can never seed it.
     private bool PrefersSharp( ) =>
         _sharp is { } sharp && sharp + _backdrop <= _budget && sharp + _backdrop < (_transform ?? 0.0000005) * _pixels * 0.85;
+
+    /// <summary>
+    /// Whether a transformed frame first makes the view it shows the kept one, when that shrinks the kept pixels by <paramref name="ratio"/>. In a
+    /// zoom out each frame paints the document in all that the kept pixels leave uncovered; once that takes longer than a frame may, later
+    /// frames then paint only what is new.
+    /// </summary>
+    internal bool PrefersRebase( float ratio ) => ratio < LeastKept && TransformEstimate > _budget;
 
     /// <summary>The time a sharp paint may take at this refresh rate: half its period, and at most 8 ms.</summary>
     private static double Budget( double refreshHz ) => Math.Min( 8, 500 / (double.IsFinite( refreshHz ) && refreshHz > 0 ? refreshHz : 60) );

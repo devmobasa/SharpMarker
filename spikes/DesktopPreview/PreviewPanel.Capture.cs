@@ -22,7 +22,7 @@ internal sealed partial class PreviewPanel
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( "The active capture window could not be remembered: " + error.Message );
+            _session.Links.Failures.Report( PreviewFailureNames.CaptureWindow, error );
         }
     }
 

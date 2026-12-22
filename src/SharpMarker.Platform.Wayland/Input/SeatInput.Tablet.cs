@@ -14,14 +14,12 @@ internal sealed partial class SeatInput
 
     private long _hoverSequence;
 
-    private long _mouseHover;
-
     internal bool HasContact => _contact is not SeatContact.Nobody;
 
     /// <summary>Whether the tip of <paramref name="tool"/> owns the gesture.</summary>
     private bool IsPen( TabletTool tool ) => _contact is SeatContact.Pen pen && pen.Tool == tool;
 
-    private bool HasTabletFocus => _tablet?.Tools.Any( tool => tool.Near ) == true;
+    internal bool HasTabletFocus => _tablet?.Tools.Any( tool => tool.Near ) == true;
 
     /// <summary>Tablet children belong to one seat; replacing it first retires its contacts and proximity holders.</summary>
     private void RebindTablet( )
@@ -87,7 +85,7 @@ internal sealed partial class SeatInput
 
         if ( moved )
         {
-            tool.HoverSequence = ++_hoverSequence;
+            tool.HoverSequence = NextHover( );
             if ( !HasContact )
             {
                 DispatchMotion( tool.Position, PointerButtons.None, tool.Pressure );
@@ -124,7 +122,7 @@ internal sealed partial class SeatInput
     {
         if ( pressed )
         {
-            if ( !_fingers.TryAdmitPenTip( tool.Near, tool.HasPosition ) )
+            if ( !Fingers.TryAdmitPenTip( tool.Near, tool.HasPosition ) )
             {
                 return;
             }
@@ -133,7 +131,7 @@ internal sealed partial class SeatInput
             _surface.ResetKeyboardReclaim( );
 
             tool.AdmitHeldBarrels( );
-            FlushFrame( );
+            Mouse.FlushFrame( );
             DispatchMotion( tool.Position, PointerButtons.None, tool.Pressure );
             Take( new( ContactStep.PenDown, Pen: tool ) );
             _dispatch( new PointerButton( Now, tool.Position, MouseButton.Left, true, Mods ) { Pressure = tool.Pressure } );
@@ -155,7 +153,7 @@ internal sealed partial class SeatInput
     /// <summary>Barrels are source-identified shortcuts, not drawing contacts; another pen cannot release their holds.</summary>
     private bool TabletBarrel( TabletTool tool, uint button, bool pressed )
     {
-        if ( !_fingers.TryAdmitStylusButton( tool.Near, tool.HasPosition, button, pressed, out var mapped ) )
+        if ( !Fingers.TryAdmitStylusButton( tool.Near, tool.HasPosition, button, pressed, out var mapped ) )
         {
             return false;
         }
@@ -196,8 +194,11 @@ internal sealed partial class SeatInput
         }
     }
 
+    /// <summary>Numbers the hovers of the mouse and the pens, so the last one takes over after a contact.</summary>
+    internal long NextHover( ) => ++_hoverSequence;
+
     /// <summary>Suppress identical hover positions, but never suppress a contact's pressure-only update.</summary>
-    private void DispatchMotion( Point2 position, PointerButtons held, float? pressure = null, bool force = false )
+    internal void DispatchMotion( Point2 position, PointerButtons held, float? pressure = null, bool force = false )
     {
         if ( !force && _lastPosition == position )
         {
@@ -209,20 +210,19 @@ internal sealed partial class SeatInput
     }
 
     /// <summary>After a contact, return to the most recently moved near device, or report a real pointer departure.</summary>
-    private void ReturnToHover( )
+    internal void ReturnToHover( )
     {
         var tool = LastTabletHover( );
-        if ( tool is not null && (!_entered || tool.HoverSequence > _mouseHover) )
+        if ( tool is not null && (!Mouse.IsEntered || tool.HoverSequence > Mouse.HoverSequence) )
         {
             DispatchMotion( tool.Position, PointerButtons.None, tool.Pressure );
 
             return;
         }
 
-        if ( _entered && _connection.Pointer is not null )
+        if ( Mouse.IsEntered && _connection.Pointer is not null )
         {
-            _motion = false;
-            DispatchMotion( _position, _contact.Held );
+            Mouse.Rest( );
 
             return;
         }

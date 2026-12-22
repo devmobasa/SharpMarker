@@ -9,6 +9,12 @@ internal static class ChromeMenuNames
 
     internal const string Toolbar = "chrome-toolbar";
 
+    internal const string LayoutHeading = "heading:layout";
+
+    internal const string DisplayHeading = "heading:display";
+
+    internal const string PositionHeading = "heading:position";
+
     internal const string HiddenToast = "toast:toolbar-item-hidden";
 
     internal const string UndoHide = "undo-hide";

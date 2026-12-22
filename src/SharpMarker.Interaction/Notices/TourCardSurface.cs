@@ -278,7 +278,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
         var goals = app.CompletedGoals;
 
         var free = app.FreeArea;
-        var toggle = app.ReadyStep || app.BackgroundStep ? app.ShowHideKey : null;
+        var toggle = app.ShowHideKey;
         if ( _laid is { } laid && laid.Step == step && ReferenceEquals( laid.Definition, definition ) && laid.StartsAtLogin == app.StartsAtLogin &&
              laid.IntegrationParts == app.IntegrationParts && laid.Goals == goals && laid.Free == free && laid.Toggle == toggle &&
              laid.Language == app.UiText.Language && ReferenceEquals( laid.Keys, app.Commands ) )

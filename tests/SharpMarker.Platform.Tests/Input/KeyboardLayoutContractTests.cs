@@ -1,3 +1,4 @@
+using CsCheck;
 using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.Platform.Tests;
@@ -16,6 +17,98 @@ public sealed class KeyboardLayoutContractTests
         keyboard.UpdateModifiers( shift | ctrl * 4, 0, 0, 0 );
         Assert.Equal( new( expected, mods ), keyboard.ResolveChord( key ) );
         Assert.True( keyboard.Repeats( key ) );
+    }
+
+    /// <summary>
+    /// AZERTY types its digits with Shift. With Ctrl or Alt held the Shift stays in the chord, so Ctrl+Shift+1 goes to board 1 and never
+    /// clears preset 1; alone, Shift and the key are the plain digit that applies a preset.
+    /// </summary>
+    [Theory]
+    [InlineData( "fr", 2u, KeyCode.Digit1 )]
+    [InlineData( "fr", 3u, KeyCode.Digit2 )]
+    [InlineData( "fr", 4u, KeyCode.Digit3 )]
+    [InlineData( "fr", 5u, KeyCode.Digit4 )]
+    [InlineData( "fr", 6u, KeyCode.Digit5 )]
+    [InlineData( "fr", 11u, KeyCode.Digit0 )]
+    [InlineData( "be", 2u, KeyCode.Digit1 )]
+    [InlineData( "be", 3u, KeyCode.Digit2 )]
+    [InlineData( "be", 4u, KeyCode.Digit3 )]
+    [InlineData( "be", 5u, KeyCode.Digit4 )]
+    [InlineData( "be", 6u, KeyCode.Digit5 )]
+    [InlineData( "be", 7u, KeyCode.Digit6 )]
+    public void ADigitTypedWithShiftKeepsItsShiftWhenCtrlOrAltIsHeldToo( string layout, uint key, KeyCode digit )
+    {
+        const uint shift = 1;
+        const uint ctrl = 4;
+        const uint alt = 8;
+        using var keyboard = new KeyboardLayout( Map( layout ) );
+
+        keyboard.UpdateModifiers( shift | ctrl, 0, 0, 0 );
+        Assert.Equal( new KeyChord( digit, Modifiers.Ctrl | Modifiers.Shift ), keyboard.ResolveChord( key ) );
+
+        keyboard.UpdateModifiers( shift | alt, 0, 0, 0 );
+        Assert.Equal( new KeyChord( digit, Modifiers.Alt | Modifiers.Shift ), keyboard.ResolveChord( key ) );
+
+        keyboard.UpdateModifiers( shift, 0, 0, 0 );
+        Assert.Equal( new KeyChord( digit, Modifiers.None ), keyboard.ResolveChord( key ) );
+        Assert.Equal( (( char ) digit).ToString( ), keyboard.Text( key ) );
+    }
+
+    /// <summary>
+    /// A shortcut's key on a layout without Latin letters is the one that the keymap's first Latin layout gives, or a US keyboard where
+    /// the keymap has none. The text that the key types stays the active layout's.
+    /// </summary>
+    [Theory]
+    [InlineData( "us+ru:2", 1u, 44u, 4u, KeyCode.Z, Modifiers.Ctrl, "" )]
+    [InlineData( "us+ru:2", 1u, 44u, 5u, KeyCode.Z, Modifiers.Ctrl | Modifiers.Shift, "" )]
+    [InlineData( "us+ru:2", 1u, 33u, 0u, KeyCode.F, Modifiers.None, "а" )]
+    [InlineData( "us+ru:2", 1u, 33u, 1u, KeyCode.F, Modifiers.Shift, "А" )]
+    [InlineData( "us+ru:2", 1u, 26u, 0u, KeyCode.LeftBracket, Modifiers.None, "х" )]
+    [InlineData( "us+ru:2", 1u, 4u, 1u, KeyCode.Digit3, Modifiers.Shift, "№" )]
+    [InlineData( "us+ru:2", 0u, 44u, 4u, KeyCode.Z, Modifiers.Ctrl, "" )]
+    [InlineData( "ru+fr:2", 0u, 4u, 1u, KeyCode.Digit3, Modifiers.Shift, "№" )]
+    [InlineData( "ru+fr:2", 0u, 30u, 0u, KeyCode.Q, Modifiers.None, "ф" )]
+    [InlineData( "ru+gr:2+de:3", 1u, 21u, 4u, KeyCode.Z, Modifiers.Ctrl, "" )]
+    [InlineData( "gr", 0u, 44u, 4u, KeyCode.Z, Modifiers.Ctrl, "ζ" )]
+    [InlineData( "gr", 0u, 33u, 0u, KeyCode.F, Modifiers.None, "φ" )]
+    [InlineData( "il", 0u, 44u, 4u, KeyCode.Z, Modifiers.Ctrl, "ז" )]
+    [InlineData( "il", 0u, 33u, 0u, KeyCode.F, Modifiers.None, "כ" )]
+    [InlineData( "fr", 0u, 3u, 0u, ( KeyCode ) 'é', Modifiers.None, "é" )]
+    public void ShortcutsUseALatinLayoutWhereTheActiveOneTypesAnotherScript( string layouts, uint active, uint key, uint mask, KeyCode expected,
+        Modifiers modifiers, string text )
+    {
+        using var keyboard = new KeyboardLayout( Map( layouts ) );
+        keyboard.UpdateModifiers( mask, 0, 0, active );
+
+        Assert.Equal( new KeyChord( expected, modifiers ), keyboard.ResolveChord( key ) );
+        Assert.Equal( text, keyboard.Text( key ) );
+    }
+
+    /// <summary>The states kept to look keys up in other layouts never show in a later chord: a fresh keyboard resolves each press the same.</summary>
+    [Theory]
+    [InlineData( "us+ru:2" )]
+    [InlineData( "ru+gr:2+fr:3" )]
+    [InlineData( "il" )]
+    public void ChordsDoNotDependOnThePressesBefore( string layouts )
+    {
+        const uint lastLetterRowKey = 53;
+        uint[] masks = [0, 1, 2, 4, 5, 8, 9, 64];
+        var mask = Gen.Int[0, masks.Length - 1].Select( index => masks[index] );
+        var press = Gen.Select( Gen.UInt[2, lastLetterRowKey], mask, Gen.UInt[0, 2] );
+
+        press.Array[1, 12].Sample( presses =>
+        {
+            using var warm = new KeyboardLayout( Map( layouts ) );
+            foreach ( var (key, held, group) in presses )
+            {
+                warm.UpdateModifiers( held, 0, 0, group );
+                using var fresh = new KeyboardLayout( Map( layouts ) );
+                fresh.UpdateModifiers( held, 0, 0, group );
+
+                Assert.Equal( fresh.ResolveChord( key ), warm.ResolveChord( key ) );
+                Assert.Equal( fresh.Text( key ), warm.Text( key ) );
+            }
+        }, iter: 40 );
     }
 
     /// <summary>Super (Mod4) is a modifier of the chord, so a Super chord neither matches a plain binding nor shows without its Super.</summary>
@@ -139,7 +232,7 @@ public sealed class KeyboardLayoutContractTests
     [System.Runtime.InteropServices.DllImport( "libc", EntryPoint = "fcntl", SetLastError = true )]
     private static extern int DescriptorFlags( int descriptor, int command );
 
-    private static string Map( string layout ) => $$"""
+    internal static string Map( string layout ) => $$"""
                                                     xkb_keymap {
                                                         xkb_keycodes { include "evdev+aliases(qwerty)" };
                                                         xkb_types { include "complete" };

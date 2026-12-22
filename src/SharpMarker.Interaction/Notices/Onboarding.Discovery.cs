@@ -57,7 +57,7 @@ internal sealed partial class Onboarding
         }
 
         _sessionStarted = true;
-        _shownThisShowing.Clear( );
+        ForgetShownTips( );
         var progress = _saved.Discovery;
         _saved = _saved with { Discovery = progress with { Sessions = Math.Min( DiscoveryLimits.SessionMaximum, progress.Sessions + 1 ) } };
         foreach ( var tip in _usedBeforeLoad )
@@ -67,6 +67,16 @@ internal sealed partial class Onboarding
 
         _usedBeforeLoad.Clear( );
         _dirty = true;
+    }
+
+    /// <summary>Every tip may show again in a new showing, except one that the hidden overlay kept and that goes on showing now.</summary>
+    private void ForgetShownTips( )
+    {
+        _shownThisShowing.Clear( );
+        if ( State.Surfaces.Find<ShortcutTipSurface>( ) is { Discovery: { } kept } )
+        {
+            _shownThisShowing.Add( kept );
+        }
     }
 
     internal void EndShowing( )

@@ -69,7 +69,7 @@ public sealed partial class PaletteStepTests
             .Press( all.X, all.Y )
             .Release( );
         Assert.NotNull( Chip( s ) );
-        Assert.Equal( "Lecture page", Query( s ).Label );
+        Assert.Equal( "Lecture page", Query( s ) );
         Assert.Equal( 8, Rows( s ).Count( row => row.Label.StartsWith( "Lecture board › Lecture page", StringComparison.Ordinal ) ) );
         Assert.Equal( 8, Rows( s ).Count( row => row.Kind == WidgetKinds.Command ) );
     }

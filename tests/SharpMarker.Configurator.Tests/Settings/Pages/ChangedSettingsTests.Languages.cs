@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -33,6 +34,40 @@ public sealed partial class ChangedSettingsTests
             await AboutWindowTests.Settle( );
             Assert.True( host.Find<Avalonia.Controls.Primitives.ToggleButton>( KeybindingNames.Filter( KeybindingFilter.Modified ) ).IsChecked );
         }, text: text );
+    }
+
+    /// <summary>A right-click in a text box keeps its Cut, Copy and Paste; on the row's label it opens the setting's menu.</summary>
+    [AvaloniaTheory]
+    [InlineData( SettingsCatalogNames.Capture, "capture_ocrLanguages" )]
+    [InlineData( SettingsCatalogNames.Drawing, "drawing_defaultThickness" )]
+    public async Task ARightClickInATextBoxOpensItsOwnMenu( string section, string name )
+    {
+        await PresetsTestHost.Run( async host =>
+        {
+            var field = host.Find<Control>( name );
+            var editor = field as TextBox ?? field.GetVisualDescendants( ).OfType<TextBox>( ).First( );
+            var row = field.GetVisualAncestors( ).OfType<Border>( ).First( item => item.ContextMenu is not null );
+            row.BringIntoView( );
+            host.Window.UpdateLayout( );
+
+            RightClick( host.Window, editor );
+            Assert.False( row.ContextMenu!.IsOpen );
+            Assert.True( editor.ContextFlyout!.IsOpen );
+
+            editor.ContextFlyout.Hide( );
+            RightClick( host.Window, row.GetVisualDescendants( ).OfType<TextBlock>( ).First( ) );
+            Assert.True( row.ContextMenu.IsOpen );
+
+            row.ContextMenu.Close( );
+            await AboutWindowTests.Settle( );
+        }, section: section );
+    }
+
+    private static void RightClick( Window window, Control control )
+    {
+        var point = control.TranslatePoint( new Point( 6, control.Bounds.Height / 2 ), window )!.Value;
+        window.MouseDown( point, MouseButton.Right );
+        window.MouseUp( point, MouseButton.Right );
     }
 
     [AvaloniaFact]

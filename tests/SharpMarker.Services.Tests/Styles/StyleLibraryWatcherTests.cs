@@ -22,8 +22,11 @@ public sealed class StyleLibraryWatcherTests : IDisposable
         Assert.True( store.Save( StyleLibrary.BuiltIns ).Success );
         var known = store.Load( ).Version;
         var seen = new System.Collections.Concurrent.BlockingCollection<SettingsReadResult<StyleLibrary>>( );
-        await using var watcher = new StyleLibraryWatcher( Path, store.Load, seen.Add, known );
+        var started = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        await using var watcher = new StyleLibraryWatcher( Path, LoadAndTell, seen.Add, known );
 
+        // A first read during the save can find the old file with a new change time, which counts as a change of its own.
+        await started.Task.WaitAsync( Patience, TestContext.Current.CancellationToken );
         Assert.True( new StyleLibraryStore( Path ).Save( Edited( ) ).Success );
 
         Assert.True( seen.TryTake( out var read, Patience ) );
@@ -32,6 +35,14 @@ public sealed class StyleLibraryWatcherTests : IDisposable
         Assert.NotEqual( known, read.Version );
         await Task.Delay( 300, TestContext.Current.CancellationToken );
         Assert.Empty( seen );
+
+        SettingsReadResult<StyleLibrary> LoadAndTell( )
+        {
+            var loaded = store.Load( );
+            started.TrySetResult( );
+
+            return loaded;
+        }
     }
 
     [Fact]
@@ -89,7 +100,7 @@ public sealed class StyleLibraryWatcherTests : IDisposable
 
     /// <summary>
     /// A first start has no profile folder yet. The folders above it are watched, so creating it is seen at once; the watch of the file's
-    /// folder alone retried every two seconds.
+    /// folder alone retried every two seconds. The clock moves by the settling delay alone, so no retry can be what publishes the library.
     /// </summary>
     [Fact]
     public async Task AProfileFolderCreatedLaterIsWatchedAtOnce( )
@@ -97,14 +108,28 @@ public sealed class StyleLibraryWatcherTests : IDisposable
         var folder = System.IO.Path.Combine( _root.FullName, "profile" );
         var path = System.IO.Path.Combine( folder, "styles.json" );
         var store = new StyleLibraryStore( path );
+        var clock = ManualTimeProvider.Still( );
+        var settle = TimeSpan.FromMilliseconds( 150 );
         var seen = new System.Collections.Concurrent.BlockingCollection<SettingsReadResult<StyleLibrary>>( );
-        await using var watcher = new StyleLibraryWatcher( path, store.Load, seen.Add, store.Load( ).Version );
-        await Task.Delay( 300, TestContext.Current.CancellationToken );
+        using var firstRead = new ManualResetEventSlim( );
+
+        SettingsReadResult<StyleLibrary> Load( )
+        {
+            var read = store.Load( );
+            firstRead.Set( );
+
+            return read;
+        }
+
+        await using var watcher = new StyleLibraryWatcher( path, Load, seen.Add, store.Load( ).Version, clock );
+        Assert.True( firstRead.Wait( Patience, TestContext.Current.CancellationToken ) );
 
         Directory.CreateDirectory( folder );
         Assert.True( new StyleLibraryStore( path ).Save( Edited( ) ).Success );
+        Assert.True( SpinWait.SpinUntil( ( ) => clock.ArmedTimers( ).Contains( settle ), Patience ) );
+        clock.Advance( settle );
 
-        Assert.True( seen.TryTake( out var read, TimeSpan.FromMilliseconds( 1500 ) ) );
+        Assert.True( seen.TryTake( out var read, Patience ) );
         Assert.Contains( "Deck", read.Value!.Palettes.Select( palette => palette.Name ) );
     }
 

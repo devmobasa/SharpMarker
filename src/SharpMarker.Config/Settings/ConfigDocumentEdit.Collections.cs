@@ -55,14 +55,22 @@ internal sealed partial class ConfigDocumentEdit
         return earlier == effectiveArray;
     }
 
-    /// <summary>The stored template/profile collections are arrays; ids identify retained objects so their unknown fields survive.</summary>
+    /// <summary>
+    /// The stored template/profile collections are arrays; ids identify retained objects so their unknown fields survive. An entry that the
+    /// reader could not use, or that repeats the id of a retained one, is nobody's to change or remove here and stays as written.
+    /// </summary>
     private byte[] EditNamedArray( ConfigSyntax.Value node, JsonElement previous, JsonElement saved, string path, string indent )
     {
         var edits = new List<Edit>( );
-        var removed = node.Entries.ToHashSet( );
         var additions = new List<string>( );
         var memberIndent = MemberIndent( node, indent );
-        var authored = IndexNamedEntries( node, path );
+        var named = ReadNamedEntries( node, path );
+        var kept = SavedIds( saved );
+        var removed = named
+            .Where( entry => entry.Id is not null && !kept.Contains( entry.Id ) )
+            .Select( entry => entry.Member )
+            .ToHashSet( );
+        var authored = IndexNamedEntries( named );
         var values = IndexNamedValues( previous );
         foreach ( var item in saved.EnumerateArray( ) )
         {
@@ -74,7 +82,6 @@ internal sealed partial class ConfigDocumentEdit
                 continue;
             }
 
-            removed.Remove( entry.Member );
             var before = values.GetValueOrDefault( id );
             var key = ChildPath( path, entry.Index.ToString( System.Globalization.CultureInfo.InvariantCulture ) );
             JsonTypeInfo metadata = path == LocalNames.RenderProfiles ? ConfigJson.Default.RenderProfileConfig : ConfigJson.Default.BoardTemplateConfig;
@@ -92,20 +99,81 @@ internal sealed partial class ConfigDocumentEdit
         return Apply( node.Start, node.End, edits );
     }
 
-    private Dictionary<string, (ConfigSyntax.Entry Member, int Index)> IndexNamedEntries( ConfigSyntax.Value node, string path )
+    /// <summary>An array's entries in their order, each with the id the reader gives it; none for one that it cannot use.</summary>
+    private List<(ConfigSyntax.Entry Member, string? Id)> ReadNamedEntries( ConfigSyntax.Value node, string path ) =>
+    [
+        .. node.Entries.Select( member => (member, ConfigReader.ReadNamedEntryId( ReadElement( member.Value ), path == LocalNames.RenderProfiles )) )
+    ];
+
+    private static HashSet<string> SavedIds( JsonElement saved ) => saved
+        .EnumerateArray( )
+        .Select( item => item.GetProperty( LocalNames.Id ).GetString( )! )
+        .ToHashSet( StringComparer.Ordinal );
+
+    private static Dictionary<string, (ConfigSyntax.Entry Member, int Index)> IndexNamedEntries( List<(ConfigSyntax.Entry Member, string? Id)> entries )
     {
         var result = new Dictionary<string, (ConfigSyntax.Entry, int)>( StringComparer.Ordinal );
-        for ( var index = 0; index < node.Entries.Count; index++ )
+        for ( var index = 0; index < entries.Count; index++ )
         {
-            var member = node.Entries[index];
-            var id = ConfigReader.ReadNamedEntryId( ReadElement( member.Value ), path == LocalNames.RenderProfiles );
-            if ( id is not null )
+            if ( entries[index].Id is { } id )
             {
-                result.TryAdd( id, (member, index) );
+                result.TryAdd( id, (entries[index].Member, index) );
             }
         }
 
         return result;
+    }
+
+    /// <summary>Adds the entries of the source that its reader could not use, exactly as written, to the end of the same arrays.</summary>
+    private static byte[] AddUnusableEntries( byte[] full, byte[] source )
+    {
+        var authored = new ConfigDocumentEdit( source, [] );
+        var root = authored._syntax.Parse( );
+        foreach ( var path in new[] { LocalNames.BoardTemplates, LocalNames.RenderProfiles } )
+        {
+            var complete = new ConfigDocumentEdit( full, [] );
+            var target = EffectiveArray( complete._syntax.Parse( ), path );
+            var unusable = authored.UnusableTexts( EffectiveArray( root, path ), path, SavedIds( complete.ReadElement( target! ) ) );
+            if ( unusable.Count > 0 )
+            {
+                var edits = new List<Edit>( );
+                var indent = complete._indent + complete._indent;
+                complete.FinishContainer( target!, indent, complete.MemberIndent( target!, indent ), unusable, edits, [] );
+                full = complete.Apply( 0, full.Length, edits );
+            }
+        }
+
+        return full;
+    }
+
+    private List<string> UnusableTexts( ConfigSyntax.Value? array, string path, HashSet<string> saved )
+    {
+        if ( array is null )
+        {
+            return [];
+        }
+
+        var entries = ReadNamedEntries( array, path );
+        var used = IndexNamedEntries( entries );
+
+        return
+        [
+            .. entries
+                .Where( entry => entry.Id is null || saved.Contains( entry.Id ) && used[entry.Id].Member != entry.Member )
+                .Select( entry => System.Text.Encoding.UTF8.GetString( _source, entry.Member.Start, entry.Member.Value.End - entry.Member.Start ) )
+        ];
+    }
+
+    /// <summary>The array the reader takes for a named collection: the last one, among repeated sections and members.</summary>
+    private static ConfigSyntax.Value? EffectiveArray( ConfigSyntax.Value root, string path )
+    {
+        var names = path.Split( '.' );
+
+        return root.Entries
+            .Where( entry => names[0].Equals( entry.Name, StringComparison.OrdinalIgnoreCase ) )
+            .SelectMany( entry => entry.Value.Entries )
+            .LastOrDefault( entry => names[1].Equals( entry.Name, StringComparison.OrdinalIgnoreCase ) && entry.Value.Kind == JsonTokenType.StartArray )
+            ?.Value;
     }
 
     private static Dictionary<string, JsonElement> IndexNamedValues( JsonElement previous )
@@ -128,9 +196,9 @@ internal sealed partial class ConfigDocumentEdit
 
 file static class LocalNames
 {
-    internal const string BoardTemplates = "boards.templates";
+    internal const string BoardTemplates = UnusableEntries.BoardTemplates;
 
-    internal const string RenderProfiles = RenderProfileNames.Section + "." + RenderProfileNames.ProfilesKey;
+    internal const string RenderProfiles = UnusableEntries.RenderProfiles;
 
     internal const string Id = "id";
 }

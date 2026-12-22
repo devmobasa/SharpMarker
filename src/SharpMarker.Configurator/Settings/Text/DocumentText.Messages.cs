@@ -23,6 +23,17 @@ public abstract partial class DocumentText
     public abstract string Issue( string key, string error );
 
     public abstract string SlotCount( int count );
+
+    /// <summary>How many values of the settings file could not be used, and that a save resets them.</summary>
+    public abstract string UnusedValues( int count );
+
+    /// <summary>How many whole entries of the settings file could not be used, and that a save keeps them.</summary>
+    public abstract string UnusedEntries( int count, string file );
+
+    /// <summary>An entry by its place in a list of the settings file, counted from one.</summary>
+    public abstract string Entry( string list, int number );
+
+    public abstract string RepeatedEntry { get; }
 }
 
 public sealed partial class EnglishDocumentText : DocumentText
@@ -47,6 +58,18 @@ public sealed partial class EnglishDocumentText : DocumentText
 
     private string _slotCount = "";
 
+    private string _oneUnusedValue = "";
+
+    private string _unusedValues = "";
+
+    private string _oneUnusedEntry = "";
+
+    private string _unusedEntries = "";
+
+    private string _entry = "";
+
+    private string _repeatedEntry = "";
+
     private void InitializeMessages( Func<string, string> transform )
     {
         _configUnsupportedRead = transform( "Cannot read {0} · use a compatible app version" );
@@ -59,6 +82,12 @@ public sealed partial class EnglishDocumentText : DocumentText
         _loadedIssues = transform( "Loaded with issues · {0}" );
         _issue = transform( "{0}: {1}" );
         _slotCount = transform( "A style library needs {0} preset slots." );
+        _oneUnusedValue = transform( "{0} value could not be used. Saving resets it." );
+        _unusedValues = transform( "{0} values could not be used. Saving resets them." );
+        _oneUnusedEntry = transform( "{0} entry could not be used. It stays in {1} as written until you correct or remove it there." );
+        _unusedEntries = transform( "{0} entries could not be used. They stay in {1} as written until you correct or remove them there." );
+        _entry = transform( "{0} · entry {1}" );
+        _repeatedEntry = transform( "another entry has the same ID" );
     }
 
     public override string ConfigUnsupportedRead( string file ) =>
@@ -90,4 +119,14 @@ public sealed partial class EnglishDocumentText : DocumentText
 
     public override string SlotCount( int count ) =>
         string.Format( CultureInfo.InvariantCulture, _slotCount, count );
+
+    public override string UnusedValues( int count ) =>
+        string.Format( CultureInfo.InvariantCulture, count == 1 ? _oneUnusedValue : _unusedValues, count );
+
+    public override string UnusedEntries( int count, string file ) =>
+        string.Format( CultureInfo.InvariantCulture, count == 1 ? _oneUnusedEntry : _unusedEntries, count, file );
+
+    public override string Entry( string list, int number ) => string.Format( CultureInfo.InvariantCulture, _entry, list, number );
+
+    public override string RepeatedEntry => _repeatedEntry;
 }

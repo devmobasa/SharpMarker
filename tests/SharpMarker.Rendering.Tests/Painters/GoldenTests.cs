@@ -444,28 +444,15 @@ public sealed partial class GoldenTests
         Assert.True( File.Exists( expectedPath ), "Missing approved render fixture " + name );
         using var expected = SKBitmap.Decode( expectedPath, actual.Info );
         Assert.Equal( expected.Info, actual.Info );
-        var a = actual.Bytes;
-        var e = expected.Bytes;
         if ( name is "presentation-1.png" or "presentation-2.png" )
         {
-            Assert.Equal( e, a );
+            Assert.Equal( expected.Bytes, actual.Bytes );
 
             return;
         }
 
-        var outsideTolerance = 0;
-        for ( var pixel = 0; pixel < a.Length; pixel += 4 )
-        {
-            if ( Math.Abs( a[pixel] - e[pixel] ) > 3 ||
-                 Math.Abs( a[pixel + 1] - e[pixel + 1] ) > 3 ||
-                 Math.Abs( a[pixel + 2] - e[pixel + 2] ) > 3 ||
-                 Math.Abs( a[pixel + 3] - e[pixel + 3] ) > 3 )
-            {
-                outsideTolerance++;
-            }
-        }
-
-        if ( outsideTolerance > actual.Width * actual.Height / 1000 )
+        var worst = GoldenTiles.Worst( expected, actual );
+        if ( !worst.IsAccepted )
         {
             var folder = Path.Combine( AppContext.BaseDirectory, "render-failures", Path.GetFileNameWithoutExtension( name ) );
             Directory.CreateDirectory( folder );
@@ -488,7 +475,8 @@ public sealed partial class GoldenTests
                 .Encode( )
                 .ToArray( ) );
 
-            Assert.Fail( $"{name}: {outsideTolerance} pixels outside channel tolerance 3; expected/actual/diff: {folder}" );
+            Assert.Fail( $"{name}: {worst.Pixels} pixels outside channel tolerance {GoldenTiles.ChannelTolerance} in the tile at " +
+                         $"{worst.Left},{worst.Top}; expected/actual/diff: {folder}" );
         }
     }
 }

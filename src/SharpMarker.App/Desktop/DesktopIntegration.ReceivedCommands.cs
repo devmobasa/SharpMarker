@@ -12,8 +12,9 @@ internal sealed partial class DesktopIntegration
         var request = received.Request;
         var stopped = _host.Stopped;
         var blocked = request.Control == DaemonControl.ExecuteCommand && !_host.Config.Daemon.AllowRemoteControl;
+        var kept = request.Control == DaemonControl.Yield && !_showing.CanYield( );
         // Claim the request before changing the showing. An owner decision can expire in the queue.
-        if ( received.DispatchDecision?.TryDecide( !stopped && !blocked ) == false )
+        if ( received.DispatchDecision?.TryDecide( !stopped && !blocked && !kept ) == false || kept )
         {
             return;
         }
@@ -51,6 +52,24 @@ internal sealed partial class DesktopIntegration
         }
     }
 
+    /// <summary>Runs a request from <c>--do</c> or <c>--ask</c>. A command gets a receipt; a question is not a command.</summary>
+    internal void HandleRemote( RemoteAsked received )
+    {
+        if ( received.Request is { Kind: RemoteRequestKind.Command, Command: { } command } )
+        {
+            _receipts.ReceiveRemote( command );
+        }
+
+        try
+        {
+            _showing.RequestRemoteCommand( received );
+        }
+        finally
+        {
+            _receipts.Receiving = 0;
+        }
+    }
+
     private void DispatchActivation( ControlRequest request )
     {
         switch ( request.Control )
@@ -59,7 +78,7 @@ internal sealed partial class DesktopIntegration
                 _showing.RequestCommand( request.CommandName!, fromActivationSocket: true );
 
                 break;
-            case DaemonControl.Stop:
+            case DaemonControl.Stop or DaemonControl.Yield:
                 _showing.Stop( );
 
                 break;
@@ -87,6 +106,7 @@ internal sealed partial class DesktopIntegration
         DaemonControl.Show => "show",
         DaemonControl.Toggle => "toggle",
         DaemonControl.Stop => "stop",
+        DaemonControl.Yield => "yield",
         DaemonControl.DrawOn => "draw_on",
         DaemonControl.DrawOff => "draw_off",
         DaemonControl.DrawToggle => CommandNames.PassthroughDrawToggle,

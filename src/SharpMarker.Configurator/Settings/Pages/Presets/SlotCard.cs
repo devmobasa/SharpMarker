@@ -183,8 +183,8 @@ internal sealed class SlotCard
         return clear;
     }
 
-    private static Border Field( string label, Control control ) =>
-        SettingsLayout.Row( SettingsLayout.Labels( label, "" ), SettingsLayout.Labelled( control, label ) );
+    /// <summary>A row of the slot; its control says in its name which slot it belongs to, so the label is for the eye only.</summary>
+    private static Border Field( string label, Control control ) => SettingsLayout.Row( SettingsLayout.Labels( label, "" ), control );
 
     private ColorField Color( PresetSlot slot )
     {

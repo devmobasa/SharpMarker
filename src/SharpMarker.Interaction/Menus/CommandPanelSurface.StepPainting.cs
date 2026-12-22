@@ -24,7 +24,7 @@ internal sealed partial class CommandPanelSurface
     /// <summary>The open step's chip is as wide as its title and padding, inside the field's plate.</summary>
     private float ChipWidth => _activeStep is null ? 0 : _chipWidth - 2 * PaletteLayoutNames.ChipInset;
 
-    private bool ShowsClearButton => Id.Value == SurfaceNames.Palette && _query.Length > 0 && !InspectingShortcut;
+    private bool ShowsClearButton => Id.Value == SurfaceNames.Palette && Typed.Length > 0 && !InspectingShortcut;
 
     private Rect2 DrawnHeader => new( Drawn.Left, Drawn.Top, Drawn.Right, Drawn.Top + Header );
 
@@ -35,7 +35,7 @@ internal sealed partial class CommandPanelSurface
     {
         var text = _app.UiText.CommandPanel;
         var placeholder = InspectingShortcut ? text.PressKey : StepCommand is null ? text.SearchCommands : text.Choose;
-        var search = new PaletteSearch( _query.Length == 0 ? placeholder : _query, _query.Length == 0, _activeStep?.Title, ChipWidth, ShowsClearButton );
+        var search = new PaletteSearch( SearchVisual( placeholder ), _activeStep?.Title, ChipWidth, ShowsClearButton );
         PaletteHeaderNodes.AddSearch( builder, HeaderBounds, search );
 
         var hint = WaitingShortcutHint;
@@ -48,7 +48,7 @@ internal sealed partial class CommandPanelSurface
         get
         {
             // Outside a step, only the empty palette's recent pages have one to show.
-            if ( StepCommand is null && !string.IsNullOrWhiteSpace( _query ) )
+            if ( StepCommand is null && !string.IsNullOrWhiteSpace( Typed ) )
             {
                 return null;
             }
@@ -74,8 +74,8 @@ internal sealed partial class CommandPanelSurface
     }
 }
 
-/// <summary>What the palette's search field shows: the query or its placeholder, the open step's title in a chip, and whether it can be cleared.</summary>
-internal readonly record struct PaletteSearch( string Text, bool Placeholder, string? StepTitle, float ChipWidth, bool Clearable );
+/// <summary>What the palette's search field shows: the query, the open step's title in a chip, and whether it can be cleared.</summary>
+internal readonly record struct PaletteSearch( InlineTextFieldVisual Query, string? StepTitle, float ChipWidth, bool Clearable );
 
 /// <summary>The nodes of the palette's search field, laid out by <see cref="PaletteSearchField"/>, and of its footer.</summary>
 internal static class PaletteHeaderNodes
@@ -99,13 +99,8 @@ internal static class PaletteHeaderNodes
         }
 
         // query
-        var query = new WidgetVisual( WidgetKinds.TextField, search.Text, Focused: true )
-        {
-            Look = Widgets.WidgetLook.Search,
-            Placeholder = search.Placeholder
-        };
-
-        builder.Add( new( new( NodeLayer.Overlay, LocalNames.Query, 0 ), PaletteSearchField.Text( header, search.ChipWidth ), NodeSpace.Screen, query ) );
+        var query = PaletteSearchField.Text( header, search.ChipWidth );
+        builder.Add( new( new( NodeLayer.Overlay, LocalNames.Query, 0 ), query, NodeSpace.Screen, search.Query ) );
     }
 
     /// <summary>The footer: its one line of text, the same as keycaps, and above them the hint a shortcut being waited for shows.</summary>

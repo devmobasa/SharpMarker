@@ -54,14 +54,16 @@ public sealed partial class SimplifiedChineseAppNoticesText : AppNoticesText
 
     private readonly string _restoredAnnotationsMany;
 
+    private readonly string _preferredOutputMissing;
+
     public SimplifiedChineseAppNoticesText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
         InitializeDebugInfo( transform );
         _recentSessionMissing = transform( "{0} · 缺失" );
-        _sessionConflictCopy = transform( "{0} · 原会话已保留；正在使用冲突副本" );
+        _sessionConflictCopy = transform( "{0} · 原会话已保留；更改已保存为 {1}" );
         _sessionDeferredCleanup = transform( "{0} · 清理或最近会话列表更新已推迟" );
-        _sessionConflictDeferredCleanup = transform( "{0} · 原会话已保留；正在使用冲突副本 · 清理或最近会话列表更新已推迟" );
+        _sessionConflictDeferredCleanup = transform( "{0} · 原会话已保留；更改已保存为 {1} · 清理或最近会话列表更新已推迟" );
         _visualOnlyWarning = transform( " · 仅视觉效果：{0}" );
         TrayBusy = transform( "请先结束当前交互，再使用托盘" );
         OperationBusy = transform( "请先完成当前操作" );
@@ -98,6 +100,7 @@ public sealed partial class SimplifiedChineseAppNoticesText : AppNoticesText
         _annotatedCaptureUnavailable = transform( "无法获取带标注的截图：{0}" );
         _restoredAnnotationsOne = transform( "已从上次会话恢复 {0} 条标注" );
         _restoredAnnotationsMany = transform( "已从上次会话恢复 {0} 条标注" );
+        _preferredOutputMissing = transform( "首选显示器 {0} 未连接 · 已在其他显示器上打开" );
     }
 
 
@@ -186,17 +189,19 @@ public sealed partial class SimplifiedChineseAppNoticesText : AppNoticesText
     public override string RestoredAnnotations( int count ) =>
         string.Format( CultureInfo.InvariantCulture, count == 1 ? _restoredAnnotationsOne : _restoredAnnotationsMany, count );
 
+    public override string PreferredOutputMissing( string name ) => string.Format( CultureInfo.InvariantCulture, _preferredOutputMissing, name );
+
     public override string RecentSessionMissing( string name ) =>
         string.Format( CultureInfo.InvariantCulture, _recentSessionMissing, name );
 
-    public override string SessionConflictCopy( string notice ) =>
-        string.Format( CultureInfo.InvariantCulture, _sessionConflictCopy, notice );
+    public override string SessionConflictCopy( string notice, string copy ) =>
+        string.Format( CultureInfo.InvariantCulture, _sessionConflictCopy, notice, copy );
 
     public override string SessionDeferredCleanup( string notice ) =>
         string.Format( CultureInfo.InvariantCulture, _sessionDeferredCleanup, notice );
 
-    public override string SessionConflictDeferredCleanup( string notice ) =>
-        string.Format( CultureInfo.InvariantCulture, _sessionConflictDeferredCleanup, notice );
+    public override string SessionConflictDeferredCleanup( string notice, string copy ) =>
+        string.Format( CultureInfo.InvariantCulture, _sessionConflictDeferredCleanup, notice, copy );
 
     public override string VisualOnlyWarning( string modes ) =>
         string.Format( CultureInfo.InvariantCulture, _visualOnlyWarning, modes );

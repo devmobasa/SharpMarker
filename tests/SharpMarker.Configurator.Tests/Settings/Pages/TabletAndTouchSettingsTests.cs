@@ -14,7 +14,7 @@ public sealed class TabletAndTouchSettingsTests
     {
         var text = chinese ? ConfiguratorLanguages.Shipped.Resolve( UiLanguageNames.SimplifiedChinese, new( ) ) : ConfiguratorText.English;
         var name = chinese ? "settings-tablet-touch-zh" : "settings-tablet-touch";
-        await SettingsScreenshotTests.Render( name, ( window, _ ) =>
+        await SettingsScreenshot.Render( name, ( window, _ ) =>
         {
             EditorTests.SelectSection( window, "tablet" );
             Assert.Equal( chinese ? "数位板与触摸" : "Tablet and touch", AboutWindowTests.Find<TextBlock>( window, EditorNames.PageTitle ).Text );

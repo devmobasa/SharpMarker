@@ -10,8 +10,33 @@ using SharpMarker.Interaction.Text;
 
 namespace SharpMarker.Interaction.Menus;
 
-internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
+internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal, ITextFieldSurface
 {
+    private readonly SingleLineField _search = new( maximum: 64 );
+
+    private string Typed => _search.Text;
+
+    private int SearchVersion => _search.Version;
+
+    public SingleLineField? TextField => HasSearchField ? _search : null;
+
+    /// <summary>The input method's window opens where the query field settles, rather than chasing it down as the palette lands.</summary>
+    public TextInputSnapshot? TextInput => TextField?.Input( SearchTextBounds );
+
+    private InlineTextFieldVisual SearchVisual( string placeholder ) => _search.Visual( placeholder ) with { OnSearchPlate = true };
+
+    /// <summary>Help's title and the query, with what an input method is composing.</summary>
+    private WidgetVisual HelpHeader( )
+    {
+        var text = _app.UiText.CommandPanel;
+        if ( Quick )
+        {
+            return new( WidgetKinds.PanelHeader, text.QuickHelp ) { Detail = text.UsefulKeys };
+        }
+
+        return new WidgetVisual( WidgetKinds.PanelHeader, text.KeyboardHelp ) { Detail = text.TypeToFilter }.WithFilter( _search, text.Filter );
+    }
+
     public void Dodged( Vector2 shift ) => _shift = shift;
 
     public bool AllowsShortcuts( KeyEvent key ) => Id.Value == SurfaceNames.Help;
@@ -47,10 +72,10 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
 
     private void RefreshRows( )
     {
-        _help = Id.Value == SurfaceNames.Help ? new HelpRows( _app, Quick, _query, Bindings ).Build( ) : [];
+        _help = Id.Value == SurfaceNames.Help ? new HelpRows( _app, Quick, Typed, Bindings ).Build( ) : [];
         _rows = Id.Value switch
         {
-            SurfaceNames.Palette => [.. _app.Commands.Search( _query, _app.IsOn )],
+            SurfaceNames.Palette => [.. _app.Commands.Search( Typed, _app.IsOn )],
             SurfaceNames.Help => [.. _app.Commands.Help( )],
             _ => []
         };
@@ -149,6 +174,11 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             return Outcome.Ignored;
         }
 
+        if ( HasSearchField && FieldInput.Composition( input, _search.IsComposing ) is { } typed )
+        {
+            return Type( typed );
+        }
+
         if ( input is InteractionCanceled or FocusChanged { Keyboard: true, Gained: false } or KeyEvent { Pressed: true, Key: KeyCode.Escape } )
         {
             if ( input is KeyEvent { Repeat: true } )
@@ -160,13 +190,6 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             {
                 _app.Close( Id );
             }
-
-            return Outcome.Consumed;
-        }
-
-        if ( input is TextCommit commit && HasSearchField )
-        {
-            Query( TextEdit.RemoveTail( _query, commit.DeleteBefore ) + commit.Text );
 
             return Outcome.Consumed;
         }
@@ -201,10 +224,27 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
         return Outcome.Ignored;
     }
 
+    private Outcome Type( FieldEdit edit )
+    {
+        if ( _search.Apply( edit ) )
+        {
+            SearchAgain( );
+        }
+
+        return Outcome.Consumed;
+    }
+
+    private void SetTyped( string text, bool selected = false ) => _search.Set( text, selected );
+
     internal void Query( string text )
     {
+        SetTyped( text );
+        SearchAgain( );
+    }
+
+    private void SearchAgain( )
+    {
         ClearPreview( );
-        _query = TextEdit.Truncate( text, 64 );
         _focus = 0;
         _scroll = 0;
         RefreshRows( );
@@ -225,14 +265,14 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             }
         }
 
-        if ( key is { Key: KeyCode.Backspace, Repeat: false } && _query.Length == 0 && LeaveStep( ) )
+        if ( key is { Key: KeyCode.Backspace, Repeat: false } && Typed.Length == 0 && LeaveStep( ) )
         {
             return Outcome.Consumed;
         }
 
         if ( key.Key == KeyCode.Enter && ShouldHandleEnterBeforeShortcuts( key.Repeat ) )
         {
-            return key.Repeat ? Outcome.Consumed : SearchThePalette( _query );
+            return key.Repeat ? Outcome.Consumed : SearchThePalette( Typed );
         }
 
         if ( Id.Value == SurfaceNames.Help && !AcceptsHelpKey( key ) )
@@ -320,48 +360,24 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
             return false;
         }
 
-        if ( key.Key is KeyCode.Home or KeyCode.End or KeyCode.ArrowUp or KeyCode.ArrowDown or KeyCode.PageUp or KeyCode.PageDown )
-        {
-            return true;
-        }
-
-        return !Quick &&
-               (key is { Key: KeyCode.Backspace } or { Key: KeyCode.U, Mods: Modifiers.Ctrl } ||
-                key.Mods is Modifiers.None or Modifiers.Shift && key.Text.Length > 0);
+        return PanelKeys.ScrollsHelp( key ) || !Quick && FieldInput.KeyAtEnd( key ) is not null;
     }
 
     private bool Navigate( KeyEvent key )
     {
-        if ( key.Key is KeyCode.Home or KeyCode.End )
+        if ( PanelKeys.Row( key, _focus, VisibleRows, Count ) is { } row )
         {
-            _focus = key.Key == KeyCode.Home ? 0 : Math.Max( 0, Count - 1 );
-        }
-        else if ( key.Key is KeyCode.ArrowDown or KeyCode.ArrowUp or KeyCode.Tab or KeyCode.PageDown or KeyCode.PageUp )
-        {
-            var delta = key.Key is KeyCode.PageDown or KeyCode.PageUp ? VisibleRows : 1;
-            if ( key.Key is KeyCode.ArrowUp or KeyCode.PageUp || key.Key == KeyCode.Tab && key.Mods.HasFlag( Modifiers.Shift ) )
-            {
-                delta = -delta;
-            }
+            _focus = row;
 
-            _focus = Math.Clamp( _focus + delta, 0, Math.Max( 0, Count - 1 ) );
+            return true;
         }
-        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && key is { Key: KeyCode.U, Mods: Modifiers.Ctrl } )
-        {
-            Query( "" );
-        }
-        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && key.Key == KeyCode.Backspace )
-        {
-            Query( key.Mods.HasFlag( Modifiers.Ctrl ) ? TextEdit.RemoveWord( _query ) : TextEdit.RemoveTail( _query, 1 ) );
-        }
-        else if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && key.Mods is Modifiers.None or Modifiers.Shift && key.Text.Length > 0 )
-        {
-            Query( _query + key.Text );
-        }
-        else
+
+        if ( !HasSearchField || FieldInput.Key( key ) is not { } edit )
         {
             return false;
         }
+
+        Type( edit );
 
         return true;
     }
@@ -372,7 +388,7 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal
         {
             var chord = new KeyChord( key.Key, key.Mods );
             ChangeStep( step with { Key = chord } );
-            _query = _app.Commands.EffectiveBinding( chord )?.Display ?? PaletteKeyInspection.UnboundDisplay( chord );
+            SetTyped( _app.Commands.EffectiveBinding( chord )?.Display ?? PaletteKeyInspection.UnboundDisplay( chord ) );
             RefreshRows( );
         }
         else if ( key is { Key: KeyCode.Enter or KeyCode.E, Mods: Modifiers.Ctrl, Repeat: false } && InspectionCommand is { } command )
@@ -449,6 +465,25 @@ file static class PanelKeys
 {
     internal static bool IsBackwards( KeyEvent key ) =>
         key.Key is KeyCode.ArrowUp or KeyCode.PageUp or KeyCode.End || key.Key == KeyCode.Tab && key.Mods.HasFlag( Modifiers.Shift );
+
+    /// <summary>The row a key moves to from <paramref name="focus"/>, or null for a key that moves through no rows.</summary>
+    internal static int? Row( KeyEvent key, int focus, int page, int count )
+    {
+        var last = Math.Max( 0, count - 1 );
+        var step = key.Key is KeyCode.PageDown or KeyCode.PageUp ? page : 1;
+
+        return key.Key switch
+        {
+            KeyCode.Home => 0,
+            KeyCode.End => last,
+            KeyCode.ArrowDown or KeyCode.ArrowUp or KeyCode.Tab or KeyCode.PageDown or KeyCode.PageUp =>
+                Math.Clamp( focus + (IsBackwards( key ) ? -step : step), 0, last ),
+            _ => null
+        };
+    }
+
+    internal static bool ScrollsHelp( KeyEvent key ) =>
+        key.Key is KeyCode.Home or KeyCode.End or KeyCode.ArrowUp or KeyCode.ArrowDown or KeyCode.PageUp or KeyCode.PageDown;
 
     internal static bool IsShortcutEditKey( KeyEvent key ) => key is { Mods: Modifiers.Ctrl, Key: KeyCode.Enter or KeyCode.E or KeyCode.Delete or KeyCode.R };
 }

@@ -92,6 +92,7 @@ public sealed class EnglishChromeMenuText : ChromeMenuText
         StatusSettings = transform( "Status bar settings\u2026" );
         ToolbarSettings = transform( "Toolbar settings\u2026" );
         BadgeSettings = transform( "Board badge settings\u2026" );
+        Display = transform( "Display" );
         Full = transform( "Full" );
         Micro = transform( "Micro" );
         Hidden = transform( "Hidden" );
@@ -303,6 +304,8 @@ public sealed class EnglishChromeMenuText : ChromeMenuText
     public override string ToolbarSettings { get; }
 
     public override string BadgeSettings { get; }
+
+    public override string Display { get; }
 
     public override string Full { get; }
 

@@ -55,7 +55,7 @@ internal sealed partial class PreviewSmokeScenario : IAsyncDisposable
     {
         Session.CheckOwner( );
         var preferences = await Task.Run( ( ) => _profile.Load( ) );
-        Require( preferences.Problems.IsEmpty, string.Join( "; ", preferences.Problems ) );
+        Require( preferences.Problems.IsEmpty, string.Join( "; ", preferences.Problems.Select( problem => problem( UiText.English ) ) ) );
         Session.ApplyPreferences( preferences );
         if ( Session.Target is null )
         {

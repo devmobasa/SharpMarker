@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
@@ -31,6 +33,9 @@ internal sealed partial class SessionCoordinator(
     Func<HelperCommand?> sessionPicker,
     ApplicationLanguages languages ) : IOwnerParticipant
 {
+    /// <summary>How long the shutdown waits for the notification of lost edits, beyond its budget, which the failed saves may have used up.</summary>
+    private static readonly TimeSpan LostNoticeWait = TimeSpan.FromSeconds( 3 );
+
     private readonly InteractionController _controller = context.Controller;
 
     private readonly OwnerCompletionQueue<OwnerResult> _completions = context.Completions;
@@ -153,7 +158,7 @@ internal sealed partial class SessionCoordinator(
     /// <summary>Pending images fall due a check with the overlay hidden too; <see cref="Observe"/> asks while it is shown.</summary>
     internal void CheckPendingAssets( ) => _persistence.CheckPendingAssets( _controller.PersistenceSnapshot, _controller.MissingImages );
 
-    /// <summary>The overlay hid: a session it showed is saved, once no session file operation is under way.</summary>
+    /// <summary>The overlay hid: what changed in a session it showed is saved, once no session file operation is under way.</summary>
     internal void Hidden( bool activated )
     {
         _hideSavePending = activated && _host.Config.Session.Save;
@@ -174,7 +179,7 @@ internal sealed partial class SessionCoordinator(
 
         _hideSavePending = false;
         Observe( );
-        _persistence.Save( _controller.PersistenceSnapshot, force: true );
+        _persistence.SaveUnsaved( _controller.PersistenceSnapshot );
     }
 
     /// <summary>An explicit save; a session file operation under way refuses it, as it does an autosave, since its result replaces the session.</summary>
@@ -190,25 +195,45 @@ internal sealed partial class SessionCoordinator(
     }
 
     /// <summary>
-    /// The final save at shutdown, with saving on, within <paramref name="budget"/>. Returns whether it failed; the latest edits were then
-    /// written to a recovery copy, which is logged.
+    /// The final save at shutdown, with saving on, within <paramref name="budget"/>. When it fails, the latest edits go to a recovery copy,
+    /// which is logged. When that fails too, the edits are lost, which a desktop notification tells: no overlay is left to show it.
     /// </summary>
-    internal bool Finish( TimeSpan budget )
+    internal FinalSave Finish( TimeSpan budget, Func<string, string, Task> notify )
     {
         if ( !_host.Config.Session.Save )
         {
-            return false;
+            return FinalSave.Saved;
         }
 
-        var recovery = _persistence.Finish( _controller.PersistenceSnapshot, _host.Handle, budget );
-        if ( recovery is null )
+        try
         {
-            return false;
+            var recovery = _persistence.Finish( _controller.PersistenceSnapshot, _host.Handle, budget );
+            if ( recovery is null )
+            {
+                return FinalSave.Saved;
+            }
+
+            _logger.LogError( "Final save did not complete successfully; latest edits were saved separately at {RecoveryPath}.", recovery );
+
+            return FinalSave.Recovered;
         }
+        catch ( SessionRecoveryException error )
+        {
+            _logger.LogError( error, "The latest edits of {SessionPath} are lost; neither the session nor a recovery copy could be saved.",
+                _persistence.ActivePath );
 
-        _logger.LogError( "Final save did not complete successfully; latest edits were saved separately at {RecoveryPath}.", recovery );
+            TellLostEdits( error.Reason, notify );
 
-        return true;
+            return FinalSave.Lost;
+        }
+    }
+
+    private void TellLostEdits( SessionFailureReason reason, Func<string, string, Task> notify )
+    {
+        var text = _host.LanguageText.Sessions;
+        var message = text.EditsLost( Path.GetFileName( _persistence.ActivePath ), text.For( reason ) );
+
+        ShutdownWait.For( notify( text.EditsLostTitle, message ), LostNoticeWait );
     }
 
     /// <summary>A finished save, or a worker's check of which pending images the session no longer reaches.</summary>
@@ -231,16 +256,29 @@ internal sealed partial class SessionCoordinator(
         if ( notice is not null )
         {
             TellSessionSave( notice, saved.Result );
-            _logger.LogWarning( "{Notice}", notice.Diagnostic );
+            LogSaveNotice( notice, saved.Result.Failure );
         }
 
         if ( saved.Result.Active is not null )
         {
             RefreshStorageCondition( );
-            ConfigureSessionPanel( _recentSessions );
+            ConfigureSessionPanel( saved.Recent.IsDefault ? _recentSessions : saved.Recent );
         }
 
         ContinueSessionFile( saved.Result.Success );
+    }
+
+    /// <summary>The log gets all of a storage failure: what the notice says, the file and the exception.</summary>
+    private void LogSaveNotice( WorkerNotice notice, StorageFailure? failure )
+    {
+        if ( failure is null )
+        {
+            _logger.LogWarning( "{Notice}", notice.Diagnostic );
+
+            return;
+        }
+
+        _logger.LogWarning( failure.Exception, "{Notice} at {Path}", notice.Diagnostic, failure.Path );
     }
 
     /// <summary>
@@ -252,8 +290,7 @@ internal sealed partial class SessionCoordinator(
         if ( !result.Success )
         {
             var (resolution, field) = SaveResolution( result );
-            var named = new SessionSaveConditionNotice( Path.GetFileName( _persistence.ActivePath ), result.Error,
-                result.SaveError, result.LoadError, languages );
+            var named = new SessionSaveConditionNotice( Path.GetFileName( _persistence.ActivePath ), SessionFailureReason.Of( result ), languages );
             _failures.Tell( named, SettingsButton.Session, FailureKind.SessionSave, ( ) => SaveFailed, field, resolution );
 
             return;

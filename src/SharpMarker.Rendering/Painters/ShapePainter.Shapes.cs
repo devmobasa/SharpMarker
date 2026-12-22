@@ -16,7 +16,7 @@ public sealed partial class ShapePainter
     private void Paint( SKCanvas canvas, Shape source, ShapePreviewVisual? preview, CommittedOutput? output )
     {
         _stop.ThrowIfCancellationRequested( );
-        if ( IsQuarantined( source ) )
+        if ( _failed.IsLeftOut( source ) )
         {
             return;
         }
@@ -35,18 +35,13 @@ public sealed partial class ShapePainter
         {
             PaintCore( canvas, source, preview, output );
         }
-        catch ( Exception error ) when ( _onFailure is not null && error is not OperationCanceledException && !IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( _failed.Keeps( error ) )
         {
-            // A failing preview of any kind falls back to the committed shape; only a shape that fails as committed is set aside.
-            if ( PreviewTargets( preview, source.Id ) )
+            // A failing preview of any kind falls back to the committed shape; only a shape that fails as committed is set aside. A redaction is
+            // covered where it was to be shown, as what it hides may be moving with it.
+            if ( _failed.TryReplace( source, PreviewShape( source, preview ), PreviewTargets( preview, source.Id ) ? preview : null, error ) )
             {
-                _failedPreviews[source.Id] = (source, preview!);
-                _onPreviewFailure!( source.Id, error );
-                Paint( canvas, source );
-            }
-            else
-            {
-                Quarantine( source, error );
+                Paint( canvas, source, RedactionKind.Hides( source ) ? preview : null );
             }
         }
     }
@@ -256,14 +251,18 @@ public sealed partial class ShapePainter
 
     internal void PaintImage( SKCanvas canvas, AssetId asset, Rect2? crop, SKRect destination, float opacity = 1 )
     {
-        var image = Image( asset );
+        var image = Image( asset, crop, canvas.TotalMatrix.MapRect( destination ) );
         if ( image is null && _source.IsPending( asset ) )
         {
             return;
         }
 
-        DrawImage( canvas, image, crop, destination, opacity );
+        DrawImage( canvas, image, crop is { } part ? InCopy( part, CopyScale( asset ) ) : null, destination, opacity );
     }
+
+    /// <summary>A crop, which is in the picture's own pixels, in those of a copy of it.</summary>
+    private static Rect2 InCopy( Rect2 crop, Vector2 scale ) =>
+        new( crop.Left * scale.X, crop.Top * scale.Y, crop.Right * scale.X, crop.Bottom * scale.Y );
 
     private void DrawImage( SKCanvas canvas, SKImage? image, Rect2? crop, SKRect destination, float opacity )
     {

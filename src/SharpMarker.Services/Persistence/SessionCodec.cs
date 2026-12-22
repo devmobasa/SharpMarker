@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Services.Wire;
@@ -24,6 +25,21 @@ public sealed record StoredSession( Session Session, long Revision, string Asset
 
     /// <summary>The opened page holds more shapes than editing may add to it; none for a page within the limit.</summary>
     public ShapesOverLimit? ShapesOverLimit { get; init; }
+
+    /// <summary>Set when a load opened the backup in place of the root; a save writes the root again, so the saved session has none.</summary>
+    public OpenedBackup? OpenedBackup { get; init; }
+
+    /// <summary>The undo steps a load could not restore.</summary>
+    public ImmutableArray<HistoryWarning> LostUndo { get; init; } = [];
+
+    /// <summary>
+    /// Set when the image folder that the file names is not this file's own, as after the file was renamed or copied by hand. The next save
+    /// gives the session this id and an image folder of its own, so two files never share either. Every retry of that save uses the same one.
+    /// </summary>
+    internal Guid? ReplacementId { get; init; }
+
+    /// <summary>Whether the session was read without an image folder of its own.</summary>
+    internal bool Detached => ReplacementId is not null;
 
     public ImmutableDictionary<AssetId, RetainedAsset> RetainedAssets
     {
@@ -62,6 +78,9 @@ public sealed record StoredSession( Session Session, long Revision, string Asset
         SavedAtUtc = other.SavedAtUtc;
         MissingAssets = other.MissingAssets;
         ShapesOverLimit = other.ShapesOverLimit;
+        OpenedBackup = other.OpenedBackup;
+        LostUndo = other.LostUndo;
+        ReplacementId = other.ReplacementId;
         AssetBytes = other.AssetBytes;
         RetainedAssets = other.RetainedAssets;
     }
@@ -78,10 +97,16 @@ public sealed record StoredSession( Session Session, long Revision, string Asset
     }
 }
 
+/// <summary>
+/// Why a load opened the backup, which is one save older than the root: the root's error, <see cref="LoadError.NotFound"/> when the root
+/// was missing, and the damaged copy that keeps an unreadable root's bytes, if one was made.
+/// </summary>
+public sealed record OpenedBackup( LoadError RootError, string? DamagedCopy );
+
 public sealed record LoadResult( StoredSession? Value, LoadError? Error = null )
 {
-    /// <summary>The original I/O exception, including its native error code, for diagnostics; never part of a stored session.</summary>
-    public Exception? IoFailure { get; init; }
+    /// <summary>The storage failure behind the error, with its exception and native code; never part of a stored session.</summary>
+    public StorageFailure? Failure { get; init; }
 
     public int? SchemaVersion { get; init; }
 

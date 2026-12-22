@@ -1,3 +1,5 @@
+using SharpMarker.Config;
+
 namespace SharpMarker.Interaction.Input;
 
 [Flags]
@@ -128,7 +130,10 @@ public readonly record struct KeyChord( KeyCode Key, Modifiers Modifiers )
     public bool Matches( KeyEvent input, bool repeatable = false ) =>
         input.Pressed && (!input.Repeat || repeatable) && input.Key == Key && input.Mods == Modifiers;
 
-    /// <summary>Platform supplies the resolved keysym and whether Shift was consumed to produce punctuation.</summary>
+    /// <summary>
+    /// The chord of a key press by <see cref="ShortcutChordRule"/>. Platform supplies the resolved keysym and whether Shift was consumed to
+    /// produce punctuation.
+    /// </summary>
     public static KeyChord ResolveKeysym( uint keysym, Modifiers modifiers, bool shiftConsumed = false, uint? unmodifiedKeysym = null )
     {
         if ( ReservedKeyCodes.IsReserved( keysym ) || unmodifiedKeysym is { } unmodified && ReservedKeyCodes.IsReserved( unmodified ) )
@@ -136,47 +141,14 @@ public readonly record struct KeyChord( KeyCode Key, Modifiers Modifiers )
             return new( KeyCode.None, modifiers );
         }
 
-        if ( keysym is >= 'A' and <= 'Z' )
-        {
-            keysym += 'a' - 'A';
-        }
+        var pressed = ShortcutChordRule.Resolve( keysym, ( BindingModifiers ) modifiers, shiftConsumed, unmodifiedKeysym );
 
-        if ( modifiers.HasFlag( Modifiers.Shift ) )
-        {
-            if ( modifiers.HasFlag( Modifiers.Ctrl ) && unmodifiedKeysym is '+' or '=' or '-' )
-            {
-                return new( unmodifiedKeysym == '-' ? KeyCode.Minus : KeyCode.Equal, modifiers );
-            }
-
-            if ( unmodifiedKeysym is >= '0' and <= '9' )
-            {
-                return new( ( KeyCode ) unmodifiedKeysym.Value, modifiers );
-            }
-        }
-
-        // XKB reports Shift as consumed for every key whose type has a shifted level, even when this press types the plain symbol,
-        // as F-keys and Backspace do in some keymaps. Shift is dropped only when it changed the symbol, as for ; turning into :.
-        if ( keysym is not (>= 'a' and <= 'z') && shiftConsumed && keysym != unmodifiedKeysym )
-        {
-            modifiers &= ~Modifiers.Shift;
-        }
-
-        var key = keysym switch
-        {
-            0xff8d => KeyCode.Enter,
-            0xfe20 => KeyCode.Tab,
-            '+' => KeyCode.Equal,
-            '_' => KeyCode.Minus,
-            _ => ( KeyCode ) keysym
-        };
-
-        if ( keysym is '+' or '_' or 0xfe20 )
-        {
-            modifiers |= Modifiers.Shift;
-        }
-
-        return new( key, modifiers );
+        return new( ( KeyCode ) pressed.Keysym, ( Modifiers ) pressed.Modifiers );
     }
+
+    /// <summary>Whether a press types a script without Latin letters, so that the platform looks its shortcut up in a Latin layout.</summary>
+    public static bool TypesOtherScript( uint keysym, uint unmodifiedKeysym, Modifiers modifiers ) =>
+        ShortcutChordRule.TypesOtherScript( keysym, unmodifiedKeysym, ( BindingModifiers ) modifiers );
 }
 
 /// <summary>

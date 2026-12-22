@@ -248,8 +248,8 @@ internal sealed partial class SceneCommands
             CommandNames.MoveBoardEarlier or CommandNames.MoveBoardLater => BoardEdits.Reorder( session, board,
                 (name == CommandNames.MoveBoardLater ? 1 : -1) * (value is BoardShift shift ? shift.Places : 1) ),
             CommandNames.DeleteBoard => BoardEdits.Delete( session, board, State.Clock.UtcNow ),
-            CommandNames.DuplicateBoard => BoardEdits.Duplicate( session, board, State.Config.Boards.MaxCount ),
-            _ => BoardEdits.Restore( session, State.Config.Boards.MaxCount )
+            CommandNames.DuplicateBoard => BoardEdits.Duplicate( session, board, State.Kinds, State.Config.Boards.MaxCount ),
+            _ => BoardEdits.Restore( session, State.Kinds, State.Config.Boards.MaxCount )
         };
     }
 
@@ -287,9 +287,9 @@ internal sealed partial class SceneCommands
         };
     }
 
-    private static EditResult<Session> TransferPage( Session session, SceneId page, BoardId board, object? value, bool copy )
+    private EditResult<Session> TransferPage( Session session, SceneId page, BoardId board, object? value, bool copy )
     {
-        var result = copy ? BoardEdits.CopyPage( session, page, board ) : BoardEdits.MovePage( session, page, board );
+        var result = copy ? BoardEdits.CopyPage( session, page, board, State.Kinds ) : BoardEdits.MovePage( session, page, board );
         if ( !result.Success || value is not PageTransfer { Anchor: { } anchor } transfer )
         {
             return result;

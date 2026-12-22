@@ -102,6 +102,13 @@ internal sealed partial class RenderProfilesPage : ISettingsPage
     {
         var control = _fields.GetValueOrDefault( field );
         var row = _rows.GetValueOrDefault( field );
+        if ( _editors.Find( card => card.View.Name == field ) is { } edited )
+        {
+            edited.RevealEditor( );
+
+            return;
+        }
+
         if ( field == RenderProfileNames.ActiveKey && SelectedCardChoice( ) is { } choice && choice.FindAncestorOfType<Border>( ) is { } card )
         {
             PageScroll.BringIntoView( card, CardSampleArea( card ) );
@@ -263,6 +270,7 @@ internal sealed partial class RenderProfilesPage : ISettingsPage
         _document.Update( config => config with { RenderProfiles = edit( config.RenderProfiles ) } );
         ShowChoices( );
         RefreshSettingMarkers( );
+        RetryTakenIds( );
         _changed( );
     }
 

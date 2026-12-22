@@ -38,5 +38,7 @@ public sealed partial class SimplifiedChineseEditorText : EditorText
 
     public override string ForgetMonitors => "忘记所有显示器";
 
+    public override string ForgetMonitorsQuestion => "忘记所有显示器的角色和工具栏所在显示器？";
+
     public override string MonitorsSummary( string toolbar, int roles ) => $"工具栏所在显示器：{toolbar}；{roles} 个角色";
 }

@@ -35,7 +35,7 @@ public sealed class ConfigurationPathIdentityTests : IDisposable
         var loaded = new ConfigurationStore( Paths ).Load( );
         _out.WriteLine( string.Join( ",", loaded.Issues ) + " fontSize=" + loaded.Config.Drawing.FontSize );
         Assert.True( loaded.HasFileError );
-        Assert.Equal( SettingsError.Io, loaded.FileIssue!.Error );
+        Assert.Equal( SettingsError.SymbolicLink, loaded.FileIssue!.Error );
         var changed = loaded with { Config = loaded.Config with { Drawing = loaded.Config.Drawing with { FontSize = 32 } } };
         Assert.False( new ConfigurationStore( Paths ).SaveSnapshot( changed ).Success );
 

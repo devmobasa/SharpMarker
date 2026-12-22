@@ -304,7 +304,7 @@ public sealed partial class ProfileShutdownTests
             return app;
         } );
 
-        Assert.Equal( 1, status ); // The real shutdown wait expired.
+        Assert.Equal( 4, status ); // The real shutdown wait expired.
         await FinishChildWrites( paths, writes );
     }
 

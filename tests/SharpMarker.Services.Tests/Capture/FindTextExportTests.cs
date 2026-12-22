@@ -76,9 +76,9 @@ public sealed class FindTextExportTests
 
         var prepared = Assert.IsType<ReviewImage>( image.Value );
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( Width, Height, 255, 255, 255 ), true, null, Output: Output ) );
-        var annotated = new AnnotatedDesktopCapture( direct, session, view, Output, _ => null );
+        var annotated = new AnnotatedDesktopCapture( session, view, Output, _ => null );
 
-        var capture = await new CaptureService( direct: annotated )
+        var capture = await new CaptureService( direct: direct, drawings: annotated )
             .CaptureAsync( Output, "full", stop );
         Assert.True( capture.Success );
         var pdf = PdfExportService.Prepare( session, [new( scene.Id, view )], "Find", 1, _ => null, DateTimeOffset.UnixEpoch, stop );

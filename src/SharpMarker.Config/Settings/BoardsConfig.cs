@@ -79,6 +79,12 @@ public sealed record BoardTemplateConfig
     /// <summary>The longest a board id may be.</summary>
     public const int IdLength = 32;
 
+    /// <summary>The closest a paper's lines or dots may be.</summary>
+    public const int SmallestSpacing = 8;
+
+    /// <summary>The furthest apart a paper's lines or dots may be.</summary>
+    public const int LargestSpacing = 200;
+
     /// <summary>The papers a template may name, in the order the board editor offers them.</summary>
     public static ImmutableArray<string> Papers { get; } =
         [TokenNames.Plain, BoardPaperNames.Grid, BoardPaperNames.Dots, BoardPaperNames.Lines, ProtocolNames.IsometricLines, ProtocolNames.IsometricDots];
@@ -124,7 +130,7 @@ public sealed record BoardTemplateConfig
             { Color: { } color } when !HexColors.IsValid( color ) => BoardTemplateProblem.InvalidColor,
             { PenColor: { } pen } when !HexColors.IsValid( pen ) => BoardTemplateProblem.InvalidPenColor,
             _ when !Papers.Contains( normal.Paper ) => BoardTemplateProblem.UnknownPaper,
-            { Spacing: < 8 or > 200 } => BoardTemplateProblem.InvalidSpacing,
+            { Spacing: < SmallestSpacing or > LargestSpacing } => BoardTemplateProblem.InvalidSpacing,
             { Color: null, PenColor: not null } => BoardTemplateProblem.PenNeedsBoardColor,
             { Id: TokenNames.Overlay } when normal is { Color: not null } or { Paper: not TokenNames.Plain } =>
                 BoardTemplateProblem.InvalidDesktopBoard,

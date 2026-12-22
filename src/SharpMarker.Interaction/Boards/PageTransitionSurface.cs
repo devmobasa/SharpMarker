@@ -27,12 +27,32 @@ internal sealed class PageTransitionSurface( DocumentReadContext app, PageTransi
 
     private bool _settled;
 
+    /// <summary>When the surface was last built, until a frame that has it is shown.</summary>
+    private long? _built;
+
+    private bool _shown;
+
     public bool IsTransitioning => !IsFinished( app.Clock.Timestamp );
 
     public void SettleMotion( )
     {
         _settled = true;
         _frames.WakeAt( null );
+    }
+
+    /// <summary>
+    /// The motion begins once its first frame is on screen: that one paints the page opened, and the time it takes would otherwise be missing
+    /// from the start of the motion.
+    /// </summary>
+    public void FrameShown( )
+    {
+        if ( _shown || _built is not { } built )
+        {
+            return;
+        }
+
+        _shown = true;
+        _frames.StartLater( app.Clock.Timestamp - built );
     }
 
     private readonly Rect2 _damage = TransitionBounds( app, snapshot );
@@ -103,6 +123,7 @@ internal sealed class PageTransitionSurface( DocumentReadContext app, PageTransi
             return;
         }
 
+        _built = now;
         var progress = ( float ) Math.Clamp( _frames.Elapsed( now ) / Duration, 0, 1 );
         progress = 1 - MathF.Pow( 1 - progress, 3 );
         builder.Add( new( new( NodeLayer.Presentation, TransitionOwner, 0 ), _damage,

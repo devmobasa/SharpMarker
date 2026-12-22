@@ -19,7 +19,7 @@ public sealed partial class ShortcutChoiceTests
 
         Assert.Equal( ["Ctrl+Shift+Z · Default", "Ctrl+Y · Default", "+ Add"], Chips( s ) );
         Assert.Equal( "Ctrl+Shift+Z · Default", Focused( s ) );
-        Assert.Equal( "←/→ choose · Enter changes it · Delete removes it · Escape closes", Line( s, 2 ) );
+        Assert.Equal( "←/→ choose · Enter changes it · Delete removes it · Esc closes", Line( s, 2 ) );
         Assert.Empty( s.Effects.OfType<SaveConfiguration>( ) );
 
         s.Key( TestKeys.Enter );
@@ -42,7 +42,7 @@ public sealed partial class ShortcutChoiceTests
             .Key( TestKeys.End );
 
         Assert.Equal( "+ Add", Focused( s ) );
-        Assert.Equal( "←/→ choose · Enter adds a shortcut · Escape closes", Line( s, 2 ) );
+        Assert.Equal( "←/→ choose · Enter adds a shortcut · Esc closes", Line( s, 2 ) );
 
         s
             .Key( TestKeys.Delete )

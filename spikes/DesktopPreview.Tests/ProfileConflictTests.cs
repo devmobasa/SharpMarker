@@ -20,8 +20,8 @@ public sealed class ProfileConflictTests
         library = library with { Presets = library.Presets.SetItem( 0, library.Presets[0] with { Name = "External preset" } ) };
         external.PrepareStyles( library )( );
 
-        Assert.Throws<IOException>( configWrite );
-        Assert.Throws<IOException>( styleWrite );
+        Assert.Throws<PreviewNoticeException>( configWrite );
+        Assert.Throws<PreviewNoticeException>( styleWrite );
         var loaded = profile.Load( );
         Assert.Equal( 0.33f, loaded.Authored.Toolbar.PositionY );
         Assert.Equal( "External preset", loaded.Styles.Presets[0].Name );

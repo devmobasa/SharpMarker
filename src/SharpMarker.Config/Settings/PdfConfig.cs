@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text;
 
 namespace SharpMarker.Config;
@@ -85,19 +86,22 @@ public static class PdfLabelTemplate
 {
     public const string Default = "{board_name} - {page_name} ({document_page}/{document_pages})";
 
-    private static readonly HashSet<string> Names = new( StringComparer.Ordinal )
-    {
+    private static readonly ImmutableArray<string> Names =
+    [
+        ProtocolNames.BoardName,
+        ProtocolNames.PageName,
+        ProtocolNames.DocumentPage,
+        ProtocolNames.DocumentPages,
+        "page",
+        "pages",
         ProtocolNames.AppBoard,
         ProtocolNames.AppBoards,
         ProtocolNames.ExportBoard,
-        ProtocolNames.ExportBoards,
-        "page",
-        "pages",
-        ProtocolNames.DocumentPage,
-        ProtocolNames.DocumentPages,
-        ProtocolNames.BoardName,
-        ProtocolNames.PageName
-    };
+        ProtocolNames.ExportBoards
+    ];
+
+    /// <summary>Every placeholder a label can hold, in its braces, the ones the default label uses first.</summary>
+    public static ImmutableArray<string> Placeholders { get; } = [.. Names.Select( name => "{" + name + "}" )];
 
     public static bool Valid( string? template ) => template is { Length: > 0 and <= 1024 } && Expand( template, _ => "" ) is not null;
 

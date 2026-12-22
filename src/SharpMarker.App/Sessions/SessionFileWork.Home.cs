@@ -15,11 +15,11 @@ internal static partial class SessionFileWork
     /// </summary>
     private static SessionOperationResult GoHome( SessionFileInput input, SessionOperations operations, Func<string, bool> reserve )
     {
-        var quiet = new SessionOperations( input.Files, reserveDestination: reserve, policy: input.Policy );
+        var quiet = Quiet( input, reserve );
         var activeOperations = ActiveOperations( input, operations, quiet );
         using var current = new SessionStore( input.ActivePath, input.Files, policy: input.Policy );
-        var saved = activeOperations.SaveOrConflict( current, input.Snapshot, input.Assets );
-        if ( !saved.Success )
+        var saved = input.Unused ? null : activeOperations.SaveOrConflict( current, input.Snapshot, input.Assets );
+        if ( saved is { Success: false } )
         {
             return saved;
         }
@@ -36,17 +36,18 @@ internal static partial class SessionFileWork
         {
             opened.Active?.Value.Dispose( );
 
-            return saved with
+            return (saved ?? new( null )) with
             {
                 Error = opened.Error ?? SessionOperationError.LoadFailed,
                 LoadError = opened.LoadError,
-                SaveError = opened.SaveError
+                SaveError = opened.SaveError,
+                Failure = opened.Failure
             };
         }
 
-        saved.Active!.Value.Dispose( );
+        saved?.Active!.Value.Dispose( );
 
-        return opened with { ConflictCopy = opened.ConflictCopy || saved.ConflictCopy };
+        return opened with { ConflictPath = saved?.ConflictPath };
     }
 
     /// <summary>
@@ -57,7 +58,7 @@ internal static partial class SessionFileWork
     private static (SessionOperationResult Result, string? Recovery) ClearActive( SessionFileInput input, SessionOperations operations,
         Func<string, bool> reserve )
     {
-        var quiet = new SessionOperations( input.Files, reserveDestination: reserve, policy: input.Policy );
+        var quiet = Quiet( input, reserve );
         var activeOperations = ActiveOperations( input, operations, quiet );
         using var current = new SessionStore( input.ActivePath, input.Files, policy: input.Policy );
         var saved = activeOperations.SaveOrConflict( current, input.Snapshot, input.Assets );
@@ -89,7 +90,8 @@ internal static partial class SessionFileWork
             }
 
             cleared.Result.Active?.Value.Dispose( );
-            var failed = saved with { Error = cleared.Result.Error ?? SessionOperationError.Io, SaveError = cleared.Result.SaveError };
+            var refused = cleared.Result;
+            var failed = saved with { Error = refused.Error ?? SessionOperationError.Io, SaveError = refused.SaveError, Failure = refused.Failure };
 
             return (failed, cleared.Result.Active?.Path);
         }
@@ -127,15 +129,19 @@ internal static partial class SessionFileWork
             restored.Active?.Value.Dispose( );
         }
 
-        return kept with { Error = failure.Error ?? SessionOperationError.SaveFailed, SaveError = failure.SaveError };
+        return kept with { Error = failure.Error ?? SessionOperationError.SaveFailed, SaveError = failure.SaveError, Failure = failure.Failure };
     }
 
+    /// <summary>Operations that keep a session out of the recent list, except a conflict copy.</summary>
+    private static SessionOperations Quiet( SessionFileInput input, Func<string, bool> reserve ) =>
+        new( input.Files, reserveDestination: reserve, policy: input.Policy ) { Conflicts = input.Catalogue };
+
     /// <summary>
-    /// The operations that save the active session: the catalogue's only when the session is already in the recent list. Membership is read
-    /// before anything is saved, since saving through the catalogue would record the session first.
+    /// The operations that save the active session: the catalogue's only when the session is already in the recent list, or joins it with its
+    /// first save. Membership is read before anything is saved, since saving through the catalogue would record the session first.
     /// </summary>
     private static SessionOperations ActiveOperations( SessionFileInput input, SessionOperations catalogued, SessionOperations quiet ) =>
-        IsCatalogued( input ) ? catalogued : quiet;
+        input.StartsNew || IsCatalogued( input ) ? catalogued : quiet;
 
     private static bool IsCatalogued( SessionFileInput input ) => input
         .Catalogue.Load( )

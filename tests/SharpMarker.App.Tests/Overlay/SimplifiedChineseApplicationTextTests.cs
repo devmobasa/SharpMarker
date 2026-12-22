@@ -45,6 +45,10 @@ public sealed class SimplifiedChineseApplicationTextTests
         AssertTranslatedTable( english.LoadErrors, chinese.LoadErrors );
         AssertTranslatedTable( english.SaveErrors, chinese.SaveErrors );
         AssertTranslatedTable( english.OperationErrors, chinese.OperationErrors );
+        AssertTranslatedTable( english.StorageCauses, chinese.StorageCauses );
+        Assert.NotEqual( english.EditsLostTitle, chinese.EditsLostTitle );
+        Assert.Equal( "Wayscriber closed but could not save a.wayscriber or a recovery copy: full", english.EditsLost( "a.wayscriber", "full" ) );
+        Assert.Equal( "Wayscriber 已关闭，但无法保存 a.wayscriber 或恢复副本：full", chinese.EditsLost( "a.wayscriber", "full" ) );
 
         // The storage ceiling and its external unit survive translation, without baking the current limit into setup.
         var load = english.LoadErrors[Services.Persistence.LoadError.TooLarge];

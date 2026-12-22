@@ -33,7 +33,8 @@ public sealed partial class EnglishWorkerNoticesText : WorkerNoticesText
 {
     private readonly string _recognitionLanguageMissing;
 
-    public EnglishWorkerNoticesText( Func<string, string>? transform = null ) : base( transform, CodeCaptions, EnglishWorkerMessages.Captions )
+    public EnglishWorkerNoticesText( Func<string, string>? transform = null )
+        : base( transform, EnglishWorkerCodes.Captions, EnglishWorkerMessages.Captions )
     {
         transform ??= static value => value;
         _aboutClipboardFailed = transform( "About closed, but its copied text could not be kept on the clipboard: {0}" );
@@ -52,8 +53,8 @@ public sealed partial class EnglishWorkerNoticesText : WorkerNoticesText
         _releaseHttpFailed = transform( "the feed returned HTTP {0}." );
         _releaseAvailable = transform( "Wayscriber {0} is available (this build is {1}). Release notes: {2}" );
         _fallbackChooserFailed = transform( "Fallback file chooser failed: {0}" );
-        _settingsFailed = transform( "Configurator failed: {0}" );
-        _settingsIncomplete = transform( "Configurator could not complete: {0}" );
+        _settingsFailed = transform( "Settings failed: {0}" );
+        _settingsIncomplete = transform( "Settings could not complete: {0}" );
         _aboutFailed = transform( "About window failed: {0}" );
         _aboutIncomplete = transform( "About window could not complete: {0}" );
         _folderOpenFailed = transform( "Could not open capture folder: {0}" );
@@ -83,8 +84,11 @@ public sealed partial class EnglishWorkerNoticesText : WorkerNoticesText
 
     public override string RecognitionLanguageMissing( string languages ) =>
         string.Format( CultureInfo.InvariantCulture, _recognitionLanguageMissing, languages );
+}
 
-    private static readonly Dictionary<WorkerCode, string> CodeCaptions = new( )
+file static class EnglishWorkerCodes
+{
+    internal static Dictionary<WorkerCode, string> Captions { get; } = new( )
     {
         [WorkerCode.Locked] = "Locked",
         [WorkerCode.Conflict] = "Conflict",
@@ -95,6 +99,9 @@ public sealed partial class EnglishWorkerNoticesText : WorkerNoticesText
         [WorkerCode.Io] = "Io",
         [WorkerCode.TooLarge] = "TooLarge",
         [WorkerCode.FileSizeCap] = "FileSizeCap",
+        [WorkerCode.DiskFull] = "DiskFull",
+        [WorkerCode.NotPermitted] = "NotPermitted",
+        [WorkerCode.FolderMissing] = "FolderMissing",
         [WorkerCode.DestinationExists] = "DestinationExists",
         [WorkerCode.SourceChanged] = "SourceChanged",
         [WorkerCode.SavedNotFlushed] = "SavedNotFlushed",
@@ -242,7 +249,7 @@ file static class EnglishWorkerMessages
         [WorkerNoticeId.AboutClosed] = "About closed",
         [WorkerNoticeId.CaptureFolderOpened] = "Capture folder opened",
         [WorkerNoticeId.AboutCompanionMissing] = "About companion is missing from this application bundle",
-        [WorkerNoticeId.SettingsCompanionMissing] = "Configurator companion is missing from this application bundle",
+        [WorkerNoticeId.SettingsCompanionMissing] = "The Settings app is missing from this application bundle",
         [WorkerNoticeId.DesktopCaptureMismatch] = "Desktop capture did not match this output; no redaction was added",
         [WorkerNoticeId.DesktopCaptureFailed] = "Desktop background capture failed",
         [WorkerNoticeId.DesktopFreezeBusy] = "Desktop freeze is busy; try again",
@@ -273,6 +280,8 @@ file static class EnglishWorkerMessages
         [WorkerNoticeId.ExportNameTaken] =
             "Another file appeared under the chosen name during the export and was not replaced. Export again and choose another name.",
         [WorkerNoticeId.FfmpegMissing] = "Install ffmpeg to save a replay",
+        [WorkerNoticeId.VideoEncoderMissing] =
+            "The installed ffmpeg has no H.264 encoder, such as libx264, to make an MP4. Save the replay as a GIF, or install an ffmpeg that has one.",
         [WorkerNoticeId.RecorderMissing] = "Install gpu-screen-recorder to record the screen",
         [WorkerNoticeId.RecordingCancelled] = "Recording cancelled",
         [WorkerNoticeId.RecordingFinishedEmpty] = "The recording has nothing in it",

@@ -152,7 +152,7 @@ internal sealed class PreviewPermissionHelper : IDisposable
 
     internal static ProcessStartInfo RelaunchStart( string bundle, PermissionRelaunchOverlay overlay )
     {
-        var start = new ProcessStartInfo( "/usr/bin/open" ) { ArgumentList = { "-n", bundle } };
+        var start = new ProcessStartInfo( "/usr/bin/open" ) { ArgumentList = { "-n", bundle }, RedirectStandardInput = true };
         if ( overlay != PermissionRelaunchOverlay.Hidden )
         {
             start.ArgumentList.Add( "--args" );
@@ -166,6 +166,7 @@ internal sealed class PreviewPermissionHelper : IDisposable
     {
         var start = RelaunchStart( bundle, overlay );
         using var process = Process.Start( start );
+        process?.StandardInput.Close( );
     }
 
     public void Dispose( )

@@ -55,6 +55,8 @@ public sealed class ConditionDecisionTests
     [InlineData( DecisionKind.SettingsWrite )]
     [InlineData( DecisionKind.SessionSave )]
     [InlineData( DecisionKind.SessionStorage )]
+    [InlineData( DecisionKind.SessionBackup )]
+    [InlineData( DecisionKind.SessionUnopened )]
     [InlineData( DecisionKind.StyleLibrary )]
     public void EveryOwnedConditionRebuildsItsTextWithoutLosingLater( DecisionKind kind )
     {

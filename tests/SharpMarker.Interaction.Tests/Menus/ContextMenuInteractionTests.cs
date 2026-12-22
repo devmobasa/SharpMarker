@@ -15,8 +15,9 @@ public sealed class ContextMenuInteractionTests
     [InlineData( CommandNames.ToggleNumberedArrows, "tool" )]
     public void MenuTogglesThatAreOnCanBeTurnedOff( string command, string pane )
     {
+        // Tall enough for the whole Tool menu.
         var s = Scenario
-            .Start( )
+            .Start( size: new( 1280, 1000 ) )
             .Command( command );
 
         s.Command( CommandNames.OpenSelectionProperties );
@@ -302,7 +303,7 @@ public sealed class ContextMenuInteractionTests
             .Where( node => node.Key.Owner == TestNodeNames.MenuRow )
             .ToArray( );
 
-        foreach ( var label in new[] { "Open configurator…", "About Wayscriber…", "Clear drawings", "Exit overlay" } )
+        foreach ( var label in new[] { "Open settings…", "About Wayscriber…", "Clear drawings", "Exit overlay" } )
         {
             Assert.Contains( rows, row => row.Payload is WidgetVisual widget && widget.Label == label );
         }
@@ -334,7 +335,7 @@ public sealed class ContextMenuInteractionTests
             "---",
             "Help",
             "Replay the tour",
-            "Open configurator…",
+            "Open settings…",
             "About Wayscriber…",
             "Open command palette…",
             "---",

@@ -6,7 +6,7 @@ namespace SharpMarker.WindowsLauncher;
 
 /// <summary>
 /// Publishes the self-contained win-x64 app, its Settings companion and the single-file launchers into a stage beside the
-/// destination. The stage becomes the destination only after every publish succeeds, each app has its executable and runtime, and,
+/// destination. The stage becomes the destination only after every publish succeeds, each app has its executable, runtime and notices, and,
 /// on Windows, the installer's checks have sealed the bundle's file inventory.
 /// </summary>
 public sealed class WindowsPreviewPublisher
@@ -61,7 +61,7 @@ public sealed class WindowsPreviewPublisher
         PublishProject( LauncherProject, console, [.. LauncherProperties, "-p:WindowsConsoleLauncher=true"] );
         RenameExecutable( console, WindowsPreviewLayout.ConsoleApp, WindowsBundlePath.Executable );
 
-        foreach ( var file in RequiredFiles )
+        foreach ( var file in RequiredFiles.Concat( NoticeFiles( ) ) )
         {
             if ( !File.Exists( Path.Combine( stage, file ) ) )
             {
@@ -79,6 +79,18 @@ public sealed class WindowsPreviewPublisher
         Directory.Move( stage, destination );
 
         return destination;
+    }
+
+    /// <summary>The licence, the third-party index and every text it links, beside the app and beside its Settings companion.</summary>
+    private IEnumerable<string> NoticeFiles( )
+    {
+        var texts = Directory
+            .EnumerateFiles( Path.Combine( _repository, LicensesFolder ), LicenseTexts )
+            .Select( text => Path.Join( LicensesFolder, Path.GetFileName( text ) ) );
+
+        return new[] { License, NoticeIndex }
+            .Concat( texts )
+            .SelectMany( notice => new[] { notice, Path.Join( ConfiguratorProfileNames.CompanionDirectory, notice ) } );
     }
 
     /// <summary>A Windows bundle carries no Mac assembly; one there means a Mac project reached the Windows build.</summary>
@@ -160,6 +172,14 @@ public sealed class WindowsPreviewPublisher
     private const string RuntimeIdentifier = "win-x64";
 
     private const string RuntimeLibrary = "coreclr.dll";
+
+    private const string License = "LICENSE";
+
+    private const string NoticeIndex = "THIRD-PARTY-NOTICES.md";
+
+    private const string LicensesFolder = "licenses";
+
+    private const string LicenseTexts = "*.txt";
 
     /// <summary>The Mac preview's assemblies, which only the Mac app ships.</summary>
     private static readonly string[] MacAssemblies = ["SharpMarker.Platform.Mac.dll", "SharpMarker.DesktopPreview.Mac.dll"];

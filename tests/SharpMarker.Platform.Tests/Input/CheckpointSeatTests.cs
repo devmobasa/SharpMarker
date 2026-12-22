@@ -14,10 +14,10 @@ public sealed class CheckpointSeatTests
         using var versioned = NativeEnvironmentVariable.Set( "XKB_CONFIG_VERSIONED_EXTENSIONS_PATH", "" );
         using var unversioned = NativeEnvironmentVariable.Set( "XKB_CONFIG_UNVERSIONED_EXTENSIONS_PATH", "" );
         using var fixture = new Fixture( );
-        fixture.Seat.OnKeymap( ( WlKeyboard.KeymapFormatEnum ) 0, PosixInterop.CreateMemFd( "invalid", 1 ), 1 );
+        fixture.Seat.Keyboard.OnKeymap( ( WlKeyboard.KeymapFormatEnum ) 0, PosixInterop.CreateMemFd( "invalid", 1 ), 1 );
         Assert.Contains( fixture.Events, input => input is InputNotice { Feedback: FixedWorkerNotice { Kind: WorkerNoticeId.KeyboardFallback } } );
-        fixture.Seat.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
-        fixture.Seat.OnKey( 2, 0, 1, WlKeyboard.KeyStateEnum.Pressed );
+        fixture.Seat.Keyboard.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
+        fixture.Seat.Keyboard.OnKey( 2, 0, 1, WlKeyboard.KeyStateEnum.Pressed );
         Assert.Equal( KeyCode.Escape, Assert.Single( fixture.Events.OfType<KeyEvent>( ) )
             .Key );
     }
@@ -27,9 +27,9 @@ public sealed class CheckpointSeatTests
     {
         using var fixture = new Fixture( );
         fixture.Connection.Display.Roundtrip( );
-        fixture.Seat.OnEnter( 1, fixture.Surface.Surface, [15] );
+        fixture.Seat.Keyboard.OnEnter( 1, fixture.Surface.Surface, [15] );
         Assert.DoesNotContain( fixture.Events, input => input is KeyEvent { Key: KeyCode.Tab, Pressed: true } );
-        fixture.Seat.OnKey( 2, 0, 106, ( WlKeyboard.KeyStateEnum ) 2 );
+        fixture.Seat.Keyboard.OnKey( 2, 0, 106, ( WlKeyboard.KeyStateEnum ) 2 );
         Assert.Contains( fixture.Events, input => input is KeyEvent { Key: KeyCode.ArrowRight, Pressed: true, Repeat: true } );
     }
 
@@ -38,9 +38,9 @@ public sealed class CheckpointSeatTests
     {
         using var fixture = new Fixture( );
         fixture.Connection.Display.Roundtrip( );
-        fixture.Seat.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
+        fixture.Seat.Keyboard.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
         fixture.Surface.UnmapForDialog( );
-        (( WlKeyboard.IEvents ) fixture.Seat).OnLeave( 2, fixture.Surface.Surface );
+        fixture.Seat.Keyboard.OnLeave( 2, fixture.Surface.Surface );
         Assert.DoesNotContain( fixture.Events, input => input is FocusChanged { Keyboard: true, Gained: false } );
     }
 
@@ -49,18 +49,18 @@ public sealed class CheckpointSeatTests
     {
         using var fixture = new Fixture( textInput: true );
         fixture.Connection.Display.Roundtrip( );
-        fixture.Seat.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
-        fixture.Seat.EnableText( new( 100, 100, 101, 120 ) );
+        fixture.Seat.Keyboard.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
+        fixture.Seat.Keyboard.EnableText( new( 100, 100, 101, 120 ) );
         fixture.Server.TextEnter( );
         fixture.Connection.Display.Roundtrip( );
         fixture.Server.Preedit( "界", 0, 3 );
         fixture.Server.TextDone( 1 );
         fixture.Connection.Display.Roundtrip( );
-        fixture.Seat.OnKey( 2, 0, 15, WlKeyboard.KeyStateEnum.Released );
+        fixture.Seat.Keyboard.OnKey( 2, 0, 15, WlKeyboard.KeyStateEnum.Released );
         Assert.Contains( fixture.Events, input => input is KeyEvent { Key: KeyCode.Tab, Pressed: false } );
         fixture.Server.TextDone( 1 );
         fixture.Connection.Display.Roundtrip( );
-        fixture.Seat.OnKey( 3, 0, 1, WlKeyboard.KeyStateEnum.Pressed );
+        fixture.Seat.Keyboard.OnKey( 3, 0, 1, WlKeyboard.KeyStateEnum.Pressed );
         Assert.Contains( fixture.Events, input => input is KeyEvent { Key: KeyCode.Escape, Pressed: true } );
     }
 
@@ -72,9 +72,9 @@ public sealed class CheckpointSeatTests
         using var versioned = NativeEnvironmentVariable.Set( "XKB_CONFIG_VERSIONED_EXTENSIONS_PATH", "" );
         using var unversioned = NativeEnvironmentVariable.Set( "XKB_CONFIG_UNVERSIONED_EXTENSIONS_PATH", "" );
         using var fixture = new Fixture( );
-        fixture.Seat.OnKeymap( ( WlKeyboard.KeymapFormatEnum ) 0, PosixInterop.CreateMemFd( "invalid", 1 ), 1 );
-        fixture.Seat.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
-        fixture.Seat.OnKey( 2, 0, 1, WlKeyboard.KeyStateEnum.Pressed );
+        fixture.Seat.Keyboard.OnKeymap( ( WlKeyboard.KeymapFormatEnum ) 0, PosixInterop.CreateMemFd( "invalid", 1 ), 1 );
+        fixture.Seat.Keyboard.OnEnter( 1, fixture.Surface.Surface, ReadOnlySpan<int>.Empty );
+        fixture.Seat.Keyboard.OnKey( 2, 0, 1, WlKeyboard.KeyStateEnum.Pressed );
         Assert.Contains( fixture.Events, input => input is InputNotice { Feedback: FixedWorkerNotice { Kind: WorkerNoticeId.KeyboardEmergencyKeys } } );
         Assert.Contains( fixture.Events, input => input is KeyEvent { Key: KeyCode.Escape, Pressed: true } );
     }
@@ -84,13 +84,13 @@ public sealed class CheckpointSeatTests
     {
         using var fixture = new Fixture( cursor: true );
         fixture.Connection.Display.Roundtrip( );
-        fixture.Seat.OnEnter( 12, fixture.Surface.Surface, default, default );
+        fixture.Seat.Mouse.OnEnter( 12, fixture.Surface.Surface, default, default );
         fixture.Seat.SetCursor( "text" );
         fixture.Seat.SetCursor( "text" );
         fixture.Connection.Display.Roundtrip( );
         Assert.Single( fixture.Server.Requests, request => request.EndsWith( "shape=9" ) );
-        fixture.Seat.OnLeave( 13, fixture.Surface.Surface );
-        fixture.Seat.OnEnter( 14, fixture.Surface.Surface, default, default );
+        fixture.Seat.Mouse.OnLeave( 13, fixture.Surface.Surface );
+        fixture.Seat.Mouse.OnEnter( 14, fixture.Surface.Surface, default, default );
         fixture.Connection.Display.Roundtrip( );
         Assert.Equal( 2, fixture.Server.Requests.Count( request => request.EndsWith( "shape=9" ) ) );
     }
@@ -123,8 +123,8 @@ public sealed class CheckpointSeatTests
             RandomAccess.Write( borrowed, bytes, 0 );
         }
 
-        fixture.Seat.OnKeymap( WlKeyboard.KeymapFormatEnum.XkbV1, fd, ( uint ) bytes.Length );
-        fixture.Seat.OnEnter( 1, fixture.Surface.Surface, [held] );
+        fixture.Seat.Keyboard.OnKeymap( WlKeyboard.KeymapFormatEnum.XkbV1, fd, ( uint ) bytes.Length );
+        fixture.Seat.Keyboard.OnEnter( 1, fixture.Surface.Surface, [held] );
         Assert.Equal( expected, Assert.Single( fixture.Events.OfType<HeldTabChanged>( ) )
             .Held );
     }

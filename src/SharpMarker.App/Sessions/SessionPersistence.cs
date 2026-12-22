@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Foundation;
@@ -21,7 +22,7 @@ internal sealed partial class SessionPersistence : IDisposable
 
     private readonly SessionOperations _operations;
 
-    private readonly SessionCatalogue? _catalogue;
+    private SessionCatalogue? _catalogue;
 
     private readonly string _recoveryDirectory;
 
@@ -58,6 +59,12 @@ internal sealed partial class SessionPersistence : IDisposable
         _catalogue = catalogue;
         _recoveryDirectory = recoveryDirectory ?? Path.GetDirectoryName( Path.GetFullPath( path ) )!;
     }
+
+    /// <summary>The recent list, which gets every conflict copy, also when the session in use stays out of it.</summary>
+    internal SessionCatalogue? Recent { get; init; }
+
+    /// <summary>The file steps that saves take; fault tests wrap the real ones.</summary>
+    internal FileOperations Files { get; init; } = FileOperations.Durable;
 
     internal DateTimeOffset? SavedAtUtc => _stored?.SavedAtUtc;
 
@@ -122,6 +129,7 @@ internal sealed partial class SessionPersistence : IDisposable
         var retained = active.Value.Retain( );
         _stored?.Dispose( );
         _stored = retained;
+        StartsNew = false;
         _observed = retained.Session;
         ClearPendingAssets( );
         _version = 0;
@@ -218,7 +226,7 @@ internal sealed partial class SessionPersistence : IDisposable
             return;
         }
 
-        if ( !Dirty && !force )
+        if ( !force && (!Dirty || IsUnused( snapshot )) )
         {
             return;
         }
@@ -230,13 +238,20 @@ internal sealed partial class SessionPersistence : IDisposable
             _version++;
         }
 
-        var captured = _stored! with { Session = snapshot };
+        if ( force )
+        {
+            Apply( new SaveEvent.RetryRestarted( ) );
+        }
+
+        var captured = RetainSnapshot( snapshot );
         var version = _version;
         var path = ActivePath;
         var ownedPath = OwnedPath;
         var newAssets = _newAssets;
         var installs = _installs;
         var policy = Policy;
+        var files = Files;
+        var startsNew = StartsNew;
         Apply( new SaveEvent.Started( _time.GetTimestamp( ), forced, report ) );
         _saving = Task.Run( ( ) =>
         {
@@ -245,20 +260,25 @@ internal sealed partial class SessionPersistence : IDisposable
             SessionOperationResult result;
             try
             {
+                if ( startsNew )
+                {
+                    files.CreatePrivateDirectory( Path.GetDirectoryName( path )! );
+                }
+
                 if ( !reservations.Reserve( path ) )
                 {
                     result = new( null, SessionOperationError.Locked );
                 }
                 else
                 {
-                    using var store = new SessionStore( path, time: _time, policy: policy );
-                    result = new SessionOperations( time: _time, catalogue: _catalogue, reserveDestination: reservations.Reserve, policy: policy )
-                        .SaveOrConflict( store, captured, newAssets );
+                    using var store = new SessionStore( path, files, _time, policy );
+                    var operations = new SessionOperations( files, _time, _catalogue, reservations.Reserve, policy ) { Conflicts = Recent };
+                    result = operations.SaveOrConflict( store, captured, newAssets );
                 }
             }
             catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
             {
-                result = new( null, SessionOperationError.SaveFailed ) { SaveError = SaveError.Io };
+                result = new( null, SessionOperationError.SaveFailed ) { SaveError = SaveError.Io, Failure = StorageFailure.From( path, error ) };
             }
 
             var copies = SessionStore.InspectDamagedCopies( result.Active?.Path ?? path );
@@ -267,9 +287,25 @@ internal sealed partial class SessionPersistence : IDisposable
                 Reservations = reservations,
                 Sent = newAssets,
                 Installs = installs,
-                DamagedCopies = copies
+                DamagedCopies = copies,
+                Recent = ListAfter( result, startsNew, Recent )
             } );
         } );
+    }
+
+    /// <summary>
+    /// Saves <paramref name="snapshot"/> if it holds edits that neither the file nor the save in flight has. An unchanged session writes
+    /// nothing, because each save replaces the backup with the file before it, and the backup must keep the earlier state. A session opened
+    /// from its backup has no file of its own until a save writes one.
+    /// </summary>
+    internal void SaveUnsaved( Session snapshot )
+    {
+        if ( _state is SaveState.InFlight { FirstEditSinceStart: null } )
+        {
+            return;
+        }
+
+        Save( snapshot, force: Saving || OpenedBackup is not null );
     }
 
     internal Task<WorkerNotice?> SaveAndReport( Session snapshot )
@@ -320,6 +356,7 @@ internal sealed partial class SessionPersistence : IDisposable
             var retained = active.Value.Retain( );
             _stored?.Dispose( );
             _stored = retained;
+            StartsNew = false;
             _publishedVersion = completion.Version;
         }
 
@@ -339,7 +376,7 @@ internal sealed partial class SessionPersistence : IDisposable
         var newWarning = storageWarning == _reportedStorageWarning ? null : storageWarning;
         _reportedStorageWarning = storageWarning;
 
-        return completion.Result.ConflictCopy ? new FixedWorkerNotice( WorkerNoticeId.SessionConflictSaved ) : newWarning;
+        return Path.GetFileName( completion.Result.ConflictPath ) is { } copy ? new SessionConflictNotice( copy ) : newWarning;
     }
 
     /// <summary>
@@ -352,7 +389,7 @@ internal sealed partial class SessionPersistence : IDisposable
         {
             var failure = SaveFailure( completion.Result );
             var notice = failure == _state.Failure?.Notice ? null : failure;
-            Apply( new SaveEvent.Completed( _time.GetTimestamp( ), completion.Version == _version, failure ) );
+            Apply( new SaveEvent.Completed( _time.GetTimestamp( ), completion.Version == _version, failure, NeedsChange( completion.Result ) ) );
 
             return notice;
         }
@@ -363,6 +400,10 @@ internal sealed partial class SessionPersistence : IDisposable
         return null;
     }
 
+    /// <summary>Whether the same drawing would fail again under the same settings, however long a retry waits.</summary>
+    private static bool NeedsChange( SessionOperationResult result ) =>
+        result.SaveError is SaveError.FileSizeCap or SaveError.TooLarge or SaveError.InvalidDocument or SaveError.MissingAsset;
+
     /// <summary>An explicit save asked for while one ran starts once it ends, with the latest session observed.</summary>
     private void RunQueuedExplicit( SaveState.InFlight? flight )
     {
@@ -372,80 +413,15 @@ internal sealed partial class SessionPersistence : IDisposable
         }
     }
 
-    internal string? Finish( Session snapshot, Action<OwnerResult> handle, TimeSpan timeout )
-    {
-        if ( !Dirty && !Saving )
-        {
-            return null;
-        }
-
-        var begun = System.Diagnostics.Stopwatch.GetTimestamp( );
-        var recoveryReserve = TimeSpan.FromTicks( Math.Min( timeout.Ticks / 2, TimeSpan.FromSeconds( 10 )
-            .Ticks ) );
-
-        TimeSpan Remaining( bool reserveRecovery = false ) => TimeSpan.FromTicks( Math.Max( 0,
-            (timeout - (reserveRecovery ? recoveryReserve : TimeSpan.Zero) - System.Diagnostics.Stopwatch.GetElapsedTime( begun )).Ticks ) );
-
-        try
-        {
-            ShutdownWait.For( _saving, Remaining( reserveRecovery: true ) );
-            _completions.Drain( handle );
-
-            // All primary flights share one deadline, including a queued explicit save.
-            ShutdownWait.For( _saving, Remaining( reserveRecovery: true ) );
-            _completions.Drain( handle );
-            if ( Dirty && !Saving )
-            {
-                Save( snapshot );
-                ShutdownWait.For( _saving, Remaining( reserveRecovery: true ) );
-                _completions.Drain( handle );
-            }
-        }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
-        {
-            // A completion unrelated to saving may fail after the latest revision was published.
-        }
-
-        return !Dirty || _publishedVersion >= _version ? null : SaveRecovery( snapshot, Remaining( ) );
-    }
-
-    private string SaveRecovery( Session snapshot, TimeSpan timeout )
-    {
-        var captured = _stored! with { Session = snapshot };
-        var recoveryName = Path.GetFileName( SessionClearing.RecoveryPath( ActivePath ) );
-        var destination = Path.Combine( _recoveryDirectory, recoveryName );
-        var newAssets = _newAssets;
-        var operations = new SessionOperations( time: _time, policy: Policy );
-        var recovery = Task.Factory.StartNew( ( ) =>
-        {
-            using var owned = captured;
-            SharpMarker.Config.Storage.FileOperations.Durable.CreatePrivateDirectory( _recoveryDirectory );
-            using var reservations = new SessionReservations( null );
-            if ( !reservations.Reserve( destination ) )
-            {
-                throw new IOException( "Recovery destination is active in another Wayscriber instance." );
-            }
-
-            var result = operations.SaveRecovery( captured, destination, newAssets );
-            using var published = result.Active?.Value;
-            if ( !result.Success )
-            {
-                throw new IOException( "Recovery save failed: " + result.Error );
-            }
-
-            return result.Active!.Path;
-        }, CancellationToken.None, TaskCreationOptions.LongRunning | TaskCreationOptions.DenyChildAttach, TaskScheduler.Default );
-
-        ShutdownWait.For( recovery, timeout );
-
-        return recovery
-            .GetAwaiter( )
-            .GetResult( );
-    }
-
     internal void Wait( ) => ShutdownWait.For( _saving, TimeSpan.FromSeconds( 30 ) );
 
-    internal StoredSession RetainSnapshot( Session snapshot ) => _stored! with { Session = snapshot };
+    /// <summary>
+    /// The drawing as the next save writes it. It carries the identity of the file in use, which a conflict copy, or the first save of a
+    /// session without an image folder of its own, gives a new id while the drawing on screen keeps the one it was opened with.
+    /// </summary>
+    internal StoredSession RetainSnapshot( Session snapshot ) => _stored! with { Session = WithFileIdentity( snapshot, _stored.Session.Info ) };
+
+    private static Session WithFileIdentity( Session snapshot, SessionInfo file ) => snapshot.Info.Id == file.Id ? snapshot : snapshot with { Info = file };
 
     internal ReadOnlyMemory<byte>? ReadAsset( AssetId id )
     {

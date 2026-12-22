@@ -41,6 +41,14 @@ internal static class BoardsPanelListing
         ];
     }
 
+    /// <summary>Whether the filter leaves out a board that is there.</summary>
+    internal static bool Hides( Document document, BoardId board, string filter ) =>
+        document.FindBoard( board ) is not null && Boards( document, filter ).All( item => item.Id != board );
+
+    /// <summary>Whether the filter leaves out a page that is there.</summary>
+    internal static bool Hides( Document document, BoardId board, SceneId page, string filter ) =>
+        document.PagesOf( board ).Any( item => item.Id == page ) && Pages( document, board, filter ).All( item => item.Id != page );
+
     private static string[] Words( string filter ) => filter.Split( ' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries );
 
     private static bool Matches( string text, string[] words ) => words.All( word => text.Contains( word, StringComparison.OrdinalIgnoreCase ) );

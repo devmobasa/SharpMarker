@@ -1,5 +1,6 @@
 using System.Text.Json;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services.Processes;
 using InteractionTokens = global::SharpMarker.Interaction.Names;
@@ -22,7 +23,9 @@ public sealed record CaptureResult( byte[]? Png, WorkerNotice? Failure, bool Can
 /// Compositor IPC locates the active window, and the read is cut from the overlay's output, or stitched across outputs. A region is picked
 /// in the overlay over a frozen frame and cropped from it, so it never comes here unless the portal is to choose it instead.
 /// </summary>
-public sealed class CaptureService( IProcessRunner? runner = null, string hyprctl = "hyprctl", string swaymsg = "swaymsg", IDesktopCapture? direct = null )
+/// <param name="drawings">Draws the overlay's drawing over every output read; without it, the outputs stay as they were read.</param>
+public sealed class CaptureService( IProcessRunner? runner = null, string hyprctl = "hyprctl", string swaymsg = "swaymsg", IDesktopCapture? direct = null,
+    AnnotatedDesktopCapture? drawings = null )
 {
     /// <summary>How long one direct read may take.</summary>
     private static readonly TimeSpan DirectBudget = TimeSpan.FromSeconds( 1.5 );
@@ -71,7 +74,7 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
             rectangle = window.Bounds;
         }
 
-        var captured = await DirectAsync( direct, output, others ?? [], rectangle, stop )
+        var captured = await DirectAsync( direct, output, others ?? [], rectangle, stop, drawings )
             .ConfigureAwait( false );
 
         if ( captured is null )
@@ -93,11 +96,12 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
     /// <summary>
     /// The direct read of this output, whole or cut to a region. A region reaching into other outputs reads each of them too, after this
-    /// one, and is stitched at this output's scale; this output wins an overlap, then the earlier announced. Null when a read fails or is not
-    /// exact, retaining a diagnostic when the read supplied one without pixels.
+    /// one, and is stitched at this output's scale; this output wins an overlap, then the earlier announced. Drawings are laid over the
+    /// outputs only once all of them are read. Null when a read fails or is not exact, retaining a diagnostic when the read supplied one
+    /// without pixels.
     /// </summary>
     internal static async Task<CaptureResult?> DirectAsync( IDesktopCapture capture, CaptureGeometry output, IReadOnlyList<CaptureGeometry> others,
-        Rect2? rectangle, CancellationToken stop )
+        Rect2? rectangle, CancellationToken stop, AnnotatedDesktopCapture? drawings = null )
     {
         var read = await capture
             .CaptureAsync( DirectBudget, stop )
@@ -105,7 +109,94 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
         if ( read.Pixels is not { } pixels || !Exact( read, output ) )
         {
-            return read is { Pixels: null, Failure: { } failure } ? new( null, failure ) : null;
+            return Refused( read );
+        }
+
+        var crossing = Crossing( output, others, rectangle, pixels );
+        var scale = ( double ) pixels.Width / Math.Max( 1, output.LogicalWidth );
+        if ( rectangle is { } region && crossing.Count > 0 && WorkingSet( region, scale, pixels, crossing ) > StitchLimit )
+        {
+            return null;
+        }
+
+        var reads = await ReadAllAsync( capture, output, read, crossing, stop )
+            .ConfigureAwait( false );
+
+        if ( reads is null )
+        {
+            return null;
+        }
+
+        if ( drawings is not null )
+        {
+            await drawings
+                .PixelsAcquiredAsync( stop )
+                .ConfigureAwait( false );
+
+            for ( var index = 0; index < reads.Count; index++ )
+            {
+                reads[index] = reads[index] with { Read = drawings.Draw( reads[index].Read, reads[index].Output, stop ) };
+            }
+        }
+
+        return Assemble( reads, rectangle, scale );
+    }
+
+    /// <summary>The other outputs that a region leaving this one reaches into, the one that wins an overlap last; none for any other capture.</summary>
+    private static List<CaptureGeometry> Crossing( CaptureGeometry output, IReadOnlyList<CaptureGeometry> others, Rect2? rectangle, RasterPixels pixels )
+    {
+        if ( rectangle is not { } region || PixelCrop.FromOutputRegion( output, region, pixels.Width, pixels.Height ) is not null )
+        {
+            return [];
+        }
+
+        return
+        [
+            .. others
+                .Reverse( )
+                .Where( other => Crosses( other, region ) )
+        ];
+    }
+
+    /// <summary>
+    /// Reads the outputs of <paramref name="crossing"/> one after the other, and lists them before <paramref name="own"/>, the read of this
+    /// output. Null when one of them fails or is not exact.
+    /// </summary>
+    private static async Task<List<OutputRead>?> ReadAllAsync( IDesktopCapture capture, CaptureGeometry output, DirectCaptureResult own,
+        IReadOnlyList<CaptureGeometry> crossing, CancellationToken stop )
+    {
+        var reads = new List<OutputRead>( );
+        foreach ( var other in crossing )
+        {
+            if ( string.IsNullOrEmpty( other.Name ) )
+            {
+                return null;
+            }
+
+            var read = await capture
+                .CaptureAsync( DirectBudget, stop, other.Name )
+                .ConfigureAwait( false );
+
+            if ( read.Pixels is null || !Exact( read, other ) )
+            {
+                return null;
+            }
+
+            reads.Add( new( other, read ) );
+        }
+
+        reads.Add( new( output, own ) );
+
+        return reads;
+    }
+
+    /// <summary>The picture of the outputs in <paramref name="reads"/>, this output last: all of it, or the region cut or stitched from them.</summary>
+    private static CaptureResult? Assemble( List<OutputRead> reads, Rect2? rectangle, double scale )
+    {
+        var (output, read) = reads[^1];
+        if ( read.Pixels is not { } pixels )
+        {
+            return Refused( read );
         }
 
         if ( rectangle is not { } region )
@@ -118,38 +209,23 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
             return new( null, null, Region: region, Pixels: cropped );
         }
 
-        var crossing = others
-            .Reverse( )
-            .Where( other => Crosses( other, region ) )
-            .ToList( );
-
-        var scale = ( double ) pixels.Width / Math.Max( 1, output.LogicalWidth );
-        if ( WorkingSet( region, scale, pixels, crossing ) > StitchLimit )
-        {
-            return null;
-        }
-
         var sources = new List<(CaptureGeometry, RasterPixels)>( );
-        foreach ( var other in crossing )
+        foreach ( var part in reads )
         {
-            var part = string.IsNullOrEmpty( other.Name )
-                ? null
-                : await capture
-                    .CaptureAsync( DirectBudget, stop, other.Name )
-                    .ConfigureAwait( false );
-
-            if ( part?.Pixels is not { } otherPixels || !Exact( part, other ) )
+            if ( part.Read.Pixels is not { } partPixels )
             {
                 return null;
             }
 
-            sources.Add( (other, otherPixels) );
+            sources.Add( (part.Output, partPixels) );
         }
-
-        sources.Add( (output, pixels) );
 
         return CapturePixels.Stitch( region, scale, sources ) is { } stitched ? new( null, null, Region: region, Pixels: stitched ) : null;
     }
+
+    /// <summary>The reason a read gave for having no pixels; null when it gave none, or its pixels are not exact.</summary>
+    private static CaptureResult? Refused( DirectCaptureResult read ) =>
+        read is { Pixels: null, Failure: { } failure } ? new( null, failure ) : null;
 
     /// <summary>
     /// The most bytes a stitch holds at once, checked before any other output is read: every source and the result, the larger of two
@@ -255,6 +331,8 @@ public sealed class CaptureService( IProcessRunner? runner = null, string hyprct
 
     private static string? WindowText( JsonElement window, string name ) =>
         window.TryGetProperty( name, out var value ) && value.ValueKind == JsonValueKind.String ? value.GetString( ) : null;
+
+    private readonly record struct OutputRead( CaptureGeometry Output, DirectCaptureResult Read );
 
     internal sealed record CaptureWindow( Rect2 Bounds, string? App, string? Title );
 }

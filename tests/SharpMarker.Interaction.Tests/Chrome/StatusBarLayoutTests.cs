@@ -32,7 +32,7 @@ public sealed class StatusBarLayoutTests
             .Command( CommandNames.EnterSelectMode )
             .Command( CommandNames.SelectAllObjects );
         var text = Assert.IsType<StatusVisual>( Node( s, TestNodeNames.Status ).Payload ).Text;
-        Assert.StartsWith( "2 items: 140×60px", text );
+        Assert.StartsWith( "2 items: 140×60 px", text );
         s.App.Widgets.ToolbarPreference( "status-item:selection_info" );
         Assert.DoesNotContain( "2 items:", Assert.IsType<StatusVisual>( Node( s, TestNodeNames.Status ).Payload ).Text );
     }

@@ -12,8 +12,8 @@ public sealed partial class LayoutKeyTests
     [AvaloniaTheory]
     [InlineData( KnownPlatformKeyInfoFormats.MacOS, Key.D3, PhysicalKey.Digit3, "§", "Ctrl+Shift+3" )]
     [InlineData( KnownPlatformKeyInfoFormats.Win32, Key.D3, PhysicalKey.Digit3, "§", "Ctrl+Shift+3" )]
-    [InlineData( KnownPlatformKeyInfoFormats.MacOS, Key.D1, PhysicalKey.Digit1, "1", "Ctrl+1" )]
-    [InlineData( KnownPlatformKeyInfoFormats.Win32, Key.D1, PhysicalKey.Digit1, "1", "Ctrl+1" )]
+    [InlineData( KnownPlatformKeyInfoFormats.MacOS, Key.D1, PhysicalKey.Digit1, "1", "Ctrl+Shift+1" )]
+    [InlineData( KnownPlatformKeyInfoFormats.Win32, Key.D1, PhysicalKey.Digit1, "1", "Ctrl+Shift+1" )]
     public void ConsumedShiftFollowsTheNumberRowBinding( string platform, Key key, PhysicalKey physical, string alternate, string shortcut )
     {
         using var host = new EditingTestHost( );

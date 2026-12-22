@@ -10,7 +10,10 @@ public sealed class WindowsPreviewSettingsTests
     public void TheWindowsPreviewHidesTheIntegrationSectionsAndTheSettingsItDoesNotSupport( )
     {
         Assert.False( WindowsPreviewSettings.SectionSupported( ConfiguratorSections.Background ) );
-        Assert.False( WindowsPreviewSettings.SectionSupported( "daemon" ) );
+        Assert.True( WindowsPreviewSettings.SettingSupported( "daemon", "updateCheck" ) );
+        Assert.True( WindowsPreviewSettings.SettingSupported( "daemon", "updateFeedUrl" ) );
+        Assert.False( WindowsPreviewSettings.SettingSupported( "daemon", "enabled" ) );
+        Assert.False( WindowsPreviewSettings.SettingSupported( "daemon", "tray" ) );
         Assert.True( WindowsPreviewSettings.SettingSupported( SettingsCatalogNames.Capture, "filenameTemplate" ) );
         Assert.False( WindowsPreviewSettings.SettingSupported( SettingsCatalogNames.Capture, "regionReview" ) );
         Assert.True( WindowsPreviewSettings.SettingSupported( ConfiguratorSections.Overlay, SettingsCatalogNames.PreferredOutputKey ) );

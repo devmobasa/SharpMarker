@@ -32,7 +32,7 @@ internal sealed partial class PreviewExportService
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or ArgumentException )
         {
-            Console.Error.WriteLine( error );
+            _failures.Report( PreviewFailureNames.ProblemReport, error );
 
             return new OperationFailure( text.ProblemReportSaveFailed );
         }

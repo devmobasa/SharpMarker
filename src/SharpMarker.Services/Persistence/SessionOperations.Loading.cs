@@ -22,19 +22,20 @@ public sealed partial class SessionOperations
 
             return loaded.Success
                 ? Remember( new( store.Path, loaded.Value! ), opened: true )
-                : new( null, SessionOperationError.LoadFailed ) { LoadError = loaded.Error };
+                : new( null, SessionOperationError.LoadFailed ) { LoadError = loaded.Error, Failure = loaded.Failure };
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or ArgumentException )
         {
-            return new( null, SessionOperationError.Io );
+            return new( null, SessionOperationError.Io ) { Failure = StorageFailure.From( path, error ) };
         }
     }
 
     public SessionOperationResult Create( string path, Guid? destinationId = null, Session? initial = null,
-        IReadOnlyDictionary<AssetId, byte[]>? newAssets = null ) => PublishNew( path, destinationId, initial, newAssets, null );
+        IReadOnlyDictionary<AssetId, byte[]>? newAssets = null, string? label = null ) => PublishNew( path, destinationId, initial, newAssets, null, label );
 
+    /// <param name="label">The name the session carries when it is not the file's.</param>
     private SessionOperationResult PublishNew( string path, Guid? destinationId, Session? initial,
-        IReadOnlyDictionary<AssetId, byte[]>? newAssets, StoredSession? snapshot )
+        IReadOnlyDictionary<AssetId, byte[]>? newAssets, StoredSession? snapshot, string? label = null )
     {
         try
         {
@@ -44,9 +45,10 @@ public sealed partial class SessionOperations
                 return new( null, SessionOperationError.Locked );
             }
 
-            var name = System
-                .IO.Path.GetFileNameWithoutExtension( store.Path )
-                .Trim( );
+            var name = label ??
+                       System
+                           .IO.Path.GetFileNameWithoutExtension( store.Path )
+                           .Trim( );
 
             if ( !SessionNames.IsValid( name ) )
             {
@@ -73,7 +75,7 @@ public sealed partial class SessionOperations
                 RemoveUnpublishedCopy( store, admitted.Value );
                 var error = saved.Error == Persistence.SaveError.Conflict ? SessionOperationError.DestinationExists : SessionOperationError.SaveFailed;
 
-                return new( null, error ) { SaveError = saved.Error };
+                return new( null, error ) { SaveError = saved.Error, Failure = saved.Failure };
             }
 
             var created = AdoptCreated( store.Path, saved );
@@ -82,7 +84,7 @@ public sealed partial class SessionOperations
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or ArgumentException )
         {
-            return new( null, SessionOperationError.Io );
+            return new( null, SessionOperationError.Io ) { Failure = StorageFailure.From( path, error ) };
         }
     }
 
@@ -97,7 +99,12 @@ public sealed partial class SessionOperations
         if ( !saved.Success )
         {
             // Durability is unconfirmed, so the admission record stays to prove this copy's identity after a restart.
-            var unconfirmed = new SessionOperationResult( new( path, value ), SessionOperationError.SavedNotFlushed ) { SaveError = saved.Error };
+            var unconfirmed = new SessionOperationResult( new( path, value ), SessionOperationError.SavedNotFlushed )
+            {
+                SaveError = saved.Error,
+                Failure = saved.Failure
+            };
+
             guard.Keep( );
 
             return unconfirmed;
@@ -114,10 +121,16 @@ public sealed partial class SessionOperations
 
     private SessionOperationResult Remember( ActiveSession active, bool opened )
     {
-        var info = active.Value.Session.Info;
-        var result = catalogue?.Record( new( info.Id, info.Name, active.Path, info.CreatedUtc, opened ? _time.GetUtcNow( ) : null, active.Value.SavedAtUtc ) );
+        var result = catalogue?.Record( Entry( active, opened ) );
 
         return new( active ) { CatalogueDeferred = result is { Success: false } };
+    }
+
+    private CatalogueEntry Entry( ActiveSession active, bool opened )
+    {
+        var info = active.Value.Session.Info;
+
+        return new( info.Id, info.Name, active.Path, info.CreatedUtc, opened ? _time.GetUtcNow( ) : null, active.Value.SavedAtUtc );
     }
 
     /// <summary>Publishes a separately owned recovery file without entering the primary path's gate or lock.</summary>
@@ -136,7 +149,8 @@ public sealed partial class SessionOperations
         {
             Session = state.Session with { Info = state.Session.Info with { Id = archiveId ?? Guid.CreateVersion7( ), CreatedUtc = _time.GetUtcNow( ) } },
             Revision = 0,
-            AssetsDir = store.DefaultAssetsDir
+            AssetsDir = store.DefaultAssetsDir,
+            ReplacementId = null
         };
 
         var saved = store.SaveRetained( snapshot, newAssets );
@@ -144,7 +158,7 @@ public sealed partial class SessionOperations
         {
             saved.Value?.Dispose( );
 
-            return new( null, SessionOperationError.SaveFailed ) { SaveError = saved.Error };
+            return new( null, SessionOperationError.SaveFailed ) { SaveError = saved.Error, Failure = saved.Failure };
         }
 
         return new( new( store.Path, saved.Value! ) );
@@ -212,11 +226,16 @@ public sealed partial class SessionOperations
             Guid? admitted;
             try
             {
-                admitted = PendingCopy.Begin( destination, source.Path, state.Session.Info.Id, rename ? state.Session.Info.Id : destinationId, _files );
+                var keptId = rename && !state.Detached ? state.Session.Info.Id : destinationId;
+                admitted = PendingCopy.Begin( destination, source.Path, state.Session.Info.Id, keptId, _files );
             }
-            catch ( IOException )
+            catch ( IOException error )
             {
-                return new( null, SessionOperationError.SaveFailed ) { SaveError = Persistence.SaveError.Io };
+                return new( null, SessionOperationError.SaveFailed )
+                {
+                    SaveError = Persistence.SaveError.Io,
+                    Failure = StorageFailure.From( destination, error )
+                };
             }
 
             if ( admitted is null )
@@ -231,7 +250,7 @@ public sealed partial class SessionOperations
             published = saved.Value is not null;
             if ( saved.Value is not null && !saved.Success )
             {
-                return new( new( destination, saved.Value ), SessionOperationError.SavedNotFlushed ) { SaveError = saved.Error };
+                return new( new( destination, saved.Value ), SessionOperationError.SavedNotFlushed ) { SaveError = saved.Error, Failure = saved.Failure };
             }
 
             if ( !saved.Success )
@@ -242,7 +261,7 @@ public sealed partial class SessionOperations
                     saved.Error == Persistence.SaveError.Conflict || saved.Error == Persistence.SaveError.InvalidExisting
                         ? SessionOperationError.DestinationExists
                         : SessionOperationError.SaveFailed )
-                { SaveError = saved.Error };
+                { SaveError = saved.Error, Failure = saved.Failure };
             }
 
             var journalRemoved = PendingCopy.Complete( destination, _files );
@@ -263,7 +282,7 @@ public sealed partial class SessionOperations
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or ArgumentException )
         {
-            return new( null, SessionOperationError.Io );
+            return new( null, SessionOperationError.Io ) { Failure = StorageFailure.From( destination, error ) };
         }
         finally
         {
@@ -313,7 +332,7 @@ public sealed partial class SessionOperations
 
         if ( rename && !current.Success )
         {
-            return (null, new( null, SessionOperationError.LoadFailed ) { LoadError = current.Error });
+            return (null, new( null, SessionOperationError.LoadFailed ) { LoadError = current.Error, Failure = current.Failure });
         }
 
         var folder = source.Files.AssetFolder( state.AssetsDir );

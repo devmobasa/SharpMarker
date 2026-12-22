@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using SharpMarker.Config;
 
 namespace SharpMarker.Configurator;
@@ -44,6 +45,22 @@ internal sealed partial class KeybindingsPage
         SettingsLayout.Separate( rows );
 
         return SettingsLayout.Card( rows );
+    }
+
+    /// <summary>An entry that has no row is shown by the button that removes it.</summary>
+    private void RevealUnsupported( CommandId id )
+    {
+        var remove = View
+            .GetLogicalDescendants( )
+            .OfType<Button>( )
+            .FirstOrDefault( button => button.Name == KeybindingNames.Remove + id.Value );
+
+        if ( remove?.Parent is Control row )
+        {
+            PageScroll.BringIntoView( row );
+            remove.Focus( );
+            RowSpotlight.Show( row );
+        }
     }
 
     /// <summary>Whether the entry names a command that takes keys, which the editor shows as a row.</summary>

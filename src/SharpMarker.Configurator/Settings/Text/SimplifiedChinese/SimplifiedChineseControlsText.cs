@@ -31,6 +31,8 @@ public sealed partial class SimplifiedChineseControlsText : ControlsText
 
     public override string Browse => "浏览…";
 
+    public override string NoFileDialog => "此桌面没有文件对话框。请直接输入路径。";
+
     public override string DrawingColors => "绘图颜色";
 
     public override string Hex => "十六进制";
@@ -100,6 +102,10 @@ public sealed partial class SimplifiedChineseControlsText : ControlsText
     public override string RemoveItem( string label ) => $"移除 {label}";
 
     public override string List( IEnumerable<string> items ) => string.Join( "、", items );
+
+    public override string Named( string label, string detail ) => string.IsNullOrWhiteSpace( detail ) ? label : $"{label}，{detail}";
+
+    public override string Chosen( string label ) => $"{label}，已选择";
 
     public override string NumberWithUnit( string value, string? unit ) => unit is null ? value : $"{value} {unit}";
 

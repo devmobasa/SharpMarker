@@ -22,6 +22,8 @@ public sealed partial class FrameComposer : IDisposable
 
     private readonly ShapePainter _shapes;
 
+    private readonly BackdropPainter _backdrop;
+
     private readonly LiveRasterCache _liveRasters = new( );
 
     private readonly ChromePainter _chrome;
@@ -42,14 +44,10 @@ public sealed partial class FrameComposer : IDisposable
 
     private HashSet<SkiaTextLayoutEngine.TextKey> _nextDocumentText = [];
 
-    private readonly HashSet<ShapeId> _previewDamageIds = [];
-
     private readonly Dictionary<NodeKey, IReadOnlySet<SkiaTextLayoutEngine.TextKey>> _chromeText = [];
 
     /// <summary>The text of chrome nodes that changed this frame, held until each is painted again.</summary>
     private readonly Dictionary<NodeKey, IReadOnlySet<SkiaTextLayoutEngine.TextKey>> _heldChromeText = [];
-
-    private readonly Dictionary<ShapeId, DisplayNode> _shapeLookup = [];
 
     private IReadOnlySet<SkiaTextLayoutEngine.TextKey> _previewText = new HashSet<SkiaTextLayoutEngine.TextKey>( );
 
@@ -79,8 +77,7 @@ public sealed partial class FrameComposer : IDisposable
 
     private DocumentVisual _visual = new( [], null );
 
-    /// <summary>Where the images come from, for the shape painter and for knowing whether a background is still on its way.</summary>
-    private readonly IImageSource _images;
+    private readonly DocumentDamage _documentDamage;
 
     private readonly NodeDamage _inkDamage;
 
@@ -92,8 +89,6 @@ public sealed partial class FrameComposer : IDisposable
 
     private readonly Dictionary<NodeKey, DisplayNode> _oldNodes = [];
 
-    private readonly Dictionary<NodeKey, DisplayNode> _oldShapes = [];
-
     public FrameComposer( SkiaTextLayoutEngine text, IImageSource images, RenderBudgets? budgets = null, Action<ShapeId, Exception>? onShapeFailure = null,
         Action<ShapeId, Exception>? onPreviewFailure = null, Func<bool>? antialiasing = null, CancellationToken stop = default,
         Func<InkColors>? colors = null, Func<bool>? lightChrome = null, Func<Rgba?>? chromeAccent = null, Func<SceneId, Rect2?>? thumbnailFrame = null )
@@ -101,15 +96,16 @@ public sealed partial class FrameComposer : IDisposable
         _colors = colors ?? (( ) => InkColors.AsDrawn);
         _lightChrome = lightChrome ?? (( ) => false);
         _chromeAccent = chromeAccent ?? (( ) => null);
-        _images = images;
         _antialiasing = antialiasing ?? (( ) => true);
         _text = text;
         _shapes = new( text, images, budgets, onShapeFailure, onPreviewFailure, stop );
+        _backdrop = new( _shapes, images );
         _chrome = new( text );
+        _documentDamage = new( _shapes, _arrivals );
         _inkDamage = new InkNode( _shapes );
         _shapeDamage = new ShapeNode( _shapes );
-        _thumbnails = new( text, _shapes.Decoded, thumbnailFrame );
-        _pageTransitions = new( text, _shapes.Decoded );
+        _thumbnails = new( text, _shapes.Decoded, thumbnailFrame, _shapes.CopyScale );
+        _pageTransitions = new( text, _shapes.Decoded, _shapes.CopyScale );
     }
 
     /// <summary>A composer whose image source is made of these callbacks, any of them absent, as <see cref="ImageSource"/> makes it.</summary>
@@ -134,7 +130,7 @@ public sealed partial class FrameComposer : IDisposable
     /// <summary>The frozen desktop the live rasters' halos were decided over.</summary>
     private FrozenBackground? _haloFrozen;
 
-    private bool _imagesInvalidated;
+    private readonly PictureArrivals _arrivals = new( );
 
     public CacheUsage PathUsage => _shapes.PathUsage;
 
@@ -176,25 +172,21 @@ public sealed partial class FrameComposer : IDisposable
             _chrome.Colors = colors;
             InvalidateImages( );
             _liveRasters.Dispose( );
+            _raster.Abandon( );
         }
 
-        // So is a halo decided over another frozen desktop, under ink or text.
-        if ( LooksBeneath( _shapes.Colors ) && viewport.Frozen != _haloFrozen )
-        {
-            _liveRasters.Dispose( );
-        }
-
-        _haloFrozen = viewport.Frozen;
-
-        var imagesChanged = _imagesInvalidated;
         var antialiasing = _antialiasing( );
         var light = _lightChrome( );
-        forceFull |= imagesChanged || antialiasing != _shapes.Antialiasing || light != _chrome.Light;
+        forceFull |= light != _chrome.Light;
+        if ( antialiasing != _shapes.Antialiasing )
+        {
+            _raster.Abandon( );
+        }
+
         _shapes.Antialiasing = antialiasing;
         _chrome.Light = light;
         forceFull |= _chrome.SetAccent( _chromeAccent( ) );
-        _imagesInvalidated = false;
-        PreparePageSnapshots( nodes, scale, colors, antialiasing );
+        _pageTransitions.Prepare( nodes, scale, colors, antialiasing, new( _raster, _visual, _background ) );
         var started = Stopwatch.GetTimestamp( );
 #if WAYSCRIBER_DIAGNOSTICS
         BeginMetrics( target, viewport );
@@ -205,14 +197,18 @@ public sealed partial class FrameComposer : IDisposable
         RetireLiveRasterForDisplay( viewport, scale );
 
         var (visual, background) = Contents( nodes );
+        var imagesChanged = _arrivals.ChangeBackground( background, viewport );
+        forceFull |= imagesChanged;
         _chrome.Shown = background;
-        foreach ( var node in nodes )
+
+        // So is a halo decided over another frozen desktop, or beside other redactions, under ink or text.
+        if ( (_shapes.Covers.Show( visual ) | viewport.Frozen != _haloFrozen) && _shapes.LooksBeneath )
         {
-            if ( node.Key.Layer > NodeLayer.Document && node.Payload is Shape shape && ShapePainter.DependsOnBelow( shape ) )
-            {
-                throw new ArgumentException( "Dependent filters belong to the retained document layer.", nameof( nodes ) );
-            }
+            _liveRasters.Dispose( );
         }
+
+        _haloFrozen = viewport.Frozen;
+        DocumentDamage.RefuseDependentAboveDocument( nodes );
 
         var full = new Rect2( 0, 0, target.Width, target.Height );
         var adaptive = _viewPolicy.Choose( transientView, ( long ) target.Width * target.Height, refreshHz );
@@ -222,7 +218,7 @@ public sealed partial class FrameComposer : IDisposable
             return MeasuredTransform( target, nodes, viewport, scale, started );
         }
 
-        var (documentRegions, invalidated, nodesChanged, placed, pressurePrefix) = PrepareDocumentDamage( target, visual, background, viewport, scale,
+        var (documentRegions, invalidated, nodesChanged, placed, pressurePrefix, appended) = PrepareDocumentDamage( target, visual, background, viewport, scale,
             forceFull || adaptive, full );
 
         var regions = new DamageRegions( );
@@ -263,13 +259,14 @@ public sealed partial class FrameComposer : IDisposable
         var repainted = documentRegions.Bounds is { };
         if ( repainted )
         {
-            PaintDocumentRegions( visual, background, viewport, scale, documentRegions, pressurePrefix );
+            PaintDocumentRegions( visual, background, viewport, scale, documentRegions, pressurePrefix, appended );
         }
 
 #if WAYSCRIBER_DIAGNOSTICS
         _metrics = _metrics with { SharpPaintMs = Stopwatch.GetElapsedTime( sharpStarted ).TotalMilliseconds };
 #endif
 
+        _raster.Settle( viewport, scale );
         var damage = targetState.Pending;
         damage.Clamp( full );
         var resultRegions = damage.ToImmutable( );
@@ -289,8 +286,8 @@ public sealed partial class FrameComposer : IDisposable
         _visual = visual;
         _background = background;
         _viewport = viewport;
-        _raster.Settle( viewport, scale );
-        if ( documentRegions.Area == target.Width * ( double ) target.Height )
+        _arrivals.Clear( );
+        if ( appended == 0 && documentRegions.Area == target.Width * ( double ) target.Height )
         {
             _viewPolicy.Sharp( Stopwatch.GetElapsedTime( started ).TotalMilliseconds, backdropMs, warm: _shapes.ReusedPressureRasters );
         }
@@ -330,21 +327,6 @@ public sealed partial class FrameComposer : IDisposable
         return questionMarks;
     }
 
-    private void PreparePageSnapshots( ImmutableArray<DisplayNode> nodes, float scale, InkColors colors, bool antialiasing )
-    {
-        foreach ( var node in nodes )
-        {
-            if ( node.Payload is PageTransitionVisual transition )
-            {
-                _pageTransitions.Prepare( transition, scale, colors, antialiasing );
-
-                return;
-            }
-        }
-
-        _pageTransitions.DisposeSnapshots( );
-    }
-
     private void ChromeDamage( ImmutableArray<DisplayNode> nodes, Viewport viewport, float scale, DamageRegions damage )
     {
 #if WAYSCRIBER_DIAGNOSTICS
@@ -366,6 +348,8 @@ public sealed partial class FrameComposer : IDisposable
                 continue;
             }
 
+            var painted = DamageFor( node.Payload ).PaintedBounds( node );
+            damage.Add( _arrivals.AreShownBy( node.Payload ) || _shapes.Covers.Touches( node, painted ) ? DeviceBounds( node, viewport, scale ) : null );
             if ( !_oldNodes.Remove( node.Key, out var old ) || old != node || index >= _previous.Length || _previous[index].Key != node.Key )
             {
                 var rules = DamageFor( node.Payload );

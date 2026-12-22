@@ -11,13 +11,7 @@ public sealed partial class ShapePainter : IDisposable
 {
     private readonly RenderOwner _owner = new( );
 
-    private readonly Dictionary<ShapeId, Shape> _quarantined = [];
-
-    private readonly Dictionary<ShapeId, (Shape Source, ShapePreviewVisual Preview)> _failedPreviews = [];
-
-    private readonly Action<ShapeId, Exception>? _onFailure;
-
-    private readonly Action<ShapeId, Exception>? _onPreviewFailure;
+    private readonly FailedShapes _failed;
 
     private readonly ShapeGeometryCache _geometry;
 
@@ -29,7 +23,7 @@ public sealed partial class ShapePainter : IDisposable
 
     private readonly PressureRasters _pressure;
 
-    private readonly NativeCache<AssetId, SKImage> _images;
+    private readonly PictureCopies _images;
 
     private readonly SkiaTextLayoutEngine _text;
 
@@ -60,8 +54,7 @@ public sealed partial class ShapePainter : IDisposable
     {
         _stop = stop;
         _source = images;
-        _onFailure = onFailure;
-        _onPreviewFailure = onPreviewFailure ?? onFailure;
+        _failed = new( onFailure, onPreviewFailure );
         _text = text;
         budgets ??= new( );
         if ( budgets is { Paths: <= 0 } or { Images: <= 0 } or { PressureRasters: < 0 } )
@@ -70,8 +63,9 @@ public sealed partial class ShapePainter : IDisposable
         }
 
         _geometry = new( budgets.Paths );
-        _images = new( budgets.Images );
+        _images = new( budgets.Images, reduces: images.Predecoded );
         _context = new( text, _ => null );
+        Covers = new( this );
         _redaction = new( this, stop );
         _halo = new( this, _kinds, _context );
         _liveInk = new( this, _halo );
@@ -97,6 +91,12 @@ public sealed partial class ShapePainter : IDisposable
         }
     }
 
+    /// <summary>The redactions of the document this painter paints, which halos and filters must not read through.</summary>
+    internal RedactionCovers Covers { get; }
+
+    /// <summary>Whether the view decides halos from what lies beneath: halos under ink, or text halos that contrast with the background.</summary>
+    internal bool LooksBeneath => Colors.Rimmed || Colors.TextHaloOverBackground;
+
     /// <summary>The paper tiles this painter repeats, and the composer that owns it repeats under the document.</summary>
     internal PaperTiles Paper { get; } = new( );
 
@@ -117,6 +117,7 @@ public sealed partial class ShapePainter : IDisposable
     {
         Background = background;
         View = view;
+        _images.ShowAt( view.Zoom );
     }
 
     /// <summary>

@@ -52,14 +52,21 @@ internal sealed class BoardEditorContext : IBoardEditorContext
     /// <summary>Whether <paramref name="editor"/> is still open; what its picker or prompt sends once it has closed is dropped.</summary>
     public bool IsOpen( ISurface editor ) => _owner.State.Surfaces.Items.Contains( editor );
 
-    /// <summary>Asks for a name; a kept one goes to <paramref name="named"/>.</summary>
-    public Outcome Name( Action<string> named ) => _owner.Chrome.OpenPrompt( NamePrompt.Value, UiText.BoardEditor.RenameHint, text =>
+    /// <summary>Asks for a name other than <paramref name="present"/>; a kept one goes to <paramref name="named"/>.</summary>
+    public Outcome Name( string present, Action<string> named )
     {
-        named( text.Trim( ) );
+        var request = new NameRequest( UiText.Prompt.BoardNameLabel, UiText.BoardEditor.RenameHint, present )
+        {
+            Validate = static text => text.Trim( ).Length is >= 1 and <= DocumentNames.BoardNameCharacters
+        };
 
-        return Outcome.Consumed;
-    }, text => text.Trim( )
-        .Length is >= 1 and <= 64 );
+        return _owner.Chrome.OpenPrompt( NamePrompt.Value, request, text =>
+        {
+            named( text.Trim( ) );
+
+            return Outcome.Consumed;
+        } );
+    }
 
     public void Close( SurfaceId id ) => _owner.State.Surfaces.Remove( id );
 }

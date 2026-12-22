@@ -42,6 +42,25 @@ public sealed record StorageDecisionNotice( long SizeMiB, long ThresholdMiB, str
     }
 }
 
+/// <summary>
+/// A session opened from its backup, which lacks the changes made after <paramref name="SavedAt"/>. <paramref name="DamagedCopy"/> is the
+/// name under which an unreadable newer file is kept.
+/// </summary>
+public sealed record OpenedBackupNotice( string File, DateTimeOffset SavedAt, bool Missing, string? DamagedCopy, bool UndoLost ) : WorkerNotice
+{
+    public override string Format( UiText text )
+    {
+        var decisions = text.Decisions;
+        var message = decisions.NamedProblem( File, decisions.BackupOpened( SavedAt, Missing ) );
+        if ( DamagedCopy is not null )
+        {
+            message = decisions.NamedProblem( message, decisions.KeptAs( DamagedCopy ) );
+        }
+
+        return UndoLost ? decisions.NamedProblem( message, decisions.UndoLost ) : message;
+    }
+}
+
 public sealed record PageShapeLimitNotice( string Page, int Limit, int Shapes ) : WorkerNotice
 {
     public override string Format( UiText text ) => text.Decisions.NamedProblem( Page, text.Workers.SessionShapesOverLimit( Limit, Shapes ) );

@@ -34,7 +34,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
     private static readonly Dictionary<string, SettingText> Settings = new( StringComparer.Ordinal )
     {
         [RenderProfileNames.Section + "." + RenderProfileNames.ActiveKey] =
-            new( "设置起始颜色配置；选择常规可关闭颜色重映射。", Label: "当前颜色配置" ),
+            new( "设置起始颜色配置，优先于叠层中的颜色配置；选择常规可关闭颜色重映射。", Label: "当前颜色配置" ),
         [RenderProfileNames.Section + "." + RenderProfileFields.Canvas] =
             new( "对绘图、画板背景、图像和画布预览应用颜色重映射。", Label: "应用到画布" ),
         [RenderProfileNames.Section + "." + RenderProfileFields.Ui] =
@@ -45,7 +45,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
             new( "仅在导出选择颜色配置时使用，不受画布和界面开关影响。", Label: "导出颜色配置" ),
         [RenderProfileNames.Section + "." + RenderProfileNames.ProfilesKey] =
             new( "查看常规、打印、高对比度和自定义预览。使用源 → 目标色块编辑、创建副本、删除、撤销或重置覆盖。", Label: "自定义颜色配置" ),
-        [LocalNames.OverlayDefaultMode] = new( "设置叠层打开时的背景。" ),
+        [LocalNames.OverlayDefaultMode] = new( "画板设置未指定起始画板时，新会话使用的背景。" ),
         [SpotlightSettingNames.MagnificationPath] = new( $"设置初始放大倍数，范围为 {SettingRangeText.Magnification}×。放大实时桌面前需先冻结。", "×", "聚光灯放大倍数" ),
         [SpotlightSettingNames.DimOpacityPath] = new( $"设置开口外的变暗程度，范围为 {SettingRangeText.DimOpacity}。在下方预览聚光灯的变暗、柔和边缘和放大倍数。", Label: "聚光灯变暗不透明度" ),
         [SpotlightSettingNames.FeatherPath] = new( $"设置聚光灯边缘柔化程度，范围为 {SettingRangeText.Feather}。0 保留清晰边缘。", Label: "聚光灯边缘柔化" ),
@@ -83,11 +83,11 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.OverlayLaserWidth] = new( "笔迹明亮核心的宽度；周围光晕约为其三倍宽。", "像素", "激光笔迹宽度" ),
         [LocalNames.OverlayLaserHoldMs] = new( "最后一笔结束后，笔迹在淡出前保留的时间。", "毫秒", "激光笔迹保留时间" ),
         [LocalNames.OverlayLaserFadeMs] = new( "笔迹淡出所需的时间。0 表示保留时间结束后立即移除。", "毫秒", "激光笔迹淡出时间" ),
-        [LocalNames.ToolbarEnabled] = new( "启用浮动工具栏功能。" ),
+        [LocalNames.ToolbarEnabled] = new( "使用完整工具栏；关闭后由一小排按钮代替。" ),
         [StrokeControlNames.Path] = new( "在面板、内嵌等级条或减号/数值/加号步进控件中显示笔感。", Label: "笔感控件" ),
         [SettingNames.ToolbarLayout] = new( "设置工具栏显示的工具和控件数量。" ),
-        [LocalNames.ToolbarDisplay] = new( "选择完整工具栏；紧凑会使工具栏启动时最小化为顶部的恢复标签；或隐藏。" ),
-        [LocalNames.ToolbarVisible] = new( "叠层打开时显示工具栏。" ),
+        [LocalNames.ToolbarDisplay] = new( "工具栏可见时显示的内容：完整工具栏；紧凑，即顶部的恢复标签；或不显示。" ),
+        [LocalNames.ToolbarVisible] = new( "工具栏是否显示。工具栏快捷键会更改此项，“记住状态”会保留上次的选择。" ),
         [LocalNames.ToolbarPinned] = new( "将工具栏固定在原位；取消固定后可拖动。" ),
         [ToolbarNames.ScaleSetting] = new( "在输出缩放的基础上，调整工具栏、样式栏和弹出面板的大小。", "×", "缩放" ),
         [LocalNames.ToolbarIdleFade] = new( "最后一笔结束 4 秒后使工具栏变暗；指针移到工具栏上时恢复。", Label: "空闲时变暗" ),
@@ -101,7 +101,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.ToolbarShowToolPreview] = new( "在指针旁的气泡中显示当前工具及其颜色和粗细。", Label: "工具预览" ),
         [PresetNoticeNames.Path] = new( "使用或保存预设时显示成功通知。错误仍会显示。叠层会记住此选项。", Label: "预设通知" ),
         [LocalNames.ToolbarRememberState] = new( "在多次运行之间保留叠层中所做的工具栏更改。" ),
-        [LocalNames.ToolbarShowAtStart] = new( "每次打开叠层时显示工具栏。关闭后，叠层打开时工具栏隐藏，仍可用工具栏快捷键显示。", Label: "启动时显示" ),
+        [LocalNames.ToolbarShowAtStart] = new( "打开叠层时，工具栏按“可见”和“显示方式”显示。关闭后，每次打开时工具栏都隐藏，可用工具栏快捷键显示。", Label: "启动时显示" ),
         [LocalNames.ToolbarPositionX] = new( "设置工具栏在输出上的水平位置：0% 为左边缘，100% 为右边缘。", Label: "水平位置" ),
         [LocalNames.ToolbarPositionY] = new( "设置工具栏在输出上的垂直位置：0% 为上边缘，100% 为下边缘。", Label: "垂直位置" ),
         [LocalNames.ToolbarHiddenItems] = new( "选择各布局显示的工具栏项目；点击名称可一次设置所有布局。", Label: "可见项目" ),
@@ -138,7 +138,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.OverlayTimerMinutes] = new( $"演示计时器的时长，{SettingRangeText.TimerMinutes} 分钟。", Label: "计时器时长" ),
         [LocalNames.OverlayTimerPosition] = new( "设置计时器所在的角落，避开工具栏和状态栏。", Label: "计时器角落" ),
         [LocalNames.OverlayTimerStartsWithPresenter] = new( "进入演示模式时显示计时器并从头开始，退出演示模式时暂停。", Label: "随演示模式开始" ),
-        [LocalNames.UiTheme] = new( "设置工具栏、菜单、面板和状态栏的颜色。自动跟随桌面门户。", Label: "主题" ),
+        [LocalNames.UiTheme] = new( "设置工具栏、菜单、面板和状态栏的颜色。自动跟随桌面门户。设置窗口始终为深色。", Label: "主题" ),
         [UiAccentNames.Path] = new( "使用默认蓝色、桌面强调色或十六进制颜色。对比度不足时使用默认颜色。", Label: "强调色" ),
         [LocalNames.UiReducedMotion] = new( "开启后停止动画。自动跟随桌面门户的减少动态效果选项。", Label: "减少动态效果" ),
         [LocalNames.DrawingDefaultColor] = new( "设置新绘图的描边颜色。" ),
@@ -163,7 +163,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [DragSettingNames.DrawingPrefix + DragSettingNames.TabDragTool] =
             new( "设置仅按住 Tab 时的临时左键拖动工具。保存后在下一次拖动时生效。", Label: "Tab + 拖动" ),
         [DragSettingNames.DrawingPrefix + DragSettingNames.DragTools] =
-            new( "默认值在左键上继承左键的工具设置，在右键上保留右键菜单，在中键上保留径向菜单或缩放平移。" +
+            new( "默认值在左键上使用上方的拖动工具，在右键上保留右键菜单，在中键上保留径向菜单或缩放平移。" +
                 "颜色仅应用于对应手势。多边形工具绘制生成的多边形，而非自由多边形。", Label: "按鼠标键映射" ),
         [LocalNames.TabletEnabled] = new( "原生触控笔输入支持压力、笔按键和橡皮擦端。下次打开叠层时生效。",
             Label: "原生数位板输入（实验性）" ),
@@ -244,8 +244,8 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.PdfLabels] = new( "在每个完成的页面上添加单行标签，包括已遮盖的页面。", Label: "显示标签" ),
         [LocalNames.PdfLabelPosition] = new( "将标签放在页眉或页脚的角落，或底部居中。" ),
         [LocalNames.PdfLabelContent] = new( "选择画板和页面名称、文档页码，或下方的自定义模板。" ),
-        [LocalNames.PdfLabelTemplate] = new( "可使用 {board_name}、{page_name}、{document_page}/{document_pages}；" +
-            "所有占位符见 README。{{ 和 }} 表示花括号。" ),
+        [LocalNames.PdfLabelTemplate] = new( $"标签可使用占位符 {string.Join( "、", PdfLabelTemplate.Placeholders )}。" +
+            "{{ 和 }} 表示花括号。" ),
         [LocalNames.PdfLabelFontSize] = new( $"设置 Sans 标签字号，范围为 {SettingRangeText.LabelFontSize} 磅；过长的标签会缩短为单行。", "pt" ),
         [LocalNames.PdfLabelMargin] = new( $"设置标签与纸张边缘的距离，范围为 {SettingRangeText.Margin} 磅；过小的页面会省略标签。", "pt" ),
         [LocalNames.DaemonEnabled] = new( "允许 Wayscriber 在后台等待。" ),
@@ -267,11 +267,11 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.PerformanceLockShmPages] = new( "将共享内存帧缓冲区保留在 RAM 中。", Label: "锁定共享内存页" ),
         [LocalNames.PerformanceEnableAntialiasing] = new( "平滑笔画和形状的边缘。" ),
         [LocalNames.SessionSave] = new( "保存绘图，以便重启后保留。" ),
-        [LocalNames.SessionRestoreOnStart] = new( "Wayscriber 启动时重新打开上一次会话。" ),
+        [LocalNames.SessionRestoreOnStart] = new( "Wayscriber 启动时重新打开上一次会话。关闭后，启动时新建名称带日期的会话，并保留旧会话。" ),
         [LocalNames.SessionAutosaveSeconds] = new( "设置保存未保存工作前的最长等待时间。0 表示关闭自动保存。", "秒", "自动保存" ),
         [LocalNames.SessionPath] = new( "设置所用的会话文件。留空则使用默认文件。", Label: "会话文件" ),
         [LocalNames.SessionAutosaveIdleMs] = new( "设置编辑暂停多久后保存未保存的工作。", "毫秒", "自动保存空闲时间" ),
-        [LocalNames.SessionAutosaveFailureBackoffMs] = new( "设置保存失败后等待多久再重试。", "毫秒", "失败后重试" ),
+        [LocalNames.SessionAutosaveFailureBackoffMs] = new( "设置保存失败后等待多久首次重试；之后每次等待时间加倍。", "毫秒", "失败后重试" ),
         [LocalNames.SessionPersistHistory] = new( "写入每个页面的撤销和重做步骤，以便重启后保留历史。", Label: "保存撤销历史" ),
         [SessionLimitNames.UndoPath] = new( "只在磁盘上保留每页最新的撤销和重做步骤，不超过运行时撤销上限。", Label: "保存的撤销深度" ),
         [SessionLimitNames.ShapesPath] = new( "超过此上限时拒绝添加。此上限不会删除已保存的形状、组合或历史记录。", Label: "每页最多形状数" ),
@@ -282,7 +282,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.SessionAutoCompressThresholdKb] = new( "会话文件超过此大小后，“自动”才会压缩它。", "KiB", "压缩阈值" ),
         [LocalNames.SessionMaxFileSizeMb] = new( "设置保存写入的最大会话文件；超出时拒绝保存，已保存的文件保持不变。", "MiB", "最大文件大小" ),
         [LocalNames.BoardsMaxCount] = new( $"设置会话的画板数量上限，范围为 {SettingRangeText.BoardCount}。超出上限的新建或恢复画板会被拒绝。", Label: "画板上限" ),
-        [LocalNames.BoardsStart] = new( "设置新会话的起始画板；--mode 可为单次启动选择画板。", Label: "起始画板" ),
+        [LocalNames.BoardsStart] = new( "设置新会话的起始画板，优先于叠层中的默认模式；--mode 可为单次启动选择画板。", Label: "起始画板" ),
         [LocalNames.BoardsAutoCreate] = new( "在最后一个画板之后按画板槽位键时，创建白板直至该槽位并打开它。关闭时提示没有该画板。", Label: "为空槽位创建画板" ),
         [LocalNames.BoardsPanEnabled] = new( "按住 Space 拖动可移动画板页面。关闭时，画板页面从起始位置显示，已移动的位置会保留。", Label: "用 Space+drag 移动画板" ),
         [LocalNames.BoardsShowPanBadge] = new( "画板移动后，在状态栏显示“已移动”；点击即可复位。", Label: "显示“已移动”" ),

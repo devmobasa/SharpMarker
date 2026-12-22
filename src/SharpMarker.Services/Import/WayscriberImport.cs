@@ -45,9 +45,11 @@ public static class WayscriberImport
 
                 var work = WayscriberSession.Read( Expand( bytes ), Path.GetFileNameWithoutExtension( target ) );
                 entries.AddRange( work.Entries.Select( entry => entry with { Source = path + ":" + entry.Source, Area = ImportArea.Sessions } ) );
-                if ( !dryRun )
+                if ( !dryRun && Publish( destination, target, path, work ) is { } unwritten )
                 {
-                    Publish( destination, target, path, work );
+                    entries.Add( DestinationFailure( path, unwritten, ImportArea.Sessions ) );
+
+                    continue;
                 }
 
                 entries.Add( new( path, target, ImportDisposition.Mapped ) { Area = ImportArea.Sessions, Shapes = work.Shapes } );
@@ -84,15 +86,9 @@ public static class WayscriberImport
                 return;
             }
 
-            if ( current.HasFileError )
+            if ( current.HasFileError || !store.Save( imported.Config, current.Version ).Success )
             {
-                throw new InvalidOperationException( current.FileIssue!.Error.ToString( ) );
-            }
-
-            var saved = store.Save( imported.Config, current.Version );
-            if ( !saved.Success )
-            {
-                throw new IOException( saved.Error.ToString( ) );
+                entries.Add( DestinationFailure( path, destination.Config, ImportArea.Settings ) );
             }
         }
         catch ( Exception error ) when ( IsSourceFailure( error ) )
@@ -101,29 +97,39 @@ public static class WayscriberImport
         }
     }
 
-    private static void Publish( AppPaths paths, string target, string source, ImportedWork work )
+    /// <returns>The file that could not be written, the session or the recent list, or null when both were.</returns>
+    private static string? Publish( AppPaths paths, string target, string source, ImportedWork work )
     {
-        Directory.CreateDirectory( paths.SessionsDirectory );
-        var catalogue = new SessionCatalogue( paths.Catalogue );
-        // A new copy preserves converted work under the storage defaults; its later saves follow the opened profile's policy.
-        var operations = new SessionOperations( catalogue: catalogue, policy: SessionStorePolicy.Default );
-        var saved = operations.Create( target, initial: work.Session, newAssets: work.Images );
-        using var owned = saved.Active?.Value;
-        if ( !saved.Success || saved.CatalogueDeferred )
+        try
         {
-            throw new IOException( saved.Error + "/" + saved.SaveError );
-        }
+            Directory.CreateDirectory( paths.SessionsDirectory );
+            var catalogue = new SessionCatalogue( paths.Catalogue );
+            // A new copy preserves converted work under the storage defaults; its later saves follow the opened profile's policy.
+            var operations = new SessionOperations( catalogue: catalogue, policy: SessionStorePolicy.Default );
+            var saved = operations.Create( target, initial: work.Session, newAssets: work.Images, label: Label( source ) );
+            using var owned = saved.Active?.Value;
+            if ( !saved.Success )
+            {
+                return target;
+            }
 
+            return saved.CatalogueDeferred ? paths.Catalogue : null;
+        }
+        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
+        {
+            return target;
+        }
+    }
+
+    /// <summary>The name an imported session carries, in its own file as in the recent list, since its file is named by hashes.</summary>
+    private static string Label( string source )
+    {
         var label = $"Wayscriber: {Path.GetFileNameWithoutExtension( source )}";
         var printable = label
             .Where( character => !char.IsControl( character ) )
             .ToArray( );
 
-        label = DocumentNames.Prefix( new string( printable ), SessionNames.MaximumLength );
-        if ( !catalogue.RenameDisplayName( target, label ).Success )
-        {
-            throw new IOException( );
-        }
+        return DocumentNames.Prefix( new string( printable ), SessionNames.MaximumLength );
     }
 
     private static string Destination( AppPaths paths, string source, byte[] bytes )
@@ -193,9 +199,16 @@ public static class WayscriberImport
     {
         foreach ( var path in new[] { destination.Config, destination.SessionsDirectory, destination.Catalogue } )
         {
-            if ( IsUnsafeDestination( path, config, sources, shared: path == destination.SessionsDirectory ) )
+            var full = Path.GetFullPath( path );
+            var resolved = NativeFiles.ResolvePath( path );
+            if ( resolved != full )
             {
-                throw new ArgumentException( nameof( destination ) );
+                throw new ImportDestinationException( full, resolved, isLink: true );
+            }
+
+            if ( OverlappedSource( full, config, sources, shared: path == destination.SessionsDirectory ) is { } source )
+            {
+                throw new ImportDestinationException( full, source, isLink: false );
             }
         }
     }
@@ -204,13 +217,14 @@ public static class WayscriberImport
     /// The sessions folder may be a source folder itself: Wayscriber 0.9 can keep its sessions where this app saves. The import only adds new
     /// `.wayscriber` copies there, under names it never reads, and never replaces an existing one.
     /// </param>
-    private static bool IsUnsafeDestination( string path, string config, IReadOnlyList<string> sources, bool shared )
+    private static string? OverlappedSource( string full, string config, IReadOnlyList<string> sources, bool shared )
     {
-        var full = Path.GetFullPath( path );
+        if ( full == Path.GetFullPath( config ) )
+        {
+            return config;
+        }
 
-        return NativeFiles.ResolvePath( path ) != full ||
-               full == Path.GetFullPath( config ) ||
-               sources.Any( source => HasOverlap( full, source ) && !(shared && full == source.TrimEnd( Path.DirectorySeparatorChar )) );
+        return sources.FirstOrDefault( source => HasOverlap( full, source ) && !(shared && full == source.TrimEnd( Path.DirectorySeparatorChar )) );
     }
 
     private static bool HasOverlap( string destination, string source ) =>
@@ -233,6 +247,12 @@ public static class WayscriberImport
     {
         Area = area,
         Problem = error is IOException or UnauthorizedAccessException ? ImportProblem.FileAccess : ImportProblem.InvalidData
+    };
+
+    private static ImportEntry DestinationFailure( string source, string target, ImportArea area ) => new( source, target, ImportDisposition.Invalid )
+    {
+        Area = area,
+        Problem = ImportProblem.Destination
     };
 
     internal static bool IsMissing( string path )

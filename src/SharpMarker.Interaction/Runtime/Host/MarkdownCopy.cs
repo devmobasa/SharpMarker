@@ -18,7 +18,7 @@ internal static class MarkdownCopy
             .Select( shape => shape.Id )
             .ToImmutableArray( );
 
-        var page = PageMarkdown.Format( state.Scene, state.Kinds, state.ShapeContext, ids );
+        var page = PageMarkdown.Format( state.Scene, state.Kinds, state.ShapeContext, ids, hiddenText: text.Capture.HiddenText );
         if ( page.ItemCount == 0 )
         {
             state.Notices.Tell( text.CommandPanel.Markdown[MarkdownTextKey.Empty] );

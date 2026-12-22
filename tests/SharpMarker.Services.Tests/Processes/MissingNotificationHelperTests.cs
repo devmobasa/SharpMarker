@@ -36,7 +36,7 @@ public sealed class MissingNotificationHelperTests
     public async Task ReplacingNotificationsReportTheMissingHelperToTheirOwner( )
     {
         WorkerNotice? feedback = null;
-        var notification = new ReplacingDesktopNotification( "/nonexistent-wayscriber-test-notify-send", completed: notice => feedback = notice );
+        var notification = new ReplacingDesktopNotification( "/nonexistent-wayscriber-test-notify-send", completed: result => feedback = result.Feedback );
         await notification.ShowAsync( "Test", "Test", TestContext.Current.CancellationToken );
         Assert.Equal( new FixedWorkerNotice( WorkerNoticeId.NotificationHelperMissing ), feedback );
     }

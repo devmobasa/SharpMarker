@@ -1,4 +1,5 @@
 using System.Text.Json;
+using SharpMarker.Config;
 
 namespace SharpMarker.App.Tests;
 
@@ -237,6 +238,43 @@ public sealed partial class WayscriberImportCommandTests
         Assert.Contains( reason, result.Output );
         Assert.DoesNotContain( "Exception", result.Output );
         Assert.DoesNotContain( "Missing:", result.Output );
+    }
+
+    [Fact]
+    public async Task ADamagedConfigurationOfThisVersionIsNamedAndTheSourceIsNotBlamed( )
+    {
+        using var fixture = new ReportFixture( "[drawing]\ndefault_thickness=7.5" );
+        var paths = new AppPaths( Profile( fixture.Root, "XDG_STATE_HOME" ), Profile( fixture.Root, "XDG_CONFIG_HOME" ), Profile( fixture.Root, "HOME" ),
+            Profile( fixture.Root, "XDG_DATA_HOME" ) );
+        File.WriteAllText( paths.Config, "{ damaged" );
+
+        var result = await Run( fixture.Root, "--import-wayscriber" );
+
+        Assert.Equal( 1, result.ExitCode );
+        Assert.Contains( paths.Config, result.Output );
+        Assert.Contains( "Cannot read or write the second path, this version's own file.", result.Output );
+        Assert.DoesNotContain( "out-of-range source data", result.Output );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task ARefusedDestinationNamesTheLinkAndWhereItLeads( bool verbose )
+    {
+        using var fixture = new ReportFixture( );
+        var target = Path.Combine( Profile( fixture.Root, "HOME" ), "elsewhere" );
+        Directory.CreateDirectory( target );
+        var paths = new AppPaths( Profile( fixture.Root, "XDG_STATE_HOME" ), Profile( fixture.Root, "XDG_CONFIG_HOME" ), Profile( fixture.Root, "HOME" ),
+            Profile( fixture.Root, "XDG_DATA_HOME" ) );
+        Directory.CreateSymbolicLink( paths.SessionsDirectory, target );
+        string[] arguments = verbose ? ["--import-wayscriber", "--verbose"] : ["--import-wayscriber"];
+
+        var result = await Run( fixture.Root, arguments );
+
+        Assert.Equal( 1, result.ExitCode );
+        var shown = verbose ? target : "~/elsewhere";
+        Assert.Contains( $"Nothing was imported. {paths.SessionsDirectory} is reached through a symbolic link and leads to {shown}.", result.Output );
+        Assert.DoesNotContain( "Review the invalid entries", result.Output );
     }
 
     private sealed class ReportFixture : IDisposable

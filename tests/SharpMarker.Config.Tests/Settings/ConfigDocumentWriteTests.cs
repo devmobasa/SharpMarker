@@ -40,6 +40,35 @@ public sealed partial class ConfigDocumentWriteTests : IDisposable
     }
 
     [Fact]
+    public void ASchemaLineAtTheTopIsNoIssueAndStaysOnASave( )
+    {
+        const string original = """
+                                {
+                                    "$schema": "./config.schema.json",
+                                    "drawing": { "fontSize": 20 }
+                                }
+                                """;
+        var store = Authored( original );
+        var loaded = store.Load( );
+
+        Assert.Empty( loaded.Issues );
+
+        var saved = loaded.Config with { Drawing = loaded.Config.Drawing with { FontSize = 32 } };
+        Assert.True( store.Save( saved, loaded.Version ).Success );
+
+        Assert.Equal( original.Replace( "20", "32" ), File.ReadAllText( Paths.Config ) );
+    }
+
+    [Fact]
+    public void ASchemaLineInsideASectionIsAnUnknownKey( )
+    {
+        var loaded = Authored( """{ "drawing": { "$schema": "x" } }""" ).Load( );
+
+        var issue = Assert.Single( loaded.Issues );
+        Assert.Equal( ("drawing.$schema", SettingsError.UnknownKey), (issue.Key, issue.Error) );
+    }
+
+    [Fact]
     public void UnchangedAuthoredBytesPublishNothingAndKeepTheirVersion( )
     {
         const string original = "{ /* keep */ \"drawing\": { \"fontSize\":20 }, \"future\":true, }";

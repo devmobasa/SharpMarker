@@ -69,6 +69,6 @@ public sealed partial class ScreenRecordingTests
         while [ ! -f "{{release}}" ] && [ $waited -lt 500 ]; do sleep 0.02; waited=$((waited + 1)); done
         [ -f "{{release}}" ] || exit 1
         for last; do :; done
-        cp "$6" "$last"
+        cp "$7" "$last"
         """;
 }

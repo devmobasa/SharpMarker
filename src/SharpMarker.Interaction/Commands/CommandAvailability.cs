@@ -61,7 +61,7 @@ internal static partial class CommandAvailability
              !context.ToolbarEnabled &&
              !(context.ChromeTakesToolbar && name is CommandNames.ToggleToolbar or CommandNames.CycleToolbarDisplay or CommandNames.FocusToolbar) )
         {
-            return new( RefusalReason.ToolbarDisabled, context.UiText.Refusals.EnableTheToolbarInTheConfiguratorFirst );
+            return new( RefusalReason.ToolbarDisabled, context.UiText.Refusals.EnableTheToolbarInSettingsFirst );
         }
 
         if ( name == CommandNames.SaveSession && !context.SaveEnabled )

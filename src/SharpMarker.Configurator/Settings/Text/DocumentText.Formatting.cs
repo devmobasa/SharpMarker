@@ -49,18 +49,41 @@ public abstract partial class DocumentText
         return status.IsWrite ? ConfigUnsupportedWrite( status.FileName ?? "" ) : ConfigUnsupportedRead( FileIssue( status ) );
     }
 
-    private string ReadFailed( DocumentStatus status ) =>
-        status.IsStyleLibrary ? StylesReadFailed( Notices.Error( status.Error ) ) : ConfigReadFailed( FileIssue( status ) );
+    private string ReadFailed( DocumentStatus status )
+    {
+        if ( IsSymbolicLink( status ) )
+        {
+            return LinkRefusal( status );
+        }
 
-    private string WriteBlocked( DocumentStatus status ) =>
-        status.IsStyleLibrary ? StylesWriteBlocked( Notices.Error( status.Error ) ) : ConfigWriteBlocked( FileIssue( status ) );
+        return status.IsStyleLibrary ? StylesReadFailed( Notices.Error( status.Error ) ) : ConfigReadFailed( FileIssue( status ) );
+    }
+
+    private string WriteBlocked( DocumentStatus status )
+    {
+        if ( IsSymbolicLink( status ) )
+        {
+            return LinkRefusal( status );
+        }
+
+        return status.IsStyleLibrary ? StylesWriteBlocked( Notices.Error( status.Error ) ) : ConfigWriteBlocked( FileIssue( status ) );
+    }
+
+    /// <summary>Replacing the file cannot help here, as a save refuses the link too, so the message does not suggest it.</summary>
+    private static bool IsSymbolicLink( DocumentStatus status ) =>
+        status.Error == SettingsError.SymbolicLink || FirstFileIssue( status )?.Error == SettingsError.SymbolicLink;
+
+    private string LinkRefusal( DocumentStatus status ) =>
+        status.IsStyleLibrary ? Notices.SymbolicLink( status.FileName ?? "" ) : FileIssue( status );
 
     private string FileIssue( DocumentStatus status )
     {
-        var issue = status.ConfigIssues.FirstOrDefault( issue => issue.Key is null );
+        var issue = FirstFileIssue( status );
 
         return issue is null ? "" : Notices.FileIssue( issue );
     }
+
+    private static ConfigIssue? FirstFileIssue( DocumentStatus status ) => status.ConfigIssues.FirstOrDefault( issue => issue.Key is null );
 
     private string ConfigurationIssues( DocumentStatus status ) => IssueList( status.ConfigIssues
         .Take( DocumentStatusLimits.MaximumShownIssues )

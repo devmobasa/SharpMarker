@@ -7,7 +7,7 @@ public sealed class SimplifiedChineseRenderProfilesText : RenderProfilesText
 {
     public override string Edit => "编辑";
 
-    public override string BuiltIn => "内置颜色配置始终可用。编辑会创建自定义副本。";
+    public override string BuiltIn => "内置颜色配置始终可用。创建副本后即可编辑副本。";
 
     public override string Duplicate => "创建副本";
 

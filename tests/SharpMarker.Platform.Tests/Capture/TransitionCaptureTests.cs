@@ -30,6 +30,27 @@ public sealed class TransitionCaptureTests
         Assert.Single( reads );
     }
 
+    /// <summary>A switch whose first frame takes longer than its motion still moves: the overlay tells it when that frame was shown.</summary>
+    [Fact]
+    public void ASlowFirstFrameDoesNotUseUpTheMotion( )
+    {
+        using var f = new RuntimeFixture( board: new( 0, 0, 0 ) );
+        var slow = true;
+        f.Runtime.FrameDrawn += ( _, _ ) =>
+        {
+            f.Clock.Advance( TimeSpan.FromMilliseconds( slow ? 500 : 0 ) );
+            slow = false;
+        };
+
+        f.Controller.Execute( CommandNames.SwitchBoard, BoardId.Whiteboard );
+        f.Runtime.RequestFrame( );
+        f.Pump( );
+
+        Assert.False( slow );
+        Assert.True( f.Controller.IsTransitioning );
+        Assert.True( f.Runtime.ShowsVisualTransition );
+    }
+
     [Fact]
     public void CaptureSuppressionCommitsNoTransitionPixels( )
     {

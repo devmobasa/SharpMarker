@@ -83,6 +83,30 @@ public sealed class ScreenColorPickTests
             .Available );
     }
 
+    /// <summary>A pick cancelled in the desktop's own picker says nothing and takes the request to pick away; a failed one is told.</summary>
+    [Theory]
+    [InlineData( true, null )]
+    [InlineData( false, "Screen colour picking is unavailable" )]
+    public void OnlyAFailedPickIsAnnounced( bool cancelled, string? notice )
+    {
+        var s = Scenario.Start( );
+        s
+            .Key( "I" )
+            .Key( "I", pressed: false )
+            .Press( 390, 310 )
+            .Release( );
+
+        var sample = Assert.Single( s.Effects.OfType<SampleScreen>( ) );
+        s.App.State.Notices.Tell( UiText.English.Capture.PortalColorPurpose );
+
+        s.Complete( sample, cancelled
+            ? OperationCompletion<Rgba>.Noted( WorkerNoticeId.OperationCanceled )
+            : OperationCompletion<Rgba>.Failed( WorkerNoticeId.ScreenColorUnavailable ) );
+
+        Assert.Equal( notice, s.App.State.Notices.Text );
+        Assert.DoesNotContain( TestSurfaceNames.Eyedropper, s.Surfaces );
+    }
+
     [Fact]
     public void WhileTypingITypesAnI( )
     {

@@ -159,6 +159,31 @@ public sealed class PageMotionTests
         Assert.Null( s.App.NextDelay( ) );
     }
 
+    /// <summary>
+    /// The first frame of a switch paints the page opened. However long that takes, the motion runs its whole length from the moment the frame
+    /// is on screen, and frames shown later do not hold it back again.
+    /// </summary>
+    [Theory]
+    [InlineData( 0 )]
+    [InlineData( 90 )]
+    [InlineData( 400 )]
+    public void ASwitchMovesForItsWholeTimeFromItsFirstShownFrame( int paintMilliseconds )
+    {
+        var s = PaperPages( ).Command( CommandNames.PreviousScene );
+        Assert.Equal( 0, Transition( s ).Progress );
+        s.Wait( paintMilliseconds );
+        s.App.FrameShown( );
+
+        Assert.Equal( 0, Transition( s ).Progress );
+        Assert.Equal( 16, s.App.NextDelay( )!.Value.TotalMilliseconds, precision: 1 );
+        s.Advance( 143 );
+        Assert.InRange( Transition( s ).Progress, 0.9f, 1 );
+        s.App.FrameShown( );
+        s.Advance( 1 );
+        s.App.FrameShown( );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is PageTransitionVisual );
+    }
+
     [Fact]
     public void LiveDesktopAndBoardChangesFadeAndReducedMotionIsInstantEvenOnReload( )
     {

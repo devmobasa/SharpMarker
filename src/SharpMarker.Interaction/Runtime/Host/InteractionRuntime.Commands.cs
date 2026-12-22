@@ -94,7 +94,7 @@ internal sealed partial class InteractionRuntime
             return Complete( completed.Operation, completed.Result );
         }
 
-        return Router.Route( input );
+        return FieldPaste.Ask( this, input ) ?? Router.Route( input );
     }
 
     /// <summary>The progress surfaces on the stack as a tick began, kept in a list of the runtime's so a tick copies nothing.</summary>

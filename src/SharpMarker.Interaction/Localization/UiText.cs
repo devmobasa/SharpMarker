@@ -104,6 +104,14 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
 
     public required SessionActionsText SessionActions { get; init; }
 
+    public required HostNoticesText HostNotices { get; init; }
+
+    public required HostRecoveryText HostRecovery { get; init; }
+
+    public required HostFilesText HostFiles { get; init; }
+
+    public required HostProfileText HostProfile { get; init; }
+
     public DecisionText Decisions { get; init; } = new EnglishDecisionText( );
 
     internal string CommandRefusal( ISurface surface ) =>
@@ -155,7 +163,11 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
         Ruler = new EnglishRulerText( ),
         Find = new EnglishFindText( ),
         Eyedropper = new EnglishEyedropperText( ),
-        SessionActions = new EnglishSessionActionsText( )
+        SessionActions = new EnglishSessionActionsText( ),
+        HostNotices = new EnglishHostNoticesText( ),
+        HostRecovery = new EnglishHostRecoveryText( ),
+        HostFiles = new EnglishHostFilesText( ),
+        HostProfile = new EnglishHostProfileText( )
     };
 
     public static UiText SimplifiedChinese { get; } = new( UiLanguageNames.SimplifiedChinese,
@@ -206,6 +218,10 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
         Find = new SimplifiedChineseFindText( ),
         Eyedropper = new SimplifiedChineseEyedropperText( ),
         SessionActions = new SimplifiedChineseSessionActionsText( ),
+        HostNotices = new SimplifiedChineseHostNoticesText( ),
+        HostRecovery = new SimplifiedChineseHostRecoveryText( ),
+        HostFiles = new SimplifiedChineseHostFilesText( ),
+        HostProfile = new SimplifiedChineseHostProfileText( ),
         Decisions = new SimplifiedChineseDecisionText( )
     };
 }

@@ -1,4 +1,9 @@
 namespace SharpMarker.DesktopPreview;
 
-internal sealed class WindowsPreviewRecoveryBusyException( string message = "Another instance already owns the recovery files.", Exception? cause = null )
-    : IOException( message, cause );
+internal sealed class WindowsPreviewRecoveryBusyException( PreviewNotice notice, Exception? cause = null ) : PreviewNoticeException( notice, cause )
+{
+    internal WindowsPreviewRecoveryBusyException( )
+        : this( static text => text.HostRecovery.StoreOwned )
+    {
+    }
+}

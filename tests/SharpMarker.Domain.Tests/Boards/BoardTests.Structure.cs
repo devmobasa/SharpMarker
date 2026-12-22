@@ -204,12 +204,12 @@ public sealed partial class BoardTests
 
         session = DocumentEdits.Delete( session, page.Id, DateTimeOffset.UnixEpoch ).Value;
 
-        var home = DocumentEdits.Restore( session ).Value;
+        var home = DocumentEdits.Restore( session, Kinds ).Value;
 
         Assert.Equal( cork.Id, home.Document.Active.Board );
 
         var orphaned = session with { Document = session.Document with { Boards = session.Document.Boards.RemoveAll( board => board.Id == cork.Id ) } };
-        var restored = DocumentEdits.Restore( orphaned ).Value;
+        var restored = DocumentEdits.Restore( orphaned, Kinds ).Value;
 
         Assert.Equal( (BoardId.Whiteboard, page.Id), (restored.Document.Active.Board, restored.Document.ActiveScene) );
         var step = Assert.Single( restored.Histories[page.Id].Undo );
@@ -316,7 +316,7 @@ public sealed partial class BoardTests
         var gone = session with { Document = session.Document with { Boards = session.Document.Boards.RemoveAll( board => board.Id == BoardId.Blackboard ) } };
         Assert.Equal( BoardId.Overlay, gone.Document.ActiveBoard.Id );
 
-        var restored = DocumentEdits.Restore( gone ).Value;
+        var restored = DocumentEdits.Restore( gone, Kinds ).Value;
 
         Assert.Equal( BoardId.Whiteboard, restored.Document.Active.Board );
         Assert.Empty( DocumentValidator.Validate( restored.Document, Kinds ) );

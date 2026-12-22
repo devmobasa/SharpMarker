@@ -42,6 +42,10 @@ internal static partial class ConfigReader
         destination[RenderProfileNames.ProfilesKey] = values;
     }
 
+    /// <summary>
+    /// A profile's fields read as any other keys are. None when it is not an object, or when its mappings cannot be read: without them it
+    /// would be another profile, which a save would then write over the authored one.
+    /// </summary>
     private static JsonObject? ReadProfile( JsonElement element, string key, ImmutableArray<SettingsIssue>.Builder issues )
     {
         if ( element.ValueKind != JsonValueKind.Object )
@@ -49,10 +53,12 @@ internal static partial class ConfigReader
             return null;
         }
 
+        var known = issues.Count;
         var fields = JsonSerializer.SerializeToNode( new RenderProfileConfig( ), ConfigJson.Default.RenderProfileConfig )!.AsObject( );
         Merge( element, fields, ConfigJson.Default.RenderProfileConfig, key + ".", issues, ImmutableArray.CreateBuilder<CommandId>( ) );
+        var mappings = new SettingsIssue( key + "." + RenderProfileNames.MappingsKey, SettingsError.InvalidValue );
 
-        return fields;
+        return issues.Skip( known ).Contains( mappings ) ? null : fields;
     }
 
     private static void ValidateRenderProfiles( JsonObject root, ImmutableArray<SettingsIssue>.Builder issues )

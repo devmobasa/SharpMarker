@@ -11,17 +11,6 @@ namespace SharpMarker.Interaction.Menus;
 
 internal sealed partial class CommandPanelSurface
 {
-    private string HelpDetail( )
-    {
-        var text = _app.UiText.CommandPanel;
-        if ( Quick )
-        {
-            return text.UsefulKeys;
-        }
-
-        return _query.Length == 0 ? text.TypeToFilter : text.Filter( _query );
-    }
-
     private string HelpFooter( )
     {
         if ( Quick )
@@ -70,12 +59,12 @@ internal sealed partial class CommandPanelSurface
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         var state = _app.VisualState;
-        var key = (_bounds, _focus, _scroll, _hover, _pressed, _query, _keyboard);
+        var key = (_bounds, _focus, _scroll, _hover, _pressed, SearchVersion, _keyboard);
         if ( _painted.IsDefault || state != _paintState || key != _paintKey )
         {
-            if ( _rowsFor != (state, _query) )
+            if ( _rowsFor != (state, Typed) )
             {
-                _rowsFor = (state, _query);
+                _rowsFor = (state, Typed);
                 _rowVisuals.Clear( );
                 _rowNodes.Clear( );
             }
@@ -124,10 +113,7 @@ internal sealed partial class CommandPanelSurface
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.HelpTitle, 0 ),
                 new( ContentBounds.Left, ContentBounds.Top, ContentBounds.Right, ContentBounds.Top + Header ),
                 NodeSpace.Screen,
-                StyledHelp( new WidgetVisual( WidgetKinds.PanelHeader, Quick ? _app.UiText.CommandPanel.QuickHelp : _app.UiText.CommandPanel.KeyboardHelp )
-                {
-                    Detail = HelpDetail( )
-                } ) ) );
+                StyledHelp( HelpHeader( ) ) ) );
 
             if ( HelpSearchBounds is { } search )
             {
@@ -263,7 +249,7 @@ internal sealed partial class CommandPanelSurface
 
     /// <summary>The parts of a palette row's label the query matched, or none.</summary>
     private LabelEmphasis? Emphasis( string label, bool close = false ) =>
-        CommandCatalog.Emphasis( label, _query, close ) is { IsEmpty: false } runs ? new( runs ) : null;
+        CommandCatalog.Emphasis( label, Typed, close ) is { IsEmpty: false } runs ? new( runs ) : null;
 
     private bool IsCloseMatch( int index ) => _help[index].Category == _app.UiText.CommandPanel.CloseMatches;
 

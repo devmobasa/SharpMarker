@@ -19,12 +19,12 @@ internal static class WaylandRegistryExtensions
         }
 
         var targetVersion = ( uint ) Math.Min( advertisedVersion, Math.Max( 1, interfacePtr->Version ) );
-        var interfaceName = Marshal.PtrToStringAnsi( interfacePtr->Name ) ?? typeof( T ).Name;
+        ref var interfaceRef = ref Unsafe.AsRef<WlInterface>( interfacePtr );
+        var interfaceName = NameOf( in interfaceRef );
 
         using Utf8Buffer interfaceBuffer = new Utf8Buffer( interfaceName );
         WlArgument* args = stackalloc WlArgument[] { name, interfaceBuffer, targetVersion, WlArgument.NewId };
 
-        ref var interfaceRef = ref Unsafe.AsRef<WlInterface>( interfacePtr );
         var handle = LibWayland.wl_proxy_marshal_array_constructor_versioned( registry.Handle, 0, args, ref interfaceRef, targetVersion );
 
         if ( handle == IntPtr.Zero )
@@ -34,4 +34,7 @@ internal static class WaylandRegistryExtensions
 
         return factory.Create( handle, ( int ) targetVersion );
     }
+
+    /// <summary>The protocol's name for an interface, such as <c>wl_surface</c>.</summary>
+    internal static string NameOf( in WlInterface type ) => Marshal.PtrToStringAnsi( type.Name ) ?? "";
 }

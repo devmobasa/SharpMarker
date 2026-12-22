@@ -102,7 +102,11 @@ public sealed record DoctorTool(
     ImmutableArray<string> Languages,
     ImmutableArray<string> MissingLanguages,
     ImmutableArray<DoctorFeature> Features,
-    string? Detail );
+    string? Detail )
+{
+    /// <summary>The H.264 encoders Wayscriber asks ffmpeg for, when it has none of them; empty for other tools.</summary>
+    public ImmutableArray<string> MissingEncoders { get; init; } = [];
+}
 
 public enum DoctorToolState
 {

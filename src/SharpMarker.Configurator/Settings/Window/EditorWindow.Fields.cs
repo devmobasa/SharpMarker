@@ -18,7 +18,7 @@ public sealed partial class EditorWindow
     private readonly PageMemory _pageMemory = new( );
 
     /// <summary>What a generated page borrows from the window, in the words of the current build.</summary>
-    private GeneratedPageHost PageHost( ) => new( _text, CreatePageField, Changer,
+    private GeneratedPageHost PageHost( ) => new( _text, CreatePageField, Changer, _session.EndEdit,
         ( section, key ) => ResetSetting( section, key ), ResetPage, ( ) => Snapshot, _quiet, _page, _pageMemory, DrawingPreview, AddAfterCard,
         AddBelowCards, SettingSupported, DescribeSection );
 
@@ -29,7 +29,7 @@ public sealed partial class EditorWindow
     {
         var field = WithChromePreview( context, Create( context ) );
 
-        return _platform.WindowsPreview && WindowsPreviewSettings.CaptureHelp( context.Section, context.Key, _text.Editor ) is { } description
+        return _platform.WindowsPreview && WindowsPreviewSettings.SettingHelp( context.Section, context.Key, _text.Editor ) is { } description
             ? field with { Description = description }
             : field;
     }

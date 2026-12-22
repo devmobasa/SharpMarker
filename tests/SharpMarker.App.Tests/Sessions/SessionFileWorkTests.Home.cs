@@ -15,7 +15,7 @@ public sealed partial class SessionFileWorkTests
         .Release( )
         .Session;
 
-    private static SessionFileInput Input( DirectoryInfo root, SessionFileAction action, string active, StoredSession snapshot, Session? initial = null,
+    internal static SessionFileInput Input( DirectoryInfo root, SessionFileAction action, string active, StoredSession snapshot, Session? initial = null,
         SessionHome? home = null )
     {
         var request = new SessionFileRequest( new( 1 ), action, null, snapshot.Session );

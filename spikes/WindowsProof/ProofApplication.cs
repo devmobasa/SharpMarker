@@ -69,13 +69,16 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
             DisplayTextRecognizer = WindowsTextRecognition.Create( Environment.GetEnvironmentVariable( WindowsTextRecognition.EngineEnvironment ),
                 AppContext.BaseDirectory )
         };
+
+        session.Links.Failures.SendTo( PreviewFailures.LogTo( log ) );
+
         var displays = new WindowsDisplays( ( ) => panel, options.Passthrough, ( ) => session.Target, ( ) => session.Controller.PassingThrough,
             reason => Fault( "passthrough", new InvalidOperationException( reason ) ), options.CanEnableTwoWayF6 );
         panel = new PreviewPanel( options.Windowed, Quit, session, settingsPath: options.SettingsPath,
             lifecycleSource: lifecycle, displays: displays, shortcutRegister: RegisterShortcut,
             clipboard: clipboard, profileAvailable: profileAvailable, windowedSample: !profileAvailable && options.StartsWithControls,
             registerTemporaryF6: options.CanEnableTwoWayF6 ? hotkeys.TryRegisterTemporaryF6 : null,
-            revealRecoveredInk: options.StartsWithControls, diagnosticLog: log is null ? null : RecordFailure );
+            revealRecoveredInk: options.StartsWithControls );
         session.ExcludeDisplayCaptureWindowsRequested = ( ) => displays.ExcludeScreenshotWindows( panel );
         if ( log is not null )
         {
@@ -85,6 +88,11 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         if ( options.StartsWithControls )
         {
             desktop.MainWindow = panel;
+        }
+
+        if ( paths is not null )
+        {
+            PreviewUpdateCheck.Attach( session, paths, TimeProvider.System );
         }
 
         // tray
@@ -101,7 +109,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         };
 
         // Each part is released on its own, so one that fails cannot keep the trace from being finished.
-        desktop.Exit += ( _, _ ) => DisposeEach( menu, panel, clipboard, displays, hotkeys, messages, trace );
+        desktop.Exit += ( _, _ ) => DisposeEach( session.Links.Failures, menu, panel, clipboard, displays, hotkeys, messages, trace );
         Dispatcher.UIThread.Post( ( ) => StartOwner( panel ) );
 
         IPreviewShortcutRegistration? RegisterShortcut( PreviewShortcut gesture, Action pressed, out int status, Action? released )
@@ -194,7 +202,7 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
         }
     }
 
-    private static void DisposeEach( params IDisposable?[] parts )
+    private static void DisposeEach( PreviewFailures failures, params IDisposable?[] parts )
     {
         foreach ( var part in parts )
         {
@@ -204,13 +212,10 @@ internal sealed class ProofApplication( ProofOptions options, bool profileAvaila
             }
             catch ( Exception error ) when ( error is not OutOfMemoryException )
             {
-                Console.Error.WriteLine( $"Releasing {part?.GetType( ).Name} failed: {error}" );
+                failures.Report( PreviewFailureNames.Release, error );
             }
         }
     }
-
-    /// <summary>Records a failure that nothing awaits as its event and the error's type; the message can name a path, so the log omits it.</summary>
-    private void RecordFailure( string name, Exception error ) => log?.Record( LogLevel.Error, name, error.GetType( ).Name );
 
     internal void Quit( )
     {

@@ -6,6 +6,18 @@ namespace SharpMarker.Interaction.Tests;
 public sealed class DecisionFormattingTests
 {
     [Fact]
+    public void AnOpenedBackupNamesItsFileItsTimeAndWhatIsMissing( )
+    {
+        var local = new DateTimeOffset( new DateTime( 2026, 11, 14, 15, 30, 0, DateTimeKind.Local ) );
+        var unreadable = new OpenedBackupNotice( "a.wayscriber", local, Missing: false, "a.wayscriber.damaged-1", UndoLost: true );
+        var missing = new OpenedBackupNotice( "a.wayscriber", local, Missing: true, null, UndoLost: false );
+
+        Assert.Equal( "a.wayscriber · Opened the backup saved 2026-11-14 15:30 · The newer file could not be read · " +
+                      "Kept as a.wayscriber.damaged-1 · Some undo steps could not be restored", unreadable.Format( UiText.English ) );
+        Assert.Equal( "a.wayscriber · 已打开 2026-11-14 15:30 保存的备份 · 较新的文件缺失", missing.Format( UiText.SimplifiedChinese ) );
+    }
+
+    [Fact]
     public void RecordingDatesAndSizesUseExplicitFormatsInBothLanguages( )
     {
         var original = CultureInfo.CurrentCulture;

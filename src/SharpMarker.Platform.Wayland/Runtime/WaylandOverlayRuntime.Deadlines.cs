@@ -16,7 +16,7 @@ public sealed partial class WaylandOverlayRuntime
             IncludeDelay( ref earliest, host.Surface.RemapDelay );
         }
 
-        if ( _seat.RepeatDeadline is { } repeat )
+        if ( _seat.Keyboard.RepeatDeadline is { } repeat )
         {
             IncludeDelay( ref earliest, Until( repeat ) );
         }

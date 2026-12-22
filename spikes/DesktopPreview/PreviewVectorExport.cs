@@ -7,23 +7,24 @@ using ExportTokens = SharpMarker.Services.TokenNames;
 namespace SharpMarker.DesktopPreview;
 
 /// <summary>Immutable rendering inputs captured on the owner; all native export resources belong to its worker.</summary>
-internal sealed class PreviewVectorExport( OperationRequest request, float scale, InkColors colors, PdfConfig options, DateTimeOffset now )
+internal sealed class PreviewVectorExport( OperationRequest request, float scale, InkColors colors, PdfConfig options, DateTimeOffset now,
+    PreviewFailures failures )
 {
     internal Session Snapshot { get; } = request is SavePdf pdf ? pdf.Snapshot : (( SaveSvg ) request).Snapshot;
 
-    internal PreviewVectorDestination Destination( CaptureConfig capture )
+    internal PreviewVectorDestination Destination( CaptureConfig capture, HostFilesText text )
     {
         if ( request is SavePdf pdf )
         {
             var name = CaptureFilename.Format( capture.PdfFilenameTemplate, new( pdf.Name, pdf.Board, pdf.Page ), now );
 
-            return new( "Export PDF", ExportTokens.Pdf, name + "." + ExportTokens.Pdf );
+            return new( text.ExportPdf, ExportTokens.Pdf, name + "." + ExportTokens.Pdf );
         }
 
         var svg = ( SaveSvg ) request;
         var page = Snapshot.Document.Active.Name;
         var suggested = CaptureFilename.Format( capture.PdfFilenameTemplate, new( svg.Name, svg.Board, page ), now );
-        var title = svg.NumberFiles ? "Export board SVG files (numbered by page)" : "Export SVG";
+        var title = svg.NumberFiles ? text.ExportBoardSvg : text.ExportSvg;
 
         return new( title, ExportTokens.Svg, suggested + "." + ExportTokens.Svg );
     }
@@ -49,7 +50,7 @@ internal sealed class PreviewVectorExport( OperationRequest request, float scale
         return SaveSvg( ( SaveSvg ) request, chosen, assets, stop, progress );
     }
 
-    private static OperationCompletion SavePdf( SavePdf pdf, PreviewChosenFile chosen, byte[] bytes, CancellationToken stop )
+    private OperationCompletion SavePdf( SavePdf pdf, PreviewChosenFile chosen, byte[] bytes, CancellationToken stop )
     {
         try
         {
@@ -77,9 +78,9 @@ internal sealed class PreviewVectorExport( OperationRequest request, float scale
 
     /// <summary>
     /// Saves the rendered pages. A numbered export that stops part way fails with a notice that names the pages it saved, which stay, and why
-    /// it stopped; the full error goes to the diagnostic output.
+    /// it stopped; the failure also goes to the diagnostic log.
     /// </summary>
-    private static OperationCompletion SaveSvgFiles( SaveSvg svg, PreviewChosenFile chosen, IReadOnlyList<SvgFile> files, CancellationToken stop )
+    private OperationCompletion SaveSvgFiles( SaveSvg svg, PreviewChosenFile chosen, IReadOnlyList<SvgFile> files, CancellationToken stop )
     {
         IReadOnlyList<string> paths;
         try
@@ -92,7 +93,7 @@ internal sealed class PreviewVectorExport( OperationRequest request, float scale
         }
         catch ( PreviewPagesKeptException kept )
         {
-            Console.Error.WriteLine( kept );
+            failures.Report( PreviewFailureNames.ExportPagesKept, kept );
             WorkerNotice reason = kept.InnerException is OperationCanceledException
                 ? WorkerNoticeId.OperationCanceled
                 : new DiagnosticWorkerNotice( kept.InnerException!.Message );
@@ -108,10 +109,10 @@ internal sealed class PreviewVectorExport( OperationRequest request, float scale
         return OperationCompletion.Of( SavedFile( paths[0] ) );
     }
 
-    /// <summary>The export's failure when another file took its free name; the full error goes to the diagnostic output.</summary>
-    private static OperationCompletion NameTaken( OperationRequest<OperationMessage> export, PreviewNameTakenException taken )
+    /// <summary>The export's failure when another file took its free name; the failure also goes to the diagnostic log.</summary>
+    private OperationCompletion NameTaken( OperationRequest<OperationMessage> export, PreviewNameTakenException taken )
     {
-        Console.Error.WriteLine( taken );
+        failures.Report( PreviewFailureNames.ExportNameTaken, taken );
 
         return export.Fail( PreviewNameTakenException.Notice );
     }

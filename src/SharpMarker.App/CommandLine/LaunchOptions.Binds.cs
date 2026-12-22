@@ -8,13 +8,16 @@ internal sealed partial record LaunchOptions
     /// <summary><c>--cli</c>: print the command-line bindings instead of the portal ones.</summary>
     internal bool CliBinds { get; init; }
 
+    /// <summary><c>--portal</c>: print the portal bindings, which are the default form.</summary>
+    internal bool PortalBinds { get; init; }
+
     private static string ParseBinds( string value ) => value is ProtocolNames.HyprlandLua or ProtocolNames.HyprlandConf
         ? value
         : throw new ArgumentException( "--print-binds requires hyprland-lua or hyprland-conf." );
 
     private void ValidateBindOptions( bool overlayOptions )
     {
-        if ( CliBinds && PrintBinds is null )
+        if ( (CliBinds || PortalBinds) && PrintBinds is null )
         {
             throw new ArgumentException( "--cli and --portal require --print-binds." );
         }

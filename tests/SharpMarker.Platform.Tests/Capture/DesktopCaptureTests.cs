@@ -1,3 +1,4 @@
+using global::Wayland;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.TestSupport;
 
@@ -11,6 +12,16 @@ namespace SharpMarker.Platform.Tests;
 public sealed class DesktopCaptureTests
 {
     private static readonly TimeSpan Budget = TimeSpan.FromSeconds( 2 );
+
+    private const uint Rgb565 = 0x36314752;
+
+    private const uint Xrgb2101010 = 0x30335258;
+
+    private const uint Argb2101010 = 0x30335241;
+
+    private const uint Xbgr2101010 = 0x30334258;
+
+    private const uint Abgr2101010 = 0x30334241;
 
     [Fact]
     public void ExtComesFirstWithAFreshSessionAndGivesAVerifiedFrame( )
@@ -158,7 +169,7 @@ public sealed class DesktopCaptureTests
     public void FormatsItCannotReadMoveOnToTheNextBackend( )
     {
         using var fixture = new RuntimeFixture( capture: ["ext", "wlr"] );
-        fixture.Server.Ext = new( Formats: [0x30335258] ); // XRGB2101010
+        fixture.Server.Ext = new( Formats: [Rgb565] );
 
         var result = Capture( fixture );
 
@@ -166,6 +177,44 @@ public sealed class DesktopCaptureTests
             .Backend );
 
         result.Frame!.Dispose( );
+    }
+
+    /// <summary>A monitor that offers only formats with ten bits a colour is captured directly, by either protocol.</summary>
+    [Theory]
+    [InlineData( "ext", Xrgb2101010 )]
+    [InlineData( "ext", Argb2101010 )]
+    [InlineData( "ext", Xbgr2101010 )]
+    [InlineData( "ext", Abgr2101010 )]
+    [InlineData( "wlr", Xrgb2101010 )]
+    [InlineData( "wlr", Xbgr2101010 )]
+    public void AMonitorWithOnlyTenBitFormatsIsCapturedDirectly( string backend, uint format )
+    {
+        using var fixture = new RuntimeFixture( capture: [backend] );
+        fixture.Server.Ext = new( Formats: [format] );
+        fixture.Server.Wlr = new( Formats: [format] );
+
+        using var frame = Assert.IsType<DesktopFrame>( Capture( fixture )
+            .Frame );
+
+        Assert.Equal( (backend, true), (frame.Backend, frame.Verified) );
+    }
+
+    /// <summary>Eight bits a colour need no conversion, so they are taken wherever they are offered, also last.</summary>
+    [Theory]
+    [InlineData( "Xrgb8888" )]
+    [InlineData( "Argb8888" )]
+    [InlineData( "Xbgr8888" )]
+    [InlineData( "Abgr8888" )]
+    public void AnEightBitFormatIsPreferredToEveryTenBitOne( string format )
+    {
+        var eightBit = Enum.Parse<WlShm.FormatEnum>( format );
+        WlShm.FormatEnum[] tenBit =
+        [
+            WlShm.FormatEnum.Xrgb2101010, WlShm.FormatEnum.Argb2101010, WlShm.FormatEnum.Xbgr2101010, WlShm.FormatEnum.Abgr2101010
+        ];
+
+        Assert.Equal( eightBit, DesktopCapture.Choose( [.. tenBit, eightBit] ) );
+        Assert.All( tenBit, only => Assert.Equal( only, DesktopCapture.Choose( [only] ) ) );
     }
 
     [Fact]

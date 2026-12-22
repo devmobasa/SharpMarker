@@ -21,7 +21,7 @@ public sealed partial class EnglishRefusalsText : RefusalsText
         FinishTypingFirst = transform( "Finish typing first" );
         FinishOrCancelTheCrop = transform( "Finish or cancel the crop" );
         FinishThePointerInteractionBeforeChangingTheEraser = transform( "Finish the pointer interaction before changing the eraser" );
-        EnableTheToolbarInTheConfiguratorFirst = transform( "Enable the toolbar in the Configurator first" );
+        EnableTheToolbarInSettingsFirst = transform( "Enable the toolbar in Settings first" );
         SessionSavingIsDisabled = transform( "Session saving is disabled" );
         CaptureIsDisabledInConfig = transform( "Capture is disabled in config." );
         PDFExportIsDisabledInConfig = transform( "PDF export is disabled in config." );
@@ -100,7 +100,7 @@ public sealed partial class EnglishRefusalsText : RefusalsText
 
     public override string FinishThePointerInteractionBeforeChangingTheEraser { get; }
 
-    public override string EnableTheToolbarInTheConfiguratorFirst { get; }
+    public override string EnableTheToolbarInSettingsFirst { get; }
 
     public override string SessionSavingIsDisabled { get; }
 

@@ -52,7 +52,7 @@ public sealed class IntegrationServiceWaitTests
                     .Length
                 : 0 );
 
-            Assert.Contains( "RestartPreventExitStatus=75\nSuccessExitStatus=75\n", unit );
+            Assert.Contains( "RestartPreventExitStatus=4 75\nSuccessExitStatus=75\n", unit );
             Assert.Contains( "RestartSec=5\n", unit );
         }
         finally

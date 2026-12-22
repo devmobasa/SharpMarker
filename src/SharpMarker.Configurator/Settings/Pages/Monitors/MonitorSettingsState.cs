@@ -37,7 +37,7 @@ internal sealed class MonitorSettingsState
         }
     }
 
-    internal void AddTo( StackPanel page, ConfigurationDocument document, Action refresh, EditorText text )
+    internal void AddTo( StackPanel page, ConfigurationDocument document, Action refresh, ConfiguratorText text )
     {
         void Change( Func<MonitorsConfig, MonitorsConfig> change )
         {
@@ -45,7 +45,7 @@ internal sealed class MonitorSettingsState
             refresh( );
         }
 
-        Card = new( ( ) => document.Config.Overlay.Monitors, Change, text );
+        Card = new( ( ) => document.Config.Overlay.Monitors, Change, text.Editor, text.Controls );
         Card.AddTo( page );
         Card.ShowParticipation( document.Config.Overlay.UseSeveralMonitors );
         if ( Discovery is { } discovery )

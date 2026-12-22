@@ -15,7 +15,7 @@ public sealed partial class BoardManagementTests
 
         session = session with { PageOffsets = session.PageOffsets.Add( page.Id, new( 3, 4 ) ) };
 
-        var copied = BoardEdits.CopyPage( session, page.Id, BoardId.Blackboard ).Value;
+        var copied = BoardEdits.CopyPage( session, page.Id, BoardId.Blackboard, Kinds ).Value;
 
         var copy = Assert.Single( copied.Document.PagesOf( BoardId.Blackboard ) );
         Assert.Equal( (page.Id, "Page 1"), (copied.Document.ActiveScene, copy.Name) );
@@ -28,7 +28,7 @@ public sealed partial class BoardManagementTests
         Assert.Equal( copy.Id, copied.Document.FindBoard( BoardId.Blackboard )!.ActivePage );
         Assert.Empty( DocumentValidator.ValidateSession( copied, Kinds ) );
         Assert.Equal( "Page 1 copy", BoardEdits
-            .CopyPage( copied, page.Id, BoardId.Blackboard )
+            .CopyPage( copied, page.Id, BoardId.Blackboard, Kinds )
             .Value.Document.PagesOf( BoardId.Blackboard )
             .Last( )
             .Name );

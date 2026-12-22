@@ -7,17 +7,17 @@ public sealed partial class EnglishShortcutsText : ShortcutsText
         transform ??= static value => value;
         FinishPointer = transform( "Finish the pointer interaction first" );
         AddHint = transform( "+ Add" );
-        ChangeHint = transform( "←/→ choose · Enter changes it · Delete removes it · Escape closes" );
-        AddFooter = transform( "←/→ choose · Enter adds a shortcut · Escape closes" );
+        ChangeHint = transform( "←/→ choose · Enter changes it · Delete removes it · Esc closes" );
+        AddFooter = transform( "←/→ choose · Enter adds a shortcut · Esc closes" );
         _nowNone = transform( "Now: no shortcut" );
         _now = transform( "Now: {0}" );
         _changeTheShortcutFor = transform( "Change the shortcut for {0}" );
         _replacing = transform( "Replacing {0}" );
         CloseTheShortcutEditorFirst = transform( "Close the shortcut editor first" );
         ShortcutsChangedChooseAKeyAgain = transform( "Shortcuts changed; choose a key again" );
-        PressTheNewShortcutEscapeCancels = transform( "Press the new shortcut · Escape cancels" );
+        PressTheNewShortcutEscapeCancels = transform( "Press the new shortcut · Esc cancels" );
         AddingAShortcut = transform( "Adding a shortcut" );
-        PressTheNewShortcutEscapeGoesBack = transform( "Press the new shortcut · Escape goes back" );
+        PressTheNewShortcutEscapeGoesBack = transform( "Press the new shortcut · Esc goes back" );
     }
 
     public override string CloseTheShortcutEditorFirst { get; }

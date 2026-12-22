@@ -46,12 +46,13 @@ public sealed class WindowsProfileReloadTests
 
         Assert.Equal( changed.Toolbar.Scale, preferences.Authored.Toolbar.Scale );
         Assert.Equal( PaletteRecents.Empty, preferences.PaletteRecents );
-        Assert.Contains( preferences.Problems, problem => problem.Contains( Path.GetFileName( paths.PaletteRecents ), StringComparison.Ordinal ) );
+        Assert.Contains( preferences.Problems,
+            problem => problem( UiText.English ).Contains( Path.GetFileName( paths.PaletteRecents ), StringComparison.Ordinal ) );
 
         // Clearing the obstruction alone must not let the loaded profile replace unread history.
         Directory.Delete( paths.PaletteRecents );
         var recents = new PaletteRecents( [], [Guid.NewGuid( ).ToString( )] );
-        Assert.Throws<IOException>( profile.PreparePaletteRecents( recents ) );
+        Assert.Throws<PreviewNoticeException>( profile.PreparePaletteRecents( recents ) );
         Assert.False( File.Exists( paths.PaletteRecents ) );
     }
 

@@ -30,10 +30,10 @@ internal sealed partial class ToolbarSurface
         .. strip
             .GroupBy( Island )
             .Select( group =>
-                ( Widget ) new Row( group.Key, [.. group.Select( item => item with { PreferredWidth = ItemWidth( toolbar ) } )] )
+                ( Widget ) new Row( group.Key, [.. group.Select( item => item with { PreferredWidth = ItemWidth( item, ItemWidth( toolbar ) ) } )] )
                 {
                     Panel = true,
-                    PreferredWidth = group.Count( ) * ItemWidth( toolbar )
+                    PreferredWidth = group.Sum( item => ItemWidth( item, ItemWidth( toolbar ) ) )
                 } )
     ];
 
@@ -42,7 +42,7 @@ internal sealed partial class ToolbarSurface
         var measure = new StripMeasure( ItemWidth( toolbar ) );
         foreach ( var item in strip )
         {
-            measure.Add( Island( item ) );
+            measure.Add( item );
         }
 
         return measure;
@@ -55,7 +55,7 @@ internal sealed partial class ToolbarSurface
         {
             if ( match( strip[index] ) )
             {
-                measure.Remove( Island( strip[index] ) );
+                measure.Remove( strip[index] );
                 strip.RemoveAt( index );
             }
         }
@@ -65,7 +65,7 @@ internal sealed partial class ToolbarSurface
     {
         if ( strip.Remove( item ) )
         {
-            measure.Remove( Island( item ) );
+            measure.Remove( item );
         }
     }
 
@@ -78,30 +78,32 @@ internal sealed partial class ToolbarSurface
         _ when item.Id.StartsWith( ProtocolNames.Toolbar, StringComparison.Ordinal ) => LocalNames.ChromeIsland,
         _ when item.Id.StartsWith( ProtocolNames.Edit, StringComparison.Ordinal ) => LocalNames.HistoryIsland,
         CommandIds.StyleChooseStylePreset => LocalNames.PresetsIsland,
-        _ when item.Look == WidgetLook.PresetSlot => LocalNames.PresetsIsland,
+        _ when IsPresetButton( item ) => LocalNames.PresetsIsland,
         _ => LocalNames.ToolsIsland
     };
 
     /// <summary>
-    /// The strip's width as items leave it, from how many items each island holds, so trimming measures each removal at once instead of
+    /// The strip's width as items leave it, from the items each island holds, so trimming measures each removal at once instead of
     /// grouping the whole strip again.
     /// </summary>
     private sealed class StripMeasure( float itemWidth )
     {
         private readonly Dictionary<string, int> _islands = new( StringComparer.Ordinal );
 
-        private int _items;
+        private float _items;
 
-        internal float Width => _items * itemWidth + (_islands.Count - 1) * ToolbarSpacing.IslandGapPixels;
+        internal float Width => _items + (_islands.Count - 1) * ToolbarSpacing.IslandGapPixels;
 
-        internal void Add( string island )
+        internal void Add( Widget item )
         {
+            var island = Island( item );
             _islands[island] = _islands.GetValueOrDefault( island ) + 1;
-            _items++;
+            _items += ItemWidth( item, itemWidth );
         }
 
-        internal void Remove( string island )
+        internal void Remove( Widget item )
         {
+            var island = Island( item );
             var left = _islands[island] - 1;
             if ( left == 0 )
             {
@@ -112,7 +114,7 @@ internal sealed partial class ToolbarSurface
                 _islands[island] = left;
             }
 
-            _items--;
+            _items -= ItemWidth( item, itemWidth );
         }
     }
 }

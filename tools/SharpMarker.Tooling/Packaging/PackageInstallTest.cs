@@ -4,10 +4,11 @@ namespace SharpMarker.Tooling;
 public sealed record TestDistribution( string Name, string Upstream, string Image, string Kind );
 
 /// <summary>
-/// <c>smtool package install-test</c>: installs a release's deb on Ubuntu 24.04 and its rpm on Fedora, each in a throwaway container
-/// with no .NET, and runs <c>packaging/checks/install-check.sh</c> there. It is a release check, not part of the test lane, because it
-/// needs a container runtime and the distributions' package mirrors. Containers are named <c>sm-compositor-pkg-*</c> and removed; base
-/// images are kept as <c>localhost/sharpmarker-compositor-pkg-*</c>, and an upstream tag this command pulled is removed again.
+/// <c>smtool package install-test</c>: installs a release's deb on Ubuntu and Debian and its rpm on Fedora, each in a throwaway
+/// container with no .NET, and runs <c>packaging/checks/install-check.sh</c> there. The release workflow runs it before it creates the
+/// draft; it is not part of the test lane, because it needs a container runtime and the distributions' package mirrors. Containers are
+/// named <c>sm-compositor-pkg-*</c> and removed; base images are kept as <c>localhost/sharpmarker-compositor-pkg-*</c>, and an upstream
+/// tag this command pulled is removed again.
 /// </summary>
 public static class PackageInstallTest
 {
@@ -30,6 +31,8 @@ public static class PackageInstallTest
     public static IReadOnlyList<TestDistribution> Distributions { get; } =
     [
         new( "ubuntu", "docker.io/library/ubuntu:24.04", ImagePrefix + "ubuntu:24.04", ReleaseManifest.DebianKind ),
+        new( "debian-13", "docker.io/library/debian:13", ImagePrefix + "debian:13", ReleaseManifest.DebianKind ),
+        new( "ubuntu-26.04", "docker.io/library/ubuntu:26.04", ImagePrefix + "ubuntu:26.04", ReleaseManifest.DebianKind ),
         new( "fedora", "registry.fedoraproject.org/fedora:45", ImagePrefix + "fedora:45", ReleaseManifest.RpmKind )
     ];
 

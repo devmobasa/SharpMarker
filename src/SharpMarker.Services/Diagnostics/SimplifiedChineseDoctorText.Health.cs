@@ -9,6 +9,8 @@ public sealed partial class SimplifiedChineseDoctorText : DoctorText
         ReceivedCommandRefusal.QueueFull => "等待执行的命令过多",
         ReceivedCommandRefusal.ShortcutExpired => "快捷键会话已失效",
         ReceivedCommandRefusal.Hidden => "命令执行前，叠层已隐藏",
+        ReceivedCommandRefusal.ValueRefused => "命令未接受所给的值",
+        ReceivedCommandRefusal.CallerLeft => "命令执行前，请求方已停止等待",
         _ => "已拒绝"
     };
 

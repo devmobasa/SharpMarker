@@ -131,10 +131,10 @@ public sealed class CommandPaletteInteractionTests
     }
 
     private static string QueryText( Scenario s ) =>
-        Assert.IsType<WidgetVisual>( s
+        Assert.IsType<InlineTextFieldVisual>( s
                 .App.Build( )
                 .Single( node => node.Key.Owner == "palette:query" )
-                .Payload ).Label;
+                .Payload ).Text;
 
     [Fact]
     public void PaletteTextRepeatsWithoutChangingItsKeyboardFocus( )

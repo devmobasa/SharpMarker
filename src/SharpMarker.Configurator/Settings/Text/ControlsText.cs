@@ -33,6 +33,9 @@ public abstract partial class ControlsText
 
     public abstract string Browse { get; }
 
+    /// <summary>Why Browse opens nothing.</summary>
+    public abstract string NoFileDialog { get; }
+
     public abstract string DrawingColors { get; }
 
     public abstract string Hex { get; }
@@ -92,6 +95,12 @@ public abstract partial class ControlsText
 
     public abstract string List( IEnumerable<string> items );
 
+    /// <summary>A control's accessible name with what tells it apart, such as its row or its value; the label alone when there is nothing to add.</summary>
+    public abstract string Named( string label, string detail );
+
+    /// <summary>The accessible name of the choice that is in effect, where the eye sees it from a border.</summary>
+    public abstract string Chosen( string label );
+
     public abstract string NumberWithUnit( string value, string? unit );
 
     /// <summary>OKLCH lightness from 0 to 1 as a whole percentage, such as "62%".</summary>
@@ -128,6 +137,10 @@ public sealed partial class EnglishControlsText : ControlsText
 
     private readonly string _listSeparator;
 
+    private readonly string _named;
+
+    private readonly string _chosen;
+
     private readonly string _numberWithUnit;
 
     private readonly string _percent;
@@ -153,6 +166,7 @@ public sealed partial class EnglishControlsText : ControlsText
         None = transform( "None" );
         Choose = transform( "Choose…" );
         Browse = transform( "Browse…" );
+        NoFileDialog = transform( "This desktop has no file dialog. Type the path instead." );
         DrawingColors = transform( "Drawing colours" );
         Hex = transform( "Hex" );
         HexPlaceholder = transform( "#rrggbb" );
@@ -183,6 +197,8 @@ public sealed partial class EnglishControlsText : ControlsText
         _moveDown = transform( "Move {0} down" );
         _removeItem = transform( "Remove {0}" );
         _listSeparator = transform( ", " );
+        _named = transform( "{0}, {1}" );
+        _chosen = transform( "{0}, chosen" );
         _numberWithUnit = transform( "{0} {1}" );
         _percent = transform( "{0}%" );
         _chroma = transform( "{0:0.000}" );
@@ -215,6 +231,8 @@ public sealed partial class EnglishControlsText : ControlsText
     public override string Choose { get; }
 
     public override string Browse { get; }
+
+    public override string NoFileDialog { get; }
 
     public override string DrawingColors { get; }
 
@@ -273,6 +291,11 @@ public sealed partial class EnglishControlsText : ControlsText
     public override string RemoveItem( string label ) => string.Format( CultureInfo.InvariantCulture, _removeItem, label );
 
     public override string List( IEnumerable<string> items ) => string.Join( _listSeparator, items );
+
+    public override string Named( string label, string detail ) =>
+        string.IsNullOrWhiteSpace( detail ) ? label : string.Format( CultureInfo.InvariantCulture, _named, label, detail );
+
+    public override string Chosen( string label ) => string.Format( CultureInfo.InvariantCulture, _chosen, label );
 
     public override string NumberWithUnit( string value, string? unit ) =>
         unit is null ? value : string.Format( CultureInfo.InvariantCulture, _numberWithUnit, value, unit );

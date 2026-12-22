@@ -20,7 +20,7 @@ public sealed class HighlightRingSizeTests
 
         var slider = RingSlider( s );
         var visual = Assert.IsType<WidgetVisual>( slider.Payload );
-        Assert.Equal( "48px", Assert.IsType<SliderVisual>( visual.Slider ).Readout );
+        Assert.Equal( "48 px", Assert.IsType<SliderVisual>( visual.Slider ).Readout );
         Assert.True( Assert.IsType<SliderVisual>( visual.Slider ).Compact );
         Assert.DoesNotContain( s.App.Build( ), node => node.Key.Owner == "toolbar:width" );
         Assert.Same( before, s.Session.Tools );
@@ -75,7 +75,7 @@ public sealed class HighlightRingSizeTests
 
         s.Press( track.Left, track.Top ).Move( track.Center.X, track.Top );
 
-        Assert.Equal( "88px", RingReadout( s ) );
+        Assert.Equal( "88 px", RingReadout( s ) );
         Assert.Equal( 48, s.App.State.Config.ClickHighlight.Radius );
         Assert.Empty( s.Effects.OfType<SaveConfiguration>( ) );
         Assert.Empty( Rings( s ) );
@@ -193,7 +193,7 @@ public sealed class HighlightRingSizeTests
         s.Move( entry.X, entry.Y ).Scroll( 1 );
 
         Assert.Equal( 56, s.App.State.Config.ClickHighlight.Radius );
-        Assert.Contains( s.App.Build( ), node => node.Key.Owner == slider.Key.Owner && node.Payload is WidgetVisual { Slider.Readout: "56px" } );
+        Assert.Contains( s.App.Build( ), node => node.Key.Owner == slider.Key.Owner && node.Payload is WidgetVisual { Slider.Readout: "56 px" } );
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public sealed class HighlightRingSizeTests
 
         edit.Cancel( );
 
-        Assert.Equal( "48px", RingReadout( s ) );
+        Assert.Equal( "48 px", RingReadout( s ) );
         Assert.Empty( Rings( s ) );
         Assert.Null( s.App.State.Notices.Text );
         Assert.Empty( s.Effects.OfType<SaveConfiguration>( ) );

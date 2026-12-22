@@ -24,7 +24,7 @@ public sealed partial class SessionStoreTests
 
         session = DocumentEdits.Create( session ).Value;
 
-        session = BoardEdits.Duplicate( session, BoardId.Whiteboard ).Value;
+        session = BoardEdits.Duplicate( session, BoardId.Whiteboard, KindCatalog.Create( ) ).Value;
 
         var copy = session.Document.ActiveBoard;
         using var store = new SessionStore( PathFor( ) );
@@ -319,7 +319,7 @@ public sealed partial class SessionStoreTests
         var failed = new SessionStore( path, files ).Save( changed, 1 );
         Assert.False( failed.Success );
         Assert.Equal( SaveError.Io, failed.Error );
-        var cause = Assert.IsType<IOException>( failed.IoFailure );
+        var cause = Assert.IsType<IOException>( failed.Failure?.Exception );
         Assert.Same( interruption, cause );
         Assert.Equal( 5, cause.HResult );
 
@@ -355,6 +355,51 @@ public sealed partial class SessionStoreTests
             .Success );
 
         Assert.Equal( future, File.ReadAllText( path ) );
+    }
+
+    /// <summary>
+    /// The opened session says that it came from the backup, why, and which copy keeps an unreadable root. A backup that is only newer than a
+    /// readable root is no loss, and the next save writes the root again.
+    /// </summary>
+    [Theory]
+    [InlineData( "broken", LoadError.InvalidJson )]
+    [InlineData( null, LoadError.NotFound )]
+    public void ASessionOpenedFromItsBackupSaysWhyUntilItIsSaved( string? root, LoadError reason )
+    {
+        var path = PathFor( );
+        using var store = new SessionStore( path );
+        using var first = store.Save( Session.Create( ), 0 ).Value!;
+        using var second = store.Save( first.Session, first.Revision ).Value!;
+        File.Delete( path );
+        if ( root is not null )
+        {
+            File.WriteAllText( path, root );
+        }
+
+        using var opened = new SessionOperations( ).Open( path ).Active!.Value;
+        using var saved = store.Save( opened.Session, opened.Revision ).Value!;
+
+        Assert.Equal( reason, opened.OpenedBackup?.RootError );
+        Assert.Equal( root, opened.OpenedBackup?.DamagedCopy is { } copy ? File.ReadAllText( copy ) : null );
+        Assert.Null( second.OpenedBackup );
+        Assert.Null( saved.OpenedBackup );
+    }
+
+    [Fact]
+    public void ABackupThatIsOnlyNewerThanAReadableRootIsNotReportedAsALoss( )
+    {
+        var path = PathFor( );
+        using var store = new SessionStore( path );
+        using var first = store.Save( Session.Create( ), 0 ).Value!;
+        var older = File.ReadAllBytes( path );
+        using var second = store.Save( first.Session, first.Revision ).Value!;
+        File.Copy( path, path + ".bak", overwrite: true );
+        File.WriteAllBytes( path, older );
+
+        using var opened = store.Load( ).Value!;
+
+        Assert.Equal( 2, opened.Revision );
+        Assert.Null( opened.OpenedBackup );
     }
 
     [Fact]

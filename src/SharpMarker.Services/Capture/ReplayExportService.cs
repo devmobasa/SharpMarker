@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
@@ -15,7 +16,7 @@ public sealed record ReplaySaved( string? Path, WorkerNotice Notice );
 
 /// <summary>
 /// Renders a replay on a worker and pipes it to ffmpeg, one frame in memory at a time, into a temporary file beside the target that takes its name only when
-/// finished. ffmpeg is optional: a machine without it gets a notice saying so.
+/// finished. ffmpeg is optional: a machine without it gets a notice saying so, and so does one whose ffmpeg has no encoder for an MP4.
 /// </summary>
 public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver? saver = null, string encoder = ReplayExportService.Encoder )
 {
@@ -54,15 +55,16 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         var plan = ReplayPlan.For( request.View.Size, request.StepMilliseconds, request.Format, request.Options );
         try
         {
-            var result = await runner
-                .RunAsync( encoder, plan.Arguments( request.Format, temporary ), new( EncodeDeadline, Lifetime: ChildLifetime.Owned ), cancellationToken: stop,
-                    feed: ( input, token ) => Task.Run( ( ) => WriteFrames( input, request, plan, assets, colors, progress, token ), token ) )
+            Task Feed( Stream input, CancellationToken token ) =>
+                Task.Run( ( ) => WriteFrames( input, request, plan, assets, colors, progress, token ), token );
+
+            var result = await EncodeAsync( plan.Commands( request.Format, temporary ), Feed, stop )
                 .ConfigureAwait( false );
 
             stop.ThrowIfCancellationRequested( );
             if ( !result.Success )
             {
-                return new( null, Failure( result ) );
+                return new( null, Failure( result, request.Format ) );
             }
 
             return Published( request, capture, directory, suffix, temporary );
@@ -71,6 +73,34 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         {
             File.Delete( temporary );
         }
+    }
+
+    /// <summary>
+    /// Runs the commands in turn until one gets past its encoder, and returns that run, or the last when none does. Every run is fed all
+    /// frames from the start, as a refused one may have taken some.
+    /// </summary>
+    private async Task<ProcessResult> EncodeAsync( ImmutableArray<ImmutableArray<string>> commands, Func<Stream, CancellationToken, Task> feed,
+        CancellationToken stop )
+    {
+        var limits = new ProcessLimits( EncodeDeadline, Lifetime: ChildLifetime.Owned );
+
+        Task<ProcessResult> Run( ImmutableArray<string> command ) => runner.RunAsync( encoder, command, limits, cancellationToken: stop, feed: feed );
+
+        var result = await Run( commands[0] )
+            .ConfigureAwait( false );
+
+        foreach ( var command in commands.Skip( 1 ) )
+        {
+            if ( !ReplayVideoEncoder.IsUnusable( result ) )
+            {
+                break;
+            }
+
+            result = await Run( command )
+                .ConfigureAwait( false );
+        }
+
+        return result;
     }
 
     /// <summary>The replay under its name; one whose folder was not confirmed on disk is saved all the same, with a warning.</summary>
@@ -89,11 +119,16 @@ public sealed class ReplayExportService( IProcessRunner runner, CaptureFileSaver
         };
     }
 
-    private static WorkerNotice Failure( ProcessResult result )
+    private static WorkerNotice Failure( ProcessResult result, ReplayFormat format )
     {
         if ( result.Failure == ProcessFailure.Start )
         {
             return new FixedWorkerNotice( WorkerNoticeId.FfmpegMissing );
+        }
+
+        if ( format == ReplayFormat.Mp4 && ReplayVideoEncoder.IsUnusable( result ) )
+        {
+            return new FixedWorkerNotice( WorkerNoticeId.VideoEncoderMissing );
         }
 
         var error = result

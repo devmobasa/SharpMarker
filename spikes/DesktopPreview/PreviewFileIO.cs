@@ -100,9 +100,13 @@ internal static class PreviewFileIO
         Publish( path, bytes );
     }
 
-    /// <summary>The status line for a failed file action: an export's taken name in the user's language, any other failure as it is.</summary>
-    internal static string Describe( Exception error, UiText text ) =>
-        error is PreviewNameTakenException ? PreviewNameTakenException.Notice.Format( text ) : error.Message;
+    /// <summary>The status line for a failed file action: a failure with a notice of its own in the user's language, any other as it is.</summary>
+    internal static string Describe( Exception error, UiText text ) => error switch
+    {
+        PreviewNameTakenException => PreviewNameTakenException.Notice.Format( text ),
+        PreviewNoticeException noticed => noticed.Notice( text ),
+        _ => error.Message
+    };
 
     /// <summary>Whether a failed file action, dialog or recovery write is reported to the user instead of ending the app.</summary>
     internal static bool IsFileActionError( Exception error ) =>

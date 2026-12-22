@@ -33,6 +33,9 @@ public enum WidgetLook
     /// <summary>An on/off option: a small box, ticked when on, then its label.</summary>
     Check,
 
+    /// <summary>One of several options of which exactly one holds: a small ring, with a dot in it when chosen, then its label.</summary>
+    Radio,
+
     /// <summary>The first row of a submenu, which returns to the parent.</summary>
     Back,
 
@@ -49,10 +52,7 @@ public enum WidgetLook
     /// A row of a key list, such as Help's: its label, a check when it is checked, then each of its keys in a keycap of its own, as the
     /// palette shows them. Only the row under the pointer or the keyboard has a plate.
     /// </summary>
-    ListRow,
-
-    /// <summary>The text of a search field that draws its own plate, such as the palette's: the query, or its placeholder quieter.</summary>
-    Search
+    ListRow
 }
 
 public abstract record Widget( string Id )

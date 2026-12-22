@@ -68,7 +68,7 @@ public static partial class BoardEdits
     /// Copies a page to the end of another board's pages: new ids, an empty history and where the original was moved to. The shown page stays
     /// shown; a board that had no pages opens on the copy. A picture does not go over the live desktop.
     /// </summary>
-    public static EditResult<Session> CopyPage( Session session, SceneId id, BoardId target )
+    public static EditResult<Session> CopyPage( Session session, SceneId id, BoardId target, ShapeKindRegistry kinds )
     {
         var document = session.Document;
         var page = document.Scenes.FirstOrDefault( scene => scene.Id == id );
@@ -109,6 +109,6 @@ public static partial class BoardEdits
             PageOffsets = offsets
         };
 
-        return ImageSceneEdits.WithinBudget( candidate, Kinds.KindCatalog.Create( ) ) ? new( candidate ) : new( session, EditRefusal.AssetBudget );
+        return ImageSceneEdits.WithinBudget( candidate, kinds ) ? new( candidate ) : new( session, EditRefusal.AssetBudget );
     }
 }

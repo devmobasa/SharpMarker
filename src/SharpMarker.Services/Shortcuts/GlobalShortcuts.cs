@@ -66,6 +66,9 @@ public sealed partial class GlobalShortcuts : IDisposable
 
     private long _current;
 
+    /// <summary>The portal has no host registry, so this session goes on without telling it the application's name.</summary>
+    private bool _unnamed;
+
     /// <param name="address">The session bus; null for the environment's.</param>
     /// <param name="desktopEntry">The desktop entry the portal needs for the application id; without it the portal is skipped.</param>
     /// <param name="edge">Receives every edge of the current session, on a bus thread.</param>
@@ -123,7 +126,7 @@ public sealed partial class GlobalShortcuts : IDisposable
                                                  or System.Net.Sockets.SocketException
                                                  or OperationCanceledException )
             {
-                SetToggle( generation, new( false, _preferredTrigger, error.Message ) );
+                SetToggle( generation, new( false, _preferredTrigger, Describe( error ) ) );
                 _logger.LogWarning( "Global shortcuts unavailable: {Reason}; retrying in {Delay} s.", error.Message, backoff.TotalSeconds );
             }
             finally
@@ -148,7 +151,7 @@ public sealed partial class GlobalShortcuts : IDisposable
 
     /// <summary>
     /// One session generation, from the event fence to its end. Ending the generation cancels whatever its setup still waits on, such as a
-    /// binding the user has yet to approve, and the session is closed however far it got. Returns whether it was bound.
+    /// binding the user has yet to approve. Returns whether the wait before the next session starts over.
     /// </summary>
     private async Task<bool> Session( long generation )
     {
@@ -192,6 +195,10 @@ public sealed partial class GlobalShortcuts : IDisposable
         }
     }
 
+    /// <summary>
+    /// Connects and serves one session. Where the desktop has no global shortcuts, the connection waits for a change of the portal instead.
+    /// Returns whether the wait before the next session starts over: this one was bound, or the portal has changed.
+    /// </summary>
     private async Task<bool> Setup( long generation, TaskCompletionSource ended, CancellationToken stop )
     {
         using var events = await _events( stop )
@@ -205,26 +212,34 @@ public sealed partial class GlobalShortcuts : IDisposable
             .WaitAsync( TimeSpan.FromSeconds( 10 ), stop )
             .ConfigureAwait( false );
 
-        await connection
-            .CallMethodAsync( Register( connection ) )
-            .WaitAsync( TimeSpan.FromSeconds( 10 ), stop )
+        var started = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        using var owners = await WatchOwners( connection, generation, ended, started )
+            .ConfigureAwait( false );
+
+        try
+        {
+            await Serve( connection, generation, ended, stop )
+                .ConfigureAwait( false );
+        }
+        catch ( DBusErrorReplyException error ) when ( PortalErrors.IsUnavailable( error.ErrorName ) )
+        {
+            ReportUnavailable( generation, error );
+            await Task
+                .WhenAny( ended.Task, started.Task )
+                .WaitAsync( _stop.Token )
+                .ConfigureAwait( false );
+        }
+
+        return true;
+    }
+
+    /// <summary>Names the application, binds its shortcuts and stays until the generation ends; the session is closed however far it got.</summary>
+    private async Task Serve( DBusConnection connection, long generation, TaskCompletionSource ended, CancellationToken stop )
+    {
+        await RegisterName( connection, stop )
             .ConfigureAwait( false );
 
         string? session = null;
-        using var owners = await connection
-            .WatchSignalAsync<(string Name, string Old, string New)>( Bus, PathNames.OrgFreedesktopDBus, Bus, "NameOwnerChanged",
-                static ( message, _ ) => ReadOwnerChange( message ), change =>
-                {
-                    // A portal that loses or changes its owner ends the session; one that merely starts does not.
-                    if ( !change.HasValue ||
-                         change.Value.Old.Length > 0 &&
-                         (change.Value.Name == Portal || change.Value.Name.StartsWith( BackendPrefix, StringComparison.Ordinal )) )
-                    {
-                        Invalidate( generation, ended );
-                    }
-                }, ObserverFlags.EmitOnConnectionClosed | ObserverFlags.EmitOnConnectionFailed, emitOnCapturedContext: false )
-            .ConfigureAwait( false );
-
         using var activated = await WatchEdge( connection, "Activated", true, ( ) => session, generation, ended )
             .ConfigureAwait( false );
 
@@ -255,11 +270,10 @@ public sealed partial class GlobalShortcuts : IDisposable
             }
 
             _logger.LogInformation( "Global shortcuts bound for {Id} (generation {Generation}).", ApplicationId, generation );
+            _unavailable = false;
             await ended
                 .Task.WaitAsync( _stop.Token )
                 .ConfigureAwait( false );
-
-            return true;
         }
         finally
         {
@@ -268,6 +282,32 @@ public sealed partial class GlobalShortcuts : IDisposable
                 await CloseSession( connection, session )
                     .ConfigureAwait( false );
             }
+        }
+    }
+
+    /// <summary>
+    /// Tells the portal the application's name. A portal older than the host registry cannot take one, yet may still bind shortcuts, so
+    /// the session goes on without it.
+    /// </summary>
+    private async Task RegisterName( DBusConnection connection, CancellationToken stop )
+    {
+        try
+        {
+            await connection
+                .CallMethodAsync( Register( connection ) )
+                .WaitAsync( TimeSpan.FromSeconds( 10 ), stop )
+                .ConfigureAwait( false );
+
+            _unnamed = false;
+        }
+        catch ( DBusErrorReplyException error ) when ( PortalErrors.IsInterfaceMissing( error.ErrorName ) )
+        {
+            if ( !_unnamed )
+            {
+                _logger.LogInformation( "The desktop portal has no host registry; asking for global shortcuts without the application name." );
+            }
+
+            _unnamed = true;
         }
     }
 
@@ -292,22 +332,6 @@ public sealed partial class GlobalShortcuts : IDisposable
         }
     }
 
-    private async Task<IDisposable> WatchEdge( DBusConnection connection, string member, bool pressed, Func<string?> session, long generation,
-        TaskCompletionSource ended ) => await connection
-        .WatchSignalAsync<(string Session, string Id, string? Token)>( Portal, PortalPath, Interface, member,
-            static ( message, _ ) => ReadEdge( message ), notification =>
-        {
-            if ( !notification.HasValue )
-            {
-                Invalidate( generation, ended );
-            }
-            else if ( notification.Value.Session == session( ) && Volatile.Read( ref _current ) == generation )
-            {
-                _edge( new( notification.Value.Id, pressed, generation, notification.Value.Token ) );
-            }
-        }, ObserverFlags.EmitOnConnectionClosed | ObserverFlags.EmitOnConnectionFailed, emitOnCapturedContext: false )
-        .ConfigureAwait( false );
-
     private async Task<string> Open( DBusConnection connection, CancellationToken stop )
     {
         var token = Token( );
@@ -329,9 +353,12 @@ public sealed partial class GlobalShortcuts : IDisposable
 
         Accepted( response, "create a session" );
 
-        // The portal historically returns session_handle as a string rather than an object path.
-        var value = response.Results[LocalNames.SessionHandle];
+        if ( !response.Results.TryGetValue( LocalNames.SessionHandle, out var value ) )
+        {
+            throw new PortalRequestException( "The desktop portal created a session without a handle." );
+        }
 
+        // The portal historically returns session_handle as a string rather than an object path.
         return value.Type == VariantValueType.ObjectPath ? value.GetObjectPathAsString( ) : value.GetString( );
     }
 
@@ -426,26 +453,6 @@ public sealed partial class GlobalShortcuts : IDisposable
     }
 
     private static string Token( ) => ProtocolNames.Wayscriber + Convert.ToHexStringLower( RandomNumberGenerator.GetBytes( 8 ) );
-
-    private static (string Session, string Id, string? Token) ReadEdge( Message message )
-    {
-        var reader = message.GetBodyReader( );
-
-        var session = reader.ReadObjectPathAsString( );
-        var id = reader.ReadString( );
-        reader.ReadUInt64( );
-        var options = reader.ReadDictionaryOfStringToVariantValue( );
-        var token = ActivationToken( options );
-
-        return (session, id, token);
-    }
-
-    private static (string Name, string Old, string New) ReadOwnerChange( Message message )
-    {
-        var reader = message.GetBodyReader( );
-
-        return (reader.ReadString( ), reader.ReadString( ), reader.ReadString( ));
-    }
 
     private int _disposed;
 

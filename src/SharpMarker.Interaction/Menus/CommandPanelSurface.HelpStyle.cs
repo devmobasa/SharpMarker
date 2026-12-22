@@ -85,7 +85,7 @@ internal sealed partial class CommandPanelSurface
     }
 
     /// <summary>Consume a repeat or search the palette if full Help, which only lists bound commands, found no match.</summary>
-    private bool ShouldHandleEnterBeforeShortcuts( bool repeat ) => repeat || Id.Value == SurfaceNames.Help && !Quick && Count == 0 && _query.Length > 0;
+    private bool ShouldHandleEnterBeforeShortcuts( bool repeat ) => repeat || Id.Value == SurfaceNames.Help && !Quick && Count == 0 && Typed.Length > 0;
 
     /// <summary>Leaves Help for the palette, with any words it found nothing for already typed.</summary>
     private Outcome SearchThePalette( string query )

@@ -215,18 +215,18 @@ public sealed class PanelReviewTests
     {
         var failures = new List<string>( );
         var written = new List<string>( );
-        var queue = new PreviewSettingsQueue( failures.Add );
-        queue.Save( "toolbar", ( ) =>
+        var queue = new PreviewSettingsQueue( ( notice, _ ) => failures.Add( notice( UiText.English ) ) );
+        queue.Save( HostSetting.Toolbar, ( ) =>
         {
             throw new NotSupportedException( "Injected unsupported serialization" );
         } );
 
-        queue.Save( "toolbar", ( ) =>
+        queue.Save( HostSetting.Toolbar, ( ) =>
         {
             throw new IOException( "Injected write failure" );
         } );
 
-        queue.Save( "toolbar", ( ) => written.Add( "third" ) );
+        queue.Save( HostSetting.Toolbar, ( ) => written.Add( "third" ) );
 
         await queue.Saved;
         Assert.Equal( 2, failures.Count );

@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
@@ -76,7 +75,7 @@ internal sealed partial class StyleCommands
         return SetDefaultProperty( font ? DomainTokens.DrawingPropertyNames.FontSize : DomainTokens.DrawingPropertyNames.Width,
             new PropertyValue.Number( font
                 ? Math.Clamp( next, 8, 200 )
-                : Math.Clamp( next, State.Session.Tools.MinThickness, State.Session.Tools.MaxThickness ) ) );
+                : Math.Clamp( next, State.Session.Tools.MinThickness, MathF.Max( State.Session.Tools.MaxThickness, current ) ) ) );
     }
 
     /// <summary>
@@ -241,67 +240,18 @@ internal sealed partial class StyleCommands
             _owner.Publisher.Restyled( typed, now );
         }
 
-        var tools = State.Session.Tools;
         if ( SetStampDefault( id, value ) )
         {
             return Outcome.Consumed;
         }
 
-        if ( id is DomainTokens.DrawingPropertyNames.RedactionMode
-            or DomainTokens.DrawingPropertyNames.RedactionArea
-            or DomainTokens.DrawingPropertyNames.Strength )
+        var changed = ToolDefaults.WithProperty( State.Session.Tools, id, value, _owner.Canvas.StyleTool );
+        if ( changed is null )
         {
-            if ( tools.Redaction.WithProperty( id, value ) is { } redaction )
-            {
-                _owner.Publisher.Publish( State.Session with { Tools = tools with { Redaction = redaction } } );
-            }
-
             return Outcome.Consumed;
         }
 
-        if ( id is DomainTokens.DrawingPropertyNames.ArrowStyle
-            or DomainTokens.DrawingPropertyNames.Heads
-            or DomainTokens.DrawingPropertyNames.Bend
-            or DomainTokens.DrawingPropertyNames.HeadLength
-            or DomainTokens.DrawingPropertyNames.HeadAngle )
-        {
-            if ( tools.Arrow.WithProperty( id, value ) is { } arrow )
-            {
-                _owner.Publisher.Publish( State.Session with { Tools = tools with { Arrow = arrow } } );
-            }
-
-            return Outcome.Consumed;
-        }
-
-        if ( TextFormatting.WithProperty( tools.Text, id, value ) is { } formatted )
-        {
-            _owner.Publisher.Publish( State.Session with { Tools = tools with { Text = formatted } } );
-
-            return Outcome.Consumed;
-        }
-
-        if ( id == DomainTokens.DrawingPropertyNames.FontSize && value is PropertyValue.Number font && float.IsFinite( font.Value ) )
-        {
-            _owner.Publisher.Publish( State.Session with { Tools = tools with { Text = tools.Text with { Size = Math.Clamp( font.Value, 8, 200 ) } } } );
-
-            return Outcome.Consumed;
-        }
-
-        if ( id == DomainTokens.DrawingPropertyNames.FontFamily && value is PropertyValue.Text family && !string.IsNullOrWhiteSpace( family.Value ) )
-        {
-            _owner.Publisher.Publish( State.Session with { Tools = tools with { Text = tools.Text with { Family = family.Value } } } );
-
-            return Outcome.Consumed;
-        }
-
-        _owner.Publisher.Publish( State.Session with
-        {
-            Tools = tools.WithStyles( Styled( tools, id, value, State.Config.Drawing.HighlighterOpacity, _owner.Canvas.HoldsShapeDrag ) ) with
-            {
-                LastFill = value is PropertyValue.Color { Value: { } fill } && id == DomainTokens.DrawingPropertyNames.Fill ? fill : tools.LastFill
-            }
-        } );
-
+        _owner.Publisher.Publish( State.Session with { Tools = changed } );
         if ( id is DomainTokens.DrawingPropertyNames.Stroke or DomainTokens.DrawingPropertyNames.Width )
         {
             _owner.Canvas.RestyleShapeDrag( id );
@@ -312,55 +262,11 @@ internal sealed partial class StyleCommands
     }
 
     /// <summary>
-    /// Gives every tool the pen colour a board asks for, as choosing it from the palette does, but keeps the chosen preset and what turning it
-    /// off gives back: the board chose the colour, not the user.
+    /// Gives every tool but the highlighter the pen colour a board asks for, as choosing it with the pen does, but keeps the chosen preset and
+    /// what turning it off gives back: the board chose the colour, not the user.
     /// </summary>
     internal void GiveBoardPen( Rgba color ) =>
-        _owner.Publisher.Publish( State.Session with { Tools = WithBoardPen( State.Session.Tools, color, State.Config.Drawing.HighlighterOpacity ) } );
-
-    /// <summary>The tools with every one given the pen colour a board asks for, the highlighter kept to its own look.</summary>
-    internal static ToolSettings WithBoardPen( ToolSettings tools, Rgba color, float highlighterOpacity ) =>
-        tools.WithStyles( Styled( tools, WidgetIds.Stroke, new PropertyValue.Color( color ), highlighterOpacity ) );
-
-    /// <summary>The tools' styles with one property set on every tool it belongs to, and the highlighter kept to its own look.</summary>
-    private static ImmutableDictionary<Tool, Style> Styled( ToolSettings tools, string id, PropertyValue value, float markerOpacity, bool shapeDrag = false )
-    {
-        var styles = tools.Styles.ToBuilder( );
-        foreach ( var tool in styles.Keys.ToArray( ) )
-        {
-            if ( id == DomainTokens.DrawingPropertyNames.Width && !EraserBrush.SharesWidth( tool, shapeDrag ? Tool.Pen : tools.CurrentTool ) )
-            {
-                continue;
-            }
-
-            var style = styles[tool];
-            styles[tool] = (id, value) switch
-            {
-                (DomainTokens.DrawingPropertyNames.Stroke, PropertyValue.Color { Value: { } color } ) => CalloutColor.Recolored( tool, style, color ),
-                (DomainTokens.DrawingPropertyNames.Width, PropertyValue.Number width ) when float.IsFinite( width.Value ) => style with
-                {
-                    Width = Math.Clamp( width.Value, tools.MinThickness, tools.MaxThickness )
-                },
-                (DomainTokens.DrawingPropertyNames.Fill, PropertyValue.Color color ) => style with { Fill = color.Value },
-                (DomainTokens.DrawingPropertyNames.Opacity, PropertyValue.Number opacity ) when float.IsFinite( opacity.Value ) => style with
-                {
-                    Opacity = Math.Clamp( opacity.Value, 0, 1 )
-                },
-                _ => style
-            };
-        }
-
-        styles[Tool.Highlighter] = HighlighterLook( styles[Tool.Highlighter], styles[Tool.Pen].Width, markerOpacity );
-
-        return styles.ToImmutable( );
-    }
-
-    /// <summary>
-    /// The highlighter's own look, which a colour, width or preset given to every tool leaves it: yellow, the configured
-    /// <c>drawing.highlighterOpacity</c>, and wider than the pen.
-    /// </summary>
-    internal static Style HighlighterLook( Style highlighter, float penWidth, float opacity ) =>
-        highlighter with { Stroke = new( 255, 230, 70 ), Opacity = opacity, Width = MathF.Max( 16, 2.5f * penWidth ) };
+        _owner.Publisher.Publish( State.Session with { Tools = ToolDefaults.WithBoardPen( State.Session.Tools, color ) } );
 
     private Outcome ChoosePalette( )
     {
@@ -390,10 +296,10 @@ internal sealed partial class StyleCommands
         }
 
         State.StyleLibrary.ChoosePreset( preset.Id, State.Session.Tools );
-        var tools = PresetTools( State.Session.Tools, preset.Style, preset.Text, State.Config.Drawing.HighlighterOpacity );
+        var tools = ToolDefaults.WithPreset( State.Session.Tools, preset.Style, preset.Text );
         _owner.Publisher.Publish( State.Session with { Tools = tools } );
 
-        TellPreset( _owner.UiText.StyleNotices.DrawingPreset( preset.Name ) );
+        _owner.Results.TellPreset( _owner.UiText.StyleNotices.DrawingPreset( preset.Name ) );
 
         return temporary.Combine( Outcome.Consumed );
     }

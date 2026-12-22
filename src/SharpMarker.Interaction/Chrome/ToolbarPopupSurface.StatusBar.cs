@@ -47,15 +47,11 @@ internal sealed partial class ToolbarPopupSurface
             Look = WidgetLook.Check
         } );
 
-        foreach ( var position in Enum.GetValues<BadgePosition>( ) )
-        {
-            rows.Add( new Toggle( StatusBarNames.PositionPrefix + position, StatusBarNames.PositionPrefix + position,
-                position == App.StatusBarOptions.StatusBarPosition )
-            { Label = PositionLabel( position ), Look = WidgetLook.Check } );
-        }
-
-        AddChromeButton( rows, ChromeMenuNames.HideStatus, App.UiText.Popup.Chrome.HideStatus );
-        AddChromeButton( rows, ChromeMenuNames.Settings + StatusBarNames.Pane, App.UiText.Popup.Chrome.StatusSettings );
+        rows.AddHeading( ChromeMenuNames.PositionHeading, App.UiText.Popup.HudPosition );
+        AddCornerRows( rows, StatusBarNames.PositionPrefix, App.StatusBarOptions.StatusBarPosition );
+        rows.Add( new Separator( TokenNames.Settings ) );
+        rows.AddButton( ChromeMenuNames.HideStatus, App.UiText.Popup.Chrome.HideStatus );
+        rows.AddButton( ChromeMenuNames.Settings + StatusBarNames.Pane, App.UiText.Popup.Chrome.StatusSettings );
     }
 
     private string PositionLabel( BadgePosition position ) => position switch

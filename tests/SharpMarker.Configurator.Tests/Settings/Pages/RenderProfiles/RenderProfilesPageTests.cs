@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -163,6 +164,83 @@ public sealed class RenderProfilesPageTests
             Assert.Single( document.Config.RenderProfiles.Profiles );
             await Task.CompletedTask;
         }, section: RenderProfileNames.Section );
+    }
+
+    [AvaloniaFact]
+    public async Task ABuiltInProfileOffersOnlyDuplicate( )
+    {
+        await SettingsWindowTests.With( ( window, _, _ ) =>
+        {
+            var card = AboutWindowTests.Find<Button>( window, "profile_duplicate_print" ).FindAncestorOfType<Border>( )!;
+            var button = Assert.Single( card.GetVisualDescendants( ).OfType<Button>( ), item => item is not RadioButton );
+            Assert.Equal( "Duplicate", button.Content );
+
+            return Task.CompletedTask;
+        }, section: RenderProfileNames.Section );
+    }
+
+    /// <summary>
+    /// Undo puts the profile back where it was and as the starting and export profile, and keeps what was changed since: another setting
+    /// of the section and an added profile.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task UndoPutsADeletedProfileBackAndKeepsLaterEdits( )
+    {
+        await SettingsWindowTests.With( ( window, document, _ ) =>
+        {
+            ShowProfiles( window, document, "ocean", "lagoon" );
+            document.Update( config => config with { RenderProfiles = config.RenderProfiles with { Active = "ocean", ExportProfile = "ocean" } } );
+            window.Rebuild( );
+
+            Delete( window, 0 );
+            Assert.Equal( "normal", document.Config.RenderProfiles.Active );
+            AboutWindowTests.Find<CheckBox>( window, "renderProfiles_applyToUi" ).IsChecked = true;
+            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, "profile_add" ) );
+            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, "profile_0__undo" ) );
+
+            var profiles = document.Config.RenderProfiles;
+            Assert.Equal( ["ocean", "lagoon", "profile_1"], profiles.Profiles.Select( profile => profile.Id ) );
+            Assert.True( profiles.ApplyToUi );
+            Assert.Equal( ("ocean", "ocean"), (profiles.Active, profiles.ExportProfile) );
+            Assert.True( AboutWindowTests.Find<Border>( window, "profile_0_" ).IsEffectivelyVisible );
+
+            return Task.CompletedTask;
+        }, section: RenderProfileNames.Section );
+    }
+
+    [AvaloniaFact]
+    public async Task UndoGivesAProfileAFreeIdWhenAnotherHasTakenItsOwn( )
+    {
+        await SettingsWindowTests.With( ( window, document, _ ) =>
+        {
+            ShowProfiles( window, document, "ocean", "lagoon" );
+            Delete( window, 0 );
+            SettingsWindowTests.Type( AboutWindowTests.Find<TextBox>( window, "profile_1_id" ), "ocean" );
+            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, "profile_0__undo" ) );
+
+            Assert.Equal( [("ocean-copy", "ocean name"), ("ocean", "lagoon name")],
+                document.Config.RenderProfiles.Profiles.Select( profile => (profile.Id, profile.Name) ) );
+
+            Assert.Equal( "ocean-copy", AboutWindowTests.Find<TextBox>( window, "profile_2_id" ).Text );
+
+            return Task.CompletedTask;
+        }, section: RenderProfileNames.Section );
+    }
+
+    private static void ShowProfiles( EditorWindow window, ConfigurationDocument document, params string[] ids )
+    {
+        var profiles = ids
+            .Select( id => new RenderProfileConfig { Id = id, Name = id + " name" } )
+            .ToImmutableArray( );
+
+        document.Update( config => config with { RenderProfiles = config.RenderProfiles with { Profiles = profiles } } );
+        window.Rebuild( );
+    }
+
+    private static void Delete( Window window, int card )
+    {
+        AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, $"profile_{card}_remove" ) );
+        AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, $"profile_{card}_remove_confirm" ) );
     }
 
     private static bool IsAskingToRemove( Window window ) => AboutWindowTests.Find<Button>( window, "profile_0_remove_confirm" ).IsEffectivelyVisible;

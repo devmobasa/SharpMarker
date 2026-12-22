@@ -40,7 +40,7 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
         _pxOf = transform( "{0} × {1} 像素，原尺寸 {2} × {3} · {4}" );
         CloseTheRegionPickerFirst = transform( "先关闭区域选择器" );
         FreezingTheScreen = transform( "正在冻结屏幕…" );
-        EnterCtrlCCopyCtrlSSaveRReset = transform( "Enter/Ctrl+C：复制 · Ctrl+S：保存 · R：重置 · Escape：关闭" );
+        EnterCtrlCCopyCtrlSSaveRReset = transform( "Enter/Ctrl+C：复制 · Ctrl+S：保存 · R：重置 · Esc：关闭" );
         CloseReviewFirst = transform( "请先关闭预览" );
         CutPreviewTimedOut = transform( "裁切预览超时；撤销或重置以恢复" );
         TimedOutRetryCopyOrSave = transform( "已超时；重试复制或保存" );
@@ -134,6 +134,8 @@ public sealed partial class SimplifiedChineseCaptureText : CaptureText
     public override string ProblemReportDiagnosticMissing => "没有可用信息。";
 
     public override string ProblemReportReadingGuide => "请先打开图像 image.png，再参照带编号的标记和诊断文件说明发生了什么。";
+
+    public override string HiddenText => "[已遮盖]";
 
     public override string BundleReadingGuide => "先打开图像 image.png，再按标记编号回答。";
 

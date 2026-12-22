@@ -51,6 +51,9 @@ internal sealed record SearchResult( string Section, SearchKind Kind, string Lab
 
     /// <summary>The canonical English label the ranking also matches, worked out once when the index is built.</summary>
     internal string EnglishLabel { get; init; } = "";
+
+    /// <summary>The selected language's and the English keywords, which rank above a word of the description.</summary>
+    internal string Keywords { get; init; } = "";
 }
 
 /// <summary>The results in one section, in the order the sidebar lists the sections.</summary>
@@ -234,13 +237,15 @@ internal static class SettingsSearch
         }
 
         var english = uiText.CanonicalSearch.Setting( section, key );
+        var keywords = Join( text.Keywords ?? "", uiText.CanonicalSearch.Settings.Setting( section, key ).Keywords ?? "" );
         var structure = SettingsCatalog.Structure( section, key );
         var group = SettingsCatalog.Group( section, structure.Group, uiText.Settings, uiText.Structure );
         var prerequisite = PrerequisiteCaption( section, structure, uiText );
 
         return new SearchResult( section, SearchKind.Setting, label, text.Description, key,
-            Join( label, text.Description, key, aliases, english.Label, english.Description ) )
+            Join( label, text.Description, key, aliases, english.Label, english.Description, keywords ) )
         {
+            Keywords = keywords,
             Breadcrumb = SettingsCatalog.Title( SettingsSections.PageOf( section ), uiText ) + StructureNames.BreadcrumbSeparator + group.Title,
             Requires = prerequisite
         };
@@ -348,10 +353,11 @@ internal static class SettingsSearch
 
     private static string Join( params string[] parts ) => string.Join( '\n', parts );
 
-    /// <summary>Ranks selected or canonical English label matches first, keeping the index order otherwise.</summary>
+    /// <summary>Ranks selected or canonical English label matches first, then keywords, keeping the index order otherwise.</summary>
     private static ImmutableArray<SearchResult> Ranked( IEnumerable<SearchResult> results, ImmutableArray<string> words ) =>
         [.. results
             .OrderByDescending( result => Matches( result.Label, words ) || Matches( result.EnglishLabel, words ) )
+            .ThenByDescending( result => Matches( result.Keywords, words ) )
             .ThenBy( result => result.Kind == SearchKind.Group )];
 
     /// <summary>The result with its canonical English label, which a command result already carries.</summary>

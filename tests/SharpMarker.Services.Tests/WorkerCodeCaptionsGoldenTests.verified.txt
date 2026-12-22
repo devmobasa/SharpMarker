@@ -15,6 +15,11 @@ SessionOperationError.SaveFailed	SaveFailed	保存失败
 SessionOperationError.LoadFailed	LoadFailed	加载失败
 SessionOperationError.InvalidName	InvalidName	名称无效
 SessionOperationError.Io	Io	读写错误
+StorageFailureCause.Other	Io	读写错误
+StorageFailureCause.DiskFull	DiskFull	磁盘已满
+StorageFailureCause.NotPermitted	NotPermitted	没有权限
+StorageFailureCause.FolderMissing	FolderMissing	文件夹不存在
+StorageFailureCause.TooLarge	Io	读写错误
 ProcessFailure.Start	Start	启动
 ProcessFailure.Timeout	Timeout	超时
 ProcessFailure.Canceled	Canceled	已取消

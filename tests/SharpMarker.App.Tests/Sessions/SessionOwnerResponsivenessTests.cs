@@ -39,7 +39,7 @@ public sealed class SessionOwnerResponsivenessTests
 
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var type = typeof( ActiveApplication );
-            var launch = LaunchOptions.Parse( action == "save" ? ["--daemon", "--active"] : ["--daemon", "--active", "--no-resume-session"] );
+            var launch = LaunchOptions.Parse( ["--daemon", "--active", "--session", source] );
             using var app = TestApplication.Create( launch, paths, configuration, configuration.Load( ) );
 
             T Field<T>( string name ) => ( T ) type.GetField( name, flags )!.GetValue( app )!;

@@ -79,7 +79,7 @@ internal sealed partial class ToolbarPopupSurface
     {
         foreach ( var choice in Enum.GetValues<T>( ) )
         {
-            AddChromeToggle( rows, prefix + choice, label( choice ), EqualityComparer<T>.Default.Equals( choice, current ) );
+            rows.AddChoice( prefix + choice, label( choice ), EqualityComparer<T>.Default.Equals( choice, current ) );
         }
     }
 
@@ -88,7 +88,7 @@ internal sealed partial class ToolbarPopupSurface
         foreach ( var seconds in choices )
         {
             var value = seconds.ToString( System.Globalization.CultureInfo.InvariantCulture );
-            AddChromeToggle( rows, prefix + value, App.UiText.Popup.Chrome.ReplaySeconds( seconds ), seconds == current );
+            rows.AddChoice( prefix + value, App.UiText.Popup.Chrome.ReplaySeconds( seconds ), seconds == current );
         }
     }
 
@@ -101,7 +101,7 @@ internal sealed partial class ToolbarPopupSurface
             if ( IsOfferedRange( range, player ) )
             {
                 var label = text.ReplayRangeName( range, settings.LastSteps, settings.LastMinutes );
-                AddChromeToggle( rows, ChromeMenuNames.ReplayChooseRange + range, label, range == player.Range );
+                rows.AddChoice( ChromeMenuNames.ReplayChooseRange + range, label, range == player.Range );
             }
         }
     }
@@ -158,9 +158,9 @@ internal sealed partial class ToolbarPopupSurface
         AddReplayOption( rows, ChromeMenuNames.ReplaySize, text.ReplaySizeTitle, text.ReplaySizeName( drawing.ReplaySize ) );
         AddReplayOption( rows, ChromeMenuNames.ReplayLivePage, text.ReplayLivePageTitle, text.ReplayLivePageName( drawing.ReplayLivePage ) );
         AddReplayOption( rows, ChromeMenuNames.ReplayTransition, text.ReplayTransitionTitle, text.ReplayTransitionName( drawing.ReplayPageTransition ) );
-        AddChromeToggle( rows, ChromeMenuNames.ReplayToggleAnimate, text.ReplayAnimateStrokes, drawing.ReplayAnimateStrokes );
+        rows.AddToggle( ChromeMenuNames.ReplayToggleAnimate, text.ReplayAnimateStrokes, drawing.ReplayAnimateStrokes );
         rows.Add( new Separator( TokenNames.Style ) );
-        AddChromeButton( rows, ChromeMenuNames.Settings + ChromeMenuNames.ReplayMore, text.ReplaySettingsLink );
+        rows.AddButton( ChromeMenuNames.Settings + ChromeMenuNames.ReplayMore, text.ReplaySettingsLink );
     }
 
     private void AddReplayOption( List<Widget> rows, string pane, string title, string value ) =>

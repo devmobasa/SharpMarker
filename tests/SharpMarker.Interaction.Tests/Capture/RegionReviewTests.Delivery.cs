@@ -86,7 +86,7 @@ public sealed partial class RegionReviewTests
             .Release( );
     }
 
-    private static Scenario Review( bool drawings = false, Session? session = null, int width = 800, int height = 600 )
+    internal static Scenario Review( bool drawings = false, Session? session = null, int width = 800, int height = 600 )
     {
         var s = Pick( session: session );
         var preparation = Assert.Single( s.Effects.OfType<PrepareRegionReview>( ) );

@@ -62,11 +62,11 @@ public sealed class ConfigurationFileSafetyTests : IDisposable
         File.CreateSymbolicLink( link, Path.Combine( missingFolder, "config.json" ) );
         var linked = new ConfigurationStore( Paths, link );
         var loaded = linked.Load( );
-        Assert.Contains( loaded.Issues, issue => issue.Error == SettingsError.Io );
-        Assert.Equal( SettingsError.Io, linked.SaveSnapshot( loaded )
+        Assert.Contains( loaded.Issues, issue => issue.Error == SettingsError.SymbolicLink );
+        Assert.Equal( SettingsError.SymbolicLink, linked.SaveSnapshot( loaded )
             .Error );
 
-        Assert.Equal( SettingsError.Io, linked.Save( new( ) )
+        Assert.Equal( SettingsError.SymbolicLink, linked.Save( new( ) )
             .Error );
 
         Assert.False( Directory.Exists( Path.Combine( _root, "not-cloned" ) ) );

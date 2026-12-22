@@ -105,6 +105,20 @@ public sealed class DesktopHelperTests
         Assert.NotEqual( own, File.ReadAllText( helper.Path + ".session" ).Trim( ) );
     }
 
+    /// <summary>The helper and what it opens read the end of their input at once: this process's own input may be a terminal.</summary>
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task AHelperNeverSharesThisProcessesInput( )
+    {
+        using var helper = new StandInTool( "readlink /proc/self/fd/0 > \"$0.input\"\ncat >> \"$0.input\"\n" );
+
+        Assert.Null( await new DesktopHelper( helper.Path ).OpenAsync( Page, TestContext.Current.CancellationToken, TimeSpan.FromSeconds( 30 ) ) );
+
+        var input = Assert.Single( File.ReadAllLines( helper.Path + ".input" ) );
+        Assert.StartsWith( "pipe:", input );
+        Assert.NotEqual( new FileInfo( "/proc/self/fd/0" ).LinkTarget, input );
+    }
+
     /// <summary>A helper still running after its start, such as an editor that does not fork, is opened, and never killed.</summary>
     [Fact( Timeout = 10_000 )]
     [Trait( "Category", "WindowsKnownFailure" )]

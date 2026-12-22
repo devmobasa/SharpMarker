@@ -167,6 +167,41 @@ public sealed class ReplayBoardTests
         Assert.Empty( Timeline( s )!.PageStarts );
     }
 
+    /// <summary>The overlay covers what a redaction hides from the first step on, as the saved file does: a shared screen shows the steps too.</summary>
+    [Fact]
+    public void ARedactionCoversEveryStepOnScreen( )
+    {
+        var s = Scenario.StartCanvas( Unanimated );
+        Draw( s, 2 );
+        s.Command( CommandNames.EnterRedactionMode ).Press( 80, 100 ).Move( 320, 180 ).Release( );
+        var cover = s.Scene.Shapes[^1].Id;
+
+        s.Command( CommandNames.ReplayDrawing );
+        Click( s, Page );
+        Click( s, Board );
+
+        var counts = new List<int>( );
+        for ( var step = 0; step < 3; step++ )
+        {
+            counts.Add( Shown( s ) );
+            Assert.Equal( cover, LastShape( s ) );
+            s.Advance( 600 );
+        }
+
+        Assert.Equal( [1, 2, 3], counts );
+    }
+
+    private static ShapeId LastShape( Scenario s )
+    {
+        var drawing = s
+            .App.Build( )
+            .Select( node => node.Payload )
+            .OfType<DocumentVisual>( )
+            .Single( );
+
+        return Assert.IsAssignableFrom<Shape>( drawing.Nodes[^1].Payload ).Id;
+    }
+
     private static Scenario TwoPages( )
     {
         var s = Scenario.StartCanvas( Unanimated );

@@ -8,9 +8,9 @@ namespace SharpMarker.App.Tests;
 
 public sealed partial class SessionPersistenceTests
 {
-    private static readonly DateTimeOffset ClockOrigin = new( 2026, 10, 21, 0, 0, 0, TimeSpan.Zero );
+    internal static readonly DateTimeOffset ClockOrigin = new( 2026, 10, 21, 0, 0, 0, TimeSpan.Zero );
 
-    private sealed class TestDirectory : IDisposable
+    internal sealed class TestDirectory : IDisposable
     {
         private readonly string _root = System.IO.Path.Combine( System.IO.Path.GetTempPath( ), "next-runtime-" + Guid.NewGuid( ) );
 

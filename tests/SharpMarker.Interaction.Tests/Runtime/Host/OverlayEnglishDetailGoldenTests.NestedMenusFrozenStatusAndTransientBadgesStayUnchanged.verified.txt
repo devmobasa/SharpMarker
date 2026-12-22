@@ -28,11 +28,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -51,7 +47,7 @@ Pen feel |
 Reset | 
  | 
 Page 1 | Pen
-↑↓ Choose · Enter Run · Escape Close | 
+↑↓ Choose · Enter Run · Esc Close | 
 Undo | 
 Redo | 
  | 
@@ -70,7 +66,7 @@ Sessions |
  | 
 Help | 
 Replay the tour | 
-Open configurator… | 
+Open settings… | 
 About Wayscriber… | 
 Open command palette… | 
  | 
@@ -109,11 +105,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -132,7 +124,7 @@ Pen feel |
 Reset | 
  | 
 Page 1 | Pen
-↑↓ Choose · Enter Run · Escape Close | 
+↑↓ Choose · Enter Run · Esc Close | 
 Undo | 
 Redo | 
  | 
@@ -151,7 +143,7 @@ Sessions |
  | 
 Help | 
 Replay the tour | 
-Open configurator… | 
+Open settings… | 
 About Wayscriber… | 
 Open command palette… | 
  | 
@@ -188,11 +180,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -211,7 +199,7 @@ Pen feel |
 Reset | 
  | 
 Page 1 | Pen
-↑↓ Choose · Enter Run · Escape Close | 
+↑↓ Choose · Enter Run · Esc Close | 
 Undo | 
 Redo | 
  | 
@@ -230,7 +218,7 @@ Sessions |
  | 
 Help | 
 Replay the tour | 
-Open configurator… | 
+Open settings… | 
 About Wayscriber… | 
 Open command palette… | 
  | 
@@ -267,11 +255,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -302,7 +286,7 @@ Enter Pages · Shift+Enter Open · Tab Pages · ↑↓ Browse · F2 Rename · De
 Reset | 
  | 
 Blackboard | 
-↑↓ Choose · Enter Run · Escape Close | 
+↑↓ Choose · Enter Run · Esc Close | 
 Rename… | 
 Edit board… | 
 Duplicate board | 
@@ -341,11 +325,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -376,7 +356,7 @@ Enter Pages · Shift+Enter Open · Tab Pages · ↑↓ Browse · F2 Rename · De
 Reset | 
  | 
 Blackboard | 
-↑↓ Choose · Enter Run · Escape Close | 
+↑↓ Choose · Enter Run · Esc Close | 
 Rename… | 
 Edit board… | 
 Duplicate board | 
@@ -417,11 +397,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -453,7 +429,7 @@ Enter Open · Shift+Enter Keep open · Tab Boards · Arrows Choose · F2 Rename 
 Reset | 
  | 
 Page 1 | 
-↑↓ Choose · Enter Run · Escape Close | 
+↑↓ Choose · Enter Run · Esc Close | 
 Rename… | 
 Duplicate | 
 Move earlier | 
@@ -492,11 +468,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -541,11 +513,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -1045,11 +1013,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -1080,7 +1044,7 @@ Clear session |
 Default session | 
 Open recent · Earlier session | 
 Forget recent · Earlier session | 
-Escape Close | 
+Esc Close | 
 --- Sessions 0
 Page 2/2 · ● Pen · 6 px · F1 Help | 
  | 
@@ -1111,11 +1075,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -1146,7 +1106,7 @@ Clear session |
 Default session | 
 Open recent · Earlier session | 
 Forget recent · Earlier session | 
-Escape Close | 
+Esc Close | 
 --- Sessions 1536
 Page 2/2 · ● Pen · 6 px · F1 Help | 
  | 
@@ -1177,11 +1137,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -1212,7 +1168,7 @@ Clear session |
 Default session | 
 Open recent · Earlier session | 
 Forget recent · Earlier session | 
-Escape Close | 
+Esc Close | 
 --- Sessions 1500000
 Page 2/2 · ● Pen · 6 px · F1 Help | 
  | 
@@ -1243,11 +1199,7 @@ Cycle toolbar display |
 Exit overlay | 
 Layout | 
 Pin | 
-1 | 
-2 | 
-3 | 
-4 | 
-5 | 
+Save this style | 
 Next style preset | 
 Colour | 
 Red | 
@@ -1278,4 +1230,4 @@ Clear session |
 Default session | 
 Open recent · Earlier session | 
 Forget recent · Earlier session | 
-Escape Close | 
+Esc Close | 

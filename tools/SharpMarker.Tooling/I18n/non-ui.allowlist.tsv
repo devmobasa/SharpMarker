@@ -5,7 +5,11 @@ e2baef4ef1fa771063a51b9c18af1403d0805cd37c2a4fafcfe59c3e35734cd2	Invariant separ
 a7373888186ac51141b48a590dd7e4b4fcdc525b6969efd8e4027f71f09263a4	Joins two localized palette hints with a middle dot.
 d1f2679d69eea29c421dba138189b9bafe07ed427068e32d2c1354ee8cca8461	Profile state file name. The recent commands and pages have localized headings.
 053dcf69747aeff8870ea0a3b20e87e563ae9c385823c7234ae4e7a942897d7c	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+0752c6596ebd1f7023bf5cf87af56d23ede6100df738e2aa73b879a5ca910d64	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandConnection.Initialization.cs: "Wayland roundtrip failed."
+09b1f3ca29d4c32e8918a28b9f1bc48297c4fa18a4f64cf62cfc5a49acb295fb	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandProbe.cs: "Wayland flush failed."
+13ef9791a5c06c879eae67cc7b692507879d3becac4c664dca50efd02cacfd83	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Interop/WaylandDisplay.cs: "$\"The compositor reported protocol error {code} on a destroyed object.\""
 15e8a75a7f325e870758bdfdb7bed5d87068818daa4b4fedb0bb7af3d3c37a37	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+180cc9a6f013828ff68080bc245dbb154c22c497fa1c3644b8d42080dd3db245	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandOverlayRuntime.Lifecycle.cs: "Wayland flush failed."
 1b2ddb6aeba5dc577eeb4e707285c9b7eccf8a2ff1a661330d98c04a7a839b48	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 1f3624b38ec525bedc8a99c2b50a870b8bcc79a8f6bc98410160b7474006a76a	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 29d71f62c3c54f6112d076ac2b5761778256a7540aea94282a55c6b15e344e86	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
@@ -22,22 +26,32 @@ d1f2679d69eea29c421dba138189b9bafe07ed427068e32d2c1354ee8cca8461	Profile state f
 5c54d2dca4a23d6aea2dc1a96690f5065ae1adcce152d46e5bbb1a8da953d57c	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 62582a07dc5f269a45d21b6177dc105f47c77c107ffb8af0449c0f5d02d65780	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 665d79c8ab43ae68f6024fee70f716940f1ba07a665990f151e36bdb529ae5d9	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+6aad4191e59241e8938f9b384098555e7667fda129d211c2d6ac7b3f03a31cfe	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandOverlayRuntime.Lifecycle.cs: "Wayland frame flush failed."
 6b06629749fc4ef0e79a88de4329244e3ad8e8595019acca528cd3b25134cc01	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
-7812f1faf009197563d5bbc72a24c8a83d6c2d650351648d69e7593ff57f84ec	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+6fc1c29b6cbb359565e0a77132d56b969b47b12c9edc718759e4948bda7ef1ec	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandProbe.cs: "Wayland connection closed."
+b5286c7006e4c5f544ebc704eb8379f0b0d9c92c048bb63b1c79ff4d654561fc	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+8244b6aec7430477aec10f54b598e74bdb36240ca9ddff67923d0882941f2e3b	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Interop/WaylandDisplay.cs: "$\"The connection to the compositor failed (errno {error}).\""
+82bce7924fe8336ce37c13ab21ad08177f7924149fba8c1022ddff25f6b8a8b3	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandProbe.cs: "Wayland dispatch failed."
 8453187d5ab1f3f442778572eeb70d11f34fd0e0fad137db4d2d27965af5825c	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 8e4ff1307df50c8c1581fd7570d7588560bf3ce90301755c0b8c573110eadd6a	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 94cc92f4b3ab433cc41f8165f73d4b5a940bd2f47bf0e0cbfcc133d133727cea	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 99ea6f4ba72a2f4745e83281bad987ccc1d7c579c0f4346f4b7ccbd1de491f63	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 9d6d347a8d9e4fab1a0daa608144a3288d5f6e914f455d6d7bbe1d4a05bd8a44	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 9ea90f7e9d6368b7a4ce7885f06469d9d6951aefd4932d661de2b7c8f14dc31c	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+a0a12bfb4bfb1e1d1e98d8aec732788ffb3de55bb81d31cf69650bb31925570f	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Interop/WaylandDisplay.cs: "$\"The compositor reported protocol error {code} on {InterfaceName(type)}@{id}.\""
 b838c9b4587b34923ffc6d007df3eb101e1f89290c1136fb608e36119a021760	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+be4c6af25d23faef99a3ef0d9d08c5a886160d55ce58a542a0c2b0381969b673	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandProbe.cs: "Wayland read failed."
+ca12214f15457d8a7d77ba6124da8a14797e92c189df2a57f7a3ddb569047865	Native client library identity. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Interop/WaylandDisplay.cs: "libwayland-client.so.0"
+e267443bb0e0a2f809b4ab50f5c969ad6fe46cd44668ed1e64dd9570d7adafc4	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandOverlayRuntime.Lifecycle.cs: "Wayland read failed."
 e34ee818f155a20f1fbb83f3feb10635b7ad9ec85d124c799ba0de8c413de118	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
+e77b517b6506975e69e7b21ccf0632d83f2e0fff1d00c4eea2787b84d39bea7a	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandOverlayRuntime.Lifecycle.cs: "The display closed."
 e8d89f6496146aca9b49d60bef5a2b9654a7f5f3b738daa1bc4458b6ab89ed24	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 e90b8dbde731222970fc691c7065848d6f8fa26d52452f8f367ec8a55aad3956	Canonical English command catalogue metadata. SimplifiedChineseCommandText supplies the localized caption and search terms.
 00f0e7faea2d98409d115f93ed5e15222a64e019a7b3e9d37d50d66d4e990fcd	Companion launch flag for the existing Settings search.
 5688fa9e80c21397f6503c4cd21c8d09205f725f4a312c5d11938e20705027b2	Stable command name used by the dispatcher and bindings.
 6a3ac72217528735ad5a547a6957fb155f8e721917b9e4841ae9806fb72091eb	Stable command name used by the dispatcher and bindings.
 2fc35415f4f495c76d4aa6a4c2355bbc027977e0c2c58c9732e095cfcc543f5b	Stable configuration key for the command.
+ea9f0ecf67998a89079c186d6258ee27fa311ec9bf36eb671f06216190236fde	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Interop/WaylandDisplay.cs: "$\"{step} {reason}\""
 ef710f9fa7d249e93b1ec0ecf84be01d1c351b80daa8d79f46da508134e5738a	Stable configuration key for the command.
 01ae53b74744e7cd1267dd44610fdf20b353a58a62c21e4307adde59ce146ce5	Canonical English toggle caption. SimplifiedChineseCommandText supplies the localized action.
 371c29f2a63f45d4a518535cdd391cd06d43cc1e3963cad40dbbed0e2897f83b	Canonical English toggle caption. SimplifiedChineseCommandText supplies the localized action.
@@ -62,6 +76,7 @@ be4fdaea3304f2031d0c855d143cd7b0de91db174b73126a22c85f2ece8830af	External Wayscr
 b4a61004fa434f6407dea16d749ef227c94e5460848d9c6fe8e85c693ba5867d	Serialized daemon update-key prefix in DesktopIntegration.Updates; selects a rejected Settings row, never displayed as a caption.
 54d318ea8bf051d9feb5daab1968a8f07a25bde1330298253588d2ad1cdc4cc6	Serialized contextMenu key in ConfiguratorFieldTarget; the existing Settings row supplies its localized caption.
 dba9e2be0e28c9864d320c034c36ee7205b2586791cabb9c65a9e0c9f7cadfff	Serialized multiMonitor key in ConfiguratorFieldTarget; the existing Settings row supplies its localized caption.
+f0778639308afbb623a308521c786b6eedb4fb9d830a6eb3eb16e01ab71155d7	Invariant connection diagnostic for the log and the doctor report. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandOverlayRuntime.Lifecycle.cs: "Wayland flush retry failed."
 f79231c27f9b7c642d84b95bd5d48f4d7dc3f87e6940c74a5198f83710aaecef	Serialized updateCheckHours key in ConfiguratorFieldTarget; the existing Settings row supplies its localized caption.
 7d42dd51c0badef9a1dc836d8b3ad55a222770ba5d929e1faa06df55c6b278ab	Stable toolbar section identity in ConfiguratorSections; the existing Settings page supplies its localized caption.
 2751eeaa83c74b2524da71452e037675005294ca1b93364a2c8fc950bdaa5eb0	Stable daemon section identity in ConfiguratorSections; the existing Settings page supplies its localized caption.
@@ -177,7 +192,6 @@ a6cd2295c599487c532ddb53b014e19af86f64e10306987c9cdaed2ab9e5ca52	Canonical comma
 07965610dd4a68ac1da73d98bf612e5a290916ab2fed685ece27998390683995	GTK/XDG modifier or keysym spelling used by shortcut parsing and canonicalization; not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutTriggerSyntax.Keys.cs: "`"
 07bbadd5468f9d91ceddb3d9665e8ca7067fa3711a15d198a0197d616244df74	Desktop/session environment protocol identity. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandSessionEnvironment.cs: "XDG_SESSION_DESKTOP"
 07becdc96ae7484e6e7d88fce913f526d9bc95d0610e2941fbd03acab5f7f281	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "colour eyedropper dropper sample"
-07f4d753263037765d462888a9d1a83add22cdf5871a20a902b9aeebe46c7351	Persistent session/recovery storage format identity (D7). Reviewed occurrence in src/SharpMarker.Services/Persistence/SessionOperations.Cleanup.cs: "\" (conflict \" + _time.GetUtcNow().ToString(LocalNames.YyyyMMDdHHmmss, System.Globalization.CultureInfo.InvariantCulture) + \")\""
 08116c7b2960c663c74af62c1dd3949c3e852ba37fd78371ac0b0a8b31d9b202	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.SmallCommands.cs: "settings keys keystrokes clicks chips screencast position delay duration fade font"
 0821c6d616337982af46c59e503010cd98ab6d5143f10f217998e48442a6acad	Profile preview control identity. Reviewed occurrence in src/SharpMarker.Configurator/Settings/RenderProfilesPage.Gallery.cs: "profile_preview_"
 082c68b627daf5acea51dc779abb73f6f4da67f4c26245c300a42613f411dc4e	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Click highlights"
@@ -209,7 +223,6 @@ b0e4fcb93c332552ead00cf0223d785a0faea9922a23a27a8c2bf10d1d0e2cd0	Invariant activ
 0ac81d172527e3279b083a7eded420e957de4d1c4dfe5d7836174d865b8edc10	Curated GTK3/GTK4/XKB toggle key name; external accelerator syntax, not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutKeysyms.cs: "space"
 0ad6b60c95f98e1133391941fbe65b47acc46c048834fbba91ad8d9dfca14b33	GTK/SharpMarker modifier aliases and XDG wire tokens; parser table, not display text.
 bab474c3e491eacebbba2188ab150b8a32ba5721fb6102731f7137e08d4528bb	Runtime cancellation/exit diagnostic, history label, persisted default name, unit token or binding separator; not new chrome prose. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.Clipboard.cs: "\" · \" + warning"
-17bc75f9984507628770b89735cd9aab752fe8d6371c2684e80b5250344e4c5c	External compositor command/JSON protocol token. Reviewed occurrence in src/SharpMarker.Services/Processes/ActiveOutputLocator.cs: "swaymsg"
 0aff7b11d7016502e2601f42c6d9d44d737ade1d42ab35712a1d4433ed1cee92	Stored board template colour/paper token, section identity or numeric-editor format; captions are selected text. Reviewed occurrence in src/SharpMarker.Configurator/Settings/BoardsPage.Row.cs: "#f8f9fc"
 85bfcc1d2f7630e00f47d807a5743f8e6ce434327bd32421e306c5c306de54fa	Ellipsis after a localized pane caption.
 0b1cfc1153be138dda03167f88952e6aeb205e98dbe188c047e22be43c725c2f	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Tray/TrayIntrospection.cs: "<interface name=\"org.freedesktop.DBus.Properties\">\n  <method name=\"Get\"><arg type=\"s\" direction=\"in\"/><arg type=\"s\" direction=\"in\"/><arg type=\"v\" direction=\"out\"/></method>\n  <method name=\"GetAll\"><arg type=\"s\" direction=\"in\"/><arg type=\"a{sv}\" direction=\"out\"/></method>\n</interface>\n<interface name=\"org.freedesktop.DBus.Introspectable\"><method name=\"Introspect\"><arg type=\"s\" direction=\"out\"/></method></interface>\n<interface name=\"org.freedesktop.DBus.Peer\"><method name=\"Ping\"/></interface>"
@@ -227,7 +240,7 @@ bab474c3e491eacebbba2188ab150b8a32ba5721fb6102731f7137e08d4528bb	Runtime cancell
 9130b2645e6385b5db847d9a1dd6fb80d15372e0a890b0c806b735a2c1711f11	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Portals/BusProbes.cs: "Get"
 0c031583cd99e28e5687acd4aeff051436be476ab8de697350bf5396fed609b5	Invariant numeric readout of a duration; digits and separators, not words. Reviewed occurrence in src/SharpMarker.Interaction/Presentation/PresenterTimer.cs: "$\"{hours}:{minutes:00}:{rest:00}\""
 0c119bb127bd2e2698670f30f522af0b155007c66847cf51a970f244c515b320	D10: keycap/chord spelling, separators and function/keypad numbers remain invariant. Reviewed occurrence in src/SharpMarker.Interaction/Presentation/InputHud.cs: "(mods.HasFlag(Modifiers.Ctrl) ? \"Ctrl+\" : \"\") + (mods.HasFlag(Modifiers.Shift) ? \"Shift+\" : \"\") + (mods.HasFlag(Modifiers.Alt) ? \"Alt+\" : \"\") + (mods.HasFlag(Modifiers.Super) ? \"Super+\" : \"\")"
-0c2263f6584de40a3349fc468d045be232b3d742d1369150084f1969b2fda47b	Compositor seat identity. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/SeatInput.cs: "default"
+65520cf1fbb9533a1981b68d1f551c36da1826b5ebb72141f3a2b8cf0aa020b1	Cursor shape name. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/SeatCursor.cs: "default"
 0c444910ca9f8bd45bb86c5d60db48ac2d0059449e582a0efba89e4cb1e57305	Noninteractive Git invocation/provenance protocol token. Reviewed occurrence in src/SharpMarker.Services/Updates/UpdateCheck.cs: "release:"
 0c6b662f0f1ad99c472fe9089d62da7916f393a4ff58d90f1811b62a36feade1	Stable Configurator section identity. Reviewed occurrence in src/SharpMarker.Config/Commands/ConfiguratorSections.cs: "clickHighlight"
 0c8840af2674543438135f450f249720c160a19c65bfc5d81a99b145beeb8d7c	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "Digit0"
@@ -389,7 +402,6 @@ e5932fbf6532df69492691fac89b41e1b52d0c51218dd9be2b98ffa1174ff117	Canonical persi
 1bd6929d89abfd3aba07e61f7f333054bba89caa765ecdc92d348fa1d6cd1c65	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Tray/StatusNotifierTray.cs: "org.freedesktop.DBus"
 1be8fb94f05eeeffcf29640c363e3cff97d91a5632ac44937b58a6586f76736d	External compositor command/JSON protocol token. Reviewed occurrence in src/SharpMarker.Services/Capture/WindowLister.cs: "id"
 1bed52282d3666ff0dcf9aa790c40816b3842410cb10c4d3b168a6ebc9ce89b2	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Ctrl+Shift+7"
-1bf758c11ab291f16b48c5efd6ee0ae99c55b019312a9d1544cbafd690df9df6	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "veryfast"
 1c0a1b55acc01cf1e9255b7ebbbce04b52b17a087acba2f3f6b508acd8d32461	Stable status-bar setting/action/item identity. Reviewed occurrence in src/SharpMarker.Config/Settings/StatusBarConfig.cs: "showStatusToolbarHint"
 1c234e5650c0f8f82f3fc02acb69a661bb76988de1f7033a350caebc8560e968	Systemd/setup command or persistent integration-backup format identity. Reviewed occurrence in src/SharpMarker.Services/Integration/IntegrationSetup.cs: "enable"
 3fb3f5ecff7e602c3fc69d15142a783e7cbf3868413dff6b816a318d87a1f598	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "image screenshot background backdrop file open import png jpeg jpg photo"
@@ -679,7 +691,6 @@ a3e515e17fad2de5da898fcb23aa6b07cfee4bcc49418b227a9f39374c512f5a	Application env
 379c04fe27fb3c0bebd69238a07e39b756c8d86a8cd1041d50458f7239dbaf94	Curated GTK3/GTK4/XKB toggle key name; external accelerator syntax, not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutKeysyms.cs: "Insert"
 37b8fa37a41463d7abe833da680d4e31f2212a77fe0cd00357b09657fd0e9cf6	External compositor command/JSON protocol token. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/DesktopProbe.cs: "version"
 37dee07b7b27a0bdcd4b673ed261b9418dd4699819e3d150819d7909a617c8ac	Desktop/session environment protocol identity. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Runtime/WaylandSessionEnvironment.cs: "auto"
-3834c01ce9d542e2c5e474fef8a48fa9255fac5d246adc318c7d88dcf2923c29	Storage size-limit exception diagnostic. Reviewed occurrence in src/SharpMarker.Config/Storage/StorageLimits.cs: "\"Storage file exceeds its \" + limit + \"-byte limit: \" + path"
 384eb48b1b8d821767086a77108b6afc316117f4e6d3ddd7e98e788a4ba1719b	Stored capture template token, date format or safe fallback file basename; shared capture formatter, not interface text.
 387c1c70954ab8777136f5888e1796f4d28fbd66de2fab756da0dbe6e59bf881	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Undo all, step by step"
 38925329bcd697976db2ace161633bdad509b4388514b3352624bbd87650d455	Cancellation reason, command identity, generated export stem or PDF export label; exports remain invariant. Reviewed occurrence in src/SharpMarker.Interaction/Commands/ChromeCommands.Requests.cs: "board + \" - \" + State.Scene.Name"
@@ -749,7 +760,6 @@ bb29fcd4c859c8bd08af61072a5c19e6ad9b4a3b75302d5e3d5a9259efe61e02	GNOME desktop i
 3fe4e4bbefb33093ad299f9bb640f87c0fc4b57b15e36367c9be9387c97fad96	Stable Settings control identity or newline joining already translated feedback and a manual binding.
 3fec9145880d393973c0073c22b811dd0cdb6a60881d9296130781614390b7fd	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "-hide_banner"
 403944e05d5bdf7112a81e02c26e9097a49fe11871c254d9f97c8b8a76dd53d8	Invariant stderr diagnostic when a recording stream's start never answered; the stop goes on and nothing on screen is composed from it. Reviewed occurrence in src/SharpMarker.Platform.Mac/MacRecordingFinalization.cs: "The recording stream did not report its start; stopping without it."
-4045a92cbae56c696bdf1ea560ab4b35dede6a9d23266537192a373e951127f3	Persistent session/recovery storage format identity (D7). Reviewed occurrence in src/SharpMarker.Services/Persistence/SessionOperations.Cleanup.cs: " "
 404c5c95d30d5730e2a6b6d4b9a993247c9d156bfef58994292285e30e8ae348	Avalonia Fluent resource lookup key for the catalogue-backed Paste caption; never display text. Reviewed occurrence in src/SharpMarker.Configurator/Settings/SettingsTheme.Accessibility.cs: StringTextFlyoutPasteText
 408d195748e0d40f1b9a36b671dcafef741ba9eddc7952ec5adca7a7140a205a	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.Toggles.cs: "Lock zoom"
 40b6f1582e971721b98b40ccce4d8961bcfc03b545dc11d57ddbf26dcd141f3e	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "quit"
@@ -895,11 +905,9 @@ f95c00e01765155b8c14cf2925814dfc74b8a0cfa83c6302c87d6aad9d3338d0	Hyprland config
 4f896dc92e0fb4dadf8ced1105f512bbf42898528269a33863e56adad47d8953	External Tesseract diagnostic-matching token; selected feedback is separate. Reviewed occurrence in src/SharpMarker.Services/Capture/ScreenTextService.cs: "couldn't load any languages"
 4fb1cb355d5793a4db2e3008a4b6c284e16abadf27b1e246079d05ac5321d992	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Copy page to board"
 4fb1de1ec443f5f929913b1b12acc7623b5d6b6284c1da09c929b0d222c1eb6b	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "Space"
-4fc5aeb5964fc881c1ab125672e83724f81ec379b105e00b54674965d289c3c5	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "-preset"
 4fc833086b7e39487e2759a0ab0af60e63614d32974723b9e4d3b107dc069efa	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "ArrowRight"
-4fcba95ec6c60a3c81c16ab739c5f5ae4f3e6231b3ad9fdcaab62e0770baf08d	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "libx264"
 4fcbf64951054580cbbc500f3e3a888cddfc9db2b15f5a5e76ace642b667f026	Settings control suffix/infix naming the parts of a miniature-screen position picker; selected text supplies its accessible captions. Reviewed occurrence in src/SharpMarker.Configurator/Settings/MiniatureScreen.cs: _ghost_
-4fd189d86c7a1e0ca13538ad34b36edefe4c20a98961dca049ba226a1fa5716d	D-Bus global-shortcut protocol identity. Reviewed occurrence in src/SharpMarker.Services/Shortcuts/GlobalShortcuts.cs: "NameOwnerChanged"
+c15467f1e454c4c233d8839e9e1eba54a6f372406bdad3ac1640c3cc0d069ddf	D-Bus global-shortcut protocol identity. Reviewed occurrence in src/SharpMarker.Services/Shortcuts/GlobalShortcuts.Signals.cs: "NameOwnerChanged"
 4ff6a292282d19c984bd77d0de77caadd36f6c3659657a65734ecf85ecaaa855	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Portals/PortalRequest.cs: "NameOwnerChanged"
 50232bced76444c0f9e3943f1546788a704981c8a31309d035bb867b78b8c461	Text content delimiter, cursor token or persisted edit-history label; never translated as chrome. Reviewed occurrence in src/SharpMarker.Interaction/Text/TextEditorBuffer.cs: "\n"
 504160b6e98558e4945c99171ed4c26da4ad25f1ed7284834eec1716d4998dfe	GTK/XDG modifier or keysym spelling used by shortcut parsing and canonicalization; not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutTriggerSyntax.Keys.cs: "+"
@@ -908,9 +916,7 @@ f95c00e01765155b8c14cf2925814dfc74b8a0cfa83c6302c87d6aad9d3338d0	Hyprland config
 50736dbd003e589dba2b282990b732ce7803014cef5778832442e9606bfe4ce3	PNG signature/chunk identity. Reviewed occurrence in src/SharpMarker.Services/Images/PngAdmission.cs: "PLTE"
 50da60b1ba18676cf67fbf48ed3b19a8b2bfae943a2fe4677759ceae38c53d92	Desktop portal Settings protocol key. Reviewed occurrence in src/SharpMarker.Services/Portals/PortalMotionPreference.Appearance.cs: "color-scheme"
 50df4bb6d9a7022cc8fc5dc6b49ce08235c08f71d009afadeaf8164da35003be	Stable status-bar setting/action/item identity. Reviewed occurrence in src/SharpMarker.Config/Settings/StatusBarConfig.cs: "tool"
-40a9cacc5f9d9f39d8e630184b5758a70ce5fd184705efa69ec5e60abc9b2058	External compositor command/JSON protocol token. Reviewed occurrence in src/SharpMarker.Services/Processes/ActiveOutputLocator.cs: "monitors"
 512715777be34d22c94ff6572fd005584a5a15d3ade51703fc3138b10ee5d241	D-Bus global-shortcut protocol identity. Reviewed occurrence in src/SharpMarker.Services/Shortcuts/GlobalShortcuts.cs: "Activated"
-512c00a4ae6f6257e3e1a19f89b135c5a4f98daf7f3200ff8f83333b72d2c2cd	Built-in profile editing control identity. Reviewed occurrence in src/SharpMarker.Configurator/Settings/RenderProfilesPage.Gallery.cs: "profile_edit_"
 5131e281cee4b883704946fb3e5fa329a76f022a99e0419de42cb7cd965cb7f0	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.SmallCommands.cs: "Less pen smoothing"
 515b76ec3b1b6a60dca6aa23ab16a515409a2931373112f05714c31919330b65	GTK/SharpMarker modifier aliases and XDG wire tokens; parser table, not display text.
 d2910196be5c4d20356eb489b4ac52d71ccdca23103b4343673898f16deb94c5	Invariant activation-client CLI/protocol diagnostic. Reviewed occurrence in src/SharpMarker.Services/ActivationListener.cs: "The running Wayscriber instance did not acknowledge its request."
@@ -994,6 +1000,7 @@ c9277e6398a861bf7c85d04257bd6459cb58fb2d2caf41a5c06b44a8fd2ba906	Persisted initi
 599013ba861b6b1e56b9f84c679f839ca0f77a6d024711caa277c641fe4c7238	Canonical physical modifier-key spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/TokenNames.cs: "CONTROL"
 59d9b8c196cf0d9cf936d8ba45ddf39c4c6a36185e2023b116710dd34b10ccf0	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Ctrl+C"
 59e2c665399e54164c899f6a174a723636b64a9e44859a6e227ff0a3278740ec	Friend assembly identity for headless Configurator tests; never a displayed assembly caption. Reviewed occurrence in src/SharpMarker.Configurator/AssemblyInfo.cs: "SharpMarker.Configurator.Tests"
+bd7234b68bbcd9bc4a43c9ee922bf4477a2c642ba62152d022c0dd0324526c45	Friend assembly identity for the headless Configurator layout tests; never a displayed assembly caption. Reviewed occurrence in src/SharpMarker.Configurator/AssemblyInfo.cs: "SharpMarker.Configurator.Layout.Tests"
 59ee290cd077aa6d8a0c1997f58df3d440803601ced6dac9ed337cc22cb14ebb	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Ctrl+End"
 59fcdfc83f8431ff8831de541b9d2ee4ce0836160b2d1c97acb4980f15acbd5e	Generated desktop/systemd file syntax; desktop-entry translation is Phase 5. Reviewed occurrence in src/SharpMarker.Config/Integration/IntegrationFiles.cs: "\\\\$"
 5a2b98ff3529f0c4d1fa29f7ecc049ee0a6db5f8eff249bbac3a1915e014dc7f	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "move objects"
@@ -1024,7 +1031,7 @@ c9277e6398a861bf7c85d04257bd6459cb58fb2d2caf41a5c06b44a8fd2ba906	Persisted initi
 5d217b047021fe5836770d4a00c4d4a17c9ff27c6bbd361853be015aae1c20d6	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Ctrl+Alt+E"
 5d3a5612570209c9e610b1e30e6d8598b116f081485ed2900efa4c59592dc3a9	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "ArrowDown"
 5d55e9ba813b7578ce59e37a584cc366a23394b34b22c98b4a9c1642ee0faa1f	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.Toggles.cs: "Pin board"
-5d5fe880bf5609c1db6b7a00dfd583ebc204b79b0ddd9c4c61d30dee6d974b60	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "settings configuration"
+1535c19010d595e095fc4310c80600d907f5de7efde85d40f7a625471630778c	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "settings configuration configurator"
 5d6f588fab8e1d0dada1a9a155fb51f452bc43eee5a3df455dd3c72e05dd10c9	Stable Settings group search-target infix; distinguishes a card from a setting with the same key.
 5d717729b05284b9bf993a70a17542c66ac6ac7371cc6caadd96fcf40d6c47b3	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Ctrl+Alt+I"
 5d741801cd27384ff78b9fd641c7ab43c99a3594c1edc6b59029688247772ddb	Capture destination/node identity or canonical timeout-result match; visible review feedback is composed separately. Reviewed occurrence in src/SharpMarker.Interaction/Capture/ReviewSurface.Region.cs: "copy"
@@ -1337,7 +1344,6 @@ d96addf7a83c9c59908534f75c2d58d19f34156d0f71b9fa29662107ed20ed88	Runtime cancell
 7aa3d0879aaa9ba911bffcc6d44b56cd6ca37411b49f7cb637b403050b2bc1dd	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Images/PdfImportService.cs: "pdftoppm"
 7aa41b4cb76337857a7fbeaafe1c056b56061ee992b5dc73716f2dc43bc731da	Stable Configurator section identity. Reviewed occurrence in src/SharpMarker.Config/Commands/ConfiguratorSections.cs: "presets"
 7aab8a054984758b95541e09bd3b87c871cb93a527afc57deda4b1844f8c6b3c	Stable widget/pane/group identity, cursor token, brand/version, or separator; actual captions are resolved by the runtime text snapshot. Reviewed occurrence in src/SharpMarker.Interaction/Chrome/ZoomPillSurface.cs: "+"
-7abe7d05fc023bd10d8e5c78fa12723f6cd7ddbf4c831cce68de360608e753a2	Built-in profile deletion control identity. Reviewed occurrence in src/SharpMarker.Configurator/Settings/RenderProfilesPage.Gallery.cs: "profile_delete_"
 7ac6b5bbf23f1f5150805d129aaab33a92243b1a44aadd463b82273699b9160d	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "END"
 7ae6f893be954c2f27f58bc52c9dde5b542a448036361de308ab7526d3e7e47b	GTK/XDG modifier or keysym spelling used by shortcut parsing and canonicalization; not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutTriggerSyntax.Keys.cs: "bracketright"
 7af40e175c9d092d3e19dca92c1af1329297ba55999be2733ef70a3c153d2bc2	Owned diagnostic protocol/output, never interface prose. Reviewed occurrence in src/SharpMarker.App/Overlay/ActiveApplication.Diagnostics.cs: "\"radial:\" + radial.Tools[index].Label"
@@ -1358,7 +1364,6 @@ d96addf7a83c9c59908534f75c2d58d19f34156d0f71b9fa29662107ed20ed88	Runtime cancell
 7c570cf8367e9e9e873476021e4bfcfcae61d0cd2109ec9830936f486efc8f12	Operation deduplication key or exported PDF template token; neither is translated overlay text. Reviewed occurrence in src/SharpMarker.Interaction/Operations/PdfExportOptions.cs: "{page_name}"
 41c481d74ad64a218f33375d03eb112293b4119b76088ded12d61f5d6a5eae5a	Gesture history/cancellation name, cursor protocol token, node ID, or invariant numeric/symbol readout; not a display caption. Reviewed occurrence in src/SharpMarker.Interaction/Canvas/CanvasSurface.Pointer.cs: "text"
 7c86cc4b3c6f2bf2e5e46921cb24924c1fcea5faf652fa6fc11db48edf672e14	Painter dispatch token, separator or ellipsis; contains no translatable prose. PDF labels stay on the export path. Reviewed occurrence in src/SharpMarker.Rendering/Painters/ChromePainter.PanelFields.cs: "ColorField"
-7c87a66d6b48a35df5bd9d3c126cb2c2c1b1bf94ab806dd059161f64ac161937	Storage fingerprint/status identity for conflict detection. Reviewed occurrence in src/SharpMarker.Config/Settings/SettingsFile.cs: "Identity(target) + ":" + Hash(bytes)"
 7c8fceae8d52f47ef3555c3a0cebc5875a8675f712e7abf647ffc06e3913fab3	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "error"
 7cbda3840ecd65fcaa139aafc4af5deed338c22ff262bcc26fcb92b4506c8629	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.Toggles.cs: "Show status bar"
 7cbed2cbc9380683501ffed9ed7938c713a1fee086afc3a177308ca422053b1d	Stable search container/result/template control identity; captions are selected search text (D6). Reviewed occurrence in src/SharpMarker.Configurator/Settings/SearchResultsView.cs: "search_results"
@@ -1389,7 +1394,7 @@ d96addf7a83c9c59908534f75c2d58d19f34156d0f71b9fa29662107ed20ed88	Runtime cancell
 7f2d6dba3cd403a11a5841366091217bb9396d5d88c6dbc6d1755c3d0dfdfe01	Invariant chord spelling in the sample input HUD, like the overlay key chips.
 7ec4d31e836a43f780fdadef75cc153a698ed8f402a7c742d9a530b5636f5e79	Font diagnostic configuration-key identity/prefix, used to route selected validation help to its field. Reviewed occurrence in src/SharpMarker.Config/Integration/FontCatalog.cs: "drawing.fontCycle."
 7f3effa2e52d6c6faf08cc9af42154b4d5dcf9b1a8ccf9ea631e6a2a6fccc90a	Text content delimiter, cursor token or persisted edit-history label; never translated as chrome. Reviewed occurrence in src/SharpMarker.Interaction/Text/TextSurface.cs: "text"
-26a800a87994d0e7e02b3b6c6b30e238e23b43abd074d84ac92e7b9e4350cd88	Generated desktop/systemd file syntax; desktop-entry translation is Phase 5. Reviewed occurrence in src/SharpMarker.Config/Integration/IntegrationFiles.cs: "\"[Unit]\\nDescription=Wayscriber daemon\\nAfter=graphical-session.target\\nPartOf=graphical-session.target\\n\\n\" + \"[Service]\\nType=simple\\n\" + \"ExecStartPre=/bin/sh -c 'case \\\"$${WAYLAND_DISPLAY}\\\" in /*) socket=\\\"$${WAYLAND_DISPLAY}\\\";; \" + \"*) socket=\\\"$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY}\\\";; esac; \" + \"for attempt in 1 2 3 4 5 6 7 8 9 10; do [ -n \\\"$${WAYLAND_DISPLAY}\\\" ] && [ -S \\\"$$socket\\\" ] && exit 0; sleep 1; done; exit 1'\\n\" + $\"ExecStart=\\\"{escaped}\\\" --daemon\\nRestart=on-failure\\nRestartSec=5\\nRestartPreventExitStatus=75\\nSuccessExitStatus=75\\nTimeoutStopSec=40\\n\\n\" + \"[Install]\\nWantedBy=graphical-session.target\\n\""
+c3f952c30f7153258efd105b13284dde059feac664db033f09190c33c3ec4818	Generated desktop/systemd file syntax; desktop-entry translation is Phase 5. Reviewed occurrence in src/SharpMarker.Config/Integration/IntegrationFiles.cs: "\"[Unit]\\nDescription=Wayscriber daemon\\nAfter=graphical-session.target\\nPartOf=graphical-session.target\\n\\n\" + \"[Service]\\nType=simple\\n\" + \"ExecStartPre=/bin/sh -c 'case \\\"$${WAYLAND_DISPLAY}\\\" in /*) socket=\\\"$${WAYLAND_DISPLAY}\\\";; \" + \"*) socket=\\\"$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY}\\\";; esac; \" + \"for attempt in 1 2 3 4 5 6 7 8 9 10; do [ -n \\\"$${WAYLAND_DISPLAY}\\\" ] && [ -S \\\"$$socket\\\" ] && exit 0; sleep 1; done; exit 1'\\n\" + $\"ExecStart=\\\"{escaped}\\\" --daemon\\n\" + \"Restart=on-failure\\nRestartSec=5\\nRestartPreventExitStatus=4 75\\nSuccessExitStatus=75\\nTimeoutStopSec=40\\n\\n\" + \"[Install]\\nWantedBy=graphical-session.target\\n\""
 7f477a9ac29d4f3448a49491a99c0b37e84a0097141257d93f0d97fc574de62c	Command/property identity, history label, cancellation reason or separator; finished user feedback is composed separately. Reviewed occurrence in src/SharpMarker.Interaction/Commands/CanvasCommands.Editing.cs: "sessions"
 7f50ed657065b045b7f7b65cd7ce7d8a501de6c0927d6a5224e7746ea3430e63	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Tray/TrayMenuHandler.cs: "EventGroup"
 7f52367a134e2f19a92cf44f6f19af869f48e205236fb7a2ffd596edaf80f29a	Painter dispatch token, separator or ellipsis; contains no translatable prose. PDF labels stay on the export path. Reviewed occurrence in src/SharpMarker.Rendering/Painters/ChromePainter.PanelFields.cs: "Caption"
@@ -1701,7 +1706,6 @@ ddfcf8c006d5907051657611d2c89e82f9f54140d934c1943feacfe59b0be802	Canonical comma
 9dbe741c7bc598aadd77c77b949c5333dfecd2b56e4cd62765f068802b3878ed	Systemd/setup command or persistent integration-backup format identity. Reviewed occurrence in src/SharpMarker.Services/Integration/IntegrationSetup.cs: "show"
 9de8245bad49ea7133987a67af86382e508a0685fee665fb9c39e0a5d496726a	Canonical command-line command metadata. Reviewed occurrence in src/SharpMarker.Services/DaemonCommands.cs: "Toggle drawing in passthrough"
 9e0f8fc36999e46c36dfa88e4c6223b16e69fd4d7dbec28994eb026a9fe8f78c	Noninteractive Git invocation/provenance protocol token. Reviewed occurrence in src/SharpMarker.Services/Updates/UpdateCheck.cs: "GIT_SSH_COMMAND"
-6a182b8b68aee0101cefef36dc5107fc9ad4b4de7393f907de5701cc4b78a1c4	External compositor command/JSON protocol token. Reviewed occurrence in src/SharpMarker.Services/Processes/ActiveOutputLocator.cs: "hyprctl"
 9e38f53d46d788c43cc9c9d607972bae3fc431b1daf70b44ffc74ec266debdd1	Hyprland event-fence protocol/command identity. Reviewed occurrence in src/SharpMarker.Services/Shortcuts/HyprlandEvents.cs: "version"
 9e3d7adeae1c6fe25826cb206b7af33a180e178bdf4eb14f8256884e093b030f	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "freeze screen region as image"
 9e988cd5f7f3aa12a7bccc3085da832d8b93ae7dc87b3aa0da898345518855de	Curated GTK3/GTK4/XKB toggle key name; external accelerator syntax, not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutKeysyms.cs: "minus"
@@ -1723,7 +1727,6 @@ a08d65a03521e98200561c6da9fabe78932ea77d8ad0b1b7072ff0740a651c80	Canonical comma
 a0a066cf21b262912760ec1d242d5ada65578f6cf8bc20b03a5ba7198d1618a4	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "note post-it card insert text background"
 a0d1f2da9509507679502ef1f30d35c7d92b06b5afdcebe13b040aa588dd4b14	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "PageDown"
 a127d939fc63d67e5717a52c7dc61d0ceb10465550af4e0b5b8b1d58187f859d	Stored board/paper identity or identifier-validation token. Reviewed occurrence in src/SharpMarker.Config/Settings/BoardsConfig.cs: "overlay"
-a147ce5b00117ac8ef750f1b30bb3c7f9f0783661bec5259e44f5e2611af51b0	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/DoctorSystem.cs: "-version"
 a15f452f068dcb33a3b8cea19893adea13b9846fb9bf11255632226206102544	Gesture history/cancellation name, cursor protocol token, node ID, or invariant numeric/symbol readout; not a display caption. Reviewed occurrence in src/SharpMarker.Interaction/Canvas/ImageCropSurface.cs: "ne"
 a17de47870ba1e7eed0dda7d585a487b8a4f38bf8748e0b7c4454534c820343f	Persisted built-in palette name or authored colour label; library content is not translated. Reviewed occurrence in src/SharpMarker.Domain/Shapes/Styles.cs: Blue
 a1918787b03de7ae5d40ccc0a637a9343ce57d4b1289064b81402848fb49330f	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Recording/ScreenRecording.cs: "-map"
@@ -2123,7 +2126,6 @@ c44420c5193ca67affcb778e12e9e9b4cb4787d534f029630f75ad69c3473436	Canonical comma
 c454a9a63936bf89ca845fdae904d12aafeecd0c8b6f75505f03f7353c9c9469	Stable status-bar setting/action/item identity. Reviewed occurrence in src/SharpMarker.Config/Settings/StatusBarConfig.cs: "statusBarPadding"
 c47508b662abf573abf1c7cbcc67985d5537162127a71408b08ae49858f180ca	D-Bus protocol member/property/error/signature or filter token. Reviewed occurrence in src/SharpMarker.Services/Portals/PortalRequest.cs: "org.freedesktop.portal.Desktop"
 c47db7141c7b2b009131227f2375bf9a6886fcb3154580f17fe103e956097007	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.SmallCommands.cs: "settings presets quick colours palettes slots styles"
-c48e95f36af8fedf8d8dade73177c8b474eebb79fcc83df070a41e4cff958a7a	Persistent session/recovery storage format identity (D7). Reviewed occurrence in src/SharpMarker.Services/Persistence/SessionOperations.Cleanup.cs: "yyyy-MM-dd HHmmss"
 c494cd4fd8b38fac4b27b8bd1cdf923ad0b1d7a6e168692c6346fb769304ea6e	Overlay painter identity, font family or invariant repeat-count notation for a rendered sample.
 c49b2396cbd34d98bfd524a67f3f89fe970a0bb66af2745269377115e01441c1	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.Toggles.cs: "Turn off spotlight"
 c4a9702a18298a1b64c3a99cf53923c3bb1f10ba19ae283d23bc5249ee4ec0c7	External systemd-run argument that starts the desktop helper in a transient scope of its own. Reviewed occurrence in src/SharpMarker.Services/Processes/DesktopHelper.cs: "--quiet"
@@ -2134,6 +2136,22 @@ c5009a57111cfe243501d7bf36795a262d96d3296e37c61f46330f9a65e682f4	Operation dedup
 c52c1e53b78f32aa0ce00c1be8b7b126d20b8fc87efb8011e578623439b6705f	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Increase thickness"
 c549a712b9021474b557e36d50bdb2a2ebbb2f045bd91275b7a3801321e4b0cd	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Ctrl+Home"
 c561fd0a5fc172ad4fd413f9598f11e308dd6cdd993959a847c388892c4be643	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "-y"
+91dcb59484045b48ea9d22ba1297e049c895925254a5d4c49b5d73b6d2d61e10	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "Unknown encoder"
+4f82a9f0c6fabe230b1b2ed58a55b0280a8533dc37c40c66de58420414b2ccf9	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "Error while opening encoder"
+4ce535c01a3e1f89eb09a4925f9fd5de11149edfb54729336efb4afbc44949e1	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "libx264"
+40f9c13e5469aefe2453d0b4fe39736167c5ed6e9498bd296e5c943d59f9e168	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "-preset"
+c8c5d34b7c53888f62a34d8d7259ad7bf45dd23fe50af393ce976b5e96af3162	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "veryfast"
+913de19ff56681e9d93ce29d2e9e0a328708a95507b4094cff888f893a87ff2c	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "-crf"
+d0dcc2d8c5076eb9f005961c7cc7b89444f5ea8e22a38e322bf488a82527650b	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "23"
+816a2a3323a59e7624784a5e6f471fca8dd2ceca17ed678ef24add49b074f2be	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "libopenh264"
+e3d87cd96333ae0321b1a5f642e1ed32f99fcce1ae60d6dc649e2f483bf68cc5	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "-b:v"
+8669731db0818bf167ae913d841b25453bf240e46629354c702a0e7755a7e483	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "5M"
+a1d471289a33f5bb57a28419f6add0770a84dd1c9d05118e65a6fb1c66654623	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "mpeg4"
+de871500aadac6e6ea046a98f863a725d9e49a76fe10aedab3a25f320a9f6af7	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "-q:v"
+ca5cd75a6dc4f4f4362abeced451abcd4c580babaed143ecd0594bdf464513e6	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayVideoEncoder.cs: "4"
+d4cb69dbd53753db659866adb568efc1ebe0b30cfb96544a9550ae02a3303b3c	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/ToolProbe.cs: "-version"
+673bbd56f3c6bfe2973c3c6d1320ea5ff7c61b484d7cbd40e3c947e00421f7ae	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/ToolProbe.cs: "-hide_banner"
+53455002032f704a4a880995811fd7965ec78744acaa69df03d4f85a3c82462b	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Diagnostics/ToolProbe.cs: "-encoders"
 c58dc8271b9bccb5b82f7cb5d8706066f543661e10d29b3d5acf6553199c2ea9	Canonical page-navigation key chord (D10). Reviewed occurrence in src/SharpMarker.Config/Commands/PageNavigationKeys.cs: "Ctrl+Left"
 c5aec42d8763b12169fbdf384950fb1412ef0c6c29cf293f1c2d76a82778a607	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Redo"
 c5d0ac9c966220dd57a6ff82b83a63a2f7febb8983716731b20e818e0602ea0b	D-Bus global-shortcut protocol identity. Reviewed occurrence in src/SharpMarker.Services/Shortcuts/GlobalShortcuts.cs: "CreateSession"
@@ -2213,7 +2231,6 @@ cd5c7f2c2912fa939168730c086ac6e4197d314a8858360bee5db200d3a809a7	Canonical comma
 85abab298b49fad5d4957b7cc11968166bc9412f869a9aa3fb25c8dd950aaee0	Internal chord/conflict identity separator or unparsed-key marker; never displayed. Reviewed occurrence in src/SharpMarker.Configurator/Settings/KeybindingModel.cs: ?
 cd7ea8f3a988e0029c7a5adec2f2abcb9c1f447ba4c192bc3615b0edde20b748	Serialized render-profile key path. Reviewed occurrence in src/SharpMarker.Config/Settings/ConfigReader.RenderProfiles.cs: "key + \".\""
 cd87f69ab93196e30a19e27740c3376c10e9655f62df784ad92e231ad34027ee	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "SLASH"
-cd8ccade542e5deebed26bcba525fa09d440ff73307d07dda7f78ff93f0064a3	Invariant numbered copy-id suffix, not a display name; names come from BoardsEditorText. Reviewed occurrence in src/SharpMarker.Configurator/Settings/BoardsPage.Actions.cs.
 cda1b7059c15beb7e416a286c40094100940bd6d2d1177d28249733dfd5af39c	SVG tray-icon geometry. Reviewed occurrence in src/SharpMarker.Services/Tray/TrayIcons.cs: "M 39 4 L 45 9.5 L 39 15 Z"
 cdb393d6e4ac51e6bbc3c290030a32f5e28564295032f952a0e8854f1fa6b519	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Recording/ScreenRecording.cs: "mkv"
 cdca8068867e88fe5dd84d05c4d655d54bd82e68fd01e8c28b799e51e93fcfa7	Owned diagnostic protocol/output, never interface prose. Reviewed occurrence in src/SharpMarker.App/Overlay/ActiveApplication.Diagnostics.cs: "\"tour:task:\" + index"
@@ -2290,13 +2307,10 @@ d3f45782a4f2dbcd9cf876d04635fdda64e720895fb824b90628d69fb7fae8f2	Canonical comma
 d41292625cc6c22f1caff3749fedc347af91765e27440714ce18d5e58af495ed	D10: keycap/chord spelling, separators and function/keypad numbers remain invariant. Reviewed occurrence in src/SharpMarker.Interaction/Presentation/InputHud.cs: "Tab"
 d4132c02063cc01167e70006a08bed9bc98d4b4f479646645e56fc086b916b16	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/MouseButtonNames.cs: "MouseForward"
 d429ad7338f378661fab17a90d58dea3a880d35d6da48c9d846fcd7e8ff7016e	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "Callout tool"
-d44ede539f77d9f2b923c4da90154c79a330467c2bdebfa6ebe003a724e3ec79	XKB fallback keymap protocol data. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/KeyboardLayoutLoader.cs: "xkb_keymap {\n    xkb_keycodes { include \"evdev+aliases(qwerty)\" };\n    xkb_types { include \"complete\" };\n    xkb_compatibility { include \"complete\" };\n    xkb_symbols { include \"pc+us+inet(evdev)\" };\n};"
 d46b0b5c984aba6cdcc0396c43b761cc4764b06ba6e119d940114c7e38badbd4	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "Rectangle tool"
 d473c6fc96c54f86485e032e6379789d4a98b903ab3ddafcb667e5c8467add4a	GTK/SharpMarker modifier aliases and XDG wire tokens; parser table, not display text.
 d48d1855c902d1befb82892f1d84beb60086afb96d731471d464d140615481f6	Stable unit, widget-kind, node ID or cursor token; the finished visual readout owns its translated unit message. Reviewed occurrence in src/SharpMarker.Interaction/Widgets/WidgetSurface.Input.cs: "text"
 d48de8c96ebd6cd0a86af741b530498ed89a4eab32ebafd808e07f0c14104163	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.SmallCommands.cs: "settings session save restore resume autosave backup persistence"
-d4902a31104992bdc6da848ea6a43f5a4dec35457702aaa7395ca0ffb559177d	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "-crf"
-d4a36a2e451e9ad25f8e1f5e5cc4a5a18d31c1c518564a2e7ce0abaa734fd4c3	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Capture/ReplayPlan.cs: "23"
 d4e224f805ce08dcca068549d5c878be147d9adb5cfa5e799528bba4f9f43580	GTK/XDG modifier or keysym spelling used by shortcut parsing and canonicalization; not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutTriggerSyntax.Keys.cs: "Period"
 d4ec9f2e921d5b393b773d720d21bfcfa4b3dce4a0e09f6e8dbb87bc6af6b352	Nonlinguistic breadcrumb separator around localised Settings section and group captions.
 d4f432e82904a1115520231e6264a5c952c531dfbeac9f1abfa386913a78c36b	Modified marker control identity suffix. Reviewed occurrence in src/SharpMarker.Configurator/Settings/RenderProfilesPage.Overrides.cs: "_modified"
@@ -2394,6 +2408,7 @@ dd3f956c8e117745e47359b25eab7c0ec2e493033e35cb5996eaaaab32e6b566	Canonical comma
 dd6cfd0fad32fd4ca97a4eca915630169dc8939979e7d84fd58e3adff8f1b858	Runtime pointer-capture cancellation diagnostic; not interface text. Reviewed occurrence in src/SharpMarker.Interaction/Commands/PresenterMode.cs: "Presenter tool locked"
 dd715a543209133071747be7930b9159e8887c8cacfdc790a2308b043e0119b0	Serialized configuration/property identity. Reviewed occurrence in src/SharpMarker.Config/Names/PropertyNames.cs: "ArrowUp"
 dd75af3b423db4dcaf728d1e0e1444adac5fb55657078e0e1db021d1f43d160a	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Recording/ScreenRecording.cs: "-y"
+4c6b61fe84a34c2c2b5321d0e95d59c5fca9182e25bb880a7b461a8e7a9c1139	External program name, command-line argument, output token or private temporary file name; not interface text. Reviewed occurrence in src/SharpMarker.Services/Recording/ScreenRecording.cs: "-nostdin"
 dd811742f12c18bac79dba38b8a4d95732767afb0d61d181f21785ec3e04ebe5	Stored board/paper identity or identifier-validation token. Reviewed occurrence in src/SharpMarker.Config/Settings/BoardsConfig.cs: "whiteboard"
 dd8cf35a5d0527bdfa99e39d5d33459365599a9f820fb60b39b0e5aa537fe03e	Invariant chord search separator moved from CommandCatalog; displayed captions remain in typed text areas.
 ddc99c322dacc81aff652f5f5a84ad1a04a839e7f288145d33e763736e02085d	Stable configuration/remembered-state key. Reviewed occurrence in src/SharpMarker.Config/Settings/HelpOverlayConfig.cs: "helpBackground"
@@ -2508,7 +2523,6 @@ e80a5956c8b9164a5a0fb8a77b2cc3fe8f6e5de4cfa83fcbb53af56a571b9317	Stable unit, wi
 e83de538debb0d0a8752c443b63f0dc93bbb82beb34c22f3e83a6a2dc6422967	Command/property identity, history label, cancellation reason or separator; finished user feedback is composed separately. Reviewed occurrence in src/SharpMarker.Interaction/Commands/CanvasCommands.Selection.cs: "Exit"
 e842a93931a2e5217e477e8715361bdd015224a93ee5773c058f145f0229a1ce	D7: saved default names, duplicate-name suffixes, palette/preset data or stable board identities remain invariant. Reviewed occurrence in src/SharpMarker.Domain/Boards/Boards.cs: "Graph paper"
 e8794f9afdaef74b49f4948a49147b3122cb3f16f07a5b2ddd4087a3ddedba46	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "K"
-e8b40e0a0c295ad724630525a22f105c11a256d9e1c236d47cc2415515528bd1	Composition of localized theme and in-use captions with a language-independent separator. Reviewed occurrence in src/SharpMarker.Configurator/Settings/EditorWindow.Appearance.cs.
 e8d5eb44fc6085cfe87e11a1bfaf59a7109623f79bed19bd07deeff93388ff22	Canonical command label/keyword metadata (D1); EnglishCommandText owns English display and SimplifiedChineseCommandText supplies each translated caption.
 e8f01a9f392f744eeb9ebcd6b89f13073e4c71a08e07f017dfb769bd94f9a95f	Desktop-detection environment/protocol token. Reviewed occurrence in src/SharpMarker.Config/Commands/PageNavigationKeys.cs: "ubuntu"
 e8f6cfbbf779359d2bcd6e3ed43bac77e659f56535e81077bb3357d2b416b554	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.StyleAndSessionCommands.cs: "capture"
@@ -2574,7 +2588,6 @@ efcc28117f9134d5b1ad5be21aa550374dab82d4e66531e094c6e1881d649a30	Canonical comma
 efdbf3ad1bc9396afe8505dc81ccbf1f59def998dc1f6bafbaf4978a21403147	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.Toggles.cs: "Show toolbar"
 efec9aac37102a4ed7cfa0ab675c12fd4592d61afb11eeaaf698cf99498ca4a8	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "TAB"
 f020557d3d6ac6b9b0649e7d31f35bd64d782d3822b47ee001b915401f1b2d61	Stable keybinding control identity, derived only from filter ids or a named control prefix (D6). Reviewed occurrence in src/SharpMarker.Configurator/Names/KeybindingNames.cs: FilterPrefix + (filter switch / { /     KeybindingFilter.All => "all", /     KeybindingFilter.Modified => "modified", /     KeybindingFilter.Conflicts => "conflicts", /     KeybindingFilter.Unbound => "unbound", /     KeybindingFilter.TakenByHyprland => TakenByHyprlandFilter, /     _ => throw new ArgumentOutOfRangeException(nameof(filter))})
-f05283fd78f47d91cbf0b87d45014e94481f61f8598703a5665b82b2766f8368	Hyprland event-fence protocol/command identity. Reviewed occurrence in src/SharpMarker.Services/Shortcuts/HyprlandEvents.cs: "XDG_RUNTIME_DIR"
 f05367973c1931bc4d31f8325d5366faaddb7f874c888bd189d4db411bb28a29	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.SmallCommands.cs: "Fill"
 f915f44cd3cf77dae22a92914dbabd40fb898b02ff385a1680648b58342b1fb7	Runtime cancellation/exit diagnostic, history label, persisted default name, unit token or binding separator; not new chrome prose. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Host/InteractionRuntime.Commands.cs: "Configuration changed"
 f0901e84e94cb306a29501bf1e7153e6becc33d4027d9a80b99075198c8aa49a	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "E"
@@ -2654,7 +2667,6 @@ f7ba615b0a35dbb4d53419081d0db3d330db824f11b4215d51237c1e59c7dc54	Automatic board
 f7d151a4b3d7f40a2cf250dd899801bfbe4add779cf302128e0bb7eb49957ec7	Canonical command label/keyword/group/binding metadata (D1). Reviewed occurrence in src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs: "copy clone"
 f810e8e952cca0178c098e223218ad56f193af27c52871e69f06204ee43b4c83	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Names/KeyNames.cs: "LEFT"
 f846dbdf0edb314bf7fcf555fa87bf986bf29be21a4fd1901000da33e321bd2e	Invariant two-digit hex byte format for persisted RGB/RGBA values (D10). Reviewed occurrence in src/SharpMarker.Configurator/Settings/ColorText.cs: "x2"
-f85c4e661eeffdcefd0d8d87e8678f555bbc39c4f5e804dc0bdf17e0adb6ae55	Stored settings issue path, not UI text. Reviewed occurrence in src/SharpMarker.Config/Settings/ConfigDocumentEdit.Collections.cs: RenderProfileNames.Section + "." + RenderProfileNames.ProfilesKey
 f8676bf6b396cc9e29ced88b31f1a5a4a37e02a27dc5d40a43d6a02d4fd4133a	Stable node/command/kind identity or punctuation joining persisted board/page names verbatim (D7). Reviewed occurrence in src/SharpMarker.Interaction/Boards/BoardBadgeSurface.cs: "(readout is null ? \"\" : readout + \" | \") + BoardLabel(document)"
 f86f1803c72494cb2e65f64cc52cfa1722b6b18e5af84e4c5317303cc5ed60b7	PNG signature/chunk identity. Reviewed occurrence in src/SharpMarker.Services/Images/PngAdmission.cs: "IDAT"
 f88a83268ae1e9910892679c80b3eaf41d6bc4b9f99d546aa005077633f01841	POSIX signal spelling. Reviewed occurrence in src/SharpMarker.Services/DaemonSignals.cs: "SIGUSR1"
@@ -3848,23 +3860,18 @@ acb12c07a09cc851342c5e2e54b1b0f84ce74c1db90dae3df8ccf7c3eef38490	Localized Windo
 b000a9cc5c79acc56cd129a117dfcb657a8f5b7729cac5fe44363535e9a2c9c0	Invariant event metadata for the private Windows Settings diagnostic log.
 b896c0b373301a77e2b8cc0238ca882b0b901e7039a6494e32cd360d2d04bb03	Stable automation name for the Windows preview report.
 bd9460a884f410537282440b8ab27f5afe6ae9495d75e0560d6a1a95c7c9d67a	Invariant native storage failure detail for Windows diagnostics.
-c2615b4c6ff5f00cc94c2bedccf146895ccaccf1afc5423990a62bf24f7ab5c4	Invariant private Windows diagnostic log format, event metadata, or stderr diagnostic.
 c2680c468fa3a8d12ceecbd236823a761511742ead76f475c875e6c57dfe2ae2	Invariant native storage failure detail for Windows diagnostics.
 c3c10881a9a0fd7a52457e86cf46698b90d9d3735ae9e582fbad5472a256d498	Invariant private Windows diagnostic log format, event metadata, or stderr diagnostic.
 cd327cf4812f0cf88beb554e1917635a4c8b4b5bfb2a304ccd5b5295f4f30c41	Private missing-file identity used for optimistic settings writes.
 b80be393432b151f52cb5361259ce77dee09913f0b6997f7786760e566bdcde0	Localized Windows Capture help with English and Simplified Chinese overrides.
 f219627fe68c8f17dd708f2f6298982525133a4febc0eadfe0fcc4b16a736c90	Localized Windows default-session help with English and Simplified Chinese overrides.
-53438812a07cc05f83cb492a79f82803e2718ae41524034eb88cc6a64490cc0b	Invariant private Windows diagnostic log format, event metadata, or stderr diagnostic.
-9b7f639d1ceee6297592b4b2af9f5fc437cc13869d1b0d6460b5708db2b0e8c6	Invariant private Windows diagnostic log format, event metadata, or stderr diagnostic.
 e041ce7fb74b3e3f6d06af6e61ecb83c3ce2f498a79a4af40a36f0e2e7f9f0d6	Serialized Windows monitor preference format and hexadecimal identity validation.
 ed500488bd6397d34b102cb2ad5da8b552dcf29b178d4224a9e4b60030e195c2	Private Windows diagnostic run names and retention file patterns.
 7a4f4322d89f51ad6bb21ff32b155975efbbda2a2a27f07e46c616eb8a2bb60f	Localized Windows default-session help with English and Simplified Chinese overrides.
 f1f3698e2a554ac3e0e37104827732a66c7b717b1e50c8f26cc81f2c128aa1c5	Invariant private Windows diagnostic log format, event metadata, or stderr diagnostic.
 f504d2e01254bb076a1d99e069f83c901cb3e744f724261a667a14c75c7f4cf7	Invariant native storage failure detail for Windows diagnostics.
-16e36fd74a549bee1c073da73ddb4e51dcb43af8058b0b819dda6be30e44d760	Invariant stderr diagnostic when the private Windows log drop-summary file cannot be written.
 52d5bf58a17805b149f7d9a966dc95c163e73faa7d3484e4b470e5ae278d233a	Canonical persisted default page name shared by creation and default-name recognition.
 559d071ca0ca76189efabcf0effef0344352bc12a5d6b723939706f729891254	Private per-run Windows diagnostic lease filename.
-78adb2d00e825a7798210d836a414a662859bce0a3103dc101edd211177a2cb4	Invariant stderr diagnostic when Windows log storage is unavailable.
 943120e28e15b692996a45cfa373806cc2acdef7a37ca2b13c7e0d0e8a880310	Invariant native Windows storage failure detail.
 9ee7ea847158b99884717a403c577009a1eedceb5e631a95adfb9771dcb6ab96	Localized Windows default-session help with English and Simplified Chinese overrides.
 a746745aa912531aa7602bbb66cefb26ca37f43295eea901d294d4be634c06bb	Invariant stderr diagnostic. The Windows Diagnostics action uses localized failure text.
@@ -3911,14 +3918,10 @@ db3590f7460e08d8ae5af2bbb9a0ac0eae96aa4ef50f82e4110cd7bbb4ee8aa9	Shell argument 
 853d22dd0cafa1aca469c3f3066f7f80f0e7bd22ce2274d974cb0d935e91bb58	Shell argument tokens and executable completion-script syntax.
 d5799c6904eca13a51aea82f80245d060c521bec3077cf8bccf53bb4126b139c	Shell argument tokens and executable completion-script syntax.
 82876c29252a5656682f939693b09d65cbe1f1adfe5e53c2dfdbdf126773d210	Dotted JSON key path for a structured configuration issue.
-4b9d0e9b84420fa009f84ad25aed64116d22aeffb74324db77b6f866215831f9	JSON Schema vocabulary and serialization syntax for the published schema file.
 89e02b2f7ede6dad6b02762f3e0ed66854eaa802cced45c845b83f7d8643b5bd	JSON Schema vocabulary and serialization syntax for the published schema file.
 355960756906882e33ea027914875dc364c07dc75d5caeb886e34cec035767ee	JSON Schema vocabulary and serialization syntax for the published schema file.
-27ac36d993d5e3f6413df6bbe40358336dcdb6c237893d369d7ab9707fccf0d0	JSON Schema vocabulary and serialization syntax for the published schema file.
-44ec502cd9b7ba182c44aada7140206d3cf46b9d6c4afdf4bd82d371e90d94b3	JSON Schema vocabulary and serialization syntax for the published schema file.
 91d90fdfb37014ccb66c2aae0e89edb5289b3d1ad43ae2b0baf247e31c06faf1	JSON Schema vocabulary and serialization syntax for the published schema file.
 9fc93e8b1a098964eedc2ef02b86f369aa028e164fa0ac81a509350429954035	JSON Schema vocabulary and serialization syntax for the published schema file.
-f03d8664395585acda962b9ff0025172820cba735662791e3f94bd6b724944ef	JSON Schema vocabulary and serialization syntax for the published schema file.
 ad701f72563ba5739c0f871cb7206c9f804595c5ef115f90d9ba22784ba9e262	Identifier separators removed when scoring CLI command names and switches.
 21ae394a907cb62f5fbe70ba0d9099432f813a1403672eb8a85005d44854185b	Identifier separators removed when scoring CLI command names and switches.
 39a01b2a65296634fbde6242698fe207fd0a7c03df9bd268d3f4c62973122919	Linux descriptor path used to address the activation socket without resolving the profile again.
@@ -4013,8 +4016,6 @@ df3e1ddb4354d4764b913069fe5c4cc91ad8e33b52fb97c44220c303110b460c	Drawing smoothi
 ec820aeac9388702c53ea038cdb7a1bb07fd605bed903a25e250ac7af2ad019c	Control and choice group name for a colour profile card.
 3f4fb2546268185dda3f9f8132d60b11874997c665425c192dffb652d1db6b1c	Control name prefix for swatches on a colour profile card.
 cf745cfb6f9ad04ac350c1d58b8297726aa84f52cdcc1c7064dbcd4e45c6f83c	Starting colour profile settings key. The choice text catalogue names the profiles.
-bc35a2260cc3bf5b662bd4149a2db99f74c6f430f7cf991294f7e9c2c36b46ad	Hyprland CLI flag for JSON output.
-038e28e23cd4f5678a5ca13f5a625f36e23c3c3b2e8655041de081ab5350ebca	Hyprland CLI command for the pointer position.
 17a0fd6f04f77cf6ceaf7fbca916cb76bdeb29be7571aaf46407a28a1194909c	Hyprland JSON field for the horizontal pointer coordinate.
 86c6c4b7369977dcf5270910a3fdd6ab8e7141dc6cd0870396dfbb89d10c65f8	Hyprland JSON field for the vertical pointer coordinate.
 3f6f3d4309a3b62d38ec18b233913498a221329f9bb7106a33feeb95effdbd69	Display-list identifier for the pending question chip.
@@ -4026,8 +4027,6 @@ bc35a2260cc3bf5b662bd4149a2db99f74c6f430f7cf991294f7e9c2c36b46ad	Hyprland CLI fl
 b256da491ee371d3ac199ae0152ad3fee1bf1dee86fee2eb70c52be527367059	Canonical English command metadata. SimplifiedChineseCommandText supplies the localized mark note caption.
 c157ffd9fe23633f17540c0f250364e6bf14fe473a36de4e65d7dacbb2e7a398	Canonical English search terms. SimplifiedChineseCommandText supplies the localized search terms.
 3c7bb42d4539fbb0fc5724efcb41389c1bce013bdca981f108ea3e1dadab548a	Default chord shared by the question mark note and sticky note commands.
-eb4d653b2464b9186644bada14f39070f4c3d16f28a627ebee0a0144db32d6f0	Space replacing line breaks in a single-line keyboard text field.
-76ffee49aaea608421ec63f12560045f2d653fcacfa15a5d6ce5cc45132cc2b3	Space replacing line breaks in a single-line text commit.
 3d96ff737d43de0458f51ad83b17f4c631514b6f59449d267a19c04a51988000	Stable surface identifier for the mark note editor.
 26bbb0e103e10418eb33f66bed5f5f77a2b2f86756c4a17dd67a276b2af2d0e0	Invariant Markdown separator before the note in a mark list entry.
 37adac6e3a61e23540f9d1840bda360369062d5682bc498319883106b3a3a074	Canonical English command metadata. SimplifiedChineseCommandText supplies the localized mark number caption.
@@ -4075,3 +4074,404 @@ a83f068cfb8fa8d09687a3a9a412fe80bd64d876e7545af46d472d20429b5dd9	Invariant key n
 06e3c64df1d212ac530ea5ede2bdd5aa7e3d7524115f1fc3a2815f6faa5c432d	Cursor protocol token for the palette search field; not interface text. Reviewed occurrence in src/SharpMarker.Interaction/Menus/PaletteSearchField.cs: "text"
 355de19cb4fac7ea7a8f7b47f30e830dd9fb76f299cb662e551602e841e4f1ce	Cursor protocol token for the palette search field; not interface text. Reviewed occurrence in src/SharpMarker.Interaction/Menus/PaletteSearchField.cs: "default"
 439ff91f90f8783714b1f5df7cbe90b49301754a1f324f129d58723aac1b7449	Chrome icon identity for the menu row chevron; not interface text. Reviewed occurrence in src/SharpMarker.Rendering/Painters/MenuRowPainter.cs: "menu.chevron"
+991fd3a5ec935f667093612d0848e0d068eaf440658f0553511c625fa27ad228	Session recovery exception diagnostic for the log. Reviewed occurrence in src/SharpMarker.App/Sessions/SessionRecoveryException.cs: "\"Recovery save failed: \" + SessionDiagnosticText.Describe(result)"
+75ebe2de1e231a2bed1507a843ed655729c0015493f0e6dca69336bc94326b6f	Storage size-limit exception diagnostic. Reviewed occurrence in src/SharpMarker.Config/Storage/StorageLimits.cs: "$\" with {bytes} bytes\""
+a51a372a4efe5bc61f37e94f02d99fa896b4d1761b987f99732be3a4ce0fbdf5	Storage size-limit exception diagnostic. Reviewed occurrence in src/SharpMarker.Config/Storage/StorageLimits.cs: "$\"Storage file exceeds its {limit}-byte limit{measured}: {path}\""
+85ffed23d0e8163056a80372c47709339bc72e66b893927c36dff9b98f270eca	Log detail separator; not interface text. Reviewed occurrence in src/SharpMarker.App/Sessions/SessionCoordinator.Conditions.cs: ", "
+976fcafb8e5c70b3602fdc28de056f6756d0af7b4d126f681555cc1bdeac50da	Canonical daemon control identity recorded as command data, not a translated caption. Reviewed occurrence in src/SharpMarker.App/Desktop/DesktopIntegration.ReceivedCommands.cs: "yield"
+afc12de613d95986cf141849b702dbcfbc03f8a6fcae0e8941abfc450d8f27a3	Log detail for a failed notification helper; not interface text. Reviewed occurrence in src/SharpMarker.App/Desktop/DesktopNotifications.cs: "$\"exit code {result.ExitCode}\""
+461b6c6bc98f5777320f14e25c5c5b0d3f80a96d186b3bca985dca3c65b47394	Log message template; not interface text. Reviewed occurrence in src/SharpMarker.App/Desktop/DesktopNotifications.cs: "A desktop notification could not be shown: {Problem}."
+04be720fd65373d0cc2df0307c107140ce01b5dc2d3bccda8d3d0d8607f56f19	Log message template; not interface text. Reviewed occurrence in src/SharpMarker.App/Showing/ShowNotices.cs: "The compositor this daemon was started in has ended; saving and stopping."
+4be52facae0554292ae92be55a83787bd5dba5cd838729ec2ddcba808f38c8ba	Mark for a shortened technical failure text; not a caption. Reviewed occurrence in src/SharpMarker.App/Showing/ShowNotices.cs: "…"
+f70b963a7cd1ec49aed98aa38d7140b6fb23c01014d4c2838ae06f10e7f58332	Kernel file path. Reviewed occurrence in src/SharpMarker.Services/Processes/DisplaySocket.cs: "/proc/net/unix"
+05ef19db237de4b316000296133c77e9f717a72cfa74b624803c4ba049222672	Environment variable name of the Wayland protocol library. Reviewed occurrence in src/SharpMarker.Services/Processes/DisplaySocket.cs: "WAYLAND_SOCKET"
+f71fb6540097cf44442575435d439c332dbeae3a9bd447d93233884e748ffacc	Environment variable name. Reviewed occurrence in src/SharpMarker.Services/Processes/DisplaySocket.cs: "XDG_RUNTIME_DIR"
+918890dcc2fb0c3a0b03bf9c44ddcab9f932d4eed2423993346a6f1aa86d5d1d	Environment variable name. Reviewed occurrence in src/SharpMarker.Services/Processes/HyprlandRequests.cs: "XDG_RUNTIME_DIR"
+78647cfe3c2c9e63a89d7bcb5ba6df3b66cdb7188bce7d7cc67605305c485a05	Dated session file name, joined from a stored date format; not interface text. Reviewed occurrence in src/SharpMarker.App/Sessions/SessionStartup.cs: "$\" {SessionNames.Dated(time.GetLocalNow())}\""
+b330c40b9e604512a1998b5d420abcc8c728c54aafa1539f209c1a2ce537fdaf	X11 library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Config/Native/XKeyboard.cs: "libX11.so.6"
+3747fd9d574f7abc2df3e23bdb052bd12d4df968a4181ce4efd5dfb56bc201dd	X11 library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Config/Native/XKeyboard.cs: "XOpenDisplay"
+054e769ebd0b3ffd33f9c62f61a91f5f09647a287debe5123f98aa481b2a4fc5	X11 library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Config/Native/XKeyboard.cs: "XCloseDisplay"
+64cef8ccddd4751b82afa0d6cc40995a483a2b0e6b9f502f8fc8c4f15f419edf	X11 library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Config/Native/XKeyboard.cs: "XkbKeycodeToKeysym"
+0539be2f4168cb8571462fd2e8a0ebfe3d39f3b793c19f29f8d695e11c5dd882	Stored settings issue path, not UI text. Reviewed occurrence in src/SharpMarker.Config/Settings/ConfigReader.RenderProfiles.cs: "key + \".\" + RenderProfileNames.MappingsKey"
+8789b22f7aa586c7daa9cc42927c99f1d9f2879faec168231fa38cd31e0ad9d2	Braces around a stored PDF label placeholder token; not interface text. Reviewed occurrence in src/SharpMarker.Config/Settings/PdfConfig.cs: "\"{\" + name + \"}\""
+39f9d64443e0c112a2ed11851ce70f74c799618ba0bc6a5fd7f3a71bd8b31923	Storage fingerprint/status identity for conflict detection. Reviewed occurrence in src/SharpMarker.Config/Settings/SettingsFile.cs: "status.ToString() + \":\" + Hash([])"
+e0f40c9f0ecb343366c7b285eae4ca488172ee44a073a2fa70616d736596ea77	Storage fingerprint/status identity for conflict detection. Reviewed occurrence in src/SharpMarker.Config/Settings/SettingsFile.cs: "Identity() + \":\" + Hash(bytes)"
+dfe4f3dd778c5558ce5729058815aabc4c8cebdf1b6d5f2262075e7b7b413717	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "$\"F{keysym - FirstFunctionKeysym + 1}\""
+badb7c060ba16b276636efa7a520aba1ad11ba857b636ccc002e386a2c2d7282	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Space"
+5c8ce497e1ed122416f6c7fb007cc6450990eada328e55ec21108f82cad0c5b2	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Backspace"
+e9922a053df17687410ee07411c1571a5b1821f28cfef135664b0d5f15002bf6	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Tab"
+56ee2016ee9cfa1eee924881bbd3405f72ada87d8940e51beb76e69eecfcca6f	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Enter"
+6026999111d2ab0bba7b410142bebbf29b6b70eaeb4e0247552b5aaae8d66aec	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Escape"
+540ed2901d435f528560bf6784b5d29f1349c7123833313144755ee034581e32	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Home"
+dd2653a9bfb935c5d1bee0d7455ba9438c897245a54075e03a3c0f1ae4f545b0	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Left"
+0c1ba0e0452d6b149d472d86eb761e997b5efddd927771ef4d4134096065a752	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Up"
+8e99db79d00d10d099b0262b3d6be5878837a21eaad566ed7595d8cd62e579b1	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Right"
+2997fe58b59ff68757489e5d37e7371bfb15ae214c66609acd9733555b4d0eca	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Down"
+610aef75e12fbac38c7bc45aad42533a784325132ed7d7dbc05a24b83a1f5b1f	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "PageUp"
+c3f90561f3f5f8a14f89de99ff586d577cd20ff30731fc4f3203bc36b6248cb7	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "PageDown"
+dd8e9cc7773fc1a2858e924c0d8714a8c29c09f29de2c74409e2322cf57c0223	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "End"
+063f39d88f1d9d992279b31003d746aa0d214cb1aa85f96421bda84bd5259dcf	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Menu"
+8b2c06c80160aaef7d936a2c8a205f30e21ccbea72e492dc73d7979353a23339	Canonical physical key/chord spelling (D10). Reviewed occurrence in src/SharpMarker.Config/Settings/ShortcutChordRule.cs: "Delete"
+69297700fe3053f2afba8dcf9afe03e02f493e9bc6244f17f1e8a72da8808be1	Stored settings path, not UI text. Reviewed occurrence in src/SharpMarker.Config/Settings/UnusableEntries.cs: "boards.templates"
+e0323a496ba4e4ba655a812a0ce33f4043dad2aff4120fa11aa975e0e009af18	Stored settings path, not UI text. Reviewed occurrence in src/SharpMarker.Config/Settings/UnusableEntries.cs: "RenderProfileNames.Section + \".\" + RenderProfileNames.ProfilesKey"
+ff88ebe05be13a6c0e5ed14c978c66526b45233dcd4cbae0594f16c3497c36ea	Diagnostic on standard error; not interface text. Reviewed occurrence in src/SharpMarker.Configurator/Companion/ExitSignals.cs: "\"Settings could not finish before exit: \" + error.Message"
+d88f896ab3a4ef518bb3522869f1c280e319699e58367c912668f6304eb7e09a	Automation name suffix of a field problem; not interface text. Reviewed occurrence in src/SharpMarker.Configurator/Settings/Fields/FieldHints.cs: "_problem"
+5973d964de492413306c7ac3a7c44d3122ccd7e9bdfe301015308b3a5805db80	Diagnostic on standard error; not interface text. Reviewed occurrence in src/SharpMarker.Configurator/Settings/Model/RecoveryDraft.cs: "\"Settings draft could not be written: \" + written.Error"
+06b603ecf4efa54ab298b14144032ba0eb2d3da4afa613cd108b037993cb309c	Diagnostic on standard error; not interface text. Reviewed occurrence in src/SharpMarker.Configurator/Settings/Model/RecoveryDraft.cs: "\"Settings draft could not be removed: \" + settled.Error"
+e0a2568734ed1394662aaf2cb467a3e59a24ca8987eb0b9b058caf934dbe0a73	Number format of a settings range, without words. Reviewed occurrence in src/SharpMarker.Configurator/Settings/Text/SettingRangeText.cs: "$\"{Of(minimum)}–{Of(maximum)}\""
+eb6ac212c5504ce6f70091e593fca9ff01e8398fd920a11ab5fb8b98af5f6361	Number format of a settings range, without words. Reviewed occurrence in src/SharpMarker.Configurator/Settings/Text/SettingRangeText.cs: "0.####"
+e3248b4e811604356f084d69c8be6c79876284bd677ee38227c2a5b973cf958c	Notice identity or notice action identity; the captions are selected text. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Host/ResultNotices.Presets.cs: "preset-changed"
+4e8123fe327e9dc8ad47fae7c9687998f56e64865a747bb98f53e3265db8f1e6	Notice identity or notice action identity; the captions are selected text. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Host/ResultNotices.Presets.cs: "undo-preset"
+7b25cd4333b3c56f59404c752373dd4e456b6ef5c1402bae728a302bccaa4fd7	Space replacing line breaks in a single-line text field. Reviewed occurrence in src/SharpMarker.Interaction/Text/SingleLineField.cs: " "
+e48e2aec2bac2b932f96c53f3832b70b0f43963d6fd66ac1129d26ea738fdf86	Locale environment variable or locale name for the compose table; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "C"
+1e98bd8b845373401568bea56944c4d009418b77db57babf0957fbb88f609e3d	Locale environment variable or locale name for the compose table; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "LC_ALL"
+15ecfb9c902587bc6d2c334ef7e95edc56861e4603ea2cbe06e52b991d459357	Locale environment variable or locale name for the compose table; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "LC_CTYPE"
+d7979ed7cd2dcaa3f83cfd6638c205ef6949dda284e8ecd555e47111baa39e36	Locale environment variable or locale name for the compose table; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "LANG"
+ffa806e6ac2d31e3c8241936783d3cc42d4f20d0c7ee901e792b18e3deff9606	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "libxkbcommon.so.0"
+195147659a72a8cf22f52526683b0564b453bbdd38a4f5ec5ed1720b2feb99c5	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_table_new_from_locale"
+5842e1db9689fbc4fe3587be35d8f8c0470bc6561ecae171c5b8e57dd34064bc	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_table_unref"
+90d78ccfc095b8be55307a878181f4d0dd8d02162d21694dab2ccedf6d3d4ef3	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_state_new"
+889400850ca28e5ec953701052f2b8d485226b69c5eb7b9b7410666fd32cfcb9	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_state_unref"
+6e26321cd57dee0a3ed2a9f91887ead728e168b2216a0de92d402e75de77a6ef	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_state_feed"
+46d58179c6de8681b83a841642889e4c0ace0505db626ffd4baa27a8906efddd	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_state_reset"
+56109e4bc5c22e61fd1ad873b45f0775a10fde7280ac36f871f6621c0e5ebabd	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_state_get_status"
+623770b359af267729700eca1fd3560131c30c24f8d17eed073d722d7bb2430e	libxkbcommon library or entry point name; not interface text. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/ComposeSequence.cs: "xkb_compose_state_get_utf8"
+4b303216f43a4f107b9a736fb562abdc113620f9f5aa326aa07a189a95aee8ad	XKB fallback keymap protocol data. Reviewed occurrence in src/SharpMarker.Platform.Wayland/Input/KeyboardLayout.cs: "xkb_keymap {\n    xkb_keycodes { include \"evdev+aliases(qwerty)\" };\n    xkb_types { include \"complete\" };\n    xkb_compatibility { include \"complete\" };\n    xkb_symbols { include \"pc+us+inet(evdev)\" };\n};"
+fe9125222fee9adf9407290333afacc90d2bbc7a8e105bb34b35fea6db5cf1d4	Persistent session/recovery storage format identity (D7). Reviewed occurrence in src/SharpMarker.Services/Persistence/SessionFiles.cs: "$\"{stem}-{id.ToString(ConfigTokens.GuidFormats.Compact)}{ConfigTokens.StorageNames.Assets}\""
+47b5b5b1830ca945414650c516c51ecd83b69889555dd5a4f2090264b77e8439	Persistent session/recovery storage format identity (D7). Reviewed occurrence in src/SharpMarker.Services/Persistence/SessionNames.cs: "$\"{name} {number}{ConfigTokens.PathNames.SessionExtension}\""
+df3327ee5555ee1309eec2b52fa08ef924082633fef61760597edf0b6bfc9cab	Persistent session/recovery storage format identity (D7). Reviewed occurrence in src/SharpMarker.Services/Persistence/SessionNames.cs: "yyyy-MM-dd HHmmss"
+fd87887f04eb0636b7d932a611d43ba2163b1085c16019bc628b960cce6b689d	Persistent session/recovery storage format identity (D7). Reviewed occurrence in src/SharpMarker.Services/Persistence/SessionOperations.Cleanup.cs: "$\" (conflict {SessionNames.Dated(_time.GetUtcNow())})\""
+5e9f9e2bf3312269e12a3a83e9d84b4fc0b8e3c8696e1320b056d3507ff10d9b	Recovery file name part for unsaved settings; not interface text. Reviewed occurrence in src/SharpMarker.Services/Persistence/SettingsDraftStore.cs: "settings-draft"
+7de8f657c4f2782ea30bca2469ddf840ae1e0f97d1eee17dc8067667eba61bc1	Recovery file name part for unsaved settings; not interface text. Reviewed occurrence in src/SharpMarker.Services/Persistence/SettingsDraftStore.cs: ".json"
+d285810eb1c37307e594353fa4e717e9915cfbc4f02ae8c58758e46143d7045e	Recovery file name part for unsaved settings; not interface text. Reviewed occurrence in src/SharpMarker.Services/Persistence/SettingsDraftStore.cs: "\"-\" + Convert.ToHexStringLower(hash)[..CustomSuffixLength]"
+81da31ff8167c41b7937b4ec5cedf32fbe7ddc63530aef5f0467fd260c5ecf07	JSON Schema vocabulary and serialization syntax for the published schema file.
+ad596349003117c7ec29b7a939aab11d67a3024c718bb92cdbe602a0b4b65cd4	JSON Schema vocabulary and serialization syntax for the published schema file.
+e9fb6201ab9e2c19b8617689236fccab62ced7a320e6c88453b7144ec5b621af	JSON Schema vocabulary and serialization syntax for the published schema file.
+286e8a3cbac7ac83e603f43ab440270d43ca3e52e1c65372e151d1189e9239f3	JSON Schema vocabulary and serialization syntax for the published schema file.
+0c6207a638229987d2dcab1efb7db97fff7bce9ff1093e30822c0850d5e341ba	JSON Schema vocabulary and serialization syntax for the published schema file.
+f51943092206e769a0281986514200b35725617be00f2b45a520cd2134b21c1b	JSON Schema vocabulary and serialization syntax for the published schema file.
+dc60bd98698984409894ec9946dc3c81837367f7ca51496a4f4994d179caee85	JSON Schema vocabulary and serialization syntax for the published schema file.
+0228ec5ae3cd684aefaa46e5178f2dff2995103820362ff336e94d470123e28e	JSON Schema vocabulary and serialization syntax for the published schema file.
+00d59ef00c80c8842d20ac0382795a800c6de54a11c6a6231f3229e35f5f7437	JSON Schema vocabulary and serialization syntax for the published schema file.
+eebd108bdb7fb6b831b6ebc981dd0e121eb47d59580515a82c7dfef25fe7c765	Name of the JSON key that points an editor to the schema; not a setting.
+bc983039c3ec919c0a2e2be023396292bf16ef6a50da83c9ea6fbe446337b6ad	Invariant numbered copy-id suffix, not a display name; names come from BoardsEditorText. Reviewed occurrence in src/SharpMarker.Configurator/Settings/Pages/Boards/BoardTemplateCopy.cs.
+efd28ad5e6ec6e8e539b318e5cc7b1f8e53b938daa911103745443110af9bc92	Composition of localized theme and in-use captions with a language-independent separator. Reviewed occurrence in src/SharpMarker.Configurator/Settings/Window/ThemeCard.cs.
+7d1a9d7ad2e6bf56a633f49707beba7b1ca739d027feec2441d528a522e17a75	Letter table that Find reads to match text without accents; never shown.
+c7e88a4c9b43809198c49903aa9f48131f3e5179dcbcf7c99eaef651a523d085	Character code table that Find reads to join letters and their marks; never shown.
+4e5f4139750d04def15c94133b804dbaad9475e54950b47c6b4834a5a8edfde9	Joins the invariant reason to the translated PortalTakesNoName text. Reviewed occurrence in src/SharpMarker.Services/Shortcuts/GlobalShortcuts.Toggle.cs: "$\"{error.Message} {_text.PortalTakesNoName}\""
+a676057b9cccc8970aa4ed0ef5a9627e21d0ec07421e5ed73c86904ef38f643c	Message of wl-paste, compared to tell an empty clipboard from a failed read; never shown. Reviewed occurrence in src/SharpMarker.Services/Clipboard/ClipboardService.cs: "Nothing is copied"
+91c5239c4ddf9ef8a44608f03acb425ef31fb337f0a83df4ab7d30985c92c6ae	Internal exception message without paths. The import command shows its own catalogue text instead. Reviewed occurrence in src/SharpMarker.Services/Import/ImportDestinationException.cs.
+6f7fedd13f4523f1bc208ad6826bd080b4272c4dc9c0bd5d4a592a8676c92685	Command-name token in a command receipt when the request held no usable name, the same in every language. Reviewed occurrence in src/SharpMarker.App/Desktop/CommandReceipts.cs: "unknown"
+bf4e46ad2a1139e792bdf91563c934c033906ac2579554946b0476d134dd00bb	Invariant file-log formatting/diagnostic. Reviewed occurrence in src/SharpMarker.App/Logging/FileLoggerProvider.cs: "$\"Log entries lost while the file could not be written: {_lost}\""
+50c5c526713c2b4247c6f60b4b4b221e4afa20852527150c505ce30887004f41	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+74a6ca5ff3dff910ba61ab957b70c1513d8beeeea44e0f798327f1e155202e9e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3ebbd77c3166c2bb408d4b5b8b8b8d83e94ac430f697079a5f4abd98ab278f7c	Path of a system library or program in the macOS app; not shown.
+667d798e6157cbefc0b35389f0e889615eeae4307b839ad19f0e812b944558c9	Path of a system library or program in the macOS app; not shown.
+3644029ac24cc762babb3c176c1a351dfeaae501c6c8db49abad86c9066fe32d	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+833c5e0351f07e0034db18d3bc97a609dbe47032a914292a6a87dd9c150fc339	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+ee7ee12da012f35c6e0485eeecef2d23ef23618c01026f609c338ee50d1e38f4	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+74b1ed4da10d035f673ffa8e1b36f7f032a6f1424d8d5881a86760ab7e4e91b4	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+8ce4c258946c2489f72e90caecdcc8806ea0073f6fb18bac1f4cb72534b3d02d	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+1dbb1adec8a6a443427c0d67982795e2abfd7f5a9495cc4ad03988028546622d	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+2d4cb97678bad030e18cb6059ecc469427c65e1d1c0ec29965f72cb9fac6f2a2	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+ce2c8f95f5d023696140655f0bdf29e09b43163cb895aef2f44652fdd54b6d96	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+1260bff928b09d562e4037710b72b28d94443d83a29d18f3cece650903d81f4c	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+72dae2fb723a4783653791feb46d994e5099003da9fa5a8954be23134073d760	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+b9264ed81a166944b96471c4d8d9464dce712e628072f8c401e9f2d988a193da	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3a1d2f30fa3fcd83f78ccb5f11baea567e85e5ecb47095e1717e83254bbc453c	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+5ac1e55417aaffcf6a91024b685189856eb914a3498a3c0aeed1c1c0d00e4463	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+565f2e60678631d31255cdbc6d71ac53e3f68813e0822094eee34c737b40ed2e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+8a3458d38b9046aa9f50ed19f8fde8726e1d299a38069413d1d2051061991da2	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+de66b9402a7fe52830a2816e01e11e8c127ad91b49ce03d9d6725be89c8c01a9	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+b5f242a456f0fec3ab167ed370cdc16e54ffe4dd45edc1961dae5259a470c91d	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+37155bc01082e3f7f9c7060ddaf4ce9890c74ac6db8ebdb7e1ac7186dbab7f47	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+7a0683a1850639d602eaa76ece90a2978fc70cb51e6fd105f2f3b2a56fd65839	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+9d5ae9bc3bdcf493c915563049867228511b954d2ef2e2f7bc2d48bacc02951b	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+4f5ad1f345328885e0ea4814ba2deeac113795d5a98e6a3bf1ff8775aadeb179	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+b78f9fd94e0f448d8cbf5decdd304014092ba607ec69aa8f946216902335526a	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+6bdce763b1842847d88b704477f98d663bf43f544206cd3c23f2e764bce5e13e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3a5fe58a9e752577e3c71935cb4d8e2a149d7ce865634ded31ff1e382d480bcd	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+1f50f9f1bfdaddb95c4cc2b0ab28371a154b7afbacaf7f0397f9517f1ac1a9bb	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+9eaf6cd820194dc240f98fe252da856e470d6754c23d1106f7cbd7fcdfcc4239	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+131eed85c72f21c0e3ba30d533c22658acff0c883e2ef6be691d53077ac54a2f	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+f26c5d9e5234868aa58a860e547638118267d9b64e8ccd268b4a365ba139115a	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+e6b63ec059d9e9ea0dd0f483b8a396f32849ea4b50dcf60953fa514ecf7e954d	Path of a system library or program in the macOS app; not shown.
+59a08fcd5d17ac89ae70f48c996b1aa17b34a586daf4147600690e6d54cf237d	Path of a system library or program in the macOS app; not shown.
+b8ad84f7eb681af5b2890ec8cc1b31345c2dc8538ce058ec0b743e8bd748d53c	Path of a system library or program in the macOS app; not shown.
+38e50563a585534835cbba44ea4a3567dff19da3dc3b6092439ff63226abfe1b	Path of a system library or program in the macOS app; not shown.
+23b5b982c464be857da90643f5c6b59772d8d3161bff14c882f92c05b9669553	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+134922b271be17d83d0307c7e8777efe60fc97c148de3678d76d9343cd951941	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+03321f64c58d1223c6b3a66ccf51cb5382df984d09fa28983e4a5b1fd7b1b78a	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+2e91b7f3fa456509c5274e85c38e956c583f76811b2f0072b02e566577c6485a	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+c2f20d035430997155f93d76c463ec6f68d255b9630fde253e9bb22bfc69c298	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+771b8157a0fbdeb983d83ffae5838582572ee7bcc047c9b412b6b107929a4bec	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+65f221d93dd215f39567db018a7e062761e0152c484ceb61b1b81edfc0c4e011	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+93c7e3710522523a86e1246ee0d4130fb464263f653e4659afe7bdcf8dd7f698	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+ae0d07775f1ed2be7ab9096ab3f115aca9c1846b554d1dc4e1b10cd0e06c204c	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+e4866b48cf76058127853f8eb95d667efcc7c57ba1bf0e4730dd684d7b3bf8fc	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+18597fe44e934d43059ee6810d608164ab3d4ec9fae18541f95c062ec47e6582	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+c018ea12b55af8fbf00b9130367780ff9dafbdb8d4df0a5b0f6af2c39e4b24fb	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+81d184e753c88c489e08b96dca011942c1afa9bd8657b25f74fe065c6aa0400e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3801a947b290246c6e051963851481bb75e369b45946581be09c02fe99ab4432	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+08f228a6ba6eb9cdc9a0f95530ad6c99c3296479bdbaa575953d6d21847db839	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+f1f8276c99ec6d0a7d3162fb51930cb472080d12856d094e08c1705f2cac1f64	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+ef6ec89e240ea6bc052f7480f9fe4466555083fcb6a967421574b1615745e265	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+11292b732531b4020774725164f69757dd3d0af8822b6819db1dc6abc8a07453	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+5d77c7cd1168eb467e2e5bffe1e31c81f98e310e5edb07b2cc95f8f870e26410	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+fa9f4c0f40e0838722af8a9e5b7cb0f73f70ffe1e2ab642a663352794da80dfb	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+060142c80069d9275319c140affe3d52fec9dd74fb4db934c1e6388c61e237ca	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+69a6a41d3874586c9351455b91c76a7ab7f7edfb0d15b6193dd2a2777e2cec34	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+2b87edfa575de5a03093b1d6967838028c76f1cb227bbe199b1b521ede9216b9	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+eb674732aa114f6e52e0818633eb416c26570b284e235a73bc5202957ac396da	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+88b21c3d34fca4ebb33e08642109ec9345e5f1af940e5c25d75f82c76a49ee94	Path of a system library or program in the macOS app; not shown.
+9d8c8abbd2290559a7646f9a69b19cd38cd2e9bff26367af39e7b9b46ead923e	Path of a system library or program in the macOS app; not shown.
+d548b48998dd1c89f7d35adf597b7652544ca4bbf92d30cb3fcd7cceece6b3f3	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+4e3e0a22ed74daabafaa50e66b5d174f9c11704b6674f7502fce7292c02f8ad0	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+26c8ae08faa7c67b121cafca26b79910e3fc6d4ef71e9610677b5e5d8f7b724e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+83bf1cb157eb0820a6c8fd5fa4a820574eae2781eed0e2315006135406bc9095	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+65a727c88ce7d7c2ca5343c03e4cc62d0308de0b5ed77ef151c685a195547d67	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+f36c8a8d42c9dd9756a0f53383cc1573b83f6739b480cd3a5646d96bb26d830e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+9a491a23ab871fcc83a60df3a590061659c7e65ff74860b160c22ca78c051e92	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3420553498c9de57665d69efabc846635ae63854b37f6b9f80ff4d4e4ab5f817	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+9acb120d1343d39bf0e224c7402516ac69cf806eeaf6057682d6cf245b5d5498	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+672c69e4450a25eb0f723d9220c9841c4edae89e664deb8dca736ed59a23bf26	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+b33e3f39194ee0e6c6fb56eee671ab81e83bd8d31f01dd7f77e61e825f3ef8c7	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+97eb4b3d225bd478cae9d3f5bb71427a8eca94dc54bc81f0413d353a49a99133	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+9339d9035b32051f2adca69a42f01a8c0c3773abd51b606baf761056c23fc0cf	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+839b46b963fd7c29be7b7945d7481a525ae43675c6d695819011e0cfe4f27586	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+91a3db630f510deba48ebc8d96e8dfbb6656088a9a1dc13cfe9438a596c14aea	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+e19386d20602e62d0e5fb1d0e40a91403e30c2b7ed57b96158e4d8c958b261f8	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+2594431de85e15ea5899d6ba6511291275bd624804b0bc0eaba7033d0f3d914e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+35a963a0728cbbeb3281844019fd5b690393ab589ccaf3ba0d8674041d2f086b	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+77c84ead52da8e4f615a0cc439a66c565aac065f929e0a34e72b5560fa2f1975	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+a6060de6f2a0e02e4d87df249df39838ca0d3c4c47ec65e1e02b589308bf21b1	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+97588a3d8caa7d0bcb576f6e35681cce38054950f019e08e02d797456d5b4a7d	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+ff1c06fca92288be9f7db1e8315ad1f2191b028362013d37d6ecefeb4c56ea2c	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+6fae614734f8378ea1f980b82122573f4e69a1ee2860593d723fc3ef80c06b58	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+c4f38ec200cf06522bd52da3e012b9038232e6f5de3b8301f848baa58c20dc78	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+d3ccf0e535bdd6767338a31c1f06dc7da9cb448516bf9d95418d40375241a202	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+7f1658e787e2335607874ba6b3bb0f9a7f8c225b83ea50ca90b0a0ffa861bd1b	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+18f9498fdcdbcb802c2a2c2dd1d28c1654c6997ce8ca75e079de3a7f78f1b687	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+277279977c5f45d3e2046332c2fda1314195cb098e6b42c16f0ce6204e7553bc	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+9540b33dfe28b14dce8c1fca1e790145a1e8f9e373b26a42c4551f14bf097b0a	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+d237fadb357cc6103a964f376ec65d95959bafb1fda1c9c70ddb43c8c3475610	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+ee4c525969ba7e1fa8379a544e81e59587d8f138487a8c466846167806a39319	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+6022001487968ff0b74f08d23952041902fc3cb83ca78f01e9e4cc3d5e0a04e1	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+8238abf3b4b963af732aa86ca79ae5a0bbfe36e52908d2b8caccb99ea08aa7c0	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+8a3fa8065f3a9725aa51878dd464dac2494f7c7497f7f4b1ded46fbf051f1938	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+0e094bf7dbbc3466138e3c387b1d2db4639df716e480fb45eac17871019ddaf4	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+80e382f0a4da7b00b47d480ef1b0254b2bc74099a620c89ad6537be8dd390a15	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+5e3ce0325bb2acf73914b52b3abb6cdf37d0d3e437a25ab23bc2a1a2cd562c8c	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3f26ba3851db2e51de0ee5624050ba2119d5e96f544603482c504356975a3879	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+106d34f6d7a815f1c13faaa241d8a472c640d3225a8eca3a0ec8b756802e98e8	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+04452c5e8222a0ba2a779858d62e2666094b43b81f3b65416f6c8f8abad61a4d	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+2c0650067e5fdd5aebc20213401ff14d3b156a2b4351ff304d9b6170331e7914	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+8376f386adc58feaf1e0ff5989a2e6adbfb12c621c0edc57275ae0d20bd63525	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+399556c0d977638696c9ce17217c281f3777833072f3edae03981a2a1ad3935a	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+00ca4d48b06a8640f0732de8dbbe567f9a2f1e04944dbb6c473fc170ee384568	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+73523ab7a2f926391f27273b89164f7e78d6593116ff30773baa7656136bef6e	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+9f0489ba761a6392d335e56616fc0968875eaff8da47813cc92bc1d5b4de25ec	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+aa7e5d094452b0fc28400b72f7321c5e8f303fa9c6f6e2d833ee8e384b859371	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+82607a2e2db6f7f3de5a76dc1581b734e6ca8045de45c7f1f49fcd923e676006	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+0a08291c6bd546bc3ee052aae0f87f0424f58998493bf5b82c38d30c27f37ef4	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+e0cc1eea60c1aa56154a6c7eb047306147027638727eba0ccaabfdb0a4ba7279	Path of a system library or program in the macOS app; not shown.
+89c38a5c96635ec0bfbf77e13825ee380defaceb72cfd0f5fb865fa64c7d2787	Path of a system library or program in the macOS app; not shown.
+8ddc9407dfd28bbf16fa1b3ea62d7127ca8e2db02cf8b6bfd8b29f13356ea571	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+a7d1533bcd12fe265d734e5abf6e26d24305ff11e86efbf4441498430ef26fb7	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+42c0060a95096130c745154ab5553fd093febf5ad560aa9c4d85268703540ce9	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+235b43eedf6a9bb5389695d874d8bd900ae09cf74b61ecbbb68b613aa1638f4d	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+e072dad5ab6f7b616fef0a6b8fe2595a1598b1ea08222f232f28863ca9320b09	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+1058910306863a0ee4c52cc255860cd43fad7c669e3a4e83fb3d489b7e31d6b9	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+e48e06f118bf80701bd2b69aca2655bc5aae9356d98c3470d0268e791ff30241	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+193d71c1f4b49e2e2b6b59fed62c428b2fee58788fa086cb8f128a6786630431	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+7f951304f092d16b05a7b03b97f6883e91c58b7d17c6a95da304ca3265901907	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3203916aa41005a0b699286fb3c89e9b199bb0f172244e9d3d0699b987163a36	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+fcad91d35232e86d4245f0e84913c9183bc90da8e8761e8a41cb10f83fd3a824	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3718cd87ac9aef6050b836d4943cce3d2acd0fe6fd4bd18208a86ce6e87b60d2	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+d617371c792331fb9f12d0138e6497b90c94b6419dedb2e3c6c6ac5c48924d41	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+3413ccfb53e2b16b29557c6b7dad781a47553ca9cfa9bf24621da39263970573	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+c66d2c61b428773c2b4a3b5f493bc7ef17eb3bf58a1fc17aa563f472a8f33607	Objective-C class, selector, constant or pasteboard type name of the macOS app; not shown.
+a17ed60df8ba7165f7dcea85ebc3d15a81d10e53c78be26f5e51e81f77d037d1	Path of a system library or program in the macOS app; not shown.
+4779fd5b173e225f3e0eeab2514543aa93ce09f265bbca0c655a37754b689942	Path of a system library or program in the macOS app; not shown.
+e6430eaa764ee6c34cae691c022a6aae1ac7afcd6c2885d483333a29537d5005	Path of a system library or program in the macOS app; not shown.
+96f4c4835a7b8fd05d1fcef58021b3f9148e0895f7258a5c408fdb844c876961	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+a3670827b00c442036046370572b1aa0c91b6370c6492fbdecccb7888a17c31c	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+8983fc44df84d560e547af69e8ec2d8634b70adf61bbc57b728a377408a83036	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+ccb658ab69e7aebde6c9bf022e990148780f7941c155844e08b91c7a706b1162	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+a56f45a84f418a9c45c93bc23cd7fe017c9de2974b0843643407bf411006a984	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+1b0abcad32d5bbb19ad36eb3cf6951f63dd35dce119d24f40b77f6832eb46e1c	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+59955b5fb3506633c00183f622046bf0b9ad6ea1e0ec4cf293057a66c6512be0	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+73b70f9f4e279ee7987cd11631c345ce7b0693a298aba67ebe6dde329103b0f5	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+ffb381eaf95425f3752bdc9e88784483efbd5f39f484adc2cde5d6d65a3cc93c	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+b13d777e18d6171a50bc702472b7b7fc91db188031280cc2dbbb6febae0b1d77	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+d38dc422694abc302bf5bdec7defe1f5e9fe2abaa8eae5a81358048561f43d46	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+cc09b2fea0b11c478f9f2e3340cfabde9571e88b120b5865bf8255f3dddbfe68	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+23dec6c47f8e4683b85e3b959b28f07d8328a8ef89e8b404d89dabc1051619ec	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+7c7d11917a61f9f9c3904365969f796fa66c8c1faf95d77181f17223f49fb3ac	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+d5d439a09b6e4dee1901569469a138b20e9173a48582018d6926530a32971d1e	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+bf3d956f0d673ac24d35b5fad54d47962401bdb036a5f912f996b38f8a636936	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+40b3501c143e343ae90b4898e2766c071921939ffb810c715f3976a444f7c6d2	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+52e56a1ccd6277e72435aae505c3c93988656c47d695a83a8f50b336e1fe4c2b	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+35567b88878c1ce82b6363d4fbd75158f9601cc66d8d299ba790e6e5e804d250	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+668d4b6fe45d7a808a98e9bd45eba44923918e630b32592b93795ed6bdd47d2e	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+90f191340fb7bf80629e2eba259abc8488f394bb8febb7419d99ca732a392475	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+91977f8f77c1bd8367af3d2c11e75fbdac420b50300103cf35f1134c7f730278	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+56fcaeb13ce8cd7605ac1b3b97fcb1f5a3348563b3743c9cf45a96866ea41d94	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+c56b11551a119614456ad2a3580be0fdb6e2d3b0ad473572a97722ea6beab107	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+4e502b614db8d3ce1104673aff7f52efac8eb92d1f468fb8c9c4f4a118c76cd5	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+e923b244c6f0a9b682d1d451709e04b95c270c7f6530f88af944807971c0586c	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+45ec54c770da1055620c03ad140f32df756d0966eca00b3b41840d6b34248e39	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+beea06fb2b153fa07bebf8c018399264591a4c68aac2bb0cdd715eef7c0a350a	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+31fd82b35d3f1e17ca31cda176fd41f7e57913ac00389c30fc6e0a3c6e83c4ed	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+1997507850f5c3f3bf6d02ac8edd45ca559335e101b316c3ae33a7625cfd07d0	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+e6d80eff7454b7b64ed45cdadb71123feb15cc9fce38a935bddc615f44c4d8a3	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+f371f040e75343ba3b43566b43a5f5a6cfe90898b5a419cb105614f1ccec2dc4	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+2e42a558166c6a1d51896363ea63939cca16a41d84fcf56f7255db61dad3daed	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+aba9a8314ed7a378bbe0a50603c4b15d55c8f4deb68db8b9b5cb23928717efe9	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+63836e2f1abad86eced77d29bba97d6b1a39681bb92fcd90189e8b795728247d	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+d3ce957341dd689022d1ec001e5bc0713fe99a592437d0229c33dfb5f52d7779	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+5e1463fcc9f2bc4fb3a15d83c21efa6b1bd4173d07170b22f9767c3058a8ad0a	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+a37b076ca0fd6e9acdf5920980676f9ca0691a310fdab8ac3d4455a4fcce313c	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+eaf45d537ff0c170ad3043ee0530bb6a358787122dea823e4dc550fc0c546d41	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+f4243e5d041d1a3fb2543b88c7d7cbf69f9b9c51399c1448b8eb21927c72419e	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+275ed79fc95efea657b6a46d16b5f8259468e50e82af546f20b807fa27990f06	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+adedcddc135508cae2ce8893bbc97616329e57601ac2de2c4c2cf614416f3542	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+2a50f4f93fc2eb52cc03ed1f3bf55a0850f011bbac3961f15c3214ef51e57175	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+5886ddc2784f5de5ac5aea4d4d45d98c5ccb54657a9e091c62fdac2cc73ca26d	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+fabb1dbe9c5f38d0ae605373e190b43537754844abc2dcb14f07f79bc81f9dc9	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+54ae12bd2910896894bf106775fa90b7234978a26bb2d39ffe7157317d5f6f41	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+ceac1db52c8d304f223d96fecfe607bbb879da9f66fa937367c783eb2aec62a0	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+f477955fba8adba9aa0fbd4443f0ccaaa7a32287265b1b4fdbe2853093072649	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+53619854bb7d8b500268575be6b706506219039c8051b589f1d6b8d730f602b2	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+0a056bcdccbbeae91c58ed852eaa13c8e41cf894d736cd19709283d8cb5a60b2	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+c2f63e73636c0d6315922ff126a5fd96ace994f70f10de29533df88a3cf45b76	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+9f5d4e4ecda87cde46a2906ab7268a24f5bf205ae3878dc9d464f0a88cf78e8a	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+66dd3d0e6304dffb99bdac81f3827fd093b4c7337399c0a56c35d873fdaea678	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+3a26776cb74fbc8fcb11a34b9a244593e22a9f8e6ff530a92a9e495bb7d887a2	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+9bddc708e10e422585e02f91811d2824af773816be4f7d6848945b7221265f71	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+67d2fcd0daa8c791ae96fd1943b13698466629c63a37f4fe074f722c7ed0a16e	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+fef1ca0b79bed7a175378698f545f1ac63bfe8fc46329cbc8eb7f3af44db8849	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+3bb87cdf506c68fba27120e29e169f7dd56be27f4c866636bb8adea89ef929c6	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+28867a0b9a2ca443213118320cf1eb1f0a38f772b9ec8e7a17d2f9386c1f565b	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+9d23b75b154d7b01dc4d454e80f08b4b8b6d50f4e6dbc8d5122c4348147cd10c	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+9426f543aef28300deb8af799f364cb8149f835570447995817805cd5a96152a	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+ba65f23d7262bd11844e043ed4653ce07b6d8305bc3efc8ae90b10c733043619	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+31665ff4bd2c8eb79d797b4a37687ef39add8bf1e8f13cb8eb3415131cdb9a62	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+a0fb257b536cea94c40c3b4ab50c88f3250bfd4cd34bf74f94c937f46df00bd2	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+f8fc2808c21be74db1508f44107583d1df984a8826d28800318dc1e615db7287	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+4b44751c4b83d340ba110b6361e49df86e3c0ae4b83aa0950134c5180f1b5557	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+dd777c7823fdd6ffb6d3f6cfd790d452311fd3eb82597f5c4489aaf80c1bb762	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+231860084ea570eaaf73a751527e0e8e07ab9e5594bb7a6cc887b1c56e1f0c56	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+51a3eb6ae832fa662985deb90dc8cf1f9b1a75452488675378f0a6d2131b126d	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+b146be008123bd8a4622e908035625a90596f6d4cca98252551e8216993d361d	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+5a22bdb5336e351a240718d21b355f3e958abbb6d8e2a63c2f46629c86a385ed	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+893779d3d0341f1f6fa641452d56b5685d3a01033eca9b3f841626f07a027e78	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+35b36b2d4d616edceb3963ca2028b72d57e5d87d071ed5a0e1f9880decc7e1bd	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+34931a9e047a5c48e42b1ab7410ff7d3f3ed2f7c504c37255fb1a40b78a0aa17	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+8c3f53540f3acd7bbeb4fe5b4455f2f8299139007b0ba0363d050e9b3fa582ff	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+7b2703d6c71979ce7a97326d33e0312f79fd917c259ac47d2e37fd582366a6ac	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+7c72eac3e7469c47a322d8dac5703579d5452d21686da887f7ece6fdee5c09a0	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+70e630cdad947be5f71cc658d4f213699e09697abba2d862c10de6da2b594a8b	Developer smoke check of the macOS app - its fixture, file name, assertion or console result; the app never shows it.
+5f9957bbadb49e40aab866316431c945a81f0617bab968fbc0b38ac368b8c149	Developer startup check of the macOS app - its fixture or console result; the app never shows it.
+5b630104f1144f73c12ce57dc8588a92e90a98be174d53bd1bfd223a7d9491d6	Developer startup check of the macOS app - its fixture or console result; the app never shows it.
+b136986e947df053868e5a706457d3314b79e5b650daf1723b5a2a96963710ba	Developer startup check of the macOS app - its fixture or console result; the app never shows it.
+8da88156c2fa5b045f37dae68141e20316931926b25d0c5ba6879efbaadc34b8	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+60b4822281760fafb1f731522f34f6fad02e485d7d06d44655606d136d33fe66	Media type or uniform type identifier of a file or clipboard format; not shown.
+40992f980fb3ca173d5ece920fafd0e599854e4f21697ac9741e9d6100ef7a7a	Media type or uniform type identifier of a file or clipboard format; not shown.
+6a09621206e672a94cfc8a86146a6e2ebf0eb5eb1474f7c8cc66a7d208950323	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+53e77c61a04fe543e4acc8770b72c1aab65cf7198706ea7a19db9931dc7ccc98	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+a7c88cc667018508e0a2d602fb3ae43423bd2d4d61f6d8950db3ec020135e30e	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+f59a06efd251f95eb5f3a761669cfcae5ea78079f516b84bc9794f788cd44001	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+8440b6e9503ef539996778a367ac933d5d978e3cc026005eeb9c34556afb604b	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+e7fa1bde182d1c45a8b8f14920a8083c2a6ffdbee613ed8e8b78d57973b3ef3c	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+9d65af1933d9a0e47e4c2163f25ffe330ef6493a53fceab60b301343847cea09	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+f70939845260c166abd40d691effa0bd969beff0b19a5ecb21e1fafd92294893	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+d3cc931c025d2d24224f9b7abc8ce8d8d983baf1b15df1480ed2e291eed39cf2	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+c80fb6236136185ba049b6ecce792f6680b716b6c74afda86575d726218de65a	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+4ba9f623771910e930f77105a5c53c67d7a6b007844f01f1c01f856503399716	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+75a69542873570b61d169aa9dacd4867c0159739b50f69b74d37f2d196f0e06c	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+132e58f4c0607ae8f7361bfcfd3c2d5a633ad958ad3c435f85cd171a4afe90f7	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+2eaddba804bee93f81f72e0c4102411f6b49fa939cb435ecc4c3e66f6f49cb70	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+32a0b345f424983f34b7fae6413f8104bc9205f1c5cba19a28ffef3b33487b89	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+866466ffa5e84eb7da4bdedc1de17037f927d923ec602f5f120edf54ea3af02b	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+89f0c23e81d9b291b6860398900c4613b62c9555bbf3861d60ef02459339a3ab	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+a0af8ded080481cee9e5159904324e3e54cb394ca066562c98518cfc03216ec2	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+0fb16eba5fa10ef2239d9b7af9b07b22933fff0ccbf21339cb8dad77b000bdbe	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+e39e67f38ddff7a066baf92ec604bd5289991eb239c227bc2b7a4040bcd5c104	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+894110c6bc4fdfc666290e58875f8c0d401c90253d690e7436ba052a5729e261	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+5262037bc23003726a56b7f167d70fb9804d35892587390da608e2726030e1bb	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+1f485f8bd4175dc5de0fe993260da029242045c37c8f465176086113dc1f9982	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+814bf8af1662d6dbae9f0230778ed5a22bd53ba63207453d89debbab1fe65f9d	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+7c380ca08f02c82c345e25bfd2abdb53a2143a3b6ada378bf8d6221211b0c908	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+6a8bad5197a79a3a43836f84cbf7b7b1a3293d26b463369eb67bce72702f298e	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+9daea042ef714b8cdde10b542df37e1b5bebaaf929eeba33722e5964553716de	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+63caae7f0f19118595e644adb6f6a87c4aa044e7f7bd9c34ce4260ab9693513c	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+436b845a77511b8d76206afc07fbc740be814a87cd31d8c8cb19bec6b868d717	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+7547d7a50cc5883eebd384f173bb0c5f9b48030001e8c1da2da1ae98f1002b42	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+28372af4a98df81ad69e1e6775fef616a094d5b7fa41c953bf1989fde9f9ac6b	Path of a system library or program in the macOS app; not shown.
+ccb1e6e21f51d4295fe1dc1671e800193b285b932917b58545085c398dd4f366	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+d5edd6c507541c860c226844e4bd90294f3d1c738d1e10064b1d55945b8f20b9	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+e4ec65ec69cc1ef38a9974fa6b1108fac92bc45f196d330fe7c7c50bf850b8ec	Path of a system library or program in the macOS app; not shown.
+0ebdd406922e063b73d72e43228f6d78e7098fb3f2dd9376fed2fa3fb7d19494	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+bea0efbfd711edb00c61e4cc98ea411c188e93d4be60c336d2d9df9098f8c3f5	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+47e44527db568a8811f75e57868c43f92f985847e6732bf0d022915e22f165c4	Media type or uniform type identifier of a file or clipboard format; not shown.
+e20c0188e0f1085b827b86d0175ce37d12c1ac4aa9bca5178319bc9d3b0a6355	Media type or uniform type identifier of a file or clipboard format; not shown.
+03fb2704115b897b5c85043c17bc8c2021bcca6c5da7f886f67b2c6dedd25422	Media type or uniform type identifier of a file or clipboard format; not shown.
+0a1ae95ed961f1ec5e5cbe8e63fbb6363a3b7cac7d9bcaba67c075b67b540a8e	Media type or uniform type identifier of a file or clipboard format; not shown.
+91813549826e9630c7947a9b9d568851503870c057ff3b1568781931d4b79782	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+815f90f9b4f2cafc8e28f5db058ba1f7a394fbfcfe742e125c14bb70c8799883	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+ed2dadd2c0ab36b390d1740decae620609e7c0f8558f6b555486595fec06e7e0	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+7c9e2454a8b9a46d46e8fc60ae0fbaffeb5e09557b618905954585d23c3dd923	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+1c549567c3b85dd8688429b6b221b41d2040ff805980963950a2af2924bb2ab3	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+25bb000935ea0ad57f3735bef5eb25f6eb8a81c828f67cbcc98dc533a690ac46	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+0296641dd316cd3d8a1c3d5e4c3f424f74e9979b209c44c05374d2236883d7c0	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+c5f8558a2d238891297464295fb6811c09fafa0ba20279c67c86536fa0cad6a3	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+911e1e69e23960c97c4580e0eb9387f5c7e6209f02d57b023d8f06191065bd68	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+86d5d5afc0f070537392bb93ea437bbf1605af99b2bdec371fa09c30ae17bbf9	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+3941843518665a458e63d7d2cd549f264c5837b51314aa63d73da669cd5bb6b8	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+843674c818c6388424924ca5c8c15d7dfd0b9b595a5b8191595238e56ea766d8	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+4c085b218ecb3180772e33922ccdaebb014e083fc393bb3f91576ba1bd7e101d	COM interface identity or file hash in the Windows app; not shown.
+b55212471455c807f169468430cd621df59b5dc13197225db2d260dc411e550b	COM interface identity or file hash in the Windows app; not shown.
+13d2b8edc8d042c9ba0e3fca3dea7991bad8eb74eeea4de63d8fa927f82d41b9	COM interface identity or file hash in the Windows app; not shown.
+cb8d947780de70f28519199c0b212f95f1cb9b0bb568c19ff246ee57af82b4e9	COM interface identity or file hash in the Windows app; not shown.
+2771c4c17b974d4c528c34c8207cd830de5cde4d09ea1bcf82bf9d052ae64651	COM interface identity or file hash in the Windows app; not shown.
+43be142f93573111f532cbc666469572a73ca0ca168f20ad003db60897c48f45	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+971342a6df15181e0729cff5852e271220a331177bef4983c8affca29fc722a6	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+40d37ecdbf40d5e439238c175b6ed470dc0be1c84e35cfd8e97ff43352ae2ee3	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+3db762a8bbd1741d60e89305fbf50a6428b4486efa72affc47821fac6e6c1a5e	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+4786cbdb5ee22fcf0f1518fd131f8da4027ab61348728655fccb5bc756a384fa	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+3a1f370401d0e829c11a1bba6a500b0073ea6892caf45e15498182623d976cf0	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+8e5c350c354ef806f115f36bc32664e7ebdb4ececa1faeb6bdde6556c7d39332	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+f63c2f8a3331203afd7300e4f74bca75a8e3370484d6d6d7caec438822507a1d	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+e9ccb69c794dfe7779284be4efea84e0b65af4015fd170582ef11dde4018b975	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+d356a78825d2a2f9bc0a3b76fbb3b7c4317964e3c65d0bde80a9fa2d34235371	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+250e96e31fd6d9203225aa556db7b333b2cdc4d925e44bf9b86271f594a27f1e	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+0a2e3d047bae100c16961489c32368f0b134c17073e06faf90c46179b1ed5a6a	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+4e7eaf30ad8e09d2045c14763f45c0ba666dcccfc9c8ad4079fe3e6de3971eea	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+e6004cd58b35b8da7f2da77fc2b2ba44ab0f1ca6986c7c5c92459cb9e0cc7ae9	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+e3e72657c61e7c77fc0aceadd1bbe697f7516d73cb101bb511f79ad276d96a45	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+b1c5e98428f79f35f31e7f0bd24efb60e843102b6b70723f4e5cfed649e34817	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+def94f38ab910b8cbf6874611b93c6e019591860530a629716d2e3a9d09271a1	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+b588d4127f8a2c3781cd6115fc17fe74be96db727a200824b313fe3fe2ca2ee5	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+cfb7a867c0eebb4469f802785a8a0aecd09549804c6ea6794d0b2f8dd154cfbe	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+6f217b5367f36f797671f7a424e262efe9c4a7a166b3fc05fd91896c55791df3	COM interface identity or file hash in the Windows app; not shown.
+72e3f4f470adb89596c278639eea24a790d9718943040baa5ddac5eb087a2444	COM interface identity or file hash in the Windows app; not shown.
+fca4560feb1bb4d39303700a21604176dd5988e34bdb13408b21bab8bf06a9a4	COM interface identity or file hash in the Windows app; not shown.
+f522defdd9c0c60c19d5be9ea1459a9ca8c960948ef027cf11df727d7a32b54b	COM interface identity or file hash in the Windows app; not shown.
+28ae8a1555baf5b0c1b4d019dc08a39aba8341b7c2645a497e5d54bc72021d5b	COM interface identity or file hash in the Windows app; not shown.
+17734543dbe5b359f1a7fade2a4ef14c73e781243472aedb8ec44a16c550115b	COM interface identity or file hash in the Windows app; not shown.
+a48a61046aee34246ac5cd11abef0134646e08e678e7d7afc41ad30a96d2209f	Prefix of the update setting keys that the Windows Settings page offers; matched against stored names, not shown.
+a831b87ec040cbe1e603a60624680a7ed1dcbc2a3ac4254ab7a5a98102fa73d9	Localized Windows update help with English and Simplified Chinese overrides.
+674ba97c2b8fd2f820cce477a095ae69e87f189adf77a26dee078cf406195d7e	Localized Windows update help with English and Simplified Chinese overrides.
+00683fe6800d49f2a061957d584387b44862cb46d6de69e7e164698529ed4a12	Localized Windows update help with English and Simplified Chinese overrides.
+d70e1b03dea7f2f00753c6d060b894705fa9ef4ce2c097d727ed0fb77f613ab8	Localized Windows update help with English and Simplified Chinese overrides.
+3f422681890bebc9f2ec0e45b890c3f282d4855c39e03691ce2a23d3d3774e50	Localized Windows update help with English and Simplified Chinese overrides.
+edb21b3f625c716b521a91c0b2423c6a721381c06cf249c87ff4ec63ce682788	Localized Windows update help with English and Simplified Chinese overrides.
+a6b23949278476ac204007bc8ed2ff8ffee73a4eb687991251e7915e8df70c07	Invariant private desktop diagnostic log format, event metadata, or stderr diagnostic.
+c57579203d16ab8b70f16358b54d31443114f6cbc9221622b52f0f361174b7f2	Invariant private desktop diagnostic log format, event metadata, or stderr diagnostic.
+8e2bc6fbbdf7a741f00b726ecadb7e97f86da6da968c53e5c0bea391aa735816	Invariant private desktop diagnostic log format, event metadata, or stderr diagnostic.
+4515c8bf7c24bf5880e382736f7badf0ea72efc1a5b3777e3fbf77a0e762e0fa	Invariant private desktop diagnostic log format, event metadata, or stderr diagnostic.
+07446f1e2315bf015f569f7050de28def1ac1dba9322b63e42817181b7f28198	Invariant private desktop diagnostic log format, event metadata, or stderr diagnostic.
+3b2336a59364349c8d81bb87b046b6bcf740232969fc36095da3c9f4b6acb12e	Invariant private desktop diagnostic log format, event metadata, or stderr diagnostic.
+d3dea429886efc1f08e9fc5c2b9c3b0db1c3316258c7d34aa1a16ab4887ab296	Invariant private desktop diagnostic log format, event metadata, or stderr diagnostic.
+c7c8b5b058ec419f236861a765897c4123894ea60f25a0cf041ee8af7c846191	Mark that stands for the typed text while a caption is split around it; it is never painted. Reviewed occurrence in src/SharpMarker.Interaction/Runtime/Core/InlineTextFieldVisual.cs: "\uFFFC"

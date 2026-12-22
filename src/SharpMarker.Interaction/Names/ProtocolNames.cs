@@ -91,6 +91,9 @@ public static partial class ProtocolNames
 
     public const string MenuInsert = "menu.insert";
 
+    /// <summary>The submenu of recording the screen and replaying the drawing.</summary>
+    public const string MenuRecord = "record";
+
     public const string MenuReplay = "menu.replay";
 
     public const string MenuReview = "menu.review";
@@ -112,6 +115,9 @@ public static partial class ProtocolNames
     public const string MenuShare = "menu.share";
 
     public const string MenuUp = "menu.up";
+
+    /// <summary>The submenu of what the overlay shows around the drawing.</summary>
+    public const string MenuView = "view";
 
     public const string MenuZoom = "menu.zoom";
 

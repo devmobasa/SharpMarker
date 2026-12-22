@@ -8,7 +8,8 @@ namespace SharpMarker.Services.Processes;
 /// The desktop helper that opens a URI when no portal answers, for the capture folder and the tray alike. Only its start is bounded: a
 /// helper still running after that is waiting for the application it opened, such as an editor that does not fork, so it is left to run
 /// and never killed, and the person's work in it is safe. It shares the overlay's output rather than a pipe, so nothing it or the
-/// application writes can fill a pipe or break one when the overlay exits.
+/// application writes can fill a pipe or break one when the overlay exits. It does not share the overlay's input, which may be a
+/// terminal: it reads the end of its input at once.
 /// </summary>
 /// <param name="Program">The helper: <c>xdg-open</c>, or a stand-in in tests.</param>
 /// <param name="Scope">
@@ -60,6 +61,8 @@ public sealed record DesktopHelper( string Program, string? Scope = null, string
             return ProcessNotices.Failure( error is Win32Exception ? ProcessFailure.Start : ProcessFailure.Canceled );
         }
 
+        child.StandardInput.Close( );
+
         // The wait outlives this call, so the helper is reaped and released whenever the application lets it end.
         var exit = ExitCodeAsync( child );
         try
@@ -90,11 +93,14 @@ public sealed record DesktopHelper( string Program, string? Scope = null, string
         if ( Scope is not null )
         {
             // systemd-run expands $VAR in the command it runs, where a doubled $ stands for one, so a path with a $ in it reaches the helper whole.
-            return new( Scope, ["--user", "--scope", "--quiet", "--collect", "--", Literal( Program ), Literal( uri )] ) { UseShellExecute = false };
+            return Start( Scope, ["--user", "--scope", "--quiet", "--collect", "--", Literal( Program ), Literal( uri )] );
         }
 
-        return Session is null ? new( Program, [uri] ) { UseShellExecute = false } : new( Session, ["--", Program, uri] ) { UseShellExecute = false };
+        return Session is null ? Start( Program, [uri] ) : Start( Session, ["--", Program, uri] );
     }
+
+    private static ProcessStartInfo Start( string program, string[] arguments ) =>
+        new( program, arguments ) { UseShellExecute = false, RedirectStandardInput = true };
 
     private static string Literal( string argument ) => argument.Replace( "$", "$$", StringComparison.Ordinal );
 

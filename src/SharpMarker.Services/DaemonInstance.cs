@@ -27,6 +27,11 @@ public enum DaemonControl : byte
     /// <summary>One drawing action while passing through.</summary>
     DrawStroke = ( byte ) 'K',
 
+    /// <summary>
+    /// A new daemon asks for the profile. The holder saves and stops only when the compositor it was started in has ended; else it refuses.
+    /// </summary>
+    Yield = ( byte ) 'Y',
+
     /// <summary>Runs a bindable catalogue command, carried as a length-prefixed UTF-8 name.</summary>
     ExecuteCommand = ( byte ) 'C'
 }

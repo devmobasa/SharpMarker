@@ -53,7 +53,7 @@ internal sealed partial class LiveInkPainter
 
         var color = painter.Ink( shape.Style.Stroke );
         Point2? dot = ink.Count == 1 ? ink.PointAt( 0 ) : null;
-        var ground = sampler.Ground( );
+        var ground = sampler.LiveGround( );
         if ( painter.Colors.RimmedEverywhere || !ground.Known || ground.Image is null && InkColors.Faint( color, ground.Color!.Value ) )
         {
             painter.DrawHalo( canvas, _paint, shape, path, path, color, dot );

@@ -47,7 +47,7 @@ internal sealed partial class PaletteSource
 
     private PalettePreview PresetPreview( Style style, TextStyle text )
     {
-        var tools = StyleCommands.PresetTools( Session.Tools, style, text, state.Config.Drawing.HighlighterOpacity );
+        var tools = ToolDefaults.WithPreset( Session.Tools, style, text );
         var preview = SceneEdits.Restyle( Scene, state.Selection, style ).Value;
 
         return DrawingPreview( preview, tools );
@@ -66,9 +66,9 @@ internal sealed partial class PaletteSource
         {
             tools = tools with { StampGlyph = glyph };
         }
-        else if ( value is PropertyValue.Color { Value: { } color } )
+        else if ( value is PropertyValue.Color )
         {
-            tools = StyleCommands.WithBoardPen( tools, color, state.Config.Drawing.HighlighterOpacity );
+            tools = ToolDefaults.WithProperty( tools, property, value, tools.CurrentTool ) ?? tools;
         }
         else if ( value is PropertyValue.Text family )
         {

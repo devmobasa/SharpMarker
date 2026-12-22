@@ -15,8 +15,10 @@ internal interface IPreviewImageClipboard
 
 /// <summary>Portable rendering and durable naming, with an injected native clipboard.</summary>
 internal sealed partial class PreviewExportService( IPreviewImageClipboard clipboard, string? home = null, CaptureRecents? recents = null,
-    string? reportProfile = null )
+    string? reportProfile = null, PreviewFailures? failures = null )
 {
+    private readonly PreviewFailures _failures = failures ?? new( );
+
     internal CaptureRecents? RecentCaptures { get; } = recents;
 
     /// <param name="preview">True for the review card; false for a direct export, whose PNG is decoded in full and which makes no preview.</param>
@@ -91,7 +93,7 @@ internal sealed partial class PreviewExportService( IPreviewImageClipboard clipb
             catch ( Exception error ) when ( error is not OutOfMemoryException and not OperationCanceledException )
             {
                 // A successful file remains available even when native clipboard publication fails.
-                Console.Error.WriteLine( "PNG clipboard publication failed: " + error.Message );
+                _failures.Report( PreviewFailureNames.ClipboardImage, error );
             }
 
             success &= copied;

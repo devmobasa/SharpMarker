@@ -33,7 +33,7 @@ public sealed class DuplicateBoardTests
         session = DocumentEdits.Rename( session, session.Document.ActiveScene, "Page 1" ).Value;
 
         session = session with { Document = session.Document.Activate( first ), PageOffsets = session.PageOffsets.Add( first, new( 20, 30 ) ) };
-        var result = BoardEdits.Duplicate( session, source.Id );
+        var result = BoardEdits.Duplicate( session, source.Id, Kinds );
         Assert.True( result.Success );
         var copied = result.Value;
         var board = copied.Document.ActiveBoard;
@@ -77,7 +77,7 @@ public sealed class DuplicateBoardTests
             session = DocumentEdits.Create( session ).Value;
         }
 
-        var result = BoardEdits.Duplicate( session, BoardId.Whiteboard );
+        var result = BoardEdits.Duplicate( session, BoardId.Whiteboard, Kinds );
         Assert.Equal( success, result.Success );
         if ( success )
         {
@@ -102,7 +102,7 @@ public sealed class DuplicateBoardTests
     public void RefusalsRetainTheOriginalSession( string id, int limit, EditRefusal refusal )
     {
         var session = Session.Create( );
-        var result = BoardEdits.Duplicate( session, new( id ), limit );
+        var result = BoardEdits.Duplicate( session, new( id ), Kinds, limit );
         Assert.Equal( refusal, result.Refusal );
         Assert.Same( session, result.Value );
     }
@@ -111,9 +111,9 @@ public sealed class DuplicateBoardTests
     public void EmptyBoardsOpenAFirstPageAndRepeatedCopiesHaveUniqueIds( )
     {
         var session = Session.Create( );
-        var first = BoardEdits.Duplicate( session, BoardId.Blackboard ).Value;
+        var first = BoardEdits.Duplicate( session, BoardId.Blackboard, Kinds ).Value;
 
-        var second = BoardEdits.Duplicate( first, BoardId.Blackboard ).Value;
+        var second = BoardEdits.Duplicate( first, BoardId.Blackboard, Kinds ).Value;
 
         Assert.Equal( "Blackboard (copy)", second.Document.ActiveBoard.Name );
         Assert.NotEqual( first.Document.ActiveBoard.Id, second.Document.ActiveBoard.Id );
@@ -128,7 +128,7 @@ public sealed class DuplicateBoardTests
         var session = Session.Create( );
         session = BoardEdits.Rename( session, BoardId.Whiteboard, new string( 'x', 56 ) + "😀yyyyyy" ).Value;
 
-        var copied = BoardEdits.Duplicate( session, BoardId.Whiteboard ).Value;
+        var copied = BoardEdits.Duplicate( session, BoardId.Whiteboard, Kinds ).Value;
 
         Assert.Equal( new string( 'x', 56 ) + " (copy)", copied.Document.ActiveBoard.Name );
         Assert.Empty( DocumentValidator.ValidateSession( copied, Kinds ) );

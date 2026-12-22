@@ -144,7 +144,7 @@ internal sealed partial class PreviewRecoveryStore
         }
         catch ( Exception error ) when ( OperatingSystem.IsWindows( ) && error is IOException or UnauthorizedAccessException )
         {
-            Console.Error.WriteLine( "Recovery image cleanup was deferred: " + error.Message );
+            _failures.Report( PreviewFailureNames.RecoveryCleanup, error );
         }
     }
 

@@ -2,7 +2,6 @@ using System.Collections.Frozen;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
-using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Text;
@@ -157,7 +156,7 @@ public sealed class StyleEditSession : IPropertyEdit
 
         if ( Target == StyleTarget.Defaults )
         {
-            _previewTools = DefaultPreview( id, value );
+            _previewTools = ToolDefaults.WithProperty( _tools, id, value, _tools.CurrentTool );
             _app.SetPreviewTools( _previewTools );
 
             return _previewTools is not null;
@@ -215,84 +214,6 @@ public sealed class StyleEditSession : IPropertyEdit
                                        (field.Choices.IsDefaultOrEmpty || field.Choices.Any( option => option.Value == choice.Value )),
         _ => field.Value.GetType( ) == value.GetType( )
     };
-
-    private ToolSettings? DefaultPreview( string id, PropertyValue value )
-    {
-        if ( id is DomainTokens.DrawingPropertyNames.RedactionMode
-            or DomainTokens.DrawingPropertyNames.RedactionArea
-            or DomainTokens.DrawingPropertyNames.Strength )
-        {
-            return _tools.Redaction.WithProperty( id, value ) is { } redaction ? _tools with { Redaction = redaction } : null;
-        }
-
-        if ( id is DomainTokens.DrawingPropertyNames.ArrowStyle
-            or DomainTokens.DrawingPropertyNames.Heads
-            or DomainTokens.DrawingPropertyNames.Bend
-            or DomainTokens.DrawingPropertyNames.HeadLength
-            or DomainTokens.DrawingPropertyNames.HeadAngle )
-        {
-            return _tools.Arrow.WithProperty( id, value ) is { } arrow ? _tools with { Arrow = arrow } : null;
-        }
-
-        if ( id == DomainTokens.DrawingPropertyNames.Sides &&
-             value is PropertyValue.Number sides &&
-             float.IsFinite( sides.Value ) &&
-             sides.Value is >= 3 and <= 12 )
-        {
-            return _tools with { Polygon = _tools.Polygon with { Sides = ( int ) MathF.Round( sides.Value ) } };
-        }
-
-        var valid = (id, value) switch
-        {
-            (DomainTokens.DrawingPropertyNames.Stroke, PropertyValue.Color { Value: not null } ) or
-                (DomainTokens.DrawingPropertyNames.Fill, PropertyValue.Color ) => true,
-            (DomainTokens.DrawingPropertyNames.Width or DomainTokens.DrawingPropertyNames.Opacity or DomainTokens.DrawingPropertyNames.FontSize,
-                PropertyValue.Number number ) => float.IsFinite( number.Value ),
-            _ => false
-        };
-
-        if ( !valid )
-        {
-            return null;
-        }
-
-        if ( id == DomainTokens.DrawingPropertyNames.FontSize && value is PropertyValue.Number font && float.IsFinite( font.Value ) )
-        {
-            return _tools with { Text = _tools.Text with { Size = Math.Clamp( font.Value, 8, 200 ) } };
-        }
-
-        var styles = _tools.Styles.ToBuilder( );
-        foreach ( var tool in styles.Keys.ToArray( ) )
-        {
-            if ( id == DomainTokens.DrawingPropertyNames.Width && !EraserBrush.SharesWidth( tool, _tools.CurrentTool ) )
-            {
-                continue;
-            }
-
-            var style = styles[tool];
-            styles[tool] = (id, value) switch
-            {
-                (DomainTokens.DrawingPropertyNames.Stroke, PropertyValue.Color { Value: { } color } ) => CalloutColor.Recolored( tool, style, color ),
-                (DomainTokens.DrawingPropertyNames.Fill, PropertyValue.Color color ) => style with { Fill = color.Value },
-                (DomainTokens.DrawingPropertyNames.Width, PropertyValue.Number number ) when float.IsFinite( number.Value ) => style with
-                {
-                    Width = Math.Clamp( number.Value, _tools.MinThickness, _tools.MaxThickness )
-                },
-                (DomainTokens.DrawingPropertyNames.Opacity, PropertyValue.Number number ) when float.IsFinite( number.Value ) => style with
-                {
-                    Opacity = Math.Clamp( number.Value, 0, 1 )
-                },
-                _ => style
-            };
-        }
-
-        styles[Tool.Highlighter] = StyleCommands.HighlighterLook( styles[Tool.Highlighter], styles[Tool.Pen].Width, _app.HighlighterOpacity );
-
-        return _tools.WithStyles( styles.ToImmutable( ) ) with
-        {
-            LastFill = value is PropertyValue.Color { Value: { } fill } && id == DomainTokens.DrawingPropertyNames.Fill ? fill : _tools.LastFill
-        };
-    }
 
     public Outcome Commit( )
     {

@@ -14,7 +14,7 @@ public sealed class ShapeClipboardMimeTests
     {
         using var writer = new StandInTool( "printf '%s' \"$2\" > \"$0.mime\"\ncat > \"$0.bytes\"\n" );
         using var reader = new StandInTool( "exit 1\n" );
-        var channel = new ShapeClipboardChannel( new( TimeProvider.System, writer: writer.Path, reader: reader.Path ) );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), writer: writer.Path, reader: reader.Path ) );
         Assert.True( await channel.CopyAsync( Selection( ), TestContext.Current.CancellationToken ) );
         var mime = File.ReadAllText( writer.Path + ".mime" );
         Assert.False( IsWlClipboardText( mime ), "wl-copy would also offer the shape bytes as plain text." );
@@ -30,7 +30,7 @@ public sealed class ShapeClipboardMimeTests
         using var writer = new StandInTool( "cat > \"$0.bytes\"\n" );
         using var reader = new StandInTool( "if [ \"$1\" = --list-types ]; then echo application/x-wayscriber-shapes; " +
                                             "else cat \"$0.value\"; fi\n" );
-        var clipboard = new ClipboardService( TimeProvider.System, reader: reader.Path, writer: writer.Path );
+        var clipboard = new ClipboardService( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path );
         var sender = new ShapeClipboardChannel( clipboard );
         var source = Selection( );
         Assert.True( await sender.CopyAsync( source, TestContext.Current.CancellationToken ) );

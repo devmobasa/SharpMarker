@@ -60,10 +60,7 @@ internal sealed partial class PreviewSession
         controller.RestorePaletteRecents( preferences.PaletteRecents );
         controller.ConfigureLogFolder( Links.LogFolder );
         controller.DirectCapture = ScreenCapture is not null || HasDisplayCapture;
-        if ( Display.DisplayCapture is not null )
-        {
-            controller.CaptureCommandRefusal = Display.DisplayCaptureRefusal;
-        }
+        controller.CaptureCommandRefusal = Display.CommandRefusal;
 
         return controller;
     }
@@ -140,7 +137,7 @@ internal sealed partial class PreviewSession
         if ( !KeepsFixedValues( effective ) )
         {
             ApplyAuthored( );
-            Controller.Tell( FixedSettingNotice );
+            Controller.Tell( Controller.UiText.HostNotices.FixedSetting( PreviewBuild.BuildName ) );
         }
     }
 
@@ -162,8 +159,6 @@ internal sealed partial class PreviewSession
 
         return effective.Daemon == fixedValues.Daemon && effective.Passthrough == fixedValues.Passthrough;
     }
-
-    private static string FixedSettingNotice => $"The daemon and the passthrough chip are not available in {PreviewBuild.BuildName}.";
 
     private void ChangeLanguage( AppConfig effective )
     {

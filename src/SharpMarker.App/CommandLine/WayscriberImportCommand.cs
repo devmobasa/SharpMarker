@@ -20,6 +20,12 @@ internal static class WayscriberImportCommand
 
             return report.Entries.Any( entry => entry.Disposition == ImportDisposition.Invalid ) ? 1 : 0;
         }
+        catch ( ImportDestinationException error )
+        {
+            WayscriberReport.WriteRefusal( error, options.Verbose, text, output, home );
+
+            return 1;
+        }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException )
         {
             output.WriteLine( text.Caption( WayscriberCaption.Failure ) );

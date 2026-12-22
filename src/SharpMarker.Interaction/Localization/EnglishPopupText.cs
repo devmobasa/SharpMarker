@@ -18,9 +18,9 @@ public sealed partial class EnglishPopupText : PopupText
         _presetTool = transform( "{0} · {1} · {2} px" );
         _emptyPresetHint = transform( "Preset {0} is empty — click or {1} saves the current tool here" );
         _presetHint = transform( "{0} · {1} applies · {2} saves · {3} clears" );
-        FooterClose = transform( "↑↓ Choose · Enter · Esc close" );
-        FooterEscape = transform( "Esc close" );
-        FooterBack = transform( "↑↓ Choose · Enter · Esc back" );
+        FooterClose = transform( "↑↓ Choose · Enter · Esc Close" );
+        FooterEscape = transform( "Esc Close" );
+        FooterBack = transform( "↑↓ Choose · Enter · Esc Back" );
         CustomizeBack = transform( "‹ Customize toolbar" );
         _closePanel = transform( "Close the {0} panel first" );
         _onePage = transform( "{0} · {1} page" );
@@ -84,6 +84,7 @@ public sealed partial class EnglishPopupText : PopupText
         RememberToolbar = transform( "Remember toolbar" );
         ShowAtStart = transform( "Show at start" );
         SaveCurrentToolHere = transform( "Save current tool here" );
+        SaveThisStyle = transform( "Save this style" );
         Clear = transform( "Clear" );
         Overflow = transform( "Overflow" );
         Style = transform( "Style" );
@@ -175,6 +176,8 @@ public sealed partial class EnglishPopupText : PopupText
     public override string ShowAtStart { get; }
 
     public override string SaveCurrentToolHere { get; }
+
+    public override string SaveThisStyle { get; }
 
     public override string Clear { get; }
 

@@ -18,9 +18,10 @@ public static class DaemonSignals
             _ => int.TryParse( normalized.StartsWith( "SIG", StringComparison.Ordinal ) ? normalized[3..] : normalized, out var value ) ? value : 0
         };
 
-        if ( number is <= 0 or 2 or 9 or 15 or 19 )
+        // 1, 2 and 15 ask the application to stop; 9 and 19 cannot be caught.
+        if ( number is <= 0 or 1 or 2 or 9 or 15 or 19 )
         {
-            throw new ArgumentException( "Activation must be a catchable signal other than SIGINT/SIGTERM." );
+            throw new ArgumentException( "Activation must be a catchable signal other than SIGHUP/SIGINT/SIGTERM." );
         }
 
         return PosixSignalRegistration.Create( ( PosixSignal ) number, context =>

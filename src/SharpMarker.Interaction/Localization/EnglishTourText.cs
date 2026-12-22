@@ -12,6 +12,14 @@ public sealed partial class EnglishTourText : TourText
 
     private readonly string _both;
 
+    private readonly string _draw;
+
+    private readonly string _drawAndClear;
+
+    private readonly string _hideWithKey;
+
+    private readonly string _hide;
+
     private readonly string _position;
 
     private readonly string _tip;
@@ -27,6 +35,10 @@ public sealed partial class EnglishTourText : TourText
         _red = transform( "Pick both on the toolbar or in a menu, or press {0} for red." );
         _size = transform( "Pick both on the toolbar or in a menu and {0} or {1} for the size." );
         _both = transform( "Pick both on the toolbar or in a menu, or press {0} for red and {1} or {2} for the size." );
+        _draw = transform( "Circle the mistake on the practice board, then undo your mark." );
+        _drawAndClear = transform( "Circle the mistake on the practice board, then undo your mark. {0} clears all your drawings, and undo brings them back." );
+        _hideWithKey = transform( "Press Escape to hide the overlay. Press {0} to open it again and see your shortcuts." );
+        _hide = transform( "Press Escape to hide the overlay. To open it again, start Wayscriber from the app launcher or its tray icon." );
         _position = transform( "Tour · {0} of {1}" );
         _tip = transform( "Tip: {0} runs {1}" );
         _paletteTip = transform( "Tip: press {0} and type {1}" );
@@ -143,6 +155,12 @@ public sealed partial class EnglishTourText : TourText
 
         return red is null ? _plain : string.Format( CultureInfo.InvariantCulture, _red, red );
     }
+
+    public override string DrawBody( string? clear ) =>
+        clear is null ? _draw : string.Format( CultureInfo.InvariantCulture, _drawAndClear, clear );
+
+    public override string HideBody( string? showHide ) =>
+        showHide is null ? _hide : string.Format( CultureInfo.InvariantCulture, _hideWithKey, showHide );
 
     private string SizeBody( string? red, string larger, string smaller )
     {

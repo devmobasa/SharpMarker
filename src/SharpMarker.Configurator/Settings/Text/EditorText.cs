@@ -65,7 +65,8 @@ public abstract partial class EditorText
     {
         var lines = details.Append( SavedFile( file ) );
 
-        return string.Join( '\n', validation is null ? lines : lines.Prepend( validation ) );
+        // The problems are listed right below, so the line that introduces them comes last.
+        return string.Join( '\n', validation is null ? lines : lines.Append( validation ) );
     }
 
     internal string SaveStateCaption( bool loading, bool dirty )
@@ -77,10 +78,6 @@ public abstract partial class EditorText
 
         return dirty ? Unsaved : Saved;
     }
-
-    public abstract string Revert { get; }
-
-    public abstract string RevertAllQuestion { get; }
 
     public abstract string Discard { get; }
 
@@ -103,6 +100,18 @@ public abstract partial class EditorText
     public abstract string FontCatalogUnavailable { get; }
 
     public abstract string ReadFailure { get; }
+
+    public abstract string FixToSave { get; }
+
+    public abstract string ShowProblem { get; }
+
+    public abstract string UnexpectedFailure { get; }
+
+    public abstract string DraftOffer { get; }
+
+    public abstract string Restore { get; }
+
+    public abstract string RestoreBlocked { get; }
 
     public abstract string DragPerButton { get; }
 
@@ -154,8 +163,6 @@ public sealed partial class EnglishEditorText : EditorText
         Save = transform( "Save" );
         SaveAndApply = transform( "Save & Apply All Changes" );
         _savedFile = transform( "Saved {0}." );
-        Revert = transform( "Revert" );
-        RevertAllQuestion = transform( "Revert all unsaved Settings changes?" );
         Discard = transform( "Discard" );
         Reload = transform( "Reload" );
         ReplaceBroken = transform( "Replace the broken file" );
@@ -167,6 +174,12 @@ public sealed partial class EnglishEditorText : EditorText
         ConfigBroken = transform( "The settings file cannot be read. Replacing it discards what it holds." );
         FontCatalogUnavailable = transform( "Installed fonts could not be loaded; generic fallbacks remain available" );
         ReadFailure = transform( "Could not read the settings files again." );
+        FixToSave = transform( "Fix to save" );
+        ShowProblem = transform( "Show" );
+        UnexpectedFailure = transform( "Something went wrong. Save your changes, then open Settings again." );
+        DraftOffer = transform( "Settings closed with unsaved changes last time. Restore them?" );
+        Restore = transform( "Restore" );
+        RestoreBlocked = transform( "Save or discard your current changes first." );
         DragPerButton = transform( "Tool and colour for each button" );
         DefaultDrags = transform( "Inherit on left; menus and pan on right and middle" );
         DragColorPlaceholder = transform( "Current colour, name or #RRGGBB" );
@@ -179,8 +192,7 @@ public sealed partial class EnglishEditorText : EditorText
         _addFontLabel = transform( "{0} to add" );
         _copyFailure = transform( "Could not copy the path: {0}" );
         _saveFailure = transform( "Save failed: {0}" );
-        _fixOne = transform( "Fix to save · {0}" );
-        _fixMany = transform( "Fix to save · {0} (and {1} more)" );
+        _discardQuestion = transform( "Discard {0} unsaved changes?" );
         _fontUnavailable = transform( "Font unavailable · {0}" );
         _oneConflict = transform( "{0} keybinding conflict · see Keybindings" );
         _manyConflicts = transform( "{0} keybinding conflicts · see Keybindings" );
@@ -247,10 +259,6 @@ public sealed partial class EnglishEditorText : EditorText
 
     public override string SavedFile( string file ) => string.Format( CultureInfo.InvariantCulture, _savedFile, file );
 
-    public override string Revert { get; }
-
-    public override string RevertAllQuestion { get; }
-
     public override string Discard { get; }
 
     public override string Reload { get; }
@@ -272,6 +280,18 @@ public sealed partial class EnglishEditorText : EditorText
     public override string FontCatalogUnavailable { get; }
 
     public override string ReadFailure { get; }
+
+    public override string FixToSave { get; }
+
+    public override string ShowProblem { get; }
+
+    public override string UnexpectedFailure { get; }
+
+    public override string DraftOffer { get; }
+
+    public override string Restore { get; }
+
+    public override string RestoreBlocked { get; }
 
     public override string DragPerButton { get; }
 

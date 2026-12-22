@@ -67,6 +67,22 @@ public sealed class NoticeBoard
         return true;
     }
 
+    /// <summary>
+    /// What <paramref name="request"/> asked the user for did not come. A failure is told. Without one the user cancelled, which says nothing and
+    /// takes the request away, if it still shows.
+    /// </summary>
+    internal void EndRequest( string request, string? failure )
+    {
+        if ( failure is not null )
+        {
+            Tell( failure );
+        }
+        else if ( Text == request )
+        {
+            Clear( );
+        }
+    }
+
     /// <summary>Takes the notice off the screen, as one still showing when a recording starts would be in the video.</summary>
     internal void Clear( )
     {

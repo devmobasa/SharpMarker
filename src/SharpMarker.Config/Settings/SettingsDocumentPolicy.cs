@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace SharpMarker.Config;
 
 /// <summary>
@@ -34,9 +36,12 @@ public interface ISettingsDocumentPolicy<T> where T : class
 /// </summary>
 public sealed record DocumentFile<T>( T Value, SettingsVersion? Version, DocumentStatus Status ) where T : class
 {
-    /// <summary>Why no save may replace the file, not even one that replaces a broken file: it has a schema newer than this app reads.</summary>
+    /// <summary>Why no save may replace the file, not even one that replaces a broken file: it has a newer schema or is a symbolic link.</summary>
     public DocumentStatus? Unsupported { get; init; }
 
     /// <summary>Why only a save that replaces a broken file may replace it: the file exists but cannot be read.</summary>
     public DocumentStatus? Broken { get; init; }
+
+    /// <summary>What the file holds that could not be used as written; it stays true of the file through every edit of the value.</summary>
+    public ImmutableArray<SettingsIssue> Issues { get; init; } = [];
 }

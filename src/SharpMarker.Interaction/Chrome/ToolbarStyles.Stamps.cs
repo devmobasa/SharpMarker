@@ -69,7 +69,7 @@ internal sealed partial class ToolbarPopupSurface
         foreach ( var glyph in Enum.GetValues<StampGlyph>( ) )
         {
             var id = StampNames.ChoosePrefix + glyph;
-            rows.Add( new Toggle( id, id, glyph == current ) { Label = App.UiText.Domain.StampGlyphs[glyph], Look = WidgetLook.Check } );
+            rows.Add( new Toggle( id, id, glyph == current ) { Label = App.UiText.Domain.StampGlyphs[glyph], Look = WidgetLook.Radio } );
         }
     }
 }

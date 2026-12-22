@@ -112,6 +112,12 @@ public sealed class MonitorsCardTests
             Find<Button>( window, "MonitorsForget" )
                 .RaiseEvent( new RoutedEventArgs( Button.ClickEvent ) );
 
+            Assert.Equal( ["left"], document.Config.Overlay.Monitors.Roles.Select( role => role.Name ) );
+            Assert.True( Find<Button>( window, "MonitorsForget_confirm" ).IsEffectivelyVisible );
+
+            Find<Button>( window, "MonitorsForget_confirm" )
+                .RaiseEvent( new RoutedEventArgs( Button.ClickEvent ) );
+
             Assert.Empty( document.Config.Overlay.Monitors.Roles );
             Assert.False( Find<Button>( window, "MonitorsForget" ).IsEnabled );
 

@@ -17,7 +17,7 @@ public sealed class SessionDecodeReuseTests : IDisposable
     [InlineData( "primary", "verified", 2L )]
     [InlineData( "backup", "verified", 2L )]
     [InlineData( "damaged", "verified", 0L )]
-    public void EachCandidateIsDecodedOnceBeforeSelectionAndAssetAdmission( string candidate, string reader, long expectedRevision )
+    public void EachCandidateThatIsNeededIsDecodedOnceBeforeAssetAdmission( string candidate, string reader, long expectedRevision )
     {
         var path = Path.Combine( _directory.FullName, "Drawing.wayscriber" );
         SavePair( path );
@@ -54,7 +54,35 @@ public sealed class SessionDecodeReuseTests : IDisposable
             Assert.Equal( expectedRevision, loaded!.Revision );
         }
 
-        Assert.Equal( 2, codec.Decodes );
+        // Opening a readable root needs only the header of its older backup.
+        Assert.Equal( (candidate, reader) == ("primary", "load") ? 1 : 2, codec.Decodes );
+    }
+
+    /// <summary>
+    /// The backup's header reads, so opening the root does not notice the damage behind it. The next save reads the backup whole and keeps its
+    /// bytes under a damaged name before it replaces the backup.
+    /// </summary>
+    [Fact]
+    public void ABackupDamagedBehindItsHeaderIsSetAsideByTheNextSave( )
+    {
+        var path = Path.Combine( _directory.FullName, "Drawing.wayscriber" );
+        SavePair( path );
+        var damaged = File.ReadAllText( path + ".bak" )[..^20];
+        File.Delete( path + ".bak" );
+        File.WriteAllText( path + ".bak", damaged );
+        var codec = new CountingCodec( );
+        using var store = new SessionStore( path, codec.Decode );
+
+        using var loaded = store.Load( ).Value;
+        Assert.NotNull( loaded );
+        var opening = codec.Decodes;
+        using var saved = store.Save( loaded.Session, loaded.Revision ).Value;
+
+        Assert.NotNull( saved );
+        Assert.Equal( 1, opening );
+        var copy = Assert.Single( _directory.GetFiles( "*.damaged-*" ) );
+        Assert.Equal( damaged, File.ReadAllText( copy.FullName ) );
+        Assert.Equal( 2, store.Inspect( backup: true ).Value?.Revision );
     }
 
     private static void SavePair( string path )
@@ -92,7 +120,7 @@ public sealed class SessionDecodeReuseTests : IDisposable
         Assert.Equal( expectedRevision, loaded!.Revision );
         Assert.Equal( !allowMissing, result.RecoveredFromBackup );
         Assert.Equal( allowMissing ? [asset] : [], result.MissingImages );
-        Assert.Equal( 2, codec.Decodes );
+        Assert.Equal( allowMissing ? 1 : 2, codec.Decodes );
     }
 
     private sealed class CountingCodec

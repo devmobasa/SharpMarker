@@ -251,15 +251,18 @@ internal sealed partial class ActiveApplication
     {
         Showing?.CancelOutputLookup( );
         Onboarding?.Cancel( );
+
+        // A construction that failed before it had a logger has nothing to wait for either.
+        var shutdown = _shutdown ?? new( Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance );
         try
         {
             // Each wait that times out or fails is logged, as a shutdown step is, so the disposal after it still runs.
-            ShutdownStep( ( ) => ShutdownWait.For( Showing?.OutputLookups ?? Task.CompletedTask, OutputLookupShutdownTimeout ) );
+            shutdown.Run( ( ) => ShutdownWait.For( Showing?.OutputLookups ?? Task.CompletedTask, OutputLookupShutdownTimeout ) );
 
             // The onboarding load may still be writing a new profile's state. Give it a bounded chance to finish.
-            ShutdownStep( ( ) => ShutdownWait.For( Onboarding?.LoadWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
-            ShutdownStep( ( ) => ShutdownWait.For( Onboarding?.ReleaseNoticeWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
-            ShutdownStep( ( ) => Desktop?.Stop( ) );
+            shutdown.Run( ( ) => ShutdownWait.For( Onboarding?.LoadWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
+            shutdown.Run( ( ) => ShutdownWait.For( Onboarding?.ReleaseNoticeWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
+            shutdown.Run( ( ) => Desktop?.Stop( ) );
             Showing?.DisposeOverlay( );
             _workers?.Dispose( );
             Capture?.Dispose( );

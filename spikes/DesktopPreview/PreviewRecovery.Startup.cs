@@ -5,8 +5,6 @@ namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewRecovery
 {
-    private const string RecoveryReadyStatus = "Automatic recovery is ready.";
-
     private Task _startup = Task.CompletedTask;
 
     private Task StartRecoveryAsync( )
@@ -29,7 +27,7 @@ internal sealed partial class PreviewRecovery
         if ( !_profileAvailable )
         {
             _recoveryStart = RecoveryStart.Finished;
-            Status = "The Windows profile is unavailable for session files and automatic recovery.";
+            Status = Text.ProfileUnavailable;
 
             return;
         }
@@ -49,7 +47,7 @@ internal sealed partial class PreviewRecovery
         }
 
         var revealEpoch = _lifecycle.Epoch;
-        Status = "Restoring last drawing…";
+        Status = Text.Restoring;
         var showInk = false;
 
         try
@@ -82,7 +80,7 @@ internal sealed partial class PreviewRecovery
         catch ( WindowsPreviewRecoveryBusyException error )
         {
             _recoveryStart = RecoveryStart.AwaitingLease;
-            Status = error.Message + " Automatic recovery will retry.";
+            Status = Text.WillRetry( Describe( error ) );
             ScheduleRecoveryLeaseRetry( );
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
@@ -104,7 +102,8 @@ internal sealed partial class PreviewRecovery
     {
         if ( !_host.HasProfile || !_session.Preferences.DefaultSessionConfigReadable )
         {
-            Status = "Waiting for readable Windows settings to identify the default session file.";
+            Status = Text.WaitingForSettings;
+
             return false;
         }
 
@@ -123,7 +122,7 @@ internal sealed partial class PreviewRecovery
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
-            Status = $"The default session file is unavailable. Check the location in Settings. {error.Message}";
+            Status = Text.DefaultSessionUnavailable( Describe( error ) );
             if ( error is IOException or UnauthorizedAccessException )
             {
                 _host.RequestProfileReload( TimeSpan.FromSeconds( ProfileReloadTiming.WindowsRetrySeconds ) );
@@ -149,11 +148,11 @@ internal sealed partial class PreviewRecovery
         var root = _host.StateDirectory;
         var policy = RecoveryHistoryPolicy;
         var defaultPath = OperatingSystem.IsWindows( ) ? _host.SessionFiles.DefaultPath : null;
-        var log = _diagnosticLog;
+        var failures = Failures;
         var storeOpened = StoreOpened;
 
         return await Task
-            .Run( ( ) => OpenRecoveryAsync( root, policy, defaultPath, log, storeOpened ) )
+            .Run( ( ) => OpenRecoveryAsync( root, policy, defaultPath, failures, storeOpened ) )
             .ConfigureAwait( false );
     }
 
@@ -205,8 +204,8 @@ internal sealed partial class PreviewRecovery
 
     private void ReportRecoveryUnavailable( Exception error )
     {
-        Status = "Automatic recovery is unavailable. Save drawing to keep your work. " + error.Message;
-        Console.Error.WriteLine( error );
+        Status = Text.Unavailable( Describe( error ) );
+        Failures.Report( PreviewFailureNames.RecoveryStart, error );
     }
 
     private void FinishRecoveryStartup( bool keepCurrentDrawing )
@@ -241,11 +240,11 @@ internal sealed partial class PreviewRecovery
             {
                 store.DeferCheckpoint( snapshot );
                 _startedWithDeferredCheckpoint = true;
-                Status = "An earlier unsaved drawing will be archived before saving new recovery work.";
+                Status = Text.EarlierWillBeArchived;
             }
             else
             {
-                Status = RecoveryReadyStatus;
+                Status = Text.Ready;
             }
 
             return false;
@@ -254,7 +253,7 @@ internal sealed partial class PreviewRecovery
         var windows = OperatingSystem.IsWindows( );
         if ( windows && snapshot is { HasChanges: false, IsDefault: true, Discarded: false } )
         {
-            Status = RecoveryReadyStatus;
+            Status = Text.Ready;
             return false;
         }
 
@@ -275,12 +274,12 @@ internal sealed partial class PreviewRecovery
 
         if ( !windows && SuppressesSavedDefault( snapshot ) )
         {
-            Status = RecoveryReadyStatus;
+            Status = Text.Ready;
 
             return false;
         }
 
-        Status = snapshot.HasChanges ? "Recovered unsaved drawing." : "Reopened last drawing. Choose Draw to show it.";
+        Status = snapshot.HasChanges ? Text.Recovered : Text.ReopenedDrawing;
 
         return snapshot.HasChanges && !_session.Controller.State.Scene.Shapes.IsEmpty;
     }
@@ -315,13 +314,13 @@ internal sealed partial class PreviewRecovery
             {
                 _reportedArchivedCheckpoint = true;
                 var name = Path.GetFileName( archived.Path );
-                Status = $"{Status} The earlier default drawing is available in Recent sessions as {name}.";
+                Status = Text.EarlierInRecent( Status, name );
             }
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
-            Status = $"{Status} The earlier default drawing remains in recovery. {error.Message}";
-            Console.Error.WriteLine( error );
+            Status = Text.EarlierKept( Status, Describe( error ) );
+            Failures.Report( PreviewFailureNames.RecoveryArchive, error );
         }
     }
 
@@ -346,7 +345,7 @@ internal sealed partial class PreviewRecovery
         _recoveryNotices = found.Notices;
         _session.ShowRecoveryNotices( _recoveryNotices.Length );
         var windows = OperatingSystem.IsWindows( );
-        var name = Path.GetFileNameWithoutExtension( windows ? sessionPath : _host.DrawingPath ) ?? "Untitled";
+        var name = Path.GetFileNameWithoutExtension( windows ? sessionPath : _host.DrawingPath ) ?? Text.UntitledSession;
         _session.Controller.ConfigureSessions( new( name,
             Recent: found.Recent, FileOperationsAvailable: true, AtHome: windows ? _host.SessionFiles.AtDefault : _host.DrawingPath is null )
         { DamagedCopies = found.Copies } );
@@ -391,13 +390,13 @@ internal sealed partial class PreviewRecovery
         var drawing = OperatingSystem.IsWindows( ) ? policy.LimitHistory( active.Value.Session ) : active.Value.Session;
         _session.Restore( WithRestoreTools( drawing ) );
         _host.DrawingPath = files.IsDefault( active.Path ) ? null : active.Path;
-        Status = "Reopened saved session. Choose Draw to show it.";
+        Status = Text.ReopenedSession;
     }
 
     private static async Task<StartupRecovery> OpenRecoveryAsync( string root, SessionStorePolicy? historyPolicy, string? defaultPath,
-        PreviewDiagnosticLog? log, Func<Task>? storeOpened )
+        PreviewFailures failures, Func<Task>? storeOpened )
     {
-        var store = PreviewRecoveryStore.Open( root );
+        var store = PreviewRecoveryStore.Open( root, failures: failures );
         IDisposable? defaultOwnership = null;
 
         try
@@ -418,7 +417,7 @@ internal sealed partial class PreviewRecovery
         catch
         {
             defaultOwnership?.Dispose( );
-            await CloseWithDiagnosticsAsync( store, log )
+            await CloseWithDiagnosticsAsync( store, failures )
                 .ConfigureAwait( false );
 
             throw;
@@ -429,7 +428,7 @@ internal sealed partial class PreviewRecovery
     {
         try
         {
-            await CloseWithDiagnosticsAsync( ready.Store, _diagnosticLog );
+            await CloseWithDiagnosticsAsync( ready.Store, Failures );
         }
         finally
         {
@@ -445,12 +444,11 @@ internal sealed partial class PreviewRecovery
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
-            throw new WindowsPreviewRecoveryBusyException(
-                $"Cannot use the default session file. Check its location and permissions. {error.Message}", error );
+            throw new WindowsPreviewRecoveryBusyException( text => text.HostRecovery.DefaultSessionUnusable( PreviewFileIO.Describe( error, text ) ), error );
         }
 
         return SessionStore.TryAcquireOwnership( path ) ??
-            throw new WindowsPreviewRecoveryBusyException( "Another instance owns the default session file. Close it there to continue." );
+            throw new WindowsPreviewRecoveryBusyException( static text => text.HostRecovery.DefaultSessionOwned );
     }
 
     private sealed record StartupRecovery( PreviewRecoveryStore Store, PreviewRecoveryLoad Load, IDisposable? DefaultOwnership );

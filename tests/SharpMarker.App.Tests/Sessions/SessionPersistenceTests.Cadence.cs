@@ -1,6 +1,7 @@
 using SharpMarker.App;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services.Persistence;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
@@ -64,7 +65,7 @@ public sealed partial class SessionPersistenceTests
         Assert.True( owner.Due( false ) );
     }
 
-    private static Session Edit( SessionPersistence owner, Session session )
+    internal static Session Edit( SessionPersistence owner, Session session )
     {
         var edited = session with { Info = session.Info with { Name = "Edit " + Guid.NewGuid( ) } };
         owner.Observe( edited );
@@ -85,7 +86,7 @@ public sealed partial class SessionPersistenceTests
         return session;
     }
 
-    private static void AcceptSave( SessionPersistence owner, OwnerCompletionQueue<OwnerResult> queue, bool failed )
+    internal static void AcceptSave( SessionPersistence owner, OwnerCompletionQueue<OwnerResult> queue, bool failed )
     {
         owner.Wait( );
         queue.Drain( result =>

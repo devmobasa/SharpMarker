@@ -16,7 +16,7 @@ public enum WindowsLogStatus
     Starting, Writing, Disabled, Unavailable, RotationBlocked
 }
 
-/// <summary>A bounded diagnostic writer for one admitted Windows app or Settings process.</summary>
+/// <summary>A bounded diagnostic writer for one admitted app or Settings process on Windows, and for the app on macOS.</summary>
 public sealed class WindowsRunLog : IDisposable
 {
     private readonly Channel<LogEntry> _entries = Channel.CreateBounded<LogEntry>(
@@ -42,8 +42,10 @@ public sealed class WindowsRunLog : IDisposable
 
     /// <summary>The first line of each run's log, which names the app that wrote it.</summary>
     internal static string Heading( WindowsLogHost host ) => host == WindowsLogHost.Configurator
-        ? $"# {BuildInfo.ProductName} Settings diagnostic log (Windows)"
-        : $"# {BuildInfo.ProductName} diagnostic log (Windows)";
+        ? $"# {BuildInfo.ProductName} Settings diagnostic log ({SystemName})"
+        : $"# {BuildInfo.ProductName} diagnostic log ({SystemName})";
+
+    private static string SystemName => OperatingSystem.IsMacOS( ) ? "macOS" : "Windows";
 
     public WindowsLogStatus Status => ( WindowsLogStatus ) Volatile.Read( ref _status );
 
@@ -70,7 +72,7 @@ public sealed class WindowsRunLog : IDisposable
             }
             catch ( TimeoutException )
             {
-                Console.Error.WriteLine( "Windows diagnostic log did not finish within the shutdown deadline." );
+                Console.Error.WriteLine( "The diagnostic log did not finish within the shutdown deadline." );
             }
         }
     }
@@ -122,7 +124,7 @@ public sealed class WindowsRunLog : IDisposable
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
         {
             PublishStatus( WindowsLogStatus.Unavailable );
-            Console.Error.WriteLine( $"Windows diagnostic log unavailable: {error.GetType( ).Name}" );
+            Console.Error.WriteLine( $"Diagnostic log unavailable: {error.GetType( ).Name}" );
         }
         finally
         {
@@ -157,7 +159,7 @@ public sealed class WindowsRunLog : IDisposable
                 }
                 catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
                 {
-                    Console.Error.WriteLine( $"Could not save the count of {detail} dropped Windows log entries." );
+                    Console.Error.WriteLine( $"Could not save the count of {detail} dropped log entries." );
                     throw;
                 }
             }

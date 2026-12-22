@@ -37,6 +37,8 @@ public sealed partial class EnglishDoctorText : DoctorText
 
     private readonly string _missingLanguages;
 
+    private readonly string _missingEncoders;
+
     private readonly string _compositorVersion;
 
     private readonly CommandText _commands;
@@ -85,6 +87,7 @@ public sealed partial class EnglishDoctorText : DoctorText
         _modified = transform( "modified {0}" );
         _languages = transform( "languages: {0}" );
         _missingLanguages = transform( "no language data for {0}" );
+        _missingEncoders = transform( "no H.264 encoder for MP4 replays ({0})" );
         _compositorVersion = transform( "{0} {1}" );
         _sizes = Translate( SizeCaptions, transform );
         _compositors = Translate( CompositorCaptions, transform );
@@ -172,6 +175,8 @@ public sealed partial class EnglishDoctorText : DoctorText
     public override string Languages( string list ) => Format( _languages, list );
 
     public override string MissingLanguages( string list ) => Format( _missingLanguages, list );
+
+    public override string MissingEncoders( string list ) => Format( _missingEncoders, list );
 
     public override string Compositor( DoctorCompositorKind kind, string? version ) =>
         version is null ? _compositors[kind] : Format( _compositorVersion, _compositors[kind], version );

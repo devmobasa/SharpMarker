@@ -166,14 +166,14 @@ public sealed partial class FrameComposer
         var reach = RegionScrimPainter.RegionEdgeReach;
         if ( vertical )
         {
-            damage.Add( RoundOut( ScaleRect( new( across - reach, from - reach, across + reach, to + reach ), scale ) ) );
+            damage.Add( ShapePainter.DeviceRect( new( across - reach, from - reach, across + reach, to + reach ), scale ) );
         }
         else
         {
-            damage.Add( RoundOut( ScaleRect( new( from - reach, across - reach, to + reach, across + reach ), scale ) ) );
+            damage.Add( ShapePainter.DeviceRect( new( from - reach, across - reach, to + reach, across + reach ), scale ) );
         }
     }
 
     /// <summary>A painted rectangle in device pixels, with room for its smoothed edges.</summary>
-    private static Rect2? Painted( Rect2? box, float scale ) => box is { } shown ? RoundOut( ScaleRect( shown.Inflate( 2 ), scale ) ) : null;
+    private static Rect2? Painted( Rect2? box, float scale ) => box is { } shown ? ShapePainter.DeviceRect( shown.Inflate( 2 ), scale ) : null;
 }

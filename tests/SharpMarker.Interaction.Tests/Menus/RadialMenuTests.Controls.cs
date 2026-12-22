@@ -138,7 +138,7 @@ public sealed partial class RadialMenuTests
             .Release( );
 
         Assert.Equal( 48, text.Session.Tools.Text.Size );
-        Assert.Equal( "48px", Visual( text )!.Size!.Value );
+        Assert.Equal( "48 px", Visual( text )!.Size!.Value );
         var redaction = Open( "enter_redaction_mode" );
         redaction
             .Press( top.X, top.Y )
@@ -165,8 +165,8 @@ public sealed partial class RadialMenuTests
     }
 
     [Theory]
-    [InlineData( false, "6px", "7px" )]
-    [InlineData( true, "48px", "56px" )]
+    [InlineData( false, "6 px", "7 px" )]
+    [InlineData( true, "48 px", "56 px" )]
     public void TheRadialSizeGaugeFollowsTheToolbarTarget( bool highlight, string initial, string adjusted )
     {
         var s = Scenario.Start( );

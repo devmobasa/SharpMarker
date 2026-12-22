@@ -21,8 +21,13 @@ To start again, open the command palette and choose **Replay the tour**.
 
 The samples in Settings show your draft. Select **Save & Apply All Changes** to save pending edits across Settings.
 The running overlay reloads the saved files. If one file fails to save, Settings names the file it saved and keeps the drafts for the failed file.
-If a later edit blocks Save, the footer also shows what to fix.
-Select **Revert** to review the confirmation. Confirm to reload the saved values and discard pending edits across Settings.
+If an edit stops a save, the save bar lists what to fix. Select **Show** beside a problem to go to it.
+A problem in Presets & colours does not hold back your other settings, and a problem in the settings does not hold back your presets.
+Select **Discard** to return to the saved values. This drops the pending edits across Settings, and asks first when there is more than one.
+
+## Settings says that something went wrong
+
+Settings stays open after an unexpected error and keeps your unsaved changes. Select **Save**, then close Settings and open it again.
 
 ## Reopen the release card
 
@@ -121,6 +126,10 @@ systemctl --user restart wayscriber.service
 
 A second daemon for the same profile exits with status 75. If your compositor's autostart also runs `wayscriber --daemon`, remove that line, and stop a daemon you started yourself before you enable the service. `wayscriber --service-status` and `wayscriber --doctor` show the service's setup.
 
+A daemon left over from an earlier desktop session does not block the next one. It saves and exits when the new daemon starts. If no new
+daemon starts and no compositor runs at its Wayland socket, it saves and exits at the next attempt to show the overlay, and a desktop
+notification asks you to start Wayscriber again. A daemon from an older version does not do this, so stop it with `wayscriber --stop`.
+
 ## Overlay is blurry/non-transparent on KDE Plasma
 
 **Cause:** The "Better Blur DX" effect (or similar blur effects) may blur wayscriber's transparent overlay.
@@ -144,6 +153,10 @@ sleep 2; qdbus org.kde.KWin /KWin queryWindowInfo | grep resourceClass
 
 ## Overlay not appearing
 
+When the overlay cannot open, a desktop notification gives the reason. The daemon sends one for each reason, and the same reason again only
+after the overlay has opened. `wayscriber --active` and `wayscriber --freeze` send one when a key binding starts them. In a terminal they
+print the reason instead.
+
 1. Verify Wayland session: `echo $WAYLAND_DISPLAY`
 2. Run `wayscriber --doctor`: the overlay needs `wlr-layer-shell` or, on GNOME, xdg-shell
 3. Run with debug logs: `wayscriber --active --verbose`
@@ -162,6 +175,11 @@ The overlay names a configuration problem in a notice with a **Settings** button
 
 The log is written to `~/.local/state/wayscriber/` by default (`logging.fileEnabled`). The tray's **Open log folder** opens it.
 Use `--log-file PATH` to write the log to a different file. Use `--verbose` to add debug messages.
+If the disk was full or the file could not be written, a line in the log says how many entries were lost.
+
+On Windows, the logs are in `logs` in the profile folder. On macOS, they are in `~/Library/Application Support/Wayscriber/logs`.
+Choose **Open log folder** in the command palette to open either folder. When something fails, the log names the operation and the type of
+the error, and leaves out paths and the text in your drawings. **Copy debug info** lists the last few failures.
 
 On Linux, run `wayscriber --logs -n 100` to read the newest lines for a bug report.
 If you chose a custom log file at launch, give `--logs` the same `--log-file PATH`.

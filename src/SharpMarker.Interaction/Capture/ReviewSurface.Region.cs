@@ -143,8 +143,13 @@ internal sealed partial class ReviewSurface
         _ => true
     };
 
-    private bool RegionButtonChecked( int index ) => index == RegionControls.Both ||
-        index == RegionControls.Drawings && _includeDrawings || index == RegionControls.Cut && _cutArmed;
+    /// <summary>Whether a button that turns something on and off is on; null for one that acts.</summary>
+    private bool? RegionToggle( int index ) => index switch
+    {
+        RegionControls.Cut => _cutArmed,
+        RegionControls.Drawings => _includeDrawings,
+        _ => null
+    };
 
     private static class RegionControls
     {

@@ -257,6 +257,11 @@ public sealed class TextKind( ) : ShapeKind<TextShape>( DrawingKindNames.Text,
 
 public sealed class RedactionKind( ) : ShapeKind<RedactionShape>( DrawingKindNames.Redaction, ShapeCapabilities.Resize | ShapeCapabilities.Rotate )
 {
+    /// <summary>The dark grey of Secure, also shown wherever a redaction's own pixels cannot be made.</summary>
+    public static readonly Rgba SecureFill = new( 28, 31, 38 );
+
+    private static readonly Rgba BlackOutFill = new( 0, 0, 0 );
+
     /// <summary>Whether a shape is a redaction, of any mode: an export that keeps what lies under shapes would keep what it hides.</summary>
     public static bool Hides( Shape shape ) => shape is RedactionShape;
 
@@ -269,7 +274,49 @@ public sealed class RedactionKind( ) : ShapeKind<RedactionShape>( DrawingKindNam
         ? redaction with { Mode = RedactionMode.Secure }
         : shape;
 
+    /// <summary>Whether a redaction hides what it covers for good, as Secure and Black out do.</summary>
+    public static bool HidesContent( RedactionShape redaction ) => !IsVisualOnly( redaction.Mode );
+
+    /// <summary>The colour a mode fills its area with; none for Blur and Pixelate, which show what they cover, filtered.</summary>
+    public static Rgba? Fill( RedactionMode mode ) => mode switch
+    {
+        RedactionMode.Secure => SecureFill,
+        RedactionMode.BlackOut => BlackOutFill,
+        _ => null
+    };
+
+    /// <summary>A redaction's area in its own coordinates, which an ellipse fills to its edges.</summary>
+    public static Rect2 LocalArea( RedactionShape redaction ) => Box( redaction.Area.Size );
+
+    /// <summary>The box around a redaction's area where it stands on the page.</summary>
+    public static Rect2 WorldArea( RedactionShape redaction )
+    {
+        var local = LocalArea( redaction );
+
+        return redaction
+            .Placement.Transform( local )
+            .Transform( local );
+    }
+
+    /// <summary>Whether a point of the page lies in a redaction's area, its edge included.</summary>
+    public static bool Contains( RedactionShape redaction, Point2 point )
+    {
+        var local = Box( redaction.Area.Size );
+        if ( !redaction.Placement.Transform( local ).TryInverse( out var inverse ) )
+        {
+            return false;
+        }
+
+        return IsInArea( redaction, inverse.Transform( point ), 0 );
+    }
+
     private static bool IsVisualOnly( RedactionMode mode ) => mode is RedactionMode.Blur or RedactionMode.Pixelate;
+
+    private static bool IsInArea( RedactionShape shape, Point2 point, float tolerance ) => shape.Area.Kind == RedactionAreaKind.Ellipse
+        ? Geometry.EllipseHit( Box( shape.Area.Size ), point, tolerance )
+        : Box( shape.Area.Size )
+            .Inflate( tolerance )
+            .Contains( point );
 
     protected override bool OpacityEditable( RedactionShape shape ) => false;
 
@@ -282,12 +329,7 @@ public sealed class RedactionKind( ) : ShapeKind<RedactionShape>( DrawingKindNam
 
     protected override Rect2 Bounds( RedactionShape shape, ShapeContext context ) => Box( shape.Area.Size );
 
-    protected override bool Hit( RedactionShape shape, Point2 point, float tolerance, ShapeContext context ) =>
-        shape.Area.Kind == RedactionAreaKind.Ellipse
-            ? Geometry.EllipseHit( Box( shape.Area.Size ), point, tolerance )
-            : Box( shape.Area.Size )
-                .Inflate( tolerance )
-                .Contains( point );
+    protected override bool Hit( RedactionShape shape, Point2 point, float tolerance, ShapeContext context ) => IsInArea( shape, point, tolerance );
 
     protected override RedactionShape ResizeGeometry( RedactionShape shape, Rect2 from, Rect2 to ) => shape with
     {

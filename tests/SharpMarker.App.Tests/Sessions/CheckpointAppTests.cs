@@ -19,7 +19,7 @@ public sealed class CheckpointAppTests
         using var provider = new FileLoggerProvider( "/dev/full", LogLevel.Information, TimeProvider.System );
         var logger = provider.CreateLogger( "regression" );
         logger.LogError( "A full device should stop file logging only." );
-        logger.LogError( "Subsequent writes must not retry the broken log." );
+        logger.LogError( "Subsequent writes must not retry the broken log at once." );
     }
 
     [Theory]

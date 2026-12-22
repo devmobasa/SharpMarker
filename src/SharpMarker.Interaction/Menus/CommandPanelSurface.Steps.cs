@@ -34,8 +34,8 @@ internal sealed partial class CommandPanelSurface
         ClearPreview( );
 
         var title = scope is { } kind ? GroupTitle( kind ) : _app.Commands.Get( command ).Label.TrimEnd( ' ', '›', '…' );
-        ChangeStep( new( command, scope ?? PaletteCommands.StepKind( command ), title, _activeStep, _query, _focus, _scroll ) );
-        _query = StepQuery( scope );
+        ChangeStep( new( command, scope ?? PaletteCommands.StepKind( command ), title, _activeStep, Typed, _focus, _scroll ) );
+        SetTyped( StepQuery( scope ), selected: RenameStep );
         _focus = 0;
         _scroll = 0;
         RefreshRows( );
@@ -50,7 +50,7 @@ internal sealed partial class CommandPanelSurface
     }
 
     /// <summary>
-    /// A rename starts with the name it renames. An "All N ›" row, which names its <paramref name="scope"/>, narrows the same search, so
+    /// A rename starts with the name it renames, selected. An "All N ›" row, which names its <paramref name="scope"/>, narrows the same search, so
     /// it keeps the query; any other step starts empty.
     /// </summary>
     private string StepQuery( PaletteKind? scope )
@@ -110,9 +110,9 @@ internal sealed partial class CommandPanelSurface
 
         if ( RenameStep )
         {
-            if ( !string.IsNullOrWhiteSpace( _query ) )
+            if ( !string.IsNullOrWhiteSpace( Typed ) )
             {
-                AddResult( rows, new( PaletteKind.Commands, _query, StepCommand!, _query ) );
+                AddResult( rows, new( PaletteKind.Commands, Typed, StepCommand!, Typed ) );
             }
 
             return;
@@ -130,7 +130,7 @@ internal sealed partial class CommandPanelSurface
 
         var matches = _entities.Where( row => row.Kind == StepScope && MatchesResult( row ) ).ToArray( );
         AddResultGroup( rows, StepScope!.Value, matches, capped: false );
-        if ( matches.Length == 0 && !string.IsNullOrWhiteSpace( _query ) )
+        if ( matches.Length == 0 && !string.IsNullOrWhiteSpace( Typed ) )
         {
             AddCreateResult( rows );
         }
@@ -141,13 +141,13 @@ internal sealed partial class CommandPanelSurface
         var text = _app.UiText.CommandPanel;
         if ( StepScope is PaletteKind.Boards or PaletteKind.Templates )
         {
-            var template = BoardTemplates.Whiteboard with { Name = _query };
-            AddResult( rows, new( PaletteKind.Boards, text.NewBoard( _query ), PaletteCommandNames.Template, template )
+            var template = BoardTemplates.Whiteboard with { Name = Typed };
+            AddResult( rows, new( PaletteKind.Boards, text.NewBoard( Typed ), PaletteCommandNames.Template, template )
             {
                 Availability = _app.PaletteAvailability( PaletteCommandNames.Template, template )
             } );
         }
-        else if ( StepScope == PaletteKind.Colours && Rgba.TryParseHex( _query, out var color ) )
+        else if ( StepScope == PaletteKind.Colours && Rgba.TryParseHex( Typed, out var color ) )
         {
             AddResult( rows, new( PaletteKind.Colours, text.UseColour( color.ToHex( ) ), PaletteCommandNames.Colour, color )
             {
@@ -156,8 +156,8 @@ internal sealed partial class CommandPanelSurface
         }
         else if ( StepScope == PaletteKind.Sessions )
         {
-            AddResult( rows, new( PaletteKind.Sessions, text.NewSession( _query ), PaletteCommandNames.Session,
-                new SessionFileRequestChoice( SessionFileAction.New, _query ) )
+            AddResult( rows, new( PaletteKind.Sessions, text.NewSession( Typed ), PaletteCommandNames.Session,
+                new SessionFileRequestChoice( SessionFileAction.New, Typed ) )
             { Availability = _app.SessionAvailability } );
         }
     }
@@ -173,7 +173,7 @@ internal sealed partial class CommandPanelSurface
         _landingPreview = null;
         ClearPreview( );
         ChangeStep( step.Parent );
-        _query = step.Query;
+        SetTyped( step.Query );
         _focus = step.Focus;
         _scroll = step.Scroll;
         RefreshRows( );
@@ -289,7 +289,7 @@ internal sealed partial class CommandPanelSurface
             return Outcome.Consumed;
         }
 
-        var query = _query;
+        var query = Typed;
         _app.Close( Id );
 
         return _app.SearchSettings( query, fallback == PaletteFallback.SearchShortcuts ? ConfiguratorSections.Keybindings : null );

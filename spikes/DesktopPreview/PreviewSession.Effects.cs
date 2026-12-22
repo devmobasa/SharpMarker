@@ -72,7 +72,7 @@ internal sealed partial class PreviewSession
                 break;
             case MacEffectHandler.RefusedResult:
                 (( RefusedOperationResult ) effect).Result.Dispose( );
-                Refuse( "Operation completion" );
+                Refuse( HostFeature.OperationCompletion );
 
                 break;
             case MacEffectHandler.Hide:
@@ -98,7 +98,7 @@ internal sealed partial class PreviewSession
             case MacEffectHandler.TrayResult:
                 using ( var result = (( TrayLinkFinished ) effect).Result )
                 {
-                    Controller.Tell( result.Describe( UiText.English ) );
+                    Controller.Tell( result.Describe( Controller.UiText ) );
                 }
 
                 break;
@@ -106,7 +106,7 @@ internal sealed partial class PreviewSession
                 // The canvas reflects the current editor after dispatch.
                 break;
             default:
-                throw new InvalidOperationException( "Unhandled Mac effect disposition." );
+                throw new InvalidOperationException( "Unhandled host effect disposition." );
         }
     }
 
@@ -171,7 +171,7 @@ internal sealed partial class PreviewSession
 
                 break;
             case CheckForUpdates:
-                TellHostNotice( $"Update checks are unavailable in {PreviewBuild.BuildName}. Obtain a new build from its source checkout." );
+                Links.CheckUpdates( );
 
                 break;
             case CopyDebugInfo:
@@ -182,7 +182,7 @@ internal sealed partial class PreviewSession
                 // One selected canvas owns its toolbar. Output focus is an explicit no-op until simultaneous canvases are supported.
                 break;
             default:
-                throw new InvalidOperationException( "Unhandled Mac host effect." );
+                throw new InvalidOperationException( "Unhandled host effect." );
         }
     }
 
@@ -194,7 +194,7 @@ internal sealed partial class PreviewSession
         }
         else
         {
-            Unavailable( request, ClipboardAccess );
+            Unavailable( request, HostFeature.Clipboard );
         }
     }
 
@@ -206,26 +206,23 @@ internal sealed partial class PreviewSession
         }
         else
         {
-            Unavailable( effect, SessionFileAccess );
+            Unavailable( effect, HostFeature.SessionFiles );
         }
     }
 
-    internal void Unavailable( Effect effect, MacPendingFeature feature )
+    internal void Unavailable( Effect effect, HostFeature feature )
     {
         var request = effect as OperationRequest;
         var controller = Controller;
         var failure = new MacFeatureUnavailable( feature, request?.Operation );
-        Notice = failure.Text;
-        controller.Tell( Notice );
+        var text = MacFeatureUnavailable.Describe( feature, controller.UiText );
+        Notice = text;
+        controller.Tell( text );
         FeatureUnavailable?.Invoke( failure );
         if ( request is not null && ReferenceEquals( controller, Controller ) )
         {
-            using var result = request.Fail( failure.Text );
+            using var result = request.Fail( text );
             Apply( controller.Handle( new Completed( Now, request.Operation, result ) ) );
         }
     }
-
-    private static readonly MacPendingFeature ClipboardAccess = new( "Clipboard access", "clipboard adapter" );
-
-    private static readonly MacPendingFeature SessionFileAccess = new( "Session file access", "session storage adapter" );
 }

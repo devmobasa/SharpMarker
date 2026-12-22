@@ -48,7 +48,7 @@ internal sealed partial class ChromePainter
             FocusRing( canvas, chip );
         }
 
-        _context.Text( canvas, _paint, slider.Readout, ChromeContext.Inset( chip, 2, 0 ), Ink, slider.Mixed ? 11 : 13, LabelAlign.Center,
+        _context.Text( canvas, _paint, slider.Readout, chip, Ink, slider.Mixed ? 11 : 13, LabelAlign.Center,
             700 );
     }
 

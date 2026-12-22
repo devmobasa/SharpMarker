@@ -8,8 +8,8 @@ public sealed partial class EnglishSessionsText : SessionsText
         _forget = transform( "Forget recent · {0}" );
         _recent = transform( "Open recent · {0}" );
         _title = transform( "Sessions · {0}" );
-        NoRecent = transform( "No recent sessions · Escape Close" );
-        EscapeClose = transform( "Escape Close" );
+        NoRecent = transform( "No recent sessions · Esc Close" );
+        EscapeClose = transform( "Esc Close" );
         _unsaved = transform( "not saved yet" );
         _saved = transform( "saved {0}" );
         _page = transform( "{0} page · {1}{2}" );

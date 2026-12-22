@@ -60,6 +60,47 @@ public sealed class TrayTests
         await Assert.ThrowsAsync<DBusErrorReplyException>( second.Properties );
     }
 
+    /// <summary>Without a tray host the bus is asked once for it, however long that lasts; the host that comes later gets the item.</summary>
+    [Fact]
+    public async Task WithoutAHostTheBusIsAskedOnlyOnce( )
+    {
+        using var bus = PrivateBus.Start( );
+        var questions = new ConcurrentQueue<string>( );
+        using var monitor = new DBusConnection( bus.Address );
+        await monitor.ConnectAsync( );
+        await monitor.BecomeMonitorAsync( ( error, message ) =>
+        {
+            // The end of the connection arrives as an error without a message.
+            if ( error is null )
+            {
+                NoteOwnerQuestion( message, questions );
+            }
+        } );
+        var logger = new RecordingLogger( );
+        using var tray = new StatusNotifierTray( bus.Address, Snapshot( ), _ => { }, logger );
+        await WaitFor( ( ) => logger.Entries.Count > 0 && !questions.IsEmpty );
+
+        // Longer than the two seconds after which a host that is not ready yet is tried again.
+        await Task.Delay( TimeSpan.FromSeconds( 3 ), TestContext.Current.CancellationToken );
+        var asked = questions.Count;
+        using var host = new TrayHost( bus.Address );
+        await host.Start( );
+        await host.Registered( );
+
+        Assert.Equal( 1, asked );
+    }
+
+    private static void NoteOwnerQuestion( DisposableMessage received, ConcurrentQueue<string> questions )
+    {
+        using ( received )
+        {
+            if ( received.Message is { MemberAsString: "GetNameOwner" } message )
+            {
+                questions.Enqueue( message.GetBodyReader( ).ReadString( ) );
+            }
+        }
+    }
+
     [Fact]
     public async Task LayoutPropertiesIconsEventsAndSignalsFollowOwnerPublications( )
     {

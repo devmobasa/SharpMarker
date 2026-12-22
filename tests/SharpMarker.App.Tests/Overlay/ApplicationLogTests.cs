@@ -35,4 +35,33 @@ public sealed class ApplicationLogTests
             root.Delete( true );
         }
     }
+
+    /// <summary>The log is not essential, so its file stops the start only when the user chose it.</summary>
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void ALogFileThatCannotBeOpenedStopsTheStartOnlyWhenTheUserChoseIt( bool chosen )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-app-log-" );
+        try
+        {
+            var paths = AppPaths.ForProfile( root.FullName );
+            var store = new ConfigurationStore( paths );
+            Assert.True( store.Save( new AppConfig( ) ).Success );
+            Directory.CreateDirectory( paths.Log );
+            string[] arguments = chosen ? ["--active", "--log-file", paths.Log] : ["--active"];
+
+            var error = Record.Exception( ( ) =>
+            {
+                using var application = TestApplication.Create( LaunchOptions.Parse( arguments ), paths, store, store.Load( ) );
+            } );
+
+            Assert.Equal( chosen, error is UnauthorizedAccessException );
+            Assert.Equal( chosen, error is not null );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
 }

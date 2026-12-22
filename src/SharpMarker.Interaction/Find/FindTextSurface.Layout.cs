@@ -70,7 +70,7 @@ internal sealed partial class FindTextSurface
     {
         if ( _due is null )
         {
-            app.Refresh( _editor.Text, _allBoards );
+            app.Refresh( _query.Text, _allBoards );
             if ( !app.HideHighlights )
             {
                 BuildHighlights( builder );
@@ -78,19 +78,14 @@ internal sealed partial class FindTextSurface
         }
 
         var text = app.UiText.Find;
-        var empty = _editor.Text.Length > 0 && app.Matches.IsEmpty && _due is null;
+        var empty = _query.Text.Length > 0 && app.Matches.IsEmpty && _due is null;
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Surface, 0 ), Bounds, NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.Panel, "" ) ) );
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Field, 0 ), Field, NodeSpace.Screen,
-            new InlineTextFieldVisual( _editor.Text, _preedit, _editor.Caret, _editor.Anchor ?? _editor.Caret, text.Placeholder, empty,
-                _focused && _focus == FindControl.Query )
-            {
-                PreeditCaret = _preeditCaret,
-                CaretAlternative = _editor.VisualHint?.Alternative == true
-            } ) );
+            _query.Visual( text.Placeholder, empty, IsQueryFocused ) ) );
         var count = MatchCount( );
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Count, 0 ), Count, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Label, _editor.Text.Length == 0 ? "" : count ) { Centered = true } ) );
+            new WidgetVisual( WidgetKinds.Label, _query.Text.Length == 0 ? "" : count ) { Centered = true } ) );
         AddButton( builder, FindControl.Previous, FindNames.Previous, text.Previous, FindNames.PreviousSymbol );
         AddButton( builder, FindControl.Next, FindNames.Next, text.Next, FindNames.NextSymbol );
         AddButton( builder, FindControl.Scope, FindNames.Scope, _allBoards ? text.AllBoards : text.ThisPage );
@@ -144,5 +139,3 @@ internal sealed partial class FindTextSurface
 
 /// <summary>Chrome only: a search match is absent from the document and every offscreen export.</summary>
 public sealed record FindHighlightVisual( bool Current );
-
-/// <summary>A single-line query with a selection and input-method composition, painted without changing the document.</summary>

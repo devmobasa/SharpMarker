@@ -193,10 +193,10 @@ internal sealed class ReplayPlayer( InteractionClock clock, ReplayTimeline timel
     {
         if ( !_grows || !Playing )
         {
-            return Frames[Position];
+            return Timeline.Shown[Position];
         }
 
-        return ReplayFrames.Between( Frames[Position], Frames[Kept[_place + 1]], Share( now ) );
+        return ReplayFrames.Between( Timeline.Shown[Position], Timeline.Shown[Kept[_place + 1]], Share( now ) );
     }
 
     /// <summary>How much of the picture a page change has faded out, from 0 to 1, peaking as the page changes.</summary>
@@ -243,7 +243,9 @@ internal sealed class ReplayPlayer( InteractionClock clock, ReplayTimeline timel
             return false;
         }
 
-        return !ReferenceEquals( ReplayFrames.Between( Frames[Position], Frames[next], 1 ), Frames[Position] );
+        var shown = Timeline.Shown[Position];
+
+        return !ReferenceEquals( ReplayFrames.Between( shown, Timeline.Shown[next], 1 ), shown );
     }
 
     private bool HasFade( ) => Settings.Transition != ReplayPageTransition.HardCut && (EndsPage( _place ) || StartsPage( ));

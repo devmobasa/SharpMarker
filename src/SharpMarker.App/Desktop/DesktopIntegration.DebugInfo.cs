@@ -119,7 +119,7 @@ internal sealed partial class DesktopIntegration
     private void ShowDebugInfoResult( DebugInfoCopied result )
     {
         _copyingDebugInfo = false;
-        Notifications.Completed( result.Feedback );
+        Notifications.Completed( new( result.Feedback ) );
         var notices = _controller.UiText.AppNotices;
         ReportDebugInfo( result.Copied ? notices.DebugInfoCopied : notices.DebugInfoNotCopied );
     }

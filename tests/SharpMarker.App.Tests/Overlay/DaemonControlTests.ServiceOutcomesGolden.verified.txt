@@ -1,47 +1,47 @@
 Session New | Session created
-Session flags New (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags New (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags New (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags New (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags New (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session Open | Session opened
-Session flags Open (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Open (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags Open (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags Open (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags Open (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session SaveAs | Session saved as User 语言
-Session flags SaveAs (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags SaveAs (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags SaveAs (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags SaveAs (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags SaveAs (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session Rename | Session renamed to User 语言
-Session flags Rename (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Rename (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags Rename (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags Rename (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags Rename (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session ForgetRecent | Recent session removed
-Session flags ForgetRecent (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags ForgetRecent (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags ForgetRecent (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags ForgetRecent (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags ForgetRecent (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session Sanitized | Sanitized copy saved: User 语言.wayscriber · original still holds unredacted pixels
-Session flags Sanitized (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Sanitized (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags Sanitized (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags Sanitized (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags Sanitized (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session Home | Returned to Default session
-Session flags Home (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Home (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags Home (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags Home (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags Home (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session Info | Session User 语言: no saved file yet
-Session flags Info (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Info (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags Info (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags Info (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags Info (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session Clear | Cleared session User 语言; the recovery copy  keeps the previous drawing
-Session flags Clear (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags Clear (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags Clear (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags Clear (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags Clear (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Session RemoveDamagedCopies | The listed damaged copies were deleted. Unused images were collected.
 Session flags RemoveDamagedCopies (True, False) | Cleanup did not finish; some copies or images may remain. Review them again.
 Session flags RemoveDamagedCopies (False, True) | Cleanup did not finish; some copies or images may remain. Review them again.
 Session flags RemoveDamagedCopies (True, True) | Cleanup did not finish; some copies or images may remain. Review them again.
 Session RestoreRecent | Restored to recent sessions
-Session flags RestoreRecent (True, False) | Session operation failed: could not read or write session files · original preserved; using conflict copy
+Session flags RestoreRecent (True, False) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber
 Session flags RestoreRecent (False, True) | Session operation failed: could not read or write session files · cleanup or recent-list update deferred
-Session flags RestoreRecent (True, True) | Session operation failed: could not read or write session files · original preserved; using conflict copy · cleanup or recent-list update deferred
+Session flags RestoreRecent (True, True) | Session operation failed: could not read or write session files · original preserved; changes saved as Lecture (conflict 2026-10-21 143000).wayscriber · cleanup or recent-list update deferred
 Load InvalidJson | Session operation failed: the file is not valid JSON
 Load WrongKind | Session operation failed: the file is not a Wayscriber session
 Load UnsupportedSchema | Session operation failed: the session requires a newer version

@@ -138,10 +138,14 @@ internal sealed partial class GeneratedSettingsPage : ISettingsPage
         var context = new FieldContext( section, key, label, value, type, text.Unit, SettingsDefaults.DefaultOf( section, key ),
             _host.Changer( section, key ) );
 
-        var parts = _host.Create( context );
+        var parts = FieldHints.Add( _host.Create( context ), context, text.Description, Text );
         var describe = parts.Describe ?? (shown => SettingMarker.Describe( parts.Primary, key, shown, text.Unit, Text ));
         Control[] views = parts.Below is { } below ? [parts.View, below] : [parts.View];
-        parts.Primary.LostFocus += ( _, _ ) => RefreshField( key );
+        parts.Primary.LostFocus += ( _, _ ) =>
+        {
+            _host.EndEdit( );
+            RefreshField( key );
+        };
 
         var (built, notes) = MarkedRow( key, text, parts );
         _rows[key] = new SettingRow( parts.Primary, views, parts.Show, describe, built.Marker, SettingsCatalog.Structure( section, key ), notes );

@@ -1,5 +1,6 @@
 using System.Text;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.App.Tests;
@@ -41,12 +42,19 @@ public sealed partial class DaemonControlTests
         rows.AppendLine( "Tray busy | " + daemon.Controller.State.Notices.Text );
         foreach ( var error in Enum.GetValues<LoadError>( ) )
         {
-            rows.AppendLine( $"Load {error} | {SessionDiagnosticText.Describe( error )}" );
+            rows.AppendLine( $"Load {error} | {SessionDiagnosticText.Describe( new LoadResult( null, error ) )}" );
         }
 
         foreach ( var error in Enum.GetValues<SessionOperationError>( ) )
         {
             rows.AppendLine( $"Session {error} | {SessionDiagnosticText.Describe( new SessionOperationResult( null, Error: error ) )}" );
+        }
+
+        foreach ( var cause in Enum.GetValues<StorageFailureCause>( ) )
+        {
+            var failure = new StorageFailure( cause, "/profile/default.wayscriber", new IOException( ) );
+            var result = new SessionOperationResult( null, SessionOperationError.SaveFailed ) { SaveError = SaveError.Io, Failure = failure };
+            rows.AppendLine( $"Storage {cause} | {SessionDiagnosticText.Describe( result )}" );
         }
 
         ServiceEnglishGoldenTests.Verify( rows.ToString( ) );

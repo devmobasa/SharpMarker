@@ -169,6 +169,8 @@ public sealed class SimplifiedChineseChromeMenuText : ChromeMenuText
 
     public override string BadgeSettings => "画板标记设置…";
 
+    public override string Display => "显示方式";
+
     public override string Full => "完整";
 
     public override string Micro => "紧凑";

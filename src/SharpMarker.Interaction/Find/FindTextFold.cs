@@ -2,38 +2,45 @@ using System.Text;
 
 namespace SharpMarker.Interaction.Find;
 
-/// <summary>Width and whitespace folding is identical for indexed labels and queries; casing remains ordinal.</summary>
+/// <summary>Width, whitespace and accent folding is identical for indexed labels and queries; casing remains ordinal.</summary>
 internal static class FindTextFold
 {
     internal static string Fold( string text )
     {
         var folded = new StringBuilder( text.Length );
-        var space = false;
         foreach ( var character in text )
         {
-            var value = character;
-            if ( value is >= LocalNames.FullWidthAsciiStart and <= LocalNames.FullWidthAsciiEnd )
-            {
-                value = ( char ) (value - LocalNames.FullWidthAsciiOffset);
-            }
-
-            if ( char.IsWhiteSpace( value ) )
-            {
-                if ( !space )
-                {
-                    folded.Append( ' ' );
-                }
-
-                space = true;
-            }
-            else
-            {
-                folded.Append( value );
-                space = false;
-            }
+            Append( folded, HalfWidth( character ) );
         }
 
         return folded.ToString( );
+    }
+
+    private static char HalfWidth( char character )
+    {
+        return character is >= LocalNames.FullWidthAsciiStart and <= LocalNames.FullWidthAsciiEnd
+            ? ( char ) (character - LocalNames.FullWidthAsciiOffset)
+            : character;
+    }
+
+    private static void Append( StringBuilder folded, char character )
+    {
+        var before = folded.Length > 0 ? folded[^1] : '\0';
+        if ( char.IsWhiteSpace( character ) )
+        {
+            if ( before != ' ' )
+            {
+                folded.Append( ' ' );
+            }
+        }
+        else if ( FindLetters.Joined( before, character ) is { } joined )
+        {
+            folded[^1] = joined;
+        }
+        else
+        {
+            folded.Append( FindLetters.WithoutAccents( character ) );
+        }
     }
 }
 

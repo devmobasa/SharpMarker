@@ -154,7 +154,7 @@ public sealed class PassThroughModeTests
 
         var loaded = new PreviewProfile( directory.Root ).Load( );
 
-        Assert.Contains( loaded.Problems, problem => problem.StartsWith( "config.json", StringComparison.Ordinal ) );
+        Assert.Contains( loaded.Problems, problem => problem( UiText.English ).StartsWith( "config.json", StringComparison.Ordinal ) );
         Assert.Equal( ToolbarLayout.Advanced, loaded.Toolbar.Layout );
         Assert.True( File.Exists( directory.File( "config.json.damaged" ) ) );
     }
@@ -199,8 +199,8 @@ public sealed class PassThroughModeTests
 
         var loaded = profile.Load( );
 
-        Assert.Contains( loaded.Problems, problem => problem.Contains( "kept unchanged", StringComparison.Ordinal ) );
-        Assert.Throws<IOException>( profile.PrepareConfig( loaded.Authored ) );
+        Assert.Contains( loaded.Problems, problem => problem( UiText.English ).Contains( "kept unchanged", StringComparison.Ordinal ) );
+        Assert.Throws<PreviewNoticeException>( profile.PrepareConfig( loaded.Authored ) );
         Assert.Equal( "{broken", File.ReadAllText( directory.File( "config.json" ) ) );
     }
 

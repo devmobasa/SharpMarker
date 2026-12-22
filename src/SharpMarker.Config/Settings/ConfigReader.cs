@@ -70,7 +70,7 @@ internal static partial class ConfigReader
             var property = info.Properties.FirstOrDefault( item => item.Set is not null && item.Name.Equals( entry.Name, StringComparison.OrdinalIgnoreCase ) );
             if ( property is null )
             {
-                issues.Add( new( prefix + entry.Name, SettingsError.UnknownKey ) );
+                ReportUnknownKey( prefix + entry.Name, issues );
 
                 continue;
             }
@@ -174,6 +174,15 @@ internal static partial class ConfigReader
             {
                 issues.Add( new( key, SettingsError.InvalidValue ) );
             }
+        }
+    }
+
+    /// <summary>Reports a key no setting has. The schema line of an editor, which only the top level may hold, is not a mistake.</summary>
+    private static void ReportUnknownKey( string key, ImmutableArray<SettingsIssue>.Builder issues )
+    {
+        if ( key != SettingNames.Schema )
+        {
+            issues.Add( new( key, SettingsError.UnknownKey ) );
         }
     }
 

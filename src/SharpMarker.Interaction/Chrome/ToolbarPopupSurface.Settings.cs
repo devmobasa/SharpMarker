@@ -89,7 +89,7 @@ internal sealed partial class ToolbarPopupSurface
 
     /// <summary>
     /// The input HUD's six places as a grid under its row, laid out like the layouts grid below: columns Left, Center and Right, rows Top and
-    /// Bottom. The place in use is ticked; a click moves the chips there and keeps the pane open.
+    /// Bottom. The place in use is chosen; a click moves the chips there and keeps the pane open.
     /// </summary>
     private void AddHudPlaceRows( System.Collections.Generic.List<Widget> rows )
     {
@@ -114,7 +114,7 @@ internal sealed partial class ToolbarPopupSurface
             .. places.Select( place => new Toggle( OverlayRowNames.PlacePrefix + place, OverlayRowNames.PlacePrefix + place,
                 place == App.InputHudPosition )
             {
-                Look = WidgetLook.Check,
+                Look = WidgetLook.Radio,
                 PreferredWidth = SettingCellWidth,
                 Hint = App.UiText.Popup.HudPlace( place )
             } )

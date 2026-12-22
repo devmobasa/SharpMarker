@@ -26,7 +26,9 @@ public sealed record SessionConfig
     /// <summary>How long editing must pause before unsaved work is saved, as Wayscriber's <c>autosave_idle_ms</c>.</summary>
     public int AutosaveIdleMs { get; init; } = SessionLimits.DefaultAutosaveIdleMs;
 
-    /// <summary>How long a failed save waits before it is tried again, as Wayscriber's <c>autosave_failure_backoff_ms</c>.</summary>
+    /// <summary>
+    /// How long a failed save waits before the first retry, as Wayscriber's <c>autosave_failure_backoff_ms</c>; each later wait is twice as long.
+    /// </summary>
     public int AutosaveFailureBackoffMs { get; init; } = SessionLimits.DefaultAutosaveFailureBackoffMs;
 
     /// <summary>Whether each page's undo and redo steps are written, so history survives a restart.</summary>

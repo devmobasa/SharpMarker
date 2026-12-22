@@ -163,9 +163,10 @@ public sealed class ShapeDragStyleTests
         var initial = s.Session.Tools.StyleFor( s.Session.Tools.CurrentTool );
         s.Press( 300, 300 ).Move( 350, 330 ).Key( TestKeys.B ).Scroll( 1 ).Move( 420, 380 ).Release( );
 
+        var next = s.Session.Tools.StyleFor( s.Session.Tools.CurrentTool );
         Assert.Equal( initial, Assert.Single( s.Scene.Shapes ).Style );
-        Assert.Equal( DrawingColors.Named( "blue" ), s.Session.Tools.StyleFor( Tool.Pen ).Stroke );
-        Assert.Equal( 7, s.Session.Tools.StyleFor( Tool.Pen ).Width );
+        Assert.Equal( DrawingColors.Named( "blue" ), next.Stroke );
+        Assert.Equal( initial.Width + 1, next.Width );
     }
 
     private static Shape Preview( Scenario s ) => Assert.Single( s.App.Build( ).Select( node => node.Payload ).OfType<Shape>( ) );

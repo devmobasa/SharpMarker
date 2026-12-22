@@ -120,6 +120,51 @@ public sealed partial class RedactionInputTests
         Assert.Equal( 2, s.UndoCount );
     }
 
+    [Fact]
+    public void AFailedFreezeTellsThatARedactionWasDroppedBecauseItsTargetChanged( )
+    {
+        var s = BlackOutTurningIntoABlur( );
+        var capture = Assert.Single( s.Effects.OfType<CaptureBackground>( ) );
+        s.Command( CommandNames.DeleteSelected );
+
+        s.Complete( capture, new OperationFailure( "Capture failed" ) );
+
+        Assert.Empty( s.Scene.Shapes );
+        Assert.Equal( "Redaction canceled because its target changed", s.App.State.Notices.Text );
+    }
+
+    /// <summary>One notice shows at a time, and the redaction that was added is there to see.</summary>
+    [Fact]
+    public void AFailedFreezeThatAddsOneRedactionStillTellsOfTheOneItDropped( )
+    {
+        var s = BlackOutTurningIntoABlur( );
+        var capture = Assert.Single( s.Effects.OfType<CaptureBackground>( ) );
+        s
+            .Command( CommandNames.DeleteSelected )
+            .Command( CommandNames.EnterRedactionMode )
+            .Command( CommandNames.RedactionBlur )
+            .Press( 400, 200 )
+            .Move( 500, 260 )
+            .Release( );
+
+        s.Complete( capture, new OperationFailure( "Capture failed" ) );
+
+        Assert.Equal( RedactionMode.Secure, Assert.IsType<RedactionShape>( Assert.Single( s.Scene.Shapes ) ).Mode );
+        Assert.Equal( "Redaction canceled because its target changed", s.App.State.Notices.Text );
+    }
+
+    /// <summary>A Black-out redaction, selected, whose change to a blur waits for the desktop freeze.</summary>
+    private static Scenario BlackOutTurningIntoABlur( ) => Scenario
+        .Start( )
+        .Command( CommandNames.EnterRedactionMode )
+        .Command( CommandNames.RedactionBlackout )
+        .Press( 200, 200 )
+        .Move( 300, 260 )
+        .Release( )
+        .Command( CommandNames.EnterSelectMode )
+        .Command( CommandNames.SelectAllObjects )
+        .Command( CommandNames.RedactionBlur );
+
     private static Scenario BlurPending( ) => Scenario
         .Start( )
         .Command( CommandNames.EnterRedactionMode )

@@ -8,15 +8,20 @@ namespace SharpMarker.Services.Clipboard;
 
 public sealed record ClipboardContent( string Mime, byte[] Bytes );
 
+/// <summary>What a look at the clipboard found. The last two are certain answers without contents; unknown covers a timeout and every other failure.</summary>
+internal enum ClipboardFinding { Unknown, Filled, Empty, HelperMissing }
+
+internal sealed record ClipboardObservation( ClipboardFinding Finding, string? Fingerprint = null );
+
 public sealed record ClipboardReadResult( ClipboardContent? Value, WorkerNotice? Failure = null );
 
-/// <summary>Clipboard tools run as bounded helpers; a successful writer may leave its clipboard owner detached.</summary>
+/// <summary>Clipboard tools run as helpers bounded on the given clock; a successful writer may leave its clipboard owner detached.</summary>
 public sealed class ClipboardService( TimeProvider time, IProcessRunner? runner = null, string writer = LocalNames.WlCopy, string reader = LocalNames.WlPaste )
 {
     /// <summary>How long one read of the clipboard may take, from listing its types to reading the chosen one, on the given clock.</summary>
     internal static readonly TimeSpan ReadBudget = TimeSpan.FromSeconds( 5 );
 
-    private readonly IProcessRunner _runner = runner ?? new ProcessRunner( );
+    private readonly IProcessRunner _runner = runner ?? new ProcessRunner( time );
 
     /// <summary>The clock this clipboard measures its read budget on; a channel over it measures on the same one.</summary>
     internal TimeProvider Time { get; } = time;
@@ -72,13 +77,21 @@ public sealed class ClipboardService( TimeProvider time, IProcessRunner? runner 
 
     public async Task<string?> FingerprintAsync( CancellationToken stop )
     {
+        var observed = await ObserveAsync( stop )
+            .ConfigureAwait( false );
+
+        return observed.Fingerprint;
+    }
+
+    internal async Task<ClipboardObservation> ObserveAsync( CancellationToken stop )
+    {
         var listed = await RunAsync( reader, [LocalNames.ListTypes],
                 new( TimeSpan.FromSeconds( 2 ), 16 * 1024, Lifetime: ChildLifetime.Owned ), cancellationToken: stop )
             .ConfigureAwait( false );
 
         if ( !listed.Success )
         {
-            return null;
+            return new( FindingWithoutTypes( listed ) );
         }
 
         var types = listed
@@ -96,13 +109,24 @@ public sealed class ClipboardService( TimeProvider time, IProcessRunner? runner 
 
             if ( !read.Success )
             {
-                return null;
+                return new( ClipboardFinding.Unknown );
             }
 
             contents = read.Output;
         }
 
-        return string.Join( "\n", types ) + ":" + Convert.ToHexStringLower( SHA256.HashData( contents ) );
+        return new( ClipboardFinding.Filled, string.Join( "\n", types ) + ":" + Convert.ToHexStringLower( SHA256.HashData( contents ) ) );
+    }
+
+    /// <summary>Why the types could not be listed. The reader fails on an empty clipboard too, and only its message tells that apart.</summary>
+    private static ClipboardFinding FindingWithoutTypes( ProcessResult listed )
+    {
+        if ( listed.Feedback is FixedWorkerNotice { Kind: WorkerNoticeId.ClipboardHelperMissing } )
+        {
+            return ClipboardFinding.HelperMissing;
+        }
+
+        return listed.Failure is null && listed.Error.Trim( ) == LocalNames.NothingCopied ? ClipboardFinding.Empty : ClipboardFinding.Unknown;
     }
 
     public Task<ProcessResult> ReadColorAsync( CancellationToken stop ) =>
@@ -198,6 +222,8 @@ file static class LocalNames
     internal const string ListTypes = "--list-types";
 
     internal const string NoNewline = "--no-newline";
+
+    internal const string NothingCopied = "Nothing is copied";
 
     internal const string Setsid = "setsid";
 

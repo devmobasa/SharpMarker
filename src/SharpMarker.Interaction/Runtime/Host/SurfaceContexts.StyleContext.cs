@@ -30,8 +30,6 @@ internal sealed class StyleContext : DocumentReadContext
         _ => null
     };
 
-    internal float HighlighterOpacity => _owner.State.Config.Drawing.HighlighterOpacity;
-
     internal long? HighlightSaveDeadline => _owner.Styles.Active?.Target == StyleTarget.HighlightRing ? null : _highlightSave?.Deadline;
 
     internal StyleTarget? PresentationTargetFor( string? property ) => PresentationStyleTarget switch

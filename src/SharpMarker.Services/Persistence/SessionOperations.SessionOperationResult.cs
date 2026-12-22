@@ -9,11 +9,17 @@ public sealed record SessionOperationResult( ActiveSession? Active, SessionOpera
 
     public bool CleanupPending { get; init; }
 
-    public bool ConflictCopy { get; init; }
+    /// <summary>The copy that keeps the drawing when its own file was changed elsewhere; none without such a conflict.</summary>
+    public string? ConflictPath { get; init; }
+
+    public bool ConflictCopy => ConflictPath is not null;
 
     public SaveError? SaveError { get; init; }
 
     public LoadError? LoadError { get; init; }
+
+    /// <summary>The storage failure behind the error, handed on unchanged from the store that met it.</summary>
+    public StorageFailure? Failure { get; init; }
 
     public bool CatalogueDeferred { get; init; }
 

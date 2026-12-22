@@ -223,9 +223,14 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
 
         if ( target is null && action is SessionFileAction.New or SessionFileAction.SaveAs or SessionFileAction.Rename or SessionFileAction.Sanitized )
         {
-            return owner.Chrome.OpenPrompt( LocalNames.SessionName, UiText.SessionActions.SessionNameEnterToConfirmEscapeToCancel,
-                 name => Request( action, name, saveOriginal: saveOriginal ),
-                ValidName, acceptOutside: false );
+            var present = action == SessionFileAction.Rename ? Info.Name : "";
+            var session = new NameRequest( UiText.Prompt.SessionNameLabel, UiText.SessionActions.SessionNameEnterToConfirmEscapeToCancel, present )
+            {
+                Validate = ValidName,
+                AcceptOutside = false
+            };
+
+            return owner.Chrome.OpenPrompt( LocalNames.SessionName, session, name => Request( action, name, saveOriginal: saveOriginal ) );
         }
 
         if ( target is not null &&

@@ -42,12 +42,12 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         string? settingsPath = null, IPreviewLifecycleSource? lifecycleSource = null, IPreviewDisplays? displays = null,
         IPreviewComposition? composition = null, TimeProvider? readinessTime = null, IPreviewClipboard? clipboard = null,
         PreviewShortcutRegister? shortcutRegister = null, bool profileAvailable = true, bool windowedSample = true,
-        PreviewTemporaryShortcutRegister? registerTemporaryF6 = null, bool revealRecoveredInk = true, PreviewDiagnosticLog? diagnosticLog = null )
+        PreviewTemporaryShortcutRegister? registerTemporaryF6 = null, bool revealRecoveredInk = true )
     {
         _session = session ?? new( );
         _dialogs = dialogs ?? new PreviewDialogs( );
         _settingsPath = settingsPath ?? PreviewFileIO.SettingsPath;
-        _settingsSaves = new( ReportSettingsError );
+        _settingsSaves = new( ReportSettingsError, _session.Links.Failures );
         _quit = quit;
         _windowed = windowed;
         _profileAvailable = profileAvailable;
@@ -62,7 +62,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         CanResize = false;
         _canvas = new( _session, clipboard, _composition ) { Focusable = true };
         _lifecycle = new( lifecycleSource, ApplyLifecycleTransition, LifecycleAvailabilityChanged, _canvas.DeactivateApplication );
-        _recovery = new( this, _session, _lifecycle, _settingsSaves, profileAvailable, windowedSample, revealRecoveredInk, _readinessTime, diagnosticLog );
+        _recovery = new( this, _session, _lifecycle, _settingsSaves, profileAvailable, windowedSample, revealRecoveredInk, _readinessTime );
         _autosave = new( _session, CanAutosave, AutosaveBlocked, StartAutosave );
         Shortcuts = new( this, _session, _settingsPath, shortcutRegister, _readinessTime );
         _displaySelection = new( _displayHost, _session, _canvas );

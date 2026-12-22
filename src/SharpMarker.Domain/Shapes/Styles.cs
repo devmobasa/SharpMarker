@@ -144,7 +144,7 @@ public sealed record ToolSettings
                 .GetValues<Tool>( )
                 .ToImmutableDictionary( tool => tool,
                     tool => tool == Tool.Highlighter
-                        ? new Style( new Rgba( 255, 230, 70 ), MathF.Max( 16, 2.5f * width ), null, highlighterOpacity, LineCap.Round, LineJoin.Round )
+                        ? new Style( new Rgba( 255, 230, 70 ), ToolDefaults.HighlighterWidth( width ), null, highlighterOpacity, LineCap.Round, LineJoin.Round )
                         : new Style( DrawingColors.Named( "red" ), DefaultWidth( tool, width, minThickness, maxThickness ),
                             tool == Tool.Callout ? DrawingColors.Named( "red" ) : null, 1, LineCap.Round, LineJoin.Round ) )
         };

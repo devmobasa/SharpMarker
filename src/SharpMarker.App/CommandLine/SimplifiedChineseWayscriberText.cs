@@ -31,5 +31,8 @@ internal sealed class SimplifiedChineseWayscriberText( ) : WayscriberText( new D
     [WayscriberCaption.TranslatedColor] = "已读取本地化颜色名称：{0}",
     [WayscriberCaption.FileAccess] = "无法读写此文件或目录。请检查权限和文件类型。",
     [WayscriberCaption.InvalidData] = "源数据不受支持、格式错误或超出范围。",
-    [WayscriberCaption.ShutdownUnconfirmed] = "无法确认 Wayscriber 是否已关闭。"
+    [WayscriberCaption.ShutdownUnconfirmed] = "无法确认 Wayscriber 是否已关闭。",
+    [WayscriberCaption.DestinationFailed] = "无法读写目标路径，即此版本的文件。源文件没有问题。请运行 wayscriber --check-config，并检查权限和可用空间。",
+    [WayscriberCaption.DestinationLinked] = "未导入任何内容。{0} 经由符号链接指向 {1}。请改用真实的文件或文件夹后重试。",
+    [WayscriberCaption.DestinationOverlaps] = "未导入任何内容。此版本的保存位置 {0} 与导入源 {1} 重叠。请移动导入源后重试。"
 } );

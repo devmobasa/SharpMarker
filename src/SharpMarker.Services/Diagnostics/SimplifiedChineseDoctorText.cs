@@ -101,6 +101,8 @@ public sealed partial class SimplifiedChineseDoctorText : DoctorText
 
     public override string MissingLanguages( string list ) => $"缺少语言数据：{list}";
 
+    public override string MissingEncoders( string list ) => $"没有用于 MP4 回放的 H.264 编码器（{list}）";
+
     public override string Compositor( DoctorCompositorKind kind, string? version ) =>
         version is null ? CompositorCaptions[kind] : CompositorCaptions[kind] + " " + version;
 

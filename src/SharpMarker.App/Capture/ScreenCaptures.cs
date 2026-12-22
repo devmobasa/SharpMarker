@@ -44,9 +44,6 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
         var views = overlay.OtherMonitorViews;
         var snapshot = context.Controller.State.Session;
         var annotate = config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( snapshot );
-
-        // A capture that may read other monitors keeps the overlay hidden on all of them until every read is in, then draws on each.
-        var acrossMonitors = annotate && IsAcrossMonitors( request, overlay.MonitorCount );
         var owned = annotate ? persistence.RetainSnapshot( snapshot ) : null;
         var viewport = context.Controller.State.Viewport;
         var frozenAsset = coordinator.FrozenAsset;
@@ -59,16 +56,17 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
         var direct = coordinator.DirectCapture( );
         coordinator.BeginAcquisition( request, async stop =>
         {
-            IDesktopCapture capture = owned is null
-                ? direct
-                : new AnnotatedDesktopCapture( direct, snapshot, viewport, geometry, SnapshotAssets.Reader( owned, frozenAsset, pending, stop ), antialiasing,
-                    colors, acrossMonitors ? null : coordinator.Acquisition( request.Operation ), views );
+            // With drawings, the overlay comes back as soon as every monitor is read, and they are drawn after that.
+            var drawings = owned is null
+                ? null
+                : new AnnotatedDesktopCapture( snapshot, viewport, geometry, SnapshotAssets.Reader( owned, frozenAsset, pending, stop ), antialiasing,
+                    colors, coordinator.Acquisition( request.Operation ), views );
 
-            var delivery = new CaptureDeliveryService( context.Logger, context.Host.Clipboard, new CaptureService( direct: capture ),
+            var delivery = new CaptureDeliveryService( context.Logger, context.Host.Clipboard, new CaptureService( direct: direct, drawings: drawings ),
                 exitAfterCapture: context.Launch.ExitAfterCapture, recents: context.Captures, time: context.Time );
             var result = await delivery
                 .RunAsync( geometry, request.Area, request.Sink, deliveryConfig, name, stop,
-                    annotate && !acrossMonitors ? null : coordinator.Acquisition( request.Operation ), others, drawings: annotate )
+                    annotate ? null : coordinator.Acquisition( request.Operation ), others, drawings: annotate )
                 .ConfigureAwait( false );
 
             context.Logger.LogDebug( "Capture {Operation} completed: {Success}, {Message}.", request.Operation.Value, result.Success,
@@ -77,15 +75,4 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
             return CaptureCompletion.Screenshot( result, annotate, config.AllowPortalFallback );
         }, owned );
     }
-
-    /// <summary>
-    /// Across several monitors, a capture of anything but the toolbar's whole monitor, such as a window spanning two monitors or a picture
-    /// of all of them, may read the other monitors too.
-    /// </summary>
-    private static bool IsAcrossMonitors( CaptureScreen request, int monitorCount ) => monitorCount > 1 && request.Area != LocalNames.Full;
-}
-
-file static class LocalNames
-{
-    internal const string Full = "full";
 }

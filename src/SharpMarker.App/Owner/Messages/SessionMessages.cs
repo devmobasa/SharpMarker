@@ -16,6 +16,9 @@ internal sealed record SaveCompleted( long Version, SessionOperationResult Resul
 
     internal DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
 
+    /// <summary>The recent list after a save that added a file to it; default when the panel's list still holds.</summary>
+    internal ImmutableArray<RecentSessionItem> Recent { get; init; }
+
     internal SessionOwnership? TakeOwnership( ) => Reservations?.Take( Result.Active?.Path );
 
     public override void Dispose( )

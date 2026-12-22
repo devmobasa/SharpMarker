@@ -56,8 +56,10 @@ public static class PackageDependencies
         new( NeedKind.Loaded, "libxkbcommon.so.0", "libxkbcommon0", "libxkbcommon" ), // the overlay's keyboard layouts
         // The HTTPS update check. .NET loads libssl.so.4, .3 or .1.1, whichever is there: Fedora 45's openssl-libs is OpenSSL 4.
         new( NeedKind.Loaded, "libssl.so", "libssl3t64 | libssl3", "openssl-libs" ),
-        // The Configurator's globalization; the overlay is built with invariant globalization. Debian names ICU by its version.
-        new( NeedKind.Loaded, "libicuuc.so", "libicu74 | libicu76 | libicu72", "libicu" ),
+        // The Configurator's globalization; the overlay is built with invariant globalization. Debian names ICU by its version: 74 is in
+        // Ubuntu 24.04, 76 in Debian 13, 78 in Ubuntu 26.04 and 72 in Debian 12. A new release needs its version here and its image in
+        // PackageInstallTest.
+        new( NeedKind.Loaded, "libicuuc.so", "libicu74 | libicu76 | libicu78 | libicu72", "libicu" ),
         // Avalonia's X11 backend in the Configurator, which runs under Xwayland.
         new( NeedKind.Loaded, "libICE.so.6", "libice6", "libICE" ),
         new( NeedKind.Loaded, "libSM.so.6", "libsm6", "libSM" ),

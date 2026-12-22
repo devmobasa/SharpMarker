@@ -108,27 +108,25 @@ public sealed partial class ShapePainter
     /// </summary>
     private void DrawHalo( SKCanvas canvas, SKPaint paint, Shape shape, SKPath halo, SKPath outline, bool ontoTransparent )
     {
-        using var scope = new CanvasScope( canvas );
         var color = Ink( shape.Style.Stroke );
         var alpha = StrokeOpacity( shape ) * color.A / 255;
-        var through = alpha < 1;
         var saved = (paint.Color, paint.Style, paint.BlendMode);
-
-        // Translucent ink cuts its outline out of the halo in a layer of its own, so what lies beneath stays. A transparent surface has nothing
-        // beneath, and a layer there would cover the whole surface; the scope composites the layer when it ends.
-        if ( through && !ontoTransparent )
-        {
-            canvas.SaveLayer( );
-        }
-
         paint.Style = SKPaintStyle.Fill;
         paint.Color = RenderPrimitives.Color( InkColors.HaloColor( color ) with { A = InkColors.StrokeHaloAlpha }, alpha );
-        canvas.DrawPath( halo, paint );
-        if ( through )
+
+        // Translucent ink cuts its outline out of the halo in a layer of its own, so what lies beneath stays. A transparent surface has nothing
+        // beneath, so it needs none.
+        if ( alpha >= 1 )
         {
-            paint.BlendMode = SKBlendMode.DstOut;
-            paint.Color = SKColors.Black;
-            canvas.DrawPath( outline, paint );
+            canvas.DrawPath( halo, paint );
+        }
+        else if ( ontoTransparent )
+        {
+            HaloLayer.DrawCut( canvas, paint, halo, outline );
+        }
+        else
+        {
+            HaloLayer.DrawCutInLayer( canvas, paint, halo, outline );
         }
 
         (paint.Color, paint.Style, paint.BlendMode) = saved;

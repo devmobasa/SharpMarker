@@ -8,11 +8,34 @@ namespace SharpMarker.Platform.Wayland;
 /// <summary>Owns the compositor keymap and its serialized modifier state.</summary>
 internal sealed class KeyboardLayout : IDisposable
 {
+    internal const string UsKeymap = """
+                                     xkb_keymap {
+                                         xkb_keycodes { include "evdev+aliases(qwerty)" };
+                                         xkb_types { include "complete" };
+                                         xkb_compatibility { include "complete" };
+                                         xkb_symbols { include "pc+us+inet(evdev)" };
+                                     };
+                                     """;
+
+    /// <summary>The modifiers in effect, whether held, latched or locked (XKB_STATE_MODS_EFFECTIVE).</summary>
+    private const uint EffectiveModifiers = 1u << 3;
+
+    /// <summary>Shift, Lock, Control and Mod1 to Mod5, which have the same bits in every keymap.</summary>
+    private const uint RealModifiers = 0xff;
+
+    /// <summary>What one key gives in one layout: its symbol with the modifiers held, and the one it gives alone.</summary>
+    internal readonly record struct KeyPress( uint Symbol, uint Unshifted, bool ShiftConsumed );
+
     private readonly XkbHandle _context;
 
     private readonly XkbHandle _keymap;
 
     private readonly XkbHandle _state;
+
+    /// <summary>A second state of the keymap, to look a key up in another of its layouts while typing keeps the active one.</summary>
+    private XkbHandle? _otherLayout;
+
+    private readonly Lazy<KeyboardLayout?> _us = new( LoadUs, LazyThreadSafetyMode.None );
 
     public KeyboardLayout( string keymap )
     {
@@ -84,20 +107,87 @@ internal sealed class KeyboardLayout : IDisposable
                                             (Active( "Mod1" ) ? Modifiers.Alt : Modifiers.None) |
                                             (Active( "Mod4" ) ? Modifiers.Super : Modifiers.None);
 
-    private bool Active( string modifier ) => XkbNative.ModifierActive( _state, modifier, 1u << 3 ) > 0;
+    private bool Active( string modifier ) => XkbNative.ModifierActive( _state, modifier, EffectiveModifiers ) > 0;
 
-    /// <summary>Resolve symbols in the active group at level zero as well as the shifted state.</summary>
+    /// <summary>
+    /// The chord that shortcuts match. A key that types another script, such as Cyrillic, counts as what it gives in the keymap's first
+    /// Latin layout, or on a US keyboard when it has none. <see cref="Text"/> keeps the active layout.
+    /// </summary>
     public KeyChord ResolveChord( uint evdevKey )
     {
         var key = evdevKey + 8;
-        var symbol = XkbNative.KeySym( _state, key );
-        // Borrowed from _keymap; valid only while _keymap stays alive (used again below).
-        var count = XkbNative.SymbolsByLevel( _keymap, key, XkbNative.KeyLayout( _state, key ), 0, out var plain );
-        var unmodified = count > 0 && plain != 0 ? ( uint ) Marshal.ReadInt32( plain ) : symbol;
-        var shiftIndex = XkbNative.ModifierIndex( _keymap, "Shift" );
-        var consumed = shiftIndex < 32 && (XkbNative.ConsumedModifiers( _state, key ) & (1u << ( int ) shiftIndex)) != 0;
+        var press = ActivePress( evdevKey );
+        if ( TypesOtherScript( press ) )
+        {
+            press = LatinPress( key ) ?? press;
+        }
 
-        return KeyChord.ResolveKeysym( symbol, Modifiers, consumed, unmodified );
+        return KeyChord.ResolveKeysym( press.Symbol, Modifiers, press.ShiftConsumed, press.Unshifted );
+    }
+
+    internal KeyPress ActivePress( uint evdevKey ) => Press( _state, evdevKey + 8 );
+
+    /// <summary>Resolves the key in the state's group, at level zero as well as in the shifted state.</summary>
+    private KeyPress Press( XkbHandle state, uint key )
+    {
+        var symbol = XkbNative.KeySym( state, key );
+        // Borrowed from _keymap; valid only while _keymap stays alive (used again below).
+        var count = XkbNative.SymbolsByLevel( _keymap, key, XkbNative.KeyLayout( state, key ), 0, out var plain );
+        var unshifted = count > 0 && plain != 0 ? ( uint ) Marshal.ReadInt32( plain ) : symbol;
+        var shiftIndex = XkbNative.ModifierIndex( _keymap, "Shift" );
+        var consumed = shiftIndex < 32 && (XkbNative.ConsumedModifiers( state, key ) & (1u << ( int ) shiftIndex)) != 0;
+
+        return new( symbol, unshifted, consumed );
+    }
+
+    private bool TypesOtherScript( KeyPress press ) =>
+        KeyChord.TypesOtherScript( press.Symbol, press.Unshifted, Modifiers );
+
+    private KeyPress? LatinPress( uint key )
+    {
+        var held = XkbNative.SerializeModifiers( _state, EffectiveModifiers );
+        var active = XkbNative.KeyLayout( _state, key );
+        var layouts = XkbNative.LayoutCount( _keymap, key );
+        for ( var layout = 0u; layout < layouts; layout++ )
+        {
+            if ( layout != active && PressIn( layout, held, key ) is var press && IsLatin( press ) )
+            {
+                return press;
+            }
+        }
+
+        return _us.Value?.PressWith( held, key );
+    }
+
+    private bool IsLatin( KeyPress press ) => press.Symbol != 0 && !TypesOtherScript( press );
+
+    private KeyPress PressIn( uint layout, uint held, uint key )
+    {
+        _otherLayout ??= new( XkbNative.StateNew( _keymap ), XkbResource.State );
+        XkbNative.UpdateMask( _otherLayout, held, 0, 0, 0, 0,
+            layout );
+
+        return Press( _otherLayout, key );
+    }
+
+    private KeyPress PressWith( uint held, uint key )
+    {
+        UpdateModifiers( held & RealModifiers, 0, 0, 0 );
+
+        return Press( _state, key );
+    }
+
+    /// <summary>The US keyboard, or null where the keyboard data is not installed; shortcuts then keep the active layout.</summary>
+    private static KeyboardLayout? LoadUs( )
+    {
+        try
+        {
+            return new( UsKeymap );
+        }
+        catch ( InvalidDataException )
+        {
+            return null;
+        }
     }
 
     public void UpdateKey( uint evdevKey, bool pressed )
@@ -110,6 +200,12 @@ internal sealed class KeyboardLayout : IDisposable
 
     public void Dispose( )
     {
+        if ( _us.IsValueCreated )
+        {
+            _us.Value?.Dispose( );
+        }
+
+        _otherLayout?.Dispose( );
         _state.Dispose( );
         _keymap.Dispose( );
         _context.Dispose( );
@@ -120,7 +216,9 @@ internal enum XkbResource
 {
     Context,
     Keymap,
-    State
+    State,
+    ComposeTable,
+    ComposeState
 }
 
 internal sealed class XkbHandle : SafeHandleZeroOrMinusOneIsInvalid
@@ -148,6 +246,14 @@ internal sealed class XkbHandle : SafeHandleZeroOrMinusOneIsInvalid
                 break;
             case XkbResource.State:
                 XkbNative.StateUnref( handle );
+
+                break;
+            case XkbResource.ComposeTable:
+                ComposeNative.TableUnref( handle );
+
+                break;
+            case XkbResource.ComposeState:
+                ComposeNative.StateUnref( handle );
 
                 break;
         }
@@ -209,6 +315,12 @@ internal static partial class XkbNative
     [LibraryImport( Library, EntryPoint = LocalNames.XkbKeymapModGetIndex, StringMarshalling = StringMarshalling.Utf8 )]
     internal static partial uint ModifierIndex( XkbHandle keymap, string name );
 
+    [LibraryImport( Library, EntryPoint = LocalNames.XkbKeymapNumLayoutsForKey )]
+    internal static partial uint LayoutCount( XkbHandle keymap, uint key );
+
+    [LibraryImport( Library, EntryPoint = LocalNames.XkbStateSerializeMods )]
+    internal static partial uint SerializeModifiers( XkbHandle state, uint components );
+
     [LibraryImport( Library, EntryPoint = LocalNames.XkbKeymapKeyRepeats )]
     internal static partial int KeyRepeats( XkbHandle keymap, uint key );
 }
@@ -229,6 +341,8 @@ file static class LocalNames
 
     internal const string XkbKeymapNewFromString = "xkb_keymap_new_from_string";
 
+    internal const string XkbKeymapNumLayoutsForKey = "xkb_keymap_num_layouts_for_key";
+
     internal const string XkbKeymapUnref = "xkb_keymap_unref";
 
     internal const string XkbKeysymToUtf32 = "xkb_keysym_to_utf32";
@@ -244,6 +358,8 @@ file static class LocalNames
     internal const string XkbStateModNameIsActive = "xkb_state_mod_name_is_active";
 
     internal const string XkbStateNew = "xkb_state_new";
+
+    internal const string XkbStateSerializeMods = "xkb_state_serialize_mods";
 
     internal const string XkbStateUnref = "xkb_state_unref";
 

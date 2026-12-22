@@ -12,7 +12,7 @@ public sealed partial class EnglishCanvasText : CanvasText
         Triangle = transform( "Triangle" );
         _recognizedWithKey = transform( "{0} · {1} keeps ink" );
         _recognizedUndo = transform( "{0} · Undo keeps ink" );
-        CropHint = transform( "Crop · Enter applies · Escape cancels" );
+        CropHint = transform( "Crop · Enter applies · Esc cancels" );
         InvalidPolygon = transform( "A polygon needs three distinct points that are not on one line." );
         DesktopCaptureDisabledUseSecure = transform( "Desktop capture is disabled; use Secure, Black out or a board background" );
         FinishCroppingWithEnterOrCancelWithEscape = transform( "Finish cropping with Enter or cancel with Escape" );

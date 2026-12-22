@@ -73,6 +73,14 @@ internal sealed partial class PresetsPage
 
     Control ISettingsPage.View => View;
 
+    /// <summary>Reveals a card or a row by the key a search result or an issue names; the page takes every key it is asked for.</summary>
+    bool ISettingsPage.Reveal( string key )
+    {
+        Reveal( key );
+
+        return true;
+    }
+
     /// <summary>Shows the style library's issues, follows an edit made anywhere in the window, and enables the page's reset when it can act.</summary>
     void ISettingsPage.Refresh( SettingsSession session )
     {

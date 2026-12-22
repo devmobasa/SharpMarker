@@ -53,7 +53,7 @@ public sealed partial class DaemonControlTests
             {
                 var failed = new SessionOperationResult( null, SessionOperationError.Io )
                 {
-                    ConflictCopy = flags.Item1,
+                    ConflictPath = flags.Item1 ? "/sessions/Lecture (conflict 2026-10-21 143000).wayscriber" : null,
                     CatalogueDeferred = flags.Item2
                 };
                 CompleteSession( daemon, failed, action );

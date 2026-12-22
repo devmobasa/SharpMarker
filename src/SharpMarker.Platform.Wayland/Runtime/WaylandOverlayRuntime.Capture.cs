@@ -175,7 +175,7 @@ public sealed partial class WaylandOverlayRuntime
             return OverlayKeyboard.None;
         }
 
-        return _seat.DrawingKeyboard.Mode( _controller.Passthrough, _controller.DrawingKeyboard,
+        return _seat.Keyboard.Drawing.Mode( _controller.Passthrough, _controller.DrawingKeyboard,
             _options.HoldDrawingKeyboardUnderPointer, _seat.IsPointingAtOverlay( ) );
     }
 

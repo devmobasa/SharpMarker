@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
 
 namespace SharpMarker.Interaction.Canvas;
 
@@ -122,6 +123,11 @@ public sealed class InkColors
         return _otherTextHalo;
     }
 
+    /// <summary>
+    /// These colours without a custom mapping, for a page drawn into a frame that maps the whole canvas once everything on it is painted.
+    /// </summary>
+    public InkColors Unmapped( ) => Mapping is null ? this : For( Profile, Halo ).WithTextHalo( TextHalo );
+
     public static InkColors For( ColorProfile profile, StrokeHalo halo = StrokeHalo.Off )
     {
         if ( halo is StrokeHalo.On or StrokeHalo.Auto && Enum.IsDefined( profile ) )
@@ -139,16 +145,20 @@ public sealed class InkColors
 
     /// <summary>
     /// These colours for a drawing taken off the board it was drawn on, as Copy as image does: its ink is shown as it is on that board,
-    /// though the picture has no board, and text halos that read the background read that board, as on screen.
+    /// though the picture has no board, and text halos that read the background read that board, as on screen. A drawing without all of its
+    /// page's shapes gives the page's <paramref name="redactions"/>, so that no halo reads what one of them hides on the board.
     /// </summary>
-    public InkColors Over( Backdrop drawnOn ) => Profile == ColorProfile.Normal && !TextHaloOverBackground ? this : Copy( drawnOn, Desktop );
+    public InkColors Over( Backdrop drawnOn, RedactionStack? redactions = null ) =>
+        Profile == ColorProfile.Normal && !TextHaloOverBackground ? this : Copy( drawnOn, Desktop, redactions );
 
     /// <summary>
     /// These colours for a picture of what the screen shows made without the screen: an export, a copy or a capture. Text halos that read
     /// the background then read what the screen shows under a live page, its frozen desktop or nothing known, rather than a fresh capture or
     /// no desktop at all, so they come out as on screen. Views whose text halos follow the text's colour come back unchanged.
     /// </summary>
-    public InkColors OverScreen( Viewport screen ) => TextHaloOverBackground ? Copy( _drawnOn, new( screen.Frozen, screen.DesktopArea ) ) : this;
+    public InkColors OverScreen( Viewport screen ) => TextHaloOverBackground
+        ? Copy( _drawnOn, new( screen.Frozen, screen.DesktopArea ), Redactions )
+        : this;
 
     /// <summary>The board the drawing was drawn on, for a drawing shown off it; text halos that read the background read it.</summary>
     public Backdrop? DrawnOn => _drawnOn;
@@ -156,8 +166,12 @@ public sealed class InkColors
     /// <summary>What the screen shows under a live page, for a picture made without the screen; null on screen.</summary>
     public ScreenDesktop? Desktop { get; private init; }
 
-    private InkColors Copy( Backdrop? drawnOn, ScreenDesktop? desktop ) => new( Profile, Halo, drawnOn )
+    /// <summary>The redactions of the page the drawing was taken off; null for a drawing shown with its own.</summary>
+    public RedactionStack? Redactions { get; private init; }
+
+    private InkColors Copy( Backdrop? drawnOn, ScreenDesktop? desktop, RedactionStack? redactions ) => new( Profile, Halo, drawnOn )
     {
+        Redactions = redactions,
         Mapping = Mapping,
         ApplyToCanvas = ApplyToCanvas,
         ApplyToUi = ApplyToUi,

@@ -11,17 +11,6 @@ internal static class TextEdit
         return Truncate( text, end );
     }
 
-    internal static string RemoveCodePointTail( string text, int count )
-    {
-        var end = Math.Max( 0, text.Length - Math.Max( 0, count ) );
-        if ( end > 0 && end < text.Length && char.IsHighSurrogate( text[end - 1] ) && char.IsLowSurrogate( text[end] ) )
-        {
-            end--;
-        }
-
-        return text[..end];
-    }
-
     internal static string Truncate( string text, int length )
     {
         if ( text.Length <= length )
@@ -39,22 +28,6 @@ internal static class TextEdit
             }
 
             end = next;
-        }
-
-        return text[..end];
-    }
-
-    internal static string RemoveWord( string text )
-    {
-        var end = text.Length;
-        while ( end > 0 && char.IsWhiteSpace( text[end - 1] ) )
-        {
-            end--;
-        }
-
-        while ( end > 0 && !char.IsWhiteSpace( text[end - 1] ) )
-        {
-            end--;
         }
 
         return text[..end];

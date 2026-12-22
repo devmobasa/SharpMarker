@@ -37,10 +37,10 @@ internal sealed partial class BoardsPage
     private ComboBox Start( )
     {
         _start.Width = SettingsTheme.ControlWidth;
-        _start.ItemTemplate = new FuncDataTemplate<StartChoice>( ( choice, _ ) => new TextBlock { Text = choice?.Label } );
+        _start.ItemTemplate = new FuncDataTemplate<BoardStartChoice>( ( choice, _ ) => new TextBlock { Text = choice?.Label } );
         _start.SelectionChanged += ( _, _ ) =>
         {
-            if ( !_quiet.IsRunning && _start.SelectedItem is StartChoice choice )
+            if ( !_quiet.IsRunning && _start.SelectedItem is BoardStartChoice choice )
             {
                 Update( boards => boards with { Start = choice.Id } );
             }
@@ -55,15 +55,15 @@ internal sealed partial class BoardsPage
     private void ListStartChoices( )
     {
         var boards = _document.Config.Boards;
-        List<StartChoice> choices =
+        List<BoardStartChoice> choices =
         [
-            new( null, _text.Boards.DefaultModeBoard ), .. BoardsConfig.Shipped.Select( board => new StartChoice( board.Id,
+            new( null, _text.Boards.DefaultModeBoard ), .. BoardsConfig.Shipped.Select( board => new BoardStartChoice( board.Id,
                 boards.Templates.FirstOrDefault( template => template.Id == board.Id )
                     ?.Name ??
                 _text.Boards.Shipped[board.Id] ) ),
             .. boards
                 .Templates.Where( template => !BoardsConfig.Shipped.Any( board => board.Id == template.Id ) )
-                .Select( template => new StartChoice( template.Id, template.Name ) )
+                .Select( template => new BoardStartChoice( template.Id, template.Name ) )
         ];
 
         if ( boards.Start is { } start && !choices.Any( choice => choice.Id == start ) )
@@ -222,7 +222,7 @@ internal sealed partial class BoardsPage
         }
 
         _document.Update( config => config with { Boards = change( config.Boards ) } );
+        RetryTakenIds( );
         _changed( );
     }
-
 }

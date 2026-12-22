@@ -31,7 +31,7 @@ public sealed class ClipboardTextPayloadTests
     {
         using var reader = new StandInTool( "if [ \"$1\" = --list-types ]; then echo text/plain; else cat \"$0.value\"; fi\n" );
         File.WriteAllText( reader.Path + ".value", text );
-        var clipboard = new ClipboardService( TimeProvider.System, reader: reader.Path );
+        var clipboard = new ClipboardService( ManualTimeProvider.Still( ), reader: reader.Path );
         var editor = await clipboard.ReadTextAsync( TestContext.Current.CancellationToken );
         var canvas = await clipboard.ReadAsync( ["text/plain;charset=utf-8", "text/plain"], TestContext.Current.CancellationToken );
         if ( shapes )

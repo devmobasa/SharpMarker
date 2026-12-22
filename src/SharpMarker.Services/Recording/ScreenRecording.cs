@@ -282,59 +282,6 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
         }
     }
 
-    /// <summary>Takes that never reached the screenshot folder, as after a crash. A recorder that outlived the app is asked to finish first.</summary>
-    public async Task<ImmutableArray<RecordingTake>> FindUnfinishedAsync( CancellationToken stop )
-    {
-        var takes = await StoppedLeftoversAsync( stop )
-            .ConfigureAwait( false );
-
-        return [.. takes.Where( take => take.HasVideo )];
-    }
-
-    /// <summary>A read-only refresh; a currently owned recorder is excluded without contacting any recorder socket.</summary>
-    public SharpMarker.Interaction.Runtime.Core.RecordingFacts? InspectUnfinished( ) => RecordingTake.Summarize( LeftBehind( ) );
-
-    /// <summary>
-    /// What earlier runs left, each told to finish. A recorder that is there but does not answer may still be writing, so its take is left alone.
-    /// </summary>
-    private async Task<ImmutableArray<RecordingTake>> StoppedLeftoversAsync( CancellationToken stop )
-    {
-        var stopped = ImmutableArray.CreateBuilder<RecordingTake>( );
-        foreach ( var take in LeftBehind( ) )
-        {
-            var reply = File.Exists( take.Socket ) ? await AskToStopAsync( take, LeftoverDeadline, stop ).ConfigureAwait( false ) : StopReply.Gone;
-            if ( reply != StopReply.Silent )
-            {
-                stopped.Add( take );
-            }
-        }
-
-        // A take that a save or a discard took hold of while the recorders were asked is no longer left behind.
-        var held = Volatile.Read( ref _held );
-
-        return [.. stopped.Where( take => !IsHeld( held, take ) )];
-    }
-
-    public async Task<RecordingSaved> RecoverAsync( CaptureConfig capture, CancellationToken stop )
-    {
-        var takes = await FindUnfinishedAsync( stop )
-            .ConfigureAwait( false );
-
-        RecordingSaved saved = new( null, new FixedWorkerNotice( WorkerNoticeId.RecordingFinishedEmpty ) );
-        foreach ( var take in takes )
-        {
-            if ( !TryHold( take ) )
-            {
-                continue;
-            }
-
-            saved = await SaveHeldAsync( take, capture, stop )
-                .ConfigureAwait( false );
-        }
-
-        return saved;
-    }
-
     /// <summary>Asks the recorder to finish, and ends it if it says nothing or does not go.</summary>
     private static async Task EndRecorderAsync( RecordingTake take, Task<ProcessResult> running, CancellationTokenSource kill, TimeSpan deadline,
         CancellationToken stop )
@@ -377,20 +324,6 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
         }
     }
 
-    /// <summary>
-    /// What earlier runs left: never the take starting, running or ending, which lies in the same folder, nor one being saved or deleted. The
-    /// folders are listed before the phase is read: a start marks its take as under way before it makes the folder, so a take whose folder
-    /// was listed is in the phase. The phase is read before the held takes: a stop holds its take before the phase lets it go.
-    /// </summary>
-    private ImmutableArray<RecordingTake> LeftBehind( )
-    {
-        var found = _find( root );
-        var current = TakeOf( Volatile.Read( ref _phase ) );
-        var held = Volatile.Read( ref _held );
-
-        return [.. found.Where( take => !take.IsSameAs( current ) && !IsHeld( held, take ) )];
-    }
-
     /// <summary>Ends a take nobody will finish, as when the start was given up on, and deletes what it wrote. It does nothing with no take running.</summary>
     public async Task AbandonAsync( )
     {
@@ -427,7 +360,11 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
         }
 
         var directory = CaptureFileSaver.PrepareDirectory( capture.ScreenshotDirectory );
-        string[] copy = ["-hide_banner", "-loglevel", "error", "-y", "-i", take.Video, "-map", "0", "-c", "copy", "-movflags", "+faststart", take.Muxed];
+        string[] copy =
+        [
+            "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", take.Video, "-map", "0", "-c", "copy", "-movflags", "+faststart", take.Muxed
+        ];
+
         var muxed = await runner
             .RunAsync( muxer, copy, new( MuxDeadline, Lifetime: ChildLifetime.Owned ), cancellationToken: stop )
             .ConfigureAwait( false );
@@ -437,7 +374,7 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
 
         var (file, suffix) = muxed.Success ? (take.Muxed, TokenNames.Mp4) : (take.Video, LocalNames.Matroska);
         var name = new CaptureName( LocalNames.RecordingName, LocalNames.RecordingName, LocalNames.RecordingName );
-        var unconfirmed = new FixedWorkerNotice( Unconfirmed( muxed.Success ) );
+        var unconfirmed = new FixedWorkerNotice( WorkerNoticeId.RecordingSavedUnconfirmed );
         var recorded = take.Inspect( );
         var started = (recorded?.Started ?? recorded?.Modified ?? DateTimeOffset.Now).ToLocalTime( );
         var saved = (saver ?? new( )).Publish( directory, capture.PdfFilenameTemplate, name, suffix, file, started, unconfirmed, stop );
@@ -445,28 +382,17 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
         return saved switch
         {
             CaptureFileResult.NotPublished failed => new( null, failed.Failure ),
-            CaptureFileResult.Published or CaptureFileResult.PublishedUnconfirmed => Published( take, saved, muxed.Success ),
+            CaptureFileResult.Published or CaptureFileResult.PublishedUnconfirmed => Published( take, saved ),
             null => throw new InvalidOperationException( )
         };
     }
 
-    /// <summary>What a recording whose folder was not confirmed on disk says: a muxed take still holds its Matroska file, which is kept.</summary>
-    private static WorkerNoticeId Unconfirmed( bool muxed )
-    {
-        if ( muxed )
-        {
-            return WorkerNoticeId.RecordingSavedUnconfirmedCopyKept;
-        }
-
-        return WorkerNoticeId.RecordingSavedUnconfirmed;
-    }
-
     /// <summary>
-    /// The take once its file is published. With the folder confirmed on disk it goes. Without, a muxed take, which still holds its
-    /// Matroska file, is kept to be offered again, as a second copy is worth more than a recording lost to a disk in trouble; a take
-    /// that held only the file just published is empty and goes.
+    /// The take once its file is published. With the folder confirmed on disk it goes. Without, a take that still holds its Matroska file,
+    /// as one does that was muxed or copied to another filesystem, is kept to be offered again, as a second copy is worth more than a
+    /// recording lost to a disk in trouble; a take whose only file was moved away is empty and goes.
     /// </summary>
-    private static RecordingSaved Published( RecordingTake take, CaptureFileResult saved, bool muxed )
+    private static RecordingSaved Published( RecordingTake take, CaptureFileResult saved )
     {
         (string Path, WorkerNotice? Warning) publication = saved switch
         {
@@ -477,10 +403,12 @@ public sealed partial class ScreenRecording( string root, IProcessRunner runner,
 
         if ( publication.Warning is { } notice )
         {
-            if ( !muxed )
+            if ( take.HasVideo )
             {
-                take.Delete( );
+                return new( publication.Path, new FixedWorkerNotice( WorkerNoticeId.RecordingSavedUnconfirmedCopyKept ) );
             }
+
+            take.Delete( );
 
             return new( publication.Path, notice );
         }

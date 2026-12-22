@@ -94,6 +94,21 @@ public sealed class DoctorRowsTests
     }
 
     [Fact]
+    public void AnFfmpegWithoutAnH264EncoderIsAWarningThatNamesThem( )
+    {
+        var ffmpeg = new DoctorTool( "ffmpeg", DoctorToolState.Found, "8.0", [], [], [DoctorFeature.ReplayExport], null )
+        {
+            MissingEncoders = ["libx264", "libopenh264"]
+        };
+        var report = DoctorSamples.Report( ) with { Tools = [ffmpeg] };
+
+        var row = Assert.Single( Section( report, DoctorSectionId.Tools ).Rows );
+
+        Assert.Equal( (DoctorStatus.Warning, "8.0"), (row.Status, row.Value) );
+        Assert.EndsWith( "no H.264 encoder for MP4 replays (libx264, libopenh264)", row.Detail );
+    }
+
+    [Fact]
     public void TheSectionsFollowTheReportOrderInTheSelectedLanguage( )
     {
         var sections = DoctorRows.Build( DoctorSamples.Report( ), new SimplifiedChineseDoctorText( ) );

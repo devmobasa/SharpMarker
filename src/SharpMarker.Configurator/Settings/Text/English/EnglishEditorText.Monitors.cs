@@ -44,6 +44,8 @@ public sealed partial class EnglishEditorText : EditorText
 
     public override string ForgetMonitors => _changesTransform( "Forget all monitors" );
 
+    public override string ForgetMonitorsQuestion => _changesTransform( "Forget every monitor's role and the toolbar monitor?" );
+
     public override string MonitorsSummary( string toolbar, int roles )
     {
         var format = roles == 1 ? "Toolbar monitor: {0}; {1} role" : "Toolbar monitor: {0}; {1} roles";

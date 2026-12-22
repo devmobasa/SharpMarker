@@ -35,6 +35,11 @@ internal static class EditorNames
 
     internal const string SaveDetail = "save_detail";
 
+    internal const string SaveProblems = "save_problems";
+
+    /// <summary>The prefix of the button that shows a problem on its page, numbered from the first problem in the list.</summary>
+    internal const string ShowProblemPrefix = "show_problem";
+
     internal const string SaveNotice = "save_notice";
 
     internal const string Save = "save";
@@ -60,6 +65,12 @@ internal static class EditorNames
 
     /// <summary>The prefix of the choices offered when the presets and colours file changed on disk.</summary>
     internal const string StylesConflict = "styles_conflict_";
+
+    /// <summary>The button that puts back the unsaved changes kept from the last time Settings closed.</summary>
+    internal const string RestoreDraft = "draft_restore";
+
+    /// <summary>The button that drops those changes.</summary>
+    internal const string DiscardDraft = "draft_discard";
 
     internal const string DiscardSuffix = "discard";
 

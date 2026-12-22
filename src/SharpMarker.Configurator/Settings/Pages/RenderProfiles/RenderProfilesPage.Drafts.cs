@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
+using SharpMarker.Configurator.Model;
 
 namespace SharpMarker.Configurator;
 
@@ -11,6 +12,19 @@ internal sealed partial class RenderProfilesPage
         ImmutableArray<int> MappingNumbers, RenderProfileProblem? Problem, bool Editing = false );
 
     private readonly List<ProfileCard> _editors = [];
+
+    IEnumerable<SaveProblem> ISettingsPage.DraftProblems => _editors
+        .Select( card => card.Unsaved )
+        .OfType<SaveProblem>( );
+
+    /// <summary>A profile whose id another one had is written once that one has given the id up.</summary>
+    private void RetryTakenIds( )
+    {
+        foreach ( var card in _editors.Where( card => card.HasTakenId ).ToArray( ) )
+        {
+            card.Retry( );
+        }
+    }
 
     internal DraftState CaptureDrafts( ) => new( _made, [.. _editors.Select( card => card.CaptureDraft( ) )] );
 

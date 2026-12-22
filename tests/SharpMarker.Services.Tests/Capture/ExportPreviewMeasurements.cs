@@ -165,7 +165,7 @@ public sealed class ExportPreviewMeasurements( ITestOutputHelper output )
         Func<AssetId, ReadOnlyMemory<byte>?> assets = export.Read;
         Func<AssetId, AssetInfo?> metadata = export.Info;
         object?[] arguments = [export.Scene, export.Backdrop, export.ExportedViewport, export.Width, export.Height, assets, metadata, text, true,
-            CancellationToken.None, null, null, null];
+            CancellationToken.None, null, null, null, null, null, null];
 
         var bitmap = method.Invoke( null, arguments ) as SKBitmap;
         if ( bitmap is null )

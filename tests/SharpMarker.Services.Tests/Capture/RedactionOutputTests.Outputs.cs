@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Images;
 using SharpMarker.TestSupport;
@@ -20,8 +21,6 @@ public sealed partial class RedactionOutputTests
 
     private static readonly ReplayFileOptions ReplayOptions = new( 0, 0, ReplaySize.Automatic, ReplayLivePage.White );
 
-    private static readonly AssetId Picture = new( new string( 'b', 64 ) );
-
     private static readonly DateTimeOffset BundleNow = new( 2026, 12, 1, 12, 0, 0, TimeSpan.Zero );
 
     private static readonly ExportPlan Plan = new( RedactedPage.Width, RedactedPage.Height, 1, null, null );
@@ -35,9 +34,9 @@ public sealed partial class RedactionOutputTests
     private static readonly (int X, int Y) UnderRectangle = (165, 135);
 
     /// <summary>The page over the frozen desktop at 100%.</summary>
-    private static Viewport Desktop( ) => new( new( RedactedPage.Width, RedactedPage.Height ) ) { Frozen = new( Picture, true ) };
+    private static Viewport Desktop( ) => new( new( RedactedPage.Width, RedactedPage.Height ) ) { Frozen = new( RedactedPage.Picture, true ) };
 
-    private static Func<AssetId, ReadOnlyMemory<byte>?> Assets( byte[] png ) => asset => asset == Picture ? png : null;
+    private static Func<AssetId, ReadOnlyMemory<byte>?> Assets( RedactedContent page ) => asset => page.Asset( asset );
 
     private static RasterPixels Pixels( byte[] png )
     {
@@ -50,29 +49,29 @@ public sealed partial class RedactionOutputTests
         return pixels.Value;
     }
 
-    private static byte[] ScreenshotPng( RedactionMode mode, byte[] png )
+    private static byte[] ScreenshotPng( RedactedContent page )
     {
-        var pixels = Pixels( png );
-        var session = Page( mode );
-        var result = AnnotatedDesktopCapture.Compose( new( pixels, true, null ), pixels, session, session.Document.Active, Desktop( ), Assets( png ), true,
-            null, TestContext.Current.CancellationToken );
+        var pixels = Pixels( page.Png );
+        var session = Page( page );
+        var result = AnnotatedDesktopCapture.Compose( new( pixels, true, null ), pixels, session, session.Document.Active, Desktop( ), Assets( page ), true,
+            page.Colors.OverScreen( Desktop( ) ), TestContext.Current.CancellationToken );
 
         return CapturePixels.Png( result.Pixels!.Value )!;
     }
 
-    private static byte[] RegionCapturePng( RedactionMode mode, byte[] png )
+    private static byte[] RegionCapturePng( RedactedContent page )
     {
-        var image = RegionReviewPreparation.Prepare( Pixels( png ), Page( mode ), Desktop( ), Region, Assets( png ), true,
-            TestContext.Current.CancellationToken );
+        var image = RegionReviewPreparation.Prepare( Pixels( page.Png ), Page( page ), Desktop( ), Region, Assets( page ), true,
+            TestContext.Current.CancellationToken, colors: page.Colors.OverScreen( Desktop( ) ) );
 
         return image.Region!.Drawings!.Png.ToArray( );
     }
 
-    private static async Task<byte[]> ExportPngAsync( RedactionMode mode, byte[] png )
+    private static async Task<byte[]> ExportPngAsync( RedactedContent page )
     {
-        var scene = Page( mode ).Document.Active;
+        var scene = Page( page ).Document.Active;
         var prepared = await new ExportPreparationService( ).PrepareAsync( scene, Backdrop.Live, Desktop( ), Plan,
-            ImmutableDictionary<AssetId, AssetInfo>.Empty, Assets( png ), true, TestContext.Current.CancellationToken );
+            Metadata( page ), Assets( page ), true, TestContext.Current.CancellationToken, colors: page.Colors.OverScreen( Desktop( ) ) );
 
         return Assert
             .IsType<ReviewImage>( prepared.Value )
@@ -80,9 +79,9 @@ public sealed partial class RedactionOutputTests
     }
 
     /// <summary>The sanitized copy of a page whose picture lies beneath its redactions.</summary>
-    private static byte[] SanitizedCopyPng( RedactionMode mode, byte[] png )
+    private static byte[] SanitizedCopyPng( RedactedContent page )
     {
-        var copy = SanitizedCopyService.Prepare( PicturePage( mode, png ), new( RedactedPage.Width, RedactedPage.Height ), Assets( png ),
+        var copy = SanitizedCopyService.Prepare( PicturePage( page ), new( RedactedPage.Width, RedactedPage.Height ), Assets( page ),
             TestContext.Current.CancellationToken );
 
         return Assert
@@ -90,13 +89,16 @@ public sealed partial class RedactionOutputTests
             .Value;
     }
 
-    /// <summary>A copied selection of a picture and the redactions over it.</summary>
-    private static byte[] SelectionPng( RedactionMode mode, byte[] png )
+    /// <summary>
+    /// A copied selection of a picture and the redactions over it, in a box around them all. The box gives the selection a width and height in
+    /// whole pixels: some fractional ones have no scale that rounds to both, and are refused.
+    /// </summary>
+    private static byte[] SelectionPng( RedactedContent page )
     {
         var picture = new ImageShape
         {
             Id = ShapeId.New( ),
-            Asset = Picture,
+            Asset = RedactedPage.Picture,
             Size = new( RedactedPage.Width, RedactedPage.Height ),
             Placement = new( new( 0, 0 ), 0 ),
             Style = Session
@@ -104,23 +106,26 @@ public sealed partial class RedactionOutputTests
                 .Tools.StyleFor( Tool.Image )
         };
 
-        var metadata = ImmutableDictionary<AssetId, AssetInfo>.Empty.Add( Picture, PictureInfo( png ) );
+        var frame = RedactedShapes.Box( new( -100, -100 ), new( 700, 500 ), RedactedShapes.Light );
 
-        return SelectionImageExporter.Render( [picture, .. RedactedPage.Redactions( mode )], metadata, Assets( png ), 1,
-            stop: TestContext.Current.CancellationToken );
+        return SelectionImageExporter.Render( [frame, picture, .. page.Shapes], Metadata( page ), Assets( page ), 1,
+            stop: TestContext.Current.CancellationToken, colors: page.Colors );
     }
 
     /// <summary>The marked image of a capture bundle: the desktop with the page's marks.</summary>
-    private static byte[] BundlePng( RedactionMode mode, byte[] png )
+    private static byte[] BundlePng( RedactedContent page ) => BundleFile( page, "image.png" );
+
+    /// <summary>A file of the capture bundle that answers a question about the page.</summary>
+    private static byte[] BundleFile( RedactedContent page, string name )
     {
         var captures = Directory.CreateTempSubdirectory( "sharp-redaction-bundle-" );
         try
         {
-            var bundle = new CaptureBundleWriter( BundleNow ).Save( Path.Combine( captures.FullName, "screenshots" ), Question, Pixels( png ),
-                Page( mode ), new( new( RedactedPage.Width, RedactedPage.Height ) ), Region, Assets( png ), UiText.English.Capture,
-                TestContext.Current.CancellationToken );
+            var bundle = new CaptureBundleWriter( BundleNow ).Save( Path.Combine( captures.FullName, "screenshots" ), Question,
+                Pixels( page.Png ), Page( page ), new( new( RedactedPage.Width, RedactedPage.Height ) ), Region, Assets( page ), UiText.English.Capture,
+                TestContext.Current.CancellationToken, colors: page.Colors );
 
-            return File.ReadAllBytes( bundle.Image );
+            return File.ReadAllBytes( Path.Combine( Path.GetDirectoryName( bundle.Image )!, name ) );
         }
         finally
         {
@@ -129,14 +134,15 @@ public sealed partial class RedactionOutputTests
     }
 
     /// <summary>The image of a problem report taken over the frozen desktop: the desktop under the page's marks, its redactions secured.</summary>
-    private static byte[] ProblemReportPng( RedactionMode mode, byte[] png )
+    private static byte[] ProblemReportPng( RedactedContent page )
     {
         var reports = Directory.CreateTempSubdirectory( "sharp-redaction-report-" );
         try
         {
             var details = new CaptureReportDetails( Question, Question );
-            var bundle = new CaptureBundleWriter( BundleNow ).Save( reports.FullName, Question, Pixels( png ), Page( mode ), Desktop( ), null, Assets( png ),
-                UiText.English.Capture, TestContext.Current.CancellationToken, diagnostics: details, directoryResolved: true );
+            var bundle = new CaptureBundleWriter( BundleNow ).Save( reports.FullName, Question, Pixels( page.Png ), Page( page ), Desktop( ), null,
+                Assets( page ), UiText.English.Capture, TestContext.Current.CancellationToken, colors: page.Colors, diagnostics: details,
+                directoryResolved: true );
 
             return File.ReadAllBytes( bundle.Image );
         }
@@ -146,38 +152,46 @@ public sealed partial class RedactionOutputTests
         }
     }
 
-    /// <summary>The frames that a replay of the picture page hands to the encoder.</summary>
-    private static byte[] ReplayFrames( RedactionMode mode, byte[] png )
+    /// <summary>The frames that a replay of the picture page hands to the encoder: before everything on it was moved, and after.</summary>
+    private static byte[] ReplayFrames( RedactedContent page )
     {
-        var session = PicturePage( mode, png );
-        var page = session.Document.Active;
+        var session = PicturePage( page );
+        var after = session.Document.Active;
+        var before = after with { Shapes = RedactedStacks.BeforeMove( after.Shapes ) };
+        var frames = Interaction.Runtime.Core.ReplayFrames.Covered( [before, after], KindCatalog.Create( ), new( new TestTextLayout( ), _ => null ) );
         var view = new Viewport( new( RedactedPage.Width, RedactedPage.Height ) );
-        var request = new SaveReplay( new( 1 ), session, page.Id, [page, page], view, ReplayFormat.Mp4, [ReplayStepMilliseconds], ReplayOptions, Title,
-            Title, Title );
+        var request = new SaveReplay( new( 1 ), session, after.Id, frames, view, ReplayFormat.Mp4, [ReplayStepMilliseconds], ReplayOptions, Title, Title,
+            Title );
 
         var plan = ReplayPlan.For( view.Size, request.StepMilliseconds, request.Format, request.Options );
-        using var frames = new MemoryStream( );
-        ReplayExportService.WriteFrames( frames, request, plan, Assets( png ), null, null, TestContext.Current.CancellationToken );
+        using var written = new MemoryStream( );
+        ReplayExportService.WriteFrames( written, request, plan, Assets( page ), page.Colors, null, TestContext.Current.CancellationToken );
 
-        return frames.ToArray( );
+        return written.ToArray( );
     }
 
-    /// <summary>The picture of the page that a Markdown export writes beside its document.</summary>
-    private static byte[] MarkdownPng( RedactionMode mode, byte[] png )
+    /// <summary>What a Markdown export of the page writes: its document, or the picture of the page beside it.</summary>
+    private static byte[] MarkdownFile( RedactedContent page, bool document )
     {
         var exports = Directory.CreateTempSubdirectory( "sharp-redaction-markdown-" );
         try
         {
-            var session = PicturePage( mode, png );
+            var session = PicturePage( page );
             var pages = ImmutableArray.Create( new PdfScene( session.Document.Active.Id, new( new( RedactedPage.Width, RedactedPage.Height ) ) ) );
+            var layout = new ShapeContext( new TestTextLayout( ), _ => null );
+            var text = PageMarkdown.Format( session.Document.Active, KindCatalog.Create( ), layout, includeHeading: false,
+                hiddenText: UiText.English.Capture.HiddenText );
+
             var label = UiText.English.CommandPanel.MarkdownExport[MarkdownExportTextKey.PageLabel];
-            var request = new SaveBoardMarkdown( new( 1 ), session, pages, [""], Title ) { PageLabelFormat = label };
+            var request = new SaveBoardMarkdown( new( 1 ), session, pages, [text.Text], Title ) { PageLabelFormat = label };
             var capture = new CaptureConfig { ScreenshotDirectory = exports.FullName, PdfFilenameTemplate = Title };
 
-            var saved = new MarkdownExportService( ).Save( request, capture, new( ), 1, Assets( png ), BundleNow, TestContext.Current.CancellationToken );
-            var document = Assert.IsType<CaptureFileResult.Published>( saved ).Path;
+            var saved = new MarkdownExportService( ).Save( request, capture, new( ), 1, Assets( page ), BundleNow, TestContext.Current.CancellationToken,
+                page.Colors );
 
-            return File.ReadAllBytes( Path.Combine( Path.GetDirectoryName( document )!, "page-01.png" ) );
+            var path = Assert.IsType<CaptureFileResult.Published>( saved ).Path;
+
+            return File.ReadAllBytes( document ? path : Path.Combine( Path.GetDirectoryName( path )!, "page-01.png" ) );
         }
         finally
         {
@@ -186,17 +200,17 @@ public sealed partial class RedactionOutputTests
     }
 
     /// <summary>What copy text from screen hands to the recognizer for the page.</summary>
-    private static byte[] RecognizedPng( RedactionMode mode, byte[] png ) =>
-        new ScreenTextSource( Page( mode ), Desktop( ), Picture )
-            .Covered( png, TestContext.Current.CancellationToken )
+    private static byte[] RecognizedPng( RedactedContent page ) =>
+        new ScreenTextSource( Page( page ), Desktop( ), RedactedPage.Picture )
+            .Covered( page.Png, TestContext.Current.CancellationToken )
             .ToArray( );
 
     /// <summary>The same for a frozen desktop held as pixels, as the Windows preview holds it.</summary>
-    private static byte[] RecognizedPixels( RedactionMode mode, byte[] png )
+    private static byte[] RecognizedPixels( RedactedContent page )
     {
-        var source = new ScreenTextSource( Page( mode ), Desktop( ), Picture );
+        var source = new ScreenTextSource( Page( page ), Desktop( ), RedactedPage.Picture );
 
-        var covered = source.Covered( Pixels( png ), TestContext.Current.CancellationToken );
+        var covered = source.Covered( Pixels( page.Png ), TestContext.Current.CancellationToken );
 
         return Assert
             .NotNull( covered )
@@ -205,7 +219,7 @@ public sealed partial class RedactionOutputTests
 
     /// <summary>What recognition reads of the secured page over one version of what lies beneath, picked in <paramref name="view"/>.</summary>
     private static byte[] Recognized( Beneath beneath, Viewport view ) =>
-        new ScreenTextSource( Page( RedactionMode.Secure ), view, Picture )
+        new ScreenTextSource( Page( RedactedPage.Content( RedactionMode.Secure, RedactedMarks.None, beneath ) ), view, RedactedPage.Picture )
             .Covered( RedactedPage.Png( beneath ), TestContext.Current.CancellationToken )
             .ToArray( );
 
@@ -236,29 +250,28 @@ public sealed partial class RedactionOutputTests
     private static ReadOnlySpan<byte> LowerHalf( RasterPixels pixels ) => pixels.Bgra.Span[(pixels.Height / 2 * pixels.Width * BytesPerPixel)..];
 
     /// <summary>A session whose active page is the transparent overlay with the redactions on it.</summary>
-    private static Session Page( RedactionMode mode )
+    private static Session Page( RedactedContent page )
     {
         var session = Session.Create( );
-        var active = session.Document.Active with { Shapes = RedactedPage.Redactions( mode ) };
+        var active = session.Document.Active with { Shapes = page.Shapes, UnnumberedQuestionMarks = page.Hidden };
         var scenes = session.Document.Scenes
             .Select( scene => scene.Id == active.Id ? active : scene )
             .ToImmutableArray( );
 
-        return session with { Document = session.Document with { Scenes = scenes } };
+        return session with { Document = session.Document with { Scenes = scenes, Assets = Metadata( page ) } };
     }
 
     /// <summary>A session whose only page has the picture beneath its redactions.</summary>
-    private static Session PicturePage( RedactionMode mode, byte[] png )
+    private static Session PicturePage( RedactedContent page )
     {
         var session = Session.Create( );
-        var background = new ImageBackground( Picture ) { Frame = new( 0, 0, RedactedPage.Width, RedactedPage.Height ) };
-        var page = session.Document.Scenes[0] with { Background = background, Shapes = RedactedPage.Redactions( mode ) };
+        var background = new ImageBackground( RedactedPage.Picture ) { Frame = new( 0, 0, RedactedPage.Width, RedactedPage.Height ) };
+        var scene = session.Document.Scenes[0] with { Background = background, Shapes = page.Shapes };
 
-        return session with
-        {
-            Document = session.Document with { Scenes = [page], Assets = session.Document.Assets.Add( Picture, PictureInfo( png ) ) }
-        };
+        return session with { Document = session.Document with { Scenes = [scene], Assets = Metadata( page ) } };
     }
 
-    private static AssetInfo PictureInfo( byte[] png ) => new( Picture, "image/png", RedactedPage.Width, RedactedPage.Height, png.Length );
+    private static ImmutableDictionary<AssetId, AssetInfo> Metadata( RedactedContent page ) => ImmutableDictionary<AssetId, AssetInfo>
+        .Empty.Add( RedactedPage.Picture, page.Info( RedactedPage.Picture ) )
+        .Add( RedactedPage.TilePicture, page.Info( RedactedPage.TilePicture ) );
 }

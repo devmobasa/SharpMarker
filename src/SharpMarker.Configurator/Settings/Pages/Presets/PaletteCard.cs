@@ -57,6 +57,8 @@ internal sealed partial class PaletteCard
 
     private readonly ConfirmAction _delete;
 
+    private readonly RowNames _names;
+
     private readonly TextBlock _problem = new( ) { Foreground = CompanionTheme.Brushes.Danger.Foreground, TextWrapping = TextWrapping.Wrap };
 
     private readonly Border _problemRow = new( )
@@ -83,12 +85,12 @@ internal sealed partial class PaletteCard
         Index = index;
         _prefix = PresetsNames.Scope( PresetsNames.PalettePrefix, index );
         Gallery = BuildGallery( );
+        _names = new RowNames( page.Text.Controls, palette.Name );
         _name = NameBox( palette.Name );
         _delete = new ConfirmAction( _page.Text.Controls, _prefix + DeleteSuffix, _page.Text.Presets.DeletePalette, _page.Text.Presets.Delete,
             SettingsTheme.ControlHeight, ( ) => _page.DeletePalette( Index ) );
         _delete.Trigger.IsEnabled = canDelete;
         ToolTip.SetTip( _delete.Trigger, canDelete ? _page.Text.Presets.DeletePaletteHelp : _page.Text.Presets.KeepPalette );
-        AutomationProperties.SetName( _delete.Trigger, _page.Text.Presets.DeletePaletteName( palette.Name ) );
         ShowName( palette.Name );
         var rows = new StackPanel( );
         rows.Children.Add( Header( ) );
@@ -141,7 +143,7 @@ internal sealed partial class PaletteCard
             line.Text = keys;
             var label = ResolvedLabel( slot, hex );
             caption.Text = label;
-            AutomationProperties.SetName( field, label );
+            field.Describe( ChipName( label ) );
             _warnings[slot].ShowKeys( label, keys );
         }
     }
@@ -168,7 +170,7 @@ internal sealed partial class PaletteCard
             PlaceholderText = _page.Text.Presets.PaletteName
         };
 
-        AutomationProperties.SetName( box, _page.Text.Presets.PaletteName );
+        AutomationProperties.SetName( box, _page.Text.Controls.Named( _page.Text.Presets.PaletteName, PresetNames.Number( Index ) ) );
         box.TextChanged += ( _, _ ) => OnNameEdited( box.Text ?? "" );
 
         return box;
@@ -185,16 +187,20 @@ internal sealed partial class PaletteCard
         _page.Edit( library => StyleEdits.RenamePalette( library, Index, name ) );
     }
 
+    /// <summary>Makes the question and what a screen reader calls the card's buttons name the palette as it is called now.</summary>
     private void ShowName( string name )
     {
+        _names.Rename( name );
         if ( string.IsNullOrWhiteSpace( name ) )
         {
             _delete.Question = _page.Text.Presets.DeleteUnnamedPalette;
+            AutomationProperties.SetName( _delete.Trigger, _page.Text.Presets.DeletePaletteHelp );
 
             return;
         }
 
         _delete.Question = _page.Text.Presets.DeleteQuestion( name );
+        AutomationProperties.SetName( _delete.Trigger, _page.Text.Presets.DeletePaletteName( name ) );
     }
 
     private Border Header( )
@@ -302,7 +308,7 @@ internal sealed partial class PaletteCard
 
     private Button Tool( string infix, int color, Geometry glyph, string label, bool enabled )
     {
-        var button = IconButtons.Create( PresetsNames.PaletteTool( Index, infix, color ), glyph, label, ToolSize );
+        var button = _names.Add( IconButtons.Create( PresetsNames.PaletteTool( Index, infix, color ), glyph, label, ToolSize ), label );
         button.IsEnabled = enabled;
 
         return button;
@@ -322,6 +328,7 @@ internal sealed partial class PaletteCard
         var add = IconButtons.Create( _prefix + AddSuffix, IconButtons.Plus, _page.Text.Presets.AddColor, SettingsTheme.ControlHeight );
         add.Theme = CompanionTheme.Kit.SecondaryButton;
         add.VerticalAlignment = VerticalAlignment.Top;
+        _names.Add( add, _page.Text.Presets.AddColor );
         add.IsEnabled = count < StyleLibraryLimits.MaximumColors;
         add.Click += ( _, _ ) => AddColor( count );
 

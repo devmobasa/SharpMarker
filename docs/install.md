@@ -185,8 +185,8 @@ Fedora:
 sudo dnf install wl-clipboard
 ```
 
-Other features run optional programs: `ffmpeg` for replay videos, `gpu-screen-recorder` for screen recording, Poppler's
-`pdftoppm` and `pdfinfo` for PDF import, and CJK fonts for the Chinese interface. The packages suggest them.
+Other features run optional programs: `ffmpeg` for replay videos and MP4 recordings, `gpu-screen-recorder` for screen recording,
+Poppler's `pdftoppm` and `pdfinfo` for PDF import, and CJK fonts for the Chinese interface. The packages suggest them.
 
 #### Copy text from screen (OCR)
 
@@ -355,6 +355,9 @@ bind = SUPER, D, exec, wayscriber --daemon-toggle
 
 Use one or the other: if you later enable the service, remove the autostart line, or the second daemon exits as a duplicate.
 
+A daemon from autostart can keep running after you log out. When the next session starts its own daemon, the old one saves, exits and
+gives the profile to the new one. It does so only after the compositor it was started in has ended.
+
 **Service commands:**
 
 Check the status:
@@ -374,6 +377,9 @@ Follow the log:
 ```bash
 journalctl --user -u wayscriber.service -f
 ```
+
+If you stop the daemon and it cannot save the session or finish its cleanup, it ends with exit code 4 and the service does not start it
+again. A unit that `wayscriber --install-service` wrote before this rule keeps its old text; run the command again to update it.
 
 `wayscriber --service-status` prints the service and desktop entry setup, `wayscriber --stop` saves and stops a running daemon, and `wayscriber --remove-service` undoes `--install-service`.
 
@@ -520,6 +526,11 @@ If a daemon is already running, `--active` shows the daemon's overlay instead. T
 
 The macOS and Windows downloads use manual updates. Close Wayscriber before you replace the app or run the Windows installer.
 
+To see whether a newer release exists, choose **Check for updates** in the command palette. Wayscriber asks the release feed and names the
+newer version. **Update available: VERSION** in the tray menu then opens its release page. Nothing is downloaded or installed.
+To check automatically, turn on **Check for updates automatically** in Settings › System › Daemon (`daemon.updateCheck`). It is off by default. Wayscriber then checks while the ink is hidden and shows each
+release once in its controls window. See [feed settings and privacy](configuration.md#update-checks).
+
 ### Move or remove the macOS command link
 
 If you move or uninstall Wayscriber, check where the command link points.
@@ -654,7 +665,7 @@ maintainer scripts (dpkg triggers and Fedora's file triggers refresh the icon an
 | Need | Debian and Ubuntu | Fedora |
 | --- | --- | --- |
 | ELF `NEEDED` of the published files, from `readelf` | `libc6 (>= <highest GLIBC_ needed>)`, `libstdc++6`, `libfontconfig1` | `glibc >= …`, `libstdc++`, `fontconfig` |
-| Loaded with dlopen: Wayland, xkbcommon, OpenSSL, ICU, X11 | `libwayland-client0`, `libxkbcommon0`, `libssl3t64 \| libssl3`, `libicu74 \| libicu76 \| libicu72`, `libice6`, `libsm6`, `libx11-6`, `libxcursor1`, `libxext6`, `libxfixes3`, `libxi6`, `libxrandr2` | `libwayland-client`, `libxkbcommon`, `openssl-libs`, `libicu`, `libICE`, `libSM`, `libX11`, `libXcursor`, `libXext`, `libXfixes`, `libXi`, `libXrandr` |
+| Loaded with dlopen: Wayland, xkbcommon, OpenSSL, ICU, X11 | `libwayland-client0`, `libxkbcommon0`, `libssl3t64 \| libssl3`, `libicu74 \| libicu76 \| libicu78 \| libicu72`, `libice6`, `libsm6`, `libx11-6`, `libxcursor1`, `libxext6`, `libxfixes3`, `libxi6`, `libxrandr2` | `libwayland-client`, `libxkbcommon`, `openssl-libs`, `libicu`, `libICE`, `libSM`, `libX11`, `libXcursor`, `libXext`, `libXfixes`, `libXi`, `libXrandr` |
 | Clipboard and icon folders | `wl-clipboard`, `hicolor-icon-theme` | the same |
 | Recommends | `xwayland`, `libgtk-3-0t64 \| libgtk-3-0`, `xdg-utils`, `libnotify-bin`, `tesseract-ocr` | `xorg-x11-server-Xwayland`, `gtk3`, `xdg-utils`, `libnotify`, `tesseract` |
 | Suggests | `tesseract-ocr-eng`, `ffmpeg`, `gpu-screen-recorder`, `poppler-utils`, `fonts-noto-cjk` | `tesseract-langpack-eng`, `ffmpeg-free`, `gpu-screen-recorder`, `poppler-utils`, `google-noto-sans-cjk-fonts` |
@@ -666,13 +677,14 @@ itself (`AutoReqProv: no`), because rpm's generated ones would advertise the bun
 a version 4 package with a zstd payload whatever the building rpm defaults to (rpm 6 builds version 6 packages that older rpm cannot
 read), and it owns every folder it creates except the system's.
 
-**Install test.** `smtool package install-test` is the clean-install check of a built release, run by hand before publishing; it is
-not part of the test lane because it needs podman or docker and the distributions' mirrors. In a throwaway container per distribution,
-Ubuntu 24.04 for the deb and Fedora 45 for the rpm, with no .NET installed, `packaging/checks/install-check.sh` installs the package
-with apt or dnf, checks that every recommended and suggested name exists in the repositories, removes it and records the file system,
-installs it again and checks `<binary> --version` and `<configurator-binary> --version`, that `ldd` finds every ELF need, that every
+**Install test.** `smtool package install-test` is the clean-install check of a built release. The release workflow runs it before it
+creates the draft; it is not part of the test lane because it needs podman or docker and the distributions' mirrors. In a throwaway
+container per distribution, Ubuntu 24.04, Debian 13 and Ubuntu 26.04 for the deb and Fedora 45 for the rpm, with no .NET installed,
+`packaging/checks/install-check.sh` installs the package with apt or dnf, checks that every recommended and suggested name exists in the
+repositories, removes it and records the file system, installs it again and checks `<binary> --version` and `<configurator-binary> --version`, that `ldd` finds every ELF need, that every
 dlopen library and program is present, `desktop-file-validate` on both entries, `systemd-analyze --user verify` on the unit and the
-icons, then removes it and requires the file system to be as before. `--distribution ubuntu` or `fedora` runs one. Containers are named `sm-compositor-pkg-<distribution>` and removed; the base images are kept as
+icons, then removes it and requires the file system to be as before. `--distribution ubuntu` (24.04), `debian-13`,
+`ubuntu-26.04` or `fedora` runs one. Containers are named `sm-compositor-pkg-<distribution>` and removed; the base images are kept as
 `localhost/sharpmarker-compositor-pkg-<distribution>:<version>` (remove them with `podman rmi` when done), and an upstream tag the
 command pulled is removed again. Fedora 45's `openssl-libs` is OpenSSL 4, whose `libssl.so.4` .NET loads as it loads `libssl.so.3`;
 `gpu-screen-recorder` is not in Fedora's repositories, so that suggestion stays unmet there.
@@ -743,6 +755,9 @@ English users do not run this coverage probe. The deterministic CJK subset in th
 Choose English or 简体中文 in Settings › Interface › Language, or leave Automatic to follow the desktop locale.
 The `WAYSCRIBER_LANGUAGE` environment override takes precedence; see [language resolution](configuration.md).
 Install and configure IBus or Fcitx through your distribution if you need Chinese composition. Selecting Chinese captions does not start
-an input method. Native Fcitx5 composition, candidate windows and clipboard have been tested; IBus and dead keys have not been
-tested yet.
+an input method. Native Fcitx5 composition, candidate windows and clipboard have been tested; IBus has not been tested yet.
+
+Dead keys and the Compose key work in text boxes and search fields without an input method. They follow the Compose table of your locale
+(`LC_ALL`, `LC_CTYPE` or `LANG`) and your own `~/.XCompose`, which Wayscriber reads when you first type into a field. An input method
+that is composing takes the keys first.
 The [Chinese README](../README.zh-CN.md) translates the English introduction; the detailed documentation remains English.

@@ -38,7 +38,7 @@ public static class SessionDefaults
         var board = session.Document.ActiveBoard;
 
         return board.Pen.For( board.Look ) is { } color
-            ? session with { Tools = StyleCommands.WithBoardPen( session.Tools, color, config.Drawing.HighlighterOpacity ) }
+            ? session with { Tools = ToolDefaults.WithBoardPen( session.Tools, color ) }
             : session;
     }
 
@@ -78,6 +78,13 @@ public static class SessionDefaults
         {
             styles = styles.ToImmutableDictionary( static pair => pair.Key,
                 pair => pair.Value with { Width = Math.Clamp( pair.Value.Width, drawing.MinThickness, drawing.MaxThickness ) } );
+        }
+
+        var highlighter = styles[Tool.Highlighter];
+        if ( highlighter.Opacity == previous.HighlighterOpacity )
+        {
+            // Still the configured opacity, so it follows the new one; an opacity the user chose stays.
+            styles = styles.SetItem( Tool.Highlighter, highlighter with { Opacity = drawing.HighlighterOpacity } );
         }
 
         var text = tools.Text with

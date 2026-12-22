@@ -334,7 +334,7 @@ public sealed class LaunchOptionsTests
 
         Assert.Throws<ArgumentException>( ( ) => LaunchOptions.Parse( ["-h", "--toggle", "--active"] ) );
         var error = Assert.Throws<ArgumentException>( ( ) => LaunchOptions.Parse( ["-v"] ) );
-        Assert.Equal( "Use --active, --daemon, --toggle, --stop, --signal, --daemon-action NAME, --list-commands, --print-config or --about.", error.Message );
+        Assert.Equal( "Choose an action, such as --active, --daemon, --toggle, --do ID, --status, --doctor or --logs.", error.Message );
     }
 
     [Fact]

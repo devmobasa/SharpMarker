@@ -5,7 +5,7 @@ namespace SharpMarker.Interaction.Notices;
 
 public enum DecisionKind
 {
-    UnfinishedRecording, RecoveryCopies, DamagedCopies, Configuration, SettingsWrite, SessionSave, SessionStorage,
+    UnfinishedRecording, RecoveryCopies, DamagedCopies, Configuration, SettingsWrite, SessionSave, SessionStorage, SessionBackup, SessionUnopened,
     MissingImages, ShapesOverLimit, StyleLibrary, InterfaceFont, RestoredDrawings, ScreenQuestion
 }
 
@@ -73,6 +73,7 @@ internal static class DecisionKinds
     /// for a choice: an unfinished recording, recovery copies or restored drawings.
     /// </summary>
     internal static bool IsProblem( this DecisionKind kind ) => kind is DecisionKind.DamagedCopies or DecisionKind.Configuration
-        or DecisionKind.SettingsWrite or DecisionKind.SessionSave or DecisionKind.SessionStorage or DecisionKind.MissingImages
-        or DecisionKind.ShapesOverLimit or DecisionKind.StyleLibrary or DecisionKind.InterfaceFont;
+        or DecisionKind.SettingsWrite or DecisionKind.SessionSave or DecisionKind.SessionStorage or DecisionKind.SessionBackup
+        or DecisionKind.SessionUnopened or DecisionKind.MissingImages or DecisionKind.ShapesOverLimit or DecisionKind.StyleLibrary
+        or DecisionKind.InterfaceFont;
 }

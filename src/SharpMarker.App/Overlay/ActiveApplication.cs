@@ -13,6 +13,7 @@ using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Images;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Portals;
+using SharpMarker.Services.Processes;
 using LoggingLevel = Microsoft.Extensions.Logging.LogLevel;
 using ServicesTokens = global::SharpMarker.Services;
 
@@ -38,7 +39,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
     private readonly OperationWorkers _workers;
 
-    private bool _finalFailed;
+    private readonly ShutdownSteps _shutdown;
 
     private readonly bool _daemonMode;
 
@@ -110,8 +111,8 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             var configuration = new LiveConfiguration( configStore, loaded );
             var config = _launch.ForRuntime( configuration.ForRuntime( options.Mode ) );
 
-            // The compositor lookup runs a helper program; it starts now, so it overlaps the session restore below.
-            var outputLookup = ShowingLifecycle.StartOutputLookup( _daemonMode, config );
+            // The compositor answers while the session is restored below.
+            var outputLookup = ShowingLifecycle.StartOutputLookup( _daemonMode, config, _time );
             _logs = LoggerFactory.Create( builder =>
             {
                 var level = options.Verbose ? LoggingLevel.Debug : ( LoggingLevel ) config.Logging.MinimumLevel;
@@ -121,37 +122,31 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
                 if ( options.LogFile is not null || config.Logging.FileEnabled )
                 {
-                    builder.AddProvider( new FileLoggerProvider( LogFile, level, _time ) );
+                    builder.AddProvider( new FileLoggerProvider( LogFile, level, _time, required: options.LogFile is not null ) );
                 }
             } );
 
             _logger = _logs.CreateLogger( BuildInfo.ProductName );
+            _shutdown = new( _logger );
             var languageText = SettingsCoordinator.ResolveLanguage( languages, config, _logger );
             _completions = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
             _workers = new( result => _completions.Post( result ), _logger );
             SharpMarker.Config.Storage.FileOperations.Durable.CreatePrivateDirectory( _paths.StateDirectory );
+            var recentList = new SessionCatalogue( _paths.Catalogue );
             _persistence = new SessionPersistence( SessionCli.SessionTarget( options.Session, config.Session, _paths ), _time,
-                _completions, options.NamedSession ? new SessionCatalogue( _paths.Catalogue ) : null, recoveryDirectory: _paths.StateDirectory );
+                _completions, options.NamedSession ? recentList : null, recoveryDirectory: _paths.StateDirectory )
+            { Recent = recentList };
             _persistence.Settings = config.Session;
             _persistence.RuntimeUndoLimit = config.Drawing.UndoLimit;
 
             var sessionStorage = SessionCoordinator.UsesStorage( config.Session );
-            var restored = SessionCoordinator.Restore( _persistence, config.Session );
-            var home = new SessionHome( _persistence.ActivePath, options.Session is not null, options.NamedSession );
-            if ( restored.Error is not null and not LoadError.NotFound )
-            {
-                var reason = SessionDiagnosticText.Describe( restored.Error.Value );
-                _logger.LogError( "Cannot restore session {Path}: {Reason}.", _persistence.ActivePath, reason );
-
-                throw new SessionRestoreException( $"Cannot restore session '{_persistence.ActivePath}': {reason}. " +
-                                                   "Repair it or move it aside to start a new session.",
-                    languageText.Services.StartupFailureTitle );
-            }
+            var startup = SessionStartup.Open( _persistence, config.Session, options, _paths, _time, _logger );
+            var restored = startup.Restored;
 
             Onboarding = new( _paths, _completions );
             Onboarding.Load( restored.Value is not null, desktopTools.DetectShortcutSetup );
             var announceRestore = !_daemonMode && restored.Value is not null;
-            var recoveryDirectory = Path.GetDirectoryName( _persistence.ActivePath )!;
+            var recoveryDirectory = Path.GetDirectoryName( startup.Home.Path )!;
             var cataloguePath = _paths.Catalogue;
             var openedRecovery =
                 restored.Value is not null && _persistence.ActivePath.Contains( ServicesTokens.StorageNames.Recovery, StringComparison.Ordinal )
@@ -174,13 +169,12 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
                 }
 
                 var catalogue = new SessionCatalogue( cataloguePath );
-                var recent = catalogue
-                    .Load( )
-                    .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing )
-                    { Id = item.Entry.Id } )
-                    .ToImmutableArray( );
+                if ( sessionStorage )
+                {
+                    startup.ListHome( catalogue );
+                }
 
-                _completions.Post( new RecentSessionsFound( recent ) );
+                _completions.Post( new RecentSessionsFound( RecentSessions.Read( catalogue ) ) );
                 var entries = sessionStorage ? RecoveryNotices.Find( catalogue, recoveryDirectory, _paths.StateDirectory ) : [];
                 _completions.Post( new RecoveriesFound( entries ) );
             } );
@@ -199,11 +193,12 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             _context = context;
             var receipts = new CommandReceipts( context );
             Content = new( context, _persistence, new( ( ) => Capture!.FrozenAsset, operation => Capture!.Acquisition( operation ), ( ) => PickerCommand( ) ) );
-            Sessions = new( context, _persistence, _failures, home, startupScan, Content.Codec, ( ) => PickerCommand( session: true ), languages );
+            Sessions = new( context, _persistence, _failures, startup.Home, startupScan, Content.Codec, ( ) => PickerCommand( session: true ), languages );
+            _showNotices = new( context, desktopTools );
+            var display = _daemonMode ? DisplaySocket.Remember( Environment.GetEnvironmentVariable ) : null;
             var questions = new QuestionBundles( context, _persistence, ( ) => Capture!.FrozenAsset );
             Showing = new( context, _failures, receipts, new( CreateOverlay, _performance, announceRestore, activationToken, languages.ContainsGlyph ),
-                new( OverlayHidden, Sessions.Observe, CreateShowRefusalNotifier( desktopTools ), OverlayOpened,
-                    Sessions.SaveAndReport, questions.Write ) );
+                new( OverlayHidden, Sessions.Observe, _showNotices, OverlayOpened, display, Sessions.SaveAndReport, questions.Write ) );
 
             var report = debugInfo ?? (stop => AppDoctor.BuildAsync( _time, stop ));
             Desktop = new( context, Showing,
@@ -220,7 +215,11 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
             Settings.StartStyleLibrary( );
 
+            // Before the panel offers to delete damaged copies, since one of them may hold the changes that the opened backup lacks.
+            Sessions.RefreshBackupCondition( );
+            Sessions.TellUnopened( startup );
             Sessions.ConfigureSessionPanel( [] );
+
 #if WAYSCRIBER_DIAGNOSTICS
             if ( Environment.GetEnvironmentVariable( "WAYSCRIBER_CADENCE_TRACE" ) == "1" )
             {
@@ -229,6 +228,11 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
 #endif
             _controller.EditFailed += error => _logger.LogWarning( error, "Edit commit failed; saved scene was retained." );
+
+            if ( startup.StartsNew )
+            {
+                _controller.NameSession( Path.GetFileNameWithoutExtension( _persistence.ActivePath ) );
+            }
 
             _persistence.Start( restoredSession ?? _controller.State.Session );
             Settings.LoadPreferences( );

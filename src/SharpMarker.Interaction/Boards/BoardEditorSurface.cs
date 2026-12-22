@@ -113,7 +113,7 @@ internal sealed class BoardEditorSurface : WidgetSurface<IBoardEditorWidgetsCont
 
         return command switch
         {
-            ProtocolNames.BoardName => _editor.Name( name => Update( _draft with { Name = name } ) ),
+            ProtocolNames.BoardName => _editor.Name( _draft.Name, name => Update( _draft with { Name = name } ) ),
             ProtocolNames.BoardCustom => Pick( look.Color ?? BoardColors.Whiteboard, widget, color => Colored( color ) ),
             ProtocolNames.BoardTransparent => Update( _draft with { Look = look with { Color = null } } ),
             ProtocolNames.BoardPenKeep => Update( _draft with { Pen = BoardPen.Keep } ),

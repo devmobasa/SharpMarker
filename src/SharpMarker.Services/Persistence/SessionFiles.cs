@@ -1,4 +1,5 @@
 using SharpMarker.Config.Storage;
+using SharpMarker.Domain;
 using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.Services.Persistence;
@@ -33,6 +34,17 @@ internal readonly record struct SessionFiles( string Root )
 
     /// <summary>The image folder a root names when it names none of its own: the root's name with the folder extension.</summary>
     public string DefaultAssetsDir => Path.GetFileNameWithoutExtension( Root ) + ConfigTokens.StorageNames.Assets;
+
+    /// <summary>
+    /// An image folder only the session <paramref name="id"/> uses, for a root whose usual folder belongs to another file: the start of the
+    /// root's name with the id.
+    /// </summary>
+    public string OwnAssetsDir( Guid id )
+    {
+        var stem = DocumentNames.Prefix( Path.GetFileNameWithoutExtension( Root ), LocalNames.OwnFolderStemCharacters );
+
+        return $"{stem}-{id.ToString( ConfigTokens.GuidFormats.Compact )}{ConfigTokens.StorageNames.Assets}";
+    }
 
     /// <summary>The copies of the root and of its backup set aside as damaged.</summary>
     public string DamagedPattern => Name + LocalNames.Any + StorageNames.Damaged + LocalNames.Any;
@@ -87,6 +99,8 @@ internal readonly record struct SessionFiles( string Root )
 
 file static class LocalNames
 {
+    internal const int OwnFolderStemCharacters = 20;
+
     internal const string Any = "*";
 
     internal const string CopyJournal = ".copy";

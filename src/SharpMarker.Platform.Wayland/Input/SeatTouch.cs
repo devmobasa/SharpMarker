@@ -49,7 +49,7 @@ internal sealed class SeatTouch( SeatInput owner, FingerDrawingMode mode, TimePr
         var ownsSeat = owner.FingerContact is null;
         var secondary = !ownsSeat;
         var place = owner.PlaceTouch( surface, secondary );
-        if ( place is null || !owner.AcceptsTouch )
+        if ( place is null || !owner.AcceptsInput )
         {
             ReportRejectedPress( );
 
@@ -76,7 +76,7 @@ internal sealed class SeatTouch( SeatInput owner, FingerDrawingMode mode, TimePr
     internal bool TryAdmitMouseButton( bool entered, uint code, bool pressed, out MouseButton button )
     {
         button = default;
-        if ( entered && owner.AcceptsTouch && EvdevButtons.TryMap( code, out button ) )
+        if ( entered && owner.AcceptsInput && EvdevButtons.TryMap( code, out button ) )
         {
             return true;
         }
@@ -88,7 +88,7 @@ internal sealed class SeatTouch( SeatInput owner, FingerDrawingMode mode, TimePr
 
     internal bool TryAdmitPenTip( bool near, bool positioned )
     {
-        if ( near && positioned && owner.AcceptsTouch && (!owner.HasContact || owner.FingerContact is not null) )
+        if ( near && positioned && owner.AcceptsInput && (!owner.HasContact || owner.FingerContact is not null) )
         {
             return true;
         }
@@ -101,7 +101,7 @@ internal sealed class SeatTouch( SeatInput owner, FingerDrawingMode mode, TimePr
     internal bool TryAdmitStylusButton( bool near, bool positioned, uint code, bool pressed, out MouseButton button )
     {
         button = default;
-        if ( near && positioned && owner.AcceptsTouch && EvdevButtons.TryMapStylus( code, out button ) )
+        if ( near && positioned && owner.AcceptsInput && EvdevButtons.TryMapStylus( code, out button ) )
         {
             return true;
         }

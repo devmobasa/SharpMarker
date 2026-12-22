@@ -178,8 +178,8 @@ internal sealed partial class KeybindingRow
         face.KeyDown += ( _, args ) => Deleted( args, index );
         face.AddHandler( InputElement.KeyDownEvent, Activated, Avalonia.Interactivity.RoutingStrategies.Tunnel );
 
-        var remove = KeybindingTheme.IconButton( KeybindingNames.OfSuffix( KeybindingNames.RemoveChip, Suffix, index ), _text.RemoveItem( display ),
-            KeybindingTheme.CloseGeometry );
+        var remove = KeybindingTheme.IconButton( KeybindingNames.OfSuffix( KeybindingNames.RemoveChip, Suffix, index ),
+            _text.RemoveItem( _text.ChipName( display, _label ) ), KeybindingTheme.CloseGeometry, _text.RemoveItem( display ) );
         remove.Width = RemoveSize;
         remove.Height = RemoveSize;
         remove.Margin = new Thickness( 0, 0, 3, 0 );

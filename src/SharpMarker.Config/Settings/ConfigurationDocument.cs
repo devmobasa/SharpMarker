@@ -13,7 +13,7 @@ public sealed class ConfigurationDocument( ConfigurationStore store )
     public bool SaveConflict => _document.SaveConflict;
 
     /// <summary>
-    /// How many times the document took its content from the file: each load, reload and discard. It counts in the same step that replaces
+    /// How many times the document took new content: each load, reload, discard and restored draft. It counts in the same step that replaces
     /// the content, so a control made to edit the content before can tell, whenever its report arrives, that it shows what the document no
     /// longer holds.
     /// </summary>
@@ -28,9 +28,22 @@ public sealed class ConfigurationDocument( ConfigurationStore store )
 
     public bool Dirty => _document.Dirty;
 
+    /// <summary>The edited configuration while it is unsaved, for a draft that outlives the window.</summary>
+    public UnsavedEdit<AppConfig>? Unsaved => _document.Unsaved;
+
+    /// <summary>The version of the file that the content was loaded from, saved as or edited from.</summary>
+    public SettingsVersion? Version => _document.Version;
+
     public DocumentStatus StatusInfo => _document.Status;
 
     public string WritePath { get; } = store.WritePath;
+
+    /// <summary>The values in the file that could not be used, which the next save resets to what the settings show.</summary>
+    public ImmutableArray<SettingsIssue> UnusedValues =>
+        [.. UnusableEntries.Outside( _document.FileIssues ).Where( issue => issue.Error == SettingsError.InvalidValue )];
+
+    /// <summary>The whole entries in the file that could not be used, which every save keeps as they are written.</summary>
+    public ImmutableArray<SettingsIssue> UnusedEntries => [.. _document.FileIssues.Where( issue => UnusableEntries.Position( issue ) is not null )];
 
     public ImmutableArray<BindingIssue> BindingIssues => BindingValidation.Diagnose( Config );
 
@@ -51,6 +64,24 @@ public sealed class ConfigurationDocument( ConfigurationStore store )
 
     public Task<bool> ReloadAsync( bool discard = false ) => _document.ReloadAsync( discard );
 
+    /// <summary>
+    /// Takes a file that another program changed when nothing is unsaved, and otherwise reports the conflict; <paramref name="keep"/> when
+    /// something is unsaved that the document does not hold.
+    /// </summary>
+    public Task<bool> FollowAsync( bool keep = false ) => _document.FollowAsync( keep );
+
+    /// <summary>
+    /// Takes back an edit kept from an earlier run, unless the document holds edits of its own. A draft does not carry the binding order, which
+    /// only the file names.
+    /// </summary>
+    public Task<bool> RestoreAsync( UnsavedEdit<AppConfig> edit )
+    {
+        ArgumentNullException.ThrowIfNull( edit );
+        var ordered = edit.Value with { KeybindingOrder = SavedConfig.KeybindingOrder };
+
+        return _document.RestoreAsync( edit with { Value = ordered } );
+    }
+
     public void Update( Func<AppConfig, AppConfig> change ) => _document.Update( change );
 
     public Task<bool> SaveAsync( bool overwrite = false, bool replaceBrokenFile = false ) => _document.SaveAsync( overwrite, replaceBrokenFile );
@@ -58,7 +89,7 @@ public sealed class ConfigurationDocument( ConfigurationStore store )
 
 /// <summary>
 /// How the configuration document reads, checks and writes its file. Edits are normalized; a file with an issue of its own (no key) is
-/// broken unless the issue is a newer schema, which no save replaces; key issues load with issues. A save checks the bindings.
+/// broken unless the issue is a newer schema or a symbolic link, which no save replaces; key issues load with issues. A save checks the bindings.
 /// </summary>
 file sealed class ConfigurationDocumentPolicy( ConfigurationStore store ) : ISettingsDocumentPolicy<AppConfig>
 {
@@ -74,8 +105,21 @@ file sealed class ConfigurationDocumentPolicy( ConfigurationStore store ) : ISet
             .LoadAsync( )
             .ConfigureAwait( false );
 
-        return new( loaded.Config, loaded.Version, LoadedStatus( loaded ) ) { Unsupported = UnsupportedRefusal( loaded ), Broken = BrokenRefusal( loaded ) };
+        return new( loaded.Config, loaded.Version, LoadedStatus( loaded ) )
+        {
+            Unsupported = UnsupportedRefusal( loaded ),
+            Broken = BrokenRefusal( loaded ),
+            Issues = KeyIssues( loaded )
+        };
     }
+
+    /// <summary>What is wrong with single keys of the file; a file that cannot be read at all has its status for that.</summary>
+    private static ImmutableArray<SettingsIssue> KeyIssues( ConfigLoadResult loaded ) =>
+    [
+        .. loaded.Issues
+            .Where( issue => issue.Key is not null )
+            .Select( issue => new SettingsIssue( issue.Key!, issue.Error ) )
+    ];
 
     public DocumentStatus? Validate( AppConfig value )
     {
@@ -118,6 +162,11 @@ file sealed class ConfigurationDocumentPolicy( ConfigurationStore store ) : ISet
 
     private static DocumentStatus? UnsupportedRefusal( ConfigLoadResult loaded )
     {
+        if ( IsLink( loaded ) )
+        {
+            return new( DocumentStatusKind.WriteBlocked ) { ConfigIssues = loaded.Issues, IsWrite = true };
+        }
+
         if ( !HasUnsupportedSchema( loaded ) )
         {
             return null;
@@ -128,13 +177,15 @@ file sealed class ConfigurationDocumentPolicy( ConfigurationStore store ) : ISet
 
     private static DocumentStatus? BrokenRefusal( ConfigLoadResult loaded )
     {
-        if ( !loaded.HasFileError || HasUnsupportedSchema( loaded ) )
+        if ( !loaded.HasFileError || HasUnsupportedSchema( loaded ) || IsLink( loaded ) )
         {
             return null;
         }
 
         return new( DocumentStatusKind.WriteBlocked ) { ConfigIssues = loaded.Issues, IsWrite = true };
     }
+
+    private static bool IsLink( ConfigLoadResult loaded ) => loaded.FileIssue?.Error == SettingsError.SymbolicLink;
 
     private static bool HasUnsupportedSchema( ConfigLoadResult loaded ) => loaded.Issues.Any( issue => issue.Error == SettingsError.UnsupportedSchema );
 }

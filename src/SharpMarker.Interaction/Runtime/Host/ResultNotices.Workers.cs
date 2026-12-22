@@ -77,7 +77,7 @@ internal sealed partial class ResultNotices
 
     private static bool IsMissingHelper( WorkerNoticeId kind ) => kind is WorkerNoticeId.RecorderMissing or WorkerNoticeId.FfmpegMissing or
         WorkerNoticeId.RecognitionEngineMissing or WorkerNoticeId.PopplerMissing or
-        WorkerNoticeId.ClipboardHelperMissing or WorkerNoticeId.NotificationHelperMissing;
+        WorkerNoticeId.ClipboardHelperMissing or WorkerNoticeId.NotificationHelperMissing or WorkerNoticeId.VideoEncoderMissing;
 
     internal bool IsRepeatedHelper( WorkerNotice? notice ) => ActionNotice( notice ) is FixedWorkerNotice { Kind: var kind } &&
         IsMissingHelper( kind ) && _helpersTold.Contains( kind );

@@ -1,9 +1,13 @@
 # Third-party notices
 
-The Linux release contains the components below. Native AOT links managed code and the .NET runtime into each executable.
+The Linux, Windows and macOS releases contain the components below; an entry that only some of them ship says so.
+On Linux, Native AOT links managed code and the .NET runtime into each executable. On Windows and macOS the managed assemblies and the
+.NET runtime are separate files beside the executables.
 Both `SharpMarker.App` and `SharpMarker.Configurator` ship this index beside the executable and the full texts in `licenses/`.
+The Windows bundle has them beside `wayscriber.exe` and again in `companion\`; the macOS app has them in `Contents/Resources/`, with
+those of Settings in `Contents/Resources/companion/`.
 The release archive and its deb and rpm packages install the index and the texts once, in `share/licenses/<package>/`.
-The same native Skia and HarfBuzz libraries and notices are distributed in both directories.
+On Linux and Windows, the same native Skia and HarfBuzz libraries and notices are distributed in both directories.
 Repository paths below refer to the [Wayscriber source repository](https://github.com/devmobasa/SharpMarker).
 They are not included in binary releases; the linked license texts are included.
 System libraries and external desktop tools are supplied by the operating system, not bundled here.
@@ -31,11 +35,20 @@ its `THIRD-PARTY-NOTICES.TXT` is identical. This includes framework-provided ass
 Microsoft.Extensions.Logging.Abstractions, Microsoft.Extensions.Configuration.Abstractions,
 Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Options, Microsoft.Extensions.Primitives,
 System.IO.Pipelines and System.Text.Json; they do not resolve as separate packages for net11.0.
+The runtime packs of the other releases, `microsoft.netcore.app.runtime.win-x64/11.0.0` and
+`microsoft.netcore.app.runtime.osx-arm64/11.0.0`, carry the same two texts; the Windows copies differ only in their line endings.
+
+## Windows SDK projection
+
+The Windows release also contains `Microsoft.Windows.SDK.NET.dll` and `WinRT.Runtime.dll` from NuGet
+`microsoft.windows.sdk.net.ref/10.0.19041.87`, © Microsoft Corporation. All rights reserved. The package holds no licence text; it names
+the [Windows SDK licence terms](https://aka.ms/WinSDKLicenseURL).
 
 ## Resolved runtime packages
 
 This conservative inventory includes managed desktop backends that Native AOT may trim from the Linux executables.
-Build-only analyzers, generators and test packages, and native assets for other operating systems, are not shipped in the Linux release.
+Build-only analyzers, generators and test packages are not shipped. Each release ships only the native assets for its own system, so the
+`NativeAssets` rows and `Avalonia.Angle.Windows.Natives` apply to the system in their name.
 Copyright lines below come from each package's license or `.nuspec` metadata.
 
 Some packages declare MIT but contain no license file: the Avalonia family uses the exact upstream MIT text;
@@ -46,6 +59,7 @@ Microsoft.Extensions packages also retain their own packaged third-party notices
 
 | Package | Version | License and copyright | Full text | Text source |
 | --- | --- | --- | --- | --- |
+| Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | BSD-3-Clause; Copyright 2018 The ANGLE Project Authors | [License](licenses/Avalonia.Angle.Windows.Natives-BSD-3-Clause.txt) | NuGet `avalonia.angle.windows.natives/2.1.27548.20260419/LICENSE` (AvaloniaUI/angle commit `1c89805903c1482166356d3b950d474973180e61`) |
 | Avalonia.Desktop | 12.2.0 | MIT; Copyright 2013-2026 © The AvaloniaUI Project; Copyright (c) AvaloniaUI OÜ | [License](licenses/Avalonia-MIT.txt); [third-party notices](licenses/Avalonia-NOTICE.txt) | [upstream licence](https://raw.githubusercontent.com/AvaloniaUI/Avalonia/5d9e6d1b0e87337f74f233bead580db186412357/licence.md) (commit `5d9e6d1b0e87337f74f233bead580db186412357`) |
 | Avalonia.FreeDesktop.AtSpi | 12.2.0 | MIT; Copyright 2013-2026 © The AvaloniaUI Project; Copyright (c) AvaloniaUI OÜ | [License](licenses/Avalonia-MIT.txt); [third-party notices](licenses/Avalonia-NOTICE.txt) | [upstream licence](https://raw.githubusercontent.com/AvaloniaUI/Avalonia/5d9e6d1b0e87337f74f233bead580db186412357/licence.md) (commit `5d9e6d1b0e87337f74f233bead580db186412357`) |
 | Avalonia.FreeDesktop | 12.2.0 | MIT; Copyright 2013-2026 © The AvaloniaUI Project; Copyright (c) AvaloniaUI OÜ | [License](licenses/Avalonia-MIT.txt); [third-party notices](licenses/Avalonia-NOTICE.txt) | [upstream licence](https://raw.githubusercontent.com/AvaloniaUI/Avalonia/5d9e6d1b0e87337f74f233bead580db186412357/licence.md) (commit `5d9e6d1b0e87337f74f233bead580db186412357`) |
@@ -58,6 +72,8 @@ Microsoft.Extensions packages also retain their own packaged third-party notices
 | Avalonia.X11 | 12.2.0 | MIT; Copyright 2013-2026 © The AvaloniaUI Project; Copyright (c) AvaloniaUI OÜ | [License](licenses/Avalonia-MIT.txt); [third-party notices](licenses/Avalonia-NOTICE.txt) | [upstream licence](https://raw.githubusercontent.com/AvaloniaUI/Avalonia/5d9e6d1b0e87337f74f233bead580db186412357/licence.md) (commit `5d9e6d1b0e87337f74f233bead580db186412357`) |
 | Avalonia | 12.2.0 | MIT; Copyright 2013-2026 © The AvaloniaUI Project; Copyright (c) AvaloniaUI OÜ | [License](licenses/Avalonia-MIT.txt); [third-party notices](licenses/Avalonia-NOTICE.txt) | [upstream licence](https://raw.githubusercontent.com/AvaloniaUI/Avalonia/5d9e6d1b0e87337f74f233bead580db186412357/licence.md) (commit `5d9e6d1b0e87337f74f233bead580db186412357`) |
 | HarfBuzzSharp.NativeAssets.Linux | 14.4.0.100 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/HarfBuzzSharp.NativeAssets.Linux-MIT.txt) | NuGet `harfbuzzsharp.nativeassets.linux/14.4.0.100/LICENSE.txt` |
+| HarfBuzzSharp.NativeAssets.macOS | 14.4.0.100 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/HarfBuzzSharp.NativeAssets.Linux-MIT.txt); [third-party notices](licenses/HarfBuzzSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt) | NuGet `harfbuzzsharp.nativeassets.macos/14.4.0.100/LICENSE.txt`, the same text as the Linux package |
+| HarfBuzzSharp.NativeAssets.Win32 | 14.4.0.100 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/HarfBuzzSharp.NativeAssets.Linux-MIT.txt); [third-party notices](licenses/HarfBuzzSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt) | NuGet `harfbuzzsharp.nativeassets.win32/14.4.0.100/LICENSE.txt`, the same text as the Linux package |
 | HarfBuzzSharp | 14.4.0.100 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/HarfBuzzSharp-MIT.txt) | NuGet `harfbuzzsharp/14.4.0.100/LICENSE.txt` |
 | MicroCom.Runtime | 0.11.7 | MIT; Copyright 2021 © Nikita Tsukanov | [License](licenses/MicroCom.Runtime-MIT.txt) | [MicroCom LICENSE](https://github.com/kekekeks/MicroCom/blob/cd2fa3c89525fbe7b46bd13f9ec8c77bd829e815/LICENSE) |
 | Microsoft.Extensions.Configuration.Binder | 11.0.0 | MIT; © Microsoft Corporation. All rights reserved.; .NET Foundation and Contributors | [License](licenses/Microsoft.Extensions-MIT.txt); [additional notices](licenses/Microsoft.Extensions.Configuration.Binder-THIRD-PARTY-NOTICES.txt) (NuGet `microsoft.extensions.configuration.binder/11.0.0/THIRD-PARTY-NOTICES.TXT`) | [dotnet/dotnet LICENSE.TXT](https://github.com/dotnet/dotnet/blob/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/LICENSE.TXT) |
@@ -69,6 +85,8 @@ Microsoft.Extensions packages also retain their own packaged third-party notices
 | Microsoft.Extensions.Options.ConfigurationExtensions | 11.0.0 | MIT; © Microsoft Corporation. All rights reserved.; .NET Foundation and Contributors | [License](licenses/Microsoft.Extensions-MIT.txt); [additional notices](licenses/Microsoft.Extensions.Options.ConfigurationExtensions-THIRD-PARTY-NOTICES.txt) (NuGet `microsoft.extensions.options.configurationextensions/11.0.0/THIRD-PARTY-NOTICES.TXT`) | [dotnet/dotnet LICENSE.TXT](https://github.com/dotnet/dotnet/blob/297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f/LICENSE.TXT) |
 | SkiaSharp.HarfBuzz | 4.156.0 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/SkiaSharp.HarfBuzz-MIT.txt) | NuGet `skiasharp.harfbuzz/4.156.0/LICENSE.txt` |
 | SkiaSharp.NativeAssets.Linux | 4.156.0 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/SkiaSharp.NativeAssets.Linux-MIT.txt) | NuGet `skiasharp.nativeassets.linux/4.156.0/LICENSE.txt` |
+| SkiaSharp.NativeAssets.macOS | 4.156.0 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/SkiaSharp.NativeAssets.Linux-MIT.txt); [third-party notices](licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt) | NuGet `skiasharp.nativeassets.macos/4.156.0/LICENSE.txt`, the same text as the Linux package |
+| SkiaSharp.NativeAssets.Win32 | 4.156.0 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/SkiaSharp.NativeAssets.Linux-MIT.txt); [third-party notices](licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt) | NuGet `skiasharp.nativeassets.win32/4.156.0/LICENSE.txt`, the same text as the Linux package |
 | SkiaSharp | 4.156.0 | MIT; Copyright (c) 2015-2016 Xamarin, Inc.; Copyright (c) 2017-2018 Microsoft Corporation. | [License](licenses/SkiaSharp-MIT.txt) | NuGet `skiasharp/4.156.0/LICENSE.txt` |
 | Tmds.DBus.Protocol | 0.94.1 | MIT; Copyright 2006 Alp Toker; Copyright 2010 Other Contributors; Copyright 2016 Tom Deseyn | [License](licenses/Tmds.DBus.Protocol-MIT.txt) | [Tmds.DBus COPYING](https://github.com/tmds/Tmds.DBus/blob/b4a7fed0b878f74cb54f7cca84d2889af4e596ba/COPYING) |
 
@@ -76,6 +94,8 @@ Microsoft.Extensions packages also retain their own packaged third-party notices
 
 `libSkiaSharp.so` (SkiaSharp.NativeAssets.Linux 4.156.0) and `libHarfBuzzSharp.so`
 (HarfBuzzSharp.NativeAssets.Linux 14.4.0.100) are shipped beside **both** executables.
+The Windows and macOS releases ship the same libraries from the matching `Win32` and `macOS` packages, whose licence and notice
+files are byte for byte the ones linked here. Windows also ships ANGLE's `av_libglesv2.dll`.
 The wrapper MIT notices are in the table above. Their incorporated libraries retain their own licenses and copyrights:
 
 - [Skia and all incorporated third-party notices](licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt), copied verbatim from

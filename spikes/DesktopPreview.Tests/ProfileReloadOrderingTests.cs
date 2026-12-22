@@ -14,7 +14,7 @@ public sealed class ProfileReloadOrderingTests
         external.PrepareConfig( new( ) { Toolbar = new( ) { PositionY = 0.33f } } )( );
         profile.Load( );
 
-        Assert.Throws<IOException>( stale );
+        Assert.Throws<PreviewNoticeException>( stale );
         Assert.Equal( 0.33f, profile.Load( ).Authored.Toolbar.PositionY );
     }
 }

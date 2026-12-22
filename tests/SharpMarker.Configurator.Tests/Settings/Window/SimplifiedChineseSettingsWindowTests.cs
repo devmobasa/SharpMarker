@@ -183,8 +183,18 @@ public sealed class SimplifiedChineseSettingsWindowTests
 
         var blocks = controls.OfType<TextBlock>( );
         Assert.Contains( blocks, block => block.Text == label );
-        Assert.Contains( blocks, block => block.Text == metadata.Description );
-        Assert.Contains( controls, control => AutomationProperties.GetName( control ) == label );
+
+        // A number's row states its range after the description.
+        Assert.Contains( blocks, block => block.Text?.StartsWith( metadata.Description, StringComparison.Ordinal ) == true );
+        Assert.Contains( controls, control => IsNamed( control, label ) );
+    }
+
+    /// <summary>A colour's or a font's name says its value after the label.</summary>
+    private static bool IsNamed( Control control, string label )
+    {
+        var name = AutomationProperties.GetName( control );
+
+        return name == label || name?.StartsWith( label + "，", StringComparison.Ordinal ) == true;
     }
 
     private static void AssertLayoutRows( PresetsTestHost host, ConfiguratorText text )

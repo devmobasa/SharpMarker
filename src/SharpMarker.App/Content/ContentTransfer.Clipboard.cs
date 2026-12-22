@@ -110,7 +110,9 @@ internal sealed partial class ContentTransfer
         var antialiasing = _host.Config.Performance.EnableAntialiasing;
 
         // The picture has no board, but its ink and text halos show as they do on the board it was copied from, or over the frozen desktop.
-        var colors = _controller.ExportColors.Over( _controller.State.Backdrop );
+        // The page's redactions go along, as a selection can leave out one that hides part of the board under a text.
+        var redactions = RedactionStack.Of( request.Snapshot.Document.Active.Shapes );
+        var colors = _controller.ExportColors.Over( _controller.State.Backdrop, redactions );
         var frozen = _hooks.Frozen( );
         _workers.Start( request, async stop =>
         {

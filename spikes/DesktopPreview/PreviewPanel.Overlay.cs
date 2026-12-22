@@ -346,7 +346,7 @@ internal static class OverlayRefusals
             (_, true, RecoveryStart.Restoring, _, _ ) => "Restoring the last drawing; try again in a moment.",
             (_, true, _, _, _ ) => "Finish the open file action or dialog first, then try again.",
             (_, _, _, true, _ ) => "A capture or chooser is using the screen; try again when it ends.",
-            (_, _, _, _, false ) => "Ink stays hidden while the Mac or its displays sleep or this session is inactive; try again after waking.",
+            (_, _, _, _, false ) => "Ink stays hidden while the computer or its displays sleep or this session is inactive; try again after waking.",
             _ => null
         };
     }

@@ -3,7 +3,6 @@ using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Foundation;
 using SharpMarker.Interaction.Canvas;
-using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering.Painters;
 using SkiaSharp;
@@ -15,6 +14,8 @@ public static class DocumentRaster
 {
     /// <summary>The most pixels an export renders.</summary>
     internal const long MaxPixels = 64L * 1024 * 1024;
+
+    private const int BytesPerPixel = 4;
 
     /// <summary>An export paints each pressure stroke once, so it fills them directly instead of keeping images of them.</summary>
     private static readonly RenderBudgets ExportBudgets = new( PressureRasters: 0 );
@@ -43,13 +44,14 @@ public static class DocumentRaster
         return new( bitmap.Width, bitmap.Height, bytes );
     }
 
+    /// <param name="lent">The pixels of images already decoded, such as a captured desktop; the others are decoded from their assets.</param>
     public static byte[] Render( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, Func<AssetId, ReadOnlyMemory<byte>?> assets,
         Func<AssetId, AssetInfo?> metadata, ReadOnlyMemory<byte>? primaryFont = null, bool antialiasing = true, CancellationToken stop = default,
-        InkColors? colors = null )
+        InkColors? colors = null, Func<AssetId, RasterPixels?>? lent = null )
     {
         using var text = new SkiaTextLayoutEngine( primaryFont );
         using var bitmap = Bitmap( scene, backdrop, viewport, width, height, assets,
-            metadata, text, antialiasing, stop, colors );
+            metadata, text, antialiasing, stop, colors, lent: lent );
 
         return Png( bitmap, stop );
     }
@@ -81,15 +83,59 @@ public static class DocumentRaster
     }
 
     /// <summary>
+    /// The page as <paramref name="viewport"/> shows it over a captured desktop. The desktop comes in and the picture goes out as opaque pixels,
+    /// so nothing is compressed between them. The view or the backdrop shows the desktop by its id, <paramref name="desktop"/>; a board is laid
+    /// over the desktop, which its transparent parts let through.
+    /// </summary>
+    public static RasterPixels RenderOverDesktop( Scene scene, Backdrop backdrop, Viewport viewport, AssetId desktop, RasterPixels pixels,
+        Func<AssetId, ReadOnlyMemory<byte>?> assets, Func<AssetId, AssetInfo?> metadata, bool antialiasing, CancellationToken stop, InkColors? colors )
+    {
+        ValidateSize( pixels.Width, pixels.Height );
+        if ( pixels.Bgra.Length != ( long ) pixels.Width * pixels.Height * BytesPerPixel )
+        {
+            throw new ArgumentException( "The desktop pixels do not match their size", nameof( pixels ) );
+        }
+
+        using var text = new SkiaTextLayoutEngine( );
+        using var page = Bitmap( scene, backdrop, viewport, pixels.Width, pixels.Height, assets, metadata, text, antialiasing, stop, colors,
+            lent: asset => asset == desktop ? pixels : null );
+
+        using var opaque = new SKBitmap( pixels.Width, pixels.Height, SKColorType.Bgra8888, SKAlphaType.Opaque );
+        if ( backdrop.IsLive )
+        {
+            opaque.Erase( SKColors.Black );
+        }
+        else
+        {
+            pixels.Bgra.Span.CopyTo( opaque.GetPixelSpan( ) );
+        }
+
+        // Skia draws immutable pixels in place; it copies those of a bitmap that may still change.
+        page.SetImmutable( );
+        using ( var canvas = new SKCanvas( opaque ) )
+        {
+            canvas.DrawBitmap( page, 0, 0, new SKSamplingOptions( SKFilterMode.Nearest ) );
+        }
+
+        stop.ThrowIfCancellationRequested( );
+        var bytes = opaque
+            .GetPixelSpan( )
+            .ToArray( );
+
+        return new( opaque.Width, opaque.Height, bytes );
+    }
+
+    /// <summary>
     /// The export as a PNG, handed to <paramref name="finish"/> with the pixels it was encoded from, so that a caller that also needs them,
     /// such as the review's preview, reads them instead of decoding the PNG. The pixels are immutable and lent for the call only.
     /// </summary>
+    /// <param name="lent">The pixels of images already decoded, such as a captured desktop; the others are decoded from their assets.</param>
     public static T Render<T>( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, Func<AssetId, ReadOnlyMemory<byte>?> assets,
         Func<AssetId, AssetInfo?> metadata, Func<byte[], SKBitmap, T> finish, bool antialiasing = true, CancellationToken stop = default,
-        InkColors? colors = null )
+        InkColors? colors = null, Func<AssetId, RasterPixels?>? lent = null )
     {
         using var text = new SkiaTextLayoutEngine( );
-        using var bitmap = Bitmap( scene, backdrop, viewport, width, height, assets, metadata, text, antialiasing, stop, colors );
+        using var bitmap = Bitmap( scene, backdrop, viewport, width, height, assets, metadata, text, antialiasing, stop, colors, lent: lent );
         var png = Png( bitmap, stop );
 
         return Lend( png, bitmap, finish, stop );
@@ -119,29 +165,31 @@ public static class DocumentRaster
 
     /// <summary>The page's backdrop and shapes in <paramref name="viewport"/>, at <paramref name="width"/> pixels across, in a colour profile.</summary>
     /// <param name="borrowedImages">Images decoded and owned elsewhere, drawn in place of decoding the assets.</param>
+    /// <param name="borrowedScales">How much smaller than its picture each borrowed image is; none is without it.</param>
+    /// <param name="lent">The pixels of images already decoded, such as a captured desktop; the others are decoded from their assets.</param>
+    /// <param name="pending">Whether a missing image is still on its way, so that nothing is drawn for it; none is without it.</param>
     internal static SKBitmap Bitmap( Scene scene, Backdrop backdrop, Viewport viewport, int width, int height, Func<AssetId, ReadOnlyMemory<byte>?> assets,
         Func<AssetId, AssetInfo?> metadata, SkiaTextLayoutEngine text, bool antialiasing, CancellationToken stop, InkColors? colors = null,
-        Func<AssetId, SKImage?>? borrowedImages = null, float? pixelScale = null )
+        Func<AssetId, SKImage?>? borrowedImages = null, float? pixelScale = null, Func<AssetId, Vector2>? borrowedScales = null,
+        Func<AssetId, RasterPixels?>? lent = null, Func<AssetId, bool>? pending = null )
     {
         stop.ThrowIfCancellationRequested( );
         ValidateSize( width, height );
 
         var document = BuildDocument( scene, metadata, text, stop );
-        ImmutableArray<DisplayNode> nodes =
-        [
-            new( new( NodeLayer.Background, NodeOwners.Scene, 0 ), new( 0, 0, viewport.Size.Width, viewport.Size.Height ), NodeSpace.Screen, backdrop ),
-            new( new( NodeLayer.Document, NodeOwners.Document, 0 ), default, NodeSpace.World, document )
-        ];
-
         var bitmap = new SKBitmap( width, height, SKColorType.Bgra8888, SKAlphaType.Premul );
         using var guard = new FailureGuard<SKBitmap>( bitmap );
-        var images = new ImageSource( assets, borrowed: borrowedImages );
+        var images = new ImageSource( assets, pending: pending, borrowed: borrowedImages, copyScale: borrowedScales, lent: lent );
 
-        // The composer is disposed before the bitmap is kept, so a failure while it is disposed still disposes the bitmap.
-        using ( var composer = new FrameComposer( text, images, ExportBudgets, antialiasing: ( ) => antialiasing, stop: stop,
-                   colors: ( ) => colors ?? InkColors.AsDrawn ) )
+        // The painter is disposed before the bitmap is kept, so a failure while it is disposed still disposes the bitmap.
+        using ( var painter = new ShapePainter( text, images, ExportBudgets, stop: stop ) )
         {
-            composer.Render( bitmap, nodes, viewport, pixelScale ?? TargetPixelSize.ScaleFor( viewport.Size, width, height ), forceFull: true );
+            painter.Antialiasing = antialiasing;
+            painter.Colors = colors ?? InkColors.AsDrawn;
+            text.BeginFrame( );
+
+            var page = new OneShotPage( painter, new( painter, images ) );
+            page.Paint( bitmap, document, backdrop, viewport, pixelScale ?? TargetPixelSize.ScaleFor( viewport.Size, width, height ) );
         }
 
         stop.ThrowIfCancellationRequested( );

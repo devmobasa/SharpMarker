@@ -32,6 +32,23 @@ public sealed class AcquisitionDeadlineTests
         Assert.False( operations.TryFinishChoosing( capture.Operation, out _ ) );
     }
 
+    [Fact]
+    public void ThePortalsColourPickerWaitsForThePerson( )
+    {
+        var scenario = Scenario
+            .Start( )
+            .Command( CommandNames.PickScreenColor );
+        var operations = scenario.App.State.Operations;
+        var pick = Assert.NotNull( operations.LiveIn( OperationSlot.ColorSample ) );
+        Assert.Equal( scenario.App.State.Clock.After( TimeSpan.FromSeconds( 30 ) ), operations.NextDeadline );
+
+        operations.WaitForChoice( pick );
+        scenario.Advance( 3_600_000 );
+
+        Assert.True( operations.IsBusy( OperationSlot.ColorSample ) );
+        Assert.Contains( TestSurfaceNames.Eyedropper, scenario.Surfaces );
+    }
+
     [Theory]
     [InlineData( OperationSlot.Import, 10 )]
     [InlineData( OperationSlot.PdfImport, 300 )]

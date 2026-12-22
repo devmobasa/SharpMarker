@@ -69,6 +69,28 @@ public sealed class DoctorProbeTests : IDisposable
         Assert.Empty( tool.MissingLanguages );
     }
 
+    [Theory]
+    [InlineData( " V....D libx264              libx264 H.264 / AVC (codec h264)\n", "" )]
+    [InlineData( " V....D libopenh264          OpenH264 H.264 / AVC (codec h264)\n", "" )]
+    [InlineData( " V....D h264_vaapi           H.264/AVC (VAAPI), unlike libx264 (codec h264)\n V.S..D mpeg4  MPEG-4 part 2\n", "libx264 libopenh264" )]
+    [InlineData( null, "" )]
+    public async Task FfmpegReportsTheH264EncodersItLacksWhenItHasNone( string? encoders, string missing )
+    {
+        var ffmpeg = new AnsweringRunner( arguments => arguments[^1] switch
+        {
+            "-version" => Printed( "ffmpeg version 8.0 Copyright (c)\n" ),
+            "-encoders" when encoders is not null => Printed( "Encoders:\n V..... = Video\n ------\n" + encoders ),
+            _ => new( 1, [], "Unrecognized option\n" )
+        } );
+
+        var tool = await ToolProbe.FfmpegAsync( ffmpeg, "ffmpeg", Deadline, TestContext.Current.CancellationToken );
+
+        Assert.Equal( DoctorToolState.Found, tool.State );
+        Assert.Equal( missing.Split( ' ', StringSplitOptions.RemoveEmptyEntries ), tool.MissingEncoders );
+        Assert.Equal( [DoctorFeature.ReplayExport, DoctorFeature.ScreenRecording], tool.Features );
+        Assert.Null( tool.Detail );
+    }
+
     [Fact]
     public async Task AnAbsentToolIsMissingAndOneThatFailsSaysHow( )
     {

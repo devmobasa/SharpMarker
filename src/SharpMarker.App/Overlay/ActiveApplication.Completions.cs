@@ -80,7 +80,7 @@ internal sealed partial class ActiveApplication
             return;
         }
 
-        Showing.RequestRemoteCommand( received );
+        Desktop.HandleRemote( received );
     }
 
     private void ReplyWithListing( RemoteAsked received )

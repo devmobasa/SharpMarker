@@ -8,10 +8,10 @@ using SharpMarker.Services.Capture;
 namespace SharpMarker.DesktopPreview;
 
 internal sealed partial class PreviewScreenCapture( MacScreenCapture capture, IPreviewImageClipboard clipboard, IMacCaptureCatalog? catalog = null,
-    CaptureRecents? recents = null )
+    CaptureRecents? recents = null, PreviewFailures? failures = null )
     : IPreviewScreenCapture
 {
-    private readonly PreviewExportService _delivery = new( clipboard, recents: recents );
+    private readonly PreviewExportService _delivery = new( clipboard, recents: recents, failures: failures );
 
     public bool HasAccess => capture.HasAccess( );
 

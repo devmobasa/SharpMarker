@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Operations;
@@ -7,12 +6,12 @@ using SharpMarker.Rendering;
 namespace SharpMarker.Services.Capture;
 
 /// <summary>
-/// Composites the overlay's drawing over each output it reads, before the existing window crop and multi-output stitch: the toolbar's
-/// output with its own viewport, and each other monitor taking part with the viewport and page it shows. Any other output is read as it is.
+/// Draws the overlay's drawing over each output a capture read, before the window crop and the multi-output stitch: the toolbar's output with
+/// its own viewport, and each other monitor taking part with the viewport and page it shows. Any other output is left as it was read.
 /// </summary>
+/// <param name="lifecycle">Brings the overlay back once every output is read, so that nothing is drawn while it is hidden.</param>
 /// <param name="others">The other monitors taking part, which a capture across monitors draws on too.</param>
 public sealed class AnnotatedDesktopCapture(
-    IDesktopCapture desktop,
     Session snapshot,
     Viewport viewport,
     CaptureGeometry geometry,
@@ -20,10 +19,8 @@ public sealed class AnnotatedDesktopCapture(
     bool antialiasing = true,
     InkColors? colors = null,
     AcquisitionLifecycle? lifecycle = null,
-    IReadOnlyList<MonitorView>? others = null ) : IDesktopCapture
+    IReadOnlyList<MonitorView>? others = null )
 {
-    public bool Available => desktop.Available;
-
     /// <summary>Something to draw: on the active page, or on a page another monitor keeps of its own.</summary>
     public static bool HasContent( Session snapshot ) =>
         HasContent( snapshot, snapshot.Document.Active ) || KeptPages( snapshot ).Any( page => HasContent( snapshot, page ) );
@@ -35,27 +32,20 @@ public sealed class AnnotatedDesktopCapture(
         .ViewPages.Values.Select( page => snapshot.Document.Scenes.FirstOrDefault( scene => scene.Id == page ) )
         .OfType<Scene>( );
 
-    public async Task<DirectCaptureResult> CaptureAsync( TimeSpan budget, CancellationToken stop, string? output = null )
+    /// <summary>Every output the capture needs is read: the overlay comes back before the first of them is drawn on.</summary>
+    internal Task PixelsAcquiredAsync( CancellationToken stop ) => lifecycle?.PixelsAcquired( stop ) ?? Task.CompletedTask;
+
+    /// <summary>The read of <paramref name="output"/> with the drawing shown there; without pixels when the two would not match.</summary>
+    public DirectCaptureResult Draw( DirectCaptureResult read, CaptureGeometry output, CancellationToken stop )
     {
-        var read = await desktop
-            .CaptureAsync( budget, stop, output )
-            .ConfigureAwait( false );
-
-        if ( output is not null && output != geometry.Name )
-        {
-            return Other( read, output, stop );
-        }
-
-        if ( !read.Verified || read.Pixels is not { } pixels || read.Output is { } actual && actual != geometry )
+        if ( !read.Verified || read.Pixels is not { } pixels )
         {
             return read;
         }
 
-        if ( lifecycle is not null )
+        if ( output.Name != geometry.Name )
         {
-            await lifecycle
-                .PixelsAcquired( stop )
-                .ConfigureAwait( false );
+            return DrawOther( read, pixels, output.Name, stop );
         }
 
         return Compose( read, pixels, snapshot, snapshot.Document.Active, viewport, assets, antialiasing, colors, stop );
@@ -63,11 +53,11 @@ public sealed class AnnotatedDesktopCapture(
 
     /// <summary>
     /// Another monitor taking part, with the drawing it shows: the page it keeps, or the active page, at its own place. A monitor showing
-    /// its frozen tile is refused, as its live read no longer matches what it shows; an output not taking part is read as it is.
+    /// its frozen tile is refused, as its live read no longer matches what it shows; an output not taking part is left as it was read.
     /// </summary>
-    private DirectCaptureResult Other( DirectCaptureResult read, string output, CancellationToken stop )
+    private DirectCaptureResult DrawOther( DirectCaptureResult read, RasterPixels pixels, string? output, CancellationToken stop )
     {
-        if ( others?.FirstOrDefault( view => view.Output == output ) is not { } view || !read.Verified || read.Pixels is not { } pixels )
+        if ( others?.FirstOrDefault( view => view.Output == output ) is not { } view )
         {
             return read;
         }
@@ -99,31 +89,9 @@ public sealed class AnnotatedDesktopCapture(
             return new( null, false, missing );
         }
 
-        var png = CapturePixels.Png( pixels );
-        if ( png is null )
-        {
-            throw new ArgumentException( "The desktop pixels are invalid" );
-        }
-
-        var id = new AssetId( Convert.ToHexStringLower( SHA256.HashData( png ) ) );
-        var desktopShown = shown.Frozen is null ? shown with { Frozen = new( id, true ) } : shown;
-
-        ReadOnlyMemory<byte>? Read( AssetId asset ) => asset == id ? png : assets( asset );
-
-        var rendered = DocumentRaster.Render( scene, backdrop, desktopShown, pixels.Width, pixels.Height, Read,
-            asset => snapshot.Document.Assets.GetValueOrDefault( asset ), antialiasing: antialiasing, stop: stop, colors: colors );
-
-        if ( !backdrop.IsLive )
-        {
-            rendered = ExportPixels.OverDesktop( pixels, rendered );
-        }
-
-        stop.ThrowIfCancellationRequested( );
-        var annotated = CapturePixels.Decode( rendered );
-        if ( annotated is null )
-        {
-            throw new ArgumentException( "The screenshot could not be rendered" );
-        }
+        var desktopShown = shown.Frozen is null ? shown with { Frozen = new( CapturePixels.Desktop, true ) } : shown;
+        var annotated = DocumentRaster.RenderOverDesktop( scene, backdrop, desktopShown, CapturePixels.Desktop, pixels, assets,
+            asset => snapshot.Document.Assets.GetValueOrDefault( asset ), antialiasing, stop, colors );
 
         return read with { Pixels = annotated };
     }

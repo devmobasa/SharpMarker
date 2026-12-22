@@ -12,7 +12,7 @@ public sealed partial class EnglishStatusText : StatusText
         _strength = transform( "Strength {0:0}" );
         _magnification = transform( "{0:0.##}×" );
         _freezeMagnification = transform( "{0:0.##}× (freeze to preview)" );
-        _selectionSize = transform( "{0:0}×{1:0}px" );
+        _selectionSize = transform( "{0:0}×{1:0} px" );
         _selectionItems = transform( "{0} items: {1}" );
         StickyNote = transform( "Sticky note" );
         ColorClickToPickAnother = transform( "Colour: click to choose another" );

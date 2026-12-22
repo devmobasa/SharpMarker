@@ -110,14 +110,8 @@ internal sealed partial class CaptureCoordinator
             return;
         }
 
-        BeginAcquisition( request, async stop =>
-        {
-            var color = await new ScreenColorService( _logger )
-                .PickAsync( config.AllowPortalFallback, stop, Acquisition( request.Operation ) )
-                .ConfigureAwait( false );
-
-            return color is { } picked ? picked : new OperationFailure( WorkerNoticeId.ScreenColorUnavailable );
-        } );
+        BeginAcquisition( request,
+            stop => new ScreenColorService( _logger, _time ).PickAsync( config.AllowPortalFallback, stop, Acquisition( request.Operation ) ) );
     }
 
     private OperationId? _acquisitionDialog;

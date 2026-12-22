@@ -103,13 +103,7 @@ internal sealed partial class BoardsPage : ISettingsPage
 
     object? ISettingsPage.CaptureDrafts( ) => CaptureDrafts( );
 
-    void ISettingsPage.RestoreDrafts( object drafts ) => RestoreDrafts( ( DraftState ) drafts );
-
-    /// <summary>A board to start on, by its id, and the name it is listed and found by as it is typed; no id for the default mode's board.</summary>
-    internal sealed record StartChoice( string? Id, string Label )
-    {
-        public override string ToString( ) => Label;
-    }
+    void ISettingsPage.RestoreDrafts( object drafts ) => RestoreDrafts( ( BoardDraftState ) drafts );
 
     /// <summary>
     /// One template's existing fields and validation, attached to the selected editor. Each edit is written while the template can be
@@ -139,7 +133,7 @@ internal sealed partial class BoardsPage : ISettingsPage
 
         private Control? _flagged;
 
-        private CardProblem? _shownProblem;
+        private BoardCardProblem? _shownProblem;
 
         private bool _built;
 
@@ -171,8 +165,7 @@ internal sealed partial class BoardsPage : ISettingsPage
             rows.Children.Add( Field( _page._text.Boards.PenColor, _page._text.Boards.PenColorHelp,
                 Color( prefix + BoardsNames.PenColor, _page._text.Boards.PenColor, template.PenColor, ( draft, text ) => draft with { PenColor = text } ) ) );
 
-            rows.Children.Add( Field( _page._text.Boards.Contrast, _page._text.Boards.ContrastHelp,
-                _contrast ) );
+            rows.Children.Add( Field( _page._text.Boards.Contrast, _page._text.Boards.ContrastHelp, _contrast ) );
 
             rows.Children.Add( Field( _page._text.Boards.Pinned, _page._text.Boards.PinnedHelp,
                 Switch( prefix + BoardsNames.Pinned, template.Pinned, ( draft, on ) => draft with { Pinned = on } ) ) );
@@ -201,6 +194,8 @@ internal sealed partial class BoardsPage : ISettingsPage
         internal string Id => _id;
 
         internal int Number { get; }
+
+        internal Control NameField => _name;
 
         internal void FocusName( )
         {
@@ -263,16 +258,16 @@ internal sealed partial class BoardsPage : ISettingsPage
             {
                 Name = name,
                 ItemsSource = BoardTemplateConfig
-                    .Papers.Select( paper => new PaperChoice( paper, Caption( paper ) ) )
+                    .Papers.Select( paper => BoardPaperChoice.Of( paper, _page._text.Boards ) )
                     .ToArray( ),
-                SelectedItem = new PaperChoice( value, Caption( value ) ),
+                SelectedItem = BoardPaperChoice.Of( value, _page._text.Boards ),
                 Width = SettingsTheme.ControlWidth,
-                ItemTemplate = new FuncDataTemplate<PaperChoice>( ( paper, _ ) => new TextBlock { Text = paper?.ToString( ) } )
+                ItemTemplate = new FuncDataTemplate<BoardPaperChoice>( ( paper, _ ) => new TextBlock { Text = paper?.ToString( ) } )
             };
 
             combo.SelectionChanged += ( _, _ ) =>
             {
-                if ( combo.SelectedItem is PaperChoice paper )
+                if ( combo.SelectedItem is BoardPaperChoice paper )
                 {
                     Edit( combo, draft => draft with { Paper = paper.Id } );
                 }
@@ -328,8 +323,15 @@ internal sealed partial class BoardsPage : ISettingsPage
             _draft = next;
             ShowLook( );
             _page.TemplateEdited( this );
+            WriteOrExplain( field );
+        }
+
+        private void WriteOrExplain( Control field )
+        {
+            var shown = _shownProblem;
+            _shownProblem = null;
             var issue = _draft.Problem( );
-            var problem = issue is { } kind ? new CardProblem( kind ) : null;
+            var problem = issue is { } kind ? new BoardCardProblem( kind ) : null;
             if ( problem is null )
             {
                 var (written, taken) = Write( _draft.Normalize( ) );
@@ -342,6 +344,10 @@ internal sealed partial class BoardsPage : ISettingsPage
             }
 
             Show( field, problem );
+            if ( problem != shown )
+            {
+                _page._changed( );
+            }
         }
 
         /// <summary>
@@ -349,11 +355,11 @@ internal sealed partial class BoardsPage : ISettingsPage
         /// changed under the card, which is then left alone, or another template has its id, which is the problem; both are checked as it
         /// is written, so a reload that lands first is never overwritten.
         /// </summary>
-        private (bool Written, CardProblem? Taken) Write( BoardTemplateConfig saved )
+        private (bool Written, BoardCardProblem? Taken) Write( BoardTemplateConfig saved )
         {
             var before = _id;
             var written = false;
-            CardProblem? taken = null;
+            BoardCardProblem? taken = null;
             _page.Update( boards =>
             {
                 if ( Stale( boards.Templates ) )
@@ -365,7 +371,7 @@ internal sealed partial class BoardsPage : ISettingsPage
                     .Templates.Where( ( template, index ) => index != Index && template.Id == saved.Id )
                     .Any( ) )
                 {
-                    taken = new CardProblem( null, saved.Id );
+                    taken = new BoardCardProblem( null, saved.Id );
 
                     return boards;
                 }
@@ -396,7 +402,7 @@ internal sealed partial class BoardsPage : ISettingsPage
         }
 
         /// <summary>Shows why the template cannot be used, or that it can, on the card and as the help of the field edited last.</summary>
-        private void Show( Control field, CardProblem? problem )
+        private void Show( Control field, BoardCardProblem? problem )
         {
             if ( _flagged is not null )
             {
@@ -405,18 +411,11 @@ internal sealed partial class BoardsPage : ISettingsPage
 
             _shownProblem = problem;
             _flagged = problem is null ? null : field;
-            var text = ProblemText( problem );
+            var text = problem?.In( _page._text.Boards );
             AutomationProperties.SetHelpText( field, text );
             _problem.Text = text;
             _problemRow.IsVisible = problem is not null;
         }
-
-        private string? ProblemText( CardProblem? problem ) => problem switch
-        {
-            { Kind: { } kind } => _page._text.Boards.Problems[kind],
-            { DuplicateId: { } id } => _page._text.Boards.DuplicateId( id ),
-            _ => null
-        };
 
         /// <summary>
         /// Enables spacing for paper and contrast for a coloured board without its own pen colour; transparent boards keep the user's pen.
@@ -426,22 +425,6 @@ internal sealed partial class BoardsPage : ISettingsPage
             var color = ColorText.Parse( _draft.Color );
             _spacing.IsEnabled = _draft.Paper != ConfigTokens.TokenNames.Plain;
             _contrast.IsEnabled = color is not null && ColorText.Parse( _draft.PenColor ) is null;
-        }
-
-        private string Caption( string? paper )
-        {
-            if ( paper is not null && _page._text.Boards.Papers.TryGetValue( paper, out var caption ) )
-            {
-                return caption;
-            }
-
-            return paper ?? "";
-        }
-
-        /// <summary>A paper by its id, listed and found as it is typed by its caption, such as "Isometric dots".</summary>
-        private sealed record PaperChoice( string Id, string Label )
-        {
-            public override string ToString( ) => Label;
         }
     }
 }

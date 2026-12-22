@@ -6,8 +6,11 @@ using SkiaSharp;
 
 namespace SharpMarker.Rendering.Painters;
 
-/// <summary>What lies beneath the drawing: a colour, a picture or a frozen desktop over an area of the scene, or nothing known.</summary>
-internal readonly record struct HaloGround( Rgba? Color, AssetId? Image, Rect2 Area )
+/// <summary>
+/// What lies beneath the drawing: a colour, a picture or a frozen desktop over an area of the scene, or nothing known. Where redactions may
+/// cover it for a shape, it has them, and how many shapes lie below that one.
+/// </summary>
+internal readonly record struct HaloGround( Rgba? Color, AssetId? Image, Rect2 Area, RedactionStack? Redactions = null, int Below = 0 )
 {
     internal bool Known => Color is not null || Image is not null;
 }
@@ -54,6 +57,7 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
             return InkColors.Faint( ink, ground.Color!.Value ) ? path : null;
         }
 
+        ground = livePressure is null ? painter.Covers.Over( ground, Reach( shape ) ) : painter.Covers.Over( ground );
         if ( livePressure is null && _halos.TryGet( shape.Id, out var cached ) &&
              ReferenceEquals( cached.Shape, shape ) &&
              cached.Shift == Shift &&
@@ -76,6 +80,21 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
         return whole ? path : stretches;
     }
 
+
+    /// <summary>The box a shape's halo is looked for in, where the shape is drawn.</summary>
+    private Rect2 Reach( Shape shape )
+    {
+        var local = painter.LocalBounds( shape );
+
+        return shape
+            .Placement.Transform( local )
+            .Transform( local )
+            .Inflate( shape.Style.Width / 2 + ShapePainter.HaloReach( shape.Style ) )
+            .Translate( Shift );
+    }
+
+    /// <summary>What the ink being drawn is shown over: the ground, and every redaction of the document, as it lies on top of them all.</summary>
+    internal HaloGround LiveGround( ) => painter.Covers.Over( Ground( ) );
 
     /// <summary>What the drawing is shown over now: a board or underlay colour, and a picture or the frozen desktop over its area.</summary>
     internal HaloGround Ground( ) => Ground( painter.Background, painter.View.Frozen, painter.View.DesktopArea );
@@ -198,10 +217,16 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
 
     /// <summary>
     /// The colour beneath a scene point as shown: the picture's pixel laid over its underlay, as the renderer lays it, or past the picture the
-    /// underlay; none where nothing is known, as under a picture's translucent pixel with no underlay.
+    /// underlay; none where nothing is known, as under a picture's translucent pixel with no underlay. What a redaction covers is never read: its
+    /// fill lies there, or, under a blur or pixelate, nothing known.
     /// </summary>
     private static Rgba? Beneath( Point2 point, HaloGround ground, SKPixmap pixels )
     {
+        if ( ground.Redactions is { } redactions && redactions.At( point, ground.Below ) is { Covered: true } redacted )
+        {
+            return redacted.Fill;
+        }
+
         var area = ground.Area;
         var x = ( int ) MathF.Floor( (point.X - area.Left) / MathF.Max( 1e-3f, area.Width ) * pixels.Width );
         var y = ( int ) MathF.Floor( (point.Y - area.Top) / MathF.Max( 1e-3f, area.Height ) * pixels.Height );
@@ -281,6 +306,7 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
             return Opaque( ground.Color );
         }
 
+        ground = Covered( ground, text );
         if ( _textGrounds.TryGet( text.Id, out var cached ) &&
              ReferenceEquals( cached.Shape, text ) &&
              cached.Shift == Shift &&
@@ -295,6 +321,20 @@ internal sealed partial class HaloSampler( ShapePainter painter, ShapeKindRegist
         _textGrounds.Put( text.Id, new( text, Shift, ground, found ), TextGroundBytes );
 
         return found;
+    }
+
+    /// <summary>
+    /// The ground of a text with the redactions there. A drawing taken off its board can lack redactions that covered the board there, so it
+    /// brings those of its page, and none of them may be read through, whether below or above the text.
+    /// </summary>
+    private HaloGround Covered( HaloGround ground, TextShape text )
+    {
+        if ( painter.Colors.Redactions is { } page )
+        {
+            return ground with { Redactions = page, Below = int.MaxValue };
+        }
+
+        return painter.Covers.Over( ground, Reach( text ) );
     }
 
     /// <summary>

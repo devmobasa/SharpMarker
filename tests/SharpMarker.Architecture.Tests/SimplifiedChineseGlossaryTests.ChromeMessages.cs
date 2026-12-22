@@ -40,11 +40,10 @@ public sealed partial class SimplifiedChineseGlossaryTests
         Assert.Equal( "两端", new SimplifiedChineseCaptionsText( ).Both );
 
         var paint = new SimplifiedChinesePaintText( );
-        // The glossary keeps px only in the 40-pixel numeric fields. Full unit labels remain translated.
-        Assert.Equal( "20px", paint.SliderValue( 20, "px", inline: false ) );
-        Assert.Equal( "20 px", paint.SliderValue( 20, "px", inline: true ) );
+        // The glossary keeps px only in the narrow numeric fields. Full unit labels remain translated.
+        Assert.Equal( "20 px", paint.SliderValue( 20, "px" ) );
         Assert.Equal( "像素", paint.UnitCaption( "px" ) );
-        Assert.Equal( "20 ms", paint.SliderValue( 20, " ms", inline: true ) );
+        Assert.Equal( "20 ms", paint.SliderValue( 20, " ms" ) );
     }
 
     [Fact]

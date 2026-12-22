@@ -46,27 +46,27 @@ internal static class SearchFieldPainter
     }
 
     /// <summary>The query in the ink, or the placeholder in the muted ink, with the caret where the next letter goes.</summary>
-    internal static void Query( SKCanvas canvas, SKRect box, WidgetVisual widget, ChromeContext context, SKPaint paint )
+    internal static void Query( SKCanvas canvas, SKRect box, InlineTextFieldVisual field, ChromeContext context, SKPaint paint )
     {
-        var ink = widget.Placeholder ? context.Palette.Muted : context.Ink;
-        context.Text( canvas, paint, widget.Label, TextBox( box, widget ), ink, TextSize, weight: TextWeight );
-        if ( !widget.Focused )
+        var style = new FieldTextStyle( context.Style( TextSize, TextWeight ), CaretWidth, CaretGap, CaretGap + CaretWidth, CaretHeight );
+        using var scope = new CanvasScope( canvas );
+        canvas.ClipRect( box );
+        paint.Style = SKPaintStyle.Fill;
+        if ( field.Composed.Length > 0 )
         {
+            FieldTextPainter.Paint( canvas, paint, box, field, style, context );
+
             return;
         }
 
-        // The query's box clips what is drawn, so the caret of an empty field stands at its start and the placeholder makes room for it.
-        var x = widget.Placeholder ? box.Left : CaretAfterText( box, widget.Label, context );
-        paint.Style = SKPaintStyle.Fill;
-        paint.Color = context.Ink;
-
-        // Whole pixels keep the thin caret crisp instead of smearing it into grey.
-        canvas.DrawRect( MathF.Round( x ), MathF.Round( box.MidY - CaretHeight / 2 ), CaretWidth, CaretHeight, paint );
+        // The caret of an empty field stands at the start of its box, so the placeholder makes room for it.
+        var room = field.Focused ? CaretWidth + CaretGap : 0;
+        context.Text( canvas, paint, field.Placeholder, new( box.Left + room, box.Top, box.Right, box.Bottom ), context.Palette.Muted, TextSize,
+            weight: TextWeight );
+        if ( field.Focused )
+        {
+            paint.Color = context.Ink;
+            canvas.DrawRect( FieldTextPainter.CaretBounds( box, box.Left, CaretHeight, style ), paint );
+        }
     }
-
-    private static SKRect TextBox( SKRect box, WidgetVisual widget ) =>
-        widget is { Placeholder: true, Focused: true } ? new( box.Left + CaretWidth + CaretGap, box.Top, box.Right, box.Bottom ) : box;
-
-    private static float CaretAfterText( SKRect box, string text, ChromeContext context ) =>
-        MathF.Min( box.Left + context.Measure( text, TextSize, TextWeight ) + CaretGap, box.Right - CaretWidth );
 }

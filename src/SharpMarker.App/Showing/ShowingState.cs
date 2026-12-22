@@ -32,6 +32,12 @@ internal abstract record ShowingState
         _ => false
     };
 
+    /// <summary>
+    /// Whether the user still waits for the overlay: a showing is wanted, and its overlay has not taken input yet. Then a failure is told; one
+    /// after a hide or a stop is not.
+    /// </summary>
+    internal bool IsAwaited => this is not Stopped && WantsShowing && Overlay?.HasActivated != true;
+
     internal QuestionShowing QuestionStatus => this switch
     {
         Hidden => QuestionShowing.Hidden,

@@ -13,6 +13,12 @@ public sealed partial class SessionOperations(
     Func<string, bool>? reserveDestination = null,
     SessionStorePolicy? policy = null )
 {
+    /// <summary>
+    /// The recent list that gets every conflict copy, also when these operations keep the session itself out of it: the user has never seen the
+    /// copy's name, so nothing else leads back to it.
+    /// </summary>
+    public SessionCatalogue? Conflicts { get; init; }
+
     private readonly FileOperations _files = files ?? FileOperations.Durable;
 
     private readonly TimeProvider _time = time ?? TimeProvider.System;

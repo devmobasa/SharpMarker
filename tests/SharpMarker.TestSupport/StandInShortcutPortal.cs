@@ -22,6 +22,15 @@ internal sealed class StandInShortcutPortal( DBusConnection connection ) : IPath
     /// <summary>Answers no binding until the test lets it, as a desktop that waits for the user to approve the shortcuts.</summary>
     public bool HoldBinding { get; set; }
 
+    /// <summary>Has no host registry, as portals before it came: the application cannot say its name.</summary>
+    public bool WithoutRegistry { get; set; }
+
+    /// <summary>Has no <c>GlobalShortcuts</c> interface, as the portal of a desktop without them.</summary>
+    public bool WithoutShortcuts { get; set; }
+
+    /// <summary>Accepts a session but leaves its handle out of the answer.</summary>
+    public bool OmitSessionHandle { get; set; }
+
     public bool OmitToggle { get; set; }
 
     public string? TriggerDescription { get; set; } = "Ctrl+Alt+K";
@@ -60,17 +69,17 @@ internal sealed class StandInShortcutPortal( DBusConnection connection ) : IPath
         var reader = request.GetBodyReader( );
         switch ( (request.InterfaceAsString, request.MemberAsString) )
         {
-            case ("org.freedesktop.host.portal.Registry", "Register" ):
+            case ("org.freedesktop.host.portal.Registry", "Register" ) when !WithoutRegistry:
                 _calls.Enqueue( "Register " + reader.ReadString( ) );
                 Empty( context );
 
                 break;
-            case ("org.freedesktop.portal.GlobalShortcuts", "CreateSession" ):
+            case ("org.freedesktop.portal.GlobalShortcuts", "CreateSession" ) when !WithoutShortcuts:
                 var options = reader.ReadDictionaryOfStringToVariantValue( );
                 var session = $"{Portal}/session/{Caller}/{options["session_handle_token"].GetString( )}";
                 _calls.Enqueue( "CreateSession" );
                 Answer( context, options["handle_token"]
-                    .GetString( ), new( ) { ["session_handle"] = session } );
+                    .GetString( ), OmitSessionHandle ? [] : new( ) { ["session_handle"] = session } );
 
                 break;
             case ("org.freedesktop.portal.GlobalShortcuts", "BindShortcuts" ):
@@ -119,6 +128,7 @@ internal sealed class StandInShortcutPortal( DBusConnection connection ) : IPath
 
                 break;
             default:
+                _calls.Enqueue( "Unknown " + request.MemberAsString );
                 context.ReplyUnknownMethodError( );
 
                 break;

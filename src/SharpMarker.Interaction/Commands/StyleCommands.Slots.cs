@@ -18,10 +18,9 @@ internal sealed partial class StyleCommands
         if ( name == PresetSlotCommands.Save( number ) )
         {
             slot = CaptureSlot( );
-            State.StyleLibrary.SetSlot( index, slot );
-            TellPreset( _owner.UiText.StyleNotices.SavedPreset( number, PresetSlotLabels.Describe( slot, _owner.UiText.Labels, _owner.UiText.Popup ) ) );
+            var saved = PresetSlotLabels.Describe( slot, _owner.UiText.Labels, _owner.UiText.Popup );
 
-            return SaveSlots( );
+            return _owner.Results.ChangePreset( index, slot, _owner.UiText.StyleNotices.SavedPreset( number, saved ) );
         }
 
         if ( name == PresetSlotCommands.Clear( number ) )
@@ -33,10 +32,7 @@ internal sealed partial class StyleCommands
                 return Outcome.Consumed;
             }
 
-            State.StyleLibrary.SetSlot( index, null );
-            TellPreset( _owner.UiText.StyleNotices.ClearedPreset( number ) );
-
-            return SaveSlots( );
+            return _owner.Results.ChangePreset( index, null, _owner.UiText.StyleNotices.ClearedPreset( number ) );
         }
 
         if ( slot is null )
@@ -58,29 +54,10 @@ internal sealed partial class StyleCommands
 
         var result = temporary.Combine( _owner.CanvasCommands.ChooseTool( slot.Tool, note: slot.StickyNote ) );
         ApplySlotSettings( slot );
-        TellPreset( _owner.UiText.StyleNotices.PresetDescription( number, PresetSlotLabels.Describe( slot, _owner.UiText.Labels, _owner.UiText.Popup ) ) );
+        var applied = PresetSlotLabels.Describe( slot, _owner.UiText.Labels, _owner.UiText.Popup );
+        _owner.Results.TellPreset( _owner.UiText.StyleNotices.PresetDescription( number, applied ) );
 
         return result;
-    }
-
-    private Outcome SaveSlots( )
-    {
-        if ( !_owner.StyleLibraryAvailable )
-        {
-            State.Notices.Tell( _owner.UiText.StyleNotices.PresetChangedForThisRun );
-
-            return Outcome.Consumed;
-        }
-
-        return Outcome.With( State.StyleLibrary.Save( ) with { AnnounceSuccess = false } );
-    }
-
-    private void TellPreset( string message )
-    {
-        if ( State.StyleLibrary.PresetToasts )
-        {
-            State.Notices.Tell( message );
-        }
     }
 
     private void ApplySlotSettings( PresetSlot slot )

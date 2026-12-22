@@ -11,6 +11,9 @@ public abstract class ServiceText
 
     public abstract string PortalBindingSetup { get; }
 
+    /// <summary>Follows the reason a desktop portal gave no shortcuts, where the portal is older than the registry of application names.</summary>
+    public abstract string PortalTakesNoName { get; }
+
     public abstract string TapOrHoldBinding { get; }
 
     public abstract string ClassicHoldBinding { get; }
@@ -33,6 +36,7 @@ public sealed class EnglishServiceText : ServiceText
         transform ??= static value => value;
         StartupFailureTitle = transform( "Wayscriber could not start" );
         PortalBindingSetup = transform( "Needs the desktop entry: wayscriber --install-desktop-entry, then restart the daemon." );
+        PortalTakesNoName = transform( "This desktop portal cannot be told the application's name, which may be the reason." );
         TapOrHoldBinding = transform( "Tap to switch drawing on or off. Hold to draw until you release." );
         ClassicHoldBinding = transform( """
             Hold to draw until you release. Tap to toggle drawing requires the Lua configuration. The optional bind draws one stroke.
@@ -63,6 +67,8 @@ public sealed class EnglishServiceText : ServiceText
     public override IReadOnlyDictionary<string, string> Shortcuts { get; }
 
     public override string PortalBindingSetup { get; }
+
+    public override string PortalTakesNoName { get; }
 
     public override string TapOrHoldBinding { get; }
 

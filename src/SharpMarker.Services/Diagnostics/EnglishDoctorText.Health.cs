@@ -13,6 +13,8 @@ public sealed partial class EnglishDoctorText : DoctorText
         ReceivedCommandRefusal.QueueFull => _healthText( "Too many pending commands" ),
         ReceivedCommandRefusal.ShortcutExpired => _healthText( "Shortcut session expired" ),
         ReceivedCommandRefusal.Hidden => _healthText( "Overlay hid before it ran" ),
+        ReceivedCommandRefusal.ValueRefused => _healthText( "The command did not accept its value" ),
+        ReceivedCommandRefusal.CallerLeft => _healthText( "The caller stopped waiting before it ran" ),
         _ => _healthText( "Refused" )
     };
 

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
@@ -90,6 +91,43 @@ public sealed partial class PresetsPageTests
     }
 
     [AvaloniaFact]
+    public async Task TheDeleteQuestionNamesAPresetAsItWasJustRenamed( )
+    {
+        await PresetsTestHost.Run( host =>
+        {
+            var delete = PresetsNames.PresetName( 1, PresetRow.DeleteSuffix );
+
+            host.Type( PresetsNames.PresetName( 1, PresetRow.NameSuffix ), "Fine marker" );
+            host.Click( delete );
+            Assert.Equal( "Delete “Fine marker”?", host.Text( delete + ConfirmAction.QuestionSuffix ) );
+            Assert.Equal( "Delete preset Fine marker", AutomationProperties.GetName( host.Find<Button>( delete ) ) );
+
+            host.Click( delete + ConfirmAction.CancelSuffix );
+            host.Type( PresetsNames.PresetName( 1, PresetRow.NameSuffix ), "" );
+            host.Click( delete );
+            Assert.Equal( "Delete this preset", host.Text( delete + ConfirmAction.QuestionSuffix ) );
+
+            return Task.CompletedTask;
+        }, ThreePresets( ) );
+    }
+
+    [AvaloniaFact]
+    public async Task EveryPresetsButtonsAreToldApartAndFollowARename( )
+    {
+        await PresetsTestHost.Run( host =>
+        {
+            ControlNameTests.AssertOwnNames( host.Window );
+            var up = host.Find<Button>( PresetsNames.PresetName( 1, PresetRow.UpSuffix ) );
+
+            host.Type( PresetsNames.PresetName( 1, PresetRow.NameSuffix ), "Fine marker" );
+
+            Assert.Equal( "Move preset up, Fine marker", AutomationProperties.GetName( up ) );
+
+            return Task.CompletedTask;
+        }, ThreePresets( ) );
+    }
+
+    [AvaloniaFact]
     public async Task ThePageResetRestoresTheBuiltInLibraryWithEmptySlotsAfterAsking( )
     {
         await PresetsTestHost.Run( host =>
@@ -135,7 +173,7 @@ public sealed partial class PresetsPageTests
             host.Type( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "" );
 
             Assert.False( host.Find<Button>( EditorNames.Save ).IsEnabled );
-            Assert.Equal( "Fix to save · Palette 1: Give it a name.", host.Text( EditorNames.SaveDetail ) );
+            Assert.Equal( "Fix to save\nPalette 1: Give it a name.", host.Window.Saving.Bar.Detail );
             Assert.Contains( "Give it a name.", Problems( host ) );
 
             host.Type( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "Back again" );
@@ -168,7 +206,7 @@ public sealed partial class PresetsPageTests
 
             SettingsWindowTests.EndFrame( );
             Assert.False( host.Find<Button>( EditorNames.Save ).IsEnabled );
-            Assert.Equal( "Fix to save · Palette 3: Add at least one colour.", host.Text( EditorNames.SaveDetail ) );
+            Assert.Equal( "Fix to save\nPalette 3: Add at least one colour.", host.Window.Saving.Bar.Detail );
 
             host.Click( PresetsNames.PaletteName( 2, PaletteCard.AddSuffix ) );
 
@@ -186,7 +224,9 @@ public sealed partial class PresetsPageTests
             host.Type( PresetsNames.PresetName( 2, PresetRow.NameSuffix ), "Marker" );
 
             Assert.False( host.Find<Button>( EditorNames.Save ).IsEnabled );
-            Assert.Equal( "Fix to save · Preset 2: Another one is named “Marker”. (and 1 more)", host.Text( EditorNames.SaveDetail ) );
+            Assert.Equal(
+                "Fix to save\nPreset 2: Another one is named “Marker”.\nPreset 3: Another one is named “Marker”.",
+                host.Window.Saving.Bar.Detail );
 
             return Task.CompletedTask;
         }, ThreePresets( ) );

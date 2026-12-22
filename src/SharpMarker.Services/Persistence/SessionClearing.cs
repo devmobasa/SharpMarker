@@ -1,3 +1,4 @@
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using ConfigTokens = global::SharpMarker.Config;
 
@@ -36,7 +37,7 @@ public static class SessionClearing
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
         {
-            return new( new( null, SessionOperationError.Io ), recovery );
+            return new( new( null, SessionOperationError.Io ) { Failure = StorageFailure.From( store.Path, error ) }, recovery );
         }
     }
 

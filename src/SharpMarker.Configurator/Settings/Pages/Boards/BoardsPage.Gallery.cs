@@ -149,6 +149,10 @@ internal sealed partial class BoardsPage
 
         private readonly Button _select;
 
+        private readonly Button _menu;
+
+        private bool _isSelected;
+
         private readonly Border _content;
 
         internal GalleryEntry( BoardsPage page, BoardTemplateConfig? shipped, TemplateCard? card )
@@ -161,7 +165,7 @@ internal sealed partial class BoardsPage
                 ( width, height, scale ) => page._renderer( ).RenderBoard( Value, page._document.Config, width, height, scale ), ShowFailure )
             { Height = ThumbnailHeight };
 
-            _start = Chip( page._text.Boards.StartBoard );
+            _start = SettingsLayout.Chip( page._text.Boards.StartBoard );
             _start.Name = BoardsNames.GalleryPart( Id, BoardsNames.StartChip );
             _start.HorizontalAlignment = HorizontalAlignment.Left;
             var names = new StackPanel { Spacing = CompanionTheme.Unit / 2, Children = { _name, _id, _tag, _start } };
@@ -182,8 +186,8 @@ internal sealed partial class BoardsPage
             };
 
             _select.Click += ( _, _ ) => page.Select( this );
-            var menu = MenuButton( );
-            _content = new Border { Child = new Grid { Children = { _select, menu } } };
+            _menu = MenuButton( );
+            _content = new Border { Child = new Grid { Children = { _select, _menu } } };
             View = new Border
             {
                 Name = BoardsNames.GalleryPart( Id, BoardsNames.Card ),
@@ -195,7 +199,7 @@ internal sealed partial class BoardsPage
             BuildConfirmation( );
             View.ContextRequested += ( _, args ) =>
             {
-                ShowMenu( menu );
+                ShowMenu( _menu );
                 args.Handled = true;
             };
         }
@@ -219,14 +223,27 @@ internal sealed partial class BoardsPage
             _id.Text = value.Id;
             _tag.Text = Tag( );
             _start.IsVisible = _page._document.Config.Boards.Start == Id;
-            AutomationProperties.SetName( _select, _name.Text );
+            ShowNames( );
             AutomationProperties.SetHelpText( _select, _page._text.Boards.TemplateCaption( value.Id, _tag.Text ) );
             _image.Show( _page.PreviewKey( value ) );
         }
 
-        internal void Selection( bool selected ) => View.BorderBrush = selected ? CompanionTheme.Brushes.Accent : Brushes.Transparent;
+        internal void Selection( bool selected )
+        {
+            _isSelected = selected;
+            View.BorderBrush = selected ? CompanionTheme.Brushes.Accent : Brushes.Transparent;
+            ShowNames( );
+        }
 
-        internal void Focus( ) => _select.Focus( );
+        /// <summary>Tells a screen reader which template the card and its menu belong to, and whether it is the one being edited.</summary>
+        private void ShowNames( )
+        {
+            var name = _name.Text ?? "";
+            AutomationProperties.SetName( _select, _isSelected ? _page._text.Controls.Chosen( name ) : name );
+            AutomationProperties.SetName( _menu, _page._text.Controls.Named( _page._text.Boards.Actions, name ) );
+        }
+
+        internal void Focus( bool onProblem = false ) => (onProblem && Card?.Unsaved is not null ? Card.NameField : _select).Focus( );
 
         private string Tag( )
         {
@@ -243,14 +260,6 @@ internal sealed partial class BoardsPage
 
         public void Dispose( ) => _image.Dispose( );
     }
-
-    private static Border Chip( string text ) => new( )
-    {
-        CornerRadius = new CornerRadius( CompanionTheme.Metrics.CardRadius ),
-        Padding = new Thickness( CompanionTheme.Unit, CompanionTheme.Unit / 2 ),
-        Background = CompanionTheme.Brushes.Selected,
-        Child = new TextBlock { Text = text, FontSize = CaptionFontSize, Foreground = CompanionTheme.Brushes.Text }
-    };
 
     private sealed partial class TemplateCard
     {

@@ -141,6 +141,7 @@ public sealed partial class WaylandOverlayRuntime
             if ( !transparent )
             {
                 owner.FrameDrawn?.Invoke( _elapsed, host.Surface.RefreshHz );
+                owner._controller.FrameShown( );
             }
 
             host.Shown = transparent ? null : (host.Buffers, slot.Buffer.Bitmap, host.Raster.Units / ( float ) OverlayHost.ScaleUnitsPerInteger);

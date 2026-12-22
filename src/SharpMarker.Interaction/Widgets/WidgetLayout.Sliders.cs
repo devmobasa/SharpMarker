@@ -30,7 +30,7 @@ public sealed partial class WidgetLayout
 
         var readout = mixed && (track.Inline || track.Compact)
             ? text.Paint.Mixed
-            : text.Paint.SliderValue( value * track.DisplayScale, track.Unit, track.Inline && !track.Compact );
+            : text.Paint.SliderValue( value * track.DisplayScale, track.Unit );
         var sliderData = new SliderVisual( track.Minimum, track.Maximum, fraction, track.DisplayScale, track.Ticks, track.Curve,
             track.Unit, track.Inline, mixed, track.Compact )
         { Readout = readout, Presentation = track.Presentation };

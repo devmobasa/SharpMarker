@@ -26,17 +26,17 @@ public sealed class SceneRenamePresentationTests
     }
 
     [Fact]
-    public void RenameCursorRectangleEqualsThePaintedPrompt( )
+    public void RenameCursorRectangleEqualsThePaintedField( )
     {
         var scenario = Scenario
             .Start( size: new( 220, 150 ) )
             .Command( CommandNames.RenameScene );
 
-        var prompt = Assert.Single( scenario
+        var field = Assert.Single( scenario
             .App.Build( )
-            .Where( n => n.Payload is WidgetVisual { Kind: "TextField" } ) );
+            .Where( n => n.Payload is InlineTextFieldVisual ) );
 
         var effect = Assert.Single( scenario.Effects.OfType<EnableTextInput>( ) );
-        Assert.Equal( prompt.Bounds, effect.CursorRect );
+        Assert.Equal( field.Bounds, effect.CursorRect );
     }
 }

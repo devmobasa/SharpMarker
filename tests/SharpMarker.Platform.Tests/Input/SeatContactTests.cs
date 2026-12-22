@@ -27,17 +27,17 @@ public sealed class SeatContactTests
         using var client = new TabletClient( );
         using var other = new OverlaySurface( client.Connection, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
         client.Seat.UsePlaces( surface => surface == other.Surface ? new Vector2( OtherMonitor, 0 ) : default, ( _, _ ) => true, ( _, _ ) => null );
-        client.Seat.OnEnter( 1, other.Surface, new WlFixed( 10 ), new WlFixed( 20 ) );
-        client.Seat.OnButton( 2, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
+        client.Seat.Mouse.OnEnter( 1, other.Surface, new WlFixed( 10 ), new WlFixed( 20 ) );
+        client.Seat.Mouse.OnButton( 2, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
 
         client.Compositor.SeatCapabilities( KeyboardOnly );
         client.Roundtrip( );
         client.Compositor.SeatCapabilities( PointerAndKeyboard );
         client.Roundtrip( );
         client.Events.Clear( );
-        client.Seat.OnEnter( 3, client.Surface.Surface, new WlFixed( 30 ), new WlFixed( 40 ) );
-        client.Seat.OnMotion( 0, new WlFixed( 50 ), new WlFixed( 60 ) );
-        client.Seat.OnFrame( );
+        client.Seat.Mouse.OnEnter( 3, client.Surface.Surface, new WlFixed( 30 ), new WlFixed( 40 ) );
+        client.Seat.Mouse.OnMotion( 0, new WlFixed( 50 ), new WlFixed( 60 ) );
+        client.Seat.Mouse.OnFrame( );
 
         var moved = client
             .Events.OfType<PointerMoved>( )

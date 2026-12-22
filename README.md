@@ -22,8 +22,8 @@ Draw over any app, zoom in or freeze the screen while you present, and keep your
 | Wayland (layer-shell) | ✅ Supported | Hyprland, Sway, KDE Plasma (KWin) and other compositors with `wlr-layer-shell` |
 | GNOME | ⚠️ Partial | The overlay opens as a maximized window; [light passthrough](docs/features.md#passthrough), drawing across monitors and moving to another monitor are unavailable |
 | X11 | ❌ | Not supported |
-| Windows 11 (x64) | Feasibility proof | [Wayscriber for Windows, for native testing](#wayscriber-for-windows) |
-| macOS 26+ (Apple silicon) | Native testing | [Wayscriber for macOS, for native testing](#wayscriber-for-macos) |
+| Windows 11 (x64) | Preview | One display at a time; no screen recording or window picking yet. [Wayscriber for Windows](#wayscriber-for-windows) |
+| macOS 26+ (Apple silicon) | Preview | One display at a time. [Wayscriber for macOS](#wayscriber-for-macos) |
 
 From 1.0, each GitHub release carries the Windows and macOS downloads beside the Linux packages.
 
@@ -176,7 +176,8 @@ See [Toolbar, menus and help](docs/features.md#toolbar-menus-and-help) for the t
 - Move overlay focus between monitors: <kbd>Ctrl+Alt+Shift+←</kbd>/<kbd>Ctrl+Alt+Shift+→</kbd>
 - Toolbars and status bar follow the active monitor; the drawing, boards and undo history come along
 - Active monitor in the status bar with two or more monitors (`overlay.showActiveOutput`; `overlay.showActiveOutputAlways` keeps it with one monitor); click it to move to the next monitor
-- Output pinning via `overlay.preferredOutput`; otherwise the overlay opens on the focused monitor
+- Output pinning via `overlay.preferredOutput`; otherwise, or when that monitor is not connected, the overlay opens on the focused
+  monitor
 - Draw across selected monitors on one canvas (`overlay.useSeveralMonitors`, layer-shell only), optionally with a page per monitor (`overlay.pagePerMonitor`)
 - One shared session for all monitors
 
@@ -220,8 +221,9 @@ On Linux, the overlay needs a Wayland session with `wlr-layer-shell` or GNOME, w
 
 ### Wayscriber for Windows
 
-Wayscriber for Windows runs the drawing overlay on Windows 11 x64 from the [Windows app sources](spikes/WindowsProof/). It is still
-being verified natively: rendering, click-through and global shortcuts are under test.
+Wayscriber for Windows runs the drawing overlay on Windows 11 x64 from the [Windows app sources](spikes/WindowsProof/). It is a preview:
+the test suite runs on Windows for every change, while rendering, click-through and global shortcuts are still being checked on real
+machines. It draws on one display at a time. Screen recording, window picking and capture across displays are still missing.
 
 **Download.** Each [release](https://github.com/devmobasa/wayscriber/releases/latest) has `wayscriber-v1.0.0-windows-x64.zip` (`1.0.0`
 stands for the release version). Compare `Get-FileHash .\wayscriber-v1.0.0-windows-x64.zip` in PowerShell with its line in the
@@ -263,7 +265,7 @@ Choose **Draw** or use the registered shortcut to show the ink. Launching the sa
 Use `--open-settings` to open Settings directly. Owners are scoped to a Windows user, interactive session, and profile.
 
 Windows Settings includes a physical display preference, antialiasing, a custom default drawing path, recovery and autosave,
-screenshot and export settings, and rolling logs. Open **Diagnostics** from Wayscriber's Settings to see the active renderer,
+screenshot and export settings, update checks, and rolling logs. Open **Diagnostics** from Wayscriber's Settings to see the active renderer,
 selected display refresh rate, and timings from the most recent composed frame. It also opens the profile's log folder.
 
 Wayscriber for Windows supports selected-display PNG capture, region review, and editable ink on the system clipboard. Screen text
@@ -274,7 +276,8 @@ See the [Windows roadmap](docs/windows/README.md) for the remaining features and
 ### Wayscriber for macOS
 
 Wayscriber for macOS runs the drawing overlay on Apple silicon with macOS 26 or later from the [macOS app sources](spikes/DesktopPreview/).
-It is still being verified natively. Install it with [Homebrew](https://brew.sh) from the project's tap:
+It is a preview: the test suite runs on macOS for every change, while the app itself is still being checked on real Macs. It draws on one
+display at a time. Install it with [Homebrew](https://brew.sh) from the project's tap:
 
 ```bash
 brew install --cask devmobasa/tap/wayscriber
@@ -290,7 +293,7 @@ Screen capture needs Screen Recording permission: turn on **Wayscriber** in Syst
 then quit and reopen it. macOS grants the permission to the app's signature and identifier, `cs.wayscriber.mac`. A notarized release
 keeps it across updates; macOS asks again after each update of an unsigned build.
 
-Wayscriber keeps its settings and drawings in `~/Library/Application Support/Wayscriber`.
+Wayscriber keeps its settings and drawings in `~/Library/Application Support/Wayscriber`, and its log files in the `logs` folder there.
 
 ### Debian and Ubuntu
 
@@ -485,7 +488,7 @@ For daily use, set up [daemon mode](#daemon-mode-recommended): toggles are faste
 - **Check for a newer release:** `wayscriber --check-update`, **Check for updates** in the
   command palette, or the tray menu. Wayscriber never downloads or installs updates itself.
   The automatic check is off by default; turn it on with `daemon.updateCheck` (configurator,
-  Daemon page). `WAYSCRIBER_DISABLE_UPDATE_CHECK=1` disables every check for a run. See
+  Daemon page). On macOS and Windows, use the command palette. `WAYSCRIBER_DISABLE_UPDATE_CHECK=1` disables every check for a run. See
   [Updates](docs/install.md#updates)
 - **Check your system:** `wayscriber --doctor` prints the build, the desktop, every Wayland
   protocol and portal, the helper programs, the service and the files Wayscriber uses. The

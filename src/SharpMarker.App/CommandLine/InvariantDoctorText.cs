@@ -42,6 +42,8 @@ internal sealed partial class InvariantDoctorText : DoctorText
 
     private readonly string _missingLanguages;
 
+    private readonly string _missingEncoders;
+
     private readonly string _compositorVersion;
 
     internal InvariantDoctorText( )
@@ -85,6 +87,7 @@ internal sealed partial class InvariantDoctorText : DoctorText
         _modified = "modified {0}";
         _languages = "languages: {0}";
         _missingLanguages = "no language data for {0}";
+        _missingEncoders = "no H.264 encoder for MP4 replays ({0})";
         _compositorVersion = "{0} {1}";
         _sizes = SizeCaptions.ToFrozenDictionary( );
         _compositors = CompositorCaptions.ToFrozenDictionary( );
@@ -172,6 +175,8 @@ internal sealed partial class InvariantDoctorText : DoctorText
     public override string Languages( string list ) => Format( _languages, list );
 
     public override string MissingLanguages( string list ) => Format( _missingLanguages, list );
+
+    public override string MissingEncoders( string list ) => Format( _missingEncoders, list );
 
     public override string Compositor( DoctorCompositorKind kind, string? version ) =>
         version is null ? _compositors[kind] : Format( _compositorVersion, _compositors[kind], version );

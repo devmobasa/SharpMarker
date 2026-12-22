@@ -22,7 +22,7 @@ public sealed class ProcessLifetimeTests
         var start = StartInfo( limits );
         Assert.Equal( killOnParentExit, start.KillOnParentExit );
         Assert.False( start.UseShellExecute );
-        Assert.Equal( interactive, start.RedirectStandardInput );
+        Assert.True( start.RedirectStandardInput );
     }
 
     [Theory]
@@ -48,7 +48,7 @@ public sealed class ProcessLifetimeTests
         var factory = typeof( ProcessRunner ).GetMethod( "StartInfo", BindingFlags.NonPublic | BindingFlags.Static );
         Assert.NotNull( factory );
 
-        var options = factory.Invoke( null, ["helper", Array.Empty<string>( ), limits.HoldInputOpen, null, limits] );
+        var options = factory.Invoke( null, ["helper", Array.Empty<string>( ), null, limits] );
 
         return Assert.IsType<ProcessStartInfo>( options );
     }

@@ -131,7 +131,16 @@ public sealed class DependencyTests
                 // Optional constructor parameter on the portable preparer; the preview supplies no desktop backend in A1.
                 "IDesktopCapture", "AcquisitionLifecycle"
             ],
-            ["SharpMarker.Services.Processes"] = ["ProcessRunner", "IProcessRunner", "ProcessLimits", "ProcessResult", "ChildLifetime"]
+            ["SharpMarker.Services.Processes"] = ["ProcessRunner", "IProcessRunner", "ProcessLimits", "ProcessResult", "ChildLifetime"],
+            // The log files of the Windows and macOS apps; the app opens the log, the shared code only writes to it.
+            ["SharpMarker.Services.Diagnostics"] = ["WindowsRunLog"],
+            // The release check that Linux uses too. It asks the feed for a version and downloads nothing.
+            ["SharpMarker.Services.Updates"] =
+            [
+                "ReleaseUpdateCheck", "ReleaseFeedClient", "UpdateCheckRecord", "UpdateResult",
+                // Optional constructor parameter of the release check that asks a source checkout through git; the preview supplies none.
+                "UpdateCheck"
+            ]
         };
 
         foreach ( var handle in metadata.TypeReferences )

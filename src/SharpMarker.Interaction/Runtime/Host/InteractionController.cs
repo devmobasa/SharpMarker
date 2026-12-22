@@ -118,6 +118,9 @@ public sealed partial class InteractionController
 
     public void SettleVisualTransitions( ) => _runtime.SettleVisualTransitions( );
 
+    /// <summary>The platform handed a visible frame of what was built last to the screen.</summary>
+    public void FrameShown( ) => State.Surfaces.FrameShown( );
+
     /// <summary>Follows the desktop's scheme, accent and reduced motion without a reload; false when nothing changed.</summary>
     public bool ApplyDesktopAppearance( bool light, string? accent, bool reducedMotion )
     {
@@ -366,6 +369,13 @@ public sealed partial class InteractionController
     }
 
     public Session CreateSession( string name ) => SessionDefaults.NewSession( name, _time, State.Config );
+
+    /// <summary>Gives the drawing on screen the name its file will have, before anything is saved.</summary>
+    public void NameSession( string name )
+    {
+        var current = State.Session.Info;
+        AdoptSavedIdentity( current.Id, current with { Name = name } );
+    }
 
     /// <summary>A save can assign a new identity while edits continue. Publish only the metadata on the same live drawing.</summary>
     public void AdoptSavedIdentity( Guid drawing, SessionInfo saved )

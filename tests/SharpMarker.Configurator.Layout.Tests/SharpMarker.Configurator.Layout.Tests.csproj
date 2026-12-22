@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <Using Include="Xunit" />
+    <Using Include="SharpMarker.Configurator.Model" />
+    <ProjectReference Include="../../src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The headless application, its pinned fonts and the window helpers have their one copy there. -->
+    <ProjectReference Include="../SharpMarker.Configurator.Tests/SharpMarker.Configurator.Tests.csproj" />
+    <ProjectReference Include="../SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+  </ItemGroup>
+</Project>

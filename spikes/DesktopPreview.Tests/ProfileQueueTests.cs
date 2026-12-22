@@ -6,14 +6,14 @@ public sealed class ProfileQueueTests
     public async Task ReadsAndWritesStayOrderedAndAFailedReadDoesNotPoisonReload( )
     {
         List<string> reports = [];
-        var queue = new PreviewSettingsQueue( reports.Add );
+        var queue = new PreviewSettingsQueue( ( notice, _ ) => reports.Add( notice( UiText.English ) ) );
         using var release = new ManualResetEventSlim( );
         var failed = queue.Read<int>( ( ) => throw new IOException( "Unreadable profile" ) );
         await Assert.ThrowsAsync<IOException>( ( ) => failed );
         await queue.Saved;
 
         var value = 0;
-        queue.Save( "test", ( ) =>
+        queue.Save( HostSetting.Toolbar, ( ) =>
         {
             release.Wait( );
             value = 1;

@@ -197,7 +197,7 @@ choose_style_preset	handled	-	Drawing preset: Highlighter	Select	None	-	tools	-	
 save_style_preset	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Select	None	+preset-name	-	-	-	-
 choose_palette	handled	-	Palette: Wayscriber 0.9	Select	None	-	-	-	-	palette=1
 save_palette	handled	EnableTextInput	Enter a name; Enter saves, Escape cancels.	Select	None	+palette-name	-	-	-	-
-set_color_red	handled	-	-	Select	None	-	tools	-	-	-
+set_color_red	handled	-	-	Select	None	-	same	-	-	-
 set_color_green	handled	-	-	Select	None	-	tools	-	-	pen=#43D951/6/1/-
 set_color_blue	handled	-	-	Select	None	-	tools	-	-	pen=#409CFF/6/1/-
 set_color_yellow	handled	-	-	Select	None	-	tools	-	-	pen=#FFD60A/6/1/-

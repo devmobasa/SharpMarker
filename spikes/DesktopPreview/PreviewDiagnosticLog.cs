@@ -1,7 +1,7 @@
 namespace SharpMarker.DesktopPreview;
 
 /// <summary>
-/// Records a failure that nothing awaits in the host's diagnostic log under an event name. The host keeps only metadata, such as the
-/// error's type, never paths or drawing content. Without a log, the preview writes the failure to standard error.
+/// Records a failure the user sees no cause for, or only a general notice of, in the host's own log. The host keeps only metadata, the event
+/// name and the error's type, because an error's message can hold a path or text from a drawing. A failure without an exception has no type.
 /// </summary>
-internal delegate void PreviewDiagnosticLog( string name, Exception error );
+internal delegate void PreviewDiagnosticLog( string name, Exception? error );

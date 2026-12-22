@@ -232,7 +232,7 @@ internal sealed partial class InteractionRuntime
                 .Combine( Outcome.With( new SetCursor( "default" ) ) );
         }
 
-        State.Notices.Tell( UiText.RuntimeNotices.ScreenColorPickingIsUnavailable );
+        State.Notices.EndRequest( UiText.Capture.PortalColorPurpose, completion.Notice is null ? UiText.RuntimeNotices.ScreenColorPickingIsUnavailable : null );
 
         return Outcome.With( new ReleaseOperationResult( completion ), new SetCursor( "default" ) );
     }

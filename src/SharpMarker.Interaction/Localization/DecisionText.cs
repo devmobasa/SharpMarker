@@ -11,12 +11,13 @@ public abstract class DecisionText
         Recover, Discard, Delete, Keep, Later, OpenSessions, DismissAll, Waiting, Position, SingleRecording, MultipleRecordings,
         DeleteRecording, DeleteRecordings, Deleted, Fallback, Megabytes, Minutes, UnknownRecording, FallbackUnbound,
         UnknownRecordingFacts, UnknownRecordingsFacts, DeleteUnknownRecording, DeleteUnknownRecordings, ReviewCopies, RecoveryCopies,
-        ConfigurationIssues, NamedProblem, StorageWarning, MissingImages, Retry, MissingFont
+        ConfigurationIssues, NamedProblem, StorageWarning, MissingImages, Retry, MissingFont,
+        BackupOpenedUnreadable, BackupOpenedMissing, KeptAs, UndoLost, SessionUnopened
     }
 
     private const double BytesPerMegabyte = 1000000;
 
-    private const string RecordingDateFormat = "yyyy-MM-dd HH:mm";
+    private const string DateFormat = "yyyy-MM-dd HH:mm";
 
     private readonly FrozenDictionary<Key, string> _strings;
 
@@ -61,6 +62,21 @@ public abstract class DecisionText
 
     public string MissingImages( int count ) => Format( Key.MissingImages, count );
 
+    /// <summary>That a session opened from its backup, when that was saved, and whether the newer file was missing or could not be read.</summary>
+    public string BackupOpened( DateTimeOffset savedAt, bool missing )
+    {
+        var date = savedAt.ToLocalTime( ).ToString( DateFormat, CultureInfo.InvariantCulture );
+
+        return Format( missing ? Key.BackupOpenedMissing : Key.BackupOpenedUnreadable, date );
+    }
+
+    public string KeptAs( string file ) => Format( Key.KeptAs, file );
+
+    public string UndoLost => Words[Key.UndoLost];
+
+    /// <summary>That a session file did not open at launch and why, and that a new session took its place.</summary>
+    public string SessionUnopened( string reason ) => Format( Key.SessionUnopened, reason );
+
     public string Waiting( int count ) => Format( Key.Waiting, count );
 
     public string Position( int position, int count ) => Format( Key.Position, position, count );
@@ -85,7 +101,7 @@ public abstract class DecisionText
         var minutes = Format( Key.Minutes, Math.Max( 0, ( int ) Math.Ceiling( facts.Duration.TotalMinutes ) ) );
         if ( facts.Count == 1 )
         {
-            var date = facts.Started.Value.ToLocalTime( ).ToString( RecordingDateFormat, CultureInfo.InvariantCulture );
+            var date = facts.Started.Value.ToLocalTime( ).ToString( DateFormat, CultureInfo.InvariantCulture );
 
             return Format( Key.SingleRecording, date, minutes, size );
         }
@@ -143,7 +159,12 @@ public sealed class EnglishDecisionText( Func<string, string>? transform = null 
         [Key.MissingImages] = "{0} session images missing · Restore their image files, then Retry",
         [Key.Retry] = "Retry",
         [Key.MissingFont] = "CJK font missing · Install Noto Sans CJK and restart Wayscriber. " +
-                            "See --doctor for details, or change interface language in Settings."
+                            "See --doctor for details, or change interface language in Settings.",
+        [Key.BackupOpenedUnreadable] = "Opened the backup saved {0} · The newer file could not be read",
+        [Key.BackupOpenedMissing] = "Opened the backup saved {0} · The newer file was missing",
+        [Key.KeptAs] = "Kept as {0}",
+        [Key.UndoLost] = "Some undo steps could not be restored",
+        [Key.SessionUnopened] = "Not opened: {0} · The file is unchanged and a new session was started"
     };
 }
 
@@ -181,6 +202,11 @@ public sealed class SimplifiedChineseDecisionText( ) : DecisionText( Strings, nu
         [Key.StorageWarning] = "会话图像占用 {0} MiB · 警告阈值为 {1} MiB",
         [Key.MissingImages] = "缺少 {0} 个会话图像 · 恢复图像文件后重试",
         [Key.Retry] = "重试",
-        [Key.MissingFont] = "CJK font missing · Install Noto Sans CJK and restart Wayscriber. 用 --doctor 查看详情，或在设置中更改界面语言。"
+        [Key.MissingFont] = "CJK font missing · Install Noto Sans CJK and restart Wayscriber. 用 --doctor 查看详情，或在设置中更改界面语言。",
+        [Key.BackupOpenedUnreadable] = "已打开 {0} 保存的备份 · 无法读取较新的文件",
+        [Key.BackupOpenedMissing] = "已打开 {0} 保存的备份 · 较新的文件缺失",
+        [Key.KeptAs] = "已保留为 {0}",
+        [Key.UndoLost] = "部分撤销步骤无法恢复",
+        [Key.SessionUnopened] = "无法打开：{0} · 文件保持不变，已新建会话"
     };
 }

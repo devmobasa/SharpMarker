@@ -52,6 +52,18 @@ internal sealed partial class SessionAssetFolder(
         return true;
     }
 
+    /// <summary>
+    /// The folder for a root where none was before: <paramref name="assetsDir"/>, unless a cleared session left it for its damaged copies. That
+    /// one stays with them, so a session with another id gets a folder of its own.
+    /// </summary>
+    public string FolderForNew( string assetsDir, Guid id )
+    {
+        var folder = files.AssetFolder( assetsDir );
+        var kept = files.HasDamagedCopies( ) && Directory.Exists( folder ) && !IsOwned( folder, id );
+
+        return kept ? files.OwnAssetsDir( id ) : assetsDir;
+    }
+
     /// <summary>The bytes of the images in a folder this session owns; none for a folder it does not.</summary>
     public long CountBytes( string folder, Guid id )
     {
@@ -150,17 +162,18 @@ internal sealed partial class SessionAssetFolder(
 
     /// <summary>
     /// Removes the default image folder a copy or move left behind without publishing a root, when its marker names this root and
-    /// <paramref name="expectedId"/>, or it has no marker and holds only unfinished markers, and it holds nothing else.
+    /// <paramref name="expectedId"/>, or it has no marker and holds only unfinished markers, and it holds nothing else. Beside damaged copies,
+    /// which may need its images, it stays as it is; <see cref="FolderForNew"/> names another one when it is not this session's.
     /// </summary>
     private bool ReclaimOrphan( Guid expectedId )
     {
         var folder = files.AssetFolder( files.DefaultAssetsDir );
-        if ( !Directory.Exists( folder ) )
+        if ( !Directory.Exists( folder ) || files.HasDamagedCopies( ) )
         {
             return true;
         }
 
-        if ( files.RootOrBackupExists( ) || files.HasDamagedCopies( ) || !NativeFiles.IsDirectory( folder ) )
+        if ( files.RootOrBackupExists( ) || !NativeFiles.IsDirectory( folder ) )
         {
             return false;
         }

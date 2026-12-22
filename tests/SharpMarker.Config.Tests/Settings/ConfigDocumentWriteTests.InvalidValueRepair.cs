@@ -24,7 +24,8 @@ public sealed partial class ConfigDocumentWriteTests
         Assert.Contains( "\"future\":17", text );
         Assert.Contains( "/* invalid */", text );
         Assert.Contains( "/* valid */", text );
-        Assert.Equal( SettingsError.UnknownKey, Assert.Single( store.Load( ).Issues ).Error );
+        Assert.Equal( original, text );
+        Assert.Equal( loaded.Issues, store.Load( ).Issues );
     }
 
     [Fact]

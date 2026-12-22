@@ -65,6 +65,11 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
             result[TokenNames.Overlay + ConfiguratorFieldNames.Separator + pair.Key] = pair.Value;
         }
 
+        foreach ( var (key, keywords) in Keywords )
+        {
+            result[key] = result[key] with { Keywords = keywords };
+        }
+
         return result;
     }
 }

@@ -12,6 +12,14 @@ public sealed partial class SimplifiedChineseTourText : TourText
 
     private readonly string _both;
 
+    private readonly string _draw;
+
+    private readonly string _drawAndClear;
+
+    private readonly string _hideWithKey;
+
+    private readonly string _hide;
+
     private readonly string _position;
 
     private readonly string _tip;
@@ -27,6 +35,10 @@ public sealed partial class SimplifiedChineseTourText : TourText
         _red = transform( "在工具栏或菜单中选择两者，或按 {0} 选红色。" );
         _size = transform( "在工具栏或菜单中选择两者，按 {0} 或 {1} 调整大小。" );
         _both = transform( "在工具栏或菜单中选择两者，或按 {0} 选红色，按 {1} 或 {2} 调整大小。" );
+        _draw = transform( "在示例白板上标出错误，然后撤销标记。" );
+        _drawAndClear = transform( "在示例白板上标出错误，然后撤销标记。{0} 清空全部绘图，撤销可恢复。" );
+        _hideWithKey = transform( "按 Escape 隐藏叠层。按 {0} 再次打开并查看快捷键。" );
+        _hide = transform( "按 Escape 隐藏叠层。要再次打开，请从应用启动器或托盘图标启动 Wayscriber。" );
         _position = transform( "导览 · {0}/{1}" );
         _tip = transform( "提示：{0} 执行 {1}" );
         _paletteTip = transform( "提示：按 {0} 并输入 {1}" );
@@ -142,6 +154,12 @@ public sealed partial class SimplifiedChineseTourText : TourText
 
         return red is null ? _plain : string.Format( CultureInfo.InvariantCulture, _red, red );
     }
+
+    public override string DrawBody( string? clear ) =>
+        clear is null ? _draw : string.Format( CultureInfo.InvariantCulture, _drawAndClear, clear );
+
+    public override string HideBody( string? showHide ) =>
+        showHide is null ? _hide : string.Format( CultureInfo.InvariantCulture, _hideWithKey, showHide );
 
     private string SizeBody( string? red, string larger, string smaller )
     {

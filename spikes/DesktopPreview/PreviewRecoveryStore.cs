@@ -20,6 +20,8 @@ internal sealed partial class PreviewRecoveryStore : IAsyncDisposable
 
     private readonly Action<string, byte[]> _publish;
 
+    private readonly PreviewFailures _failures;
+
     private readonly SemaphoreSlim _writer = new( 1 );
 
     private readonly List<string> _invalidFiles = [];
@@ -40,15 +42,16 @@ internal sealed partial class PreviewRecoveryStore : IAsyncDisposable
 
     internal bool HasWrittenDirtyCheckpoint { get; private set; }
 
-    private PreviewRecoveryStore( string root, IDisposable lease, IDisposable? profilePin, Action<string, byte[]> publish )
+    private PreviewRecoveryStore( string root, IDisposable lease, IDisposable? profilePin, Action<string, byte[]> publish, PreviewFailures? failures )
     {
         _root = root;
         _lease = lease;
         _profilePin = profilePin;
         _publish = publish;
+        _failures = failures ?? new( );
     }
 
-    internal static PreviewRecoveryStore Open( string root, Action<string, byte[]>? publish = null )
+    internal static PreviewRecoveryStore Open( string root, Action<string, byte[]>? publish = null, PreviewFailures? failures = null )
     {
         Directory.CreateDirectory( root );
         if ( OperatingSystem.IsWindows( ) )
@@ -61,7 +64,7 @@ internal sealed partial class PreviewRecoveryStore : IAsyncDisposable
                 var owned = NativeFiles.TryLock( Path.Combine( canonical, LockFile ) ) ??
                             throw new WindowsPreviewRecoveryBusyException( );
 
-                return new( canonical, owned, pin, publish ?? Publish );
+                return new( canonical, owned, pin, publish ?? Publish, failures );
             }
             catch
             {
@@ -72,7 +75,7 @@ internal sealed partial class PreviewRecoveryStore : IAsyncDisposable
 
         var lease = new FileStream( Path.Combine( root, LockFile ), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None );
 
-        return new( root, lease, null, publish ?? Publish );
+        return new( root, lease, null, publish ?? Publish, failures );
     }
 
     internal PreviewRecoveryLoad Load( SessionStorePolicy? historyPolicy = null )

@@ -26,7 +26,7 @@ public sealed partial class EnglishCaptureText : CaptureText
         _pxOf = transform( "{0} × {1} px of {2} × {3} · {4}" );
         CloseTheRegionPickerFirst = transform( "Close the region picker first" );
         FreezingTheScreen = transform( "Freezing the screen…" );
-        EnterCtrlCCopyCtrlSSaveRReset = transform( "Enter/Ctrl+C: Copy · Ctrl+S: Save · R: Reset · Escape: Close" );
+        EnterCtrlCCopyCtrlSSaveRReset = transform( "Enter/Ctrl+C: Copy · Ctrl+S: Save · R: Reset · Esc: Close" );
         CloseReviewFirst = transform( "Close review first" );
         CutPreviewTimedOut = transform( "Cut preview timed out; Undo or Reset to recover" );
         TimedOutRetryCopyOrSave = transform( "Timed out; retry Copy or Save" );
@@ -58,6 +58,7 @@ public sealed partial class EnglishCaptureText : CaptureText
         ProblemReportSaveFailed = transform( "Could not save the problem report" );
         ProblemReportDiagnosticMissing = transform( "No information was available." );
         ProblemReportReadingGuide = transform( "Open image.png first. Use the numbered marks and the diagnostic files to describe what happened." );
+        HiddenText = transform( "[redacted]" );
         BundleReadingGuide = transform( "Open image.png first. Answer by mark number." );
         AddMarkNote = transform( "Add note…" );
         MakeMarkFirst = transform( "Make this 1" );
@@ -161,6 +162,8 @@ public sealed partial class EnglishCaptureText : CaptureText
     public override string ProblemReportDiagnosticMissing { get; }
 
     public override string ProblemReportReadingGuide { get; }
+
+    public override string HiddenText { get; }
 
     public override string BundleReadingGuide { get; }
 

@@ -68,7 +68,7 @@
    66 All commands | present.toggle-smart-guides | Turn off smart guides | available |
    67 All commands | present.toggle-stroke-halo | Turn on halo around ink | available |
    68 All commands | present.toggle-measure | Measure… | available |
-   69 All commands | app.open-configurator | Open configurator… | available |
+   69 All commands | app.open-configurator | Open settings… | available |
    70 All commands | app.open-about | About Wayscriber… | available |
    71 All commands | app.check-updates | Check for updates | available |
    72 All commands | app.replay-tour | Replay the tour | available |
@@ -396,7 +396,7 @@
    66 All commands | present.toggle-smart-guides | Turn off smart guides | available |
    67 All commands | present.toggle-stroke-halo | Turn on halo around ink | available |
    68 All commands | present.toggle-measure | Measure… | available |
-   69 All commands | app.open-configurator | Open configurator… | available |
+   69 All commands | app.open-configurator | Open settings… | available |
    70 All commands | app.open-about | About Wayscriber… | available |
    71 All commands | app.check-updates | Check for updates | available |
    72 All commands | app.replay-tour | Replay the tour | available |
@@ -1142,7 +1142,7 @@
    66 所有命令 | present.toggle-smart-guides | 关闭智能参考线 | available |
    67 所有命令 | present.toggle-stroke-halo | 开启笔迹光晕 | available |
    68 所有命令 | present.toggle-measure | 测量…… | available |
-   69 所有命令 | app.open-configurator | 打开配置器…… | available |
+   69 所有命令 | app.open-configurator | 打开设置…… | available |
    70 所有命令 | app.open-about | 关于 Wayscriber…… | available |
    71 所有命令 | app.check-updates | 检查更新 | available |
    72 所有命令 | app.replay-tour | 重播导览 | available |
@@ -1470,7 +1470,7 @@
    66 所有命令 | present.toggle-smart-guides | 关闭智能参考线 | available |
    67 所有命令 | present.toggle-stroke-halo | 开启笔迹光晕 | available |
    68 所有命令 | present.toggle-measure | 测量…… | available |
-   69 所有命令 | app.open-configurator | 打开配置器…… | available |
+   69 所有命令 | app.open-configurator | 打开设置…… | available |
    70 所有命令 | app.open-about | 关于 Wayscriber…… | available |
    71 所有命令 | app.check-updates | 检查更新 | available |
    72 所有命令 | app.replay-tour | 重播导览 | available |
@@ -2245,7 +2245,7 @@
    72 All commands | present.toggle-smart-guides | Turn off smart guides | available |
    73 All commands | present.toggle-stroke-halo | Turn on halo around ink | available |
    74 All commands | present.toggle-measure | Measure… | available |
-   75 All commands | app.open-configurator | Open configurator… | available |
+   75 All commands | app.open-configurator | Open settings… | available |
    76 All commands | app.open-about | About Wayscriber… | available |
    77 All commands | app.check-updates | Check for updates | available |
    78 All commands | app.replay-tour | Replay the tour | available |

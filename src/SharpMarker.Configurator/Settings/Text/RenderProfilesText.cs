@@ -54,7 +54,7 @@ public sealed class EnglishRenderProfilesText : RenderProfilesText
     {
         transform ??= static value => value;
         Edit = transform( "Edit" );
-        BuiltIn = transform( "Built-in profiles stay available. Edit creates a custom copy." );
+        BuiltIn = transform( "Built-in profiles stay available. Duplicate makes a copy that you can edit." );
         Duplicate = transform( "Duplicate" );
         Undo = transform( "Undo" );
         DeleteQuestion = transform( "Delete this profile?" );

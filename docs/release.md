@@ -25,6 +25,10 @@ binaries are built from the release commit, and the tag goes on the commit after
    Update the bundled entries in `src/SharpMarker.Configurator/Settings/Text/WhatsNewText.cs` from the release notes.
    Give each entry a working Settings field link. Review the English and Simplified Chinese text together.
 
+   Check the distributions the deb supports. Debian and Ubuntu name ICU by its version, so when a new release of either has come out,
+   add its `libicu` package to `PackageDependencies` and its image to `PackageInstallTest.Distributions`, both in
+   `tools/SharpMarker.Tooling/Packaging/`. Without the first, the deb does not install there.
+
    Render the unpinned recipes again, without `--checksums`. Check the identity as the draft will, and run the native lane.
 
    ```sh
@@ -36,6 +40,10 @@ binaries are built from the release commit, and the tag goes on the commit after
    dotnet "$smtool" package identity --identity packaging/identity.json --tag v1.0.0 --repository devmobasa/wayscriber
    tools/check-ci.sh --native
    ```
+
+   Read the evidence of the advisory job **Compositor proofs on Sway** in the branch's latest Validate run. It starts the real overlay
+   in a headless compositor, which no other check does, and a failure there does not stop the draft. CONTRIBUTING.md gives the command
+   that runs a proof locally.
 
    Review, and push the commit to a branch of the repository that publishes the identity's release page, `devmobasa/wayscriber`,
    such as `release/1.0.0`. Do not tag it.
@@ -103,7 +111,8 @@ dotnet "$smtool" package aur --identity packaging/identity.json --checksums ../p
 | Stage | Check |
 | --- | --- |
 | draft | The tag is `v` and the release version, it does not exist yet, and this repository publishes the identity's release page |
-| draft, Linux | The archive builds from the clean release commit; `checksums.txt` lists and matches the archive, deb and rpm |
+| draft, validation | Every job of [Validate](../.github/workflows/validate.yml) runs on the release commit, as it does for a pull request; the draft needs all of them except the advisory proofs |
+| draft, Linux | The archive builds from the clean release commit; `checksums.txt` lists and matches the archive, deb and rpm; the deb installs on Ubuntu 24.04, Debian 13 and Ubuntu 26.04 and the rpm on Fedora 45, each a clean container (`smtool package install-test`) |
 | draft, Windows | Both executables start and report the release; every executable and library is validly signed when the signing secrets exist; the sealed bundle installs into a private folder and its launcher starts |
 | draft, macOS | The archive's extracted copy passes `codesign --verify --deep --strict`, Gatekeeper accepts a notarized app with its stapled ticket, and both executables report the release |
 | draft, release | The files are exactly one release's, each archive matches its `.sha256` file, and the recipes render from `SHA256SUMS` |

@@ -210,12 +210,16 @@ public sealed class StatusNotifierTray : IDisposable
                     _logger.LogInformation( "System tray host unavailable; waiting for StatusNotifierWatcher." );
                 }
 
-                // Also retry a watcher that owns its name before its registration method is ready.
-                await Task
-                    .Delay( TimeSpan.FromSeconds( 2 ), _stop.Token )
-                    .ConfigureAwait( false );
+                // A watcher that owns its name may not be ready to register items yet, so that is tried again. Without one, the owner
+                // change that brings it ends the wait below.
+                if ( !IsWatcherMissing( error ) )
+                {
+                    await Task
+                        .Delay( TimeSpan.FromSeconds( 2 ), _stop.Token )
+                        .ConfigureAwait( false );
 
-                continue;
+                    continue;
+                }
             }
 
             await _watcherChanges
@@ -223,6 +227,9 @@ public sealed class StatusNotifierTray : IDisposable
                 .ConfigureAwait( false );
         }
     }
+
+    private static bool IsWatcherMissing( Exception error ) =>
+        error is DBusErrorReplyException { ErrorName: ProtocolNames.OrgFreedesktopDBusErrorNameHasNoOwner };
 
     private static string ReadChangedName( Message message ) => message
         .GetBodyReader( )

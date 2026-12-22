@@ -15,6 +15,8 @@ public sealed class SimplifiedChineseServiceText : ServiceText
 
     public override string PortalBindingSetup => "需要桌面条目。运行 wayscriber --install-desktop-entry，然后重启后台服务。";
 
+    public override string PortalTakesNoName => "无法将应用名称告知此桌面门户，这可能就是原因。";
+
     public override string TapOrHoldBinding => "轻按可开启或关闭绘制。按住可绘制，松开即停止。";
 
     public override string ClassicHoldBinding => """

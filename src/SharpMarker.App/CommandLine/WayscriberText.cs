@@ -7,7 +7,8 @@ internal enum WayscriberCaption
 {
     Help, InvalidLanguage, Capabilities, ImportOptions, DryRunOnly, Summary, Preview, Failure,
     Mapped, Skipped, Unknown, Invalid, Existing, Details, ControlOverrides, SessionFile,
-    Missing, MissingSummary, Settings, Keybindings, Sessions, ShapeCount, TranslatedColor, FileAccess, InvalidData, ShutdownUnconfirmed
+    Missing, MissingSummary, Settings, Keybindings, Sessions, ShapeCount, TranslatedColor, FileAccess, InvalidData, ShutdownUnconfirmed,
+    DestinationFailed, DestinationLinked, DestinationOverlaps
 }
 
 internal abstract class WayscriberText( IReadOnlyDictionary<WayscriberCaption, string> captions )
@@ -19,6 +20,9 @@ internal abstract class WayscriberText( IReadOnlyDictionary<WayscriberCaption, s
     public string ShapeCount( int count ) => string.Format( CultureInfo.InvariantCulture, Caption( WayscriberCaption.ShapeCount ), count );
 
     public string TranslatedColor( string name ) => string.Format( CultureInfo.InvariantCulture, Caption( WayscriberCaption.TranslatedColor ), name );
+
+    public string DestinationRefusal( bool isLink, string destination, string other ) => string.Format( CultureInfo.InvariantCulture,
+        Caption( isLink ? WayscriberCaption.DestinationLinked : WayscriberCaption.DestinationOverlaps ), destination, other );
 
     internal static WayscriberText For( string? language ) => ApplicationLanguages.Shipped
         .ForLaunch( language ?? UiLanguageNames.English )

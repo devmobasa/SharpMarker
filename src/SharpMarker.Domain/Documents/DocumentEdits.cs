@@ -272,7 +272,7 @@ public static class DocumentEdits
     /// Brings back the newest deleted page, where it stood, onto its own board while that board is live; otherwise onto the shown board, or
     /// onto Whiteboard for a picture when that is Overlay.
     /// </summary>
-    public static EditResult<Session> Restore( Session session, int limit = BoardEdits.DefaultLimit )
+    public static EditResult<Session> Restore( Session session, ShapeKindRegistry kinds, int limit = BoardEdits.DefaultLimit )
     {
         if ( session.Document.DeletedScenes.IsEmpty )
         {
@@ -323,7 +323,7 @@ public static class DocumentEdits
             Histories = histories
         };
 
-        return ImageSceneEdits.WithinBudget( candidate, Kinds.KindCatalog.Create( ) ) ? new( candidate ) : new( session, EditRefusal.AssetBudget );
+        return ImageSceneEdits.WithinBudget( candidate, kinds ) ? new( candidate ) : new( session, EditRefusal.AssetBudget );
     }
 
     /// <summary>The page a board goes on with when <paramref name="page"/> leaves it: the next of its pages, else the one before, else none.</summary>

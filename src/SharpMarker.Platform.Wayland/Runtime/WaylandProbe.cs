@@ -62,7 +62,7 @@ internal sealed class WaylandProbe : WlCallback.IEvents
         var dispatched = display.DispatchPending( );
         if ( dispatched < 0 )
         {
-            throw new IOException( "Wayland dispatch failed." );
+            throw display.Lost( "Wayland dispatch failed." );
         }
 
         return dispatched;
@@ -70,38 +70,35 @@ internal sealed class WaylandProbe : WlCallback.IEvents
 
     internal static bool ReadOrCancel( WaylandDisplay display, int milliseconds, int wakeDescriptor = -1 )
     {
-        var prepared = true;
         try
         {
             var flushed = display.TryFlush( );
             if ( flushed is { Succeeded: false, WouldBlock: false } )
             {
-                throw new IOException( "Wayland flush failed." );
+                throw display.Lost( "Wayland flush failed." );
             }
 
             var ready = PosixInterop.Poll( display.GetFileDescriptor( ), wakeDescriptor, flushed.WouldBlock, milliseconds );
-            if ( ready.WaylandFailed || ready.WakeFailed )
+            if ( ready.WaylandFailed )
             {
-                throw new IOException( "Wayland connection closed." );
+                throw display.Lost( "Wayland connection closed." );
             }
 
-            if ( ready.WaylandReadable )
+            if ( ready.WakeFailed )
             {
-                prepared = false;
-                if ( display.ReadEvents( ) < 0 )
-                {
-                    throw new IOException( "Wayland read failed." );
-                }
+                throw new IOException( "The wake channel closed." );
+            }
+
+            if ( ready.WaylandReadable && display.ReadEvents( ) < 0 )
+            {
+                throw display.Lost( "Wayland read failed." );
             }
 
             return ready.WakeReadable;
         }
         finally
         {
-            if ( prepared )
-            {
-                display.CancelRead( );
-            }
+            display.CancelRead( );
         }
     }
 }

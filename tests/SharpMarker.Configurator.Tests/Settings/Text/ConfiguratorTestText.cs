@@ -26,6 +26,14 @@ internal static class ConfiguratorTestText
         return ConfiguratorText.English;
     }
 
+    /// <summary>English, with <paramref name="pseudo"/> in place of Chinese, for tests that switch the language.</summary>
+    internal static ConfiguratorLanguages SwitchLanguages( ConfiguratorText pseudo ) => new(
+        new Dictionary<string, Func<ConfiguratorText>>
+        {
+            [UiLanguageNames.English] = ( ) => ConfiguratorText.English,
+            [UiLanguageNames.SimplifiedChinese] = ( ) => pseudo
+        } );
+
     private static string Lengthen( string value ) => "[!! " + value + new string( '~', ( int ) Math.Ceiling( value.Length * Expansion ) ) + " !!]";
 
     private static ConfiguratorText Create( Func<string, string> transform ) => new( "qps-ploc", new EnglishInterfaceText( transform ),

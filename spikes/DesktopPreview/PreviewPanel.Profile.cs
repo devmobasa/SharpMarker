@@ -61,10 +61,10 @@ internal sealed partial class PreviewPanel
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            ReportSettingsError( $"Could not load the settings. {error.Message}" );
+            ReportSettingsError( text => text.HostProfile.NotLoaded( PreviewFileIO.Describe( error, text ) ), error );
             if ( !OperatingSystem.IsWindows( ) )
             {
-                _profile = new( root );
+                _profile = new( root, failures: _session.Links.Failures );
             }
             else if ( error is IOException && _profileMonitor is not null )
             {
@@ -90,8 +90,6 @@ internal sealed partial class PreviewPanel
 
     private void ApplyProfilePreferences( PreviewProfile profile, PreviewPreferences preferences )
     {
-        var commands = _session.Controller.Commands;
-
         _session.ApplyPreferences( preferences );
         _autosave.Observe( );
         RefreshLocalShortcut( );
@@ -100,7 +98,7 @@ internal sealed partial class PreviewPanel
             RefreshDisplays( resetSelection: true );
         }
 
-        _settingsSaves.Save( commands.Get( CommandNames.OpenWhatsNew ).Label, profile.SeedReleaseMarker );
+        _settingsSaves.Save( HostSetting.ReleaseNotice, profile.SeedReleaseMarker );
     }
 
     private void SaveSettings( PreviewSettingsChange change )
@@ -125,20 +123,20 @@ internal sealed partial class PreviewPanel
         {
             _settingsSaves.Save( profile, change );
         }
-        catch ( InvalidDataException error )
+        catch ( PreviewNoticeException error )
         {
-            ReportSettingsError( error.Message );
+            ReportSettingsError( error.Notice, error );
         }
     }
 
-    private void ReportSettingsError( string message )
+    private void ReportSettingsError( PreviewNotice notice, Exception? error = null )
     {
-        Console.Error.WriteLine( message );
+        _session.Links.Failures.Report( PreviewFailureNames.Settings, error );
         Dispatcher.UIThread.Post( ( ) =>
         {
             if ( !_quitting )
             {
-                _status.Text = message;
+                _status.Text = notice( _session.Controller.UiText );
             }
         } );
     }

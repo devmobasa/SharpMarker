@@ -17,6 +17,8 @@ public sealed class DecisionKindTests
         [DecisionKind.SettingsWrite] = true,
         [DecisionKind.SessionSave] = true,
         [DecisionKind.SessionStorage] = true,
+        [DecisionKind.SessionBackup] = true,
+        [DecisionKind.SessionUnopened] = true,
         [DecisionKind.MissingImages] = true,
         [DecisionKind.ShapesOverLimit] = true,
         [DecisionKind.StyleLibrary] = true,

@@ -269,8 +269,9 @@ public sealed partial class LayoutKeyTests
         var pressed = host.Session.Snapshot.Tools.StyleFor( Tool.Pen ).Width;
         Assert.True( pressed > width );
 
+        // The new layout types 3 with Shift. The Shift stays in the chord, so the key repeats Ctrl+Shift+3 and never becomes Ctrl+3.
         RawKey( host.Window, Key.D3, PhysicalKey.Digit3, modifiers, "3", "3", RawInputModifiers.Shift, platform: KnownPlatformKeyInfoFormats.MacOS );
-        Assert.Equal( pressed, host.Session.Snapshot.Tools.StyleFor( Tool.Pen ).Width );
+        Assert.True( host.Session.Snapshot.Tools.StyleFor( Tool.Pen ).Width > pressed );
     }
 
     [AvaloniaFact]

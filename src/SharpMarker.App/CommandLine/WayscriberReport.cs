@@ -33,6 +33,15 @@ internal static class WayscriberReport
         output.WriteLine( text.Caption( WayscriberCaption.Details ) );
     }
 
+    /// <summary>Says why an import stopped before it read anything. No entries precede it, so it names both paths itself.</summary>
+    internal static void WriteRefusal( ImportDestinationException refusal, bool verbose, WayscriberText text, TextWriter output, string home )
+    {
+        home = Path.TrimEndingDirectorySeparator( Path.GetFullPath( home ) );
+        var destination = verbose ? refusal.Destination : HomePath( refusal.Destination, home );
+        var other = verbose ? refusal.Other : HomePath( refusal.Other, home );
+        output.WriteLine( text.DestinationRefusal( refusal.IsLink, Escape( destination ), Escape( other ) ) );
+    }
+
     private static string AreaSummary( ImportArea area, ImportEntry[] entries, WayscriberText text )
     {
         var caption = AreaCaption( area );
@@ -146,12 +155,18 @@ internal static class WayscriberReport
 
         if ( entry.Disposition == ImportDisposition.Invalid )
         {
-            var reason = entry.Problem == ImportProblem.FileAccess ? WayscriberCaption.FileAccess : WayscriberCaption.InvalidData;
-            line += "\t" + text.Caption( reason );
+            line += "\t" + text.Caption( ProblemCaption( entry.Problem ) );
         }
 
         return line.TrimEnd( '\t' );
     }
+
+    private static WayscriberCaption ProblemCaption( ImportProblem problem ) => problem switch
+    {
+        ImportProblem.FileAccess => WayscriberCaption.FileAccess,
+        ImportProblem.Destination => WayscriberCaption.DestinationFailed,
+        _ => WayscriberCaption.InvalidData
+    };
 
     private static string ReadableValue( string? value )
     {

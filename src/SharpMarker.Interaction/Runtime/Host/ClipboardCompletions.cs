@@ -10,7 +10,7 @@ namespace SharpMarker.Interaction.Runtime.Host;
 
 /// <summary>
 /// Owner-thread completion of the clipboard reads and writes the colour picker and the text being typed start. What they read goes to
-/// the open picker or the text; a clipboard the host could not use is told in the host's words.
+/// the open picker, the text field that asked for it or the text; a clipboard the host could not use is told in the host's words.
 /// </summary>
 internal static class ClipboardCompletions
 {
@@ -32,7 +32,12 @@ internal static class ClipboardCompletions
 
     internal static Outcome TextPaste( AppState state, UiText uiText, TextEditing editing, OperationId operation, OperationCompletion<TextPaste> completion )
     {
-        if ( completion.TryGetValue( out var paste ) && editing.Active is { } editor )
+        if ( completion.TryGetValue( out var paste ) && FieldPaste.Complete( state, paste ) is { } pasted )
+        {
+            return pasted;
+        }
+
+        if ( paste is not null && editing.Active is { } editor )
         {
             return editor.CompletePaste( operation, paste );
         }

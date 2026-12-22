@@ -5,6 +5,8 @@ using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Widgets;
+using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 
 namespace SharpMarker.Interaction.Capture;
 
@@ -31,6 +33,8 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
     private PixelCrop _before;
 
     private CropHandle _handle;
+
+    private int? _pressed;
 
     private OperationId? _delivery;
 
@@ -248,6 +252,11 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
 
         if ( !button.Pressed )
         {
+            if ( _pressed is not null )
+            {
+                return ReleaseButton( button.Position );
+            }
+
             if ( _cutStart is not null )
             {
                 return FinishCut( button.Position );
@@ -259,32 +268,10 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
             return Outcome.Consumed;
         }
 
-        for ( var i = 0; i < ButtonNames.Length; i++ )
+        _pressed = ButtonAt( button.Position );
+        if ( _pressed is not null )
         {
-            if ( ButtonBounds( i )
-                .Contains( button.Position ) )
-            {
-                if ( image.Region is not null )
-                {
-                    return RegionButton( i );
-                }
-
-                if ( i == 0 )
-                {
-                    _crop = _whole;
-
-                    return Outcome.Consumed;
-                }
-
-                if ( i == 3 )
-                {
-                    app.Close( );
-
-                    return Outcome.Consumed;
-                }
-
-                return Deliver( i == 1 );
-            }
+            return Outcome.Consumed;
         }
 
         if ( image.Region is not null && (_cutArmed || !_cuts.IsEmpty) )
@@ -301,6 +288,67 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
 
         return Outcome.Consumed;
     }
+
+    /// <summary>A press that slid off its button before the release does nothing.</summary>
+    private Outcome ReleaseButton( Point2 point )
+    {
+        var pressed = _pressed;
+        _pressed = null;
+        if ( pressed is not { } index || ButtonAt( point ) != index )
+        {
+            return Outcome.Consumed;
+        }
+
+        return image.Region is null ? ExportButton( index ) : RegionButton( index );
+    }
+
+    private Outcome ExportButton( int index )
+    {
+        switch ( index )
+        {
+            case ExportControls.Reset:
+                _crop = _whole;
+
+                return Outcome.Consumed;
+            case ExportControls.Close:
+                app.Close( );
+
+                return Outcome.Consumed;
+            default:
+                return Deliver( index == ExportControls.Copy );
+        }
+    }
+
+    /// <summary>The pointer of the grip that a drag holds, or of what a press here would do.</summary>
+    public string Cursor( Point2 point )
+    {
+        if ( _start is not null )
+        {
+            return HandleCursor( _handle );
+        }
+
+        if ( _delivery is not null || _pressed is not null || ButtonAt( point ) is not null )
+        {
+            return LocalNames.DefaultCursor;
+        }
+
+        if ( _cutArmed || !_cuts.IsEmpty )
+        {
+            return _cutStart is not null || CanCutAt( point ) ? LocalNames.Crosshair : LocalNames.DefaultCursor;
+        }
+
+        return HandleCursor( ReviewGeometry.Hit( ReviewGeometry.ScreenCrop( Fit, image.Width, _crop ), point ) );
+    }
+
+    private static string HandleCursor( CropHandle handle ) => handle switch
+    {
+        CropHandle.Left or CropHandle.Right => ProtocolNames.EwResize,
+        CropHandle.Top or CropHandle.Bottom => ProtocolNames.NsResize,
+        CropHandle.Left | CropHandle.Top or CropHandle.Right | CropHandle.Bottom => ProtocolNames.NwseResize,
+        CropHandle.Right | CropHandle.Top or CropHandle.Left | CropHandle.Bottom => ProtocolNames.NeswResize,
+        CropHandle.Move => LocalNames.Move,
+        _ => LocalNames.Crosshair
+    };
 
     private Outcome Motion( Point2 point )
     {
@@ -326,6 +374,7 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
 
     private Outcome CancelDrag( )
     {
+        _pressed = null;
         _cutStart = null;
         if ( _start is not null )
         {
@@ -334,26 +383,6 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
         }
 
         return Outcome.Consumed;
-    }
-
-    private Rect2 ButtonBounds( int index )
-    {
-        if ( image.Region is not null )
-        {
-            var column = index < RegionControls.SecondRow ? index : index - RegionControls.SecondRow;
-            var columns = index < RegionControls.SecondRow ? RegionControls.SecondRow : ButtonNames.Length - RegionControls.SecondRow;
-            var cell = MathF.Min( index < RegionControls.SecondRow ? 96 : 180, app.Size.Width / columns - 8 );
-            var x = (app.Size.Width - cell * columns - (columns - 1) * 8) / 2 + column * (cell + 8);
-            var y = MathF.Min( app.Size.Height - 94, Fit.Bottom + 6 ) + (index < RegionControls.SecondRow ? 0 : 34);
-
-            return new( x, y, x + cell, y + 28 );
-        }
-
-        var width = MathF.Min( 96, app.Size.Width / 4 - 8 );
-        var left = (app.Size.Width - width * 4 - 24) / 2 + index * (width + 8);
-        var top = MathF.Min( app.Size.Height - 28, Fit.Bottom + 6 );
-
-        return new( left, top, left + width, top + 28 );
     }
 
     public void Build( DisplayListBuilder builder, LayoutContext layout )
@@ -378,35 +407,59 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.ReviewLabel, 0 ), new( 0, 0, layout.Viewport.Width, 26 ), NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.Label, label ) ) );
 
-        // Raised buttons with gaps between them; the default action is accented.
-        var names = ButtonNames;
-        for ( var i = 0; i < names.Length; i++ )
-        {
-            builder.Add( new( new( NodeLayer.Overlay, LocalNames.Review +
-                                                      ButtonIds[i], 0 ), ButtonBounds( i ), NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Button, names[i],
-                    Enabled: _delivery is null && (image.Region is null || RegionButtonEnabled( i )) )
-                {
-                    Look = Widgets.WidgetLook.Pill,
-                    Checked = image.Region is null ? i == 1 : RegionButtonChecked( i )
-                } ) );
-        }
+        BuildButtons( builder );
 
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.ReviewStatus, 0 ),
             new( 0, MathF.Max( 0, layout.Viewport.Height - 26 ), layout.Viewport.Width, layout.Viewport.Height ), NodeSpace.Screen,
             new WidgetVisual( WidgetKinds.Hint, _message ?? _instruction( app.UiText.Capture ) ) ) );
     }
 
+    /// <summary>
+    /// Raised buttons with gaps between them, of which only the default action is accented. What a button turns on or off is a checkbox on
+    /// the same kind of plate, so that it does not look like a second default.
+    /// </summary>
+    private void BuildButtons( DisplayListBuilder builder )
+    {
+        var names = ButtonNames;
+        for ( var index = 0; index < names.Length; index++ )
+        {
+            var owner = LocalNames.Review + ButtonIds[index];
+            var bounds = ButtonBounds( index );
+            var toggle = image.Region is null ? null : RegionToggle( index );
+            var button = new WidgetVisual( WidgetKinds.Button, names[index], ButtonEnabled( index ), Pressed: _pressed == index )
+            {
+                Look = toggle is null ? WidgetLook.Pill : WidgetLook.Check,
+                Checked = toggle ?? IsDefault( index )
+            };
+
+            if ( toggle is not null )
+            {
+                var plate = new WidgetVisual( WidgetKinds.Button, "", button.Enabled, Pressed: button.Pressed ) { Look = WidgetLook.Pill };
+                builder.Add( new( new( NodeLayer.Overlay, owner + LocalNames.Plate, 0 ), bounds, NodeSpace.Screen, plate ) );
+            }
+
+            builder.Add( new( new( NodeLayer.Overlay, owner, 0 ), bounds, NodeSpace.Screen, button ) );
+        }
+    }
+
+    private bool ButtonEnabled( int index ) => _delivery is null && (image.Region is null || RegionButtonEnabled( index ));
+
     public long? NextDeadline( long now ) => null;
 }
 
 file static class LocalNames
 {
+    internal const string Review = "review:";
 
+    internal const string Plate = ":plate";
+
+    internal const string DefaultCursor = "default";
+
+    internal const string Crosshair = "crosshair";
+
+    internal const string Move = "move";
 
     internal const string OperationTimedOut = "Operation timed out";
-
-    internal const string Review = "review:";
 
     internal const string ReviewImage = "review:image";
 

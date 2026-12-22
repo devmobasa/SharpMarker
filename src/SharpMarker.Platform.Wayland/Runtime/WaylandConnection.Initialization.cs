@@ -63,8 +63,8 @@ internal sealed partial class WaylandConnection
         _registry.Events = new RegistryListener( this );
 
         // Roundtrip to receive initial globals.
-        Display.Roundtrip( );
-        Display.Roundtrip( ); // Receive binds and output metadata even when no output was announced first.
+        RoundtripOrThrow( );
+        RoundtripOrThrow( ); // Receive binds and output metadata even when no output was announced first.
         LogCommittedOutputs( );
         var capabilities = Capabilities;
         if ( capabilities is { HasCompositor: false } or { HasShm: false } )
@@ -86,6 +86,15 @@ internal sealed partial class WaylandConnection
             capabilities.HasLayerShell, capabilities.LayerShellVersion, capabilities.HasXdgShell, capabilities.XdgShellVersion );
 
         return true;
+    }
+
+    /// <summary>A dead connection announces nothing, which must not pass for a compositor without the globals.</summary>
+    private void RoundtripOrThrow( )
+    {
+        if ( Display.Roundtrip( ) < 0 )
+        {
+            throw Display.Lost( "Wayland roundtrip failed." );
+        }
     }
 
     public void Dispose( )

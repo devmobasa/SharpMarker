@@ -51,7 +51,7 @@ internal sealed partial class PreviewRecovery
         foreach ( var entry in dismissed )
         {
             // Only the displayed independent copies are acknowledged; recovery checkpoints and drawing bytes stay untouched.
-            _settingsSaves.Save( "recovery acknowledgment", ( ) => RecoverySessions.Acknowledge( entry.Path ) );
+            _settingsSaves.Save( HostSetting.RecoveryNotice, ( ) => RecoverySessions.Acknowledge( entry.Path ) );
         }
     }
 }

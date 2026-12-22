@@ -11,7 +11,7 @@ public sealed class SimplifiedChineseOperationText : OperationText
         [OperationSlot.PdfImport] = "正在打开 PDF…",
         [OperationSlot.RecordingStart] = "正在开始录制…",
         [OperationSlot.RecordingFinish] = "正在保存录制…",
-        [OperationSlot.Configurator] = "正在打开配置器…",
+        [OperationSlot.Configurator] = "正在打开设置…",
         [OperationSlot.About] = "正在打开关于窗口…"
     };
 

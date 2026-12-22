@@ -84,7 +84,7 @@ internal sealed partial class PreviewPanel
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            ReportSettingsError( $"Could not reload the settings. {error.Message}" );
+            ReportSettingsError( text => text.HostProfile.NotReloaded( PreviewFileIO.Describe( error, text ) ), error );
             if ( OperatingSystem.IsWindows( ) && error is IOException && request == _profileReloadRequest &&
                  (_recovery.Start == RecoveryStart.AwaitingProfile || error is WindowsProfileBusyException) )
             {

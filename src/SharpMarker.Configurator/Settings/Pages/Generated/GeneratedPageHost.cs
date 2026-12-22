@@ -11,6 +11,7 @@ namespace SharpMarker.Configurator;
 /// </summary>
 /// <param name="Create">The control a setting gets, from the window's registry, with its chrome preview below when it has one.</param>
 /// <param name="Changer">The edit a setting's control makes, which the window guards against a report that outlived its control.</param>
+/// <param name="EndEdit">The focus left a setting's control, so the value it holds is the one meant.</param>
 /// <param name="ResetSetting">A row's reset: its setting back to its default, and the focus to its control.</param>
 /// <param name="ResetPage">The page's reset, once confirmed: every setting of the section back to its default.</param>
 /// <param name="Snapshot">The snapshot of the draft that every refresh after an edit shares.</param>
@@ -24,6 +25,7 @@ internal sealed record GeneratedPageHost(
     ConfiguratorText Text,
     Func<FieldContext, FieldParts> Create,
     Func<string, string, Action<JsonNode?>> Changer,
+    Action EndEdit,
     Action<string, string> ResetSetting,
     Action<string> ResetPage,
     Func<ConfigSnapshot> Snapshot,

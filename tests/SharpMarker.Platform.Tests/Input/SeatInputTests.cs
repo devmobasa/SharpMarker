@@ -21,24 +21,24 @@ public sealed class SeatInputTests
         using var surface = new OverlaySurface( owner, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
         var events = new List<InputEvent>( );
         using var seat = new SeatInput( owner, surface, events.Add, _ => default, TimeProvider.System, NullLogger.Instance );
-        seat.OnEnter( 42, surface.Surface, new WlFixed( 20 ), new WlFixed( 30 ) );
-        seat.OnMotion( 1, new WlFixed( 50 ), new WlFixed( 60 ) );
-        seat.OnAxis( 1, WlPointer.AxisEnum.VerticalScroll, new WlFixed( 15 ) );
-        seat.OnAxisDiscrete( WlPointer.AxisEnum.VerticalScroll, 1 );
-        seat.OnAxisValue120( WlPointer.AxisEnum.VerticalScroll, 60 );
-        seat.Flush( );
+        seat.Mouse.OnEnter( 42, surface.Surface, new WlFixed( 20 ), new WlFixed( 30 ) );
+        seat.Mouse.OnMotion( 1, new WlFixed( 50 ), new WlFixed( 60 ) );
+        seat.Mouse.OnAxis( 1, WlPointer.AxisEnum.VerticalScroll, new WlFixed( 15 ) );
+        seat.Mouse.OnAxisDiscrete( WlPointer.AxisEnum.VerticalScroll, 1 );
+        seat.Mouse.OnAxisValue120( WlPointer.AxisEnum.VerticalScroll, 60 );
+        seat.Mouse.Flush( );
         Assert.Equal( new Point2( 50, 60 ), Assert.Single( events.OfType<PointerMoved>( ) )
             .Position );
 
         Assert.Equal( -.5f, Assert.Single( events.OfType<Scrolled>( ) )
             .Steps );
 
-        seat.Flush( );
+        seat.Mouse.Flush( );
         Assert.Single( events.OfType<Scrolled>( ) );
         var other = owner.Compositor!.CreateSurface( );
-        seat.OnEnter( 43, other, new WlFixed( 90 ), new WlFixed( 90 ) );
-        seat.OnMotion( 2, new WlFixed( 100 ), new WlFixed( 100 ) );
-        seat.Flush( );
+        seat.Mouse.OnEnter( 43, other, new WlFixed( 90 ), new WlFixed( 90 ) );
+        seat.Mouse.OnMotion( 2, new WlFixed( 100 ), new WlFixed( 100 ) );
+        seat.Mouse.Flush( );
         Assert.Single( events.OfType<PointerMoved>( ) );
         other.Destroy( );
     }
@@ -56,8 +56,8 @@ public sealed class SeatInputTests
         var events = new List<InputEvent>( );
         using var seat = new SeatInput( owner, surface, events.Add, _ => default, TimeProvider.System, NullLogger.Instance );
 
-        seat.OnEnter( 42, surface.Surface, new WlFixed( 120 ), new WlFixed( 80 ) );
-        seat.OnFrame( );
+        seat.Mouse.OnEnter( 42, surface.Surface, new WlFixed( 120 ), new WlFixed( 80 ) );
+        seat.Mouse.OnFrame( );
 
         Assert.Equal( new Point2( 120, 80 ), Assert.Single( events.OfType<PointerMoved>( ) )
             .Position );
@@ -74,16 +74,16 @@ public sealed class SeatInputTests
         using var surface = new OverlaySurface( owner, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
         var events = new List<InputEvent>( );
         using var seat = new SeatInput( owner, surface, events.Add, _ => default, TimeProvider.System, NullLogger.Instance );
-        seat.OnEnter( 1, surface.Surface, new WlFixed( 20 ), new WlFixed( 30 ) );
+        seat.Mouse.OnEnter( 1, surface.Surface, new WlFixed( 20 ), new WlFixed( 30 ) );
 
         // Wayland reports a notch up as negative vertical motion, in each of its three precisions.
-        seat.OnAxisSource( WlPointer.AxisSourceEnum.Wheel );
-        seat.OnAxis( 1, WlPointer.AxisEnum.VerticalScroll, new WlFixed( -15 ) );
-        seat.OnAxisDiscrete( WlPointer.AxisEnum.VerticalScroll, -1 );
-        seat.OnAxisValue120( WlPointer.AxisEnum.VerticalScroll, -120 );
-        seat.OnFrame( );
-        seat.OnAxis( 2, WlPointer.AxisEnum.VerticalScroll, new WlFixed( 30 ) );
-        seat.OnFrame( );
+        seat.Mouse.OnAxisSource( WlPointer.AxisSourceEnum.Wheel );
+        seat.Mouse.OnAxis( 1, WlPointer.AxisEnum.VerticalScroll, new WlFixed( -15 ) );
+        seat.Mouse.OnAxisDiscrete( WlPointer.AxisEnum.VerticalScroll, -1 );
+        seat.Mouse.OnAxisValue120( WlPointer.AxisEnum.VerticalScroll, -120 );
+        seat.Mouse.OnFrame( );
+        seat.Mouse.OnAxis( 2, WlPointer.AxisEnum.VerticalScroll, new WlFixed( 30 ) );
+        seat.Mouse.OnFrame( );
 
         var scrolls = events
             .OfType<Scrolled>( )
@@ -104,11 +104,11 @@ public sealed class SeatInputTests
         using var surface = new OverlaySurface( owner, null, new LayerShellAdapter( NullLogger.Instance ), NullLogger.Instance );
         var events = new List<InputEvent>( );
         using var seat = new SeatInput( owner, surface, events.Add, _ => default, TimeProvider.System, NullLogger.Instance );
-        seat.OnEnter( 1, surface.Surface, new WlFixed( 20 ), new WlFixed( 30 ) );
-        seat.OnAxis( 1, WlPointer.AxisEnum.HorizontalScroll, new WlFixed( 15 ) );
-        seat.OnAxisDiscrete( WlPointer.AxisEnum.HorizontalScroll, 1 );
-        seat.OnAxisValue120( WlPointer.AxisEnum.HorizontalScroll, 30 );
-        seat.Flush( );
+        seat.Mouse.OnEnter( 1, surface.Surface, new WlFixed( 20 ), new WlFixed( 30 ) );
+        seat.Mouse.OnAxis( 1, WlPointer.AxisEnum.HorizontalScroll, new WlFixed( 15 ) );
+        seat.Mouse.OnAxisDiscrete( WlPointer.AxisEnum.HorizontalScroll, 1 );
+        seat.Mouse.OnAxisValue120( WlPointer.AxisEnum.HorizontalScroll, 30 );
+        seat.Mouse.Flush( );
         var scroll = Assert.Single( events.OfType<Scrolled>( ) );
         Assert.Equal( ScrollAxis.Horizontal, scroll.Axis );
         Assert.Equal( .25f, scroll.Steps );
@@ -128,16 +128,16 @@ public sealed class SeatInputTests
         var focus = new KeyboardOwner( null, 1, 1, 1 );
         using var seat = new SeatInput( owner, surface, events.Add, _ => focus, clock, NullLogger.Instance );
         owner.Display.Roundtrip( ); // Delivers the transferred keymap after the adapter claims its events.
-        seat.OnEnter( 1, surface.Surface, ReadOnlySpan<int>.Empty );
-        seat.OnRepeatInfo( 25, 100 );
-        seat.OnKey( 2, 0, 106, WlKeyboard.KeyStateEnum.Pressed );
+        seat.Keyboard.OnEnter( 1, surface.Surface, ReadOnlySpan<int>.Empty );
+        seat.Keyboard.OnRepeatInfo( 25, 100 );
+        seat.Keyboard.OnKey( 2, 0, 106, WlKeyboard.KeyStateEnum.Pressed );
         clock.Advance( TimeSpan.FromSeconds( 1 ) );
-        seat.Tick( );
+        seat.Keyboard.Tick( );
         Assert.Single( events.OfType<KeyEvent>( ), key => key.Repeat );
         focus = focus with { StackVersion = 2 };
         clock.Advance( TimeSpan.FromSeconds( 1 ) );
-        seat.Tick( );
-        Assert.Null( seat.RepeatDeadline );
+        seat.Keyboard.Tick( );
+        Assert.Null( seat.Keyboard.RepeatDeadline );
         Assert.Single( events.OfType<KeyEvent>( ), key => key.Repeat );
     }
 
@@ -153,11 +153,11 @@ public sealed class SeatInputTests
         var events = new List<InputEvent>( );
         using var seat = new SeatInput( owner, surface, events.Add, _ => default, TimeProvider.System, NullLogger.Instance );
         owner.Display.Roundtrip( );
-        seat.OnEnter( 1, surface.Surface, ReadOnlySpan<int>.Empty );
-        seat.EnableText( new Rect2( 10, 10, 11, 30 ) );
+        seat.Keyboard.OnEnter( 1, surface.Surface, ReadOnlySpan<int>.Empty );
+        seat.Keyboard.EnableText( new Rect2( 10, 10, 11, 30 ) );
         compositor.TextEnter( );
         owner.Display.Roundtrip( );
-        seat.OnKey( 2, 0, 30, WlKeyboard.KeyStateEnum.Pressed );
+        seat.Keyboard.OnKey( 2, 0, 30, WlKeyboard.KeyStateEnum.Pressed );
         Assert.Equal( "a", Assert.Single( events.OfType<KeyEvent>( ) )
             .Text );
     }

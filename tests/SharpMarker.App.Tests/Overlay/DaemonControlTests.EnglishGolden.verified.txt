@@ -11,6 +11,7 @@ Configuration Io | Configuration not applied: config.json · could not read or w
 Configuration TooLarge | Configuration not applied: config.json · file is too large · keeping previous settings [Settings]
 Configuration UnknownFont | Configuration not applied: config.json · font not found · keeping previous settings [Settings]
 Configuration FontCatalogUnavailable | Configuration not applied: config.json · could not list installed fonts · keeping previous settings [Settings]
+Configuration SymbolicLink | Configuration not applied: config.json · file is a symbolic link, which Wayscriber does not follow · keeping previous settings [Settings]
 Configuration invalid | config.json · invalid values: 1 · first: drawing.defaultThickness: value not allowed [Settings]
 Keybindings invalid | config.json · invalid values: 1 · first: keybindings.tool.pen: value not allowed [Shortcuts]
 Tray busy | Finish the current interaction before using the tray
@@ -34,3 +35,8 @@ Session SaveFailed | the session could not be saved
 Session LoadFailed | the session could not be opened
 Session InvalidName | choose a valid session name
 Session Io | could not read or write session files
+Storage Other | could not write session files
+Storage DiskFull | the disk is full; free some space
+Storage NotPermitted | Wayscriber has no permission to use the session's file or folder
+Storage FolderMissing | the session's folder no longer exists
+Storage TooLarge | could not write session files

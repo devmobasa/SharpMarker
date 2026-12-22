@@ -36,6 +36,12 @@ internal interface ISettingsPage : IDisposable
     {
     }
 
+    /// <summary>
+    /// What is wrong with each draft that the page shows and the document could not take. Such a draft is unsaved, and it stops a save, which
+    /// would write the last usable value in its place.
+    /// </summary>
+    IEnumerable<SaveProblem> DraftProblems => [];
+
     /// <summary>The page's own drafts, which a language switch carries to the page built in the new words; none for a page without any.</summary>
     object? CaptureDrafts( ) => null;
 

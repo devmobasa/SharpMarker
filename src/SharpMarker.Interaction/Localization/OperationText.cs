@@ -93,7 +93,7 @@ public sealed class EnglishOperationText : OperationText
         [OperationSlot.PdfImport] = "Opening PDF…",
         [OperationSlot.RecordingStart] = "Starting recording…",
         [OperationSlot.RecordingFinish] = "Saving recording…",
-        [OperationSlot.Configurator] = "Opening Configurator…",
+        [OperationSlot.Configurator] = "Opening Settings…",
         [OperationSlot.About] = "Opening About…"
     };
 

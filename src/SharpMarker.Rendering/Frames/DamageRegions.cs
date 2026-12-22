@@ -7,6 +7,9 @@ namespace SharpMarker.Rendering;
 /// <summary>Device-pixel regions.</summary>
 internal sealed class DamageRegions
 {
+    /// <summary>Damage that covers this much of the output repaints all of it, which then costs no more.</summary>
+    private const double FullRepaintShare = 0.75;
+
     private readonly List<Rect2> _regions = [];
 
     internal IReadOnlyList<Rect2> Rectangles => _regions;
@@ -28,18 +31,73 @@ internal sealed class DamageRegions
         }
     }
 
-    internal float Area
+    /// <summary>How many pixels the regions cover, each counted once however many regions it lies in.</summary>
+    internal double Area
     {
         get
         {
-            var area = 0f;
-            foreach ( var box in _regions )
+            if ( _regions.Count < 2 )
             {
-                area += box.Width * box.Height;
+                return SummedArea;
+            }
+
+            Span<float> edges = stackalloc float[2 * _regions.Count];
+            Span<float> tops = stackalloc float[_regions.Count];
+            Span<int> byTop = stackalloc int[_regions.Count];
+            for ( var index = 0; index < _regions.Count; index++ )
+            {
+                edges[2 * index] = _regions[index].Left;
+                edges[2 * index + 1] = _regions[index].Right;
+                tops[index] = _regions[index].Top;
+                byTop[index] = index;
+            }
+
+            edges.Sort( );
+            tops.Sort( byTop );
+            var area = 0d;
+            for ( var index = 1; index < edges.Length; index++ )
+            {
+                if ( edges[index] > edges[index - 1] )
+                {
+                    area += (( double ) edges[index] - edges[index - 1]) * CoveredHeight( edges[index - 1], edges[index], byTop );
+                }
             }
 
             return area;
         }
+    }
+
+    /// <summary>The areas of the regions added up, which counts what several of them cover once for each.</summary>
+    private double SummedArea
+    {
+        get
+        {
+            var area = 0d;
+            foreach ( var box in _regions )
+            {
+                area += ( double ) box.Width * box.Height;
+            }
+
+            return area;
+        }
+    }
+
+    /// <summary>How much of a column between two neighbouring edges the regions cover, taken from the top down.</summary>
+    private double CoveredHeight( float left, float right, ReadOnlySpan<int> byTop )
+    {
+        var height = 0d;
+        var reached = float.NegativeInfinity;
+        foreach ( var index in byTop )
+        {
+            var box = _regions[index];
+            if ( box.Left <= left && box.Right >= right && box.Bottom > reached )
+            {
+                height += ( double ) box.Bottom - MathF.Max( box.Top, reached );
+                reached = box.Bottom;
+            }
+        }
+
+        return height;
     }
 
     internal static bool StrictOverlap( Rect2 a, Rect2 b ) => a.Left < b.Right && a.Right > b.Left && a.Top < b.Bottom && a.Bottom > b.Top;
@@ -60,6 +118,7 @@ internal sealed class DamageRegions
     /// <summary>Closes damage over painted bounds in source order, including bounds discovered by earlier passes.</summary>
     internal void ExpandThrough( ReadOnlySpan<Rect2> candidates, Rect2 full )
     {
+        var most = ( double ) full.Width * full.Height * FullRepaintShare;
         for ( var pass = 0; pass < 64; pass++ )
         {
             var changed = false;
@@ -76,7 +135,8 @@ internal sealed class DamageRegions
                 return;
             }
 
-            if ( Area >= full.Width * full.Height * 0.75f )
+            // The sum is never less than the area, so the area is worked out only once the sum reaches the limit.
+            if ( SummedArea >= most && Area >= most )
             {
                 Clear( );
                 Add( full );
@@ -137,6 +197,45 @@ internal sealed class DamageRegions
         {
             Add( region );
         }
+    }
+
+    /// <summary>Adds the strips of an output that moving its pixels by this many whole pixels leaves without any.</summary>
+    internal void AddExposed( float dx, float dy, int width, int height )
+    {
+        if ( MathF.Abs( dx ) >= width || MathF.Abs( dy ) >= height )
+        {
+            Add( new Rect2( 0, 0, width, height ) );
+
+            return;
+        }
+
+        if ( dx != 0 )
+        {
+            Add( new Rect2( dx > 0 ? 0 : width + dx, 0, dx > 0 ? dx : width, height ) );
+        }
+
+        if ( dy != 0 )
+        {
+            Add( new Rect2( MathF.Max( 0, dx ), dy > 0 ? 0 : height + dy, MathF.Min( width, width + dx ), dy > 0 ? dy : height ) );
+        }
+    }
+
+    /// <summary>
+    /// The regions of an output around the pixels that lie wholly inside <paramref name="kept"/>, or all of it when there are none.
+    /// </summary>
+    internal static DamageRegions Around( Rect2 kept, Rect2 full )
+    {
+        var left = Math.Clamp( MathF.Ceiling( kept.Left ), full.Left, full.Right );
+        var top = Math.Clamp( MathF.Ceiling( kept.Top ), full.Top, full.Bottom );
+        var right = Math.Clamp( MathF.Floor( kept.Right ), left, full.Right );
+        var bottom = Math.Clamp( MathF.Floor( kept.Bottom ), top, full.Bottom );
+        var regions = new DamageRegions( );
+        regions.Add( new Rect2( full.Left, full.Top, full.Right, top ) );
+        regions.Add( new Rect2( full.Left, bottom, full.Right, full.Bottom ) );
+        regions.Add( new Rect2( full.Left, top, left, bottom ) );
+        regions.Add( new Rect2( right, top, full.Right, bottom ) );
+
+        return regions;
     }
 
     internal void Clamp( Rect2 full )

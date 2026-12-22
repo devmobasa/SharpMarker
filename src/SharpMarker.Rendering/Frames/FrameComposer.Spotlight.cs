@@ -3,6 +3,7 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Rendering.Painters;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering;
@@ -60,7 +61,7 @@ public sealed partial class FrameComposer
 
         var asset = backdrop.Picture?.Asset ?? viewport.Frozen?.Asset;
 
-        return asset is { } source && !_images.IsPending( source );
+        return asset is { } source && !_backdrop.IsPending( source );
     }
 
     private bool IsMagnifierSourceOpaque( Viewport viewport, Viewport? rasterViewport, Point2 pointer )
@@ -76,7 +77,7 @@ public sealed partial class FrameComposer
         }
 
         // Frozen desktops have a black underlay once their source has arrived, even when the capture itself has alpha.
-        return _chrome.Shown.IsLive && viewport.Frozen is { } frozen && !_images.IsPending( frozen.Asset );
+        return _chrome.Shown.IsLive && viewport.Frozen is { } frozen && !_backdrop.IsPending( frozen.Asset );
     }
 
     /// <summary>A changed source pixel can move anywhere in the opening. Recompose that opening, including its feather, as one unit.</summary>
@@ -84,7 +85,7 @@ public sealed partial class FrameComposer
     {
         var radius = spotlight.Radius + 3 / scale;
         var point = spotlight.Position;
-        var bounds = RoundOut( ScaleRect( new( point.X - radius, point.Y - radius, point.X + radius, point.Y + radius ), scale ) );
+        var bounds = ShapePainter.DeviceRect( new( point.X - radius, point.Y - radius, point.X + radius, point.Y + radius ), scale );
 
         return damage.Overlaps( bounds ) && damage.Add( bounds );
     }

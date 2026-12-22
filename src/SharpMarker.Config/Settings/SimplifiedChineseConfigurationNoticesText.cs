@@ -11,11 +11,14 @@ public sealed class SimplifiedChineseConfigurationNoticesText : ConfigurationNot
 
     private readonly string _fileIssue;
 
+    private readonly string _symbolicLink;
+
     public SimplifiedChineseConfigurationNoticesText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
         _sharedStateDirectory = transform( "状态文件夹解析为共享目录；其权限未更改：{0}" );
         _fileIssue = transform( "{0}：{1}" );
+        _symbolicLink = transform( "{0} 是符号链接，Wayscriber 不会跟随符号链接" );
         _fontCatalogueUnavailable = transform( "字体目录不可用；使用通用回退字体。{0}" );
         NoInstalledFonts = transform( "未找到已安装的字体；使用通用回退字体。" );
         Errors = new Dictionary<SettingsError, string>
@@ -32,7 +35,8 @@ public sealed class SimplifiedChineseConfigurationNoticesText : ConfigurationNot
             [SettingsError.Io] = transform( "读写错误" ),
             [SettingsError.TooLarge] = transform( "大小超限" ),
             [SettingsError.UnknownFont] = transform( "未知字体" ),
-            [SettingsError.FontCatalogUnavailable] = transform( "字体目录不可用" )
+            [SettingsError.FontCatalogUnavailable] = transform( "字体目录不可用" ),
+            [SettingsError.SymbolicLink] = transform( "文件是符号链接，Wayscriber 不会跟随符号链接" )
         }.ToFrozenDictionary( );
     }
 
@@ -45,6 +49,7 @@ public sealed class SimplifiedChineseConfigurationNoticesText : ConfigurationNot
 
     public override string SharedStateDirectory( string path ) => string.Format( CultureInfo.InvariantCulture, _sharedStateDirectory, path );
 
-    public override string FileIssue( ConfigIssue issue ) =>
-        string.Format( CultureInfo.InvariantCulture, _fileIssue, Path.GetFileName( issue.Path ), Errors[issue.Error] );
+    public override string SymbolicLink( string file ) => string.Format( CultureInfo.InvariantCulture, _symbolicLink, file );
+
+    protected override string FileIssue( string file, string error ) => string.Format( CultureInfo.InvariantCulture, _fileIssue, file, error );
 }

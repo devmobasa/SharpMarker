@@ -80,14 +80,7 @@ internal sealed class KeyboardLayoutLoader : IDisposable
             var fallback = Current is null;
             try
             {
-                Current ??= new KeyboardLayout( """
-                                                xkb_keymap {
-                                                    xkb_keycodes { include "evdev+aliases(qwerty)" };
-                                                    xkb_types { include "complete" };
-                                                    xkb_compatibility { include "complete" };
-                                                    xkb_symbols { include "pc+us+inet(evdev)" };
-                                                };
-                                                """ );
+                Current ??= new KeyboardLayout( KeyboardLayout.UsKeymap );
             }
             catch ( Exception failure ) when ( failure is InvalidDataException or DllNotFoundException or EntryPointNotFoundException )
             {

@@ -42,7 +42,8 @@ public sealed record ProcessResult( int ExitCode, byte[] Output, string Error, P
 }
 
 /// <summary>Owns a helper and all accessed pipes. Detached success is reserved for clipboard ownership.</summary>
-public sealed class ProcessRunner : IProcessRunner
+/// <param name="time">The clock every limit of a run is measured on; none is the system's.</param>
+public sealed class ProcessRunner( TimeProvider? time = null ) : IProcessRunner
 {
     /// <summary>The pooled pieces a helper's output is read into, small enough to stay off the large-object heap.</summary>
     private const int DrainChunkBytes = 64 * 1024;
@@ -62,8 +63,7 @@ public sealed class ProcessRunner : IProcessRunner
 
         ArgumentOutOfRangeException.ThrowIfNegative( limits.OutputBytes );
         ArgumentOutOfRangeException.ThrowIfNegative( limits.ErrorBytes );
-        var redirectInput = input.HasValue || feed is not null || limits.HoldInputOpen;
-        using var child = new Process { StartInfo = StartInfo( executable, arguments, redirectInput, environment, limits ) };
+        using var child = new Process { StartInfo = StartInfo( executable, arguments, environment, limits ) };
 
         try
         {
@@ -79,11 +79,12 @@ public sealed class ProcessRunner : IProcessRunner
             return new( -1, [], "Canceled", ProcessFailure.Canceled );
         }
 
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource( cancellationToken );
-        deadline.CancelAfter( limits.StartupDeadline ?? limits.Deadline );
+        using var expiry = Expiry( );
+        expiry.CancelAfter( limits.StartupDeadline ?? limits.Deadline );
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource( cancellationToken, expiry.Token );
         using var drainsStop = CancellationTokenSource.CreateLinkedTokenSource( deadline.Token );
         using var inputStop = CancellationTokenSource.CreateLinkedTokenSource( deadline.Token );
-        using var writer = child.StartInfo.RedirectStandardInput ? child.StandardInput.BaseStream : null;
+        using var writer = InputOf( child, given: input.HasValue || feed is not null || limits.HoldInputOpen );
         using var output = child.StandardOutput;
         using var errors = child.StandardError;
         var overflow = 0;
@@ -95,7 +96,7 @@ public sealed class ProcessRunner : IProcessRunner
             if ( !becameReady && reportsReady )
             {
                 becameReady = true;
-                deadline.CancelAfter( limits.Deadline );
+                expiry.CancelAfter( limits.Deadline );
             }
         }
 
@@ -122,7 +123,7 @@ public sealed class ProcessRunner : IProcessRunner
             }
 
             await ReadToEndAfterExitAsync( drains, ( ) => PipeEnds.AllWritersClosed( output.BaseStream ) && PipeEnds.AllWritersClosed( errors.BaseStream ),
-                    drainsStop, HeldPipeWindow, deadline.Token )
+                    drainsStop, HeldPipeWindow, time, deadline.Token )
                 .ConfigureAwait( false );
 
             if ( limits.HoldInputOpen && feed is not null )
@@ -149,9 +150,7 @@ public sealed class ProcessRunner : IProcessRunner
                 writer.Dispose( );
                 try
                 {
-                    await child
-                        .WaitForExitAsync( CancellationToken.None )
-                        .WaitAsync( grace )
+                    await WithinAsync( child.WaitForExitAsync( CancellationToken.None ), grace, time )
                         .ConfigureAwait( false );
                 }
                 catch ( TimeoutException )
@@ -172,8 +171,32 @@ public sealed class ProcessRunner : IProcessRunner
         return new( child.ExitCode, await stdout.ConfigureAwait( false ), Encoding.UTF8.GetString( await stderr.ConfigureAwait( false ) ), failure );
     }
 
+    /// <summary>A source that ends a run once its limit has passed on this runner's clock.</summary>
+    private CancellationTokenSource Expiry( ) => time is null ? new( ) : new( Timeout.InfiniteTimeSpan, time );
+
+    /// <summary>Waits for the task for at most the limit on the given clock, the system's when there is none.</summary>
+    private static Task WithinAsync( Task task, TimeSpan limit, TimeProvider? time ) => time is null ? task.WaitAsync( limit ) : task.WaitAsync( limit, time );
+
     private static bool IsExecutableMissing( Win32Exception error ) => error.NativeErrorCode == StartErrors.FileNotFound ||
         OperatingSystem.IsWindows( ) && error.NativeErrorCode == StartErrors.PathNotFound;
+
+    /// <summary>
+    /// The helper's input, or none when the caller gives it nothing: the helper then reads the end of its input at once. It never shares
+    /// this process's own input. From a background job of a terminal, a helper that touches the terminal, as ffmpeg does for its key
+    /// commands, would stop the whole job, this process included.
+    /// </summary>
+    private static Stream? InputOf( Process child, bool given )
+    {
+        var input = child.StandardInput.BaseStream;
+        if ( given )
+        {
+            return input;
+        }
+
+        CloseInput( input );
+
+        return null;
+    }
 
     private static Task<bool> Writing( Stream? writer, ReadOnlyMemory<byte>? input, Func<Stream, CancellationToken, Task>? feed, ProcessLimits limits,
         CancellationToken stop )
@@ -224,12 +247,11 @@ public sealed class ProcessRunner : IProcessRunner
     /// A pipe that a detached child still holds open is read only for <paramref name="window"/> more.
     /// </summary>
     internal static async Task ReadToEndAfterExitAsync( Task drains, Func<bool> ended, CancellationTokenSource stop, TimeSpan window,
-        CancellationToken deadline )
+        TimeProvider? time, CancellationToken deadline )
     {
         try
         {
-            await drains
-                .WaitAsync( window, CancellationToken.None )
+            await WithinAsync( drains, window, time )
                 .ConfigureAwait( false );
 
             // Closed pipes must be fully read. Inherited open pipes retain their bounded, best-effort drain policy.
@@ -327,7 +349,7 @@ public sealed class ProcessRunner : IProcessRunner
         return joined;
     }
 
-    private static ProcessStartInfo StartInfo( string executable, IReadOnlyList<string> arguments, bool input,
+    private static ProcessStartInfo StartInfo( string executable, IReadOnlyList<string> arguments,
         IReadOnlyDictionary<string, string?>? environment, ProcessLimits limits )
     {
         var start = new ProcessStartInfo( executable )
@@ -337,7 +359,7 @@ public sealed class ProcessRunner : IProcessRunner
             WorkingDirectory = limits.WorkingDirectory ?? "",
             RedirectStandardOutput = true,
             RedirectStandardError = true,
-            RedirectStandardInput = input
+            RedirectStandardInput = true
         };
 
         ApplyLifetime( start, limits.Lifetime );

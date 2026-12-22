@@ -63,7 +63,7 @@ public sealed class InterfaceLanguageTests
             Assert.Equal( "en", document.Config.Ui.Language );
             Assert.Same( shell, window.Content );
             Assert.Same( field, AboutWindowTests.Find<ComboBox>( window, "ui_language" ) );
-        }, section: "ui", languages: SettingsPseudoLocaleTests.SwitchLanguages( Pseudo( ) ) );
+        }, section: "ui", languages: ConfiguratorTestText.SwitchLanguages( Pseudo( ) ) );
     }
 
     [AvaloniaTheory]
@@ -105,7 +105,7 @@ public sealed class InterfaceLanguageTests
     [InlineData( true )]
     public async Task OpenPickersKeepTheirSnapshotAcrossSaveAndReopeningResolvesTheSavedLanguage( bool session )
     {
-        var languages = SettingsPseudoLocaleTests.SwitchLanguages( Pseudo( ) );
+        var languages = ConfiguratorTestText.SwitchLanguages( Pseudo( ) );
         var environment = new UiLanguageEnvironment( );
         await SettingsWindowTests.With( async ( window, document, _ ) =>
         {
@@ -202,8 +202,8 @@ public sealed class InterfaceLanguageTests
             AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, "profile_0_addMapping" ) );
             field.Focus( );
             document.Update( config => config with { Ui = new UiConfig { Language = UiLanguageNames.SimplifiedChinese } } );
-            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, EditorNames.Save ) );
-            await PresetsTestHost.UntilAsync( ( ) => window.Title == pseudo.Editor.WindowTitle );
+            await SwitchOverDrafts( window, document, pseudo );
+            Assert.Equal( pseudo.Editor.WindowTitle, window.Title );
             var rebuilt = AboutWindowTests.Find<TextBox>( window, "profile_0_id" );
             Assert.Equal( "print", rebuilt.Text );
             Assert.Equal( "#FF0000", AboutWindowTests.Find<ColorField>( window, "profile_0_0_from" ).HexBox.Text );
@@ -213,11 +213,19 @@ public sealed class InterfaceLanguageTests
             Assert.Equal( "profile_1", new ConfigurationStore( paths ).Load( ).Config.RenderProfiles.Profiles[0].Id );
             Assert.False( document.Dirty );
             document.Update( config => config with { Ui = new UiConfig { Language = UiLanguageNames.English } } );
-            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, EditorNames.Save ) );
-            await PresetsTestHost.UntilAsync( ( ) => window.Title == "Wayscriber · Settings" );
+            await SwitchOverDrafts( window, document, ConfiguratorText.English );
+            Assert.Equal( "Wayscriber · Settings", window.Title );
             Assert.Equal( "print", AboutWindowTests.Find<TextBox>( window, "profile_0_id" ).Text );
             Assert.False( document.Dirty );
-        }, languages: SettingsPseudoLocaleTests.SwitchLanguages( pseudo ) );
+        }, languages: ConfiguratorTestText.SwitchLanguages( pseudo ) );
+    }
+
+    /// <summary>A profile that cannot be written refuses a save of the settings, so the document is saved and the window switched directly.</summary>
+    private static async Task SwitchOverDrafts( EditorWindow window, ConfigurationDocument document, ConfiguratorText text )
+    {
+        Assert.True( await document.SaveAsync( ) );
+        window.ApplyLanguage( text );
+        await AboutWindowTests.Settle( );
     }
 
     [AvaloniaFact]

@@ -298,8 +298,8 @@ internal sealed partial class FakeWaylandCompositor
                 break;
             default:
                 var request = $"{_objects.GetValueOrDefault( sender )}/{opcode}";
-                if ( !Gestures.Handle( sender, request, args ) && !HandleScalingRequest( sender, request, args ) &&
-                     !HandleTabletRequest( sender, request, args ) &&
+                if ( !Gestures.Handle( sender, request, args ) && !Cursor.Handle( sender, request, args ) &&
+                     !HandleScalingRequest( sender, request, args ) && !HandleTabletRequest( sender, request, args ) &&
                      !HandleCaptureRequest( sender, request, args ) && !HandleExtendedRequest( sender, request, args ) )
                 {
                     HandleSurfaceRequest( sender, request, args );

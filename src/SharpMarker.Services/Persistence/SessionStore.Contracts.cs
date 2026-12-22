@@ -19,6 +19,6 @@ public sealed record SaveResult( StoredSession? Value, SaveError? Error = null )
 
     public bool CleanupDeferred { get; init; }
 
-    /// <summary>The original I/O exception, including its native error code, for diagnostics; never part of a stored session.</summary>
-    public Exception? IoFailure { get; init; }
+    /// <summary>The storage failure behind the error, with its exception and native code; never part of a stored session.</summary>
+    public StorageFailure? Failure { get; init; }
 }

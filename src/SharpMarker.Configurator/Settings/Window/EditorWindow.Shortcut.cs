@@ -92,8 +92,8 @@ public sealed partial class EditorWindow
 
     private async Task<string?> SaveShortcutSettings( )
     {
-        var saved = await SaveAsync( new SaveRequest( ) );
+        var saved = await Saving.SaveAsync( new SaveRequest( ) );
 
-        return saved ? null : _status.Text;
+        return saved ? null : Saving.Bar.Detail;
     }
 }

@@ -46,17 +46,13 @@ internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
         switch ( key.Key )
         {
             case KeyCode.Escape:
-                return Filtering ? Filter( "" ) : Close( );
+                return Filtering ? Filter( new FieldEdit.Clear( ) ) : Close( );
             case KeyCode.Enter:
                 return key.Repeat ? Outcome.Consumed : Activate( key.Mods.HasFlag( Modifiers.Shift ) );
             case KeyCode.Tab:
                 Switch( !_onPages );
 
                 return Outcome.Consumed;
-            case KeyCode.Backspace:
-                return Filter( key.Mods.HasFlag( Modifiers.Ctrl ) ? TextEdit.RemoveWord( _filter ) : TextEdit.RemoveTail( _filter, 1 ) );
-            case KeyCode.U when key.Mods == Modifiers.Ctrl:
-                return Filter( "" );
         }
 
         if ( Move( key ) )
@@ -66,7 +62,7 @@ internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
             return Outcome.Consumed;
         }
 
-        return key.Mods is Modifiers.None or Modifiers.Shift && key.Text.Length > 0 ? Filter( _filter + key.Text ) : Outcome.Consumed;
+        return FieldInput.KeyAtEnd( key ) is { } edit ? Filter( edit ) : Outcome.Consumed;
     }
 
     /// <summary>

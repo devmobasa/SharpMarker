@@ -56,6 +56,26 @@ public sealed class PathAndSliderControlsTests
         window.Close( );
     }
 
+    /// <summary>A desktop without a file dialog says so beside the box, where the path can still be typed, instead of doing nothing.</summary>
+    [AvaloniaTheory]
+    [InlineData( null )]
+    [InlineData( "default.wayscriber" )]
+    public async Task BrowseSaysWhenTheDesktopHasNoFileDialog( string? suggestedFile )
+    {
+        var field = new PathField( ConfiguratorText.English.Controls, "dir", "Screenshot directory",
+            ( ) => new FakePicker( null ) { Available = false }, optional: false, null, _ => { }, suggestedFile );
+        var window = new Window { Content = field, Width = 500, Height = 200 };
+        window.Show( );
+
+        await field.BrowseAsync( );
+
+        Assert.Equal( ["This desktop has no file dialog. Type the path instead."], DataValidationErrors.GetErrors( field.Box )!.Cast<string>( ) );
+        Assert.True( field.Box.IsFocused );
+        SettingsWindowTests.Type( field.Box, "/srv/other" );
+        Assert.False( DataValidationErrors.GetHasErrors( field.Box ) );
+        window.Close( );
+    }
+
     [AvaloniaFact]
     public async Task ACancelledDialogLeavesThePathAlone( )
     {
@@ -352,6 +372,8 @@ public sealed class PathAndSliderControlsTests
 
     private sealed class FakePicker( string? chosen ) : IFolderPicker
     {
+        internal bool Available { get; init; } = true;
+
         internal string? Chosen { get; set; } = chosen;
 
         internal string? Title { get; private set; }
@@ -359,6 +381,8 @@ public sealed class PathAndSliderControlsTests
         internal string? Start { get; private set; }
 
         internal string? SuggestedFile { get; private set; }
+
+        public bool IsAvailable( Control owner, bool file ) => Available;
 
         public Task<string?> PickFileAsync( Control owner, string title, string? start, string suggestedName )
         {

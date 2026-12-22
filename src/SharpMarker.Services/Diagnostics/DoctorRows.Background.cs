@@ -18,7 +18,8 @@ public static partial class DoctorRows
 
         var languages = LanguagesPart( tool, text );
         var missing = tool.MissingLanguages.IsEmpty ? null : text.MissingLanguages( string.Join( text.ListSeparator, tool.MissingLanguages ) );
-        var detail = Join( text.PartSeparator, Features( tool.Features, text ), languages, missing );
+        var encoders = tool.MissingEncoders.IsEmpty ? null : text.MissingEncoders( string.Join( text.ListSeparator, tool.MissingEncoders ) );
+        var detail = Join( text.PartSeparator, Features( tool.Features, text ), languages, missing, encoders );
 
         return new( tool.Name, value, ToolStatus( tool ), detail );
     }
@@ -34,8 +35,10 @@ public static partial class DoctorRows
         return tool.Languages.IsEmpty ? null : text.Languages( string.Join( text.ListSeparator, tool.Languages ) );
     }
 
-    private static DoctorStatus ToolStatus( DoctorTool tool ) =>
-        tool is { State: DoctorToolState.Found, MissingLanguages.IsEmpty: true, Detail: null } ? DoctorStatus.Ok : DoctorStatus.Warning;
+    private static DoctorStatus ToolStatus( DoctorTool tool ) => IsComplete( tool ) ? DoctorStatus.Ok : DoctorStatus.Warning;
+
+    private static bool IsComplete( DoctorTool tool ) =>
+        tool is { State: DoctorToolState.Found, MissingLanguages.IsEmpty: true, MissingEncoders.IsEmpty: true, Detail: null };
 
     private static ImmutableArray<DoctorRow> BackgroundRows( DoctorBackground background, DoctorText text )
     {

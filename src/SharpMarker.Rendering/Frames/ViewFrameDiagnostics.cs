@@ -20,7 +20,7 @@ public sealed partial class FrameComposer
         var asset = viewport.Frozen?.Asset;
         _metrics = new( "none", 1, 0, 0, ( double ) target.Width * target.Height, false, 0, target.ColorType.ToString( ),
             0, 0, 0, 0, 0, 0, 0, null, null, 0, 0,
-            asset is null ? "none" : _images.IsPending( asset.Value ) ? "pending" : "ready" );
+            asset is null ? "none" : _backdrop.IsPending( asset.Value ) ? "pending" : "ready" );
     }
 
     private FrameResult CompleteMetrics( FrameResult result, long started ) => result with

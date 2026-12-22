@@ -7,8 +7,6 @@ namespace SharpMarker.Rendering.Painters;
 
 internal sealed partial class ChromePainter
 {
-    private const float TimerFontSize = 20;
-
     private const float ConnectorOutlineWidth = 2;
 
     private const byte ReplayTrackAlpha = 70;
@@ -54,8 +52,7 @@ internal sealed partial class ChromePainter
 
         if ( payload is TimerVisual timer )
         {
-            canvas.DrawRoundRect( bounds, 11, 11, _paint );
-            _context.Label( canvas, _paint, timer.Label, bounds, TimerInk( timer.Phase ), TimerFontSize );
+            TimerPainter.Paint( canvas, bounds, timer, _context, _paint );
 
             return;
         }
@@ -135,11 +132,4 @@ internal sealed partial class ChromePainter
 
     private static SKRect ReplayHandle( SKRect bounds, float x ) =>
         new( x - ReplayHandleWidth / 2, bounds.Top + ReplayHandleInset, x + ReplayHandleWidth / 2, bounds.Bottom - ReplayHandleInset );
-
-    private SKColor TimerInk( TimerPhase phase ) => phase switch
-    {
-        TimerPhase.LastMinute => NoticePainter.WarningInk,
-        TimerPhase.Over => Danger,
-        _ => Ink
-    };
 }

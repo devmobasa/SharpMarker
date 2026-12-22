@@ -7,12 +7,19 @@ namespace SharpMarker.Config;
 public enum SettingsError
 {
     NotFound, InvalidJson, UnsupportedSchema, InvalidValue, UnknownKey, KeyAlias, DuplicateKey, Conflict, Locked, Io, TooLarge,
-    UnknownFont, FontCatalogUnavailable
+    UnknownFont, FontCatalogUnavailable, SymbolicLink
 }
 
 public sealed record SettingsIssue( string Key, SettingsError Error );
 
-public sealed record SettingsVersion( string Path, string Fingerprint );
+public sealed record SettingsVersion( string Path, string Fingerprint )
+{
+    /// <summary>The hash of the bytes, which follows the file's identity in the fingerprint.</summary>
+    private ReadOnlySpan<char> Content => Fingerprint.AsSpan( Fingerprint.LastIndexOf( ':' ) + 1 );
+
+    /// <summary>Whether both versions name the same path with the same bytes, though it may be another file, as after a copy or a restart.</summary>
+    internal bool HasContentOf( SettingsVersion other ) => Path == other.Path && Content.SequenceEqual( other.Content );
+}
 
 public sealed record SettingsReadResult<T>( T? Value, SettingsError? Error = null ) where T : class
 {
@@ -31,13 +38,17 @@ public sealed record SettingsWriteResult( SettingsError? Error = null )
     public bool Success => Error is null;
 
     public SettingsVersion? Version { get; init; }
+
+    /// <summary>What a read of the written file reports, such as an entry that the save kept as it was.</summary>
+    public System.Collections.Immutable.ImmutableArray<SettingsIssue> Issues { get; init; } = [];
 }
 
 /// <summary>Shared source-generated settings reader and durable writer for config and UI preferences.</summary>
 /// <remarks>
 /// A file larger than <paramref name="maximumBytes"/> is refused as <see cref="SettingsError.TooLarge"/>. It is never decoded,
 /// replaced or deleted, so it stays in place for recovery. A save that would encode larger than the limit is refused the same
-/// way before anything is published, so the previous file stays loadable.
+/// way before anything is published, so the previous file stays loadable. A symbolic link at the path is refused as
+/// <see cref="SettingsError.SymbolicLink"/>; neither the link nor its target is read or changed.
 /// </remarks>
 public sealed class SettingsFile<T>(
     string path,
@@ -47,7 +58,6 @@ public sealed class SettingsFile<T>(
     long maximumBytes,
     Func<byte[], SettingsReadResult<T>>? decode = null,
     Func<T, byte[]>? encode = null,
-    bool followLinks = false,
     int maximumSchemaVersion = 1,
     Func<byte[], T, byte[]>? editConfig = null,
     bool preserveMode = false ) where T : class
@@ -68,29 +78,26 @@ public sealed class SettingsFile<T>(
 
     internal SettingsVersion Version => _version ??= CaptureVersion( );
 
-    private string Target => followLinks ? files.ResolvePath( Path ) : Path;
-
     internal SettingsVersion CaptureVersion( )
     {
-        var target = Target;
-        var identity = Identity( target );
-        if ( !files.IsRegularFile( target ) )
+        var identity = Identity( );
+        if ( !files.IsRegularFile( Path ) )
         {
-            return new( target, identity + ":" + Hash( [] ) );
+            return new( Path, identity + ":" + Hash( [] ) );
         }
 
         // An oversized file is versioned by its identity alone; every write to it is refused.
-        var fingerprint = ReadWithinLimit( target ) is { } bytes ? Hash( bytes ) : TooLargeFingerprint;
+        var fingerprint = ReadWithinLimit( ) is { } bytes ? Hash( bytes ) : TooLargeFingerprint;
 
-        return new( target, identity + ":" + fingerprint );
+        return new( Path, identity + ":" + fingerprint );
     }
 
     /// <summary>The file's bytes, or <see langword="null"/> when it is larger than this file's limit.</summary>
-    private byte[]? ReadWithinLimit( string target )
+    private byte[]? ReadWithinLimit( )
     {
         try
         {
-            return files.ReadRegular( target, maximumBytes );
+            return files.ReadRegular( Path, maximumBytes );
         }
         catch ( FileTooLargeException )
         {
@@ -121,29 +128,35 @@ public sealed class SettingsFile<T>(
     {
         try
         {
-            var target = Target;
-            var status = files.Status( target );
+            var status = files.Status( Path );
             if ( status is null )
             {
-                _version = new( target, LocalNames.MissingIdentity + ":" + Hash( [] ) );
+                _version = new( Path, LocalNames.MissingIdentity + ":" + Hash( [] ) );
 
                 return new( null, SettingsError.NotFound ) { Version = _version };
             }
 
-            var bytes = ReadWithinLimit( target );
+            if ( status.Value.IsSymbolicLink )
+            {
+                _version = new( Path, status.ToString( ) + ":" + Hash( [] ) );
+
+                return new( null, SettingsError.SymbolicLink ) { Version = _version };
+            }
+
+            var bytes = ReadWithinLimit( );
             if ( bytes is null )
             {
-                _version = new( target, status.ToString( ) + ":" + TooLargeFingerprint );
+                _version = new( Path, status.ToString( ) + ":" + TooLargeFingerprint );
 
                 return new( null, SettingsError.TooLarge ) { Version = _version };
             }
 
-            if ( files.Status( target ) != status || Target != target )
+            if ( files.Status( Path ) != status )
             {
                 return new( null, SettingsError.Conflict );
             }
 
-            var version = new SettingsVersion( target, status.ToString( ) + ":" + Hash( bytes ) );
+            var version = new SettingsVersion( Path, status.ToString( ) + ":" + Hash( bytes ) );
             _version = version;
 
             var schemaError = SchemaError( bytes );
@@ -180,9 +193,8 @@ public sealed class SettingsFile<T>(
         try
         {
             _ = Version;
-            var target = Target;
 
-            return SettingsWriters.Run( target, ( ) => SaveOrdered( value, expected ?? Version, target ), WriterWaiting );
+            return SettingsWriters.Run( Path, ( ) => SaveOrdered( value, expected ?? Version ), WriterWaiting );
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
         {
@@ -190,7 +202,7 @@ public sealed class SettingsFile<T>(
         }
     }
 
-    private SettingsWriteResult SaveOrdered( T value, SettingsVersion expected, string target )
+    private SettingsWriteResult SaveOrdered( T value, SettingsVersion expected )
     {
         try
         {
@@ -204,21 +216,21 @@ public sealed class SettingsFile<T>(
                 }
             }
 
-            var directory = System.IO.Path.GetDirectoryName( target )!;
+            var directory = System.IO.Path.GetDirectoryName( Path )!;
             using var pinned = OperatingSystem.IsWindows( ) ? WindowsPrivateStorage.PinOrCreateSettingsDirectory( directory ) : null;
             if ( pinned is null )
             {
                 Directory.CreateDirectory( directory );
             }
 
-            using var lease = files.TryLock( target + PathNames.Lock );
+            using var lease = files.TryLock( Path + PathNames.Lock );
             if ( lease is null )
             {
                 return new( SettingsError.Locked );
             }
 
             // One read under the lock gives the admission, the version and the edit's input; the file is checked again before it is replaced.
-            var observed = Observe( target );
+            var observed = Observe( );
             if ( observed.Refusal is { } refusal )
             {
                 return new( refusal );
@@ -229,7 +241,7 @@ public sealed class SettingsFile<T>(
                 return new( SettingsError.Conflict );
             }
 
-            return WriteAdmitted( value, expected, target, encoded, observed.Bytes );
+            return WriteAdmitted( value, expected, encoded, observed.Bytes );
         }
         catch ( Exception error ) when ( error is JsonException or ArgumentException or InvalidOperationException )
         {
@@ -241,7 +253,7 @@ public sealed class SettingsFile<T>(
         }
     }
 
-    private SettingsWriteResult WriteAdmitted( T value, SettingsVersion expected, string target, byte[]? encoded, byte[]? admitted )
+    private SettingsWriteResult WriteAdmitted( T value, SettingsVersion expected, byte[]? encoded, byte[]? admitted )
     {
         var current = editConfig is not null ? admitted : null;
         var bytes = encoded ?? Encode( value, current );
@@ -262,10 +274,10 @@ public sealed class SettingsFile<T>(
             {
                 _version = expected;
 
-                return new( ) { Observation = ConfigLoadResult.Observe( ), Version = _version };
+                return new( ) { Observation = ConfigLoadResult.Observe( ), Version = _version, Issues = IssuesIn( bytes ) };
             }
 
-            ConfigBackups.Create( Path, target, current, files );
+            ConfigBackups.Create( Path, current, files );
             if ( CaptureVersion( ) != expected )
             {
                 return new( SettingsError.Conflict );
@@ -279,7 +291,7 @@ public sealed class SettingsFile<T>(
         {
             if ( OperatingSystem.IsWindows( ) )
             {
-                files.PublishVerified( target, bytes, !create, preserveMode || followLinks, ( ) =>
+                files.PublishVerified( Path, bytes, !create, preserveMode, ( ) =>
                 {
                     if ( CaptureVersion( ) != expected )
                     {
@@ -289,7 +301,7 @@ public sealed class SettingsFile<T>(
             }
             else
             {
-                files.Publish( target, bytes, preserveMode: preserveMode || followLinks );
+                files.Publish( Path, bytes, preserveMode: preserveMode );
             }
         }
         catch ( IOException error ) when ( error is SettingsPublicationConflict || create && (error.HResult & 0xffff) is 80 or 183 )
@@ -299,11 +311,13 @@ public sealed class SettingsFile<T>(
             return new( SettingsError.Conflict );
         }
 
-        _version = PublishedVersion( target, bytes );
+        _version = PublishedVersion( bytes );
 
         // Stamp publication before releasing the profile lock; a later external read must be newer.
-        return new( ) { Observation = ConfigLoadResult.Observe( ), Version = _version };
+        return new( ) { Observation = ConfigLoadResult.Observe( ), Version = _version, Issues = IssuesIn( bytes ) };
     }
+
+    private System.Collections.Immutable.ImmutableArray<SettingsIssue> IssuesIn( byte[] written ) => decode is null ? [] : decode( written ).Issues;
 
     private sealed class SettingsPublicationConflict : IOException;
 
@@ -317,28 +331,37 @@ public sealed class SettingsFile<T>(
         return encode is null ? JsonSerializer.SerializeToUtf8Bytes( normalize( value ), typeInfo ) : encode( value );
     }
 
-    private SettingsError? AdmitWrite( ) => Observe( Target ).Refusal;
+    private SettingsError? AdmitWrite( ) => Observe( ).Refusal;
 
     /// <summary>
     /// The file as one read sees it: its version, what refuses a write over it, and its bytes when it is a regular file within the limit. A
-    /// missing file may be written; another kind of file, an oversized one and one of a future schema may not.
+    /// missing file may be written; a symbolic link, another kind of file, an oversized one and one of a future schema may not.
     /// </summary>
-    private Observation Observe( string target )
+    private Observation Observe( )
     {
-        var identity = Identity( target );
-        if ( !files.IsRegularFile( target ) )
+        var identity = Identity( );
+        if ( !files.IsRegularFile( Path ) )
         {
-            var refusal = files.Exists( target ) ? SettingsError.Io : ( SettingsError? ) null;
-
-            return new( new( target, identity + ":" + Hash( [] ) ), refusal, null );
+            return new( new( Path, identity + ":" + Hash( [] ) ), IrregularRefusal( ), null );
         }
 
-        if ( ReadWithinLimit( target ) is not { } bytes )
+        if ( ReadWithinLimit( ) is not { } bytes )
         {
-            return new( new( target, identity + ":" + TooLargeFingerprint ), SettingsError.TooLarge, null );
+            return new( new( Path, identity + ":" + TooLargeFingerprint ), SettingsError.TooLarge, null );
         }
 
-        return new( new( target, identity + ":" + Hash( bytes ) ), FutureSchema( bytes ), bytes );
+        return new( new( Path, identity + ":" + Hash( bytes ) ), FutureSchema( bytes ), bytes );
+    }
+
+    /// <summary>Why nothing is written over a path that names no regular file; none when it names nothing at all.</summary>
+    private SettingsError? IrregularRefusal( )
+    {
+        if ( files.Status( Path ) is { IsSymbolicLink: true } )
+        {
+            return SettingsError.SymbolicLink;
+        }
+
+        return files.Exists( Path ) ? SettingsError.Io : null;
     }
 
     /// <summary>A Configurator save may repair malformed JSON, but must preserve a future schema.</summary>
@@ -355,15 +378,16 @@ public sealed class SettingsFile<T>(
     }
 
     /// <summary>The version of the bytes just published under the lock, from the file's new identity, without reading it back.</summary>
-    private SettingsVersion PublishedVersion( string target, byte[] bytes ) =>
-        new( target, Identity( target ) + ":" + Hash( bytes ) );
+    private SettingsVersion PublishedVersion( byte[] bytes ) =>
+        new( Path, Identity( ) + ":" + Hash( bytes ) );
 
     /// <summary>Which file the path names now, by its status, or that none does.</summary>
-    private string Identity( string target ) => files.Status( target )?.ToString( ) ?? LocalNames.MissingIdentity;
+    private string Identity( ) => files.Status( Path )?.ToString( ) ?? LocalNames.MissingIdentity;
 
     private sealed record Observation( SettingsVersion Version, SettingsError? Refusal, byte[]? Bytes );
 
-    internal SettingsWriteResult Delete( )
+    /// <summary>Removes the file under its lock, unless it is one a save would refuse to replace; a missing file counts as removed.</summary>
+    public SettingsWriteResult Delete( )
     {
         try
         {

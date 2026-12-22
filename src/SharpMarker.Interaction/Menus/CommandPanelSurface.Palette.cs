@@ -16,7 +16,7 @@ internal sealed partial class CommandPanelSurface
 
     private ImmutableArray<CommandPanelRow> PaletteEntries( )
     {
-        if ( StepCommand is not null || !string.IsNullOrWhiteSpace( _query ) )
+        if ( StepCommand is not null || !string.IsNullOrWhiteSpace( Typed ) )
         {
             return SearchEntries( );
         }
@@ -96,7 +96,7 @@ internal sealed partial class CommandPanelSurface
     private string? PaletteDetail( CommandDef command )
     {
         var live = _app.LiveValue( command.Name, _entities );
-        if ( live is not null || string.IsNullOrWhiteSpace( _query ) )
+        if ( live is not null || string.IsNullOrWhiteSpace( Typed ) )
         {
             return live;
         }

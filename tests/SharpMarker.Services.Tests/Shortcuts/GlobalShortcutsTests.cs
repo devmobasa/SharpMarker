@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Runtime.Versioning;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using SharpMarker.Services.Shortcuts;
 using SharpMarker.TestSupport;
@@ -63,6 +64,88 @@ public sealed class GlobalShortcutsTests : IDisposable
         Assert.Equal( new ShortcutEdge( "draw-hold", true, shortcuts.Generation ), Next( ) );
         Assert.Equal( new ShortcutEdge( "draw-hold", false, shortcuts.Generation ), Next( ) );
         Assert.Empty( _lost );
+    }
+
+    /// <summary>A portal older than the host registry cannot take the application's name, yet binds the shortcuts; that is logged once.</summary>
+    [Fact]
+    public async Task APortalWithoutTheRegistryBindsWithoutAName( )
+    {
+        using var bus = PrivateBus.Start( );
+        using var portal = await StandInShortcutPortal.StartAsync( bus.Address );
+        portal.WithoutRegistry = true;
+        var logger = new RecordingLogger( );
+        using var shortcuts = Start( bus.Address, logger );
+
+        var session = await portal.Bound.WaitAsync( Patience, TestContext.Current.CancellationToken );
+        await Until( ( ) => shortcuts.Generation != 0 );
+        portal.Edge( session, "draw-hold", pressed: true );
+        var first = shortcuts.Generation;
+        var edge = Next( );
+        portal.CloseSession( session );
+        await Until( ( ) => shortcuts.Generation > first );
+
+        Assert.Equal( new ShortcutEdge( "draw-hold", true, first ), edge );
+        Assert.Equal( ["Unknown Register", "CreateSession"], portal.Calls.Take( 2 ) );
+        Assert.Single( logger.Entries, entry => entry.Message.Contains( "no host registry", StringComparison.Ordinal ) );
+        Assert.Empty( logger.Warnings );
+    }
+
+    /// <summary>
+    /// A desktop without global shortcuts is asked once and logged once, as information, until its portal changes owner. The wait is longer
+    /// than the first one before a retry.
+    /// </summary>
+    [Fact]
+    public async Task APortalWithoutGlobalShortcutsIsAskedAgainOnlyOnceItChanges( )
+    {
+        using var bus = PrivateBus.Start( );
+        var portal = await StandInShortcutPortal.StartAsync( bus.Address );
+        portal.WithoutShortcuts = true;
+        var logger = new RecordingLogger( );
+        using var shortcuts = Start( bus.Address, logger );
+        await Until( ( ) => shortcuts.ToggleState.Failure is not null );
+        await Task.Delay( TimeSpan.FromSeconds( 2 ), TestContext.Current.CancellationToken );
+
+        Assert.Equal( ["Register wayscriber", "Unknown CreateSession"], portal.Calls );
+        var entry = Assert.Single( logger.Entries );
+        Assert.Equal( LogLevel.Information, entry.Level );
+        Assert.Contains( "no global shortcuts", entry.Message, StringComparison.Ordinal );
+
+        portal.Dispose( );
+        using var updated = await StandInShortcutPortal.StartAsync( bus.Address );
+        await updated.Bound.WaitAsync( Patience, TestContext.Current.CancellationToken );
+        await Until( ( ) => shortcuts.Generation != 0 );
+        Assert.Empty( logger.Warnings );
+    }
+
+    [Fact]
+    public async Task ThePortalThatStartsLaterGetsASession( )
+    {
+        using var bus = PrivateBus.Start( );
+        var logger = new RecordingLogger( );
+        using var shortcuts = Start( bus.Address, logger );
+        await Until( ( ) => shortcuts.ToggleState.Failure is not null );
+
+        using var portal = await StandInShortcutPortal.StartAsync( bus.Address );
+
+        await portal.Bound.WaitAsync( Patience, TestContext.Current.CancellationToken );
+        await Until( ( ) => shortcuts.Generation != 0 );
+        Assert.Empty( logger.Warnings );
+    }
+
+    [Fact]
+    public async Task AnAnswerWithoutASessionHandleIsReportedAndTriedAgain( )
+    {
+        using var bus = PrivateBus.Start( );
+        using var portal = await StandInShortcutPortal.StartAsync( bus.Address );
+        portal.OmitSessionHandle = true;
+        var logger = new RecordingLogger( );
+        using var shortcuts = Start( bus.Address, logger );
+        await Until( ( ) => logger.Warnings.Count > 0 );
+
+        portal.OmitSessionHandle = false;
+
+        await portal.Bound.WaitAsync( Patience, TestContext.Current.CancellationToken );
+        await Until( ( ) => shortcuts.Generation != 0 );
     }
 
     [Fact]
@@ -211,8 +294,8 @@ public sealed class GlobalShortcutsTests : IDisposable
         _root.Delete( true );
     }
 
-    private GlobalShortcuts Start( string address ) =>
-        new( address, Entry( ), _edges.Add, _lost.Enqueue, NullLogger.Instance, ServiceText.English, _ => Task.FromResult<HyprlandEvents?>( null ) );
+    private GlobalShortcuts Start( string address, ILogger? logger = null ) => new( address, Entry( ), _edges.Add, _lost.Enqueue,
+        logger ?? NullLogger.Instance, ServiceText.English, _ => Task.FromResult<HyprlandEvents?>( null ) );
 
     private string Entry( )
     {

@@ -34,6 +34,8 @@ public abstract partial class EditorText
 
     public abstract string ForgetMonitors { get; }
 
+    public abstract string ForgetMonitorsQuestion { get; }
+
     /// <summary>The Monitors card under Changed settings: the toolbar monitor, and how many monitors have a role.</summary>
     public abstract string MonitorsSummary( string toolbar, int roles );
 }

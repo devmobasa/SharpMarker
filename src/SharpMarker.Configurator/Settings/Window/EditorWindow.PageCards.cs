@@ -60,7 +60,7 @@ public sealed partial class EditorWindow
     /// <summary>The Overlay page's Monitors card, below its monitors settings.</summary>
     private void AddMonitorsCard( StackPanel page )
     {
-        _monitors.AddTo( page, _session.Document, RefreshAfterEdit, _text.Editor );
+        _monitors.AddTo( page, _session.Document, RefreshAfterEdit, _text );
     }
 
     /// <summary>
@@ -75,8 +75,8 @@ public sealed partial class EditorWindow
             return;
         }
 
-        _savedSessionsCard ??= new SavedSessionsCard( source, _text.SavedSessions, ( ) => _session.Document.SavedConfig );
-        _savedSessionsCard.Retext( _text.SavedSessions );
+        _savedSessionsCard ??= new SavedSessionsCard( source, _text, ( ) => _session.Document.SavedConfig, ( ) => FolderPicker );
+        _savedSessionsCard.Retext( _text );
         _savedSessionsCard.AddTo( page );
     }
 }

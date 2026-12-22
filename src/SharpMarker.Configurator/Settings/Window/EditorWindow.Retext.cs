@@ -37,20 +37,7 @@ public sealed partial class EditorWindow
             .. _search.ShellControls,
             _changedSettings,
             _page,
-            _noticeRow,
-            _bar,
-            _closing,
-            _conflict,
-            _stylesConflict,
-            _broken,
-            _stylesBroken,
-            _noticeText,
-            _dot,
-            _state,
-            _status,
-            _copyPath.View,
-            _save,
-            _reload
+            .. Saving.Bar.ShellControls
         ];
         foreach ( var control in retained )
         {
@@ -67,32 +54,9 @@ public sealed partial class EditorWindow
 
         _sidebarStatuses.Clear( );
         Title = _text.Editor.WindowTitle;
-        _reload.Content = _text.Editor.Reload;
-        _broken.Content = _text.Editor.ReplaceBroken;
-        _stylesBroken.Content = _text.Editor.ReplaceBroken;
-        RetextChoices( _conflict );
-        RetextChoices( _stylesConflict );
-        foreach ( var button in _closing.Children.OfType<Button>( ) )
-        {
-            button.Content = button.Name switch
-            {
-                EditorNames.ContinueEditing => _text.Editor.ContinueEditing,
-                EditorNames.DiscardAndClose => _text.Editor.DiscardAndClose,
-                EditorNames.SaveAndClose => _text.Editor.SaveAndClose,
-                _ => button.Content
-            };
-        }
+        Saving.Bar.Retext( );
 
         SettingsTheme.Restyle( this, _text.Controls );
         Content = Shell( AvailableGroups( ) );
-    }
-
-    private void RetextChoices( WrapPanel panel )
-    {
-        foreach ( var button in panel.Children.OfType<Button>( ) )
-        {
-            var discard = button.Name?.EndsWith( EditorNames.DiscardSuffix, StringComparison.Ordinal ) == true;
-            button.Content = discard ? _text.Editor.DiscardAndReload : _text.Editor.Overwrite;
-        }
     }
 }

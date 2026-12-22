@@ -52,7 +52,7 @@ public sealed record SaveSvg( OperationId Operation, Session Snapshot, Immutable
 
 /// <summary>
 /// A page's replay saved as a video, named by <c>capture.pdfFilenameTemplate</c> as a PDF of the page is. <paramref name="Frames"/> are ready for a file: see
-/// <see cref="ReplayFrames.ForFile"/>. <paramref name="StepMilliseconds"/> has one step for each frame but the last.
+/// <see cref="ReplayFrames.Covered"/>. <paramref name="StepMilliseconds"/> has one step for each frame but the last.
 /// </summary>
 public sealed record SaveReplay( OperationId Operation, Session Snapshot, SceneId Page, ImmutableArray<Scene> Frames, Viewport View, ReplayFormat Format,
     ImmutableArray<int> StepMilliseconds, ReplayFileOptions Options, string Name, string Board, string PageName )

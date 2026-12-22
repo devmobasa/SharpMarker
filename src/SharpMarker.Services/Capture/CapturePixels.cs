@@ -7,6 +7,11 @@ namespace SharpMarker.Services.Capture;
 /// <summary>Decode a complete desktop PNG, refuse size mismatches, and flatten its alpha on black.</summary>
 public static class CapturePixels
 {
+    internal const int BytesPerPixel = 4;
+
+    /// <summary>Stands for a desktop's pixels while they are drawn; no picture has it, as an id is the digest of a file.</summary>
+    internal static readonly AssetId Desktop = new( new string( '0', 64 ) );
+
     public static byte[]? Encode( byte[] bytes, string format, int? expectedWidth = null, int? expectedHeight = null ) =>
         format is not (TokenNames.Png or TokenNames.Jpg or TokenNames.Jpeg) || Decode( bytes, expectedWidth, expectedHeight ) is not { } raster
             ? null

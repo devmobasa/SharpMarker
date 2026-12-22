@@ -2,21 +2,22 @@ using System.Collections.Immutable;
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
 using SharpMarker.Config;
+using SharpMarker.Configurator.Model;
 
 namespace SharpMarker.Configurator;
 
 internal sealed partial class BoardsPage
 {
-    internal sealed record DraftState( int NextNumber, ImmutableArray<CardDraft> Cards, string? SelectedId );
+    IEnumerable<SaveProblem> ISettingsPage.DraftProblems => _cards
+        .Select( card => card.Unsaved )
+        .OfType<SaveProblem>( );
 
-    internal sealed record CardDraft( string SavedId, int Index, int Number, BoardTemplateConfig Value, string? Flagged, CardProblem? Problem );
+    /// <summary>A template whose id another one had is written once that one has given the id up.</summary>
+    private void RetryTakenIds( ) => _cards.FindAll( card => card.HasTakenId ).ForEach( card => card.Retry( ) );
 
-    /// <summary>The validation kind or the conflicting id, captured when the warning was shown.</summary>
-    internal sealed record CardProblem( BoardTemplateProblem? Kind, string? DuplicateId = null );
+    internal BoardDraftState CaptureDrafts( ) => new( _made, [.. _cards.Select( card => card.CaptureDraft( ) )], SelectedId );
 
-    internal DraftState CaptureDrafts( ) => new( _made, [.. _cards.Select( card => card.CaptureDraft( ) )], SelectedId );
-
-    internal void RestoreDrafts( DraftState state )
+    internal void RestoreDrafts( BoardDraftState state )
     {
         _templates.Children.Clear( );
         _cards.Clear( );
@@ -35,9 +36,17 @@ internal sealed partial class BoardsPage
 
     private sealed partial class TemplateCard
     {
-        internal CardDraft CaptureDraft( ) => new( _id, Index, Number, _draft, _flagged?.Name, _shownProblem );
+        /// <summary>What is wrong with a draft that was not written.</summary>
+        internal SaveProblem? Unsaved =>
+            _shownProblem?.In( _page._text.Boards ) is { } text ? new( text, ConfiguratorSections.Boards, _id ) : null;
 
-        internal void RestoreDraft( CardDraft draft )
+        internal bool HasTakenId => _shownProblem?.DuplicateId is not null;
+
+        internal void Retry( ) => WriteOrExplain( _flagged ?? _name );
+
+        internal BoardCardDraft CaptureDraft( ) => new( _id, Index, Number, _draft, _flagged?.Name, _shownProblem );
+
+        internal void RestoreDraft( BoardCardDraft draft )
         {
             _id = draft.SavedId;
             if ( draft.Flagged is null )

@@ -30,7 +30,9 @@ public sealed class SimplifiedChineseMenuText : MenuText
             [TokenNames.Session] = "会话",
             [ProtocolNames.NewBoard] = "新建画板",
             [ProtocolNames.MovePage] = "移至画板",
-            [ProtocolNames.CopyPage] = "复制到画板"
+            [ProtocolNames.CopyPage] = "复制到画板",
+            [ProtocolNames.MenuView] = "视图",
+            [ProtocolNames.MenuRecord] = "录制与回放"
         };
         Panes = panes.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ), StringComparer.Ordinal );
         BoardTemplates = new Dictionary<BoardId, string>

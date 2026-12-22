@@ -34,7 +34,7 @@ Help | present.toggle-presenter-mode | Present | Presenter mode
 Help | present.toggle-passthrough | Present | Passthrough
 Help | present.toggle-input-hud | Present | Input HUD
 Help | present.toggle-measure | Present | Measure…
-Help | app.open-configurator | App | Open configurator…
+Help | app.open-configurator | App | Open settings…
 Help | background.toggle-whiteboard | Boards | Whiteboard
 Help | background.toggle-blackboard | Boards | Blackboard
 Help | background.return-to-transparent | Boards | Live desktop
@@ -211,7 +211,7 @@ Palette  | present.color-profile-high-contrast | Present | High-contrast colours
 Palette  | present.toggle-smart-guides | Present | Smart guides
 Palette  | present.toggle-stroke-halo | Present | Halo around ink
 Palette  | present.toggle-measure | Present | Measure…
-Palette  | app.open-configurator | App | Open configurator…
+Palette  | app.open-configurator | App | Open settings…
 Palette  | app.open-about | App | About Wayscriber…
 Palette  | app.check-updates | App | Check for updates
 Palette  | app.replay-tour | App | Replay the tour
@@ -508,11 +508,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -587,11 +583,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -681,11 +673,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -747,11 +735,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -771,7 +755,7 @@ Reset |  |
  |  | 
 Keyboard help | Type to filter | 
 Open command palette…  Ctrl+K |  | 
-Type to filter · ↑↓ Scroll · F1 / Escape Close |  | 
+Type to filter · ↑↓ Scroll · F1 / Esc Close |  | 
 Tools |  | 
 Pen tool |  | F / Left + drag
 Shape Pen tool |  | S
@@ -941,11 +925,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1000,11 +980,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1023,7 +999,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1042,7 +1018,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1083,11 +1059,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1138,11 +1110,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1193,11 +1161,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1216,7 +1180,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1235,7 +1199,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1246,16 +1210,23 @@ Exit overlay |  | Escape
 Select tool |  | V
 Pen tool |  | F
 Shape Pen tool |  | S
-Turn on numbered arrows |  | 
-Restart arrow labels |  | Ctrl+Shift+R
 Highlighter tool |  | H
-Callout tool |  | C
 Object eraser tool |  | Shift+E
 Use pixel eraser |  | Ctrl+Shift+E
+ |  | 
 Text tool |  | T
 Sticky note |  | N
+Callout tool |  | C
+Restart callout numbers |  | 
+Redaction |  | 
+Next redaction style |  | 
+ |  | 
 Line tool |  | 
 Arrow tool |  | 
+Next arrow style |  | 
+Turn on numbered arrows |  | 
+Restart arrow labels |  | Ctrl+Shift+R
+ |  | 
 Rectangle tool |  | 
 Ellipse tool |  | 
 Triangle |  | 
@@ -1263,10 +1234,6 @@ Parallelogram |  |
 Rhombus |  | 
 Polygon |  | 
 Freeform polygon |  | 
-Redaction |  | 
-Restart callout numbers |  | 
-Next arrow style |  | 
-Next redaction style |  | 
 Turn on fill |  | 
 --- Menu Selection
 ● Pen · 6 px · F1 Help | 
@@ -1302,11 +1269,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1325,7 +1288,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1344,7 +1307,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1357,17 +1320,21 @@ Cut shapes |  | Ctrl+X
 Paste |  | Ctrl+V
 Copy selection as image |  | 
 Copy as Markdown |  | 
-Toggle checkbox |  | Ctrl+Alt+X
+ |  | 
 Context menu / selection properties… |  | Menu
+Toggle checkbox |  | Ctrl+Alt+X
+ |  | 
 Rotate clockwise 90° |  | 
 Rotate counterclockwise 90° |  | 
 Reset rotation |  | 
+ |  | 
 Align left |  | 
 Align centres |  | 
 Align right |  | 
 Align top |  | 
 Align middles |  | 
 Align bottom |  | 
+ |  | 
 Distribute horizontally |  | 
 Distribute vertically |  | 
 --- Menu Board
@@ -1404,11 +1371,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1427,7 +1390,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1446,7 +1409,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1499,11 +1462,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1522,7 +1481,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1541,7 +1500,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1549,33 +1508,22 @@ Clear drawings |  | E
  |  | 
 Exit overlay |  | Escape
  |  | 
-Quick help |  | Shift+F1
 Turn on laser pointer |  | L
 Turn on spotlight |  | Shift+F
 Turn on highlight pointer |  | Ctrl+Alt+H
 Show click highlights |  | Ctrl+Shift+H
-Enter presenter mode |  | Ctrl+Shift+M
-Enter focus mode |  | 
-Turn on passthrough |  | F6
 Show input HUD |  | Ctrl+Shift+K
 Next Input HUD position |  | 
 Measure… |  | M
-Replay drawing |  | 
-Normal colours |  | 
-Print colours |  | 
-High-contrast colours |  | 
-Next colour profile |  | 
-Previous colour profile |  | 
-Colour profile off |  | 
-Turn on halo around ink |  | 
-Hide status bar |  | F12
-Hide floating board/page badge |  | 
-Hide zoom pill |  | 
+ |  | 
+Enter presenter mode |  | Ctrl+Shift+M
+Enter focus mode |  | 
+Turn on passthrough |  | F6
 Show presenter timer |  | 
-Turn off smart guides |  | 
-Record screen |  | 
-Recover recording |  | 
-Discard recording |  | 
+ |  | 
+View |  | 
+Recording and replay |  | 
+ |  | 
 Show waiting messages |  | 
 --- Menu Zoom
 ● Pen · 6 px · F1 Help | 
@@ -1611,11 +1559,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1634,7 +1578,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1653,7 +1597,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1702,11 +1646,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1725,7 +1665,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1744,7 +1684,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1800,11 +1740,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1823,7 +1759,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1842,7 +1778,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1892,11 +1828,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -1915,7 +1847,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -1934,7 +1866,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -1945,24 +1877,28 @@ Exit overlay |  | Escape
 Save canvas PNG |  | Ctrl+Alt+E
 Copy canvas PNG |  | Ctrl+Shift+Alt+E
 Copy and save canvas PNG |  | 
+Review canvas PNG |  | 
+ |  | 
 Save annotated screen PNG |  | 
 Copy annotated screen PNG |  | Ctrl+Shift+Alt+D
+Review annotated screen PNG |  | Ctrl+Shift+Alt+V
+ |  | 
 Save page as PDF |  | 
 Save board as PDF |  | 
 Save board as Markdown… |  | 
 Save all boards as PDF |  | 
 Save page as SVG |  | 
 Save board as SVG |  | 
+Copy as Markdown |  | 
+ |  | 
 Save replay as MP4 |  | 
 Save replay as GIF |  | 
-Review canvas PNG |  | 
-Review annotated screen PNG |  | Ctrl+Shift+Alt+V
+ |  | 
 Screenshot: full screen |  | Ctrl+Alt+F
 Screenshot: active window |  | Ctrl+Shift+O
 Screenshot: selection |  | Ctrl+Shift+I
 Capture region with review |  | Ctrl+Shift+C
 Copy text from screen |  | Ctrl+Shift+X
-Copy as Markdown |  | 
 --- Menu Sessions
 ● Pen · 6 px · F1 Help | 
 ● | Colour: click to choose another
@@ -1997,11 +1933,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2020,7 +1952,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -2039,7 +1971,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -2084,11 +2016,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2145,11 +2073,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
  |  | 
 − |  | 
@@ -2188,11 +2112,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
  |  | 
 − |  | 
@@ -2201,7 +2121,7 @@ Next style preset |  |
 Reset |  | 
  |  | 
 Page 1 | Select | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -2220,7 +2140,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -2261,11 +2181,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2316,11 +2232,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2339,7 +2251,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -2358,7 +2270,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -2399,11 +2311,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2454,11 +2362,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2477,7 +2381,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Highlighter | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -2496,7 +2400,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -2537,11 +2441,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2591,11 +2491,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2613,7 +2509,7 @@ Opacity |  |
 Reset |  | 
  |  | 
 Page 1 | Line | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -2632,7 +2528,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -2673,11 +2569,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2734,11 +2626,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2763,7 +2651,7 @@ Numbered |  |
 Reset |  | 
  |  | 
 Page 1 | Arrow | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -2782,7 +2670,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -2823,11 +2711,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2879,11 +2763,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -2903,7 +2783,7 @@ Fill colour |  |
 Reset |  | 
  |  | 
 Page 1 | Rectangle | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -2922,7 +2802,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -2963,11 +2843,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3019,11 +2895,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3043,7 +2915,7 @@ Fill colour |  |
 Reset |  | 
  |  | 
 Page 1 | Ellipse | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -3062,7 +2934,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -3103,11 +2975,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3160,11 +3028,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3185,7 +3049,7 @@ Restart at 1 |  |
 Reset |  | 
  |  | 
 Page 1 | Callout | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -3204,7 +3068,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -3245,11 +3109,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3301,11 +3161,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3325,7 +3181,7 @@ Sans |  |
 Reset |  | 
  |  | 
 Page 1 | Text | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -3344,7 +3200,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -3384,11 +3240,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Object |  | 
 Pixel |  | 
@@ -3430,11 +3282,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Object |  | 
 Pixel |  | 
@@ -3445,7 +3293,7 @@ Pixel |  |
 Reset |  | 
  |  | 
 Page 1 | Object eraser | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -3464,7 +3312,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -3505,11 +3353,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3559,11 +3403,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3581,7 +3421,7 @@ Opacity |  |
 Reset |  | 
  |  | 
 Page 1 | Laser | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -3600,7 +3440,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -3641,11 +3481,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3695,11 +3531,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3717,7 +3549,7 @@ Opacity |  |
 Reset |  | 
  |  | 
 Page 1 | Spotlight | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -3736,7 +3568,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -3777,11 +3609,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3831,11 +3659,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3853,7 +3677,7 @@ Opacity |  |
 Reset |  | 
  |  | 
 Page 1 | ClickHighlights | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -3872,7 +3696,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -3913,11 +3737,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3967,11 +3787,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -3989,7 +3805,7 @@ Opacity |  |
 Reset |  | 
  |  | 
 Page 1 | Image | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -4008,7 +3824,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -4049,11 +3865,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4106,11 +3918,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4131,7 +3939,7 @@ Sides |  |
 Reset |  | 
  |  | 
 Page 1 | Polygon | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -4150,7 +3958,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -4191,11 +3999,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4248,11 +4052,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4273,7 +4073,7 @@ Fill colour |  |
 Reset |  | 
  |  | 
 Page 1 | Shape Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -4292,7 +4092,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -4333,11 +4133,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Secure |  | 
 Black |  | 
@@ -4385,11 +4181,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Secure |  | 
 Black |  | 
@@ -4405,7 +4197,7 @@ Strength |  |
 Reset |  | 
  |  | 
 Page 1 | Redaction | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -4424,7 +4216,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -4465,11 +4257,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4521,11 +4309,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4545,7 +4329,7 @@ Size |  |
 Reset |  | 
  |  | 
 Page 1 | Stamp | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -4564,7 +4348,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -4604,11 +4388,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4659,11 +4439,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Magnification |  | 
  |  | 
@@ -4705,11 +4481,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4759,11 +4531,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Highlight ring size |  | 
  |  | 
@@ -4820,11 +4588,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4851,8 +4615,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×100px · ● Select · F1 Help | 
-100×100px | 
+100×100 px · ● Select · F1 Help | 
+100×100 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -4884,11 +4648,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -4920,8 +4680,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -4985,11 +4745,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5019,8 +4775,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5084,11 +4840,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5112,8 +4864,8 @@ Property | Rotation
 rotate |  | 
 start |  | 
 end |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5177,11 +4929,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5205,8 +4953,8 @@ Property | Rotation
 rotate |  | 
 start |  | 
 end |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5282,11 +5030,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5334,8 +5078,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5401,11 +5145,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5438,8 +5178,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5505,11 +5245,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5534,8 +5270,8 @@ Property | Opacity
 Property | Rotation
 --- CalloutShape
 radius |  | 
-36×36px · ● Select · F1 Help | 
-36×36px | 
+36×36 px · ● Select · F1 Help | 
+36×36 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5598,11 +5334,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5636,8 +5368,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-70×20px · ● Select · F1 Help | 
-70×20px | 
+70×20 px · ● Select · F1 Help | 
+70×20 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5716,11 +5448,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5757,8 +5485,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-90×80px · ● Select · F1 Help | 
-90×80px | 
+90×80 px · ● Select · F1 Help | 
+90×80 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5837,11 +5565,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -5885,8 +5609,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -5940,11 +5664,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Opacity |  | 
  |  | 
@@ -5964,8 +5684,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -6023,11 +5743,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Secure |  | 
 Black |  | 
@@ -6061,8 +5777,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -6128,11 +5844,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6166,8 +5878,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -6233,11 +5945,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6270,8 +5978,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -6337,11 +6045,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6374,8 +6078,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -6443,11 +6147,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6485,8 +6185,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-100×60px · ● Select · F1 Help | 
-100×60px | 
+100×60 px · ● Select · F1 Help | 
+100×60 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -6552,11 +6252,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6614,11 +6310,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6636,7 +6328,7 @@ Pen feel |  |
 + |  | 
 Reset |  | 
 Tour · 1 of 5 | Draw, then undo | Next · Space
-Circle the mistake on the practice board, then undo your mark.
+Circle the mistake on the practice board, then undo your mark. E clears all your drawings, and undo brings them back.
 Draw something | 
 Undo it | Ctrl+Z
 --- Tour 1
@@ -6674,11 +6366,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6733,11 +6421,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6791,11 +6475,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6850,11 +6530,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6872,7 +6548,7 @@ Pen feel |  |
 + |  | 
 Reset |  | 
 Tour · 5 of 5 | Hide and come back | Next · Space
-Press Escape to hide the overlay. Open it again to see your shortcuts.
+Press Escape to hide the overlay. To open it again, start Wayscriber from the app launcher or its tray icon.
 Hide the overlay | Escape
 --- Tour 5
 ● Pen · 6 px · F1 Help | 
@@ -6908,11 +6584,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -6969,11 +6641,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7037,11 +6705,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7101,11 +6765,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7124,7 +6784,7 @@ Pen feel |  |
 Reset |  | 
  |  | 
 Page 1 | Pen | 
-↑↓ Choose · Enter Run · Escape Close |  | 
+↑↓ Choose · Enter Run · Esc Close |  | 
 Undo |  | Ctrl+Z
 Redo |  | Ctrl+Shift+Z
  |  | 
@@ -7143,7 +6803,7 @@ Sessions |  |
  |  | 
 Help |  | F1
 Replay the tour |  | 
-Open configurator… |  | F11
+Open settings… |  | F11
 About Wayscriber… |  | 
 Open command palette… |  | Ctrl+K
  |  | 
@@ -7184,11 +6844,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7252,11 +6908,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7317,11 +6969,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7339,7 +6987,7 @@ Pen feel |  |
 + |  | 
 Reset |  | 
 Tour · 1 of 5 | Draw, then undo | Next · Space
-Circle the mistake on the practice board, then undo your mark.
+Circle the mistake on the practice board, then undo your mark. E clears all your drawings, and undo brings them back.
 Draw something | 
 Undo it | Ctrl+Z
 --- Saved toast
@@ -7377,11 +7025,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7432,11 +7076,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7490,11 +7130,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7522,8 +7158,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-0×0px · ● Select · F1 Help | 
-0×0px | 
+0×0 px · ● Select · F1 Help | 
+0×0 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -7587,11 +7223,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7620,8 +7252,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-0×0px · ● Select · F1 Help | 
-0×0px | 
+0×0 px · ● Select · F1 Help | 
+0×0 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -7653,11 +7285,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7696,8 +7324,8 @@ n |  |
 e |  | 
 s |  | 
 w |  | 
-0×0px · ● Select · F1 Help | 
-0×0px | 
+0×0 px · ● Select · F1 Help | 
+0×0 px | 
 ● | 
 Select | Tool: click to choose another
 F1 Help | Every shortcut and command · F1 / F10
@@ -7729,11 +7357,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7787,11 +7411,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
  |  | 
 − |  | 
@@ -7838,11 +7458,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7899,11 +7515,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -7960,11 +7572,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -8021,11 +7629,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -8082,11 +7686,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -8151,11 +7751,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -8212,11 +7808,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -8273,11 +7865,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -8324,11 +7912,7 @@ Cycle toolbar display |  |
 Exit overlay |  | 
 Layout |  | 
 Pin |  | 
-1 |  | 
-2 |  | 
-3 |  | 
-4 |  | 
-5 |  | 
+Save this style |  | 
 Next style preset |  | 
 Colour |  | 
 Red |  | 
@@ -8345,7 +7929,7 @@ Reset |  |
 Copy |  | 
 Save |  | 
 Close |  | 
-Enter/Ctrl+C: Copy · Ctrl+S: Save · R: Reset · Escape: Close |  | 
+Enter/Ctrl+C: Copy · Ctrl+S: Save · R: Reset · Esc: Close |  | 
 undo | Nothing to undo
 redo | Nothing to redo
 copy_shapes | Select objects to copy

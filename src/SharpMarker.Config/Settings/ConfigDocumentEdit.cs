@@ -30,9 +30,32 @@ internal sealed partial class ConfigDocumentEdit
         _newline = layout?._newline ?? DetectNewline( source );
     }
 
+    /// <summary>
+    /// The authored document with the saved settings in it. Where they cannot be spliced in, it is a complete new document, to which the
+    /// entries that the reader could not use are added as they were written, so that no save drops one.
+    /// </summary>
     internal static byte[] Write( byte[] source, AppConfig saved )
     {
         var full = ConfigReader.Write( saved );
+        var spliced = Splice( source, full );
+        if ( spliced is not null )
+        {
+            return spliced;
+        }
+
+        try
+        {
+            return AddUnusableEntries( full, source );
+        }
+        catch ( JsonException )
+        {
+            return full;
+        }
+    }
+
+    /// <summary>The document with every setting of <paramref name="full"/> spliced in; none when it does not read back as exactly that.</summary>
+    private static byte[]? Splice( byte[] source, byte[] full )
+    {
         try
         {
             var loaded = ConfigReader.Read( source );
@@ -43,13 +66,13 @@ internal sealed partial class ConfigDocumentEdit
                 var result = EditPass( source, loaded, desired.RootElement );
                 if ( pass > 0 && result.Length > source.Length )
                 {
-                    return full;
+                    return null;
                 }
 
                 var readBack = ConfigReader.Read( result );
                 if ( !ConfigReader.Write( readBack.Value! ).AsSpan( ).SequenceEqual( full ) )
                 {
-                    return full;
+                    return null;
                 }
 
                 var count = RepairableIssueCount( readBack );
@@ -60,7 +83,7 @@ internal sealed partial class ConfigDocumentEdit
 
                 if ( count >= remaining )
                 {
-                    return full;
+                    return null;
                 }
 
                 source = result;
@@ -68,16 +91,17 @@ internal sealed partial class ConfigDocumentEdit
                 remaining = count;
             }
 
-            return full;
+            return null;
         }
         catch ( Exception error ) when ( error is JsonException or InvalidOperationException or ArgumentException )
         {
-            return full;
+            return null;
         }
     }
 
+    /// <summary>The issues that a save resolves. An unknown key stays as it is, and so does an entry that the reader could not use.</summary>
     private static int RepairableIssueCount( SettingsReadResult<AppConfig> loaded ) =>
-        loaded.Issues.Count( issue => issue.Error != SettingsError.UnknownKey );
+        UnusableEntries.Outside( loaded.Issues ).Count( issue => issue.Error != SettingsError.UnknownKey );
 
     private static byte[] EditPass( byte[] source, SettingsReadResult<AppConfig> loaded, JsonElement desired )
     {

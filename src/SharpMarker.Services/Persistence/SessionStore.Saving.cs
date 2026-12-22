@@ -24,12 +24,19 @@ public sealed partial class SessionStore
 
     internal SaveResult SaveRetained( StoredSession state, IReadOnlyDictionary<AssetId, byte[]>? newAssets ) =>
         SaveCore( state.Session, state.Revision, newAssets, state.AssetsDir, null, 0,
-            state.RetainedAssets, state.MissingAssets );
+            state.RetainedAssets, state.MissingAssets, replacementId: state.ReplacementId );
 
     private SaveResult SaveCore( Session session, long expectedRevision, IReadOnlyDictionary<AssetId, byte[]>? newAssets, string? assetsDir,
         IReadOnlyDictionary<AssetId, string>? sources, long initialRevision, IReadOnlyDictionary<AssetId, RetainedAsset>? retained,
-        ImmutableHashSet<AssetId>? missing = null, DateTimeOffset? restoredAt = null, byte[]? restoredRoot = null )
+        ImmutableHashSet<AssetId>? missing = null, DateTimeOffset? restoredAt = null, byte[]? restoredRoot = null, Guid? replacementId = null )
     {
+        var fileId = session.Info.Id;
+        if ( replacementId is { } id )
+        {
+            session = session with { Info = session.Info with { Id = id } };
+            assetsDir = Files.OwnAssetsDir( id );
+        }
+
         // A board that keeps its pages to itself is written without them: the root, the asset files and what is collected after follow the
         // session as written, while the session handed back is the one given, holding every image it shows, written or not.
         var given = session;
@@ -57,13 +64,18 @@ public sealed partial class SessionStore
                 var current = _roots.Facts( Path );
                 var backup = _roots.Facts( Files.Backup );
                 var revision = Math.Max( current.Revision, backup.Revision );
-                var admission = AdmitSave( current, backup, session, expectedRevision, revision );
+                var admission = AdmitSave( current, backup, fileId, expectedRevision, revision );
                 if ( admission is not null )
                 {
                     return new( null, admission );
                 }
 
                 assetsDir = ExistingAssetsDir( assetsDir, current, backup );
+                if ( !current.Success && !backup.Success )
+                {
+                    assetsDir = Assets.FolderForNew( assetsDir, session.Info.Id );
+                }
+
                 if ( !SessionCodec.SafeAssetsDirectory( assetsDir ) )
                 {
                     return new( null, SaveError.InvalidDocument );
@@ -87,13 +99,13 @@ public sealed partial class SessionStore
                 if ( root.Length > StorageLimits.SessionRootBytes )
                 {
                     // Never publish a root that loading would refuse; the previous root stays current.
-                    return new( null, SaveError.TooLarge );
+                    return RefuseSize( SaveError.TooLarge, StorageLimits.SessionRootBytes, root.Length );
                 }
 
                 var bytes = RootForPublication( root, restoredRoot );
                 if ( bytes.Length > Policy.MaximumFileBytes )
                 {
-                    return new( null, SaveError.FileSizeCap );
+                    return RefuseSize( SaveError.FileSizeCap, Policy.MaximumFileBytes, bytes.Length );
                 }
 
                 var folder = Files.AssetFolder( assetsDir );
@@ -140,7 +152,7 @@ public sealed partial class SessionStore
             }
             catch ( Exception error ) when ( IsIo( error ) || error is OverflowException )
             {
-                return new( published, SaveError.Io ) { IoFailure = error };
+                return new( published, SaveError.Io ) { Failure = StorageFailure.From( Path, error ) };
             }
             finally
             {
@@ -152,6 +164,9 @@ public sealed partial class SessionStore
             }
         }
     }
+
+    private SaveResult RefuseSize( SaveError error, long limit, long size ) =>
+        new( null, error ) { Failure = StorageFailure.From( Path, new FileTooLargeException( Path, limit, size ) ) };
 
     /// <summary>Whether the policy keeps the root a save replaces as the backup; private pages keep the written root instead.</summary>
     private bool BacksUpReplacedRoot( bool keptToItself ) => !keptToItself && Policy.KeepBackup;
@@ -200,14 +215,14 @@ public sealed partial class SessionStore
         return new( session, revision, assetsDir, savedAt ) { MissingAssets = missing, RetainedAssets = prepared.ToImmutableDictionary( ) };
     }
 
-    private SaveError? AdmitSave( RootFacts current, RootFacts backup, Session session, long expectedRevision, long revision )
+    private SaveError? AdmitSave( RootFacts current, RootFacts backup, Guid fileId, long expectedRevision, long revision )
     {
         if ( !current.Success && current.Error != LoadError.NotFound || backup.Error is LoadError.UnsupportedSchema or LoadError.WrongKind )
         {
             return SaveError.InvalidExisting;
         }
 
-        if ( revision != expectedRevision || current.Success && current.SessionId != session.Info.Id )
+        if ( revision != expectedRevision || current.Success && current.SessionId != fileId )
         {
             return SaveError.Conflict;
         }
