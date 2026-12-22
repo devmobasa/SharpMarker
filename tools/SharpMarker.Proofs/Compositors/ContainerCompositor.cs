@@ -180,16 +180,32 @@ internal sealed partial class ContainerCompositor : IOwnedCompositor
 
         try
         {
-            _processes.Dispose( );
+            _processes.StopChildren( );
+        }
+        finally
+        {
+            RemoveContainerAndLeftovers( );
+        }
+    }
+
+    /// <summary>
+    /// The container goes before the processes that are left, as its monitor is one of them. Without the monitor, Podman 4 takes the container
+    /// for a running one that it cannot join, and refuses every later command.
+    /// </summary>
+    private void RemoveContainerAndLeftovers( )
+    {
+        try
+        {
+            if ( _created )
+            {
+                RemoveContainer( );
+            }
         }
         finally
         {
             try
             {
-                if ( _created )
-                {
-                    RemoveContainer( );
-                }
+                _processes.Dispose( );
             }
             finally
             {
@@ -205,7 +221,7 @@ internal sealed partial class ContainerCompositor : IOwnedCompositor
         var exists = PodmanResult( ["container", "exists", _container] ).GetAwaiter( ).GetResult( );
         if ( exists.ExitCode == 1 )
         {
-            File.WriteAllText( Path.Combine( Output, "container-cleanup.txt" ), "Already absent: " + _container + "\n" );
+            File.WriteAllText( Path.Combine( Output, "container-cleanup.txt" ), "Already absent: " + _container + "\n" + exists.Error );
 
             return;
         }

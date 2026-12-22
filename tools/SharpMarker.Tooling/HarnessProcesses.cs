@@ -180,6 +180,17 @@ public sealed class HarnessProcesses : IDisposable
         child.StandardInput.Close( );
     }
 
+    /// <summary>Stops every child, the last one started first. What a child left running of its own stays until this is disposed.</summary>
+    public void StopChildren( )
+    {
+        foreach ( var child in _children
+                     .AsEnumerable( )
+                     .Reverse( ) )
+        {
+            Stop( child );
+        }
+    }
+
     public void Dispose( )
     {
         if ( _disposed )
@@ -189,12 +200,7 @@ public sealed class HarnessProcesses : IDisposable
 
         try
         {
-            foreach ( var child in _children
-                         .AsEnumerable( )
-                         .Reverse( ) )
-            {
-                Stop( child );
-            }
+            StopChildren( );
         }
         finally
         {
