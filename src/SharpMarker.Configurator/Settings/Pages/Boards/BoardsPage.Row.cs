@@ -15,6 +15,9 @@ namespace SharpMarker.Configurator;
 
 internal sealed partial class BoardsPage
 {
+    /// <summary>What one click of the peek delay's box adds or takes.</summary>
+    private const int PeekDelayStepMs = 10;
+
     private Border Row( string key, Control control, string defaultText, Action reset )
     {
         var built = SettingRowBuilder.Build( ConfiguratorSections.Boards, key, control, control, defaultText, reset, _text,
@@ -75,27 +78,18 @@ internal sealed partial class BoardsPage
         _start.SelectedItem = choices.Single( choice => choice.Id == boards.Start );
     }
 
-    private NumericUpDown MaxCount( )
+    /// <summary>The row of a setting that is a whole number, bound to it in the board settings' one list.</summary>
+    private Border NumberRow( string key, (int Smallest, int Largest, int Step) range )
     {
-        var number = _maxCount;
-        number.NumberFormat = _formatCulture.NumberFormat;
-        number.Minimum = BoardsConfig.SmallestMaxCount;
-        number.Maximum = BoardsConfig.LargestMaxCount;
-        number.Increment = 1;
-        number.FormatString = "0";
-        number.ParsingNumberStyle = NumberStyles.Integer;
-        number.Value = _document.Config.Boards.MaxCount;
-        number.Width = SettingsTheme.ControlWidth;
+        var setting = BoardSettings.Of( key );
+        var unit = SettingsCatalog.Setting( ConfiguratorSections.Boards, key, _text ).Unit;
+        var number = BoardNumberBox.Create( Number( setting, _document.Config.Boards ), range, unit, _formatCulture,
+            edited => Update( boards => setting.Write( boards, edited ) ) );
 
-        number.PropertyChanged += ( _, args ) =>
-        {
-            if ( args.Property == NumericUpDown.ValueProperty && number.Value is { } edited )
-            {
-                Update( boards => boards with { MaxCount = ( int ) edited } );
-            }
-        };
+        _numbers[key] = number;
+        var shown = _text.Controls.NumberWithUnit( Number( setting, Defaults ).ToString( CultureInfo.InvariantCulture ), unit );
 
-        return number;
+        return Row( key, number, shown, ( ) => ResetNumber( number, setting ) );
     }
 
     private Button AddButton( )

@@ -139,7 +139,7 @@ public sealed class ConfigurationTests : IDisposable
                                         "pdf":{"pageSize":"Screen","orientation":"Auto","fit":"Viewport","customWidth":800,"customHeight":600,"pageMargin":0,"contentSourcePadding":24,"labels":false,"labelPosition":"BottomCenter","labelContent":"CustomTemplate","labelTemplate":"{board_name} - {page_name} ({document_page}/{document_pages})","labelFontSize":10,"labelMargin":12,"importDpi":150},
                                         "performance":{"preferFractionalScaling":true,"bufferCount":3,"useFrameCallbacks":true,"lockShmPages":false,"enableAntialiasing":true},
                                         "session":{"save":true,"restoreOnStart":true,"autosaveSeconds":30,"path":null,"autosaveIdleMs":5000,"autosaveFailureBackoffMs":5000,"persistHistory":true,"restoreToolState":true,"backupRetention":1,"compress":"off","autoCompressThresholdKb":100,"maxFileSizeMb":128},
-                                        "boards":{"maxCount":24,"start":null,"autoCreate":false,"panEnabled":true,"showPanBadge":true,"templates":[]},
+                                        "boards":{"maxCount":24,"start":null,"autoCreate":false,"panEnabled":true,"showPanBadge":true,"peekDelayMs":150,"templates":[]},
                                         "tablet":{"enabled":null,"pressure":true,"minimumWidth":25,"autoEraser":true},"keybindings":{},"logging":{"minimumLevel":"Information","fileEnabled":true}}
                                        """ );
 

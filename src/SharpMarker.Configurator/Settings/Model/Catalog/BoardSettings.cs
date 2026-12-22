@@ -18,6 +18,7 @@ internal static class BoardSettings
     [
         new( BoardKeys.Start, boards => boards.Start, ( boards, value ) => boards with { Start = ( string? ) value } ),
         new( BoardKeys.MaxCount, boards => boards.MaxCount, ( boards, value ) => boards with { MaxCount = ( int ) value! } ),
+        new( BoardKeys.PeekDelayMs, boards => boards.PeekDelayMs, ( boards, value ) => boards with { PeekDelayMs = ( int ) value! } ),
         new( BoardKeys.AutoCreate, boards => boards.AutoCreate, ( boards, value ) => boards with { AutoCreate = ( bool ) value! } ),
         new( BoardKeys.PanEnabled, boards => boards.PanEnabled, ( boards, value ) => boards with { PanEnabled = ( bool ) value! } ),
         new( BoardKeys.ShowPanBadge, boards => boards.ShowPanBadge, ( boards, value ) => boards with { ShowPanBadge = ( bool ) value! } )
@@ -26,7 +27,9 @@ internal static class BoardSettings
     /// <summary>The on/off settings, which the page shows as switches.</summary>
     internal static IEnumerable<BoardSetting> Switches => All.Where( setting => setting.Read( Defaults ) is bool );
 
-    internal static bool IsModified( string key, BoardsConfig boards ) => IsModified( All.First( setting => setting.Key == key ), boards );
+    internal static BoardSetting Of( string key ) => All.First( setting => setting.Key == key );
+
+    internal static bool IsModified( string key, BoardsConfig boards ) => IsModified( Of( key ), boards );
 
     internal static int CountModified( BoardsConfig boards ) => All.Count( setting => IsModified( setting, boards ) );
 

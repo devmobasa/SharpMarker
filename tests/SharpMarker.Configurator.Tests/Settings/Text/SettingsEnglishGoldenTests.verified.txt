@@ -3470,6 +3470,7 @@ boards | Name | About Wayscriber
 boards | Name | Background, 0 changed
 boards | Name | Blackboard
 boards | Name | Blueprint
+boards | Name | Board peek delay
 boards | Name | Boards, 0 changed
 boards | Name | Capture, 0 changed
 boards | Name | Changed, 0 changed
@@ -3537,6 +3538,7 @@ boards | Text | All changes saved
 boards | Text | Background
 boards | Text | Blackboard
 boards | Text | Blueprint
+boards | Text | Board peek delay
 boards | Text | Board templates
 boards | Text | Boards
 boards | Text | Built-in
@@ -3554,6 +3556,7 @@ boards | Text | Drawn with the overlay's own paper and ink, so this is what a ne
 boards | Text | General
 boards | Text | Graph paper
 boards | Text | How far apart the paper's lines or dots are.
+boards | Text | How long Peek at boards (F3) is held before the strip of pages slides in, 0–1000 ms; 0 is at once. With a short delay, a slow tap can show a bit of the strip.
 boards | Text | ID
 boards | Text | Input HUD
 boards | Text | Interface
@@ -3608,6 +3611,7 @@ boards | Text | Without a pen colour, the pen takes one that stands out on the b
 boards | Text | blackboard
 boards | Text | blueprint
 boards | Text | graph-paper
+boards | Text | ms
 boards | Text | whiteboard
 boards | Text | ⋯
 boards | Title | Wayscriber · Settings
@@ -8085,6 +8089,7 @@ Search board | Tablet and touch | Setting | gestures | Two-finger gestures | Pin
 Search board | Boards | Section | boards | Boards | The board a new session opens on, the most boards it holds, and templates to make boards from.
 Search board | Boards | Setting | start | Start board | The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.
 Search board | Boards | Setting | maxCount | Most boards | The most boards a session holds, 3–99. New and restored boards beyond it are refused.
+Search board | Boards | Setting | peekDelayMs | Board peek delay | How long Peek at boards (F3) is held before the strip of pages slides in, 0–1000 ms; 0 is at once. With a short delay, a slow tap can show a bit of the strip.
 Search board | Boards | Setting | autoCreate | Make boards for empty slots | A slot key past the last board makes whiteboards up to that slot and opens it. Off, it says there is none.
 Search board | Boards | Setting | panEnabled | Move boards with Space+drag | Space+drag moves a board's page. Off, board pages show from their start, and where they were moved is kept.
 Search board | Boards | Setting | showPanBadge | Show Moved | Show Moved in the status bar once a board is moved; click it to put the board back.
@@ -8439,6 +8444,7 @@ Index | presets | Preset | preset_0 | Highlighter | Named preset · Highlighter
 Index | boards | Section | boards | Boards | The board a new session opens on, the most boards it holds, and templates to make boards from.
 Index | boards | Setting | start | Start board | The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.
 Index | boards | Setting | maxCount | Most boards | The most boards a session holds, 3–99. New and restored boards beyond it are refused.
+Index | boards | Setting | peekDelayMs | Board peek delay | How long Peek at boards (F3) is held before the strip of pages slides in, 0–1000 ms; 0 is at once. With a short delay, a slow tap can show a bit of the strip.
 Index | boards | Setting | autoCreate | Make boards for empty slots | A slot key past the last board makes whiteboards up to that slot and opens it. Off, it says there is none.
 Index | boards | Setting | panEnabled | Move boards with Space+drag | Space+drag moves a board's page. Off, board pages show from their start, and where they were moved is kept.
 Index | boards | Setting | showPanBadge | Show Moved | Show Moved in the status bar once a board is moved; click it to put the board back.
@@ -9356,6 +9362,7 @@ Board editor | Name | About Wayscriber
 Board editor | Name | Background, 0 changed
 Board editor | Name | Blackboard
 Board editor | Name | Blueprint
+Board editor | Name | Board peek delay
 Board editor | Name | Boards, 0 changed
 Board editor | Name | Capture, 0 changed
 Board editor | Name | Changed, 0 changed
@@ -9423,6 +9430,7 @@ Board editor | Text | About Wayscriber
 Board editor | Text | Background
 Board editor | Text | Blackboard
 Board editor | Text | Blueprint
+Board editor | Text | Board peek delay
 Board editor | Text | Board templates
 Board editor | Text | Boards
 Board editor | Text | Built-in
@@ -9441,6 +9449,7 @@ Board editor | Text | Drawn with the overlay's own paper and ink, so this is wha
 Board editor | Text | General
 Board editor | Text | Graph paper
 Board editor | Text | How far apart the paper's lines or dots are.
+Board editor | Text | How long Peek at boards (F3) is held before the strip of pages slides in, 0–1000 ms; 0 is at once. With a short delay, a slow tap can show a bit of the strip.
 Board editor | Text | ID
 Board editor | Text | Input HUD
 Board editor | Text | Interface
@@ -9496,6 +9505,7 @@ Board editor | Text | Without a pen colour, the pen takes one that stands out on
 Board editor | Text | blackboard
 Board editor | Text | blueprint
 Board editor | Text | graph-paper
+Board editor | Text | ms
 Board editor | Text | whiteboard
 Board editor | Text | ⋯
 Board editor | Title | Wayscriber · Settings

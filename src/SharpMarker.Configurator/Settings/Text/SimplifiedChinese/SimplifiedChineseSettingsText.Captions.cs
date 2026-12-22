@@ -149,6 +149,7 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         ["path"] = "路径",
         ["pdf"] = "PDF 导出",
         ["pdfFilenameTemplate"] = "PDF 文件名模板",
+        ["peekDelayMs"] = "速览延迟毫秒数",
         ["performance"] = "性能",
         ["persistHistory"] = "保存撤销历史",
         ["pinned"] = "已固定",

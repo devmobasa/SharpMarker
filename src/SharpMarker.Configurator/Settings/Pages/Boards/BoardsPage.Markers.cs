@@ -5,16 +5,15 @@ using SharpMarker.Configurator.Model;
 
 namespace SharpMarker.Configurator;
 
-/// <summary>The Boards page's modified markers and resets for its start board, board limit and switches, and opening a result on the page.</summary>
+/// <summary>The Boards page's modified markers and resets for its start board, numbers and switches, and opening a result on the page.</summary>
 internal sealed partial class BoardsPage
 {
     private static readonly BoardsConfig Defaults = new( );
 
-    private static readonly string DefaultMaxCount = Defaults.MaxCount.ToString( CultureInfo.InvariantCulture );
-
     private readonly Dictionary<string, SettingMarker> _markers = [];
 
-    private readonly NumericUpDown _maxCount = new( );
+    /// <summary>The number boxes, by the key of the setting each edits.</summary>
+    private readonly Dictionary<string, NumericUpDown> _numbers = [];
 
     /// <summary>The page's reset: its settings back to their defaults. Templates are the user's own content and stay.</summary>
     internal ResetPrompt Reset { get; }
@@ -24,7 +23,11 @@ internal sealed partial class BoardsPage
     {
         var boards = _document.Config.Boards;
         _markers[BoardKeys.Start].Show( BoardSettings.IsModified( BoardKeys.Start, boards ) );
-        _markers[BoardKeys.MaxCount].Show( BoardSettings.IsModified( BoardKeys.MaxCount, boards ) );
+        foreach ( var key in _numbers.Keys )
+        {
+            _markers[key].Show( BoardSettings.IsModified( key, boards ) );
+        }
+
         RefreshSwitchMarkers( boards );
         Reset.Refresh( );
         DismissWhenEdited( );
@@ -38,9 +41,13 @@ internal sealed partial class BoardsPage
     /// </summary>
     internal void Reveal( string key )
     {
-        if ( key is BoardKeys.Start or BoardKeys.MaxCount )
+        if ( key == BoardKeys.Start )
         {
-            RevealRow( key, key == BoardKeys.Start ? _start : _maxCount );
+            RevealRow( key, _start );
+        }
+        else if ( _numbers.TryGetValue( key, out var number ) )
+        {
+            RevealRow( key, number );
         }
         else if ( !RevealSwitch( key ) && _entries.Find( entry => entry.Id == key ) is { } found )
         {
@@ -74,18 +81,25 @@ internal sealed partial class BoardsPage
         _start.Focus( );
     }
 
-    private void ResetMaxCount( )
+    private void ResetNumber( NumericUpDown number, BoardSetting setting )
     {
-        Update( boards => boards with { MaxCount = Defaults.MaxCount } );
-        _maxCount.Value = Defaults.MaxCount;
-        _maxCount.Focus( );
+        var standard = Number( setting, Defaults );
+        Update( boards => setting.Write( boards, standard ) );
+        number.Value = standard;
+        number.Focus( );
     }
+
+    private static int Number( BoardSetting setting, BoardsConfig boards ) => ( int ) setting.Read( boards )!;
 
     private void ResetPage( )
     {
         _document.Update( config => SettingsDefaults.Reset( config, ConfiguratorSections.Boards ) );
         ShowStart( );
-        _maxCount.Value = Defaults.MaxCount;
+        foreach ( var (key, number) in _numbers )
+        {
+            number.Value = Number( BoardSettings.Of( key ), Defaults );
+        }
+
         ShowSwitches( );
         _changed( );
         _start.Focus( );

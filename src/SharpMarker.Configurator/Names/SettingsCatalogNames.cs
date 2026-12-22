@@ -23,6 +23,8 @@ internal static class SettingsCatalogNames
 
     internal const string BoardsPanEnabled = "boards.panEnabled";
 
+    internal const string BoardsPeekDelayMs = "boards.peekDelayMs";
+
     internal const string BoardsShowPanBadge = "boards.showPanBadge";
 
     internal const string BoardsStart = "boards.start";

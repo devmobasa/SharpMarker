@@ -282,6 +282,8 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
         [LocalNames.SessionAutoCompressThresholdKb] = new( "会话文件超过此大小后，“自动”才会压缩它。", "KiB", "压缩阈值" ),
         [LocalNames.SessionMaxFileSizeMb] = new( "设置保存写入的最大会话文件；超出时拒绝保存，已保存的文件保持不变。", "MiB", "最大文件大小" ),
         [LocalNames.BoardsMaxCount] = new( $"设置会话的画板数量上限，范围为 {SettingRangeText.BoardCount}。超出上限的新建或恢复画板会被拒绝。", Label: "画板上限" ),
+        [LocalNames.BoardsPeekDelayMs] = new(
+            $"按住“速览画板”键（F3）多久后显示页面栏，范围为 {SettingRangeText.BoardPeekDelay} 毫秒，0 表示立即显示。延迟较短时，较慢的轻按可能会短暂显示页面栏。", "毫秒", "画板速览延迟" ),
         [LocalNames.BoardsStart] = new( "设置新会话的起始画板，优先于叠层中的默认模式；--mode 可为单次启动选择画板。", Label: "起始画板" ),
         [LocalNames.BoardsAutoCreate] = new( "在最后一个画板之后按画板槽位键时，创建白板直至该槽位并打开它。关闭时提示没有该画板。", Label: "为空槽位创建画板" ),
         [LocalNames.BoardsPanEnabled] = new( "按住 Space 拖动可移动画板页面。关闭时，画板页面从起始位置显示，已移动的位置会保留。", Label: "用 Space+drag 移动画板" ),

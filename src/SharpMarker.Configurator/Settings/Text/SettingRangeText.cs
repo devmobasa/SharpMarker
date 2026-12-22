@@ -46,6 +46,8 @@ internal static class SettingRangeText
 
     internal static readonly string BoardCount = Of( BoardsConfig.SmallestMaxCount, BoardsConfig.LargestMaxCount );
 
+    internal static readonly string BoardPeekDelay = Of( 0, BoardsConfig.LargestPeekDelayMs );
+
     /// <summary>The range a number box offers.</summary>
     internal static string Of( decimal minimum, decimal maximum ) => $"{Of( minimum )}–{Of( maximum )}";
 

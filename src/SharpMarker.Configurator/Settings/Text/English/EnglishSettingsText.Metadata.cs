@@ -374,6 +374,9 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.BoardsMaxCount] =
             new( $"The most boards a session holds, {SettingRangeText.BoardCount}. " +
                 "New and restored boards beyond it are refused.", Label: "Most boards" ),
+        [LocalNames.BoardsPeekDelayMs] =
+            new( $"How long Peek at boards (F3) is held before the strip of pages slides in, {SettingRangeText.BoardPeekDelay} ms; 0 is at once. " +
+                "With a short delay, a slow tap can show a bit of the strip.", "ms", "Board peek delay" ),
         [LocalNames.BoardsStart] = new( "The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.",
             Label: "Start board" ),
         [LocalNames.BoardsAutoCreate] = new( "A slot key past the last board makes whiteboards up to that slot and opens it. Off, it says there is none.",

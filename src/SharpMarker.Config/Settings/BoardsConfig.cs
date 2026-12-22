@@ -15,6 +15,9 @@ public sealed record BoardsConfig
     /// <summary>The most boards a session may hold, whatever is configured.</summary>
     public const int LargestMaxCount = 99;
 
+    /// <summary>The longest wait before the board peek shows.</summary>
+    public const int LargestPeekDelayMs = 1000;
+
     /// <summary>The most live boards a session holds; a new or restored board beyond it is refused.</summary>
     public int MaxCount { get; init; } = 24;
 
@@ -34,6 +37,12 @@ public sealed record BoardsConfig
     public bool ShowPanBadge { get; init; } = true;
 
     /// <summary>
+    /// How long the board peek's key is held before the strip of pages shows. Zero shows it at once; most taps are shorter than the default,
+    /// so they open the boards and pages panel without a flash of the strip.
+    /// </summary>
+    public int PeekDelayMs { get; init; } = 150;
+
+    /// <summary>
     /// The boards Wayscriber ships, by id and name: the built-in ones, then the others New board › offers. Domain's BoardTemplates holds
     /// them; configuration does not reference it, so a test keeps the two alike.
     /// </summary>
@@ -45,10 +54,11 @@ public sealed record BoardsConfig
 
     public ImmutableArray<BoardTemplateConfig> Templates { get; init; } = [];
 
-    /// <summary>The limit kept within its range, and the templates that can be used, the first of each id.</summary>
+    /// <summary>The limit and the wait kept within their ranges, and the templates that can be used, the first of each id.</summary>
     public BoardsConfig Normalize( ) => this with
     {
         MaxCount = Math.Clamp( MaxCount, SmallestMaxCount, LargestMaxCount ),
+        PeekDelayMs = Math.Clamp( PeekDelayMs, 0, LargestPeekDelayMs ),
         Start = Start
                     ?.Trim( )
                     .ToLowerInvariant( ) is { } start &&

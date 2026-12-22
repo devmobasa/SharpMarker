@@ -1920,6 +1920,11 @@
         "showPanBadge": {
           "type": "boolean"
         },
+        "peekDelayMs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
         "templates": {
           "type": "array",
           "items": {

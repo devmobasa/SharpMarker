@@ -150,6 +150,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         ["path"] = "Path",
         ["pdf"] = "PDF",
         ["pdfFilenameTemplate"] = "PDF filename template",
+        ["peekDelayMs"] = "Peek delay ms",
         ["performance"] = "Performance",
         ["persistHistory"] = "Persist history",
         ["pinned"] = "Pinned",

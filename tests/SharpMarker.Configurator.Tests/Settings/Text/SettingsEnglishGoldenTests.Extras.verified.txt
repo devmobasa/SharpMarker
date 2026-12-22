@@ -185,6 +185,7 @@ Custom board | Help | whiteboard · Built-in
 Custom board | Name | Blackboard
 Custom board | Name | Blueprint
 Custom board | Name | Board 1, chosen
+Custom board | Name | Board peek delay
 Custom board | Name | Colour, #f8f9fc
 Custom board | Name | Contrasting pen
 Custom board | Name | Graph paper
@@ -214,6 +215,7 @@ Custom board | Text | A template with a shipped board's ID, such as whiteboard, 
 Custom board | Text | Blackboard
 Custom board | Text | Blueprint
 Custom board | Text | Board 1
+Custom board | Text | Board peek delay
 Custom board | Text | Board templates
 Custom board | Text | Boards
 Custom board | Text | Built-in
@@ -223,6 +225,7 @@ Custom board | Text | Drawn with the overlay's own paper and ink, so this is wha
 Custom board | Text | Graph paper
 Custom board | Text | Grid
 Custom board | Text | How far apart the paper's lines or dots are.
+Custom board | Text | How long Peek at boards (F3) is held before the strip of pages slides in, 0–1000 ms; 0 is at once. With a short delay, a slow tap can show a bit of the strip.
 Custom board | Text | ID
 Custom board | Text | Its pages are saved with the session; off, they last until the overlay stops.
 Custom board | Text | Listed first in the boards panel.
@@ -257,6 +260,7 @@ Custom board | Text | blackboard
 Custom board | Text | blueprint
 Custom board | Text | board-1
 Custom board | Text | graph-paper
+Custom board | Text | ms
 Custom board | Text | whiteboard
 Custom board | Text | ⋯
 Board validation | Content | + New template
@@ -270,6 +274,7 @@ Board validation | Help | graph-paper · Built-in
 Board validation | Help | whiteboard · Built-in
 Board validation | Name | Blackboard
 Board validation | Name | Blueprint
+Board validation | Name | Board peek delay
 Board validation | Name | Colour, #f8f9fc
 Board validation | Name | Contrasting pen
 Board validation | Name | Graph paper
@@ -300,6 +305,7 @@ Board validation | Text | A slot key past the last board makes whiteboards up to
 Board validation | Text | A template with a shipped board's ID, such as whiteboard, sets that board in a new session; any other is offered in New board › and can be a start board.
 Board validation | Text | Blackboard
 Board validation | Text | Blueprint
+Board validation | Text | Board peek delay
 Board validation | Text | Board templates
 Board validation | Text | Boards
 Board validation | Text | Built-in
@@ -309,6 +315,7 @@ Board validation | Text | Drawn with the overlay's own paper and ink, so this is
 Board validation | Text | Graph paper
 Board validation | Text | Grid
 Board validation | Text | How far apart the paper's lines or dots are.
+Board validation | Text | How long Peek at boards (F3) is held before the strip of pages slides in, 0–1000 ms; 0 is at once. With a short delay, a slow tap can show a bit of the strip.
 Board validation | Text | ID
 Board validation | Text | Its pages are saved with the session; off, they last until the overlay stops.
 Board validation | Text | Listed first in the boards panel.
@@ -344,6 +351,7 @@ Board validation | Text | blackboard
 Board validation | Text | blueprint
 Board validation | Text | board-1
 Board validation | Text | graph-paper
+Board validation | Text | ms
 Board validation | Text | whiteboard
 Board validation | Text | ⋯
 Board removal | Content | + New template
@@ -357,6 +365,7 @@ Board removal | Help | graph-paper · Built-in
 Board removal | Help | whiteboard · Built-in
 Board removal | Name | Blackboard
 Board removal | Name | Blueprint
+Board removal | Name | Board peek delay
 Board removal | Name | Colour, #F8F9FC
 Board removal | Name | Contrasting pen
 Board removal | Name | Graph paper
@@ -385,6 +394,7 @@ Board removal | Text | A slot key past the last board makes whiteboards up to th
 Board removal | Text | A template with a shipped board's ID, such as whiteboard, sets that board in a new session; any other is offered in New board › and can be a start board.
 Board removal | Text | Blackboard
 Board removal | Text | Blueprint
+Board removal | Text | Board peek delay
 Board removal | Text | Board templates
 Board removal | Text | Boards
 Board removal | Text | Built-in
@@ -394,6 +404,7 @@ Board removal | Text | Customize
 Board removal | Text | Drawn with the overlay's own paper and ink, so this is what a new board from the template looks like.
 Board removal | Text | Graph paper
 Board removal | Text | How far apart the paper's lines or dots are.
+Board removal | Text | How long Peek at boards (F3) is held before the strip of pages slides in, 0–1000 ms; 0 is at once. With a short delay, a slow tap can show a bit of the strip.
 Board removal | Text | ID
 Board removal | Text | Its pages are saved with the session; off, they last until the overlay stops.
 Board removal | Text | Listed first in the boards panel.
@@ -429,6 +440,7 @@ Board removal | Text | Without a pen colour, the pen takes one that stands out o
 Board removal | Text | blackboard
 Board removal | Text | blueprint
 Board removal | Text | graph-paper
+Board removal | Text | ms
 Board removal | Text | whiteboard
 Board removal | Text | ⋯
 Drag tools and font list | Content | Add

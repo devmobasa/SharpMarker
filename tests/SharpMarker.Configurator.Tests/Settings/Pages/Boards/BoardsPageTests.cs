@@ -278,11 +278,34 @@ public sealed class BoardsPageTests
         } );
     }
 
+    /// <summary>The wait before the board peek shows is edited in ms, counts as the page's change and goes back with the page's reset.</summary>
+    [AvaloniaFact]
+    public async Task ThePeekDelayAppliesCountsAndResets( )
+    {
+        await SettingsWindowTests.With( async ( window, document, _ ) =>
+        {
+            Show( window, document, new( ) );
+            var delay = AboutWindowTests.Find<NumericUpDown>( window, FieldNames.Of( ConfiguratorSections.Boards, BoardKeys.PeekDelayMs ) );
+            Assert.Equal( (150m, 0m, 1000m), (delay.Value, delay.Minimum, delay.Maximum) );
+
+            Enter( window, delay, "200" );
+            Assert.Equal( 200, document.Config.Boards.PeekDelayMs );
+            Assert.Equal( 1, SettingsDefaults.Count( new ConfigSnapshot( document.Config ), ConfiguratorSections.Boards ) );
+
+            Assert.Equal( "ms", Assert.IsType<TextBlock>( delay.InnerRightContent ).Text );
+
+            var reset = SettingsDefaults.Reset( document.Config, ConfiguratorSections.Boards ).Boards;
+            Assert.Equal( 150, reset.PeekDelayMs );
+            await Task.CompletedTask;
+        } );
+    }
+
     [Theory]
+    [InlineData( "peek", "peekDelayMs" )]
     [InlineData( "empty slots", "autoCreate" )]
     [InlineData( "space drag", "panEnabled" )]
     [InlineData( "moved", "showPanBadge" )]
-    public void SearchFindsTheBoardSwitches( string query, string key )
+    public void SearchFindsTheBoardSettings( string query, string key )
     {
         var matches = SettingsSearch.Find( new AppConfig( ), query, text: ConfiguratorText.English ).SelectMany( group => group.Results );
 

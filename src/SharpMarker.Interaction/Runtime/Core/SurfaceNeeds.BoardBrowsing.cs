@@ -49,6 +49,8 @@ internal interface IBoardsPanelContext : IBoardBrowsing
 
 internal interface IBoardPeekContext : IBoardBrowsing
 {
+    TimeSpan PeekDelay { get; }
+
     bool KeyHeld( KeyCode key );
 
     void ClosePeek( );

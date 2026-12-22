@@ -611,6 +611,13 @@ Three `boards` settings match Wayscriber 0.9's, in Settings › Boards:
 
 At `boards.maxCount` a slot key makes no boards and names the limit. A reload applies all three at once.
 
+## Board peek delay
+
+`boards.peekDelayMs` (default `150`, from 0 to 1000) is how long F3, or the key you gave Peek at boards, is held before the strip of pages
+slides in. It is **Board peek delay** in Settings › Boards. With `0` the strip starts at once. A key let go within 250 ms, or before the strip
+starts when the wait is longer, is a tap and opens Boards and pages. With a wait under 250 ms a slow tap can therefore show a bit of the strip
+first. A reload applies it at once.
+
 ## Session manager and persistence
 
 Session persistence is enabled by default. Manage it in the configurator (<kbd>F11</kbd> → Session page, also reachable from the tray menu's **Session settings…** entry), in the overlay's **Manage sessions…** (command palette), or override it for one run with the CLI flags below. The default session is `~/.local/state/wayscriber/default.wayscriber`; `session.path` chooses another.

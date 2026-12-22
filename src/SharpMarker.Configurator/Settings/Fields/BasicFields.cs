@@ -50,15 +50,7 @@ internal static class BasicFields
             Increment = range.Step,
             Value = Parse( value ),
             Width = SettingsTheme.ControlWidth,
-            InnerRightContent = unit is null
-                ? null
-                : new TextBlock
-                {
-                    Text = unit,
-                    Foreground = CompanionTheme.Brushes.TextFaint,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness( 0, 0, CompanionTheme.Unit, 0 )
-                }
+            InnerRightContent = unit is null ? null : UnitLabel( unit )
         };
 
         number.PropertyChanged += ( _, args ) =>
@@ -71,6 +63,15 @@ internal static class BasicFields
 
         return number;
     }
+
+    /// <summary>The unit a number box shows after its number.</summary>
+    internal static TextBlock UnitLabel( string unit ) => new( )
+    {
+        Text = unit,
+        Foreground = CompanionTheme.Brushes.TextFaint,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness( 0, 0, CompanionTheme.Unit, 0 )
+    };
 
     /// <summary>The drag tools as a choice, with or without Default, which follows the button's plain drag.</summary>
     internal static ComboBox DragChoice( bool allowDefault, ConfiguratorText text )

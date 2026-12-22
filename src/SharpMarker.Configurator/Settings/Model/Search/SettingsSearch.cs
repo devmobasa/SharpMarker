@@ -470,6 +470,8 @@ internal static class BoardKeys
 
     internal const string PanEnabled = "panEnabled";
 
+    internal const string PeekDelayMs = "peekDelayMs";
+
     internal const string ShowPanBadge = "showPanBadge";
 
     internal const string Start = "start";

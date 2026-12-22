@@ -11,7 +11,7 @@ namespace SharpMarker.Interaction.Boards;
 /// <summary>
 /// Peek at boards (F3 held): a strip of pictures of every board's pages slides in from the top of the output, over the canvas and the chrome,
 /// moving neither. While it shows, the pointer or the arrows choose a page, and letting the key go shows it; with nothing chosen, nothing
-/// changes. A tap, let go before the strip shows, opens the boards and pages panel as F3 always has. Down, the panel's keys, Enter with nothing
+/// changes. A quick tap opens the boards and pages panel as F3 always has. Down, the panel's keys, Enter with nothing
 /// chosen or the footer's link continue into that panel, on the page chosen. Opened without a key held, as from the palette, the strip stays
 /// until a click or Enter shows a page, or Escape or a press outside closes it, and its key pressed again continues into the panel.
 /// </summary>
@@ -22,12 +22,6 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
     internal static readonly SurfaceId SurfaceId = new( SurfaceNames.Peek );
 
     internal const string Command = "peek_boards";
-
-    /// <summary>How long the key is held before the strip shows; a key let go sooner is a tap.</summary>
-    internal static readonly TimeSpan HoldDelay = TimeSpan.FromMilliseconds( 250 );
-
-    /// <summary>How long the strip takes to slide in, easing out.</summary>
-    internal const double SlideMs = 180;
 
     private const string Panel = "toggle_scene_list";
 
@@ -40,12 +34,6 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
     private readonly long _opened;
 
     private readonly ScrollAccumulator _wheel = new( );
-
-    /// <summary>The strip's slide, from when it began to show; none while the key is held for less than <see cref="HoldDelay"/>.</summary>
-    private FrameSchedule? _slide;
-
-    /// <summary>The strip appeared at rest, or snapped there, with reduced motion; it stays at rest if motion comes back.</summary>
-    private bool _snapped;
 
     private Document? _listed;
 
@@ -111,34 +99,6 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
 
     private BoardPeekLayout Layout => _layout!;
 
-    /// <summary>How far down the strip has slid, from 0 above the output to 1 at rest; at rest at once with reduced motion.</summary>
-    private float Slid( long now )
-    {
-        if ( _slide is not { } slide )
-        {
-            return 0;
-        }
-
-        if ( _snapped || _app.MotionReduced )
-        {
-            return 1;
-        }
-
-        var progress = Math.Clamp( slide.Elapsed( now ) / SlideMs, 0, 1 );
-
-        return 1 - MathF.Pow( 1 - ( float ) progress, 3 );
-    }
-
-    /// <summary>How far the strip is drawn above where it rests, while it slides in.</summary>
-    private float Lift => (1 - Slid( _app.Clock.Timestamp )) * (Layout.Bounds.Bottom + 1);
-
-    private Rect2 Drawn( Rect2 bounds )
-    {
-        var lift = Lift;
-
-        return lift == 0 ? bounds : new( bounds.Left, bounds.Top - lift, bounds.Right, bounds.Bottom - lift );
-    }
-
     public bool Contains( Point2 point ) => Showing &&
                                             Drawn( Layout.Bounds )
                                                 .Contains( point );
@@ -186,34 +146,6 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
     private bool KeyLost( InputEvent input ) =>
         _key is { } key && !_app.KeyHeld( key ) && !(input is KeyEvent { Pressed: false } released && released.Key == key);
 
-    /// <summary>The strip shows once the key has been held long enough, and slides in on frames due from then.</summary>
-    private Outcome Tick( long now )
-    {
-        if ( !Showing && now >= _app.Clock.After( _opened, HoldDelay ) )
-        {
-            BeginShowing( now );
-
-            return Outcome.Consumed;
-        }
-
-        if ( _slide is { } slide && slide.Reached( now ) )
-        {
-            var elapsed = slide.Elapsed( now );
-            _snapped |= _app.MotionReduced;
-            slide.WakeAt( elapsed < SlideMs && !_snapped ? FrameSchedule.NextFrame( elapsed, SlideMs ) : null );
-
-            return Outcome.Consumed;
-        }
-
-        return Outcome.Ignored;
-    }
-
-    private void BeginShowing( long now )
-    {
-        _slide = new( _app.Clock, now, FrameSchedule.FrameMs );
-        _snapped = _app.MotionReduced;
-    }
-
     /// <summary>The hold, then the slide's frames; at once when the key holding the peek has been forgotten, so that it ends however idle.</summary>
     public long? NextDeadline( long now )
     {
@@ -224,7 +156,7 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
 
         if ( !Showing )
         {
-            return _app.Clock.After( _opened, HoldDelay );
+            return _app.Clock.After( _opened, _app.PeekDelay );
         }
 
         return _slide!.Due;
@@ -377,19 +309,24 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
     }
 
     /// <summary>
-    /// The key is let go: within the hold time, before the strip showed, it was a tap, which opens the boards and pages panel; after it, the card
-    /// chosen shows, and with none chosen nothing changes, even if no tick has shown the strip yet.
+    /// The key is let go: the card chosen shows. With none chosen, it was a tap until <see cref="TapEnds"/>, which opens the boards and pages
+    /// panel, and after it nothing changes, even if no tick has shown the strip yet.
     /// </summary>
     private Outcome Release( long now )
     {
-        if ( !Showing && now < _app.Clock.After( _opened, HoldDelay ) )
+        if ( Chosen is { } chosen )
+        {
+            return Show( chosen );
+        }
+
+        if ( now < TapEnds )
         {
             _app.KeyUsed( Panel );
 
             return Continue( );
         }
 
-        return Chosen is { } chosen ? Show( chosen ) : Close( );
+        return Close( );
     }
 
     /// <summary>Closes the strip and shows the page of a card, or opens a board that has no pages yet.</summary>

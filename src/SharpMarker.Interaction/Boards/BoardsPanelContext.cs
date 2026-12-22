@@ -66,6 +66,9 @@ internal sealed class BoardsPanelContext( InteractionRuntime owner ) : IBoardsPa
         owner.State.Surfaces.Push( new ChromeSnapshotSurface( owner.CanvasView, picture, anchor ) );
     }
 
+    /// <summary>How long the peek's key is held before its strip shows, as <c>boards.peekDelayMs</c> asks.</summary>
+    public TimeSpan PeekDelay => TimeSpan.FromMilliseconds( owner.State.Config.Boards.PeekDelayMs );
+
     /// <summary>Whether a key is down now, wherever its press went; the board peek ends once the key holding it is not.</summary>
     public bool KeyHeld( KeyCode key ) => owner.Held.KeyHeld( key );
 

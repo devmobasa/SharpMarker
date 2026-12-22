@@ -996,7 +996,8 @@ the arrows (Tab for the next board), and let go of F3 to be there; let go with
 nothing chosen and nothing changes. Down, or the strip's "All boards and pages",
 goes on into the full panel on the page chosen, and a quick tap of F3 opens that
 panel as before. From the palette the strip stays until a click or Enter. Its
-key can be changed like any other.
+key can be changed like any other, and `boards.peekDelayMs` sets how long it is
+held before the strip starts (150 ms).
 
 **Move a whiteboard or blackboard** by holding Space and dragging, at any zoom.
 Each page stays where it was moved to, saved with the session; Moved in the

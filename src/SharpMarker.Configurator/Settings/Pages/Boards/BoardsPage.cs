@@ -62,7 +62,8 @@ internal sealed partial class BoardsPage : ISettingsPage
             SettingsCatalog.SectionDescription( "boards", _text ), Reset.View );
         var rows = new StackPanel( );
         rows.Children.Add( Row( BoardKeys.Start, Start( ), _text.Boards.DefaultModeBoard, ResetStart ) );
-        rows.Children.Add( Row( BoardKeys.MaxCount, MaxCount( ), DefaultMaxCount, ResetMaxCount ) );
+        rows.Children.Add( NumberRow( BoardKeys.MaxCount, (BoardsConfig.SmallestMaxCount, BoardsConfig.LargestMaxCount, 1) ) );
+        rows.Children.Add( NumberRow( BoardKeys.PeekDelayMs, (0, BoardsConfig.LargestPeekDelayMs, PeekDelayStepMs) ) );
         foreach ( var row in SwitchRows( ) )
         {
             rows.Children.Add( row );

@@ -39,6 +39,6 @@ internal sealed class FrameSchedule
         Due += timestamps;
     }
 
-    /// <summary>The next 16 ms step after <paramref name="elapsed"/>, but no later than <paramref name="end"/>.</summary>
-    internal static double NextFrame( double elapsed, double end ) => Math.Min( (Math.Floor( elapsed / FrameMs ) + 1) * FrameMs, end );
+    /// <summary>The next step of <paramref name="step"/> ms after <paramref name="elapsed"/>, but no later than <paramref name="end"/>.</summary>
+    internal static double NextFrame( double elapsed, double end, double step = FrameMs ) => Math.Min( (Math.Floor( elapsed / step ) + 1) * step, end );
 }

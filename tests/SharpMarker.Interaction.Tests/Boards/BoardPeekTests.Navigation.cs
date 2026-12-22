@@ -43,12 +43,12 @@ public sealed partial class BoardPeekTests
 
         s
             .Key( TestKeys.F3 )
-            .Advance( 200 );
+            .Advance( 140 );
 
         Assert.Empty( Nodes( s, "peek:strip" ) );
         s
             .Key( TestKeys.F3, repeat: true )
-            .Advance( 60 )
+            .Advance( 20 )
             .Key( TestKeys.F3, repeat: true );
 
         Assert.Single( Nodes( s, "peek:strip" ) );
@@ -272,7 +272,7 @@ public sealed partial class BoardPeekTests
 
         s
             .Key( TestKeys.F3 )
-            .Advance( 260 );
+            .Advance( 160 );
 
         var sliding = Nodes( s, "peek:strip" )
             .Single( ).Bounds;
