@@ -42,7 +42,7 @@ public sealed class InvariantDoctorTextTests
     [
         text.Generated( "t" ), text.ProtocolVersion( 4 ), text.Failed( "d" ), text.Running( 7, "u" ), text.Running( null, null ), text.Hours( 2, 5 ),
         text.Minutes( 3 ), text.Seconds( 9 ), text.Size( "1.5", DoctorSizeUnit.Bytes ), text.Size( "1.5", DoctorSizeUnit.KiB ),
-        text.Size( "1.5", DoctorSizeUnit.MiB ), text.Modified( "m" ), text.Languages( "l" ), text.MissingLanguages( "x" ),
+        text.Size( "1.5", DoctorSizeUnit.MiB ), text.Modified( "m" ), text.Languages( "l" ), text.MissingLanguages( "x" ), text.MissingEncoders( "e" ),
         text.Compositor( DoctorCompositorKind.Hyprland, null ), text.Compositor( DoctorCompositorKind.Sway, "1.10" ),
         text.FileStates[SetupFileState.Changed], text.CommandLabel( "present.toggle-help" ), text.CommandLabel( "no.such-command" )
     ];

@@ -9,24 +9,41 @@ using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 namespace SharpMarker.Interaction.Notices;
 
 /// <summary>
-/// A one-line text prompt. Enter accepts, as an outside press does unless told otherwise; Escape gives it up. A <paramref name="required"/>
-/// prompt keeps an empty field open with a word on why, though an outside press still leaves it.
+/// A prompt for one line of text: a name with a label above its field, or a note beside what it is about. Enter accepts; Escape gives
+/// the prompt up, and so does an outside press unless the name asked for takes one as Enter.
 /// </summary>
-internal sealed partial class PromptSurface(
-    PromptContext app,
-    string name,
-    Func<string, Outcome> accept,
-    Func<string, bool>? validate = null,
-    bool acceptOutside = true,
-    bool required = false, InlinePrompt? inline = null ) : ISurface
+internal sealed partial class PromptSurface : ISurface, ITextFieldSurface
 {
-    private readonly InlinePrompt? _inline = inline;
+    private readonly PromptContext _app;
 
-    private readonly TextEditorBuffer? _editor = inline is null ? null : new( inline.Initial );
+    private readonly Func<string, Outcome> _accept;
 
-    private string _text = "";
+    private readonly NameRequest? _name;
 
-    public SurfaceId Id { get; } = new( name );
+    private readonly InlinePrompt? _inline;
+
+    private readonly SingleLineField _field;
+
+    internal PromptSurface( PromptContext app, string id, NameRequest name, Func<string, Outcome> accept )
+    {
+        _app = app;
+        _accept = accept;
+        _name = name;
+        _field = new( name.Current );
+        _field.SelectAll( );
+        Id = new( id );
+    }
+
+    internal PromptSurface( PromptContext app, string id, InlinePrompt inline, Func<string, Outcome> accept )
+    {
+        _app = app;
+        _accept = accept;
+        _inline = inline;
+        _field = new( inline.Initial );
+        Id = new( id );
+    }
+
+    public SurfaceId Id { get; }
 
     public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.DismissOnOutsidePress;
 
@@ -34,34 +51,44 @@ internal sealed partial class PromptSurface(
 
     public bool WantsKeys => true;
 
-    public TextInputSnapshot? TextInput
+    public SingleLineField? TextField => _field;
+
+    public TextInputSnapshot? TextInput => _field.Input( FieldBounds );
+
+    /// <summary>Where the text is typed, which the input method's window opens beside.</summary>
+    internal Rect2 FieldBounds
     {
         get
         {
-            if ( _editor is { } editor )
+            var bounds = Bounds;
+            if ( _inline is not null )
             {
-                return InlineTextInput( editor, Bounds );
+                return bounds;
             }
 
-            return new( _text, Bounds );
+            var left = bounds.Left + LocalNames.PaddingPixels;
+            var bottom = MathF.Max( bounds.Top, bounds.Bottom - LocalNames.PaddingPixels );
+            var top = MathF.Max( bounds.Top, bottom - LocalNames.FieldPixels );
+
+            return new( left, top, MathF.Max( left, bounds.Right - LocalNames.PaddingPixels ), bottom );
         }
     }
 
-    internal Rect2 Bounds
+    private Rect2 Bounds
     {
         get
         {
-            var free = app.FreeArea;
-            var width = MathF.Min( 300, free.Width );
-            var height = MathF.Min( 40, free.Height );
+            var free = _app.FreeArea;
+            var width = MathF.Min( LocalNames.WidthPixels, free.Width );
             if ( _inline is { } prompt )
             {
-                return InlineBounds( free, prompt.Anchor, width, height );
+                return InlineBounds( free, prompt.Anchor, width );
             }
 
-            var left = Math.Clamp( 20, free.Left, free.Right - width );
+            var left = Math.Clamp( LocalNames.LeftPixels, free.Left, free.Right - width );
+            var height = LocalNames.LabelPixels + LocalNames.FieldPixels + LocalNames.PaddingPixels;
 
-            return new( left, free.Top, left + width, free.Top + height );
+            return new( left, free.Top, left + width, free.Top + MathF.Min( height, free.Height ) );
         }
     }
 
@@ -73,66 +100,46 @@ internal sealed partial class PromptSurface(
     {
         if ( _inline is { } prompt )
         {
-            app.ClearHint( prompt.Hint, prompt.LengthHint );
+            _app.ClearHint( prompt.Hint, prompt.LengthHint );
         }
     }
 
     public Outcome Handle( InputEvent input )
     {
-        if ( _editor is not null && input is TextPreedit preedit )
+        if ( FieldInput.Composition( input, _field.IsComposing ) is { } typed )
         {
-            _composition = preedit;
+            _field.Apply( typed );
 
             return Outcome.Consumed;
         }
 
-        if ( input is TextCommit commit )
+        switch ( input )
         {
-            if ( _editor is { } editor )
-            {
-                _composition = null;
-                editor.ApplyCommit( commit with { Text = commit.Text.ReplaceLineEndings( " " ) }, join: true );
-            }
-            else
-            {
-                _text = _text[..Math.Max( 0, _text.Length - Math.Max( 0, commit.DeleteBefore ) )] + commit.Text;
-            }
+            case InteractionCanceled canceled:
+                return Close( _name is { AcceptOutside: true } && canceled.Reason == TokenNames.OutsidePress, outside: true );
+            case KeyEvent { Pressed: true } key:
+                return Key( key );
+            default:
+                return Outcome.Consumed;
+        }
+    }
 
-            return Outcome.Consumed;
+    private Outcome Key( KeyEvent key )
+    {
+        if ( key.Key == KeyCode.Enter )
+        {
+            // A held Enter, such as the one that opened the prompt from the palette, does not answer it.
+            return key.Repeat ? Outcome.Consumed : Close( save: true );
         }
 
-        if ( input is InteractionCanceled canceled )
+        if ( key.Key == KeyCode.Escape )
         {
-            return Close( acceptOutside && canceled.Reason == TokenNames.OutsidePress, outside: true );
+            return Close( save: false );
         }
 
-        if ( input is KeyEvent { Pressed: true } key )
+        if ( FieldInput.Key( key ) is { } edit )
         {
-            if ( key.Key is KeyCode.Enter or KeyCode.Escape )
-            {
-                if ( _editor is not null && key.Key == KeyCode.Enter && (key.Repeat || _composition is { Text.Length: > 0 }) )
-                {
-                    return Outcome.Consumed;
-                }
-
-                return Close( key.Key == KeyCode.Enter );
-            }
-
-            if ( _editor is { } editor )
-            {
-                return InlineKey( key, editor );
-            }
-
-            if ( key.Key == KeyCode.Backspace )
-            {
-                _text = _text[..Math.Max( 0, _text.Length - 1 )];
-            }
-            else if ( key.Mods is Modifiers.None or Modifiers.Shift )
-            {
-                _text += key.Text;
-            }
-
-            return Outcome.Consumed;
+            _field.Apply( edit );
         }
 
         return Outcome.Consumed;
@@ -140,52 +147,90 @@ internal sealed partial class PromptSurface(
 
     private Outcome Close( bool save, bool outside = false )
     {
-        var value = (_editor?.Text ?? _text).Trim( );
-        if ( _inline is { } inlinePrompt )
+        var value = _field.Text.Trim( );
+        if ( save && Refusal( value, outside ) is { } refusal )
         {
-            if ( save && value.Length > inlinePrompt.MaximumCharacters )
-            {
-                app.Tell( inlinePrompt.LengthHint );
-
-                return Outcome.Consumed;
-            }
-
-            app.Close( Id );
-
-            return (save ? accept( value ) : Outcome.Consumed).Combine( Outcome.With( new EnableTextInput( null ) ) );
-        }
-
-        if ( save && required && value.Length == 0 && !outside )
-        {
-            app.Tell( app.UiText.Prompt.ANameNeedsAtLeastOneCharacter );
+            _app.Tell( refusal );
 
             return Outcome.Consumed;
         }
 
-        if ( save && (value.Length > 64 || validate?.Invoke( value ) == false) )
-        {
-            app.Tell( validate is null ? app.UiText.Prompt.NameLengthLimit : app.UiText.Prompt.ValidNameHint );
+        _app.Close( Id );
+        var accepted = save && IsAnswer( value ) ? _accept( value ) : Outcome.Consumed;
 
-            return Outcome.Consumed;
-        }
-
-        app.Close( Id );
-
-        return (save && value.Length > 0 ? accept( value ) : Outcome.Consumed).Combine( Outcome.With( new EnableTextInput( null ) ) );
+        return accepted.Combine( Outcome.With( new EnableTextInput( null ) ) );
     }
+
+    /// <summary>Why the text cannot be accepted, or null when it can.</summary>
+    private string? Refusal( string value, bool outside )
+    {
+        if ( _inline is { } prompt )
+        {
+            return value.Length > prompt.MaximumCharacters ? prompt.LengthHint : null;
+        }
+
+        if ( _name is not { } name || IsPresentName( value ) )
+        {
+            return null;
+        }
+
+        var text = _app.UiText.Prompt;
+        if ( name.Required && value.Length == 0 && !outside )
+        {
+            return text.ANameNeedsAtLeastOneCharacter;
+        }
+
+        if ( value.Length > LocalNames.NameCharacters || name.Validate?.Invoke( value ) == false )
+        {
+            return name.Validate is null ? text.NameLengthLimit : text.ValidNameHint;
+        }
+
+        return null;
+    }
+
+    private bool IsAnswer( string value ) => _inline is not null || value.Length > 0 && !IsPresentName( value );
+
+    private bool IsPresentName( string value ) => value.Length > 0 && value == _name?.Current.Trim( );
 
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
-        var key = new NodeKey( NodeLayer.Overlay, Id.Value, 0 );
-        if ( _inline is { } prompt && _editor is { } editor )
+        if ( _inline is { } prompt )
         {
-            builder.Add( InlineField( key, Bounds, prompt, editor ) );
+            var tooLong = _field.Text.AsSpan( ).Trim( ).Length > prompt.MaximumCharacters;
+            Add( "", Bounds, _field.Visual( prompt.Placeholder, tooLong ) );
 
             return;
         }
 
-        builder.Add( new( key, Bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.TextField, _text, Focused: true ) ) );
+        var bounds = Bounds;
+        Add( "", bounds, new WidgetVisual( WidgetKinds.Panel, "" ) );
+
+        var label = new Rect2( bounds.Left, bounds.Top, bounds.Right, FieldBounds.Top );
+        Add( LocalNames.LabelPart, label, new WidgetVisual( WidgetKinds.Label, _name!.Label ) );
+        Add( LocalNames.FieldPart, FieldBounds, _field.Visual( "", _field.Text.AsSpan( ).Trim( ).Length > LocalNames.NameCharacters ) );
+
+        void Add( string part, Rect2 area, object visual ) =>
+            builder.Add( new( new( NodeLayer.Overlay, Id.Value + part, 0 ), area, NodeSpace.Screen, visual ) );
     }
 
     public long? NextDeadline( long now ) => null;
+}
+
+file static class LocalNames
+{
+    internal const int NameCharacters = 64;
+
+    internal const float LeftPixels = 20;
+
+    internal const float WidthPixels = 300;
+
+    internal const float LabelPixels = 32;
+
+    internal const float FieldPixels = 32;
+
+    internal const float PaddingPixels = 8;
+
+    internal const string LabelPart = ":label";
+
+    internal const string FieldPart = ":field";
 }

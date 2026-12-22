@@ -9,6 +9,8 @@ public static partial class NativeFiles
 
     private const int NotPermitted = 1; // EPERM
 
+    private const int CrossDevice = 18; // EXDEV, on Linux and macOS alike
+
     /// <summary>
     /// Moves the staged file <paramref name="source"/> to <paramref name="destination"/>, a name beside it that must still be free, in one step
     /// that never replaces what is there: renameat2 with RENAME_NOREPLACE on Linux, renamex_np with RENAME_EXCL on macOS. A filesystem without
@@ -51,6 +53,12 @@ public static partial class NativeFiles
         // staged name that cannot be removed stays as a second name of the same file, which the staging cleanup removes later.
         _ = unlink( source );
     }
+
+    /// <summary>
+    /// Whether a move failed because its destination lies on another filesystem. A btrfs subvolume and a bind mount count as one, so two
+    /// folders of the same disk can be apart.
+    /// </summary>
+    public static bool IsAcrossFilesystems( IOException error ) => !OperatingSystem.IsWindows( ) && error.HResult == CrossDevice;
 
     /// <summary>The platform's rename that fails with EEXIST on a taken name: 0 once moved, else its errno.</summary>
     internal static int RenameExclusively( string source, string destination )

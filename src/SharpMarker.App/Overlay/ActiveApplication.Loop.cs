@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
 using SharpMarker.Foundation;
@@ -21,7 +20,7 @@ internal sealed partial class ActiveApplication
             return DaemonControlCommand.Run( options, paths, control, stopReplyBudget, errors ?? Console.Error );
         }
 
-        var instance = AcquireProfile( options, paths.StateDirectory, waiting );
+        var instance = ProfileLaunch.Acquire( options, paths.StateDirectory, waiting );
         if ( instance is null )
         {
             return 0;
@@ -51,24 +50,6 @@ internal sealed partial class ActiveApplication
         startup.Keep( );
 
         return RunOwned( options, paths, configStore, loaded, _processProfile, create );
-    }
-
-    private static DaemonInstance? AcquireProfile( LaunchOptions options, string stateDirectory, Action? waiting )
-    {
-        if ( !options.HasRuntimeOverrides && options.Language is null )
-        {
-            return DaemonInstance.AcquireLeaseOrActivate( stateDirectory, options.Active, waiting );
-        }
-
-        var instance = DaemonInstance.TryAcquireLease( stateDirectory );
-        if ( instance is null )
-        {
-            var message = CliText.For( options.Language ).Captions[CliCaption.LaunchOverridesRunning];
-
-            throw new DaemonAlreadyRunningException( message ) { HasLaunchOverrides = true };
-        }
-
-        return instance;
     }
 
     private static int RunOwned( LaunchOptions options, AppPaths paths, ConfigurationStore configStore, ConfigLoadResult loaded,
@@ -172,7 +153,7 @@ internal sealed partial class ActiveApplication
         lock ( Showing.StopGate )
         {
             var stopped = Showing.Stopped;
-            if ( !stopped && request.Control is DaemonControl.Stop or DaemonControl.ExecuteCommand )
+            if ( !stopped && request.Control is DaemonControl.Stop or DaemonControl.ExecuteCommand or DaemonControl.Yield )
             {
                 return PostActivationForDecision( request, deadline );
             }
@@ -225,19 +206,9 @@ internal sealed partial class ActiveApplication
             }
         } );
 
-        using var interrupt = PosixSignalRegistration.Create( PosixSignal.SIGINT, context =>
-        {
-            context.Cancel = true;
-            _completions.Post( new StopRequested( ) );
-        } );
-
-        using var terminate = PosixSignalRegistration.Create( PosixSignal.SIGTERM, context =>
-        {
-            context.Cancel = true;
-            _completions.Post( new StopRequested( ) );
-        } );
-
+        using var stopSignals = new StopSignals( ( ) => _completions.Post( new StopRequested( ) ) );
         IDisposable? activation = null;
+        var loopFailed = false;
         Showing.Start( );
         try
         {
@@ -282,6 +253,7 @@ internal sealed partial class ActiveApplication
                 catch ( Exception error ) when ( _daemonMode && error is (IOException or InvalidOperationException) )
                 {
                     _logger.LogWarning( error, "Overlay transport failed; hiding the daemon." );
+                    TellTransportFailure( error );
                     Showing.Hide( );
                 }
 
@@ -291,7 +263,8 @@ internal sealed partial class ActiveApplication
         catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
         {
             _logger.LogError( error, "Overlay failed." );
-            _finalFailed = true;
+            loopFailed = true;
+            TellFailedLaunch( error );
         }
         finally
         {
@@ -300,46 +273,50 @@ internal sealed partial class ActiveApplication
             TimeSpan Remaining( bool reserveSave = false ) => TimeSpan.FromTicks( Math.Max( 0,
                 (TimeSpan.FromSeconds( reserveSave ? 10 : 30 ) - System.Diagnostics.Stopwatch.GetElapsedTime( shutdownStarted )).Ticks ) );
 
+            void WaitFor( Func<Task> work ) => _shutdown.Run( ( ) => ShutdownWait.For( work( ), Remaining( reserveSave: true ) ) );
+
             // A loop that ended with an exception never stopped the showing: results its drains take must not show or open anything.
-            ShutdownStep( Showing.Stop );
+            _shutdown.Run( Showing.Stop );
             Task? activationClosed = null;
             if ( instance is not null )
             {
-                ShutdownStep( ( ) => activationClosed = instance.StopActivation( ) );
+                _shutdown.Run( ( ) => activationClosed = instance.StopActivation( ) );
             }
 
-            ShutdownStep( Showing.UnmapForShutdown );
-            ShutdownStep( Desktop.EndForShutdown );
-            ShutdownStep( ( ) => activation?.Dispose( ) );
+            _shutdown.Run( Showing.UnmapForShutdown );
+            _shutdown.Run( Desktop.EndForShutdown );
+            _shutdown.Run( ( ) => activation?.Dispose( ) );
             try
             {
-                ShutdownStep( ( ) =>
+                _shutdown.Run( ( ) =>
                 {
                     Settings.Watcher = null;
                     watcherStop.Cancel( );
-                    ShutdownWait.For( styleWatcher
-                        .DisposeAsync( )
-                        .AsTask( ), Remaining( reserveSave: true ) );
-
                     Sessions.Recoveries.Close( );
-                    ShutdownWait.For( Sessions.Recoveries.Work, Remaining( reserveSave: true ) );
                     Onboarding.Cancel( );
-                    ShutdownWait.For( Onboarding.LoadWork, Remaining( reserveSave: true ) );
-                    ShutdownWait.For( Onboarding.ReleaseNoticeWork, Remaining( reserveSave: true ) );
-                    ShutdownWait.For( Capture.WindowWork, Remaining( reserveSave: true ) );
-                    ShutdownWait.For( watcher
-                        .DisposeAsync( )
-                        .AsTask( ), Remaining( reserveSave: true ) );
-
-                    ShutdownWait.For( watchTask, Remaining( reserveSave: true ) );
                 } );
 
-                ShutdownStep( ( ) => _workers.Finish( Remaining( reserveSave: true ) ) );
-                ShutdownStep( Showing.FinishQuestionsForShutdown );
-                ShutdownStep( ( ) => ShutdownWait.For( Capture.EndRecordingForShutdownAsync( ), Remaining( reserveSave: true ) ) );
-                ShutdownStep( ( ) => Capture.FinishFrozenPngs( Remaining( reserveSave: true ) ) );
-                ShutdownStep( ( ) => _completions.Drain( Handle ) );
-                ShutdownStep( ( ) =>
+                // Each wait is a step of its own, so one that fails or times out does not skip the others.
+                WaitFor( ( ) => styleWatcher
+                    .DisposeAsync( )
+                    .AsTask( ) );
+
+                WaitFor( ( ) => Sessions.Recoveries.Work );
+                WaitFor( ( ) => Onboarding.LoadWork );
+                WaitFor( ( ) => Onboarding.ReleaseNoticeWork );
+                WaitFor( ( ) => Capture.WindowWork );
+                WaitFor( ( ) => watcher
+                    .DisposeAsync( )
+                    .AsTask( ) );
+
+                WaitFor( ( ) => watchTask );
+
+                _shutdown.Run( ( ) => _workers.Finish( Remaining( reserveSave: true ) ) );
+                _shutdown.Run( Showing.FinishQuestionsForShutdown );
+                _shutdown.Run( ( ) => ShutdownWait.For( Capture.EndRecordingForShutdownAsync( ), Remaining( reserveSave: true ) ) );
+                _shutdown.Run( ( ) => Capture.FinishFrozenPngs( Remaining( reserveSave: true ) ) );
+                _shutdown.Run( ( ) => _completions.Drain( Handle ) );
+                _shutdown.Run( ( ) =>
                 {
                     foreach ( var effect in _controller.PrepareShutdown( )
                                  .Effects )
@@ -353,22 +330,24 @@ internal sealed partial class ActiveApplication
                     }
                 } );
 
-                ShutdownStep( ( ) =>
+                _shutdown.Run( ( ) =>
                 {
-                    if ( Sessions.Finish( Remaining( ) ) )
+                    if ( Sessions.Finish( Remaining( ), Desktop.NotifyAsync ) != FinalSave.Saved )
                     {
-                        _finalFailed = true;
+                        _shutdown.Fail( );
                     }
                 } );
 
-                ShutdownStep( ( ) => ShutdownWait.For( Settings.Work, Remaining( ) ) );
-                ShutdownStep( ( ) => _completions.Drain( Handle ) );
+                _shutdown.Run( ( ) => ShutdownWait.For( Settings.Work, Remaining( ) ) );
+                _shutdown.Run( ( ) => _completions.Drain( Handle ) );
+
+                _shutdown.Run( ( ) => ShutdownWait.For( _showNotices.Sends, Remaining( ) ) );
 
                 // A one-shot showing can exit before its folder request reaches the portal.
-                ShutdownStep( ( ) => ShutdownWait.For( _openFolderWork, Remaining( ) ) );
+                _shutdown.Run( ( ) => ShutdownWait.For( _openFolderWork, Remaining( ) ) );
 
                 // A slow reply or error report must leave the final saves their full budget.
-                ShutdownStep( ( ) => ShutdownWait.For( activationClosed, Remaining( ) ) );
+                _shutdown.Run( ( ) => ShutdownWait.For( activationClosed, Remaining( ) ) );
             }
             finally
             {
@@ -376,7 +355,12 @@ internal sealed partial class ActiveApplication
             }
         }
 
-        return _finalFailed || Showing.Failed || Sessions.SaveFailed || Showing.Overlay?.Failed == true ? 1 : 0;
+        if ( loopFailed || Showing.Failed || Showing.Overlay?.Failed == true )
+        {
+            return CliExit.Failed;
+        }
+
+        return _shutdown.Failed || Sessions.SaveFailed ? CliExit.StoppedWithProblems : CliExit.Done;
     }
 
     /// <summary>The earliest time a participant has work again; null when none has any.</summary>
@@ -457,6 +441,7 @@ internal sealed partial class ActiveApplication
         if ( Showing.TryApplyActivation( ) )
         {
             Sessions.Observe( );
+            _showNotices.Succeeded( );
         }
         else
         {
@@ -466,19 +451,6 @@ internal sealed partial class ActiveApplication
         foreach ( var participant in _participants )
         {
             participant.AfterStep( );
-        }
-    }
-
-    private void ShutdownStep( Action step )
-    {
-        try
-        {
-            step( );
-        }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
-        {
-            _finalFailed = true;
-            _logger.LogError( error, "Shutdown operation failed; remaining cleanup and final save will still be attempted." );
         }
     }
 }

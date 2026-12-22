@@ -122,8 +122,8 @@ public sealed class DarwinStorageTests : IDisposable
         File.WriteAllText( target, "untouched" );
         File.CreateSymbolicLink( paths.Ui, target );
         var ui = new UiPreferencesStore( paths, new( ) );
-        Assert.Equal( SettingsError.Io, ui.Load( ).Error );
-        Assert.Equal( SettingsError.Io, ui.Save( new( ) ).Error );
+        Assert.Equal( SettingsError.SymbolicLink, ui.Load( ).Error );
+        Assert.Equal( SettingsError.SymbolicLink, ui.Save( new( ) ).Error );
         File.CreateSymbolicLink( paths.Config + ".lock", target );
         var config = new ConfigurationStore( paths );
         config.Load( );

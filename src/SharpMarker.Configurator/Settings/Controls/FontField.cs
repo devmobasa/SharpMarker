@@ -29,6 +29,8 @@ internal sealed class FontField : StackPanel
 
     private readonly SettingsStructureText _structure;
 
+    private readonly string _label;
+
     private readonly Action<string> _change;
 
     private readonly TextBlock _issue = new( )
@@ -55,6 +57,7 @@ internal sealed class FontField : StackPanel
         _text = text;
         _structure = structure;
         _change = change;
+        _label = label;
         Name = name + FieldSuffix;
         Spacing = 4;
         Button = new Button { Name = name, Width = SettingsTheme.ControlWidth, Theme = CompanionTheme.Kit.SecondaryButton };
@@ -154,6 +157,7 @@ internal sealed class FontField : StackPanel
     {
         _value = value ?? "";
         Button.Content = _value.Length == 0 ? new TextBlock { Text = _text.None } : Face( _value );
+        AutomationProperties.SetName( Button, _text.Named( _label, _value.Length == 0 ? _text.None : _value ) );
     }
 
     private void Filter( )

@@ -23,7 +23,7 @@ public sealed class PresetNoticeTests
         Assert.Equal( enabled, s.App.State.Notices.Text is not null );
         s.Advance( 7000 ).Command( PresetSlotCommands.Clear( 1 ) );
         Assert.Null( s.App.State.StyleLibrary.PresetSlots[0] );
-        Assert.Equal( enabled, s.App.State.Notices.Text is not null );
+        Assert.True( s.App.NoticeToastShown );
         s.Advance( 7000 ).Command( CommandNames.ChooseStylePreset );
         Assert.NotNull( s.App.State.StyleLibrary.ChosenPreset );
         Assert.Equal( enabled, s.App.State.Notices.Text is not null );

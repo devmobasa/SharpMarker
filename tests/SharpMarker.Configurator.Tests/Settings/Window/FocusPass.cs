@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media.Imaging;
@@ -68,6 +69,17 @@ internal sealed class FocusPass( Window window )
         return stop is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true, Bounds.Width: > 0 } && origin is { } at &&
                at.X < Window.Bounds.Width && at.Y < Window.Bounds.Height && at.X + stop.Bounds.Width > 0 && at.Y + stop.Bounds.Height > 0;
     }
+
+    /// <summary>The enabled, visible controls of a window that a person can operate, each composite control counted once.</summary>
+    internal static IEnumerable<Control> Interactive( Control window ) => window
+        .GetVisualDescendants( )
+        .OfType<Control>( )
+        .Where( control => control is Button or ToggleButton or TextBox or ComboBox or Slider or NumericUpDown )
+        .Where( control => control is not RepeatButton && control is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true, Focusable: true } )
+        .Where( control => control.GetVisualAncestors( ).OfType<Control>( ).All( ancestor => ancestor is not ComboBox and not NumericUpDown ) );
+
+    /// <summary>What a failure calls a control - its type and its name, or its parent's type when it has none.</summary>
+    internal static string Describe( Control control ) => control.GetType( ).Name + ":" + (control.Name ?? control.Parent?.GetType( ).Name);
 
     private PixelRect Area( Control stop )
     {

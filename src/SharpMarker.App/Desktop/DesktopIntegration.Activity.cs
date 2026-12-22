@@ -7,11 +7,14 @@ namespace SharpMarker.App;
 
 internal sealed partial class DesktopIntegration
 {
-    /// <summary>An export or text recognition that finishes while the overlay is hidden says so in a desktop notification titled with it.</summary>
+    /// <summary>
+    /// Work that may finish while the overlay is hidden, as the operation table says, tells its result in a desktop notification titled with
+    /// it. The update check has a notification of its own.
+    /// </summary>
     internal void NotifyHiddenActivity( OperationId operation, OperationCompletion completion )
     {
         if ( _host.Overlay is not null || !_controller.State.Operations.TrySlot( operation, out var slot ) ||
-             slot is not (OperationSlot.Export or OperationSlot.TextRecognition) )
+             slot == OperationSlot.UpdateCheck || !OperationSpecs.For( slot ).FinishesHidden )
         {
             return;
         }

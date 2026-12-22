@@ -24,6 +24,12 @@ internal sealed record SessionFileInput(
     /// <summary>The session the overlay started with, which Home returns to.</summary>
     internal SessionHome? Home { get; init; }
 
+    /// <summary>The active session has no file yet; the first save makes it, with an entry in the recent list.</summary>
+    internal bool StartsNew { get; init; }
+
+    /// <summary>The active session is new and nothing is drawn in it, so leaving it saves nothing.</summary>
+    internal bool Unused { get; init; }
+
     /// <summary>What the sessions this action saves, opens or creates write, from the settings in force when it started.</summary>
     internal SessionStorePolicy Policy { get; init; } = SessionStorePolicy.Default;
 
@@ -81,11 +87,7 @@ internal static partial class SessionFileWork
 
     private static SessionFileDelivery Deliver( SessionFileInput input, SessionOperationResult result, SessionReservations? reservations )
     {
-        var recent = input
-            .Catalogue.Load( )
-            .Entries.Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing )
-            { Id = item.Entry.Id } )
-            .ToImmutableArray( );
+        var recent = RecentSessions.Read( input.Catalogue );
 
         var visualModes = input.Request.Action == SessionFileAction.Sanitized
             ? input
@@ -123,12 +125,28 @@ internal static partial class SessionFileWork
             }
         }
 
-        if ( action != SessionFileAction.ForgetRecent && !IsIndependentCopy( input.Request ) && !reservations.Reserve( input.ActivePath ) )
+        if ( !SavesActive( input ) )
         {
-            return new( null, SessionOperationError.Locked );
+            return null;
         }
 
-        return null;
+        if ( input.StartsNew )
+        {
+            input.Files.CreatePrivateDirectory( Path.GetDirectoryName( input.ActivePath )! );
+        }
+
+        return reservations.Reserve( input.ActivePath ) ? null : new( null, SessionOperationError.Locked );
+    }
+
+    /// <summary>Whether the action writes the active session's own file. Clear does even for an unused one, since it was asked for.</summary>
+    private static bool SavesActive( SessionFileInput input )
+    {
+        if ( input.Request.Action == SessionFileAction.ForgetRecent || IsIndependentCopy( input.Request ) )
+        {
+            return false;
+        }
+
+        return !input.Unused || input.Request.Action is SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies;
     }
 
     /// <summary>
@@ -177,6 +195,11 @@ internal static partial class SessionFileWork
 
         if ( request.Action == SessionFileAction.Open && target is not null )
         {
+            if ( input.Unused )
+            {
+                return operations.Open( target );
+            }
+
             using var source = new SessionStore( input.ActivePath, input.Files, policy: input.Policy );
 
             return operations.Switch( source, input.Snapshot, target, input.Assets );
@@ -201,6 +224,12 @@ internal static partial class SessionFileWork
             return RecoverSnapshot( input, operations, copy, stop );
         }
 
+        var destination = Path.Combine( input.SessionsDirectory, target! + ConfigTokens.PathNames.SessionExtension );
+        if ( input.Unused )
+        {
+            return LeaveUnused( input, operations, destination );
+        }
+
         using var current = new SessionStore( input.ActivePath, input.Files, policy: input.Policy );
         var saved = operations.SaveOrConflict( current, input.Snapshot, input.Assets );
         if ( !saved.Success )
@@ -208,7 +237,6 @@ internal static partial class SessionFileWork
             return saved;
         }
 
-        var destination = Path.Combine( input.SessionsDirectory, target! + ConfigTokens.PathNames.SessionExtension );
         var active = saved.Active!;
         using var savedSource = new SessionStore( active.Path, input.Files, policy: input.Policy );
         using var guard = new FailureGuard<StoredSession>( active.Value );
@@ -228,13 +256,21 @@ internal static partial class SessionFileWork
         {
             changed.Active?.Value.Dispose( );
 
-            return changed with { Active = active, ConflictCopy = saved.ConflictCopy, Created = false };
+            return changed with { Active = active, ConflictPath = saved.ConflictPath, Created = false };
         }
 
         active.Value.Dispose( );
 
-        return changed with { ConflictCopy = changed.ConflictCopy || saved.ConflictCopy };
+        return changed with { ConflictPath = saved.ConflictPath };
     }
+
+    /// <summary>New, Save As and Rename from a session that has no file: nothing is saved or removed at its own path.</summary>
+    private static SessionOperationResult LeaveUnused( SessionFileInput input, SessionOperations operations, string destination ) => input.Request.Action switch
+    {
+        SessionFileAction.New => operations.Create( destination, initial: input.Initial ),
+        SessionFileAction.SaveAs or SessionFileAction.Rename => operations.SaveAs( input.Snapshot, destination, input.Assets ),
+        _ => new( null, SessionOperationError.InvalidName )
+    };
 
     private static bool ValidName( string? name ) =>
         name is { Length: >= 1 and <= SessionNames.MaximumLength } &&

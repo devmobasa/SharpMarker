@@ -354,7 +354,7 @@ public sealed partial class AssetDescriptorLifetimeTests
         var (initial, initialBytes) = Images( SessionStore.MaximumRetainedAssets );
         using var store = new SessionStore( Path.Combine( _root, "Full.wayscriber" ) );
         var admitted = store.Save( initial, 0, initialBytes );
-        Assert.True( admitted.Success, $"Save {store.Path}: {admitted.Error}; HResult={admitted.IoFailure?.HResult}; {admitted.IoFailure}" );
+        Assert.True( admitted.Success, $"Save {store.Path}: {admitted.Error}; HResult={admitted.Failure?.Exception.HResult}; {admitted.Failure?.Exception}" );
         using var first = admitted.Value!;
         var (replacement, replacementBytes) = Images( SessionStore.MaximumRetainedAssets + 1 );
         var shapes = initial
@@ -386,14 +386,14 @@ public sealed partial class AssetDescriptorLifetimeTests
             .Where( pair => !initialBytes.ContainsKey( pair.Key ) )
             .ToDictionary( ) );
 
-        Assert.True( saved.Success, $"Save {store.Path}: {saved.Error}; HResult={saved.IoFailure?.HResult}; {saved.IoFailure}" );
+        Assert.True( saved.Success, $"Save {store.Path}: {saved.Error}; HResult={saved.Failure?.Exception.HResult}; {saved.Failure?.Exception}" );
         using var second = saved.Value!;
         Assert.Equal( 256, second.RetainedAssets.Count );
         second.Dispose( );
         Assert.InRange( AssetDescriptors( ), 0, SessionStore.MaximumRetainedAssets );
         using var reopened = new SessionStore( store.Path );
         var read = reopened.Load( );
-        Assert.True( read.Success, $"Load {reopened.Path}: {read.Error}; HResult={read.IoFailure?.HResult}; {read.IoFailure}" );
+        Assert.True( read.Success, $"Load {reopened.Path}: {read.Error}; HResult={read.Failure?.Exception.HResult}; {read.Failure?.Exception}" );
         using var loaded = read.Value!;
 
         Assert.Equal( 2, loaded.Revision );

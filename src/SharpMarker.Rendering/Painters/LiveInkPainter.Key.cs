@@ -45,7 +45,7 @@ internal sealed partial class LiveInkPainter
     {
         var shape = ink.Prototype;
         var end = ink.Count > 0 ? ink.PointAt( ink.Count - 1 ) : default;
-        var key = new LiveInkKey( shape.Id, shape.Style.Width, shape.Placement, ink.Count, end, painter.Ink( shape.Style.Stroke ), sampler.Ground( ) );
+        var key = new LiveInkKey( shape.Id, shape.Style.Width, shape.Placement, ink.Count, end, painter.Ink( shape.Style.Stroke ), sampler.LiveGround( ) );
         Reset( Stale( _key, key, ink ) );
         _key = key;
     }

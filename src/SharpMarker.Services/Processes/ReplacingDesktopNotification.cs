@@ -1,11 +1,10 @@
 using System.Globalization;
-using SharpMarker.Interaction.Operations;
 
 namespace SharpMarker.Services.Processes;
 
 /// <summary>One notification identity. Sends are serialized so even a burst waits for the first id before replacing it; each fails alone.</summary>
 public sealed class ReplacingDesktopNotification( string helper = ProtocolNames.NotifySend,
-    double timeoutSeconds = DesktopNotification.DefaultTimeoutSeconds, Action<WorkerNotice?>? completed = null )
+    double timeoutSeconds = DesktopNotification.DefaultTimeoutSeconds, Action<ProcessResult>? completed = null )
 {
     private readonly Lock _gate = new( );
 
@@ -40,7 +39,7 @@ public sealed class ReplacingDesktopNotification( string helper = ProtocolNames.
             var fallback = await DesktopNotification
                 .ShowAsync( summary, body, stop, helper, timeoutSeconds: timeoutSeconds )
                 .ConfigureAwait( false );
-            completed?.Invoke( fallback.Feedback );
+            completed?.Invoke( fallback );
 
             return;
         }
@@ -50,7 +49,7 @@ public sealed class ReplacingDesktopNotification( string helper = ProtocolNames.
             _id = id;
         }
 
-        completed?.Invoke( result.Feedback );
+        completed?.Invoke( result );
     }
 
     internal static bool RejectedReplacementOption( ProcessResult result ) =>

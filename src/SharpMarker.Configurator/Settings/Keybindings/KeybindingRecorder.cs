@@ -141,7 +141,7 @@ internal sealed class KeybindingRecorder
             return;
         }
 
-        if ( !KeyChords.TryFormat( args.Key, args.KeyModifiers, out var chord, out var error ) )
+        if ( !KeyChords.TryFormat( args.Key, args.KeyModifiers, PressedSymbols.Read( args ), out var chord, out var error ) )
         {
             _callbacks.Refused( _text.RecorderRefusal( _text.Problem( error! ) ) );
 

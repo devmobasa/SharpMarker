@@ -14,6 +14,8 @@ internal sealed partial class InvariantDoctorText
         ReceivedCommandRefusal.QueueFull => "Too many pending commands",
         ReceivedCommandRefusal.ShortcutExpired => "Shortcut session expired",
         ReceivedCommandRefusal.Hidden => "Overlay hid before it ran",
+        ReceivedCommandRefusal.ValueRefused => "The command did not accept its value",
+        ReceivedCommandRefusal.CallerLeft => "The caller stopped waiting before it ran",
         _ => "Refused"
     };
 

@@ -19,7 +19,7 @@ internal sealed partial class ChromePainter
 
                 return true;
             case WidgetKinds.PanelHeader:
-                PanelHeader( canvas, bounds, widget );
+                PanelHeaderPainter.Paint( canvas, bounds, widget, _context, _paint );
 
                 return true;
             case WidgetKinds.SectionHeader:
@@ -73,10 +73,6 @@ internal sealed partial class ChromePainter
                 return true;
             case WidgetKinds.SearchField:
                 SearchFieldPainter.Field( canvas, bounds, widget, _context, _paint );
-
-                return true;
-            case WidgetKinds.TextField when widget.Look == WidgetLook.Search:
-                SearchFieldPainter.Query( canvas, bounds, widget, _context, _paint );
 
                 return true;
         }
@@ -195,8 +191,9 @@ internal sealed partial class ChromePainter
                 PaperTile( canvas, bounds, widget );
 
                 return true;
-            case WidgetLook.Check:
-                Check( canvas, bounds, widget );
+            case WidgetLook.Check or WidgetLook.Radio:
+                ColumnTint( canvas, bounds, widget );
+                ChoicePainter.Paint( canvas, bounds, widget, _context, _paint );
 
                 return true;
             case WidgetLook.RowLabel:
@@ -242,19 +239,6 @@ internal sealed partial class ChromePainter
 
     private static SKRect LabelColumn( SKRect row ) =>
         new( row.Left + PanelGrid.TextInset, row.Top, row.Left + PanelGrid.ValueColumn - 4, row.Bottom );
-
-    private void PanelHeader( SKCanvas canvas, SKRect bounds, WidgetVisual widget )
-    {
-        var detail = widget.Detail ?? "";
-        var detailWidth = detail.Length == 0 ? 0 : MathF.Min( _context.Measure( detail, 12, 400 ), (bounds.Width - 32) * 0.5f );
-        var title = new SKRect( bounds.Left + 16, bounds.Top, bounds.Right - 16 - (detailWidth > 0 ? detailWidth + 12 : 0), bounds.Bottom );
-        _context.Text( canvas, _paint, widget.Label, title, Ink, 14, weight: 600 );
-        if ( detailWidth > 0 )
-        {
-            _context.Text( canvas, _paint, detail,
-                new( bounds.Right - 16 - detailWidth, bounds.Top, bounds.Right - 16, bounds.Bottom ), Muted, 12, LabelAlign.End );
-        }
-    }
 
     /// <summary>A rule with 8 px above it, then the muted name in sentence case, centred in the rest of the row.</summary>
     private void SectionHeader( SKCanvas canvas, SKRect bounds, WidgetVisual widget )
@@ -387,10 +371,10 @@ internal sealed partial class ChromePainter
             !widget.Enabled ? Raised : chosen ? Accent : widget.Pressed ? PressedPlate : widget.Hovered ? RaisedHover : Raised );
         if ( widget.Focused )
         {
-            FocusRing( canvas, plate, chosen ? SKColors.White : null );
+            FocusRing( canvas, plate, chosen ? Ink : null );
         }
 
-        var ink = !widget.Enabled ? Muted : chosen ? SKColors.White : InkSoft;
+        var ink = !widget.Enabled ? Muted : chosen ? AccentText : InkSoft;
         if ( widget.IconKey is { } icon && _context.Icon( canvas, _paint, icon, new( plate.MidX, plate.MidY ), 18, ink ) )
         {
             return;

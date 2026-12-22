@@ -43,8 +43,7 @@ public sealed partial class EditorWindow
 
         _search.ShowContent( ( ) => ChangesPage( Snapshot.Changes ), ( ) => Page( _section ) );
         _pageSection = _search.View is PaneView.Section or PaneView.Opened ? _section : null;
-        _save.Content = IsColourPage ? _text.Editor.SaveAndApply : _text.Editor.Save;
-        _revert.Trigger.Content = IsColourPage ? _text.Editor.Revert : _text.Editor.Discard;
+        Saving.Bar.ShowPageActions( IsColourPage );
         UpdateLayout( );
         PageScroll.ScrollTo( _page, _pageSection is { } section ? _sectionOffsets.GetValueOrDefault( section ) : default );
     }

@@ -22,13 +22,21 @@ makes an old Retry inactive.
 Action messages that refer to Settings open the relevant field: page shape limit, context menu, monitor switching, toolbar, daemon,
 or the rejected update setting. Background setup failures open its setup page. The fixed image budget offers Sessions to manage content.
 Missing helper programs name their purpose and offer Setup check, which opens the existing Diagnostics report. Each helper gets one
-toast per showing; further attempts use the status line. A failed hidden desktop notification offers its setup check on the next showing.
+toast per showing; further attempts use the status line. When a desktop notification about hidden work cannot be shown, the log says
+why and the next showing tells its message. If `notify-send` is missing, that showing also offers Setup check. An overlay that cannot
+open gives its reason in a desktop notification, once until it opens again.
 
 Cards also retain unreadable or invalid settings (file, count and first field), failed settings writes, session save failures,
 large session image folders, missing restored images, pages over the shape limit, and style/preset restore or write conflicts.
 Settings opens the rejected field, session file-size cap or page shape limit where applicable. Save failures offer Save As, Sessions,
-or the relevant setting according to their cause. Successful reloads, saves, image installs and session changes retire matching
-conditions through the owner thread. Missing-image Retry goes to the next affected page or object, even on another page; images
+or the relevant setting according to their cause. When a session file is missing or cannot be read and Wayscriber opens its backup
+instead, a card says when that backup was saved, under which name an unreadable file is kept, and whether undo steps were lost. The
+card stays until another session is opened, because changes made after that backup are not in it.
+When the saved session does not open at launch, for example because a newer version wrote it, Wayscriber starts with a new, dated session
+instead. A card names the file and the reason and offers **Open sessions**. The file stays as it is. The session commands without an
+overlay, such as `--session-info`, still end with an error.
+
+Successful reloads, saves, image installs and session changes retire matching conditions through the owner thread. Missing-image Retry goes to the next affected page or object, even on another page; images
 retained only by Undo or deleted pages load without restoring those pages.
 
 A missing CJK interface font stays visible with installation and doctor guidance and a link to the interface-language field.
@@ -60,8 +68,9 @@ no-replace rename is unsupported, an exclusively reserved folder is populated wi
 The folder contains `board.md` and `page-01.png`, `page-02.png`, etc. The Markdown has a board heading, numbered page headings with page
 names displayed literally, relative encoded picture links with escaped page-label alt text, and each page's text exactly as Copy as Markdown formats it, without its extra
 page-name heading. Page labels follow the interface language when saving starts: "Page 1" or "第 1 页". The file ends with exactly one
-newline. Pictures use PDF export's background, page size, fit, margins, labels, colours and redaction rules. Redactions hide
-pixels in pictures; the Markdown text remains the authored text that Copy as Markdown produces.
+newline. Pictures use PDF export's background, page size, fit, margins, labels, colours and redaction rules. A text that a
+Secure or Black-out redaction above it touches becomes "[redacted]" in the Markdown, here and in Copy as Markdown, also when you copy only
+that text. A callout number under one is left out. Blur and Pixelate are visual only, so a text under them is written out.
 
 Saving runs in the background with page progress and Cancel, including Escape. Cancel or a failed write removes unfinished files;
 if removal fails, the notice names the unfinished folder, including after Cancel is acknowledged. The finish notice offers **Open folder**. The overlay stays open after saving.
@@ -132,7 +141,7 @@ The details behind the [README](../README.md). See also [shortcuts](shortcuts.md
 
 ## Motion, appearance and frame diagnostics
 
-Page navigation commits immediately, then slides a snapshot in page order for 144 ms. Board changes crossfade for 120 ms; the live
+Page navigation commits immediately, then slides a snapshot in page order for 144 ms from the first frame shown. Board changes crossfade for 120 ms; the live
 desktop keeps its position while drawings fade. Choosing a page card expands its snapshot into the canvas. Boards grows from the
 floating badge, or from the F3 strip, and shrinks back after closing has already released input. Toolbar layout changes animate for
 150 ms from the edge nearest the pointer. Reduced motion makes these changes immediate. Captures, eyedropper samples and exports read
@@ -147,8 +156,9 @@ Settings › Interface previews Dark, Light and Auto with the overlay's painters
 Default, Desktop and an opaque hex colour; desktop reads the portal's accent. Chrome derives its pressed, checked and link colours in
 OKLCH, chooses white or near-black text on the accent, and rejects an accent with less than 3:1 contrast against its panel.
 
-Settings › Render profiles shows painter-based samples for Normal, Print, High contrast and custom profiles. Editing a built-in creates
-a custom copy. Custom profiles have Edit, Duplicate and confirmed Delete with Undo. Mapping editors show From → To swatches. A Print
+Settings › Render profiles shows painter-based samples for Normal, Print, High contrast and custom profiles. The built-in ones have
+only Duplicate, which makes a copy you can edit. Custom profiles have Edit, Duplicate and confirmed Delete. Undo puts a deleted profile back
+and keeps what you changed since. Mapping editors show From → To swatches. A Print
 copy starts with every palette colour mapped to Print's output, dimmed until overridden; dots mark changes and Reset overrides restores
 the computed colours. Saving still writes exact mappings in the existing format.
 
@@ -161,7 +171,8 @@ Its sparkline shows p95 and the refresh-rate budget. Frames are drawn only when 
 Press **Ctrl+F** in the overlay, or choose **Find text…** in the command palette. A floating bar sits at the top centre of the free
 area, clear of the toolbar, and steps aside from strokes. Type English or Chinese text to find case-insensitive substrings in text,
 sticky notes, callout numbers and numbered-arrow labels. Full-width ASCII and whitespace runs match their ordinary equivalents,
-including phrases across note line breaks. Other shapes have no text labels.
+including phrases across note line breaks. Accents on Latin, Greek and Cyrillic letters are ignored, so "resume" finds "résumé" and
+the other way round. In other scripts marks count, and a letter matches however its marks were typed. Other shapes have no text labels.
 
 **This page / All boards** changes the scope. Results follow board order, then page order, then top-to-bottom and left-to-right.
 **Down / Up**, **Enter / Shift+Enter** and the arrow buttons go to the next or previous match and wrap at either end. A result on another
@@ -189,8 +200,10 @@ Settings shows a muted changed-setting count for each section. **Changed**, belo
 current value, default and reset. Search `changed`, `modified`, `已更改` or `已修改` opens it. Open a row to visit and spotlight its control.
 Changed shortcuts link to Keybindings with its Modified filter. Templates, presets and palettes are personal content and do not inflate
 these counts. Right-click a setting, or press Shift+F10 or Menu on its control, to discover **Reset to default (value)** and **Copy setting
-key**, including a disabled reset when it already has its default.
+key**, including a disabled reset when it already has its default. A right-click in a text box opens Cut, Copy and Paste instead.
 
+Settings search knows everyday words for common settings too. In English, `dark` finds Theme and `brush` finds the drawing defaults.
+Chinese has words of its own.
 Settings search also finds **Add built-in palette** and **Clear tool state** in English and Chinese. Opening their results focuses and
 highlights the controls without starting the actions. Clear tool state reveals the first saved session's button, or Refresh if the list
 is empty. **Saved undo depth** focuses and highlights its row while its explicit number follows the runtime limit and is disabled.
@@ -254,7 +267,7 @@ Press Enter to apply the choice. Escape drops the preview and returns to the pre
 Backspace also goes back when the field is empty. The palette key, a click outside or loss of focus closes the palette.
 
 An unmatched board or session name offers to create it. A valid unmatched hex colour offers **Use #…**.
-**Rename page…** and **Rename board…** fill the step with the existing name.
+**Rename page…** and **Rename board…** fill the step with the existing name, selected, so typing replaces it.
 You can also find **Interface theme…**, **Reduce motion / Allow motion**, and the commands for palette landing and palette notices.
 **Ctrl+, Show in Settings** opens the setting-backed row's existing field deep link and spotlight. Previewing never writes configuration,
 changes session history or changes the persisted UI preferences.
@@ -266,6 +279,8 @@ Notices include the release page. Nothing is downloaded or installed. Automatic 
 once while the daemon is hidden; **Notify about updates** (`daemon.updateNotify`, on by default) turns those desktop notifications
 off. When a check finds a newer release, **Update available: VERSION** appears below the status line in the tray menu.
 It opens the release page. About shows the same button when you open it from the running overlay or tray.
+On macOS and Windows, **Check for updates** in the palette asks the same feed. The controls window names a newer release, and the tray menu
+opens its page.
 Source installs fall back to their recorded checkout when the feed fails. See
 [update settings](configuration.md#update-checks) and [installation](install.md#updates).
 
@@ -286,9 +301,10 @@ While a job runs or a result is unread, the status bar has an Activity segment. 
 A job finishing with the panel closed leaves a dot there and on the floating board/page badge. Opening Activity marks everything seen;
 hovering does not. Activity chrome hides in Presenter, Focus and passthrough.
 
-PDF export and text recognition continue when the overlay hides and send a desktop notification when they finish. The tray tooltip
-and the first row of its menu show the same status. While you draw, the line names the tool and board. It shows Sticky note when
-the sticky note tool is ready. It can also show a frozen screen, a running job, or the time since a recording started.
+Exports, text recognition, saving a replay and saving a recording continue when the overlay hides and send a desktop notification
+when they finish. The tray tooltip and the first row of its menu show the same status. While you draw, the line names the tool and
+board. It shows Sticky note when the sticky note tool is ready. It can also show a frozen screen, a running job, or the time since a
+recording started.
 The clock and job progress refresh at most once a second. When you change the interface language, the job name and state update together.
 On macOS and Windows, Hide ink removes the board and page names from the tray immediately.
 On Windows, long captions end with an ellipsis in both places so they fit the tooltip.
@@ -324,8 +340,8 @@ with its Hyprland filter, and a missing user service links to Background setup. 
 
 If you open **Commands received** from Settings search while the report loads, Settings reveals and spotlights the row when it is ready.
 **Commands received** lists the daemon's last 20 activation-socket, tray and portal-shortcut commands, with time, source and whether each
-ran or was refused. **Clear** clears that ring. Doctor asks over the private activation socket with a one-second limit; without a daemon
-it says “Daemon not running”. Older daemons report unsupported. JSON and Copy debug info include the same section.
+ran or was refused. It includes commands sent with `--do`, by name only, without their value. **Clear** clears that ring.
+Doctor asks over the private activation socket with a one-second limit; without a daemon it says “Daemon not running”. Older daemons report unsupported. JSON and Copy debug info include the same section.
 **Copy debug info** in the palette and tray (no default key) copies the text report in the interface language; a hidden overlay says so
 in a notification. Settings reads the report from the `wayscriber` executable beside it; `--doctor` always prints English.
 
@@ -349,8 +365,16 @@ Choose a language with `--language` or `WAYSCRIBER_LANGUAGE`. Logs stay English.
 Translations and the [Chinese README](../README.zh-CN.md) are machine-assisted; native review is welcome.
 
 Chinese composition uses the desktop input method in either interface language. The automated proofs cover fake Wayland protocol batches
-and Settings' headless input-method client. Native Fcitx5 candidates and clipboard have been tested. IBus, dead keys
-and OS dialogs have not been tested yet.
+and Settings' headless input-method client. Native Fcitx5 candidates and clipboard have been tested. IBus and OS dialogs have not been
+tested yet.
+
+Dead keys and the Compose key join with the keys after them in the overlay's text boxes and search fields, so <kbd>´</kbd> then
+<kbd>E</kbd> types é. The sequences come from the Compose table of your locale and from `~/.XCompose`. A key
+that no sequence continues types itself.
+
+Name prompts, Find, the command palette, Help, the boards panel and the font picker share one kind of text field. Each shows a
+caret and underlines what an input method is composing. While it composes, Escape gives up only the composition. Ctrl+V pastes
+text into the field as one line. [Text fields](shortcuts.md#text-fields) lists the keys.
 
 In Settings and the overlay text editor, composing over a selection deletes it at once. Cancelling keeps the deletion. In Settings,
 Undo takes two steps after a commit: remove the committed text, then restore the deleted selection.
@@ -411,7 +435,8 @@ Settings › Overlay › Advanced has **Allow switching monitors** (on). **Show 
 control the status line. The status line shows
 the current monitor when two or more are connected; clicking its name moves to the next. The “always” option shows it with one monitor
 too. These three settings apply live. GNOME's maximized XDG overlay cannot choose another monitor; layer-shell and fullscreen XDG can.
-When the daemon shows again, it chooses the preferred output or the currently focused output afresh. A manual move lasts for that
+When the daemon shows again, it chooses the preferred output or the currently focused output afresh. If the preferred output is not
+connected, the overlay opens on the monitor that the compositor chooses, and a notice names the missing one. A manual move lasts for that
 showing. There is one shared session; per-monitor sessions are not implemented.
 
 The command palette's **Drawing area…** offers **One monitor at a time** and **Across selected monitors**. The current choice is
@@ -445,7 +470,7 @@ The card lists all connected monitors and their metadata live
 while the running app supplies discovery, even while its overlay is hidden for Settings. **Give it a role** adds a role to the draft
 by make and model, or by output name when those are unavailable or another connected monitor has the same make and model; it saves
 with the page. The action waits while a draft role already names the monitor. Removing a draft role immediately enables assigning it
-again, even before discovery updates. Standalone Settings explains why discovery is
+again, even before discovery updates. **Forget all monitors** asks first, then removes every role and the toolbar monitor. Standalone Settings explains why discovery is
 unavailable. Help and Quick help describe temporary inclusion when enabled. See [monitor configuration](configuration.md).
 
 **Drag tools.** Settings › Drawing › Drag tools chooses the temporary tool for plain, Shift, Ctrl, Ctrl+Shift and Tab drags.
@@ -479,6 +504,12 @@ If the move or press is refused, only a new press can draw; nothing waits for la
 still held at a fresh landing applies its binding even if the earlier hover was refused. A barrel released before landing does
 nothing later. Eraser ends and finger takeover keep the same rules; a held mouse or another pen still owns its stroke.
 
+**Highlighter style.** The highlighter has a colour and an opacity of its own. While it is the tool, the toolbar, the colour and
+thickness keys, the wheel, the screen colour picker, the palette and named style presets change only the highlighter. With any
+other tool they change the other drawing tools, and the highlighter keeps its style. Only a new pen thickness gives it a new one too,
+2.5 times the pen's and at least 16 px. A board's own pen colour never reaches the highlighter. **Reset tool defaults** makes it
+yellow again, with the opacity `drawing.highlighterOpacity` sets.
+
 **Halo around ink.** A contrasting rim under pen strokes and shapes keeps
 them readable on any background, without changing the ink: black under light
 ink, white under dark. `drawing.strokeHalo` (Halo around ink in Settings ›
@@ -486,8 +517,10 @@ Drawing) is `off` by default, `on` for every stroke and shape, or `auto`, which
 rims only ink that is hard to see over what is beneath it: a whole shape on a
 board, just the stretches that need it over a picture page or a frozen
 desktop, and everything over the live desktop, whose pixels the overlay does
-not know. Highlighters get none and text keeps its own. **Halo around ink** in
-the Present menu and the palette turns it on or off for the run, and exports
+not know. Over a Secure or Black-out redaction it looks at the fill and never
+at what the fill hides, and over a blur or pixelate everything gets the rim.
+Highlighters get none and text keeps its own. **Halo around ink** in
+Presentation › View in the right-click menu and the palette turns it on or off for the run, and exports
 show it as the screen does.
 
 **Text halo colour.** Text keeps its own halo, the outline that `drawing.textHalo` gives new text. `drawing.textHaloColor` (Text
@@ -496,7 +529,8 @@ light text and white under dark text. `Background` contrasts with what lies unde
 over a light board, picture page or frozen desktop and white over a dark one, from the average of the pixels under the text, seen
 through the text's card as translucent as the card shows. Over the live desktop, whose pixels the overlay does not know, or wherever
 anything under the text lets the desktop or nothing show through, the halo falls back to the text's colour, as Wayscriber 0.9's does over the
-live desktop. Canvas exports, saved or copied, Copy as image, screenshots and region captures with
+live desktop. A Secure or Black-out redaction under the text counts as its fill, and a blur or pixelate as unknown, also for a text copied
+without the redaction. Canvas exports, saved or copied, Copy as image, screenshots and region captures with
 drawings, PDF pages, replays and pages shown through a colour profile give text the halo the screen gives it, whatever the picture is
 painted over; a reload applies a change at once.
 
@@ -533,7 +567,8 @@ parallelogram, rhombus or regular polygon shows its width and height in a small
 badge beside the pointer ("120 × 80"), and dragging a line or arrow shows its
 length ("240 px"). The numbers are in board pixels whatever the zoom, appear
 once the drag is big enough to draw a shape, and go when it ends or is
-cancelled. The badge is chrome: it is never in a screenshot, an export or a
+cancelled. A drag draws a shape from 3 screen pixels on, at every zoom. A box
+or polygon needs that in both width and height. The badge is chrome: it is never in a screenshot, an export or a
 replay. Pens, the Shape Pen, freeform polygons, text, notes, callouts and the
 erasers show none. `drawing.showShapeSize` (Show size while drawing shapes in
 Settings › Drawing) is on by default.
@@ -631,7 +666,11 @@ ever.
 - **Presets** applies a named style preset to the selection, and **Save…** stores the selection's style as one.
 - Images also offer **Crop image** and **Reset crop**.
 - A locked selection says so; unlock it in the panel to change it.
-- Blur and Pixelate redactions are visual only. Use Secure or Black out for sensitive content.
+- Blur and Pixelate redactions are visual only. Use Secure or Black out for sensitive content. Where a Secure or Black-out redaction lies over
+  part of a blur or pixelate, the blur takes that part as filled, so it does not smear what is hidden into the rest. While something under a
+  blur or pixelate is dragged, the redaction is worked out from fewer pixels and may look slightly different until you let go.
+- A redaction that cannot be painted is filled like Secure, also while it is moved, and a notice says that something could not be painted. If its
+  area cannot be worked out, the whole page is filled.
 
 ## Undo all and replay
 
@@ -652,7 +691,8 @@ optional **Step undo/redo** section of **More › Canvas**. **Step buttons** sho
 The switches are remembered with the toolbar; the counts and pace save to the configuration. Tab and Shift+Tab move between controls,
 Enter or Space activates a button, and the slider accepts dragging, arrow keys, the wheel or a typed value.
 
-Replay drawing opens the replay player, a bar low on the screen that stays open on the last frame. Space plays or pauses, the left and right arrows step, Home and End go to the
+Replay drawing opens the replay player, a bar low on the screen that stays open on the last frame. It shows the frames that [a saved replay](#saving-a-replay) has, so what a redaction
+hides at the end of the drawing stays covered in every step. Space plays or pauses, the left and right arrows step, Home and End go to the
 range's ends, and dragging along the timeline shows the page as it was. The two handles choose a range, and **[** and **]** set them at the place shown; the Range menu offers
 Everything, Last 10 steps, Last 10 minutes, Since last pause, Since last clear and Between marks, and leaves out those the page has nothing for. The last ten minutes count back from
 the last step, not from now, and a pause is a gap of a minute or more between two steps. The speed menu offers 0.5×, 1×, 2×, 4×, Fit to 10 s and Fit to 30 s, and sets the pace on screen and in
@@ -674,7 +714,7 @@ Video size is Automatic, Screen, 1080p, 720p or 540p, and never goes above the s
 **Animate strokes**, on by default, lets each pen stroke and line draw itself along its path during its step, on screen and in a saved file, instead of appearing whole. Other shapes appear when their
 step ends. Reduced motion turns it off on screen, and a saved file with it runs at 15 frames a second or more, so it is larger.
 
-**Record screen**, in the Present menu and the palette, records the real screen as an MP4 in the screenshot folder, with your drawing in it. It is a different thing from a replay: a replay redraws your
+**Record screen**, in Presentation › Recording and replay in the right-click menu and in the palette, records the real screen as an MP4 in the screenshot folder, with your drawing in it. It is a different thing from a replay: a replay redraws your
 steps, while a recording keeps what was on screen, so a redaction drawn later does not hide what was already filmed, and the bar that offers to start says so. It needs `gpu-screen-recorder` on the PATH, which
 Wayscriber does not bundle, and a notice says so if it is missing. Start hides the overlay while the desktop asks which screen, each time unless `capture.rememberRecordingScreen` is on (**Remember recording screen** in Settings), and it comes back with the first frame. The toolbar, menus, notices and editing guides stay out of the video.
 The video includes your drawing as you make it. Wayscriber asks the Linux recorder to hide the pointer.
@@ -684,7 +724,7 @@ Stop the recording before opening a file dialog.
 If you quit with unsaved drawing changes, Wayscriber saves the recording before it asks what to do with the drawing.
 Press Escape from the canvas to stop and save.
 A recording runs at 30 frames a second on the screen you chose, without sound, and hiding the overlay does not stop it. It is written to a private folder first, so if the app dies the take survives: the next
-start says so, and **Recover recording** saves it or **Discard recording** deletes it. If `ffmpeg` is missing the take is saved as Matroska instead of MP4.
+start says so, and **Recover recording** saves it or **Discard recording** deletes it. If `ffmpeg` is missing the take is saved as Matroska instead of MP4. The screenshot folder may be on another disk or a network share; the recording is then copied there, and the private take is deleted only once the copy is on disk.
 
 **Mark replay start**, **Mark replay end** and **Clear replay marks**, in the palette with no default keys, mark the drawing as it stands while you work, so you can name the part worth
 keeping as it happens. Each page has one of each, a mark leaves nothing on the page but a notice, and a page with marks opens its replay on them, with flags on the timeline. A mark rides on the
@@ -713,7 +753,7 @@ than the screen. Zoom and screen text can still use it.
 
 **Presenter timer.** **Presenter timer** (`toggle_presenter_timer`) shows a countdown chip in a corner and starts it the first time. A click on the chip starts or pauses it, and a
 right-click opens its menu: Start or Pause, Reset, a length from 5 to 60 minutes or a typed one, the corner, Hide and its settings. The chip reads `MM:SS`, or `H:MM:SS` from
-an hour up. It turns amber in the last minute and red at zero, then counts up as `+MM:SS`, by colour alone. Presenter and Focus modes keep it, and hiding it leaves it running. It
+an hour up. In the last minute it turns amber with a ring around it. At zero the whole chip fills with red and counts up as `+MM:SS`. Presenter and Focus modes keep it, and hiding it leaves it running. It
 is no part of the session, undo, captures or exports, and it keeps time across pages and while the overlay is hidden. It wakes the app once a second only while it runs and
 shows. Settings › Presenter has `overlay.timerMinutes` (15 by default, 1–600), `overlay.timerPosition` (top right) and `overlay.timerStartsWithPresenter` (off), which starts it from
 full when Presenter mode starts and pauses it when Presenter mode ends. **Start or pause presenter timer** and **Reset presenter timer** are in the palette, and none of the three has a default key.
@@ -784,13 +824,14 @@ when it ends, unless you chose it meanwhile; none of it is saved. A key that sho
 leaving it. Changes apply at once, even while presenting, to what you have not chosen by hand.
 
 **Theme and motion.** Settings › Interface sets `ui.theme` and `ui.reducedMotion`. **Light** paints the overlay's toolbar, menus, panels,
-palette, Help, status line, zoom pill, notices, tour card and radial menu near-white with dark text; **Dark** and **Auto** keep the dark
-chrome. Tooltips stay dark. Authored status-line and Help colours still apply. **Reduced motion** on stops the chrome's animations: the
-toolbar dims and comes back at once, the palette opens in place, dodging controls jump aside and back, the board peek strip appears without
+palette, Help, status line, zoom pill, notices, tour card and radial menu near-white with dark text; **Dark** keeps the dark chrome, and
+**Auto** follows the desktop's light or dark preference and is dark when the desktop reports none. Tooltips stay dark. Authored
+status-line and Help colours still apply. **Reduced motion** on stops the chrome's animations: the toolbar dims and comes back at once, the palette opens in place, dodging controls jump aside and back, the board peek strip appears without
 sliding, the Shape Pen chip, input HUD chips, the copy flash and the text scan's result stay opaque until they go, the text scan's band stays
 still, and the Laser's trail and ink stay solid, the ink until it goes at the end of its hold and fade. Click highlights and the text caret
 are unchanged.
-**Auto** keeps full motion for now. Both apply on reload.
+**Auto** follows the desktop's reduced-motion preference and keeps full motion when there is none. Both apply on reload.
+The Settings and About windows stay dark whatever the theme.
 
 **Input HUD** (Ctrl+Shift+K) shows the keys, chords, mouse buttons and wheel
 turns the overlay receives as chips that fade, for screencasts and teaching. A
@@ -835,7 +876,7 @@ or both, added to the draft. Palette chips hard to see on the default whiteboard
 **Colour profiles.** Print colours shows the drawing as on white paper: boards
 turn white, chalk turns dark and colours too light for paper darken, keeping
 their hue. High-contrast colours pushes ink away from its board for a
-projector. Both are in the Present menu and change only how the drawing is
+projector. Both are in Presentation › View in the right-click menu and change only how the drawing is
 shown and exported, never the session, the desktop, images or the controls.
 The status line names the profile; a click on it shows normal colours, and
 `overlay.colorProfile` sets the legacy starting choice when `renderProfiles.active` is absent.
@@ -989,13 +1030,28 @@ can be read, never showing an unreadable file as an empty session; `--session-in
 the notice omits image statistics and the CLI prints `Missing images: unknown`. **Clear session** saves the drawing, moves it with its
 images to a `.recovery-` copy beside the session, as `--clear-session` does, and continues in an empty session at the same path that keeps the tools in use and the recent-list
 label; the notice names the recovery copy, which Open and startup's recovery list both find. As in Wayscriber 0.9 it has no confirmation step,
-because nothing is deleted. The way home reads **Back to NAME** when the overlay was launched with `--session` or `--session-file`, and
+because nothing is deleted. Damaged copies of the session stay, and so does the image folder they may still need. The way home reads **Back to NAME** when the overlay was launched with `--session` or `--session-file`, and
 **Default session** otherwise; it saves the active session, then opens home as Open would, starting a new session there if home was never
 saved. It is off while home is active. During a gesture, an open style edit or another session operation all three are refused with a
 notice.
 
 If the practice board is open, close Sessions and choose **Skip tour** before
 using session file actions.
+
+**A new session at each start.** With `session.restoreOnStart` off, each start begins a new session with the date and time in its name. Its
+first save adds it to the recent sessions; a start in which nothing is drawn leaves no file and no entry. The drawing saved before stays
+as it is, in the recent sessions and behind **Default session**.
+
+**How many are listed.** The list keeps the 20 sessions used last and, beside them, up to 10 recovery copies, so recovery copies never
+push a session out. A session that fell off the list stays in its folder, where Open can choose it.
+
+**Conflict copies.** When another program changed the session file since it was read, a save leaves that file alone and puts the drawing in
+a copy with "conflict" and the date in its name. The notice names the copy, the overlay continues in it, and the recent sessions list it.
+
+**Files renamed or copied outside Wayscriber.** A session file opens also after it was renamed, copied or restored without its `.assets`
+folder. It finds its images in the folder it names, or in the one named after the file, and shows the missing-image card for the ones that
+are not there. The next save puts its images in a folder of its own, so two files never share one. Settings refuses to duplicate, move or
+clear such a session until it was opened and saved twice, because its backup still names the other folder.
 
 **Damaged copies and private pages.** A persistent review notice and **Review damaged copies…** in Manage sessions list the exact
 damaged-copy paths, including for the default session. These files may keep private pages and their images. Keep is selected first;
@@ -1010,7 +1066,8 @@ through the desktop portal, or `xdg-open` when there is no portal, leaving the f
 the files. **Duplicate** copies the
 session and its images to the path typed beside it (by default "NAME copy" next to it) as a new session under the same label. **Move** takes
 the session, its images and its identity to the typed path (by default "NAME moved"); a relative path is beside the session, and a name
-without an extension gets `.wayscriber`. Both default names shorten the original stem to fit the 64-character name limit, keeping emoji
+without an extension gets `.wayscriber`. **Browse…** beside either path opens the desktop's file dialog. An action on one session keeps what
+you typed for the others. Both default names shorten the original stem to fit the 64-character name limit, keeping emoji
 intact and trimming trailing spaces from the shortened stem. **Clear saved data** asks once more (**Confirm clear** or **Cancel**), then keeps
 a recovery copy and removes the session's files, leaving the entry. Duplicate, Move and Clear refuse a session, or a destination, that a running Wayscriber
 holds; use the overlay's Save As or Clear session for the active session. They also refuse a session whose root or backup is damaged,
@@ -1023,15 +1080,19 @@ Clear also names the recovery copy's full path when cleanup is incomplete.
 A recent path whose parent cannot be resolved or accessed stays listed as unavailable; other sessions can still be listed and renamed.
 
 **Session file settings.** `session.autosaveIdleMs` (5000) and `session.autosaveFailureBackoffMs` (5000) set the autosave idle wait and the
-wait before a failed save is tried again; `session.autosaveSeconds` stays the longest wait. `session.persistHistory` (on) writes each page's
-undo and redo steps. `session.restoreToolState` (on) uses a saved session's pen, colours and tool choices when it opens; off, startup uses
+wait before a failed save is tried again; `session.autosaveSeconds` stays the longest wait. Each further failure doubles the retry wait,
+up to 5 minutes. A drawing that is too large, holds invalid data or misses an image is not tried again until the drawing, an image or the
+session settings change. An explicit save tries at once and starts the waits over, and hiding the overlay and stopping Wayscriber always try.
+`session.persistHistory` (on) writes each page's undo and redo steps. `session.restoreToolState` (on) uses a saved session's pen, colours and tool choices when it opens; off, startup uses
 the configured defaults and switching sessions keeps the tools in use. Switching sessions or clearing the current session ends a temporary
 eraser hold; carried tools use the underlying drawing tool, including after release. New sessions and a home session created for the first
 time use their configured tools. Save As keeps the hold active and saves the underlying tool. `session.backupRetention` (1) keeps the replaced root as `.bak`; 0
-writes none. `session.compress` (`off`, `auto` above `session.autoCompressThresholdKb`, or `on`) gzips the session file; every setting
+writes none. Hiding the overlay saves what changed since the last save; when nothing did, the file and its `.bak` stay as they were.
+`session.compress` (`off`, `auto` above `session.autoCompressThresholdKb`, or `on`) gzips the session file; every setting
 reads both kinds of file. `session.maxFileSizeMb` (128) refuses a save whose file would be larger, keeping the saved file. Every one applies
 at the next save, open or deadline after a reload. Timing changes keep their anchors: the idle wait starts at the last edit, the longest
-wait at the first unsaved edit, and the retry backoff at the last save failure. A shortened wait already elapsed is due immediately.
+wait at the first unsaved edit, and the retry backoff, which starts over with the first wait, at the last save failure. A shortened wait
+already elapsed is due immediately.
 See [configuration](configuration.md#session-file-settings).
 
 ## Capture
@@ -1065,7 +1126,8 @@ Use `--exit-after-capture` / `--no-exit-after-capture` to override whether the o
 **Desktop capture** runs in process, on the overlay's own Wayland connection,
 with ext-image-copy-capture or else wlr-screencopy; Wayscriber never runs
 grim. Screenshots, freezes, Copy text from screen, annotated export and the
-eyedropper all read the desktop this way. Where the compositor offers neither
+eyedropper all read the desktop this way. A monitor that offers only 10-bit
+colour is captured too, and its picture has 8 bits per colour. Where the compositor offers neither
 protocol, screenshots, zoom, Copy text from screen and the eyedropper use the
 portal if `capture.allowPortalFallback` allows it, and a freeze stays live.
 
@@ -1133,7 +1195,9 @@ Board also keeps the card until insertion succeeds; size or image-storage
 refusals and cancellation leave the capture available for trimming or another
 destination.
 
-Drag the preview's eight grips to trim, or use Ctrl+arrows for the right/bottom
+A button acts when you release it; slide off it first to change your mind. **Cut** and **Include drawings** are checkboxes.
+
+Drag the preview's eight grips to trim (the pointer shows the direction of each), or use Ctrl+arrows for the right/bottom
 edges and Ctrl+Alt+arrows for the left/top edges. Arrows move the crop inside
 the captured region; Shift changes a one-pixel step to ten. The preview dims
 trimmed pixels and shows the current native size. Edges stop at one pixel and
@@ -1198,7 +1262,7 @@ The report contains one screenshot with your drawings. It replaces Blur and Pixe
 The report files leave out mark text and labels when a redaction touches the mark or the image cuts it off.
 If you report from a board or a frozen view, the screenshot uses the backdrop you see there.
 Wayscriber saves the bundle in `problem-reports` in your private profile. To share recent log lines too, review and add them yourself.
-On Linux, `wayscriber --logs -n 100` prints the latest 100 lines. On Windows, choose **Open log folder** to find the log.
+On Linux, `wayscriber --logs -n 100` prints the latest 100 lines. On Windows and macOS, choose **Open log folder** to find the log.
 
 ### Capture bundles
 
@@ -1261,6 +1325,8 @@ When you save a bundle, Wayscriber removes abandoned bundle folders older than o
 - `image-clean.png` shows the same pixels before marking. It includes anything a mark covers.
 - `marks.json` lists numbered marks in order, with their types, locations, colors, notes, labels, callout numbers, and arrow targets.
   If the image contains unnumbered marks, it lists them in a separate `unnumbered` array.
+  A text under a Secure or Black-out redaction is "[redacted]" here and in `summary.md`, and a callout or arrow number under one is left out.
+  The mark's type, location, color and note stay.
 - `summary.md` starts with the question and tells the reader to look at the image first and answer by mark number. Its **Not numbered** section lists any unnumbered marks.
 - `ready` marks a complete bundle.
 
@@ -1279,12 +1345,12 @@ failed or cancelled import leaves no board behind.
 
 **Save replay as MP4** and **Save replay as GIF**, in the Share menu and the palette, open the replay player paused on the last frame, so you see what will be saved, and its Save saves the
 range chosen as a video in the screenshot folder, named as a PDF of the page is. It needs
-`ffmpeg` on the PATH, which Wayscriber does not bundle; without it a notice says so. By default each step lasts `drawing.replayStepMs`, the last frame holds for two seconds, an MP4 is at most 1920 pixels on its long side and a
+`ffmpeg` on the PATH, which Wayscriber does not bundle; without it a notice says so. An MP4 is encoded with `libx264`, or with `libopenh264` or `mpeg4` where ffmpeg lacks it; if ffmpeg has none of them, a notice says so, and a GIF still works. By default each step lasts `drawing.replayStepMs`, the last frame holds for two seconds, an MP4 is at most 1920 pixels on its long side and a
 GIF 960, with one palette built from drawings across the replay, and a very long history is thinned to 3,000 frames. Saving runs in the background, carries on while the overlay is hidden, shows in Activity and can be cancelled there, and a file appears only when it is finished. A video has no transparency, so a
 live page's drawing goes on white.
 
-A replay shows earlier steps, including shapes deleted later, so look at it before you share it. Every redaction of the final drawing covers every frame from the first, whatever range is chosen, so nothing a redaction hides at the end shows at
-any point.
+A replay shows earlier steps, including shapes deleted later, so look at it before you share it. Every redaction of the final drawing covers every frame from the first, whatever range is chosen. A shape that a redaction covers at the end
+stands where it ends up in every frame, under its cover, even if it was moved or changed on the way there. A redaction that was moved also still covers its earlier place in the frames where it stood there.
 
 ## SVG export
 
@@ -1343,7 +1409,7 @@ Templates also accept `{app_board}`, `{app_boards}`, `{export_board}`,
 `{board_name}`, and `{page_name}`. Numbers start at 1; `page` / `pages` count the
 board's saved pages, including blank pages, while `document_page` /
 `document_pages` count the pages actually exported. `{{` and `}}` print braces.
-Invalid templates fall back to the default. As in Wayscriber 0.9, export uses saved
+Invalid templates fall back to the default, and Settings says below the field what is wrong. As in Wayscriber 0.9, export uses saved
 settings directly without an extra save dialog.
 
 ## Notices with buttons
@@ -1394,6 +1460,9 @@ The Linux packages also install shell completions for Bash, Zsh and Fish.
 **Toolbar size.** Settings › Toolbar › Scale changes the toolbar, style strip and their popovers from 0.5× to 3× (default 1×).
 Output scaling applies as well. Controls, tooltips, dragging and stroke dodging use the same scaled geometry.
 Tools and styles that no longer fit remain reachable through More; other panels keep clear of the scaled toolbar.
+
+**First preset.** While all five preset slots are empty, the toolbar shows one **Save this style** button in their place. A click saves the current
+tool with its colour, size and style as preset 1, and the numbered slots appear. A right-click offers every slot.
 
 **Toolbar alignment.** Icons share a centred 16 px ink square, including the tools saved in preset slots. Rectangle, ellipse and
 redaction icons have taller outlines; Minimise stays a thin centred stroke and More uses three horizontal dots. Preset numbers sit
@@ -1452,6 +1521,9 @@ opened them: once the pointer has rested on the row for 200 ms, or at once on a
 click, Right, Enter or Space. A move toward an open submenu across other rows
 keeps it open. Left or Escape closes it.
 
+The rows of Tool, Selection, Presentation and Share stand in groups with a line between them. Presentation keeps what the overlay shows around
+the drawing under **View**, and recordings and the drawing replay under **Recording and replay**; Left goes back to Presentation.
+
 **Turning the right-click menu off.** `overlay.contextMenu` (**Context menu** in Settings › Overlay, on by default), as Wayscriber 0.9's
 `context_menu.enabled`: off, a right-click on the canvas or a drawing does nothing, and the context key (Menu or Shift+F10) without a
 selection says "The context menu is off in Settings" instead of opening the canvas menu. Properties for a selection, the toolbar's More
@@ -1501,6 +1573,9 @@ lists them with Off, and each row lands the palette that way as it is reached, s
 A notice names the new size, and it is kept in `overlay.paletteScale`, from 80% to 250%; **Palette size** in Settings has a slider for it. The palette
 stops growing where it would no longer fit the output. Help and the rest of the interface keep their own sizes.
 
+**Marks in the panel menus.** In the menus of the toolbar, status bar, zoom pill, timer, board badge, input HUD and replay, a round mark
+stands for one choice out of several, such as a corner, and a box for something that is on or off by itself.
+
 **Toolbar size.** The toolbar's right-click menu has a **Size** slider, from 50% to 300%. The toolbar follows it as it moves, and it is saved once, when let go.
 The menu stays where it opened and at the size it opened with while it is open, so the slider stays under the pointer, and it takes the new size when it next
 opens. **Reset size** goes back to 100%. Ctrl with the wheel over the toolbar changes the size a step at a time and names it in a notice; over one of the
@@ -1517,7 +1592,7 @@ names nothing, as before. A command that tells its own notice, such as Clear dra
 **Quick help.** Shift+F1 toggles a compact card of useful drawing, editing and
 board/page keys, using your actual bindings. Escape or a click outside closes
 it; F1 switches to full searchable Help and Shift+F1 switches back. Find
-**Quick help** in Presentation or the palette, and rebind it in Settings.
+**Quick help** in Presentation › View or the palette, and rebind it in Settings.
 Its rebound toggle takes precedence over the card's navigation keys.
 It hides with the chrome in Presenter, Focus and passthrough. Finish a gesture
 or foreground operation before opening it.
@@ -1627,7 +1702,7 @@ See [Screen Recording on macOS](troubleshooting.md#screen-recording-on-macos).
 On Linux, Wayscriber explains why it needs the screen before the desktop asks
 you to share it for a screenshot or recording. The recording notice disappears
 before the screen chooser opens. If the eyedropper opens the desktop color
-picker, Wayscriber asks you to pick a color.
+picker, Wayscriber asks you to pick a color. It waits until you pick one or cancel.
 
 ### Touch
 
@@ -1741,13 +1816,22 @@ In Colour profiles, select a profile on its card. The stroke sample and swatches
 The sample follows draft changes to your drawing style, such as pen thickness.
 The built-in profile swatches follow edits to your quick colours.
 Open the Active profile search result to see the selected card's sample and swatches.
-You can select toolbar layouts and colour profiles with the keyboard or a screen reader.
+You can select toolbar layouts and colour profiles with the keyboard or a screen reader. Buttons that repeat on every card or row, such as
+**Duplicate**, name their card or row to a screen reader. Colour and font buttons also say their value, and the selected board says
+that it is chosen.
 Select **Save & Apply All Changes** to save pending edits across Settings. If one file fails to save, Settings names the file it saved.
-Select **Revert** to review the confirmation. Confirm to reload the saved files and discard pending edits across Settings.
+The save bar lists each problem that stops a save, and **Show** opens its page. A problem in Presets & colours does not hold back the
+other settings, and a problem in the settings does not hold back the presets.
+Select **Discard** to drop the pending edits across Settings and show the saved files again. With more than one unsaved change, Settings
+says how many you would lose and asks first.
 
 Boards uses the same painters for its template gallery and selected editor. Paper spacing matches a board at 100% zoom, and each sample
 uses that board's starting pen colour. Search finds shipped and personal template names, then selects and spotlights the card. Tab reaches
 the cards, their menus and the editor; Enter or Space selects a card. Selection survives Discard and Reload if the board still exists.
+
+If Wayscriber quits, restarts or updates while Settings has unsaved changes, Settings closes and keeps them. The next time it opens, choose
+**Restore** to put them back as unsaved changes, or **Discard** to drop them. If the settings file changed in the meantime, Settings asks
+before it saves over that file.
 
 The sidebar groups the pages under Overlay, Drawing, Output, Shortcuts and System. The search box (Ctrl+F)
 finds settings, keybindable commands and board names. While the box has text, the sidebar lists **All results** and only the
@@ -1764,8 +1848,10 @@ Floating badge position and Input HUD › Position are small screens: click a pl
 or Space. The rest of the chrome shows faintly where it is set, and a place that shares room with chrome that stays put says what moves
 aside. Toolbar › Position preview shows the toolbar on the same screen; drag it, or use the sliders above it for exact values. Ctrl+S
 saves. Save,
-Discard and Reload cover the settings and the style library together. Settings › Keybindings records shortcuts inline and
-asks before it takes a shortcut from another command; the mouse's Back and Forward buttons record too, as `MouseBack` and
+Discard and Reload cover the settings and the style library together. When the overlay or another program changes either file, Settings
+shows the new values. If you have unsaved changes, Settings keeps them and asks at once which version to keep. Settings › Keybindings records shortcuts inline and
+asks before it takes a shortcut from another command. It names a key by what it types on your keyboard layout, as the overlay does, and
+refuses a key that no shortcut can name, such as an accented letter or a dead key; the mouse's Back and Forward buttons record too, as `MouseBack` and
 `MouseForward`, and any side button can be typed with "Edit as text" (see [configuration](configuration.md)). Under Hyprland, the page
 reads Hyprland's binds and marks the shortcuts Hyprland takes before the overlay sees them: a "Taken by Hyprland" filter with its count,
 a badge on each such row that names the Hyprland bind, and an inline warning with Keep anyway or Cancel when a recorded or typed shortcut
@@ -1782,7 +1868,8 @@ when settings reload. Null colors follow the theme; defaults keep the existing a
 
 **Preset notices** in More › Settings › Toolbar turns preset success feedback on or off. The choice survives
 restarts, even when toolbar memory is disabled. Settings › Toolbar sets its authored default. Errors and
-refusals remain visible; palette feedback is unchanged.
+refusals remain visible; palette feedback is unchanged. Clearing a preset slot, or saving another tool over a
+kept one, always shows a message with **Undo**, which puts the old preset back while the slot has not changed again.
 
 Settings › Overlay › **Frozen chip** controls the Frozen / Go live chip while a user freeze or visual redaction
 holds the desktop. It is shown by default. Hiding it applies live and leaves more space for status text;
@@ -1841,11 +1928,14 @@ fills only unbound tools with free keys. These are draft edits until Save; Disca
 
 The daemon binds `toggle-overlay` beside its drawing shortcuts, preferring Ctrl+Shift+G. Portal activation uses the same show/hide and debounce policy as `--daemon-toggle`, carrying the activation token into a showing. Refusal leaves command-line control available; Diagnostics reports whether the daemon bound the toggle.
 
+While Settings is open, the toggle leaves it open and a notification says to finish Settings first. Hiding the overlay would close Settings
+with its unsaved changes.
+
 Settings › Daemon has **Read shortcut** and **Apply shortcut** below the preferred trigger. Read asks this desktop for its configured value. Apply saves the current settings, then updates a GNOME custom keybinding or the daemon's preferred portal trigger. Other desktops show a manual Hyprland binding example. No desktop change happens just by opening Settings.
 
 ## Discovery tips and background mode
 
-After the tour, discovery tips point out Help from the second showing, command search from the third, quick-access menus from the second, status-bar board/page navigation from the third, More › Canvas from the fifth and zoom controls from the seventh. A feature already used needs no tip. Each appears at most once per showing and three times overall; Got it remembers that kind alone. Clicking its body dismisses it for this showing, and it expires after eight seconds. Hidden or irrelevant controls are not advertised. A hidden toolbar gets one lifetime reminder naming its configured restore key.
+After the tour, discovery tips point out Help from the second showing, command search from the third, quick-access menus from the second, status-bar board/page navigation from the third, More › Canvas from the fifth and zoom controls from the seventh. A feature already used needs no tip. Each appears at most once per showing and three times overall; Got it remembers that kind alone. Clicking its body dismisses it for this showing, and it closes once it has shown for eight seconds, not counting time under a panel or during a stroke. Hidden or irrelevant controls are not advertised. A hidden toolbar gets one lifetime reminder naming its configured restore key.
 
 Tips share the existing surface, one at a time, and wait for drawing, text, modal panels and feedback to finish. **Tip settings…** controls all automatic guidance through the existing Onboarding hints switch.
 

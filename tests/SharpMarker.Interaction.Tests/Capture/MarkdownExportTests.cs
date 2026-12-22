@@ -75,6 +75,34 @@ public sealed class MarkdownExportTests
     }
 
     [Theory]
+    [InlineData( false, "[redacted]" )]
+    [InlineData( true, "[已遮盖]" )]
+    public void ATextUnderARedactionIsReplacedInTheExportAndInTheCopyInTheInterfaceLanguage( bool chinese, string expected )
+    {
+        var s = Scenario
+            .Start( uiText: chinese ? UiText.SimplifiedChinese : UiText.English )
+            .Command( CommandNames.EnterTextMode )
+            .Press( 200, 200 )
+            .Release( )
+            .Text( "The password" )
+            .Key( TestKeys.Escape )
+            .Command( CommandNames.EnterRedactionMode )
+            .Command( CommandNames.RedactionSecure )
+            .Press( 150, 150 )
+            .Move( 500, 300 )
+            .Release( );
+
+        s.Command( CommandNames.CopyAsMarkdown );
+        var copy = Assert.Single( s.Effects.OfType<CopyMarkdown>( ) );
+        s.Complete( copy, OperationCompletion<ShapeClipboardResult>.Noted( new MarkdownCopiedNotice( copy.ItemCount ) ) );
+        s.Command( CommandNames.SaveBoardMarkdown );
+        var board = Assert.Single( s.Effects.OfType<SaveBoardMarkdown>( ) );
+
+        Assert.Equal( $"## {s.Scene.Name}\n\n{expected}\n", copy.Text );
+        Assert.Equal( $"{expected}\n", Assert.Single( board.PageText ) );
+    }
+
+    [Theory]
     [InlineData( false )]
     [InlineData( true )]
     public void SuccessfulExportShowsItsTranslatedFinishNoticeAndOpenFolderTargetsTheNewFolder( bool chinese )

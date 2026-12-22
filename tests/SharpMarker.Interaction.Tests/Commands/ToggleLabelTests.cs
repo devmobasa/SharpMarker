@@ -134,12 +134,13 @@ public sealed class ToggleLabelTests
     {
         var s = Scenario.Start( size: new( 1280, 1000 ) );
         OpenPane( s, "Presentation" );
-
-        var row = MenuRow( s, "Hide status bar" );
-        Assert.Null( row.Checked );
         Assert.Contains( Labels( s, TestNodeNames.MenuRow ), label => label == "Turn on laser pointer" );
 
+        OpenRow( s, "View" );
+        Assert.Null( MenuRow( s, "Hide status bar" ).Checked );
+
         s
+            .Key( TestKeys.Escape )
             .Key( TestKeys.Escape )
             .Key( TestKeys.Escape )
             .Command( CommandNames.ToggleLaserPointer );
@@ -255,6 +256,11 @@ public sealed class ToggleLabelTests
             .Press( 600, 500, button: MouseButton.Right )
             .Release( button: MouseButton.Right );
 
+        OpenRow( s, pane );
+    }
+
+    private static void OpenRow( Scenario s, string pane )
+    {
         var row = s
             .App.Build( )
             .Single( node => node.Payload is WidgetVisual { Opens: true } widget && widget.Label == pane );

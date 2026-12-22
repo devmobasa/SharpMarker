@@ -6,7 +6,6 @@ using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services.Persistence;
-using SharpMarker.Services.Processes;
 using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.App;
@@ -16,12 +15,24 @@ internal sealed partial class ActiveApplication
     /// <summary>App failure conditions, held through opening commands or offered to the Decision queue.</summary>
     private readonly FailureGateway _failures;
 
-    private Action<string> CreateShowRefusalNotifier( DesktopTools tools )
-    {
-        var notification = new ReplacingDesktopNotification( tools.Notifier, tools.NotificationTimeoutSeconds,
-            notice => _completions.Post( new DesktopNotificationFinished( notice ) ) );
+    private readonly ShowNotices _showNotices;
 
-        return reason => _ = notification.ShowAsync( LanguageText.Tray.TrayShowOverlay, reason, CancellationToken.None );
+    /// <summary>The overlay's connection failed. That is told while the user still waits for the overlay, not after a hide.</summary>
+    private void TellTransportFailure( Exception error )
+    {
+        if ( Showing.State.IsAwaited )
+        {
+            _showNotices.Failed( error );
+        }
+    }
+
+    /// <summary>The loop ended with a failure. A launch that was to open the overlay tells it, unless the overlay came up or was stopped.</summary>
+    private void TellFailedLaunch( Exception error )
+    {
+        if ( StartupFailure.Concerns( _launch ) && !Showing.Stopped && !Showing.HasActivated )
+        {
+            _showNotices.Failed( error );
+        }
     }
 
     private void ShowStorageNotices( LoadResult restored )

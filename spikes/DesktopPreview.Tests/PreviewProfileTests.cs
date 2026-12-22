@@ -108,7 +108,7 @@ public sealed class PreviewProfileTests
 
         var loaded = profile.Load( );
 
-        Assert.Contains( loaded.Problems, problem => problem.StartsWith( "ui.json", StringComparison.Ordinal ) );
+        Assert.Contains( loaded.Problems, problem => problem( UiText.English ).StartsWith( "ui.json", StringComparison.Ordinal ) );
         Assert.Equal( "{broken", File.ReadAllText( directory.File( "ui.json" ) ) );
         Assert.Equal( PreviewProfile.DefaultConfig.Toolbar.PositionX, loaded.Toolbar.PositionX );
         Assert.Equal( PreviewProfile.DefaultConfig.Toolbar.Layout, loaded.Toolbar.Layout );

@@ -180,7 +180,7 @@ public sealed class FrameCompositionLifecycleTests
         var frame = ComposerTests.Frame( [image, ComposerTests.Box( 30, 70 )] );
         composer.Render( pixels, frame, view );
 
-        // New pixels repaint the whole raster: it is cleared, and the image, painted first, fails to decode before the box is painted.
+        // New pixels repaint the place of the image: it is cleared, and the image fails to decode before anything is painted there.
         fail = true;
         composer.InvalidateImages( image.Asset );
         Assert.Throws<IOException>( ( ) => composer.Render( pixels, frame, view ) );

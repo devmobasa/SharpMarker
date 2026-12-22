@@ -191,7 +191,7 @@ public sealed partial class SimplifiedChineseChromeTests
 
         return widget.Look switch
         {
-            WidgetLook.Check => new( widget.Label, bounds.Width - 30 - (widget.IconKey is null ? 0 : 24), 12 ),
+            WidgetLook.Check or WidgetLook.Radio => new( widget.Label, bounds.Width - 30 - (widget.IconKey is null ? 0 : 24), 12 ),
             WidgetLook.Action => new( widget.Label, bounds.Width - (widget.IconKey is null ? 18 : 42) ),
             WidgetLook.Link or WidgetLook.Segment => new( widget.Label, bounds.Width, 12 ),
             WidgetLook.Pill => new( widget.Label, bounds.Width - (widget.Opens ? 21 : 0), widget.Opens ? 13 : 12, widget.Opens ? 700 : 400 ),

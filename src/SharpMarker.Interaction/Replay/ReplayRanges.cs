@@ -9,6 +9,12 @@ internal sealed record ReplayTimeline( ImmutableArray<Scene> Frames, ImmutableAr
 {
     /// <summary>The frames a new page starts on, in a replay of a board.</summary>
     internal ImmutableArray<int> PageStarts { get; init; } = [];
+
+    /// <summary>
+    /// The frames as the player shows and saves them, with what the final drawing redacts covered in each. The ranges go by <see cref="Frames"/>,
+    /// the drawings as they were, as a covered page is never empty.
+    /// </summary>
+    internal ImmutableArray<Scene> Shown { get; init; } = Frames;
 }
 
 /// <summary>What a replay takes from the settings: the pace of a step, how steps are timed, and the lengths its ranges count.</summary>

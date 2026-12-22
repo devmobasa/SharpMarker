@@ -36,7 +36,7 @@ internal sealed partial class ChromePainter
 
         var width = _context.Measure( widget.Label, 13, 700 );
         var left = plate.MidX - (width + 13) / 2;
-        var ink = open ? SKColors.White : Ink;
+        var ink = open ? AccentText : Ink;
         _context.Text( canvas, _paint, widget.Label, new SKRect( left, plate.Top, left + width + 1, plate.Bottom ), ink, 13, weight: 700 );
         using var builder = new SKPathBuilder( );
         builder.MoveTo( left + width + 6, plate.MidY - 2 );

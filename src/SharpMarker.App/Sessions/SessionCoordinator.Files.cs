@@ -4,6 +4,7 @@ using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Sessions;
 using SharpMarker.Services.Images;
@@ -74,6 +75,8 @@ internal sealed partial class SessionCoordinator
                 _persistence.Adopt( active, transfer.Delivery.DamagedCopies );
                 _controller.MissingImagesFound( _persistence.MissingImages );
                 _failures.Withdraw( FailureKind.SessionSave );
+                _controller.RemoveDecision( DecisionKind.SessionUnopened );
+                RefreshBackupCondition( );
                 RefreshStorageCondition( );
                 _switchSaveFailed = transfer.Delivery.Result.SaveError is not null;
                 _host.Overlay?.RefreshAssets( );
@@ -169,6 +172,8 @@ internal sealed partial class SessionCoordinator
             new SessionCatalogue( _paths.Catalogue ), InitialSession( request ), _persistence.OwnedPath )
         {
             Home = _home,
+            StartsNew = _persistence.StartsNew,
+            Unused = _persistence.IsUnused( request.Snapshot ),
             Policy = SessionStorePolicy.From( _host.Config )
         };
 
@@ -257,6 +262,11 @@ internal sealed partial class SessionCoordinator
             {
                 var notice = SessionFailureText.FormatOperation( delivery, _controller.UiText, _host.LanguageText.Sessions );
                 _logger.LogInformation( "{Notice}", SessionDiagnosticText.DescribeOperation( delivery ) );
+                if ( result.Failure is { } failure )
+                {
+                    _logger.LogWarning( failure.Exception, "Session file operation failed at {Path}", failure.Path );
+                }
+
                 var session = delivery.Action == SessionFileAction.RemoveDamagedCopies ? null : result.Active?.Value.Session;
                 _host.ApplyCompletion( operation,
                     OperationCompletion.Of( new SessionFileResolved( session,

@@ -33,6 +33,7 @@ public sealed class InterfaceLanguageCodeTests
         .Concat( Enum.GetNames<SessionOperationError>( ) )
         .Concat( Enum.GetNames<ProcessFailure>( ) )
         .Concat( Enum.GetNames<AnnotatedCaptureBlock>( ) )
+        .Concat( ["DiskFull", "NotPermitted", "FolderMissing"] )
         .Distinct( )
         .Order( );
 }

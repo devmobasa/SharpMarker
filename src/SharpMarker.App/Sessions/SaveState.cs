@@ -2,8 +2,19 @@ using SharpMarker.Interaction.Operations;
 
 namespace SharpMarker.App;
 
-/// <summary>A save that failed at <paramref name="At"/>, and the notice it gave; the same failure again gives no new notice.</summary>
-internal sealed record SaveFailure( long At, WorkerNotice Notice );
+/// <summary>
+/// A save that failed at <paramref name="At"/>, and the notice it gave; the same failure again gives no new notice.
+/// <paramref name="Count"/> is how many failed in a row since the wait between retries last started over, and
+/// <paramref name="WaitsForChange"/> says that a retry is of no use until the drawing or the settings change.
+/// </summary>
+internal sealed record SaveFailure( long At, WorkerNotice Notice, int Count = 1, bool WaitsForChange = false )
+{
+    /// <summary>The failure after a change that may cure it, when it waited for one.</summary>
+    internal SaveFailure Changed( ) => WaitsForChange ? this with { WaitsForChange = false } : this;
+
+    /// <summary>The failure with the wait between retries started over.</summary>
+    internal SaveFailure Restarted( ) => this with { Count = 0, WaitsForChange = false };
+}
 
 /// <summary>
 /// Where the session's save lifecycle stands, beside the version counters that say which edits are saved. <see cref="LastEditAt"/> is
@@ -17,6 +28,20 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
     /// <summary>The state <paramref name="change"/> leads to.</summary>
     internal abstract SaveState After( SaveEvent change );
 
+    /// <summary>
+    /// The failure that <paramref name="completed"/> reports. <paramref name="changed"/> when the drawing or the settings changed after that
+    /// save took them, so the change it would wait for is already there.
+    /// </summary>
+    private SaveFailure Failed( SaveEvent.Completed completed, WorkerNotice notice, bool changed )
+    {
+        if ( completed.NeedsChange )
+        {
+            return new( completed.At, notice, WaitsForChange: !changed );
+        }
+
+        return new( completed.At, notice, (Failure?.Count ?? 0) + 1 );
+    }
+
     private SaveState Refuse( SaveEvent change )
     {
         throw new InvalidOperationException( $"A session save cannot take {change.GetType( ).Name} while {GetType( ).Name}." );
@@ -29,10 +54,11 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
     {
         internal override SaveState After( SaveEvent change ) => change switch
         {
-            SaveEvent.Edited edited => new Dirty( edited.At, edited.At, Failure ),
+            SaveEvent.Edited edited => new Dirty( edited.At, edited.At, Failure?.Changed( ) ),
             SaveEvent.Started { Forced: true } started => new InFlight( started.At, LastEditAt, null, false, Failure ) { Completion = started.Report },
-            SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = new( completed.At, notice ) },
+            SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = Failed( completed, notice, changed: false ) },
             SaveEvent.Completed => this,
+            SaveEvent.RetryRestarted => this with { Failure = Failure?.Restarted( ) },
             SaveEvent.Adopted => new Clean( LastEditAt, null ),
             _ => Refuse( change )
         };
@@ -43,10 +69,11 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
     {
         internal override SaveState After( SaveEvent change ) => change switch
         {
-            SaveEvent.Edited edited => this with { LastEditAt = edited.At },
+            SaveEvent.Edited edited => this with { LastEditAt = edited.At, Failure = Failure?.Changed( ) },
             SaveEvent.Started started => new InFlight( FirstUnsavedAt, LastEditAt, null, false, Failure ) { Completion = started.Report },
-            SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = new( completed.At, notice ) },
+            SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = Failed( completed, notice, changed: false ) },
             SaveEvent.Completed => this,
+            SaveEvent.RetryRestarted => this with { Failure = Failure?.Restarted( ) },
             SaveEvent.Adopted => new Clean( LastEditAt, null ),
             _ => Refuse( change )
         };
@@ -64,13 +91,18 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
 
         internal TaskCompletionSource<WorkerNotice?>? QueuedCompletion { get; init; }
 
+        /// <summary>The settings or the images changed since the save started, so it does not carry that change.</summary>
+        internal bool RetryRestarted { get; init; }
+
         internal override SaveState After( SaveEvent change ) => change switch
         {
             SaveEvent.Edited edited => this with { LastEditAt = edited.At, FirstEditSinceStart = FirstEditSinceStart ?? edited.At },
             SaveEvent.ExplicitRequested requested => this with { ExplicitQueued = true, QueuedCompletion = QueuedCompletion ?? requested.Report },
-            SaveEvent.Completed { Failure: { } notice } completed => new Dirty( FirstUnsavedAt, LastEditAt, new( completed.At, notice ) ),
+            SaveEvent.Completed { Failure: { } notice } completed => new Dirty( FirstUnsavedAt, LastEditAt,
+                Failed( completed, notice, FirstEditSinceStart is not null || RetryRestarted ) ),
             SaveEvent.Completed { Covered: true } => new Clean( LastEditAt, null ),
             SaveEvent.Completed completed => new Dirty( FirstEditSinceStart ?? completed.At, LastEditAt, null ),
+            SaveEvent.RetryRestarted => this with { Failure = Failure?.Restarted( ), RetryRestarted = true },
             _ => Refuse( change )
         };
     }
@@ -90,9 +122,12 @@ internal abstract record SaveEvent
 
     /// <summary>
     /// The save ended at <paramref name="At"/>. <paramref name="Covered"/> when it carried every edit made so far; <paramref name="Failure"/>
-    /// the notice of a failed one.
+    /// the notice of a failed one, and <paramref name="NeedsChange"/> when the same drawing and settings would fail again whenever they are tried.
     /// </summary>
-    internal sealed record Completed( long At, bool Covered, WorkerNotice? Failure ) : SaveEvent;
+    internal sealed record Completed( long At, bool Covered, WorkerNotice? Failure, bool NeedsChange = false ) : SaveEvent;
+
+    /// <summary>An explicit save, new settings or an installed image: the wait between retries starts over.</summary>
+    internal sealed record RetryRestarted : SaveEvent;
 
     /// <summary>A session file's switch adopted another session.</summary>
     internal sealed record Adopted : SaveEvent;

@@ -64,7 +64,8 @@ For service, tray and update commands, see [installation](install.md).
 | 1 | The request failed or was refused |
 | 2 | The options or their values were invalid |
 | 3 | Wayscriber was not running, or the requested target was missing |
-| 75 | Another instance already owns this profile |
+| 4 | Wayscriber stopped as asked, but it could not save the session in its own file or finish its cleanup; the log says why |
+| 75 | Another instance already owns this profile. A daemon whose desktop session has ended gives it to a new `--daemon` instead |
 
 Run `wayscriber --help` for options and examples. If an option or daemon command has a close spelling,
 Wayscriber suggests up to three accepted names.
@@ -134,6 +135,9 @@ If the path is a symbolic link, `--logs` follows its target through any linked d
 and waits if the target is temporarily missing.
 If the app wrote to a different file, pass the same `--log-file PATH`.
 
+If the default log file cannot be opened, Wayscriber starts anyway and says so on standard error. A file given with `--log-file` must open.
+While a log file cannot be written, Wayscriber tries it again at most once a minute. The first line after that says how many entries were lost.
+
 ```sh
 wayscriber --logs -n 100 --follow
 wayscriber --check-config --config ~/custom.json
@@ -146,10 +150,12 @@ Quick-colour palettes live in the separate style library.
 
 `wayscriber --doctor` prints a readable report of what Wayscriber can use on this system: the build, the desktop and compositor, every
 Wayland global it binds (present or missing, with the advertised version and the features that need it), the desktop portals it calls,
-`tesseract` and its languages, `wl-copy` and `wl-paste`, the tray host, the daemon and user service, the overlay shortcuts Hyprland takes
-first (command, chord and the Hyprland bind; binds that run Wayscriber show as yours), every file it owns and the interface language.
+`tesseract` and its languages, `wl-copy` and `wl-paste`, `ffmpeg` and the H.264 encoders it lacks, the tray host, the daemon and user
+service, the overlay shortcuts Hyprland takes first (command, chord and the Hyprland bind; binds that run Wayscriber show as yours), every file it owns and the interface language.
 The first text line summarizes what needs attention. The report also includes **Commands received**, the daemon's last 20 activation-socket,
-tray and portal-shortcut receipts. Doctor reads them through the private activation socket within one second. No daemon, unsupported
+tray and portal-shortcut receipts. Commands sent with `--do` count as activation-socket receipts. A receipt holds the command's name and
+result, never its value. A name that cannot be a command's reads `unknown`.
+Doctor reads the receipts through the private activation socket within one second. No daemon, unsupported
 older daemon, timeout and failure are reported separately. The read changes no drawings or command history. Settings can explicitly clear
 the ring. Copy debug info includes it.
 
@@ -380,7 +386,8 @@ Missing data exits 0; invalid or unreadable data exits 1 with its status.
 `--clear-session` prints the exact target and moves it to a recoverable
 `.recovery-<id>.wayscriber` with its images before removing the original root,
 rotation backup and owned image folder. Open the recovery normally to restore it.
-Other recovery/damaged copies and stable locks remain. No prompt is needed:
+Other recovery/damaged copies and stable locks remain. Beside damaged copies the
+image folder remains too, because they may still need its images. No prompt is needed:
 the explicit command selects the target. Invalid roots/configuration or a
 running profile refuse the operation with exit 1. Stop the daemon first.
 Live ownership also protects named sessions shared across different XDG profiles.
@@ -400,8 +407,12 @@ Offline commands accept `--config PATH`; invalid session configuration never
 silently selects a different target. Path options expand as configured paths do: `$NAME`, `${NAME}` or
 `%NAME%` where set, then a leading `~`; without a home directory, a leading `~` is refused.
 
+Ctrl+C, `--stop`, SIGTERM and closing the terminal that started Wayscriber all save the session before Wayscriber ends.
 Shutdown recovery copies are saved in the rewrite profile's state directory,
-even when the selected session is elsewhere. Invalid session settings are
+even when the selected session is elsewhere. They may be larger than `session.maxFileSizeMb`,
+up to 128 MiB. A copy that is larger than that with its undo history is saved without the history. If no
+recovery copy can be saved, a desktop notification says that the latest changes are not saved, and the log
+names the file and the cause. Invalid session settings are
 refused at startup; reloads with invalid session settings keep the accepted
 configuration and drawing.
 
@@ -412,7 +423,7 @@ Launch overrides apply for one run and do not change settings:
 | Option | Behaviour |
 | --- | --- |
 | `--resume-session` | With `--active`, `--daemon` or `--freeze`: enable restore and automatic saving. |
-| `--no-resume-session` | Start fresh without accessing the session target or automatically saving. Explicit file operations remain available. |
+| `--no-resume-session` | Start a new, dated session without accessing the session target or automatically saving. Explicit file operations remain available. |
 | `--session-file PATH` | Select a named session and enable resume/saving for the launch. Existing `--session PATH` keeps configured behaviour. |
 | `--exit-after-capture` | Close the overlay after successful screenshot, PNG or PDF delivery, including review; a daemon stays running and hidden. |
 | `--no-exit-after-capture` | Keep the overlay open, including after clipboard-only screenshots. |
@@ -438,6 +449,8 @@ catalogue. Dry run previews the import without creating files. Add `--verbose` (
 The source files stay in place. Set up custom boards and old toolbar layouts by hand.
 The default report groups skipped settings by section and lists imported sessions with shape counts. Paths inside your home folder use
 `~/`; `--verbose` keeps full paths. A repeated import keeps existing copies.
+If this version's own configuration, session or recent list cannot be read or written, the report names that file after the source.
+If a place this version saves to is reached through a symbolic link or overlaps a source, nothing is imported and the report names both paths.
 `--language auto|en|zh-CN` overrides the interface language for this run, including the import report, without changing saved settings.
 Rust's private `--runtime-capabilities` protocol is refused with `--doctor --json` as its equivalent.
 See [the full compatibility matrix](wayscriber-compatibility.md).

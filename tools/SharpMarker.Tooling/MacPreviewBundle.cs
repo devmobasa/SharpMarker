@@ -139,6 +139,11 @@ public static partial class MacPreviewBundle
         {
             File.Copy( file, Path.Combine( destination, Path.GetFileName( file ) ) );
         }
+
+        foreach ( var notice in new[] { "LICENSE", "THIRD-PARTY-NOTICES.md" } )
+        {
+            File.Copy( Path.Combine( root, notice ), Path.Combine( resources, notice ) );
+        }
     }
 
     private static void CopyPackageLicenses( string assetsPath, string destination )

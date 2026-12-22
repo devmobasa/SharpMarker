@@ -11,12 +11,12 @@ namespace SharpMarker.Interaction.Commands;
 
 internal sealed partial class ChromeCommands
 {
-    private Effect Request( OperationCommand operation, OperationId id, string pageLabelFormat ) => operation switch
+    private Effect Request( OperationCommand operation, OperationId id, string pageLabelFormat, string hiddenText ) => operation switch
     {
         ReviewCommand review => new StartReviewPreparation( id, State.Session, review.Annotated ),
         CaptureCommand capture => new CaptureScreen( id, capture.Area, capture.Sink ) { ProblemReport = capture.ProblemReport },
         ExportCommand export => new ExportCanvas( id, State.Session, State.Scene.Id, export.Annotated, export.Clipboard, export.AlsoSave ),
-        MarkdownCommand => MarkdownRequest( id, pageLabelFormat ),
+        MarkdownCommand => MarkdownRequest( id, pageLabelFormat, hiddenText ),
         PdfCommand pdf => PdfRequest( id, pdf.Scope ),
         SvgCommand svg => SvgRequest( id, svg.WholeBoard ),
         ReplayCommand replay => ReplayRequest( id, replay.Format ),
@@ -31,20 +31,24 @@ internal sealed partial class ChromeCommands
         _ => throw new ArgumentOutOfRangeException( nameof( operation ), operation, null )
     };
 
-    /// <summary>All board pages, including empty ones, with the exact text context used by Copy as Markdown.</summary>
-    private SaveBoardMarkdown MarkdownRequest( OperationId id, string pageLabelFormat )
+    /// <summary>All board pages, including empty ones, with the exact text context and placeholders used by Copy as Markdown.</summary>
+    private SaveBoardMarkdown MarkdownRequest( OperationId id, string pageLabelFormat, string hiddenText )
     {
         var document = State.Session.Document;
         var pages = document
             .PagesOf( State.Scene.Board )
             .ToArray( );
-        var text = pages.Select( page => PageMarkdown.Format( page, State.Kinds, State.ShapeContext, includeHeading: false ).Text );
+
+        var text = pages.Select( page => FormatPage( page, hiddenText ) );
 
         return new( id, State.Session, [.. pages.Select( PdfPage )], [.. text], document.ActiveBoard.Name )
         {
             PageLabelFormat = pageLabelFormat
         };
     }
+
+    private string FormatPage( Scene page, string hiddenText ) =>
+        PageMarkdown.Format( page, State.Kinds, State.ShapeContext, includeHeading: false, hiddenText: hiddenText ).Text;
 
     /// <summary>
     /// A PDF of the page shown; of its board's pages; or of every board's, board by board. A PDF of several pages leaves out blank ones, such as
@@ -80,7 +84,10 @@ internal sealed partial class ChromeCommands
     private SaveReplay ReplayRequest( OperationId id, ReplayFormat format )
     {
         var player = _owner.Playback.Replay!;
-        var frames = ReplayFrames.ForFile( player.Frames, player.Kept );
+        var frames = player.Kept
+            .Select( index => player.Timeline.Shown[index] )
+            .ToImmutableArray( );
+
         var board = State.Session.Document.ActiveBoard.Name;
         var view = PdfPage( State.Scene ).View;
         var wholeBoard = player.Scope == ReplayScope.Board;

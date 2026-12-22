@@ -1,29 +1,29 @@
 namespace SharpMarker.DesktopPreview;
 
 /// <summary>Runs prepared writes in order without owner-thread continuations, so system shutdown can drain them before dispatcher exit.</summary>
-internal sealed class PreviewSettingsQueue( Action<string> report )
+internal sealed class PreviewSettingsQueue( Action<PreviewNotice, Exception?> report, PreviewFailures? failures = null )
 {
     private bool _keepPaletteRecents;
 
     internal Task Saved { get; private set; } = Task.CompletedTask;
 
-    internal void Save( string name, Action write ) => Saved = SaveAfterAsync( Saved, name, write );
+    internal void Save( HostSetting setting, Action write ) => Saved = SaveAfterAsync( Saved, setting, write );
 
     internal void Save( PreviewProfile profile, PreviewSettingsChange change )
     {
         switch ( change )
         {
             case PreviewToolbarChange toolbar:
-                Save( "toolbar", profile.PrepareToolbar( toolbar.Toolbar ) );
+                Save( HostSetting.Toolbar, profile.PrepareToolbar( toolbar.Toolbar ) );
 
                 break;
             case PreviewOverlayChange overlay:
-                Save( "overlay choices", profile.PrepareOverlay( overlay.Overlay ) );
+                Save( HostSetting.Overlay, profile.PrepareOverlay( overlay.Overlay ) );
 
                 break;
             case PreviewPaletteRecentsChange palette:
                 var writeRecents = profile.PreparePaletteRecents( palette.Recents );
-                Save( "palette recents", ( ) =>
+                Save( HostSetting.PaletteRecents, ( ) =>
                 {
                     if ( !_keepPaletteRecents )
                     {
@@ -33,15 +33,15 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
 
                 break;
             case PreviewConfigChange config:
-                Save( "settings", profile.PrepareConfig( config.Authored ) );
+                Save( HostSetting.Configuration, profile.PrepareConfig( config.Authored ) );
 
                 break;
             case PreviewStylesChange styles:
-                Save( "styles", profile.PrepareStyles( styles.Styles ) );
+                Save( HostSetting.Styles, profile.PrepareStyles( styles.Styles ) );
 
                 break;
             case PreviewOnboardingChange onboarding:
-                Save( "tour progress", profile.PrepareOnboarding( onboarding.Document ) );
+                Save( HostSetting.TourProgress, profile.PrepareOnboarding( onboarding.Document ) );
 
                 break;
         }
@@ -49,7 +49,7 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
 
     internal (PreviewProfile Profile, PreviewPreferences Preferences) LoadProfile( string root )
     {
-        var profile = new PreviewProfile( root, _keepPaletteRecents );
+        var profile = new PreviewProfile( root, _keepPaletteRecents, failures );
         var preferences = profile.Load( );
         if ( !_keepPaletteRecents && profile.KeepsPaletteRecents )
         {
@@ -58,7 +58,7 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
             // The read can block queued writes even if the owner discards its preferences as stale.
             foreach ( var problem in preferences.Problems )
             {
-                report( problem );
+                report( problem, null );
             }
 
             preferences = preferences with { Problems = [] };
@@ -83,7 +83,7 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            report( error.Message );
+            report( text => PreviewFileIO.Describe( error, text ), error );
         }
     }
 
@@ -98,7 +98,7 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
 
     internal bool DrainForShutdown( TimeSpan timeout ) => Saved.Wait( timeout );
 
-    private async Task SaveAfterAsync( Task previous, string name, Action write )
+    private async Task SaveAfterAsync( Task previous, HostSetting setting, Action write )
     {
         try
         {
@@ -107,7 +107,7 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            report( error.Message );
+            report( text => PreviewFileIO.Describe( error, text ), error );
         }
 
         try
@@ -118,7 +118,7 @@ internal sealed class PreviewSettingsQueue( Action<string> report )
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            report( $"Could not save the {name}. {error.Message}" );
+            report( text => text.HostProfile.NotSaved( text.HostProfile.Settings[setting], PreviewFileIO.Describe( error, text ) ), error );
         }
     }
 }

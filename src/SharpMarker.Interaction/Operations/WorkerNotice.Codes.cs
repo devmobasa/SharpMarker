@@ -8,6 +8,7 @@ namespace SharpMarker.Interaction.Operations;
 public enum WorkerCode
 {
     Locked, Conflict, InvalidExisting, MissingAsset, AssetLimit, InvalidDocument, Io, TooLarge, FileSizeCap,
+    DiskFull, NotPermitted, FolderMissing,
     DestinationExists, SourceChanged, SavedNotFlushed, SaveFailed, LoadFailed, InvalidName,
     Start, Timeout, Canceled, OutputLimit, Input,
     OutputUnknown, IncompleteGeometry, ViewportNotFullOutput, LayoutAmbiguous, OverlappingOutputs

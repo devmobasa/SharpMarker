@@ -47,6 +47,7 @@ internal sealed partial class SessionPersistence
         }
 
         _installs++;
+        Apply( new SaveEvent.RetryRestarted( ) );
         _newAssets = _newAssets.SetItem( id, Whole( png ) );
         _installedAt = _installedAt.SetItem( id, _installs );
     }

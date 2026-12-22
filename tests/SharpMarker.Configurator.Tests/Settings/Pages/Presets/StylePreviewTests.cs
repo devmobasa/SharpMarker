@@ -39,6 +39,7 @@ public sealed partial class StylePreviewTests
             Assert.True( host.Find<Border>( StylePreviewNames.Warning( StylePreviewBoard.Blackboard ) ).IsVisible );
             Assert.Contains( "black pen 12 px", AutomationProperties.GetName( preview ) );
             host.Click( EditorNames.Discard );
+            host.Click( EditorNames.Discard + ConfirmAction.ConfirmSuffix );
             await PresetsTestHost.UntilAsync( ( ) => Equals(
                 host.Find<ComboBox>( FieldNames.Of( SettingsCatalogNames.Drawing, "defaultColor" ) ).SelectedItem, "red" ) );
 

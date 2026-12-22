@@ -7,6 +7,9 @@ namespace SharpMarker.Configurator;
 /// <summary>Asks the user for a folder, so tests can stand in for the dialog.</summary>
 internal interface IFolderPicker
 {
+    /// <summary>Whether the desktop has a dialog for a file to write, or for a folder; without one, asking returns at once with nothing.</summary>
+    bool IsAvailable( Control owner, bool file ) => true;
+
     /// <param name="owner">A control in the window the dialog belongs to.</param>
     /// <param name="title">The dialog's title.</param>
     /// <param name="start">A folder, possibly written with ~, where the dialog opens; or none.</param>
@@ -24,6 +27,13 @@ internal interface IFolderPicker
 /// <summary>The window's storage provider: the platform's own folder dialog, through the desktop portal where there is one.</summary>
 internal sealed class StorageFolderPicker : IFolderPicker
 {
+    public bool IsAvailable( Control owner, bool file )
+    {
+        var storage = TopLevel.GetTopLevel( owner )?.StorageProvider;
+
+        return file ? storage is { CanSave: true } : storage is { CanPickFolder: true };
+    }
+
     public async Task<string?> PickAsync( Control owner, string title, string? start )
     {
         if ( TopLevel.GetTopLevel( owner )?.StorageProvider is not { CanPickFolder: true } storage )

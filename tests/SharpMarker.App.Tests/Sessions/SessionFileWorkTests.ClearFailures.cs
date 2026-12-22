@@ -183,7 +183,7 @@ public sealed partial class SessionFileWorkTests
         }
     }
 
-    private sealed class ClearFaults
+    internal sealed class ClearFaults
     {
         internal ClearFaults( string path, bool failRestore, bool postPublication )
         {

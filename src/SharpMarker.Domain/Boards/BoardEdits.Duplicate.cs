@@ -6,7 +6,7 @@ public static partial class BoardEdits
     /// Copies a board after itself and shows its remembered page. Page copies use the existing copy policy: fresh object/group ids,
     /// empty histories and retained page names, backdrops, counters and offsets. Any refusal leaves the original session intact.
     /// </summary>
-    public static EditResult<Session> Duplicate( Session session, BoardId id, int limit = DefaultLimit )
+    public static EditResult<Session> Duplicate( Session session, BoardId id, ShapeKindRegistry kinds, int limit = DefaultLimit )
     {
         var document = session.Document;
         if ( document.FindBoard( id ) is not { } source )
@@ -29,7 +29,7 @@ public static partial class BoardEdits
         SceneId? active = null;
         foreach ( var page in document.PagesOf( id ) )
         {
-            var copied = CopyPage( candidate, page.Id, copy.Id );
+            var copied = CopyPage( candidate, page.Id, copy.Id, kinds );
             if ( !copied.Success )
             {
                 return new( session, copied.Refusal );

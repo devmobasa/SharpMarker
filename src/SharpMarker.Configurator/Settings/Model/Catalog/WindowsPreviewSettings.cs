@@ -8,8 +8,8 @@ namespace SharpMarker.Configurator.Model;
 /// </summary>
 internal static class WindowsPreviewSettings
 {
-    /// <summary>Whether the Windows preview shows a section: all but Background and the daemon's.</summary>
-    internal static bool SectionSupported( string section ) => section is not (ConfiguratorSections.Background or "daemon");
+    /// <summary>Whether the Windows preview shows a section: all but Background. Of the daemon's it shows only the update settings.</summary>
+    internal static bool SectionSupported( string section ) => section != ConfiguratorSections.Background;
 
     /// <summary>Whether the Windows preview shows a setting: one it supports, of a section it shows.</summary>
     internal static bool SettingSupported( string section, string key ) => SectionSupported( section ) && KeySupported( section, key );
@@ -34,11 +34,26 @@ internal static class WindowsPreviewSettings
     {
         SettingsCatalogNames.Capture => text.Editor.WindowsCaptureDescription,
         SettingsCatalogNames.Logging => text.Diagnostics.WindowsLoggingHelp,
+        ConfiguratorSections.Daemon => text.Editor.WindowsUpdatesDescription,
         _ => null
     };
 
-    /// <summary>The Windows preview's own help for a capture setting it describes differently.</summary>
-    internal static string? CaptureHelp( string section, string key, EditorText text ) => section != SettingsCatalogNames.Capture ? null : key switch
+    /// <summary>The Windows preview's own help for a setting it describes differently.</summary>
+    internal static string? SettingHelp( string section, string key, EditorText text ) => section switch
+    {
+        SettingsCatalogNames.Capture => CaptureHelp( key, text ),
+        ConfiguratorSections.Daemon => UpdateHelp( key, text ),
+        _ => null
+    };
+
+    private static string? UpdateHelp( string key, EditorText text ) => key switch
+    {
+        "updateCheck" => text.WindowsUpdateCheckHelp,
+        "updateNotify" => text.WindowsUpdateNotifyHelp,
+        _ => null
+    };
+
+    private static string? CaptureHelp( string key, EditorText text ) => key switch
     {
         "enabled" => text.WindowsCaptureEnabledHelp,
         "screenshotDirectory" => text.WindowsCaptureDirectoryHelp,
@@ -80,8 +95,11 @@ internal static class WindowsPreviewSettings
         SettingsCatalogNames.Performance => key == "enableAntialiasing",
         SettingsCatalogNames.Capture => key is "enabled" or "screenshotDirectory" or "filenameTemplate" or "pdfFilenameTemplate" or
             "copyToClipboard" or "exitAfterCapture" or "ocrLanguages",
+        ConfiguratorSections.Daemon => key.StartsWith( UpdateKeyPrefix, StringComparison.Ordinal ),
         ConfiguratorSections.Overlay => key == SettingsCatalogNames.PreferredOutputKey ||
             key != "multiMonitor" && SettingsCatalog.Structure( section, key ).Group != StructureNames.Monitors,
         _ => true
     };
+
+    private const string UpdateKeyPrefix = "update";
 }

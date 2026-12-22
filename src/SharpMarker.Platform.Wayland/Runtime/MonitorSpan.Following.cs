@@ -10,7 +10,7 @@ internal sealed partial class MonitorSpan
 {
     internal void YieldKeyboardForWindow( )
     {
-        Seat.DrawingKeyboard.Yield( );
+        Seat.Keyboard.Drawing.Yield( );
         foreach ( var host in Hosts )
         {
             host.Surface.Keyboard( OverlayKeyboard.None );
@@ -32,8 +32,8 @@ internal sealed partial class MonitorSpan
         // A frozen monitor keeps the toolbar as a pinned one does, so a finger or pen elsewhere draws there rather than asking for it.
         Seat.KeepsToolbar = _policy.KeepsToolbar;
         var pressed = TakePressedElsewhere( );
-        var pointed = Seat.PointerSurface is { } surface ? HostOf( surface ) : null;
-        if ( _policy.Follow( pointed, Seat.PointerHeld, Seat.PointerMotions, pressed ) is { } next )
+        var pointed = Seat.Mouse.Surface is { } surface ? HostOf( surface ) : null;
+        if ( _policy.Follow( pointed, Seat.PointerHeld, Seat.Mouse.Motions, pressed ) is { } next )
         {
             Activate( next );
         }
@@ -54,7 +54,7 @@ internal sealed partial class MonitorSpan
         if ( target != Toolbar )
         {
             Activate( target );
-            _policy.KeepUntilPointerMoves( Seat.PointerMotions );
+            _policy.KeepUntilPointerMoves( Seat.Mouse.Motions );
             controller.ReportOutputMoved( controller.State.ActiveOutputName );
         }
     }
@@ -84,7 +84,7 @@ internal sealed partial class MonitorSpan
     private (OverlayHost Host, bool Touched)? TakePressedElsewhere( ) =>
         Seat.TakePressedElsewhere( ) is { } pressed && HostOf( pressed.Surface ) is { } host ? (host, pressed.Touched) : null;
 
-    internal string? PointedOutput => Seat.PointerSurface is { } surface ? HostOf( surface )?.Surface.CaptureOutput?.Name : null;
+    internal string? PointedOutput => Seat.Mouse.Surface is { } surface ? HostOf( surface )?.Surface.CaptureOutput?.Name : null;
 
     internal bool MoveToQuestionOutput( WaylandConnection.OutputHost output )
     {

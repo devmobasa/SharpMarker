@@ -167,11 +167,9 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
             }
 
             var outputs = _connection.Outputs.ToArray( );
-            var target = outputName is null
-                ? outputs.Length == 1 ? outputs[0] : null
-                : outputs.FirstOrDefault( output => output.Committed?.Name == outputName );
-
-            if ( outputRequired && outputName is not null && target is null )
+            var target = MonitorSpan.Asked( outputs, outputName );
+            MissingOutput = target is null ? outputName : null;
+            if ( outputRequired && MissingOutput is not null )
             {
                 throw new InvalidOperationException( "The active output could not be identified." );
             }
@@ -199,7 +197,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
             toolbar.Surface.ConfigurePacing( _options.FrameCallbacks );
             _monitors.Open( toolbar );
             _seat = new( _connection, toolbar.Surface, Dispatch, controller.Router.ResolveKeyOwner, time, logger );
-            _seat.DrawingKeyboard.ReclaimAllowed = CanReclaimDrawingKeyboard;
+            _seat.Keyboard.Drawing.ReclaimAllowed = CanReclaimDrawingKeyboard;
             if ( _options.Fractional )
             {
                 toolbar.Fractional = _connection.FractionalScales!.GetFractionalScale( toolbar.Surface.Surface );
@@ -234,7 +232,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
 
     private void Dispatch( InputEvent input )
     {
-        _seat?.DrawingKeyboard.OnInput( input );
+        _seat?.Keyboard.Drawing.OnInput( input );
 #if WAYSCRIBER_DIAGNOSTICS
         var point = input is PointerMoved moved ? moved.Position : default;
         TracePhase( "input_start", input is PointerMoved ? point.X : float.NaN, input is PointerMoved ? point.Y : float.NaN );
@@ -249,8 +247,6 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
 
         TracePhase( LocalNames.InputEnd );
     }
-
-    private sealed class TransportFailure( string message ) : IOException( message );
 
     private Action? _beforeShown;
 

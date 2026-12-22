@@ -16,7 +16,7 @@ internal sealed partial class ShowingLifecycle
 {
     private readonly List<RemoteCommandWait> _remoteWaits = [];
 
-    internal void RequestRemoteCommand( RemoteAsked received )
+    public void RequestRemoteCommand( RemoteAsked received )
     {
         var request = received.Request;
         if ( request.Kind == RemoteRequestKind.Question )
@@ -32,7 +32,7 @@ internal sealed partial class ShowingLifecycle
         var command = RemoteCommand( name );
         if ( command is null && alias is not { WayscriberAlias: true, CommandName: null } )
         {
-            received.Complete( new( RemoteReplyCode.UnknownCommand ) );
+            _receipts.Refuse( received, new( RemoteReplyCode.UnknownCommand ) );
 
             return;
         }
@@ -40,7 +40,7 @@ internal sealed partial class ShowingLifecycle
         if ( !_host.Config.Daemon.AllowRemoteControl )
         {
             var text = received.ReplyText( _controller.UiText );
-            received.Complete( new( RemoteReplyCode.Refused, text.Feedback.Results[ResultTextKey.RemoteControlDisabled] ) );
+            _receipts.Refuse( received, new( RemoteReplyCode.Refused, text.Feedback.Results[ResultTextKey.RemoteControlDisabled] ) );
 
             return;
         }
@@ -70,7 +70,7 @@ internal sealed partial class ShowingLifecycle
     {
         if ( received.Stop.IsCancellationRequested )
         {
-            received.Abandon( );
+            _receipts.Refuse( received, new( RemoteReplyCode.Unavailable ) );
 
             return;
         }
@@ -94,7 +94,7 @@ internal sealed partial class ShowingLifecycle
                 _ => RemoteReplyCode.Refused
             };
 
-            received.Complete( new( code, refusal, result.Candidates ) );
+            _receipts.Refuse( received, new( code, refusal, result.Candidates ), name );
 
             return;
         }
@@ -147,7 +147,7 @@ internal sealed partial class ShowingLifecycle
 
     private void RunRemoteControlAlias( RemoteAsked received, DaemonControl control )
     {
-        var result = received.PrepareControl( control, _controller );
+        var result = received.PrepareControl( control, _controller, _receipts );
         if ( result is null )
         {
             return;

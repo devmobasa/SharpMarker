@@ -91,7 +91,7 @@ public sealed partial class InputRouter
     /// The topmost surface that takes text, unless a modal surface above it does not. Every input asks, for the input HUD, so it walks the
     /// stack in place rather than copying it.
     /// </summary>
-    private ISurface? TextOwner( )
+    internal ISurface? TextOwner( )
     {
         var surfaces = _stack.Items;
         for ( var index = surfaces.Count - 1; index >= 0; index-- )

@@ -1,3 +1,4 @@
+using CsCheck;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.TestSupport;
@@ -128,6 +129,43 @@ public sealed class ConnectorEditsTests
     }
 
     [Fact]
+    public void AnotherLineWidthKeepsBothEndsAttachedAtTheNewGap( )
+    {
+        Gen.Select( Gen.Float[1, 60], Gen.Float[1, 60], Gen.Float[-300, 300] )
+            .Sample( ( was, width, y ) =>
+            {
+                var left = Box( 0, 0 );
+                var right = Box( 400, y );
+                var drawn = Arrow( left.Id, right.Id ) with { Style = Line with { Width = was } };
+                var before = SceneOf( left, right, drawn );
+                var settled = SceneOf( left, right, Settle( before, before ) );
+
+                var arrow = Settle( settled, SceneEdits.Restyle( settled, [drawn.Id], Line with { Width = width } ).Value );
+
+                var fresh = SceneOf( left, right, drawn with { Style = Line with { Width = width } } );
+                Assert.Equal( Settle( fresh, fresh ), arrow );
+                Assert.Equal( (left.Id, right.Id), (arrow.StartAttachment, arrow.EndAttachment) );
+            } );
+    }
+
+    [Fact]
+    public void ALockedArrowThatItsTargetLeftBehindDoesNotJumpToItOnceUnlocked( )
+    {
+        var left = Box( 0, 0 );
+        var right = Box( 400, 0 );
+        var drawn = SceneOf( left, right, Arrow( left.Id, right.Id ) );
+        var locked = SceneOf( left, right, Settle( drawn, drawn ) with { Locked = true } );
+
+        var movedOn = Connectors.Reconcile( locked, SceneEdits.Move( locked, [right.Id], new( 0, 300 ) ).Value, Kinds, Context );
+        var end = Assert.IsType<ArrowShape>( movedOn.Shapes[2] ).End;
+        var unlocked = Settle( movedOn, movedOn with { Shapes = movedOn.Shapes.SetItem( 2, movedOn.Shapes[2] with { Locked = false } ) } );
+
+        Assert.Equal( end, unlocked.End );
+        Assert.Null( unlocked.EndAttachment );
+        Assert.Equal( left.Id, unlocked.StartAttachment );
+    }
+
+    [Fact]
     public void ALockedArrowKeepsItsEndsAndARotatedOneComesUpright( )
     {
         var left = Box( 0, 0 );
@@ -191,6 +229,40 @@ public sealed class ConnectorEditsTests
 
         Assert.Equal( copied.Shapes[0].Id, arrow.StartAttachment );
         Assert.Equal( copied.Shapes[1].Id, arrow.EndAttachment );
+    }
+
+    [Fact]
+    public void AnUnrelatedEditKeepsTheSceneAndEverySettledArrow( )
+    {
+        var place = Gen.Select( Gen.Float[-5_000, 5_000], Gen.Float[-5_000, 5_000] );
+
+        Gen.Select( place, place, place, Gen.Bool )
+            .Sample( ( left, right, free, both ) =>
+            {
+                var from = Box( left.Item1, left.Item2 );
+                var to = Box( right.Item1, right.Item2 );
+                var arrow = Arrow( from.Id, both ? to.Id : null ) with { Placement = new( new( free.Item1, free.Item2 ), 0 ) };
+                var drawn = SceneOf( from, to, arrow );
+                var settled = Connectors.Reconcile( drawn, drawn, Kinds, Context );
+                var edited = SceneEdits.Add( settled, [Box( 9_000, 9_000 )] ).Value;
+
+                Assert.Same( edited, Connectors.Reconcile( settled, edited, Kinds, Context ) );
+            } );
+    }
+
+    [Fact]
+    public void OnlyTheArrowOfAMovedTargetIsReplaced( )
+    {
+        var left = Box( 0, 0 );
+        var middle = Box( 400, 0 );
+        var right = Box( 800, 0 );
+        var drawn = SceneOf( left, middle, right, Arrow( left.Id, middle.Id ), Arrow( left.Id, right.Id ) );
+        var settled = Connectors.Reconcile( drawn, drawn, Kinds, Context );
+
+        var moved = Connectors.Reconcile( settled, SceneEdits.Move( settled, [right.Id], new( 0, 300 ) ).Value, Kinds, Context );
+
+        Assert.Same( settled.Shapes[3], moved.Shapes[3] );
+        Assert.NotEqual( settled.Shapes[4], moved.Shapes[4] );
     }
 
     [Fact]

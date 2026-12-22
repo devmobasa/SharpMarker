@@ -33,7 +33,7 @@ public sealed class ControlsScreenshotTests
     [InlineData( "folder-fields" )]
     public async Task EachControlStateRendersTheWholeWindow( string state )
     {
-        await SettingsScreenshotTests.Render( "controls-" + state, async ( window, document ) =>
+        await SettingsScreenshot.Render( "controls-" + state, async ( window, document ) =>
         {
             Arrange( window, document, state );
             await AboutWindowTests.Settle( );

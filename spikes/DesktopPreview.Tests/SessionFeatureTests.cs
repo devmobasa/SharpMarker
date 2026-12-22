@@ -41,7 +41,7 @@ public sealed class SessionFeatureTests
         session.Apply( Outcome.With( new SessionFileRequest( admission.Id, SessionFileAction.New, "Missing adapter", session.Snapshot ) ) );
 
         Assert.False( policy.IsBusy( OperationSlot.SessionFile ) );
-        Assert.Contains( "session storage adapter", session.Notice, StringComparison.Ordinal );
+        Assert.Contains( "Session file access is unavailable", session.Notice, StringComparison.Ordinal );
     }
 
     [AvaloniaFact]

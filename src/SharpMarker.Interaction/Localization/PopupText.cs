@@ -63,6 +63,9 @@ public abstract partial class PopupText
 
     public abstract string SaveCurrentToolHere { get; }
 
+    /// <summary>The toolbar's one preset button while no slot holds anything.</summary>
+    public abstract string SaveThisStyle { get; }
+
     public abstract string Clear { get; }
 
     public abstract string Overflow { get; }

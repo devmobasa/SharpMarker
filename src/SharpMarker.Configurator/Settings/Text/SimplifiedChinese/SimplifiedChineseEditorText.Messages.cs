@@ -8,15 +8,7 @@ public sealed partial class SimplifiedChineseEditorText : EditorText
 
     public override string SaveFailure( string detail ) => $"保存失败：{detail}";
 
-    public override string FixToSave( string problem, int additional )
-    {
-        if ( additional == 0 )
-        {
-            return $"修正后才能保存 · {problem}";
-        }
-
-        return FormattableString.Invariant( $"修正后才能保存 · {problem}（另有 {additional} 项）" );
-    }
+    public override string DiscardQuestion( int count ) => FormattableString.Invariant( $"放弃 {count} 项未保存的更改？" );
 
     public override string FontUnavailable( string key ) => $"字体不可用 · {key}";
 

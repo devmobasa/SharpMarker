@@ -71,13 +71,16 @@ public sealed class StyleReloadTests
     public void SlotHighlightsFollowTheNewSlots( )
     {
         var s = Scenario.Start( size: new( OutputWidth, OutputHeight ) );
+        s.Command( PresetSlotCommands.Save( 2 ) );
+        var others = s.App.State.StyleLibrary.PresetSlots;
+
         s.Command( CommandNames.EnterRectangleMode );
         s.Command( PresetSlotCommands.Save( 1 ) );
         var saved = s.App.State.StyleLibrary.PresetSlots;
 
         Assert.True( Lit( s ) );
 
-        s.App.ConfigureStyles( s.App.State.StyleLibrary.Presets, s.App.State.StyleLibrary.Palettes, PresetSlots.Empty );
+        s.App.ConfigureStyles( s.App.State.StyleLibrary.Presets, s.App.State.StyleLibrary.Palettes, others );
 
         Assert.False( Lit( s ) );
 

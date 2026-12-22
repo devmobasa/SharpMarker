@@ -9,19 +9,26 @@ Profile mapping | Content | Profile 1
 Profile mapping | Content | Remove mapping
 Profile mapping | Content | Remove profile
 Profile mapping | Name | Active profile
+Profile mapping | Name | Add mapping, Profile 1
 Profile mapping | Name | Apply to UI
 Profile mapping | Name | Apply to canvas
+Profile mapping | Name | Duplicate, High contrast
+Profile mapping | Name | Duplicate, Normal
+Profile mapping | Name | Duplicate, Print
+Profile mapping | Name | Duplicate, Profile 1
+Profile mapping | Name | Edit, Profile 1
 Profile mapping | Name | Export
 Profile mapping | Name | Export profile
-Profile mapping | Name | From RGB
+Profile mapping | Name | From RGB, Profile 1, 1, #FF0000
 Profile mapping | Name | High contrast
-Profile mapping | Name | ID
-Profile mapping | Name | Name
+Profile mapping | Name | ID, Profile 1
+Profile mapping | Name | Name, Profile 1
 Profile mapping | Name | Normal
 Profile mapping | Name | Print
 Profile mapping | Name | Profile 1
-Profile mapping | Name | Remove profile
-Profile mapping | Name | To RGB
+Profile mapping | Name | Remove mapping, Profile 1, 1
+Profile mapping | Name | Remove profile, Profile 1
+Profile mapping | Name | To RGB, Profile 1, 1, #0000FF
 Profile mapping | Text | Active
 Profile mapping | Text | Active profile
 Profile mapping | Text | Add mapping
@@ -46,9 +53,9 @@ Profile mapping | Text | Remap drawings, board backgrounds, images and canvas pr
 Profile mapping | Text | Remap overlay chrome with a custom profile; built-ins keep chrome unchanged.
 Profile mapping | Text | Remove mapping
 Profile mapping | Text | Remove profile
-Profile mapping | Text | Starting profile; Normal turns remapping off.
+Profile mapping | Text | Starting profile, instead of the one under Overlay; Normal turns remapping off.
 Profile mapping | Text | Used only when Export is Profile, independently of canvas and UI switches.
-Profile mapping | Tooltip | Built-in profiles stay available. Edit creates a custom copy.
+Profile mapping | Tooltip | Built-in profiles stay available. Duplicate makes a copy that you can edit.
 Invalid RGB mapping | Content | Add mapping
 Invalid RGB mapping | Content | Add profile
 Invalid RGB mapping | Content | Duplicate
@@ -60,19 +67,26 @@ Invalid RGB mapping | Content | Profile 1
 Invalid RGB mapping | Content | Remove mapping
 Invalid RGB mapping | Content | Remove profile
 Invalid RGB mapping | Name | Active profile
+Invalid RGB mapping | Name | Add mapping, Profile 1
 Invalid RGB mapping | Name | Apply to UI
 Invalid RGB mapping | Name | Apply to canvas
+Invalid RGB mapping | Name | Duplicate, High contrast
+Invalid RGB mapping | Name | Duplicate, Normal
+Invalid RGB mapping | Name | Duplicate, Print
+Invalid RGB mapping | Name | Duplicate, Profile 1
+Invalid RGB mapping | Name | Edit, Profile 1
 Invalid RGB mapping | Name | Export
 Invalid RGB mapping | Name | Export profile
-Invalid RGB mapping | Name | From RGB
+Invalid RGB mapping | Name | From RGB, Profile 1, 1, invalid
 Invalid RGB mapping | Name | High contrast
-Invalid RGB mapping | Name | ID
-Invalid RGB mapping | Name | Name
+Invalid RGB mapping | Name | ID, Profile 1
+Invalid RGB mapping | Name | Name, Profile 1
 Invalid RGB mapping | Name | Normal
 Invalid RGB mapping | Name | Print
 Invalid RGB mapping | Name | Profile 1
-Invalid RGB mapping | Name | Remove profile
-Invalid RGB mapping | Name | To RGB
+Invalid RGB mapping | Name | Remove mapping, Profile 1, 1
+Invalid RGB mapping | Name | Remove profile, Profile 1
+Invalid RGB mapping | Name | To RGB, Profile 1, 1, #0000FF
 Invalid RGB mapping | Text | Active
 Invalid RGB mapping | Text | Active profile
 Invalid RGB mapping | Text | Add mapping
@@ -98,9 +112,9 @@ Invalid RGB mapping | Text | Remap drawings, board backgrounds, images and canva
 Invalid RGB mapping | Text | Remap overlay chrome with a custom profile; built-ins keep chrome unchanged.
 Invalid RGB mapping | Text | Remove mapping
 Invalid RGB mapping | Text | Remove profile
-Invalid RGB mapping | Text | Starting profile; Normal turns remapping off.
+Invalid RGB mapping | Text | Starting profile, instead of the one under Overlay; Normal turns remapping off.
 Invalid RGB mapping | Text | Used only when Export is Profile, independently of canvas and UI switches.
-Invalid RGB mapping | Tooltip | Built-in profiles stay available. Edit creates a custom copy.
+Invalid RGB mapping | Tooltip | Built-in profiles stay available. Duplicate makes a copy that you can edit.
 Empty profile identity | Content | Add mapping
 Empty profile identity | Content | Add profile
 Empty profile identity | Content | Duplicate
@@ -112,19 +126,26 @@ Empty profile identity | Content | Profile 1
 Empty profile identity | Content | Remove mapping
 Empty profile identity | Content | Remove profile
 Empty profile identity | Name | Active profile
+Empty profile identity | Name | Add mapping, Profile 1
 Empty profile identity | Name | Apply to UI
 Empty profile identity | Name | Apply to canvas
+Empty profile identity | Name | Duplicate, High contrast
+Empty profile identity | Name | Duplicate, Normal
+Empty profile identity | Name | Duplicate, Print
+Empty profile identity | Name | Duplicate, Profile 1
+Empty profile identity | Name | Edit, Profile 1
 Empty profile identity | Name | Export
 Empty profile identity | Name | Export profile
-Empty profile identity | Name | From RGB
+Empty profile identity | Name | From RGB, Profile 1, 1, invalid
 Empty profile identity | Name | High contrast
-Empty profile identity | Name | ID
-Empty profile identity | Name | Name
+Empty profile identity | Name | ID, Profile 1
+Empty profile identity | Name | Name, Profile 1
 Empty profile identity | Name | Normal
 Empty profile identity | Name | Print
 Empty profile identity | Name | Profile 1
-Empty profile identity | Name | Remove profile
-Empty profile identity | Name | To RGB
+Empty profile identity | Name | Remove mapping, Profile 1, 1
+Empty profile identity | Name | Remove profile, Profile 1
+Empty profile identity | Name | To RGB, Profile 1, 1, #0000FF
 Empty profile identity | Text | Active
 Empty profile identity | Text | Active profile
 Empty profile identity | Text | Add mapping
@@ -150,9 +171,9 @@ Empty profile identity | Text | Remap drawings, board backgrounds, images and ca
 Empty profile identity | Text | Remap overlay chrome with a custom profile; built-ins keep chrome unchanged.
 Empty profile identity | Text | Remove mapping
 Empty profile identity | Text | Remove profile
-Empty profile identity | Text | Starting profile; Normal turns remapping off.
+Empty profile identity | Text | Starting profile, instead of the one under Overlay; Normal turns remapping off.
 Empty profile identity | Text | Used only when Export is Profile, independently of canvas and UI switches.
-Empty profile identity | Tooltip | Built-in profiles stay available. Edit creates a custom copy.
+Empty profile identity | Tooltip | Built-in profiles stay available. Duplicate makes a copy that you can edit.
 Custom board | Content | + New template
 Custom board | Content | Reset this page
 Custom board | Content | ⋯
@@ -163,8 +184,8 @@ Custom board | Help | graph-paper · Built-in
 Custom board | Help | whiteboard · Built-in
 Custom board | Name | Blackboard
 Custom board | Name | Blueprint
-Custom board | Name | Board 1
-Custom board | Name | Colour
+Custom board | Name | Board 1, chosen
+Custom board | Name | Colour, #f8f9fc
 Custom board | Name | Contrasting pen
 Custom board | Name | Graph paper
 Custom board | Name | ID
@@ -173,14 +194,18 @@ Custom board | Name | Most boards
 Custom board | Name | Move boards with Space+drag
 Custom board | Name | Name
 Custom board | Name | Paper
-Custom board | Name | Pen colour
+Custom board | Name | Pen colour, None
 Custom board | Name | Pinned
 Custom board | Name | Reset this page
 Custom board | Name | Saved
 Custom board | Name | Show Moved
 Custom board | Name | Spacing
 Custom board | Name | Start board
-Custom board | Name | Template actions
+Custom board | Name | Template actions, Blackboard
+Custom board | Name | Template actions, Blueprint
+Custom board | Name | Template actions, Board 1
+Custom board | Name | Template actions, Graph paper
+Custom board | Name | Template actions, Whiteboard
 Custom board | Name | Whiteboard
 Custom board | Text | #f8f9fc
 Custom board | Text | + New template
@@ -219,10 +244,10 @@ Custom board | Text | Shown in New board › and the boards panel.
 Custom board | Text | Space+drag moves a board's page. Off, board pages show from their start, and where they were moved is kept.
 Custom board | Text | Spacing
 Custom board | Text | Start board
+Custom board | Text | The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.
 Custom board | Text | The board a new session opens on, the most boards it holds, and templates to make boards from.
-Custom board | Text | The board a new session opens on; --mode chooses one for a single launch.
 Custom board | Text | The default mode's board
-Custom board | Text | The most boards a session holds, 3 to 99. New and restored boards beyond it are refused.
+Custom board | Text | The most boards a session holds, 3–99. New and restored boards beyond it are refused.
 Custom board | Text | The pen's colour while the board is shown; nothing for none. Needs a board colour.
 Custom board | Text | Used when Move boards with Space+drag is on
 Custom board | Text | Whiteboard
@@ -245,7 +270,7 @@ Board validation | Help | graph-paper · Built-in
 Board validation | Help | whiteboard · Built-in
 Board validation | Name | Blackboard
 Board validation | Name | Blueprint
-Board validation | Name | Colour
+Board validation | Name | Colour, #f8f9fc
 Board validation | Name | Contrasting pen
 Board validation | Name | Graph paper
 Board validation | Name | ID
@@ -254,15 +279,19 @@ Board validation | Name | Most boards
 Board validation | Name | Move boards with Space+drag
 Board validation | Name | Name
 Board validation | Name | Paper
-Board validation | Name | Pen colour
+Board validation | Name | Pen colour, None
 Board validation | Name | Pinned
 Board validation | Name | Reset this page
 Board validation | Name | Saved
 Board validation | Name | Show Moved
 Board validation | Name | Spacing
 Board validation | Name | Start board
-Board validation | Name | Template actions
-Board validation | Name | Unnamed template
+Board validation | Name | Template actions, Blackboard
+Board validation | Name | Template actions, Blueprint
+Board validation | Name | Template actions, Graph paper
+Board validation | Name | Template actions, Unnamed template
+Board validation | Name | Template actions, Whiteboard
+Board validation | Name | Unnamed template, chosen
 Board validation | Name | Whiteboard
 Board validation | Text | #f8f9fc
 Board validation | Text | + New template
@@ -301,10 +330,10 @@ Board validation | Text | Shown in New board › and the boards panel.
 Board validation | Text | Space+drag moves a board's page. Off, board pages show from their start, and where they were moved is kept.
 Board validation | Text | Spacing
 Board validation | Text | Start board
+Board validation | Text | The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.
 Board validation | Text | The board a new session opens on, the most boards it holds, and templates to make boards from.
-Board validation | Text | The board a new session opens on; --mode chooses one for a single launch.
 Board validation | Text | The default mode's board
-Board validation | Text | The most boards a session holds, 3 to 99. New and restored boards beyond it are refused.
+Board validation | Text | The most boards a session holds, 3–99. New and restored boards beyond it are refused.
 Board validation | Text | The pen's colour while the board is shown; nothing for none. Needs a board colour.
 Board validation | Text | Unnamed template
 Board validation | Text | Used when Move boards with Space+drag is on
@@ -328,7 +357,7 @@ Board removal | Help | graph-paper · Built-in
 Board removal | Help | whiteboard · Built-in
 Board removal | Name | Blackboard
 Board removal | Name | Blueprint
-Board removal | Name | Colour
+Board removal | Name | Colour, #F8F9FC
 Board removal | Name | Contrasting pen
 Board removal | Name | Graph paper
 Board removal | Name | ID
@@ -337,16 +366,19 @@ Board removal | Name | Most boards
 Board removal | Name | Move boards with Space+drag
 Board removal | Name | Name
 Board removal | Name | Paper
-Board removal | Name | Pen colour
+Board removal | Name | Pen colour, None
 Board removal | Name | Pinned
 Board removal | Name | Reset this page
 Board removal | Name | Saved
 Board removal | Name | Show Moved
 Board removal | Name | Spacing
 Board removal | Name | Start board
-Board removal | Name | Template actions
+Board removal | Name | Template actions, Blackboard
+Board removal | Name | Template actions, Blueprint
+Board removal | Name | Template actions, Graph paper
+Board removal | Name | Template actions, Whiteboard
 Board removal | Name | Undo removing Board 1
-Board removal | Name | Whiteboard
+Board removal | Name | Whiteboard, chosen
 Board removal | Text | #F8F9FC
 Board removal | Text | + New template
 Board removal | Text | A slot key past the last board makes whiteboards up to that slot and opens it. Off, it says there is none.
@@ -385,10 +417,10 @@ Board removal | Text | Shown in New board › and the boards panel.
 Board removal | Text | Space+drag moves a board's page. Off, board pages show from their start, and where they were moved is kept.
 Board removal | Text | Spacing
 Board removal | Text | Start board
+Board removal | Text | The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.
 Board removal | Text | The board a new session opens on, the most boards it holds, and templates to make boards from.
-Board removal | Text | The board a new session opens on; --mode chooses one for a single launch.
 Board removal | Text | The default mode's board
-Board removal | Text | The most boards a session holds, 3 to 99. New and restored boards beyond it are refused.
+Board removal | Text | The most boards a session holds, 3–99. New and restored boards beyond it are refused.
 Board removal | Text | The pen's colour while the board is shown; nothing for none. Needs a board colour.
 Board removal | Text | Undo
 Board removal | Text | Used when Move boards with Space+drag is on
@@ -445,6 +477,7 @@ Drag tools and font list | Name | Fill new shapes
 Drag tools and font list | Name | Font cycle
 Drag tools and font list | Name | Font cycle to add
 Drag tools and font list | Name | Font family
+Drag tools and font list | Name | Font family, Sans
 Drag tools and font list | Name | Font size
 Drag tools and font list | Name | Halo around ink
 Drag tools and font list | Name | Head angle
@@ -500,35 +533,35 @@ Drag tools and font list | Name | Text halo colour
 Drag tools and font list | Name | Text weight
 Drag tools and font list | Name | Undo steps
 Drag tools and font list | Name | Whiteboard
-Drag tools and font list | Name | left Ctrl + Shift + drag colour
+Drag tools and font list | Name | left Ctrl + Shift + drag colour, None
 Drag tools and font list | Name | left Ctrl + Shift + drag tool
-Drag tools and font list | Name | left Ctrl + drag colour
+Drag tools and font list | Name | left Ctrl + drag colour, None
 Drag tools and font list | Name | left Ctrl + drag tool
-Drag tools and font list | Name | left Plain drag colour
+Drag tools and font list | Name | left Plain drag colour, None
 Drag tools and font list | Name | left Plain drag tool
-Drag tools and font list | Name | left Shift + drag colour
+Drag tools and font list | Name | left Shift + drag colour, None
 Drag tools and font list | Name | left Shift + drag tool
-Drag tools and font list | Name | left Tab + drag colour
+Drag tools and font list | Name | left Tab + drag colour, None
 Drag tools and font list | Name | left Tab + drag tool
-Drag tools and font list | Name | middle Ctrl + Shift + drag colour
+Drag tools and font list | Name | middle Ctrl + Shift + drag colour, None
 Drag tools and font list | Name | middle Ctrl + Shift + drag tool
-Drag tools and font list | Name | middle Ctrl + drag colour
+Drag tools and font list | Name | middle Ctrl + drag colour, None
 Drag tools and font list | Name | middle Ctrl + drag tool
-Drag tools and font list | Name | middle Plain drag colour
+Drag tools and font list | Name | middle Plain drag colour, None
 Drag tools and font list | Name | middle Plain drag tool
-Drag tools and font list | Name | middle Shift + drag colour
+Drag tools and font list | Name | middle Shift + drag colour, None
 Drag tools and font list | Name | middle Shift + drag tool
-Drag tools and font list | Name | middle Tab + drag colour
+Drag tools and font list | Name | middle Tab + drag colour, None
 Drag tools and font list | Name | middle Tab + drag tool
-Drag tools and font list | Name | right Ctrl + Shift + drag colour
+Drag tools and font list | Name | right Ctrl + Shift + drag colour, None
 Drag tools and font list | Name | right Ctrl + Shift + drag tool
-Drag tools and font list | Name | right Ctrl + drag colour
+Drag tools and font list | Name | right Ctrl + drag colour, None
 Drag tools and font list | Name | right Ctrl + drag tool
-Drag tools and font list | Name | right Plain drag colour
+Drag tools and font list | Name | right Plain drag colour, None
 Drag tools and font list | Name | right Plain drag tool
-Drag tools and font list | Name | right Shift + drag colour
+Drag tools and font list | Name | right Shift + drag colour, None
 Drag tools and font list | Name | right Shift + drag tool
-Drag tools and font list | Name | right Tab + drag colour
+Drag tools and font list | Name | right Tab + drag colour, None
 Drag tools and font list | Name | right Tab + drag tool
 Drag tools and font list | Text | 6px
 Drag tools and font list | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
@@ -547,7 +580,7 @@ Drag tools and font list | Text | Ctrl + drag
 Drag tools and font list | Text | Ctrl/Shift style keys
 Drag tools and font list | Text | Default
 Drag tools and font list | Text | Default colour
-Drag tools and font list | Text | Default inherits the flat tool on left. On right it keeps the context menu; on middle it keeps the radial menu or zoom pan. A colour applies only to its gesture. Polygon draws a generated polygon, never freeform.
+Drag tools and font list | Text | Default on left uses the drag tools above. On right it keeps the context menu; on middle it keeps the radial menu or zoom pan. A colour applies only to its gesture. Polygon draws a generated polygon, never freeform.
 Drag tools and font list | Text | Default thickness
 Drag tools and font list | Text | Drag tool hints
 Drag tools and font list | Text | Drag tools
@@ -579,12 +612,12 @@ Drag tools and font list | Text | Hold first frame
 Drag tools and font list | Text | Hold last frame
 Drag tools and font list | Text | How a replay of a board goes from one page to the next, on screen and in a saved file: a half-second fade, or straight across.
 Drag tools and font list | Text | How big a saved replay is. Automatic is at most 1920 pixels across for an MP4 and 960 for a GIF; the others set its height.
-Drag tools and font list | Text | How long a saved replay stays on its first frame.
-Drag tools and font list | Text | How long a saved replay stays on its last frame.
+Drag tools and font list | Text | How long a saved replay stays on its first frame. Range 0–5.
+Drag tools and font list | Text | How long a saved replay stays on its last frame. Range 0–10.
 Drag tools and font list | Text | How long each step of a replay lasts: all the same, or as long as it took to draw, kept between 0.1 and 2 seconds.
-Drag tools and font list | Text | How many minutes the replay player's Last minutes range covers.
-Drag tools and font list | Text | How many steps the replay player's Last steps range covers.
-Drag tools and font list | Text | How near a click must land to a shape to select or erase it.
+Drag tools and font list | Text | How many minutes the replay player's Last minutes range covers. Range 1–1440.
+Drag tools and font list | Text | How many steps the replay player's Last steps range covers. Range 1–1000.
+Drag tools and font list | Text | How near a click must land to a shape to select or erase it. Range 1–20.
 Drag tools and font list | Text | How readily Shape Pen recognizes shapes, from Precise to Very forgiving. Pen feel sets it too.
 Drag tools and font list | Text | Ink
 Drag tools and font list | Text | Ink & text
@@ -598,7 +631,7 @@ Drag tools and font list | Text | Max thickness
 Drag tools and font list | Text | Medium
 Drag tools and font list | Text | Middle button
 Drag tools and font list | Text | Min thickness
-Drag tools and font list | Text | Minimum head length for new arrows. The head also grows to three times the stroke width.
+Drag tools and font list | Text | Minimum head length for new arrows. The head also grows to three times the stroke width. Range 1–500.
 Drag tools and font list | Text | Minutes in Last minutes
 Drag tools and font list | Text | Monospace
 Drag tools and font list | Text | Moving or resizing snaps to other shapes' edges and centres and to the page's, with a guide line. Hold Alt to move freely.
@@ -610,7 +643,7 @@ Drag tools and font list | Text | New text starts italic.
 Drag tools and font list | Text | None
 Drag tools and font list | Text | Object
 Drag tools and font list | Text | Off
-Drag tools and font list | Text | Pause between steps when a drawing replays, or Undo all, Redo all, Step undo or Step redo plays step by step.
+Drag tools and font list | Text | Pause between steps when a drawing replays, or Undo all, Redo all, Step undo or Step redo plays step by step. Range 100–5000.
 Drag tools and font list | Text | Pen
 Drag tools and font list | Text | Pen smoothing when a stroke ends, from Off to Maximum; Off keeps the raw ink. Pen feel sets it too.
 Drag tools and font list | Text | Per-button mappings
@@ -646,11 +679,11 @@ Drag tools and font list | Text | Smoothing passes
 Drag tools and font list | Text | Snap Shape Pen to board paper
 Drag tools and font list | Text | Stamp size
 Drag tools and font list | Text | Standard
-Drag tools and font list | Text | Starting eraser width; 0 follows the pen at four times its default thickness.
+Drag tools and font list | Text | Starting eraser width; 0 follows the pen at four times its default thickness. Range 0–96.
 Drag tools and font list | Text | Starting opacity of the highlighter, 0.05–0.9; its opacity commands step it.
 Drag tools and font list | Text | Starting shape for new arrows; existing arrows keep their style.
-Drag tools and font list | Text | Starting size for new text.
-Drag tools and font list | Text | Starting stroke width, within the limits below.
+Drag tools and font list | Text | Starting size for new text. Range 8–96.
+Drag tools and font list | Text | Starting stroke width, within the limits below. Range 0.5–96.
 Drag tools and font list | Text | Starting style for new redactions; existing redactions keep theirs.
 Drag tools and font list | Text | Steps Step redo brings back, one at the replay pace, 1–500.
 Drag tools and font list | Text | Steps Step undo takes back, one at the replay pace, 1–500.
@@ -671,9 +704,9 @@ Drag tools and font list | Text | Text halo colour
 Drag tools and font list | Text | Text weight
 Drag tools and font list | Text | The Shape Pen briefly names the shape it recognized.
 Drag tools and font list | Text | The pixel eraser's brush when a session starts: round, or a rectangle, a square upright on the screen.
-Drag tools and font list | Text | The size of a stamp placed with a click; dragging sets it for that stamp.
-Drag tools and font list | Text | Thickest width the size controls allow.
-Drag tools and font list | Text | Thinnest width the size controls allow.
+Drag tools and font list | Text | The size of a stamp placed with a click; dragging sets it for that stamp. Range 8–1000.
+Drag tools and font list | Text | Thickest width the size controls allow. Range 0.5–96.
+Drag tools and font list | Text | Thinnest width the size controls allow. Range 0.5–12.
 Drag tools and font list | Text | Tool and colour for each button
 Drag tools and font list | Text | Tool and optional gesture colour
 Drag tools and font list | Text | Undo steps
@@ -739,6 +772,7 @@ Invalid drag colour | Name | Fill new shapes
 Invalid drag colour | Name | Font cycle
 Invalid drag colour | Name | Font cycle to add
 Invalid drag colour | Name | Font family
+Invalid drag colour | Name | Font family, Sans
 Invalid drag colour | Name | Font size
 Invalid drag colour | Name | Halo around ink
 Invalid drag colour | Name | Head angle
@@ -794,35 +828,35 @@ Invalid drag colour | Name | Text halo colour
 Invalid drag colour | Name | Text weight
 Invalid drag colour | Name | Undo steps
 Invalid drag colour | Name | Whiteboard
-Invalid drag colour | Name | left Ctrl + Shift + drag colour
+Invalid drag colour | Name | left Ctrl + Shift + drag colour, None
 Invalid drag colour | Name | left Ctrl + Shift + drag tool
-Invalid drag colour | Name | left Ctrl + drag colour
+Invalid drag colour | Name | left Ctrl + drag colour, None
 Invalid drag colour | Name | left Ctrl + drag tool
-Invalid drag colour | Name | left Plain drag colour
+Invalid drag colour | Name | left Plain drag colour, invalid
 Invalid drag colour | Name | left Plain drag tool
-Invalid drag colour | Name | left Shift + drag colour
+Invalid drag colour | Name | left Shift + drag colour, None
 Invalid drag colour | Name | left Shift + drag tool
-Invalid drag colour | Name | left Tab + drag colour
+Invalid drag colour | Name | left Tab + drag colour, None
 Invalid drag colour | Name | left Tab + drag tool
-Invalid drag colour | Name | middle Ctrl + Shift + drag colour
+Invalid drag colour | Name | middle Ctrl + Shift + drag colour, None
 Invalid drag colour | Name | middle Ctrl + Shift + drag tool
-Invalid drag colour | Name | middle Ctrl + drag colour
+Invalid drag colour | Name | middle Ctrl + drag colour, None
 Invalid drag colour | Name | middle Ctrl + drag tool
-Invalid drag colour | Name | middle Plain drag colour
+Invalid drag colour | Name | middle Plain drag colour, None
 Invalid drag colour | Name | middle Plain drag tool
-Invalid drag colour | Name | middle Shift + drag colour
+Invalid drag colour | Name | middle Shift + drag colour, None
 Invalid drag colour | Name | middle Shift + drag tool
-Invalid drag colour | Name | middle Tab + drag colour
+Invalid drag colour | Name | middle Tab + drag colour, None
 Invalid drag colour | Name | middle Tab + drag tool
-Invalid drag colour | Name | right Ctrl + Shift + drag colour
+Invalid drag colour | Name | right Ctrl + Shift + drag colour, None
 Invalid drag colour | Name | right Ctrl + Shift + drag tool
-Invalid drag colour | Name | right Ctrl + drag colour
+Invalid drag colour | Name | right Ctrl + drag colour, None
 Invalid drag colour | Name | right Ctrl + drag tool
-Invalid drag colour | Name | right Plain drag colour
+Invalid drag colour | Name | right Plain drag colour, None
 Invalid drag colour | Name | right Plain drag tool
-Invalid drag colour | Name | right Shift + drag colour
+Invalid drag colour | Name | right Shift + drag colour, None
 Invalid drag colour | Name | right Shift + drag tool
-Invalid drag colour | Name | right Tab + drag colour
+Invalid drag colour | Name | right Tab + drag colour, None
 Invalid drag colour | Name | right Tab + drag tool
 Invalid drag colour | Text | 6px
 Invalid drag colour | Text | A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. Highlighters get none; text keeps its own.
@@ -841,7 +875,7 @@ Invalid drag colour | Text | Ctrl + drag
 Invalid drag colour | Text | Ctrl/Shift style keys
 Invalid drag colour | Text | Default
 Invalid drag colour | Text | Default colour
-Invalid drag colour | Text | Default inherits the flat tool on left. On right it keeps the context menu; on middle it keeps the radial menu or zoom pan. A colour applies only to its gesture. Polygon draws a generated polygon, never freeform.
+Invalid drag colour | Text | Default on left uses the drag tools above. On right it keeps the context menu; on middle it keeps the radial menu or zoom pan. A colour applies only to its gesture. Polygon draws a generated polygon, never freeform.
 Invalid drag colour | Text | Default thickness
 Invalid drag colour | Text | Drag tool hints
 Invalid drag colour | Text | Drag tools
@@ -873,12 +907,12 @@ Invalid drag colour | Text | Hold first frame
 Invalid drag colour | Text | Hold last frame
 Invalid drag colour | Text | How a replay of a board goes from one page to the next, on screen and in a saved file: a half-second fade, or straight across.
 Invalid drag colour | Text | How big a saved replay is. Automatic is at most 1920 pixels across for an MP4 and 960 for a GIF; the others set its height.
-Invalid drag colour | Text | How long a saved replay stays on its first frame.
-Invalid drag colour | Text | How long a saved replay stays on its last frame.
+Invalid drag colour | Text | How long a saved replay stays on its first frame. Range 0–5.
+Invalid drag colour | Text | How long a saved replay stays on its last frame. Range 0–10.
 Invalid drag colour | Text | How long each step of a replay lasts: all the same, or as long as it took to draw, kept between 0.1 and 2 seconds.
-Invalid drag colour | Text | How many minutes the replay player's Last minutes range covers.
-Invalid drag colour | Text | How many steps the replay player's Last steps range covers.
-Invalid drag colour | Text | How near a click must land to a shape to select or erase it.
+Invalid drag colour | Text | How many minutes the replay player's Last minutes range covers. Range 1–1440.
+Invalid drag colour | Text | How many steps the replay player's Last steps range covers. Range 1–1000.
+Invalid drag colour | Text | How near a click must land to a shape to select or erase it. Range 1–20.
 Invalid drag colour | Text | How readily Shape Pen recognizes shapes, from Precise to Very forgiving. Pen feel sets it too.
 Invalid drag colour | Text | Ink
 Invalid drag colour | Text | Ink & text
@@ -892,7 +926,7 @@ Invalid drag colour | Text | Max thickness
 Invalid drag colour | Text | Medium
 Invalid drag colour | Text | Middle button
 Invalid drag colour | Text | Min thickness
-Invalid drag colour | Text | Minimum head length for new arrows. The head also grows to three times the stroke width.
+Invalid drag colour | Text | Minimum head length for new arrows. The head also grows to three times the stroke width. Range 1–500.
 Invalid drag colour | Text | Minutes in Last minutes
 Invalid drag colour | Text | Monospace
 Invalid drag colour | Text | Moving or resizing snaps to other shapes' edges and centres and to the page's, with a guide line. Hold Alt to move freely.
@@ -904,7 +938,7 @@ Invalid drag colour | Text | New text starts italic.
 Invalid drag colour | Text | None
 Invalid drag colour | Text | Object
 Invalid drag colour | Text | Off
-Invalid drag colour | Text | Pause between steps when a drawing replays, or Undo all, Redo all, Step undo or Step redo plays step by step.
+Invalid drag colour | Text | Pause between steps when a drawing replays, or Undo all, Redo all, Step undo or Step redo plays step by step. Range 100–5000.
 Invalid drag colour | Text | Pen
 Invalid drag colour | Text | Pen smoothing when a stroke ends, from Off to Maximum; Off keeps the raw ink. Pen feel sets it too.
 Invalid drag colour | Text | Per-button mappings
@@ -940,11 +974,11 @@ Invalid drag colour | Text | Smoothing passes
 Invalid drag colour | Text | Snap Shape Pen to board paper
 Invalid drag colour | Text | Stamp size
 Invalid drag colour | Text | Standard
-Invalid drag colour | Text | Starting eraser width; 0 follows the pen at four times its default thickness.
+Invalid drag colour | Text | Starting eraser width; 0 follows the pen at four times its default thickness. Range 0–96.
 Invalid drag colour | Text | Starting opacity of the highlighter, 0.05–0.9; its opacity commands step it.
 Invalid drag colour | Text | Starting shape for new arrows; existing arrows keep their style.
-Invalid drag colour | Text | Starting size for new text.
-Invalid drag colour | Text | Starting stroke width, within the limits below.
+Invalid drag colour | Text | Starting size for new text. Range 8–96.
+Invalid drag colour | Text | Starting stroke width, within the limits below. Range 0.5–96.
 Invalid drag colour | Text | Starting style for new redactions; existing redactions keep theirs.
 Invalid drag colour | Text | Steps Step redo brings back, one at the replay pace, 1–500.
 Invalid drag colour | Text | Steps Step undo takes back, one at the replay pace, 1–500.
@@ -965,9 +999,9 @@ Invalid drag colour | Text | Text halo colour
 Invalid drag colour | Text | Text weight
 Invalid drag colour | Text | The Shape Pen briefly names the shape it recognized.
 Invalid drag colour | Text | The pixel eraser's brush when a session starts: round, or a rectangle, a square upright on the screen.
-Invalid drag colour | Text | The size of a stamp placed with a click; dragging sets it for that stamp.
-Invalid drag colour | Text | Thickest width the size controls allow.
-Invalid drag colour | Text | Thinnest width the size controls allow.
+Invalid drag colour | Text | The size of a stamp placed with a click; dragging sets it for that stamp. Range 8–1000.
+Invalid drag colour | Text | Thickest width the size controls allow. Range 0.5–96.
+Invalid drag colour | Text | Thinnest width the size controls allow. Range 0.5–12.
 Invalid drag colour | Text | Tool and colour for each button
 Invalid drag colour | Text | Tool and optional gesture colour
 Invalid drag colour | Text | Undo steps
@@ -1206,7 +1240,6 @@ Toolbar layouts and items | Text | Ellipse tool
 Toolbar layouts and items | Text | Enabled
 Toolbar layouts and items | Text | Exit overlay
 Toolbar layouts and items | Text | Full
-Toolbar layouts and items | Text | Full bar; Micro starts it minimized to a Restore tab at the top; or hidden.
 Toolbar layouts and items | Text | HISTORY
 Toolbar layouts and items | Text | Hidden
 Toolbar layouts and items | Text | Highlight pointer
@@ -1225,8 +1258,8 @@ Toolbar layouts and items | Text | Micro
 Toolbar layouts and items | Text | Move tools earlier or later; the list shows the tools of every layout.
 Toolbar layouts and items | Text | None hidden
 Toolbar layouts and items | Text | Object eraser tool
-Toolbar layouts and items | Text | Offer the floating toolbar at all.
 Toolbar layouts and items | Text | Open command palette…
+Toolbar layouts and items | Text | Open the overlay with the toolbar as Visible and Display leave it. Off, it opens hidden each time, and the toolbar key shows it.
 Toolbar layouts and items | Text | Panel
 Toolbar layouts and items | Text | Pen feel controls
 Toolbar layouts and items | Text | Pen tool
@@ -1258,11 +1291,9 @@ Toolbar layouts and items | Text | Show success notices when using or saving pre
 Toolbar layouts and items | Text | Show the Step undo and Step redo buttons and their counts in More › Canvas.
 Toolbar layouts and items | Text | Show the current tool, its colour and its width in a bubble beside the pointer.
 Toolbar layouts and items | Text | Show the shared playback pace slider in More › Canvas.
-Toolbar layouts and items | Text | Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.
-Toolbar layouts and items | Text | Show the toolbar when the overlay opens.
 Toolbar layouts and items | Text | Shown in each layout
 Toolbar layouts and items | Text | Simple
-Toolbar layouts and items | Text | Size of the toolbar, style row and popovers, in addition to output scaling.
+Toolbar layouts and items | Text | Size of the toolbar, style row and popovers, in addition to output scaling. Range 0.5–3.
 Toolbar layouts and items | Text | Spotlight
 Toolbar layouts and items | Text | Stamp tool
 Toolbar layouts and items | Text | Status bar
@@ -1275,11 +1306,14 @@ Toolbar layouts and items | Text | Tool order
 Toolbar layouts and items | Text | Tool preview
 Toolbar layouts and items | Text | Toolbar
 Toolbar layouts and items | Text | Undo
+Toolbar layouts and items | Text | Use the full toolbar; off, a small strip of buttons takes its place.
 Toolbar layouts and items | Text | Used when Enabled is on
 Toolbar layouts and items | Text | Vertical position
 Toolbar layouts and items | Text | Visible
 Toolbar layouts and items | Text | Visible items
 Toolbar layouts and items | Text | WINDOW
+Toolbar layouts and items | Text | What a visible toolbar shows: the full bar; Micro, a Restore tab at the top; or nothing.
+Toolbar layouts and items | Text | Whether the toolbar shows. The toolbar key changes it, and Remember state keeps the last choice.
 Toolbar layouts and items | Text | Zoom pill
 Toolbar layouts and items | Text | current
 Toolbar layouts and items | Text | ×
@@ -1942,6 +1976,7 @@ All-settings reset confirmation | Name | Colour profiles, 0 changed
 All-settings reset confirmation | Name | Copy path
 All-settings reset confirmation | Name | Daemon, 0 changed
 All-settings reset confirmation | Name | Diagnostics, 0 changed
+All-settings reset confirmation | Name | Discard
 All-settings reset confirmation | Name | Drawing
 All-settings reset confirmation | Name | Drawing: General, 1 changed
 All-settings reset confirmation | Name | Enter and exit notice
@@ -1953,7 +1988,7 @@ All-settings reset confirmation | Name | Hide toolbar
 All-settings reset confirmation | Name | Input HUD, 0 changed
 All-settings reset confirmation | Name | Interface, 0 changed
 All-settings reset confirmation | Name | Keybindings, 0 changed
-All-settings reset confirmation | Name | Laser ink colour
+All-settings reset confirmation | Name | Laser ink colour, #ff291f
 All-settings reset confirmation | Name | Laser ink fade
 All-settings reset confirmation | Name | Laser ink hold
 All-settings reset confirmation | Name | Laser ink width
@@ -2032,8 +2067,8 @@ All-settings reset confirmation | Text | Hide the tool preview beside the pointe
 All-settings reset confirmation | Text | Hide the toolbar while presenting.
 All-settings reset confirmation | Text | Hide tool preview
 All-settings reset confirmation | Text | Hide toolbar
-All-settings reset confirmation | Text | How long the ink stays after the last stroke ends, before it fades.
-All-settings reset confirmation | Text | How long the ink takes to fade. 0 removes it at once after the hold.
+All-settings reset confirmation | Text | How long the ink stays after the last stroke ends, before it fades. Range 0–30000.
+All-settings reset confirmation | Text | How long the ink takes to fade. 0 removes it at once after the hold. Range 0–5000.
 All-settings reset confirmation | Text | How the overlay opens, the monitors it covers, its status bar and badges, the palette and presenting.
 All-settings reset confirmation | Text | Ink the Laser leaves. It does not follow the pen's colour.
 All-settings reset confirmation | Text | Input HUD
@@ -2091,7 +2126,7 @@ All-settings reset confirmation | Text | Unsaved changes
 All-settings reset confirmation | Text | Wayscriber
 All-settings reset confirmation | Text | What hiding the toolbar leaves: nothing, or its Restore chip. A hidden toolbar stays hidden.
 All-settings reset confirmation | Text | What's new
-All-settings reset confirmation | Text | Width of the ink's bright core. Its glow is about three times as wide.
+All-settings reset confirmation | Text | Width of the ink's bright core. Its glow is about three times as wide. Range 2–30.
 All-settings reset confirmation | Text | Zoom pill
 All-settings reset confirmation | Text | ms
 All-settings reset confirmation | Text | px
@@ -2116,77 +2151,128 @@ Added palette and slot editors | Help | 35 %
 Added palette and slot editors | Help | 6 px
 Added palette and slot editors | Help | Hard to see on the blackboard
 Added palette and slot editors | Help | Hard to see on the whiteboard
-Added palette and slot editors | Name | Add a colour
-Added palette and slot editors | Name | Black
-Added palette and slot editors | Name | Blue
+Added palette and slot editors | Name | Add a colour, Palette 1
+Added palette and slot editors | Name | Add a colour, Wayscriber
+Added palette and slot editors | Name | Add a colour, Wayscriber 0.9
+Added palette and slot editors | Name | Black, Wayscriber 0.9, #000000
+Added palette and slot editors | Name | Blue, Palette 1, #409cff
+Added palette and slot editors | Name | Blue, Wayscriber 0.9, #409cff
+Added palette and slot editors | Name | Blue, Wayscriber, #409cff
 Added palette and slot editors | Name | Clear slot 2
 Added palette and slot editors | Name | Clear slot 4
-Added palette and slot editors | Name | Colour
-Added palette and slot editors | Name | Cyan
+Added palette and slot editors | Name | Cyan, Wayscriber 0.9, #00ffff
 Added palette and slot editors | Name | Delete palette Palette 1
 Added palette and slot editors | Name | Delete palette Wayscriber
 Added palette and slot editors | Name | Delete palette Wayscriber 0.9
 Added palette and slot editors | Name | Delete preset Highlighter
 Added palette and slot editors | Name | Empty
-Added palette and slot editors | Name | Gray
-Added palette and slot editors | Name | Green
+Added palette and slot editors | Name | Gray, Wayscriber 0.9, #666666
+Added palette and slot editors | Name | Green, Palette 1, #43d951
+Added palette and slot editors | Name | Green, Wayscriber 0.9, #43d951
+Added palette and slot editors | Name | Green, Wayscriber, #43d951
 Added palette and slot editors | Name | Highlighter
-Added palette and slot editors | Name | Move colour 1 left
-Added palette and slot editors | Name | Move colour 1 right
-Added palette and slot editors | Name | Move colour 10 left
-Added palette and slot editors | Name | Move colour 10 right
-Added palette and slot editors | Name | Move colour 11 left
-Added palette and slot editors | Name | Move colour 11 right
-Added palette and slot editors | Name | Move colour 2 left
-Added palette and slot editors | Name | Move colour 2 right
-Added palette and slot editors | Name | Move colour 3 left
-Added palette and slot editors | Name | Move colour 3 right
-Added palette and slot editors | Name | Move colour 4 left
-Added palette and slot editors | Name | Move colour 4 right
-Added palette and slot editors | Name | Move colour 5 left
-Added palette and slot editors | Name | Move colour 5 right
-Added palette and slot editors | Name | Move colour 6 left
-Added palette and slot editors | Name | Move colour 6 right
-Added palette and slot editors | Name | Move colour 7 left
-Added palette and slot editors | Name | Move colour 7 right
-Added palette and slot editors | Name | Move colour 8 left
-Added palette and slot editors | Name | Move colour 8 right
-Added palette and slot editors | Name | Move colour 9 left
-Added palette and slot editors | Name | Move colour 9 right
-Added palette and slot editors | Name | Move preset down
-Added palette and slot editors | Name | Move preset up
-Added palette and slot editors | Name | Opacity
-Added palette and slot editors | Name | Orange
+Added palette and slot editors | Name | Move colour 1 left, Palette 1
+Added palette and slot editors | Name | Move colour 1 left, Wayscriber
+Added palette and slot editors | Name | Move colour 1 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 1 right, Palette 1
+Added palette and slot editors | Name | Move colour 1 right, Wayscriber
+Added palette and slot editors | Name | Move colour 1 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 10 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 10 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 11 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 11 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 2 left, Palette 1
+Added palette and slot editors | Name | Move colour 2 left, Wayscriber
+Added palette and slot editors | Name | Move colour 2 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 2 right, Palette 1
+Added palette and slot editors | Name | Move colour 2 right, Wayscriber
+Added palette and slot editors | Name | Move colour 2 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 3 left, Palette 1
+Added palette and slot editors | Name | Move colour 3 left, Wayscriber
+Added palette and slot editors | Name | Move colour 3 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 3 right, Palette 1
+Added palette and slot editors | Name | Move colour 3 right, Wayscriber
+Added palette and slot editors | Name | Move colour 3 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 4 left, Palette 1
+Added palette and slot editors | Name | Move colour 4 left, Wayscriber
+Added palette and slot editors | Name | Move colour 4 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 4 right, Palette 1
+Added palette and slot editors | Name | Move colour 4 right, Wayscriber
+Added palette and slot editors | Name | Move colour 4 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 5 left, Palette 1
+Added palette and slot editors | Name | Move colour 5 left, Wayscriber
+Added palette and slot editors | Name | Move colour 5 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 5 right, Palette 1
+Added palette and slot editors | Name | Move colour 5 right, Wayscriber
+Added palette and slot editors | Name | Move colour 5 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 6 left, Palette 1
+Added palette and slot editors | Name | Move colour 6 left, Wayscriber
+Added palette and slot editors | Name | Move colour 6 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 6 right, Palette 1
+Added palette and slot editors | Name | Move colour 6 right, Wayscriber
+Added palette and slot editors | Name | Move colour 6 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 7 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 7 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 8 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 8 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 9 left, Wayscriber 0.9
+Added palette and slot editors | Name | Move colour 9 right, Wayscriber 0.9
+Added palette and slot editors | Name | Move preset down, Highlighter
+Added palette and slot editors | Name | Move preset up, Highlighter
+Added palette and slot editors | Name | Orange, Palette 1, #ff9500
+Added palette and slot editors | Name | Orange, Wayscriber 0.9, #ff9500
+Added palette and slot editors | Name | Orange, Wayscriber, #ff9500
 Added palette and slot editors | Name | Palette 1
-Added palette and slot editors | Name | Palette name
-Added palette and slot editors | Name | Pink
-Added palette and slot editors | Name | Preset name
-Added palette and slot editors | Name | Purple
-Added palette and slot editors | Name | Red
-Added palette and slot editors | Name | Remove colour 1
-Added palette and slot editors | Name | Remove colour 10
-Added palette and slot editors | Name | Remove colour 11
-Added palette and slot editors | Name | Remove colour 2
-Added palette and slot editors | Name | Remove colour 3
-Added palette and slot editors | Name | Remove colour 4
-Added palette and slot editors | Name | Remove colour 5
-Added palette and slot editors | Name | Remove colour 6
-Added palette and slot editors | Name | Remove colour 7
-Added palette and slot editors | Name | Remove colour 8
-Added palette and slot editors | Name | Remove colour 9
+Added palette and slot editors | Name | Palette name, 1
+Added palette and slot editors | Name | Palette name, 2
+Added palette and slot editors | Name | Palette name, 3
+Added palette and slot editors | Name | Pink, Palette 1, #ff40ff
+Added palette and slot editors | Name | Pink, Wayscriber 0.9, #ff40ff
+Added palette and slot editors | Name | Pink, Wayscriber, #ff40ff
+Added palette and slot editors | Name | Preset name, 1
+Added palette and slot editors | Name | Purple, Wayscriber 0.9, #9966cc
+Added palette and slot editors | Name | Red, Palette 1, #ff4040
+Added palette and slot editors | Name | Red, Wayscriber 0.9, #ff4040
+Added palette and slot editors | Name | Red, Wayscriber, #ff4040
+Added palette and slot editors | Name | Remove colour 1, Palette 1
+Added palette and slot editors | Name | Remove colour 1, Wayscriber
+Added palette and slot editors | Name | Remove colour 1, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 10, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 11, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 2, Palette 1
+Added palette and slot editors | Name | Remove colour 2, Wayscriber
+Added palette and slot editors | Name | Remove colour 2, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 3, Palette 1
+Added palette and slot editors | Name | Remove colour 3, Wayscriber
+Added palette and slot editors | Name | Remove colour 3, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 4, Palette 1
+Added palette and slot editors | Name | Remove colour 4, Wayscriber
+Added palette and slot editors | Name | Remove colour 4, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 5, Palette 1
+Added palette and slot editors | Name | Remove colour 5, Wayscriber
+Added palette and slot editors | Name | Remove colour 5, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 6, Palette 1
+Added palette and slot editors | Name | Remove colour 6, Wayscriber
+Added palette and slot editors | Name | Remove colour 6, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 7, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 8, Wayscriber 0.9
+Added palette and slot editors | Name | Remove colour 9, Wayscriber 0.9
 Added palette and slot editors | Name | Reset this page
 Added palette and slot editors | Name | Restore built-in palettes
+Added palette and slot editors | Name | Slot 2 colour, #ff4040
 Added palette and slot editors | Name | Slot 2 opacity
 Added palette and slot editors | Name | Slot 2 width
 Added palette and slot editors | Name | Slot 2 · Pen
+Added palette and slot editors | Name | Slot 4 colour, #ffe646
 Added palette and slot editors | Name | Slot 4 opacity
 Added palette and slot editors | Name | Slot 4 width
 Added palette and slot editors | Name | Slot 4 · Highlighter
 Added palette and slot editors | Name | Wayscriber
 Added palette and slot editors | Name | Wayscriber 0.9
-Added palette and slot editors | Name | White
-Added palette and slot editors | Name | Width
-Added palette and slot editors | Name | Yellow
+Added palette and slot editors | Name | White, Wayscriber 0.9, #ffffff
+Added palette and slot editors | Name | Yellow, Palette 1, #ffd60a
+Added palette and slot editors | Name | Yellow, Wayscriber 0.9, #ffd60a
+Added palette and slot editors | Name | Yellow, Wayscriber, #ffd60a
 Added palette and slot editors | Placeholder | Palette name
 Added palette and slot editors | Placeholder | Preset name
 Added palette and slot editors | Text | #ff4040
@@ -2312,79 +2398,130 @@ Palette delete confirmation | Help | 35 %
 Palette delete confirmation | Help | 6 px
 Palette delete confirmation | Help | Hard to see on the blackboard
 Palette delete confirmation | Help | Hard to see on the whiteboard
-Palette delete confirmation | Name | Add a colour
-Palette delete confirmation | Name | Black
-Palette delete confirmation | Name | Blue
+Palette delete confirmation | Name | Add a colour, Palette 1
+Palette delete confirmation | Name | Add a colour, Wayscriber
+Palette delete confirmation | Name | Add a colour, Wayscriber 0.9
+Palette delete confirmation | Name | Black, Wayscriber 0.9, #000000
+Palette delete confirmation | Name | Blue, Palette 1, #409cff
+Palette delete confirmation | Name | Blue, Wayscriber 0.9, #409cff
+Palette delete confirmation | Name | Blue, Wayscriber, #409cff
 Palette delete confirmation | Name | Cancel
 Palette delete confirmation | Name | Clear slot 2
 Palette delete confirmation | Name | Clear slot 4
-Palette delete confirmation | Name | Colour
-Palette delete confirmation | Name | Cyan
+Palette delete confirmation | Name | Cyan, Wayscriber 0.9, #00ffff
 Palette delete confirmation | Name | Delete
 Palette delete confirmation | Name | Delete palette Palette 1
 Palette delete confirmation | Name | Delete palette Wayscriber
 Palette delete confirmation | Name | Delete palette Wayscriber 0.9
 Palette delete confirmation | Name | Delete preset Highlighter
 Palette delete confirmation | Name | Empty
-Palette delete confirmation | Name | Gray
-Palette delete confirmation | Name | Green
+Palette delete confirmation | Name | Gray, Wayscriber 0.9, #666666
+Palette delete confirmation | Name | Green, Palette 1, #43d951
+Palette delete confirmation | Name | Green, Wayscriber 0.9, #43d951
+Palette delete confirmation | Name | Green, Wayscriber, #43d951
 Palette delete confirmation | Name | Highlighter
-Palette delete confirmation | Name | Move colour 1 left
-Palette delete confirmation | Name | Move colour 1 right
-Palette delete confirmation | Name | Move colour 10 left
-Palette delete confirmation | Name | Move colour 10 right
-Palette delete confirmation | Name | Move colour 11 left
-Palette delete confirmation | Name | Move colour 11 right
-Palette delete confirmation | Name | Move colour 2 left
-Palette delete confirmation | Name | Move colour 2 right
-Palette delete confirmation | Name | Move colour 3 left
-Palette delete confirmation | Name | Move colour 3 right
-Palette delete confirmation | Name | Move colour 4 left
-Palette delete confirmation | Name | Move colour 4 right
-Palette delete confirmation | Name | Move colour 5 left
-Palette delete confirmation | Name | Move colour 5 right
-Palette delete confirmation | Name | Move colour 6 left
-Palette delete confirmation | Name | Move colour 6 right
-Palette delete confirmation | Name | Move colour 7 left
-Palette delete confirmation | Name | Move colour 7 right
-Palette delete confirmation | Name | Move colour 8 left
-Palette delete confirmation | Name | Move colour 8 right
-Palette delete confirmation | Name | Move colour 9 left
-Palette delete confirmation | Name | Move colour 9 right
-Palette delete confirmation | Name | Move preset down
-Palette delete confirmation | Name | Move preset up
-Palette delete confirmation | Name | Opacity
-Palette delete confirmation | Name | Orange
+Palette delete confirmation | Name | Move colour 1 left, Palette 1
+Palette delete confirmation | Name | Move colour 1 left, Wayscriber
+Palette delete confirmation | Name | Move colour 1 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 1 right, Palette 1
+Palette delete confirmation | Name | Move colour 1 right, Wayscriber
+Palette delete confirmation | Name | Move colour 1 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 10 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 10 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 11 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 11 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 2 left, Palette 1
+Palette delete confirmation | Name | Move colour 2 left, Wayscriber
+Palette delete confirmation | Name | Move colour 2 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 2 right, Palette 1
+Palette delete confirmation | Name | Move colour 2 right, Wayscriber
+Palette delete confirmation | Name | Move colour 2 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 3 left, Palette 1
+Palette delete confirmation | Name | Move colour 3 left, Wayscriber
+Palette delete confirmation | Name | Move colour 3 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 3 right, Palette 1
+Palette delete confirmation | Name | Move colour 3 right, Wayscriber
+Palette delete confirmation | Name | Move colour 3 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 4 left, Palette 1
+Palette delete confirmation | Name | Move colour 4 left, Wayscriber
+Palette delete confirmation | Name | Move colour 4 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 4 right, Palette 1
+Palette delete confirmation | Name | Move colour 4 right, Wayscriber
+Palette delete confirmation | Name | Move colour 4 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 5 left, Palette 1
+Palette delete confirmation | Name | Move colour 5 left, Wayscriber
+Palette delete confirmation | Name | Move colour 5 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 5 right, Palette 1
+Palette delete confirmation | Name | Move colour 5 right, Wayscriber
+Palette delete confirmation | Name | Move colour 5 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 6 left, Palette 1
+Palette delete confirmation | Name | Move colour 6 left, Wayscriber
+Palette delete confirmation | Name | Move colour 6 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 6 right, Palette 1
+Palette delete confirmation | Name | Move colour 6 right, Wayscriber
+Palette delete confirmation | Name | Move colour 6 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 7 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 7 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 8 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 8 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 9 left, Wayscriber 0.9
+Palette delete confirmation | Name | Move colour 9 right, Wayscriber 0.9
+Palette delete confirmation | Name | Move preset down, Highlighter
+Palette delete confirmation | Name | Move preset up, Highlighter
+Palette delete confirmation | Name | Orange, Palette 1, #ff9500
+Palette delete confirmation | Name | Orange, Wayscriber 0.9, #ff9500
+Palette delete confirmation | Name | Orange, Wayscriber, #ff9500
 Palette delete confirmation | Name | Palette 1
-Palette delete confirmation | Name | Palette name
-Palette delete confirmation | Name | Pink
-Palette delete confirmation | Name | Preset name
-Palette delete confirmation | Name | Purple
-Palette delete confirmation | Name | Red
-Palette delete confirmation | Name | Remove colour 1
-Palette delete confirmation | Name | Remove colour 10
-Palette delete confirmation | Name | Remove colour 11
-Palette delete confirmation | Name | Remove colour 2
-Palette delete confirmation | Name | Remove colour 3
-Palette delete confirmation | Name | Remove colour 4
-Palette delete confirmation | Name | Remove colour 5
-Palette delete confirmation | Name | Remove colour 6
-Palette delete confirmation | Name | Remove colour 7
-Palette delete confirmation | Name | Remove colour 8
-Palette delete confirmation | Name | Remove colour 9
+Palette delete confirmation | Name | Palette name, 1
+Palette delete confirmation | Name | Palette name, 2
+Palette delete confirmation | Name | Palette name, 3
+Palette delete confirmation | Name | Pink, Palette 1, #ff40ff
+Palette delete confirmation | Name | Pink, Wayscriber 0.9, #ff40ff
+Palette delete confirmation | Name | Pink, Wayscriber, #ff40ff
+Palette delete confirmation | Name | Preset name, 1
+Palette delete confirmation | Name | Purple, Wayscriber 0.9, #9966cc
+Palette delete confirmation | Name | Red, Palette 1, #ff4040
+Palette delete confirmation | Name | Red, Wayscriber 0.9, #ff4040
+Palette delete confirmation | Name | Red, Wayscriber, #ff4040
+Palette delete confirmation | Name | Remove colour 1, Palette 1
+Palette delete confirmation | Name | Remove colour 1, Wayscriber
+Palette delete confirmation | Name | Remove colour 1, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 10, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 11, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 2, Palette 1
+Palette delete confirmation | Name | Remove colour 2, Wayscriber
+Palette delete confirmation | Name | Remove colour 2, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 3, Palette 1
+Palette delete confirmation | Name | Remove colour 3, Wayscriber
+Palette delete confirmation | Name | Remove colour 3, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 4, Palette 1
+Palette delete confirmation | Name | Remove colour 4, Wayscriber
+Palette delete confirmation | Name | Remove colour 4, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 5, Palette 1
+Palette delete confirmation | Name | Remove colour 5, Wayscriber
+Palette delete confirmation | Name | Remove colour 5, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 6, Palette 1
+Palette delete confirmation | Name | Remove colour 6, Wayscriber
+Palette delete confirmation | Name | Remove colour 6, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 7, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 8, Wayscriber 0.9
+Palette delete confirmation | Name | Remove colour 9, Wayscriber 0.9
 Palette delete confirmation | Name | Reset this page
 Palette delete confirmation | Name | Restore built-in palettes
+Palette delete confirmation | Name | Slot 2 colour, #ff4040
 Palette delete confirmation | Name | Slot 2 opacity
 Palette delete confirmation | Name | Slot 2 width
 Palette delete confirmation | Name | Slot 2 · Pen
+Palette delete confirmation | Name | Slot 4 colour, #ffe646
 Palette delete confirmation | Name | Slot 4 opacity
 Palette delete confirmation | Name | Slot 4 width
 Palette delete confirmation | Name | Slot 4 · Highlighter
 Palette delete confirmation | Name | Wayscriber
 Palette delete confirmation | Name | Wayscriber 0.9
-Palette delete confirmation | Name | White
-Palette delete confirmation | Name | Width
-Palette delete confirmation | Name | Yellow
+Palette delete confirmation | Name | White, Wayscriber 0.9, #ffffff
+Palette delete confirmation | Name | Yellow, Palette 1, #ffd60a
+Palette delete confirmation | Name | Yellow, Wayscriber 0.9, #ffd60a
+Palette delete confirmation | Name | Yellow, Wayscriber, #ffd60a
 Palette delete confirmation | Placeholder | Palette name
 Palette delete confirmation | Placeholder | Preset name
 Palette delete confirmation | Text | #ff4040
@@ -2513,79 +2650,130 @@ Palette restore confirmation | Help | 35 %
 Palette restore confirmation | Help | 6 px
 Palette restore confirmation | Help | Hard to see on the blackboard
 Palette restore confirmation | Help | Hard to see on the whiteboard
-Palette restore confirmation | Name | Add a colour
-Palette restore confirmation | Name | Black
-Palette restore confirmation | Name | Blue
+Palette restore confirmation | Name | Add a colour, Palette 1
+Palette restore confirmation | Name | Add a colour, Wayscriber
+Palette restore confirmation | Name | Add a colour, Wayscriber 0.9
+Palette restore confirmation | Name | Black, Wayscriber 0.9, #000000
+Palette restore confirmation | Name | Blue, Palette 1, #409cff
+Palette restore confirmation | Name | Blue, Wayscriber 0.9, #409cff
+Palette restore confirmation | Name | Blue, Wayscriber, #409cff
 Palette restore confirmation | Name | Cancel
 Palette restore confirmation | Name | Clear slot 2
 Palette restore confirmation | Name | Clear slot 4
-Palette restore confirmation | Name | Colour
-Palette restore confirmation | Name | Cyan
+Palette restore confirmation | Name | Cyan, Wayscriber 0.9, #00ffff
 Palette restore confirmation | Name | Delete palette Palette 1
 Palette restore confirmation | Name | Delete palette Wayscriber
 Palette restore confirmation | Name | Delete palette Wayscriber 0.9
 Palette restore confirmation | Name | Delete preset Highlighter
 Palette restore confirmation | Name | Empty
-Palette restore confirmation | Name | Gray
-Palette restore confirmation | Name | Green
+Palette restore confirmation | Name | Gray, Wayscriber 0.9, #666666
+Palette restore confirmation | Name | Green, Palette 1, #43d951
+Palette restore confirmation | Name | Green, Wayscriber 0.9, #43d951
+Palette restore confirmation | Name | Green, Wayscriber, #43d951
 Palette restore confirmation | Name | Highlighter
-Palette restore confirmation | Name | Move colour 1 left
-Palette restore confirmation | Name | Move colour 1 right
-Palette restore confirmation | Name | Move colour 10 left
-Palette restore confirmation | Name | Move colour 10 right
-Palette restore confirmation | Name | Move colour 11 left
-Palette restore confirmation | Name | Move colour 11 right
-Palette restore confirmation | Name | Move colour 2 left
-Palette restore confirmation | Name | Move colour 2 right
-Palette restore confirmation | Name | Move colour 3 left
-Palette restore confirmation | Name | Move colour 3 right
-Palette restore confirmation | Name | Move colour 4 left
-Palette restore confirmation | Name | Move colour 4 right
-Palette restore confirmation | Name | Move colour 5 left
-Palette restore confirmation | Name | Move colour 5 right
-Palette restore confirmation | Name | Move colour 6 left
-Palette restore confirmation | Name | Move colour 6 right
-Palette restore confirmation | Name | Move colour 7 left
-Palette restore confirmation | Name | Move colour 7 right
-Palette restore confirmation | Name | Move colour 8 left
-Palette restore confirmation | Name | Move colour 8 right
-Palette restore confirmation | Name | Move colour 9 left
-Palette restore confirmation | Name | Move colour 9 right
-Palette restore confirmation | Name | Move preset down
-Palette restore confirmation | Name | Move preset up
-Palette restore confirmation | Name | Opacity
-Palette restore confirmation | Name | Orange
+Palette restore confirmation | Name | Move colour 1 left, Palette 1
+Palette restore confirmation | Name | Move colour 1 left, Wayscriber
+Palette restore confirmation | Name | Move colour 1 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 1 right, Palette 1
+Palette restore confirmation | Name | Move colour 1 right, Wayscriber
+Palette restore confirmation | Name | Move colour 1 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 10 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 10 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 11 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 11 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 2 left, Palette 1
+Palette restore confirmation | Name | Move colour 2 left, Wayscriber
+Palette restore confirmation | Name | Move colour 2 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 2 right, Palette 1
+Palette restore confirmation | Name | Move colour 2 right, Wayscriber
+Palette restore confirmation | Name | Move colour 2 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 3 left, Palette 1
+Palette restore confirmation | Name | Move colour 3 left, Wayscriber
+Palette restore confirmation | Name | Move colour 3 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 3 right, Palette 1
+Palette restore confirmation | Name | Move colour 3 right, Wayscriber
+Palette restore confirmation | Name | Move colour 3 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 4 left, Palette 1
+Palette restore confirmation | Name | Move colour 4 left, Wayscriber
+Palette restore confirmation | Name | Move colour 4 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 4 right, Palette 1
+Palette restore confirmation | Name | Move colour 4 right, Wayscriber
+Palette restore confirmation | Name | Move colour 4 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 5 left, Palette 1
+Palette restore confirmation | Name | Move colour 5 left, Wayscriber
+Palette restore confirmation | Name | Move colour 5 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 5 right, Palette 1
+Palette restore confirmation | Name | Move colour 5 right, Wayscriber
+Palette restore confirmation | Name | Move colour 5 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 6 left, Palette 1
+Palette restore confirmation | Name | Move colour 6 left, Wayscriber
+Palette restore confirmation | Name | Move colour 6 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 6 right, Palette 1
+Palette restore confirmation | Name | Move colour 6 right, Wayscriber
+Palette restore confirmation | Name | Move colour 6 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 7 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 7 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 8 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 8 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 9 left, Wayscriber 0.9
+Palette restore confirmation | Name | Move colour 9 right, Wayscriber 0.9
+Palette restore confirmation | Name | Move preset down, Highlighter
+Palette restore confirmation | Name | Move preset up, Highlighter
+Palette restore confirmation | Name | Orange, Palette 1, #ff9500
+Palette restore confirmation | Name | Orange, Wayscriber 0.9, #ff9500
+Palette restore confirmation | Name | Orange, Wayscriber, #ff9500
 Palette restore confirmation | Name | Palette 1
-Palette restore confirmation | Name | Palette name
-Palette restore confirmation | Name | Pink
-Palette restore confirmation | Name | Preset name
-Palette restore confirmation | Name | Purple
-Palette restore confirmation | Name | Red
-Palette restore confirmation | Name | Remove colour 1
-Palette restore confirmation | Name | Remove colour 10
-Palette restore confirmation | Name | Remove colour 11
-Palette restore confirmation | Name | Remove colour 2
-Palette restore confirmation | Name | Remove colour 3
-Palette restore confirmation | Name | Remove colour 4
-Palette restore confirmation | Name | Remove colour 5
-Palette restore confirmation | Name | Remove colour 6
-Palette restore confirmation | Name | Remove colour 7
-Palette restore confirmation | Name | Remove colour 8
-Palette restore confirmation | Name | Remove colour 9
+Palette restore confirmation | Name | Palette name, 1
+Palette restore confirmation | Name | Palette name, 2
+Palette restore confirmation | Name | Palette name, 3
+Palette restore confirmation | Name | Pink, Palette 1, #ff40ff
+Palette restore confirmation | Name | Pink, Wayscriber 0.9, #ff40ff
+Palette restore confirmation | Name | Pink, Wayscriber, #ff40ff
+Palette restore confirmation | Name | Preset name, 1
+Palette restore confirmation | Name | Purple, Wayscriber 0.9, #9966cc
+Palette restore confirmation | Name | Red, Palette 1, #ff4040
+Palette restore confirmation | Name | Red, Wayscriber 0.9, #ff4040
+Palette restore confirmation | Name | Red, Wayscriber, #ff4040
+Palette restore confirmation | Name | Remove colour 1, Palette 1
+Palette restore confirmation | Name | Remove colour 1, Wayscriber
+Palette restore confirmation | Name | Remove colour 1, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 10, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 11, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 2, Palette 1
+Palette restore confirmation | Name | Remove colour 2, Wayscriber
+Palette restore confirmation | Name | Remove colour 2, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 3, Palette 1
+Palette restore confirmation | Name | Remove colour 3, Wayscriber
+Palette restore confirmation | Name | Remove colour 3, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 4, Palette 1
+Palette restore confirmation | Name | Remove colour 4, Wayscriber
+Palette restore confirmation | Name | Remove colour 4, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 5, Palette 1
+Palette restore confirmation | Name | Remove colour 5, Wayscriber
+Palette restore confirmation | Name | Remove colour 5, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 6, Palette 1
+Palette restore confirmation | Name | Remove colour 6, Wayscriber
+Palette restore confirmation | Name | Remove colour 6, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 7, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 8, Wayscriber 0.9
+Palette restore confirmation | Name | Remove colour 9, Wayscriber 0.9
 Palette restore confirmation | Name | Reset this page
 Palette restore confirmation | Name | Restore
 Palette restore confirmation | Name | Restore built-in palettes
+Palette restore confirmation | Name | Slot 2 colour, #ff4040
 Palette restore confirmation | Name | Slot 2 opacity
 Palette restore confirmation | Name | Slot 2 width
 Palette restore confirmation | Name | Slot 2 · Pen
+Palette restore confirmation | Name | Slot 4 colour, #ffe646
 Palette restore confirmation | Name | Slot 4 opacity
 Palette restore confirmation | Name | Slot 4 width
 Palette restore confirmation | Name | Slot 4 · Highlighter
 Palette restore confirmation | Name | Wayscriber
 Palette restore confirmation | Name | Wayscriber 0.9
-Palette restore confirmation | Name | White
-Palette restore confirmation | Name | Width
-Palette restore confirmation | Name | Yellow
+Palette restore confirmation | Name | White, Wayscriber 0.9, #ffffff
+Palette restore confirmation | Name | Yellow, Palette 1, #ffd60a
+Palette restore confirmation | Name | Yellow, Wayscriber 0.9, #ffd60a
+Palette restore confirmation | Name | Yellow, Wayscriber, #ffd60a
 Palette restore confirmation | Placeholder | Palette name
 Palette restore confirmation | Placeholder | Preset name
 Palette restore confirmation | Text | #ff4040
@@ -2714,79 +2902,130 @@ Slot clear confirmation | Help | 35 %
 Slot clear confirmation | Help | 6 px
 Slot clear confirmation | Help | Hard to see on the blackboard
 Slot clear confirmation | Help | Hard to see on the whiteboard
-Slot clear confirmation | Name | Add a colour
-Slot clear confirmation | Name | Black
-Slot clear confirmation | Name | Blue
+Slot clear confirmation | Name | Add a colour, Palette 1
+Slot clear confirmation | Name | Add a colour, Wayscriber
+Slot clear confirmation | Name | Add a colour, Wayscriber 0.9
+Slot clear confirmation | Name | Black, Wayscriber 0.9, #000000
+Slot clear confirmation | Name | Blue, Palette 1, #409cff
+Slot clear confirmation | Name | Blue, Wayscriber 0.9, #409cff
+Slot clear confirmation | Name | Blue, Wayscriber, #409cff
 Slot clear confirmation | Name | Cancel
 Slot clear confirmation | Name | Clear
 Slot clear confirmation | Name | Clear slot 2
 Slot clear confirmation | Name | Clear slot 4
-Slot clear confirmation | Name | Colour
-Slot clear confirmation | Name | Cyan
+Slot clear confirmation | Name | Cyan, Wayscriber 0.9, #00ffff
 Slot clear confirmation | Name | Delete palette Palette 1
 Slot clear confirmation | Name | Delete palette Wayscriber
 Slot clear confirmation | Name | Delete palette Wayscriber 0.9
 Slot clear confirmation | Name | Delete preset Highlighter
 Slot clear confirmation | Name | Empty
-Slot clear confirmation | Name | Gray
-Slot clear confirmation | Name | Green
+Slot clear confirmation | Name | Gray, Wayscriber 0.9, #666666
+Slot clear confirmation | Name | Green, Palette 1, #43d951
+Slot clear confirmation | Name | Green, Wayscriber 0.9, #43d951
+Slot clear confirmation | Name | Green, Wayscriber, #43d951
 Slot clear confirmation | Name | Highlighter
-Slot clear confirmation | Name | Move colour 1 left
-Slot clear confirmation | Name | Move colour 1 right
-Slot clear confirmation | Name | Move colour 10 left
-Slot clear confirmation | Name | Move colour 10 right
-Slot clear confirmation | Name | Move colour 11 left
-Slot clear confirmation | Name | Move colour 11 right
-Slot clear confirmation | Name | Move colour 2 left
-Slot clear confirmation | Name | Move colour 2 right
-Slot clear confirmation | Name | Move colour 3 left
-Slot clear confirmation | Name | Move colour 3 right
-Slot clear confirmation | Name | Move colour 4 left
-Slot clear confirmation | Name | Move colour 4 right
-Slot clear confirmation | Name | Move colour 5 left
-Slot clear confirmation | Name | Move colour 5 right
-Slot clear confirmation | Name | Move colour 6 left
-Slot clear confirmation | Name | Move colour 6 right
-Slot clear confirmation | Name | Move colour 7 left
-Slot clear confirmation | Name | Move colour 7 right
-Slot clear confirmation | Name | Move colour 8 left
-Slot clear confirmation | Name | Move colour 8 right
-Slot clear confirmation | Name | Move colour 9 left
-Slot clear confirmation | Name | Move colour 9 right
-Slot clear confirmation | Name | Move preset down
-Slot clear confirmation | Name | Move preset up
-Slot clear confirmation | Name | Opacity
-Slot clear confirmation | Name | Orange
+Slot clear confirmation | Name | Move colour 1 left, Palette 1
+Slot clear confirmation | Name | Move colour 1 left, Wayscriber
+Slot clear confirmation | Name | Move colour 1 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 1 right, Palette 1
+Slot clear confirmation | Name | Move colour 1 right, Wayscriber
+Slot clear confirmation | Name | Move colour 1 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 10 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 10 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 11 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 11 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 2 left, Palette 1
+Slot clear confirmation | Name | Move colour 2 left, Wayscriber
+Slot clear confirmation | Name | Move colour 2 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 2 right, Palette 1
+Slot clear confirmation | Name | Move colour 2 right, Wayscriber
+Slot clear confirmation | Name | Move colour 2 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 3 left, Palette 1
+Slot clear confirmation | Name | Move colour 3 left, Wayscriber
+Slot clear confirmation | Name | Move colour 3 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 3 right, Palette 1
+Slot clear confirmation | Name | Move colour 3 right, Wayscriber
+Slot clear confirmation | Name | Move colour 3 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 4 left, Palette 1
+Slot clear confirmation | Name | Move colour 4 left, Wayscriber
+Slot clear confirmation | Name | Move colour 4 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 4 right, Palette 1
+Slot clear confirmation | Name | Move colour 4 right, Wayscriber
+Slot clear confirmation | Name | Move colour 4 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 5 left, Palette 1
+Slot clear confirmation | Name | Move colour 5 left, Wayscriber
+Slot clear confirmation | Name | Move colour 5 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 5 right, Palette 1
+Slot clear confirmation | Name | Move colour 5 right, Wayscriber
+Slot clear confirmation | Name | Move colour 5 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 6 left, Palette 1
+Slot clear confirmation | Name | Move colour 6 left, Wayscriber
+Slot clear confirmation | Name | Move colour 6 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 6 right, Palette 1
+Slot clear confirmation | Name | Move colour 6 right, Wayscriber
+Slot clear confirmation | Name | Move colour 6 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 7 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 7 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 8 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 8 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 9 left, Wayscriber 0.9
+Slot clear confirmation | Name | Move colour 9 right, Wayscriber 0.9
+Slot clear confirmation | Name | Move preset down, Highlighter
+Slot clear confirmation | Name | Move preset up, Highlighter
+Slot clear confirmation | Name | Orange, Palette 1, #ff9500
+Slot clear confirmation | Name | Orange, Wayscriber 0.9, #ff9500
+Slot clear confirmation | Name | Orange, Wayscriber, #ff9500
 Slot clear confirmation | Name | Palette 1
-Slot clear confirmation | Name | Palette name
-Slot clear confirmation | Name | Pink
-Slot clear confirmation | Name | Preset name
-Slot clear confirmation | Name | Purple
-Slot clear confirmation | Name | Red
-Slot clear confirmation | Name | Remove colour 1
-Slot clear confirmation | Name | Remove colour 10
-Slot clear confirmation | Name | Remove colour 11
-Slot clear confirmation | Name | Remove colour 2
-Slot clear confirmation | Name | Remove colour 3
-Slot clear confirmation | Name | Remove colour 4
-Slot clear confirmation | Name | Remove colour 5
-Slot clear confirmation | Name | Remove colour 6
-Slot clear confirmation | Name | Remove colour 7
-Slot clear confirmation | Name | Remove colour 8
-Slot clear confirmation | Name | Remove colour 9
+Slot clear confirmation | Name | Palette name, 1
+Slot clear confirmation | Name | Palette name, 2
+Slot clear confirmation | Name | Palette name, 3
+Slot clear confirmation | Name | Pink, Palette 1, #ff40ff
+Slot clear confirmation | Name | Pink, Wayscriber 0.9, #ff40ff
+Slot clear confirmation | Name | Pink, Wayscriber, #ff40ff
+Slot clear confirmation | Name | Preset name, 1
+Slot clear confirmation | Name | Purple, Wayscriber 0.9, #9966cc
+Slot clear confirmation | Name | Red, Palette 1, #ff4040
+Slot clear confirmation | Name | Red, Wayscriber 0.9, #ff4040
+Slot clear confirmation | Name | Red, Wayscriber, #ff4040
+Slot clear confirmation | Name | Remove colour 1, Palette 1
+Slot clear confirmation | Name | Remove colour 1, Wayscriber
+Slot clear confirmation | Name | Remove colour 1, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 10, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 11, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 2, Palette 1
+Slot clear confirmation | Name | Remove colour 2, Wayscriber
+Slot clear confirmation | Name | Remove colour 2, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 3, Palette 1
+Slot clear confirmation | Name | Remove colour 3, Wayscriber
+Slot clear confirmation | Name | Remove colour 3, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 4, Palette 1
+Slot clear confirmation | Name | Remove colour 4, Wayscriber
+Slot clear confirmation | Name | Remove colour 4, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 5, Palette 1
+Slot clear confirmation | Name | Remove colour 5, Wayscriber
+Slot clear confirmation | Name | Remove colour 5, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 6, Palette 1
+Slot clear confirmation | Name | Remove colour 6, Wayscriber
+Slot clear confirmation | Name | Remove colour 6, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 7, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 8, Wayscriber 0.9
+Slot clear confirmation | Name | Remove colour 9, Wayscriber 0.9
 Slot clear confirmation | Name | Reset this page
 Slot clear confirmation | Name | Restore built-in palettes
+Slot clear confirmation | Name | Slot 2 colour, #ff4040
 Slot clear confirmation | Name | Slot 2 opacity
 Slot clear confirmation | Name | Slot 2 width
 Slot clear confirmation | Name | Slot 2 · Pen
+Slot clear confirmation | Name | Slot 4 colour, #ffe646
 Slot clear confirmation | Name | Slot 4 opacity
 Slot clear confirmation | Name | Slot 4 width
 Slot clear confirmation | Name | Slot 4 · Highlighter
 Slot clear confirmation | Name | Wayscriber
 Slot clear confirmation | Name | Wayscriber 0.9
-Slot clear confirmation | Name | White
-Slot clear confirmation | Name | Width
-Slot clear confirmation | Name | Yellow
+Slot clear confirmation | Name | White, Wayscriber 0.9, #ffffff
+Slot clear confirmation | Name | Yellow, Palette 1, #ffd60a
+Slot clear confirmation | Name | Yellow, Wayscriber 0.9, #ffd60a
+Slot clear confirmation | Name | Yellow, Wayscriber, #ffd60a
 Slot clear confirmation | Placeholder | Palette name
 Slot clear confirmation | Placeholder | Preset name
 Slot clear confirmation | Text | #ff4040
@@ -2914,76 +3153,127 @@ Preset name validation | Help | 6 px
 Preset name validation | Help | Give it a name.
 Preset name validation | Help | Hard to see on the blackboard
 Preset name validation | Help | Hard to see on the whiteboard
-Preset name validation | Name | Add a colour
-Preset name validation | Name | Black
-Preset name validation | Name | Blue
+Preset name validation | Name | Add a colour, Palette 1
+Preset name validation | Name | Add a colour, Wayscriber
+Preset name validation | Name | Add a colour, Wayscriber 0.9
+Preset name validation | Name | Black, Wayscriber 0.9, #000000
+Preset name validation | Name | Blue, Palette 1, #409cff
+Preset name validation | Name | Blue, Wayscriber 0.9, #409cff
+Preset name validation | Name | Blue, Wayscriber, #409cff
 Preset name validation | Name | Clear slot 2
 Preset name validation | Name | Clear slot 4
-Preset name validation | Name | Colour
-Preset name validation | Name | Cyan
+Preset name validation | Name | Cyan, Wayscriber 0.9, #00ffff
 Preset name validation | Name | Delete palette Palette 1
 Preset name validation | Name | Delete palette Wayscriber
 Preset name validation | Name | Delete palette Wayscriber 0.9
-Preset name validation | Name | Delete preset Highlighter
+Preset name validation | Name | Delete this preset
 Preset name validation | Name | Empty
-Preset name validation | Name | Gray
-Preset name validation | Name | Green
-Preset name validation | Name | Move colour 1 left
-Preset name validation | Name | Move colour 1 right
-Preset name validation | Name | Move colour 10 left
-Preset name validation | Name | Move colour 10 right
-Preset name validation | Name | Move colour 11 left
-Preset name validation | Name | Move colour 11 right
-Preset name validation | Name | Move colour 2 left
-Preset name validation | Name | Move colour 2 right
-Preset name validation | Name | Move colour 3 left
-Preset name validation | Name | Move colour 3 right
-Preset name validation | Name | Move colour 4 left
-Preset name validation | Name | Move colour 4 right
-Preset name validation | Name | Move colour 5 left
-Preset name validation | Name | Move colour 5 right
-Preset name validation | Name | Move colour 6 left
-Preset name validation | Name | Move colour 6 right
-Preset name validation | Name | Move colour 7 left
-Preset name validation | Name | Move colour 7 right
-Preset name validation | Name | Move colour 8 left
-Preset name validation | Name | Move colour 8 right
-Preset name validation | Name | Move colour 9 left
-Preset name validation | Name | Move colour 9 right
+Preset name validation | Name | Gray, Wayscriber 0.9, #666666
+Preset name validation | Name | Green, Palette 1, #43d951
+Preset name validation | Name | Green, Wayscriber 0.9, #43d951
+Preset name validation | Name | Green, Wayscriber, #43d951
+Preset name validation | Name | Move colour 1 left, Palette 1
+Preset name validation | Name | Move colour 1 left, Wayscriber
+Preset name validation | Name | Move colour 1 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 1 right, Palette 1
+Preset name validation | Name | Move colour 1 right, Wayscriber
+Preset name validation | Name | Move colour 1 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 10 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 10 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 11 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 11 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 2 left, Palette 1
+Preset name validation | Name | Move colour 2 left, Wayscriber
+Preset name validation | Name | Move colour 2 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 2 right, Palette 1
+Preset name validation | Name | Move colour 2 right, Wayscriber
+Preset name validation | Name | Move colour 2 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 3 left, Palette 1
+Preset name validation | Name | Move colour 3 left, Wayscriber
+Preset name validation | Name | Move colour 3 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 3 right, Palette 1
+Preset name validation | Name | Move colour 3 right, Wayscriber
+Preset name validation | Name | Move colour 3 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 4 left, Palette 1
+Preset name validation | Name | Move colour 4 left, Wayscriber
+Preset name validation | Name | Move colour 4 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 4 right, Palette 1
+Preset name validation | Name | Move colour 4 right, Wayscriber
+Preset name validation | Name | Move colour 4 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 5 left, Palette 1
+Preset name validation | Name | Move colour 5 left, Wayscriber
+Preset name validation | Name | Move colour 5 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 5 right, Palette 1
+Preset name validation | Name | Move colour 5 right, Wayscriber
+Preset name validation | Name | Move colour 5 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 6 left, Palette 1
+Preset name validation | Name | Move colour 6 left, Wayscriber
+Preset name validation | Name | Move colour 6 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 6 right, Palette 1
+Preset name validation | Name | Move colour 6 right, Wayscriber
+Preset name validation | Name | Move colour 6 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 7 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 7 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 8 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 8 right, Wayscriber 0.9
+Preset name validation | Name | Move colour 9 left, Wayscriber 0.9
+Preset name validation | Name | Move colour 9 right, Wayscriber 0.9
 Preset name validation | Name | Move preset down
 Preset name validation | Name | Move preset up
-Preset name validation | Name | Opacity
-Preset name validation | Name | Orange
+Preset name validation | Name | Orange, Palette 1, #ff9500
+Preset name validation | Name | Orange, Wayscriber 0.9, #ff9500
+Preset name validation | Name | Orange, Wayscriber, #ff9500
 Preset name validation | Name | Palette 1
-Preset name validation | Name | Palette name
-Preset name validation | Name | Pink
-Preset name validation | Name | Preset name
-Preset name validation | Name | Purple
-Preset name validation | Name | Red
-Preset name validation | Name | Remove colour 1
-Preset name validation | Name | Remove colour 10
-Preset name validation | Name | Remove colour 11
-Preset name validation | Name | Remove colour 2
-Preset name validation | Name | Remove colour 3
-Preset name validation | Name | Remove colour 4
-Preset name validation | Name | Remove colour 5
-Preset name validation | Name | Remove colour 6
-Preset name validation | Name | Remove colour 7
-Preset name validation | Name | Remove colour 8
-Preset name validation | Name | Remove colour 9
+Preset name validation | Name | Palette name, 1
+Preset name validation | Name | Palette name, 2
+Preset name validation | Name | Palette name, 3
+Preset name validation | Name | Pink, Palette 1, #ff40ff
+Preset name validation | Name | Pink, Wayscriber 0.9, #ff40ff
+Preset name validation | Name | Pink, Wayscriber, #ff40ff
+Preset name validation | Name | Preset name, 1
+Preset name validation | Name | Purple, Wayscriber 0.9, #9966cc
+Preset name validation | Name | Red, Palette 1, #ff4040
+Preset name validation | Name | Red, Wayscriber 0.9, #ff4040
+Preset name validation | Name | Red, Wayscriber, #ff4040
+Preset name validation | Name | Remove colour 1, Palette 1
+Preset name validation | Name | Remove colour 1, Wayscriber
+Preset name validation | Name | Remove colour 1, Wayscriber 0.9
+Preset name validation | Name | Remove colour 10, Wayscriber 0.9
+Preset name validation | Name | Remove colour 11, Wayscriber 0.9
+Preset name validation | Name | Remove colour 2, Palette 1
+Preset name validation | Name | Remove colour 2, Wayscriber
+Preset name validation | Name | Remove colour 2, Wayscriber 0.9
+Preset name validation | Name | Remove colour 3, Palette 1
+Preset name validation | Name | Remove colour 3, Wayscriber
+Preset name validation | Name | Remove colour 3, Wayscriber 0.9
+Preset name validation | Name | Remove colour 4, Palette 1
+Preset name validation | Name | Remove colour 4, Wayscriber
+Preset name validation | Name | Remove colour 4, Wayscriber 0.9
+Preset name validation | Name | Remove colour 5, Palette 1
+Preset name validation | Name | Remove colour 5, Wayscriber
+Preset name validation | Name | Remove colour 5, Wayscriber 0.9
+Preset name validation | Name | Remove colour 6, Palette 1
+Preset name validation | Name | Remove colour 6, Wayscriber
+Preset name validation | Name | Remove colour 6, Wayscriber 0.9
+Preset name validation | Name | Remove colour 7, Wayscriber 0.9
+Preset name validation | Name | Remove colour 8, Wayscriber 0.9
+Preset name validation | Name | Remove colour 9, Wayscriber 0.9
 Preset name validation | Name | Reset this page
 Preset name validation | Name | Restore built-in palettes
+Preset name validation | Name | Slot 2 colour, #ff4040
 Preset name validation | Name | Slot 2 opacity
 Preset name validation | Name | Slot 2 width
 Preset name validation | Name | Slot 2 · Pen
+Preset name validation | Name | Slot 4 colour, #ffe646
 Preset name validation | Name | Slot 4 opacity
 Preset name validation | Name | Slot 4 width
 Preset name validation | Name | Slot 4 · Highlighter
 Preset name validation | Name | Wayscriber
 Preset name validation | Name | Wayscriber 0.9
-Preset name validation | Name | White
-Preset name validation | Name | Width
-Preset name validation | Name | Yellow
+Preset name validation | Name | White, Wayscriber 0.9, #ffffff
+Preset name validation | Name | Yellow, Palette 1, #ffd60a
+Preset name validation | Name | Yellow, Wayscriber 0.9, #ffd60a
+Preset name validation | Name | Yellow, Wayscriber, #ffd60a
 Preset name validation | Placeholder | Palette name
 Preset name validation | Placeholder | Preset name
 Preset name validation | Text | #ff4040
@@ -3112,74 +3402,126 @@ Palette name validation and footer | Help | Give it a name.
 Palette name validation and footer | Help | Hard to see on the blackboard
 Palette name validation and footer | Help | Hard to see on the whiteboard
 Palette name validation and footer | Name | Add a colour
-Palette name validation and footer | Name | Black
-Palette name validation and footer | Name | Blue
+Palette name validation and footer | Name | Add a colour, Palette 1
+Palette name validation and footer | Name | Add a colour, Wayscriber 0.9
+Palette name validation and footer | Name | Black, Wayscriber 0.9, #000000
+Palette name validation and footer | Name | Blue, #409cff
+Palette name validation and footer | Name | Blue, Palette 1, #409cff
+Palette name validation and footer | Name | Blue, Wayscriber 0.9, #409cff
 Palette name validation and footer | Name | Clear slot 2
 Palette name validation and footer | Name | Clear slot 4
-Palette name validation and footer | Name | Colour
-Palette name validation and footer | Name | Cyan
+Palette name validation and footer | Name | Cyan, Wayscriber 0.9, #00ffff
 Palette name validation and footer | Name | Delete palette Palette 1
-Palette name validation and footer | Name | Delete palette Wayscriber
 Palette name validation and footer | Name | Delete palette Wayscriber 0.9
-Palette name validation and footer | Name | Delete preset Highlighter
+Palette name validation and footer | Name | Delete this palette
+Palette name validation and footer | Name | Delete this preset
 Palette name validation and footer | Name | Empty
-Palette name validation and footer | Name | Gray
-Palette name validation and footer | Name | Green
+Palette name validation and footer | Name | Gray, Wayscriber 0.9, #666666
+Palette name validation and footer | Name | Green, #43d951
+Palette name validation and footer | Name | Green, Palette 1, #43d951
+Palette name validation and footer | Name | Green, Wayscriber 0.9, #43d951
 Palette name validation and footer | Name | Move colour 1 left
+Palette name validation and footer | Name | Move colour 1 left, Palette 1
+Palette name validation and footer | Name | Move colour 1 left, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 1 right
-Palette name validation and footer | Name | Move colour 10 left
-Palette name validation and footer | Name | Move colour 10 right
-Palette name validation and footer | Name | Move colour 11 left
-Palette name validation and footer | Name | Move colour 11 right
+Palette name validation and footer | Name | Move colour 1 right, Palette 1
+Palette name validation and footer | Name | Move colour 1 right, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 10 left, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 10 right, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 11 left, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 11 right, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 2 left
+Palette name validation and footer | Name | Move colour 2 left, Palette 1
+Palette name validation and footer | Name | Move colour 2 left, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 2 right
+Palette name validation and footer | Name | Move colour 2 right, Palette 1
+Palette name validation and footer | Name | Move colour 2 right, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 3 left
+Palette name validation and footer | Name | Move colour 3 left, Palette 1
+Palette name validation and footer | Name | Move colour 3 left, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 3 right
+Palette name validation and footer | Name | Move colour 3 right, Palette 1
+Palette name validation and footer | Name | Move colour 3 right, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 4 left
+Palette name validation and footer | Name | Move colour 4 left, Palette 1
+Palette name validation and footer | Name | Move colour 4 left, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 4 right
+Palette name validation and footer | Name | Move colour 4 right, Palette 1
+Palette name validation and footer | Name | Move colour 4 right, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 5 left
+Palette name validation and footer | Name | Move colour 5 left, Palette 1
+Palette name validation and footer | Name | Move colour 5 left, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 5 right
+Palette name validation and footer | Name | Move colour 5 right, Palette 1
+Palette name validation and footer | Name | Move colour 5 right, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 6 left
+Palette name validation and footer | Name | Move colour 6 left, Palette 1
+Palette name validation and footer | Name | Move colour 6 left, Wayscriber 0.9
 Palette name validation and footer | Name | Move colour 6 right
-Palette name validation and footer | Name | Move colour 7 left
-Palette name validation and footer | Name | Move colour 7 right
-Palette name validation and footer | Name | Move colour 8 left
-Palette name validation and footer | Name | Move colour 8 right
-Palette name validation and footer | Name | Move colour 9 left
-Palette name validation and footer | Name | Move colour 9 right
+Palette name validation and footer | Name | Move colour 6 right, Palette 1
+Palette name validation and footer | Name | Move colour 6 right, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 7 left, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 7 right, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 8 left, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 8 right, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 9 left, Wayscriber 0.9
+Palette name validation and footer | Name | Move colour 9 right, Wayscriber 0.9
 Palette name validation and footer | Name | Move preset down
 Palette name validation and footer | Name | Move preset up
-Palette name validation and footer | Name | Opacity
-Palette name validation and footer | Name | Orange
+Palette name validation and footer | Name | Orange, #ff9500
+Palette name validation and footer | Name | Orange, Palette 1, #ff9500
+Palette name validation and footer | Name | Orange, Wayscriber 0.9, #ff9500
 Palette name validation and footer | Name | Palette 1
 Palette name validation and footer | Name | Palette name
-Palette name validation and footer | Name | Pink
-Palette name validation and footer | Name | Preset name
-Palette name validation and footer | Name | Purple
-Palette name validation and footer | Name | Red
+Palette name validation and footer | Name | Palette name, 1
+Palette name validation and footer | Name | Palette name, 2
+Palette name validation and footer | Name | Palette name, 3
+Palette name validation and footer | Name | Pink, #ff40ff
+Palette name validation and footer | Name | Pink, Palette 1, #ff40ff
+Palette name validation and footer | Name | Pink, Wayscriber 0.9, #ff40ff
+Palette name validation and footer | Name | Preset name, 1
+Palette name validation and footer | Name | Purple, Wayscriber 0.9, #9966cc
+Palette name validation and footer | Name | Red, #ff4040
+Palette name validation and footer | Name | Red, Palette 1, #ff4040
+Palette name validation and footer | Name | Red, Wayscriber 0.9, #ff4040
 Palette name validation and footer | Name | Remove colour 1
-Palette name validation and footer | Name | Remove colour 10
-Palette name validation and footer | Name | Remove colour 11
+Palette name validation and footer | Name | Remove colour 1, Palette 1
+Palette name validation and footer | Name | Remove colour 1, Wayscriber 0.9
+Palette name validation and footer | Name | Remove colour 10, Wayscriber 0.9
+Palette name validation and footer | Name | Remove colour 11, Wayscriber 0.9
 Palette name validation and footer | Name | Remove colour 2
+Palette name validation and footer | Name | Remove colour 2, Palette 1
+Palette name validation and footer | Name | Remove colour 2, Wayscriber 0.9
 Palette name validation and footer | Name | Remove colour 3
+Palette name validation and footer | Name | Remove colour 3, Palette 1
+Palette name validation and footer | Name | Remove colour 3, Wayscriber 0.9
 Palette name validation and footer | Name | Remove colour 4
+Palette name validation and footer | Name | Remove colour 4, Palette 1
+Palette name validation and footer | Name | Remove colour 4, Wayscriber 0.9
 Palette name validation and footer | Name | Remove colour 5
+Palette name validation and footer | Name | Remove colour 5, Palette 1
+Palette name validation and footer | Name | Remove colour 5, Wayscriber 0.9
 Palette name validation and footer | Name | Remove colour 6
-Palette name validation and footer | Name | Remove colour 7
-Palette name validation and footer | Name | Remove colour 8
-Palette name validation and footer | Name | Remove colour 9
+Palette name validation and footer | Name | Remove colour 6, Palette 1
+Palette name validation and footer | Name | Remove colour 6, Wayscriber 0.9
+Palette name validation and footer | Name | Remove colour 7, Wayscriber 0.9
+Palette name validation and footer | Name | Remove colour 8, Wayscriber 0.9
+Palette name validation and footer | Name | Remove colour 9, Wayscriber 0.9
 Palette name validation and footer | Name | Reset this page
 Palette name validation and footer | Name | Restore built-in palettes
+Palette name validation and footer | Name | Slot 2 colour, #ff4040
 Palette name validation and footer | Name | Slot 2 opacity
 Palette name validation and footer | Name | Slot 2 width
 Palette name validation and footer | Name | Slot 2 · Pen
+Palette name validation and footer | Name | Slot 4 colour, #ffe646
 Palette name validation and footer | Name | Slot 4 opacity
 Palette name validation and footer | Name | Slot 4 width
 Palette name validation and footer | Name | Slot 4 · Highlighter
 Palette name validation and footer | Name | Wayscriber 0.9
-Palette name validation and footer | Name | White
-Palette name validation and footer | Name | Width
-Palette name validation and footer | Name | Yellow
+Palette name validation and footer | Name | White, Wayscriber 0.9, #ffffff
+Palette name validation and footer | Name | Yellow, #ffd60a
+Palette name validation and footer | Name | Yellow, Palette 1, #ffd60a
+Palette name validation and footer | Name | Yellow, Wayscriber 0.9, #ffd60a
 Palette name validation and footer | Placeholder | Palette name
 Palette name validation and footer | Placeholder | Preset name
 Palette name validation and footer | Text | #ff4040
@@ -3543,8 +3885,8 @@ Find by shortcut prompt | Name | Add a shortcut for Object eraser
 Find by shortcut prompt | Name | Add a shortcut for Object eraser tool
 Find by shortcut prompt | Name | Add a shortcut for Open capture folder
 Find by shortcut prompt | Name | Add a shortcut for Open command palette…
-Find by shortcut prompt | Name | Add a shortcut for Open configurator…
 Find by shortcut prompt | Name | Add a shortcut for Open session…
+Find by shortcut prompt | Name | Add a shortcut for Open settings…
 Find by shortcut prompt | Name | Add a shortcut for Palette landing…
 Find by shortcut prompt | Name | Add a shortcut for Parallelogram
 Find by shortcut prompt | Name | Add a shortcut for Passthrough
@@ -3994,8 +4336,8 @@ Find by shortcut prompt | Name | Edit Object eraser shortcuts as text
 Find by shortcut prompt | Name | Edit Object eraser tool shortcuts as text
 Find by shortcut prompt | Name | Edit Open capture folder shortcuts as text
 Find by shortcut prompt | Name | Edit Open command palette… shortcuts as text
-Find by shortcut prompt | Name | Edit Open configurator… shortcuts as text
 Find by shortcut prompt | Name | Edit Open session… shortcuts as text
+Find by shortcut prompt | Name | Edit Open settings… shortcuts as text
 Find by shortcut prompt | Name | Edit Palette landing… shortcuts as text
 Find by shortcut prompt | Name | Edit Parallelogram shortcuts as text
 Find by shortcut prompt | Name | Edit Passthrough shortcuts as text
@@ -4166,7 +4508,7 @@ Find by shortcut prompt | Name | Escape, shortcut for Exit overlay
 Find by shortcut prompt | Name | F, shortcut for Pen tool
 Find by shortcut prompt | Name | F1, shortcut for Help
 Find by shortcut prompt | Name | F10, shortcut for Help
-Find by shortcut prompt | Name | F11, shortcut for Open configurator…
+Find by shortcut prompt | Name | F11, shortcut for Open settings…
 Find by shortcut prompt | Name | F12, shortcut for Status bar
 Find by shortcut prompt | Name | F2, shortcut for Cycle toolbar display
 Find by shortcut prompt | Name | F3, shortcut for Peek at boards
@@ -4208,177 +4550,180 @@ Find by shortcut prompt | Name | PageDown, shortcut for Nudge selection down (la
 Find by shortcut prompt | Name | PageUp, shortcut for Nudge selection up (large)
 Find by shortcut prompt | Name | Position
 Find by shortcut prompt | Name | R, shortcut for Colour: Red
-Find by shortcut prompt | Name | Remove +
-Find by shortcut prompt | Name | Remove -
-Find by shortcut prompt | Name | Remove 1
-Find by shortcut prompt | Name | Remove 2
-Find by shortcut prompt | Name | Remove 3
-Find by shortcut prompt | Name | Remove 4
-Find by shortcut prompt | Name | Remove 5
-Find by shortcut prompt | Name | Remove =
-Find by shortcut prompt | Name | Remove ArrowDown
-Find by shortcut prompt | Name | Remove ArrowLeft
-Find by shortcut prompt | Name | Remove ArrowRight
-Find by shortcut prompt | Name | Remove ArrowUp
-Find by shortcut prompt | Name | Remove B
-Find by shortcut prompt | Name | Remove C
-Find by shortcut prompt | Name | Remove Ctrl+1
-Find by shortcut prompt | Name | Remove Ctrl+2
-Find by shortcut prompt | Name | Remove Ctrl+3
-Find by shortcut prompt | Name | Remove Ctrl+4
-Find by shortcut prompt | Name | Remove Ctrl+5
-Find by shortcut prompt | Name | Remove Ctrl+6
-Find by shortcut prompt | Name | Remove Ctrl+A
-Find by shortcut prompt | Name | Remove Ctrl+Alt++
-Find by shortcut prompt | Name | Remove Ctrl+Alt+-
-Find by shortcut prompt | Name | Remove Ctrl+Alt+0
-Find by shortcut prompt | Name | Remove Ctrl+Alt+6
-Find by shortcut prompt | Name | Remove Ctrl+Alt+=
-Find by shortcut prompt | Name | Remove Ctrl+Alt+A
-Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowDown
-Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowLeft
-Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowRight
-Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowUp
-Find by shortcut prompt | Name | Remove Ctrl+Alt+C
-Find by shortcut prompt | Name | Remove Ctrl+Alt+D
-Find by shortcut prompt | Name | Remove Ctrl+Alt+Delete
-Find by shortcut prompt | Name | Remove Ctrl+Alt+E
-Find by shortcut prompt | Name | Remove Ctrl+Alt+F
-Find by shortcut prompt | Name | Remove Ctrl+Alt+H
-Find by shortcut prompt | Name | Remove Ctrl+Alt+I
-Find by shortcut prompt | Name | Remove Ctrl+Alt+L
-Find by shortcut prompt | Name | Remove Ctrl+Alt+N
-Find by shortcut prompt | Name | Remove Ctrl+Alt+O
-Find by shortcut prompt | Name | Remove Ctrl+Alt+P
-Find by shortcut prompt | Name | Remove Ctrl+Alt+PageDown
-Find by shortcut prompt | Name | Remove Ctrl+Alt+PageUp
-Find by shortcut prompt | Name | Remove Ctrl+Alt+R
-Find by shortcut prompt | Name | Remove Ctrl+Alt+S
-Find by shortcut prompt | Name | Remove Ctrl+Alt+V
-Find by shortcut prompt | Name | Remove Ctrl+Alt+X
-Find by shortcut prompt | Name | Remove Ctrl+Alt+_
-Find by shortcut prompt | Name | Remove Ctrl+B
-Find by shortcut prompt | Name | Remove Ctrl+C
-Find by shortcut prompt | Name | Remove Ctrl+D
-Find by shortcut prompt | Name | Remove Ctrl+End
-Find by shortcut prompt | Name | Remove Ctrl+F
-Find by shortcut prompt | Name | Remove Ctrl+F9
-Find by shortcut prompt | Name | Remove Ctrl+Home
-Find by shortcut prompt | Name | Remove Ctrl+I
-Find by shortcut prompt | Name | Remove Ctrl+K
-Find by shortcut prompt | Name | Remove Ctrl+O
-Find by shortcut prompt | Name | Remove Ctrl+Q
-Find by shortcut prompt | Name | Remove Ctrl+R
-Find by shortcut prompt | Name | Remove Ctrl+S
-Find by shortcut prompt | Name | Remove Ctrl+Shift++
-Find by shortcut prompt | Name | Remove Ctrl+Shift+-
-Find by shortcut prompt | Name | Remove Ctrl+Shift+1
-Find by shortcut prompt | Name | Remove Ctrl+Shift+2
-Find by shortcut prompt | Name | Remove Ctrl+Shift+3
-Find by shortcut prompt | Name | Remove Ctrl+Shift+4
-Find by shortcut prompt | Name | Remove Ctrl+Shift+5
-Find by shortcut prompt | Name | Remove Ctrl+Shift+6
-Find by shortcut prompt | Name | Remove Ctrl+Shift+7
-Find by shortcut prompt | Name | Remove Ctrl+Shift+8
-Find by shortcut prompt | Name | Remove Ctrl+Shift+9
-Find by shortcut prompt | Name | Remove Ctrl+Shift+=
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+ArrowLeft
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+ArrowRight
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+C
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+D
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+E
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+P
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+S
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+V
-Find by shortcut prompt | Name | Remove Ctrl+Shift+ArrowLeft
-Find by shortcut prompt | Name | Remove Ctrl+Shift+ArrowRight
-Find by shortcut prompt | Name | Remove Ctrl+Shift+B
-Find by shortcut prompt | Name | Remove Ctrl+Shift+C
-Find by shortcut prompt | Name | Remove Ctrl+Shift+D
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Delete
-Find by shortcut prompt | Name | Remove Ctrl+Shift+E
-Find by shortcut prompt | Name | Remove Ctrl+Shift+F
-Find by shortcut prompt | Name | Remove Ctrl+Shift+H
-Find by shortcut prompt | Name | Remove Ctrl+Shift+I
-Find by shortcut prompt | Name | Remove Ctrl+Shift+K
-Find by shortcut prompt | Name | Remove Ctrl+Shift+M
-Find by shortcut prompt | Name | Remove Ctrl+Shift+N
-Find by shortcut prompt | Name | Remove Ctrl+Shift+O
-Find by shortcut prompt | Name | Remove Ctrl+Shift+P
-Find by shortcut prompt | Name | Remove Ctrl+Shift+PageDown
-Find by shortcut prompt | Name | Remove Ctrl+Shift+PageUp
-Find by shortcut prompt | Name | Remove Ctrl+Shift+R
-Find by shortcut prompt | Name | Remove Ctrl+Shift+S
-Find by shortcut prompt | Name | Remove Ctrl+Shift+T
-Find by shortcut prompt | Name | Remove Ctrl+Shift+V
-Find by shortcut prompt | Name | Remove Ctrl+Shift+X
-Find by shortcut prompt | Name | Remove Ctrl+Shift+Z
-Find by shortcut prompt | Name | Remove Ctrl+Shift+_
-Find by shortcut prompt | Name | Remove Ctrl+V
-Find by shortcut prompt | Name | Remove Ctrl+W
-Find by shortcut prompt | Name | Remove Ctrl+X
-Find by shortcut prompt | Name | Remove Ctrl+Y
-Find by shortcut prompt | Name | Remove Ctrl+Z
-Find by shortcut prompt | Name | Remove D
-Find by shortcut prompt | Name | Remove Delete
-Find by shortcut prompt | Name | Remove E
-Find by shortcut prompt | Name | Remove End
-Find by shortcut prompt | Name | Remove Escape
-Find by shortcut prompt | Name | Remove F
-Find by shortcut prompt | Name | Remove F1
-Find by shortcut prompt | Name | Remove F10
-Find by shortcut prompt | Name | Remove F11
-Find by shortcut prompt | Name | Remove F12
-Find by shortcut prompt | Name | Remove F2
-Find by shortcut prompt | Name | Remove F3
-Find by shortcut prompt | Name | Remove F4
-Find by shortcut prompt | Name | Remove F6
-Find by shortcut prompt | Name | Remove F9
-Find by shortcut prompt | Name | Remove G
-Find by shortcut prompt | Name | Remove H
-Find by shortcut prompt | Name | Remove Home
-Find by shortcut prompt | Name | Remove I
-Find by shortcut prompt | Name | Remove K
-Find by shortcut prompt | Name | Remove L
-Find by shortcut prompt | Name | Remove M
-Find by shortcut prompt | Name | Remove Menu
-Find by shortcut prompt | Name | Remove N
-Find by shortcut prompt | Name | Remove O
-Find by shortcut prompt | Name | Remove P
-Find by shortcut prompt | Name | Remove PageDown
-Find by shortcut prompt | Name | Remove PageUp
-Find by shortcut prompt | Name | Remove R
-Find by shortcut prompt | Name | Remove S
-Find by shortcut prompt | Name | Remove Shift+1
-Find by shortcut prompt | Name | Remove Shift+2
-Find by shortcut prompt | Name | Remove Shift+3
-Find by shortcut prompt | Name | Remove Shift+4
-Find by shortcut prompt | Name | Remove Shift+5
-Find by shortcut prompt | Name | Remove Shift+ArrowDown
-Find by shortcut prompt | Name | Remove Shift+ArrowLeft
-Find by shortcut prompt | Name | Remove Shift+ArrowRight
-Find by shortcut prompt | Name | Remove Shift+ArrowUp
-Find by shortcut prompt | Name | Remove Shift+E
-Find by shortcut prompt | Name | Remove Shift+F
-Find by shortcut prompt | Name | Remove Shift+F1
-Find by shortcut prompt | Name | Remove Shift+F10
-Find by shortcut prompt | Name | Remove Shift+F2
-Find by shortcut prompt | Name | Remove Shift+F8
-Find by shortcut prompt | Name | Remove Shift+F9
-Find by shortcut prompt | Name | Remove Shift+PageDown
-Find by shortcut prompt | Name | Remove Shift+PageUp
-Find by shortcut prompt | Name | Remove Shift+T
-Find by shortcut prompt | Name | Remove Shift+Tab
-Find by shortcut prompt | Name | Remove Stylus Primary
-Find by shortcut prompt | Name | Remove Stylus Secondary
-Find by shortcut prompt | Name | Remove T
-Find by shortcut prompt | Name | Remove Tab
-Find by shortcut prompt | Name | Remove V
-Find by shortcut prompt | Name | Remove W
-Find by shortcut prompt | Name | Remove Y
-Find by shortcut prompt | Name | Remove [
-Find by shortcut prompt | Name | Remove ]
-Find by shortcut prompt | Name | Remove _
+Find by shortcut prompt | Name | Remove +, shortcut for Increase thickness
+Find by shortcut prompt | Name | Remove -, shortcut for Decrease thickness
+Find by shortcut prompt | Name | Remove 1, shortcut for Apply preset 1
+Find by shortcut prompt | Name | Remove 2, shortcut for Apply preset 2
+Find by shortcut prompt | Name | Remove 3, shortcut for Apply preset 3
+Find by shortcut prompt | Name | Remove 4, shortcut for Apply preset 4
+Find by shortcut prompt | Name | Remove 5, shortcut for Apply preset 5
+Find by shortcut prompt | Name | Remove =, shortcut for Increase thickness
+Find by shortcut prompt | Name | Remove ArrowDown, shortcut for Nudge selection down
+Find by shortcut prompt | Name | Remove ArrowLeft, shortcut for Nudge selection left
+Find by shortcut prompt | Name | Remove ArrowRight, shortcut for Nudge selection right
+Find by shortcut prompt | Name | Remove ArrowUp, shortcut for Nudge selection up
+Find by shortcut prompt | Name | Remove B, shortcut for Colour: Blue
+Find by shortcut prompt | Name | Remove C, shortcut for Callout tool
+Find by shortcut prompt | Name | Remove Ctrl+1, shortcut for Clear preset 1
+Find by shortcut prompt | Name | Remove Ctrl+2, shortcut for Clear preset 2
+Find by shortcut prompt | Name | Remove Ctrl+3, shortcut for Clear preset 3
+Find by shortcut prompt | Name | Remove Ctrl+4, shortcut for Clear preset 4
+Find by shortcut prompt | Name | Remove Ctrl+5, shortcut for Clear preset 5
+Find by shortcut prompt | Name | Remove Ctrl+6, shortcut for Screenshot: region to clipboard
+Find by shortcut prompt | Name | Remove Ctrl+A, shortcut for Select all objects
+Find by shortcut prompt | Name | Remove Ctrl+Alt++, shortcut for Zoom in
+Find by shortcut prompt | Name | Remove Ctrl+Alt+-, shortcut for Zoom out
+Find by shortcut prompt | Name | Remove Ctrl+Alt+0, shortcut for Reset zoom
+Find by shortcut prompt | Name | Remove Ctrl+Alt+6, shortcut for Screenshot: region to file
+Find by shortcut prompt | Name | Remove Ctrl+Alt+=, shortcut for Zoom in
+Find by shortcut prompt | Name | Remove Ctrl+Alt+A, shortcut for Apply style preset
+Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowDown, shortcut for Decrease highlighter opacity
+Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowLeft, shortcut for Previous page
+Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowRight, shortcut for Next page
+Find by shortcut prompt | Name | Remove Ctrl+Alt+ArrowUp, shortcut for Increase highlighter opacity
+Find by shortcut prompt | Name | Remove Ctrl+Alt+C, shortcut for Copy shapes
+Find by shortcut prompt | Name | Remove Ctrl+Alt+D, shortcut for Duplicate page
+Find by shortcut prompt | Name | Remove Ctrl+Alt+Delete, shortcut for Delete page
+Find by shortcut prompt | Name | Remove Ctrl+Alt+E, shortcut for Save canvas PNG
+Find by shortcut prompt | Name | Remove Ctrl+Alt+F, shortcut for Screenshot: full screen
+Find by shortcut prompt | Name | Remove Ctrl+Alt+H, shortcut for Highlight pointer
+Find by shortcut prompt | Name | Remove Ctrl+Alt+I, shortcut for Insert image…
+Find by shortcut prompt | Name | Remove Ctrl+Alt+L, shortcut for Zoom lock
+Find by shortcut prompt | Name | Remove Ctrl+Alt+N, shortcut for New page
+Find by shortcut prompt | Name | Remove Ctrl+Alt+O, shortcut for Open capture folder
+Find by shortcut prompt | Name | Remove Ctrl+Alt+P, shortcut for Context menu / selection properties…
+Find by shortcut prompt | Name | Remove Ctrl+Alt+PageDown, shortcut for Next page
+Find by shortcut prompt | Name | Remove Ctrl+Alt+PageUp, shortcut for Previous page
+Find by shortcut prompt | Name | Remove Ctrl+Alt+R, shortcut for Refresh zoom background
+Find by shortcut prompt | Name | Remove Ctrl+Alt+S, shortcut for Save style preset…
+Find by shortcut prompt | Name | Remove Ctrl+Alt+V, shortcut for Paste
+Find by shortcut prompt | Name | Remove Ctrl+Alt+X, shortcut for Toggle checkbox
+Find by shortcut prompt | Name | Remove Ctrl+Alt+_, shortcut for Zoom out
+Find by shortcut prompt | Name | Remove Ctrl+B, shortcut for Blackboard
+Find by shortcut prompt | Name | Remove Ctrl+B, shortcut for Bold
+Find by shortcut prompt | Name | Remove Ctrl+C, shortcut for Copy shapes
+Find by shortcut prompt | Name | Remove Ctrl+C, shortcut for Screenshot: full screen to clipboard
+Find by shortcut prompt | Name | Remove Ctrl+D, shortcut for Duplicate selected objects
+Find by shortcut prompt | Name | Remove Ctrl+End, shortcut for Move selection to bottom edge
+Find by shortcut prompt | Name | Remove Ctrl+F, shortcut for Find text…
+Find by shortcut prompt | Name | Remove Ctrl+F9, shortcut for Cycle toolbar display
+Find by shortcut prompt | Name | Remove Ctrl+Home, shortcut for Move selection to top edge
+Find by shortcut prompt | Name | Remove Ctrl+I, shortcut for Italic
+Find by shortcut prompt | Name | Remove Ctrl+K, shortcut for Open command palette…
+Find by shortcut prompt | Name | Remove Ctrl+O, shortcut for Import image as page…
+Find by shortcut prompt | Name | Remove Ctrl+Q, shortcut for Exit overlay
+Find by shortcut prompt | Name | Remove Ctrl+R, shortcut for Repeat last object action
+Find by shortcut prompt | Name | Remove Ctrl+S, shortcut for Screenshot: full screen to file
+Find by shortcut prompt | Name | Remove Ctrl+Shift++, shortcut for Increase font size
+Find by shortcut prompt | Name | Remove Ctrl+Shift+-, shortcut for Decrease font size
+Find by shortcut prompt | Name | Remove Ctrl+Shift+1, shortcut for Go to board 1
+Find by shortcut prompt | Name | Remove Ctrl+Shift+2, shortcut for Go to board 2
+Find by shortcut prompt | Name | Remove Ctrl+Shift+3, shortcut for Go to board 3
+Find by shortcut prompt | Name | Remove Ctrl+Shift+4, shortcut for Go to board 4
+Find by shortcut prompt | Name | Remove Ctrl+Shift+5, shortcut for Go to board 5
+Find by shortcut prompt | Name | Remove Ctrl+Shift+6, shortcut for Go to board 6
+Find by shortcut prompt | Name | Remove Ctrl+Shift+7, shortcut for Go to board 7
+Find by shortcut prompt | Name | Remove Ctrl+Shift+8, shortcut for Go to board 8
+Find by shortcut prompt | Name | Remove Ctrl+Shift+9, shortcut for Go to board 9
+Find by shortcut prompt | Name | Remove Ctrl+Shift+=, shortcut for Increase font size
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+ArrowLeft, shortcut for Previous monitor
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+ArrowRight, shortcut for Next monitor
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+C, shortcut for Next colour palette
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+D, shortcut for Copy annotated screen PNG
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+E, shortcut for Copy canvas PNG
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+P, shortcut for Next style preset
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+S, shortcut for Save colour palette…
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Alt+V, shortcut for Review annotated screen PNG
+Find by shortcut prompt | Name | Remove Ctrl+Shift+ArrowLeft, shortcut for Previous board
+Find by shortcut prompt | Name | Remove Ctrl+Shift+ArrowRight, shortcut for Next board
+Find by shortcut prompt | Name | Remove Ctrl+Shift+B, shortcut for Boards and pages
+Find by shortcut prompt | Name | Remove Ctrl+Shift+C, shortcut for Capture region with review
+Find by shortcut prompt | Name | Remove Ctrl+Shift+D, shortcut for Duplicate board
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Delete, shortcut for Delete board
+Find by shortcut prompt | Name | Remove Ctrl+Shift+E, shortcut for Toggle pixel eraser
+Find by shortcut prompt | Name | Remove Ctrl+Shift+F, shortcut for Freeze screen
+Find by shortcut prompt | Name | Remove Ctrl+Shift+H, shortcut for Click highlights
+Find by shortcut prompt | Name | Remove Ctrl+Shift+I, shortcut for Screenshot: selection
+Find by shortcut prompt | Name | Remove Ctrl+Shift+K, shortcut for Input HUD
+Find by shortcut prompt | Name | Remove Ctrl+Shift+M, shortcut for Presenter mode
+Find by shortcut prompt | Name | Remove Ctrl+Shift+N, shortcut for New board
+Find by shortcut prompt | Name | Remove Ctrl+Shift+O, shortcut for Screenshot: active window
+Find by shortcut prompt | Name | Remove Ctrl+Shift+P, shortcut for Open command palette…
+Find by shortcut prompt | Name | Remove Ctrl+Shift+PageDown, shortcut for Move page later
+Find by shortcut prompt | Name | Remove Ctrl+Shift+PageUp, shortcut for Move page earlier
+Find by shortcut prompt | Name | Remove Ctrl+Shift+R, shortcut for Restart arrow labels
+Find by shortcut prompt | Name | Remove Ctrl+Shift+S, shortcut for Screenshot: selection to file
+Find by shortcut prompt | Name | Remove Ctrl+Shift+T, shortcut for Live desktop
+Find by shortcut prompt | Name | Remove Ctrl+Shift+V, shortcut for Paste image as page
+Find by shortcut prompt | Name | Remove Ctrl+Shift+X, shortcut for Copy text from screen
+Find by shortcut prompt | Name | Remove Ctrl+Shift+Z, shortcut for Redo
+Find by shortcut prompt | Name | Remove Ctrl+Shift+_, shortcut for Decrease font size
+Find by shortcut prompt | Name | Remove Ctrl+V, shortcut for Paste
+Find by shortcut prompt | Name | Remove Ctrl+W, shortcut for Whiteboard
+Find by shortcut prompt | Name | Remove Ctrl+X, shortcut for Cut shapes
+Find by shortcut prompt | Name | Remove Ctrl+Y, shortcut for Redo
+Find by shortcut prompt | Name | Remove Ctrl+Z, shortcut for Undo
+Find by shortcut prompt | Name | Remove D, shortcut for Object eraser tool
+Find by shortcut prompt | Name | Remove Delete, shortcut for Delete selected objects
+Find by shortcut prompt | Name | Remove E, shortcut for Clear drawings
+Find by shortcut prompt | Name | Remove End, shortcut for Move selection to right edge
+Find by shortcut prompt | Name | Remove Escape, shortcut for Exit overlay
+Find by shortcut prompt | Name | Remove F, shortcut for Pen tool
+Find by shortcut prompt | Name | Remove F1, shortcut for Help
+Find by shortcut prompt | Name | Remove F10, shortcut for Help
+Find by shortcut prompt | Name | Remove F11, shortcut for Open settings…
+Find by shortcut prompt | Name | Remove F12, shortcut for Status bar
+Find by shortcut prompt | Name | Remove F2, shortcut for Cycle toolbar display
+Find by shortcut prompt | Name | Remove F3, shortcut for Peek at boards
+Find by shortcut prompt | Name | Remove F4, shortcut for Status bar
+Find by shortcut prompt | Name | Remove F6, shortcut for Passthrough
+Find by shortcut prompt | Name | Remove F9, shortcut for Toggle toolbar
+Find by shortcut prompt | Name | Remove G, shortcut for Colour: Green
+Find by shortcut prompt | Name | Remove H, shortcut for Highlighter tool
+Find by shortcut prompt | Name | Remove Home, shortcut for Move selection to left edge
+Find by shortcut prompt | Name | Remove I, shortcut for Pick colour from screen
+Find by shortcut prompt | Name | Remove K, shortcut for Colour: Black
+Find by shortcut prompt | Name | Remove L, shortcut for Laser pointer
+Find by shortcut prompt | Name | Remove M, shortcut for Measure…
+Find by shortcut prompt | Name | Remove Menu, shortcut for Context menu / selection properties…
+Find by shortcut prompt | Name | Remove N, shortcut for Add or edit mark note…
+Find by shortcut prompt | Name | Remove N, shortcut for Sticky note
+Find by shortcut prompt | Name | Remove O, shortcut for Colour: Orange
+Find by shortcut prompt | Name | Remove P, shortcut for Colour: Pink
+Find by shortcut prompt | Name | Remove PageDown, shortcut for Nudge selection down (large)
+Find by shortcut prompt | Name | Remove PageUp, shortcut for Nudge selection up (large)
+Find by shortcut prompt | Name | Remove R, shortcut for Colour: Red
+Find by shortcut prompt | Name | Remove S, shortcut for Shape Pen tool
+Find by shortcut prompt | Name | Remove Shift+1, shortcut for Save preset 1
+Find by shortcut prompt | Name | Remove Shift+2, shortcut for Save preset 2
+Find by shortcut prompt | Name | Remove Shift+3, shortcut for Save preset 3
+Find by shortcut prompt | Name | Remove Shift+4, shortcut for Save preset 4
+Find by shortcut prompt | Name | Remove Shift+5, shortcut for Save preset 5
+Find by shortcut prompt | Name | Remove Shift+ArrowDown, shortcut for Nudge selection down
+Find by shortcut prompt | Name | Remove Shift+ArrowLeft, shortcut for Nudge selection left
+Find by shortcut prompt | Name | Remove Shift+ArrowRight, shortcut for Nudge selection right
+Find by shortcut prompt | Name | Remove Shift+ArrowUp, shortcut for Nudge selection up
+Find by shortcut prompt | Name | Remove Shift+E, shortcut for Object eraser tool
+Find by shortcut prompt | Name | Remove Shift+F, shortcut for Spotlight
+Find by shortcut prompt | Name | Remove Shift+F1, shortcut for Quick help
+Find by shortcut prompt | Name | Remove Shift+F10, shortcut for Context menu / selection properties…
+Find by shortcut prompt | Name | Remove Shift+F2, shortcut for Rename page…
+Find by shortcut prompt | Name | Remove Shift+F8, shortcut for Focus toolbar
+Find by shortcut prompt | Name | Remove Shift+F9, shortcut for Toggle toolbar
+Find by shortcut prompt | Name | Remove Shift+PageDown, shortcut for Nudge selection right
+Find by shortcut prompt | Name | Remove Shift+PageUp, shortcut for Nudge selection left
+Find by shortcut prompt | Name | Remove Shift+T, shortcut for Next font family
+Find by shortcut prompt | Name | Remove Shift+Tab, shortcut for Select previous object
+Find by shortcut prompt | Name | Remove Stylus Primary, shortcut for Radial menu
+Find by shortcut prompt | Name | Remove Stylus Secondary, shortcut for Erase while held
+Find by shortcut prompt | Name | Remove T, shortcut for Text tool
+Find by shortcut prompt | Name | Remove Tab, shortcut for Select next object
+Find by shortcut prompt | Name | Remove V, shortcut for Select tool
+Find by shortcut prompt | Name | Remove W, shortcut for Colour: White
+Find by shortcut prompt | Name | Remove Y, shortcut for Colour: Yellow
+Find by shortcut prompt | Name | Remove [, shortcut for Send selection to back
+Find by shortcut prompt | Name | Remove ], shortcut for Bring selection to front
+Find by shortcut prompt | Name | Remove _, shortcut for Decrease thickness
 Find by shortcut prompt | Name | Reset About Wayscriber… to its default shortcut
 Find by shortcut prompt | Name | Reset Add or edit mark note… to its default shortcut
 Find by shortcut prompt | Name | Reset Advanced toolbar to its default shortcut
@@ -4566,8 +4911,8 @@ Find by shortcut prompt | Name | Reset Object eraser to its default shortcut
 Find by shortcut prompt | Name | Reset Object eraser tool to its default shortcut
 Find by shortcut prompt | Name | Reset Open capture folder to its default shortcut
 Find by shortcut prompt | Name | Reset Open command palette… to its default shortcut
-Find by shortcut prompt | Name | Reset Open configurator… to its default shortcut
 Find by shortcut prompt | Name | Reset Open session… to its default shortcut
+Find by shortcut prompt | Name | Reset Open settings… to its default shortcut
 Find by shortcut prompt | Name | Reset Palette landing… to its default shortcut
 Find by shortcut prompt | Name | Reset Parallelogram to its default shortcut
 Find by shortcut prompt | Name | Reset Passthrough to its default shortcut
@@ -5007,8 +5352,8 @@ Find by shortcut prompt | Text | Object eraser
 Find by shortcut prompt | Text | Object eraser tool
 Find by shortcut prompt | Text | Open capture folder
 Find by shortcut prompt | Text | Open command palette…
-Find by shortcut prompt | Text | Open configurator…
 Find by shortcut prompt | Text | Open session…
+Find by shortcut prompt | Text | Open settings…
 Find by shortcut prompt | Text | P
 Find by shortcut prompt | Text | PageDown
 Find by shortcut prompt | Text | PageUp
@@ -5383,8 +5728,8 @@ Find by shortcut prompt | Tooltip | Add a shortcut for Object eraser
 Find by shortcut prompt | Tooltip | Add a shortcut for Object eraser tool
 Find by shortcut prompt | Tooltip | Add a shortcut for Open capture folder
 Find by shortcut prompt | Tooltip | Add a shortcut for Open command palette…
-Find by shortcut prompt | Tooltip | Add a shortcut for Open configurator…
 Find by shortcut prompt | Tooltip | Add a shortcut for Open session…
+Find by shortcut prompt | Tooltip | Add a shortcut for Open settings…
 Find by shortcut prompt | Tooltip | Add a shortcut for Palette landing…
 Find by shortcut prompt | Tooltip | Add a shortcut for Parallelogram
 Find by shortcut prompt | Tooltip | Add a shortcut for Passthrough

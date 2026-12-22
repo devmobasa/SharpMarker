@@ -23,11 +23,13 @@ internal sealed partial class SceneCommands
             return ChangePage( name, value );
         }
 
-        return value is SceneId page
-            ? _owner.Chrome.OpenPrompt( "rename", _owner.UiText.SceneNotices.NameThePageEnterSavesEscapeCancels,
-                text => Change( name, page, session => DocumentEdits.Rename( session, page, text ) ), required: true )
-            : _owner.Chrome.OpenPrompt( "rename", _owner.UiText.SceneNotices.EnterANameEnterSavesEscapeCancels,
-                 text => RenameScene( text ), required: true );
+        var page = value as SceneId? ?? State.Scene.Id;
+        var present = State.Session.Document.Scenes.FirstOrDefault( scene => scene.Id == page )?.Name ?? "";
+        var hints = _owner.UiText.SceneNotices;
+        var hint = value is SceneId ? hints.NameThePageEnterSavesEscapeCancels : hints.EnterANameEnterSavesEscapeCancels;
+
+        return _owner.Chrome.OpenPrompt( "rename", new( _owner.UiText.Prompt.PageNameLabel, hint, present ) { Required = true },
+            text => value is SceneId ? Change( name, page, session => DocumentEdits.Rename( session, page, text ) ) : RenameScene( text ) );
     }
 
     /// <summary>
@@ -115,7 +117,7 @@ internal sealed partial class SceneCommands
         CommandNames.MoveSceneEarlier => DocumentEdits.Reorder( session, session.Document.ActiveScene, -1 ),
         CommandNames.MoveSceneLater => DocumentEdits.Reorder( session, session.Document.ActiveScene, 1 ),
         CommandNames.DeleteScene => DocumentEdits.Delete( session, session.Document.ActiveScene, State.Clock.UtcNow ),
-        CommandNames.RestoreDeletedScene => DocumentEdits.Restore( session, State.Config.Boards.MaxCount ),
+        CommandNames.RestoreDeletedScene => DocumentEdits.Restore( session, State.Kinds, State.Config.Boards.MaxCount ),
         _ => new EditResult<Session>( session, EditRefusal.InvalidValue )
     };
 
@@ -395,9 +397,11 @@ internal sealed partial class SceneCommands
         }
 
         var board = value as BoardId? ?? State.Session.Document.ActiveBoard.Id;
+        var present = State.Session.Document.FindBoard( board )?.Name ?? "";
+        var hint = _owner.UiText.SceneNotices.NameTheBoardEnterSavesEscapeCancels;
 
-        return _owner.Chrome.OpenPrompt( ProtocolNames.RenameBoard, _owner.UiText.SceneNotices.NameTheBoardEnterSavesEscapeCancels,
-            text => Change( CommandNames.RenameBoard, board, session => BoardEdits.Rename( session, board, text ) ), required: true );
+        return _owner.Chrome.OpenPrompt( ProtocolNames.RenameBoard, new( _owner.UiText.Prompt.BoardNameLabel, hint, present ) { Required = true },
+            text => Change( CommandNames.RenameBoard, board, session => BoardEdits.Rename( session, board, text ) ) );
     }
 
     /// <summary>

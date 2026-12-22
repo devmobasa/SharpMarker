@@ -1,3 +1,4 @@
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
 using SkiaSharp;
 
@@ -59,6 +60,9 @@ internal sealed class RetainedDocumentRaster : IDisposable
 
     internal SKImageInfo Info { get; private set; }
 
+    /// <summary>Where the kept pixels lie on the output once scaled by <paramref name="ratio"/> and moved.</summary>
+    internal Rect2 Placed( float left, float top, float ratio ) => new( left, top, left + Info.Width * ratio, top + Info.Height * ratio );
+
     /// <summary>The view the pixels show. A transformed raster may show a snapped or rebased view rather than the presented one.</summary>
     internal Viewport? View { get; private set; }
 
@@ -78,6 +82,9 @@ internal sealed class RetainedDocumentRaster : IDisposable
 
     /// <summary>True only when the raster represents this exact view rather than a transformed preview.</summary>
     internal bool IsSharp( Viewport viewport ) => Image is not null && !Transformed && View == viewport;
+
+    /// <summary>The kept pixels when they are a sharp paint of this view at this device scale; the raster keeps owning them.</summary>
+    internal SKImage? SharpImage( Viewport viewport, float scale ) => Scale == scale && IsSharp( viewport ) ? Image : null;
 
     /// <summary>
     /// Whether a frame at this view must repaint the raster in full rather than diff its document: nothing is sealed, or it was sealed in

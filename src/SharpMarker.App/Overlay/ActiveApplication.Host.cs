@@ -52,16 +52,16 @@ internal sealed partial class ActiveApplication
     }
 
     /// <summary>
-    /// The showing lifecycle's overlay, made with the application's effects, its asset reader and the image decodes' answers. The output is
-    /// required when one is preferred.
+    /// The showing lifecycle's overlay, made with the application's effects, its asset reader and the image decodes' answers. The output is a
+    /// wish - when it is not connected, the compositor chooses, and the opening says so.
     /// </summary>
     private WaylandOverlayRuntime CreateOverlay( WaylandRuntimeOptions options, string? output, string? activationToken )
     {
         var decodes = Content.Decodes;
 
         return new( _controller, Effects, Capture.ReadRenderAsset, _time, _logger, options, output, activationToken: activationToken,
-            outputRequired: Config.Overlay.PreferredOutput is not null, decodedAssets: decodes.ReadPixels, backgroundPending: decodes.IsPending,
-            pixelsConsumed: decodes.PixelsConsumed, decodeAgain: decodes.DecodeAgain );
+            decodedAssets: decodes.ReadPixels, backgroundPending: decodes.IsPending, pixelsConsumed: decodes.PixelsConsumed,
+            decodeAgain: decodes.DecodeAgain );
     }
 
     /// <summary>The image chooser companion, or the session chooser when <paramref name="session"/>; null when the companion is missing.</summary>

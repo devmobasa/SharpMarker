@@ -23,6 +23,10 @@ public sealed class SimplifiedChineseNoticeCatalogTests
     [InlineData( typeof( EnglishOperationText ), typeof( SimplifiedChineseOperationText ) )]
     [InlineData( typeof( EnglishSessionsText ), typeof( SimplifiedChineseSessionsText ) )]
     [InlineData( typeof( EnglishSessionActionsText ), typeof( SimplifiedChineseSessionActionsText ) )]
+    [InlineData( typeof( EnglishHostNoticesText ), typeof( SimplifiedChineseHostNoticesText ) )]
+    [InlineData( typeof( EnglishHostRecoveryText ), typeof( SimplifiedChineseHostRecoveryText ) )]
+    [InlineData( typeof( EnglishHostFilesText ), typeof( SimplifiedChineseHostFilesText ) )]
+    [InlineData( typeof( EnglishHostProfileText ), typeof( SimplifiedChineseHostProfileText ) )]
     public void EveryNoticeMemberIsTranslatedAndTablesHaveExactlyTheEnglishKeys( Type englishType, Type chineseType )
     {
         var contract = englishType.BaseType!;

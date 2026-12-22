@@ -107,7 +107,9 @@ public sealed class RemoteCommandShowingTests
         Assert.Equal( RemoteReplyCode.Refused, (await command.Reply).Code );
         var history = new CommandHistoryRequest( false );
         daemon.Handle( new CommandHistoryAsked( history ) );
-        Assert.Contains( "Allow scripts and agents to control Wayscriber", Assert.Single( (await history.Answer).Entries ).Refusal );
+        var receipts = (await history.Answer).Entries;
+        Assert.Equal( 2, receipts.Length );
+        Assert.All( receipts, entry => Assert.Contains( "Allow scripts and agents to control Wayscriber", entry.Refusal ) );
         var document = daemon.Controller.State.Session.Document;
         Assert.Equal( original.ActiveBoard.Id, document.ActiveBoard.Id );
         Assert.Equal( original.Scenes.Length + 1, document.Scenes.Length );

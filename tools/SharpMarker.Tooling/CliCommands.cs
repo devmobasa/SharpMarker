@@ -107,7 +107,7 @@ public static class CliCommands
         new( ToolCommand.Package, ToolOperation.Deb, ["--identity JSON", "--output FOLDER"], Packaging ),
         new( ToolCommand.Package, ToolOperation.Rpm, ["--identity JSON", "--output FOLDER"], Packaging ),
         new( ToolCommand.Package, ToolOperation.InstallTest, ["--identity JSON", "--input FOLDER"],
-            ["--version X.Y.Z", "--distribution ubuntu|fedora|all", "--root PATH"] ),
+            ["--version X.Y.Z", "--distribution ubuntu|debian-13|ubuntu-26.04|fedora|all", "--root PATH"] ),
         new( ToolCommand.Release, ToolOperation.Record, ["--root PATH"], [] ),
         new( ToolCommand.Release, ToolOperation.Verify, ["--root PATH"], [] ),
         new( ToolCommand.Release, ToolOperation.Integration, ["--root PATH", "--launcher PATH"], [] ),

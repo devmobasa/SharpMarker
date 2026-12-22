@@ -85,8 +85,13 @@ public sealed partial class SettingsEnglishGoldenTests
         EditorTests.SelectSection( window, "renderProfiles" );
         AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, "profile_add" ) );
         Capture( rows, "Profile editor", window, root );
-        SettingsWindowTests.Type( AboutWindowTests.Find<TextBox>( window, "profile_0_id" ), "print" );
+        var id = AboutWindowTests.Find<TextBox>( window, "profile_0_id" );
+        var valid = id.Text!;
+        SettingsWindowTests.Type( id, "print" );
         Capture( rows, "Invalid profile", window, root );
+
+        // A draft with a problem stays unsaved, which the later states would all show.
+        SettingsWindowTests.Type( id, valid );
 
         EditorTests.SelectSection( window, ConfiguratorSections.Boards );
         Capture( rows, "Board editor", window, root );

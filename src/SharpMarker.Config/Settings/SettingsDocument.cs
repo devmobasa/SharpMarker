@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace SharpMarker.Config;
 
 /// <summary>
@@ -6,13 +8,13 @@ namespace SharpMarker.Config;
 /// through <see cref="Status"/>, never thrown. What differs between kinds of file comes from an <see cref="ISettingsDocumentPolicy{T}"/>;
 /// the configuration and the style library documents are instances of this one machine.
 /// </summary>
-public sealed class SettingsDocument<T> where T : class
+public sealed partial class SettingsDocument<T> where T : class
 {
     /// <summary>
     /// Everything the document holds, replaced whole under the gate by each step: the edited value and its canonical bytes, the bytes of
-    /// what was last loaded or saved, that file, the edit revision, how many loads took the file, the status, and whether the last save
-    /// found the file changed. Only a load, a save and an overwrite that the reread file refuses write the conflict flag, so it stays set
-    /// through edits and refused reloads until an overwrite or a discard.
+    /// what was last loaded or saved, that file, the edit revision, how many loads took the file, the status, and whether the file was
+    /// found changed under the edits. Only a load, a save, a restored draft, following the file and an overwrite that the reread file refuses
+    /// write the conflict flag, so it stays set through edits and refused reloads until an overwrite, a discard or the file as it was.
     /// </summary>
     private sealed record State( T Value, byte[] Canonical, byte[] Baseline, DocumentFile<T>? File, long Revision, long Loads, DocumentStatus Status,
         bool Conflict )
@@ -53,13 +55,22 @@ public sealed class SettingsDocument<T> where T : class
 
     public DocumentStatus Status => Current.Status;
 
-    /// <summary>The file changed since it was loaded, so the last save was refused; the edits are retained.</summary>
+    /// <summary>The version of the file that the value was loaded from, saved as or edited from, which a save expects to find.</summary>
+    public SettingsVersion? Version => Current.File?.Version;
+
+    /// <summary>
+    /// What the file, as last read or written, holds that could not be used. An edit leaves it, and so does a restored draft; only a read or
+    /// a save of the file changes it.
+    /// </summary>
+    public ImmutableArray<SettingsIssue> FileIssues => Current.File?.Issues ?? [];
+
+    /// <summary>The file changed since it was loaded, so an ordinary save is refused; the edits are retained.</summary>
     public bool SaveConflict => Current.Conflict;
 
     /// <summary>The file exists but cannot be read; saving needs an explicit replacement.</summary>
     public bool BrokenFile => Current.File?.Broken is not null;
 
-    /// <summary>How many times the document took its content from the file: each load, reload and discard, counted as it takes it.</summary>
+    /// <summary>How many times the document took new content: each load, reload, discard and restored draft, counted as it takes it.</summary>
     public long Loads => Current.Loads;
 
     private State Current
@@ -176,20 +187,26 @@ public sealed class SettingsDocument<T> where T : class
                 return false;
             }
 
-            var canonical = _policy.Canonical( file.Value );
-            _state = _state with
-            {
-                Value = file.Value,
-                Canonical = canonical,
-                Baseline = canonical,
-                File = file,
-                Loads = _state.Loads + 1,
-                Status = file.Status,
-                Conflict = false
-            };
+            Take( file );
 
             return true;
         }
+    }
+
+    /// <summary>Shows what the file holds, with nothing unsaved; the caller holds the gate.</summary>
+    private void Take( DocumentFile<T> file )
+    {
+        var canonical = _policy.Canonical( file.Value );
+        _state = _state with
+        {
+            Value = file.Value,
+            Canonical = canonical,
+            Baseline = canonical,
+            File = file,
+            Loads = _state.Loads + 1,
+            Status = file.Status,
+            Conflict = false
+        };
     }
 
     private async Task<bool> SaveCoreAsync( bool overwrite, bool replaceBrokenFile )
@@ -263,7 +280,7 @@ public sealed class SettingsDocument<T> where T : class
         }
     }
 
-    /// <summary>Why no save may replace <paramref name="file"/>: a newer schema, or a broken file that the save does not replace.</summary>
+    /// <summary>Why no save may replace <paramref name="file"/>: a newer schema, a symbolic link, or a broken file that the save does not replace.</summary>
     private static DocumentStatus? Refusal( DocumentFile<T> file, bool replaceBrokenFile )
     {
         if ( file.Unsupported is not null )
@@ -300,7 +317,7 @@ public sealed class SettingsDocument<T> where T : class
             _state = _state with
             {
                 Baseline = snapshot.Canonical,
-                File = new( snapshot.Value, result.Version, status ),
+                File = new( snapshot.Value, result.Version, status ) { Issues = result.Issues },
                 Status = status,
                 Conflict = false
             };

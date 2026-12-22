@@ -10,21 +10,20 @@ public sealed partial class ShapePainter
 {
     public Shape? PreviewShape( Shape shape, ShapePreviewVisual? preview )
     {
-        if ( IsQuarantined( shape ) )
+        if ( _failed.IsLeftOut( shape ) )
         {
             return null;
         }
 
-        if ( !PreviewTargets( preview, shape.Id ) ||
-             _failedPreviews.TryGetValue( shape.Id, out var failed ) && ReferenceEquals( failed.Source, shape ) && ReferenceEquals( failed.Preview, preview ) )
+        if ( !PreviewTargets( preview, shape.Id ) || _failed.IsShownAsSaved( shape, preview ) )
         {
-            return shape;
+            return _failed.Covered( shape, shape );
         }
 
         var resolved = _geometry.Resolved( preview! );
         if ( resolved.Targets.TryGetValue( shape.Id, out var known ) && ReferenceEquals( known.Source, shape ) )
         {
-            return known.Shape;
+            return _failed.Covered( shape, known.Shape, preview );
         }
 
         try
@@ -32,14 +31,14 @@ public sealed partial class ShapePainter
             var shown = ResolvePreview( shape, preview! );
             resolved.Targets[shape.Id] = (shape, shown, null);
 
-            return shown;
+            return _failed.Covered( shape, shown, preview );
         }
-        catch ( Exception error ) when ( _onFailure is not null && error is not OperationCanceledException && !IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( _failed.Keeps( error ) )
         {
-            _failedPreviews[shape.Id] = (shape, preview!);
-            _onPreviewFailure!( shape.Id, error );
+            resolved.Targets[shape.Id] = (shape, shape, null);
+            _failed.KeepPreview( shape, preview!, error );
 
-            return shape;
+            return _failed.Covered( shape, shape, preview );
         }
     }
 
@@ -77,6 +76,12 @@ public sealed partial class ShapePainter
     /// </summary>
     internal bool PreviewTargets( ShapePreviewVisual? preview, ShapeId id ) =>
         preview is not null && (preview.Followers.ContainsKey( id ) || OwnPreviewTargets( preview, id ));
+
+    /// <summary>
+    /// Whether the document's shape at <paramref name="index"/> is a filter that works at a reduced scale, as the preview changes what it samples.
+    /// </summary>
+    /// <param name="scale">Device pixels for each unit of the scene.</param>
+    internal bool IsFilterReduced( DocumentVisual document, int index, float scale ) => _redaction.IsReduced( document, index, scale );
 
     private bool OwnPreviewTargets( ShapePreviewVisual preview, ShapeId id ) => preview switch
     {
@@ -150,7 +155,7 @@ public sealed partial class ShapePainter
 
     public Rect2? PreviewBounds( Shape shape, ShapePreviewVisual? preview )
     {
-        if ( preview is StrokeEraseVisual ink && ink.Pieces.TryGetValue( shape.Id, out var pieces ) && !IsQuarantined( shape ) )
+        if ( preview is StrokeEraseVisual ink && ink.Pieces.TryGetValue( shape.Id, out var pieces ) && !_failed.IsLeftOut( shape ) )
         {
             return PiecesBounds( pieces );
         }
@@ -161,7 +166,7 @@ public sealed partial class ShapePainter
             return null;
         }
 
-        var bounds = ReferenceEquals( resolved, shape ) ? PaintedBounds( shape ) : ResolvedBounds( shape, preview!, resolved );
+        var bounds = ReferenceEquals( resolved, shape ) || preview is null ? PaintedBounds( resolved ) : ResolvedBounds( shape, preview, resolved );
 
         return preview is MoveVisual move && move.Targets.Contains( shape.Id ) ? bounds.Translate( move.Offset ) : bounds;
     }

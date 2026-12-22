@@ -22,7 +22,7 @@ public sealed class ToolbarLayoutsScreenshotTests
     [InlineData( "items-narrow" )]
     public async Task EachStateRendersTheGrids( string state )
     {
-        await SettingsScreenshotTests.Render( "toolbar-grid-" + state, async ( window, _ ) =>
+        await SettingsScreenshot.Render( "toolbar-grid-" + state, async ( window, _ ) =>
         {
             window.Height = TallHeight;
             Arrange( window, state );

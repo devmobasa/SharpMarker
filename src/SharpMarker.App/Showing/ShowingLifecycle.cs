@@ -7,6 +7,7 @@ using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
+using SharpMarker.Services.Processes;
 
 namespace SharpMarker.App;
 
@@ -25,11 +26,11 @@ internal sealed record ShowingSetup(
 /// <summary>
 /// What a showing asks of the rest of the application, at the points it ran before. A hide, once the overlay is gone and what the next
 /// showing would have opened with is dropped, hands over to the desktop, the controller, the workers, the session, capture and the image
-/// decodes, with whether a showing owned the session; a board chosen in the tray makes the session the one to save; and a show refused
-/// while no overlay shows is told on the desktop.
+/// decodes, with whether a showing owned the session; a board chosen in the tray makes the session the one to save; and a show that is
+/// refused, fails or opens elsewhere is told through the notices. A daemon also remembers the display it was started on.
 /// </summary>
-internal sealed record ShowingHooks( Action<bool, bool> Hidden, Action SessionOwned, Action<string> ShowRefused, Action Opened,
-    Func<Session, UiText, CancellationToken, Task<RemoteCommandReply>> SaveAndReport,
+internal sealed record ShowingHooks( Action<bool, bool> Hidden, Action SessionOwned, ShowNotices Notices, Action Opened,
+    DisplaySocket? Display, Func<Session, UiText, CancellationToken, Task<RemoteCommandReply>> SaveAndReport,
     Func<QuestionResult.Send, string, UiText, CancellationToken, Task<RemoteCommandReply>>? WriteQuestion = null );
 
 /// <summary>

@@ -144,12 +144,12 @@ public sealed class RecoveryStoreTests
         var store = new PendingClose( );
         await using var console = new StringWriter( );
 
-        var closing = PreviewRecovery.CloseWithDiagnosticsAsync( store, log: null, console );
+        var closing = PreviewRecovery.CloseWithDiagnosticsAsync( store, new( console ) );
         Assert.True( store.Started );
         store.Fail( new IOException( "The recovery lock could not be released." ) );
         await closing;
 
-        Assert.Contains( "The recovery lock could not be released.", console.ToString( ), StringComparison.Ordinal );
+        Assert.Equal( $"preview.recovery-close: IOException{Environment.NewLine}", console.ToString( ) );
     }
 
     [Fact]
@@ -157,16 +157,19 @@ public sealed class RecoveryStoreTests
     {
         var store = new PendingClose( );
         await using var console = new StringWriter( );
-        var recorded = new List<(string Name, Exception Error)>( );
+        var recorded = new List<(string Name, Exception? Error)>( );
         var failure = new IOException( "The recovery lock could not be released." );
 
-        var closing = PreviewRecovery.CloseWithDiagnosticsAsync( store, ( name, error ) => recorded.Add( (name, error) ), console );
+        var failures = new PreviewFailures( console );
+        failures.SendTo( ( name, error ) => recorded.Add( (name, error) ) );
+
+        var closing = PreviewRecovery.CloseWithDiagnosticsAsync( store, failures );
         Assert.True( store.Started );
         store.Fail( failure );
         await closing;
 
         var (name, error) = Assert.Single( recorded );
-        Assert.Equal( PreviewRecovery.CloseFailureEvent, name );
+        Assert.Equal( "preview.recovery-close", name );
         Assert.Same( failure, error );
         Assert.Empty( console.ToString( ) );
     }

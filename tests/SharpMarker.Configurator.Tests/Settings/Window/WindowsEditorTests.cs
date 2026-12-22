@@ -198,7 +198,10 @@ public sealed class WindowsEditorTests
             window.Show( );
             try
             {
-                Assert.DoesNotContain( window.SearchIndex, item => item.Section is ConfiguratorSections.Background or "daemon" );
+                Assert.DoesNotContain( window.SearchIndex, item => item.Section == ConfiguratorSections.Background );
+                Assert.Equal( new[] { "updateCheck", "updateCheckHours", "updateFeedUrl", "updateIncludePreReleases", "updateNotify" },
+                    window.SearchIndex.Where( item => item.Section == "daemon" && item.Kind == SearchKind.Setting )
+                        .Select( item => item.Key ).Order( StringComparer.Ordinal ) );
                 Assert.Equal( SearchKind.Section, Assert.Single( window.SearchIndex, item => item.Section == ConfiguratorSections.Diagnostics ).Kind );
                 Assert.Equal( new[] { "copyToClipboard", "enabled", "exitAfterCapture", "filenameTemplate", "ocrLanguages", "pdfFilenameTemplate",
                         "screenshotDirectory" },

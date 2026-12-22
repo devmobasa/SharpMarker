@@ -8,8 +8,8 @@ public sealed partial class SimplifiedChineseSessionsText : SessionsText
         _forget = transform( "移除最近记录 · {0}" );
         _recent = transform( "打开最近会话 · {0}" );
         _title = transform( "会话 · {0}" );
-        NoRecent = transform( "没有最近会话 · Escape 关闭" );
-        EscapeClose = transform( "Escape 关闭" );
+        NoRecent = transform( "没有最近会话 · Esc 关闭" );
+        EscapeClose = transform( "Esc 关闭" );
         _unsaved = transform( "尚未保存" );
         _saved = transform( "已保存于 {0}" );
         _page = transform( "{0} 页 · {1}{2}" );

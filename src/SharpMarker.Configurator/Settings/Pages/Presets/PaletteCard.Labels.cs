@@ -19,6 +19,9 @@ internal sealed partial class PaletteCard
     private string ResolvedLabel( int color, string hex ) =>
         QuickColorLabels.Resolve( _page.Library.Palettes[Index], color, _page.Text.Controls.QuickColors ) ?? hex;
 
+    /// <summary>What a screen reader calls a chip: its colour's label and the palette it is in.</summary>
+    private string ChipName( string label ) => _page.Text.Controls.Named( label, _page.Library.Palettes[Index].Name );
+
     private TextBlock LabelCaption( int color, ColorField field, Rgba value )
     {
         var caption = new TextBlock
@@ -30,7 +33,7 @@ internal sealed partial class PaletteCard
             TextTrimming = TextTrimming.CharacterEllipsis
         };
 
-        AutomationProperties.SetName( field, caption.Text );
+        field.Describe( ChipName( caption.Text ) );
         var palette = _page.Library.Palettes[Index];
         var box = new TextBox
         {

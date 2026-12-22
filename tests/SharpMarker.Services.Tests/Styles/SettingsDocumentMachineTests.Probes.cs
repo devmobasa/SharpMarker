@@ -72,7 +72,22 @@ public sealed partial class SettingsDocumentMachineTests
 
         internal abstract Task<bool> ReloadAsync( bool discard );
 
+        internal abstract Task<bool> FollowAsync( bool keep );
+
         internal abstract Task<bool> SaveAsync( bool overwrite, bool replaceBrokenFile );
+
+        /// <summary>Restores an edit made from what the file holds now, or, when <paramref name="stale"/>, from other content.</summary>
+        internal abstract Task<bool> RestoreAsync( int value, bool stale );
+
+        protected static SettingsVersion DraftVersion( SettingsVersion? current, bool stale )
+        {
+            Assert.NotNull( current );
+
+            return stale ? current with { Fingerprint = "an earlier file:0" } : current with { Fingerprint = "another file" + Content( current ) };
+        }
+
+        /// <summary>The part of a fingerprint that names the bytes, with its separator; the file they are in may be another by now.</summary>
+        private static string Content( SettingsVersion version ) => version.Fingerprint[version.Fingerprint.LastIndexOf( ':' )..];
 
         internal abstract void Edit( int value );
 
@@ -155,11 +170,25 @@ public sealed partial class SettingsDocumentMachineTests
 
         internal override Task<bool> ReloadAsync( bool discard ) => _document.ReloadAsync( discard );
 
+        internal override Task<bool> FollowAsync( bool keep ) => _document.FollowAsync( keep );
+
         internal override Task<bool> SaveAsync( bool overwrite, bool replaceBrokenFile ) => _document.SaveAsync( overwrite, replaceBrokenFile );
+
+        internal override Task<bool> RestoreAsync( int value, bool stale )
+        {
+            var loaded = _outside.Load( );
+
+            return _document.RestoreAsync( new( Thickness( loaded.Config, value ), DraftVersion( loaded.Version, stale ) ) );
+        }
 
         internal override void Edit( int value ) => _document.Update( config => Thickness( config, value ) );
 
-        internal override void WriteFromOutside( int value ) => Assert.True( _outside.Save( Thickness( new AppConfig( ), value ) ).Success );
+        internal override void WriteFromOutside( int value )
+        {
+            var written = new ConfigurationStore( _paths ).Save( Thickness( new AppConfig( ), value ) );
+
+            Assert.True( written.Success );
+        }
 
         private static AppConfig Thickness( AppConfig config, int value ) => config with { Drawing = config.Drawing with { DefaultThickness = value } };
     }
@@ -195,11 +224,25 @@ public sealed partial class SettingsDocumentMachineTests
 
         internal override Task<bool> ReloadAsync( bool discard ) => _document.ReloadAsync( discard );
 
+        internal override Task<bool> FollowAsync( bool keep ) => _document.FollowAsync( keep );
+
         internal override Task<bool> SaveAsync( bool overwrite, bool replaceBrokenFile ) => _document.SaveAsync( overwrite, replaceBrokenFile );
+
+        internal override Task<bool> RestoreAsync( int value, bool stale )
+        {
+            var loaded = _outside.Load( );
+
+            return _document.RestoreAsync( new( WithPalette( StyleLibrary.BuiltIns, value ), DraftVersion( loaded.Version, stale ) ) );
+        }
 
         internal override void Edit( int value ) => _document.Update( library => WithPalette( library, value ) );
 
-        internal override void WriteFromOutside( int value ) => Assert.True( _outside.Save( WithPalette( StyleLibrary.BuiltIns, value ) ).Success );
+        internal override void WriteFromOutside( int value )
+        {
+            var written = new StyleLibraryStore( FilePath ).Save( WithPalette( StyleLibrary.BuiltIns, value ) );
+
+            Assert.True( written.Success );
+        }
 
         private static StyleLibrary WithPalette( StyleLibrary library, int value )
         {

@@ -7,9 +7,11 @@ podman build -t localhost/sharpmarker-compositor-sway -f tools/SharpMarker.Proof
 podman build -t localhost/sharpmarker-compositor-kwin -f tools/SharpMarker.Proofs/Compositors/kwin.Containerfile .
 ```
 
-Record `podman ps -a` and `podman images` before building. The Arch base image is rolling; each run retains `pacman -Q`. KWin's image
-uses the 2026-10-01 Arch archive because KWin 6.8 removed the device-free virtual QPainter backend. No host packages are required beyond
-the existing proof dependencies. File capabilities on the compositor executables are removed inside the images so neither container
+Record `podman ps -a` and `podman images` before building. Sway's image pins its Arch base by digest and its
+packages to the 2026-11-07 Arch archive, so the compositor changes only when the recipe does. KWin's base is rolling, and its packages
+come from the 2026-10-01 archive because KWin 6.8 removed the device-free virtual QPainter backend. Each run retains `pacman -Q`. The
+`compositor-proofs` job of `.github/workflows/validate.yml` runs a few of these proofs on Sway, as an advisory check. No host packages
+are required beyond the existing proof dependencies. File capabilities on the compositor executables are removed inside the images so neither container
 needs elevated capabilities.
 
 ### Archive fallback when registry blobs cannot be downloaded

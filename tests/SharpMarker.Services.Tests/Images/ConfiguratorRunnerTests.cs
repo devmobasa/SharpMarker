@@ -1,4 +1,5 @@
 using SharpMarker.Services.Images;
+using SharpMarker.Services.Processes;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.Services.Tests;
@@ -77,22 +78,21 @@ public sealed class ConfiguratorRunnerTests
     [Trait( "Category", "Linux" )]
     public async Task AReadyAboutWindowIsWaitedForWithoutTheStartupDeadline( )
     {
-        // Long enough for a loaded machine to start the window and the runner to read its ready line; the window then outlives it.
+        // The clock stands still, so a loaded machine may take its time to start the window and to read its ready line.
         var startupDeadline = TimeSpan.FromSeconds( 2 );
-        using var tool = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\ntouch \"$0.ready\"\n" +
-                                          "while [ ! -e \"$0.close\" ]; do sleep .05; done\nexit 0\n" );
+        var patience = TimeSpan.FromSeconds( 20 );
+        using var tool = new StandInTool( "printf '{\"event\":\"ready\"}\\n'\nwhile [ ! -e \"$0.close\" ]; do sleep .05; done\nexit 0\n" );
+        var clock = ManualTimeProvider.Still( );
+        var reported = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+        var runner = new ConfiguratorRunner( CompanionWording.About, startupDeadline, receivedLine: _ => reported.TrySetResult( ),
+            runner: new ProcessRunner( clock ) );
 
-        var task = new ConfiguratorRunner( CompanionWording.About, startupDeadline ).RunAsync( new( tool.Path, [] ),
-            TestContext.Current.CancellationToken );
+        var task = runner.RunAsync( new( tool.Path, [] ), TestContext.Current.CancellationToken );
+        await reported.Task.WaitAsync( patience, TestContext.Current.CancellationToken );
 
-        var until = DateTime.UtcNow + TimeSpan.FromSeconds( 10 );
-        while ( !File.Exists( tool.Path + ".ready" ) && DateTime.UtcNow < until )
-        {
-            await Task.Delay( 10, TestContext.Current.CancellationToken );
-        }
-
-        // The runner started its deadline before the window could report ready, so the deadline has passed once this delay ends.
-        await Task.Delay( startupDeadline + TimeSpan.FromMilliseconds( 200 ), TestContext.Current.CancellationToken );
+        // The deadline was armed before the window could report ready, and goes once its line is read.
+        Assert.True( SpinWait.SpinUntil( ( ) => clock.ArmedTimers( ).Count == 0, patience ), "The startup deadline outlived the ready line." );
+        clock.Advance( startupDeadline * 2 );
         await File.WriteAllTextAsync( tool.Path + ".close", "", TestContext.Current.CancellationToken );
 
         var result = await task.WaitAsync( TimeSpan.FromSeconds( 10 ), TestContext.Current.CancellationToken );

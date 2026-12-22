@@ -24,8 +24,6 @@ internal sealed partial class PreviewRecovery : IDisposable
 
     private readonly TimeProvider _time;
 
-    private readonly PreviewDiagnosticLog? _diagnosticLog;
-
     private PreviewRecoveryStore? _store;
 
     private PreviewRecoverySnapshot? _pendingRecovery;
@@ -53,8 +51,7 @@ internal sealed partial class PreviewRecovery : IDisposable
     private bool _startedWithDeferredCheckpoint;
 
     internal PreviewRecovery( IPreviewRecoveryHost host, PreviewSession session, PreviewLifecycleCoordinator lifecycle,
-        PreviewSettingsQueue settingsSaves, bool profileAvailable, bool windowedSample, bool revealRecoveredInk, TimeProvider time,
-        PreviewDiagnosticLog? diagnosticLog )
+        PreviewSettingsQueue settingsSaves, bool profileAvailable, bool windowedSample, bool revealRecoveredInk, TimeProvider time )
     {
         _host = host;
         _session = session;
@@ -64,7 +61,6 @@ internal sealed partial class PreviewRecovery : IDisposable
         _windowedSample = windowedSample;
         _revealRecoveredInk = revealRecoveredInk;
         _time = time;
-        _diagnosticLog = diagnosticLog;
     }
 
     /// <summary>The panel's line that tells what recovery restored or saved last.</summary>
@@ -130,7 +126,7 @@ internal sealed partial class PreviewRecovery : IDisposable
     {
         if ( _host.Busy )
         {
-            _session.Controller.Tell( BusySaveRefusal );
+            _session.Controller.Tell( Text.SaveWhileBusy );
 
             return;
         }
@@ -184,17 +180,16 @@ internal sealed partial class PreviewRecovery : IDisposable
         if ( _store is { } recovery )
         {
             _store = null;
-            await CloseWithDiagnosticsAsync( recovery, _diagnosticLog );
+            await CloseWithDiagnosticsAsync( recovery, Failures );
         }
     }
 
     public void Dispose( ) => _ = CloseAsync( );
 
     /// <summary>
-    /// Closes a store during shutdown or after a failed open. A failure goes to the host's diagnostic log, since an installed Windows
-    /// launch has no console, or else to <paramref name="console"/> or standard error.
+    /// Closes a store during shutdown or after a failed open, when nothing awaits it and no status could show a failure.
     /// </summary>
-    internal static async Task CloseWithDiagnosticsAsync( IAsyncDisposable store, PreviewDiagnosticLog? log, TextWriter? console = null )
+    internal static async Task CloseWithDiagnosticsAsync( IAsyncDisposable store, PreviewFailures failures )
     {
         try
         {
@@ -202,14 +197,7 @@ internal sealed partial class PreviewRecovery : IDisposable
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            if ( log is not null )
-            {
-                log( CloseFailureEvent, error );
-            }
-            else
-            {
-                await (console ?? Console.Error).WriteLineAsync( $"The recovery store could not be closed: {error}" );
-            }
+            failures.Report( PreviewFailureNames.RecoveryClose, error );
         }
     }
 
@@ -247,7 +235,7 @@ internal sealed partial class PreviewRecovery : IDisposable
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
-            Console.Error.WriteLine( error );
+            Failures.Report( PreviewFailureNames.RecoverySave, error );
         }
         finally
         {
@@ -315,10 +303,10 @@ internal sealed partial class PreviewRecovery : IDisposable
         {
             if ( !_host.Quitting )
             {
-                Status = "Recovery could not be saved. Use Save drawing. " + error.Message;
+                Status = Text.NotSaved( Describe( error ) );
             }
 
-            Console.Error.WriteLine( error );
+            Failures.Report( PreviewFailureNames.RecoverySave, error );
 
             return false;
         }
@@ -337,12 +325,12 @@ internal sealed partial class PreviewRecovery : IDisposable
         {
             _reportedArchivedCheckpoint = true;
             AddRecoveryNotice( earlier );
-            Status = "Earlier drawing archived as " + Path.GetFileName( earlier.Path ) + ". New recovery copy saved.";
+            Status = Text.EarlierArchived( Path.GetFileName( earlier.Path ) );
 
             return;
         }
 
-        Status = "Recovery copy saved automatically. Save drawing updates your named file.";
+        Status = Text.CopySaved;
     }
 
     private PreviewRecoverySnapshot CurrentRecoverySnapshot( )
@@ -430,7 +418,7 @@ internal sealed partial class PreviewRecovery : IDisposable
             }
             catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
             {
-                Console.Error.WriteLine( "The saved drawing was unavailable while discarding unsaved recovery: " + error.Message );
+                Failures.Report( PreviewFailureNames.SavedDrawingRead, error );
             }
         }
 
@@ -457,12 +445,13 @@ internal sealed partial class PreviewRecovery : IDisposable
     internal static bool IsSameDrawing( Session? left, Session right ) =>
         left is not null && ReferenceEquals( left.Document, right.Document ) && ReferenceEquals( left.Histories, right.Histories );
 
-    /// <summary>The diagnostic event for a store close that failed during shutdown or cleanup after a failed open.</summary>
-    internal const string CloseFailureEvent = "preview.recovery-close";
+    private PreviewFailures Failures => _session.Links.Failures;
+
+    private HostRecoveryText Text => _session.Controller.UiText.HostRecovery;
+
+    private string Describe( Exception error ) => PreviewFileIO.Describe( error, _session.Controller.UiText );
 
     private const int RecoveryDelaySeconds = 1;
-
-    private const string BusySaveRefusal = "Could not save the session: finish the open file action or dialog first, then try again.";
 }
 
 internal static class RecoveryShutdownTiming

@@ -64,7 +64,7 @@ All binding rows and toolbar | Name | Add a shortcut for Pen tool
 All binding rows and toolbar | Name | Edit Pen tool shortcuts as text
 All binding rows and toolbar | Name | Edit in Drawing · Pen tool
 All binding rows and toolbar | Name | F, shortcut for Pen tool
-All binding rows and toolbar | Name | Remove F
+All binding rows and toolbar | Name | Remove F, shortcut for Pen tool
 All binding rows and toolbar | Name | Reset Pen tool to its default shortcut
 All binding rows and toolbar | Text | Edit in Drawing
 All binding rows and toolbar | Text | F
@@ -80,7 +80,7 @@ All binding rows and toolbar | Content | Edit in Drawing
 All binding rows and toolbar | Name | Add a shortcut for Shape Pen tool
 All binding rows and toolbar | Name | Edit Shape Pen tool shortcuts as text
 All binding rows and toolbar | Name | Edit in Drawing · Shape Pen tool
-All binding rows and toolbar | Name | Remove S
+All binding rows and toolbar | Name | Remove S, shortcut for Shape Pen tool
 All binding rows and toolbar | Name | Reset Shape Pen tool to its default shortcut
 All binding rows and toolbar | Name | S, shortcut for Shape Pen tool
 All binding rows and toolbar | Text | Edit in Drawing
@@ -158,7 +158,7 @@ Suggested shape keys preview | Name | Add a shortcut for Pen tool
 Suggested shape keys preview | Name | Edit Pen tool shortcuts as text
 Suggested shape keys preview | Name | Edit in Drawing · Pen tool
 Suggested shape keys preview | Name | F, shortcut for Pen tool
-Suggested shape keys preview | Name | Remove F
+Suggested shape keys preview | Name | Remove F, shortcut for Pen tool
 Suggested shape keys preview | Name | Reset Pen tool to its default shortcut
 Suggested shape keys preview | Text | Edit in Drawing
 Suggested shape keys preview | Text | F
@@ -174,7 +174,7 @@ Suggested shape keys preview | Content | Edit in Drawing
 Suggested shape keys preview | Name | Add a shortcut for Shape Pen tool
 Suggested shape keys preview | Name | Edit Shape Pen tool shortcuts as text
 Suggested shape keys preview | Name | Edit in Drawing · Shape Pen tool
-Suggested shape keys preview | Name | Remove S
+Suggested shape keys preview | Name | Remove S, shortcut for Shape Pen tool
 Suggested shape keys preview | Name | Reset Shape Pen tool to its default shortcut
 Suggested shape keys preview | Name | S, shortcut for Shape Pen tool
 Suggested shape keys preview | Text | Edit in Drawing
@@ -273,7 +273,7 @@ Recorder | Content | Edit in Drawing
 Recorder | Name | Add a shortcut for Shape Pen tool
 Recorder | Name | Edit Shape Pen tool shortcuts as text
 Recorder | Name | Edit in Drawing · Shape Pen tool
-Recorder | Name | Remove S
+Recorder | Name | Remove S, shortcut for Shape Pen tool
 Recorder | Name | Reset Shape Pen tool to its default shortcut
 Recorder | Name | S, shortcut for Shape Pen tool
 Recorder | Text | Edit in Drawing
@@ -363,7 +363,7 @@ Recorder shifted symbol refusal | Content | Edit in Drawing
 Recorder shifted symbol refusal | Name | Add a shortcut for Shape Pen tool
 Recorder shifted symbol refusal | Name | Edit Shape Pen tool shortcuts as text
 Recorder shifted symbol refusal | Name | Edit in Drawing · Shape Pen tool
-Recorder shifted symbol refusal | Name | Remove S
+Recorder shifted symbol refusal | Name | Remove S, shortcut for Shape Pen tool
 Recorder shifted symbol refusal | Name | Reset Shape Pen tool to its default shortcut
 Recorder shifted symbol refusal | Name | S, shortcut for Shape Pen tool
 Recorder shifted symbol refusal | Text | Edit in Drawing
@@ -453,7 +453,7 @@ Recorder Super refusal | Content | Edit in Drawing
 Recorder Super refusal | Name | Add a shortcut for Shape Pen tool
 Recorder Super refusal | Name | Edit Shape Pen tool shortcuts as text
 Recorder Super refusal | Name | Edit in Drawing · Shape Pen tool
-Recorder Super refusal | Name | Remove S
+Recorder Super refusal | Name | Remove S, shortcut for Shape Pen tool
 Recorder Super refusal | Name | Reset Shape Pen tool to its default shortcut
 Recorder Super refusal | Name | S, shortcut for Shape Pen tool
 Recorder Super refusal | Text | Edit in Drawing
@@ -535,7 +535,7 @@ Conflict with swap | Name | Add a shortcut for Pen tool
 Conflict with swap | Name | Edit Pen tool shortcuts as text
 Conflict with swap | Name | Edit in Drawing · Pen tool
 Conflict with swap | Name | F, shortcut for Pen tool
-Conflict with swap | Name | Remove F
+Conflict with swap | Name | Remove F, shortcut for Pen tool
 Conflict with swap | Name | Reset Pen tool to its default shortcut
 Conflict with swap | Name | Show Open command palette…
 Conflict with swap | Text | Cancel
@@ -561,7 +561,7 @@ Conflict with swap | Content | Edit in Drawing
 Conflict with swap | Name | Add a shortcut for Shape Pen tool
 Conflict with swap | Name | Edit Shape Pen tool shortcuts as text
 Conflict with swap | Name | Edit in Drawing · Shape Pen tool
-Conflict with swap | Name | Remove S
+Conflict with swap | Name | Remove S, shortcut for Shape Pen tool
 Conflict with swap | Name | Reset Shape Pen tool to its default shortcut
 Conflict with swap | Name | S, shortcut for Shape Pen tool
 Conflict with swap | Text | Edit in Drawing
@@ -641,7 +641,7 @@ Text editor | Name | Add a shortcut for Pen tool
 Text editor | Name | Edit Pen tool shortcuts as text
 Text editor | Name | Edit in Drawing · Pen tool
 Text editor | Name | F, shortcut for Pen tool
-Text editor | Name | Remove F
+Text editor | Name | Remove F, shortcut for Pen tool
 Text editor | Name | Reset Pen tool to its default shortcut
 Text editor | Name | Shortcuts as text, separated by commas or new lines
 Text editor | Placeholder | Ctrl+K, Alt+Escape
@@ -661,7 +661,7 @@ Text editor | Content | Edit in Drawing
 Text editor | Name | Add a shortcut for Shape Pen tool
 Text editor | Name | Edit Shape Pen tool shortcuts as text
 Text editor | Name | Edit in Drawing · Shape Pen tool
-Text editor | Name | Remove S
+Text editor | Name | Remove S, shortcut for Shape Pen tool
 Text editor | Name | Reset Shape Pen tool to its default shortcut
 Text editor | Name | S, shortcut for Shape Pen tool
 Text editor | Text | Edit in Drawing
@@ -741,7 +741,7 @@ Text error Ctrl+Nonsense | Name | Add a shortcut for Pen tool
 Text error Ctrl+Nonsense | Name | Edit Pen tool shortcuts as text
 Text error Ctrl+Nonsense | Name | Edit in Drawing · Pen tool
 Text error Ctrl+Nonsense | Name | F, shortcut for Pen tool
-Text error Ctrl+Nonsense | Name | Remove F
+Text error Ctrl+Nonsense | Name | Remove F, shortcut for Pen tool
 Text error Ctrl+Nonsense | Name | Reset Pen tool to its default shortcut
 Text error Ctrl+Nonsense | Name | Shortcuts as text, separated by commas or new lines
 Text error Ctrl+Nonsense | Placeholder | Ctrl+K, Alt+Escape
@@ -762,7 +762,7 @@ Text error Ctrl+Nonsense | Content | Edit in Drawing
 Text error Ctrl+Nonsense | Name | Add a shortcut for Shape Pen tool
 Text error Ctrl+Nonsense | Name | Edit Shape Pen tool shortcuts as text
 Text error Ctrl+Nonsense | Name | Edit in Drawing · Shape Pen tool
-Text error Ctrl+Nonsense | Name | Remove S
+Text error Ctrl+Nonsense | Name | Remove S, shortcut for Shape Pen tool
 Text error Ctrl+Nonsense | Name | Reset Shape Pen tool to its default shortcut
 Text error Ctrl+Nonsense | Name | S, shortcut for Shape Pen tool
 Text error Ctrl+Nonsense | Text | Edit in Drawing
@@ -842,7 +842,7 @@ Text error Ctrl+A+B | Name | Add a shortcut for Pen tool
 Text error Ctrl+A+B | Name | Edit Pen tool shortcuts as text
 Text error Ctrl+A+B | Name | Edit in Drawing · Pen tool
 Text error Ctrl+A+B | Name | F, shortcut for Pen tool
-Text error Ctrl+A+B | Name | Remove F
+Text error Ctrl+A+B | Name | Remove F, shortcut for Pen tool
 Text error Ctrl+A+B | Name | Reset Pen tool to its default shortcut
 Text error Ctrl+A+B | Name | Shortcuts as text, separated by commas or new lines
 Text error Ctrl+A+B | Placeholder | Ctrl+K, Alt+Escape
@@ -863,7 +863,7 @@ Text error Ctrl+A+B | Content | Edit in Drawing
 Text error Ctrl+A+B | Name | Add a shortcut for Shape Pen tool
 Text error Ctrl+A+B | Name | Edit Shape Pen tool shortcuts as text
 Text error Ctrl+A+B | Name | Edit in Drawing · Shape Pen tool
-Text error Ctrl+A+B | Name | Remove S
+Text error Ctrl+A+B | Name | Remove S, shortcut for Shape Pen tool
 Text error Ctrl+A+B | Name | Reset Shape Pen tool to its default shortcut
 Text error Ctrl+A+B | Name | S, shortcut for Shape Pen tool
 Text error Ctrl+A+B | Text | Edit in Drawing
@@ -943,7 +943,7 @@ Text error Ctrl | Name | Add a shortcut for Pen tool
 Text error Ctrl | Name | Edit Pen tool shortcuts as text
 Text error Ctrl | Name | Edit in Drawing · Pen tool
 Text error Ctrl | Name | F, shortcut for Pen tool
-Text error Ctrl | Name | Remove F
+Text error Ctrl | Name | Remove F, shortcut for Pen tool
 Text error Ctrl | Name | Reset Pen tool to its default shortcut
 Text error Ctrl | Name | Shortcuts as text, separated by commas or new lines
 Text error Ctrl | Placeholder | Ctrl+K, Alt+Escape
@@ -964,7 +964,7 @@ Text error Ctrl | Content | Edit in Drawing
 Text error Ctrl | Name | Add a shortcut for Shape Pen tool
 Text error Ctrl | Name | Edit Shape Pen tool shortcuts as text
 Text error Ctrl | Name | Edit in Drawing · Shape Pen tool
-Text error Ctrl | Name | Remove S
+Text error Ctrl | Name | Remove S, shortcut for Shape Pen tool
 Text error Ctrl | Name | Reset Shape Pen tool to its default shortcut
 Text error Ctrl | Name | S, shortcut for Shape Pen tool
 Text error Ctrl | Text | Edit in Drawing
@@ -1044,7 +1044,7 @@ Text error MouseLeft | Name | Add a shortcut for Pen tool
 Text error MouseLeft | Name | Edit Pen tool shortcuts as text
 Text error MouseLeft | Name | Edit in Drawing · Pen tool
 Text error MouseLeft | Name | F, shortcut for Pen tool
-Text error MouseLeft | Name | Remove F
+Text error MouseLeft | Name | Remove F, shortcut for Pen tool
 Text error MouseLeft | Name | Reset Pen tool to its default shortcut
 Text error MouseLeft | Name | Shortcuts as text, separated by commas or new lines
 Text error MouseLeft | Placeholder | Ctrl+K, Alt+Escape
@@ -1065,7 +1065,7 @@ Text error MouseLeft | Content | Edit in Drawing
 Text error MouseLeft | Name | Add a shortcut for Shape Pen tool
 Text error MouseLeft | Name | Edit Shape Pen tool shortcuts as text
 Text error MouseLeft | Name | Edit in Drawing · Shape Pen tool
-Text error MouseLeft | Name | Remove S
+Text error MouseLeft | Name | Remove S, shortcut for Shape Pen tool
 Text error MouseLeft | Name | Reset Shape Pen tool to its default shortcut
 Text error MouseLeft | Name | S, shortcut for Shape Pen tool
 Text error MouseLeft | Text | Edit in Drawing
@@ -1146,7 +1146,7 @@ Multiple conflicts | Name | Add a shortcut for Pen tool
 Multiple conflicts | Name | Edit Pen tool shortcuts as text
 Multiple conflicts | Name | Edit in Drawing · Pen tool
 Multiple conflicts | Name | F, shortcut for Pen tool
-Multiple conflicts | Name | Remove F
+Multiple conflicts | Name | Remove F, shortcut for Pen tool
 Multiple conflicts | Name | Reset Pen tool to its default shortcut
 Multiple conflicts | Name | Show Open command palette…
 Multiple conflicts | Name | Show Whiteboard
@@ -1173,7 +1173,7 @@ Multiple conflicts | Content | Edit in Drawing
 Multiple conflicts | Name | Add a shortcut for Shape Pen tool
 Multiple conflicts | Name | Edit Shape Pen tool shortcuts as text
 Multiple conflicts | Name | Edit in Drawing · Shape Pen tool
-Multiple conflicts | Name | Remove S
+Multiple conflicts | Name | Remove S, shortcut for Shape Pen tool
 Multiple conflicts | Name | Reset Shape Pen tool to its default shortcut
 Multiple conflicts | Name | S, shortcut for Shape Pen tool
 Multiple conflicts | Text | Edit in Drawing
@@ -1252,7 +1252,7 @@ Find prompt | Name | Add a shortcut for Pen tool
 Find prompt | Name | Edit Pen tool shortcuts as text
 Find prompt | Name | Edit in Drawing · Pen tool
 Find prompt | Name | F, shortcut for Pen tool
-Find prompt | Name | Remove F
+Find prompt | Name | Remove F, shortcut for Pen tool
 Find prompt | Name | Reset Pen tool to its default shortcut
 Find prompt | Text | Edit in Drawing
 Find prompt | Text | F
@@ -1268,7 +1268,7 @@ Find prompt | Content | Edit in Drawing
 Find prompt | Name | Add a shortcut for Shape Pen tool
 Find prompt | Name | Edit Shape Pen tool shortcuts as text
 Find prompt | Name | Edit in Drawing · Shape Pen tool
-Find prompt | Name | Remove S
+Find prompt | Name | Remove S, shortcut for Shape Pen tool
 Find prompt | Name | Reset Shape Pen tool to its default shortcut
 Find prompt | Name | S, shortcut for Shape Pen tool
 Find prompt | Text | Edit in Drawing
@@ -1613,7 +1613,7 @@ Invalid collision and unsupported rows | Name | Add a shortcut for Pen tool
 Invalid collision and unsupported rows | Name | Ctrl+K, shortcut for Pen tool
 Invalid collision and unsupported rows | Name | Edit Pen tool shortcuts as text
 Invalid collision and unsupported rows | Name | Edit in Drawing · Pen tool
-Invalid collision and unsupported rows | Name | Remove Ctrl+K
+Invalid collision and unsupported rows | Name | Remove Ctrl+K, shortcut for Pen tool
 Invalid collision and unsupported rows | Name | Reset Pen tool to its default shortcut
 Invalid collision and unsupported rows | Text | +
 Invalid collision and unsupported rows | Text | Conflict
@@ -1637,7 +1637,7 @@ Invalid collision and unsupported rows | Name | Add a shortcut for Shape Pen too
 Invalid collision and unsupported rows | Name | Ctrl+Nonsense, shortcut for Shape Pen tool
 Invalid collision and unsupported rows | Name | Edit Shape Pen tool shortcuts as text
 Invalid collision and unsupported rows | Name | Edit in Drawing · Shape Pen tool
-Invalid collision and unsupported rows | Name | Remove Ctrl+Nonsense
+Invalid collision and unsupported rows | Name | Remove Ctrl+Nonsense, shortcut for Shape Pen tool
 Invalid collision and unsupported rows | Name | Reset Shape Pen tool to its default shortcut
 Invalid collision and unsupported rows | Text | +
 Invalid collision and unsupported rows | Text | Ctrl
@@ -1701,7 +1701,7 @@ Keep shared shortcut | Name | Ctrl+K, shortcut for Pen tool
 Keep shared shortcut | Name | Edit Pen tool shortcuts as text
 Keep shared shortcut | Name | Edit in Drawing · Pen tool
 Keep shared shortcut | Name | Keep the shared shortcut on Pen tool
-Keep shared shortcut | Name | Remove Ctrl+K
+Keep shared shortcut | Name | Remove Ctrl+K, shortcut for Pen tool
 Keep shared shortcut | Name | Reset Pen tool to its default shortcut
 Keep shared shortcut | Text | +
 Keep shared shortcut | Text | Conflict
@@ -1759,7 +1759,7 @@ Reset several | Name | Ctrl+K, shortcut for Pen tool
 Reset several | Name | Edit Pen tool shortcuts as text
 Reset several | Name | Edit in Drawing · Pen tool
 Reset several | Name | Keep the shared shortcut on Pen tool
-Reset several | Name | Remove Ctrl+K
+Reset several | Name | Remove Ctrl+K, shortcut for Pen tool
 Reset several | Name | Reset Pen tool to its default shortcut
 Reset several | Text | +
 Reset several | Text | Conflict
@@ -1813,7 +1813,7 @@ Reset shown | Name | Ctrl+K, shortcut for Pen tool
 Reset shown | Name | Edit Pen tool shortcuts as text
 Reset shown | Name | Edit in Drawing · Pen tool
 Reset shown | Name | Keep the shared shortcut on Pen tool
-Reset shown | Name | Remove Ctrl+K
+Reset shown | Name | Remove Ctrl+K, shortcut for Pen tool
 Reset shown | Name | Reset Pen tool to its default shortcut
 Reset shown | Text | +
 Reset shown | Text | Conflict
@@ -1866,7 +1866,7 @@ Reset takes another shortcut | Name | Add a shortcut for Pen tool
 Reset takes another shortcut | Name | Ctrl+Shift+Alt+8, shortcut for Pen tool
 Reset takes another shortcut | Name | Edit Pen tool shortcuts as text
 Reset takes another shortcut | Name | Edit in Drawing · Pen tool
-Reset takes another shortcut | Name | Remove Ctrl+Shift+Alt+8
+Reset takes another shortcut | Name | Remove Ctrl+Shift+Alt+8, shortcut for Pen tool
 Reset takes another shortcut | Name | Reset Pen tool to its default shortcut
 Reset takes another shortcut | Text | +
 Reset takes another shortcut | Text | 8
@@ -1955,7 +1955,7 @@ Several owners of one chord | Name | Add a shortcut for Pen tool
 Several owners of one chord | Name | Edit Pen tool shortcuts as text
 Several owners of one chord | Name | Edit in Drawing · Pen tool
 Several owners of one chord | Name | F, shortcut for Pen tool
-Several owners of one chord | Name | Remove F
+Several owners of one chord | Name | Remove F, shortcut for Pen tool
 Several owners of one chord | Name | Reset Pen tool to its default shortcut
 Several owners of one chord | Name | Show Open command palette…
 Several owners of one chord | Name | Show Shape Pen tool
@@ -1983,7 +1983,7 @@ Several owners of one chord | Name | Add a shortcut for Shape Pen tool
 Several owners of one chord | Name | Ctrl+K, shortcut for Shape Pen tool
 Several owners of one chord | Name | Edit Shape Pen tool shortcuts as text
 Several owners of one chord | Name | Edit in Drawing · Shape Pen tool
-Several owners of one chord | Name | Remove Ctrl+K
+Several owners of one chord | Name | Remove Ctrl+K, shortcut for Shape Pen tool
 Several owners of one chord | Name | Reset Shape Pen tool to its default shortcut
 Several owners of one chord | Text | +
 Several owners of one chord | Text | Conflict
@@ -2219,7 +2219,6 @@ Layout grid defaults | Text | Ellipse tool
 Layout grid defaults | Text | Enabled
 Layout grid defaults | Text | Exit overlay
 Layout grid defaults | Text | Full
-Layout grid defaults | Text | Full bar; Micro starts it minimized to a Restore tab at the top; or hidden.
 Layout grid defaults | Text | HISTORY
 Layout grid defaults | Text | Hidden
 Layout grid defaults | Text | Highlight pointer
@@ -2238,8 +2237,8 @@ Layout grid defaults | Text | Micro
 Layout grid defaults | Text | Move tools earlier or later; the list shows the tools of every layout.
 Layout grid defaults | Text | None hidden
 Layout grid defaults | Text | Object eraser tool
-Layout grid defaults | Text | Offer the floating toolbar at all.
 Layout grid defaults | Text | Open command palette…
+Layout grid defaults | Text | Open the overlay with the toolbar as Visible and Display leave it. Off, it opens hidden each time, and the toolbar key shows it.
 Layout grid defaults | Text | Panel
 Layout grid defaults | Text | Pen feel controls
 Layout grid defaults | Text | Pen tool
@@ -2271,11 +2270,9 @@ Layout grid defaults | Text | Show success notices when using or saving presets.
 Layout grid defaults | Text | Show the Step undo and Step redo buttons and their counts in More › Canvas.
 Layout grid defaults | Text | Show the current tool, its colour and its width in a bubble beside the pointer.
 Layout grid defaults | Text | Show the shared playback pace slider in More › Canvas.
-Layout grid defaults | Text | Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.
-Layout grid defaults | Text | Show the toolbar when the overlay opens.
 Layout grid defaults | Text | Shown in each layout
 Layout grid defaults | Text | Simple
-Layout grid defaults | Text | Size of the toolbar, style row and popovers, in addition to output scaling.
+Layout grid defaults | Text | Size of the toolbar, style row and popovers, in addition to output scaling. Range 0.5–3.
 Layout grid defaults | Text | Spotlight
 Layout grid defaults | Text | Stamp tool
 Layout grid defaults | Text | Status bar
@@ -2288,11 +2285,14 @@ Layout grid defaults | Text | Tool order
 Layout grid defaults | Text | Tool preview
 Layout grid defaults | Text | Toolbar
 Layout grid defaults | Text | Undo
+Layout grid defaults | Text | Use the full toolbar; off, a small strip of buttons takes its place.
 Layout grid defaults | Text | Used when Enabled is on
 Layout grid defaults | Text | Vertical position
 Layout grid defaults | Text | Visible
 Layout grid defaults | Text | Visible items
 Layout grid defaults | Text | WINDOW
+Layout grid defaults | Text | What a visible toolbar shows: the full bar; Micro, a Restore tab at the top; or nothing.
+Layout grid defaults | Text | Whether the toolbar shows. The toolbar key changes it, and Remember state keeps the last choice.
 Layout grid defaults | Text | Zoom pill
 Layout grid defaults | Text | current
 Layout grid defaults | Text | ×
@@ -2526,7 +2526,6 @@ Layout modified and unknown item | Text | Ellipse tool
 Layout modified and unknown item | Text | Enabled
 Layout modified and unknown item | Text | Exit overlay
 Layout modified and unknown item | Text | Full
-Layout modified and unknown item | Text | Full bar; Micro starts it minimized to a Restore tab at the top; or hidden.
 Layout modified and unknown item | Text | HISTORY
 Layout modified and unknown item | Text | Hidden
 Layout modified and unknown item | Text | Highlight pointer
@@ -2545,8 +2544,8 @@ Layout modified and unknown item | Text | Line tool
 Layout modified and unknown item | Text | Micro
 Layout modified and unknown item | Text | Move tools earlier or later; the list shows the tools of every layout.
 Layout modified and unknown item | Text | Object eraser tool
-Layout modified and unknown item | Text | Offer the floating toolbar at all.
 Layout modified and unknown item | Text | Open command palette…
+Layout modified and unknown item | Text | Open the overlay with the toolbar as Visible and Display leave it. Off, it opens hidden each time, and the toolbar key shows it.
 Layout modified and unknown item | Text | Panel
 Layout modified and unknown item | Text | Pen feel controls
 Layout modified and unknown item | Text | Pen tool
@@ -2578,11 +2577,9 @@ Layout modified and unknown item | Text | Show success notices when using or sav
 Layout modified and unknown item | Text | Show the Step undo and Step redo buttons and their counts in More › Canvas.
 Layout modified and unknown item | Text | Show the current tool, its colour and its width in a bubble beside the pointer.
 Layout modified and unknown item | Text | Show the shared playback pace slider in More › Canvas.
-Layout modified and unknown item | Text | Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.
-Layout modified and unknown item | Text | Show the toolbar when the overlay opens.
 Layout modified and unknown item | Text | Shown in each layout
 Layout modified and unknown item | Text | Simple
-Layout modified and unknown item | Text | Size of the toolbar, style row and popovers, in addition to output scaling.
+Layout modified and unknown item | Text | Size of the toolbar, style row and popovers, in addition to output scaling. Range 0.5–3.
 Layout modified and unknown item | Text | Spotlight
 Layout modified and unknown item | Text | Stamp tool
 Layout modified and unknown item | Text | Status bar
@@ -2595,11 +2592,14 @@ Layout modified and unknown item | Text | Tool order
 Layout modified and unknown item | Text | Tool preview
 Layout modified and unknown item | Text | Toolbar
 Layout modified and unknown item | Text | Undo
+Layout modified and unknown item | Text | Use the full toolbar; off, a small strip of buttons takes its place.
 Layout modified and unknown item | Text | Used when Enabled is on
 Layout modified and unknown item | Text | Vertical position
 Layout modified and unknown item | Text | Visible
 Layout modified and unknown item | Text | Visible items
 Layout modified and unknown item | Text | WINDOW
+Layout modified and unknown item | Text | What a visible toolbar shows: the full bar; Micro, a Restore tab at the top; or nothing.
+Layout modified and unknown item | Text | Whether the toolbar shows. The toolbar key changes it, and Remember state keeps the last choice.
 Layout modified and unknown item | Text | Zoom pill
 Layout modified and unknown item | Text | current
 Layout modified and unknown item | Text | ×
@@ -2835,7 +2835,6 @@ Several layouts hidden | Text | Ellipse tool
 Several layouts hidden | Text | Enabled
 Several layouts hidden | Text | Exit overlay
 Several layouts hidden | Text | Full
-Several layouts hidden | Text | Full bar; Micro starts it minimized to a Restore tab at the top; or hidden.
 Several layouts hidden | Text | HISTORY
 Several layouts hidden | Text | Hidden
 Several layouts hidden | Text | Hidden in several layouts
@@ -2855,8 +2854,8 @@ Several layouts hidden | Text | Line tool
 Several layouts hidden | Text | Micro
 Several layouts hidden | Text | Move tools earlier or later; the list shows the tools of every layout.
 Several layouts hidden | Text | Object eraser tool
-Several layouts hidden | Text | Offer the floating toolbar at all.
 Several layouts hidden | Text | Open command palette…
+Several layouts hidden | Text | Open the overlay with the toolbar as Visible and Display leave it. Off, it opens hidden each time, and the toolbar key shows it.
 Several layouts hidden | Text | Panel
 Several layouts hidden | Text | Pen feel controls
 Several layouts hidden | Text | Pen tool
@@ -2888,11 +2887,9 @@ Several layouts hidden | Text | Show success notices when using or saving preset
 Several layouts hidden | Text | Show the Step undo and Step redo buttons and their counts in More › Canvas.
 Several layouts hidden | Text | Show the current tool, its colour and its width in a bubble beside the pointer.
 Several layouts hidden | Text | Show the shared playback pace slider in More › Canvas.
-Several layouts hidden | Text | Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.
-Several layouts hidden | Text | Show the toolbar when the overlay opens.
 Several layouts hidden | Text | Shown in each layout
 Several layouts hidden | Text | Simple
-Several layouts hidden | Text | Size of the toolbar, style row and popovers, in addition to output scaling.
+Several layouts hidden | Text | Size of the toolbar, style row and popovers, in addition to output scaling. Range 0.5–3.
 Several layouts hidden | Text | Spotlight
 Several layouts hidden | Text | Stamp tool
 Several layouts hidden | Text | Status bar
@@ -2905,11 +2902,14 @@ Several layouts hidden | Text | Tool order
 Several layouts hidden | Text | Tool preview
 Several layouts hidden | Text | Toolbar
 Several layouts hidden | Text | Undo
+Several layouts hidden | Text | Use the full toolbar; off, a small strip of buttons takes its place.
 Several layouts hidden | Text | Used when Enabled is on
 Several layouts hidden | Text | Vertical position
 Several layouts hidden | Text | Visible
 Several layouts hidden | Text | Visible items
 Several layouts hidden | Text | WINDOW
+Several layouts hidden | Text | What a visible toolbar shows: the full bar; Micro, a Restore tab at the top; or nothing.
+Several layouts hidden | Text | Whether the toolbar shows. The toolbar key changes it, and Remember state keeps the last choice.
 Several layouts hidden | Text | Zoom pill
 Several layouts hidden | Text | current
 Several layouts hidden | Text | ×

@@ -30,8 +30,7 @@ internal static class ChromeStyleFields
         var field = new TextBox { Name = context.Name, Width = SettingsTheme.ControlWidth, Text = context.Value!.ToJsonString( ) };
         field.PropertyChanged += ( _, args ) =>
         {
-            if ( args.Property == TextBox.TextProperty &&
-                 float.TryParse( field.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value ) && float.IsFinite( value ) )
+            if ( args.Property == TextBox.TextProperty && TryNumber( field.Text, out var value ) )
             {
                 context.Change( JsonValue.Create( value ) );
             }
@@ -45,4 +44,8 @@ internal static class ChromeStyleFields
             }
         }, value => text.Editor.Pixels( value!.ToJsonString( ) ) );
     }
+
+    /// <summary>Reads a style number as it is typed: a finite one, written as in the settings file.</summary>
+    internal static bool TryNumber( string? text, out float value ) =>
+        float.TryParse( text, NumberStyles.Float, CultureInfo.InvariantCulture, out value ) && float.IsFinite( value );
 }

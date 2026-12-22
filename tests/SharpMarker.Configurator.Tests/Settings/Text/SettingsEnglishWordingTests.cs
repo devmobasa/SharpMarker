@@ -59,11 +59,12 @@ public sealed class SettingsEnglishWordingTests
     {
         var drags = new EnglishDragShortcutText( );
         var commands = EnglishCommandText.Instance.Entries.Values.Select( caption => caption.Keywords );
+        var settings = new EnglishSettingsText( ).SettingEntries.Values.Select( setting => setting.Keywords ).OfType<string>( );
 
         return
         [
             new EnglishInterfaceText( ).SearchKeywords, new EnglishPresetsText( ).PaletteKeywords, new EnglishBoardsEditorText( ).GalleryKeywords,
-            drags.SuggestKeywords, drags.HintKeywords, .. commands
+            drags.SuggestKeywords, drags.HintKeywords, .. commands, .. settings
         ];
     }
 }

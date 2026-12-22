@@ -38,6 +38,8 @@ internal sealed class PreviewMenu : IDisposable
 
     private readonly List<NativeMenuItem> _recentMenus = [];
 
+    private readonly List<NativeMenuItem> _updateItems = [];
+
     private readonly CaptureRecents? _history;
 
     private ImmutableArray<RecentCapture> _recent = [];
@@ -106,6 +108,7 @@ internal sealed class PreviewMenu : IDisposable
         var header = new NativeMenuItem { Header = MenuHeader( _icon?.ToolTipText ), IsEnabled = false };
         _menus.Add( (menu, header) );
         menu.Items.Add( header );
+        AddUpdate( menu );
         menu.Items.Add( Item( "Show controls", _panel.ShowControls ) );
         if ( OperatingSystem.IsWindows( ) )
         {
@@ -135,6 +138,23 @@ internal sealed class PreviewMenu : IDisposable
         menu.Items.Add( quit );
 
         return menu;
+    }
+
+    /// <summary>The entry that opens a newer release's page, which shows only while the release check knows one.</summary>
+    private void AddUpdate( NativeMenu menu )
+    {
+        var update = Item( "", ( ) => _ = _session.Links.OpenReleasePageAsync( ) );
+        UpdateReleaseItem( update );
+
+        _updateItems.Add( update );
+        menu.Items.Add( update );
+    }
+
+    private void UpdateReleaseItem( NativeMenuItem item )
+    {
+        var release = _session.Links.Updates?.Available;
+        item.IsVisible = release is not null;
+        item.Header = release is null ? "" : _session.Controller.UiText.HostNotices.UpdateAvailable( release.Candidate );
     }
 
     private void AddRecentScreenshots( NativeMenu menu )
@@ -332,6 +352,11 @@ internal sealed class PreviewMenu : IDisposable
         foreach ( var item in _drawingItems )
         {
             item.Header = action;
+        }
+
+        foreach ( var item in _updateItems )
+        {
+            UpdateReleaseItem( item );
         }
 
         var text = MacCapturePermissionText.For( _session.Controller.UiText.Language );

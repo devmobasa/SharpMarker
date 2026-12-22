@@ -161,7 +161,7 @@ public sealed partial class QuestionMarkNumbersTests : IDisposable
         var scene = s.Scene;
         var crop = new PixelCrop( 0, 0, Width, Height );
         var marks = CaptureBundleMarks.Read( scene, s.Session.Document, visual.View, Affine2.Identity, crop, visual.DrawingOrder,
-            TestContext.Current.CancellationToken, hideObscuredDetails: false );
+            TestContext.Current.CancellationToken, hideObscuredDetails: false, UiText.English.Capture.HiddenText );
 
         using var actual = Render( visual.View with { Frozen = null }, [node], 1, png );
         using var transparent = new SKBitmap( Width, Height );

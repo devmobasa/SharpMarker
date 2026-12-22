@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using SharpMarker.Config;
+using SharpMarker.Configurator.Model;
 using SharpMarker.Services.Previews;
 
 namespace SharpMarker.Configurator;
@@ -57,6 +58,8 @@ internal sealed partial class RenderProfilesPage
 
         private ConfirmAction? _delete;
 
+        private readonly RowNames _names;
+
         internal ProfileCard( RenderProfilesPage page, RenderProfileConfig profile, int number )
             : this( page, InitialDraft( profile, number ) )
         {
@@ -78,35 +81,41 @@ internal sealed partial class RenderProfilesPage
             _draft = profile;
             _savedId = state.SavedId;
             _prefix = RenderProfileFields.Prefix + state.Number.ToString( CultureInfo.InvariantCulture ) + NameParts.Separator;
+            var title = Caption( );
+            _names = new RowNames( page._text.Controls, title );
             var rows = _editor;
             _name = Text( RenderProfileFields.Name, profile.Name, value => Edit( _draft with { Name = value } ) );
             rows.Children.Add( Field( _page._text.Profiles.Name, _name ) );
-            rows.Children.Add( Field( _page._text.Profiles.Id, Text( RenderProfileFields.Id, profile.Id, value => Edit( _draft with { Id = value } ) ) ) );
+            AutomationProperties.SetName( _name, _page._text.Controls.Named( _page._text.Profiles.Name, title ) );
+            var id = Text( RenderProfileFields.Id, profile.Id, value => Edit( _draft with { Id = value } ) );
+            rows.Children.Add( Field( _page._text.Profiles.Id, id ) );
+            _names.Add( id, _page._text.Profiles.Id );
             rows.Children.Add( _mappings );
             foreach ( var (mapping, identity) in profile.Mappings.Zip( state.MappingNumbers ) )
             {
                 Mapping( mapping, identity );
             }
 
-            rows.Children.Add( Button( _prefix + RenderProfileFields.AddMapping, _page._text.Profiles.AddMapping, AddMapping ) );
+            NameMappings( );
+            rows.Children.Add( RowButton( RenderProfileFields.AddMapping, _page._text.Profiles.AddMapping, AddMapping ) );
             _problem.Name = _prefix + RenderProfileFields.Problem;
             AutomationProperties.SetLiveSetting( _problem, AutomationLiveSetting.Polite );
             rows.Children.Add( _problem );
             SettingsLayout.Separate( rows );
             var content = new StackPanel { Spacing = CompanionTheme.Unit };
             _preview = _page.Preview( profile.Id, ( ) => _savedId );
-            var title = profile.Name.Length == 0 ? profile.Id : profile.Name;
             _title = _page.PickProfile( ProfilePickPrefix + _prefix, title, ( ) => _savedId );
             _swatches.Show( SwatchColours( profile.Mappings ) );
             content.Children.Add( _title );
             content.Children.Add( _preview );
             content.Children.Add( _swatches );
             var actions = new WrapPanel { ItemSpacing = CompanionTheme.Unit, LineSpacing = CompanionTheme.Unit };
-            actions.Children.Add( Button( _prefix + EditSuffix, _page._text.Profiles.Edit, ( ) => SetEditing( !_editor.IsVisible ) ) );
-            actions.Children.Add( Button( _prefix + DuplicateSuffix, _page._text.Profiles.Duplicate, ( ) => _page.Duplicate( _savedId ) ) );
+            actions.Children.Add( RowButton( EditSuffix, _page._text.Profiles.Edit, ( ) => SetEditing( !_editor.IsVisible ) ) );
+            actions.Children.Add( RowButton( DuplicateSuffix, _page._text.Profiles.Duplicate, ( ) => _page.Duplicate( _savedId ) ) );
             _delete = new ConfirmAction( _page._text.Controls, _prefix + RenderProfileFields.Remove, _page._text.Profiles.RemoveProfile,
                 _page._text.Profiles.RemoveProfile, SettingsTheme.ControlHeight, Remove, destructive: true );
             _delete.Question = _page._text.Profiles.DeleteQuestion;
+            _names.Add( _delete.Trigger, _page._text.Profiles.RemoveProfile );
             actions.Children.Add( _delete.Trigger );
             content.Children.Add( actions );
             content.Children.Add( _delete.Prompt );
@@ -152,6 +161,28 @@ internal sealed partial class RenderProfilesPage
             var mapping = new RenderColorMapping { From = DefaultSourceRgb, To = DefaultTargetRgb };
             Edit( _draft with { Mappings = _draft.Mappings.Add( mapping ) } );
             Mapping( mapping );
+            NameMappings( );
+        }
+
+        private Button RowButton( string suffix, string label, Action action ) => _names.Add( Button( _prefix + suffix, label, action ), label );
+
+        private string Caption( ) => _draft.Name.Length == 0 ? _savedId : _draft.Name;
+
+        /// <summary>Names each mapping's colours and its Remove by the profile and the mapping's place in it.</summary>
+        private void NameMappings( )
+        {
+            var text = _page._text;
+            for ( var index = 0; index < _mappings.Children.Count; index++ )
+            {
+                var rows = ( StackPanel ) _mappings.Children[index];
+                var place = text.Controls.Named( Caption( ), PresetNames.Number( index ) );
+                var fields = (( StackPanel ) rows.Children[0])
+                    .Children.OfType<ColorField>( )
+                    .ToArray( );
+                fields[0].Describe( text.Controls.Named( text.Profiles.FromRgb, place ) );
+                fields[1].Describe( text.Controls.Named( text.Profiles.ToRgb, place ) );
+                AutomationProperties.SetName( rows.Children[^1], text.Controls.Named( text.Profiles.RemoveMapping, place ) );
+            }
         }
 
         private void Mapping( RenderColorMapping mapping, int? identity = null )
@@ -205,7 +236,9 @@ internal sealed partial class RenderProfilesPage
         private void Edit( RenderProfileConfig draft )
         {
             _draft = draft;
-            ShowCaption( _title, draft.Name.Length == 0 ? _savedId : draft.Name );
+            ShowCaption( _title, Caption( ) );
+            _names.Rename( Caption( ) );
+            NameMappings( );
             RefreshOverrideMarkers( );
             _delete?.Withdraw( );
             var normalized = draft.Normalize( );
@@ -213,6 +246,8 @@ internal sealed partial class RenderProfilesPage
             ShowProblem( problem );
             if ( problem is not null )
             {
+                _page._changed( );
+
                 return;
             }
 
@@ -221,6 +256,32 @@ internal sealed partial class RenderProfilesPage
             ShowActive( _page.ActiveProfile( ) );
             _swatches.Show( SwatchColours( normalized.Mappings ) );
             _page.ShowPreview( _preview, _savedId );
+        }
+
+        /// <summary>What is wrong with a draft that was not written; none once the card shows what the document holds.</summary>
+        internal SaveProblem? Unsaved
+        {
+            get
+            {
+                if ( _problemKind is not { } kind )
+                {
+                    return null;
+                }
+
+                return new( _page._text.Profiles.Problems[kind], RenderProfileNames.Section, _prefix );
+            }
+        }
+
+        internal bool HasTakenId => _problemKind == RenderProfileProblem.DuplicateId;
+
+        internal void Retry( ) => Edit( _draft );
+
+        /// <summary>Opens the card's fields and focuses the first, with the problem below them.</summary>
+        internal void RevealEditor( )
+        {
+            SetEditing( true );
+            FocusName( );
+            RowSpotlight.Show( View );
         }
 
         internal CardDraft CaptureDraft( ) => new( _savedId, _draft, _number, _mappingNumber,
@@ -264,6 +325,8 @@ internal sealed partial class RenderProfilesPage
         private void Remove( )
         {
             var before = _page._document.Config.RenderProfiles;
+            var profile = before.Profiles.First( item => item.Id == _savedId );
+            var deleted = new DeletedProfile( profile, before.Active == _savedId, before.ExportProfile == _savedId );
             var position = _page._cards.Children.IndexOf( View );
             _page.Update( config => config with
             {
@@ -274,7 +337,7 @@ internal sealed partial class RenderProfilesPage
 
             _page._cards.Children.Remove( View );
             _page._editors.Remove( this );
-            _page.OfferUndo( this, before, _page._document.Config.RenderProfiles, position );
+            _page.OfferUndo( this, deleted, position );
         }
     }
 }

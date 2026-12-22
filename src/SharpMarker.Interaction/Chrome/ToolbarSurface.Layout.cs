@@ -102,6 +102,9 @@ internal sealed partial class ToolbarSurface
     /// <summary>Icon buttons widen a little while they carry a key caption, so a caption such as Shift+F9 fits.</summary>
     private static float ItemWidth( ToolbarConfig toolbar ) => toolbar.UseIcons ? toolbar.ShortcutHints ? 40 : 36 : 112;
 
+    /// <summary>The button that names itself in words is wider than the icons; every other item of the strip has the same width.</summary>
+    private static float ItemWidth( Widget item, float width ) => item.Id == WidgetIds.SaveStyle ? MathF.Max( SaveStyleWidthPixels, width ) : width;
+
     private Widget CommandButton( string name )
     {
         var command = App.Commands.Get( name );
@@ -265,7 +268,7 @@ internal sealed partial class ToolbarSurface
 
         if ( toolbar.Presets )
         {
-            strip.AddRange( SlotButtons( ) );
+            strip.AddRange( PresetButtons( ) );
             strip.Add( CommandButton( CommandNames.ChooseStylePreset ) );
         }
 
@@ -299,7 +302,7 @@ internal sealed partial class ToolbarSurface
 
         if ( measure.Width > available )
         {
-            RemoveAll( strip, measure, static item => item.Look == WidgetLook.PresetSlot );
+            RemoveAll( strip, measure, IsPresetButton );
         }
 
         if ( measure.Width > available )
@@ -319,7 +322,7 @@ internal sealed partial class ToolbarSurface
         {
             if ( strip[index].Id is not (TokenNames.Grip or TokenNames.Overflow) && !IsCore( strip[index].Id ) )
             {
-                measure.Remove( Island( strip[index] ) );
+                measure.Remove( strip[index] );
                 strip.RemoveAt( index );
             }
         }

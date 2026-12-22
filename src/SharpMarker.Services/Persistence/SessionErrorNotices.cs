@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using SharpMarker.Config.Storage;
 using SharpMarker.Interaction.Operations;
 
 namespace SharpMarker.Services.Persistence;
@@ -33,9 +34,27 @@ public static class SessionErrorNotices
         [SessionOperationError.Io] = WorkerCode.Io
     }.ToFrozenDictionary( );
 
-    public static WorkerNotice Save( SaveError error ) => new WorkerCodeNotice( SaveCodes[error] );
+    /// <summary>The worker text key of each storage cause that says more than the plain error does.</summary>
+    private static readonly FrozenDictionary<StorageFailureCause, WorkerCode> CauseCodes = new Dictionary<StorageFailureCause, WorkerCode>
+    {
+        [StorageFailureCause.DiskFull] = WorkerCode.DiskFull,
+        [StorageFailureCause.NotPermitted] = WorkerCode.NotPermitted,
+        [StorageFailureCause.FolderMissing] = WorkerCode.FolderMissing
+    }.ToFrozenDictionary( );
 
-    public static WorkerNotice Operation( SessionOperationError error ) => new WorkerCodeNotice( OperationCodes[error] );
+    public static WorkerNotice Save( SaveError error ) => Save( error, null );
+
+    public static WorkerNotice Operation( SessionOperationError error ) => Operation( error, null );
+
+    /// <summary>The error's caption, or its cause's when a plain I/O error has one; only the cause is kept, so equal failures give equal notices.</summary>
+    public static WorkerNotice Save( SaveError error, StorageFailure? failure ) =>
+        new WorkerCodeNotice( error == SaveError.Io ? Narrowed( SaveCodes[error], failure ) : SaveCodes[error] );
+
+    public static WorkerNotice Operation( SessionOperationError error, StorageFailure? failure ) =>
+        new WorkerCodeNotice( error == SessionOperationError.Io ? Narrowed( OperationCodes[error], failure ) : OperationCodes[error] );
+
+    private static WorkerCode Narrowed( WorkerCode plain, StorageFailure? failure ) =>
+        failure is not null && CauseCodes.TryGetValue( failure.Cause, out var cause ) ? cause : plain;
 
     /// <summary>The same cleanup outcome in every host; a failed or unconfirmed deletion never claims the files are gone.</summary>
     public static WorkerNotice DamagedCopyCleanup( SessionOperationResult result )

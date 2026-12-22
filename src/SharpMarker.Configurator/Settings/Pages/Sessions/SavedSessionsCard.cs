@@ -23,7 +23,11 @@ internal sealed partial class SavedSessionsCard : IQuestion
 
     private SavedSessionsText _text;
 
+    private ControlsText _controls;
+
     private readonly Func<AppConfig> _config;
+
+    private readonly Func<IFolderPicker> _picker;
 
     private readonly StackPanel _list = new( ) { Spacing = CompanionTheme.Unit };
 
@@ -49,11 +53,15 @@ internal sealed partial class SavedSessionsCard : IQuestion
     private bool _revealClearTools;
 
     /// <param name="config">The saved configuration whose defaults and save policy the action follows.</param>
-    internal SavedSessionsCard( SavedSessionsSource source, SavedSessionsText text, Func<AppConfig> config )
+    /// <param name="picker">The dialog behind Browse, asked for each time so a window can swap it.</param>
+    internal SavedSessionsCard( SavedSessionsSource source, ConfiguratorText words, Func<AppConfig> config, Func<IFolderPicker> picker )
     {
+        var text = words.SavedSessions;
         _source = source;
         _text = text;
+        _controls = words.Controls;
         _config = config;
+        _picker = picker;
         _status = SettingsLayout.Note( text.Loading );
         _status.Name = SavedSessionsNames.Status;
         AutomationProperties.SetLiveSetting( _status, AutomationLiveSetting.Polite );
@@ -82,14 +90,16 @@ internal sealed partial class SavedSessionsCard : IQuestion
     /// and what was typed in it stay. In new words an idle card reads the list again when it next shows, as a new card would; a busy one
     /// keeps its action, whose result arrives in the new words.
     /// </summary>
-    internal void Retext( SavedSessionsText text )
+    internal void Retext( ConfiguratorText words )
     {
+        var text = words.SavedSessions;
         if ( ReferenceEquals( text, _text ) )
         {
             return;
         }
 
         _text = text;
+        _controls = words.Controls;
         _refresh.Content = text.Refresh;
         AutomationProperties.SetName( _refresh, text.Refresh );
         _hint.Text = text.Hint;
@@ -166,7 +176,9 @@ internal sealed partial class SavedSessionsCard : IQuestion
     /// Runs one action on a worker with the save policy read when it was asked for, then shows its list and what it did; an action asked
     /// for while another runs is ignored.
     /// </summary>
-    private async Task RunAsync( Func<SessionLibrary, SessionStorePolicy, SessionLibraryResult> action, Func<SessionLibraryResult, string>? describe )
+    /// <param name="changed">The session the action changes; what was typed in its row is used up when the action succeeds.</param>
+    private async Task RunAsync( Func<SessionLibrary, SessionStorePolicy, SessionLibraryResult> action, Func<SessionLibraryResult, string>? describe,
+        string? changed = null )
     {
         if ( _busy )
         {
@@ -183,6 +195,11 @@ internal sealed partial class SavedSessionsCard : IQuestion
             _unconfirmedPublication = result.UnconfirmedPublication;
             _armed = null;
             _status.Text = Describe( result, describe );
+            if ( changed is not null && result.Error is null )
+            {
+                DropTyped( changed );
+                FollowFocus( changed, result.Path );
+            }
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
@@ -242,6 +259,7 @@ internal sealed partial class SavedSessionsCard : IQuestion
 
     private void Begin( )
     {
+        RememberFocus( );
         _busy = true;
         _status.Text = _text.Working;
         _refresh.IsEnabled = false;
@@ -260,7 +278,13 @@ internal sealed partial class SavedSessionsCard : IQuestion
     /// <summary>Arms or disarms the two-step clear for one session, as Wayscriber's Confirm Clear and Cancel do.</summary>
     private Task ArmAsync( string? path, bool tools = false )
     {
+        RememberFocus( );
         _armed = path is null ? null : new Armed( path, tools );
+        if ( _armed is not null )
+        {
+            _clearPart = tools ? SavedSessionsNames.ClearTools : SavedSessionsNames.Clear;
+        }
+
         Fill( );
         if ( _armed is not null )
         {
@@ -280,6 +304,7 @@ internal sealed partial class SavedSessionsCard : IQuestion
             return;
         }
 
+        RememberFocus( );
         _armed = null;
         Fill( );
     }

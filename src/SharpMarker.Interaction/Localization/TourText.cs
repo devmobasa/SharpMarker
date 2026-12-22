@@ -41,10 +41,20 @@ public abstract partial class TourText
 
     internal ImmutableArray<TourStep> Steps { get; }
 
-    /// <summary>Each step's text by its index, except the colour and size step's, which <see cref="ColorAndSizeBody"/> composes.</summary>
+    /// <summary>
+    /// Each step's text by its index, except those that <see cref="DrawBody"/>, <see cref="ColorAndSizeBody"/> and <see cref="HideBody"/> compose.
+    /// </summary>
     public IReadOnlyDictionary<int, string> Bodies { get; }
 
+    /// <summary>What to try first, and the key that clears everything, since it is a plain letter beside other keys.</summary>
+    /// <param name="clear">The key that clears all drawings, or null when there is none.</param>
+    public abstract string DrawBody( string? clear );
+
     public abstract string ColorAndSizeBody( string? red, string? larger, string? smaller );
+
+    /// <summary>How to hide the overlay and bring it back.</summary>
+    /// <param name="showHide">The desktop's shortcut that opens the overlay, or null when there is none.</param>
+    public abstract string HideBody( string? showHide );
 
     public abstract string Position( int position, int count );
 
@@ -131,6 +141,6 @@ public abstract partial class TourText
         return texts.ToFrozenDictionary( );
     }
 
-    /// <summary>The colour and size step's text names the configured keys, so it has no fixed text.</summary>
-    private static bool HasFixedBody( TourStepId step ) => step != TourStepId.ColourAndSize;
+    /// <summary>The texts of these three steps name the configured keys, so they have no fixed text.</summary>
+    private static bool HasFixedBody( TourStepId step ) => step is not (TourStepId.DrawAndUndo or TourStepId.ColourAndSize or TourStepId.HideAndComeBack);
 }

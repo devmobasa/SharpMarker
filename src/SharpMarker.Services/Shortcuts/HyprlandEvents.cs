@@ -37,7 +37,7 @@ public sealed class HyprlandEvents : IDisposable
     /// <summary>The event socket of the Hyprland instance this daemon runs in, ready; null outside Hyprland.</summary>
     public static async Task<HyprlandEvents?> ConnectAsync( ILogger logger, CancellationToken stop, string hyprctl = "hyprctl" )
     {
-        if ( InstanceDirectory( ) is not { } directory )
+        if ( HyprlandRequests.InstanceDirectory( ) is not { } directory )
         {
             return null;
         }
@@ -60,19 +60,6 @@ public sealed class HyprlandEvents : IDisposable
         guard.Keep( );
 
         return events;
-    }
-
-    /// <summary>The directory that holds the sockets of the Hyprland instance this process runs in; null outside Hyprland.</summary>
-    internal static string? InstanceDirectory( )
-    {
-        var signature = Environment.GetEnvironmentVariable( EnvironmentNames.HYPRLANDINSTANCESIGNATURE );
-        var runtime = Environment.GetEnvironmentVariable( LocalNames.XDGRUNTIMEDIR );
-        if ( string.IsNullOrEmpty( signature ) || string.IsNullOrEmpty( runtime ) )
-        {
-            return null;
-        }
-
-        return Path.Combine( runtime, LocalNames.Hypr, signature );
     }
 
     /// <summary>Watches a socket that is already connected and ready, as a stand-in compositor's.</summary>
@@ -198,9 +185,5 @@ file static class LocalNames
 {
     internal const string Commit = "commit";
 
-    internal const string Hypr = "hypr";
-
     internal const string Socket2Sock = ".socket2.sock";
-
-    internal const string XDGRUNTIMEDIR = "XDG_RUNTIME_DIR";
 }

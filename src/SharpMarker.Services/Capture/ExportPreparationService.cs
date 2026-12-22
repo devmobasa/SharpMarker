@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Foundation;
@@ -40,6 +39,7 @@ public sealed class ExportPreparationService( IDesktopCapture? direct = null )
             return new ExportPreparationFailure( missing, ExportRefusal.MissingImage );
         }
 
+        Func<AssetId, RasterPixels?>? desktop = null;
         if ( annotated && backdrop.IsLive )
         {
             // The desktop frozen for the zoom or a blur is what the screen shows; only a live desktop is captured afresh.
@@ -63,19 +63,17 @@ public sealed class ExportPreparationService( IDesktopCapture? direct = null )
                     return new ExportPreparationFailure( new AnnotatedCaptureUnavailableNotice( reason ) );
                 }
 
-                var desktop = await DesktopPngAsync( direct, plan, lifecycle, stop )
+                var read = await DesktopAsync( direct, plan, lifecycle, stop )
                     .ConfigureAwait( false );
 
-                if ( !desktop.TryGetOk( out var png, out var error ) )
+                if ( !read.TryGetOk( out var pixels, out var error ) )
                 {
                     return new ExportPreparationFailure( error );
                 }
 
-                var asset = new AssetId( Convert.ToHexStringLower( SHA256.HashData( png ) ) );
-                var original = assets;
-                assets = id => id == asset ? png : original( id );
+                desktop = id => id == CapturePixels.Desktop ? pixels : null;
                 // The desktop stands on its own monitor's part of the canvas.
-                backdrop = new( null, new ImageBackground( asset, ImageFit.Stretch ) { Frame = viewport.DesktopArea } );
+                backdrop = new( null, new ImageBackground( CapturePixels.Desktop, ImageFit.Stretch ) { Frame = viewport.DesktopArea } );
             }
         }
         else if ( backdrop.IsLive )
@@ -87,7 +85,7 @@ public sealed class ExportPreparationService( IDesktopCapture? direct = null )
         if ( !preview )
         {
             var png = DocumentRaster.Render( scene, backdrop, viewport, plan.Width, plan.Height, assets, id => metadata.GetValueOrDefault( id ),
-                antialiasing: antialiasing, stop: stop, colors: colors );
+                antialiasing: antialiasing, stop: stop, colors: colors, lent: desktop );
 
             stop.ThrowIfCancellationRequested( );
 
@@ -96,7 +94,7 @@ public sealed class ExportPreparationService( IDesktopCapture? direct = null )
 
         // The preview is drawn from the pixels the PNG is encoded from, so the PNG is not decoded again.
         return DocumentRaster.Render( scene, backdrop, viewport, plan.Width, plan.Height, assets, id => metadata.GetValueOrDefault( id ),
-            ( png, pixels ) => ExportPixels.Prepare( png, pixels, caption ), antialiasing: antialiasing, stop: stop, colors: colors );
+            ( png, pixels ) => ExportPixels.Prepare( png, pixels, caption ), antialiasing: antialiasing, stop: stop, colors: colors, lent: desktop );
     }
 
     private static WorkerNotice ReviewCaption( bool annotated, bool fallback )
@@ -134,10 +132,10 @@ public sealed class ExportPreparationService( IDesktopCapture? direct = null )
     }
 
     /// <summary>
-    /// The live desktop as a PNG at the plan's native size, encoded once the overlay is back. Only verified pixels of exactly the planned
-    /// size are used.
+    /// The live desktop's pixels at the plan's native size, once the overlay is back. Only verified pixels of exactly the planned size are
+    /// used.
     /// </summary>
-    private static async Task<Result<byte[], WorkerNotice>> DesktopPngAsync( IDesktopCapture capture, ExportPlan plan, AcquisitionLifecycle? lifecycle,
+    private static async Task<Result<RasterPixels, WorkerNotice>> DesktopAsync( IDesktopCapture capture, ExportPlan plan, AcquisitionLifecycle? lifecycle,
         CancellationToken stop )
     {
         var read = await capture
@@ -156,11 +154,11 @@ public sealed class ExportPreparationService( IDesktopCapture? direct = null )
                 .ConfigureAwait( false );
         }
 
-        if ( CapturePixels.Png( pixels ) is not { } png )
+        if ( pixels.Bgra.Length != ( long ) pixels.Width * pixels.Height * CapturePixels.BytesPerPixel )
         {
             return Result.Err<WorkerNotice>( WorkerNoticeId.DesktopEncodeFailed );
         }
 
-        return Result.Ok( png );
+        return Result.Ok( pixels );
     }
 }

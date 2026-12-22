@@ -17,19 +17,19 @@ public sealed class SessionCopyAdmissionCleanupTests
             var (session, bytes) = AssetDescriptorLifetimeTests.Images( SessionStore.MaximumRetainedAssets );
             using var store = new SessionStore( Path.Combine( root, "Full.wayscriber" ) );
             var first = store.Save( session, 0, bytes );
-            Assert.True( first.Success, $"Save {store.Path}: {first.Error}; HResult={first.IoFailure?.HResult}; {first.IoFailure}" );
+            Assert.True( first.Success, $"Save {store.Path}: {first.Error}; HResult={first.Failure?.Exception.HResult}; {first.Failure?.Exception}" );
             using var saved = first.Value!;
 
             for ( var attempt = 0; attempt < 3; attempt++ )
             {
                 var read = store.Load( );
-                Assert.True( read.Success, $"Load {store.Path}: {read.Error}; HResult={read.IoFailure?.HResult}; {read.IoFailure}" );
+                Assert.True( read.Success, $"Load {store.Path}: {read.Error}; HResult={read.Failure?.Exception.HResult}; {read.Failure?.Exception}" );
                 using var loaded = read.Value!;
 
                 Assert.Equal( bytes.Keys.ToHashSet( ), loaded.RetainedAssets.Keys.ToHashSet( ) );
                 var result = store.Save( loaded.Session, loaded.Revision );
                 using var resaved = result.Value;
-                Assert.True( result.Success, $"Save {store.Path}: {result.Error}; HResult={result.IoFailure?.HResult}; {result.IoFailure}" );
+                Assert.True( result.Success, $"Save {store.Path}: {result.Error}; HResult={result.Failure?.Exception.HResult}; {result.Failure?.Exception}" );
             }
         }
         finally

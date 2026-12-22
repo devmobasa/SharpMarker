@@ -26,7 +26,7 @@ public sealed partial class LanguageSwitchStateTests
             BoardGalleryTestActions.Select( host.Window, "board-2" );
             host.Type( BoardsNames.Scope( 1 ) + BoardsNames.Id, "invalid id" );
             host.Find<CheckBox>( BoardsNames.Scope( 1 ) + BoardsNames.Pinned ).IsChecked = true;
-            await Switch( host );
+            await SwitchOverDrafts( host );
             Assert.Equal( "Second", host.Find<TextBox>( BoardsNames.Scope( 1 ) + BoardsNames.Name ).Text );
             Assert.Equal( "invalid id", host.Find<TextBox>( BoardsNames.Scope( 1 ) + BoardsNames.Id ).Text );
             Assert.True( host.Find<CheckBox>( BoardsNames.Scope( 1 ) + BoardsNames.Pinned ).IsChecked );
@@ -125,7 +125,15 @@ public sealed partial class LanguageSwitchStateTests
         .ToArray( );
 
     private static Task Run( string section, Func<PresetsTestHost, Task> action ) => PresetsTestHost.Run( action,
-        PresetsTestHost.Seeded( ), section: section, languages: SettingsPseudoLocaleTests.SwitchLanguages( ConfiguratorTestText.Pseudo( ) ) );
+        PresetsTestHost.Seeded( ), section: section, languages: ConfiguratorTestText.SwitchLanguages( ConfiguratorTestText.Pseudo( ) ) );
+
+    /// <summary>A page's draft that cannot be written refuses a save of the settings, so the document is saved and the window switched directly.</summary>
+    private static async Task SwitchOverDrafts( PresetsTestHost host )
+    {
+        Assert.True( await host.Document.SaveAsync( ) );
+        host.Window.ApplyLanguage( ConfiguratorTestText.Pseudo( ) );
+        await AboutWindowTests.Settle( );
+    }
 
     private static async Task Switch( PresetsTestHost host )
     {

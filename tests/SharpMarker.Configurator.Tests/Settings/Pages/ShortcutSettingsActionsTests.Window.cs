@@ -59,13 +59,12 @@ public sealed partial class ShortcutSettingsActionsTests
     [InlineData( false, "Super+XF86AudioPlay" )]
     [InlineData( true, "Super+XF86AudioPlay" )]
     [Trait( "Category", "WindowsKnownFailure" )]
-    public async Task MalformedDraftShowsInlineErrorAndRefusesBothSavePathsWithoutWriting( bool chinese, string draft )
+    public async Task MalformedDraftShowsInlineErrorAndNeitherSavePathWritesTheSettings( bool chinese, string draft )
     {
         var desktop = new FakeShortcutDesktop( );
         await RunShortcutWindow( desktop, async host =>
         {
             var original = File.ReadAllBytes( host.Paths.Config );
-            var originalStyles = File.ReadAllBytes( host.Paths.Styles );
             EditorTests.SelectSection( host.Window, ConfiguratorSections.Presets );
             host.Type( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "Pending palette" );
             EditorTests.SelectSection( host.Window, ToggleShortcut.Section );
@@ -86,11 +85,14 @@ public sealed partial class ShortcutSettingsActionsTests
             Assert.Contains( expected, DataValidationErrors.GetErrors( field )!.Cast<string>( ) );
             Assert.Equal( "<Super>g", host.Document.Config.Daemon.ToggleShortcut );
 
+            // The style library has no problem, so its edit is saved; the settings wait for the shortcut.
             host.Click( EditorNames.Save );
+            await host.UntilIdleAsync( ( ) => !host.Styles.Dirty );
+            Assert.Equal( "Pending palette", host.Store.Load( ).Value!.Palettes[0].Name );
+
             host.Click( ShortcutSettingsActions.ApplyName );
             await AboutWindowTests.Settle( );
             Assert.Equal( original, File.ReadAllBytes( host.Paths.Config ) );
-            Assert.Equal( originalStyles, File.ReadAllBytes( host.Paths.Styles ) );
             Assert.Equal( 0, desktop.Writes );
             Assert.Equal( "'<Super>g'", desktop.Binding );
             Assert.Equal( draft, field.Text );

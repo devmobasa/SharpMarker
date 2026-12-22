@@ -11,7 +11,7 @@ public sealed class OverlayRefusalTests
     [InlineData( Busy, "Finish the open file action or dialog first, then try again." )]
     [InlineData( Restoring, "Restoring the last drawing; try again in a moment." )]
     [InlineData( Capturing, "A capture or chooser is using the screen; try again when it ends." )]
-    [InlineData( Asleep, "Ink stays hidden while the Mac or its displays sleep or this session is inactive; try again after waking." )]
+    [InlineData( Asleep, "Ink stays hidden while the computer or its displays sleep or this session is inactive; try again after waking." )]
     public async Task DrawOrPassThroughThatMayNotShowInkTellsWhyInTheStatusLine( string reason, string expected )
     {
         foreach ( var drawing in new[] { true, false } )

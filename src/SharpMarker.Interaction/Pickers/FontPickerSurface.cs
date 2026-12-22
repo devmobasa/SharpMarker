@@ -12,7 +12,8 @@ using SharpMarker.Interaction.Widgets;
 namespace SharpMarker.Interaction.Pickers;
 
 /// <summary>The text-style family's modal list; it never enumerates fonts or owns rendering resources.</summary>
-internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, Rect2? candidates, Rect2? editedLine ) : ILocalizedCommandRefusal
+internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, Rect2? candidates, Rect2? editedLine )
+    : ILocalizedCommandRefusal, ITextFieldSurface
 {
     private const float Header = 64;
 
@@ -20,13 +21,17 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
 
     private const float Footer = 28;
 
+    private const float QueryInsetX = 8;
+
+    private const float QueryInsetY = 2;
+
     private readonly ScrollAccumulator _wheel = new( );
 
     private FontCatalog? _catalog;
 
     private ImmutableArray<FontFamily> _rows = [];
 
-    private string _query = "";
+    private readonly SingleLineField _query = new( maximum: 128 );
 
     private bool _monospace;
 
@@ -70,7 +75,22 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
 
     public long KeyboardFocusVersion { get; private set; }
 
-    public TextInputSnapshot? TextInput => new( _query, Band( 32, Header ) );
+    public SingleLineField? TextField => _query;
+
+    public TextInputSnapshot? TextInput => _query.Input( QueryBounds );
+
+    private Rect2 QueryBounds
+    {
+        get
+        {
+            var band = Band( 32, Header );
+
+            var left = band.Left + QueryInsetX;
+            var top = band.Top + QueryInsetY;
+
+            return new( left, top, MathF.Max( left, band.Right - QueryInsetX ), MathF.Max( top, band.Bottom - QueryInsetY ) );
+        }
+    }
 
     private int Visible => Math.Max( 0, ( int ) ((_bounds.Height - Header - Footer) / RowHeight) );
 
@@ -81,7 +101,7 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
         if ( queryChanged || !ReferenceEquals( _catalog, app.Fonts ) )
         {
             _catalog = app.Fonts;
-            var matches = _catalog?.Filter( _query, _monospace ) ?? [];
+            var matches = _catalog?.Filter( _query.Text, _monospace ) ?? [];
             _rows = OrderFamilies( matches );
 
             var currentFamily = queryChanged ? null : app.FontFamily;
@@ -154,16 +174,14 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
     public Outcome Handle( InputEvent input )
     {
         Refresh( );
+        if ( FieldInput.Composition( input, _query.IsComposing ) is { } typed )
+        {
+            return Type( typed );
+        }
+
         if ( input is InteractionCanceled or KeyEvent { Pressed: true, Key: KeyCode.Escape } )
         {
             app.Close( Id );
-
-            return Outcome.Consumed;
-        }
-
-        if ( input is TextCommit commit )
-        {
-            Query( TextEdit.RemoveTail( _query, commit.DeleteBefore ) + commit.Text );
 
             return Outcome.Consumed;
         }
@@ -237,17 +255,9 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
         {
             _focus = key.Key == KeyCode.Home ? 0 : _rows.Length - 1;
         }
-        else if ( key.Key == KeyCode.Backspace )
+        else if ( FieldInput.Key( key ) is { } edit )
         {
-            Query( key.Mods.HasFlag( Modifiers.Ctrl ) ? TextEdit.RemoveWord( _query ) : TextEdit.RemoveTail( _query, 1 ) );
-        }
-        else if ( key is { Key: KeyCode.U, Mods: Modifiers.Ctrl } )
-        {
-            Query( "" );
-        }
-        else if ( key.Mods is Modifiers.None or Modifiers.Shift && key.Text.Length > 0 )
-        {
-            Query( _query + key.Text );
+            Type( edit );
         }
 
         _focus = Math.Clamp( _focus, 0, Math.Max( 0, _rows.Length - 1 ) );
@@ -256,10 +266,14 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
         return Outcome.Consumed;
     }
 
-    private void Query( string query )
+    private Outcome Type( FieldEdit edit )
     {
-        _query = TextEdit.Truncate( query, 128 );
-        Refresh( queryChanged: true );
+        if ( _query.Apply( edit ) )
+        {
+            Refresh( queryChanged: true );
+        }
+
+        return Outcome.Consumed;
     }
 
     private Outcome Apply( string family )
@@ -278,25 +292,24 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         Refresh( );
-        Add( "panel", 0, _bounds, new( WidgetKinds.Panel, "" ) );
+        Add( "panel", 0, _bounds, new WidgetVisual( WidgetKinds.Panel, "" ) );
         var detail = _monospace ? app.UiText.FontPicker.Monospace : app.UiText.FontPicker.AllFontsRecentFirst;
         Add( "title", 0, Band( 0, 32 ),
-            new( WidgetKinds.PanelHeader, app.UiText.FontPicker.FontPicker ) { Detail = detail } );
+            new WidgetVisual( WidgetKinds.PanelHeader, app.UiText.FontPicker.FontPicker ) { Detail = detail } );
 
-        Add( "query", 0, Band( 32, Header ),
-            new( WidgetKinds.TextField, _query.Length == 0 ? app.UiText.FontPicker.SearchInstalledFamilies : _query, Focused: true ) );
+        Add( "query", 0, QueryBounds, _query.Visual( app.UiText.FontPicker.SearchInstalledFamilies ) );
 
         var hint = _catalog is null
             ? app.UiText.FontPicker.LoadingInstalledFonts
             : _catalog.Error ?? (_rows.IsEmpty ? app.UiText.FontPicker.NoMatches : app.UiText.FontPicker.Footer);
 
-        Add( "hint", 0, Band( _bounds.Height - Footer, _bounds.Height ), new( WidgetKinds.Hint, hint ) );
+        Add( "hint", 0, Band( _bounds.Height - Footer, _bounds.Height ), new WidgetVisual( WidgetKinds.Hint, hint ) );
         for ( var index = _scroll; index < _rows.Length && index < _scroll + Visible; index++ )
         {
             var family = _rows[index].Name;
             var top = Header + (index - _scroll) * RowHeight;
             Add( "row", index, Band( top, top + RowHeight ),
-                new( WidgetKinds.Command, family, Focused: index == _focus && _keyboard )
+                new WidgetVisual( WidgetKinds.Command, family, Focused: index == _focus && _keyboard )
                 {
                     Look = WidgetLook.Action,
                     Decoration = new FontPreviewVisual( family, app.UiText.Paint.FontSample ),
@@ -309,7 +322,7 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
         ScrollIndicator.Build( builder, LocalNames.Fonts, Band( Header, _bounds.Height - Footer ), _scroll, Visible,
             _rows.Length, LastOffset );
 
-        void Add( string part, int index, Rect2 bounds, WidgetVisual visual ) => builder.Add(
+        void Add( string part, int index, Rect2 bounds, object visual ) => builder.Add(
             new( new( NodeLayer.Overlay, LocalNames.NodeOwnersFonts + part, index ), bounds, NodeSpace.Screen, visual ) );
     }
 }

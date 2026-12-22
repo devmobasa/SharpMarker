@@ -73,16 +73,8 @@ public sealed partial class EditorWindow
                 RevealAction( result );
 
                 break;
-            case SearchKind.Command:
-                Bindings?.Reveal( new CommandId( result.Key ) );
-
-                break;
-            case SearchKind.Template:
-                Boards?.Reveal( result.Key );
-
-                break;
-            case SearchKind.Palette or SearchKind.Slot or SearchKind.Preset:
-                Presets?.Reveal( result.Key );
+            case SearchKind.Command or SearchKind.Template or SearchKind.Palette or SearchKind.Slot or SearchKind.Preset:
+                _pages.GetValueOrDefault( result.Section )?.Reveal( result.Key );
 
                 break;
             case SearchKind.Layout:
@@ -120,7 +112,7 @@ public sealed partial class EditorWindow
         switch ( result.Section )
         {
             case ConfiguratorSections.Presets:
-                Presets?.Reveal( result.Key );
+                _pages.GetValueOrDefault( result.Section )?.Reveal( result.Key );
 
                 break;
             case SettingNames.Session:
@@ -185,21 +177,12 @@ public sealed partial class EditorWindow
         else if ( SettingsShortcuts.IsCommandShortcut( args, Key.S ) )
         {
             args.Handled = true;
-            SaveWithShortcut( );
+            Saving.SaveWithShortcut( );
         }
         else if ( args.Key == Key.Escape && Questions.Of( this ).IsAsking )
         {
             args.Handled = true;
             WithdrawPrompts( );
-        }
-    }
-
-    /// <summary>The Save button's action, for the keyboard: nothing when there is nothing to save or the save gate refuses.</summary>
-    private void SaveWithShortcut( )
-    {
-        if ( IsDirty && CanSave( SaveScope.Both ) )
-        {
-            _ = SaveAsync( new SaveRequest( ) );
         }
     }
 }

@@ -11,10 +11,9 @@ internal sealed partial class FindTextSurface
     {
         if ( key.Key == KeyCode.Escape )
         {
-            if ( _preedit.Length > 0 )
+            if ( _query.IsComposing )
             {
-                _preedit = "";
-                _candidate = null;
+                _query.DropComposition( );
 
                 return Outcome.Consumed;
             }
@@ -37,7 +36,7 @@ internal sealed partial class FindTextSurface
             return Outcome.Consumed;
         }
 
-        if ( _preedit.Length > 0 )
+        if ( _query.IsComposing )
         {
             return Outcome.Consumed;
         }
@@ -59,7 +58,7 @@ internal sealed partial class FindTextSurface
     {
         var step = previous ? ControlCount - 1 : 1;
         _focus = ( FindControl ) ((( int ) _focus + step) % ControlCount);
-        ClearComposition( );
+        _query.DropComposition( );
     }
 
     private Outcome Enter( bool previous )
@@ -74,65 +73,18 @@ internal sealed partial class FindTextSurface
 
     private Outcome Edit( KeyEvent key )
     {
-        var ctrl = key.Mods.HasFlag( Modifiers.Ctrl );
-        var shift = key.Mods.HasFlag( Modifiers.Shift );
-        switch ( key.Key )
+        if ( key.Key is KeyCode.ArrowUp or KeyCode.ArrowDown )
         {
-            case KeyCode.ArrowUp:
-                return Navigate( -1 );
-            case KeyCode.ArrowDown:
-                return Navigate( 1 );
-            case KeyCode.A when ctrl:
-                _editor.Select( 0, _editor.Text.Length );
-
-                return Outcome.Consumed;
-            case KeyCode.ArrowLeft:
-                _editor.Move( _editor.Previous( _editor.Caret ), shift );
-
-                return Outcome.Consumed;
-            case KeyCode.ArrowRight:
-                _editor.Move( _editor.Next( _editor.Caret ), shift );
-
-                return Outcome.Consumed;
-            case KeyCode.Home:
-                _editor.Move( 0, shift );
-
-                return Outcome.Consumed;
-            case KeyCode.End:
-                _editor.Move( _editor.Text.Length, shift );
-
-                return Outcome.Consumed;
-            case KeyCode.Backspace or KeyCode.Delete:
-                _editor.Delete( key.Key == KeyCode.Backspace, ctrl );
-
-                break;
-            case KeyCode.Z when ctrl:
-                _editor.Undo( shift );
-
-                break;
-            default:
-                if ( key.Mods is not (Modifiers.None or Modifiers.Shift) )
-                {
-                    return Outcome.Consumed;
-                }
-
-                if ( key.Text.Length == 0 )
-                {
-                    return Outcome.Consumed;
-                }
-
-                _editor.Replace( SingleLine( key.Text ) );
-
-                break;
+            return Navigate( key.Key == KeyCode.ArrowUp ? -1 : 1 );
         }
 
-        return QueryChanged( );
+        return FieldInput.Key( key ) is { } edit && _query.Apply( edit ) ? QueryChanged( ) : Outcome.Consumed;
     }
 
     private Outcome Navigate( int direction )
     {
         _due = null;
-        app.Refresh( _editor.Text, _allBoards );
+        app.Refresh( _query.Text, _allBoards );
 
         return app.Move( direction );
     }
@@ -147,7 +99,7 @@ internal sealed partial class FindTextSurface
             _focus = control;
             if ( control != FindControl.Query )
             {
-                ClearComposition( );
+                _query.DropComposition( );
             }
 
             _pressed = control;
@@ -181,7 +133,7 @@ internal sealed partial class FindTextSurface
             case FindControl.Scope:
                 _allBoards = !_allBoards;
                 _due = null;
-                app.Refresh( _editor.Text, _allBoards );
+                app.Refresh( _query.Text, _allBoards );
 
                 return app.Move( 0 );
             case FindControl.Close:

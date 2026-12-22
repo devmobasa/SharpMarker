@@ -11,8 +11,6 @@ public sealed record FileOperations( Action<string, Action<Stream>> WriteNewFile
 
     internal Func<string, FileStatus?> Status { get; init; } = FileStatus.OfLink;
 
-    public Func<string, string> ResolvePath { get; init; } = NativeFiles.ResolvePath;
-
     public Func<string, bool> Exists { get; init; } = NativeFiles.Exists;
 
     public Func<string, bool> IsRegularFile { get; init; } = NativeFiles.IsRegularFile;

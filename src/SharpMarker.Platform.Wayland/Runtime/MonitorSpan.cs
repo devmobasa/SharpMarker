@@ -90,6 +90,17 @@ internal sealed partial class MonitorSpan( WaylandConnection connection, Interac
         return taking;
     }
 
+    /// <summary>The output called <paramref name="name"/>, or the only one when no name is asked for; null when the compositor chooses.</summary>
+    internal static WaylandConnection.OutputHost? Asked( WaylandConnection.OutputHost[] outputs, string? name )
+    {
+        if ( name is not null )
+        {
+            return outputs.FirstOrDefault( output => output.Committed?.Name == name );
+        }
+
+        return outputs.Length == 1 ? outputs[0] : null;
+    }
+
     /// <summary>
     /// Where a showing across monitors starts, as the policy chooses among the outputs taking part; a showing on one monitor starts where it
     /// was asked for.
@@ -267,7 +278,7 @@ internal sealed partial class MonitorSpan( WaylandConnection connection, Interac
             return !Toolbar.Surface.Closed;
         }
 
-        var pointed = Seat.PointerSurface is { } surface ? HostOf( surface ) : null;
+        var pointed = Seat.Mouse.Surface is { } surface ? HostOf( surface ) : null;
         var closed = Toolbar;
         Activate( _policy.ToolbarAfterClosing( pointed ) );
         _policy.Leave( closed );
@@ -279,6 +290,7 @@ internal sealed partial class MonitorSpan( WaylandConnection connection, Interac
     /// <summary>A departed monitor's surface goes at once and its buffers are retired; the rest goes once the compositor releases them.</summary>
     private void Depart( OverlayHost host )
     {
+        Seat.Mouse.SurfaceGone( host.Surface.Surface );
         host.Surface.Frames.Abandon( );
         host.DestroyFeedbacks( );
         host.DestroyScaleObjects( );

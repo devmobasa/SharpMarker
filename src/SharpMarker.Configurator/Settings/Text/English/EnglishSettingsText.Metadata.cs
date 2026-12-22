@@ -43,7 +43,7 @@ public sealed partial class EnglishSettingsText : SettingsText
     private static readonly Dictionary<string, SettingText> Settings = new( StringComparer.Ordinal )
     {
         [RenderProfileNames.Section + "." + RenderProfileNames.ActiveKey] =
-            new( "Starting profile; Normal turns remapping off.", Label: "Active profile" ),
+            new( "Starting profile, instead of the one under Overlay; Normal turns remapping off.", Label: "Active profile" ),
         [RenderProfileNames.Section + "." + RenderProfileFields.Canvas] =
             new( "Remap drawings, board backgrounds, images and canvas previews.", Label: "Apply to canvas" ),
         [RenderProfileNames.Section + "." + RenderProfileFields.Ui] =
@@ -55,7 +55,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [RenderProfileNames.Section + "." + RenderProfileNames.ProfilesKey] =
             new( "Normal, Print, High contrast and custom samples. Edit, duplicate, delete, undo and reset overrides with From → To swatches.",
                 Label: "Custom profiles" ),
-        [LocalNames.OverlayDefaultMode] = new( "Background when the overlay opens." ),
+        [LocalNames.OverlayDefaultMode] = new( "Background of a new session, while Boards names no start board." ),
         [SpotlightSettingNames.MagnificationPath] =
             new( $"Starting magnification, {SettingRangeText.Magnification}×. Freeze a live desktop to magnify it.", "×",
                 "Spotlight magnification" ),
@@ -108,12 +108,12 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.OverlayLaserWidth] = new( "Width of the ink's bright core. Its glow is about three times as wide.", "px", "Laser ink width" ),
         [LocalNames.OverlayLaserHoldMs] = new( "How long the ink stays after the last stroke ends, before it fades.", "ms", "Laser ink hold" ),
         [LocalNames.OverlayLaserFadeMs] = new( "How long the ink takes to fade. 0 removes it at once after the hold.", "ms", "Laser ink fade" ),
-        [LocalNames.ToolbarEnabled] = new( "Offer the floating toolbar at all." ),
+        [LocalNames.ToolbarEnabled] = new( "Use the full toolbar; off, a small strip of buttons takes its place." ),
         [StrokeControlNames.Path] =
             new( "Show Pen feel in a panel, inline meters or minus/value/plus steppers.", Label: "Pen feel controls" ),
         [SettingNames.ToolbarLayout] = new( "How many tools and controls the toolbar shows." ),
-        [LocalNames.ToolbarDisplay] = new( "Full bar; Micro starts it minimized to a Restore tab at the top; or hidden." ),
-        [LocalNames.ToolbarVisible] = new( "Show the toolbar when the overlay opens." ),
+        [LocalNames.ToolbarDisplay] = new( "What a visible toolbar shows: the full bar; Micro, a Restore tab at the top; or nothing." ),
+        [LocalNames.ToolbarVisible] = new( "Whether the toolbar shows. The toolbar key changes it, and Remember state keeps the last choice." ),
         [LocalNames.ToolbarPinned] = new( "Keep the toolbar in place; unpin it to drag it." ),
         [ToolbarNames.ScaleSetting] = new( "Size of the toolbar, style row and popovers, in addition to output scaling.", "×", "Scale" ),
         [LocalNames.ToolbarIdleFade] =
@@ -130,7 +130,7 @@ public sealed partial class EnglishSettingsText : SettingsText
             Label: "Preset notices" ),
         [LocalNames.ToolbarRememberState] = new( "Keep toolbar changes made on the overlay between runs." ),
         [LocalNames.ToolbarShowAtStart] =
-            new( "Show the toolbar each time the overlay opens. Off, the overlay opens with it hidden, and the toolbar key still brings it back.",
+            new( "Open the overlay with the toolbar as Visible and Display leave it. Off, it opens hidden each time, and the toolbar key shows it.",
                 Label: "Show at start" ),
         [LocalNames.ToolbarPositionX] = new( "Across the output: 0 % is the left edge, 100 % the right.", Label: "Horizontal position" ),
         [LocalNames.ToolbarPositionY] = new( "How far down the output the toolbar sits: 0 % is the top edge, 100 % the bottom.", Label: "Vertical position" ),
@@ -177,7 +177,8 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.OverlayTimerStartsWithPresenter] =
             new( "Show the timer and start it from full when Presenter mode starts, and pause it when Presenter mode ends.",
                 Label: "Start with Presenter mode" ),
-        [LocalNames.UiTheme] = new( "Colours of the toolbar, menus, panels and status line. Auto follows the desktop portal.", Label: "Theme" ),
+        [LocalNames.UiTheme] = new( "Colours of the toolbar, menus, panels and status line. Auto follows the desktop portal. Settings itself stays dark.",
+            Label: "Theme" ),
         [UiAccentNames.Path] = new( "Default blue, the desktop accent, or a hex colour. Low-contrast colours use the default.", Label: "Accent" ),
         [LocalNames.UiReducedMotion] =
             new( "On stops chrome animations. Auto follows the desktop portal's reduced-motion preference.", Label: "Reduced motion" ),
@@ -203,7 +204,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [DragSettingNames.DrawingPrefix + DragSettingNames.TabDragTool] =
             new( "Temporary left-drag tool while Tab alone is held. Applies to the next drag after saving.", Label: "Tab + drag" ),
         [DragSettingNames.DrawingPrefix + DragSettingNames.DragTools] =
-            new( "Default inherits the flat tool on left. On right it keeps the context menu; on middle it keeps the radial menu or zoom pan. " +
+            new( "Default on left uses the drag tools above. On right it keeps the context menu; on middle it keeps the radial menu or zoom pan. " +
                  "A colour applies only to its gesture. Polygon draws a generated polygon, never freeform.", Label: "Per-button mappings" ),
         [LocalNames.TabletEnabled] = new(
             "Native pen input adds pressure, pen buttons and the eraser end. Takes effect the next time the overlay opens.",
@@ -325,7 +326,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.PdfLabelPosition] = new( "Place the label in a header or footer corner, or at the bottom centre." ),
         [LocalNames.PdfLabelContent] = new( "Board and page names, document page number, or the custom template below." ),
         [LocalNames.PdfLabelTemplate] =
-            new( "Use {board_name}, {page_name}, {document_page}/{document_pages}; " + "see README for all placeholders. {{ and }} are braces." ),
+            new( $"Label with placeholders {string.Join( ", ", PdfLabelTemplate.Placeholders )}. {{{{ and }}}} are braces." ),
         [LocalNames.PdfLabelFontSize] = new( $"Sans label size, {SettingRangeText.LabelFontSize} points; long labels are shortened to one line.", "pt" ),
         [LocalNames.PdfLabelMargin] = new( $"Distance of labels from paper edges, {SettingRangeText.Margin} points; tiny pages omit labels.", "pt" ),
         [LocalNames.DaemonEnabled] = new( "Allow Wayscriber to wait in the background." ),
@@ -353,11 +354,11 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.PerformanceLockShmPages] = new( "Keep shared-memory frame buffers in RAM.", Label: "Lock shared-memory pages" ),
         [LocalNames.PerformanceEnableAntialiasing] = new( "Smooth the edges of strokes and shapes." ),
         [LocalNames.SessionSave] = new( "Save drawings so they survive a restart." ),
-        [LocalNames.SessionRestoreOnStart] = new( "Reopen the last session when Wayscriber starts." ),
+        [LocalNames.SessionRestoreOnStart] = new( "Reopen the last session when Wayscriber starts. When off, start a new dated session; the old one stays." ),
         [LocalNames.SessionAutosaveSeconds] = new( "Longest wait before unsaved work is saved. 0 turns it off.", "s", "Autosave" ),
         [LocalNames.SessionPath] = new( "Session file to use. Empty uses the default.", Label: "Session file" ),
         [LocalNames.SessionAutosaveIdleMs] = new( "How long editing must pause before unsaved work is saved.", "ms", "Autosave idle" ),
-        [LocalNames.SessionAutosaveFailureBackoffMs] = new( "How long a failed save waits before it is tried again.", "ms", "Retry after failure" ),
+        [LocalNames.SessionAutosaveFailureBackoffMs] = new( "First wait after a failed save. Each later wait doubles.", "ms", "Retry after failure" ),
         [LocalNames.SessionPersistHistory] = new( "Write each page's undo and redo steps, so history survives a restart.", Label: "Save undo history" ),
         [SessionLimitNames.UndoPath] =
             new( "Keep the newest undo and redo steps per page on disk, bounded by the runtime undo limit.", Label: "Saved undo depth" ),
@@ -371,9 +372,10 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.SessionMaxFileSizeMb] = new( "The largest session file a save writes; a larger save is refused and the saved file stays as it was.",
             "MiB", "Max file size" ),
         [LocalNames.BoardsMaxCount] =
-            new( $"The most boards a session holds, {BoardsConfig.SmallestMaxCount} to {BoardsConfig.LargestMaxCount}. " +
+            new( $"The most boards a session holds, {SettingRangeText.BoardCount}. " +
                 "New and restored boards beyond it are refused.", Label: "Most boards" ),
-        [LocalNames.BoardsStart] = new( "The board a new session opens on; --mode chooses one for a single launch.", Label: "Start board" ),
+        [LocalNames.BoardsStart] = new( "The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.",
+            Label: "Start board" ),
         [LocalNames.BoardsAutoCreate] = new( "A slot key past the last board makes whiteboards up to that slot and opens it. Off, it says there is none.",
             Label: "Make boards for empty slots" ),
         [LocalNames.BoardsPanEnabled] = new( "Space+drag moves a board's page. Off, board pages show from their start, and where they were moved is kept.",

@@ -9,7 +9,8 @@ namespace SharpMarker.Rendering.Painters;
 
 public sealed partial class ShapePainter
 {
-    private SKImage? Image( AssetId asset )
+    /// <summary>A picture to paint, of which <paramref name="crop"/>, or all of it, fills <paramref name="area"/> of the output.</summary>
+    private SKImage? Image( AssetId asset, Rect2? crop, SKRect area )
     {
         if ( _source.Lends )
         {
@@ -21,19 +22,29 @@ public sealed partial class ShapePainter
             return held;
         }
 
-        if ( _images.TryGet( asset, out var cached ) )
+        var kept = _images.Use( asset, crop, area );
+        if ( kept is not null && !_images.IsTooSmall( asset ) )
         {
-            return cached;
+            return kept;
         }
 
-        var image = Decode( asset );
-        if ( image is not null )
-        {
-            _images.Put( asset, image, ( long ) image.Width * image.Height * 4 );
-        }
-
-        return image;
+        // A copy that has become too small is painted until the pixels asked for again arrive.
+        return Decode( asset ) is { } image ? _images.Keep( asset, image, crop, area ) : kept;
     }
+
+    /// <summary>How much smaller than the picture the image painted for it is, along each side.</summary>
+    internal Vector2 CopyScale( AssetId asset )
+    {
+        if ( _source.Lends )
+        {
+            return _source.CopyScale( asset );
+        }
+
+        return _backdrop.ImageOf( asset ) is null ? _images.ScaleOf( asset ) : new( 1, 1 );
+    }
+
+    /// <summary>Whether new pixels for a picture would change nothing: it is held, and not smaller than it is shown.</summary>
+    internal bool Holds( AssetId asset ) => Decoded( asset ) is not null && !_images.IsTooSmall( asset );
 
     private SKImage? Decode( AssetId asset )
     {
@@ -60,12 +71,13 @@ public sealed partial class ShapePainter
             return image;
         }
 
-        if ( _source.Encoded( asset ) is not { } bytes )
+        var found = _source.Decoded( asset );
+        if ( found is null && _source.Encoded( asset ) is { } bytes )
         {
-            return null;
+            found = RasterDecoder.Decode( bytes, _stop );
         }
 
-        if ( RasterDecoder.Decode( bytes, _stop ) is not { } upright )
+        if ( found is not { } upright )
         {
             return null;
         }
@@ -146,20 +158,7 @@ public sealed partial class ShapePainter
         }
 
         _geometry.ForgetResolvedPreviews( );
-        foreach ( var removed in _quarantined
-                     .Keys.Where( id => !ids.Contains( id ) )
-                     .ToArray( ) )
-        {
-            _quarantined.Remove( removed );
-        }
-
-        foreach ( var removed in _failedPreviews
-                     .Keys.Where( id => !ids.Contains( id ) )
-                     .ToArray( ) )
-        {
-            _failedPreviews.Remove( removed );
-        }
-
+        _failed.Retain( ids );
         _geometry.Retain( ids );
         _images.Retain( images );
         _halo.Retain( ids );
@@ -174,6 +173,7 @@ public sealed partial class ShapePainter
     internal void Forget( )
     {
         _redaction.EndPaint( );
+        Covers.Forget( );
         Retain( [] );
         _redaction.ForgetProcessed( );
     }
@@ -187,7 +187,7 @@ public sealed partial class ShapePainter
 
         _redaction.EndPaint( );
         _geometry.Trim( );
-        _images.Trim( keepLast: true );
+        _images.EndFrame( );
         _halo.Trim( );
         _redaction.Trim( );
         _pressure.Trim( );

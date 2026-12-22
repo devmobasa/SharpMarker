@@ -56,7 +56,7 @@ public sealed partial class SessionStore
     }
 
     /// <summary>Checks every approved identity before deleting any; new or unapproved copies are left alone.</summary>
-    internal SessionOperationError? DeleteDamagedCopies( StoredSession saved, DamagedSessionCopies confirmed )
+    internal (SessionOperationError? Error, StorageFailure? Failure) DeleteDamagedCopies( StoredSession saved, DamagedSessionCopies confirmed )
     {
         lock ( Gate )
         {
@@ -65,19 +65,19 @@ public sealed partial class SessionStore
                 using var lease = _operations.TryLock( Files.WriterLock );
                 if ( lease is null )
                 {
-                    return SessionOperationError.Locked;
+                    return (SessionOperationError.Locked, null);
                 }
 
                 if ( confirmed.ReadFailed || confirmed.SessionPath != Path || confirmed.Copies.IsDefaultOrEmpty || _roots.ReadPublished( saved ) is null )
                 {
-                    return SessionOperationError.SourceChanged;
+                    return (SessionOperationError.SourceChanged, null);
                 }
 
                 foreach ( var copy in confirmed.Copies )
                 {
                     if ( !IsDamagedCopyPath( copy.Path ) || !copy.Identity.CanTrust || NativeFiles.Identity( copy.Path ) != copy.Identity )
                     {
-                        return SessionOperationError.SourceChanged;
+                        return (SessionOperationError.SourceChanged, null);
                     }
                 }
 
@@ -87,7 +87,7 @@ public sealed partial class SessionStore
                 {
                     if ( NativeFiles.Identity( copy.Path ) != copy.Identity )
                     {
-                        return SessionOperationError.SourceChanged;
+                        return (SessionOperationError.SourceChanged, null);
                     }
 
                     _operations.Delete( copy.Path );
@@ -97,22 +97,22 @@ public sealed partial class SessionStore
             }
             catch ( Exception error ) when ( IsIo( error ) || error is InvalidDataException or ArgumentException )
             {
-                return SessionOperationError.Io;
+                return (SessionOperationError.Io, StorageFailure.From( Path, error ));
             }
         }
     }
 
-    private SessionOperationError? ConfirmDamagedCopyDeletion( )
+    private (SessionOperationError? Error, StorageFailure? Failure) ConfirmDamagedCopyDeletion( )
     {
         try
         {
             _operations.FlushDirectory( Files.Directory );
 
-            return null;
+            return (null, null);
         }
         catch ( Exception error ) when ( IsIo( error ) )
         {
-            return SessionOperationError.SavedNotFlushed;
+            return (SessionOperationError.SavedNotFlushed, StorageFailure.From( Path, error ));
         }
     }
 

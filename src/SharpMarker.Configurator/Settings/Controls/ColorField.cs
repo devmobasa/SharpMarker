@@ -70,6 +70,8 @@ internal sealed class ColorField : Button
 
     private readonly OklchPanel _oklch;
 
+    private string _label;
+
     private string _reported = "";
 
     private readonly QuietUpdate _quiet = new( );
@@ -83,6 +85,7 @@ internal sealed class ColorField : Button
     {
         _text = text;
         _change = change;
+        _label = label;
         _oklch = new OklchPanel( text, name );
         _oklch.Picked += OnShadePicked;
         _allowNone = allowNone;
@@ -93,7 +96,6 @@ internal sealed class ColorField : Button
         HorizontalContentAlignment = compact ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         Padding = compact ? new Thickness( 0 ) : new Thickness( CompanionTheme.Unit, 0 );
         FontWeight = FontWeight.Normal;
-        AutomationProperties.SetName( this, label );
         Content = compact ? _tile : Face( );
         Flyout = _flyout;
         _flyout.Content = Panel( name, label );
@@ -123,6 +125,15 @@ internal sealed class ColorField : Button
         _reported = Text;
         ShowLook( );
     }
+
+    /// <summary>Changes what the button is called for assistive technology; the colour it holds follows the label.</summary>
+    internal void Describe( string label )
+    {
+        _label = label;
+        ShowName( );
+    }
+
+    private void ShowName( ) => AutomationProperties.SetName( this, _text.Named( _label, EmptyCaption( Text.Trim( ) ) ) );
 
     /// <summary>Closes the flyout and returns the focus to the button.</summary>
     internal void Close( )
@@ -312,6 +323,7 @@ internal sealed class ColorField : Button
         Paint( _preview, color );
         _caption.Text = EmptyCaption( text );
         _caption.Foreground = text.Length > 0 ? CompanionTheme.Brushes.Text : CompanionTheme.Brushes.TextFaint;
+        ShowName( );
         ShowMessage( text, color );
         Mark( color );
         ShowShade( color );
@@ -366,6 +378,7 @@ internal sealed class ColorField : Button
             var chosen = color is { } current && ColorText.Format( current ) == ColorText.Format( ColorSwatches.Of( name ) );
             swatch.BorderBrush = chosen ? CompanionTheme.Brushes.Accent : Brushes.Transparent;
             swatch.BorderThickness = new Thickness( chosen ? 2 : 0 );
+            AutomationProperties.SetName( swatch, chosen ? _text.Chosen( _text.Colors[name] ) : _text.Colors[name] );
         }
     }
 

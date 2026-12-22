@@ -35,18 +35,12 @@ internal sealed class ConfirmAction : IQuestion
     /// <param name="height">The buttons' height.</param>
     /// <param name="apply">Does it, after the question is confirmed.</param>
     /// <param name="returnFocus">The control to focus when withdrawing the focused question; defaults to its trigger.</param>
-    /// <param name="askWhen">When supplied, asks only if this returns true. Otherwise the trigger acts directly.</param>
+    /// <param name="question">When supplied, gives the question at each press; with none to ask, the trigger acts directly.</param>
     internal ConfirmAction( ControlsText text, string name, string label, string confirmLabel, double height, Action apply,
-        bool destructive = false, Control? returnFocus = null, Func<bool>? askWhen = null )
+        bool destructive = false, Control? returnFocus = null, Func<string?>? question = null )
     {
         _apply = apply;
         Trigger = Make( name, label, CompanionTheme.Kit.SecondaryButton, height );
-        if ( askWhen is not null )
-        {
-            // A trigger whose label changes takes its accessible name from its current content.
-            Trigger.ClearValue( AutomationProperties.NameProperty );
-        }
-
         _returnFocus = returnFocus ?? Trigger;
         _confirm = Make( name + ConfirmSuffix, confirmLabel, destructive ? CompanionTheme.Kit.DestructiveButton : CompanionTheme.Kit.PrimaryButton, height );
         _cancel = Make( name + CancelSuffix, text.Cancel, CompanionTheme.Kit.SecondaryButton, height );
@@ -69,17 +63,7 @@ internal sealed class ConfirmAction : IQuestion
             Child = new AdaptiveRow( _question, choices ) { MinStartWidth = 12 * CompanionTheme.Unit, StackedAlignment = HorizontalAlignment.Left }
         };
 
-        Trigger.Click += ( _, _ ) =>
-        {
-            if ( askWhen?.Invoke( ) == false )
-            {
-                _apply( );
-            }
-            else
-            {
-                Ask( );
-            }
-        };
+        Trigger.Click += ( _, _ ) => Press( question );
         _confirm.Click += ( _, _ ) => Confirm( );
         _cancel.Click += ( _, _ ) => Withdraw( );
     }
@@ -131,6 +115,23 @@ internal sealed class ConfirmAction : IQuestion
         if ( focused && _returnFocus.IsEnabled )
         {
             _returnFocus.Focus( );
+        }
+    }
+
+    private void Press( Func<string?>? question )
+    {
+        if ( question is not null )
+        {
+            Question = question( ) ?? "";
+        }
+
+        if ( question is null || Question.Length > 0 )
+        {
+            Ask( );
+        }
+        else
+        {
+            _apply( );
         }
     }
 

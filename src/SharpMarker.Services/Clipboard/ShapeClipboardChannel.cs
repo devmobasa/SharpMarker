@@ -7,13 +7,16 @@ namespace SharpMarker.Services.Clipboard;
 
 public sealed record PasteRead( ShapeClipboardContent? Shapes, ClipboardContent? Other, WorkerNotice? Failure );
 
-/// <summary>One process-local fallback, tied to the clipboard contents observed before a failed publication.</summary>
+/// <summary>
+/// One process-local fallback, tied to what a look at the clipboard found after a failed publication. It serves only while a new look finds
+/// the same, and never after a look that failed, so an old copy cannot replace something newer from another application.
+/// </summary>
 public sealed class ShapeClipboardChannel(
     ClipboardService clipboard,
     Func<byte[], CancellationToken, ShapeClipboardRead>? decode = null,
     Func<ShapeClipboardContent, CancellationToken, byte[]>? encode = null )
 {
-    private sealed record Local( ShapeClipboardContent Content, string? Fingerprint, bool Published );
+    private sealed record Local( ShapeClipboardContent Content, ClipboardObservation? Observed, bool Published );
 
     private Local? _local;
 
@@ -84,13 +87,13 @@ public sealed class ShapeClipboardChannel(
             .WriteAsync( bytes, ShapeClipboardCodec.Mime, stop )
             .ConfigureAwait( false );
 
-        var fingerprint = published.Success
+        var observed = published.Success
             ? null
             : await clipboard
-                .FingerprintAsync( stop )
+                .ObserveAsync( stop )
                 .ConfigureAwait( false );
 
-        _local = new( content, fingerprint, published.Success );
+        _local = new( content, observed, published.Success );
 
         return published;
     }
@@ -151,10 +154,10 @@ public sealed class ShapeClipboardChannel(
             return new( decoded.Value, null, decoded.Failure );
         }
 
-        if ( !textOnly && local is { Published: false, Fingerprint: not null } fallback &&
-             fallback.Fingerprint ==
+        if ( !textOnly && local is { Published: false, Observed: { Finding: not ClipboardFinding.Unknown } observed } fallback &&
+             observed ==
              await clipboard
-                 .FingerprintAsync( stop )
+                 .ObserveAsync( stop )
                  .ConfigureAwait( false ) )
         {
             return new( fallback.Content, null, null );

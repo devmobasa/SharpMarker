@@ -17,7 +17,7 @@ public sealed class ProfileStoreTests
         var external = """{"toolbar":{"rememberState":false}}""";
         File.WriteAllText( profile.ConfigPath, external );
 
-        Assert.Throws<IOException>( save );
+        Assert.Throws<PreviewNoticeException>( save );
         Assert.Equal( external, File.ReadAllText( profile.ConfigPath ) );
     }
 

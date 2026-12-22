@@ -23,8 +23,8 @@ internal sealed partial class PreviewSession
                 return Task.CompletedTask;
             }
 
-            var job = new PreviewVectorExport( request, scale, controller.ExportColors, controller.State.Config.Pdf, _time.GetUtcNow( ) );
-            var destination = job.Destination( controller.State.Config.Capture );
+            var job = new PreviewVectorExport( request, scale, controller.ExportColors, controller.State.Config.Pdf, _time.GetUtcNow( ), Links.Failures );
+            var destination = job.Destination( controller.State.Config.Capture, controller.UiText.HostFiles );
 
             return RunOperation( request, stop => ChooseVectorExportAsync( request, job, destination, stop ), suppress: true );
         }

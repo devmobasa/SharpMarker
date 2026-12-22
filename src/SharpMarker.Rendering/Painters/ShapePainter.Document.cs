@@ -39,7 +39,7 @@ public sealed partial class ShapePainter
     /// their cache and budget: through the background slot it would let go of this monitor's own frozen desktop, which the next retain then
     /// leaves waiting for pixels that have already come.
     /// </summary>
-    internal void PaintNeighbourTile( SKCanvas canvas, AssetId asset, SKRect destination ) => DrawImage( canvas, Image( asset ), null, destination, 1 );
+    internal void PaintNeighbourTile( SKCanvas canvas, AssetId asset, SKRect destination ) => PaintImage( canvas, asset, null, destination );
 
     internal SKImage? BackgroundImage( AssetId asset )
     {
@@ -74,10 +74,8 @@ public sealed partial class ShapePainter
         _backdrop = next;
     }
 
-    internal Size2? ImageSize( AssetId asset ) => Image( asset ) is { } image ? new( image.Width, image.Height ) : null;
-
     /// <summary>An image this painter has already decoded, without decoding it or changing which background it holds.</summary>
-    internal SKImage? Decoded( AssetId asset ) => _backdrop.ImageOf( asset ) ?? (_images.TryGet( asset, out var image ) ? image : null);
+    internal SKImage? Decoded( AssetId asset ) => _backdrop.ImageOf( asset ) ?? _images.Find( asset );
 
     public static bool DependsOnBelow( Shape shape ) => shape is RedactionShape { Mode: RedactionMode.Blur or RedactionMode.Pixelate };
 
@@ -116,7 +114,7 @@ public sealed partial class ShapePainter
     }
 
     /// <summary>The shape's own local bounds, as kept with its painted bounds, so painting it does not work them out again.</summary>
-    private Rect2 LocalBounds( Shape shape )
+    internal Rect2 LocalBounds( Shape shape )
     {
         if ( _geometry.TryGetBounds( shape, out _, out var local ) )
         {
@@ -129,24 +127,23 @@ public sealed partial class ShapePainter
     }
 
     /// <summary>
-    /// The painted and local bounds worked out afresh; none for a shape set aside, or one set aside now because they cannot be worked out.
+    /// The painted and local bounds worked out afresh; none for a shape left out, or one left out from now on because they cannot be worked
+    /// out. A redaction whose bounds cannot be has those of its cover.
     /// </summary>
     private (Rect2 Painted, Rect2 Local)? ComputedBounds( Shape shape )
     {
-        if ( IsQuarantined( shape ) )
+        if ( _failed.IsLeftOut( shape ) )
         {
             return null;
         }
 
         try
         {
-            return ComputePaintedBounds( shape );
+            return ComputePaintedBounds( _failed.Covered( shape, shape )! );
         }
-        catch ( Exception error ) when ( _onFailure is not null && error is not OperationCanceledException && !IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( _failed.Keeps( error ) )
         {
-            Quarantine( shape, error );
-
-            return null;
+            return _failed.TryReplace( shape, shape, null, error ) ? ComputedBounds( shape ) : null;
         }
     }
 
@@ -170,14 +167,7 @@ public sealed partial class ShapePainter
         }
 
         // A halo is the stroke widened by its reach on each side, so square caps and mitres reach as far as that wider stroke does.
-        var width = shape.Style.Width + 2 * HaloPadding( shape );
-        var reach = width * (shape.Style.Cap == LineCap.Square || shape is RectangleShape && shape.Style.Join == LineJoin.Miter ? 0.7072f : 0.5f);
-        if ( shape.Style.Join == LineJoin.Miter && shape is StrokeShape or PolygonShape or ArrowShape )
-        {
-            reach = width * 4;
-        }
-
-        var padding = reach + 0.5f;
+        var padding = StrokeReach( shape, shape.Style.Width + 2 * HaloPadding( shape ) ) + 0.5f;
         if ( shape is TextShape label )
         {
             padding = label.TextStyle.Halo ? 4 : 1;
@@ -195,39 +185,57 @@ public sealed partial class ShapePainter
         return (bounds.Inflate( padding ), local);
     }
 
-    public void PaintDocument( SKCanvas canvas, DocumentVisual document, Viewport viewport, Rect2? deviceClip = null, float scale = 1 ) =>
-        PaintDocumentCore( canvas, document, viewport, deviceClip, scale, null, null );
+    /// <summary>How far a stroke this wide along a shape's path reaches from it, with the shape's caps and joins.</summary>
+    internal static float StrokeReach( Shape shape, float width )
+    {
+        if ( shape.Style.Join == LineJoin.Miter && shape is StrokeShape or PolygonShape or ArrowShape )
+        {
+            return width * 4;
+        }
+
+        return width * (shape.Style.Cap == LineCap.Square || shape is RectangleShape && shape.Style.Join == LineJoin.Miter ? 0.7072f : 0.5f);
+    }
+
+    public void PaintDocument( SKCanvas canvas, DocumentVisual document, Viewport viewport, float scale = 1 ) =>
+        PaintDocumentCore( canvas, document, viewport, scale, null, null, null );
+
+    /// <summary>
+    /// Paints over <paramref name="background"/> the shapes that reach into <paramref name="uncovered"/>, on a canvas clipped to it. What a filter
+    /// or halo there reads elsewhere is painted for it.
+    /// </summary>
+    internal void PaintAround( SKCanvas canvas, DocumentVisual document, Backdrop background, Viewport viewport, float scale, DamageRegions uncovered )
+    {
+        PaintOver( background, viewport );
+        PaintDocumentCore( canvas, document, viewport, scale, uncovered, null, null );
+    }
 
     /// <summary>
     /// Repaints the shapes that overlap <paramref name="damage"/> onto the composer's <paramref name="output"/>, where committed pressure
-    /// strokes are laid down from images of it. Only unchanged pressure strokes before <paramref name="pressurePrefix"/> may cross the cleared area.
+    /// strokes are laid down from images of it. Only unchanged pressure strokes before <paramref name="pressurePrefix"/> may cross the cleared
+    /// area. Shapes before <paramref name="first"/> are there already.
     /// </summary>
     internal void PaintDamagedDocument( SKCanvas canvas, DocumentVisual document, Viewport viewport, float scale, SKImageInfo output,
-        DamageClip damage, int pressurePrefix = 0 ) => PaintDocumentCore( canvas, document, viewport, null, scale, output, damage, pressurePrefix );
+        DamageClip damage, int pressurePrefix = 0, int first = 0 ) =>
+        PaintDocumentCore( canvas, document, viewport, scale, damage.Regions, output, damage, pressurePrefix, first );
 
-    private void PaintDocumentCore( SKCanvas canvas, DocumentVisual document, Viewport viewport, Rect2? deviceClip, float scale, SKImageInfo? output,
-        DamageClip? damage, int pressurePrefix = 0 )
+    private void PaintDocumentCore( SKCanvas canvas, DocumentVisual document, Viewport viewport, float scale, DamageRegions? regions, SKImageInfo? output,
+        DamageClip? damage, int pressurePrefix = 0, int first = 0 )
     {
         _owner.Check( );
         _redaction.Document = document;
-        var regions = damage?.Regions;
+        Covers.Show( document );
         using var canvasScope = new CanvasScope( canvas );
         canvas.Scale( scale );
         canvas.Translate( viewport.Origin.X, viewport.Origin.Y );
         canvas.Scale( viewport.Zoom );
-        for ( var index = 0; index < document.Nodes.Length; index++ )
+        for ( var index = first; index < document.Nodes.Length; index++ )
         {
             _stop.ThrowIfCancellationRequested( );
-            _redaction.Below = index;
+            Covers.Below = index;
             var node = document.Nodes[index];
             var shape = ( Shape ) node.Payload;
             var bounds = PreviewBounds( shape, document.Preview );
-            if ( bounds is null ||
-                 deviceClip is { } clip &&
-                 viewport
-                     .ToScreen( bounds.Value )
-                     .Intersect( clip ) is null ||
-                 regions is not null && !regions.Overlaps( DeviceRect( viewport.ToScreen( bounds!.Value ), scale ) ) )
+            if ( bounds is null || regions is not null && !regions.Overlaps( DeviceRect( viewport.ToScreen( bounds.Value ), scale ) ) )
             {
                 continue;
             }
@@ -248,15 +256,11 @@ public sealed partial class ShapePainter
             }
         }
 
+        Covers.Below = document.Nodes.Length;
         if ( document.Draft is { } draft )
         {
-            _redaction.Below = document.Nodes.Length;
             var bounds = PaintedBounds( draft );
-            if ( (deviceClip is null ||
-                  viewport
-                      .ToScreen( bounds )
-                      .Intersect( deviceClip.Value ) is not null) &&
-                 (regions is null || regions.Overlaps( DeviceRect( viewport.ToScreen( bounds ), scale ) )) )
+            if ( regions is null || regions.Overlaps( DeviceRect( viewport.ToScreen( bounds ), scale ) ) )
             {
                 Paint( canvas, draft );
             }
@@ -277,17 +281,7 @@ public sealed partial class ShapePainter
         return new( output.Value, damage );
     }
 
-    private static Rect2 DeviceRect( Rect2 bounds, float scale ) => new( MathF.Floor( bounds.Left * scale ), MathF.Floor( bounds.Top * scale ),
+    /// <summary>The whole device pixels that bounds on the screen reach into.</summary>
+    internal static Rect2 DeviceRect( Rect2 bounds, float scale ) => new( MathF.Floor( bounds.Left * scale ), MathF.Floor( bounds.Top * scale ),
         MathF.Ceiling( bounds.Right * scale ), MathF.Ceiling( bounds.Bottom * scale ) );
-
-    private bool IsQuarantined( Shape shape ) => _quarantined.TryGetValue( shape.Id, out var failed ) && ReferenceEquals( failed, shape );
-
-    private static bool IsOutOfMemory( Exception error ) => error is OutOfMemoryException ||
-                                                            error is AggregateException aggregate && aggregate.InnerExceptions.Any( IsOutOfMemory );
-
-    private void Quarantine( Shape shape, Exception error )
-    {
-        _quarantined[shape.Id] = shape;
-        _onFailure!( shape.Id, error );
-    }
 }

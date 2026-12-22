@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Styles;
@@ -58,6 +59,36 @@ public sealed class LastingFailureTests
         app.SaveSessionAndWait( );
 
         Assert.DoesNotContain( "Session save failed", Text( app ), StringComparison.Ordinal );
+    }
+
+    /// <summary>The card says what to do about a full disk, and the log has the failure once, with the file and the exception.</summary>
+    [Fact]
+    public void AFullDiskIsNamedOnTheCardAndLoggedOnceWithItsFileAndException( )
+    {
+        var folder = Directory.CreateTempSubdirectory( "sm-full-disk-" ).FullName;
+        try
+        {
+            var log = Path.Combine( folder, "overlay.log" );
+            using var app = new Daemon( launch: ["--daemon", "--log-file", log] );
+            Show( app );
+            for ( var attempt = 0; attempt < 2; attempt++ )
+            {
+                var failure = StorageFailure.From( "/profile/default.wayscriber", new IOException( "No space left on device", 28 ) );
+                app.Handle( new SaveCompleted( 0,
+                    new( null, SessionOperationError.SaveFailed ) { SaveError = SaveError.Io, Failure = failure } ) );
+            }
+
+            AssertDecision( app );
+            Assert.Contains( "the disk is full; free some space", Text( app ), StringComparison.Ordinal );
+            var lines = File.ReadAllText( log ).Split( "Session save failed" );
+            Assert.Equal( 2, lines.Length );
+            Assert.Contains( "/profile/default.wayscriber", lines[1], StringComparison.Ordinal );
+            Assert.Contains( "No space left on device", lines[1], StringComparison.Ordinal );
+        }
+        finally
+        {
+            Directory.Delete( folder, true );
+        }
     }
 
     [Fact]

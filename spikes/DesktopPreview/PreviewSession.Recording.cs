@@ -130,7 +130,7 @@ internal sealed partial class PreviewSession
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( "Recording abandonment failed: " + error.Message );
+            Links.Failures.Report( PreviewFailureNames.RecordingAbandon, error );
         }
         finally
         {
@@ -210,7 +210,7 @@ internal sealed partial class PreviewSession
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( "Recording shutdown failed; retained fragments may be recovered: " + error.Message );
+            Links.Failures.Report( PreviewFailureNames.RecordingShutdown, error );
         }
 
         if ( !_disposed && !_replacing )

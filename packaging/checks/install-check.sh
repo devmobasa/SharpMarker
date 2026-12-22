@@ -1,5 +1,5 @@
 #!/bin/sh
-# Clean-install check of a release, run as root inside a throwaway Ubuntu or Fedora container by `smtool package install-test`.
+# Clean-install check of a release, run as root inside a throwaway Ubuntu, Debian or Fedora container by `smtool package install-test`.
 # It installs the release's deb or rpm with the distribution's package manager, checks the installed program, its libraries, desktop
 # entries, user service and icons, removes it and requires that nothing is left. The release files are mounted read-only at /release.
 #

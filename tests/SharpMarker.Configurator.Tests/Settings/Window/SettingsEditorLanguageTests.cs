@@ -102,7 +102,6 @@ public sealed class SettingsEditorLanguageTests
             Assert.Equal( "1.25x", text.Editor.AdjacentUnit( 1.25, "x" ) );
             Assert.Equal( "1.5 px", text.Editor.Pixels( "1.5" ) );
             Assert.Equal( "Reset 1000 settings?", text.Controls.ResetQuestion( 1000 ) );
-            Assert.Equal( "Fix to save · Problem (and 1000 more)", text.Editor.FixToSave( "Problem", 1000 ) );
             Assert.Equal( "Profile 1000", SavedNames.Profile( 1000 ) );
         }
         finally

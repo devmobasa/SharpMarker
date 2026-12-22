@@ -23,7 +23,7 @@ public sealed partial class SessionOperations
         {
             using var store = new SessionStore( active.Path, _files, _time, _policy );
             var root = store.ReadRootForRestore( active.Value );
-            if ( root is null || PendingCopy.ReadCreateId( active.Path ) != active.Value.Session.Info.Id || !OnlyCreatedAssets( store, active.Value ) )
+            if ( root is null || PendingCopy.ReadCreateId( active.Path ) != active.Value.Session.Info.Id || !CanDiscardFolder( store, active.Value ) )
             {
                 return false;
             }
@@ -42,6 +42,9 @@ public sealed partial class SessionOperations
         }
     }
 
+    /// <summary>Whether the folder holds nothing but this create's images. One beside damaged copies is kept whole, so it may hold more.</summary>
+    private static bool CanDiscardFolder( SessionStore store, StoredSession state ) => store.Files.HasDamagedCopies( ) || OnlyCreatedAssets( store, state );
+
     private static bool OnlyCreatedAssets( SessionStore store, StoredSession state ) => Directory
         .EnumerateFiles( store.Files.AssetFolder( state.AssetsDir ) )
         .All( file => IsMarkerOrCreated( Path.GetFileName( file ), state ) );
@@ -49,6 +52,10 @@ public sealed partial class SessionOperations
     private static bool IsMarkerOrCreated( string name, StoredSession state ) =>
         SessionFiles.IsOwnerMarker( name ) || state.RetainedAssets.Keys.Any( id => id.Sha256Hex == name );
 
+    /// <summary>
+    /// Removes an unchanged root and its backup, then its image folder. A folder that belongs to another file stays as it is, and so does one
+    /// beside damaged copies, which may still need its images. Any other folder that cannot be removed whole refuses before anything is removed.
+    /// </summary>
     private bool RemoveSource( SessionStore source, StoredSession state, SourceSnapshot snapshot )
     {
         try
@@ -66,7 +73,8 @@ public sealed partial class SessionOperations
 
             var folder = source.Files.AssetFolder( state.AssetsDir );
             var parent = source.Files.Directory;
-            if ( source.Files.HasDamagedCopies( ) || !source.Assets.IsOwned( folder, state.Session.Info.Id ) || !OnlyAssetFiles( folder ) )
+            var removesFolder = !state.Detached && !source.Files.HasDamagedCopies( ) && Directory.Exists( folder );
+            if ( removesFolder && !IsRemovable( source, folder, state.Session.Info.Id ) )
             {
                 return false;
             }
@@ -82,6 +90,11 @@ public sealed partial class SessionOperations
             }
 
             _files.FlushDirectory( parent );
+            if ( !removesFolder )
+            {
+                return true;
+            }
+
             foreach ( var asset in Directory.GetFiles( folder ) )
             {
                 _files.Delete( asset );
@@ -97,6 +110,8 @@ public sealed partial class SessionOperations
             return false;
         }
     }
+
+    private static bool IsRemovable( SessionStore store, string folder, Guid id ) => store.Assets.IsOwned( folder, id ) && OnlyAssetFiles( folder );
 
     private static bool OnlyAssetFiles( string folder ) => !Directory
                                                                .EnumerateDirectories( folder )
@@ -122,14 +137,14 @@ public sealed partial class SessionOperations
             }
 
             var folder = store.Files.AssetFolder( store.DefaultAssetsDir );
-            if ( !Directory.Exists( folder ) )
+            if ( !Directory.Exists( folder ) || store.Files.HasDamagedCopies( ) )
             {
                 PendingCopy.Complete( store.Path, _files );
 
                 return;
             }
 
-            if ( !store.Assets.IsOwned( folder, id ) || !OnlyAssetFiles( folder ) )
+            if ( !IsRemovable( store, folder, id ) )
             {
                 return;
             }
@@ -154,7 +169,7 @@ public sealed partial class SessionOperations
         var saved = source.SaveRetained( state, newAssets );
         if ( saved.Value is not null && !saved.Success )
         {
-            return new( new( source.Path, saved.Value ), SessionOperationError.SavedNotFlushed ) { SaveError = saved.Error };
+            return new( new( source.Path, saved.Value ), SessionOperationError.SavedNotFlushed ) { SaveError = saved.Error, Failure = saved.Failure };
         }
 
         if ( saved.Success )
@@ -164,34 +179,21 @@ public sealed partial class SessionOperations
 
         if ( saved.Error is not (Persistence.SaveError.Conflict or Persistence.SaveError.InvalidExisting) )
         {
-            return new( null, SessionOperationError.SaveFailed ) { SaveError = saved.Error };
+            return new( null, SessionOperationError.SaveFailed ) { SaveError = saved.Error, Failure = saved.Failure };
         }
 
         var stem = Path.GetFileNameWithoutExtension( source.Path );
-        var suffix = " (conflict " +
-                     _time
-                         .GetUtcNow( )
-                         .ToString( LocalNames.YyyyMMDdHHmmss, System.Globalization.CultureInfo.InvariantCulture ) +
-                     ")";
+        var destination = SessionNames.FreePath( source.Files.Directory, stem, $" (conflict {SessionNames.Dated( _time.GetUtcNow( ) )})" );
+        var copied = Copy( source, state, destination, rename: false, newAssets, null );
 
-        stem = DocumentNames.Prefix( stem, SessionNames.MaximumLength - suffix.Length - LocalNames.ConflictNumberCharacters );
-        var parent = source.Files.Directory;
-        var destination = Path.Combine( parent, stem + suffix + ConfigTokens.PathNames.SessionExtension );
-        var number = 2;
-        while ( IsTaken( destination ) )
-        {
-            destination = Path.Combine( parent, stem + suffix + LocalNames.Space + number++ + ConfigTokens.PathNames.SessionExtension );
-        }
-
-        return Copy( source, state, destination, rename: false, newAssets, null ) with { ConflictCopy = true };
+        return copied.Active is { } active ? RecordConflict( copied, active ) : copied;
     }
 
-    /// <summary>Whether a session there, its backup or an image folder named after it already takes a conflict copy's name.</summary>
-    private static bool IsTaken( string destination )
+    private SessionOperationResult RecordConflict( SessionOperationResult copied, ActiveSession active )
     {
-        var files = new SessionFiles( destination );
+        var recorded = catalogue is null && Conflicts is { } list ? list.Record( Entry( active, opened: true ) ) : null;
 
-        return files.RootOrBackupExists( ) || Directory.Exists( files.AssetFolder( files.DefaultAssetsDir ) );
+        return copied with { ConflictPath = active.Path, CatalogueDeferred = copied.CatalogueDeferred || recorded is { Success: false } };
     }
 
     public SessionOperationResult Switch( SessionStore source, StoredSession state, string target, IReadOnlyDictionary<AssetId, byte[]>? newAssets = null )
@@ -209,16 +211,7 @@ public sealed partial class SessionOperations
         }
 
         return opened.Success
-            ? opened with { ConflictCopy = saved.ConflictCopy }
-            : saved with { Error = SessionOperationError.LoadFailed, LoadError = opened.LoadError };
+            ? opened with { ConflictPath = saved.ConflictPath }
+            : saved with { Error = SessionOperationError.LoadFailed, LoadError = opened.LoadError, Failure = opened.Failure };
     }
-}
-
-file static class LocalNames
-{
-    internal const int ConflictNumberCharacters = 4;
-
-    internal const string Space = " ";
-
-    internal const string YyyyMMDdHHmmss = "yyyy-MM-dd HHmmss";
 }

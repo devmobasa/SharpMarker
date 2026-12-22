@@ -49,4 +49,16 @@ internal sealed class SimplifiedChineseSessionFailureText : SessionFailureText
         [SessionOperationError.Io] = "无法读取或写入会话文件",
         [SessionOperationError.SavedNotFlushed] = "无法确认保存结果；请在重试前检查已保存的副本"
     }.ToFrozenDictionary( );
+
+    internal override IReadOnlyDictionary<StorageFailureCause, string> StorageCauses { get; } = new Dictionary<StorageFailureCause, string>
+    {
+        [StorageFailureCause.DiskFull] = "磁盘已满；请删除一些文件",
+        [StorageFailureCause.NotPermitted] = "Wayscriber 没有权限使用会话的文件或文件夹",
+        [StorageFailureCause.FolderMissing] = "会话所在的文件夹已不存在"
+    }.ToFrozenDictionary( );
+
+    internal override string EditsLostTitle => "最新更改未保存";
+
+    internal override string EditsLost( string file, string reason ) =>
+        string.Format( CultureInfo.InvariantCulture, "Wayscriber 已关闭，但无法保存 {0} 或恢复副本：{1}", file, reason );
 }

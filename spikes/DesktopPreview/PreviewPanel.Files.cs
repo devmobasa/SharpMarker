@@ -101,7 +101,7 @@ internal sealed partial class PreviewPanel
         await CloseWindowsCompanionAsync( ); // Keep the default session file's lease until Settings closes.
         await CloseRecoveryAsync( forQuit: true );
         await SettingsSaved;
-        await RecordingShutdownPolicy.WaitForShutdownAsync( _session.ShutdownRecordingAsync( ), _readinessTime );
+        await RecordingShutdownPolicy.WaitForShutdownAsync( _session, _session.ShutdownRecordingAsync( ), _readinessTime );
         Dispose( );
         _quit( );
     }
@@ -152,7 +152,7 @@ internal sealed partial class PreviewPanel
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
             _status.Text = PreviewFileIO.Describe( error, _session.Controller.UiText );
-            Console.Error.WriteLine( error );
+            _session.Links.Failures.Report( PreviewFailureNames.FileAction, error );
         }
         finally
         {
@@ -181,7 +181,7 @@ internal sealed partial class PreviewPanel
         string? chosenPath = null;
         if ( saveAs || _drawingPath is null )
         {
-            chosenPath = await _dialogs.SaveFileAsync( this, "Save drawing", PreviewSessionFileNames.Extension,
+            chosenPath = await _dialogs.SaveFileAsync( this, FilesText.SaveDrawing, PreviewSessionFileNames.Extension,
                 Path.ChangeExtension( SuggestedDrawingPath( ), PreviewSessionFileNames.Extension ) );
 
             if ( chosenPath is null || _quitting )
@@ -196,7 +196,7 @@ internal sealed partial class PreviewPanel
             return false;
         }
 
-        _status.Text = "Drawing saved. Open it later to restore editable ink and undo history.";
+        _status.Text = FilesText.DrawingSaved;
         await FlushRecoveryAsync( );
 
         return true;
@@ -239,7 +239,7 @@ internal sealed partial class PreviewPanel
             _sessionWriter.Release( );
         }
 
-        _status.Text = "Drawing opened.";
+        _status.Text = FilesText.DrawingOpened;
         await FlushRecoveryAsync( discardCurrentDrawing: decision == UnsavedDecision.Discard );
 
         return true;
@@ -247,7 +247,7 @@ internal sealed partial class PreviewPanel
 
     private async Task ExportPngCoreAsync( )
     {
-        var path = await _dialogs.SaveFileAsync( this, "Export transparent PNG", PreviewDrawingFiles.PngExtension, SuggestedPngPath( ) );
+        var path = await _dialogs.SaveFileAsync( this, FilesText.ExportPng, PreviewDrawingFiles.PngExtension, SuggestedPngPath( ) );
         if ( PreviewChosenFile.Of( path ) is not { } chosen || _quitting )
         {
             return;
@@ -264,7 +264,7 @@ internal sealed partial class PreviewPanel
         } );
         if ( !_quitting )
         {
-            _status.Text = "PNG exported with transparent background. Save drawing separately to keep editing and undo history.";
+            _status.Text = FilesText.PngExported;
         }
     }
 
@@ -338,9 +338,11 @@ internal sealed partial class PreviewPanel
             path = configured;
         }
 
-        var name = path is null ? "Untitled drawing" : Path.GetFileName( path );
-        _drawingStatus.Text = name + (_session.HasChanges ? " • Unsaved changes" : " • Saved / unchanged");
+        var name = path is null ? FilesText.UntitledDrawing : Path.GetFileName( path );
+        _drawingStatus.Text = _session.HasChanges ? FilesText.UnsavedChanges( name ) : FilesText.NoUnsavedChanges( name );
     }
+
+    private HostFilesText FilesText => _session.Controller.UiText.HostFiles;
 
     private const string DefaultDrawingName = "Drawing." + PreviewSessionFileNames.Extension;
 }

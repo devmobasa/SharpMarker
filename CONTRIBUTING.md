@@ -19,7 +19,7 @@ support obligation. The [principles](https://wayscriber.com/docs/ethos/gift-exch
 | Folder | What it holds |
 | --- | --- |
 | `src/` | The app (`SharpMarker.App`), the Settings app (`SharpMarker.Configurator`), and the libraries they share: domain, interaction, rendering, services, platform and config |
-| `tests/` | One test project per library, plus architecture tests that check project references, file sizes and the code style rules |
+| `tests/` | One test project per library, a second one for the Settings tests that walk every page (`SharpMarker.Configurator.Layout.Tests`), plus architecture tests that check project references, file sizes and the code style rules |
 | `spikes/` | The macOS host (`DesktopPreview`, `DesktopPreview.Mac`) and the Windows host (`WindowsProof`), with their tests |
 | `tools/` | `smtool` (packaging, release and install tasks), the code style analyzers and the local CI lane |
 | `vendor/` | Vendored sources, kept unchanged |
@@ -35,9 +35,18 @@ tools/check-ci.sh             # the local CI lane; add --native for the Native A
 ./build.sh --development      # build the Linux release archive, as the release workflow does
 ```
 
-CI runs the same lane on every pull request. The Linux jobs must pass. The macOS and Windows jobs are advisory for now:
-[tests/known-failures.md](tests/known-failures.md) lists the tests that still fail there, and tests that need Linux by design carry the
-`Linux` category.
+CI runs the same lane on every pull request, and the macOS and Windows jobs build and test the solution there. All of them must pass.
+[tests/known-failures.md](tests/known-failures.md) lists the tests that still fail on macOS or Windows; those run in a step that does not
+decide the job. Tests that need Linux by design carry the `Linux` category.
+
+One job is advisory. **Compositor proofs on Sway** runs the real overlay in a headless compositor and keeps its evidence as an artifact.
+Read it when your change touches the overlay window, input or monitors. To run the same proofs yourself, build the Sway image and the
+diagnostics app as [the compositor notes](tools/SharpMarker.Proofs/Compositors/README.md) describe, then:
+
+```sh
+dotnet tools/SharpMarker.Proofs/bin/Release/net11.0/smproof.dll demo monitors --compositor sway \
+  --output artifacts/sway-monitors --app "$PWD/src/SharpMarker.App/bin/Release/net11.0/SharpMarker.App.dll"
+```
 
 ## How the code is written
 

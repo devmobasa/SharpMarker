@@ -6,7 +6,7 @@ namespace SharpMarker.App.Tests;
 public sealed class StartupLanguageTests
 {
     [Fact]
-    public void ASessionRestoreFailureKeepsTheSameSelectedNotificationTitle( )
+    public void ASessionThatDoesNotOpenIsToldInTheSelectedLanguage( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-startup-language-" );
         try
@@ -16,14 +16,16 @@ public sealed class StartupLanguageTests
             File.WriteAllText( paths.DefaultSession, "invalid session" );
             var configuration = new ConfigurationStore( paths );
             Assert.True( configuration.Save( new( ) { Ui = new( ) { Language = UiLanguageNames.SimplifiedChinese } } ).Success );
-            var failure = Assert.Throws<SessionRestoreException>( ( ) =>
-            {
-                using var app = new ActiveApplication( LaunchOptions.Parse( ["--active"] ), paths, configuration, configuration.Load( ),
-                    ApplicationTestLanguages.Create( ), new SharpMarker.Services.Images.ConfiguratorRunner( ).RunAsync,
-                    root.FullName, TestDesktopTools.Create( ) );
-            } );
+            using var app = new ActiveApplication( LaunchOptions.Parse( ["--active"] ), paths, configuration, configuration.Load( ),
+                ApplicationTestLanguages.Create( ), new SharpMarker.Services.Images.ConfiguratorRunner( ).RunAsync,
+                root.FullName, TestDesktopTools.Create( ) );
 
-            Assert.Equal( PseudoLocale.Expand( "Wayscriber could not start" ), failure.NotificationTitle );
+            var controller = ( InteractionController ) typeof( ActiveApplication )
+                .GetField( "_controller", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic )!
+                .GetValue( app )!;
+
+            var text = string.Join( " ", controller.Build( ).Select( node => (node.Payload as WidgetVisual)?.Label ) );
+            Assert.Contains( PseudoLocale.Expand( "the file is not valid JSON" ), text );
         }
         finally
         {

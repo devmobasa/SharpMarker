@@ -1,8 +1,9 @@
 namespace SharpMarker.Tooling.Tests;
 
 /// <summary>
-/// The release workflow spends hosted minutes only when the owner starts it by hand, and it only ever makes a draft. Its draft is built
-/// before the tag exists, from every platform's files, and its channels stage runs on the tag only after the release is published.
+/// The release workflow runs only when the owner starts it by hand, and it only ever makes a draft. Its draft is built before the tag
+/// exists, from every platform's files, after the pull request checks and the clean-install test pass on the same commit. Its channels
+/// stage runs on the tag only after the release is published.
 /// </summary>
 public sealed class ReleaseWorkflowTests
 {
@@ -41,12 +42,36 @@ public sealed class ReleaseWorkflowTests
     {
         var text = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
 
-        Assert.Contains( "    needs: [plan, linux, windows, macos]\n", text );
+        Assert.Contains( "    needs: [plan, validate, linux, windows, macos]\n", text );
         Assert.All( ["linux-files", "windows-files", "macos-files"], name => Assert.Contains( $"          name: {name}\n", text ) );
         Assert.Contains( "          pattern: '*-files'\n", text );
         Assert.Contains( "package sums --identity \"$IDENTITY\" --version \"$VERSION\" --input dist", text );
         Assert.Contains( "    runs-on: windows-2025\n", text );
         Assert.Contains( "    runs-on: macos-26\n", text );
+    }
+
+    [Fact]
+    public void TheDraftRunsTheChecksOfAPullRequestOnItsOwnCommit( )
+    {
+        var text = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
+        var checks = Triggers( File.ReadAllLines( Path.Combine( Workspace.Repository, ".github/workflows/validate.yml" ) ) );
+
+        Assert.Contains( "    needs: plan\n    uses: ./.github/workflows/validate.yml\n", text );
+        Assert.Contains( "workflow_call:", checks );
+        Assert.Contains( "pull_request:", checks );
+    }
+
+    [Fact]
+    public void ThePackagesInstallOnCleanSystemsBeforeTheyLeaveTheLinuxJob( )
+    {
+        var text = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
+
+        var sums = text.IndexOf( "sha256sum --check --strict checksums.txt", StringComparison.Ordinal );
+        var install = text.IndexOf( "package install-test --identity \"$IDENTITY\" --version \"$VERSION\" --input", StringComparison.Ordinal );
+        var upload = text.IndexOf( "          name: linux-files\n", StringComparison.Ordinal );
+
+        Assert.True( sums >= 0 && sums < install, "The install test must run on checked files." );
+        Assert.True( install < upload, "The install test must pass before the Linux files are uploaded." );
     }
 
     [Fact]
@@ -99,6 +124,7 @@ public sealed class ReleaseWorkflowTests
             .TakeWhile( line => line.Length == 0 || line.StartsWith( ' ' ) )
             .Where( line => line.StartsWith( "  ", StringComparison.Ordinal ) && !line.StartsWith( "   ", StringComparison.Ordinal ) )
             .Select( line => line.Trim( ) )
+            .Where( line => !line.StartsWith( '#' ) )
             .ToArray( );
     }
 }

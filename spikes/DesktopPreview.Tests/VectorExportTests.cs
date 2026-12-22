@@ -186,7 +186,8 @@ public sealed class VectorExportTests
         OperationRequest request = svg
             ? new SaveSvg( new( 1 ), snapshot, pages, "Chosen", "Board", NumberFiles: false )
             : new SavePdf( new( 1 ), snapshot, pages, "Chosen", "Board", "Page" );
-        var job = new PreviewVectorExport( request, 1, session.Controller.ExportColors, session.Controller.State.Config.Pdf, DateTimeOffset.UnixEpoch );
+        var job = new PreviewVectorExport( request, 1, session.Controller.ExportColors, session.Controller.State.Config.Pdf, DateTimeOffset.UnixEpoch,
+            session.Links.Failures );
 
         var path = directory.File( svg ? "Chosen.svg" : "Chosen.pdf" );
         var chosen = PreviewChosenFile.Of( path )!;

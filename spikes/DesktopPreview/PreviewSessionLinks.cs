@@ -3,18 +3,24 @@ using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Capture;
+using SharpMarker.Services.Updates;
 
 namespace SharpMarker.DesktopPreview;
 
 /// <summary>
 /// Opens a session's links, folders and settings pages through its launcher, and stops that work when the session ends. It also keeps
-/// the log folder that the session's engine offers as a link.
+/// the log folder that the session's engine offers as a link, and the place where the session's failures are reported.
 /// </summary>
-internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLauncher launcher, string? logFolder ) : IDisposable
+internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLauncher launcher, string? logFolder, PreviewFailures failures ) : IDisposable
 {
     private readonly CancellationTokenSource _linkLifetime = new( );
 
     internal string? LogFolder => logFolder;
+
+    internal PreviewFailures Failures => failures;
+
+    /// <summary>The release check of a running app; null for a session that no app composed.</summary>
+    internal PreviewUpdateCheck? Updates { get; set; }
 
     internal Func<long?>? ReadShowingEpoch { get; set; }
 
@@ -22,6 +28,45 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
 
     /// <summary>Cancelled when the session is disposed.</summary>
     internal CancellationToken Lifetime => _linkLifetime.Token;
+
+    internal void CheckUpdates( )
+    {
+        if ( Updates is { } updates )
+        {
+            updates.Check( manual: true );
+
+            return;
+        }
+
+        session.TellHostNotice( session.Controller.UiText.HostNotices.UpdatesUnavailable( PreviewBuild.BuildName, ReleaseFeedClient.DefaultPage ) );
+    }
+
+    internal string DescribeUpdateChecks( ) => Updates switch
+    {
+        null => $"unavailable in {PreviewBuild.BuildName}",
+        { ChecksAutomatically: true } => "automatic",
+        _ => "on request"
+    };
+
+    /// <summary>Opens the page of the release that the last check found.</summary>
+    internal Task OpenReleasePageAsync( )
+    {
+        if ( Updates?.Available is not { } release )
+        {
+            return Task.CompletedTask;
+        }
+
+        var controller = session.Controller;
+        var admission = controller.State.Operations.Admit( OperationSlot.TrayLink, controller.UiText.Operations );
+        if ( !admission.Accepted )
+        {
+            session.TellHostNotice( admission.Refusal ?? controller.UiText.Operations.Finish );
+
+            return Task.CompletedTask;
+        }
+
+        return RunLaunchEffect( new LaunchTrayLink( admission.Id, LinkNames.ReleaseLink, release.Page ) );
+    }
 
     internal Task RunLaunchEffect( OperationRequest request )
     {
@@ -96,7 +141,7 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
         {
             if ( !stop.IsCancellationRequested )
             {
-                Console.Error.WriteLine( error );
+                Failures.Report( PreviewFailureNames.SavedFolder, error );
             }
         }
 
@@ -124,7 +169,7 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
     {
         if ( !current )
         {
-            Console.Error.WriteLine( "Discarded saved-folder check for an old overlay showing." );
+            Failures.Report( PreviewFailureNames.StaleSavedFolder );
 
             return false;
         }
@@ -146,6 +191,7 @@ internal sealed class PreviewSessionLinks( PreviewSession session, IPreviewLaunc
     public void Dispose( )
     {
         ReadShowingEpoch = null;
+        Updates?.Dispose( );
         _linkLifetime.Cancel( );
         _linkLifetime.Dispose( );
     }

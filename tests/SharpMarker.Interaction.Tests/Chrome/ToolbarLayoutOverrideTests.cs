@@ -15,6 +15,7 @@ public sealed class ToolbarLayoutOverrideTests
     public void APresetsOverrideHidesTheSlotsAndTheNamedPresetButtonOnlyInThatLayout( ToolbarLayout layout )
     {
         var s = Start( layout, new ToolbarConfig( ).WithOverride( layout, ToolbarLayoutSetting.Presets, false ) );
+        s.Command( PresetSlotCommands.Save( 1 ) );
 
         Assert.DoesNotContain( s.App.Build( ), node => node.Key.Owner is "toolbar:slot:2" or "toolbar:style.choose-style-preset" );
 

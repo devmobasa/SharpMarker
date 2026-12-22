@@ -7,7 +7,8 @@ public sealed partial class SimplifiedChineseWorkerNoticesText : WorkerNoticesTe
 {
     private readonly string _recognitionLanguageMissing;
 
-    public SimplifiedChineseWorkerNoticesText( Func<string, string>? transform = null ) : base( transform, CodeCaptions, ChineseWorkerMessages.Captions )
+    public SimplifiedChineseWorkerNoticesText( Func<string, string>? transform = null )
+        : base( transform, ChineseWorkerCodes.Captions, ChineseWorkerMessages.Captions )
     {
         transform ??= static value => value;
         _aboutClipboardFailed = transform( "关于窗口已关闭，但无法将已复制的文本保留在剪贴板上：{0}" );
@@ -25,8 +26,8 @@ public sealed partial class SimplifiedChineseWorkerNoticesText : WorkerNoticesTe
         _releaseHttpFailed = transform( "更新源返回 HTTP {0}。" );
         _releaseAvailable = transform( "Wayscriber {0} 已发布（此构建为 {1}）。发布说明：{2}" );
         _fallbackChooserFailed = transform( "回退文件选择器失败：{0}" );
-        _settingsFailed = transform( "配置器失败：{0}" );
-        _settingsIncomplete = transform( "配置器无法完成：{0}" );
+        _settingsFailed = transform( "设置窗口失败：{0}" );
+        _settingsIncomplete = transform( "设置窗口无法完成：{0}" );
         _aboutFailed = transform( "关于窗口失败：{0}" );
         _aboutIncomplete = transform( "关于窗口无法完成：{0}" );
         _folderOpenFailed = transform( "无法打开截图文件夹：{0}" );
@@ -56,8 +57,11 @@ public sealed partial class SimplifiedChineseWorkerNoticesText : WorkerNoticesTe
 
     public override string RecognitionLanguageMissing( string languages ) =>
         string.Format( CultureInfo.InvariantCulture, _recognitionLanguageMissing, languages );
+}
 
-    private static readonly Dictionary<WorkerCode, string> CodeCaptions = new( )
+file static class ChineseWorkerCodes
+{
+    internal static Dictionary<WorkerCode, string> Captions { get; } = new( )
     {
         [WorkerCode.Locked] = "已锁定",
         [WorkerCode.Conflict] = "冲突",
@@ -68,6 +72,9 @@ public sealed partial class SimplifiedChineseWorkerNoticesText : WorkerNoticesTe
         [WorkerCode.Io] = "读写错误",
         [WorkerCode.TooLarge] = "大小超限",
         [WorkerCode.FileSizeCap] = "超出文件大小上限",
+        [WorkerCode.DiskFull] = "磁盘已满",
+        [WorkerCode.NotPermitted] = "没有权限",
+        [WorkerCode.FolderMissing] = "文件夹不存在",
         [WorkerCode.DestinationExists] = "目标已存在",
         [WorkerCode.SourceChanged] = "源已更改",
         [WorkerCode.SavedNotFlushed] = "已保存但未刷新",
@@ -215,7 +222,7 @@ file static class ChineseWorkerMessages
         [WorkerNoticeId.AboutClosed] = "关于已关闭",
         [WorkerNoticeId.CaptureFolderOpened] = "截图文件夹已打开",
         [WorkerNoticeId.AboutCompanionMissing] = "此应用程序包中缺少关于配套程序",
-        [WorkerNoticeId.SettingsCompanionMissing] = "此应用程序包中缺少配置器配套程序",
+        [WorkerNoticeId.SettingsCompanionMissing] = "此应用程序包中缺少设置应用",
         [WorkerNoticeId.DesktopCaptureMismatch] = "桌面截图与此输出不符；未添加遮盖",
         [WorkerNoticeId.DesktopCaptureFailed] = "桌面背景截图失败",
         [WorkerNoticeId.DesktopFreezeBusy] = "桌面冻结正忙；请重试",
@@ -245,6 +252,8 @@ file static class ChineseWorkerMessages
         [WorkerNoticeId.SvgPagesKept] = "SVG 导出已停止：{0}。已保存的页面保留在 {1}：{2}",
         [WorkerNoticeId.ExportNameTaken] = "导出期间，所选名称下出现了另一个文件，该文件未被替换。请重新导出并选择其他名称。",
         [WorkerNoticeId.FfmpegMissing] = "请安装 ffmpeg 以保存回放",
+        [WorkerNoticeId.VideoEncoderMissing] =
+            "已安装的 ffmpeg 没有可生成 MP4 的 H.264 编码器（例如 libx264）。请将回放保存为 GIF，或安装带有该编码器的 ffmpeg。",
         [WorkerNoticeId.RecorderMissing] = "请安装 gpu-screen-recorder 以录制屏幕",
         [WorkerNoticeId.RecordingCancelled] = "已取消录制",
         [WorkerNoticeId.RecordingFinishedEmpty] = "录制内容为空",

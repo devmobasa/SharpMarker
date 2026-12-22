@@ -24,8 +24,8 @@
 | Wayland (layer-shell) | ✅ 支持 | Hyprland、Sway、KDE Plasma (KWin) 以及其他支持 `wlr-layer-shell` 的合成器 |
 | GNOME | ⚠️ 部分支持 | 叠层以最大化窗口打开；不支持[轻量穿透](docs/features.md#passthrough)（英文）、跨显示器绘图和移动到其他显示器 |
 | X11 | ❌ | 不支持 |
-| Windows 11 (x64) | 可行性验证 | [在 Windows 上测试绘图叠层](#windows-可行性验证) |
-| macOS 26+（Apple 芯片） | 原生测试中 | [在 macOS 上测试 Wayscriber](#macos-版-wayscriber) |
+| Windows 11 (x64) | 预览版 | 每次只能在一个显示器上绘图；尚不支持录屏和选取窗口。[Windows 版 Wayscriber](#windows-版-wayscriber) |
+| macOS 26+（Apple 芯片） | 预览版 | 每次只能在一个显示器上绘图。[macOS 版 Wayscriber](#macos-版-wayscriber) |
 
 从 1.0 起，每个 GitHub 发布版都在 Linux 软件包旁提供 Windows 和 macOS 下载。
 
@@ -210,7 +210,7 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 - 在显示器之间移动叠层焦点：<kbd>Ctrl+Alt+Shift+←</kbd>/<kbd>Ctrl+Alt+Shift+→</kbd>
 - 工具栏和状态栏跟随当前显示器；绘图、画板和撤销历史也会随之移动
 - 有两个或更多显示器时，状态栏显示当前显示器（`overlay.showActiveOutput`；`overlay.showActiveOutputAlways` 可使其在单显示器时仍然显示）；点击它可移到下一个显示器
-- 可通过 `overlay.preferredOutput` 固定输出；否则叠层在获得焦点的显示器上打开
+- 可通过 `overlay.preferredOutput` 固定输出；未设置或该显示器未连接时，叠层在获得焦点的显示器上打开
 - 在一个画布上跨所选显示器绘图（`overlay.useSeveralMonitors`，仅限 layer-shell），并可选择每个显示器一个页面（`overlay.pagePerMonitor`）
 - 所有显示器共享一个会话
 
@@ -233,7 +233,7 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 
 | 您的需求 | 安装方式 |
 |----------|-----|
-| x64 上的 Windows 11 | [Windows 可行性验证](#windows-可行性验证)：发布版的 zip |
+| x64 上的 Windows 11 | [Windows 版 Wayscriber](#windows-版-wayscriber)：发布版的 zip |
 | Apple 芯片上的 macOS 26 或更新版本 | [macOS 版 Wayscriber](#macos-版-wayscriber)：Homebrew 或发布版的 zip |
 | 在 Debian/Ubuntu/Mint/Pop!_OS 上通过 CLI 快速安装并自动更新 | [Debian 和 Ubuntu](#debian-和-ubuntu) |
 | 在 Fedora/Nobara 或 RHEL/Rocky/Alma 10+ 上通过 CLI 快速安装并自动更新 | [Fedora 和 RHEL](#fedora-和-rhel) |
@@ -252,9 +252,9 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 
 [安装与后台设置](docs/install.md)（英文）还介绍了 NixOS 模块和 Home Manager、发布归档、构建依赖和选项、更新与移除，以及可选工具。
 
-### Windows 可行性验证
+### Windows 版 Wayscriber
 
-[Windows 版 Wayscriber](spikes/WindowsProof/)可在 Windows 11 x64 上运行绘图叠层，用于测试渲染、鼠标穿透和全局快捷键。
+[Windows 版 Wayscriber](spikes/WindowsProof/)可在 Windows 11 x64 上运行绘图叠层。它是预览版：每次更改都会在 Windows 上运行测试套件，而渲染、鼠标穿透和全局快捷键仍在真实设备上验证。它每次只能在一个显示器上绘图，尚不支持录屏、选取窗口和跨显示器捕获。
 
 **下载。** 每个[发布版](https://github.com/devmobasa/wayscriber/releases/latest)都提供 `wayscriber-v1.0.0-windows-x64.zip`（`1.0.0` 代表发布版本号）。请在 PowerShell 中将 `Get-FileHash` 的结果与发布版 `SHA256SUMS` 中对应的行比较，然后解压。解压出的文件夹是已发布的程序包；安装程序是本仓库中的 C# 文件，因此安装仍需要 `global.json` 固定的 SDK 和发布标签的检出，具体命令见[英文 README](README.md#wayscriber-for-windows)。解压出的 `wayscriber.exe` 也可以直接运行，但会同时打开控制台窗口，且没有启动器和登录时启动。
 
@@ -264,7 +264,7 @@ Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscri
 
 ### macOS 版 Wayscriber
 
-[macOS 版 Wayscriber](spikes/DesktopPreview/)可在搭载 Apple 芯片且运行 macOS 26 或更新版本的 Mac 上运行。可以通过 [Homebrew](https://brew.sh) 从项目的 tap 安装：
+[macOS 版 Wayscriber](spikes/DesktopPreview/)可在搭载 Apple 芯片且运行 macOS 26 或更新版本的 Mac 上运行。它是预览版：每次更改都会在 macOS 上运行测试套件，而应用本身仍在真实的 Mac 上验证。它每次只能在一个显示器上绘图。可以通过 [Homebrew](https://brew.sh) 从项目的 tap 安装：
 
 ```bash
 brew install --cask devmobasa/tap/wayscriber
@@ -274,7 +274,7 @@ brew install --cask devmobasa/tap/wayscriber
 
 捕获屏幕需要在“系统设置”中为 Wayscriber 打开“屏幕录制”权限，然后退出并重新打开应用。macOS 按应用的签名和标识符 `cs.wayscriber.mac` 授予该权限。经过公证的发布版在更新后仍保留该权限；未签名的版本每次更新后 macOS 都会再次询问。
 
-Wayscriber 将设置和绘图保存在 `~/Library/Application Support/Wayscriber` 中。
+Wayscriber 将设置和绘图保存在 `~/Library/Application Support/Wayscriber` 中，日志文件位于其中的 `logs` 文件夹。
 
 ### Debian 和 Ubuntu
 
@@ -397,7 +397,7 @@ sudo dnf install ./wayscriber-1.0.0-1.x86_64.rpm
 
 </details>
 
-如需不通过软件包使用发布归档，请参阅[发布归档（不使用软件包）](docs/install.md#release-archive-without-a-package)（英文）。同一发布版还提供 [Windows](#windows-可行性验证) 和 [macOS](#macos-版-wayscriber) 下载，以及覆盖所有文件的 `SHA256SUMS`。
+如需不通过软件包使用发布归档，请参阅[发布归档（不使用软件包）](docs/install.md#release-archive-without-a-package)（英文）。同一发布版还提供 [Windows](#windows-版-wayscriber) 和 [macOS](#macos-版-wayscriber) 下载，以及覆盖所有文件的 `SHA256SUMS`。
 
 ### 从源码构建
 
@@ -473,7 +473,7 @@ wayscriber --active
 - **检查新版本：** `wayscriber --check-update`、命令面板中的 **检查更新**，
   或托盘菜单。Wayscriber 绝不会自行下载或安装更新。
   自动检查默认关闭；可通过 `daemon.updateCheck`（配置器，
-  守护进程页面）开启。`WAYSCRIBER_DISABLE_UPDATE_CHECK=1` 可在一次运行中禁用所有检查。
+  守护进程页面）开启。在 macOS 和 Windows 上，请使用命令面板。`WAYSCRIBER_DISABLE_UPDATE_CHECK=1` 可在一次运行中禁用所有检查。
   参阅[更新](docs/install.md#updates)
 - **检查您的系统：** `wayscriber --doctor` 会输出构建、桌面、每个 Wayland
   协议和门户、辅助程序、服务以及 Wayscriber 使用的文件。

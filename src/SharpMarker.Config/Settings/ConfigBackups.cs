@@ -6,17 +6,17 @@ namespace SharpMarker.Config;
 /// <summary>Exclusive, durable copies beside the configured path, with bounded history belonging only to that file.</summary>
 internal static class ConfigBackups
 {
-    internal static void Create( string path, string target, byte[] bytes, FileOperations files )
+    internal static void Create( string path, byte[] bytes, FileOperations files )
     {
-        var backup = WriteCopy( path, target, bytes, files );
-        Prune( path, target, backup, files );
+        var backup = WriteCopy( path, bytes, files );
+        Prune( path, backup, files );
     }
 
-    private static string WriteCopy( string path, string target, byte[] bytes, FileOperations files )
+    private static string WriteCopy( string path, byte[] bytes, FileOperations files )
     {
         var timestamp = DateTime.Now.ToString( LocalNames.TimestampFormat, CultureInfo.InvariantCulture );
         var stem = path + "." + timestamp;
-        var mode = OperatingSystem.IsLinux( ) || OperatingSystem.IsMacOS( ) ? File.GetUnixFileMode( target ) : default;
+        var mode = OperatingSystem.IsLinux( ) || OperatingSystem.IsMacOS( ) ? File.GetUnixFileMode( path ) : default;
         for ( var index = NextSuffix( path, timestamp ); ; index++ )
         {
             var suffix = index == 0 ? "" : "-" + index.ToString( CultureInfo.InvariantCulture );
@@ -89,11 +89,11 @@ internal static class ConfigBackups
         return backup.Timestamp.ToString( LocalNames.TimestampFormat, CultureInfo.InvariantCulture ) == timestamp;
     }
 
-    private static void Prune( string path, string target, string newest, FileOperations files )
+    private static void Prune( string path, string newest, FileOperations files )
     {
         try
         {
-            var protectedPaths = new[] { path, target, newest }
+            var protectedPaths = new[] { path, newest }
                 .Select( NativeFiles.ResolvePath )
                 .ToHashSet( StringComparer.Ordinal );
             var backups = NewestFirst( ReadCandidates( path, protectedPaths ) )

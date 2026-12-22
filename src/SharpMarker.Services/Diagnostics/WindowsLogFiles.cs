@@ -3,6 +3,7 @@ using SharpMarker.Config.Storage;
 
 namespace SharpMarker.Services.Diagnostics;
 
+/// <summary>The bounded files of one log run and the retention of completed runs, for the Windows and macOS apps.</summary>
 internal sealed class WindowsLogFiles : IDisposable
 {
     private const string Current = "current.log";
@@ -93,7 +94,7 @@ internal sealed class WindowsLogFiles : IDisposable
             }
         }
 
-        _stream ??= NativeFiles.CreatePrivateWindowsFile( current, FileShare.Read | FileShare.Delete );
+        _stream ??= CreatePrivate( current, FileShare.Read | FileShare.Delete );
         _stream.Write( bytes );
         _stream.Flush( );
 
@@ -102,7 +103,7 @@ internal sealed class WindowsLogFiles : IDisposable
 
     internal void WriteDropSummary( byte[] bytes )
     {
-        using var stream = NativeFiles.CreatePrivateWindowsFile( Path.Combine( _directory, Drops ), FileShare.Read );
+        using var stream = CreatePrivate( Path.Combine( _directory, Drops ), FileShare.Read );
         stream.Write( bytes );
         stream.Flush( );
     }
@@ -158,7 +159,7 @@ internal sealed class WindowsLogFiles : IDisposable
                 return;
             }
 
-            using ( var lease = NativeFiles.TryLockExistingWindows( path ) )
+            using ( var lease = TryLockExisting( path ) )
             {
                 if ( lease is null || Directory.Exists( directory ) )
                 {
@@ -184,7 +185,7 @@ internal sealed class WindowsLogFiles : IDisposable
                 return false;
             }
 
-            using ( var lease = NativeFiles.TryLockExistingWindows( path ) )
+            using ( var lease = TryLockExisting( path ) )
             {
                 if ( lease is null )
                 {
@@ -222,6 +223,36 @@ internal sealed class WindowsLogFiles : IDisposable
             // A run can be open in a log viewer or already collected by another process.
             return false;
         }
+    }
+
+    /// <summary>Creates a new file that only its user can read; Windows also lets administrators read it.</summary>
+    private static FileStream CreatePrivate( string path, FileShare share )
+    {
+        if ( OperatingSystem.IsWindows( ) )
+        {
+            return NativeFiles.CreatePrivateWindowsFile( path, share );
+        }
+
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.CreateNew,
+            Access = FileAccess.Write,
+            Share = share,
+            UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite
+        };
+
+        return new( path, options );
+    }
+
+    /// <summary>Takes the lease of a lock file that the caller found, without waiting for its owner; null while another process holds it.</summary>
+    private static IDisposable? TryLockExisting( string path )
+    {
+        if ( OperatingSystem.IsWindows( ) )
+        {
+            return NativeFiles.TryLockExistingWindows( path );
+        }
+
+        return NativeFiles.TryLockOnce( path );
     }
 
     private static bool IsRunDirectory( string path )

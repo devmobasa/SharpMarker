@@ -88,6 +88,7 @@ public sealed partial class SimplifiedChinesePopupText : PopupText
         RememberToolbar = transform( "记住工具栏" );
         ShowAtStart = transform( "启动时显示" );
         SaveCurrentToolHere = transform( "将当前工具保存至此" );
+        SaveThisStyle = transform( "保存此样式" );
         Clear = transform( "清除" );
         Overflow = transform( "更多工具" );
         Style = transform( "样式" );
@@ -179,6 +180,8 @@ public sealed partial class SimplifiedChinesePopupText : PopupText
     public override string ShowAtStart { get; }
 
     public override string SaveCurrentToolHere { get; }
+
+    public override string SaveThisStyle { get; }
 
     public override string Clear { get; }
 

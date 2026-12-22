@@ -62,7 +62,7 @@ public sealed partial class ShapePainter
         paint.Color = RenderPrimitives.Color( InkColors.HaloColor( ink ) with { A = InkColors.StrokeHaloAlpha }, alpha );
         if ( through )
         {
-            canvas.SaveLayer( );
+            canvas.SaveLayer( HaloLayer.Area( shape, halo, dot, paint.StrokeWidth ), null );
         }
 
         if ( dot is { } at )

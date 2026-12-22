@@ -17,6 +17,11 @@ internal sealed partial class ShowingLifecycle
 
         var reason = overlay.ExitReason;
         var level = overlay.Failed ? LogLevel.Warning : LogLevel.Information;
+        if ( overlay.Failed && State.IsAwaited )
+        {
+            _hooks.Notices.Closed( reason );
+        }
+
         if ( !_daemonMode )
         {
             if ( !Stopped )

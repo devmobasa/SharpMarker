@@ -18,6 +18,10 @@ internal static class ProjectModel
 
     internal const string DesktopPreviewMac = "DesktopPreview.Mac";
 
+    internal const string WindowsProof = "WindowsProof";
+
+    internal const string WindowsLauncher = "WindowsLauncher";
+
     public static string Configuration => typeof( ProjectModel ).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>( )!.Configuration;
 
     public static string RepositoryRoot( )
@@ -33,14 +37,15 @@ internal static class ProjectModel
         throw new DirectoryNotFoundException( "Run architecture checks in the repository checkout." );
     }
 
-    public static string ProjectDirectory( string root, string project ) => project is DesktopPreview or DesktopPreviewMac
+    public static string ProjectDirectory( string root, string project ) => project is DesktopPreview or DesktopPreviewMac or WindowsProof or WindowsLauncher
         ? Path.Combine( root, "spikes", project )
         : Path.Combine( root, "src", "SharpMarker." + project );
 
     public static string[] RecordedArguments( string root, string project )
     {
         var directory = ProjectDirectory( root, project );
-        var path = Path.Combine( directory, "obj", Configuration, "net11.0", "SharpMarker." + project + ".CompilerArguments.rsp" );
+        var framework = project == WindowsProof ? "net11.0-windows10.0.19041.0" : "net11.0";
+        var path = Path.Combine( directory, "obj", Configuration, framework, "SharpMarker." + project + ".CompilerArguments.rsp" );
         if ( !File.Exists( path ) )
         {
             throw new InvalidOperationException( $"{project}: build the solution in {Configuration} first; {path} is missing." );

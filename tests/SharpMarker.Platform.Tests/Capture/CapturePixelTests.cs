@@ -72,6 +72,53 @@ public sealed class CapturePixelTests
         AssertUpright( raster );
     }
 
+    /// <summary>
+    /// Ten bits a colour are cut to eight, so a colour that the compositor widened from eight bits comes back as it was, by either way of
+    /// widening it: repeating its top bits, or scaling it to the full range.
+    /// </summary>
+    [Theory]
+    [InlineData( "Xrgb2101010", "Normal" )]
+    [InlineData( "Argb2101010", "Normal" )]
+    [InlineData( "Xbgr2101010", "Normal" )]
+    [InlineData( "Abgr2101010", "Normal" )]
+    [InlineData( "Xrgb2101010", "Rotated90" )]
+    [InlineData( "Xbgr2101010", "Flipped270" )]
+    public void ATenBitFormatGivesTheEightBitColours( string format, string transform )
+    {
+        const int levels = 256;
+        var redFirst = format is "Xbgr2101010" or "Abgr2101010";
+        var layout = new CaptureLayout( levels, 2, levels * 4 + 20, Enum.Parse<WlShm.FormatEnum>( format ), Enum.Parse<OutputTransform>( transform ), false );
+        var buffer = new byte[layout.Stride * layout.BufferHeight];
+        var (width, height) = layout.Upright;
+        for ( var level = 0; level < levels; level++ )
+        {
+            var (repeated, scaled) = (( uint ) (level << 2 | level >> 6), ( uint ) Math.Round( level * 1023 / 255.0 ));
+            for ( var line = 0; line < 2; line++ )
+            {
+                var (x, y) = width == levels ? (level, line) : (line, level);
+                var (column, row) = CaptureOrientation.ToBuffer( x, y, width, height, layout.Transform, false );
+                var (red, green, blue) = (line == 0 ? repeated : scaled, 1023 - repeated, 514u);
+                var stored = redFirst ? red | green << 10 | blue << 20 : blue | green << 10 | red << 20;
+                BinaryPrimitives.WriteUInt32LittleEndian( buffer.AsSpan( row * layout.Stride + column * 4 ), stored );
+            }
+        }
+
+        var raster = DesktopFrame.Upright( buffer, layout );
+
+        Assert.Equal( (width, height), (raster.Width, raster.Height) );
+        for ( var index = 0; index < width * height; index++ )
+        {
+            var (x, y) = (index % width, index / width);
+            var level = ( byte ) (width == levels ? x : y);
+            var expected = new Rgba( level, ( byte ) (255 - level), 128 );
+
+            Assert.Equal( expected, DesktopFrame.Sample( buffer, layout, x, y ) );
+            Assert.Equal( [expected.B, expected.G, expected.R, 255], raster
+                .Bgra.Slice( index * 4, 4 )
+                .ToArray( ) );
+        }
+    }
+
     [Theory]
     [InlineData( 3840, 2160, 15360, true )]
     [InlineData( 3840, 2160, 15359, false )]
@@ -118,6 +165,49 @@ public sealed class CapturePixelTests
                 byte[] expected = redFirst ? [stored[2], stored[1], stored[0], 255] : [stored[0], stored[1], stored[2], 255];
                 Assert.Equal( expected, bgra
                     .Slice( (y * width + x) * 4, 4 )
+                    .ToArray( ) );
+            }
+        }
+    }
+
+    /// <summary>Every transform, stored top or bottom first, with red or blue first; the buffer sizes include one pixel, one row and one column.</summary>
+    public static TheoryData<string, bool, string> Orientations( )
+    {
+        var orientations = new TheoryData<string, bool, string>( );
+        foreach ( var transform in Enum.GetNames<OutputTransform>( ) )
+        {
+            foreach ( var format in new[] { "Xrgb8888", "Xbgr8888" } )
+            {
+                orientations.Add( transform, false, format );
+                orientations.Add( transform, true, format );
+            }
+        }
+
+        return orientations;
+    }
+
+    /// <summary>The whole image is read in rows and steps, and one pixel on its own: both find the same pixel at every place.</summary>
+    [Theory]
+    [MemberData( nameof( Orientations ) )]
+    public void TheWholeImageHasThePixelsReadOneByOne( string transform, bool yInvert, string format )
+    {
+        foreach ( var (width, height) in new[] { (1, 1), (1, 6), (6, 1), (13, 9), (32, 17) } )
+        {
+            var layout = new CaptureLayout( width, height, width * 4 + 20, Enum.Parse<WlShm.FormatEnum>( format ), Enum.Parse<OutputTransform>( transform ),
+                yInvert );
+
+            var buffer = new byte[layout.Stride * height];
+            new Random( width * height ).NextBytes( buffer );
+
+            var raster = DesktopFrame.Upright( buffer, layout );
+
+            Assert.Equal( layout.Upright, (raster.Width, raster.Height) );
+            var bgra = raster.Bgra.Span;
+            for ( var index = 0; index < raster.Width * raster.Height; index++ )
+            {
+                var color = DesktopFrame.Sample( buffer, layout, index % raster.Width, index / raster.Width );
+                Assert.Equal( [color.B, color.G, color.R, 255], bgra
+                    .Slice( index * 4, 4 )
                     .ToArray( ) );
             }
         }

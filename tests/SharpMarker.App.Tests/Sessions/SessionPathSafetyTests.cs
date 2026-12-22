@@ -127,7 +127,8 @@ public sealed class SessionPathSafetyTests
 
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var type = typeof( ActiveApplication );
-            using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, configuration, configuration.Load( ) );
+            var launch = LaunchOptions.Parse( ["--daemon", "--session", target.Target] );
+            using var app = TestApplication.Create( launch, paths, configuration, configuration.Load( ) );
 
             var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
             var queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!;
@@ -173,7 +174,7 @@ public sealed class SessionPathSafetyTests
             Assert.True( controller.State.Config.Session.Save );
             queue.Post( new StopRequested( ) );
 
-            Assert.Equal( 1, app.RunLoop( ) );
+            Assert.Equal( 4, app.RunLoop( ) );
 
             var recovery = Assert.Single( Directory.GetFiles( paths.StateDirectory, "*.recovery-*.wayscriber" ) );
             AssertDrawing( recovery, image );

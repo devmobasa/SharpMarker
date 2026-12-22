@@ -17,7 +17,7 @@ public abstract partial class RefusalsText
 
     public abstract string FinishThePointerInteractionBeforeChangingTheEraser { get; }
 
-    public abstract string EnableTheToolbarInTheConfiguratorFirst { get; }
+    public abstract string EnableTheToolbarInSettingsFirst { get; }
 
     public abstract string SessionSavingIsDisabled { get; }
 

@@ -41,6 +41,27 @@ public sealed class ProcessRunnerTests
         Assert.DoesNotContain( "eof", result.Text );
     }
 
+    /// <summary>
+    /// A helper given no input reads the end of it at once and never holds this process's own input. A helper once inherited it, and ffmpeg
+    /// started from a background job of a terminal stopped the whole application when it changed the terminal's mode.
+    /// </summary>
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task AHelperGivenNoInputReadsItsEndAndNeverSharesThisProcessesInput( )
+    {
+        using var tool = new StandInTool( "readlink /proc/self/fd/0\ncat\nprintf 'ended'\n" );
+
+        var result = await new ProcessRunner( ).RunAsync( tool.Path, [], new( TimeSpan.FromSeconds( 30 ) ),
+            cancellationToken: TestContext.Current.CancellationToken );
+
+        Assert.True( result.Success, result.Failure + ": " + result.Error );
+        var lines = result.Text.Split( '\n' );
+        Assert.Equal( 2, lines.Length );
+        Assert.StartsWith( "pipe:", lines[0] );
+        Assert.NotEqual( new FileInfo( "/proc/self/fd/0" ).LinkTarget, lines[0] );
+        Assert.Equal( "ended", lines[1] );
+    }
+
     [Theory]
     [InlineData( 0 )]
     [InlineData( 7 )]

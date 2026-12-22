@@ -97,7 +97,7 @@ public sealed partial class FrameComposer
             }
 
             var bounds = InkDamage.Bounds( before, after, shapes.HaloPadding( after.Prototype ) );
-            damage.Add( RoundOut( ScaleRect( viewport.ToScreen( bounds ), scale ) ) );
+            damage.Add( ShapePainter.DeviceRect( viewport.ToScreen( bounds ), scale ) );
 
             return true;
         }

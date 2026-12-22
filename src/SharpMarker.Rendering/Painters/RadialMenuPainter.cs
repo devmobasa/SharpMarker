@@ -12,8 +12,6 @@ namespace SharpMarker.Rendering.Painters;
 /// </summary>
 internal sealed class RadialMenuPainter( ChromeContext context ) : IDisposable
 {
-    private static readonly SKColor AccentBright = new( 105, 184, 255 );
-
     /// <summary>The arc between neighbouring wedges, in pixels.</summary>
     private const float WedgeGap = 2;
 
@@ -24,6 +22,11 @@ internal sealed class RadialMenuPainter( ChromeContext context ) : IDisposable
     private SKColor Ink => context.Ink;
 
     private SKColor Accent => context.Accent;
+
+    private SKColor AccentText => context.AccentText;
+
+    /// <summary>The accent's own hue, moved away from the panel: the edge of the current tool's wedge and the gauge's knob.</summary>
+    private SKColor AccentEdge => context.LinkInk;
 
     private SKColor Raised => context.Palette.Raised;
 
@@ -135,7 +138,7 @@ internal sealed class RadialMenuPainter( ChromeContext context ) : IDisposable
         canvas.DrawPath( path, _paint );
         _paint.Style = SKPaintStyle.Stroke;
         _paint.StrokeWidth = choice.Active ? 2 : 1;
-        _paint.Color = choice.Active ? AccentBright : context.Edge( choice.Hovered ? ( byte ) 60 : ( byte ) 30 );
+        _paint.Color = choice.Active ? AccentEdge : context.Edge( choice.Hovered ? ( byte ) 60 : ( byte ) 30 );
         canvas.DrawPath( path, _paint );
         _paint.Style = SKPaintStyle.Fill;
     }
@@ -165,12 +168,12 @@ internal sealed class RadialMenuPainter( ChromeContext context ) : IDisposable
         context.Text( canvas, _paint, key, cap, Ink.WithAlpha( 235 ), 9, LabelAlign.Center, 600 );
     }
 
-    /// <summary>White on the accent wedge of the current tool; the chrome's ink under the pointer, and a little fainter elsewhere.</summary>
+    /// <summary>The accent's own text colour on the wedge of the current tool; the chrome's ink under the pointer, and a little fainter elsewhere.</summary>
     private SKColor RadialInk( RadialChoiceVisual choice )
     {
         if ( choice.Active )
         {
-            return SKColors.White;
+            return AccentText;
         }
 
         return choice.Hovered ? Ink : Ink.WithAlpha( 225 );
@@ -215,7 +218,7 @@ internal sealed class RadialMenuPainter( ChromeContext context ) : IDisposable
         _paint.StrokeCap = SKStrokeCap.Butt;
         _paint.Style = SKPaintStyle.Fill;
         var knob = RadialMenuLayout.At( new( center.X, center.Y ), RadialMenuLayout.SizeAngle( fraction ), radius );
-        _paint.Color = AccentBright;
+        _paint.Color = AccentEdge;
         canvas.DrawCircle( knob.X, knob.Y, lit ? 6 : 5, _paint );
     }
 

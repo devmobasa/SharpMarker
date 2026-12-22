@@ -108,7 +108,7 @@ internal sealed record PreviewCaptureJob( Session Snapshot, Viewport Viewport, C
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException and not OperationCanceledException )
         {
-            Console.Error.WriteLine( error );
+            session.Links.Failures.Report( PreviewFailureNames.DebugInfo, error );
 
             return missing;
         }

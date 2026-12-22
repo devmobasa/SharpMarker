@@ -95,15 +95,13 @@ internal sealed partial class PreviewScreenCapture
     private async Task<OperationCompletion<OperationMessage>> CaptureAreaImageAsync( PreviewDesktopCapture direct, CaptureScreen request,
         PreviewCaptureJob job, PreviewCaptureAssets assets, PreviewCaptureWindow? window, CancellationToken stop )
     {
-        IDesktopCapture source = direct;
-        var drawings = !request.ProblemReport && job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot );
-        if ( drawings )
+        AnnotatedDesktopCapture? drawings = null;
+        if ( !request.ProblemReport && job.Config.IncludeDrawings && AnnotatedDesktopCapture.HasContent( job.Snapshot ) )
         {
-            source = new AnnotatedDesktopCapture( direct, job.Snapshot, job.Viewport, direct.Geometry, id => assets.Read( id, stop ),
-                job.Antialiasing, job.Colors );
+            drawings = new( job.Snapshot, job.Viewport, direct.Geometry, id => assets.Read( id, stop ), job.Antialiasing, job.Colors );
         }
 
-        var result = await ReadAreaAsync( source, direct, request.Area, window, stop )
+        var result = await ReadAreaAsync( direct, drawings, request.Area, window, stop )
             .ConfigureAwait( false );
         if ( result.Pixels is not { } pixels )
         {
@@ -127,7 +125,7 @@ internal sealed partial class PreviewScreenCapture
             return request.Fail( WorkerNoticeId.ScreenshotIncomplete );
         }
 
-        return await DeliverAsync( bytes, request.Sink, job.Config, job.Name, stop, drawings )
+        return await DeliverAsync( bytes, request.Sink, job.Config, job.Name, stop, drawings is not null )
             .ConfigureAwait( false );
     }
 
@@ -167,14 +165,16 @@ internal sealed partial class PreviewScreenCapture
         return desktop?.Windows.Contains( window ) == true;
     }
 
-    private static async Task<AreaPixels> ReadAreaAsync( IDesktopCapture source, PreviewDesktopCapture desktop, string area, PreviewCaptureWindow? window,
-        CancellationToken stop )
+    private static async Task<AreaPixels> ReadAreaAsync( PreviewDesktopCapture desktop, AnnotatedDesktopCapture? drawings, string area,
+        PreviewCaptureWindow? window, CancellationToken stop )
     {
         var geometry = desktop.Geometry;
         var region = CaptureArea( desktop, area, window );
-        var read = await source
+        var read = await desktop
             .CaptureAsync( AreaNames.ReadBudget, stop )
             .ConfigureAwait( false );
+
+        read = drawings?.Draw( read, geometry, stop ) ?? read;
         if ( !read.Verified || read.Pixels is not { } own )
         {
             return new( null, read.Failure );
@@ -199,9 +199,11 @@ internal sealed partial class PreviewScreenCapture
         var sources = new List<(CaptureGeometry, RasterPixels)>( );
         foreach ( var other in crossing )
         {
-            var part = await source
+            var part = await desktop
                 .CaptureAsync( AreaNames.ReadBudget, stop, other.Name )
                 .ConfigureAwait( false );
+
+            part = drawings?.Draw( part, other, stop ) ?? part;
             if ( !part.Verified || part.Pixels is not { } pixels )
             {
                 return new( null, part.Failure );

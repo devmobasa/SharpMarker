@@ -251,21 +251,22 @@ public sealed class SaveSessionTests
     }
 
     [AvaloniaFact]
-    public async Task SaveAndCloseWithAStyleProblemSavesNeitherDocument( )
+    public async Task SaveAndCloseWithAStyleProblemSavesTheSettingsAndStaysOpen( )
     {
         await PresetsTestHost.Run( async host =>
         {
-            var config = File.ReadAllBytes( host.Paths.Config );
+            var styles = File.ReadAllBytes( host.Paths.Styles );
             host.Document.Update( current => current with { Drawing = current.Drawing with { FontSize = LocalNames.FontSize } } );
             host.Type( PresetsNames.PaletteName( 0, PaletteCard.NameSuffix ), "" );
             host.Window.Close( );
 
             host.Click( EditorNames.SaveAndClose );
-            await AboutWindowTests.Settle( );
+            await host.UntilIdleAsync( ( ) => !host.Document.Dirty );
 
             Assert.True( host.Window.IsVisible );
-            Assert.True( host.Document.Dirty );
-            Assert.Equal( config, File.ReadAllBytes( host.Paths.Config ) );
+            Assert.True( host.Styles.Dirty );
+            Assert.Equal( styles, File.ReadAllBytes( host.Paths.Styles ) );
+            Assert.Equal( LocalNames.FontSize, new ConfigurationStore( host.Paths ).Load( ).Config.Drawing.FontSize );
         }, PresetsTestHost.Seeded( ), initialConfig: new AppConfig( ) );
     }
 

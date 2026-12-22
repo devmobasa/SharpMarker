@@ -8,7 +8,7 @@ public sealed partial class SimplifiedChineseSessionActionsText : SessionActions
         Unavailable = transform( "会话文件操作不可用" );
         FinishTheCurrentOperationFirst = transform( "请先完成当前操作" );
         SkipTourFirst = transform( "请先选择“跳过导览”，再执行此操作。" );
-        SessionNameEnterToConfirmEscapeToCancel = transform( "会话名称 · Enter 确认 · Escape 取消" );
+        SessionNameEnterToConfirmEscapeToCancel = transform( "会话名称 · Enter 确认 · Esc 取消" );
         ValidNameHint = transform( "使用 1–64 个字符的名称，不含路径分隔符" );
         DamagedCopiesRetained = transform( "损坏副本可能仍保留私密页面和图像 · 查看" );
         ReviewDamagedCopies = transform( "查看损坏副本…" );

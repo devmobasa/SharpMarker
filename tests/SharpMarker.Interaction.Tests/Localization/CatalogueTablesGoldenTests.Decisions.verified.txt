@@ -29,3 +29,8 @@ StorageWarning	Session images use {0} MiB · warning at {1} MiB	会话图像占�
 MissingImages	{0} session images missing · Restore their image files, then Retry	缺少 {0} 个会话图像 · 恢复图像文件后重试
 Retry	Retry	重试
 MissingFont	CJK font missing · Install Noto Sans CJK and restart Wayscriber. See --doctor for details, or change interface language in Settings.	CJK font missing · Install Noto Sans CJK and restart Wayscriber. 用 --doctor 查看详情，或在设置中更改界面语言。
+BackupOpenedUnreadable	Opened the backup saved {0} · The newer file could not be read	已打开 {0} 保存的备份 · 无法读取较新的文件
+BackupOpenedMissing	Opened the backup saved {0} · The newer file was missing	已打开 {0} 保存的备份 · 较新的文件缺失
+KeptAs	Kept as {0}	已保留为 {0}
+UndoLost	Some undo steps could not be restored	部分撤销步骤无法恢复
+SessionUnopened	Not opened: {0} · The file is unchanged and a new session was started	无法打开：{0} · 文件保持不变，已新建会话

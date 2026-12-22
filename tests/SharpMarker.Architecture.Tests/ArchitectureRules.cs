@@ -38,7 +38,7 @@ internal static class ArchitectureRules
         ["Services"] = ["SharpMarker.Services.Tests"],
         ["Platform.Wayland"] = ["SharpMarker.Platform.Tests"],
         ["Platform.Mac"] = ["SharpMarker.DesktopPreview.Mac.Tests"],
-        ["Configurator"] = ["SharpMarker.Configurator.Tests"],
+        ["Configurator"] = ["SharpMarker.Configurator.Tests", "SharpMarker.Configurator.Layout.Tests"],
         ["App"] = ["SharpMarker.App.Tests"]
     };
 
@@ -151,9 +151,7 @@ internal static class ArchitectureRules
                 continue;
             }
 
-            foreach ( var shape in ClassifiedTypes( node, model )
-                         .OfType<INamedTypeSymbol>( )
-                         .Where( IsConcreteShape ) )
+            foreach ( var shape in ClassifiedShapes( node, model ) )
             {
                 var line = node
                                .GetLocation( )
@@ -167,6 +165,12 @@ internal static class ArchitectureRules
 
         return errors.ToArray( );
     }
+
+    /// <summary>The concrete shape types that a node tests for, converts to or selects.</summary>
+    internal static IEnumerable<INamedTypeSymbol> ClassifiedShapes( SyntaxNode node, SemanticModel model ) =>
+        ClassifiedTypes( node, model )
+            .OfType<INamedTypeSymbol>( )
+            .Where( IsConcreteShape );
 
     // Every syntax that tests, converts to or selects a concrete shape type. Kinds and Painters own that dispatch.
     private static IEnumerable<ITypeSymbol?> ClassifiedTypes( SyntaxNode node, SemanticModel model ) => node switch
@@ -292,7 +296,7 @@ internal static class ArchitectureRules
         .Split( '/' )
         .Any( segment => segment is "Kinds" or "Painters" );
 
-    private static bool IsForbidden( string project, string type )
+    internal static bool IsForbidden( string project, string type )
     {
         var graphicsAllowed = project is "Rendering" or "Services" or "Platform.Wayland";
         var filesAllowed = project is "Services" or "Config" or "App";

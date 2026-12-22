@@ -19,7 +19,7 @@ public sealed partial class SimplifiedChineseRefusalsText : RefusalsText
         FinishTypingFirst = transform( "请先完成输入" );
         FinishOrCancelTheCrop = transform( "请完成或取消裁剪" );
         FinishThePointerInteractionBeforeChangingTheEraser = transform( "请先结束指针交互，再更改橡皮擦" );
-        EnableTheToolbarInTheConfiguratorFirst = transform( "请先在配置器中启用工具栏" );
+        EnableTheToolbarInSettingsFirst = transform( "请先在设置中启用工具栏" );
         SessionSavingIsDisabled = transform( "会话保存已禁用" );
         CaptureIsDisabledInConfig = transform( "配置中已禁用截图。" );
         PDFExportIsDisabledInConfig = transform( "配置中已禁用 PDF 导出。" );
@@ -98,7 +98,7 @@ public sealed partial class SimplifiedChineseRefusalsText : RefusalsText
 
     public override string FinishThePointerInteractionBeforeChangingTheEraser { get; }
 
-    public override string EnableTheToolbarInTheConfiguratorFirst { get; }
+    public override string EnableTheToolbarInSettingsFirst { get; }
 
     public override string SessionSavingIsDisabled { get; }
 

@@ -23,6 +23,9 @@ public static class StorageLimits
     /// <summary><c>styles.json</c>, at most 64 presets and 64 palettes: 4 MiB.</summary>
     public const long StyleLibraryBytes = 4 * Mebibyte;
 
+    /// <summary><c>settings-draft.json</c>, the unsaved edits of both files above with every value written out: 8 MiB.</summary>
+    public const long SettingsDraftBytes = 8 * Mebibyte;
+
     /// <summary><c>onboarding.json</c>, where the first-run tour stands and how many tips were shown: 64 KiB.</summary>
     public const long OnboardingBytes = 64 * 1024;
 
@@ -34,9 +37,19 @@ public static class StorageLimits
 }
 
 /// <summary>A storage file larger than the limit its reader admits. The reader leaves the file in place for recovery.</summary>
-public sealed class FileTooLargeException( string path, long limit ) : IOException( "Storage file exceeds its " + limit + "-byte limit: " + path )
+/// <param name="size">How large the file would be, when a write is refused before it starts.</param>
+public sealed class FileTooLargeException( string path, long limit, long? size = null ) : IOException( Describe( path, limit, size ) )
 {
     public string FilePath { get; } = path;
 
     public long Limit { get; } = limit;
+
+    public long? Size { get; } = size;
+
+    private static string Describe( string path, long limit, long? size )
+    {
+        var measured = size is { } bytes ? $" with {bytes} bytes" : "";
+
+        return $"Storage file exceeds its {limit}-byte limit{measured}: {path}";
+    }
 }

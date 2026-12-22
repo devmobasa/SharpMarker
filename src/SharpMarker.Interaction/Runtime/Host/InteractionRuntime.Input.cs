@@ -147,13 +147,6 @@ internal sealed partial class InteractionRuntime
         return Outcome.With( new ClipboardWrite( LocalNames.TextPlain, text, admission.Id ) );
     }
 
-    internal Outcome ReadColorClipboard( )
-    {
-        var admission = State.Operations.Admit( OperationSlot.ColorPaste, UiText.Operations );
-
-        return admission.Accepted ? Outcome.With( new ColorClipboardRead( admission.Id ) ) : Outcome.Consumed;
-    }
-
     /// <summary>
     /// How many things the user has done: presses and releases, fresh keys, wheel turns, text, focus changes, the pointer leaving and
     /// commands. Motion, time, results and a held key's repeat or release do not count, so two clicks this count finds next to each other had

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
+using SharpMarker.Configurator.Model;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -37,8 +38,9 @@ public sealed partial class SettingsWindowTests
             await AboutWindowTests.Settle( );
 
             var detail = host.Text( EditorNames.SaveDetail );
-            Assert.False( host.Find<Button>( EditorNames.Save ).IsEnabled );
-            Assert.Contains( text.Editor.FixToSave( text.Background.ShortcutInvalid, 0 ), detail );
+            Assert.False( host.Window.Saving.CanSave( SaveScope.Config ) );
+            Assert.EndsWith( text.Editor.FixToSave, detail );
+            Assert.Contains( text.Background.ShortcutInvalid, host.Window.Saving.Bar.Detail );
             Assert.Contains( text.Editor.StylesLabel, detail );
             Assert.Contains( saved, detail );
 
@@ -47,7 +49,7 @@ public sealed partial class SettingsWindowTests
     }
 
     [AvaloniaFact]
-    public async Task RevertAsksBeforeDiscardingBothTheShortcutAndPaletteDrafts( )
+    public async Task DiscardAsksBeforeLosingBothTheShortcutAndPaletteDrafts( )
     {
         await PresetsTestHost.Run( async host =>
         {
@@ -60,7 +62,7 @@ public sealed partial class SettingsWindowTests
 
             host.Click( EditorNames.Discard );
 
-            Assert.Equal( "Revert all unsaved Settings changes?", host.Text( EditorNames.Discard + ConfirmAction.QuestionSuffix ) );
+            Assert.Equal( "Discard 2 unsaved changes?", host.Text( EditorNames.Discard + ConfirmAction.QuestionSuffix ) );
             Assert.True( host.Find<Button>( EditorNames.Discard + ConfirmAction.CancelSuffix ).IsFocused );
 
             host.Click( EditorNames.Discard + ConfirmAction.CancelSuffix );
@@ -79,21 +81,20 @@ public sealed partial class SettingsWindowTests
     }
 
     [AvaloniaFact]
-    public async Task ColourEditsCanRevertAndSaveThroughTheExistingSaveBar( )
+    public async Task ColourEditsCanBeDiscardedAndSavedThroughTheExistingSaveBar( )
     {
         await With( async ( window, document, paths ) =>
         {
             var apply = AboutWindowTests.Find<Button>( window, EditorNames.Save );
-            var revert = AboutWindowTests.Find<Button>( window, EditorNames.Discard );
+            var discard = AboutWindowTests.Find<Button>( window, EditorNames.Discard );
 
             AboutWindowTests.SelectRadio( window, "profile_pick_print" );
             Assert.Equal( "Save & Apply All Changes", apply.Content );
-            Assert.Equal( "Revert", revert.Content );
+            Assert.Equal( "Discard", discard.Content );
             Assert.True( document.Dirty );
             Assert.Null( document.SavedConfig.RenderProfiles.Active );
-            AboutWindowTests.Click( revert );
-            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, EditorNames.Discard + ConfirmAction.ConfirmSuffix ) );
-            await Until( ( ) => !revert.IsVisible );
+            AboutWindowTests.Click( discard );
+            await Until( ( ) => !discard.IsVisible );
 
             Assert.Null( document.Config.RenderProfiles.Active );
             Assert.True( AboutWindowTests.Find<RadioButton>( window, "profile_pick_normal" ).IsChecked );

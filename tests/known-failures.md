@@ -1,10 +1,12 @@
 # Known failures on the macOS and Windows lanes
 
-These tests fail on one hosted runner although the code they test is meant to run there. Each carries a `Category` trait,
-`MacKnownFailure` or `WindowsKnownFailure`, which leaves it out of that lane's required run; the lane still runs them in a separate
-step whose result is kept with the job's artifacts, so a test that starts passing shows up. The exception is a theory that fails
-only on some rows: those rows skip at run time on that system, the rest stay in the required run, and the row here says which. Each one is a defect to fix or a fixture to
-make portable; when it is fixed, its trait and its row here go.
+Both lanes are required, except for the tests listed here. These tests fail on one hosted runner although the code they test is meant to
+run there. Each carries a `Category` trait, `MacKnownFailure` or `WindowsKnownFailure`, which leaves it out of that lane's required
+run; the lane still runs them in a separate step whose result is kept with the job's artifacts, so a test that starts passing shows up.
+The exception is a theory that fails only on some rows: those rows skip at run time on that system, the rest stay in the required run,
+and the row here says which. Each one is a defect to fix or a fixture to make portable; when it is fixed, its trait and its row here go.
+`KnownFailureTests` checks that the rows and the traits name the same tests and that neither table grows past its limit; lower the limit
+with the row.
 
 Tests that need Linux or Unix by design carry `Linux` or `Unix` instead and are not listed here.
 
@@ -21,12 +23,12 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | ChineseCatalogueFontTests | SettingsControlsResolvePinnedCatalogueGlyphTypefacesInEverySection | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.ChineseCatalogueFontTests.SettingsControlsResolvePinnedCatalo |
 | Configurator | ChoiceCaptionTests | NoChoiceOnAnyPageShowsARawLowercaseValue | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.ChoiceCaptionTests.NoChoiceOnAnyPageShowsARawLowercaseValue)] |
 | Configurator | ChoiceClickTests | ClickingEveryChoiceOpensItsList | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.ChoiceClickTests.ClickingEveryChoiceOpensItsList(pseudo: null |
-| Configurator | FocusPassTests | EveryEnabledControlOnAPageIsReachableByTab | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
-| Configurator | FocusPassTests | EveryStopOnASettingsPageIsUsableAndShowsFocus | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
+| Configurator.Layout | FocusPassTests | EveryEnabledControlOnAPageIsReachableByTab | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
+| Configurator.Layout | FocusPassTests | EveryStopOnASettingsPageIsUsableAndShowsFocus | Only the background row skips at run time on macOS. Its Linux service probe cannot start an owned helper. |
 | Configurator | SavedSessionsCardTests | ActionsWriteFilesAsTheSavedSessionSettingsAsk | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
 | Configurator | SavedSessionsCardTests | DuplicateMoveAndATwoStepClearChangeFilesAndRefuseASessionInUse | The macOS temporary folder resolves through /private/var, and the session moved there was refused (Duplicated Lecture 4 to <temp path>) |
-| Configurator | LanguageLayoutTests | EveryLayoutAuditScenarioExportsUniqueImageNames | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.LanguageLayoutTests.EveryLayoutAuditScenarioExportsUniqueImag |
-| Configurator | LanguageLayoutTests | EverySectionAndSearchRendersWithoutTextOverlap | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.LanguageLayoutTests.EverySectionAndSearchRendersWithoutTextOv |
+| Configurator.Layout | LanguageLayoutTests | EveryLayoutAuditScenarioExportsUniqueImageNames | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.LanguageLayoutTests.EveryLayoutAuditScenarioExportsUniqueImag |
+| Configurator.Layout | LanguageLayoutTests | EverySectionAndSearchRendersWithoutTextOverlap | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.LanguageLayoutTests.EverySectionAndSearchRendersWithoutTextOv |
 | Configurator | SavedSessionsCardTests | AnUnflushedPublicationNamesTheDestinationAndShowsItInTheList | Assert.Equal() Failure: Strings differ |
 | Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |
 | Configurator | WindowLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
@@ -116,20 +118,20 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | PresetsConflictTests | AStyleConflictIsNamedAndOffersBothResolutionsForThatDocumentOnly | Assert.StartsWith() Failure: String start does not match |
 | Configurator | PresetsPageTests | AnEmptyPaletteNameIsShownOnItsCardAndInTheSaveBarAndBlocksSave | Assert.Equal() Failure: Strings differ |
 | Configurator | SettingsEnglishGoldenTests | PresetAndDocumentEnglishRemainsUnchanged | Assert.Equal() Failure: Strings differ |
-| Configurator | SettingsPseudoLocaleTests | AboutAndBothPickerWindowsUseTheSelectedSnapshot | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | BindingRecorderConflictsFiltersAndResetPromptsUseTheSelectedSnapshot | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | ConflictOrPartialSaveKeepsTextAndRawDraftsUntilTheWholeBatchSucceeds | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | EverySaveFooterAndClosePromptUsesTheSelectedSnapshot | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | PresetEditorsAndConfirmationPromptsUseTheSelectedSnapshot | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | ProbeRejectsAnEnglishLeakInEveryCapturedChannel | Assert.Contains() Failure: Item not found in set |
-| Configurator | SettingsPseudoLocaleTests | ProfileBoardListAndColourEditorsUseTheSelectedSnapshot | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | SuccessfulSaveRetextsTheWholeWindowAndKeepsNavigation | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | SuccessfulSwitchKeepsUnappliedKeybindingTextInItsTranslatedEditor | Untranslated visible text: |
-| Configurator | SettingsPseudoLocaleTests | ToolbarLayoutsAndUnknownItemsUseTheSelectedSnapshot | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | AboutAndBothPickerWindowsUseTheSelectedSnapshot | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | BindingRecorderConflictsFiltersAndResetPromptsUseTheSelectedSnapshot | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | ConflictOrPartialSaveKeepsTextAndRawDraftsUntilTheWholeBatchSucceeds | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | EverySaveFooterAndClosePromptUsesTheSelectedSnapshot | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | PresetEditorsAndConfirmationPromptsUseTheSelectedSnapshot | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | ProbeRejectsAnEnglishLeakInEveryCapturedChannel | Assert.Contains() Failure: Item not found in set |
+| Configurator.Layout | SettingsPseudoLocaleTests | ProfileBoardListAndColourEditorsUseTheSelectedSnapshot | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | SuccessfulSaveRetextsTheWholeWindowAndKeepsNavigation | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | SuccessfulSwitchKeepsUnappliedKeybindingTextInItsTranslatedEditor | Untranslated visible text: |
+| Configurator.Layout | SettingsPseudoLocaleTests | ToolbarLayoutsAndUnknownItemsUseTheSelectedSnapshot | Untranslated visible text: |
 | Configurator | SettingsWindowTests | FontCycleEditsKeepCommasAndReportUnknownFamiliesAsTypedIssues | Assert.Contains() Failure: Item not found in collection |
 | Configurator | ShortcutSettingsActionsTests | ApplyCompletesLanguageAndPaletteSaveBeforeTouchingTheDesktop | Installed fonts could not be loaded; generic fallbacks remain available |
 | Configurator | ShortcutSettingsActionsTests | ApplyGoesAheadAfterAFailedSaveWhoseEditWasUndoneByHand | Assert.True() Failure |
-| Configurator | ShortcutSettingsActionsTests | MalformedDraftShowsInlineErrorAndRefusesBothSavePathsWithoutWriting | Assert.True() Failure |
+| Configurator | ShortcutSettingsActionsTests | MalformedDraftShowsInlineErrorAndNeitherSavePathWritesTheSettings | Assert.True() Failure |
 | Configurator | ShortcutSettingsActionsTests | TypedSyntaxSavesOneGtkPreferenceAndAppliesItToTheDesktop | Assert.True() Failure |
 | Configurator | ToolbarLayoutsCardTests | EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack | Assert.Equal() Failure: Strings differ |
 | Config | WriterRegressionTests | ASaveReadsTheFileOnceToAdmitItAndOnlyRechecksItBeforeReplacingIt | Assert.Equal() Failure: Values differ |

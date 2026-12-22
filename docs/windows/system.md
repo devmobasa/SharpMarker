@@ -70,7 +70,9 @@ Wayscriber and Settings write independent rolling logs under `logs` in the admit
 two 1 MiB segments. The profile retains eight completed runs and leaves active runs alone. Settings offers **Log to file** and
 **Minimum level** under Logging. Changes apply the next time each app starts. Use **Open log folder** in Diagnostics to find
 the files. **Copy debug info** uses the app's live report. Diagnostic events include the app build and rendering backend,
-global shortcut registration status, lifecycle transitions, and fault types. The performance CSV remains a separate opt-in trace.
+global shortcut registration status, lifecycle transitions, and fault types. When a worker, the settings or the recovery copy fails, the log
+gets one entry with the name of the operation and the type of the error. It never gets a path, an error message or text from a drawing.
+**Copy debug info** lists the last five of these names under **Recent failures**. The performance CSV remains a separate opt-in trace.
 
 1. **Choose a shared logging path.** Evaluate extracting the existing file logger from the Linux app into shared code. Use the
    private Windows profile for size-bounded rolling logs. Give each app and Configurator process a unique run path from the

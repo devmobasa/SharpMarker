@@ -27,7 +27,7 @@ public sealed class ShapeClipboardChannelTests
         var second = Selection( );
         var encodes = 0;
         var waiting = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
-        var channel = new ShapeClipboardChannel( new( TimeProvider.System, reader: reader.Path, writer: writer.Path ), encode: ( content, stop ) =>
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path ), encode: ( content, stop ) =>
         {
             if ( Interlocked.Increment( ref encodes ) == 1 )
             {
@@ -69,7 +69,7 @@ public sealed class ShapeClipboardChannelTests
         using var reader = new StandInTool( "if [ \"$1\" = --list-types ]; then echo text/plain; else cat \"$0.value\"; fi\n" );
         using var writer = new StandInTool( "exit 1\n" );
         File.WriteAllText( reader.Path + ".value", "original" );
-        var service = new ClipboardService( TimeProvider.System, reader: reader.Path, writer: writer.Path );
+        var service = new ClipboardService( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path );
         var channel = new ShapeClipboardChannel( service );
         var source = Selection( );
         Assert.False( await channel.CopyAsync( source, TestContext.Current.CancellationToken ) );
@@ -85,12 +85,67 @@ public sealed class ShapeClipboardChannelTests
 
     [Fact]
     [Trait( "Category", "Linux" )]
+    public async Task ShapesCopiedWithoutTheClipboardHelpersPasteInsideWayscriber( )
+    {
+        const string Missing = "/nonexistent-wayscriber-test-helper";
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: Missing, writer: Missing ) );
+        var source = Selection( );
+        Assert.False( await channel.CopyAsync( source, TestContext.Current.CancellationToken ) );
+
+        var read = await channel.ReadAsync( TestContext.Current.CancellationToken );
+
+        Assert.Same( source, read.Shapes );
+        Assert.Null( read.Failure );
+    }
+
+    /// <summary>
+    /// The reader fails on an empty clipboard, with this message. The shapes paste while it stays empty, and no longer once something is
+    /// copied in another application.
+    /// </summary>
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task ShapesThatCouldNotBePublishedOverAnEmptyClipboardPasteUntilItIsFilled( )
+    {
+        using var reader = new StandInTool( "if [ ! -e \"$0.value\" ]; then echo 'Nothing is copied' >&2; exit 1; fi\n" +
+                                             "if [ \"$1\" = --list-types ]; then echo text/plain; else cat \"$0.value\"; fi\n" );
+        using var writer = new StandInTool( "exit 1\n" );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path ) );
+        var source = Selection( );
+        Assert.False( await channel.CopyAsync( source, TestContext.Current.CancellationToken ) );
+
+        var empty = await channel.ReadAsync( TestContext.Current.CancellationToken );
+        File.WriteAllText( reader.Path + ".value", "newer" );
+        var filled = await channel.ReadAsync( TestContext.Current.CancellationToken );
+
+        Assert.Same( source, empty.Shapes );
+        Assert.Null( filled.Shapes );
+        Assert.Equal( "newer", System.Text.Encoding.UTF8.GetString( filled.Other!.Bytes ) );
+    }
+
+    /// <summary>A look that failed says nothing about the clipboard, so two failures alike do not count as the same contents.</summary>
+    [Fact]
+    [Trait( "Category", "Linux" )]
+    public async Task AClipboardThatCannotBeReadNeverGivesTheLocalShapes( )
+    {
+        using var reader = new StandInTool( "echo 'Failed to connect to a Wayland server' >&2\nexit 1\n" );
+        using var writer = new StandInTool( "exit 1\n" );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path ) );
+        Assert.False( await channel.CopyAsync( Selection( ), TestContext.Current.CancellationToken ) );
+
+        var read = await channel.ReadAsync( TestContext.Current.CancellationToken );
+
+        Assert.Null( read.Shapes );
+        Assert.NotNull( read.Failure );
+    }
+
+    [Fact]
+    [Trait( "Category", "Linux" )]
     public async Task AnotherProcessCanReadTheSystemPayloadWithoutAnyLocalClipboard( )
     {
         using var tool = new StandInTool( "if [ \"$1\" = --list-types ]; then echo application/x-wayscriber-shapes; " + "else cat \"$0.value\"; fi\n" );
         var source = Selection( );
         File.WriteAllBytes( tool.Path + ".value", ShapeClipboardCodec.Encode( source, TestContext.Current.CancellationToken ) );
-        var receiver = new ShapeClipboardChannel( new( TimeProvider.System, reader: tool.Path ) );
+        var receiver = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: tool.Path ) );
         var read = await receiver.ReadAsync( TestContext.Current.CancellationToken );
         Assert.Null( read.Failure?.Format( UiText.English ) );
         Assert.Equal( source.Instance, read.Shapes!.Instance );
@@ -105,7 +160,7 @@ public sealed class ShapeClipboardChannelTests
         using var writer = new StandInTool( "exit 1\n" );
         var prefix = new string( 'a', 8192 );
         File.WriteAllText( reader.Path + ".value", prefix + "original" );
-        var channel = new ShapeClipboardChannel( new( TimeProvider.System, reader: reader.Path, writer: writer.Path ) );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path ) );
         Assert.False( await channel.CopyAsync( Selection( ), TestContext.Current.CancellationToken ) );
         File.WriteAllText( reader.Path + ".value", prefix + "changed" );
         Assert.Null( (await channel.ReadAsync( TestContext.Current.CancellationToken )).Shapes );
@@ -117,7 +172,7 @@ public sealed class ShapeClipboardChannelTests
     {
         using var reader = new StandInTool( "touch \"$0.called\"\nsleep 2\necho text/plain\n" );
         using var writer = new StandInTool( "cat >/dev/null\n" );
-        var channel = new ShapeClipboardChannel( new( TimeProvider.System, reader: reader.Path, writer: writer.Path ) );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: reader.Path, writer: writer.Path ) );
         Assert.True( await channel.CopyAsync( Selection( ), TestContext.Current.CancellationToken ) );
         Assert.False( File.Exists( reader.Path + ".called" ), "A successful publication must not ask the external clipboard for a fingerprint." );
     }

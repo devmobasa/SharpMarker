@@ -37,6 +37,8 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
 {
     private DesktopNotifications Notifications { get; } = new( context, setup.Tools );
 
+    internal Task NotifyAsync( string title, string message ) => Notifications.SendAsync( title, message );
+
     private readonly InteractionController _controller = context.Controller;
 
     private readonly OwnerCompletionQueue<OwnerResult> _completions = context.Completions;
@@ -132,7 +134,7 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
         switch ( result )
         {
             case DesktopNotificationFinished notification:
-                Notifications.Completed( notification.Failure );
+                Notifications.Completed( notification );
 
                 return true;
             case UpdateChecked update:

@@ -11,8 +11,12 @@ internal readonly record struct CaptureLayout( int BufferWidth, int BufferHeight
 {
     public (int Width, int Height) Upright => CaptureOrientation.Upright( BufferWidth, BufferHeight, Transform );
 
-    /// <summary>ABGR and XBGR keep red in the lowest byte; ARGB and XRGB keep blue there, as Skia's BGRA does.</summary>
-    public bool Swaps => Format is WlShm.FormatEnum.Abgr8888 or WlShm.FormatEnum.Xbgr8888;
+    /// <summary>ABGR and XBGR keep red in the lowest bits; ARGB and XRGB keep blue there, as Skia's BGRA does.</summary>
+    public bool Swaps => Format is WlShm.FormatEnum.Abgr8888 or WlShm.FormatEnum.Xbgr8888 or WlShm.FormatEnum.Abgr2101010 or WlShm.FormatEnum.Xbgr2101010;
+
+    /// <summary>Ten bits for each colour and two for alpha, in the same four bytes.</summary>
+    public bool IsTenBit => Format is WlShm.FormatEnum.Xrgb2101010 or WlShm.FormatEnum.Argb2101010 or WlShm.FormatEnum.Xbgr2101010
+        or WlShm.FormatEnum.Abgr2101010;
 }
 
 /// <summary>
@@ -88,13 +92,19 @@ public sealed class DesktopFrame : IDisposable
     {
         var (width, height) = layout.Upright;
         var pixels = GC.AllocateUninitializedArray<byte>( checked(width * height * 4) );
-        if ( layout is { Transform: OutputTransform.Normal, YInvert: false } )
+
+        // Every transform moves a fixed number of bytes through the buffer for a step right and for a step down in the upright image.
+        var start = Offset( layout, 0, 0 );
+        var right = Offset( layout, 1, 0 ) - start;
+        var down = Offset( layout, 0, 1 ) - start;
+        var (swaps, tenBit) = (layout.Swaps, layout.IsTenBit);
+        if ( right == sizeof( uint ) && !tenBit )
         {
             for ( var row = 0; row < height; row++ )
             {
-                var stored = source.Slice( row * layout.Stride, width * 4 );
+                var stored = source.Slice( start + row * down, width * 4 );
                 var upright = pixels.AsSpan( row * width * 4, width * 4 );
-                OpaqueRow( stored, upright, layout.Swaps );
+                OpaqueRow( stored, upright, swaps );
             }
 
             return new( width, height, pixels );
@@ -103,9 +113,11 @@ public sealed class DesktopFrame : IDisposable
         var output = MemoryMarshal.Cast<byte, uint>( pixels.AsSpan( ) );
         for ( var y = 0; y < height; y++ )
         {
-            for ( var x = 0; x < width; x++ )
+            var stored = start + y * down;
+            foreach ( ref var pixel in output.Slice( y * width, width ) )
             {
-                output[y * width + x] = Bgra( Read( source, layout, x, y ), layout.Swaps );
+                pixel = Bgra( BinaryPrimitives.ReadUInt32LittleEndian( source[stored..] ), swaps, tenBit );
+                stored += right;
             }
         }
 
@@ -120,18 +132,27 @@ public sealed class DesktopFrame : IDisposable
         ArgumentOutOfRangeException.ThrowIfNegative( y );
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual( x, width );
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual( y, height );
-        var bgra = Bgra( Read( source, layout, x, y ), layout.Swaps );
+        var bgra = Bgra( Read( source, layout, x, y ), layout.Swaps, layout.IsTenBit );
 
         return new( ( byte ) (bgra >> 16), ( byte ) (bgra >> 8), ( byte ) bgra );
     }
 
-    private static uint Read( ReadOnlySpan<byte> source, CaptureLayout layout, int x, int y )
+    private static uint Read( ReadOnlySpan<byte> source, CaptureLayout layout, int x, int y ) =>
+        BinaryPrimitives.ReadUInt32LittleEndian( source[Offset( layout, x, y )..] );
+
+    /// <summary>Where the buffer holds an upright pixel, in bytes from its start.</summary>
+    private static int Offset( CaptureLayout layout, int x, int y )
     {
         var (width, height) = layout.Upright;
         var (column, row) = CaptureOrientation.ToBuffer( x, y, width, height, layout.Transform, layout.YInvert );
 
-        return BinaryPrimitives.ReadUInt32LittleEndian( source[(row * layout.Stride + column * 4)..] );
+        return row * layout.Stride + column * 4;
     }
+
+    private static uint Bgra( uint pixel, bool swap, bool tenBit ) => Bgra( tenBit ? EightBit( pixel ) : pixel, swap );
+
+    /// <summary>The top eight of the ten bits of each colour, one colour to a byte, in the order they were in.</summary>
+    private static uint EightBit( uint pixel ) => ((pixel >> 6) & 0x00FF0000) | ((pixel >> 4) & 0x0000FF00) | ((pixel >> 2) & 0x000000FF);
 
     private static uint Bgra( uint pixel, bool swap ) =>
         swap ? (pixel & 0x0000FF00) | ((pixel & 0xFF) << 16) | ((pixel >> 16) & 0xFF) | OpaqueAlpha : pixel | OpaqueAlpha;

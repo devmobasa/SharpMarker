@@ -49,8 +49,8 @@ internal sealed partial class ToolbarPopupSurface
                 break;
             case ChromeMenuNames.Badge:
                 AddCornerRows( rows, ChromeMenuNames.BadgePosition, App.Config.Overlay.FloatingBadgePosition );
-                AddChromeButton( rows, ChromeMenuNames.HideBadge, App.UiText.Popup.Chrome.HideBadge, App.IsChecked( CommandNames.ToggleFloatingBadge ) );
-                AddChromeButton( rows, ChromeMenuNames.Settings + ChromeMenuNames.Badge, App.UiText.Popup.Chrome.BadgeSettings );
+                rows.AddButton( ChromeMenuNames.HideBadge, App.UiText.Popup.Chrome.HideBadge, App.IsChecked( CommandNames.ToggleFloatingBadge ) );
+                rows.AddButton( ChromeMenuNames.Settings + ChromeMenuNames.Badge, App.UiText.Popup.Chrome.BadgeSettings );
 
                 break;
             case ChromeMenuNames.Timer:
@@ -60,11 +60,11 @@ internal sealed partial class ToolbarPopupSurface
             case ChromeMenuNames.Hud:
                 foreach ( var position in Enum.GetValues<InputHudPosition>( ) )
                 {
-                    AddChromeToggle( rows, OverlayRowNames.PlacePrefix + position, App.UiText.Popup.HudPlace( position ),
+                    rows.AddChoice( OverlayRowNames.PlacePrefix + position, App.UiText.Popup.HudPlace( position ),
                         position == App.InputHudPosition );
                 }
 
-                AddChromeButton( rows, ChromeMenuNames.HideHud, App.UiText.Popup.Chrome.HideHud );
+                rows.AddButton( ChromeMenuNames.HideHud, App.UiText.Popup.Chrome.HideHud );
                 AddCommands( rows, CommandNames.OpenInputHudSettings );
 
                 break;
@@ -78,21 +78,21 @@ internal sealed partial class ToolbarPopupSurface
     private void AddTimerRows( List<Widget> rows )
     {
         var text = App.UiText.Popup.Chrome;
-        AddChromeButton( rows, ChromeMenuNames.TimerToggle, App.TimerRunning ? text.TimerPause : text.TimerStart );
-        AddChromeButton( rows, ChromeMenuNames.TimerReset, text.TimerReset );
+        rows.AddButton( ChromeMenuNames.TimerToggle, App.TimerRunning ? text.TimerPause : text.TimerStart );
+        rows.AddButton( ChromeMenuNames.TimerReset, text.TimerReset );
         rows.Add( new Separator( TokenNames.Style ) );
         foreach ( var minutes in ChromeMenuNames.TimerLengths )
         {
-            AddChromeToggle( rows, ChromeMenuNames.TimerMinutes + minutes.ToString( CultureInfo.InvariantCulture ), text.TimerMinutes( minutes ),
+            rows.AddChoice( ChromeMenuNames.TimerMinutes + minutes.ToString( CultureInfo.InvariantCulture ), text.TimerMinutes( minutes ),
                 minutes == App.Config.Overlay.TimerMinutes );
         }
 
-        AddChromeButton( rows, ChromeMenuNames.TimerCustom, text.TimerCustom );
-        rows.Add( new Separator( TokenNames.Layout ) );
+        rows.AddButton( ChromeMenuNames.TimerCustom, text.TimerCustom );
+        rows.AddHeading( ChromeMenuNames.PositionHeading, App.UiText.Popup.HudPosition );
         AddCornerRows( rows, ChromeMenuNames.TimerPosition, App.StatusBarOptions.TimerPosition );
         rows.Add( new Separator( TokenNames.Settings ) );
-        AddChromeButton( rows, ChromeMenuNames.HideTimer, text.HideTimer );
-        AddChromeButton( rows, ChromeMenuNames.Settings + ChromeMenuNames.Timer, text.TimerSettings );
+        rows.AddButton( ChromeMenuNames.HideTimer, text.HideTimer );
+        rows.AddButton( ChromeMenuNames.Settings + ChromeMenuNames.Timer, text.TimerSettings );
     }
 
     private void AddZoomRows( List<Widget> rows )
@@ -109,24 +109,24 @@ internal sealed partial class ToolbarPopupSurface
                 ChromeMenuNames.ZoomLevel + level.ToString( CultureInfo.InvariantCulture ), App.Viewport.Zoom == level )
             {
                 Label = App.UiText.Zoom.Percentage( level, false ),
-                Look = WidgetLook.Check,
+                Look = WidgetLook.Radio,
                 Enabled = level <= Viewport.MaxZoom && (App.Viewport.Zoom == level || App.Availability( command ).Available)
             } );
         }
 
-        rows.Add( new Separator( TokenNames.Layout ) );
+        rows.AddHeading( ChromeMenuNames.PositionHeading, App.UiText.Popup.HudPosition );
         AddCornerRows( rows, ChromeMenuNames.ZoomPosition, App.StatusBarOptions.ZoomPillPosition );
         rows.Add( new Separator( TokenNames.Settings ) );
-        AddChromeToggle( rows, ChromeMenuNames.OnlyZoomed, App.UiText.Popup.Chrome.OnlyZoomed, App.StatusBarOptions.ZoomPillOnlyWhenZoomed );
-        AddChromeButton( rows, ChromeMenuNames.HideZoom, App.UiText.Popup.Chrome.HideZoom );
-        AddChromeButton( rows, ChromeMenuNames.Settings + ChromeMenuNames.Zoom, App.UiText.Popup.Chrome.ZoomSettings );
+        rows.AddToggle( ChromeMenuNames.OnlyZoomed, App.UiText.Popup.Chrome.OnlyZoomed, App.StatusBarOptions.ZoomPillOnlyWhenZoomed );
+        rows.AddButton( ChromeMenuNames.HideZoom, App.UiText.Popup.Chrome.HideZoom );
+        rows.AddButton( ChromeMenuNames.Settings + ChromeMenuNames.Zoom, App.UiText.Popup.Chrome.ZoomSettings );
     }
 
     private void AddCornerRows( List<Widget> rows, string prefix, BadgePosition current )
     {
         foreach ( var position in Enum.GetValues<BadgePosition>( ) )
         {
-            AddChromeToggle( rows, prefix + position, PositionLabel( position ), position == current );
+            rows.AddChoice( prefix + position, PositionLabel( position ), position == current );
         }
     }
 
@@ -134,9 +134,10 @@ internal sealed partial class ToolbarPopupSurface
     {
         var layouts = new List<Widget>( );
         AddCommands( layouts, CommandNames.ToolbarLayoutSimple, CommandNames.ToolbarLayoutRegular, CommandNames.ToolbarLayoutAdvanced );
-        rows.AddRange( layouts.Select( item => item with { Look = WidgetLook.Check } ) );
-        rows.Add( new Separator( TokenNames.Layout ) );
+        rows.AddHeading( ChromeMenuNames.LayoutHeading, App.UiText.Popup.Layout );
+        rows.AddRange( layouts.Select( item => item with { Look = WidgetLook.Radio } ) );
         var text = App.UiText.Popup.Chrome;
+        rows.AddHeading( ChromeMenuNames.DisplayHeading, text.Display );
         foreach ( var display in Enum.GetValues<ToolbarDisplay>( ) )
         {
             var label = display switch
@@ -146,21 +147,21 @@ internal sealed partial class ToolbarPopupSurface
                 _ => text.Hidden
             };
 
-            AddChromeToggle( rows, ChromeMenuNames.Display + display, label, App.Toolbar.Display == display );
+            rows.AddChoice( ChromeMenuNames.Display + display, label, App.Toolbar.Display == display );
         }
 
         rows.Add( new Separator( TokenNames.Style ) );
-        AddChromeToggle( rows, ChromeMenuNames.Icons, App.UiText.Popup.Icons, App.ShownToolbar.UseIcons );
-        AddChromeToggle( rows, ChromeMenuNames.Hints, App.UiText.Popup.Chrome.ShortcutHints, App.ShownToolbar.ShortcutHints );
+        rows.AddToggle( ChromeMenuNames.Icons, App.UiText.Popup.Icons, App.ShownToolbar.UseIcons );
+        rows.AddToggle( ChromeMenuNames.Hints, App.UiText.Popup.Chrome.ShortcutHints, App.ShownToolbar.ShortcutHints );
         rows.Add( SharedToggle( TokenNames.Fade ) );
         rows.Add( SharedToggle( TokenNames.ShowAtStart ) );
         rows.Add( SharedToggle( TokenNames.Remember ) );
         rows.Add( new Separator( TokenNames.Settings ) );
         rows.Add( ToolbarSizeSlider( ) );
-        AddChromeButton( rows, ChromeMenuNames.DefaultSize, text.ResetSize, App.Toolbar.Scale != ToolbarScaleLimits.Default );
+        rows.AddButton( ChromeMenuNames.DefaultSize, text.ResetSize, App.Toolbar.Scale != ToolbarScaleLimits.Default );
         AddHiddenItemsRow( rows );
-        AddChromeButton( rows, WidgetCommands.PaneCustomize, App.UiText.Popup.CustomizeItems );
-        AddChromeButton( rows, ChromeMenuNames.Settings + ChromeMenuNames.Toolbar, text.ToolbarSettings );
+        rows.AddButton( WidgetCommands.PaneCustomize, App.UiText.Popup.CustomizeItems );
+        rows.AddButton( ChromeMenuNames.Settings + ChromeMenuNames.Toolbar, text.ToolbarSettings );
     }
 
     /// <summary>Says how many of this layout's buttons are hidden, which the toolbar itself cannot, and leads to where they come back.</summary>
@@ -188,19 +189,13 @@ internal sealed partial class ToolbarPopupSurface
     {
         var command = _pane[ChromeMenuNames.Item.Length..];
         var id = App.Commands.Get( command ).Id.Value;
-        AddChromeButton( rows, ChromeMenuNames.HideItem + id, App.UiText.Popup.Chrome.HideItem, ToolbarCatalog.InLayout( App.Toolbar.Layout, id ) );
-        AddChromeButton( rows, ChromeMenuNames.Shortcut + command, App.UiText.Popup.Chrome.Shortcut );
-        if ( HasToolOptions( command ) )
+        rows.AddButton( ChromeMenuNames.HideItem + id, App.UiText.Popup.Chrome.HideItem, ToolbarCatalog.InLayout( App.Toolbar.Layout, id ) );
+        rows.AddButton( ChromeMenuNames.Shortcut + command, App.UiText.Popup.Chrome.Shortcut );
+        if ( ChromeMenuRows.HasToolOptions( command ) )
         {
-            AddChromeButton( rows, ChromeMenuNames.Options, App.UiText.Popup.Chrome.Options, App.Availability( command ).Available );
+            rows.AddButton( ChromeMenuNames.Options, App.UiText.Popup.Chrome.Options, App.Availability( command ).Available );
         }
     }
-
-    private static void AddChromeButton( List<Widget> rows, string command, string label, bool enabled = true ) =>
-        rows.Add( new Button( command, command ) { Label = label, Enabled = enabled } );
-
-    private static void AddChromeToggle( List<Widget> rows, string command, string label, bool current ) =>
-        rows.Add( new Toggle( command, command, current ) { Label = label, Look = WidgetLook.Check } );
 
     private Outcome ActivateChrome( string command )
     {
@@ -213,27 +208,44 @@ internal sealed partial class ToolbarPopupSurface
             return options.Combine( App.OpenChromeMenu( TokenNames.Style, _anchor ) );
         }
 
-        if ( ClosesChromeMenu( command ) )
+        if ( ChromeMenuRows.Closes( command ) )
         {
             App.Close( Id );
         }
 
         var result = App.ChromeMenuAction( command );
-        if ( !ClosesChromeMenu( command ) )
+        if ( !ChromeMenuRows.Closes( command ) )
         {
             Refresh( );
         }
 
         return result;
     }
+}
 
-    private static bool ClosesChromeMenu( string command ) => command is ChromeMenuNames.HideZoom or ChromeMenuNames.HideStatus or ChromeMenuNames.HideTimer or
+/// <summary>The rows that the chrome's right-click menus are made of, and what a chosen row means for its menu.</summary>
+internal static class ChromeMenuRows
+{
+    internal static void AddButton( this List<Widget> rows, string command, string label, bool enabled = true ) =>
+        rows.Add( new Button( command, command ) { Label = label, Enabled = enabled } );
+
+    internal static void AddToggle( this List<Widget> rows, string command, string label, bool current ) =>
+        rows.Add( new Toggle( command, command, current ) { Label = label, Look = WidgetLook.Check } );
+
+    /// <summary>One of several options of which exactly one holds, such as a corner.</summary>
+    internal static void AddChoice( this List<Widget> rows, string command, string label, bool current ) =>
+        rows.Add( new Toggle( command, command, current ) { Label = label, Look = WidgetLook.Radio } );
+
+    /// <summary>Names the options below it, as "Position" does the corners.</summary>
+    internal static void AddHeading( this List<Widget> rows, string id, string label ) => rows.Add( new SectionHeader( id ) { Label = label } );
+
+    internal static bool Closes( string command ) => command is ChromeMenuNames.HideZoom or ChromeMenuNames.HideStatus or ChromeMenuNames.HideTimer or
         ChromeMenuNames.HideBadge or ChromeMenuNames.HideHud || command.StartsWith( ChromeMenuNames.HideItem, StringComparison.Ordinal ) ||
         command.StartsWith( ChromeMenuNames.Shortcut, StringComparison.Ordinal ) || command.StartsWith( ChromeMenuNames.Settings, StringComparison.Ordinal ) ||
         command == ChromeMenuNames.Display + ToolbarDisplay.Hidden || ChromeMenuNames.IsReplayChoice( command );
 
     /// <summary>The tools whose existing style pane has options; a context menu opens those same controls.</summary>
-    private static bool HasToolOptions( string command ) => command is CommandNames.EnterPenMode or CommandNames.ToggleShapePen or
+    internal static bool HasToolOptions( string command ) => command is CommandNames.EnterPenMode or CommandNames.ToggleShapePen or
         CommandNames.EnterHighlighterMode or CommandNames.EnterLineMode or CommandNames.EnterArrowMode or CommandNames.EnterRectangleMode or
         CommandNames.EnterEllipseMode or CommandNames.EnterPolygonMode or CommandNames.EnterRedactionMode or CommandNames.EnterTextMode or
         CommandNames.EnterStickyNoteMode or CommandNames.EnterCalloutMode or CommandNames.EnterObjectEraserMode or

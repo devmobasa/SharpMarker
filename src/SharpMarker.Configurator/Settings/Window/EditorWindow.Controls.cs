@@ -25,7 +25,7 @@ public sealed partial class EditorWindow
         [(ToggleShortcut.Section, ToggleShortcut.Key)] = ToggleShortcutField,
         [(UiLanguageNames.Section, UiLanguageNames.Language)] = LanguageField,
         [(UiLanguageNames.Section, LocalNames.UiTheme)] = ThemeField,
-        [(UiLanguageNames.Section, UiAccentNames.Key)] = AccentField,
+        [(UiLanguageNames.Section, UiAccentNames.Key)] = context => AccentField.Create( context, _text, ShowThemePreviews ),
         [(DragSettingNames.Drawing, DragSettingNames.DragTools)] = context =>
             DragToolsField.Create( context, _text, _quiet, ( ) => _session.Document.Config.Drawing.DragTools, EditDragTools ),
         [(LocalNames.Drawing, LocalNames.FontFamily)] = FontFamilyField,

@@ -103,6 +103,32 @@ public sealed class StringInventoryTests
         }
     }
 
+    [Fact]
+    public void TheShippedHostsUnderSpikesAreInventoriedAndTheirTestsAndExperimentsAreNot( )
+    {
+        var root = Directory.CreateTempSubdirectory( );
+        try
+        {
+            Directory.CreateDirectory( Path.Combine( root.FullName, "src" ) );
+            string[] folders = ["DesktopPreview", "DesktopPreview.Mac", "WindowsProof", "WindowsLauncher", "DesktopPreview.Tests", "Experiment"];
+            foreach ( var folder in folders )
+            {
+                var host = Directory.CreateDirectory( Path.Combine( root.FullName, "spikes", folder ) );
+                File.WriteAllText( Path.Combine( host.FullName, "Panel.cs" ), "class Panel { string Title => \"Help\"; }" );
+            }
+
+            var report = StringInventory.Scan( root.FullName );
+
+            Assert.True( report.HasUnreviewed );
+            Assert.Equal( ["DesktopPreview.Mac", "DesktopPreview", "WindowsLauncher", "WindowsProof"],
+                report.Entries.Select( entry => entry.File.Split( '/' )[1] ) );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
     [Theory]
     [InlineData( "not-a-key\treason" )]
     [InlineData( "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\t" )]

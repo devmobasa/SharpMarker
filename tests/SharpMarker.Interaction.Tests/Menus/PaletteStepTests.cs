@@ -36,10 +36,10 @@ public sealed partial class PaletteStepTests( ITestOutputHelper output )
             .ToArray( ) );
         Assert.Contains( Rows( s ), row => row.Kind == WidgetKinds.SectionHeader && row.Label == heading );
         Assert.NotNull( Chip( s ) );
-        Assert.Equal( "Choose…", Query( s ).Label );
+        Assert.Equal( "Choose…", Query( s ) );
         s.Key( TestKeys.Backspace );
         Assert.Null( Chip( s ) );
-        Assert.Equal( query, Query( s ).Label );
+        Assert.Equal( query, Query( s ) );
         Assert.Equal( focus, Focused( s ).Label );
     }
 
@@ -95,7 +95,7 @@ public sealed partial class PaletteStepTests( ITestOutputHelper output )
         s.Key( TestKeys.Escape );
 
         Assert.Null( Chip( s ) );
-        Assert.Equal( "theme", Query( s ).Label );
+        Assert.Equal( "theme", Query( s ) );
         Assert.Equal( selected, Focused( s ).Label );
         Assert.False( s.App.LightChrome );
         s.Key( TestKeys.Escape );
@@ -173,7 +173,7 @@ public sealed partial class PaletteStepTests( ITestOutputHelper output )
             .Key( TestKeys.Enter );
 
         var previous = command == CommandNames.RenameScene ? s.Scene.Name : s.Session.Document.ActiveBoard.Name;
-        Assert.Equal( previous, Query( s ).Label );
+        Assert.Equal( previous, Query( s ) );
         Assert.NotNull( Chip( s ) );
         s
             .Text( suffix, previous.Length )
@@ -229,7 +229,13 @@ public sealed partial class PaletteStepTests( ITestOutputHelper output )
 
     private static WidgetVisual Focused( Scenario s ) => Rows( s ).Single( row => row.Focused || row.Hovered );
 
-    private static WidgetVisual Query( Scenario s ) => ( WidgetVisual ) s.App.Build( ).Single( node => node.Key.Owner == "palette:query" ).Payload;
+    /// <summary>What the search field shows: the text, or the placeholder while it is empty.</summary>
+    private static string Query( Scenario s )
+    {
+        var field = Assert.IsType<InlineTextFieldVisual>( s.App.Build( ).Single( node => node.Key.Owner == "palette:query" ).Payload );
+
+        return field.Text.Length == 0 ? field.Placeholder : field.Text;
+    }
 
     private static WidgetVisual? Chip( Scenario s ) => s.App.Build( )
         .Where( node => node.Key.Owner == "palette:chip" )

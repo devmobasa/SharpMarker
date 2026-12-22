@@ -8,13 +8,13 @@ namespace SharpMarker.Tooling.Tests;
 public sealed class PublishNoticeTests
 {
     [Theory]
-    [InlineData( "App" )]
-    [InlineData( "Configurator" )]
+    [InlineData( "src/SharpMarker.App/SharpMarker.App.csproj" )]
+    [InlineData( "src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" )]
+    [InlineData( "spikes/WindowsProof/SharpMarker.WindowsProof.csproj" )]
     public async Task PublishIncludesEveryNoticeAndNotTheNoticeProps( string project )
     {
         var configuration = typeof( PublishNoticeTests ).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>( )!.Configuration;
-        var projectName = LocalNames.ProjectPrefix + project;
-        var path = Path.Combine( Workspace.Repository, LocalNames.Source, projectName, projectName + LocalNames.ProjectExtension );
+        var path = Path.Combine( Workspace.Repository, project );
         var result = await ToolProcess.Run( ToolProcess.Dotnet,
             ["msbuild", path, "-t:ComputeResolvedFilesToPublishList", "-getItem:ResolvedFileToPublish", "-p:Configuration=" + configuration,
                 "-nodeReuse:false", .. MsBuildNodes.Arguments],
@@ -43,12 +43,6 @@ public sealed class PublishNoticeTests
 
     private static class LocalNames
     {
-        public const string Source = "src";
-
-        public const string ProjectPrefix = "SharpMarker.";
-
-        public const string ProjectExtension = ".csproj";
-
         public const string Licenses = "licenses";
 
         public const string TextPattern = "*.txt";

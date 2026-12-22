@@ -6,8 +6,9 @@ namespace SharpMarker.Services.Processes;
 public static class StartupFailureNotification
 {
     public static Task<ProcessResult> ShowAsync( string title, string message, CancellationToken cancellationToken,
-        string helper = ProtocolNames.NotifySend ) =>
+        string helper = ProtocolNames.NotifySend, double timeoutSeconds = DesktopNotification.DefaultTimeoutSeconds ) =>
         new ProcessRunner( ).RunAsync( helper,
             ["--app-name=Wayscriber", "--urgency=critical", title, SecurityElement.Escape( message ) ?? ""],
-            new( TimeSpan.FromSeconds( 1 ), OutputBytes: 4096, ErrorBytes: 1024, Lifetime: ChildLifetime.Owned ), cancellationToken: cancellationToken );
+            new( TimeSpan.FromSeconds( timeoutSeconds ), OutputBytes: 4096, ErrorBytes: 1024, Lifetime: ChildLifetime.Owned ),
+            cancellationToken: cancellationToken );
 }

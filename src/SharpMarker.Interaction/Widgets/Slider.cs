@@ -124,7 +124,7 @@ public sealed record Slider( string Id, string Property, float Value, float Mini
         Property is DomainTokens.DrawingPropertyNames.Opacity or DomainTokens.DrawingPropertyNames.Bend or ChromeMenuNames.ToolbarSize ? 100 : 1;
 
     /// <summary>The value as its field shows it, such as "50%"; "Mixed" while the selected objects disagree.</summary>
-    public string Readout( PaintText text ) => Mixed ? text.Mixed : text.SliderValue( Value * DisplayScale, Unit, false );
+    public string Readout( PaintText text ) => Mixed ? text.Mixed : text.SliderValue( Value * DisplayScale, Unit );
 
     /// <summary>The value's digits without the unit, which the typing box selects so the first key replaces them.</summary>
     public string Digits => Mixed ? "" : (Value * DisplayScale).ToString( ValueFormats.TwoDecimals, CultureInfo.InvariantCulture );

@@ -19,7 +19,7 @@ public sealed class InlineDrawingScreenshotTests
     {
         var text = chinese ? ConfiguratorLanguage.Resolve( UiLanguageNames.SimplifiedChinese ) : ConfiguratorText.English;
         var variant = $"{theme.ToString( ).ToLowerInvariant( )}-{(chinese ? "zh-CN" : "en")}";
-        await SettingsScreenshotTests.Render( "drawing-inline-text-" + variant, async ( window, document ) =>
+        await SettingsScreenshot.Render( "drawing-inline-text-" + variant, async ( window, document ) =>
         {
             document.Update( config => config with
             {
@@ -42,7 +42,7 @@ public sealed class InlineDrawingScreenshotTests
     {
         var text = ConfiguratorLanguage.Resolve( language );
         var profile = new RenderProfileConfig { Id = "pale", Mappings = [new( ) { From = "#FF4040", To = "#F8F9FC" }] };
-        await SettingsScreenshotTests.Render( $"drawing-preview-mapped-pen-warning-{language}", async ( window, document ) =>
+        await SettingsScreenshot.Render( $"drawing-preview-mapped-pen-warning-{language}", async ( window, document ) =>
         {
             document.Update( config => config with
             {

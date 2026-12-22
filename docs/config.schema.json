@@ -2,6 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
+    "$schema": {
+      "type": "string"
+    },
     "schemaVersion": {
       "type": "integer",
       "const": 1
@@ -79,13 +82,19 @@
           ]
         },
         "paletteScale": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 2.5
         },
         "paletteRows": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 20
         },
         "paletteNoticeMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
         },
         "contextMenu": {
           "type": "boolean"
@@ -206,19 +215,29 @@
           "type": "string"
         },
         "laserWidth": {
-          "type": "number"
+          "type": "number",
+          "minimum": 2,
+          "maximum": 30
         },
         "laserHoldMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30000
         },
         "laserFadeMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
         },
         "noticeMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 30000
         },
         "toastMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 3000,
+          "maximum": 60000
         },
         "toastPauseOnHover": {
           "type": "boolean"
@@ -272,16 +291,24 @@
           "type": "boolean"
         },
         "spotlightMagnification": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 4
         },
         "spotlightDimOpacity": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 0.95
         },
         "spotlightFeather": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.9
         },
         "timerMinutes": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
         },
         "timerPosition": {
           "enum": [
@@ -380,10 +407,14 @@
           ]
         },
         "zoomPillFontSize": {
-          "type": "number"
+          "type": "number",
+          "minimum": 8,
+          "maximum": 48
         },
         "zoomPillPadding": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
         },
         "zoomPillBackground": {
           "type": [
@@ -491,7 +522,9 @@
           "type": "boolean"
         },
         "scale": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3
         },
         "idleFade": {
           "type": "boolean"
@@ -537,10 +570,14 @@
           "type": "boolean"
         },
         "positionX": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         },
         "positionY": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         },
         "hiddenItems": {
           "type": "array",
@@ -721,16 +758,24 @@
           "type": "boolean"
         },
         "displayMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 10000
         },
         "fadeMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
         },
         "fontSize": {
-          "type": "number"
+          "type": "number",
+          "minimum": 6,
+          "maximum": 72
         },
         "maxEntries": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
         },
         "combineRepeats": {
           "type": "boolean"
@@ -745,13 +790,19 @@
           "type": "boolean"
         },
         "radius": {
-          "type": "number"
+          "type": "number",
+          "minimum": 16,
+          "maximum": 160
         },
         "outlineThickness": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 12
         },
         "durationMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 150,
+          "maximum": 1500
         },
         "fillColor": {
           "type": "string"
@@ -769,10 +820,14 @@
       "type": "object",
       "properties": {
         "arrowHeadLength": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 500
         },
         "arrowHeadAngle": {
-          "type": "number"
+          "type": "number",
+          "minimum": 15,
+          "maximum": 60
         },
         "arrowStyle": {
           "enum": [
@@ -1272,13 +1327,19 @@
           "type": "string"
         },
         "defaultThickness": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 96
         },
         "minThickness": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 12
         },
         "maxThickness": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 96
         },
         "fontFamily": {
           "type": "string"
@@ -1290,13 +1351,19 @@
           }
         },
         "fontSize": {
-          "type": "number"
+          "type": "number",
+          "minimum": 8,
+          "maximum": 96
         },
         "smoothingPasses": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
         },
         "recognitionSensitivity": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
         },
         "shapeRecognitionPaperSnap": {
           "type": "boolean"
@@ -1311,13 +1378,19 @@
           "type": "boolean"
         },
         "replayStepMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 5000
         },
         "customUndoSteps": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
         },
         "customRedoSteps": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
         },
         "strokeHalo": {
           "enum": [
@@ -1327,13 +1400,19 @@
           ]
         },
         "highlighterOpacity": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.9
         },
         "polygonSides": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 12
         },
         "stampSize": {
-          "type": "number"
+          "type": "number",
+          "minimum": 8,
+          "maximum": 1000
         },
         "redactionStyle": {
           "enum": [
@@ -1350,7 +1429,9 @@
           ]
         },
         "eraserSize": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 96
         },
         "eraserShape": {
           "enum": [
@@ -1362,7 +1443,9 @@
           "type": "boolean"
         },
         "fontWeight": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 900
         },
         "fontItalic": {
           "type": "boolean"
@@ -1383,16 +1466,24 @@
           "type": "boolean"
         },
         "undoLimit": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000
         },
         "hitTolerance": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20
         },
         "replayHoldFirstSeconds": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
         },
         "replayHoldLastSeconds": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
         },
         "replaySize": {
           "enum": [
@@ -1427,10 +1518,14 @@
           "type": "boolean"
         },
         "replayLastSteps": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
         },
         "replayLastMinutes": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
         }
       },
       "additionalProperties": false
@@ -1448,7 +1543,9 @@
           "type": "boolean"
         },
         "minimumWidth": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 100
         },
         "autoEraser": {
           "type": "boolean"
@@ -1561,16 +1658,24 @@
           ]
         },
         "customWidth": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 14400
         },
         "customHeight": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 14400
         },
         "pageMargin": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 240
         },
         "contentSourcePadding": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
         },
         "labels": {
           "type": "boolean"
@@ -1597,13 +1702,19 @@
           "type": "string"
         },
         "importDpi": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 72,
+          "maximum": 300
         },
         "labelFontSize": {
-          "type": "number"
+          "type": "number",
+          "minimum": 1,
+          "maximum": 72
         },
         "labelMargin": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0,
+          "maximum": 240
         }
       },
       "additionalProperties": false
@@ -1633,7 +1744,9 @@
           "type": "string"
         },
         "activationDebounceMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
         },
         "updateCheck": {
           "type": "boolean"
@@ -1642,7 +1755,9 @@
           "type": "boolean"
         },
         "updateCheckHours": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 720
         },
         "updateFeedUrl": {
           "type": "string"
@@ -1693,7 +1808,9 @@
           "type": "boolean"
         },
         "bufferCount": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
         },
         "useFrameCallbacks": {
           "type": "boolean"
@@ -1717,7 +1834,9 @@
           "type": "boolean"
         },
         "autosaveSeconds": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
         },
         "path": {
           "type": [
@@ -1726,28 +1845,37 @@
           ]
         },
         "autosaveIdleMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 3600000
         },
         "autosaveFailureBackoffMs": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 3600000
         },
         "persistHistory": {
           "type": "boolean"
         },
         "maxShapesPerPage": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1
         },
         "maxPersistedUndoDepth": {
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "minimum": 10,
+          "maximum": 1000
         },
         "restoreToolState": {
           "type": "boolean"
         },
         "backupRetention": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
         },
         "compress": {
           "enum": [
@@ -1757,10 +1885,14 @@
           ]
         },
         "autoCompressThresholdKb": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 131072
         },
         "maxFileSizeMb": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
         }
       },
       "additionalProperties": false
@@ -1769,7 +1901,9 @@
       "type": "object",
       "properties": {
         "maxCount": {
-          "type": "integer"
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 99
         },
         "start": {
           "type": [
@@ -1807,7 +1941,9 @@
                 "type": "string"
               },
               "spacing": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 8,
+                "maximum": 200
               },
               "penColor": {
                 "type": [

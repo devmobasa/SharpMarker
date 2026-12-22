@@ -19,7 +19,7 @@ public sealed class ToolbarLayoutPickerScreenshotTests
     {
         var text = chinese ? ConfiguratorLanguage.Resolve( UiLanguageNames.SimplifiedChinese ) : ConfiguratorText.English;
         var variant = $"{theme.ToString( ).ToLowerInvariant( )}-{(chinese ? "zh-CN" : "en")}";
-        await SettingsScreenshotTests.Render( "toolbar-layout-search-spotlight-" + variant, async ( window, document ) =>
+        await SettingsScreenshot.Render( "toolbar-layout-search-spotlight-" + variant, async ( window, document ) =>
         {
             document.Update( config => config with { Ui = config.Ui with { Theme = theme } } );
             window.Rebuild( );

@@ -25,7 +25,7 @@ internal sealed partial class CommandPanelSurface
     private ImmutableArray<CommandPanelRow> SearchEntries( )
     {
         EnsureEntities( );
-        _resultWords = _query.Split( ' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries );
+        _resultWords = Typed.Split( ' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries );
         var rows = ImmutableArray.CreateBuilder<CommandPanelRow>( );
         _results.Clear( );
         if ( StepCommand is not null )
@@ -35,7 +35,7 @@ internal sealed partial class CommandPanelSurface
             return rows.ToImmutable( );
         }
 
-        var exact = PaletteExactNames.Find( _query, _rows.Select( command => command.Label ), _entities );
+        var exact = PaletteExactNames.Find( Typed, _rows.Select( command => command.Label ), _entities );
         var groups = _entities.Where( MatchesResult ).GroupBy( row => row.Kind ).ToArray( );
         foreach ( var group in groups.Where( group => group.Any( exact.Contains ) ) )
         {
@@ -58,13 +58,13 @@ internal sealed partial class CommandPanelSurface
         // Only when nothing else is found: the commands the query nearly names.
         if ( rows.Count == 0 )
         {
-            var close = _app.Commands.CloseMatches( _query, _app.IsOn, IsListedPaletteCommand, command => _app.Availability( command.Name ).Available );
+            var close = _app.Commands.CloseMatches( Typed, _app.IsOn, IsListedPaletteCommand, command => _app.Availability( command.Name ).Available );
             AddCommandResults( rows, close.ToArray( ), _app.UiText.CommandPanel.CloseMatches, used );
         }
 
         if ( rows.Count == 0 )
         {
-            foreach ( var suggestion in PaletteFallbackRows.For( _query, _app.UiText.CommandPanel ) )
+            foreach ( var suggestion in PaletteFallbackRows.For( Typed, _app.UiText.CommandPanel ) )
             {
                 AddResult( rows, suggestion );
             }

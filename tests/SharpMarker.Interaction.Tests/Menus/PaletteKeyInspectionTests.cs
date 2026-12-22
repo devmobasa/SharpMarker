@@ -58,6 +58,6 @@ public sealed class PaletteKeyInspectionTests
         Assert.Contains( "config.json", row.Detail );
         Assert.Contains( "Select tool", row.Detail );
         s.Key( TestKeys.Escape );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "What does this key do", Kind: WidgetKinds.TextField } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is InlineTextFieldVisual { Text: "What does this key do" } );
     }
 }

@@ -69,7 +69,7 @@ public readonly record struct CommandContext( Session Session, ImmutableArray<Sh
 
     public bool CaptureEnabled { get; init; } = true;
 
-    /// <summary>Why the host cannot capture for this command, as its refusal reads, or null when it can.</summary>
+    /// <summary>Why the host cannot run this command, most often because it cannot capture, as its refusal reads, or null when it can.</summary>
     internal string? CaptureUnavailable { get; init; }
 
     /// <summary>The most live boards a session holds, as configured.</summary>

@@ -1,12 +1,13 @@
 name: Release
 run-name: Release ${{ inputs.tag }} (${{ inputs.stage }})
 
-# Hosted runs cost the account's limited Actions minutes, so a release is built only when started by hand: Run workflow in the Actions
-# tab (workflow_dispatch). No push, tag or pull request starts this workflow, so nothing else allocates a runner. A release takes two
-# runs, in the order docs/release.md gives:
+# A release is built only when started by hand: Run workflow in the Actions tab (workflow_dispatch). No push, tag or pull request starts
+# this workflow, because it signs files and writes releases. The repository is public, so its hosted runners cost nothing. A release takes
+# two runs, in the order docs/release.md gives:
 # - draft builds every download from the commit the run starts on, before the release tag exists: the Linux archive, deb and rpm, the
 #   Windows zip and the macOS zip, each signed when its secrets exist, and SHA256SUMS over all of them. It renders the AUR, Nix and
-#   Homebrew recipes from those checksums (workflow artifact release-recipes) and creates or replaces a draft release of that commit.
+#   Homebrew recipes from those checksums (workflow artifact release-recipes) and creates or replaces a draft release of that commit,
+#   once the required checks of a pull request pass on it and the Linux packages install on clean systems.
 #   Publishing stays manual: the pinned recipes are committed first, and the tag goes on that commit.
 # - channels runs on the tag after the release is published: it checks that the tagged recipes pin the published SHA256SUMS and puts
 #   the cask into the Homebrew tap when the tap's token exists.
@@ -83,11 +84,16 @@ jobs:
             exit 1
           fi
 
+  validate:
+    name: Validate
+    needs: plan
+    uses: ./.github/workflows/validate.yml
+
   linux:
     name: Linux archive, deb and rpm
     needs: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       VERSION: ${{ needs.plan.outputs.version }}
     steps:
@@ -132,6 +138,9 @@ jobs:
               exit 1
             fi
           done
+      - name: The deb and rpm install on clean systems
+        # In a container per supported distribution, with podman, which the runner has.
+        run: dotnet "$SMTOOL" package install-test --identity "$IDENTITY" --version "$VERSION" --input "$RUNNER_TEMP/dist"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: linux-files
@@ -360,7 +369,7 @@ jobs:
 
   release:
     name: Draft release
-    needs: [plan, linux, windows, macos]
+    needs: [plan, validate, linux, windows, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

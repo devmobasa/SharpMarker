@@ -1,6 +1,8 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
 using SharpMarker.Services.Capture;
+using SharpMarker.TestSupport;
 using SkiaSharp;
 
 namespace SharpMarker.Services.Tests;
@@ -54,6 +56,32 @@ public sealed class SelectionImageTests
         using var bitmap = SKBitmap.Decode( bytes );
         var shown = SharpMarker.Interaction.Canvas.InkColors.HighContrast.Ink( yellow, whiteboard );
         Assert.Equal( new SKColor( shown.R, shown.G, shown.B ), bitmap.GetPixel( 46, 31 ) );
+    }
+
+    /// <summary>
+    /// A text copied without the redaction it lies over has the halo it has on the page: decided by the redaction's fill, never by the picture
+    /// that the redaction hides.
+    /// </summary>
+    [Fact]
+    public void ATextCopiedWithoutItsRedactionDoesNotFollowWhatThatHides( )
+    {
+        var light = CopiedText( SKColors.White, covered: true );
+        var dark = CopiedText( SKColors.Black, covered: true );
+
+        Assert.Equal( light, dark );
+        Assert.NotEqual( CopiedText( SKColors.White, covered: false ), CopiedText( SKColors.Black, covered: false ) );
+    }
+
+    private static byte[] CopiedText( SKColor picture, bool covered )
+    {
+        var png = ScenePngBuilder.Image( RedactedPage.Width, RedactedPage.Height, PngColor.Rgb, ( _, _ ) => picture );
+        var background = new ImageBackground( RedactedPage.Picture ) { Frame = new( 0, 0, RedactedPage.Width, RedactedPage.Height ) };
+        var board = Backdrop.Of( BoardLook.Transparent, background );
+        var redactions = covered ? RedactionStack.Of( RedactedPage.Redactions( RedactionMode.Secure ) ) : RedactionStack.Empty;
+        var text = RedactedShapes.Text( new( 50, 60 ), "Copied", new( 230, 200, 40 ) );
+
+        return SelectionImageExporter.Render( [text], ImmutableDictionary<AssetId, AssetInfo>.Empty, _ => png, 1,
+            stop: TestContext.Current.CancellationToken, colors: RedactedPage.Halos.Over( board, redactions ) );
     }
 
     [Fact]

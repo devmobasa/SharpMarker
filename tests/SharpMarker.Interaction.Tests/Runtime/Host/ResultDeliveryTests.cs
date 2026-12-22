@@ -61,6 +61,7 @@ public sealed class ResultDeliveryTests
     [Theory]
     [InlineData( WorkerNoticeId.RecorderMissing, "gpu-screen-recorder" )]
     [InlineData( WorkerNoticeId.FfmpegMissing, "ffmpeg" )]
+    [InlineData( WorkerNoticeId.VideoEncoderMissing, "H.264" )]
     [InlineData( WorkerNoticeId.RecognitionEngineMissing, "Tesseract" )]
     [InlineData( WorkerNoticeId.PopplerMissing, "Poppler" )]
     [InlineData( WorkerNoticeId.ClipboardHelperMissing, "wl-clipboard" )]

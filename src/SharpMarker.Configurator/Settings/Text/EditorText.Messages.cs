@@ -18,7 +18,8 @@ public abstract partial class EditorText
 
     public abstract string SaveFailure( string detail );
 
-    public abstract string FixToSave( string problem, int additional );
+    /// <summary>Asks before more than one unsaved change is discarded.</summary>
+    public abstract string DiscardQuestion( int count );
 
     public abstract string FontUnavailable( string key );
 
@@ -47,9 +48,7 @@ public sealed partial class EnglishEditorText : EditorText
 
     private readonly string _saveFailure;
 
-    private readonly string _fixOne;
-
-    private readonly string _fixMany;
+    private readonly string _discardQuestion;
 
     private readonly string _fontUnavailable;
 
@@ -83,8 +82,7 @@ public sealed partial class EnglishEditorText : EditorText
 
     public override string SaveFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, _saveFailure, detail );
 
-    public override string FixToSave( string problem, int additional ) =>
-        string.Format( CultureInfo.InvariantCulture, additional == 0 ? _fixOne : _fixMany, problem, additional );
+    public override string DiscardQuestion( int count ) => string.Format( CultureInfo.InvariantCulture, _discardQuestion, count );
 
     public override string FontUnavailable( string key ) => string.Format( CultureInfo.InvariantCulture, _fontUnavailable, key );
 

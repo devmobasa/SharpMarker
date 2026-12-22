@@ -59,7 +59,7 @@ public sealed partial class LanguageSwitchStateTests
             Assert.Equal( "First", host.Find<TextBox>( PresetsNames.PresetName( 1, PresetRow.NameSuffix ) ).Text );
             Assert.False( host.Document.Dirty );
             Assert.False( host.Styles.Dirty );
-        }, library, section: ConfiguratorSections.Presets, languages: SettingsPseudoLocaleTests.SwitchLanguages( ConfiguratorTestText.Pseudo( ) ) );
+        }, library, section: ConfiguratorSections.Presets, languages: ConfiguratorTestText.SwitchLanguages( ConfiguratorTestText.Pseudo( ) ) );
     }
 
     [AvaloniaFact]

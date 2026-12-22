@@ -129,6 +129,8 @@ public abstract class DoctorText
 
     public abstract string MissingLanguages( string list );
 
+    public abstract string MissingEncoders( string list );
+
     public abstract string Compositor( DoctorCompositorKind kind, string? version );
 
     /// <summary>The label of the command with the stable id <paramref name="command"/>, or the id itself for a command this build does not know.</summary>
@@ -155,5 +157,5 @@ public enum DoctorSizeUnit
 
 public enum ReceivedCommandRefusal
 {
-    UnknownCommand, Stopping, QueueFull, ShortcutExpired, Hidden
+    UnknownCommand, Stopping, QueueFull, ShortcutExpired, Hidden, ValueRefused, CallerLeft
 }

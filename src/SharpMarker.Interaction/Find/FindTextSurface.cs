@@ -8,15 +8,9 @@ using SharpMarker.Interaction.Text;
 namespace SharpMarker.Interaction.Find;
 
 /// <summary>A non-modal find field: the canvas still draws, and a press outside hands text input back to it.</summary>
-internal sealed partial class FindTextSurface( FindContext app ) : IDodging
+internal sealed partial class FindTextSurface( FindContext app ) : IDodging, ITextFieldSurface
 {
-    private readonly TextEditorBuffer _editor = new( "" );
-
-    private string _preedit = "";
-
-    private int _preeditCaret;
-
-    private Rect2? _candidate;
+    private readonly SingleLineField _query = new( );
 
     private bool _allBoards;
 
@@ -44,17 +38,9 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging
 
     private bool IsQueryFocused => _focused && _focus == FindControl.Query;
 
-    public TextInputSnapshot? TextInput => QueryInput( );
+    public SingleLineField? TextField => IsQueryFocused ? _query : null;
 
-    private TextInputSnapshot? QueryInput( )
-    {
-        if ( !IsQueryFocused )
-        {
-            return null;
-        }
-
-        return new( _editor.Text, Field, _editor.Caret, _editor.Anchor ?? _editor.Caret ) { CandidateRect = _candidate };
-    }
+    public TextInputSnapshot? TextInput => TextField?.Input( Field );
 
     public long KeyboardFocusVersion { get; private set; }
 
@@ -70,7 +56,7 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging
     {
         _focused = true;
         _focus = FindControl.Query;
-        _editor.Select( 0, _editor.Text.Length );
+        _query.SelectAll( );
         KeyboardFocusVersion++;
     }
 
@@ -80,8 +66,7 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging
         if ( button.Pressed && !shown.Contains( button.Position ) )
         {
             _focused = false;
-            _preedit = "";
-            _candidate = null;
+            _query.DropComposition( );
         }
     }
 
@@ -98,18 +83,10 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging
 
         switch ( input )
         {
-            case TextPreedit preedit:
-                _preedit = SingleLine( preedit.Text );
-                _preeditCaret = preedit.CursorEnd;
-                _candidate = preedit.CandidateRect;
+            case TextPreedit or TextCommit when FieldInput.Composition( input, _query.IsComposing ) is { } typed:
+                _query.Apply( typed );
 
-                return Outcome.Consumed;
-            case TextCommit commit:
-                _editor.ApplyCommit( commit with { Text = SingleLine( commit.Text ) }, join: false );
-                _preedit = "";
-                _candidate = null;
-
-                return QueryChanged( );
+                return input is TextCommit ? QueryChanged( ) : Outcome.Consumed;
             case KeyEvent key:
                 return key.Pressed ? Key( key ) : Outcome.Consumed;
             case PointerButton { Button: MouseButton.Left } button:
@@ -120,7 +97,7 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging
                 return LoseInput( focus.Keyboard );
             case Tick tick when _due is { } due && tick.Timestamp >= due:
                 _due = null;
-                app.Refresh( _editor.Text, _allBoards );
+                app.Refresh( _query.Text, _allBoards );
 
                 return ShouldRevealPendingQuery( ) ? app.Move( 0 ) : Outcome.Consumed;
             default:
@@ -136,24 +113,12 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging
         }
 
         _pressed = null;
-        ClearComposition( );
+        _query.DropComposition( );
 
         return Outcome.Consumed;
     }
 
     private bool ShouldRevealPendingQuery( ) => _focused && _queryPage == app.Page;
-
-    private void ClearComposition( )
-    {
-        _preedit = "";
-        _preeditCaret = 0;
-        _candidate = null;
-    }
-
-    private static string SingleLine( string value ) => value
-        .Replace( '\r', ' ' )
-        .Replace( '\n', ' ' )
-        .Replace( '\t', ' ' );
 
     private Outcome QueryChanged( )
     {
@@ -166,7 +131,7 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging
             return Outcome.Consumed;
         }
 
-        app.Refresh( _editor.Text, _allBoards );
+        app.Refresh( _query.Text, _allBoards );
 
         return app.Move( 0 );
     }

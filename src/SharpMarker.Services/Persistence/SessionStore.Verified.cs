@@ -35,7 +35,7 @@ public sealed partial class SessionStore
             {
                 Assets.Forget( );
 
-                return new( null, LoadError.Io ) { IoFailure = error };
+                return new( null, LoadError.Io ) { Failure = StorageFailure.From( Path, error ) };
             }
         }
     }

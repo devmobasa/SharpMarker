@@ -19,7 +19,7 @@ public sealed class QuestionMarkNumbersSettingTests
     {
         var text = chinese ? ConfiguratorLanguages.Shipped.Resolve( UiLanguageNames.SimplifiedChinese, new( ) ) : ConfiguratorText.English;
 
-        await SettingsScreenshotTests.Render( $"question-live-mark-numbers-setting-{text.Language}", async ( window, document ) =>
+        await SettingsScreenshot.Render( $"question-live-mark-numbers-setting-{text.Language}", async ( window, document ) =>
         {
             var setting = SettingsCatalog.Setting( Section, Key, text );
             Assert.Equal( label, SettingsCatalog.Caption( Key, text ) );

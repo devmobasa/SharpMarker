@@ -70,7 +70,7 @@ public sealed partial class SimplifiedChineseCommandText : CommandText
         [new( CommandIds.PresentToggleSmartGuides )] = new( "智能参考线", PresentCategory, "吸附 对齐 参考线 移动" ),
         [new( CommandIds.PresentToggleStrokeHalo )] = new( "笔迹光晕", PresentCategory, "笔画 描边 轮廓 边缘 对比度 可读 可见 背景 截图 无障碍 笔迹 光晕" ),
         [new( CommandIds.PresentToggleMeasure )] = new( "测量……", PresentCategory, "测量 标尺 大小 尺寸 像素 宽度 高度 窗口" ),
-        [new( CommandIds.AppOpenConfigurator )] = new( "打开配置器……", AppCategory, "设置 配置 配置器 打开" ),
+        [new( CommandIds.AppOpenConfigurator )] = new( "打开设置……", AppCategory, "设置 配置 配置器 打开" ),
         [new( CommandIds.AppOpenAbout )] = new( "关于 Wayscriber……", AppCategory, "关于 版本 提交 修订 构建" ),
         [new( CommandIds.AppCheckUpdates )] = new( "检查更新", AppCategory, "更新 升级 更新版本 最新 安装 检查" ),
         [new( CommandIds.AppReplayTour )] = new( "重播导览", AppCategory, "新手引导 教程 欢迎 指引 首次运行 入门 提示 学习 导览 重播" ),

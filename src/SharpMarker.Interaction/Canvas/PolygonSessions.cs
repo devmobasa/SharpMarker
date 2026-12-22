@@ -69,7 +69,12 @@ internal sealed class DrawPolygonSession : SceneGesture<IDrawPolygonContext>, IS
     }
 
     /// <summary>Whether the drag is too small to commit a polygon, which is also when the size badge stays hidden.</summary>
-    private bool IsTiny( ) => MathF.Abs( _end.X - _start.X ) < 1 || MathF.Abs( _end.Y - _start.Y ) < 1;
+    private bool IsTiny( )
+    {
+        var pixels = (_end - _start) * State.Viewport.Zoom;
+
+        return MathF.Abs( pixels.X ) < ShapeDrag.MinimumPixels || MathF.Abs( pixels.Y ) < ShapeDrag.MinimumPixels;
+    }
 
     /// <summary>The box of the polygon as it is generated, which a Shift constraint squares.</summary>
     private string SizeText( )

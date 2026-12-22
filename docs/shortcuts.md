@@ -17,14 +17,23 @@ The list works while Wayscriber is closed. It marks shortcuts for canvas text, s
 See the [keymap command](cli.md#keymap) for JSON output or to read another configuration file.
 `wayscriber --check-config` also reports problems with other settings.
 
+On keyboards that type digits with Shift, such as French and Belgian AZERTY, <kbd>Ctrl+Shift+1</kbd> is Ctrl, Shift and the key that
+types 1, and Shift with that key alone is <kbd>1</kbd>. The defaults <kbd>Shift+1</kbd>–<kbd>Shift+5</kbd> (Save preset) and
+<kbd>Ctrl+1</kbd>–<kbd>Ctrl+5</kbd> (Clear preset) cannot be typed there. Bind other keys to them in Settings › Keybindings, or use the
+preset slots on the toolbar. The French key with <kbd>-</kbd> and <kbd>6</kbd> counts as <kbd>-</kbd> in <kbd>Ctrl+Shift</kbd> chords.
+
+While a layout without Latin letters is active, such as Russian, Greek or Hebrew, a key that types one of its letters runs the shortcut of
+the letter it has in your first Latin layout, or on a US keyboard when you have none. A key that types punctuation keeps the shortcut of
+that character. Text boxes and search fields always take what the active layout types.
+
 [Tools](#tools) · [Colours, width and presets](#colours-width-and-presets) · [Editing](#editing) · [Text editing](#text-editing) ·
 [Boards and pages](#boards-and-pages) · [Presenting and zoom](#presenting-and-zoom) · [Capture and export](#capture-and-export) ·
 [Toolbar and app](#toolbar-and-app)
 
 ## Tools
 
-Ctrl+Alt+Shift+Right moves the overlay to the next monitor; Ctrl+Alt+Shift+Left moves it to the previous one. Both wrap in Wayland
-registry order and appear in Help and the palette as **Next monitor** and **Previous monitor**. These keys do not overlap the page
+<kbd>Ctrl+Alt+Shift+Right</kbd> moves the overlay to the next monitor; <kbd>Ctrl+Alt+Shift+Left</kbd> moves it to the previous one.
+Both wrap in Wayland registry order and appear in Help and the palette as **Next monitor** and **Previous monitor**. These keys do not overlap the page
 keys on GNOME/Ubuntu or other desktops. Capture, frozen desktop, zoom, review and foreground operations must end first. An admitted
 move keeps typed text, cancels unfinished gestures and closes panels. See [moving between monitors](features.md#drawing).
 
@@ -80,7 +89,7 @@ The polygon tools have intentionally empty default keybindings. Select them from
 | <kbd>R</kbd> <kbd>G</kbd> <kbd>B</kbd> <kbd>Y</kbd> <kbd>O</kbd> <kbd>P</kbd> <kbd>W</kbd> <kbd>K</kbd> | The quick colours' first eight slots: red, green, blue, yellow, orange, pink, white, black |
 | <kbd>I</kbd> | Pick colour from screen |
 | <kbd>+</kbd> / <kbd>-</kbd> (also <kbd>=</kbd> / <kbd>_</kbd>, or scroll) | Increase / Decrease thickness |
-| <kbd>Ctrl+Shift++</kbd> / <kbd>Ctrl+Shift+-</kbd> | Increase / Decrease font size |
+| <kbd>Ctrl+Shift++</kbd> / <kbd>Ctrl+Shift+-</kbd> (also <kbd>Ctrl+Shift+=</kbd> / <kbd>Ctrl+Shift+_</kbd>) | Increase / Decrease font size |
 | <kbd>Ctrl+Alt+Up</kbd> / <kbd>Ctrl+Alt+Down</kbd> | Increase / Decrease highlighter opacity, 5% to 90% |
 | <kbd>Shift+T</kbd> | Next font family |
 | <kbd>1</kbd>–<kbd>5</kbd> | Apply preset 1–5 |
@@ -97,7 +106,7 @@ or bind them in Settings › Keybindings; Help lists them with their current key
 The colour keys choose the chosen palette's first eight colours in that order, as Wayscriber 0.9's choose its first eight quick colours.
 Past the end of a shorter palette a key keeps its built-in colour, so with the built-in palette each key gives the colour named above.
 Recolouring a swatch recolours its key; **Colour: Purple** has no default key and keeps its own colour. See
-[quick colours](features.md#drawing).
+[quick colours](features.md#drawing). While the highlighter is the tool, the colour and thickness keys change only the highlighter.
 
 Pick a color directly from the displayed desktop with the screen eyedropper: press <kbd>I</kbd>, use the eyedropper in the toolbar's color picker, or search for **Pick colour from screen** in the command palette (<kbd>Ctrl+K</kbd>). Rebind it if you prefer another shortcut:
 
@@ -124,6 +133,7 @@ unchanged. Ctrl+Shift+wheel also changes thickness when the mapped drag is avail
 presenter tool lock and text ownership. Hiding drag hints does not change the wheel rule. Shift+wheel alone still changes text size
 outside a shape drag; Ctrl+wheel and Ctrl+Alt+wheel zoom when nothing is being drawn, and Spotlight keeps its wheel.
 
+Clearing a preset slot, or saving another tool over a kept one, shows a message with **Undo**, which puts the old preset back.
 Preset slots can be saved and cleared from the toolbar; they are stored in `styles.json`, not `config.json`. Edit names and named presets on the configurator's Presets & colours page.
 
 ## Editing
@@ -138,7 +148,8 @@ Preset slots can be saved and cleared from the toolbar; they are stored in `styl
 | <kbd>Delete</kbd> | Delete selected objects |
 | <kbd>Ctrl+A</kbd> | Select all objects |
 | <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> | Select next / previous object |
-| Arrow keys | Nudge selection; <kbd>Shift+PageUp</kbd> / <kbd>Shift+PageDown</kbd> also nudge left / right |
+| <kbd>Up</kbd> / <kbd>Down</kbd> / <kbd>Left</kbd> / <kbd>Right</kbd> | Nudge selection; <kbd>Shift+Up</kbd> / <kbd>Shift+Down</kbd> / <kbd>Shift+Left</kbd> / <kbd>Shift+Right</kbd> by the large step |
+| <kbd>Shift+PageUp</kbd> / <kbd>Shift+PageDown</kbd> | Nudge selection left / right by the large step |
 | <kbd>PageUp</kbd> / <kbd>PageDown</kbd> | Nudge selection up / down by the large step |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Move selection to the left / right edge of the screen |
 | <kbd>Ctrl+Home</kbd> / <kbd>Ctrl+End</kbd> | Move selection to the top / bottom edge of the screen |
@@ -184,6 +195,25 @@ Caret movement and selection follow the rendered layout, so they behave correctl
 If older edits have dropped out of the history, Undo stops at the oldest remaining edit and keeps the draft open.
 The editor ignores a late paste if the caret or selection has changed or you’re composing text when the clipboard responds.
 
+## Text fields
+
+These keys work in name prompts, mark notes, Find, the command palette and the font picker.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Left</kbd> / <kbd>Right</kbd>, with <kbd>Shift</kbd> to select | Move by character |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Start / end of the text (in the palette and the font picker, first / last row) |
+| <kbd>Backspace</kbd> / <kbd>Delete</kbd>, with <kbd>Ctrl</kbd> for a word | Delete character, an emoji as one |
+| <kbd>Ctrl+A</kbd> / <kbd>Ctrl+U</kbd> | Select all / clear |
+| <kbd>Ctrl+V</kbd> | Paste text as one line |
+| <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> | Undo / redo typing |
+
+In Help and the boards panel the arrow keys move through the list, so the caret stays at the end of the filter and only typing,
+<kbd>Backspace</kbd>, <kbd>Ctrl+U</kbd> and <kbd>Ctrl+V</kbd> change it. In the palette, <kbd>Ctrl+Delete</kbd> clears the chosen command's shortcut.
+
+A name prompt has a label above its field and opens with the present name selected. Type to replace it, or press <kbd>Enter</kbd> to keep it.
+<kbd>Escape</kbd> cancels.
+
 ## Boards and pages
 
 | Key | Action |
@@ -224,7 +254,7 @@ On GNOME and Ubuntu sessions, where Ctrl+Alt+arrows switch workspaces, the page 
 | <kbd>Ctrl+Shift+F</kbd> | Freeze screen / Go live |
 | <kbd>Ctrl+Shift+T</kbd> | Go live / Background: transparent |
 | <kbd>Escape</kbd> | Go live from an explicit freeze, after closing the active interaction |
-| <kbd>Ctrl+Alt++</kbd> / <kbd>Ctrl+Alt+-</kbd> | Zoom in / out |
+| <kbd>Ctrl+Alt++</kbd> / <kbd>Ctrl+Alt+-</kbd> (also <kbd>Ctrl+Alt+=</kbd> / <kbd>Ctrl+Alt+_</kbd>) | Zoom in / out |
 | <kbd>Ctrl+Alt+0</kbd> | Reset zoom |
 | <kbd>Ctrl+Alt+L</kbd> | Zoom lock |
 | <kbd>Ctrl+Alt+R</kbd> | Refresh zoom background |
@@ -259,6 +289,9 @@ Include drawings (D) use the collapsed image.
 
 | Key | Action |
 | --- | --- |
+| <kbd>Ctrl+C</kbd> | Screenshot: full screen to clipboard, while no shape is selected; with a selection it copies the shapes |
+| <kbd>Ctrl+S</kbd> | Screenshot: full screen to file |
+| <kbd>Ctrl+6</kbd> | Screenshot: region to clipboard |
 | <kbd>Ctrl+Shift+S</kbd> | Screenshot: selection to file |
 | <kbd>Ctrl+Shift+C</kbd> | Capture region with review |
 | <kbd>Ctrl+Shift+I</kbd> | Screenshot: selection |
@@ -290,7 +323,7 @@ Enter saves the note and Escape cancels the edit. Finish editing before you use 
 | <kbd>Ctrl+K</kbd> / <kbd>Ctrl+Shift+P</kbd> | Open command palette… |
 | No default key | What's new… (opens the release card from the command palette) |
 | <kbd>F1</kbd> or <kbd>F10</kbd> / <kbd>Shift+F1</kbd> | Help / Quick help |
-| <kbd>F11</kbd> | Open configurator… |
+| <kbd>F11</kbd> | Open settings… |
 | <kbd>Escape</kbd> | Close what is open; with nothing open, close the overlay. After an Escape closes something, Escape is ignored for 400 ms |
 | <kbd>Ctrl+Q</kbd> | Close the overlay |
 

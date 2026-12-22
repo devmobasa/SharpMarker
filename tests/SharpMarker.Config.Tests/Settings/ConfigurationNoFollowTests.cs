@@ -22,13 +22,14 @@ public sealed class ConfigurationNoFollowTests
 
             if ( save )
             {
-                Assert.False( store.Save( new( ) ).Success );
+                Assert.Equal( SettingsError.SymbolicLink, store.Save( new( ) ).Error );
+                Assert.Equal( SettingsError.SymbolicLink, store.SaveSnapshot( store.Load( ) ).Error );
             }
             else
             {
                 var loaded = store.Load( );
 
-                Assert.True( loaded.HasFileError );
+                Assert.Equal( SettingsError.SymbolicLink, loaded.FileIssue!.Error );
                 Assert.Null( loaded.ReadPath );
             }
 

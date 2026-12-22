@@ -189,7 +189,8 @@ public static partial class CommandSpecifications
             CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
         new( new( CommandIds.PresentToggleMeasure ), CommandNames.ToggleMeasure, "Measure…", CommandGroups.Present,
             "ruler size dimensions pixels width height window", ["M"], CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
-        new( new( CommandIds.AppOpenConfigurator ), CommandNames.OpenConfigurator, "Open configurator…", CommandGroups.App, "settings configuration", ["F11"],
+        new( new( CommandIds.AppOpenConfigurator ), CommandNames.OpenConfigurator, "Open settings…", CommandGroups.App,
+            "settings configuration configurator", ["F11"],
             CommandVisibility.Menu | CommandVisibility.Toolbar | CommandVisibility.Palette | CommandVisibility.Help )
         {
             AllowDuringTextInput = true,

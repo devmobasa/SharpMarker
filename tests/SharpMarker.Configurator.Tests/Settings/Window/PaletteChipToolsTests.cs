@@ -27,7 +27,7 @@ public sealed class PaletteChipToolsTests
             {
                 var button = host.Find<Button>( name );
 
-                Assert.Equal( label, AutomationProperties.GetName( button ) );
+                Assert.Equal( label + ", Wayscriber", AutomationProperties.GetName( button ) );
                 Assert.True( button.IsTabStop );
                 Assert.True( button.Focusable );
                 Assert.True( button.IsEffectivelyVisible );

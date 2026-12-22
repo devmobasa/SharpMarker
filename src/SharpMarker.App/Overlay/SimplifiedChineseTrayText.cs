@@ -1,4 +1,5 @@
 using System.Globalization;
+using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App;
 
@@ -55,4 +56,16 @@ internal sealed class SimplifiedChineseTrayText : TrayText
     internal override string LogFolderNotOpened( string reason ) => string.Format( CultureInfo.InvariantCulture, "无法打开日志文件夹：{0}", reason );
 
     internal override string ReleasePageNotOpened( string reason ) => string.Format( CultureInfo.InvariantCulture, "无法打开发布页面：{0}", reason );
+
+    internal override string OverlayNotOpened => "无法打开叠层";
+
+    internal override string DesktopSessionEnded => "启动 Wayscriber 的桌面会话已结束。Wayscriber 将保存并停止，请重新启动。";
+
+    internal override string OverlayClosed( OverlayExitReason reason ) => reason switch
+    {
+        OverlayExitReason.ActivationNotObserved => "合成器未将键盘焦点交给叠层。",
+        OverlayExitReason.BuffersUnavailable => "无法分配显示缓冲区。",
+        OverlayExitReason.HandlerFailures => "叠层多次出错。",
+        _ => "合成器关闭了叠层。"
+    };
 }

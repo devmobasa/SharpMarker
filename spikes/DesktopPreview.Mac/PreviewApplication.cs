@@ -6,6 +6,7 @@ using Avalonia.Themes.Fluent;
 using SharpMarker.Config;
 using SharpMarker.Platform.Mac;
 using SharpMarker.Services.Capture;
+using SharpMarker.Services.Diagnostics;
 
 namespace SharpMarker.DesktopPreview;
 
@@ -36,7 +37,9 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
     private void ConfigurePanel( IClassicDesktopStyleApplicationLifetime desktop )
     {
         var platformSettings = OperatingSystem.IsMacOS( ) ? PlatformSettings : null;
+        var log = OpenLog( );
         var session = CreateSession( platformSettings );
+        session.Links.Failures.SendTo( PreviewFailures.LogTo( log ) );
         var clipboard = new PreviewClipboard( ( ) => desktop.MainWindow?.Clipboard );
         PermissionRelaunchOverlay? relaunchRequested = null;
         PreviewPermissionHelper? permissionHelper = null;
@@ -91,6 +94,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
             permissionHelper?.Dispose( );
             menu?.Dispose( );
             panel.Dispose( );
+            log?.Dispose( );
             if ( relaunchRequested is { } overlay && bundle is not null )
             {
                 PreviewPermissionHelper.Relaunch( bundle, overlay );
@@ -124,6 +128,7 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         if ( OperatingSystem.IsMacOS( ) )
         {
             menu = new PreviewMenu( this, panel, session );
+            PreviewUpdateCheck.Attach( session, AppPaths.ForProfile( ProfileDirectory ), TimeProvider.System );
             shortcuts = panel.Shortcuts.InitializeShortcutAsync( );
         }
 
@@ -157,23 +162,43 @@ internal sealed class PreviewApplication( bool windowed, bool startupProbe = fal
         }
     }
 
+    /// <summary>The app's folder, which holds its settings, drawings and logs.</summary>
+    private static string ProfileDirectory => Path.GetDirectoryName( PreviewFileIO.SettingsPath )!;
+
+    /// <summary>Starts this run's log in the app's folder; only the real app keeps one.</summary>
+    private static WindowsRunLog? OpenLog( )
+    {
+        if ( !OperatingSystem.IsMacOS( ) )
+        {
+            return null;
+        }
+
+        var log = new WindowsRunLog( AppPaths.ForProfile( ProfileDirectory ), WindowsLogHost.Preview, TimeProvider.System );
+        log.Record( LogLevel.Information, "preview.start", PreviewBuild.Identity );
+
+        return log;
+    }
+
     private static PreviewSession CreateSession( IPlatformSettings? platformSettings )
     {
         var images = new MacImageClipboard( );
-        var profile = Path.GetDirectoryName( PreviewFileIO.SettingsPath )!;
-        var recents = new CaptureRecents( AppPaths.ForProfile( profile ) );
+        var profile = ProfileDirectory;
+        var paths = AppPaths.ForProfile( profile );
+        var recents = new CaptureRecents( paths );
+        var failures = new PreviewFailures( );
         PreviewScreenCapture? capture = null;
         PreviewScreenRecording? recording = null;
         if ( MacCaptureSupport.IsSupported )
         {
             var backend = new MacScreenCaptureBackend( );
-            capture = new( new( backend ), images, backend, recents: recents );
+            capture = new( new( backend ), images, backend, recents: recents, failures: failures );
             var root = Path.Combine( profile, RecordingFiles.Directory );
-            recording = new( root, backend );
+            recording = new( root, backend, failures: failures );
         }
 
         return new( imageClipboard: images, shapeClipboard: new MacShapeClipboard( ), screenCapture: capture,
-            platformSettings: platformSettings, recents: recents, reportProfile: profile )
+            platformSettings: platformSettings, logFolder: WindowsRunLog.DirectoryFor( paths ), recents: recents, reportProfile: profile,
+            failures: failures )
         {
             TextRecognizer = new PreviewVisionTextRecognizer( new MacVisionTextRecognizer( ) ),
             PdfImporter = new( MacPdfDocument.Open ),

@@ -117,16 +117,10 @@ public sealed class PressureEditDamageTests
             var remove = frames.Render( target, view, [ink] );
 
             Assert.InRange( frames.Cache.Bytes, 0, budget );
-            if ( budget == 0 )
-            {
-                Assert.Single( append.DocumentRegions );
-                Assert.Single( remove.DocumentRegions );
-            }
-            else
-            {
-                Assert.Equal( 2, append.DocumentRegions.Length );
-                Assert.Equal( 2, remove.DocumentRegions.Length );
-            }
+
+            // Edits added on top are painted onto what is there; only taking them away repaints the ink, whole when no image of it is kept.
+            Assert.Equal( 2, append.DocumentRegions.Length );
+            Assert.Equal( budget == 0 ? 1 : 2, remove.DocumentRegions.Length );
         }
     }
 

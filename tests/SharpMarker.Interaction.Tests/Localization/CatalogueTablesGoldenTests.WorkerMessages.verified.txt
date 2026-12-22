@@ -118,7 +118,7 @@ SettingsClosed	Settings closed	设置已关闭
 AboutClosed	About closed	关于已关闭
 CaptureFolderOpened	Capture folder opened	截图文件夹已打开
 AboutCompanionMissing	About companion is missing from this application bundle	此应用程序包中缺少关于配套程序
-SettingsCompanionMissing	Configurator companion is missing from this application bundle	此应用程序包中缺少配置器配套程序
+SettingsCompanionMissing	The Settings app is missing from this application bundle	此应用程序包中缺少设置应用
 DesktopCaptureMismatch	Desktop capture did not match this output; no redaction was added	桌面截图与此输出不符；未添加遮盖
 DesktopCaptureFailed	Desktop background capture failed	桌面背景截图失败
 DesktopFreezeBusy	Desktop freeze is busy; try again	桌面冻结正忙；请重试
@@ -175,3 +175,4 @@ PortalZoomLowerResolution	Zoomed image is lower resolution than the screen	缩�
 ClipboardHelperMissing	Install wl-clipboard (wl-copy and wl-paste) to copy and paste	请安装 wl-clipboard（wl-copy 和 wl-paste）以使用剪贴板复制粘贴
 NotificationHelperMissing	Install notify-send to show desktop notifications	请安装 notify-send 以显示桌面通知
 ExportNameTaken	Another file appeared under the chosen name during the export and was not replaced. Export again and choose another name.	导出期间，所选名称下出现了另一个文件，该文件未被替换。请重新导出并选择其他名称。
+VideoEncoderMissing	The installed ffmpeg has no H.264 encoder, such as libx264, to make an MP4. Save the replay as a GIF, or install an ffmpeg that has one.	已安装的 ffmpeg 没有可生成 MP4 的 H.264 编码器（例如 libx264）。请将回放保存为 GIF，或安装带有该编码器的 ffmpeg。

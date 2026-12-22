@@ -60,10 +60,6 @@ public sealed partial class SimplifiedChineseEditorText : EditorText
 
     public override string SavedFile( string file ) => $"已保存 {file}。";
 
-    public override string Revert => "还原";
-
-    public override string RevertAllQuestion => "还原设置中所有未保存的更改？";
-
     public override string Discard => "放弃";
 
     public override string Reload => "重新加载";
@@ -85,6 +81,18 @@ public sealed partial class SimplifiedChineseEditorText : EditorText
     public override string FontCatalogUnavailable => "无法加载已安装的字体；仍可使用通用回退字体";
 
     public override string ReadFailure => "无法重新读取设置文件。";
+
+    public override string FixToSave => "修正后才能保存";
+
+    public override string ShowProblem => "显示";
+
+    public override string UnexpectedFailure => "出现错误。请保存更改，然后重新打开设置。";
+
+    public override string DraftOffer => "上次关闭设置时有未保存的更改。是否恢复？";
+
+    public override string Restore => "恢复";
+
+    public override string RestoreBlocked => "请先保存或放弃当前更改。";
 
     public override string DragPerButton => "各按键的工具和颜色";
 

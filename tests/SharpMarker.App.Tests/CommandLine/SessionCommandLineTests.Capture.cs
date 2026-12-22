@@ -127,18 +127,7 @@ public sealed partial class CommandLineTests
         WriteConfig( _paths.Config, """{"schemaVersion":1,"overlay":{"preferredOutput":"TEST"}}""" );
         WriteConfig( _paths.DefaultSession, "preserve this corrupt session" );
         var running = Run( "--daemon", "--no-resume-session" );
-        var stopped = false;
-        while ( !running.IsCompleted )
-        {
-            await Task.Delay( 25, TestContext.Current.CancellationToken );
-            if ( DaemonInstance.RequestControl( _paths.StateDirectory, DaemonControl.Stop ) )
-            {
-                stopped = true;
-
-                break;
-            }
-        }
-
+        var stopped = await StopDaemon( running );
         var result = await running;
         Assert.True( stopped, result.Error );
         Assert.Equal( 0, result.ExitCode );
@@ -152,10 +141,12 @@ public sealed partial class CommandLineTests
         WriteConfig( _paths.Config, """{"schemaVersion":1,"overlay":{"preferredOutput":"TEST"},"session":{"save":false,"restoreOnStart":false}}""" );
         WriteConfig( _paths.DefaultSession, "preserve this corrupt session" );
 
-        var result = await Run( "--daemon", "--resume-session" );
+        var running = Run( "--daemon", "--resume-session" );
+        await StopDaemon( running );
+        var result = await running;
 
-        Assert.Equal( 1, result.ExitCode );
-        Assert.Contains( "Cannot restore session", result.Error );
+        Assert.Equal( 0, result.ExitCode );
+        Assert.Contains( $"Cannot open session {_paths.DefaultSession}", File.ReadAllText( _paths.Log ) );
         Assert.Equal( "preserve this corrupt session", File.ReadAllText( _paths.DefaultSession ) );
     }
 
@@ -180,18 +171,7 @@ public sealed partial class CommandLineTests
         try
         {
             var running = Run( "--daemon", "--no-resume-session" );
-            var stopped = false;
-            while ( !running.IsCompleted )
-            {
-                await Task.Delay( 25, TestContext.Current.CancellationToken );
-                if ( DaemonInstance.RequestControl( _paths.StateDirectory, DaemonControl.Stop ) )
-                {
-                    stopped = true;
-
-                    break;
-                }
-            }
-
+            var stopped = await StopDaemon( running );
             var result = await running;
             Assert.True( stopped, result.Error );
             Assert.Equal( 0, result.ExitCode );
@@ -206,6 +186,21 @@ public sealed partial class CommandLineTests
 
         Assert.False( File.Exists( path ) );
         Assert.False( File.Exists( path + ".active.lock" ) );
+    }
+
+    /// <summary>Asks the daemon to stop as soon as it takes requests; false when it ended before.</summary>
+    private async Task<bool> StopDaemon( Task running )
+    {
+        while ( !running.IsCompleted )
+        {
+            await Task.Delay( 25, TestContext.Current.CancellationToken );
+            if ( DaemonInstance.RequestControl( _paths.StateDirectory, DaemonControl.Stop ) )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void SaveSession( string path, Session session, IReadOnlyDictionary<AssetId, byte[]>? assets = null )

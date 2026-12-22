@@ -54,7 +54,7 @@ public sealed class TabletButtonOwnershipTests
         client.Compositor.EnterPointer( 100, 200 );
         client.Roundtrip( );
         client.Frame( tool, new( ) { Near = true, Position = (150, 200) } );
-        client.Seat.OnButton( 1, 0, 0x113, WlPointer.ButtonStateEnum.Pressed );
+        client.Seat.Mouse.OnButton( 1, 0, 0x113, WlPointer.ButtonStateEnum.Pressed );
         Assert.Equal( Tool.Eraser, s.Session.Tools.CurrentTool );
         if ( contact )
         {
@@ -96,10 +96,10 @@ public sealed class TabletButtonOwnershipTests
             client.Frame( tool!, new( ) { Near = true, Position = (150, 200) } );
         }
 
-        client.Seat.OnButton( 1, 0, 0x113, WlPointer.ButtonStateEnum.Pressed );
+        client.Seat.Mouse.OnButton( 1, 0, 0x113, WlPointer.ButtonStateEnum.Pressed );
         var start = client.Events.Count;
-        client.Seat.OnLeave( 2, client.Surface.Surface );
-        client.Seat.OnLeave( 3, client.Surface.Surface );
+        client.Seat.Mouse.OnLeave( 2, client.Surface.Surface );
+        client.Seat.Mouse.OnLeave( 3, client.Surface.Surface );
         var after = client.Events.Skip( start ).ToArray( );
 
         Assert.Single( after.OfType<MouseShortcutsLost>( ) );

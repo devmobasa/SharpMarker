@@ -100,7 +100,7 @@ public sealed partial class WaylandOverlayRuntime
     private void SynchronizeText( )
     {
         var text = _controller.Router.TextInput;
-        _seat?.EnableText( text?.CursorRect, text?.Text ?? "", text?.Caret ?? -1, text?.Anchor ?? -1 );
+        _seat?.Keyboard.EnableText( text?.CursorRect, text?.Text ?? "", text?.Caret ?? -1, text?.Anchor ?? -1 );
     }
 
     public void Step<T>( OwnerCompletionQueue<T> completions, Action<T> handle, TimeSpan? externalDelay = null )
@@ -108,22 +108,20 @@ public sealed partial class WaylandOverlayRuntime
         ObjectDisposedException.ThrowIf( _disposed, this );
         SafeDispatch( this, static owner => owner.DispatchPending( ) );
         RefreshOutputs( );
-        SafeDispatch( _seat, static seat => seat.Flush( ) );
+        SafeDispatch( _seat, static seat => seat.Mouse.Flush( ) );
         SafeDispatch( this, static owner => owner.MoveOutput( ) );
-        var prepared = false;
         try
         {
             while ( _connection.Display.PrepareRead( ) != 0 )
             {
                 SafeDispatch( this, static owner => owner.DispatchPending( ) );
-                SafeDispatch( _seat, static seat => seat.Flush( ) );
+                SafeDispatch( _seat, static seat => seat.Mouse.Flush( ) );
             }
 
-            prepared = true;
             var flushed = _connection.Display.TryFlush( );
             if ( flushed is { Succeeded: false, WouldBlock: false } )
             {
-                throw new IOException( "Wayland flush failed." );
+                throw _connection.Display.Lost( "Wayland flush failed." );
             }
 
             var wait = NextPoll( externalDelay );
@@ -131,23 +129,26 @@ public sealed partial class WaylandOverlayRuntime
             TracePhase( LocalNames.PollBegin );
             var ready = PosixInterop.Poll( _connection.Display.GetFileDescriptor( ), completions.FileDescriptor, flushed.WouldBlock, wait );
             TracePhase( LocalNames.PollReturn );
-            if ( ready is { WaylandFailed: true } or { WakeFailed: true } )
+            if ( ready.WaylandFailed )
             {
-                throw new IOException( "The display or completion channel closed." );
+                throw _connection.Display.Lost( "The display closed." );
+            }
+
+            if ( ready.WakeFailed )
+            {
+                throw new IOException( "The completion channel closed." );
             }
 
             if ( ready.WaylandReadable )
             {
-                prepared = false;
                 if ( _connection.Display.ReadEvents( ) < 0 )
                 {
-                    throw new IOException( "Wayland read failed." );
+                    throw _connection.Display.Lost( "Wayland read failed." );
                 }
             }
             else
             {
                 _connection.Display.CancelRead( );
-                prepared = false;
             }
 
             if ( ready.WaylandWritable )
@@ -155,7 +156,7 @@ public sealed partial class WaylandOverlayRuntime
                 var retry = _connection.Display.TryFlush( );
                 if ( retry is { Succeeded: false, WouldBlock: false } )
                 {
-                    throw new IOException( "Wayland flush retry failed." );
+                    throw _connection.Display.Lost( "Wayland flush retry failed." );
                 }
             }
 
@@ -164,7 +165,7 @@ public sealed partial class WaylandOverlayRuntime
             // Protocol input (including focus/removal) must precede every completion.
             SafeDispatch( this, static owner => owner.DispatchPending( ) );
             RefreshOutputs( );
-            SafeDispatch( _seat, static seat => seat.Flush( ) );
+            SafeDispatch( _seat, static seat => seat.Mouse.Flush( ) );
             SafeDispatch( this, static owner => owner._monitors.FollowPointer( ) );
             if ( ready.WakeReadable )
             {
@@ -176,7 +177,7 @@ public sealed partial class WaylandOverlayRuntime
             SafeDispatch( Toolbar.Surface, static surface => surface.Tick( ) );
             SafeDispatch( this, static owner => owner.RecoverDialogRemaps( ) );
             SafeDispatch( this, static owner => owner.MoveOutput( ) );
-            SafeDispatch( _seat, static seat => seat.Tick( ) );
+            SafeDispatch( _seat, static seat => seat.Keyboard.Tick( ) );
             if ( _controller.NextDelay( ) is { } due && due <= TimeSpan.Zero )
             {
                 SafeDispatch( this, static owner => owner.Dispatch( new Tick( owner._time.GetTimestamp( ) ) ) );
@@ -205,15 +206,12 @@ public sealed partial class WaylandOverlayRuntime
             TracePhase( "flush" );
             if ( final is { Succeeded: false, WouldBlock: false } )
             {
-                throw new IOException( "Wayland frame flush failed." );
+                throw _connection.Display.Lost( "Wayland frame flush failed." );
             }
         }
         finally
         {
-            if ( prepared )
-            {
-                _connection.Display.CancelRead( );
-            }
+            _connection.Display.CancelRead( );
         }
     }
 
@@ -224,7 +222,7 @@ public sealed partial class WaylandOverlayRuntime
     {
         if ( _connection.Display.DispatchPending( ) < 0 )
         {
-            throw new TransportFailure( "Wayland dispatch failed." );
+            throw _connection.Display.Lost( "Wayland dispatch failed." );
         }
     }
 
@@ -234,7 +232,7 @@ public sealed partial class WaylandOverlayRuntime
         {
             dispatch( state );
         }
-        catch ( Exception error ) when ( error is not TransportFailure && !ContainsOutOfMemory( error ) )
+        catch ( Exception error ) when ( error is not ConnectionLostException && !ContainsOutOfMemory( error ) )
         {
             RecordFailure( error );
         }

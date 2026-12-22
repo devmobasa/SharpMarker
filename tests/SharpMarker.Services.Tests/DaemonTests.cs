@@ -445,6 +445,8 @@ public sealed class DaemonTests
     [Theory]
     [InlineData( "SIGTERM" )]
     [InlineData( "SIGINT" )]
+    [InlineData( "1" )]
+    [InlineData( "SIG1" )]
     [InlineData( "9" )]
     [InlineData( "19" )]
     [InlineData( "0" )]

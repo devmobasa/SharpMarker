@@ -249,13 +249,17 @@ internal sealed partial class Onboarding( InteractionRuntime owner )
             return UiText.Tour.BackgroundBody;
         }
 
-        if ( step != 1 )
+        return ( TourStepId ) step switch
         {
-            return UiText.Tour.Bodies[step];
-        }
-
-        return UiText.Tour.ColorAndSizeBody( Key( CommandNames.SetColorRed ), Key( CommandNames.IncreaseThickness ), Key( CommandNames.DecreaseThickness ) );
+            TourStepId.DrawAndUndo => UiText.Tour.DrawBody( Key( CommandNames.ClearCanvas ) ),
+            TourStepId.ColourAndSize => ColorAndSizeBody( ),
+            TourStepId.HideAndComeBack => UiText.Tour.HideBody( ShowHideKey ),
+            _ => UiText.Tour.Bodies[step]
+        };
     }
+
+    private string ColorAndSizeBody( ) =>
+        UiText.Tour.ColorAndSizeBody( Key( CommandNames.SetColorRed ), Key( CommandNames.IncreaseThickness ), Key( CommandNames.DecreaseThickness ) );
 
     /// <summary>
     /// A surface opened: a menu, the palette or help meet their goals however they were opened. An object's own actions, which a right-click

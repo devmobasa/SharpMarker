@@ -20,10 +20,7 @@ internal static class EraserBrush
                                                           2;
 
     /// <summary>The style whose width the toolbar slider, wheel and thickness keys adjust while <paramref name="current"/> is active.</summary>
-    internal static Tool WidthOwner( Tool current ) => current == Tool.Eraser ? Tool.Eraser : Tool.Pen;
-
-    /// <summary>A default width edit changes the eraser alone, or every drawing tool except the eraser.</summary>
-    internal static bool SharesWidth( Tool tool, Tool current ) => (tool == Tool.Eraser) == (current == Tool.Eraser);
+    internal static Tool WidthOwner( Tool current ) => current is Tool.Eraser or Tool.Highlighter ? current : Tool.Pen;
 }
 
 /// <summary>

@@ -202,7 +202,13 @@ public static class OperationSpecs
             UnboundedWhileChoosing = true
         },
         new OperationSpec<FrozenCaptured> { Slot = OperationSlot.RedactionFreeze, Name = LocalNames.RedactionFreeze, Deadline = TimeSpan.FromSeconds( 4 ) },
-        new OperationSpec<Rgba> { Slot = OperationSlot.ColorSample, Name = LocalNames.ColorSample, Deadline = TimeSpan.FromSeconds( 30 ) },
+        new OperationSpec<Rgba>
+        {
+            Slot = OperationSlot.ColorSample,
+            Name = LocalNames.ColorSample,
+            Deadline = TimeSpan.FromSeconds( 30 ),
+            UnboundedWhileChoosing = true
+        },
         new OperationSpec<OperationMessage> { Slot = OperationSlot.ColorCopy, Name = LocalNames.ColorCopy, Deadline = TimeSpan.FromSeconds( 2 ) },
         new OperationSpec<string> { Slot = OperationSlot.ColorPaste, Name = LocalNames.ColorPaste, Deadline = TimeSpan.FromSeconds( 5 ) },
         new OperationSpec<TextCopied> { Slot = OperationSlot.TextCopy, Name = LocalNames.TextCopy, Deadline = TimeSpan.FromSeconds( 5 ) },

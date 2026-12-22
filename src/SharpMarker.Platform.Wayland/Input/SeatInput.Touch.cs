@@ -8,24 +8,24 @@ namespace SharpMarker.Platform.Wayland;
 internal sealed partial class SeatInput
 {
     public void OnDown( uint serial, uint time, WlSurface surface, int id, WlFixed x, WlFixed y ) =>
-        _fingers.OnDown( serial, time, surface, id, x, y );
+        Fingers.OnDown( serial, time, surface, id, x, y );
 
-    public void OnUp( uint serial, uint time, int id ) => _fingers.OnUp( serial, time, id );
+    public void OnUp( uint serial, uint time, int id ) => Fingers.OnUp( serial, time, id );
 
-    void WlTouch.IEvents.OnMotion( uint time, int id, WlFixed x, WlFixed y ) => _fingers.OnMotion( time, id, x, y );
+    void WlTouch.IEvents.OnMotion( uint time, int id, WlFixed x, WlFixed y ) => Fingers.OnMotion( time, id, x, y );
 
-    void WlTouch.IEvents.OnFrame( ) => _fingers.OnFrame( );
+    void WlTouch.IEvents.OnFrame( ) => Fingers.OnFrame( );
 
-    public void OnCancel( ) => _fingers.OnCancel( );
+    public void OnCancel( ) => Fingers.OnCancel( );
 
-    public void OnShape( int id, WlFixed major, WlFixed minor ) => _fingers.OnShape( id, major, minor );
+    public void OnShape( int id, WlFixed major, WlFixed minor ) => Fingers.OnShape( id, major, minor );
 
-    public void OnOrientation( int id, WlFixed orientation ) => _fingers.OnOrientation( id, orientation );
+    public void OnOrientation( int id, WlFixed orientation ) => Fingers.OnOrientation( id, orientation );
 
     internal void CancelTouch( bool quarantine = false, bool preserve = false, TouchCancelReason reason = TouchCancelReason.SurfaceGone ) =>
-        _fingers.Cancel( reason, quarantine, preserve );
+        Fingers.Cancel( reason, quarantine, preserve );
 
-    internal void TouchCoordinatesChanged( ) => _fingers.CoordinatesChanged( );
+    internal void TouchCoordinatesChanged( ) => Fingers.CoordinatesChanged( );
 
     internal bool PenContact => _contact is SeatContact.Pen;
 
@@ -34,19 +34,22 @@ internal sealed partial class SeatInput
 
     internal (int Width, int Height) TouchSize => _surface.Size;
 
-    internal bool AcceptsTouch => _surface.AcceptsInput;
-
-    internal bool TouchKeepsHover => _entered || HasTabletFocus;
+    internal bool TouchKeepsHover => Mouse.IsEntered || HasTabletFocus;
 
     internal Vector2? PlaceTouch( WlSurface surface, bool secondary ) => secondary ? PlaceOf( surface ) : PlaceContact( surface, pressed: true );
 
     internal void StartTouch( int id, Vector2 place )
     {
-        FlushFrame( );
+        Mouse.FlushFrame( );
         Take( new( ContactStep.FingerDown, Place: place, Finger: id ) );
     }
 
     internal void TouchPressed( ) => _surface.ResetKeyboardReclaim( );
+
+    internal void NotePress( bool pressed ) => _surface.NotePress( pressed );
+
+    /// <summary>A released button or lifted finger counts as use of the overlay, which ends a keyboard hold.</summary>
+    internal void NoteRelease( ) => _surface.Input( );
 
     internal void NoteTouchPosition( Point2 position ) => _lastPosition = position;
 

@@ -82,8 +82,11 @@ public sealed partial record ReplayPlan(
                "[frames][palette]paletteuse=dither=sierra2_4a:diff_mode=rectangle:alpha_threshold=128";
     }
 
-    /// <summary>The encoder's command line, reading raw frames from its input and naming the output format even for an extensionless work file.</summary>
-    public IReadOnlyList<string> Arguments( ReplayFormat format, string output )
+    /// <summary>
+    /// ffmpeg's command lines to try in turn, one for each encoder that can make the format. Each reads raw frames from its input and names
+    /// the output format even for an extensionless work file.
+    /// </summary>
+    internal ImmutableArray<ImmutableArray<string>> Commands( ReplayFormat format, string output )
     {
         var size = string.Create( CultureInfo.InvariantCulture, $"{Width}x{Height}" );
         var rate = FramesPerSecond.ToString( CultureInfo.InvariantCulture );
@@ -94,9 +97,14 @@ public sealed partial record ReplayPlan(
 
         if ( format == ReplayFormat.Gif )
         {
-            return [.. input, "-filter_complex", GifFilter( ), "-f", "gif", output];
+            return [[.. input, "-filter_complex", GifFilter( ), "-f", "gif", output]];
         }
 
-        return [.. input, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", output];
+        string[] file = ["-pix_fmt", "yuv420p", "-movflags", "+faststart", "-f", "mp4", output];
+
+        return [.. ReplayVideoEncoder.InOrder.Select( encoder => Command( input, encoder, file ) )];
     }
+
+    private static ImmutableArray<string> Command( string[] input, ReplayVideoEncoder encoder, string[] file ) =>
+        [.. input, "-c:v", encoder.Name, .. encoder.Quality, .. file];
 }

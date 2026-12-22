@@ -87,33 +87,83 @@ public static class Connectors
 
     /// <summary>
     /// The scene after an edit, with attached arrows following their targets. An end whose target is gone stays where it is, detached. An end moved away
-    /// from a target that stayed where it was has left it. A locked arrow does not follow.
+    /// from a target that stayed where it was has left it. A locked arrow does not follow. An arrow that is settled already keeps its instance, and so
+    /// does a scene where every arrow is: caches and undo steps hold on to them.
     /// </summary>
     public static Scene Reconcile( Scene before, Scene after, ShapeKindRegistry kinds, ShapeContext context )
     {
-        if ( !after.Shapes.Any( HasAttachment ) )
+        var involved = AttachedArrowsAndTargets( after );
+        if ( involved.Count == 0 )
         {
             return after;
         }
 
-        var shapes = after.Shapes.ToDictionary( shape => shape.Id );
-        var previous = before.Shapes.ToDictionary( shape => shape.Id );
-        var settled = ImmutableArray.CreateBuilder<Shape>( after.Shapes.Length );
-        foreach ( var shape in after.Shapes )
+        var shapes = ShapesNamed( after, involved );
+        var previous = ShapesNamed( before, involved );
+        ImmutableArray<Shape>.Builder? settled = null;
+        for ( var index = 0; index < after.Shapes.Length; index++ )
         {
-            settled.Add( HasAttachment( shape ) ? Reconciled( ( ArrowShape ) shape, shapes, previous, kinds, context ) : shape );
+            if ( after.Shapes[index] is not ArrowShape arrow || !HasAttachment( arrow ) )
+            {
+                continue;
+            }
+
+            var reconciled = Reconciled( arrow, shapes, previous, kinds, context );
+            if ( reconciled != arrow )
+            {
+                settled ??= after.Shapes.ToBuilder( );
+                settled[index] = reconciled;
+            }
         }
 
-        return after with { Shapes = settled.MoveToImmutable( ) };
+        return settled is null ? after : after with { Shapes = settled.DrainToImmutable( ) };
+    }
+
+    private static HashSet<ShapeId> AttachedArrowsAndTargets( Scene scene )
+    {
+        var ids = new HashSet<ShapeId>( );
+        foreach ( var shape in scene.Shapes )
+        {
+            if ( shape is not ArrowShape arrow || !HasAttachment( arrow ) )
+            {
+                continue;
+            }
+
+            ids.Add( arrow.Id );
+            if ( arrow.StartAttachment is { } start )
+            {
+                ids.Add( start );
+            }
+
+            if ( arrow.EndAttachment is { } end )
+            {
+                ids.Add( end );
+            }
+        }
+
+        return ids;
+    }
+
+    private static Dictionary<ShapeId, Shape> ShapesNamed( Scene scene, HashSet<ShapeId> ids )
+    {
+        var named = new Dictionary<ShapeId, Shape>( ids.Count );
+        foreach ( var shape in scene.Shapes )
+        {
+            if ( ids.Contains( shape.Id ) )
+            {
+                named.Add( shape.Id, shape );
+            }
+        }
+
+        return named;
     }
 
     private static ArrowShape Reconciled( ArrowShape arrow, Dictionary<ShapeId, Shape> shapes, Dictionary<ShapeId, Shape> previous, ShapeKindRegistry kinds,
         ShapeContext context )
     {
         var was = previous.GetValueOrDefault( arrow.Id ) as ArrowShape;
-        var (start, end) = WorldEnds( arrow, kinds, context );
-        var startTarget = Kept( arrow.StartAttachment, was?.StartAttachment, start, arrow, shapes, previous, kinds, context );
-        var endTarget = Kept( arrow.EndAttachment, was?.EndAttachment, end, arrow, shapes, previous, kinds, context );
+        var startTarget = Kept( arrow, was, ArrowEnd.Start, shapes, previous, kinds, context );
+        var endTarget = Kept( arrow, was, ArrowEnd.End, shapes, previous, kinds, context );
         var kept = arrow with { StartAttachment = startTarget?.Id, EndAttachment = endTarget?.Id };
         if ( arrow.Locked )
         {
@@ -123,25 +173,44 @@ public static class Connectors
         return Settled( kept, startTarget, endTarget, kinds, context );
     }
 
-    private static Shape? Kept( ShapeId? id, ShapeId? was, Point2 end, ArrowShape arrow, Dictionary<ShapeId, Shape> shapes,
-        Dictionary<ShapeId, Shape> previous, ShapeKindRegistry kinds, ShapeContext context )
+    private static Shape? Kept( ArrowShape arrow, ArrowShape? was, ArrowEnd end, Dictionary<ShapeId, Shape> shapes, Dictionary<ShapeId, Shape> previous,
+        ShapeKindRegistry kinds, ShapeContext context )
     {
-        if ( id is not { } target || !shapes.TryGetValue( target, out var shape ) || !IsTarget( shape ) )
+        if ( Attachment( arrow, end ) is not { } target || !shapes.TryGetValue( target, out var shape ) || !IsTarget( shape ) )
         {
             return null;
         }
 
-        var stayed = was == id &&
-                     previous.TryGetValue( target, out var before ) &&
-                     kinds.WorldBounds( before, context ) == kinds.WorldBounds( shape, context );
+        if ( was is null || Attachment( was, end ) != target || !previous.TryGetValue( target, out var before ) )
+        {
+            return shape;
+        }
 
-        if ( stayed && !IsBeside( shape, end, arrow, kinds, context ) )
+        var stayed = kinds.WorldBounds( before, context ) == kinds.WorldBounds( shape, context );
+        if ( stayed && HasLeft( shape, arrow, was, end, kinds, context ) )
         {
             return null;
         }
 
         return shape;
     }
+
+    /// <summary>
+    /// Whether the arrow's end went away from a target that stayed where it was. An end that did not move has not left, however far a thinner line
+    /// would end from the target now. A locked arrow does not follow, so a target that moved on earlier has left its end behind.
+    /// </summary>
+    private static bool HasLeft( Shape target, ArrowShape arrow, ArrowShape was, ArrowEnd end, ShapeKindRegistry kinds, ShapeContext context )
+    {
+        var point = WorldEnd( arrow, end, kinds, context );
+        if ( !was.Locked && point == WorldEnd( was, end, kinds, context ) )
+        {
+            return false;
+        }
+
+        return !IsBeside( target, point, arrow, kinds, context );
+    }
+
+    private static ShapeId? Attachment( ArrowShape arrow, ArrowEnd end ) => end == ArrowEnd.Start ? arrow.StartAttachment : arrow.EndAttachment;
 
     private static bool IsBeside( Shape target, Point2 end, ArrowShape arrow, ShapeKindRegistry kinds, ShapeContext context ) => kinds
         .WorldBounds( target, context )
@@ -308,6 +377,13 @@ public static class Connectors
         var toWorld = arrow.Placement.Transform( kinds.For( arrow ).LocalBounds( arrow, context ) );
 
         return (toWorld.Transform( arrow.Start ), toWorld.Transform( arrow.End ));
+    }
+
+    private static Point2 WorldEnd( ArrowShape arrow, ArrowEnd end, ShapeKindRegistry kinds, ShapeContext context )
+    {
+        var ends = WorldEnds( arrow, kinds, context );
+
+        return end == ArrowEnd.Start ? ends.Start : ends.End;
     }
 
     private static Point2 WorldCentre( Shape shape, ShapeKindRegistry kinds, ShapeContext context ) => kinds

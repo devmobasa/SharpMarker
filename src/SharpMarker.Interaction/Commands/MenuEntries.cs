@@ -22,13 +22,59 @@ internal sealed record MenuEntry( string Label, string? Command = null, string? 
     internal bool Actionable => Command is not null || Pane is not null;
 }
 
+/// <summary>The rows of the canvas menu. Its long submenus stand in groups of a few rows, so that a row is found by its group.</summary>
 internal static class MenuEntries
 {
     private static readonly MenuEntry Separator = new( "" );
 
+    private static readonly MenuEntry[] Tools = Grouped(
+        Commands( CommandNames.EnterSelectMode, CommandNames.EnterPenMode, CommandNames.ToggleShapePen, CommandNames.EnterHighlighterMode,
+            CommandNames.EnterObjectEraserMode, CommandNames.ToggleEraserMode ),
+        Commands( CommandNames.EnterTextMode, CommandNames.EnterStickyNoteMode, CommandNames.EnterCalloutMode, CommandNames.RestartCalloutNumbers,
+            CommandNames.EnterRedactionMode, CommandNames.CycleBlurStyle ),
+        Commands( CommandNames.EnterLineMode, CommandNames.EnterArrowMode, CommandNames.CycleArrowStyle, CommandNames.ToggleNumberedArrows,
+            CommandNames.RestartArrowLabels ),
+        Commands( CommandNames.EnterRectangleMode, CommandNames.EnterEllipseMode, CommandNames.EnterTriangleMode, CommandNames.EnterParallelogramMode,
+            CommandNames.EnterRhombusMode, CommandNames.EnterPolygonMode, CommandNames.EnterFreeformPolygonMode, CommandNames.ToggleFill ) );
+
+    private static readonly MenuEntry[] Selection = Grouped(
+        Commands( CommandNames.CopyShapes, CommandNames.CutShapes, CommandNames.PasteShapes, CommandNames.CopyShapesImage, CommandNames.CopyAsMarkdown ),
+        Commands( CommandNames.OpenSelectionProperties, CommandNames.ToggleCheckbox ),
+        Commands( CommandNames.RotateSelectionClockwise, CommandNames.RotateSelectionCounterclockwise, CommandNames.ResetSelectionRotation ),
+        Commands( CommandNames.AlignLeft, CommandNames.AlignCenter, CommandNames.AlignRight, CommandNames.AlignTop, CommandNames.AlignMiddle,
+            CommandNames.AlignBottom ),
+        Commands( CommandNames.DistributeHorizontally, CommandNames.DistributeVertically ) );
+
+    private static readonly MenuEntry[] Present = Grouped(
+        Commands( CommandNames.ToggleLaserPointer, CommandNames.ToggleSpotlight, CommandNames.ToggleHighlightPointer, CommandNames.ToggleClickHighlights,
+            CommandNames.ToggleInputHud, CommandNames.CycleInputHudPosition, CommandNames.ToggleMeasure ),
+        Commands( CommandNames.TogglePresenterMode, CommandNames.ToggleFocusMode, CommandNames.TogglePassthrough, CommandNames.TogglePresenterTimer ),
+        [new( "", Pane: ProtocolNames.MenuView ), new( "", Pane: ProtocolNames.MenuRecord )],
+        Commands( CommandNames.ShowWaitingMessages ) );
+
+    /// <summary>What the overlay shows around the drawing, and how it draws the picture.</summary>
+    private static readonly MenuEntry[] View = Grouped(
+        Commands( CommandNames.ToggleQuickHelp, CommandNames.ToggleStatusBar, CommandNames.ToggleFloatingBadge, CommandNames.ToggleZoomChip ),
+        Commands( CommandNames.ToggleSmartGuides, CommandNames.ToggleStrokeHalo ),
+        Commands( CommandNames.ColorProfileNormal, CommandNames.ColorProfilePrint, CommandNames.ColorProfileHighContrast ),
+        Commands( CommandNames.RenderProfileNext, CommandNames.RenderProfilePrevious, CommandNames.RenderProfileOff ) );
+
+    private static readonly MenuEntry[] Record = Grouped(
+        Commands( CommandNames.RecordScreen, CommandNames.RecoverRecording, CommandNames.DiscardRecording ),
+        Commands( CommandNames.ReplayDrawing ) );
+
+    private static readonly MenuEntry[] Share = Grouped(
+        Commands( CommandNames.SaveCanvasPng, CommandNames.CopyCanvasPng, CommandNames.CopyAndSaveCanvasPng, CommandNames.ReviewCanvasPng ),
+        Commands( CommandNames.SaveAnnotatedScreenPng, CommandNames.CopyAnnotatedScreenPng, CommandNames.ReviewAnnotatedScreenPng ),
+        Commands( CommandNames.SaveScenePdf, CommandNames.SaveBoardPdf, CommandNames.SaveBoardMarkdown, CommandNames.SaveAllScenesPdf,
+            CommandNames.ExportSvgPage, CommandNames.ExportSvgBoard, CommandNames.CopyAsMarkdown ),
+        Commands( CommandNames.ExportReplayMp4, CommandNames.ExportReplayGif ),
+        Commands( CommandNames.CaptureFullScreen, CommandNames.CaptureActiveWindow, CommandNames.CaptureSelection, CommandNames.CaptureRegionInteractive,
+            CommandNames.CopyTextFromScreen ) );
+
     // Reference groups and order (parity row 100). Selection, Insert and Sessions are rewrite additions placed beside
     // their closest reference row; Insert holds the reference's root Paste/Import scene rows (Batch D, D-12). About closes
-    // the Help group, after Open configurator.
+    // the Help group, after Open settings.
     private static readonly ImmutableArray<MenuEntry> Root =
     [
         new( "", CommandNames.Undo ),
@@ -59,13 +105,14 @@ internal static class MenuEntries
     ];
 
     /// <summary>
-    /// The pane a pane opens from in the canvas menu: Move to board and Copy to board open from Pages, New board from Board, every other from
-    /// the root.
+    /// The pane a pane opens from in the canvas menu: Move to board and Copy to board open from Pages, New board from Board, View and Record from
+    /// Presentation, every other from the root.
     /// </summary>
     internal static string Parent( string pane ) => pane switch
     {
         ProtocolNames.MovePage or ProtocolNames.CopyPage => "scenes",
         ProtocolNames.NewBoard => "background",
+        ProtocolNames.MenuView or ProtocolNames.MenuRecord => TokenNames.Present,
         _ => "root"
     };
 
@@ -215,40 +262,17 @@ internal static class MenuEntries
             ProtocolNames.PageActions when document is not null && subject is SceneId page => PageActions( document, page ),
             ProtocolNames.NewBoard =>
                 [.. (definitions ?? BoardTemplates.Definitions).Select( board => new MenuEntry( board.Name, CommandNames.NewBoard, Value: board ) )],
-            TokenNames.Tool => Commands( CommandNames.EnterSelectMode, CommandNames.EnterPenMode, CommandNames.ToggleShapePen,
-                CommandNames.ToggleNumberedArrows, CommandNames.RestartArrowLabels, CommandNames.EnterHighlighterMode, CommandNames.EnterCalloutMode,
-                CommandNames.EnterObjectEraserMode, CommandNames.ToggleEraserMode, CommandNames.EnterTextMode, CommandNames.EnterStickyNoteMode,
-                CommandNames.EnterLineMode, CommandNames.EnterArrowMode, CommandNames.EnterRectangleMode, CommandNames.EnterEllipseMode,
-                CommandNames.EnterTriangleMode, CommandNames.EnterParallelogramMode, CommandNames.EnterRhombusMode, CommandNames.EnterPolygonMode,
-                CommandNames.EnterFreeformPolygonMode, CommandNames.EnterRedactionMode, CommandNames.RestartCalloutNumbers,
-                CommandNames.CycleArrowStyle, CommandNames.CycleBlurStyle, CommandNames.ToggleFill ),
+            TokenNames.Tool => Tools,
             TokenNames.Session => Commands( CommandNames.OpenSessionPanel, CommandNames.SaveSession, CommandNames.SaveSanitizedCopy ),
             TokenNames.Insert => Commands( CommandNames.EnterStickyNoteMode, CommandNames.InsertImageObject, CommandNames.CaptureRegionObject,
                 CommandNames.PasteShapes, CommandNames.PasteAsNotes, CommandNames.PasteImageScene, CommandNames.ImportImageScene, CommandNames.ImportPdf ),
-            TokenNames.Selection => Commands( CommandNames.CopyShapes, CommandNames.CutShapes, CommandNames.PasteShapes, CommandNames.CopyShapesImage,
-                CommandNames.CopyAsMarkdown, CommandNames.ToggleCheckbox,
-                CommandNames.OpenSelectionProperties, CommandNames.RotateSelectionClockwise, CommandNames.RotateSelectionCounterclockwise,
-                CommandNames.ResetSelectionRotation, CommandNames.AlignLeft, CommandNames.AlignCenter, CommandNames.AlignRight, CommandNames.AlignTop,
-                CommandNames.AlignMiddle, CommandNames.AlignBottom, CommandNames.DistributeHorizontally, CommandNames.DistributeVertically ),
-            TokenNames.Present => Commands( CommandNames.ToggleQuickHelp, CommandNames.ToggleLaserPointer, CommandNames.ToggleSpotlight,
-                CommandNames.ToggleHighlightPointer, CommandNames.ToggleClickHighlights, CommandNames.TogglePresenterMode, CommandNames.ToggleFocusMode,
-                CommandNames.TogglePassthrough,
-                CommandNames.ToggleInputHud, CommandNames.CycleInputHudPosition, CommandNames.ToggleMeasure, CommandNames.ReplayDrawing,
-                CommandNames.ColorProfileNormal, CommandNames.ColorProfilePrint, CommandNames.ColorProfileHighContrast,
-                CommandNames.RenderProfileNext, CommandNames.RenderProfilePrevious, CommandNames.RenderProfileOff,
-                CommandNames.ToggleStrokeHalo, CommandNames.ToggleStatusBar,
-                CommandNames.ToggleFloatingBadge, CommandNames.ToggleZoomChip, CommandNames.TogglePresenterTimer, CommandNames.ToggleSmartGuides,
-                CommandNames.RecordScreen, CommandNames.RecoverRecording, CommandNames.DiscardRecording, CommandNames.ShowWaitingMessages ),
+            TokenNames.Selection => Selection,
+            TokenNames.Present => Present,
+            ProtocolNames.MenuView => View,
+            ProtocolNames.MenuRecord => Record,
             TokenNames.Zoom => Commands( CommandNames.ToggleFreeze, CommandNames.ZoomIn, CommandNames.ZoomOut, CommandNames.ResetZoom,
                 CommandNames.ResetCanvasPosition, CommandNames.ToggleZoomLock, CommandNames.RefreshZoomCapture ),
-            TokenNames.Share => Commands( CommandNames.SaveCanvasPng, CommandNames.CopyCanvasPng, CommandNames.CopyAndSaveCanvasPng,
-                CommandNames.SaveAnnotatedScreenPng, CommandNames.CopyAnnotatedScreenPng, CommandNames.SaveScenePdf,
-                CommandNames.SaveBoardPdf, CommandNames.SaveBoardMarkdown,
-                CommandNames.SaveAllScenesPdf, CommandNames.ExportSvgPage, CommandNames.ExportSvgBoard, CommandNames.ExportReplayMp4,
-                CommandNames.ExportReplayGif, CommandNames.ReviewCanvasPng,
-                CommandNames.ReviewAnnotatedScreenPng, CommandNames.CaptureFullScreen,
-                CommandNames.CaptureActiveWindow, CommandNames.CaptureSelection, CommandNames.CaptureRegionInteractive, CommandNames.CopyTextFromScreen,
-                CommandNames.CopyAsMarkdown ),
+            TokenNames.Share => Share,
             _ => []
         };
 
@@ -262,6 +286,8 @@ internal static class MenuEntries
         TokenNames.Selection => ProtocolNames.MenuSelection,
         TokenNames.Background or ProtocolNames.NewBoard => ProtocolNames.MenuBackground,
         TokenNames.Present => ProtocolNames.ToolLaser,
+        ProtocolNames.MenuView => ProtocolNames.MenuReview,
+        ProtocolNames.MenuRecord => ProtocolNames.ReplayPlay,
         TokenNames.Zoom => ProtocolNames.MenuZoom,
         TokenNames.Scenes or ProtocolNames.MovePage or ProtocolNames.CopyPage => ProtocolNames.MenuScenes,
         ProtocolNames.DeleteBoard => "clear",
@@ -346,6 +372,10 @@ internal static class MenuEntries
         CommandNames.OpenSessionPanel => ProtocolNames.MenuSession,
         _ => null
     };
+
+    /// <summary>The groups one after the other, with a separator between them.</summary>
+    private static MenuEntry[] Grouped( params IEnumerable<MenuEntry>[] groups ) =>
+        [.. groups.SelectMany( ( group, index ) => index == 0 ? group : group.Prepend( new MenuEntry( "" ) ) )];
 
     private static IReadOnlyList<MenuEntry> Commands( params string[] commands ) => commands
         .Select( name => new MenuEntry( "", name ) )

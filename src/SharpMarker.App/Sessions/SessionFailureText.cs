@@ -19,6 +19,14 @@ internal abstract class SessionFailureText
 
     internal abstract IReadOnlyDictionary<SessionOperationError, string> OperationErrors { get; }
 
+    /// <summary>What to say when the storage failure's cause is known, in place of the plain read or write error.</summary>
+    internal abstract IReadOnlyDictionary<StorageFailureCause, string> StorageCauses { get; }
+
+    internal abstract string EditsLostTitle { get; }
+
+    /// <summary>What a desktop notification says when the overlay has closed and no file holds the latest edits.</summary>
+    internal abstract string EditsLost( string file, string reason );
+
     internal static string FormatOperation( SessionFileDelivery delivery, UiText text, SessionFailureText failures )
     {
         var result = delivery.Result;
@@ -29,7 +37,7 @@ internal abstract class SessionFailureText
 
         if ( !result.Success )
         {
-            return FormatFailure( result, RefusedClearRecovery( delivery ), text, failures );
+            return FormatFailure( result, SessionFailureReason.Of( result ), RefusedClearRecovery( delivery ), text, failures );
         }
 
         return FormatPublication( OperationSummary( delivery, text, failures ), result, text );
@@ -48,15 +56,16 @@ internal abstract class SessionFailureText
             return SessionErrorNotices.DamagedCopyCleanup( result );
         }
 
-        return new FileFailureNotice( result with { Active = null }, RefusedClearRecovery( delivery ) );
+        return new FileFailureNotice( result with { Active = null, Failure = null }, SessionFailureReason.Of( result ), RefusedClearRecovery( delivery ) );
     }
 
     private static string? RefusedClearRecovery( SessionFileDelivery delivery ) =>
         delivery.Action == SessionFileAction.Clear && delivery.Result.Active?.Path == delivery.RecoveryPath ? delivery.RecoveryPath : null;
 
-    private static string FormatFailure( SessionOperationResult result, string? recovery, UiText text, SessionFailureText failures )
+    private static string FormatFailure( SessionOperationResult result, SessionFailureReason reason, string? recovery, UiText text,
+        SessionFailureText failures )
     {
-        var notice = text.AppNotices.SessionFailed( failures.For( result ) );
+        var notice = text.AppNotices.SessionFailed( failures.For( reason ) );
 
         return recovery is null ? FormatPublication( notice, result, text ) : text.Sessions.ClearRefusedAtRecovery( notice, recovery );
     }
@@ -64,14 +73,9 @@ internal abstract class SessionFailureText
     private static string FormatPublication( string notice, SessionOperationResult result, UiText text )
     {
         var deferred = result is { CleanupPending: true } or { CatalogueDeferred: true };
-        if ( result.ConflictCopy && deferred )
+        if ( Path.GetFileName( result.ConflictPath ) is { } copy )
         {
-            return text.AppNotices.SessionConflictDeferredCleanup( notice );
-        }
-
-        if ( result.ConflictCopy )
-        {
-            return text.AppNotices.SessionConflictCopy( notice );
+            return deferred ? text.AppNotices.SessionConflictDeferredCleanup( notice, copy ) : text.AppNotices.SessionConflictCopy( notice, copy );
         }
 
         return deferred ? text.AppNotices.SessionDeferredCleanup( notice ) : notice;
@@ -118,27 +122,32 @@ internal abstract class SessionFailureText
         return text.AppNotices.VisualOnlyWarning( modes );
     }
 
-    internal string For( SessionOperationResult result )
+    internal string For( SessionFailureReason reason )
     {
-        if ( result.Error == SessionOperationError.SavedNotFlushed )
+        if ( reason.Operation == SessionOperationError.SavedNotFlushed )
         {
             return OperationErrors[SessionOperationError.SavedNotFlushed];
         }
 
-        if ( result.SaveError is { } save )
+        if ( reason.IsStorage && StorageCauses.TryGetValue( reason.Cause, out var cause ) )
+        {
+            return cause;
+        }
+
+        if ( reason.Save is { } save )
         {
             return SaveErrors[save];
         }
 
-        if ( result.LoadError is { } load )
+        if ( reason.Load is { } load )
         {
             return LoadErrors[load];
         }
 
-        return OperationErrors[result.Error ?? SessionOperationError.Io];
+        return OperationErrors[reason.Operation ?? SessionOperationError.Io];
     }
 
-    private sealed record FileFailureNotice( SessionOperationResult Result, string? ClearRecoveryPath ) : WorkerNotice
+    private sealed record FileFailureNotice( SessionOperationResult Result, SessionFailureReason Reason, string? ClearRecoveryPath ) : WorkerNotice
     {
         public override string Format( UiText text )
         {
@@ -146,7 +155,7 @@ internal abstract class SessionFailureText
                 .ForLaunch( text.Language )
                 .Resolve( UiLanguageNames.Automatic ).Text.Sessions;
 
-            return FormatFailure( Result, ClearRecoveryPath, text, failures );
+            return FormatFailure( Result, Reason, ClearRecoveryPath, text, failures );
         }
     }
 }
@@ -155,12 +164,17 @@ internal sealed class EnglishSessionFailureText : SessionFailureText
 {
     private const long RootMebibytes = StorageLimits.SessionRootBytes / (1024 * 1024);
 
+    private readonly string _editsLost;
+
     internal EnglishSessionFailureText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
         LoadErrors = BuildLoads( transform );
         SaveErrors = BuildSaves( transform );
         OperationErrors = BuildOperations( transform );
+        StorageCauses = BuildCauses( transform );
+        EditsLostTitle = transform( "Latest changes not saved" );
+        _editsLost = transform( "Wayscriber closed but could not save {0} or a recovery copy: {1}" );
     }
 
     internal override IReadOnlyDictionary<LoadError, string> LoadErrors { get; }
@@ -168,6 +182,12 @@ internal sealed class EnglishSessionFailureText : SessionFailureText
     internal override IReadOnlyDictionary<SaveError, string> SaveErrors { get; }
 
     internal override IReadOnlyDictionary<SessionOperationError, string> OperationErrors { get; }
+
+    internal override IReadOnlyDictionary<StorageFailureCause, string> StorageCauses { get; }
+
+    internal override string EditsLostTitle { get; }
+
+    internal override string EditsLost( string file, string reason ) => string.Format( CultureInfo.InvariantCulture, _editsLost, file, reason );
 
     private static FrozenDictionary<LoadError, string> BuildLoads( Func<string, string> transform ) =>
         new Dictionary<LoadError, string>
@@ -211,6 +231,14 @@ internal sealed class EnglishSessionFailureText : SessionFailureText
             [SessionOperationError.LoadFailed] = transform( "the session could not be opened" ),
             [SessionOperationError.Io] = transform( "could not read or write session files" ),
             [SessionOperationError.SavedNotFlushed] = transform( "publication could not be confirmed; check the saved copy before retrying" ),
+        }.ToFrozenDictionary( );
+
+    private static FrozenDictionary<StorageFailureCause, string> BuildCauses( Func<string, string> transform ) =>
+        new Dictionary<StorageFailureCause, string>
+        {
+            [StorageFailureCause.DiskFull] = transform( "the disk is full; free some space" ),
+            [StorageFailureCause.NotPermitted] = transform( "Wayscriber has no permission to use the session's file or folder" ),
+            [StorageFailureCause.FolderMissing] = transform( "the session's folder no longer exists" ),
         }.ToFrozenDictionary( );
 
     private static string LoadSizeLimit( Func<string, string> transform )

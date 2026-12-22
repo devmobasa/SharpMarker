@@ -165,7 +165,7 @@ internal sealed partial class PreviewSession
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( $"The capture display could not be read: {error.Message}" );
+            Links.Failures.Report( PreviewFailureNames.CaptureTarget, error );
 
             return null;
         }

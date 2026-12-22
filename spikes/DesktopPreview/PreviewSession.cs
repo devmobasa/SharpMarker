@@ -43,7 +43,8 @@ internal sealed partial class PreviewSession : IDisposable
     internal PreviewSession( TimeProvider? time = null, IPreviewImageClipboard? imageClipboard = null, IPreviewLauncher? launcher = null,
         IPreviewShapeClipboard? shapeClipboard = null, PreviewImageCodec? imageCodec = null, IPreviewScreenCapture? screenCapture = null,
         IPlatformSettings? platformSettings = null, Func<string, string?>? readEnvironment = null, IPreviewDisplayCapture? displayCapture = null,
-        string? logFolder = null, SharpMarker.Services.Capture.CaptureRecents? recents = null, string? reportProfile = null )
+        string? logFolder = null, SharpMarker.Services.Capture.CaptureRecents? recents = null, string? reportProfile = null,
+        PreviewFailures? failures = null )
     {
         _time = time ?? TimeProvider.System;
         Profile = new( this, platformSettings, readEnvironment ?? Environment.GetEnvironmentVariable );
@@ -52,14 +53,13 @@ internal sealed partial class PreviewSession : IDisposable
 
         var memoryClipboard = new PreviewMemoryClipboard( );
         _imageClipboard = imageClipboard ?? memoryClipboard;
-        Exports = new( _imageClipboard, recents: recents, reportProfile: reportProfile );
+        Links = new( this, launcher ?? new PreviewLauncher( ), logFolder, failures ?? new( ) );
+        Exports = new( _imageClipboard, recents: recents, reportProfile: reportProfile, failures: Links.Failures );
         ScreenCapture = screenCapture;
         Display = new( this, displayCapture, Exports, _time );
 
         _shapeTransport = shapeClipboard ?? memoryClipboard;
         _shapesClipboard = new( _shapeTransport, _imageCodec );
-
-        Links = new( this, launcher ?? new PreviewLauncher( ), logFolder );
 
         _executor = new( this );
 
@@ -286,9 +286,9 @@ internal sealed partial class PreviewSession : IDisposable
         _text.Dispose( );
     }
 
-    private void Refuse( string action )
+    private void Refuse( HostFeature feature )
     {
-        Notice = $"{action} is unavailable in {PreviewBuild.BuildName}.";
+        Notice = MacFeatureUnavailable.Describe( feature, Controller.UiText );
         Controller.Tell( Notice );
         Console.WriteLine( Notice );
     }

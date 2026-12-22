@@ -38,19 +38,15 @@ internal sealed partial class BoardsPage
     /// </summary>
     internal void Reveal( string key )
     {
-        if ( key == BoardKeys.Start )
+        if ( key is BoardKeys.Start or BoardKeys.MaxCount )
         {
-            RevealRow( BoardKeys.Start, _start );
-        }
-        else if ( key == BoardKeys.MaxCount )
-        {
-            RevealRow( BoardKeys.MaxCount, _maxCount );
+            RevealRow( key, key == BoardKeys.Start ? _start : _maxCount );
         }
         else if ( !RevealSwitch( key ) && _entries.Find( entry => entry.Id == key ) is { } found )
         {
             Select( found );
             PageScroll.BringIntoView( found.View );
-            found.Focus( );
+            found.Focus( onProblem: true );
             RowSpotlight.Show( found.View );
         }
     }

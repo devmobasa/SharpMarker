@@ -140,7 +140,7 @@ public sealed partial class OnboardingTests
         s.Key( TestKeys.Enter );
 
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "zzqq" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is InlineTextFieldVisual { Text: "zzqq" } );
     }
 
     [Fact]

@@ -31,8 +31,12 @@ step 'Restore'
 "$sm_dotnet" restore SharpMarker.slnx
 step 'Release build'
 "$sm_dotnet" build SharpMarker.slnx -c Release --no-restore -warnaserror --disable-build-servers -p:UseSharedCompilation=false $sm_nodes
+# The App tests start real overlay and daemon processes and give each state a few seconds, so they run on their own, as in the hosted lane.
+sm_headless='Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
 step 'Headless tests'
-"$sm_dotnet" test SharpMarker.slnx -c Release --no-build --no-restore --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement'
+"$sm_dotnet" test SharpMarker.slnx -c Release --no-build --no-restore --filter "$sm_headless&FullyQualifiedName!~SharpMarker.App.Tests"
+step 'App tests'
+"$sm_dotnet" test tests/SharpMarker.App.Tests -c Release --no-build --no-restore --filter "$sm_headless" -- RunConfiguration.TreatNoTestsAsError=true
 step 'Isolated performance budgets'
 sm_performance_status=0
 for sm_project in Config Interaction Rendering

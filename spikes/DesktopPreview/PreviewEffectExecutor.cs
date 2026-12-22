@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using SharpMarker.Config;
 using SharpMarker.Interaction;
 
 namespace SharpMarker.DesktopPreview;
@@ -9,17 +10,17 @@ internal enum MacEffectHandler
     Hide, Cursor, Cancel, TextInput, Frozen, Freeze, Regions, Windows, Sampling, Recognition, Recording, TrayResult, Host, Pending
 }
 
-/// <summary>A feature the Mac host does not offer yet: the name a user knows it by, and the adapter it waits for.</summary>
-internal sealed record MacPendingFeature( string Name, string Stage );
+/// <summary>How the host handles an effect; a pending one names the feature that the host does not offer.</summary>
+internal sealed record MacEffectDisposition( MacEffectHandler Handler, HostFeature? Pending = null );
 
-internal sealed record MacEffectDisposition( MacEffectHandler Handler, MacPendingFeature? Pending = null );
-
-internal sealed record MacFeatureUnavailable( MacPendingFeature Feature, OperationId? Operation )
+internal sealed record MacFeatureUnavailable( HostFeature Feature, OperationId? Operation )
 {
-    internal string Text => $"{Feature.Name} is unavailable on Mac yet ({Feature.Stage}).";
+    /// <summary>Says that this build, by its own name, does not offer the feature.</summary>
+    internal static string Describe( HostFeature feature, UiText text ) =>
+        text.HostNotices.FeatureUnavailable( text.HostNotices.Features[feature], PreviewBuild.BuildName );
 }
 
-/// <summary>The complete Mac effect boundary. The same explicit table drives dispatch and the engine coverage contract.</summary>
+/// <summary>The complete effect boundary of the desktop hosts. The same explicit table drives dispatch and the engine coverage contract.</summary>
 internal sealed class PreviewEffectExecutor( PreviewSession session )
 {
     internal static IReadOnlyDictionary<Type, MacEffectDisposition> Coverage { get; } = CreateCoverage( );
@@ -28,14 +29,14 @@ internal sealed class PreviewEffectExecutor( PreviewSession session )
     {
         if ( effect is ReadPaste { AsNotes: true } )
         {
-            session.Unavailable( effect, NotesPaste );
+            session.Unavailable( effect, HostFeature.PasteAsNotes );
 
             return;
         }
 
         if ( !Coverage.TryGetValue( effect.GetType( ), out var disposition ) )
         {
-            throw new InvalidOperationException( "No Mac disposition for engine effect: " + effect.GetType( ).Name );
+            throw new InvalidOperationException( "No host disposition for engine effect: " + effect.GetType( ).Name );
         }
 
         if ( disposition.Pending is { } pending )
@@ -55,9 +56,9 @@ internal sealed class PreviewEffectExecutor( PreviewSession session )
         AddCanvasHandlers( entries );
         AddImageHandlers( entries );
         AddCaptureHandlers( entries );
-        entries.Add( typeof( SetupBackgroundMode ), new( MacEffectHandler.Pending, new( "Background mode setup", "Linux background integration" ) ) );
-        entries.Add( typeof( CopyMarkdown ), new( MacEffectHandler.Pending, new( "Copy as Markdown", "Markdown clipboard adapter" ) ) );
-        entries.Add( typeof( SaveBoardMarkdown ), new( MacEffectHandler.Pending, new( "Save board as Markdown", "board Markdown export adapter" ) ) );
+        entries.Add( typeof( SetupBackgroundMode ), new( MacEffectHandler.Pending, HostFeature.BackgroundSetup ) );
+        entries.Add( typeof( CopyMarkdown ), new( MacEffectHandler.Pending, HostFeature.CopyMarkdown ) );
+        entries.Add( typeof( SaveBoardMarkdown ), new( MacEffectHandler.Pending, HostFeature.SaveBoardMarkdown ) );
 
         return entries.ToFrozenDictionary( );
     }
@@ -142,5 +143,7 @@ internal sealed class PreviewEffectExecutor( PreviewSession session )
         entries.Add( typeof( AbandonScreenRecording ), new( MacEffectHandler.Recording ) );
     }
 
-    private static readonly MacPendingFeature NotesPaste = new( "Paste as notes", "notes clipboard adapter" );
+    /// <summary>Whether a command would only lead to a pending effect, so the host shows it as unavailable instead of running it.</summary>
+    internal static bool IsPendingCommand( string command ) =>
+        command is CommandNames.CopyAsMarkdown or CommandNames.SaveBoardMarkdown or CommandNames.PasteAsNotes;
 }

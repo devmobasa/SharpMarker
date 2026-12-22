@@ -76,6 +76,9 @@ internal sealed class ListEditor : StackPanel
 
     internal ImmutableArray<string> Items => _items;
 
+    /// <summary>The control that picks an item to add, which takes the focus when the last item is removed.</summary>
+    internal Control? Adder { get; init; }
+
     internal bool IsEmpty => _items.IsEmpty;
 
     /// <summary>Shows a list the setting holds, without reporting it as an edit; the rows stay as they are when nothing differs.</summary>
@@ -244,13 +247,13 @@ internal sealed class ListEditor : StackPanel
         }
     }
 
-    /// <summary>Removes an item and puts the focus on the next item's Remove button, else the previous one's.</summary>
+    /// <summary>Removes an item and puts the focus on the next item's Remove button, else the previous one's, else on the adder.</summary>
     private void RemoveItem( int index )
     {
         Commit( _items.RemoveAt( index ) );
         if ( _items.IsEmpty )
         {
-            _empty.Focus( );
+            Adder?.Focus( );
 
             return;
         }

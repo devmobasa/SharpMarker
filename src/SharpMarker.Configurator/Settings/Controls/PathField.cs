@@ -80,6 +80,8 @@ internal sealed class PathField : Grid
 
     private readonly string _title;
 
+    private readonly string _noDialog;
+
     private readonly bool _optional;
 
     private readonly string? _suggestedFile;
@@ -104,6 +106,7 @@ internal sealed class PathField : Grid
     {
         _picker = picker;
         _title = label;
+        _noDialog = text.NoFileDialog;
         _optional = optional;
         _change = change;
         _suggestedFile = suggestedFile;
@@ -153,10 +156,21 @@ internal sealed class PathField : Grid
         _reported = Box.Text ?? "";
     }
 
-    /// <summary>Opens the dialog at the path the box names, and writes the folder or file chosen into the box.</summary>
+    /// <summary>
+    /// Opens the dialog at the path the box names, and writes the folder or file chosen into the box. On a desktop without the dialog the box
+    /// says so until its text changes.
+    /// </summary>
     internal async Task BrowseAsync( )
     {
         var picker = _picker( );
+        if ( !picker.IsAvailable( this, file: _suggestedFile is not null ) )
+        {
+            DataValidationErrors.SetErrors( Box, [_noDialog] );
+            Box.Focus( );
+
+            return;
+        }
+
         var chosen = _suggestedFile is null
             ? await picker.PickAsync( this, _title, Box.Text )
             : _sessionLocation is { } location
@@ -176,6 +190,7 @@ internal sealed class PathField : Grid
         var text = Box.Text ?? "";
         if ( text != _reported )
         {
+            DataValidationErrors.ClearErrors( Box );
             _reported = text;
             _change( text.Length == 0 && _optional ? null : text );
         }

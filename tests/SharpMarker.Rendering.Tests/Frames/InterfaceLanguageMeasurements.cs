@@ -33,7 +33,8 @@ public sealed class InterfaceLanguageMeasurements( ITestOutputHelper output )
     [Trait( "Category", "WindowsKnownFailure" )]
     public void TenFurtherLanguagePairsRetainTheSameCacheEntriesAndAccountedBytes( bool fixture, bool help )
     {
-        using var panel = new LanguagePanelWorkload( fixture, help );
+        // The panel slides in, so on the real clock a row can leave the place that the pointer goes to.
+        using var panel = new LanguagePanelWorkload( fixture, help, new ManualTimeProvider( ) );
         panel.SwitchPair( );
         panel.SwitchPair( );
         var layouts = panel.Text.Usage;
@@ -129,12 +130,12 @@ internal sealed class LanguagePanelWorkload : IDisposable
 
     internal InteractionController App { get; }
 
-    internal LanguagePanelWorkload( bool fixture, bool help )
+    internal LanguagePanelWorkload( bool fixture, bool help, TimeProvider? time = null )
     {
         _help = help;
         Text = fixture ? new( ComposerTests.Font( ), fallbackFont: ChineseChromeFixture.Font( ) ) : new( );
         _composer = new( Text );
-        App = new( new AppConfig( ), TimeProvider.System, Text, new( LocalNames.Width, LocalNames.Height ), uiText: UiText.SimplifiedChinese );
+        App = new( new AppConfig( ), time ?? TimeProvider.System, Text, new( LocalNames.Width, LocalNames.Height ), uiText: UiText.SimplifiedChinese );
     }
 
     internal void Open( )

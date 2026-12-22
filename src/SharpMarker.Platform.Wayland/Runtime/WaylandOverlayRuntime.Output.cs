@@ -8,6 +8,9 @@ public sealed partial class WaylandOverlayRuntime
 {
     private bool? _pendingOutput;
 
+    /// <summary>The output the showing was asked for by name and did not find, so the compositor chose one; null otherwise.</summary>
+    public string? MissingOutput { get; }
+
     /// <summary>Queues a move for after native dispatch, so the current input callback never destroys its surface.</summary>
     public void FocusOutput( bool next )
     {

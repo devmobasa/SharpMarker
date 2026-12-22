@@ -17,7 +17,9 @@ internal sealed partial class StyleCommands
         var opacity = raise ? Raised( style.Opacity ) : Lowered( style.Opacity );
         if ( opacity != style.Opacity )
         {
-            _owner.Publisher.Publish( State.Session with { Tools = tools.WithStyle( Tool.Highlighter, style with { Opacity = opacity } ) } );
+            var value = new PropertyValue.Number( opacity );
+            var changed = ToolDefaults.WithProperty( tools, DrawingPropertyNames.Opacity, value, Tool.Highlighter ) ?? tools;
+            _owner.Publisher.Publish( State.Session with { Tools = changed } );
         }
 
         State.Notices.Tell( _owner.UiText.StyleNotices.HighlighterOpacity( ( int ) MathF.Round( opacity * 100 ) ) );

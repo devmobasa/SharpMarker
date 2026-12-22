@@ -17,7 +17,7 @@ public sealed partial class ScreenRecordingTests
     private const string CopyingMuxer = """
         #!/bin/sh
         for last; do :; done
-        cp "$6" "$last"
+        cp "$7" "$last"
         """;
 
     private static FileOperations Unflushed => FileOperations.Durable with { FlushDirectory = _ => throw new IOException( "Flush failed" ) };

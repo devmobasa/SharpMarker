@@ -17,12 +17,26 @@ public sealed class PackageDependenciesTests
         Assert.Equal(
         [
             "libc6 (>= 2.34)", "libfontconfig1", "libstdc++6", "libwayland-client0", "libxkbcommon0", "libssl3t64 | libssl3",
-            "libicu74 | libicu76 | libicu72", "libice6", "libsm6", "libx11-6", "libxcursor1", "libxext6", "libxfixes3", "libxi6", "libxrandr2",
+            "libicu74 | libicu76 | libicu78 | libicu72", "libice6", "libsm6", "libx11-6", "libxcursor1", "libxext6", "libxfixes3", "libxi6", "libxrandr2",
             "wl-clipboard", "hicolor-icon-theme"
         ], relations.Depends );
 
         Assert.Equal( ["xwayland", "libgtk-3-0t64 | libgtk-3-0", "xdg-utils", "libnotify-bin", "tesseract-ocr"], relations.Recommends );
         Assert.Equal( ["tesseract-ocr-eng", "ffmpeg", "gpu-screen-recorder", "poppler-utils", "fonts-noto-cjk"], relations.Suggests );
+    }
+
+    [Theory]
+    [InlineData( "ubuntu", "ubuntu:24.04", "libicu74" )]
+    [InlineData( "debian-13", "debian:13", "libicu76" )]
+    [InlineData( "ubuntu-26.04", "ubuntu:26.04", "libicu78" )]
+    public void EachTestedDebianReleaseCanInstallItsOwnIcu( string distribution, string release, string icu )
+    {
+        var tested = PackageInstallTest.Distributions.Single( candidate => candidate.Name == distribution );
+        var relation = PackageDependencies.Debian( [App, Skia] ).Depends.Single( name => name.StartsWith( "libicu", StringComparison.Ordinal ) );
+
+        Assert.EndsWith( release, tested.Upstream, StringComparison.Ordinal );
+        Assert.Equal( "deb", tested.Kind );
+        Assert.Contains( icu, relation.Split( " | " ) );
     }
 
     [Fact]

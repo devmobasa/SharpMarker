@@ -1,5 +1,4 @@
 using SharpMarker.App;
-using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Persistence;

@@ -36,7 +36,9 @@ public static class StringInventory
         return new( entries, Counts( entries ), stale );
     }
 
-    private static Entry[] CollectEntries( string root, string source, IReadOnlySet<string> allowed ) => SourceFiles( source )
+    private static Entry[] CollectEntries( string root, string source, IReadOnlySet<string> allowed ) => HostFolders( root )
+        .Prepend( source )
+        .SelectMany( SourceFiles )
         .SelectMany( file => ReadConfigurations( root, file, allowed ) )
         .OrderBy( entry => entry.File, StringComparer.Ordinal )
         .ThenBy( entry => entry.Line )
@@ -55,6 +57,11 @@ public static class StringInventory
             .Order( StringComparer.Ordinal )
             .ToArray( );
     }
+
+    /// <summary>The macOS and Windows apps, which ship although their sources are outside src/. Their tests and the experiments are left out.</summary>
+    private static IEnumerable<string> HostFolders( string root ) => LocalNames.HostFolders
+        .Select( folder => Path.Combine( root, LocalNames.Spikes, folder ) )
+        .Where( Directory.Exists );
 
     private static IEnumerable<string> SourceFiles( string source ) => Directory
         .EnumerateFiles( source, LocalNames.CSharpGlob, SearchOption.AllDirectories )
@@ -267,6 +274,10 @@ public static class StringInventory
 file static class LocalNames
 {
     internal const string Source = "src";
+
+    internal const string Spikes = "spikes";
+
+    internal static readonly string[] HostFolders = ["DesktopPreview", "DesktopPreview.Mac", "WindowsProof", "WindowsLauncher"];
 
     internal const string Diagnostics = "WAYSCRIBER_DIAGNOSTICS";
 

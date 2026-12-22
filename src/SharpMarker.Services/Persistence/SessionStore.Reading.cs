@@ -55,14 +55,17 @@ public sealed partial class SessionStore
                     return primary;
                 }
 
-                var backup = _roots.Read( Files.Backup );
+                // A backup that its header shows to be no newer than a readable root is decoded only when that root's images cannot be admitted.
+                // The next save reads it whole, on its worker, before it relies on it.
+                var skipsBackup = primary.Value is { } root && _roots.IsBackupNoNewerThan( root.Revision );
+                var backup = skipsBackup ? new( null, LoadError.NotFound ) : _roots.Read( Files.Backup );
                 using var backupOwner = backup.Value;
                 if ( backup.Error is LoadError.UnsupportedSchema or LoadError.WrongKind )
                 {
                     return backup;
                 }
 
-                // Decode both envelopes, but verify and retain pixels only for the candidate being opened.
+                // Verify and retain pixels only for the candidate being opened.
                 // A backup is an on-disk recovery root, not a second live snapshot owned by Load.
                 var preferBackup = backup.Success && (!primary.Success || backup.Value!.Revision > primary.Value!.Revision);
                 var chosenPath = preferBackup ? Files.Backup : Path;
@@ -70,24 +73,25 @@ public sealed partial class SessionStore
                 using var chosenOwner = chosen.Value;
                 if ( !chosen.Success )
                 {
-                    var fallback = Assets.Admit( preferBackup ? primary : backup, allowMissingImages );
+                    var skipped = skipsBackup ? _roots.Read( Files.Backup ) : null;
+                    using var skippedOwner = skipped?.Value;
+                    var fallback = Assets.Admit( preferBackup ? primary : skipped ?? backup, allowMissingImages );
                     using var fallbackOwner = fallback.Value;
                     if ( !fallback.Success )
                     {
                         return chosen;
                     }
 
-                    if ( chosen.Error != LoadError.NotFound && NativeFiles.IsRegularFile( chosenPath ) )
-                    {
-                        _roots.Quarantine( chosenPath );
-                    }
+                    var copy = SetAside( chosenPath, chosen.Error );
+                    var replaced = preferBackup ? null : new OpenedBackup( chosen.Error!.Value, copy );
 
-                    return WithShapeLimit( fallback with { Value = fallback.Value!.Retain( ), RecoveredFromBackup = !preferBackup } );
+                    return Opened( fallback, replaced ) with { RecoveredFromBackup = !preferBackup };
                 }
 
-                if ( !primary.Success && preferBackup && primary.Error != LoadError.NotFound && NativeFiles.IsRegularFile( Path ) )
+                OpenedBackup? unread = null;
+                if ( !primary.Success && preferBackup )
                 {
-                    _roots.Quarantine( Path );
+                    unread = new( primary.Error!.Value, SetAside( Path, primary.Error ) );
                 }
 
                 if ( primary.Success && !backup.Success && backup.Error != LoadError.NotFound && NativeFiles.IsRegularFile( Files.Backup ) )
@@ -95,7 +99,7 @@ public sealed partial class SessionStore
                     _roots.Quarantine( Files.Backup );
                 }
 
-                return WithShapeLimit( chosen with { Value = chosen.Value!.Retain( ), RecoveredFromBackup = preferBackup } );
+                return Opened( chosen, unread ) with { RecoveredFromBackup = preferBackup };
             }
             catch ( AssetCapacityException )
             {
@@ -103,9 +107,23 @@ public sealed partial class SessionStore
             }
             catch ( Exception error ) when ( IsIo( error ) )
             {
-                return new( null, LoadError.Io ) { IoFailure = error };
+                return new( null, LoadError.Io ) { Failure = StorageFailure.From( Path, error ) };
             }
         }
+    }
+
+    /// <summary>
+    /// Keeps a root or backup that failed with <paramref name="error"/> under a damaged-copy name, which it returns; none without a file.
+    /// </summary>
+    private string? SetAside( string path, LoadError? error ) =>
+        error != LoadError.NotFound && NativeFiles.IsRegularFile( path ) ? _roots.Quarantine( path ) : null;
+
+    /// <summary>The session a load hands out, with what the load could not give the user back.</summary>
+    private LoadResult Opened( LoadResult admitted, OpenedBackup? replaced )
+    {
+        var value = admitted.Value! with { OpenedBackup = replaced, LostUndo = admitted.HistoryWarnings };
+
+        return WithShapeLimit( admitted with { Value = value } );
     }
 
     /// <summary>Reads a published root without recovery, asset I/O or filesystem changes.</summary>
@@ -118,7 +136,7 @@ public sealed partial class SessionStore
         }
         catch ( Exception error ) when ( IsIo( error ) )
         {
-            return new( null, LoadError.Io ) { IoFailure = error };
+            return new( null, LoadError.Io ) { Failure = StorageFailure.From( path, error ) };
         }
     }
 

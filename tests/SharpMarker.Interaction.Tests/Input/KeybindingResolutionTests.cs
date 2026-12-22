@@ -36,10 +36,27 @@ public sealed class KeybindingResolutionTests
     [InlineData( '?', '/', ( KeyCode ) '?', Modifiers.Ctrl )]
     [InlineData( '"', '\'', ( KeyCode ) '"', Modifiers.Ctrl )]
     [InlineData( '*', '+', KeyCode.Equal, Modifiers.Ctrl | Modifiers.Shift )]
-    [InlineData( '1', '&', KeyCode.Digit1, Modifiers.Ctrl )]
+    [InlineData( '1', '&', KeyCode.Digit1, Modifiers.Ctrl | Modifiers.Shift )]
     public void ConsumedShiftPreservesProducedSymbolsAcrossLayouts( char produced, char plain, KeyCode key, Modifiers expected )
     {
         Assert.Equal( new KeyChord( key, expected ), KeyChord.ResolveKeysym( produced, Modifiers.Ctrl | Modifiers.Shift, true, plain ) );
+    }
+
+    /// <summary>The name of a key's keysym parses to the key itself, for every key that a binding can name.</summary>
+    [Fact]
+    public void EveryBindableKeyKeepsItsKeysymsName( )
+    {
+        foreach ( var key in Enum.GetValues<KeyCode>( ) )
+        {
+            if ( key == KeyCode.None || ReservedKeyCodes.IsReserved( ( uint ) key ) )
+            {
+                continue;
+            }
+
+            var name = ShortcutChordRule.NameOf( ( uint ) key );
+            Assert.True( KeyChordParser.TryParse( name!, out var parsed, out _ ), $"{key} is named {name}" );
+            Assert.Equal( new( key, Modifiers.None ), parsed.Chord );
+        }
     }
 
     [Fact]

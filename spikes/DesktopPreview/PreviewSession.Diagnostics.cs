@@ -67,7 +67,7 @@ internal sealed partial class PreviewSession
         {
             if ( IsDebugCopyCurrent( controller, source ) )
             {
-                Console.Error.WriteLine( error );
+                Links.Failures.Report( PreviewFailureNames.DebugInfo, error );
                 TellHostNotice( error is PreviewClipboardException clipboard
                     ? new FixedWorkerNotice( clipboard.Notice ).Format( controller.UiText )
                     : notices.DebugInfoNotCopied );
@@ -98,7 +98,8 @@ internal sealed partial class PreviewSession
             ScreenCapture is not null || HasDisplayCapture ? "Desktop acquisition: available" : "Desktop acquisition: unavailable",
             DescribeCapturePermission( ),
             DescribeScreenRecording( ),
-            $"Update checks: unavailable in {PreviewBuild.BuildName}"
+            $"Recent failures: {Links.Failures.DescribeRecent( )}",
+            $"Update checks: {Links.DescribeUpdateChecks( )}"
         ];
 
         return string.Join( Environment.NewLine, lines );

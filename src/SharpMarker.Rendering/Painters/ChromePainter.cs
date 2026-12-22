@@ -83,7 +83,6 @@ internal sealed partial class ChromePainter : IDisposable
         _toolPreview.Dispose( );
         _tour.Dispose( );
         _status.Dispose( );
-        _checkTick.Dispose( );
         _wheels.Dispose( );
         _chipLayer.Dispose( );
         _paint.Dispose( );

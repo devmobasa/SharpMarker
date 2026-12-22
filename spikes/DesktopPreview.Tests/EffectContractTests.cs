@@ -74,7 +74,7 @@ public sealed class EffectContractTests
         session.Apply( Outcome.With( new ColorClipboardRead( admission.Id ) ) );
 
         Assert.False( policy.IsBusy( OperationSlot.ColorPaste ) );
-        Assert.Equal( "Clipboard access is unavailable on Mac yet (clipboard adapter).", session.Notice );
+        Assert.Equal( $"Clipboard access is unavailable in {PreviewBuild.BuildName}.", session.Notice );
     }
 
     [Fact]
@@ -94,7 +94,37 @@ public sealed class EffectContractTests
         Assert.True( session.Controller.State.Operations.IsBusy( OperationSlot.ColorPaste ) );
     }
 
-    private const string CopyNotice = "Copy as Markdown is unavailable on Mac yet (Markdown clipboard adapter).";
+    [Theory]
+    [InlineData( CommandNames.CopyAsMarkdown )]
+    [InlineData( CommandNames.SaveBoardMarkdown )]
+    [InlineData( CommandNames.PasteAsNotes )]
+    public void CommandsTheHostCannotRunAreUnavailableAndSayWhy( string command )
+    {
+        using var session = new PreviewSession( );
+        session.AddTestScene( );
 
-    private const string BoardNotice = "Save board as Markdown is unavailable on Mac yet (board Markdown export adapter).";
+        var availability = session.Controller.Availability( command );
+
+        Assert.False( availability.Available );
+        Assert.Equal( "This feature is not available yet", availability.Text );
+    }
+
+    [Fact]
+    public void EveryMissingFeatureNamesThisBuildInBothLanguages( )
+    {
+        foreach ( var feature in Enum.GetValues<HostFeature>( ) )
+        {
+            var english = MacFeatureUnavailable.Describe( feature, UiText.English );
+            var chinese = MacFeatureUnavailable.Describe( feature, UiText.SimplifiedChinese );
+
+            Assert.Contains( PreviewBuild.BuildName, english, StringComparison.Ordinal );
+            Assert.Contains( PreviewBuild.BuildName, chinese, StringComparison.Ordinal );
+            Assert.DoesNotContain( "Mac", english.Replace( PreviewBuild.BuildName, "", StringComparison.Ordinal ), StringComparison.Ordinal );
+            Assert.DoesNotContain( "(", english, StringComparison.Ordinal );
+        }
+    }
+
+    private static string CopyNotice => $"Copy as Markdown is unavailable in {PreviewBuild.BuildName}.";
+
+    private static string BoardNotice => $"Save board as Markdown is unavailable in {PreviewBuild.BuildName}.";
 }

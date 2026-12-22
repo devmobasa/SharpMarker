@@ -42,20 +42,18 @@ internal static class Program
         }
         catch ( Exception error ) when ( error is ArgumentException or IOException or UnauthorizedAccessException or InvalidOperationException )
         {
-            if ( error is SessionRestoreException restore )
-            {
-                StartupFailureNotification
-                    .ShowAsync( restore.NotificationTitle, error.Message, CancellationToken.None )
-                    .GetAwaiter( )
-                    .GetResult( );
-            }
-
             var text = CliText.For( options?.Language );
             var next = text.Captions[FailureNextStep( options, error )];
             var exit = error is DaemonAlreadyRunningException ? CliExit.AlreadyRunning : CliExit.Failed;
             var reason = error is DaemonAlreadyRunningException { HasLaunchOverrides: false } ? text.Captions[CliCaption.ProfileInUse] : error.Message;
 
-            return CliOutput.Fail( options?.Json == true, ErrorCode( error ), CliOutput.WithNextStep( reason, next ), exit );
+            var message = CliOutput.WithNextStep( reason, next );
+            if ( StartupFailure.Concerns( options ) )
+            {
+                StartupFailure.Tell( options, message );
+            }
+
+            return CliOutput.Fail( options?.Json == true, ErrorCode( error ), message, exit );
         }
     }
 

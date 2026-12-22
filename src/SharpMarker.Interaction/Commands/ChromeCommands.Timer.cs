@@ -69,8 +69,14 @@ internal sealed partial class ChromeCommands
 
     internal Outcome PromptTimerMinutes( )
     {
-        return OpenPrompt( LocalTimerNames.Minutes, _owner.UiText.Popup.Chrome.TimerPrompt, value => SetTimerMinutes( Minutes( value ) ??
-            State.Config.Overlay.TimerMinutes ), value => Minutes( value ) is not null );
+        var present = State.Config.Overlay.TimerMinutes;
+        var length = new NameRequest( _owner.UiText.Prompt.TimerMinutesLabel, _owner.UiText.Popup.Chrome.TimerPrompt,
+            present.ToString( CultureInfo.InvariantCulture ) )
+        {
+            Validate = value => Minutes( value ) is not null
+        };
+
+        return OpenPrompt( LocalTimerNames.Minutes, length, value => SetTimerMinutes( Minutes( value ) ?? present ) );
     }
 
     private static int? Minutes( string value )

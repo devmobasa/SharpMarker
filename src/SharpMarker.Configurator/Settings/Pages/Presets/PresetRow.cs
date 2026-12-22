@@ -35,6 +35,8 @@ internal sealed class PresetRow
 
     private readonly TextBlock _problem = new( ) { Foreground = CompanionTheme.Brushes.Danger.Foreground, TextWrapping = TextWrapping.Wrap, IsVisible = false };
 
+    private readonly RowNames _names;
+
     private readonly bool _built;
 
     /// <param name="page">The page the row is on.</param>
@@ -46,6 +48,7 @@ internal sealed class PresetRow
         _page = page;
         Index = index;
         _prefix = PresetsNames.Scope( PresetsNames.PresetPrefix, index );
+        _names = new RowNames( page.Text.Controls, preset.Name );
         _name = NameBox( preset.Name );
         Delete = DeleteAction( preset, count > 1 );
         var rows = new StackPanel { Spacing = 4 };
@@ -95,7 +98,7 @@ internal sealed class PresetRow
             PlaceholderText = _page.Text.Presets.PresetName
         };
 
-        AutomationProperties.SetName( box, _page.Text.Presets.PresetName );
+        AutomationProperties.SetName( box, _page.Text.Controls.Named( _page.Text.Presets.PresetName, PresetNames.Number( Index ) ) );
         box.TextChanged += ( _, _ ) => OnNameEdited( box.Text ?? "" );
 
         return box;
@@ -105,18 +108,34 @@ internal sealed class PresetRow
     {
         if ( _built )
         {
+            _names.Rename( name );
+            NameDelete( Delete, name );
             _page.Edit( library => StyleEdits.RenamePreset( library, Index, name ) );
         }
+    }
+
+    /// <summary>Makes the question and what a screen reader calls Delete name the preset as it is called now.</summary>
+    private void NameDelete( ConfirmAction delete, string name )
+    {
+        if ( string.IsNullOrWhiteSpace( name ) )
+        {
+            delete.Question = _page.Text.Presets.DeletePresetHelp;
+            AutomationProperties.SetName( delete.Trigger, _page.Text.Presets.DeletePresetHelp );
+
+            return;
+        }
+
+        delete.Question = _page.Text.Presets.DeleteQuestion( name );
+        AutomationProperties.SetName( delete.Trigger, _page.Text.Presets.DeletePresetName( name ) );
     }
 
     private ConfirmAction DeleteAction( ToolPreset preset, bool allowed )
     {
         var delete = new ConfirmAction( _page.Text.Controls, _prefix + DeleteSuffix, _page.Text.Presets.Delete, _page.Text.Presets.Delete,
             SettingsTheme.ControlHeight, ( ) => _page.DeletePreset( Index ) );
-        delete.Question = _page.Text.Presets.DeleteQuestion( preset.Name );
+        NameDelete( delete, preset.Name );
         delete.Trigger.IsEnabled = allowed;
         ToolTip.SetTip( delete.Trigger, allowed ? _page.Text.Presets.DeletePresetHelp : _page.Text.Presets.KeepPreset );
-        AutomationProperties.SetName( delete.Trigger, _page.Text.Presets.DeletePresetName( preset.Name ) );
 
         return delete;
     }
@@ -150,7 +169,7 @@ internal sealed class PresetRow
 
     private Button Move( string suffix, Geometry glyph, string label, int step, bool enabled )
     {
-        var button = IconButtons.Create( _prefix + suffix, glyph, label, ToolSize );
+        var button = _names.Add( IconButtons.Create( _prefix + suffix, glyph, label, ToolSize ), label );
         button.IsEnabled = enabled;
         button.Click += ( _, _ ) => _page.MovePreset( Index, step, suffix );
 

@@ -129,6 +129,27 @@ public sealed class BindPrinterTests
         Assert.Throws<ArgumentException>( ( ) => LaunchOptions.Parse( ["--print-binds", "hyprland-lua", "--active"] ) );
     }
 
+    [Theory]
+    [InlineData( "--portal" )]
+    [InlineData( "--portal", "--active" )]
+    [InlineData( "--doctor", "--portal" )]
+    [InlineData( "--cli", "--active" )]
+    public void TheFormOfTheBindingsNeedsPrintBinds( params string[] arguments )
+    {
+        var error = Assert.Throws<ArgumentException>( ( ) => LaunchOptions.Parse( arguments ) );
+
+        Assert.Equal( "--cli and --portal require --print-binds.", error.Message );
+    }
+
+    [Fact]
+    public void PortalPrintsTheDefaultForm( )
+    {
+        var options = LaunchOptions.Parse( ["--print-binds", "hyprland-lua", "--portal"] );
+
+        Assert.Equal( "hyprland-lua", options.PrintBinds );
+        Assert.False( options.CliBinds );
+    }
+
     private static string Print( string syntax, bool cli, string? commit )
     {
         using var output = new StringWriter( );

@@ -12,6 +12,9 @@ namespace SharpMarker.App;
 /// </summary>
 internal sealed class CommandReceipts( OwnerContext context )
 {
+    /// <summary>What the log says for a request whose name cannot be a command's.</summary>
+    private const string UnnamedCommand = "unknown";
+
     private readonly ReceivedCommandRing _received = new( );
 
     private readonly InteractionController _controller = context.Controller;
@@ -28,6 +31,44 @@ internal sealed class CommandReceipts( OwnerContext context )
 
     /// <summary>Records a command as it arrives and makes it the one being handled now.</summary>
     internal void Receive( ReceivedCommandSource source, string command ) => Receiving = _received.Add( _time.GetUtcNow( ), source, command, null );
+
+    /// <summary>
+    /// Records a command sent with <c>--do</c> by its name alone, never its value. What cannot be a command's name, such as text or a path
+    /// given in its place, is not kept either.
+    /// </summary>
+    internal void ReceiveRemote( string command ) =>
+        Receive( ReceivedCommandSource.ActivationSocket, IsCommandName( command ) ? command : UnnamedCommand );
+
+    /// <summary>Records the refusal of a command sent with <c>--do</c> and answers it.</summary>
+    /// <param name="name">The command that read the request's value, or null when the request was refused before one did.</param>
+    internal void Refuse( RemoteAsked received, RemoteCommandReply reply, string? name = null )
+    {
+        RefuseReceipt( RefusalReason( received.Request, reply, name ) );
+        received.Complete( reply );
+    }
+
+    /// <summary>
+    /// The words of the reply, which may repeat a value once a command has read it. The receipt then says why the command is refused without one.
+    /// </summary>
+    private string RefusalReason( RemoteCommandRequest request, RemoteCommandReply reply, string? name )
+    {
+        if ( reply.Code == RemoteReplyCode.UnknownCommand )
+        {
+            return RefusalText( ReceivedCommandRefusal.UnknownCommand );
+        }
+
+        if ( reply.Code == RemoteReplyCode.Unavailable )
+        {
+            return RefusalText( ReceivedCommandRefusal.CallerLeft );
+        }
+
+        var reason = name is null || request.Value is null ? reply.Message : _controller.ExternalCommandRefusal( name );
+
+        return reason ?? RefusalText( ReceivedCommandRefusal.ValueRefused );
+    }
+
+    private static bool IsCommandName( string text ) =>
+        text.Length <= ControlRequest.MaximumCommandBytes && text.All( character => char.IsAsciiLetterOrDigit( character ) || character is '_' or '-' or '.' );
 
     internal void RefuseReceipt( ReceivedCommandRefusal reason ) => _received.Refuse( Receiving, _host.LanguageText.Report.CommandRefusal( reason ) );
 

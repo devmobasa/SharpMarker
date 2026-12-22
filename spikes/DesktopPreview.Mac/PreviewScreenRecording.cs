@@ -9,8 +9,11 @@ using SharpMarker.Services.Capture;
 namespace SharpMarker.DesktopPreview;
 
 /// <summary>Serializes native ownership and private takes independently of the document and controller lifetime.</summary>
-internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend backend, string? home = null ) : IPreviewScreenRecording
+internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend backend, string? home = null, PreviewFailures? failures = null )
+    : IPreviewScreenRecording
 {
+    private readonly PreviewFailures _failures = failures ?? new( );
+
     private readonly SemaphoreSlim _gate = new( 1 );
 
     private FileStream? _lease;
@@ -136,10 +139,10 @@ internal sealed class PreviewScreenRecording( string root, IMacRecordingBackend 
         }
         catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
         {
-            // The exception's text is an English diagnostic from the file system or AVFoundation: it goes to the log, not on screen.
-            Console.Error.WriteLine( error );
+            // The exception's text is an English diagnostic from the file system or AVFoundation and can name a path, so nobody reads it.
+            _failures.Report( PreviewFailureNames.RecordingSave, error );
 
-            return new OperationFailure( "The recording could not be saved; retained takes can be recovered or discarded." );
+            return new OperationFailure( new PreviewWorkerNotice( static text => text.HostFiles.RecordingNotSaved ) );
         }
         finally
         {

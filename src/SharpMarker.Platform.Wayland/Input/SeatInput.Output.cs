@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using global::Wayland;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
@@ -8,38 +7,23 @@ namespace SharpMarker.Platform.Wayland;
 internal sealed partial class SeatInput
 {
     private Point2? LocatePinch( WlSurface surface ) =>
-        _entered && _surface.AcceptsInput && !HasContact && surface == _surface.Surface && surface == _pointerSurface ? _position : null;
+        AcceptsInput && !HasContact && surface == _surface.Surface ? Mouse.PositionOn( surface ) : null;
 
     /// <summary>Keeps the seat's keymap but forgets input and IME ownership of the retired surface.</summary>
     internal void ReplaceSurface( OverlaySurface surface )
     {
-        StopRepeat( );
+        Keyboard.StopRepeat( );
         _pinch.Cancel( );
         CancelTouch( );
         _tablet?.Dispose( );
         _tablet = null;
         _tabletSeat = null;
-        _ime?.Dispose( );
-        _ime = null;
         _surface = surface;
-        _fingers.CoordinatesChanged( );
-        _drawingKeyboard.Focused = false;
-        _entered = false;
-        _pointerSurface = null;
-        _leaving = null;
-        _motion = false;
+        Keyboard.ReplaceSurface( surface );
+        Fingers.CoordinatesChanged( );
+        Mouse.Reset( );
         Take( new( ContactStep.MouseLost ) );
-        _shortcutButtons = PointerButtons.None;
-        _swallowed = PointerButtons.None;
         _lastPosition = null;
-        _sentCursor = null;
-        _layout.Current?.UpdateModifiers( 0, 0, 0, 0 );
-        _scroll.Clear( );
-        if ( _keyboard is not null && _connection is { TextInputs: not null, Seat: not null } )
-        {
-            _ime = new( _connection.TextInputs.GetTextInput( _connection.Seat ), surface.Surface, _dispatch, _time );
-        }
-
         RebindTablet( );
     }
 
@@ -49,23 +33,7 @@ internal sealed partial class SeatInput
     /// </summary>
     private Func<WlSurface, Vector2?>? _places;
 
-    /// <summary>The surface with pointer focus; motion carries none, so its coordinates are relative to this one.</summary>
-    private WlSurface? _pointerSurface;
-
-    /// <summary>Where the pointer is on <see cref="_pointerSurface"/>, before its place is added.</summary>
-    private Point2 _local;
-
-    /// <summary>A leave from one of the overlay's surfaces, held until the events read with it are handled.</summary>
-    private WlSurface? _leaving;
-
-    /// <summary>The overlay's surface under the pointer, or null when the pointer is elsewhere.</summary>
-    internal WlSurface? PointerSurface => _entered ? _pointerSurface : null;
-
-    /// <summary>Counts the pointer's moves and arrivals over the overlay, so a choice made without moving it can wait for it to move.</summary>
-    internal long PointerMotions { get; private set; }
-
-    /// <summary>A mouse button is down, so the pointer's surface keeps the motion until it is released.</summary>
-    internal bool PointerHeld => _contact is SeatContact.Mouse;
+    internal bool IsAcross => _places is not null;
 
     /// <summary>
     /// The overlay covers several monitors: <paramref name="places"/> says where each of its surfaces is, and <paramref name="pressesElsewhere"/>
@@ -83,28 +51,10 @@ internal sealed partial class SeatInput
     /// <summary>Where a move between two points reaches a monitor that shows another page, where a held stroke ends, or none.</summary>
     private Func<Point2, Point2, Point2?>? _pageEdge;
 
+    internal Point2? PageEdge( Point2 from, Point2 to ) => _pageEdge?.Invoke( from, to );
+
     /// <summary>Where a finger's or pen's contact, moving from its last sample to <paramref name="next"/>, reaches another page, or none.</summary>
-    private Point2? PageEdgeBefore( Point2 next ) => _lastPosition is { } from ? _pageEdge?.Invoke( from, next ) : null;
-
-    /// <summary>
-    /// A stroke held from one page onto a monitor that shows another page ends at the edge, as if released there, so nothing is drawn on the
-    /// first page beneath the second; it is drawn up to the edge first, however far the last sample was from it, and the real release then
-    /// goes nowhere.
-    /// </summary>
-    private void EndPressAtPageEdge( Point2 next )
-    {
-        var left = EvdevButtons.Flag( MouseButton.Left );
-        if ( !_contact.Held.HasFlag( left ) || _pageEdge?.Invoke( _position, next ) is not { } edge )
-        {
-            return;
-        }
-
-        FlushFrame( );
-        DispatchMotion( edge, _contact.Held );
-        Take( new( ContactStep.MouseReleased, left ) );
-        _swallowed |= left;
-        _dispatch( new PointerButton( Now, edge, MouseButton.Left, false, Mods ) );
-    }
+    private Point2? PageEdgeBefore( Point2 next ) => _lastPosition is { } from ? PageEdge( from, next ) : null;
 
     /// <summary>Whether a press of a button on another of the overlay's surfaces may act now; while it may not, the press goes nowhere.</summary>
     private Func<WlSurface, MouseButton, bool>? _pressesElsewhere;
@@ -129,7 +79,7 @@ internal sealed partial class SeatInput
         var admitted = AdmittedPlace( surface );
         if ( admitted is null && PlaceOf( surface ) is not null )
         {
-            _pressedElsewhere = (surface, pressed);
+            NotePressElsewhere( surface, pressed );
         }
 
         return admitted;
@@ -178,17 +128,12 @@ internal sealed partial class SeatInput
         return pressed;
     }
 
-    [MemberNotNullWhen( true, nameof( _pointerSurface ) )]
-    private bool IsPressElsewhereRefused( MouseButton button ) =>
-        _pointerSurface is not null && _pointerSurface != _surface.Surface && _pressesElsewhere is { } elsewhere && !elsewhere( _pointerSurface, button );
+    internal void NotePressElsewhere( WlSurface surface, bool touched ) => _pressedElsewhere = (surface, touched);
 
-    /// <summary>
-    /// Where the surface under the pointer sits, which the first button down fixes for the rest of the stroke, so a layout change cannot mix
-    /// two transforms; null on one monitor.
-    /// </summary>
-    private Vector2? PlaceToFix( ) => _places is not null && _pointerSurface is not null ? PlaceOf( _pointerSurface ) : null;
+    internal bool IsPressElsewhereRefused( WlSurface surface, MouseButton button ) =>
+        surface != _surface.Surface && _pressesElsewhere is { } elsewhere && !elsewhere( surface, button );
 
-    private Vector2? PlaceOf( WlSurface surface )
+    internal Vector2? PlaceOf( WlSurface surface )
     {
         if ( _places is not null )
         {
@@ -219,21 +164,14 @@ internal sealed partial class SeatInput
     /// <param name="preserveTouchSequence">The previous surface remains an overlay mirror, so physical fingers and quarantine survive.</param>
     internal void Activate( OverlaySurface surface, bool preserveTouchSequence = false )
     {
-        StopRepeat( );
+        Keyboard.StopRepeat( );
         // A monitor retarget keeps the old surface and its physical fingers; a retired surface ends them.
         CancelTouch( preserve: preserveTouchSequence );
         _surface = surface;
-        _fingers.CoordinatesChanged( );
-        _drawingKeyboard.Focused = false;
-        _layout.Current?.UpdateModifiers( 0, 0, 0, 0 );
-        _ime?.Retarget( surface.Surface );
+        Fingers.CoordinatesChanged( );
+        Keyboard.Activate( surface );
         RebindTablet( );
-        if ( _pointerSurface is not null && _entered )
-        {
-            _position = _local + (PlaceOf( _pointerSurface ) ?? default);
-            _motion = true;
-        }
-
+        Mouse.PlaceAgain( );
         PlaceTabletToolsAgain( );
     }
 }

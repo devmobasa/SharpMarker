@@ -85,7 +85,7 @@ public sealed class RestoreNoticeTests
 
     [Fact]
     [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
-    public async Task InvalidSessionStartupNamesTheFileInADesktopNotificationAndLeavesItIntact( )
+    public async Task AnInvalidSessionDoesNotEndTheStartupAndIsLeftIntact( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-startup-notification-" );
         try
@@ -117,11 +117,13 @@ public sealed class RestoreNoticeTests
                 } );
 
             Assert.Equal( 1, result.ExitCode );
-            Assert.Contains( session, result.Error );
-            Assert.True( File.Exists( receipt ), "An invalid session must be visible even when the app was launched without a terminal." );
-            var message = File.ReadAllText( receipt );
-            Assert.Contains( session, message );
-            Assert.Contains( "move it aside", message );
+            Assert.Contains( "Cannot open session " + session, System.Text.Encoding.UTF8.GetString( result.Output ) );
+            Assert.DoesNotContain( session, result.Error );
+
+            // The start goes on past the session and fails at the display, which this test does not have. The notification says only that.
+            var notification = File.ReadAllText( receipt );
+            Assert.Contains( "wl_display_connect returned null.", notification );
+            Assert.DoesNotContain( session, notification );
             Assert.Equal( "broken JSON", File.ReadAllText( session ) );
         }
         finally
@@ -140,12 +142,16 @@ public sealed class RestoreNoticeTests
             Directory.CreateDirectory( paths.StateDirectory );
             File.WriteAllText( paths.DefaultSession, "broken JSON" );
             var store = new ConfigurationStore( paths );
-            var error = Assert.Throws<SessionRestoreException>( ( ) =>
-                TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) ) );
+            using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
+            var controller = ( InteractionController ) typeof( ActiveApplication )
+                .GetField( "_controller", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic )!
+                .GetValue( app )!;
 
-            Assert.Contains( paths.DefaultSession, error.Message );
-            Assert.Contains( "move it aside", error.Message );
-            Assert.DoesNotContain( "InvalidJson", error.Message );
+            var text = string.Join( " ", controller.Build( ).Select( node => (node.Payload as WidgetVisual)?.Label ) );
+            Assert.Contains( Path.GetFileName( paths.DefaultSession ), text );
+            Assert.Contains( "Open sessions", text );
+            Assert.DoesNotContain( "InvalidJson", text );
+            Assert.Equal( "broken JSON", File.ReadAllText( paths.DefaultSession ) );
         }
         finally
         {

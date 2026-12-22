@@ -35,6 +35,6 @@ public sealed class LanguageSaveFailureTests
                 Directory.Delete( blocked );
             }
         }, PresetsTestHost.Seeded( ), section: ConfiguratorSections.Presets,
-            languages: SettingsPseudoLocaleTests.SwitchLanguages( ConfiguratorTestText.Pseudo( ) ) );
+            languages: ConfiguratorTestText.SwitchLanguages( ConfiguratorTestText.Pseudo( ) ) );
     }
 }

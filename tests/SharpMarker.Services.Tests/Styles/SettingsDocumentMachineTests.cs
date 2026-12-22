@@ -45,7 +45,19 @@ public sealed partial class SettingsDocumentMachineTests
 
     public enum Step
     {
-        Load, Update, Save, SaveOverwrite, SaveReplace, Reload, ReloadDiscard
+        Load, Update, Save, SaveOverwrite, SaveReplace, Reload, ReloadDiscard,
+
+        /// <summary>Restores an edit made from the version the file has now.</summary>
+        Restore,
+
+        /// <summary>Restores an edit made from content the file no longer has.</summary>
+        RestoreStale,
+
+        /// <summary>Looks at the file as the state left it, as after the document's own save.</summary>
+        Follow,
+
+        /// <summary>Another writer replaces the file with a valid one, so the row says it was written, and the document follows it.</summary>
+        FollowChanged
     }
 
     /// <summary>What a step leaves: its result (Load and Update have none), the status and the flags; the error only of a failed save.</summary>
@@ -64,6 +76,12 @@ public sealed partial class SettingsDocumentMachineTests
     /// <summary>What another writer puts in the file to make the Conflicted state.</summary>
     private const int Outside = 24;
 
+    /// <summary>The edit a restored draft holds.</summary>
+    private const int Drafted = 30;
+
+    /// <summary>What another writer puts in the file for the document to follow.</summary>
+    private const int Followed = 36;
+
     private static readonly Dictionary<(State, Step), Outcome> Shared = new( )
     {
         // Loading: a save needs a load first; any reload loads.
@@ -74,6 +92,10 @@ public sealed partial class SettingsDocumentMachineTests
         [(State.Loading, Step.SaveReplace)] = new( false, Kind.LoadRequired ),
         [(State.Loading, Step.Reload)] = new( true, Kind.Loaded ),
         [(State.Loading, Step.ReloadDiscard)] = new( true, Kind.Loaded ),
+        [(State.Loading, Step.Restore)] = new( false, Kind.Loading ),
+        [(State.Loading, Step.RestoreStale)] = new( false, Kind.Loading ),
+        [(State.Loading, Step.Follow)] = new( false, Kind.Loading ),
+        [(State.Loading, Step.FollowChanged)] = new( false, Kind.Loading, Written: true ),
 
         // Clean: saving what the file holds leaves its text as it was.
         [(State.Clean, Step.Load)] = new( null, Kind.Loaded ),
@@ -83,8 +105,12 @@ public sealed partial class SettingsDocumentMachineTests
         [(State.Clean, Step.SaveReplace)] = new( true, Kind.Saved ),
         [(State.Clean, Step.Reload)] = new( true, Kind.Loaded ),
         [(State.Clean, Step.ReloadDiscard)] = new( true, Kind.Loaded ),
+        [(State.Clean, Step.Restore)] = new( true, Kind.Unsaved, Dirty: true ),
+        [(State.Clean, Step.RestoreStale)] = new( true, Kind.Unsaved, Dirty: true, Conflict: true ),
+        [(State.Clean, Step.Follow)] = new( false, Kind.Loaded ),
+        [(State.Clean, Step.FollowChanged)] = new( true, Kind.Loaded, Written: true ),
 
-        // Edited: a reload keeps the edits unless it discards them.
+        // Edited: a reload keeps the edits unless it discards them. Here and in every state below, a draft is not restored over them.
         [(State.Edited, Step.Load)] = new( null, Kind.ReloadBlocked, Dirty: true ),
         [(State.Edited, Step.Update)] = new( null, Kind.Unsaved, Dirty: true ),
         [(State.Edited, Step.Save)] = new( true, Kind.Saved, Written: true ),
@@ -92,6 +118,10 @@ public sealed partial class SettingsDocumentMachineTests
         [(State.Edited, Step.SaveReplace)] = new( true, Kind.Saved, Written: true ),
         [(State.Edited, Step.Reload)] = new( false, Kind.ReloadBlocked, Dirty: true ),
         [(State.Edited, Step.ReloadDiscard)] = new( true, Kind.Loaded ),
+        [(State.Edited, Step.Restore)] = new( false, Kind.Unsaved, Dirty: true ),
+        [(State.Edited, Step.RestoreStale)] = new( false, Kind.Unsaved, Dirty: true ),
+        [(State.Edited, Step.Follow)] = new( false, Kind.Unsaved, Dirty: true ),
+        [(State.Edited, Step.FollowChanged)] = new( false, Kind.Unsaved, Dirty: true, Conflict: true, Written: true ),
 
         // Conflicted: the flag stays through edits and refused reloads; only an overwriting save or a discard clears it.
         [(State.Conflicted, Step.Load)] = new( null, Kind.ReloadBlocked, Dirty: true, Conflict: true ),
@@ -101,6 +131,10 @@ public sealed partial class SettingsDocumentMachineTests
         [(State.Conflicted, Step.SaveReplace)] = new( false, Kind.SaveFailed, Dirty: true, Conflict: true, Error: SettingsError.Conflict ),
         [(State.Conflicted, Step.Reload)] = new( false, Kind.ReloadBlocked, Dirty: true, Conflict: true ),
         [(State.Conflicted, Step.ReloadDiscard)] = new( true, Kind.Loaded ),
+        [(State.Conflicted, Step.Restore)] = new( false, Kind.SaveFailed, Dirty: true, Conflict: true, Error: SettingsError.Conflict ),
+        [(State.Conflicted, Step.RestoreStale)] = new( false, Kind.SaveFailed, Dirty: true, Conflict: true, Error: SettingsError.Conflict ),
+        [(State.Conflicted, Step.Follow)] = new( false, Kind.Unsaved, Dirty: true, Conflict: true ),
+        [(State.Conflicted, Step.FollowChanged)] = new( false, Kind.Unsaved, Dirty: true, Conflict: true, Written: true ),
 
         // Refused: only an explicit replacement saves over a file that is not JSON, even when overwriting.
         [(State.Refused, Step.Load)] = new( null, Kind.ReloadBlocked, Dirty: true, Broken: true ),
@@ -110,6 +144,10 @@ public sealed partial class SettingsDocumentMachineTests
         [(State.Refused, Step.SaveReplace)] = new( true, Kind.Saved, Written: true ),
         [(State.Refused, Step.Reload)] = new( false, Kind.ReloadBlocked, Dirty: true, Broken: true ),
         [(State.Refused, Step.ReloadDiscard)] = new( true, Kind.ReadFailed, Broken: true ),
+        [(State.Refused, Step.Restore)] = new( false, Kind.Unsaved, Dirty: true, Broken: true ),
+        [(State.Refused, Step.RestoreStale)] = new( false, Kind.Unsaved, Dirty: true, Broken: true ),
+        [(State.Refused, Step.Follow)] = new( false, Kind.Unsaved, Dirty: true, Broken: true ),
+        [(State.Refused, Step.FollowChanged)] = new( false, Kind.Unsaved, Dirty: true, Conflict: true, Written: true ),
 
         // RefusedSchema: nothing saves over a newer schema, and it is not offered as a broken file.
         [(State.RefusedSchema, Step.Load)] = new( null, Kind.ReloadBlocked, Dirty: true ),
@@ -119,6 +157,10 @@ public sealed partial class SettingsDocumentMachineTests
         [(State.RefusedSchema, Step.SaveReplace)] = new( false, Kind.UnsupportedSchema, Dirty: true ),
         [(State.RefusedSchema, Step.Reload)] = new( false, Kind.ReloadBlocked, Dirty: true ),
         [(State.RefusedSchema, Step.ReloadDiscard)] = new( true, Kind.UnsupportedSchema ),
+        [(State.RefusedSchema, Step.Restore)] = new( false, Kind.Unsaved, Dirty: true ),
+        [(State.RefusedSchema, Step.RestoreStale)] = new( false, Kind.Unsaved, Dirty: true ),
+        [(State.RefusedSchema, Step.Follow)] = new( false, Kind.Unsaved, Dirty: true ),
+        [(State.RefusedSchema, Step.FollowChanged)] = new( false, Kind.Unsaved, Dirty: true, Conflict: true, Written: true ),
 
         // Unread: a file that could not be read is a broken file until a load reads it. Not even a replacement saves over it, as the
         // document never learned which version of the file it would replace.
@@ -128,7 +170,11 @@ public sealed partial class SettingsDocumentMachineTests
         [(State.Unread, Step.SaveOverwrite)] = new( false, Kind.WriteBlocked, Dirty: true, Broken: true ),
         [(State.Unread, Step.SaveReplace)] = new( false, Kind.SaveFailed, Dirty: true, Broken: true, Error: SettingsError.Io ),
         [(State.Unread, Step.Reload)] = new( false, Kind.ReloadBlocked, Dirty: true, Broken: true ),
-        [(State.Unread, Step.ReloadDiscard)] = new( true, Kind.Loaded )
+        [(State.Unread, Step.ReloadDiscard)] = new( true, Kind.Loaded ),
+        [(State.Unread, Step.Restore)] = new( false, Kind.Unsaved, Dirty: true, Broken: true ),
+        [(State.Unread, Step.RestoreStale)] = new( false, Kind.Unsaved, Dirty: true, Broken: true ),
+        [(State.Unread, Step.Follow)] = new( false, Kind.Unsaved, Dirty: true, Conflict: true ),
+        [(State.Unread, Step.FollowChanged)] = new( false, Kind.Unsaved, Dirty: true, Conflict: true, Written: true )
     };
 
     public static TheoryData<Document, State, Step> Cases
@@ -230,6 +276,43 @@ public sealed partial class SettingsDocumentMachineTests
         Assert.Equal( Kind.Loaded, probe.Status.Kind );
     }
 
+    /// <summary>Something unsaved that the document does not hold, such as a draft on a page, keeps it from taking the file.</summary>
+    [Theory]
+    [InlineData( Document.Configuration )]
+    [InlineData( Document.Styles )]
+    public async Task AFollowedFileIsInConflictWithSomethingUnsavedElsewhere( Document document )
+    {
+        using var probe = DocumentProbe.Create( document );
+        await EnterAsync( probe, State.Clean );
+        probe.WriteFromOutside( Followed );
+
+        Assert.False( await probe.FollowAsync( keep: true ) );
+
+        Assert.True( probe.SaveConflict );
+        Assert.False( probe.Dirty );
+    }
+
+    /// <summary>The other writer puts back the content the edits were made from, so nothing is in conflict and an ordinary save goes over it.</summary>
+    [Theory]
+    [InlineData( Document.Configuration )]
+    [InlineData( Document.Styles )]
+    public async Task AConflictEndsWhenTheFileHasItsContentAgain( Document document )
+    {
+        using var probe = DocumentProbe.Create( document );
+        await EnterAsync( probe, State.Edited );
+        var loaded = probe.FileBytes( );
+        probe.WriteFromOutside( Followed );
+        await probe.FollowAsync( keep: false );
+        Assert.True( probe.SaveConflict );
+        File.Delete( probe.FilePath );
+        File.WriteAllBytes( probe.FilePath, loaded );
+
+        Assert.False( await probe.FollowAsync( keep: false ) );
+
+        Assert.False( probe.SaveConflict );
+        Assert.True( await probe.SaveAsync( overwrite: false, replaceBrokenFile: false ) );
+    }
+
     private static Outcome Observe( DocumentProbe probe, bool? result, byte[] before )
     {
         var status = probe.Status;
@@ -312,6 +395,17 @@ public sealed partial class SettingsDocumentMachineTests
                 return await probe.ReloadAsync( discard: false );
             case Step.ReloadDiscard:
                 return await probe.ReloadAsync( discard: true );
+            case Step.Restore:
+                return await probe.RestoreAsync( Drafted, stale: false );
+            case Step.RestoreStale:
+                return await probe.RestoreAsync( Drafted, stale: true );
+            case Step.Follow:
+                return await probe.FollowAsync( keep: false );
+            case Step.FollowChanged:
+                File.Delete( probe.FilePath );
+                probe.WriteFromOutside( Followed );
+
+                return await probe.FollowAsync( keep: false );
             default:
                 throw new ArgumentOutOfRangeException( nameof( step ) );
         }

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Domain.Kinds;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Processes;
 using SharpMarker.TestSupport;
@@ -49,6 +50,9 @@ public sealed class ReplayExportTests : IDisposable
     /// <summary>The colour of the board the replayed page is on.</summary>
     private static readonly Rgba BoardColor = new( 250, 250, 245 );
 
+    private static ImmutableArray<Scene> Covered( params ImmutableArray<Scene> frames ) =>
+        ReplayFrames.Covered( frames, KindCatalog.Create( ), new( new TestTextLayout( ), _ => null ) );
+
     private static SaveReplay Request( ImmutableArray<Scene> frames, ReplayFormat format )
     {
         var session = Session.Create( );
@@ -77,8 +81,8 @@ public sealed class ReplayExportTests : IDisposable
     public void AGifBuildsOnePaletteFromSamplesAheadOfItsFrames( )
     {
         var plan = ReplayPlan.For( new( 640, 360 ), Even( 3, 200 ), ReplayFormat.Gif, Options );
-        var filter = plan
-            .Arguments( ReplayFormat.Gif, "out.gif" )
+        var filter = Assert
+            .Single( plan.Commands( ReplayFormat.Gif, "out.gif" ) )
             .Single( argument => argument.Contains( "palettegen", StringComparison.Ordinal ) );
 
         Assert.Equal( [0, 1, 2], plan.PaletteDrawings );
@@ -189,7 +193,7 @@ public sealed class ReplayExportTests : IDisposable
         var page = SceneId.New( );
         var other = second.Select( frame => frame with { Id = page } );
 
-        var frames = ReplayFrames.ForFile( [.. first, .. other], [0, 1, 2, 3] );
+        var frames = Covered( [.. first, .. other] );
 
         Assert.Equal( [true, true, false, false], frames.Select( frame => frame.Shapes.Any( shape => shape.Id == cover.Id ) ) );
     }
@@ -214,9 +218,9 @@ public sealed class ReplayExportTests : IDisposable
         var secret = Box( Secret, 100, 100 );
         var cover = Cover( 80, 80 );
 
-        var frames = ReplayFrames.ForFile( Steps( [], [secret], [secret, cover] ), [0, 1] );
+        var frames = Covered( Steps( [], [secret], [secret, cover] ) );
 
-        Assert.Equal( 2, frames.Length );
+        Assert.Equal( 3, frames.Length );
         Assert.All( frames, frame => Assert.Equal( cover.Id, frame.Shapes[^1].Id ) );
     }
 
@@ -226,7 +230,7 @@ public sealed class ReplayExportTests : IDisposable
     {
         var secret = new LineShape { Id = ShapeId.New( ), Placement = default, Style = Filled( Secret ), Start = new( 90, 90 ), End = new( 210, 210 ) };
         var cover = Cover( 80, 80 );
-        var frames = ReplayFrames.ForFile( Steps( [], [secret], [secret, cover] ), [0, 1, 2] );
+        var frames = Covered( Steps( [], [secret], [secret, cover] ) );
         var options = Options with { AnimateStrokes = true };
         var request = Request( frames, ReplayFormat.Mp4 ) with { Options = options };
         var plan = ReplayPlan.For( View.Size, request.StepMilliseconds, ReplayFormat.Mp4, options );
@@ -245,12 +249,12 @@ public sealed class ReplayExportTests : IDisposable
     }
 
     /// <summary>The rule of the file: what a redaction covers at the end never shows, even in frames from before the redaction was drawn.</summary>
-    [Fact]
-    public void NoFrameShowsWhatTheFinalDrawingRedacts( )
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void NoFrameShowsWhatTheFinalDrawingRedacts( bool moved )
     {
-        var secret = Box( Secret, 100, 100 );
-        var cover = Cover( 80, 80 );
-        var frames = ReplayFrames.ForFile( Steps( [], [secret], [secret, cover] ), [0, 1, 2] );
+        var frames = Covered( moved ? MovedWithItsCover( ) : CoveredLast( ) );
         var request = Request( frames, ReplayFormat.Mp4 );
         var plan = ReplayPlan.For( View.Size, Even( frames.Length, 200 ), ReplayFormat.Mp4, Options );
         using var written = new MemoryStream( );
@@ -264,6 +268,24 @@ public sealed class ReplayExportTests : IDisposable
             var seen = bytes[index] == Secret.B && bytes[index + 1] == Secret.G && bytes[index + 2] == Secret.R;
             Assert.False( seen );
         }
+    }
+
+    private static ImmutableArray<Scene> CoveredLast( )
+    {
+        var secret = Box( Secret, 100, 100 );
+
+        return Steps( [], [secret], [secret, Cover( 80, 80 )] );
+    }
+
+    /// <summary>A secret and its cover that moved together: the cover where it ends up leaves the secret bare where it was.</summary>
+    private static ImmutableArray<Scene> MovedWithItsCover( )
+    {
+        var secret = Box( Secret, 100, 100 );
+        var cover = Cover( 80, 80 );
+        var movedSecret = secret with { Placement = new( new( 400, 100 ), 0 ) };
+        var movedCover = cover with { Placement = new( new( 380, 80 ), 0 ) };
+
+        return Steps( [], [secret], [secret, cover], [movedSecret, movedCover] );
     }
 
     [Fact]

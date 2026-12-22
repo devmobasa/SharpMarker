@@ -15,7 +15,8 @@ internal sealed partial class SessionAssetFolder
 
     /// <summary>
     /// Verifies the images a decoded root holds from an empty cache, so nothing verified for another candidate root is trusted: each image
-    /// a page shows must be in the root's folder with its recorded size and hash, or, when <paramref name="allowMissingImages"/>, absent.
+    /// a page shows must be in the root's folder with its recorded size and hash, or, when <paramref name="allowMissingImages"/>, absent. That
+    /// also opens a root whose folder is missing or belongs to another file; the session is then <see cref="StoredSession.Detached"/>.
     /// History is cut back to its last step whose images all verify. The cache then holds what was verified.
     /// </summary>
     public LoadResult Verify( LoadResult decoded, bool allowMissingImages = false )
@@ -221,9 +222,15 @@ internal sealed partial class SessionAssetFolder
         }
 
         var folder = files.AssetFolder( value.AssetsDir );
-        if ( !IsOwned( folder, value.Session.Info.Id ) )
+        var owned = IsOwned( folder, value.Session.Info.Id );
+        if ( !owned )
         {
-            return new( null, LoadError.UnsafeAssetsDirectory );
+            if ( !allowMissingImages || !IsReadable( folder ) )
+            {
+                return new( null, LoadError.UnsafeAssetsDirectory );
+            }
+
+            folder = FolderToRead( folder );
         }
 
         var valid = new Dictionary<AssetId, bool>( );
@@ -293,6 +300,7 @@ internal sealed partial class SessionAssetFolder
             {
                 Session = value.Session with { Histories = histories.ToImmutable( ) },
                 AssetBytes = CountBytes( folder, value.Session.Info.Id ),
+                ReplacementId = owned || CanRecreate( value.AssetsDir ) ? null : Guid.CreateVersion7( ),
                 MissingAssets = missing.ToImmutableHashSet( ),
                 RetainedAssets = Reachable( value.Session with { Histories = histories.ToImmutable( ) } )
                     .Where( id => !missing.Contains( id ) )
@@ -302,6 +310,26 @@ internal sealed partial class SessionAssetFolder
             MissingImages = missing.ToImmutableArray( )
         };
     }
+
+    /// <summary>
+    /// Whether images may be read from a folder that is not the session's: a real one, or none at all, where every image counts as missing. The
+    /// size and hash of each image are checked, so whose folder it is does not matter to a reader. Saving and collecting ask for ownership.
+    /// </summary>
+    private static bool IsReadable( string folder ) => !NativeFiles.Exists( folder ) || NativeFiles.IsDirectory( folder );
+
+    /// <summary>The folder the root names, or the one named after the root when only that is there, as after both were renamed.</summary>
+    private string FolderToRead( string named )
+    {
+        var renamed = files.AssetFolder( files.DefaultAssetsDir );
+
+        return !NativeFiles.Exists( named ) && NativeFiles.IsDirectory( renamed ) ? renamed : named;
+    }
+
+    /// <summary>
+    /// Whether a save can make the missing folder again as this session's own: the one named after this root, which no other root uses. When
+    /// the user puts the lost folder back, its marker still fits.
+    /// </summary>
+    private bool CanRecreate( string assetsDir ) => assetsDir == files.DefaultAssetsDir && !NativeFiles.Exists( files.AssetFolder( assetsDir ) );
 
     private bool ValidAsset( string folder, AssetInfo asset ) => VerifiedAsset( Path.Combine( folder, asset.Id.Sha256Hex ), asset ) is not null;
 

@@ -89,17 +89,12 @@ public sealed class ColorProfileTests
         Assert.Equal( ColorProfile.Print, s.App.State.ColorProfile );
     }
 
-    /// <summary>Opens the Presentation menu, finds the row checked or not, and clicks it.</summary>
+    /// <summary>Opens View in the Presentation menu, finds the row checked or not, and clicks it.</summary>
     private static void Row( Scenario s, string label, bool chosen )
     {
         s.Command( CommandNames.OpenSelectionProperties );
-        var submenu = s
-            .App.Build( )
-            .Single( node => node.Payload is WidgetVisual { Opens: true } visual and { Label: "Presentation" } );
-
-        s
-            .Press( submenu.Bounds.Center.X, submenu.Bounds.Center.Y )
-            .Release( );
+        Open( s, "Presentation" );
+        Open( s, "View" );
 
         var row = Assert.Single( s
             .App.Build( )
@@ -108,6 +103,17 @@ public sealed class ColorProfileTests
 
         s
             .Press( row.Bounds.Center.X, row.Bounds.Center.Y )
+            .Release( );
+    }
+
+    private static void Open( Scenario s, string label )
+    {
+        var submenu = s
+            .App.Build( )
+            .Single( node => node.Payload is WidgetVisual { Opens: true } visual && visual.Label == label );
+
+        s
+            .Press( submenu.Bounds.Center.X, submenu.Bounds.Center.Y )
             .Release( );
     }
 

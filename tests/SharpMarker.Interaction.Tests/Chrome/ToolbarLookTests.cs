@@ -31,6 +31,29 @@ public sealed class ToolbarLookTests
         }
     }
 
+    /// <summary>Of these options exactly one holds, so they look unlike the checkboxes beside them, of which any number can be on.</summary>
+    [Theory]
+    [InlineData( "chrome-toolbar", 6, "Layout Display" )]
+    [InlineData( "chrome-zoom", 8, "Position" )]
+    [InlineData( "chrome-timer", 11, "Position" )]
+    [InlineData( "chrome-badge", 4, "" )]
+    [InlineData( "chrome-hud", 6, "" )]
+    [InlineData( "status-bar", 4, "Position" )]
+    public void ChoicesOfOneHaveRoundMarksUnderAHeading( string pane, int choices, string headings )
+    {
+        var s = Scenario.Start( size: new( 1920, 1080 ) );
+
+        s.App.OpenToolbarMenu( pane, new( 100, 50, 150, 84 ) );
+
+        var nodes = s.App.Build( );
+        var shown = nodes
+            .Where( node => node.Payload is WidgetVisual { Kind: "SectionHeader" } )
+            .Select( node => (( WidgetVisual ) node.Payload).Label );
+
+        Assert.Equal( headings, string.Join( ' ', shown ) );
+        Assert.Equal( choices, nodes.Count( node => node.Payload is WidgetVisual { Look: WidgetLook.Radio } ) );
+    }
+
     [Fact]
     public void ACheckboxTicksWhenItsOptionIsOn( )
     {

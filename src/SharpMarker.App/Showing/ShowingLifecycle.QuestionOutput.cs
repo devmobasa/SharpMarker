@@ -56,7 +56,7 @@ internal sealed partial class ShowingLifecycle
     {
         try
         {
-            var pointer = await new ActiveOutputLocator( )
+            var pointer = await new ActiveOutputLocator( _time )
                 .FindPointerAsync( lease )
                 .ConfigureAwait( false );
 

@@ -230,6 +230,11 @@ public sealed class CatalogueTablesGoldenTests
             Row( rows, $"Bodies[{body}]", text => text.Tour.Bodies[body] );
         }
 
+        Row( rows, "DrawBody(key)", text => text.Tour.DrawBody( "{0}" ) );
+        Row( rows, "DrawBody(no key)", text => text.Tour.DrawBody( null ) );
+        Row( rows, "HideBody(key)", text => text.Tour.HideBody( "{0}" ) );
+        Row( rows, "HideBody(no key)", text => text.Tour.HideBody( null ) );
+
         Row( rows, "TouchTapUndo", text => text.Tour.TouchTapUndo );
 
         foreach ( var tip in Enum.GetValues<DiscoveryTip>( ) )

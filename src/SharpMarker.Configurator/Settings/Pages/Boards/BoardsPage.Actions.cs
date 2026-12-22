@@ -1,11 +1,9 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
-using SharpMarker.Domain;
 
 namespace SharpMarker.Configurator;
 
@@ -44,7 +42,7 @@ internal sealed partial class BoardsPage
             value = _document.Config.Boards.Templates[cardToCopy.Index];
         }
 
-        var template = Copy( value );
+        var template = BoardTemplateCopy.Of( value, _document.Config.Boards.Templates, _text.Boards );
         var index = source.Card is { } original ? original.Index + 1 : 0;
         Update( boards => boards with { Templates = boards.Templates.Insert( index, template ) } );
         foreach ( var later in _cards.Where( card => card.Index >= index ) )
@@ -57,49 +55,6 @@ internal sealed partial class BoardsPage
         ReconcileGallery( );
         ShowStart( );
         SelectCard( card, spotlight: true );
-    }
-
-    private BoardTemplateConfig Copy( BoardTemplateConfig source )
-    {
-        var templates = _document.Config.Boards.Templates;
-        var number = 1;
-        var id = CopyId( source.Id, number );
-        while ( templates.Any( template => template.Id == id ) || BoardsConfig.Shipped.Any( board => board.Id == id ) )
-        {
-            id = CopyId( source.Id, ++number );
-        }
-
-        var nameNumber = 1;
-        var name = CopyName( source.Name, nameNumber );
-        while ( templates.Any( template => template.Name == name ) )
-        {
-            name = CopyName( source.Name, ++nameNumber );
-        }
-
-        return source with { Id = id, Name = name };
-    }
-
-    private string CopyName( string source, int number )
-    {
-        var suffix = _text.Boards.CopyName( "", number );
-        var stem = DocumentNames
-            .Prefix( source, BoardTemplateConfig.MaximumNameCharacters - suffix.Length )
-            .TrimEnd( );
-
-        return _text.Boards.CopyName( stem, number );
-    }
-
-    private static string CopyId( string source, int number )
-    {
-        var suffix = BoardsNames.CopySuffix;
-        if ( number > 1 )
-        {
-            suffix += "-" + number.ToString( CultureInfo.InvariantCulture );
-        }
-
-        var stem = source[..Math.Min( source.Length, BoardTemplateConfig.IdLength - suffix.Length )].TrimEnd( '-' );
-
-        return stem + suffix;
     }
 
     private sealed partial class GalleryEntry
@@ -119,7 +74,6 @@ internal sealed partial class BoardsPage
                 Margin = new Thickness( 1.5 * CompanionTheme.Unit )
             };
 
-            Avalonia.Automation.AutomationProperties.SetName( menu, _page._text.Boards.Actions );
             menu.Click += ( _, _ ) => ShowMenu( menu );
 
             return menu;

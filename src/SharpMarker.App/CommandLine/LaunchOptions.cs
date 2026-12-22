@@ -240,7 +240,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
         CliOptions.LightDrawOn => WithControl( DaemonControl.DrawOn ),
         CliOptions.LightDrawOff => WithControl( DaemonControl.DrawOff ),
         CliOptions.LightDrawToggle => WithControl( DaemonControl.DrawToggle ),
-        CliOptions.Portal => this,
+        CliOptions.Portal => this with { PortalBinds = true },
         CliOptions.Cli => this with { CliBinds = true },
         CliOptions.DrawOn => WithControl( DaemonControl.DrawOn ),
         CliOptions.DrawOff => WithControl( DaemonControl.DrawOff ),
@@ -347,8 +347,7 @@ internal sealed partial record LaunchOptions( bool Active, string? Mode, string?
 
         if ( !HasAction )
         {
-            throw new ArgumentException(
-                "Use --active, --daemon, --toggle, --stop, --signal, --daemon-action NAME, --list-commands, --print-config or --about." );
+            throw new ArgumentException( "Choose an action, such as --active, --daemon, --toggle, --do ID, --status, --doctor or --logs." );
         }
 
         return this;

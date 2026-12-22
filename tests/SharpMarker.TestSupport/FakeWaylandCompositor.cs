@@ -94,14 +94,17 @@ internal sealed partial class FakeWaylandCompositor : IDisposable
     {
         _initial = globals;
         Gestures = new( this );
+        Cursor = new( this );
 
         _transport = new( directory, socketName );
         _transport.Start( Serve );
     }
 
-    /// <summary>Absolute socket path to pass as the display name.</summary>
     internal FakePointerGestures Gestures { get; }
 
+    private FakeCursor Cursor { get; }
+
+    /// <summary>Absolute socket path to pass as the display name.</summary>
     public string SocketPath => _transport.SocketPath;
 
     /// <summary>Why the fake compositor stopped serving, when a request broke it.</summary>

@@ -37,7 +37,8 @@ public sealed class PackageInstallTestTests
             Assert.StartsWith( "localhost/sharpmarker-compositor-pkg-", distribution.Image, StringComparison.Ordinal ) );
 
         Assert.Equal( "sm-compositor-pkg-", PackageInstallTest.ContainerPrefix );
-        Assert.Equal( ["deb", "rpm"], PackageInstallTest.Distributions.Select( distribution => distribution.Kind ) );
+        Assert.Equal( ["ubuntu", "debian-13", "ubuntu-26.04", "fedora"], PackageInstallTest.Distributions.Select( distribution => distribution.Name ) );
+        Assert.Equal( ["deb", "deb", "deb", "rpm"], PackageInstallTest.Distributions.Select( distribution => distribution.Kind ) );
         Assert.True( File.Exists( Path.Combine( Workspace.Repository, PackageInstallTest.CheckScript ) ) );
     }
 }

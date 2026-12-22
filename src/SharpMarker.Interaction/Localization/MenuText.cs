@@ -64,7 +64,9 @@ public sealed class EnglishMenuText : MenuText
             [TokenNames.Session] = "Sessions",
             [ProtocolNames.NewBoard] = "New board",
             [ProtocolNames.MovePage] = "Move to board",
-            [ProtocolNames.CopyPage] = "Copy to board"
+            [ProtocolNames.CopyPage] = "Copy to board",
+            [ProtocolNames.MenuView] = "View",
+            [ProtocolNames.MenuRecord] = "Recording and replay"
         };
         Panes = panes.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ), StringComparer.Ordinal );
         BoardTemplates = SharpMarker.Domain.BoardTemplates.Definitions.ToFrozenDictionary( board => board.Id, board => transform( board.Name ) );

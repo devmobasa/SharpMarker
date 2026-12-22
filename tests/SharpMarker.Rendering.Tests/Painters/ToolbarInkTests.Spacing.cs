@@ -24,14 +24,21 @@ public sealed partial class ToolbarInkTests
     }
 
     [Theory]
-    [InlineData( 400, 240, 98 )]
-    [InlineData( 800, 480, 98 )]
-    [InlineData( 960, 600, 90 )]
-    public void FullToolbarKeepsItsPreviousHeightAndCoreToolsOnNarrowOutputs( int width, int height, int bottom )
+    [InlineData( 400, 240, false, 98 )]
+    [InlineData( 800, 480, false, 98 )]
+    [InlineData( 960, 600, false, 98 )]
+    [InlineData( 960, 600, true, 90 )]
+    public void FullToolbarKeepsItsPreviousHeightAndCoreToolsOnNarrowOutputs( int width, int height, bool showsSlots, int bottom )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         var app = new InteractionController( new AppConfig { Ui = new( ) { ReducedMotion = ReducedMotion.On } },
             new SharpMarker.TestSupport.ManualTimeProvider( ), text, new( width, height ) );
+
+        // The five slots, which show once a style is saved, fill this output from edge to edge; the save button before them leaves a margin.
+        if ( showsSlots )
+        {
+            app.Execute( PresetSlotCommands.Save( 1 ) );
+        }
 
         var nodes = app.Build( ).Where( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) ).ToArray( );
         Assert.DoesNotContain( nodes, node => node.Key.Owner == "toolbar:recover" );

@@ -37,7 +37,8 @@ public sealed class CanvasClipboardTests
             : "literal text"u8.ToArray( );
 
         File.WriteAllBytes( tool.Path + ".value", bytes );
-        var result = await new ShapeClipboardChannel( new( TimeProvider.System, reader: tool.Path ) ).ReadAsync( TestContext.Current.CancellationToken );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: tool.Path ) );
+        var result = await channel.ReadAsync( TestContext.Current.CancellationToken );
         Assert.Null( result.Failure );
         Assert.Equal( ["--list-types", "--type " + expected + " --no-newline"], File.ReadAllLines( tool.Path + ".calls" ) );
         if ( expected == "application/x-wayscriber-shapes" )
@@ -62,7 +63,7 @@ public sealed class CanvasClipboardTests
         File.WriteAllText( tool.Path + ".types",
             "image/png\nimage/jpeg\ntext/uri-list\ntext/plain\ntext/plain;charset=utf-8" );
         File.WriteAllText( tool.Path + ".value", "- note" );
-        var channel = new ShapeClipboardChannel( new( TimeProvider.System, reader: tool.Path ) );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: tool.Path ) );
         var result = await channel.ReadAsync( TestContext.Current.CancellationToken, textOnly: true );
         Assert.Null( result.Shapes );
         Assert.Equal( "text/plain;charset=utf-8", result.Other!.Mime );
@@ -75,7 +76,8 @@ public sealed class CanvasClipboardTests
         using var tool = Reader( );
         File.WriteAllText( tool.Path + ".types", "text/plain" );
         File.WriteAllBytes( tool.Path + ".value", [] );
-        var result = await new ShapeClipboardChannel( new( TimeProvider.System, reader: tool.Path ) ).ReadAsync( TestContext.Current.CancellationToken );
+        var channel = new ShapeClipboardChannel( new( ManualTimeProvider.Still( ), reader: tool.Path ) );
+        var result = await channel.ReadAsync( TestContext.Current.CancellationToken );
         Assert.NotNull( result.Other );
         Assert.Equal( "", ClipboardCanvasText.Decode( SceneId.New( ), result.Other.Bytes ).Text );
         Assert.Null( ClipboardCanvasText.Decode( SceneId.New( ), [0xc3, 0x28] ).Text );

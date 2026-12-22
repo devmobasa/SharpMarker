@@ -61,10 +61,10 @@ public sealed partial class TextHaloExportTests
         var session = LivePage( );
         var view = frozen ? Frozen : Live;
         var direct = new FakeDesktopCapture( new( FakeDesktopCapture.Solid( Width, Height, 0, 0, 0 ), true, null, Output: Output ) );
-        var capture = new AnnotatedDesktopCapture( direct, session, view, Output, Assets, colors: Shown.OverScreen( view ) );
+        var drawings = new AnnotatedDesktopCapture( session, view, Output, Assets, colors: Shown.OverScreen( view ) );
 
         using var screen = Screen( session, view );
-        var result = await new CaptureService( direct: capture ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
+        var result = await new CaptureService( direct: direct, drawings: drawings ).CaptureAsync( Output, "full", TestContext.Current.CancellationToken );
 
         using var shot = Bitmap( result.Pixels!.Value );
 

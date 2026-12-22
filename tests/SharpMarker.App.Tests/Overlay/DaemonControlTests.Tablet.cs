@@ -55,7 +55,7 @@ public sealed partial class DaemonControlTests
         }
 
         daemon.Handle( new StopRequested( ) );
-        Assert.Equal( failPrimary ? 1 : 0, daemon.RunLoop( ) );
+        Assert.Equal( failPrimary ? 4 : 0, daemon.RunLoop( ) );
         Assert.Equal( Tool.Eraser, daemon.Controller.State.Session.Tools.CurrentTool );
         var path = owner.ActivePath;
         if ( failPrimary )

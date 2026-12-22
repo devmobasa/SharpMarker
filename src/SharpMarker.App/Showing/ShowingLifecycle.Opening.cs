@@ -26,6 +26,14 @@ internal sealed partial class ShowingLifecycle
         // A daemon opens on the monitor the user is on now, not the one that had focus when it started.
         if ( _daemonMode )
         {
+            if ( _hooks.Display?.IsLost == true )
+            {
+                _hooks.Notices.DisplayEnded( );
+                Stop( );
+
+                return;
+            }
+
             _output = _host.Config.Overlay.PreferredOutput;
             if ( _output is null )
             {
@@ -72,7 +80,7 @@ internal sealed partial class ShowingLifecycle
     /// <summary>
     /// Opens every showing as its first frame is about to be drawn, once sizing has reset the viewport. A startup mode still waiting for the
     /// first activation is applied first, so what follows is decided against the scene the overlay will show, and a launch's first showing
-    /// says what its restored session brought back. Then:
+    /// says what its restored session brought back. A preferred monitor that is not connected is told too. Then:
     /// <list type="bullet">
     /// <item>Opening frozen starts the explicit freeze, whose suppression makes that frame the transparent capture frame: the overlay maps
     /// unseen, and the first frame shown already holds the frozen desktop. A resize before then drops the freeze with the old viewport, so it
@@ -96,6 +104,7 @@ internal sealed partial class ShowingLifecycle
         ApplyMode( );
         _controller.ApplyShowAtStart( );
         TryAnnounceRestore( );
+        _hooks.Notices.Opening( Overlay?.MissingOutput );
 
         if ( frozen )
         {
@@ -155,15 +164,19 @@ internal sealed partial class ShowingLifecycle
         _ => null
     };
 
-    private void TryShowOverlay( )
+    private void TryShowOverlay( ) => TryShow( ShowOverlay );
+
+    /// <summary>Runs a step that leads to the overlay. When it fails, a daemon tells the desktop why and waits for its next activation.</summary>
+    private void TryShow( Action show )
     {
         try
         {
-            ShowOverlay( );
+            show( );
         }
         catch ( Exception error ) when ( _daemonMode && !FailurePolicy.IsOutOfMemory( error ) )
         {
             _logger.LogWarning( error, "Overlay show failed; daemon retained for its next activation." );
+            _hooks.Notices.Failed( error );
             Hide( );
         }
     }

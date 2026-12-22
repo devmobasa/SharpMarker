@@ -7,7 +7,7 @@ using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Presentation;
 
-/// <summary>The time a presenter has left: its label and how it reads, painted by colour alone.</summary>
+/// <summary>The time a presenter has left: its label and its phase, painted in its own colour and shape.</summary>
 public sealed record TimerVisual( string Label, TimerPhase Phase );
 
 /// <summary>

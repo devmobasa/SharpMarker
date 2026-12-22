@@ -1,4 +1,5 @@
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Canvas;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering.Painters;
@@ -403,4 +404,42 @@ internal static class BoardPainter
     private static double DeviceScale( SKMatrix matrix ) =>
         Math.Min( Math.Sqrt( matrix.ScaleX * matrix.ScaleX + matrix.SkewY * matrix.SkewY ),
             Math.Sqrt( matrix.SkewX * matrix.SkewX + matrix.ScaleY * matrix.ScaleY ) );
+
+    /// <summary>
+    /// What is painted under a background image: a picture's underlay, with the board's paper when it takes the board's colour, nothing when
+    /// it has none, or black under a frozen desktop.
+    /// </summary>
+    /// <param name="tiles">The paper tiles to repeat, on the owner thread; none for banded painting on workers.</param>
+    internal static void PaintUnderlay( SKCanvas canvas, Backdrop background, (double X, double Y)? origin = null, PaperTiles? tiles = null )
+    {
+        // The clip is the visible source even after panning, zooming or fitting content away from the scene's origin.
+        if ( background.Picture is null )
+        {
+            using var black = new SKPaint { Color = SKColors.Black };
+            canvas.DrawPaint( black );
+
+            return;
+        }
+
+        Paint( canvas, background, origin: origin, tiles: tiles );
+    }
+
+    /// <summary>
+    /// Where a background image stands in the scene: a picture in its stored frame, and a frozen desktop over its own monitor's part of the
+    /// canvas, so that it stays under the drawing on any monitor and at any zoom.
+    /// </summary>
+    internal static SKRect ImageDestination( ImageBackground? image, Viewport viewport )
+    {
+        if ( image is null )
+        {
+            return RenderPrimitives.Rect( viewport.DesktopArea );
+        }
+
+        if ( image.Frame is not { } frame )
+        {
+            throw new ArgumentException( "Image backgrounds require a stored document frame.", nameof( image ) );
+        }
+
+        return RenderPrimitives.Rect( frame );
+    }
 }

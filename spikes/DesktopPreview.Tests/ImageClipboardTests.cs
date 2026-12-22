@@ -24,7 +24,7 @@ public sealed class ImageClipboardTests
 
         Assert.Empty( session.Snapshot.Document.Active.Shapes );
         Assert.False( policy.IsBusy( OperationSlot.ShapeClipboard ) );
-        Assert.Contains( "notes clipboard adapter", session.Notice, StringComparison.Ordinal );
+        Assert.Contains( "Paste as notes is unavailable", session.Notice, StringComparison.Ordinal );
     }
 
     [AvaloniaTheory]

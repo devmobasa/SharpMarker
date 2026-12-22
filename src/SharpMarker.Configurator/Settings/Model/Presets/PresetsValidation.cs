@@ -24,6 +24,15 @@ internal enum PresetIssueTarget
 internal sealed record PresetIssue( PresetIssueTarget Target, int Index, PresetProblem Kind, string? Name = null )
 {
     internal StyleLibraryProblem? LibraryProblem { get; init; }
+
+    /// <summary>What the page's Reveal takes to show the card; a problem of the library as a whole shows above the palettes' buttons.</summary>
+    internal string Key => Target switch
+    {
+        PresetIssueTarget.Palette => PresetsNames.Key( PresetsNames.PalettePrefix, Index ),
+        PresetIssueTarget.Slot => PresetsNames.Key( PresetsNames.SlotPrefix, Index ),
+        PresetIssueTarget.Preset => PresetsNames.Key( PresetsNames.PresetPrefix, Index ),
+        _ => PresetsNames.AddBuiltInPalette
+    };
 }
 
 internal enum PresetProblem

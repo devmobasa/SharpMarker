@@ -21,7 +21,7 @@ public sealed class PaletteEnterTests
         s.Key( TestKeys.Enter );
 
         Assert.NotNull( Chip( s ) );
-        Assert.Equal( "line", Query( s ).Label );
+        Assert.Equal( "line", Query( s ) );
         Assert.True( Rows( s ).Count( row => row.Kind == WidgetKinds.Command ) > 5 );
 
         s
@@ -29,7 +29,7 @@ public sealed class PaletteEnterTests
             .Key( TestKeys.Backspace );
 
         Assert.Null( Chip( s ) );
-        Assert.Equal( "line", Query( s ).Label );
+        Assert.Equal( "line", Query( s ) );
         Assert.Equal( all, Focused( s ).Label );
 
         s
@@ -117,10 +117,8 @@ public sealed class PaletteEnterTests
 
     private static WidgetVisual Focused( Scenario s ) => Rows( s ).Single( row => row.Focused || row.Hovered );
 
-    private static WidgetVisual Query( Scenario s ) => ( WidgetVisual ) s
-        .App.Build( )
-        .Single( node => node.Key.Owner == "palette:query" )
-        .Payload;
+    private static string Query( Scenario s ) =>
+        Assert.IsType<InlineTextFieldVisual>( s.App.Build( ).Single( node => node.Key.Owner == "palette:query" ).Payload ).Text;
 
     private static WidgetVisual? Chip( Scenario s ) => s
         .App.Build( )

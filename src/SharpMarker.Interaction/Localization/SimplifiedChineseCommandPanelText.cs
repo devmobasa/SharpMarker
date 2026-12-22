@@ -11,7 +11,7 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
         transform ??= static value => value;
         NoMatches = transform( "无匹配命令，尝试减少词语" );
         _filter = transform( "筛选：{0}" );
-        _escapeCloseScroll = transform( "{0} / Escape 关闭 · ↑↓ 滚动" );
+        _escapeCloseScroll = transform( "{0} / Esc 关闭 · ↑↓ 滚动" );
         CloseTheCommandPaletteFirst = transform( "先关闭命令面板" );
         Drawing = transform( "绘图" );
         Actions = transform( "操作" );
@@ -22,7 +22,7 @@ public sealed partial class SimplifiedChineseCommandPanelText : CommandPanelText
         UsefulKeys = transform( "常用按键" );
         TypeToFilter = transform( "输入以筛选" );
         NoShortcutsMatchEnterSearches = transform( "无匹配快捷键 · Enter 搜索所有命令 · Backspace" );
-        TypeToFilterScrollF1EscapeClose = transform( "输入以筛选 · ↑↓ 滚动 · F1 / Escape 关闭" );
+        TypeToFilterScrollF1EscapeClose = transform( "输入以筛选 · ↑↓ 滚动 · F1 / Esc 关闭" );
         NotBound = transform( "未绑定" );
         Recent = transform( "最近" );
         IncludeNewMonitors = transform( "包含新显示器" );

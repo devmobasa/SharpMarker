@@ -289,36 +289,41 @@ internal sealed partial class ChromeCommands
         return bounds is { } selection ? State.Viewport.ToScreen( new Point2( selection.Right, selection.Top ) ) : _owner.Held.Pointer;
     }
 
-    /// <summary>
-    /// Asks for a name. A <paramref name="required"/> one is not given up by Enter on an empty field: the prompt stays and says a name needs a
-    /// character.
-    /// </summary>
-    internal Outcome OpenPrompt( string name, string hint, Func<string, Outcome> accepted, Func<string, bool>? validate = null, bool acceptOutside = true,
-        bool required = false, bool announce = true )
+    /// <summary>Asks for a name; one other than the present name goes to <paramref name="accepted"/>.</summary>
+    internal Outcome OpenPrompt( string id, NameRequest name, Func<string, Outcome> accepted )
     {
-        if ( announce )
+        if ( name.Announce )
         {
-            State.Notices.Tell( hint );
+            State.Notices.Tell( name.Hint );
         }
 
-        var prompt = new PromptSurface( _owner.Prompts, name, accepted, validate, acceptOutside, required );
-        State.Surfaces.Push( prompt );
-
-        return Outcome.With( new EnableTextInput( prompt.Bounds ) );
+        return Open( new( _owner.Prompts, id, name, accepted ) );
     }
 
     internal Outcome OpenInlinePrompt( string name, InlinePrompt inline, Func<string, Outcome> accepted )
     {
         State.Notices.Tell( inline.Hint );
-        var prompt = new PromptSurface( _owner.Prompts, name, accepted, acceptOutside: false, inline: inline );
-        State.Surfaces.Push( prompt );
 
-        return Outcome.With( new EnableTextInput( prompt.Bounds ) );
+        return Open( new( _owner.Prompts, name, inline, accepted ) );
     }
 
-    internal Outcome SaveLibraryPrompt( bool palette ) => OpenPrompt( palette ? ProtocolNames.PaletteName : ProtocolNames.PresetName,
-        _owner.UiText.ChromeNotices.EnterANameEnterSavesEscapeCancels, name => SaveLibrary( palette, name ),
-        announce: palette || State.StyleLibrary.PresetToasts );
+    private Outcome Open( PromptSurface prompt )
+    {
+        State.Surfaces.Push( prompt );
+
+        return Outcome.With( new EnableTextInput( prompt.FieldBounds ) );
+    }
+
+    internal Outcome SaveLibraryPrompt( bool palette )
+    {
+        var text = _owner.UiText;
+        var name = new NameRequest( palette ? text.Prompt.PaletteNameLabel : text.Prompt.PresetNameLabel, text.ChromeNotices.EnterANameEnterSavesEscapeCancels )
+        {
+            Announce = palette || State.StyleLibrary.PresetToasts
+        };
+
+        return OpenPrompt( palette ? ProtocolNames.PaletteName : ProtocolNames.PresetName, name, value => SaveLibrary( palette, value ) );
+    }
 
     internal Outcome SaveLibrary( bool palette, string name )
     {
@@ -416,7 +421,7 @@ internal sealed partial class ChromeCommands
         }
 
         var pageLabelFormat = _owner.UiText.CommandPanel.MarkdownExport[MarkdownExportTextKey.PageLabel];
-        var effect = Request( operation, admission.Id, pageLabelFormat );
+        var effect = Request( operation, admission.Id, pageLabelFormat, _owner.UiText.Capture.HiddenText );
         if ( operation is PdfCommand pdf )
         {
             State.Operations.History.Describe( admission.Id, _owner.UiText.Activity.Pdf( pdf.Scope ) );

@@ -87,11 +87,11 @@ public static class ReplayFrames
     /// <summary>
     /// The drawing <paramref name="share"/> of the way through a step: the shapes that were there, and the new ones grown that far along their paths. It
     /// keeps the order of <paramref name="after"/>, so in a file a stroke growing under a redaction stays under it. With nothing to grow it is
-    /// <paramref name="before"/> itself.
+    /// <paramref name="before"/> itself, and so it is for a step that also brings a shape out from under a redaction.
     /// </summary>
     public static Scene Between( Scene before, Scene after, float share )
     {
-        if ( before.Id != after.Id )
+        if ( before.Id != after.Id || IsAnyUncovered( before.Shapes, after.Shapes ) )
         {
             return before;
         }
@@ -121,18 +121,60 @@ public static class ReplayFrames
     }
 
     /// <summary>
-    /// The <paramref name="kept"/> frames for a file. History can hold what a later redaction hides, so every frame carries
-    /// every redaction of its page's final drawing, on top in its final order. They come from the last of all the page's frames, not of the range: a range
-    /// that ends before a redaction was drawn must not bring back what it hides.
+    /// Whether a shape below a redaction before the step stands above it after: in the later order, the shape as it was would show over the
+    /// redaction that covered it.
     /// </summary>
-    public static ImmutableArray<Scene> ForFile( ImmutableArray<Scene> frames, ImmutableArray<int> kept )
+    private static bool IsAnyUncovered( ImmutableArray<Shape> before, ImmutableArray<Shape> after )
     {
-        var covers = FinalRedactions( frames );
+        if ( !before.Any( RedactionKind.Hides ) )
+        {
+            return false;
+        }
 
-        return [.. kept.Select( index => Covered( frames[index], covers[frames[index].Id] ) )];
+        var places = new Dictionary<ShapeId, int>( );
+        for ( var place = 0; place < before.Length; place++ )
+        {
+            places[before[place].Id] = place;
+        }
+
+        var highest = -1;
+        foreach ( var shape in after )
+        {
+            if ( !places.TryGetValue( shape.Id, out var place ) )
+            {
+                continue;
+            }
+
+            if ( RedactionKind.Hides( shape ) )
+            {
+                highest = Math.Max( highest, place );
+            }
+            else if ( place < highest )
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    private static Dictionary<SceneId, Shape[]> FinalRedactions( ImmutableArray<Scene> frames )
+    /// <summary>
+    /// The frames as they may be shown, on screen and in a file. History can hold what a later redaction hides, so nothing a redaction covers in a
+    /// page's final drawing shows in any of its frames, as <see cref="ReplayCover"/> has it. The final drawing is the last of all the page's
+    /// frames, not of a range: a range that ends before a redaction was drawn must not bring back what it hides.
+    /// </summary>
+    public static ImmutableArray<Scene> Covered( ImmutableArray<Scene> frames, ShapeKindRegistry kinds, ShapeContext context )
+    {
+        var covers = FinalCovers( frames, kinds, context );
+        if ( covers.Values.All( cover => cover is null ) )
+        {
+            return frames;
+        }
+
+        return [.. frames.Select( frame => covers[frame.Id]?.Over( frame ) ?? frame )];
+    }
+
+    private static Dictionary<SceneId, ReplayCover?> FinalCovers( ImmutableArray<Scene> frames, ShapeKindRegistry kinds, ShapeContext context )
     {
         var finals = new Dictionary<SceneId, Scene>( );
         foreach ( var frame in frames )
@@ -140,25 +182,7 @@ public static class ReplayFrames
             finals[frame.Id] = frame;
         }
 
-        return finals.ToDictionary( pair => pair.Key, pair => Redactions( pair.Value ) );
-    }
-
-    private static Shape[] Redactions( Scene frame ) => frame
-        .Shapes.Where( RedactionKind.Hides )
-        .ToArray( );
-
-    private static Scene Covered( Scene frame, Shape[] covers )
-    {
-        if ( covers.Length == 0 )
-        {
-            return frame;
-        }
-
-        var ids = covers
-            .Select( shape => shape.Id )
-            .ToHashSet( );
-
-        return frame with { Shapes = [.. frame.Shapes.Where( shape => !ids.Contains( shape.Id ) ), .. covers] };
+        return finals.ToDictionary( pair => pair.Key, pair => ReplayCover.For( pair.Value, kinds, context ) );
     }
 
     /// <summary>Whether two frames draw the same: the same shapes in order, as a session restored from its file has them as new copies.</summary>

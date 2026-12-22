@@ -25,4 +25,15 @@ public sealed class ConfigurationErrorWordsTests
         var loaded = new ConfigLoadResult( new( ), "/private/config.json", "/private/config.json", [issue] );
         Assert.Equal( "config.json: " + error, loaded.FileError );
     }
+
+    [Fact]
+    public void ALinkIsNamedInASentenceOfItsOwn( )
+    {
+        var issue = new ConfigIssue( "/private/config.json", SettingsError.SymbolicLink );
+        var english = new EnglishConfigurationNoticesText( );
+
+        Assert.Equal( "config.json is a symbolic link, which Wayscriber does not follow", english.FileIssue( issue ) );
+        Assert.Equal( "file is a symbolic link, which Wayscriber does not follow", english.Error( SettingsError.SymbolicLink ) );
+        Assert.Equal( "config.json 是符号链接，Wayscriber 不会跟随符号链接", new SimplifiedChineseConfigurationNoticesText( ).FileIssue( issue ) );
+    }
 }

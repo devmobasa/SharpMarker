@@ -4,15 +4,31 @@ namespace SharpMarker.Platform.Tests;
 public sealed class TabletCursorTests
 {
     [Fact]
-    public void ASeatWithoutCursorShapesNeverHidesAPointerItCannotRestore( )
+    public void ASeatWithoutCursorShapesHidesThePointerAndGivesItsPictureBack( )
     {
         using var client = new TabletClient( enabled: false, cursorShapes: false );
         client.Seat.HideCursor( true );
         client.Compositor.EnterPointer( 100, 220 );
         client.Roundtrip( );
+        Assert.DoesNotContain( "wl_pointer.set_cursor surface", client.Compositor.Requests );
+
         client.Seat.HideCursor( false );
         client.Roundtrip( );
-        Assert.DoesNotContain( "wl_pointer.set_cursor null", client.Compositor.Requests );
+
+        var cursors = client.Compositor.Requests.Where( request => request.StartsWith( "wl_pointer.set_cursor", StringComparison.Ordinal ) );
+        Assert.Equal( ["wl_pointer.set_cursor null", "wl_pointer.set_cursor surface"], cursors );
+    }
+
+    [Fact]
+    public void ASeatWithoutCursorShapesNeverHidesAPenItCannotRestore( )
+    {
+        using var client = new TabletClient( cursorShapes: false );
+        var tool = client.AddTree( );
+        client.Frame( tool, new( ) { Near = true, Position = (100, 220), Serial = 93 } );
+        client.Seat.HideCursor( true );
+        client.Roundtrip( );
+
+        Assert.DoesNotContain( client.Compositor.Requests, request => request.StartsWith( "zwp_tablet_tool_v2.set_cursor", StringComparison.Ordinal ) );
     }
 
     [Theory]

@@ -27,6 +27,12 @@ internal interface IShapeDragSession : IEditSession
     Style Style { get; set; }
 }
 
+internal static class ShapeDrag
+{
+    /// <summary>How far a drag goes, in screen pixels at any zoom, before it draws a shape. A hand that slips during a click stays below it.</summary>
+    internal const float MinimumPixels = 3;
+}
+
 internal interface ICanvasTool
 {
     Tool Id { get; }

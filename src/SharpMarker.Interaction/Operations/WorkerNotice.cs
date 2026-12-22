@@ -270,5 +270,8 @@ public enum WorkerNoticeId
     NotificationHelperMissing,
 
     /// <summary>A name that was free when the save dialog returned was taken by another file before the export was saved; that file stays.</summary>
-    ExportNameTaken
+    ExportNameTaken,
+
+    /// <summary>ffmpeg is installed but has no encoder that can make an MP4; a GIF needs none.</summary>
+    VideoEncoderMissing
 }

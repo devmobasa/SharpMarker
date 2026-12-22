@@ -16,7 +16,7 @@ public sealed class ProcessRunnerExitTests
         var drains = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         using var stop = new CancellationTokenSource( );
 
-        var waiting = ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => true, stop, TimeSpan.Zero, TestContext.Current.CancellationToken );
+        var waiting = ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => true, stop, TimeSpan.Zero, null, TestContext.Current.CancellationToken );
 
         Assert.False( waiting.IsCompleted );
         Assert.False( stop.IsCancellationRequested );
@@ -31,7 +31,7 @@ public sealed class ProcessRunnerExitTests
         var drains = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         using var stop = new CancellationTokenSource( );
 
-        await ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => false, stop, TimeSpan.Zero, TestContext.Current.CancellationToken );
+        await ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => false, stop, TimeSpan.Zero, null, TestContext.Current.CancellationToken );
 
         Assert.True( stop.IsCancellationRequested );
         Assert.False( drains.Task.IsCompleted );
@@ -44,7 +44,7 @@ public sealed class ProcessRunnerExitTests
         using var stop = new CancellationTokenSource( );
         using var deadline = new CancellationTokenSource( );
 
-        var waiting = ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => true, stop, TimeSpan.Zero, deadline.Token );
+        var waiting = ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => true, stop, TimeSpan.Zero, null, deadline.Token );
         deadline.Cancel( );
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>( ( ) => waiting );
@@ -64,7 +64,7 @@ public sealed class ProcessRunnerExitTests
             drains.SetResult( );
         }
 
-        var waiting = ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => true, stop, Timeout.InfiniteTimeSpan, deadline.Token );
+        var waiting = ProcessRunner.ReadToEndAfterExitAsync( drains.Task, ( ) => true, stop, Timeout.InfiniteTimeSpan, null, deadline.Token );
         if ( expireWhileDraining )
         {
             deadline.Cancel( );

@@ -241,6 +241,35 @@ public sealed class ToggleShortcutPortalTests
         }
     }
 
+    /// <summary>A refusal by a portal that could not be told the application's name says so, in the language of the service.</summary>
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task ARefusalNamesTheMissingRegistryOnlyWhereThereIsNone( bool withoutRegistry )
+    {
+        using var bus = PrivateBus.Start( );
+        using var portal = await StandInShortcutPortal.StartAsync( bus.Address );
+        portal.WithoutRegistry = withoutRegistry;
+        portal.BindResponse = 2;
+        var root = Directory.CreateTempSubdirectory( "sm-toggle-" );
+        try
+        {
+            var entry = Path.Combine( root.FullName, "wayscriber.desktop" );
+            File.WriteAllText( entry, "[Desktop Entry]" );
+            var text = new SimplifiedChineseServiceText( );
+            using var shortcuts = new GlobalShortcuts( bus.Address, entry, _ => { }, _ => { }, NullLogger.Instance, text,
+                _ => Task.FromResult<HyprlandEvents?>( null ) );
+
+            await Until( ( ) => shortcuts.ToggleState.Failure is not null );
+
+            Assert.Equal( withoutRegistry, shortcuts.ToggleState.Failure!.Contains( text.PortalTakesNoName, StringComparison.Ordinal ) );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
     private static async Task Until( Func<bool> ready )
     {
         using var deadline = new CancellationTokenSource( TimeSpan.FromSeconds( 10 ) );

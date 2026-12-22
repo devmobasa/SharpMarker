@@ -145,6 +145,7 @@ public sealed class MonitorDiscoveryCardTests
             EditorTests.SelectSection( window, ConfiguratorSections.Overlay );
             Assert.Contains( "Monitor discovery is unavailable while Wayscriber is not running.", Captions( window ) );
             AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, MonitorsNames.Forget ) );
+            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, MonitorsNames.Forget + ConfirmAction.ConfirmSuffix ) );
             Assert.True( document.Config.Overlay.Monitors.IncludeNew );
             Assert.Empty( document.Config.Overlay.Monitors.Roles );
             await Task.CompletedTask;

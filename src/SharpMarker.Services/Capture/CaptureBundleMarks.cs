@@ -35,13 +35,22 @@ internal sealed partial class CaptureBundleJson : JsonSerializerContext;
 
 internal static partial class CaptureBundleMarks
 {
+    /// <summary>
+    /// The marks in the crop. Under a Secure or Black-out redaction a mark's text becomes <paramref name="hiddenText"/> and its numbers are left
+    /// out, while its kind, place, colour and note stay, as the question is about it. With <paramref name="hideObscuredDetails"/>, for a report
+    /// that nobody asked a question in, text and numbers are left out wherever any redaction touches the mark or the image cuts it off.
+    /// </summary>
     internal static CaptureBundleMark[] Read( Scene scene, Document document, Viewport view, Affine2 toPixels, PixelCrop crop,
-        ImmutableArray<ShapeId> drawingOrder, CancellationToken stop, bool hideObscuredDetails )
+        ImmutableArray<ShapeId> drawingOrder, CancellationToken stop, bool hideObscuredDetails, string hiddenText )
     {
         using var layout = new SkiaTextLayoutEngine( );
         var kinds = KindCatalog.Create( );
         var context = new ShapeContext( layout, id => document.Assets.GetValueOrDefault( id ) );
         var visible = CaptureMarkGeometry.Read( scene, drawingOrder, kinds, context, view, toPixels, crop.Bounds, stop );
+        var covered = RedactionStack
+            .Of( scene.Shapes )
+            .Covered( scene.Shapes, kinds, context );
+
         var redactions = new List<Rect2>( );
         var numbers = new Dictionary<ShapeId, int>( visible.Count );
 
@@ -63,23 +72,26 @@ internal static partial class CaptureBundleMarks
         {
             var mark = visible[index];
             var note = scene.QuestionNotes.GetValueOrDefault( mark.Shape.Id );
-            var hide = hideObscuredDetails && mark.Clipped || OverlapsAny( mark.Pixels, redactions );
-            var details = Describe( mark.Shape, mark.Pixels, crop, kinds, numbers, hide );
-            marks[index] = details with { Anchor = mark.Anchor, Note = string.IsNullOrEmpty( note ) ? null : note };
+            var obscured = hideObscuredDetails && (mark.Clipped || OverlapsAny( mark.Pixels, redactions ));
+            var details = CaptureMarkDetails.For( mark.Shape );
+            if ( obscured || covered.Contains( mark.Shape.Id ) )
+            {
+                details = WithoutHidden( details, hideObscuredDetails ? null : hiddenText );
+            }
+
+            var described = Describe( mark.Shape, mark.Pixels, crop, kinds, numbers, details );
+            marks[index] = described with { Anchor = mark.Anchor, Note = string.IsNullOrEmpty( note ) ? null : note };
         }
 
         return marks;
     }
 
-    private static CaptureBundleMark Describe( Shape shape, Rect2 pixels, PixelCrop crop, ShapeKindRegistry kinds,
-        Dictionary<ShapeId, int> numbers, bool hideDetails )
-    {
-        var details = CaptureMarkDetails.For( shape );
-        if ( hideDetails )
-        {
-            details = details with { Text = null, Callout = null, ArrowLabel = null };
-        }
+    private static CaptureMarkDetails WithoutHidden( CaptureMarkDetails details, string? hiddenText ) =>
+        details with { Text = details.Text is null ? null : hiddenText, Callout = null, ArrowLabel = null };
 
+    private static CaptureBundleMark Describe( Shape shape, Rect2 pixels, PixelCrop crop, ShapeKindRegistry kinds,
+        Dictionary<ShapeId, int> numbers, CaptureMarkDetails details )
+    {
         var target = NumberOf( numbers, details.ArrowTarget );
         var otherTarget = NumberOf( numbers, details.ArrowStartTarget );
         var bounds = new BundleBounds( pixels.Left, pixels.Top, pixels.Right, pixels.Bottom );

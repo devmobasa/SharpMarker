@@ -169,7 +169,7 @@ public sealed partial class BoardManagementTests
         Assert.Equal( EditRefusal.InvalidValue, BoardEdits.Delete( deleted, BoardId.Overlay, DateTimeOffset.UnixEpoch )
             .Refusal );
 
-        var restored = BoardEdits.Restore( deleted ).Value;
+        var restored = BoardEdits.Restore( deleted, Kinds ).Value;
 
         Assert.Equal( [BoardId.Overlay, BoardId.Whiteboard, BoardId.Blackboard], restored.Document.Boards.Select( board => board.Id ) );
         Assert.Equal( session.Document.ActiveScene, restored.Document.ActiveScene );
@@ -177,7 +177,7 @@ public sealed partial class BoardManagementTests
         Assert.Equal( new Vector2( 40, 0 ), restored.PageOffsets[page.Id] );
         Assert.Empty( restored.Document.DeletedBoards );
         Assert.Empty( DocumentValidator.ValidateSession( restored, Kinds ) );
-        Assert.Equal( EditRefusal.NoDeletedBoard, BoardEdits.Restore( restored )
+        Assert.Equal( EditRefusal.NoDeletedBoard, BoardEdits.Restore( restored, Kinds )
             .Refusal );
     }
 
@@ -204,7 +204,7 @@ public sealed partial class BoardManagementTests
 
         session = BoardEdits.Delete( session, BoardId.Whiteboard, DateTimeOffset.UnixEpoch ).Value;
 
-        var restored = BoardEdits.Restore( session ).Value;
+        var restored = BoardEdits.Restore( session, Kinds ).Value;
 
         Assert.Equal( BoardId.Whiteboard, restored.Document.Boards[0].Id );
     }
@@ -245,7 +245,7 @@ public sealed partial class BoardManagementTests
 
         session = BoardEdits.WithBuiltIn( session, BoardId.Whiteboard ).Value;
 
-        var restored = BoardEdits.Restore( session ).Value;
+        var restored = BoardEdits.Restore( session, Kinds ).Value;
 
         Assert.Equal( "whiteboard-2", restored.Document.ActiveBoard.Id.Value );
         Assert.Equal( restored.Document.ActiveBoard.Id, Assert.Single( restored.Histories[page.Id].Undo )
@@ -304,7 +304,7 @@ public sealed partial class BoardManagementTests
         Assert.Equal( EditRefusal.InvalidValue, BoardEdits.MovePage( withPicture, picture, BoardId.Overlay )
             .Refusal );
 
-        Assert.Equal( EditRefusal.InvalidValue, BoardEdits.CopyPage( withPicture, picture, BoardId.Overlay )
+        Assert.Equal( EditRefusal.InvalidValue, BoardEdits.CopyPage( withPicture, picture, BoardId.Overlay, Kinds )
             .Refusal );
     }
 

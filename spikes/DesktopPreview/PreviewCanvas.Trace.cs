@@ -63,7 +63,7 @@ internal sealed partial class PreviewCanvas
         _ = TraceRenderedAsync( batch.Rendered, frame.Id );
     }
 
-    private static async Task TraceRenderedAsync( Task rendered, long frame )
+    private async Task TraceRenderedAsync( Task rendered, long frame )
     {
         try
         {
@@ -72,7 +72,7 @@ internal sealed partial class PreviewCanvas
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Console.Error.WriteLine( $"Frame {frame}: the composition batch did not report Rendered: {error.Message}" );
+            _session.Links.Failures.Report( PreviewFailureNames.FrameBatch, error );
         }
     }
 

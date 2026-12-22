@@ -143,10 +143,62 @@ public sealed partial class WayscriberImportTests : IDisposable
         Directory.CreateSymbolicLink( Destination.SessionsDirectory, Source );
         var before = Snapshot( Source );
 
-        Assert.Throws<ArgumentException>( ( ) =>
+        var error = Assert.Throws<ImportDestinationException>( ( ) =>
             WayscriberImport.Run( Destination, Path.Combine( Source, "absent.toml" ), [Source], false ) );
 
+        Assert.True( error.IsLink );
+        Assert.Equal( Destination.SessionsDirectory, error.Destination );
+        Assert.Equal( Source, error.Other );
+        Assert.DoesNotContain( _root, error.Message, StringComparison.Ordinal );
         Assert.Equal( before, Snapshot( Source ) );
+    }
+
+    [Fact]
+    public void ADestinationInsideASourceNamesBothPaths( )
+    {
+        var source = Path.GetDirectoryName( Destination.Config )!;
+
+        var error = Assert.Throws<ImportDestinationException>( ( ) => WayscriberImport.Run( Destination, Destination.Config, [source], false ) );
+
+        Assert.False( error.IsLink );
+        Assert.Equal( Destination.Config, error.Destination );
+        Assert.Equal( Destination.Config, error.Other );
+    }
+
+    /// <summary>The user's own configuration is damaged. The old file is good, so the report must not blame it.</summary>
+    [Fact]
+    public void ADamagedDestinationConfigIsReportedAsTheDestination( )
+    {
+        var source = Path.Combine( Source, "config.toml" );
+        File.WriteAllText( source, "[drawing]\ndefault_thickness = 7.5\n" );
+        Directory.CreateDirectory( Path.GetDirectoryName( Destination.Config )! );
+        File.WriteAllText( Destination.Config, "{ damaged" );
+
+        var result = WayscriberImport.Run( Destination, source, [Source], dryRun: false );
+
+        var entry = Assert.Single( result.Entries, entry => entry.Disposition == ImportDisposition.Invalid );
+        Assert.Equal( ImportProblem.Destination, entry.Problem );
+        Assert.Equal( source, entry.Source );
+        Assert.Equal( Destination.Config, entry.Target );
+        Assert.Equal( "{ damaged", File.ReadAllText( Destination.Config ) );
+    }
+
+    /// <summary>A file where the sessions folder belongs refuses every new session.</summary>
+    [Fact]
+    public void ASessionThatCannotBeSavedIsReportedAsTheDestination( )
+    {
+        var source = Path.Combine( Source, "lesson.wayscriber-session" );
+        File.WriteAllText( source, Session( 8 ) );
+        Directory.CreateDirectory( Path.GetDirectoryName( Destination.SessionsDirectory )! );
+        File.WriteAllText( Destination.SessionsDirectory, "in the way" );
+
+        var result = WayscriberImport.Run( Destination, Path.Combine( Source, "absent.toml" ), [Source], dryRun: false );
+
+        Assert.Equal( 0, result.ImportedSessions );
+        var entry = Assert.Single( result.Entries, entry => entry.Disposition == ImportDisposition.Invalid );
+        Assert.Equal( ImportProblem.Destination, entry.Problem );
+        Assert.Equal( source, entry.Source );
+        Assert.Equal( Destination.SessionsDirectory, Path.GetDirectoryName( entry.Target ) );
     }
 
     /// <summary>

@@ -45,7 +45,12 @@ internal sealed class PickerContext
 
     internal Outcome WriteClipboard( string text ) => _owner.WriteClipboardText( text );
 
-    internal Outcome ReadClipboard( ) => _owner.ReadColorClipboard( );
+    internal Outcome ReadClipboard( )
+    {
+        var admission = _owner.State.Operations.Admit( OperationSlot.ColorPaste, UiText.Operations );
+
+        return admission.Accepted ? Outcome.With( new ColorClipboardRead( admission.Id ) ) : Outcome.Consumed;
+    }
 
     internal Outcome Cancel( OperationSlot slot ) => _owner.CancelSlot( slot );
 

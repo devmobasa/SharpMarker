@@ -23,7 +23,7 @@ internal sealed partial class MonitorsCard
 
     private readonly StackPanel _roles = new( ) { Spacing = CompanionTheme.Unit };
 
-    private readonly Button _forget;
+    private readonly ConfirmAction _forget;
 
     private readonly CheckBox _include = new( )
     {
@@ -39,15 +39,16 @@ internal sealed partial class MonitorsCard
 
     /// <param name="monitors">The monitors settings as the draft holds them now.</param>
     /// <param name="change">Applies an edit to the monitors settings of the draft.</param>
-    internal MonitorsCard( Func<MonitorsConfig> monitors, Action<Func<MonitorsConfig, MonitorsConfig>> change, EditorText text )
+    internal MonitorsCard( Func<MonitorsConfig> monitors, Action<Func<MonitorsConfig, MonitorsConfig>> change, EditorText text, ControlsText controls )
     {
         _text = text;
         _change = change;
         AutomationProperties.SetName( _toolbar, text.ToolbarMonitor );
         _toolbar.SelectionChanged += ( _, _ ) => ChooseToolbar( );
 
-        _forget = new Button { Name = MonitorsNames.Forget, Content = text.ForgetMonitors, Theme = CompanionTheme.Kit.SecondaryButton };
-        _forget.Click += ( _, _ ) => _change( settings => settings with { Roles = [], Toolbar = null } );
+        _forget = new ConfirmAction( controls, MonitorsNames.Forget, text.ForgetMonitors, text.ForgetMonitors, SettingsTheme.ControlHeight,
+            Forget )
+        { Question = text.ForgetMonitorsQuestion };
 
         Rows.Children.Add( SettingsLayout.Row( SettingsLayout.Labels( text.ToolbarMonitor, "" ), _toolbar ) );
         AutomationProperties.SetName( _include, text.IncludeNewMonitors );
@@ -62,7 +63,8 @@ internal sealed partial class MonitorsCard
         Rows.Children.Add( SettingsLayout.Row( SettingsLayout.Labels( text.IncludeNewMonitors, text.IncludeNewMonitorsNote ), _include ) );
         Rows.Children.Add( _connected );
         Rows.Children.Add( _roles );
-        Rows.Children.Add( _forget );
+        Rows.Children.Add( _forget.Trigger );
+        Rows.Children.Add( _forget.Prompt );
         Show( monitors( ) );
     }
 
@@ -99,7 +101,14 @@ internal sealed partial class MonitorsCard
             _roles.Children.Add( SettingsLayout.Note( _text.NoMonitorRoles ) );
         }
 
-        _forget.IsEnabled = !monitors.Roles.IsEmpty || monitors.Toolbar is not null;
+        _forget.SetAvailability( visible: true, enabled: !monitors.Roles.IsEmpty || monitors.Toolbar is not null );
+    }
+
+    /// <summary>Forgets every role and the toolbar monitor. That leaves nothing to forget, so the focus moves to the toolbar monitor.</summary>
+    private void Forget( )
+    {
+        _change( settings => settings with { Roles = [], Toolbar = null } );
+        _toolbar.Focus( );
     }
 
     /// <summary>The include-new switch and the toolbar choice as the monitors settings have them.</summary>

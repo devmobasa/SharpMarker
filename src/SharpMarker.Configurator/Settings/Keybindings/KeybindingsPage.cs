@@ -100,6 +100,14 @@ internal sealed partial class KeybindingsPage : ISettingsPage
 
     Control ISettingsPage.View => View;
 
+    /// <summary>Reveals the row of the command with this id.</summary>
+    bool ISettingsPage.Reveal( string key )
+    {
+        Reveal( new CommandId( key ) );
+
+        return true;
+    }
+
     void ISettingsPage.Refresh( SettingsSession session ) => ShowIssues( session.Snapshot.Diagnostics );
 
     object? ISettingsPage.CaptureDrafts( ) => CaptureViewState( );
@@ -145,6 +153,8 @@ internal sealed partial class KeybindingsPage : ISettingsPage
         Filter( );
         if ( _rows.FirstOrDefault( row => row.Command.Id == id ) is not { } row )
         {
+            RevealUnsupported( id );
+
             return;
         }
 

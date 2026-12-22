@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
 using SharpMarker.Services.Portals;
 using Tmds.DBus.Protocol;
@@ -18,6 +19,9 @@ public sealed partial class GlobalShortcuts
     /// that raced its end on another thread never lands over the state its end left; zero while none may.
     /// </summary>
     private long _toggleGeneration;
+
+    /// <summary>The log already says that this desktop has no global shortcuts; a bound session clears it.</summary>
+    private bool _unavailable;
 
     private ToggleShortcutState ReadToggle( PortalResponse response )
     {
@@ -46,6 +50,10 @@ public sealed partial class GlobalShortcuts
             TriggerDescription = trigger
         };
 
+    /// <summary>Why the shortcuts are not bound. A portal may refuse an application whose name it could not be told, so that is said too.</summary>
+    private string Describe( Exception error ) =>
+        _unnamed && error is PortalRequestException ? $"{error.Message} {_text.PortalTakesNoName}" : error.Message;
+
     /// <summary>The state <paramref name="generation"/> found, unless that generation has ended or a newer one has started.</summary>
     private void SetToggle( long generation, ToggleShortcutState state )
     {
@@ -56,6 +64,18 @@ public sealed partial class GlobalShortcuts
                 ToggleState = state;
             }
         }
+    }
+
+    /// <summary>One missing interface or portal is one line in the log, however often the portal restarts without it.</summary>
+    private void ReportUnavailable( long generation, DBusErrorReplyException error )
+    {
+        SetToggle( generation, new( false, _preferredTrigger, error.Message ) );
+        if ( !_unavailable )
+        {
+            _logger.LogInformation( "This desktop has no global shortcuts: {Reason}; waiting for its portal to change.", error.Message );
+        }
+
+        _unavailable = true;
     }
 
     private void ClaimToggle( long generation )

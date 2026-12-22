@@ -48,11 +48,13 @@ internal sealed class SceneThumbnails : IDisposable
 
     /// <param name="decoded">An image the frame's painter has already decoded, or null; asking never decodes.</param>
     /// <param name="frame">Reads the scene area on the render owner thread, only for visible thumbnails; null keeps their reference frames.</param>
-    internal SceneThumbnails( SkiaTextLayoutEngine text, Func<AssetId, SKImage?> decoded, Func<SceneId, Rect2?>? frame = null )
+    /// <param name="scales">How much smaller than its picture each decoded image is; none is without it.</param>
+    internal SceneThumbnails( SkiaTextLayoutEngine text, Func<AssetId, SKImage?> decoded, Func<SceneId, Rect2?>? frame = null,
+        Func<AssetId, Vector2>? scales = null )
     {
         _decoded = decoded;
         _frame = frame;
-        _painter = new( text, new ImageSource( pending: _ => true, borrowed: Borrow ), new( Paths: 2 * 1024 * 1024, Images: 1 ) );
+        _painter = new( text, new ImageSource( pending: _ => true, borrowed: Borrow, copyScale: scales ), new( Paths: 2 * 1024 * 1024, Images: 1 ) );
     }
 
     /// <summary>Resolve monitor frames before chrome damage is compared, so a changed frame repaints even when its scene is unchanged.</summary>

@@ -196,6 +196,10 @@ public sealed partial class OverlayEnglishGoldenTests
                 text.AppendLine( $"{widget.Label} | {widget.Detail} | {widget.Shortcut}" );
 
                 break;
+            case InlineTextFieldVisual field:
+                text.AppendLine( $"{(field.Composed.Length == 0 ? field.Placeholder : field.Composed)} |  | " );
+
+                break;
             case StatusVisual status:
                 text.AppendLine( status.Text + " | " + status.Notice );
                 foreach ( var segment in status.Segments )

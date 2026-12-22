@@ -12,6 +12,8 @@ public static class RenderProfileNames
 
     public const string ExportProfileKey = "exportProfile";
 
+    public const string MappingsKey = "mappings";
+
     public const string Normal = "normal";
 
     public const string Print = "print";

@@ -18,6 +18,20 @@ public sealed class ViewRenderPolicyTests
         Assert.False( GestureFrame( policy, 10_000_000 ) );
     }
 
+    [Theory]
+    [InlineData( 20, 0.8f, true )]
+    [InlineData( 20, 0.95f, false )]
+    [InlineData( 20, 1.5f, false )]
+    [InlineData( 5, 0.8f, false )]
+    public void OnlyASlowGestureThatHasZoomedOutSomeWayFoldsItsFramesIntoTheKeptPixels( double transform, float ratio, bool expected )
+    {
+        var policy = new ViewRenderPolicy( );
+        SettledFrame( policy, 10_000_000 );
+        policy.Transform( transform );
+
+        Assert.Equal( expected, policy.PrefersRebase( ratio ) );
+    }
+
     [Fact]
     public void BackdropCostIsReportedSeparatelyButStillCountsAgainstTheSharpBudget( )
     {

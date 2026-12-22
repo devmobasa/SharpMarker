@@ -41,8 +41,8 @@ public sealed partial class FrameComposer
         return true;
     }
 
-    /// <summary>Whether this composer already holds an image decoded, so new pixels for it would change nothing it paints.</summary>
-    public bool HoldsImage( AssetId asset ) => _shapes.Decoded( asset ) is not null;
+    /// <summary>Whether this composer already holds an image decoded, as large as it shows it, so new pixels for it would change nothing it paints.</summary>
+    public bool HoldsImage( AssetId asset ) => _shapes.Holds( asset );
 
     public void InvalidateImages( AssetId? asset = null )
     {
@@ -51,16 +51,13 @@ public sealed partial class FrameComposer
         _thumbnails.InvalidateImages( asset );
 
         // A halo decided over the old pixels is in the live rasters too: they are painted again over the new ones.
-        if ( LooksBeneath( _shapes.Colors ) )
+        if ( _shapes.LooksBeneath )
         {
             _liveRasters.Dispose( );
         }
 
-        _imagesInvalidated = true;
+        _arrivals.Add( asset );
     }
-
-    /// <summary>Whether the view decides halos from what lies beneath: halos under ink, or text halos that contrast with the background.</summary>
-    private static bool LooksBeneath( InkColors colors ) => colors.Rimmed || colors.TextHaloOverBackground;
 
     private void RetireLiveRasterForDisplay( Viewport viewport, float scale )
     {
@@ -70,29 +67,31 @@ public sealed partial class FrameComposer
         }
     }
 
+    /// <summary>Paints the regions afresh, or with <paramref name="appended"/>, only the shapes from that place on, onto what they show.</summary>
     private void PaintDocumentRegions( DocumentVisual visual, Backdrop background, Viewport viewport, float scale, DamageRegions regions,
-        int pressurePrefix )
+        int pressurePrefix, int appended )
     {
         // Release the sharing snapshot BEFORE mutation.
-        var surface = _raster.BeginPaint( );
+        var canvas = _raster.BeginPaint( ).Canvas;
         _text.BeginFrame( );
-        var canvas = surface.Canvas;
-        using var canvasScope = new CanvasScope( canvas );
         using var clip = new DamageClip( regions );
-        clip.Apply( canvas );
-        canvas.Clear( SKColors.Transparent );
-        if ( _raster.Backdrop is { } backdrop )
+        if ( appended == 0 )
         {
-            canvas.DrawImage( backdrop, 0, 0, new SKSamplingOptions( ), _replace );
-        }
-        else
-        {
-            PaintBackground( canvas, background, viewport, scale, _raster.BoardOrigin );
+            using var canvasScope = new CanvasScope( canvas );
+            clip.Apply( canvas );
+            canvas.Clear( SKColors.Transparent );
+            if ( _raster.Backdrop is { } backdrop )
+            {
+                canvas.DrawImage( backdrop, 0, 0, new SKSamplingOptions( ), _replace );
+            }
+            else
+            {
+                _backdrop.Paint( canvas, background, viewport, scale, _raster.BoardOrigin );
+            }
         }
 
-        canvas.Restore( );
         _shapes.PaintOver( background, viewport );
-        _shapes.PaintDamagedDocument( canvas, visual, viewport, scale, _raster.Info, clip, pressurePrefix );
+        _shapes.PaintDamagedDocument( canvas, visual, viewport, scale, _raster.Info, clip, pressurePrefix, appended );
 
         _raster.EndPaint( );
     }
@@ -196,39 +195,19 @@ public sealed partial class FrameComposer
 
     private void UpdateBackgroundRaster( SKImageInfo info, Backdrop background, Viewport viewport, float scale, bool invalidated )
     {
-        if ( invalidated )
+        if ( !invalidated )
         {
-            _raster.ReplaceBackdrop( null );
-            if ( background.Picture is not null || background.IsLive && viewport.Frozen is not null )
-            {
-                var image = background.Picture;
-                var id = image?.Asset ?? viewport.Frozen!.Asset;
-                var decoded = _shapes.BackgroundImage( id );
-                using var backdrop = new SKBitmap( info );
-                if ( decoded is null )
-                {
-                    using var canvas = new SKCanvas( backdrop );
-                    canvas.Clear( SKColors.Transparent );
-                    PaintBackground( canvas, background, viewport, scale, _raster.BoardOrigin );
-                }
-                else
-                {
-                    var destination = BackgroundDestination( image, viewport );
-                    RasterBands.Paint( backdrop, canvas =>
-                    {
-                        canvas.Clear( SKColors.Transparent );
-                        canvas.Scale( scale );
-                        canvas.Translate( viewport.Origin.X, viewport.Origin.Y );
-                        canvas.Scale( viewport.Zoom );
-                        PaintUnderlay( canvas, background, _raster.BoardOrigin );
-                        using var paint = new SKPaint { Color = SKColors.White };
-                        ShapePainter.PaintDecodedImage( canvas, decoded, SKRect.Create( decoded.Width, decoded.Height ), destination, paint );
-                    } );
-                }
+            return;
+        }
 
-                backdrop.SetImmutable( );
-                _raster.ReplaceBackdrop( SKImage.FromBitmap( backdrop ) );
-            }
+        _raster.ReplaceBackdrop( null );
+        if ( BackdropPainter.ImageOf( background, viewport ) is { } asset )
+        {
+            using var backdrop = new SKBitmap( info );
+            _backdrop.PaintImage( backdrop, asset, background, viewport, scale, _raster.BoardOrigin );
+
+            backdrop.SetImmutable( );
+            _raster.ReplaceBackdrop( SKImage.FromBitmap( backdrop ) );
         }
     }
 
@@ -239,32 +218,13 @@ public sealed partial class FrameComposer
             _shapes.CollectTextReferences( new( visual.Nodes, null ), _nextDocumentText );
             UpdateTextOwners( _documentText, _nextDocumentText );
             (_documentText, _nextDocumentText) = (_nextDocumentText, _documentText);
-            _shapeLookup.Clear( );
-            foreach ( var node in visual.Nodes )
-            {
-                _shapeLookup.Add( (( Shape ) node.Payload).Id, node );
-            }
+            _documentDamage.Remember( visual.Nodes );
         }
 
         // Preview text keys are small; unchanged document references remain retained without scanning the scene each chrome frame.
         if ( visual.Preview != _visual.Preview )
         {
-            var previewNodes = ImmutableArray.CreateBuilder<DisplayNode>( );
-            _previewTextIds.Clear( );
-            if ( CanChangeText( visual.Preview ) )
-            {
-                _shapes.AddPreviewTargets( visual.Preview, _previewTextIds );
-            }
-
-            foreach ( var id in _previewTextIds )
-            {
-                if ( _shapeLookup.TryGetValue( id, out var node ) )
-                {
-                    previewNodes.Add( node );
-                }
-            }
-
-            var previewText = _shapes.TextReferences( new( previewNodes.ToImmutable( ), visual.Preview ) );
+            var previewText = _shapes.TextReferences( new( _documentDamage.TextTargets( visual.Preview ), visual.Preview ) );
             UpdateTextOwners( _previewText, previewText );
             _previewText = previewText;
         }
@@ -283,7 +243,7 @@ public sealed partial class FrameComposer
         if ( nodesChanged || _liveId != live?.Id || _background != background || _viewport?.Frozen?.Asset != viewport.Frozen?.Asset )
         {
             _liveId = live?.Id;
-            _shapes.Retain( visual.Nodes, live is null ? [] : [live], background.Picture?.Asset ?? (background.IsLive ? viewport.Frozen?.Asset : null) );
+            _shapes.Retain( visual.Nodes, live is null ? [] : [live], BackdropPainter.ImageOf( background, viewport ) );
         }
 
         // With no preview showing, the last one's damage has been painted: its resolved targets would only keep their geometry alive, as
@@ -294,13 +254,7 @@ public sealed partial class FrameComposer
         }
     }
 
-    /// <summary>
-    /// Whether the preview can change how its targets' text is laid out: one that resizes, restyles or replaces them. Moved, turned and
-    /// erased shapes keep their committed text.
-    /// </summary>
-    private static bool CanChangeText( ShapePreviewVisual? preview ) => preview is ResizeVisual or StyleVisual or RestyleVisual or ReplaceVisual;
-
-    private static void ValidateTarget( SKBitmap target, Viewport viewport, float scale )
+    internal static void ValidateTarget( SKBitmap target, Viewport viewport, float scale )
     {
         if ( target.GetPixels( ) == 0 ||
              !float.IsFinite( scale ) ||
@@ -367,13 +321,13 @@ public sealed partial class FrameComposer
     }
 
     private static Rect2 HoleDamage( Point2 center, float radius, float scale ) =>
-        RoundOut( ScaleRect( new( center.X - radius, center.Y - radius, center.X + radius, center.Y + radius ), scale ) );
+        ShapePainter.DeviceRect( new( center.X - radius, center.Y - radius, center.X + radius, center.Y + radius ), scale );
 
     private bool PaintLiveNode( SKCanvas canvas, DisplayNode node, Rect2 fullTarget, Viewport viewport, float scale )
     {
         if ( node.Payload is PageTransitionVisual transition )
         {
-            _pageTransitions.Paint( canvas, node.DrawingBounds, transition );
+            _pageTransitions.Paint( canvas, node.DrawingBounds, transition, _raster.SharpImage( transition.NextView, scale ) );
 
             return true;
         }

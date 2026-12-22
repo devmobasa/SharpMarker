@@ -54,7 +54,7 @@ public sealed class PaletteLabelTests
             host.Type( box.Name!, "  Accent  " );
             await AboutWindowTests.Settle( );
             Assert.Equal( "Accent", host.Text( PresetsNames.PaletteTool( 0, PaletteCard.CaptionInfix, 0 ) ) );
-            Assert.Equal( "Accent", AutomationProperties.GetName( field ) );
+            Assert.Equal( chinese ? "Accent，Wayscriber，#ff4040" : "Accent, Wayscriber, #ff4040", AutomationProperties.GetName( field ) );
             field.Close( );
             host.Click( EditorNames.Save );
             await host.UntilIdleAsync( ( ) => !host.Styles.Dirty );

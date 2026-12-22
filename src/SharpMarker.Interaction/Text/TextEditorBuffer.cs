@@ -20,12 +20,15 @@ internal sealed partial class TextEditorBuffer
 
     internal bool HistoryTrimmed { get; private set; }
 
+    private readonly int _maximum;
+
     private bool _typing;
 
     private ImmutableArray<SelectionRange> _visualSelection = [];
 
-    internal TextEditorBuffer( string text )
+    internal TextEditorBuffer( string text, int maximum = TextLimits.MaximumCharacters )
     {
+        _maximum = maximum;
         Text = text;
         Caret = text.Length;
     }
@@ -192,7 +195,7 @@ internal sealed partial class TextEditorBuffer
         var clean = Clean( input );
         var ranges = SelectionRanges;
         var selectedLength = ranges.Sum( range => range.End - range.Start );
-        var inserted = TextEdit.Truncate( clean, TextLimits.MaximumCharacters - (Text.Length - selectedLength) );
+        var inserted = TextEdit.Truncate( clean, _maximum - (Text.Length - selectedLength) );
         if ( clean.Length > 0 && inserted.Length == 0 )
         {
             return false;
@@ -290,15 +293,18 @@ internal sealed partial class TextEditorBuffer
         return changed;
     }
 
-    internal void ApplyCommit( TextCommit commit, bool join )
+    internal void ApplyCommit( TextCommit commit, bool join ) =>
+        ApplyCommit( commit.Text, commit.DeleteBefore, commit.DeleteAfter, commit.ReplaceSelection, join );
+
+    internal void ApplyCommit( string text, int deleteBefore, int deleteAfter, bool replaceSelection, bool join )
     {
         var original = Snapshot;
         var count = _undo.Count;
-        var surrounds = commit is { DeleteBefore: > 0 } or { DeleteAfter: > 0 };
-        DeleteSurrounding( commit.DeleteBefore, commit.DeleteAfter );
-        if ( commit.ReplaceSelection )
+        var surrounds = deleteBefore > 0 || deleteAfter > 0;
+        DeleteSurrounding( deleteBefore, deleteAfter );
+        if ( replaceSelection )
         {
-            ReplaceCore( commit.Text, typing: !surrounds, join: join );
+            ReplaceCore( text, typing: !surrounds, join: join );
         }
 
         // Deleting and reinserting the same text must preserve both histories.

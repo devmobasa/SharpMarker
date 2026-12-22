@@ -18,7 +18,7 @@ public enum ImportArea
 
 public enum ImportProblem
 {
-    None, FileAccess, InvalidData
+    None, FileAccess, InvalidData, Destination
 }
 
 public sealed record ImportEntry( string Source, string? Target, ImportDisposition Disposition )

@@ -179,13 +179,13 @@ internal sealed class DrawShapeSession : SceneGesture<IDrawShapeContext>, IShape
     /// <summary>Whether the drag is too small to commit a shape, which is also when the size badge stays hidden.</summary>
     private bool IsTiny( )
     {
-        var delta = _end - _start;
+        var pixels = (_end - _start) * State.Viewport.Zoom;
         if ( _tool is Tool.Line or Tool.Arrow )
         {
-            return MathF.Abs( delta.X ) < 0.5f && MathF.Abs( delta.Y ) < 0.5f;
+            return MathF.Abs( pixels.X ) < ShapeDrag.MinimumPixels && MathF.Abs( pixels.Y ) < ShapeDrag.MinimumPixels;
         }
 
-        return MathF.Abs( delta.X ) < 1 || MathF.Abs( delta.Y ) < 1;
+        return MathF.Abs( pixels.X ) < ShapeDrag.MinimumPixels || MathF.Abs( pixels.Y ) < ShapeDrag.MinimumPixels;
     }
 
     private string SizeText( )

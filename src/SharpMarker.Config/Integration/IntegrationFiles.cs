@@ -28,12 +28,14 @@ public static class IntegrationFiles
             .Replace( "\"", "\\\"", StringComparison.Ordinal )
             .Replace( "%", "%%", StringComparison.Ordinal );
 
+        // 4 and 75 are the exit codes of a stop with problems and of a profile another instance owns.
         return "[Unit]\nDescription=Wayscriber daemon\nAfter=graphical-session.target\nPartOf=graphical-session.target\n\n" +
                "[Service]\nType=simple\n" +
                "ExecStartPre=/bin/sh -c 'case \"$${WAYLAND_DISPLAY}\" in /*) socket=\"$${WAYLAND_DISPLAY}\";; " +
                "*) socket=\"$${XDG_RUNTIME_DIR}/$${WAYLAND_DISPLAY}\";; esac; " +
                "for attempt in 1 2 3 4 5 6 7 8 9 10; do [ -n \"$${WAYLAND_DISPLAY}\" ] && [ -S \"$$socket\" ] && exit 0; sleep 1; done; exit 1'\n" +
-               $"ExecStart=\"{escaped}\" --daemon\nRestart=on-failure\nRestartSec=5\nRestartPreventExitStatus=75\nSuccessExitStatus=75\nTimeoutStopSec=40\n\n" +
+               $"ExecStart=\"{escaped}\" --daemon\n" +
+               "Restart=on-failure\nRestartSec=5\nRestartPreventExitStatus=4 75\nSuccessExitStatus=75\nTimeoutStopSec=40\n\n" +
                "[Install]\nWantedBy=graphical-session.target\n";
     }
 

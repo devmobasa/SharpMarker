@@ -87,7 +87,7 @@ public sealed class ImageSceneTests
 
         session = ImageSceneEdits.Import( session, new( new( new string( 'e', 64 ) ), "image/png", 1, 1, 32 * 1024 * 1024 ), "Replacement", kinds ).Value;
 
-        var restored = DocumentEdits.Restore( session );
+        var restored = DocumentEdits.Restore( session, kinds );
         Assert.Equal( EditRefusal.AssetBudget, restored.Refusal );
         Assert.Same( session, restored.Value );
     }

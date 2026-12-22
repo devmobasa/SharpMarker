@@ -22,7 +22,7 @@ public sealed class InterfaceLanguageKeySetTests
         Assert.Equal( Enum.GetValues<OperationSlot>( ).Order( ), text.Operations.Labels.Keys.Order( ) );
         Assert.Equal( Enum.GetValues<OperationSlot>( ).Order( ), text.Operations.BusyLabels.Keys.Order( ) );
         Assert.Equal( Enum.GetValues<RefusalReason>( ).Order( ), text.Refusals.Reasons.Keys.Order( ) );
-        Assert.Equal( new[] { 0, 2, 3, 4 }, text.Tour.Bodies.Keys.Order( ) );
+        Assert.Equal( new[] { 2, 3 }, text.Tour.Bodies.Keys.Order( ) );
         Assert.Equal( Enum.GetValues<DragTool>( ).Order( ), text.Drag.Tools.Keys.Order( ) );
         Assert.Equal( Enum.GetValues<ArrowStyle>( ).Order( ), text.StyleNotices.ArrowStyles.Keys.Order( ) );
         Assert.Equal( Enum.GetValues<RedactionMode>( ).Order( ), text.StyleNotices.RedactionModes.Keys.Order( ) );

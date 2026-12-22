@@ -6,6 +6,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Services.Integration;
 using SharpMarker.Services.Processes;
+using SharpMarker.Services.Styles;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -67,6 +68,46 @@ public sealed class StructuredResultTextTests
         Assert.Contains( "external stderr", text.Background.Failure( process ), StringComparison.Ordinal );
         Assert.Contains( "/saved/中文 file", text.Background.Result( new( SetupResultKind.Installed, "/saved/中文 file" ) ), StringComparison.Ordinal );
         Assert.Equal( "[!! Delete “名字 [saved]”? !!]", text.Presets.DeleteQuestion( "名字 [saved]" ) );
+    }
+
+    [Fact]
+    public async Task ALinkedSettingsFileIsNamedAndNoReplacementIsOffered( )
+    {
+        var root = Directory.CreateTempSubdirectory( "linked-settings-" );
+        try
+        {
+            var paths = AppPaths.ForProfile( root.FullName );
+            var text = ConfiguratorText.English;
+            Link( paths.Config );
+            Link( paths.Styles );
+
+            var configuration = new ConfigurationDocument( new( paths ) );
+            await configuration.LoadAsync( );
+            Assert.Equal( "config.json is a symbolic link, which Wayscriber does not follow", Message( configuration.StatusInfo ) );
+            Assert.False( configuration.BrokenFile );
+            Assert.False( await configuration.SaveAsync( replaceBrokenFile: true ) );
+            Assert.Equal( "config.json is a symbolic link, which Wayscriber does not follow", Message( configuration.StatusInfo ) );
+
+            var styles = new StyleLibraryDocument( new( paths.Styles ) );
+            await styles.LoadAsync( );
+            Assert.Equal( "styles.json is a symbolic link, which Wayscriber does not follow", Message( styles.StatusInfo ) );
+            Assert.False( styles.BrokenFile );
+            Assert.False( await styles.SaveAsync( replaceBrokenFile: true ) );
+            Assert.Equal( "styles.json is a symbolic link, which Wayscriber does not follow", Message( styles.StatusInfo ) );
+
+            string Message( DocumentStatus status ) => text.Documents.Format( status, text.Keybindings, text.Commands );
+
+            void Link( string path )
+            {
+                Directory.CreateDirectory( Path.GetDirectoryName( path )! );
+                File.WriteAllText( path + ".target", "{}" );
+                File.CreateSymbolicLink( path, path + ".target" );
+            }
+        }
+        finally
+        {
+            root.Delete( recursive: true );
+        }
     }
 
     [AvaloniaFact]

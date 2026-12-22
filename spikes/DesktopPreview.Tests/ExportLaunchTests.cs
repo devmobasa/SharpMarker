@@ -101,7 +101,7 @@ public sealed class ExportLaunchTests
     {
         var launcher = new RecordingLauncher( );
         using var session = new PreviewSession( launcher: launcher );
-        var links = new PreviewSessionLinks( session, launcher, null );
+        var links = new PreviewSessionLinks( session, launcher, null, new( ) );
         links.Dispose( );
 
         await links.OpenSavedFolderAsync( Path.Combine( Path.GetTempPath( ), "Saved.png" ) );

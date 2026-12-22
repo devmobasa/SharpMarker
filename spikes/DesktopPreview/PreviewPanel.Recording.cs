@@ -62,7 +62,7 @@ internal static class RecordingShutdownPolicy
 
     internal static async Task<bool> SaveBeforePromptAsync( PreviewSession session, TimeProvider time )
     {
-        if ( !await WaitForRecordingAsync( session.RecordingWork, time ) )
+        if ( !await WaitForRecordingAsync( session, session.RecordingWork, time ) )
         {
             return false;
         }
@@ -77,12 +77,14 @@ internal static class RecordingShutdownPolicy
             session.Execute( CommandNames.RecordScreen );
         }
 
-        return await WaitForRecordingAsync( session.RecordingWork, time );
+        return await WaitForRecordingAsync( session, session.RecordingWork, time );
     }
 
-    internal static Task WaitForShutdownAsync( Task shutdown, TimeProvider time ) => WaitForRecordingAsync( shutdown, time );
+    internal static Task WaitForShutdownAsync( PreviewSession session, Task shutdown, TimeProvider time ) =>
+        WaitForRecordingAsync( session, shutdown, time );
 
-    private static async Task<bool> WaitForRecordingAsync( Task work, TimeProvider time )
+    /// <summary>Whether the recording writer finished in time; what it retained is offered on the next start when it did not.</summary>
+    private static async Task<bool> WaitForRecordingAsync( PreviewSession session, Task work, TimeProvider time )
     {
         try
         {
@@ -90,9 +92,9 @@ internal static class RecordingShutdownPolicy
 
             return true;
         }
-        catch ( TimeoutException )
+        catch ( TimeoutException error )
         {
-            Console.Error.WriteLine( "The recording writer did not finish before Quit; retained fragments will be offered on restart." );
+            session.Links.Failures.Report( PreviewFailureNames.RecordingShutdown, error );
 
             return false;
         }

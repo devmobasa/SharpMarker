@@ -128,6 +128,9 @@ internal static partial class WidgetIds
 
     internal const string Save = "save";
 
+    /// <summary>The toolbar's one preset button while every slot is empty.</summary>
+    internal const string SaveStyle = "save-style";
+
     internal const string Section = "section:";
 
     internal const string SectionColour = "section:colour";

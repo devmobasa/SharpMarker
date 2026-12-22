@@ -42,9 +42,7 @@ public static class RecoverySessions
 
         foreach ( var path in paths.Order( StringComparer.Ordinal ) )
         {
-            var name = Path.GetFileNameWithoutExtension( path );
-            var separator = name.LastIndexOf( StorageNames.Recovery, StringComparison.Ordinal );
-            if ( separator < 0 || !Guid.TryParseExact( name[(separator + 10)..], LocalNames.N, out _ ) )
+            if ( !IsRecoveryCopy( path ) )
             {
                 continue;
             }
@@ -81,6 +79,15 @@ public static class RecoverySessions
         }
 
         return new( recovered.ToImmutable( ), complete );
+    }
+
+    /// <summary>Whether the file at <paramref name="path"/> is named as Clear and a failed final save name a recovery copy.</summary>
+    internal static bool IsRecoveryCopy( string path )
+    {
+        var name = Path.GetFileNameWithoutExtension( path );
+        var separator = name.LastIndexOf( StorageNames.Recovery, StringComparison.Ordinal );
+
+        return separator >= 0 && Guid.TryParseExact( name[(separator + StorageNames.Recovery.Length)..], LocalNames.N, out _ );
     }
 
     private static bool IsSeen( string path, Guid id )

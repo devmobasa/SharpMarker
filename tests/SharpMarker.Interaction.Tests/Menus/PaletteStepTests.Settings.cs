@@ -98,7 +98,7 @@ public sealed partial class PaletteStepTests
 
         Assert.Equal( parentTitle, Chip( s )!.Label );
         Assert.Equal( focused, Focused( s ).Label );
-        Assert.Equal( "Toolbar layout…", Query( s ).Label );
+        Assert.Equal( "Toolbar layout…", Query( s ) );
     }
 
     [Theory]
@@ -184,6 +184,6 @@ public sealed partial class PaletteStepTests
 
         s.Key( TestKeys.Backspace );
         Assert.Null( Chip( s ) );
-        Assert.Equal( query, Query( s ).Label );
+        Assert.Equal( query, Query( s ) );
     }
 }

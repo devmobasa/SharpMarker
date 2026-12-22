@@ -1,5 +1,10 @@
 # Configurator headless tests
 
+The Settings tests are two projects, so that `dotnet test` on the solution runs them side by side. `SharpMarker.Configurator.Layout.Tests`
+holds the slow classes that walk every page in several languages or sizes; everything else is here. The headless application, the pinned
+fonts and the window helpers have one copy, in this project, which the layout project references. Its tests keep the namespace
+`SharpMarker.Configurator.Tests`, so a filter by name works the same in both. Put a helper that both need here.
+
 `AvaloniaFact` and `AvaloniaTheory` use one headless session with a fresh application and dispatcher for each test. Keep that isolation:
 tests exercise languages, culture, focus, timers and toolkit resources. Frames use the real Skia renderer and pinned font fixtures.
 
@@ -16,7 +21,7 @@ same headless session. It checks that retired dispatchers become collectible aft
 It first warms process-wide control themes, which retain the dispatcher that constructed them for the process lifetime.
 It runs outside an `AvaloniaFact` because collection must be checked after the test dispatch has released its application scope.
 
-Run the project in a hard memory limit while investigating retention:
+Run one of the two projects in a hard memory limit while investigating retention:
 
 ```sh
 systemd-run --user --scope --quiet -p MemoryMax=10G -p MemorySwapMax=0 -- \
@@ -24,5 +29,5 @@ systemd-run --user --scope --quiet -p MemoryMax=10G -p MemorySwapMax=0 -- \
   --filter 'Category!=Performance&Category!=Measurement'
 ```
 
-Run test projects one at a time. `SettingsTimingTests` uses `Category=Measurement` for advisory timing runs; the dispatcher lifetime
-guard is a normal regression test and remains in the ordinary test lane.
+Run one project at a time for that and for timing. `SettingsTimingTests` uses `Category=Measurement` for advisory timing runs; the
+dispatcher lifetime guard is a normal regression test and remains in the ordinary test lane.

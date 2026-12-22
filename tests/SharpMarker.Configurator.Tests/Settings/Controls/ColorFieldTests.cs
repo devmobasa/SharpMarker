@@ -148,7 +148,7 @@ public sealed class ColorFieldTests
         var (window, field, _) = Host( allowNone: true );
 
         Assert.Equal( FieldName, field.Name );
-        Assert.Equal( "Colour", AutomationProperties.GetName( field ) );
+        Assert.Equal( "Colour, None", AutomationProperties.GetName( field ) );
         Assert.Equal( FieldName + ColorField.HexSuffix, field.HexBox.Name );
         Assert.Equal( "Colour as hex", AutomationProperties.GetName( field.HexBox ) );
         Assert.Equal( "No colour", AutomationProperties.GetName( Part<Button>( field, ColorField.NoneSuffix ) ) );
@@ -188,6 +188,21 @@ public sealed class ColorFieldTests
             Assert.Equal( "#102030", AboutWindowTests.Find<ColorField>( window, BoardsNames.Template( 0, BoardsNames.Color ) ).HexBox.Text );
             await Task.CompletedTask;
         } );
+    }
+
+    [AvaloniaFact]
+    public void TheNameSaysTheColourAndTheChosenSwatchSaysSo( )
+    {
+        var (window, field, _) = Host( allowNone: true );
+        var red = Swatch( field, "red" );
+        Assert.Equal( "Colour, None", AutomationProperties.GetName( field ) );
+        Assert.Equal( "Red", AutomationProperties.GetName( red ) );
+
+        field.Show( ColorText.Format( ColorSwatches.Of( "red" ) ) );
+
+        Assert.Equal( $"Colour, {field.Text}", AutomationProperties.GetName( field ) );
+        Assert.Equal( "Red, chosen", AutomationProperties.GetName( red ) );
+        window.Close( );
     }
 
     /// <summary>A key into a control inside the flyout, which the window's own key presses do not reach in a headless run.</summary>

@@ -94,7 +94,7 @@ internal sealed partial class SeatInput
 
             // A pen near another of the overlay's monitors brings the toolbar there, or draws there at once where the toolbar stays.
             _proximity = surface;
-            _owner._fingers.Sequence.UpdatePenProximity( Identity, _owner.PlaceOf( surface ) is not null );
+            _owner.Fingers.Sequence.UpdatePenProximity( Identity, _owner.PlaceOf( surface ) is not null );
             Place( _owner.PlaceContact( surface, pressed: false ) );
 
             _enterPending = true;
@@ -103,7 +103,7 @@ internal sealed partial class SeatInput
 
         public void OnProximityOut( )
         {
-            _owner._fingers.Sequence.UpdatePenProximity( Identity, near: false );
+            _owner.Fingers.Sequence.UpdatePenProximity( Identity, near: false );
             _leavePending = true;
             _proximity = null;
         }
@@ -229,7 +229,7 @@ internal sealed partial class SeatInput
                 return;
             }
 
-            _cursor.Refresh( _owner._cursorHidden, _owner._cursorName );
+            _cursor.Refresh( _owner.Mouse.Cursor.Hidden, _owner.Mouse.Cursor.Name );
         }
 
         public void OnRemoved( ) => Dispose( );
@@ -243,7 +243,7 @@ internal sealed partial class SeatInput
             }
 
             _disposed = true;
-            _owner._fingers.Sequence.UpdatePenProximity( Identity, near: false );
+            _owner.Fingers.Sequence.UpdatePenProximity( Identity, near: false );
             if ( _frames.HasRelease )
             {
                 _owner.TabletTip( this, false );

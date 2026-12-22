@@ -31,6 +31,15 @@ internal static class SettingsLayout
         }
     }
 
+    /// <summary>A small label that says what the card it is on is used for.</summary>
+    internal static Border Chip( string text ) => new( )
+    {
+        CornerRadius = new CornerRadius( CompanionTheme.Metrics.CardRadius ),
+        Padding = new Thickness( CompanionTheme.Unit, CompanionTheme.Unit / 2 ),
+        Background = CompanionTheme.Brushes.Selected,
+        Child = new TextBlock { Text = text, FontSize = CompanionTheme.Type.Caption.Size, Foreground = CompanionTheme.Brushes.Text }
+    };
+
     /// <param name="action">A control at the heading's end, such as the page's reset; it wraps below the title in a narrow window.</param>
     internal static StackPanel Page( string title, string description, Control? action = null )
     {
@@ -129,7 +138,14 @@ internal static class SettingsLayout
     /// <summary>Names <paramref name="control"/> for assistive technology by the label beside it.</summary>
     internal static T Labelled<T>( T control, string label ) where T : Control
     {
-        AutomationProperties.SetName( control, label );
+        if ( control is ColorField color )
+        {
+            color.Describe( label );
+        }
+        else
+        {
+            AutomationProperties.SetName( control, label );
+        }
 
         return control;
     }

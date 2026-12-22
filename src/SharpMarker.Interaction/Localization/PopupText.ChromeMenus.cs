@@ -146,6 +146,9 @@ public abstract class ChromeMenuText
 
     public abstract string BadgeSettings { get; }
 
+    /// <summary>Heads the choice between the full, the micro and the hidden toolbar.</summary>
+    public abstract string Display { get; }
+
     public abstract string Full { get; }
 
     public abstract string Micro { get; }

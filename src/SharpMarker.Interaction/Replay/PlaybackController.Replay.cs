@@ -34,6 +34,13 @@ internal sealed partial class PlaybackController
 
     private ReplayTimeline ReplayTimelineOf( ReplayScope scope )
     {
+        var timeline = HistoryOf( scope );
+
+        return timeline with { Shown = ReplayFrames.Covered( timeline.Frames, State.Kinds, State.ShapeContext ) };
+    }
+
+    private ReplayTimeline HistoryOf( ReplayScope scope )
+    {
         if ( scope == ReplayScope.Board )
         {
             return ReplayFrames.OfBoard( State.Session, State.Scene.Board, State.Kinds );

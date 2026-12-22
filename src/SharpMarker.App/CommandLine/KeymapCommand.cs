@@ -19,7 +19,7 @@ internal static class KeymapCommand
             var reason = language.Runtime.Configuration.Error( failure.Error );
             var message = language.Cli.Format( CliCaption.KeymapReadFailed, failure.Path, reason );
             var next = options.Config is null ? CliCaption.CheckConfiguration : CliCaption.KeymapCheckSelectedConfiguration;
-            var code = failure.Error == SettingsError.Io ? CliErrorCode.Unavailable : CliErrorCode.Refused;
+            var code = failure.Error is SettingsError.Io or SettingsError.SymbolicLink ? CliErrorCode.Unavailable : CliErrorCode.Refused;
 
             return CliOutput.Fail( options.Json, code, CliOutput.WithNextStep( message, language.Cli.Captions[next] ), CliExit.Failed, errors, output );
         }

@@ -127,7 +127,7 @@ internal interface IBoardEditorContext : IInteractionText
 
     bool IsOpen( ISurface editor );
 
-    Outcome Name( Action<string> named );
+    Outcome Name( string present, Action<string> named );
 
     void Close( SurfaceId id );
 }

@@ -118,11 +118,16 @@ internal readonly struct SessionRootFiles(
         operations.Publish( files.Backup, stream => stream.Write( bytes ), replace: true, flushDirectory: false );
     }
 
-    /// <summary>Sets a root or backup that does not read aside under a damaged-copy name beside it, so its bytes remain.</summary>
-    public void Quarantine( string path )
+    /// <summary>
+    /// Sets a root or backup that does not read aside under a damaged-copy name beside it, so its bytes remain, and returns that name.
+    /// </summary>
+    public string Quarantine( string path )
     {
-        operations.Move( path, SessionFiles.DamagedCopy( path ), false );
+        var copy = SessionFiles.DamagedCopy( path );
+        operations.Move( path, copy, false );
         operations.FlushDirectory( files.Directory );
+
+        return copy;
     }
 
     /// <summary>Deletes the unfinished writes named after the root.</summary>
@@ -167,6 +172,9 @@ internal readonly struct SessionRootFiles(
 
         return chosen?.AssetsDir is { } folder && SessionCodec.SafeAssetsDirectory( folder ) ? folder : null;
     }
+
+    /// <summary>Whether the backup's header reads and gives a revision of at most <paramref name="revision"/>, which only its start tells.</summary>
+    public bool IsBackupNoNewerThan( long revision ) => Envelope( files.Backup ) is { Revision: { } kept } && kept <= revision;
 
     private static bool IsNewer( SessionEnvelope? backup, SessionEnvelope? primary ) =>
         backup is { Revision: { } kept } && (primary?.Revision is not { } current || kept > current);

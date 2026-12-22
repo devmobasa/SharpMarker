@@ -262,7 +262,7 @@ internal sealed partial class ActivationListener
     [
         ( byte ) DaemonControl.Show, ( byte ) DaemonControl.Toggle, ( byte ) DaemonControl.Stop,
         ( byte ) DaemonControl.ToggleFrozen, ( byte ) DaemonControl.TogglePassthrough, ( byte ) DaemonControl.DrawOn, ( byte ) DaemonControl.DrawOff,
-        ( byte ) DaemonControl.DrawToggle, ( byte ) DaemonControl.DrawStroke, ( byte ) DaemonControl.ExecuteCommand
+        ( byte ) DaemonControl.DrawToggle, ( byte ) DaemonControl.DrawStroke, ( byte ) DaemonControl.ExecuteCommand, ( byte ) DaemonControl.Yield
     ];
 
     /// <summary>One complete request, or null when the bytes are unknown or the client leaves before its frame is whole.</summary>

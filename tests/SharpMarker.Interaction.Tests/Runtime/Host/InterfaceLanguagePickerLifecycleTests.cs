@@ -67,7 +67,7 @@ public sealed class InterfaceLanguagePickerLifecycleTests
         s.App.ApplyConfiguration( s.App.State.Config, PseudoLocale.Text );
         Assert.Contains( before, s.App.State.Surfaces.Items );
         Assert.Same( document, s.Session.Document );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "[!! Crop · Entër åppliës · Escåpë cåncëls !!]" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Label: "[!! Crop · Entër åppliës · Esc cåncëls !!]" } );
         s.Key( TestKeys.Escape );
         Assert.DoesNotContain( "image-crop", s.Surfaces );
         Assert.Same( document, s.Session.Document );

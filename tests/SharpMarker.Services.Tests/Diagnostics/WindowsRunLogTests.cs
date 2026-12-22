@@ -7,17 +7,18 @@ namespace SharpMarker.Services.Tests;
 
 public sealed class WindowsRunLogTests
 {
+    private static string SystemName => OperatingSystem.IsMacOS( ) ? "macOS" : "Windows";
+
     [Fact]
     public void EachRunBeginsWithAHeadingThatNamesTheAppThatWroteIt( )
     {
-        Assert.Equal( "# Wayscriber diagnostic log (Windows)", WindowsRunLog.Heading( WindowsLogHost.Preview ) );
-        Assert.Equal( "# Wayscriber Settings diagnostic log (Windows)", WindowsRunLog.Heading( WindowsLogHost.Configurator ) );
+        Assert.Equal( $"# Wayscriber diagnostic log ({SystemName})", WindowsRunLog.Heading( WindowsLogHost.Preview ) );
+        Assert.Equal( $"# Wayscriber Settings diagnostic log ({SystemName})", WindowsRunLog.Heading( WindowsLogHost.Configurator ) );
     }
 
     [Fact]
     public void WritesOnlyEnabledLevelsAndKeepsPreviewAndSettingsInSeparateRuns( )
     {
-        Assert.SkipUnless( OperatingSystem.IsWindows( ), "Exercises Windows profile storage." );
         using var paths = new TestProfile( new( ) { MinimumLevel = LogLevel.Warning } );
         using ( var preview = new WindowsRunLog( paths.Paths, WindowsLogHost.Preview, TimeProvider.System ) )
         {
@@ -29,10 +30,10 @@ public sealed class WindowsRunLogTests
 
         var logs = Directory.GetFiles( paths.Logs, "*.log", SearchOption.AllDirectories ).Select( File.ReadAllText ).ToArray( );
         Assert.Equal( 2, logs.Length );
-        var settingsLog = Assert.Single( logs, log => log.StartsWith( "# Wayscriber Settings diagnostic log (Windows)", StringComparison.Ordinal ) );
+        var settingsLog = Assert.Single( logs, log => log.StartsWith( $"# Wayscriber Settings diagnostic log ({SystemName})", StringComparison.Ordinal ) );
         Assert.Contains( "settings.notice\tline break", settingsLog, StringComparison.Ordinal );
         Assert.DoesNotContain( "settings.started", settingsLog, StringComparison.Ordinal );
-        var previewLog = Assert.Single( logs, log => log.StartsWith( "# Wayscriber diagnostic log (Windows)", StringComparison.Ordinal ) );
+        var previewLog = Assert.Single( logs, log => log.StartsWith( $"# Wayscriber diagnostic log ({SystemName})", StringComparison.Ordinal ) );
         Assert.Contains( "preview.error", previewLog, StringComparison.Ordinal );
         if ( OperatingSystem.IsWindows( ) )
         {
@@ -41,12 +42,18 @@ public sealed class WindowsRunLogTests
                 Assert.True( new FileInfo( path ).GetAccessControl( AccessControlSections.Access ).AreAccessRulesProtected );
             }
         }
+        else
+        {
+            foreach ( var path in Directory.GetFiles( paths.Logs, "*.log", SearchOption.AllDirectories ) )
+            {
+                Assert.Equal( UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode( path ) );
+            }
+        }
     }
 
     [Fact]
     public void ValidAliasesAndUnrelatedUnknownKeysKeepLoggingAvailable( )
     {
-        Assert.SkipUnless( OperatingSystem.IsWindows( ), "Exercises Windows profile storage." );
         using var paths = new TestProfile( new( ) );
         File.WriteAllText( paths.Paths.Config, """{"logging":{"FileEnabled":true},"loggingNotes":true}""" );
         var log = new WindowsRunLog( paths.Paths, WindowsLogHost.Preview, TimeProvider.System );
@@ -63,7 +70,6 @@ public sealed class WindowsRunLogTests
     [Fact]
     public void DisabledFileLoggingDoesNotCreateARun( )
     {
-        Assert.SkipUnless( OperatingSystem.IsWindows( ), "Exercises Windows profile storage." );
         using var paths = new TestProfile( new( ) { FileEnabled = false } );
         using ( var log = new WindowsRunLog( paths.Paths, WindowsLogHost.Preview, TimeProvider.System ) )
         {
@@ -76,7 +82,6 @@ public sealed class WindowsRunLogTests
     [Fact]
     public void RotationKeepsOnlyTheCurrentAndPreviousSegments( )
     {
-        Assert.SkipUnless( OperatingSystem.IsWindows( ), "Exercises Windows profile storage." );
         using var paths = new TestProfile( new( ) );
         var payload = new byte[512 * 1024];
         using ( var run = WindowsLogFiles.Open( paths.Logs, TimeProvider.System ) )
@@ -98,7 +103,6 @@ public sealed class WindowsRunLogTests
     [Fact]
     public void UnavailableLogDirectoryLeavesTheHostUsable( )
     {
-        Assert.SkipUnless( OperatingSystem.IsWindows( ), "Exercises Windows profile storage." );
         using var paths = new TestProfile( new( ) );
         File.WriteAllText( paths.Logs, "existing file" );
         var log = new WindowsRunLog( paths.Paths, WindowsLogHost.Preview, TimeProvider.System );
@@ -183,7 +187,6 @@ public sealed class WindowsRunLogTests
     [Fact]
     public void RetentionSkipsTheOldestRunWhileItHoldsItsLeaseWithNoLogFileOpen( )
     {
-        Assert.SkipUnless( OperatingSystem.IsWindows( ), "Exercises Windows profile storage." );
         using var paths = new TestProfile( new( ) );
         Directory.CreateDirectory( paths.Logs );
         var run = Path.Combine( paths.Logs, $"run-0000000000000000001-{Guid.NewGuid( ):N}" );

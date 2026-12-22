@@ -3,6 +3,8 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Text;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
@@ -16,7 +18,7 @@ namespace SharpMarker.Interaction.Boards;
 /// boards and pages by name; Escape clears the filter, then closes. Tab moves between the boards and the pages. Each board and page has a
 /// menu, from its ⋯ button, a right click or the menu key, and F2, Delete and Alt with an arrow rename, delete and move the focused one.
 /// </summary>
-internal sealed partial class BoardsPanelSurface : ISurface
+internal sealed partial class BoardsPanelSurface : ISurface, ITextFieldSurface
 {
     internal static readonly SurfaceId SurfaceId = new( LocalNames.Boards );
 
@@ -31,7 +33,7 @@ internal sealed partial class BoardsPanelSurface : ISurface
 
     private readonly ScrollAccumulator _pageWheel = new( );
 
-    private string _filter = "";
+    private readonly SingleLineField _filter = new( maximum: 64 );
 
     /// <summary>The pages have the focus, as when the panel opens on the page shown; otherwise the boards have it.</summary>
     private bool _onPages = true;
@@ -119,14 +121,21 @@ internal sealed partial class BoardsPanelSurface : ISurface
     public long KeyboardFocusVersion { get; private set; }
 
     /// <summary>The input method's window opens by the filter, in the header.</summary>
-    public TextInputSnapshot? TextInput => new( _filter,
+    public TextInputSnapshot? TextInput => _filter.Input(
         new( Layout.Bounds.Left, Layout.Bounds.Top, Layout.Bounds.Right, Layout.Bounds.Top + BoardsPanelLayout.Header ) );
+
+    /// <summary>The filter, unless a drag holds the panel.</summary>
+    public SingleLineField? TextField => IsDragging ? null : _filter;
+
+    private int FilterVersion => _filter.Version;
+
+    private WidgetVisual Header => Titled( _app.UiText.Boards ).WithFilter( _filter, _app.UiText.Boards.Filter );
+
+    private static WidgetVisual Titled( BoardsText text ) => new( WidgetKinds.PanelHeader, text.BoardsAndPages ) { Detail = text.TypeToFilter };
 
     private BoardsPanelLayout Layout => _layout!;
 
-    private bool Filtering => _filter.Trim( )
-                                  .Length >
-                              0;
+    private bool Filtering => !string.IsNullOrWhiteSpace( _filter.Text );
 
     /// <summary>The board rows: the boards, then + Board unless filtering.</summary>
     private int BoardItems => _boards.Length + (Filtering ? 0 : 1);
@@ -171,12 +180,12 @@ internal sealed partial class BoardsPanelSurface : ISurface
         {
             case Tick tick:
                 return SpringLoad( tick.Timestamp );
-            case TextCommit when IsDragging:
+            case TextCommit or TextPreedit when IsDragging:
                 return Outcome.Consumed;
-            case TextCommit commit:
-                return Filter( TextEdit.RemoveTail( _filter, commit.DeleteBefore ) + commit.Text );
             case KeyEvent or KeyHoldCanceled { Key: AltKeys.Left or AltKeys.Right } when _drag is PanelDrag.Dragging dragging:
                 return DragKey( input, dragging );
+            case TextCommit or TextPreedit or KeyEvent when FieldInput.Composition( input, _filter.IsComposing ) is { } typed:
+                return Filter( typed );
             case KeyEvent { Pressed: true } key:
                 return Key( key );
             case PointerMoved motion:
@@ -277,7 +286,7 @@ internal sealed partial class BoardsPanelSurface : ISurface
     private void Relist( bool follow )
     {
         var document = _app.Document;
-        if ( ReferenceEquals( document, _listed ) && _filter == _listedFilter )
+        if ( ReferenceEquals( document, _listed ) && _filter.Text == _listedFilter )
         {
             return;
         }
@@ -289,23 +298,23 @@ internal sealed partial class BoardsPanelSurface : ISurface
             Change( PanelDragEvent.SessionChange );
         }
 
-        var filtered = _filter != _listedFilter;
+        var filtered = _filter.Text != _listedFilter;
         if ( !filtered && Filtering && Hidden( document ) )
         {
             // The focused board or page, renamed so the filter no longer finds it, keeps the focus: the filter goes, so it shows.
-            _filter = "";
+            _filter.Set( "" );
         }
 
         var board = _board;
         _listed = document;
-        _listedFilter = _filter;
-        _boards = BoardsPanelListing.Boards( document, _filter );
+        _listedFilter = _filter.Text;
+        _boards = BoardsPanelListing.Boards( document, _filter.Text );
         if ( !Listed( _board ) && !_boards.IsEmpty )
         {
             _board = filtered ? Listed( _app.Scene.Board ) ? _app.Scene.Board : _boards[0].Id : _boards[Math.Min( _lastBoard, _boards.Length - 1 )].Id;
         }
 
-        _pages = BoardsPanelListing.Pages( document, _board, _filter );
+        _pages = BoardsPanelListing.Pages( document, _board, _filter.Text );
         if ( !filtered && !follow && _board == board && !_onNewPage && PageIndex( _page ) < 0 && !_pages.IsEmpty )
         {
             _page = _pages[Math.Min( _lastPage, _pages.Length - 1 )].Id;
@@ -317,19 +326,10 @@ internal sealed partial class BoardsPanelSurface : ISurface
     {
         if ( !_onPages )
         {
-            return document.FindBoard( _board ) is not null &&
-                   BoardsPanelListing
-                       .Boards( document, _filter )
-                       .All( board => board.Id != _board );
+            return BoardsPanelListing.Hides( document, _board, _filter.Text );
         }
 
-        return _page is { } page &&
-               document
-                   .PagesOf( _board )
-                   .Any( item => item.Id == page ) &&
-               BoardsPanelListing
-                   .Pages( document, _board, _filter )
-                   .All( item => item.Id != page );
+        return _page is { } page && BoardsPanelListing.Hides( document, _board, page, _filter.Text );
     }
 
     private bool Listed( BoardId board ) => BoardIndex( board ) >= 0;
@@ -373,13 +373,16 @@ internal sealed partial class BoardsPanelSurface : ISurface
         _board = board;
         _page = ActivePage( board );
         _onNewPage = false;
-        _pages = BoardsPanelListing.Pages( _app.Document, board, _filter );
+        _pages = BoardsPanelListing.Pages( _app.Document, board, _filter.Text );
         _cardOffset = 0;
     }
 
-    private Outcome Filter( string filter )
+    private Outcome Filter( FieldEdit edit )
     {
-        _filter = TextEdit.Truncate( filter, 64 );
+        if ( !_filter.Apply( edit ) )
+        {
+            return Outcome.Consumed;
+        }
 
         // A filter hides + Board and + Page, so the focus goes to the board or page it finds.
         _onNewBoard = false;

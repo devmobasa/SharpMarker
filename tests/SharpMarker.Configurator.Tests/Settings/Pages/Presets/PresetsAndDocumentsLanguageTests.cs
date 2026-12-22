@@ -29,9 +29,9 @@ public sealed partial class PresetsAndDocumentsLanguageTests
             Assert.Equal( "preset_0_name", peer.GetAutomationId( ) );
             var expectedName = pseudo switch
             {
-                null => "预设名称",
-                true => "[!! Preset name !!]",
-                false => "Preset name"
+                null => "预设名称，1",
+                true => "[!! [!! Preset name !!], 1 !!]",
+                false => "Preset name, 1"
             };
             Assert.Equal( expectedName, peer.GetName( ) );
             host.Type( "preset_0_name", "" );
@@ -57,7 +57,7 @@ public sealed partial class PresetsAndDocumentsLanguageTests
             AssertSelected( host.Window, host );
             var nameId = PresetsNames.PresetName( 0, PresetRow.NameSuffix );
             Assert.Equal( "preset_0_name", nameId );
-            Assert.Equal( "[!! Preset name !!]", AutomationProperties.GetName( host.Find<TextBox>( nameId ) ) );
+            Assert.Equal( "[!! [!! Preset name !!], 1 !!]", AutomationProperties.GetName( host.Find<TextBox>( nameId ) ) );
             Assert.Equal( nameId, host.Find<TextBox>( nameId ).Name );
             host.Type( nameId, "" );
             Assert.Contains( "[!! Give it a name. !!]", Labels( host.Window ) );
@@ -100,7 +100,7 @@ public sealed partial class PresetsAndDocumentsLanguageTests
         {
             var id = PresetsNames.PaletteColor( 0, 0 );
             var field = host.Find<ColorField>( id );
-            Assert.Equal( "[!! Red !!]", AutomationProperties.GetName( field ) );
+            Assert.Equal( "[!! [!! [!! Red !!], Wayscriber !!], #ff4040 !!]", AutomationProperties.GetName( field ) );
             Assert.Equal( id + "_hex", field.HexBox.Name );
             field.Popup.ShowAt( field );
             host.Window.UpdateLayout( );

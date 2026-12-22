@@ -17,11 +17,11 @@ internal sealed record RemoteAsked( RemoteCommandRequest Request, CancellationTo
 
     internal UiText ReplyText( UiText fallback ) => RequestedText?.Runtime ?? fallback;
 
-    internal OwnerResult? PrepareControl( DaemonControl control, InteractionController controller )
+    internal OwnerResult? PrepareControl( DaemonControl control, InteractionController controller, CommandReceipts receipts )
     {
         if ( Request.Value is not null )
         {
-            Complete( new( RemoteReplyCode.InvalidRequest ) );
+            receipts.Refuse( this, new( RemoteReplyCode.InvalidRequest ) );
 
             return null;
         }
@@ -30,7 +30,7 @@ internal sealed record RemoteAsked( RemoteCommandRequest Request, CancellationTo
         var text = ReplyText( controller.UiText );
         if ( controller.ScreenQuestionCommandRefusal( name, text ) is { } refusal )
         {
-            Complete( new( RemoteReplyCode.Refused, refusal ) );
+            receipts.Refuse( this, new( RemoteReplyCode.Refused, refusal ) );
 
             return null;
         }

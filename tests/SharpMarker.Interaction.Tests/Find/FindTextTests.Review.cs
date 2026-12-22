@@ -203,6 +203,24 @@ public sealed partial class FindTextTests
         Assert.Equal( note.Id, CurrentShape( s ) );
     }
 
+    [Theory]
+    [InlineData( "resume" )]
+    [InlineData( "RÉSUMÉ" )]
+    [InlineData( "re\u0301sume\u0301" )]
+    public void MatchingIgnoresAccentsAndHowTheyAreWritten( string query )
+    {
+        var composed = Text( "My résumé", 200, 200 );
+        var decomposed = Text( "My re\u0301sume\u0301", 200, 300 );
+        var plain = Text( "My resume", 200, 400 );
+        var other = Text( "My rest", 200, 500 );
+        var s = Start( [composed, decomposed, plain, other] )
+            .Key( TestKeys.CtrlF )
+            .Text( query );
+
+        Assert.Equal( "1/3", Count( s ) );
+        Assert.Equal( new[] { composed.Id, decomposed.Id, plain.Id }, HighlightedShapes( s ) );
+    }
+
     [Fact]
     public void EyedropperFramesNeverContainFindHighlightsEvenAfterMotionOrSample( )
     {

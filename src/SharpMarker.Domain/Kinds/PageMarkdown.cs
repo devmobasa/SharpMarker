@@ -27,17 +27,24 @@ public static class PageMarkdown
 
     private const int MaximumOrderedNumber = 999_999_999;
 
-    /// <summary>An empty selection means the page; callers exporting a board can omit the copy-only page heading.</summary>
+    /// <summary>
+    /// An empty selection means the page; callers exporting a board can omit the copy-only page heading. A text under a Secure or Black-out
+    /// redaction becomes <paramref name="hiddenText"/>, or is left out without one, and a callout under one numbers nothing.
+    /// </summary>
     public static MarkdownPage Format( Scene page, ShapeKindRegistry kinds, ShapeContext context,
-        ImmutableArray<ShapeId> selection = default, bool includeHeading = true )
+        ImmutableArray<ShapeId> selection = default, bool includeHeading = true, string? hiddenText = null )
     {
-        var texts = ReadTexts( page, kinds, context, selection );
+        var covered = RedactionStack
+            .Of( page.Shapes )
+            .Covered( page.Shapes, kinds, context );
+
+        var texts = ReadTexts( page, kinds, context, selection, covered, hiddenText );
         if ( texts.IsEmpty )
         {
             return new( "", 0 );
         }
 
-        var numbers = ReadCalloutNumbers( page );
+        var numbers = ReadCalloutNumbers( page, covered );
         var numbered = CalloutList( texts, numbers );
         var blocks = new List<string>( );
         if ( includeHeading && selection.IsDefaultOrEmpty && !string.IsNullOrWhiteSpace( page.Name ) )
@@ -71,19 +78,26 @@ public static class PageMarkdown
         return new( markdown, texts.Length );
     }
 
-    private static ImmutableArray<TextShape> ReadTexts( Scene page, ShapeKindRegistry kinds, ShapeContext context, ImmutableArray<ShapeId> selection )
+    private static ImmutableArray<TextShape> ReadTexts( Scene page, ShapeKindRegistry kinds, ShapeContext context, ImmutableArray<ShapeId> selection,
+        HashSet<ShapeId> covered, string? hiddenText )
     {
         var selected = selection.IsDefaultOrEmpty ? null : selection.ToHashSet( );
         var texts = page.Shapes
             .OfType<TextShape>( )
-            .Where( text => !string.IsNullOrWhiteSpace( text.Text ) && (selected is null || selected.Contains( text.Id )) );
+            .Where( text => !string.IsNullOrWhiteSpace( text.Text ) && (selected is null || selected.Contains( text.Id )) )
+            .Where( text => hiddenText is not null || !covered.Contains( text.Id ) );
 
-        return PageReadingOrder.Order( texts, text => kinds.WorldBounds( text, context ) );
+        var ordered = PageReadingOrder.Order( texts, text => kinds.WorldBounds( text, context ) );
+
+        return [.. ordered.Select( text => covered.Contains( text.Id ) ? text with { Text = hiddenText! } : text )];
     }
 
-    private static Dictionary<ShapeId, int> ReadCalloutNumbers( Scene page )
+    private static Dictionary<ShapeId, int> ReadCalloutNumbers( Scene page, HashSet<ShapeId> covered )
     {
-        var shapes = page.Shapes.ToDictionary( shape => shape.Id );
+        var shapes = page.Shapes
+            .Where( shape => shape is not CalloutShape || !covered.Contains( shape.Id ) )
+            .ToDictionary( shape => shape.Id );
+
         var numbers = new Dictionary<ShapeId, int>( );
         foreach ( var arrow in page.Shapes.OfType<ArrowShape>( ) )
         {

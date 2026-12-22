@@ -130,6 +130,43 @@ public sealed class ShapeSizeBadgeTests
         Assert.Null( Node( Drag( tool, 100, 100 ) ) );
     }
 
+    [Theory]
+    [InlineData( CommandNames.EnterRectangleMode, 1 )]
+    [InlineData( CommandNames.EnterRectangleMode, 8 )]
+    [InlineData( CommandNames.EnterEllipseMode, 8 )]
+    [InlineData( CommandNames.EnterRedactionMode, 8 )]
+    [InlineData( CommandNames.EnterLineMode, 1 )]
+    [InlineData( CommandNames.EnterLineMode, 8 )]
+    [InlineData( CommandNames.EnterArrowMode, 8 )]
+    [InlineData( CommandNames.EnterTriangleMode, 1 )]
+    [InlineData( CommandNames.EnterTriangleMode, 8 )]
+    public void TheSmallestDragIsThreeScreenPixelsAtEveryZoom( string tool, float zoom )
+    {
+        var clicked = DragZoomed( tool, zoom, 0 );
+        var slipped = DragZoomed( tool, zoom, 2 );
+        var dragged = DragZoomed( tool, zoom, 4 );
+
+        Assert.Null( Node( clicked ) );
+        Assert.Null( Node( slipped ) );
+        Assert.NotNull( Node( dragged ) );
+        Assert.Empty( clicked.Release( ).Scene.Shapes );
+        Assert.Empty( slipped.Release( ).Scene.Shapes );
+        Assert.Single( dragged.Release( ).Scene.Shapes );
+    }
+
+    private static Scenario DragZoomed( string tool, float zoom, float pixels )
+    {
+        var s = Scenario
+            .StartCanvas( )
+            .Command( tool );
+
+        s.App.State.Viewport = s.App.State.Viewport with { Zoom = zoom };
+
+        return s
+            .Press( 100, 100 )
+            .Move( 100 + pixels, 100 + pixels );
+    }
+
     [Fact]
     public void TheSettingTurnedOffShowsNothing( )
     {

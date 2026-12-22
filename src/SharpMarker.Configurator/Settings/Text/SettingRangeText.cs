@@ -46,6 +46,11 @@ internal static class SettingRangeText
 
     internal static readonly string BoardCount = Of( BoardsConfig.SmallestMaxCount, BoardsConfig.LargestMaxCount );
 
+    /// <summary>The range a number box offers.</summary>
+    internal static string Of( decimal minimum, decimal maximum ) => $"{Of( minimum )}–{Of( maximum )}";
+
+    internal static string Of( decimal bound ) => bound.ToString( "0.####", CultureInfo.InvariantCulture );
+
     private static string Of( float minimum, float maximum ) => string.Create( CultureInfo.InvariantCulture, $"{minimum}–{maximum}" );
 
     private static string Of( int minimum, int maximum ) => string.Create( CultureInfo.InvariantCulture, $"{minimum}–{maximum}" );

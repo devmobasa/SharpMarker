@@ -88,7 +88,7 @@ public sealed class PresetsWindowTests
     }
 
     [AvaloniaFact]
-    public async Task RevertBringsBackBothDocumentsAndTheirPages( )
+    public async Task DiscardBringsBackBothDocumentsAndTheirPages( )
     {
         await PresetsTestHost.Run( async host =>
         {

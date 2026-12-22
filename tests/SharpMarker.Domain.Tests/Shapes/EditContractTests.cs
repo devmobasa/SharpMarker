@@ -263,7 +263,7 @@ public sealed class EditContractTests
         Assert.Empty( duplicate.Histories[duplicate.Document.Scenes[1].Id].Undo );
         var deleted = DocumentEdits.Delete( added, original.Id, DateTimeOffset.UnixEpoch ).Value;
 
-        var restored = DocumentEdits.Restore( deleted ).Value;
+        var restored = DocumentEdits.Restore( deleted, KindCatalog.Create( ) ).Value;
 
         Assert.Same( original, restored.Document.Scenes[0] );
         Assert.Same( history, restored.Histories[original.Id] );

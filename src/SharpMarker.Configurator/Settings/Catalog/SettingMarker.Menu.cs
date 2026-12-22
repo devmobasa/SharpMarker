@@ -1,8 +1,10 @@
 using System.Runtime.InteropServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace SharpMarker.Configurator;
 
@@ -38,10 +40,22 @@ internal sealed partial class SettingMarker
         row.AddHandler( InputElement.KeyDownEvent, OnMenuKey, RoutingStrategies.Tunnel );
         row.AddHandler( Control.ContextRequestedEvent, ( _, args ) =>
         {
+            if ( IsForTextUnderPointer( args ) )
+            {
+                return;
+            }
+
             args.Handled = true;
             _menu.Open( Row );
         }, RoutingStrategies.Tunnel );
     }
+
+    /// <summary>
+    /// Whether the pointer asks for a text box's own menu, with Cut, Copy and Paste. A request from the keyboard has no position. It opens
+    /// the setting's menu, which has no other key, while a text box has Ctrl+X, Ctrl+C and Ctrl+V.
+    /// </summary>
+    private static bool IsForTextUnderPointer( ContextRequestedEventArgs args ) =>
+        args.Source is Visual source && source.FindAncestorOfType<TextBox>( includeSelf: true ) is not null && args.TryGetPosition( null, out _ );
 
     private void OnMenuKey( object? sender, KeyEventArgs args )
     {

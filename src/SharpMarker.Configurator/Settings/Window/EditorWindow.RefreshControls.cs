@@ -87,7 +87,7 @@ public sealed partial class EditorWindow
     /// </summary>
     private void RefreshStatusSoon( )
     {
-        _revert.Withdraw( );
+        Saving.Bar.WithdrawQuestion( );
         if ( _statusQueued )
         {
             _statusStale = true;

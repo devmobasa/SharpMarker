@@ -57,7 +57,7 @@ including in the compact report. A file that exists but cannot be read remains a
 Without `--dry-run`,
 the configuration store validates and backs up the previous Wayscriber configuration; unchanged imports make no additional backup.
 Imported sessions have deterministic source/content names: repeating an import keeps the existing copy, while changed source work
-creates another copy. Existing sessions and boards are never overwritten. A corrupt source is reported and other files continue.
+creates another copy. Each copy carries the source's name, which the recent sessions show whenever it is opened. Existing sessions and boards are never overwritten. A corrupt source is reported and other files continue.
 The report distinguishes mapped, skipped, unknown, invalid, missing and already imported entries and retains the final session/shape summary.
 Paths inside your home folder use `~/` in the default report. The folder boundary must match: `/home/user2` is outside `/home/user`.
 Verbose output includes all destination values and full paths.

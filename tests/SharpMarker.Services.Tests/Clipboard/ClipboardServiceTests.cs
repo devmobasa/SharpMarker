@@ -14,7 +14,7 @@ public sealed class ClipboardServiceTests
     public async Task WriterTransmitsExactBytesWithTheDeclaredMime( string format, string mime )
     {
         using var tool = new StandInTool( "printf '%s' \"$2\" > \"$0.mime\"\ncat > \"$0.bytes\"\n" );
-        var service = new ClipboardService( TimeProvider.System, writer: tool.Path );
+        var service = new ClipboardService( ManualTimeProvider.Still( ), writer: tool.Path );
         var result = await service.WriteAsync( "payload"u8.ToArray( ), format, TestContext.Current.CancellationToken );
 
         Assert.True( result.Success );
@@ -30,7 +30,7 @@ public sealed class ClipboardServiceTests
     {
         using var tool = new StandInTool( "ps -o pid=,sid= -p $$ > \"$0.session\"\ncat > \"$0.bytes\"\n" );
         var bytes = System.Text.Encoding.UTF8.GetBytes( new string( 'é', characters ) );
-        var service = new ClipboardService( TimeProvider.System, writer: tool.Path );
+        var service = new ClipboardService( ManualTimeProvider.Still( ), writer: tool.Path );
         var result = await service.WriteAsync( bytes, "text", TestContext.Current.CancellationToken );
         Assert.True( result.Success );
         Assert.Equal( bytes, File.ReadAllBytes( tool.Path + ".bytes" ) );
@@ -45,7 +45,7 @@ public sealed class ClipboardServiceTests
     public async Task TextCopyRefusesMoreThanOneMiBBeforeStartingATool( )
     {
         using var tool = new StandInTool( "touch \"$0.started\"\ncat > /dev/null\n" );
-        var service = new ClipboardService( TimeProvider.System, writer: tool.Path );
+        var service = new ClipboardService( ManualTimeProvider.Still( ), writer: tool.Path );
         var result = await service.WriteAsync( new byte[1024 * 1024 + 1], "text", TestContext.Current.CancellationToken );
 
         Assert.False( result.Success );
@@ -70,7 +70,7 @@ public sealed class ClipboardServiceTests
         using var tool = new StandInTool( "echo \"$*\" >> \"$0.calls\"\n" +
                                           "if [ \"$1\" = --list-types ]; then printf 'image/jpeg\\nimage/png\\n'; else printf png; fi\n" );
 
-        var service = new ClipboardService( TimeProvider.System, reader: tool.Path );
+        var service = new ClipboardService( ManualTimeProvider.Still( ), reader: tool.Path );
         var result = await service.ReadAsync( ["image/png", "image/jpeg"], TestContext.Current.CancellationToken );
 
         Assert.NotNull( result );
@@ -86,7 +86,7 @@ public sealed class ClipboardServiceTests
     public async Task ColorReadPreservesACompleteTextOrAnEmptyClipboard( string command, string expected )
     {
         using var tool = new StandInTool( command + "\n" );
-        var result = await new ClipboardService( TimeProvider.System, reader: tool.Path ).ReadColorAsync( TestContext.Current.CancellationToken );
+        var result = await new ClipboardService( ManualTimeProvider.Still( ), reader: tool.Path ).ReadColorAsync( TestContext.Current.CancellationToken );
 
         Assert.True( result.Success );
         Assert.Equal( expected, result.Text );
@@ -97,7 +97,7 @@ public sealed class ClipboardServiceTests
     public async Task ColorReadStopsAt256Bytes( )
     {
         using var tool = new StandInTool( "exec cat /dev/zero\n" );
-        var result = await new ClipboardService( TimeProvider.System, reader: tool.Path ).ReadColorAsync( TestContext.Current.CancellationToken );
+        var result = await new ClipboardService( ManualTimeProvider.Still( ), reader: tool.Path ).ReadColorAsync( TestContext.Current.CancellationToken );
 
         Assert.Equal( SharpMarker.Services.Processes.ProcessFailure.OutputLimit, result.Failure );
         Assert.Equal( 256, result.Output.Length );
@@ -118,7 +118,7 @@ public sealed class ClipboardServiceTests
     public async Task PngReadKillsAProducerAt32MiB( )
     {
         using var tool = new StandInTool( "if [ \"$1\" = --list-types ]; then echo image/png; else exec cat /dev/zero; fi\n" );
-        var service = new ClipboardService( TimeProvider.System, reader: tool.Path );
+        var service = new ClipboardService( ManualTimeProvider.Still( ), reader: tool.Path );
         var result = await service.ReadAsync( ["image/png"], TestContext.Current.CancellationToken );
 
         Assert.Null( result );

@@ -37,6 +37,25 @@ public sealed class ProvenanceTests
         }
     }
 
+    /// <summary>
+    /// Each release's executables, with the prefix of the native assets it ships: a package that carries files for that system needs a
+    /// row even when the other releases leave it out.
+    /// </summary>
+    [Theory]
+    [InlineData( "runtimes/linux-", "src/SharpMarker.App", "src/SharpMarker.Configurator" )]
+    [InlineData( "runtimes/win", "spikes/WindowsProof", "spikes/WindowsLauncher", "src/SharpMarker.Configurator" )]
+    [InlineData( "runtimes/osx", "spikes/DesktopPreview.Mac", "src/SharpMarker.Configurator" )]
+    public void EveryPackageOfEachReleaseHasAVersionedNotice( string nativeAssets, params string[] projects )
+    {
+        var root = ProjectModel.RepositoryRoot( );
+        var index = File.ReadAllText( Path.Combine( root, LocalNames.Index ) );
+
+        foreach ( var project in projects )
+        {
+            AssertResolvedPackageNotices( Path.Combine( root, project ), nativeAssets, index );
+        }
+    }
+
     [Fact]
     public void EveryShippedPackageHasAVersionedNoticeAndLicenseText( )
     {
@@ -53,41 +72,38 @@ public sealed class ProvenanceTests
             }
         }
 
-        foreach ( var project in new[] { "App", "Configurator" } )
-        {
-            AssertResolvedPackageNotices( root, project, index );
-        }
-
         AssertLicenseLinksExist( root, index );
     }
 
-    private static void AssertResolvedPackageNotices( string root, string project, string index )
+    private static void AssertResolvedPackageNotices( string directory, string nativeAssets, string index )
     {
-        var assets = Path.Combine( ProjectModel.ProjectDirectory( root, project ), LocalNames.Intermediate, LocalNames.Assets );
+        var assets = Path.Combine( directory, LocalNames.Intermediate, LocalNames.Assets );
         using var document = JsonDocument.Parse( File.ReadAllText( assets ) );
         foreach ( var target in document.RootElement.GetProperty( LocalNames.Targets ).EnumerateObject( ) )
         {
             foreach ( var package in target.Value.EnumerateObject( ) )
             {
-                if ( IsShippedPackage( package.Value ) )
+                if ( IsShippedPackage( package.Value, nativeAssets ) )
                 {
                     var identity = package.Name.Split( '/' );
                     var prefix = $"| {identity[0]} | {identity[1]} |";
-                    var row = Assert.Single( index.Split( '\n' ), line => line.StartsWith( prefix, StringComparison.Ordinal ) );
-                    Assert.Contains( LocalNames.LicenseLink, row, StringComparison.Ordinal );
+                    var rows = index.Split( '\n' ).Where( line => line.StartsWith( prefix, StringComparison.Ordinal ) ).ToArray( );
+                    Assert.True( rows.Length == 1, $"{directory} ships {package.Name}, which has {rows.Length} rows in {LocalNames.Index}." );
+                    Assert.Contains( LocalNames.LicenseLink, rows[0], StringComparison.Ordinal );
                 }
             }
         }
     }
 
-    private static bool IsShippedPackage( JsonElement item )
+    private static bool IsShippedPackage( JsonElement item, string nativeAssets )
     {
         if ( item.GetProperty( LocalNames.Type ).GetString( ) != LocalNames.Package )
         {
             return false;
         }
 
-        return HasRuntimeAssets( item, LocalNames.Runtime ) || HasRuntimeAssets( item, LocalNames.Native ) || HasLinuxRuntimeAssets( item );
+        return HasRuntimeAssets( item, LocalNames.Runtime ) || HasRuntimeAssets( item, LocalNames.Native ) ||
+               HasSystemAssets( item, nativeAssets );
     }
 
     private static bool HasRuntimeAssets( JsonElement item, string kind )
@@ -102,7 +118,7 @@ public sealed class ProvenanceTests
             .Any( asset => !asset.Name.EndsWith( LocalNames.Placeholder, StringComparison.Ordinal ) );
     }
 
-    private static bool HasLinuxRuntimeAssets( JsonElement item )
+    private static bool HasSystemAssets( JsonElement item, string nativeAssets )
     {
         if ( !item.TryGetProperty( LocalNames.RuntimeTargets, out var assets ) )
         {
@@ -111,7 +127,7 @@ public sealed class ProvenanceTests
 
         return assets
             .EnumerateObject( )
-            .Any( asset => asset.Name.StartsWith( LocalNames.LinuxRuntime, StringComparison.Ordinal ) );
+            .Any( asset => asset.Name.StartsWith( nativeAssets, StringComparison.Ordinal ) );
     }
 
     private static void AssertLicenseLinksExist( string root, string index )
@@ -169,8 +185,6 @@ public sealed class ProvenanceTests
         public const string RuntimeTargets = "runtimeTargets";
 
         public const string Placeholder = "/_._";
-
-        public const string LinuxRuntime = "runtimes/linux-";
 
         public const string LicenseLink = "](licenses/";
 

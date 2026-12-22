@@ -4,12 +4,17 @@ using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;
+using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Chrome;
 
 internal sealed partial class ToolbarSurface
 {
     internal const string SlotMenuPrefix = "slot:";
+
+    private const int FirstSlot = 1;
+
+    private const float SaveStyleWidthPixels = 112;
 
     protected override Outcome SecondaryPress( WidgetBox box )
     {
@@ -21,6 +26,11 @@ internal sealed partial class ToolbarSurface
         if ( box.Widget.Look == WidgetLook.PresetSlot )
         {
             return App.OpenToolbarMenu( SlotMenuPrefix + box.Widget.Label, Shown( box.Bounds ) );
+        }
+
+        if ( box.Widget.Id == WidgetIds.SaveStyle )
+        {
+            return App.OpenToolbarMenu( TokenNames.Presets, Shown( box.Bounds ) );
         }
 
         if ( box.Widget is Swatch )
@@ -47,6 +57,18 @@ internal sealed partial class ToolbarSurface
 
         return App.OpenChromeMenu( pane, Shown( box.Bounds ) );
     }
+
+    /// <summary>The slots, or one button that says what they are for until the first of them holds a style.</summary>
+    private IEnumerable<Widget> PresetButtons( ) => App.PresetSlots.All( slot => slot is null ) ? [SaveStyleButton( )] : SlotButtons( );
+
+    private Button SaveStyleButton( ) => new( WidgetIds.SaveStyle, PresetSlotCommands.Save( FirstSlot ) )
+    {
+        Label = App.UiText.Popup.SaveThisStyle,
+        Look = WidgetLook.Pill,
+        Hint = PresetSlotLabels.Hint( App.Commands, FirstSlot, null, App.UiText )
+    };
+
+    private static bool IsPresetButton( Widget item ) => item.Look == WidgetLook.PresetSlot || item.Id == WidgetIds.SaveStyle;
 
     private IEnumerable<Widget> SlotButtons( )
     {

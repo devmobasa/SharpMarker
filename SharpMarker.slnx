@@ -15,6 +15,7 @@
     <Project Path="tests/SharpMarker.App.Tests/SharpMarker.App.Tests.csproj" />
     <Project Path="tests/SharpMarker.Architecture.Tests/SharpMarker.Architecture.Tests.csproj" />
     <Project Path="tests/SharpMarker.Config.Tests/SharpMarker.Config.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Configurator.Layout.Tests/SharpMarker.Configurator.Layout.Tests.csproj" />
     <Project Path="tests/SharpMarker.Configurator.Tests/SharpMarker.Configurator.Tests.csproj" />
     <Project Path="tests/SharpMarker.Domain.Tests/SharpMarker.Domain.Tests.csproj" />
     <Project Path="tests/SharpMarker.Foundation.Tests/SharpMarker.Foundation.Tests.csproj" />

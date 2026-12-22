@@ -103,19 +103,19 @@ public sealed class TouchTests
         var events = new List<InputEvent>( );
         using var seat = new SeatInput( owner, surface, new TouchPointerSink( events.Add ).Handle, _ => default, TimeProvider.System, NullLogger.Instance );
         WlTouch.IEvents touch = seat;
-        seat.OnEnter( 1, surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
-        seat.Flush( );
+        seat.Mouse.OnEnter( 1, surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+        seat.Mouse.Flush( );
         events.Clear( );
 
         touch.OnDown( 2, 0, surface.Surface, 5, new WlFixed( 100 ), new WlFixed( 120 ) );
         touch.OnDown( 3, 0, surface.Surface, 6, new WlFixed( 400 ), new WlFixed( 400 ) );
-        seat.OnMotion( 0, new WlFixed( 600 ), new WlFixed( 600 ) );
-        seat.OnButton( 4, 0, 0x111, WlPointer.ButtonStateEnum.Pressed );
-        seat.OnAxis( 0, WlPointer.AxisEnum.VerticalScroll, new WlFixed( 15 ) );
+        seat.Mouse.OnMotion( 0, new WlFixed( 600 ), new WlFixed( 600 ) );
+        seat.Mouse.OnButton( 4, 0, 0x111, WlPointer.ButtonStateEnum.Pressed );
+        seat.Mouse.OnAxis( 0, WlPointer.AxisEnum.VerticalScroll, new WlFixed( 15 ) );
         touch.OnMotion( 0, 6, new WlFixed( 420 ), new WlFixed( 420 ) );
         touch.OnMotion( 0, 5, new WlFixed( 140 ), new WlFixed( 150 ) );
         touch.OnFrame( );
-        seat.OnLeave( 5, surface.Surface );
+        seat.Mouse.OnLeave( 5, surface.Surface );
         touch.OnUp( 6, 0, 6 );
         touch.OnUp( 7, 0, 5 );
 
@@ -158,13 +158,13 @@ public sealed class TouchTests
     public void AFingerWaitsForAHeldMouseButton( )
     {
         using var probe = new SeatProbe( );
-        probe.Seat.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
-        probe.Seat.OnButton( 2, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
+        probe.Seat.Mouse.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+        probe.Seat.Mouse.OnButton( 2, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
         probe.Events.Clear( );
 
         probe.Touch.OnDown( 3, 0, probe.Surface.Surface, 0, new WlFixed( 100 ), new WlFixed( 120 ) );
         Assert.Empty( probe.Events );
-        probe.Seat.OnButton( 4, 0, 0x110, WlPointer.ButtonStateEnum.Released );
+        probe.Seat.Mouse.OnButton( 4, 0, 0x110, WlPointer.ButtonStateEnum.Released );
         probe.Events.Clear( );
         probe.Touch.OnDown( 5, 0, probe.Surface.Surface, 1, new WlFixed( 100 ), new WlFixed( 120 ) );
 
@@ -180,13 +180,13 @@ public sealed class TouchTests
     {
         using var probe = new SeatProbe( );
         probe.Touch.OnDown( 1, 0, probe.Surface.Surface, 0, new WlFixed( 100 ), new WlFixed( 120 ) );
-        probe.Seat.OnEnter( 2, probe.Surface.Surface, new WlFixed( 600 ), new WlFixed( 600 ) );
-        probe.Seat.OnMotion( 0, new WlFixed( 30 ), new WlFixed( 40 ) );
-        probe.Seat.OnFrame( );
+        probe.Seat.Mouse.OnEnter( 2, probe.Surface.Surface, new WlFixed( 600 ), new WlFixed( 600 ) );
+        probe.Seat.Mouse.OnMotion( 0, new WlFixed( 30 ), new WlFixed( 40 ) );
+        probe.Seat.Mouse.OnFrame( );
         probe.Touch.OnMotion( 0, 0, new WlFixed( 140 ), new WlFixed( 150 ) );
         probe.Touch.OnFrame( );
         probe.Touch.OnUp( 3, 0, 0 );
-        probe.Seat.OnButton( 4, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
+        probe.Seat.Mouse.OnButton( 4, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
 
         Assert.Equal( [
             "PointerMoved 100,120 None", "PointerButton 100,120 Left True", "PointerMoved 140,150 Left", "PointerButton 140,150 Left False",
@@ -226,8 +226,8 @@ public sealed class TouchTests
         probe.Events.Clear( );
 
         probe.Touch.OnMotion( 0, 0, new WlFixed( 110 ), new WlFixed( 110 ) );
-        probe.Seat.OnFrame( );
-        probe.Seat.Flush( );
+        probe.Seat.Mouse.OnFrame( );
+        probe.Seat.Mouse.Flush( );
         probe.Touch.OnMotion( 0, 0, new WlFixed( 130 ), new WlFixed( 130 ) );
         probe.Touch.OnFrame( );
 
@@ -239,12 +239,12 @@ public sealed class TouchTests
     public void AMouseButtonPressedDuringAStrokeGoesNowhere( )
     {
         using var probe = new SeatProbe( );
-        probe.Seat.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+        probe.Seat.Mouse.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
         probe.Touch.OnDown( 2, 0, probe.Surface.Surface, 0, new WlFixed( 100 ), new WlFixed( 120 ) );
 
-        probe.Seat.OnButton( 3, 0, 0x111, WlPointer.ButtonStateEnum.Pressed );
+        probe.Seat.Mouse.OnButton( 3, 0, 0x111, WlPointer.ButtonStateEnum.Pressed );
         probe.Touch.OnUp( 4, 0, 0 );
-        probe.Seat.OnButton( 5, 0, 0x111, WlPointer.ButtonStateEnum.Released );
+        probe.Seat.Mouse.OnButton( 5, 0, 0x111, WlPointer.ButtonStateEnum.Released );
 
         Assert.DoesNotContain( probe.Events, input => input is PointerButton { Button: MouseButton.Right } );
     }
@@ -257,16 +257,16 @@ public sealed class TouchTests
     public void ASwallowedPressWhoseReleaseIsLostLeavesNothingBehind( )
     {
         using var probe = new SeatProbe( );
-        probe.Seat.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+        probe.Seat.Mouse.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
         probe.Touch.OnDown( 2, 0, probe.Surface.Surface, 0, new WlFixed( 100 ), new WlFixed( 120 ) );
-        probe.Seat.OnButton( 3, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
-        probe.Seat.OnLeave( 4, probe.Surface.Surface );
+        probe.Seat.Mouse.OnButton( 3, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
+        probe.Seat.Mouse.OnLeave( 4, probe.Surface.Surface );
         probe.Touch.OnUp( 5, 0, 0 );
-        probe.Seat.OnEnter( 6, probe.Surface.Surface, new WlFixed( 20 ), new WlFixed( 20 ) );
+        probe.Seat.Mouse.OnEnter( 6, probe.Surface.Surface, new WlFixed( 20 ), new WlFixed( 20 ) );
         probe.Events.Clear( );
 
-        probe.Seat.OnButton( 7, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
-        probe.Seat.OnButton( 8, 0, 0x110, WlPointer.ButtonStateEnum.Released );
+        probe.Seat.Mouse.OnButton( 7, 0, 0x110, WlPointer.ButtonStateEnum.Pressed );
+        probe.Seat.Mouse.OnButton( 8, 0, 0x110, WlPointer.ButtonStateEnum.Released );
 
         Assert.Equal( ["PointerMoved 20,20 None", "PointerButton 20,20 Left True", "PointerButton 20,20 Left False"], probe
             .Events.Where( input => input is not FocusChanged )
@@ -281,8 +281,8 @@ public sealed class TouchTests
     public void ACancelWithTheMouseOverTheOverlayIsNoLeave( )
     {
         using var probe = new SeatProbe( );
-        probe.Seat.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
-        probe.Seat.Flush( );
+        probe.Seat.Mouse.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+        probe.Seat.Mouse.Flush( );
         probe.Touch.OnDown( 2, 0, probe.Surface.Surface, 0, new WlFixed( 100 ), new WlFixed( 120 ) );
 
         probe.Touch.OnCancel( );
@@ -300,11 +300,11 @@ public sealed class TouchTests
     public void APointerThatLeftDuringAStrokeLeavesNoHover( bool cancel )
     {
         using var probe = new SeatProbe( );
-        probe.Seat.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
-        probe.Seat.Flush( );
+        probe.Seat.Mouse.OnEnter( 1, probe.Surface.Surface, new WlFixed( 10 ), new WlFixed( 10 ) );
+        probe.Seat.Mouse.Flush( );
         probe.Touch.OnDown( 2, 0, probe.Surface.Surface, 0, new WlFixed( 100 ), new WlFixed( 120 ) );
-        probe.Seat.OnMotion( 0, new WlFixed( 30 ), new WlFixed( 40 ) );
-        probe.Seat.OnLeave( 3, probe.Surface.Surface );
+        probe.Seat.Mouse.OnMotion( 0, new WlFixed( 30 ), new WlFixed( 40 ) );
+        probe.Seat.Mouse.OnLeave( 3, probe.Surface.Surface );
 
         if ( cancel )
         {
@@ -315,7 +315,7 @@ public sealed class TouchTests
             probe.Touch.OnUp( 4, 0, 0 );
         }
 
-        probe.Seat.Flush( );
+        probe.Seat.Mouse.Flush( );
 
         Assert.IsType<PointerLeft>( probe.Events[^1] );
     }

@@ -10,15 +10,15 @@ public sealed class SettingsShutdownTests
     public async Task AShutdownDeadlineDoesNotWaitForeverOrDiscardPendingWrites( )
     {
         using var release = new ManualResetEventSlim( );
-        var queue = new PreviewSettingsQueue( _ => { } );
+        var queue = new PreviewSettingsQueue( ( _, _ ) => { } );
         var writes = 0;
-        queue.Save( "blocked", ( ) =>
+        queue.Save( HostSetting.Toolbar, ( ) =>
         {
             release.Wait( );
             writes++;
         } );
 
-        queue.Save( "queued", ( ) => writes++ );
+        queue.Save( HostSetting.Overlay, ( ) => writes++ );
 
         try
         {
@@ -42,15 +42,15 @@ public sealed class SettingsShutdownTests
         using var release = new ManualResetEventSlim( );
         var failures = new List<string>( );
         var written = new List<string>( );
-        var queue = new PreviewSettingsQueue( failures.Add );
-        queue.Save( "first", ( ) =>
+        var queue = new PreviewSettingsQueue( ( notice, _ ) => failures.Add( notice( UiText.English ) ) );
+        queue.Save( HostSetting.Toolbar, ( ) =>
         {
             started.Set( );
             release.Wait( );
             written.Add( "first" );
         } );
 
-        queue.Save( "second", ( ) => written.Add( "second" ) );
+        queue.Save( HostSetting.Overlay, ( ) => written.Add( "second" ) );
 
         try
         {

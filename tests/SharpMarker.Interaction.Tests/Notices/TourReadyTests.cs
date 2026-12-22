@@ -26,6 +26,67 @@ public sealed class TourReadyTests
         Assert.Equal( ["Super+G", "Ctrl+P", "No shortcut"], card.Tasks.Select( task => task.Key ) );
     }
 
+    [Theory]
+    [InlineData( false, "Super+G", "Press Super+G to open it again" )]
+    [InlineData( false, null, "start Wayscriber from the app launcher or its tray icon" )]
+    [InlineData( true, "Super+G", "按 Super+G 再次打开" )]
+    [InlineData( true, null, "应用启动器或托盘图标" )]
+    public void TheHidingStepSaysHowToBringTheOverlayBack( bool chinese, string? key, string expected )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ), uiText: chinese ? UiText.SimplifiedChinese : UiText.English );
+        s.App.ConfigureTourDesktop( ( ) => key );
+
+        s.App.ConfigureOnboarding( new( ) { Step = 4 } );
+
+        Assert.Contains( expected, Body( s ), StringComparison.Ordinal );
+    }
+
+    [Fact]
+    public void TheHidingStepFollowsAShortcutThatIsBoundWhileItShows( )
+    {
+        string? bound = null;
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        s.App.ConfigureTourDesktop( ( ) => bound );
+        s.App.ConfigureOnboarding( new( ) { Step = 4 } );
+        Assert.Contains( "app launcher", Body( s ), StringComparison.Ordinal );
+
+        bound = "Super+G";
+
+        Assert.Contains( "Press Super+G", Body( s ), StringComparison.Ordinal );
+    }
+
+    [Theory]
+    [InlineData( false, "E clears all your drawings, and undo brings them back" )]
+    [InlineData( true, "E 清空全部绘图，撤销可恢复" )]
+    public void TheFirstStepNamesTheKeyThatClearsEverything( bool chinese, string expected )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ), uiText: chinese ? UiText.SimplifiedChinese : UiText.English );
+
+        s.App.ConfigureOnboarding( new( ) { Step = 0 } );
+
+        Assert.Contains( expected, Body( s ), StringComparison.Ordinal );
+    }
+
+    [Fact]
+    public void TheFirstStepSaysNothingOfClearingWhenNoKeyDoesIt( )
+    {
+        var bindings = ImmutableDictionary<CommandId, ImmutableArray<string>>.Empty.Add( new( CommandIds.EditClearCanvas ), [] );
+        var s = Scenario.Start( new AppConfig { Keybindings = bindings }, size: new( 1000, 700 ) );
+
+        s.App.ConfigureOnboarding( new( ) { Step = 0 } );
+
+        Assert.EndsWith( "then undo your mark.", Body( s ), StringComparison.Ordinal );
+    }
+
+    /// <summary>The card's text without the breaks that its width puts in.</summary>
+    private static string Body( Scenario s )
+    {
+        var card = Assert.IsType<TourCardVisual>( Card( s ) );
+        var separator = ReferenceEquals( s.App.UiText, UiText.SimplifiedChinese ) ? "" : " ";
+
+        return string.Join( separator, card.Body );
+    }
+
     [Fact]
     public void IntegrationCountsTheDesktopEntryAndRecognizedShortcut( )
     {

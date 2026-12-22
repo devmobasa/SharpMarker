@@ -94,7 +94,8 @@ public sealed partial class EnglishSettingsText : SettingsText
     {
         Label = text.Label is { } label ? transform( label ) : null,
         Description = text.Description.Length == 0 ? "" : transform( text.Description ),
-        Unit = text.Unit is { } unit ? transform( unit ) : null
+        Unit = text.Unit is { } unit ? transform( unit ) : null,
+        Keywords = text.Keywords is { } keywords ? transform( keywords ) : null
     };
 
     private static Dictionary<string, SettingText> AllSettings( )
@@ -106,6 +107,11 @@ public sealed partial class EnglishSettingsText : SettingsText
         foreach ( var pair in settings )
         {
             result[TokenNames.Overlay + ConfiguratorFieldNames.Separator + pair.Key] = pair.Value;
+        }
+
+        foreach ( var (key, keywords) in Keywords )
+        {
+            result[key] = result[key] with { Keywords = keywords };
         }
 
         return result;

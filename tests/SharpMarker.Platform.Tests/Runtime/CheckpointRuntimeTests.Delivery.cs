@@ -129,7 +129,7 @@ public sealed partial class CheckpointRuntimeTests
 
     /// <summary>
     /// A compositor that draws a software cursor puts it in its captures, so the eyedropper read the crosshair. The pointer hides
-    /// before the transparent frame commits and gets its shape back with the restored frame; without cursor shapes it stays.
+    /// before the transparent frame commits and gets its shape back with the restored frame, also where the overlay draws the shape itself.
     /// </summary>
     [Theory]
     [InlineData( true )]
@@ -146,20 +146,16 @@ public sealed partial class CheckpointRuntimeTests
         fixture.Pump( );
         var requests = fixture.Server.Requests.ToList( );
         var hidden = requests.IndexOf( "wl_pointer.set_cursor null" );
-        if ( !shapes )
-        {
-            Assert.Equal( -1, hidden );
-
-            return;
-        }
-
         Assert.InRange( hidden, 0, requests.FindLastIndex( request => request == "wl_surface.attach buffer" ) );
         fixture.Runtime.CompleteCapture( new( 1 ) );
         fixture.Pump( );
         requests = [.. fixture.Server.Requests];
-        var shape = requests.FindLastIndex( request => request.Contains( "set_shape", StringComparison.Ordinal ) );
+        var crosshair = shapes ? " shape=8" : "cursor hotspot 11,11";
+        var shape = requests.FindLastIndex( request => request.Contains( "set_shape", StringComparison.Ordinal ) ||
+                                                       request.StartsWith( "cursor hotspot", StringComparison.Ordinal ) );
+
         Assert.True( shape > hidden );
-        Assert.EndsWith( " shape=8", requests[shape], StringComparison.Ordinal ); // the crosshair again
+        Assert.EndsWith( crosshair, requests[shape], StringComparison.Ordinal );
         Assert.Single( requests, "wl_pointer.set_cursor null" );
     }
 

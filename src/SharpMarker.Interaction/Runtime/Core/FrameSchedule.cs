@@ -3,7 +3,8 @@ namespace SharpMarker.Interaction.Runtime.Core;
 /// <summary>
 /// When an animation that started at a fixed moment next wants to wake. The owner loop sends a tick only once the earliest deadline
 /// is due, so a deadline worked out afresh from the time it is asked would always be ahead of it, and the animation would wait for
-/// input. This one stays put until a tick reaches it; its owner then chooses the next.
+/// input. This one stays put until a tick reaches it; its owner then chooses the next. An owner whose first frame took long to make may start
+/// it later, by that time.
 /// </summary>
 internal sealed class FrameSchedule
 {
@@ -12,7 +13,7 @@ internal sealed class FrameSchedule
 
     private readonly InteractionClock _clock;
 
-    private readonly long _start;
+    private long _start;
 
     internal FrameSchedule( InteractionClock clock, long start, double firstMs )
     {
@@ -30,6 +31,13 @@ internal sealed class FrameSchedule
 
     /// <summary>The next wake, <paramref name="ms"/> after the start, or none.</summary>
     internal void WakeAt( double? ms ) => Due = ms is { } at ? _clock.After( _start, TimeSpan.FromMilliseconds( at ) ) : null;
+
+    /// <summary>Starts the animation later by <paramref name="timestamps"/>, the clock's own units, and its next wake with it.</summary>
+    internal void StartLater( long timestamps )
+    {
+        _start += timestamps;
+        Due += timestamps;
+    }
 
     /// <summary>The next 16 ms step after <paramref name="elapsed"/>, but no later than <paramref name="end"/>.</summary>
     internal static double NextFrame( double elapsed, double end ) => Math.Min( (Math.Floor( elapsed / FrameMs ) + 1) * FrameMs, end );

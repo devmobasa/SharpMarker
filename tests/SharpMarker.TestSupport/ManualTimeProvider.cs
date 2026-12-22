@@ -34,6 +34,12 @@ internal sealed class ManualTimeProvider : TimeProvider
         TimestampFrequency = systemTime is { Timestamp: true } ? TimeProvider.System.TimestampFrequency : frequency;
     }
 
+    /// <summary>
+    /// A clock that stands still until the test advances it. Work that a real helper does in its own time then has no limit to miss,
+    /// however busy the machine is.
+    /// </summary>
+    internal static ManualTimeProvider Still( ) => new( timers: TimerScheduling.Manual );
+
     internal long Timestamp
     {
         get => Volatile.Read( ref _timestamp );

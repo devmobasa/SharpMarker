@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Canvas;
 using SkiaSharp;
 
 namespace SharpMarker.TestSupport;
@@ -17,6 +19,37 @@ internal enum Beneath
     Shown
 }
 
+/// <summary>What stands on a redacted page besides its redactions.</summary>
+public enum RedactedMarks
+{
+    /// <summary>Nothing.</summary>
+    None,
+
+    /// <summary>Ink, pressure ink and text drawn over the redactions, whose halos look at what is beneath them.</summary>
+    Above,
+
+    /// <summary>A blur and a pixelate that the redactions cover in part.</summary>
+    Filtered
+}
+
+/// <summary>
+/// A page to make an output of: its shapes, the pixels of the desktop or picture beneath them, and the colours it is shown in. The pictures
+/// among its shapes have pixels of their own, so that nothing hidden shows by way of them.
+/// </summary>
+internal sealed record RedactedContent( ImmutableArray<Shape> Shapes, byte[] Png, InkColors Colors )
+{
+    /// <summary>The shapes that lie wholly under a redaction that hides them, and may differ between two versions of the page.</summary>
+    public ImmutableHashSet<ShapeId> Hidden { get; init; } = [];
+
+    private static readonly byte[] Tile = ScenePngBuilder.Image( RedactedPage.TileSize, RedactedPage.TileSize, PngColor.Rgb, ScenePixels.Pattern );
+
+    public byte[] Asset( AssetId asset ) => asset == RedactedPage.Picture ? Png : Tile;
+
+    public AssetInfo Info( AssetId asset ) => asset == RedactedPage.Picture
+        ? new( asset, "image/png", RedactedPage.Width, RedactedPage.Height, Png.Length )
+        : new( asset, "image/png", RedactedPage.TileSize, RedactedPage.TileSize, Tile.Length );
+}
+
 /// <summary>
 /// A 400 × 300 page with a rectangle and an ellipse redaction, over a desktop or picture in three versions. The hidden changes stay at
 /// least 10 units inside each redaction, clear of its antialiased edge and its border.
@@ -26,6 +59,20 @@ internal static class RedactedPage
     public const int Width = 400;
 
     public const int Height = 300;
+
+    /// <summary>The width and height of the picture that the page's image shapes show.</summary>
+    public const int TileSize = 24;
+
+    /// <summary>What lies beneath the page, a frozen desktop or a background picture.</summary>
+    public static readonly AssetId Picture = new( new string( 'b', 64 ) );
+
+    /// <summary>The picture that the page's image shapes show.</summary>
+    public static readonly AssetId TilePicture = new( new string( 'c', 64 ) );
+
+    /// <summary>The view whose halos look at what lies beneath: under ink where it is hard to see, and under text everywhere.</summary>
+    public static readonly InkColors Halos = InkColors
+        .For( ColorProfile.Normal, StrokeHalo.Auto )
+        .WithTextHalo( TextHaloColor.Background );
 
     /// <summary>How far past its area a redaction's antialiased edge and border reach.</summary>
     private const int EdgePixels = 2;
@@ -44,6 +91,19 @@ internal static class RedactedPage
         Redaction( mode, RedactionAreaKind.Rectangle, Rectangle ),
         Redaction( mode, RedactionAreaKind.Ellipse, Ellipse )
     ];
+
+    /// <summary>The page with its marks, over one version of what lies beneath.</summary>
+    public static RedactedContent Content( RedactionMode mode, RedactedMarks marks, Beneath beneath )
+    {
+        ImmutableArray<Shape> shapes = marks switch
+        {
+            RedactedMarks.Above => [.. Redactions( mode ), .. Ink( )],
+            RedactedMarks.Filtered => [.. Filters( ), .. Redactions( mode )],
+            _ => Redactions( mode )
+        };
+
+        return new( shapes, Png( beneath ), Halos );
+    }
 
     /// <summary>Whether a pixel lies under a redaction or its edge.</summary>
     public static bool IsUnderRedaction( int x, int y ) => Contains( Rectangle.Inflate( EdgePixels ), x, y ) || Contains( Ellipse.Inflate( EdgePixels ), x, y );
@@ -70,6 +130,22 @@ internal static class RedactedPage
     };
 
     private static bool Contains( Rect2 area, int x, int y ) => x >= area.Left && x < area.Right && y >= area.Top && y < area.Bottom;
+
+    /// <summary>Ink in a dark and a light colour across both redactions and beyond, once with pressure, and a text over the rectangle.</summary>
+    private static ImmutableArray<Shape> Ink( ) =>
+    [
+        RedactedShapes.Stroke( new( 20, 60 ), new( 360, 230 ), RedactedShapes.Dark ),
+        RedactedShapes.Stroke( new( 20, 100 ), new( 360, 200 ), RedactedShapes.Light ),
+        RedactedShapes.PressureStroke( new( 30, 160 ), new( 330, 190 ), RedactedShapes.Dark ),
+        RedactedShapes.Text( new( 60, 60 ), "Over the redaction", RedactedShapes.Dark )
+    ];
+
+    /// <summary>A blur that the rectangle covers in part, and a pixelate that the ellipse covers in part.</summary>
+    private static ImmutableArray<Shape> Filters( ) =>
+    [
+        Redaction( RedactionMode.Blur, RedactionAreaKind.Rectangle, new( 100, 60, 260, 170 ) ),
+        Redaction( RedactionMode.Pixelate, RedactionAreaKind.Rectangle, new( 250, 180, 380, 280 ) )
+    ];
 
     private static RedactionShape Redaction( RedactionMode mode, RedactionAreaKind kind, Rect2 area ) => new( )
     {

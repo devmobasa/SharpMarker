@@ -173,9 +173,6 @@ public sealed partial class EditorWindow
     /// <summary>The Boards page, when the current build has it.</summary>
     private BoardsPage? Boards => _pages.GetValueOrDefault( SettingNames.Boards ) as BoardsPage;
 
-    /// <summary>The Presets page, when the current build has it.</summary>
-    private PresetsPage? Presets => _pages.GetValueOrDefault( ConfiguratorSections.Presets ) as PresetsPage;
-
     /// <summary>The colours of the style library's palettes, which the Colour profiles page offers.</summary>
     private IEnumerable<string> PaletteColors( ) => _session.Styles.Library.Palettes.SelectMany( palette => palette.Colors ).Select( color => color.ToHex( ) );
 }

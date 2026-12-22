@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
@@ -167,6 +168,56 @@ public sealed class SettingsSessionTests
             return Task.CompletedTask;
         } );
     }
+
+    /// <summary>Whatever a number passes on its way to the one meant, it leaves no trace in the settings it limits.</summary>
+    [Fact]
+    public async Task NoNumberLeavesATraceOfTheValuesOnTheWayToTheOneMeant( )
+    {
+        await WithSession( session =>
+        {
+            session.Document.Update( config => config with { Drawing = config.Drawing with { EraserSize = 20 } } );
+            var before = session.Snapshot;
+            foreach ( var (section, key, value) in Numbers( before ) )
+            {
+                var (min, max, _) = SettingRanges.Of( section, key );
+                session.Edit( section, key, JsonValue.Create( min ) );
+                session.Edit( section, key, JsonValue.Create( max ) );
+                session.Edit( section, key, value.DeepClone( ) );
+
+                Assert.True( JsonNode.DeepEquals( before.Section( section ), session.Snapshot.Section( section ) ), section + "." + key );
+                session.EndEdit( );
+            }
+
+            return Task.CompletedTask;
+        } );
+    }
+
+    [Fact]
+    public async Task AnotherChangeOfTheSectionStaysWhenTheSameNumberChangesAgain( )
+    {
+        await WithSession( session =>
+        {
+            session.Edit( SettingsCatalogNames.Drawing, "maxThickness", JsonValue.Create( 4 ) );
+            session.Document.Update( config => config with { Drawing = config.Drawing with { FontSize = 31 } } );
+            session.Edit( SettingsCatalogNames.Drawing, "maxThickness", JsonValue.Create( 40 ) );
+
+            Assert.Equal( 31, session.Document.Config.Drawing.FontSize );
+            Assert.Equal( 40, session.Document.Config.Drawing.MaxThickness );
+            Assert.Equal( 4, session.Document.Config.Drawing.DefaultThickness );
+
+            return Task.CompletedTask;
+        } );
+    }
+
+    private static (string Section, string Key, JsonNode Value)[] Numbers( ConfigSnapshot snapshot ) =>
+    [
+        .. SettingsJson.Sections
+            .Where( section => section != "schemaVersion" )
+            .SelectMany( section => snapshot
+                .Section( section )
+                .Where( setting => setting.Value is JsonValue value && value.GetValueKind( ) == JsonValueKind.Number )
+                .Select( setting => (section, setting.Key, setting.Value!) ) )
+    ];
 
     private static async Task WithSession( Func<SettingsSession, Task> test )
     {

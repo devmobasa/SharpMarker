@@ -60,6 +60,74 @@ internal static class KeyChords
         return true;
     }
 
+    /// <summary>
+    /// Formats a press by what it gives on the active layout, with the rule that the overlay uses, so the chord is one that the overlay
+    /// matches. A key of another script, such as Cyrillic, is the Latin <paramref name="key"/> that the window system names for it. Without
+    /// <paramref name="symbols"/> the chord follows <paramref name="key"/> alone.
+    /// </summary>
+    internal static bool TryFormat( Key key, KeyModifiers modifiers, PressedSymbols? symbols, out string chord, out BindingProblem? error )
+    {
+        var held = Held( modifiers );
+        if ( symbols is not { } press || modifiers.HasFlag( KeyModifiers.Meta ) ||
+             ShortcutChordRule.TypesOtherScript( press.Keysym, press.Unshifted, held ) )
+        {
+            return TryFormat( key, modifiers, out chord, out error );
+        }
+
+        chord = "";
+        var pressed = ShortcutChordRule.Resolve( press.Keysym, held, shiftConsumed: true, press.Unshifted );
+        if ( ShortcutChordRule.NameOf( pressed.Keysym ) is not { } token )
+        {
+            error = Refusal( key, press, held );
+
+            return false;
+        }
+
+        if ( !TryParseChord( token, KeyModifiersOf( pressed.Modifiers ), out _, out var parsed, out error ) )
+        {
+            return false;
+        }
+
+        chord = parsed.Display;
+
+        return true;
+    }
+
+    private static BindingProblem Refusal( Key key, PressedSymbols press, BindingModifiers held )
+    {
+        if ( held.HasFlag( BindingModifiers.Shift ) && press.Keysym != press.Unshifted && ShortcutChordRule.NameOf( press.Unshifted ) is { } plain )
+        {
+            return new( BindingProblemKind.ShiftedSymbol, plain );
+        }
+
+        return new( BindingProblemKind.CannotBind, Latin1Character( press.Keysym ) ?? key.ToString( ) );
+    }
+
+    /// <summary>The character of a keysym that is one, as those of Latin-1 are, or null.</summary>
+    private static string? Latin1Character( uint keysym ) => keysym is > ' ' and <= '~' or > '\u00a0' and <= '\u00ff' ? (( char ) keysym).ToString( ) : null;
+
+    private static BindingModifiers Held( KeyModifiers modifiers )
+    {
+        var held = modifiers.HasFlag( KeyModifiers.Control ) ? BindingModifiers.Ctrl : BindingModifiers.None;
+        if ( modifiers.HasFlag( KeyModifiers.Shift ) )
+        {
+            held |= BindingModifiers.Shift;
+        }
+
+        return modifiers.HasFlag( KeyModifiers.Alt ) ? held | BindingModifiers.Alt : held;
+    }
+
+    private static KeyModifiers KeyModifiersOf( BindingModifiers modifiers )
+    {
+        var held = modifiers.HasFlag( BindingModifiers.Ctrl ) ? KeyModifiers.Control : KeyModifiers.None;
+        if ( modifiers.HasFlag( BindingModifiers.Shift ) )
+        {
+            held |= KeyModifiers.Shift;
+        }
+
+        return modifiers.HasFlag( BindingModifiers.Alt ) ? held | KeyModifiers.Alt : held;
+    }
+
     /// <summary>The side button a pointer press is, as the binding syntax names it, or null for a button that cannot be bound.</summary>
     internal static string? MouseToken( PointerUpdateKind kind ) => kind switch
     {

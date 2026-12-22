@@ -26,7 +26,7 @@ public abstract partial class PaintText
 
     public abstract string FontSample { get; }
 
-    public abstract string SliderValue( float value, string unit, bool inline );
+    public abstract string SliderValue( float value, string unit );
 
     public abstract string ColorValue( Rgba? value, bool mixed );
 }
@@ -35,8 +35,6 @@ public sealed partial class EnglishPaintText : PaintText
 {
     private readonly string _pixels;
 
-    private readonly string _inlinePixels;
-
     public EnglishPaintText( Func<string, string>? transform = null )
     {
         transform ??= static value => value;
@@ -44,15 +42,14 @@ public sealed partial class EnglishPaintText : PaintText
         _length = transform( "{0} px" );
         Mixed = transform( "Mixed" );
         None = transform( "None" );
-        EntryHint = transform( "Enter apply · Esc cancel" );
+        EntryHint = transform( "Enter Apply · Esc Cancel" );
         PixelUnit = transform( "px" );
         PenFeel = transform( "Pen feel" );
         Color = transform( "Colour" );
         Original = transform( "Original" );
         Preview = transform( "Preview" );
         FontSample = transform( "Aa Bb 0123" );
-        _pixels = transform( "{0:0.##}px" );
-        _inlinePixels = transform( "{0:0.##} px" );
+        _pixels = transform( "{0:0.##} px" );
     }
 
     public override string Mixed { get; }
@@ -73,11 +70,11 @@ public sealed partial class EnglishPaintText : PaintText
 
     public override string FontSample { get; }
 
-    public override string SliderValue( float value, string unit, bool inline )
+    public override string SliderValue( float value, string unit )
     {
         if ( unit == SliderUnitNames.Pixels )
         {
-            return string.Format( System.Globalization.CultureInfo.InvariantCulture, inline ? _inlinePixels : _pixels, value );
+            return string.Format( System.Globalization.CultureInfo.InvariantCulture, _pixels, value );
         }
 
         return value.ToString( ValueFormats.TwoDecimals, System.Globalization.CultureInfo.InvariantCulture ) + unit;

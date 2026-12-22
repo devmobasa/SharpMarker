@@ -131,6 +131,27 @@ public sealed class WindowsPreviewPublisherTests
     }
 
     [Theory]
+    [InlineData( "THIRD-PARTY-NOTICES.md" )]
+    [InlineData( "LICENSE" )]
+    [InlineData( "licenses/Dependency.txt" )]
+    [InlineData( "companion/THIRD-PARTY-NOTICES.md" )]
+    [InlineData( "companion/LICENSE" )]
+    [InlineData( "companion/licenses/Dependency.txt" )]
+    public void RefusesABundleWithoutEveryNoticeBeforeSealingIt( string notice )
+    {
+        using var fixture = new PublishFixture( );
+        var sealedStage = false;
+
+        var error = Assert.Throws<IOException>( ( ) =>
+            fixture.Publisher( seal: _ => sealedStage = true, removed: notice ).Publish( fixture.Destination ) );
+
+        Assert.StartsWith( "Incomplete Wayscriber bundle. Missing ", error.Message, StringComparison.Ordinal );
+        Assert.Contains( Path.GetFileName( notice ), error.Message, StringComparison.Ordinal );
+        Assert.False( sealedStage );
+        Assert.False( Path.Exists( fixture.Destination ) );
+    }
+
+    [Theory]
     [InlineData( "SharpMarker.Platform.Mac.dll" )]
     [InlineData( "SharpMarker.DesktopPreview.Mac.dll" )]
     public void RefusesABundleThatCarriesAMacAssemblyBeforeSealingIt( string assembly )
@@ -172,14 +193,20 @@ public sealed class WindowsPreviewPublisherTests
     {
         private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "wayscriber-publish-" );
 
+        internal PublishFixture( ) => WriteNotices( Repository );
+
         internal List<ProcessStartInfo> Runs { get; } = [];
 
         internal string Repository => Path.Combine( _root.FullName, "checkout" );
 
         internal string Destination => Path.Combine( _root.FullName, "Programs", "Wayscriber Build" );
 
-        /// <summary>A publisher whose host writes each app's executables, except <paramref name="missing"/>.</summary>
-        internal WindowsPreviewPublisher Publisher( string? failing = null, string? missing = null, Action<string>? seal = null, string? extra = null ) =>
+        /// <summary>
+        /// A publisher whose host writes each app's executables, except <paramref name="missing"/>, and its notices. Once the bundle is
+        /// written, <paramref name="removed"/>, a path inside it, is deleted.
+        /// </summary>
+        internal WindowsPreviewPublisher Publisher( string? failing = null, string? missing = null, Action<string>? seal = null, string? extra = null,
+            string? removed = null ) =>
             new( Repository, Dotnet, start =>
             {
                 Runs.Add( start );
@@ -196,6 +223,15 @@ public sealed class WindowsPreviewPublisherTests
                     File.WriteAllText( Path.Combine( output, file ), project );
                 }
 
+                if ( project != LauncherProject )
+                {
+                    WriteNotices( output );
+                }
+                else if ( removed is not null )
+                {
+                    File.Delete( Path.Combine( Runs[0].ArgumentList[^1], removed ) );
+                }
+
                 if ( extra is not null && project == PreviewProject )
                 {
                     File.WriteAllText( Path.Combine( output, extra ), project );
@@ -205,6 +241,14 @@ public sealed class WindowsPreviewPublisherTests
             }, seal ?? (_ => { }) );
 
         public void Dispose( ) => _root.Delete( recursive: true );
+
+        private static void WriteNotices( string folder )
+        {
+            var licenses = Directory.CreateDirectory( Path.Combine( folder, "licenses" ) ).FullName;
+            File.WriteAllText( Path.Combine( licenses, "Dependency.txt" ), "Dependency license" );
+            File.WriteAllText( Path.Combine( folder, "THIRD-PARTY-NOTICES.md" ), "Index" );
+            File.WriteAllText( Path.Combine( folder, "LICENSE" ), "License" );
+        }
 
         private static readonly Dictionary<string, string[]> Outputs = new( )
         {

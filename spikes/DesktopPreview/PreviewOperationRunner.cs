@@ -98,8 +98,8 @@ internal sealed class PreviewOperationRunner( PreviewSession session, TimeProvid
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            // An exception's text is an English diagnostic: it goes to the log, and the user reads the catalogue's notice.
-            Console.Error.WriteLine( error );
+            // The log keeps the operation and the error's type; its text can name a path. The user reads the catalogue's notice.
+            session.Links.Failures.Report( PreviewFailureNames.Operation( request ), error );
             completion = request.Fail( WorkerNoticeId.OperationFailed );
         }
 
