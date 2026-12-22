@@ -132,7 +132,8 @@ internal sealed class BackgroundPage : ISettingsPage
             var status = await Task.Run( ReadStatusAsync );
             _status.Text = result is null ? status : _text.ActionStatus( _text.Result( result ), status );
         }
-        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or InvalidOperationException or OperationCanceledException )
+        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException or InvalidOperationException or OperationCanceledException
+            or PlatformNotSupportedException )
         {
             _status.Text = Failure( error );
         }
