@@ -8,7 +8,8 @@ namespace SharpMarker.Services.Tests;
 /// <summary>Every session operation hands on the storage failure that its store met: the same exception, the path and the cause.</summary>
 public sealed class SessionFailureRecordTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory( "sm-failure-record-" ).FullName;
+    /// <summary>Without links, as the store names its files; the temporary folder of macOS is below one.</summary>
+    private readonly string _root = NativeFiles.ResolvePath( Directory.CreateTempSubdirectory( "sm-failure-record-" ).FullName );
 
     private readonly IOException _full = new( "No space left on device", 28 );
 

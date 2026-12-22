@@ -12,6 +12,7 @@ namespace SharpMarker.Services.Tests;
 /// a stand-in <c>hyprctl</c> records whether it was asked after all.
 /// </summary>
 [Collection( ReceivedCommandSocketCollection.Name )]
+[Trait( "Category", "Linux" )]
 [SupportedOSPlatform( "linux" )]
 public sealed class HyprlandOutputLookupTests : IDisposable
 {

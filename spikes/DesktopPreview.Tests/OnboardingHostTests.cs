@@ -165,6 +165,7 @@ public sealed class OnboardingHostTests
         session.Restore( session.Snapshot );
         ShowTour( session );
         Assert.Equal( "Colour and size", Card( session )!.Title );
+        await panel.SettingsSaved;
 
         using var restarted = new PreviewSession( );
         restarted.ApplyPreferences( new PreviewProfile( directory.Root ).Load( ) );

@@ -60,7 +60,9 @@ public sealed partial class SavedSessionsCardTests
         var root = Directory.CreateTempSubdirectory( "sm-saved-sessions-" );
         try
         {
-            var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
+            // The card names files without the links above them, and the temporary folder of macOS is below one.
+            var folder = NativeFiles.ResolvePath( root.FullName );
+            var paths = new AppPaths( folder, folder, folder, folder );
             Directory.CreateDirectory( paths.SessionsDirectory );
             var path = Saved( paths, "Lecture", "Lecture 4" );
             if ( saved is not null )

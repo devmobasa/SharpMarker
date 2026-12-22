@@ -451,9 +451,9 @@ public sealed partial class GoldenTests
             return;
         }
 
-        var worst = GoldenTiles.Worst( expected, actual );
-        if ( !worst.IsAccepted )
+        if ( !GoldenTiles.Accepts( expected, actual ) )
         {
+            var worst = GoldenTiles.Worst( expected, actual );
             var folder = Path.Combine( AppContext.BaseDirectory, "render-failures", Path.GetFileNameWithoutExtension( name ) );
             Directory.CreateDirectory( folder );
             File.Copy( expectedPath, Path.Combine( folder, "expected.png" ), true );

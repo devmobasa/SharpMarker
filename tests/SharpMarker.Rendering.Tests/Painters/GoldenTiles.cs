@@ -21,12 +21,42 @@ internal static class GoldenTiles
     /// </summary>
     internal const int MaximumTileDifference = 8;
 
+    /// <summary>One pixel in this many of the whole picture may differ where the approved pictures were not painted.</summary>
+    private const int ForeignAllowance = 1000;
+
+    /// <summary>
+    /// Whether the picture passes on this system. The approved pictures come from Linux, and the limit of a tile was measured there. macOS and
+    /// Windows smooth the edges of letters in their own way, dozens of pixels to a tile, so they count over the whole picture.
+    /// </summary>
+    internal static bool Accepts( SKBitmap expected, SKBitmap actual )
+    {
+        if ( OperatingSystem.IsLinux( ) )
+        {
+            return Worst( expected, actual ).IsAccepted;
+        }
+
+        return CountByTile( expected, actual ).Sum( ) <= actual.Width * actual.Height / ForeignAllowance;
+    }
+
     /// <summary>The tile with the most pixels outside the channel tolerance; the first one when none differs.</summary>
     internal static TileDifference Worst( SKBitmap expected, SKBitmap actual )
     {
+        var counts = CountByTile( expected, actual );
+        var columns = Columns( actual );
+        var most = counts.Max( );
+        var worst = Array.IndexOf( counts, most );
+
+        return new( most, worst % columns * TilePixels, worst / columns * TilePixels );
+    }
+
+    private static int Columns( SKBitmap picture ) => (picture.Width + TilePixels - 1) / TilePixels;
+
+    /// <summary>The pixels outside the channel tolerance in each tile, row by row.</summary>
+    private static int[] CountByTile( SKBitmap expected, SKBitmap actual )
+    {
         Assert.Equal( expected.Info, actual.Info );
 
-        var columns = (actual.Width + TilePixels - 1) / TilePixels;
+        var columns = Columns( actual );
         var rows = (actual.Height + TilePixels - 1) / TilePixels;
         var counts = new int[columns * rows];
         var a = actual.Bytes;
@@ -41,10 +71,7 @@ internal static class GoldenTiles
             }
         }
 
-        var most = counts.Max( );
-        var worst = Array.IndexOf( counts, most );
-
-        return new( most, worst % columns * TilePixels, worst / columns * TilePixels );
+        return counts;
     }
 
     private static bool IsOutsideTolerance( byte[] actual, byte[] expected, int offset ) =>

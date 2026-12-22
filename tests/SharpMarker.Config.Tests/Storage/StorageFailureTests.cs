@@ -69,6 +69,7 @@ public sealed class StorageFailureTests
 
     /// <summary>The code a real write to a full device fails with.</summary>
     [Fact]
+    [Trait( "Category", "Linux" )]
     [SupportedOSPlatform( "linux" )]
     public void AWriteToAFullDeviceIsADiskFullFailure( )
     {

@@ -49,7 +49,13 @@ public sealed class FindTextFoldTests
     public void MixedTextFoldsTheSameComposedAndDecomposed( )
     {
         const string plain = "aeozоω文한か1-";
-        var composed = Gen.Int[0, Composed.Length - 1].Select( index => Composed[index] );
+
+        // No language puts a vowel sign of another script behind a Latin, Greek or Cyrillic letter, where the first half of it would be an accent.
+        var letters = Composed
+            .Where( character => !IsMark( character ) )
+            .ToArray( );
+
+        var composed = Gen.Int[0, letters.Length - 1].Select( index => letters[index] );
 
         Gen.OneOf( composed, Gen.Int[0, plain.Length - 1].Select( index => plain[index] ) )
             .Array[0, 30]
@@ -74,6 +80,9 @@ public sealed class FindTextFoldTests
 
         return text.Normalize( NormalizationForm.FormD ) != text && (text.IsNormalized( ) || IsAccentedLetter( text.Normalize( )[0] ));
     }
+
+    private static bool IsMark( char character ) =>
+        CharUnicodeInfo.GetUnicodeCategory( character ) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
 
     /// <summary>The decomposed text without the marks on Latin, Greek and Cyrillic letters, composed again.</summary>
     private static string Reference( string text )
