@@ -426,7 +426,7 @@ public sealed partial class GoldenTests
         };
     }
 
-    internal static void Compare( string name, SKBitmap actual )
+    internal static void Compare( string name, SKBitmap actual, int? foreignPixels = null )
     {
         using var actualImage = SKImage.FromBitmap( actual );
         var output = Environment.GetEnvironmentVariable( "WAYSCRIBER_GOLDEN_OUTPUT" );
@@ -451,7 +451,7 @@ public sealed partial class GoldenTests
             return;
         }
 
-        if ( !GoldenTiles.Accepts( expected, actual ) )
+        if ( !GoldenTiles.Accepts( expected, actual, foreignPixels ) )
         {
             var worst = GoldenTiles.Worst( expected, actual );
             var folder = Path.Combine( AppContext.BaseDirectory, "render-failures", Path.GetFileNameWithoutExtension( name ) );
@@ -476,7 +476,7 @@ public sealed partial class GoldenTests
                 .ToArray( ) );
 
             Assert.Fail( $"{name}: {worst.Pixels} pixels outside channel tolerance {GoldenTiles.ChannelTolerance} in the tile at " +
-                         $"{worst.Left},{worst.Top}; expected/actual/diff: {folder}" );
+                         $"{worst.Left},{worst.Top}, {GoldenTiles.Total( expected, actual )} in all; expected/actual/diff: {folder}" );
         }
     }
 }

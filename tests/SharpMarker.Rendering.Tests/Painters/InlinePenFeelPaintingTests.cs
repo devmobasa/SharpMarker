@@ -14,6 +14,12 @@ public sealed class InlinePenFeelPaintingTests
 
     private const int MeasuredPaints = 200;
 
+    /// <summary>
+    /// The pixels that may differ on macOS and Windows. A thousandth of the picture (921) was enough on macOS before the button that saves a
+    /// style brought its words. They lie in three tiles, and the worst tile of the picture has 129 such pixels there.
+    /// </summary>
+    private const int ForeignPixels = 1400;
+
     [Theory]
     [InlineData( ToolbarStrokeControls.Meter, false )]
     [InlineData( ToolbarStrokeControls.Meter, true )]
@@ -32,7 +38,7 @@ public sealed class InlinePenFeelPaintingTests
         Assert.Equal( 2, controls.Length );
         using var pixels = new SKBitmap( ( int ) size.Width, ( int ) size.Height, SKColorType.Rgba8888, SKAlphaType.Premul );
         composer.Render( pixels, frame, new( size ) );
-        GoldenTests.Compare( "pen-feel-inline-" + mode + "-" + light + ".png", pixels );
+        GoldenTests.Compare( "pen-feel-inline-" + mode + "-" + light + ".png", pixels, ForeignPixels );
 
         using var painter = new ChromePainter( text ) { Light = light };
         using var canvas = new SKCanvas( pixels );

@@ -26,17 +26,23 @@ internal static class GoldenTiles
 
     /// <summary>
     /// Whether the picture passes on this system. The approved pictures come from Linux, and the limit of a tile was measured there. macOS and
-    /// Windows smooth the edges of letters in their own way, dozens of pixels to a tile, so they count over the whole picture.
+    /// Windows smooth the edges of letters in their own way, dozens of pixels to a tile, so they count over the whole picture. A picture with
+    /// many words names how many pixels it may have there.
     /// </summary>
-    internal static bool Accepts( SKBitmap expected, SKBitmap actual )
+    internal static bool Accepts( SKBitmap expected, SKBitmap actual, int? foreignPixels = null )
     {
         if ( OperatingSystem.IsLinux( ) )
         {
             return Worst( expected, actual ).IsAccepted;
         }
 
-        return CountByTile( expected, actual ).Sum( ) <= actual.Width * actual.Height / ForeignAllowance;
+        var allowed = foreignPixels ?? actual.Width * actual.Height / ForeignAllowance;
+
+        return Total( expected, actual ) <= allowed;
     }
+
+    /// <summary>The pixels of the whole picture outside the channel tolerance.</summary>
+    internal static int Total( SKBitmap expected, SKBitmap actual ) => CountByTile( expected, actual ).Sum( );
 
     /// <summary>The tile with the most pixels outside the channel tolerance; the first one when none differs.</summary>
     internal static TileDifference Worst( SKBitmap expected, SKBitmap actual )
