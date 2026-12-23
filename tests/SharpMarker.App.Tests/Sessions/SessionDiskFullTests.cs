@@ -21,7 +21,11 @@ public sealed class SessionDiskFullTests
     public void TheRemoteReplyAndTheCardSayTheSameAboutAFullDisk( string language, string sentence )
     {
         using var app = new Daemon( language: language );
+
+        // Without a Chinese font on the system, the card would also hold the notice about the missing font.
+        app.Controller.ReportInterfaceFontCoverage( static _ => true );
         LastingFailureTests.Show( app );
+
         var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
         FillDisk( persistence );
         var text = app.Controller.UiText;
