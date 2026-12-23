@@ -157,9 +157,12 @@ internal sealed class LanguageSwitch
         _ => null
     };
 
-    /// <summary>A number box's text that parses is already its value in the document; only text that does not is a raw draft.</summary>
+    /// <summary>
+    /// A number box's text that parses is already its value in the document; only text that does not is a raw draft. A whole-number box
+    /// refuses a fraction and a thousands separator, so such text is a raw draft there.
+    /// </summary>
     private static bool IsNumber( NumericUpDown number ) =>
-        decimal.TryParse( number.Text, System.Globalization.NumberStyles.Number, number.NumberFormat, out _ );
+        decimal.TryParse( number.Text, System.Globalization.NumberStyles.Number & number.ParsingNumberStyle, number.NumberFormat, out _ );
 
     private IEnumerable<ColorField> PageColors( ) => _pages( )
         .Values.SelectMany( page => page.View.GetLogicalDescendants( ) )

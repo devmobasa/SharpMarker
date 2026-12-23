@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Wayland;
 
@@ -56,7 +57,7 @@ public sealed class OwnerCompletionQueue<T>( Action<T> dispose ) : IDisposable
             {
                 handle( result );
             }
-            catch ( Exception error ) when ( error is not OutOfMemoryException )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 (errors ??= []).Add( error );
                 if ( !disposing )
@@ -65,7 +66,7 @@ public sealed class OwnerCompletionQueue<T>( Action<T> dispose ) : IDisposable
                     {
                         dispose( result );
                     }
-                    catch ( Exception releaseError ) when ( releaseError is not OutOfMemoryException )
+                    catch ( Exception releaseError ) when ( !FailureCause.IsOutOfMemory( releaseError ) )
                     {
                         errors.Add( releaseError );
                     }

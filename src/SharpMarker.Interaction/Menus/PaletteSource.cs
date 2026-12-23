@@ -38,7 +38,7 @@ internal sealed partial class PaletteSource( AppState state, ICommandQueries run
     private const int RecentPageRowsLimit = 3;
 
     internal PaletteSources Sources => new( styles.Fonts, state.StyleLibrary.Presets, state.StyleLibrary.Palettes, state.StyleLibrary.PresetSlots,
-        PaletteSessions.Of( sessions.Info ) );
+        PaletteSessions.Of( sessions.Info ), sessions.Availability );
 
     internal Availability SessionAvailability => sessions.Availability;
 

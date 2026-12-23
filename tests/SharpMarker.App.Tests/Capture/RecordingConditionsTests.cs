@@ -16,7 +16,7 @@ public sealed class RecordingConditionsTests : IDisposable
     {
         using var daemon = new DaemonControlTests.Daemon( );
         daemon.Controller.RecordingFound( new( "take", 1, null, TimeSpan.Zero, 1 ) );
-        var participants = ( IOwnerParticipant[] ) daemon.Field( "_participants" )!;
+        var participants = daemon.Participants;
         var capture = Assert.Single( participants.OfType<CaptureCoordinator>( ) );
 
         Assert.Null( (( IOwnerParticipant ) capture).NextDelay( ) );

@@ -8,6 +8,12 @@ internal static partial class InventoryClassification
 {
     private const string CatalogueSuffix = "Text";
 
+    private const string CommandFolder = "src/SharpMarker.Config/Commands/";
+
+    private const string CommandTableClass = "CommandSpecifications";
+
+    private const string GestureTextProperty = "HelpBindingOverride";
+
     private static bool IsTextCatalogue( ExpressionSyntax expression )
     {
         var type = expression
@@ -17,6 +23,30 @@ internal static partial class InventoryClassification
 
         return IsLanguageCatalogue( type ) || type is not null && IsForwardedCatalogueTable( expression, type );
     }
+
+    /// <summary>
+    /// The English command table. The gesture texts that Help shows in place of a command's keys are left out, because
+    /// SimplifiedChineseCommandText has no entry for them and each one needs a review.
+    /// </summary>
+    private static bool IsCommandTable( ExpressionSyntax expression, string file )
+    {
+        if ( !file.StartsWith( CommandFolder, StringComparison.Ordinal ) || IsGestureText( expression ) )
+        {
+            return false;
+        }
+
+        var type = expression
+            .Ancestors( )
+            .OfType<ClassDeclarationSyntax>( )
+            .FirstOrDefault( );
+
+        return type?.Identifier.ValueText == CommandTableClass;
+    }
+
+    private static bool IsGestureText( ExpressionSyntax expression ) => expression
+        .Ancestors( )
+        .OfType<AssignmentExpressionSyntax>( )
+        .Any( assignment => assignment.Left is IdentifierNameSyntax { Identifier.ValueText: GestureTextProperty } );
 
     private static bool IsLanguageCatalogue( ClassDeclarationSyntax? type )
     {

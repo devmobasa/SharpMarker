@@ -107,7 +107,7 @@ internal sealed partial class CanvasCommands
         (CommandNames.InspectShortcut, static ( canvas, _ ) => canvas.Chrome.OpenPaletteStep( CommandNames.InspectShortcut )),
         (CommandNames.OpenSessionPanel, static ( canvas, _ ) => canvas.Chrome.TogglePanel( "sessions" )),
         (CommandNames.SaveSanitizedCopy, static ( canvas, _ ) => canvas._owner.Sessions.Request( SessionFileAction.Sanitized )),
-        (CommandNames.SaveSession, static ( canvas, _ ) => Outcome.With( new SaveSession( canvas._owner.PersistenceSnapshot ) )),
+        (CommandNames.SaveSession, static ( canvas, _ ) => canvas.SaveNow( )),
 
         // help only
         (CommandNames.DrawFreehand, HelpOnly),
@@ -131,6 +131,18 @@ internal sealed partial class CanvasCommands
         name.StartsWith( ProtocolNames.SetDrawing, StringComparison.Ordinal ) || name.StartsWith( ProtocolNames.SetSelection, StringComparison.Ordinal );
 
     internal static bool IsNudge( string name ) => name.StartsWith( ProtocolNames.NudgeSelection, StringComparison.Ordinal );
+
+    /// <summary>
+    /// Saves the session as it is drawn: a redaction still waiting for a frozen desktop goes on the page as Secure first, so the file has it.
+    /// The automatic save does not come this way and leaves it waiting.
+    /// </summary>
+    private Outcome SaveNow( )
+    {
+        // before the snapshot, which has only what is on the page
+        var kept = _owner.Redactions.Fail( deliberate: true );
+
+        return kept.Combine( Outcome.With( new SaveSession( _owner.PersistenceSnapshot ) ) );
+    }
 
     private Outcome ToggleEraserMode( ) => ChooseEraser( State.EraserMode == EraserMode.Pixel ? EraserMode.Object : EraserMode.Pixel );
 

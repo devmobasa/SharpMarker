@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Services;
@@ -49,7 +50,7 @@ internal sealed class QuestionBundles( OwnerContext context, SessionPersistence 
                 {
                     return new RemoteCommandReply( RemoteReplyCode.Unavailable );
                 }
-                catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+                catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
                 {
                     context.Logger.LogWarning( error, "Could not write a capture bundle." );
 

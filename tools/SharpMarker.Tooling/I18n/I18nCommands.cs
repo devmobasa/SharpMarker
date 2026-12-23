@@ -39,15 +39,9 @@ public static class I18nCommands
         return options.Has( I18nOptions.Check ) && failed ? 1 : 0;
     }
 
-    // --explain and --file answer a reviewer's question about one row or one file instead of writing the report.
+    // --file answers a reviewer's question about one file, or moves its rows, instead of writing the report.
     private static int? Lookup( string root, CommandArguments options )
     {
-        var allowList = options.Optional( I18nOptions.AllowList );
-        if ( options.Optional( I18nOptions.Explain ) is { } key )
-        {
-            return InventoryLookup.Explain( root, key, allowList, Console.Out );
-        }
-
         if ( options.Optional( I18nOptions.File ) is not { } file )
         {
             return null;
@@ -55,10 +49,10 @@ public static class I18nCommands
 
         if ( options.Optional( I18nOptions.MovedFrom ) is { } movedFrom )
         {
-            return InventoryLookup.Rekey( root, file, movedFrom, options.Require( I18nOptions.AllowList ), Console.Out );
+            return InventoryLookup.MoveRows( root, file, movedFrom, options.Require( I18nOptions.AllowList ), Console.Out );
         }
 
-        return InventoryLookup.List( root, file, allowList, Console.Out );
+        return InventoryLookup.List( root, file, options.Optional( I18nOptions.AllowList ), Console.Out );
     }
 
     public static int Subset( CommandArguments options )

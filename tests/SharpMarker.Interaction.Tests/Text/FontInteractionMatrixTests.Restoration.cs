@@ -29,7 +29,9 @@ public sealed partial class FontInteractionMatrixTests
 
             if ( deliversHere )
             {
-                Assert.Contains( s.Scene.Shapes, shape => shape is TextShape { Text: "Queued portable paste", TextStyle.Family: "Monospace" } );
+                // The tour's practice board opens as soon as the paste is on its page, and sets the page aside.
+                var page = Assert.Single( s.App.PersistenceSnapshot.Document.Scenes, scene => scene.Id == capture.Scene );
+                Assert.Contains( page.Shapes, shape => shape is TextShape { Text: "Queued portable paste", TextStyle.Family: "Monospace" } );
             }
         }
         else

@@ -423,6 +423,9 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal, IT
         PrepareVisiblePreviews( );
     }
 
+    private bool AreRowsStale( ) => Id.Value == SurfaceNames.Palette && _lastSources != _app.PaletteSources ||
+        Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !ReferenceEquals( _lastCommands, _app.Commands );
+
     public void Reflow( )
     {
         if ( _app.MotionReduced )
@@ -430,15 +433,9 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal, IT
             _landing = null;
         }
 
-        if ( Id.Value == SurfaceNames.Palette && _lastSources != _app.PaletteSources )
+        if ( AreRowsStale( ) )
         {
-            DiscardResults( );
-            RefreshRows( );
-        }
-
-        if ( Id.Value is SurfaceNames.Palette or SurfaceNames.Help && !ReferenceEquals( _lastCommands, _app.Commands ) )
-        {
-            // Refresh records the new catalogue, so discard its cached choices before any layout refresh.
+            // Refresh records the new sources and catalogue, so discard the cached choices before any layout refresh. Rows may have moved.
             var focused = Id.Value == SurfaceNames.Palette && _focus < Count ? RowCommand( _focus ) : null;
             var value = _results.GetValueOrDefault( _focus )?.Value;
             DiscardResults( );

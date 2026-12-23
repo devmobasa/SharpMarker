@@ -41,6 +41,9 @@ public sealed class AppendedShapeTests
     /// </summary>
     private const double MostOfFullRepaint = 0.5;
 
+    /// <summary>The operation that moves the shape its X picks, and adds a stroke.</summary>
+    private const int MoveAndAppend = 16;
+
     private static readonly byte[] Png = RedactedPage.Png( Beneath.Original );
 
     /// <summary>One change of the page: what it does, and where.</summary>
@@ -50,27 +53,48 @@ public sealed class AppendedShapeTests
     [InlineData( 1f )]
     [InlineData( 1.5f )]
     public void ShapesAddedOnTopMatchFullPaintingWithSmoothEdges( float scale ) =>
-        Steps( 0, LastAppend ).Sample( steps => Exercise( steps, scale, antialiasing: true ), iter: Iterations );
+        Steps( 0, LastAppend ).Sample( steps => Exercise( Page( ), steps, scale, antialiasing: true ), iter: Iterations );
 
-    /// <summary>Edges are not antialiased here, as a repaint under a clip smooths them a little differently.</summary>
+    /// <summary>
+    /// Antialiasing is off here, as a repaint under a clip smooths edges a little differently. The fill and the clip of a redaction, and the
+    /// border of one that hides content, are smoothed all the same.
+    /// </summary>
     [Theory]
     [InlineData( 1f )]
     [InlineData( 1.5f )]
     public void ShapesAddedAmongOtherChangesMatchFullPainting( float scale ) =>
-        Steps( FirstMixed, LastOperation ).Sample( steps => Exercise( steps, scale, antialiasing: false ), iter: Iterations );
+        Steps( FirstMixed, LastOperation ).Sample( steps => Exercise( Page( ), steps, scale, antialiasing: false ), iter: Iterations );
+
+    /// <summary>
+    /// The repaint for the added stroke reaches only the last column of the blur. Its border was once smoothed with antialiasing off, and Skia
+    /// rounds a smoothed border another way under so narrow a clip.
+    /// </summary>
+    [Fact]
+    public void AStrokeWhoseRepaintCutsOneColumnOffABlurMatchesFullPainting( )
+    {
+        ImmutableArray<Shape> shapes = [Redaction( RedactionMode.Blur, new( 0, 90, 60 ) ), Stroke( new( 0, 254, 182 ) )];
+
+        // With two shapes on the page, the odd X picks the stroke to move.
+        Step[] steps = [new( MoveAndAppend, 165, 105 )];
+
+        Exercise( shapes, steps, 1.5f, antialiasing: false );
+    }
 
     private static Gen<Step[]> Steps( int first, int last ) => Gen
         .Select( Gen.Int[first, last], Gen.Int[0, 340], Gen.Int[0, 240], ( operation, x, y ) => new Step( operation, x, y ) )
         .Array[4, 14];
 
-    private static void Exercise( Step[] steps, float scale, bool antialiasing )
+    /// <summary>The page that the generated steps start from.</summary>
+    private static ImmutableArray<Shape> Page( ) =>
+        [Stroke( new( 3, 60, 40 ) ), Redaction( RedactionMode.Blur, new( 0, 90, 60 ) ), Pressure( new( 0, 30, 90 ) )];
+
+    private static void Exercise( ImmutableArray<Shape> shapes, Step[] steps, float scale, bool antialiasing )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var partial = Composer( text, antialiasing );
         using var actual = new SKBitmap( ( int ) (RedactedPage.Width * scale), ( int ) (RedactedPage.Height * scale) );
         using var expected = new SKBitmap( actual.Info );
         var view = new Viewport( new( RedactedPage.Width, RedactedPage.Height ) ) { Frozen = new( RedactedPage.Picture, true ) };
-        ImmutableArray<Shape> shapes = [Stroke( new( 3, 60, 40 ) ), Redaction( RedactionMode.Blur, new( 0, 90, 60 ) ), Pressure( new( 0, 30, 90 ) )];
         partial.Render( actual, ComposerTests.Frame( shapes, backdrop: Backdrop.Live ), view, scale );
         foreach ( var step in steps )
         {
@@ -110,7 +134,7 @@ public sealed class AppendedShapeTests
         11 => (shapes.RemoveAt( shapes.Length - 1 ).Add( Pressure( step ) ).Add( Stroke( step ) ), view),
         12 => (shapes.Insert( step.X % shapes.Length, Stroke( step ) ), view),
         13 => (shapes.Add( Stroke( step ) ), view with { Pan = new( step.X / 20, step.Y / 20 ) }),
-        16 => (shapes.SetItem( step.X % shapes.Length, Moved( shapes[step.X % shapes.Length] ) ).Add( Stroke( step ) ), view),
+        MoveAndAppend => (shapes.SetItem( step.X % shapes.Length, Moved( shapes[step.X % shapes.Length] ) ).Add( Stroke( step ) ), view),
         _ => (shapes.Add( Stroke( step ) ), view)
     };
 

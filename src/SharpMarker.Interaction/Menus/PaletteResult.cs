@@ -47,7 +47,8 @@ internal readonly record struct PaletteSources(
     ImmutableArray<ToolPreset> Presets,
     ImmutableArray<ColorPalette> Palettes,
     ImmutableArray<PresetSlot?> Slots,
-    PaletteSessions Sessions );
+    PaletteSessions Sessions,
+    Availability SessionAvailability );
 
 /// <summary>
 /// The sessions the palette lists: the current one's name and the recent ones. A save changes only the time it was saved, which the palette

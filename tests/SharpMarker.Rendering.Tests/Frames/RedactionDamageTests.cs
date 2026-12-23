@@ -72,7 +72,10 @@ public sealed class RedactionDamageTests
         FramePixels.AssertSame( expected, actual, "The halo beside the redaction", DumpName );
     }
 
-    /// <summary>Edges are not antialiased, as Skia antialiases them a little differently under another clip.</summary>
+    /// <summary>
+    /// Antialiasing is off, as Skia smooths edges a little differently under another clip. The fill and the clip of a redaction, and the border
+    /// of one that hides content, are smoothed all the same.
+    /// </summary>
     private static FrameComposer Composer( SkiaTextLayoutEngine text, byte[] png ) =>
         new( text, _ => png, colors: ( ) => RedactedPage.Halos, antialiasing: ( ) => false );
 

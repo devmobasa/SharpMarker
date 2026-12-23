@@ -22,13 +22,17 @@ public sealed partial class InteractionController
         return _runtime.SettleAfterChange( Outcome.Ignored );
     }
 
+    [SettlesNothing( "The tour card reads what can be imported as each frame is built." )]
     public void ConfigureTourImport( TourImportPreview preview ) => _runtime.Onboarding.ConfigureImport( preview );
 
     /// <summary>Show an explicitly chosen startup board before offering the automatic tour on the next showing.</summary>
+    [SettlesNothing( "It holds the automatic tour back until the showing ends; the opening that follows settles before its first frame." )]
     public void DeferAutomaticTour( ) => _runtime.Onboarding.SetAutomaticTourDeferred( true );
 
+    [SettlesNothing( "The tour card reads the action as each frame is built; without one, a waiting Space tap is canceled too, which no frame shows." )]
     public void ConfigureTourPermission( Action? open ) => _runtime.Onboarding.ConfigurePermission( open );
 
+    [SettlesNothing( "The tour card reads the key and the parts as each frame is built." )]
     public void ConfigureTourDesktop( Func<string?> showHideKey, int integrationParts = 0 ) =>
         _runtime.Onboarding.ConfigureDesktop( showHideKey, integrationParts );
 

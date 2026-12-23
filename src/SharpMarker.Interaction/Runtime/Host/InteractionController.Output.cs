@@ -60,6 +60,7 @@ public sealed partial class InteractionController
     /// Anchors a canvas shown across several monitors for the first time at the place of the monitor it opened on, so what was drawn there
     /// stays where it was; a canvas that has an anchor keeps it.
     /// </summary>
+    [SettlesNothing( "It publishes only where the canvas sits in the desktop layout, which no surface draws." )]
     public void AnchorCanvas( Point2 origin ) => _runtime.AnchorCanvas( origin );
 
     /// <summary>Where the session's canvas sits in the desktop layout, or none while it has only been shown on one monitor.</summary>
@@ -70,7 +71,8 @@ public sealed partial class InteractionController
 
     /// <summary>
     /// An operation under way belongs to the toolbar's monitor, as a paste placed where it was asked, a freeze, a colour sample or text
-    /// recognition do, so the toolbar stays there until it completes, however it would move: by the pointer, a click or Next monitor.
+    /// recognition do, or a screen question is open there, so the toolbar stays until it ends, however it would move: by the pointer, a click
+    /// or Next monitor.
     /// </summary>
     public bool HoldsItsMonitor => _runtime.IsOutputMoveBusy( );
 
@@ -89,6 +91,7 @@ public sealed partial class InteractionController
     /// <summary>
     /// Adopts the roles the display owner supplied so later overlay saves keep them, then prepares their save with any pending ring size.
     /// </summary>
+    [SettlesNothing( "It keeps the roles that the display owner already follows and returns their save; no surface is laid out by them." )]
     public Outcome SaveMonitorRoles( AppConfig config, MonitorsConfig monitors )
     {
         State.Config = State.Config with { Overlay = State.Config.Overlay with { Monitors = monitors } };

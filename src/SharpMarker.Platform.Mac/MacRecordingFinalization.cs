@@ -1,4 +1,5 @@
 using System.Runtime.ExceptionServices;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Mac;
 
@@ -41,7 +42,7 @@ internal static class MacRecordingFinalization
             await onQueue( repeat )
                 .ConfigureAwait( false );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             timingFailure = ExceptionDispatchInfo.Capture( error );
         }

@@ -93,8 +93,7 @@ public sealed class SavedFolderShutdownTests
         var queue = ( OwnerCompletionQueue<OwnerResult> ) app.Field( "_completions" )!;
         using var stop = cleanup.Register( ( ) => queue.Post( new StopRequested( ) ) );
 
-        var participants = ( IOwnerParticipant[] ) app.Field( "_participants" )!;
-        app.Field( "_participants", ( IOwnerParticipant[] ) [.. participants, new OpenWhenShown( app, file )] );
+        app.Participants = [.. app.Participants, new OpenWhenShown( app, file )];
 
         return app.RunLoop( );
     }

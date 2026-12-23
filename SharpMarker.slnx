@@ -31,7 +31,6 @@
     <Project Path="tools/SharpMarker.CodeStyle/SharpMarker.CodeStyle.csproj" />
     <Project Path="tools/SharpMarker.OverlayProbe/SharpMarker.OverlayProbe.csproj" />
     <Project Path="tools/SharpMarker.Proofs/SharpMarker.Proofs.csproj" />
-    <Project Path="tools/SharpMarker.I18nSmoke/SharpMarker.I18nSmoke.csproj" />
     <Project Path="tools/SharpMarker.SourceLayout/SharpMarker.SourceLayout.csproj" />
     <Project Path="tools/SharpMarker.Tool/SharpMarker.Tool.csproj" />
     <Project Path="tools/SharpMarker.Tooling/SharpMarker.Tooling.csproj" />

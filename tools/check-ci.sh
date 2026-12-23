@@ -89,7 +89,7 @@ step 'Diagnostics binary positive control'
 "$sm_dotnet" "$sm_tool" validate diagnostics --ordinary "$sm_out/native/SharpMarker.App" --diagnostics "$sm_out/diagnostics/SharpMarker.App"
 step 'CLI smoke tests'
 "$sm_dotnet" "$sm_tool" validate native-cli --binary "$sm_out/native/SharpMarker.App"
-step 'Native AOT design spikes'
+step 'Native AOT contracts and frame budgets build'
 "$sm_dotnet" publish spikes/Phase0/Phase0.csproj -c Release -r linux-x64 -p:PublishAot=true -warnaserror -o "$sm_out/spikes"
 step 'Native persistence and rendering contracts'
 "$sm_out/spikes/Phase0" --contracts tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf

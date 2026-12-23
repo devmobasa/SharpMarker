@@ -10,9 +10,9 @@ namespace SharpMarker.Interaction.Tests;
 /// </summary>
 internal sealed class MonitorPolicyFixture : IMonitorPolicyOwner
 {
-    public MonitorPolicyFixture( Session? session = null, string? pinned = null )
+    public MonitorPolicyFixture( Session? session = null, string? pinned = null, Size2? size = null )
     {
-        S = Scenario.Start( session: session, size: new( 400, 240 ) );
+        S = Scenario.Start( session: session, size: size ?? new( 400, 240 ) );
         S.App.ConfigureOutputs( "A", 3, views: 3 );
         Policy = new( S.App, Clock, this, ( ) => PagePerMonitor );
         Policy.Open( A );

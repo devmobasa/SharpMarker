@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using SharpMarker.Foundation;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
 
@@ -135,7 +136,7 @@ internal sealed partial class DiagnosticsPage
                 ShowReport( cleared );
             }
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _failure = _text.ClearFailed;
             await Console.Error.WriteLineAsync( error.ToString( ) );

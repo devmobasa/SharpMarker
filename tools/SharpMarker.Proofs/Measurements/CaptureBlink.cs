@@ -149,7 +149,7 @@ internal static class CaptureBlink
             .ConfigureAwait( false );
 
         await app
-            .SnapshotUntil( snapshot => Demos.Phase9Scene.Records( snapshot )
+            .SnapshotUntil( snapshot => Demos.SceneRecords.Records( snapshot )
                                             .Count ==
                                         1 &&
                                         Chrome( snapshot ), "A stroke must be drawn under the toolbar and status bar", cancellation: cancellation )
@@ -181,7 +181,7 @@ internal static class CaptureBlink
             .ConfigureAwait( false );
 
         await app
-            .SnapshotUntil( snapshot => Demos.Phase9Scene.Records( snapshot )
+            .SnapshotUntil( snapshot => Demos.SceneRecords.Records( snapshot )
                                             .Count ==
                                         0 &&
                                         snapshot

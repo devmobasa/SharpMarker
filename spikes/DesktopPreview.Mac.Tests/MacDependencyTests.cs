@@ -24,16 +24,21 @@ public sealed class MacDependencyTests
         }
     }
 
+    /// <summary>Foundation, which depends on nothing, is all of the solution that the capture may use.</summary>
     [Fact]
     public void MacCaptureHasNoAvaloniaOrServiceGraphDependencies( )
     {
-        var assembly = typeof( SharpMarker.Platform.Mac.MacScreenCapture ).Assembly;
-        Assert.DoesNotContain( assembly.GetReferencedAssemblies( ), reference =>
-            reference.Name!.StartsWith( "Avalonia", StringComparison.Ordinal ) || reference.Name.StartsWith( "SharpMarker.", StringComparison.Ordinal ) );
-        var root = PreviewRepository.Root( ).FullName;
-        var project = XDocument.Load( Path.Combine( root, "src", "SharpMarker.Platform.Mac", "SharpMarker.Platform.Mac.csproj" ) );
-        Assert.Empty( project.Descendants( "PackageReference" ) );
-        Assert.Empty( project.Descendants( "ProjectReference" ) );
+        var references = typeof( SharpMarker.Platform.Mac.MacScreenCapture )
+            .Assembly.GetReferencedAssemblies( )
+            .Select( reference => reference.Name! )
+            .ToArray( );
+
+        Assert.DoesNotContain( references, name => name.StartsWith( "Avalonia", StringComparison.Ordinal ) );
+        Assert.Equal( ["SharpMarker.Foundation"], references.Where( name => name.StartsWith( "SharpMarker.", StringComparison.Ordinal ) ) );
+
+        var path = Path.Combine( PreviewRepository.Root( ).FullName, "src", "SharpMarker.Platform.Mac", "SharpMarker.Platform.Mac.csproj" );
+        Assert.Empty( XDocument.Load( path ).Descendants( "PackageReference" ) );
+        Assert.Equal( ["SharpMarker.Foundation"], ProjectReferences( path ) );
     }
 
     /// <summary>The Mac app is the shared preview composed with Platform.Mac, and nothing else of the solution.</summary>
@@ -42,13 +47,15 @@ public sealed class MacDependencyTests
     {
         var path = Path.Combine( PreviewRepository.Root( ).FullName, "spikes", "DesktopPreview.Mac", "SharpMarker.DesktopPreview.Mac.csproj" );
 
-        var references = XDocument
+        Assert.Equal( ["SharpMarker.DesktopPreview", "SharpMarker.Platform.Mac"], ProjectReferences( path ) );
+    }
+
+    private static string[] ProjectReferences( string path ) =>
+    [
+        .. XDocument
             .Load( path )
             .Descendants( "ProjectReference" )
             .Select( element => Path.GetFileNameWithoutExtension( ( string? ) element.Attribute( "Include" ) ) ?? "" )
             .Order( StringComparer.Ordinal )
-            .ToArray( );
-
-        Assert.Equal( ["SharpMarker.DesktopPreview", "SharpMarker.Platform.Mac"], references );
-    }
+    ];
 }

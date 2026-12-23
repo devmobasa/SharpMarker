@@ -39,7 +39,7 @@ internal sealed record FakeCapture(
 
 /// <summary>
 /// ext-image-copy-capture-v1 with output sources, and wlr-screencopy-unstable-v1 at the version the client bound. These are scripted event
-/// sequences only: the fake never receives shared-memory descriptors, so it writes no pixels.
+/// sequences only: the fake writes no pixels into the capture buffers.
 /// </summary>
 internal sealed partial class FakeWaylandCompositor
 {

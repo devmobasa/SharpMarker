@@ -117,7 +117,6 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | PresetsAndDocumentsLanguageTests | FontListPathAndSliderEditorsUseSelectedNamesAndReadouts | Assert.Equal() Failure: Strings differ |
 | Configurator | PresetsConflictTests | AStyleConflictIsNamedAndOffersBothResolutionsForThatDocumentOnly | Assert.StartsWith() Failure: String start does not match |
 | Configurator | PresetsPageTests | AnEmptyPaletteNameIsShownOnItsCardAndInTheSaveBarAndBlocksSave | Assert.Equal() Failure: Strings differ |
-| Configurator | SettingsEnglishGoldenTests | PresetAndDocumentEnglishRemainsUnchanged | Assert.Equal() Failure: Strings differ |
 | Configurator.Layout | SettingsPseudoLocaleTests | AboutAndBothPickerWindowsUseTheSelectedSnapshot | Untranslated visible text: |
 | Configurator.Layout | SettingsPseudoLocaleTests | BindingRecorderConflictsFiltersAndResetPromptsUseTheSelectedSnapshot | Untranslated visible text: |
 | Configurator.Layout | SettingsPseudoLocaleTests | ConflictOrPartialSaveKeepsTextAndRawDraftsUntilTheWholeBatchSucceeds | Untranslated visible text: |

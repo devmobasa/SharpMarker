@@ -148,7 +148,7 @@ internal sealed partial class ActiveApplication
             refused: request => _completions.Post( new ActivationRequested( request, Rejected: true ) ), remote: RequestRemote );
     }
 
-    private Task<bool> RequestActivation( ControlRequest request, ControlDispatchDeadline deadline )
+    internal Task<bool> RequestActivation( ControlRequest request, ControlDispatchDeadline deadline )
     {
         lock ( Showing.StopGate )
         {
@@ -199,7 +199,7 @@ internal sealed partial class ActiveApplication
             catch ( OperationCanceledException ) when ( watcherStop.IsCancellationRequested )
             {
             }
-            catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 _logger.LogError( error, "Configuration watcher stopped." );
                 _completions.Post( new StopRequested( Failed: true ) );
@@ -260,7 +260,7 @@ internal sealed partial class ActiveApplication
                 AfterOwnerStep( );
             }
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogError( error, "Overlay failed." );
             loopFailed = true;
@@ -367,7 +367,7 @@ internal sealed partial class ActiveApplication
     private TimeSpan? NextParticipantDelay( )
     {
         TimeSpan? delay = null;
-        foreach ( var participant in _participants )
+        foreach ( var participant in Participants )
         {
             delay = Earlier( delay, participant.NextDelay( ) );
         }
@@ -391,7 +391,7 @@ internal sealed partial class ActiveApplication
 
     private Action<OwnerResult>? _ownerHandler;
 
-    private void StepOwner( )
+    internal void StepOwner( )
     {
         var saveDelay = NextParticipantDelay( );
         if ( Overlay is not { } overlay )
@@ -423,7 +423,7 @@ internal sealed partial class ActiveApplication
         {
             _completions.Drain( OwnerHandler );
         }
-        catch ( AggregateException error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( AggregateException error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogError( error, "Owner handler failed while hidden; its result was dropped." );
         }
@@ -433,7 +433,7 @@ internal sealed partial class ActiveApplication
     /// After each step: the image decodes are scheduled, an overlay that has activated owns the session, and the participants follow, the showing
     /// lifecycle first with the pending show or hide.
     /// </summary>
-    private void AfterOwnerStep( )
+    internal void AfterOwnerStep( )
     {
         Content.Decodes.ScheduleObjects( );
         Content.Decodes.ScheduleBackground( );
@@ -448,7 +448,7 @@ internal sealed partial class ActiveApplication
             Sessions.CheckPendingAssets( );
         }
 
-        foreach ( var participant in _participants )
+        foreach ( var participant in Participants )
         {
             participant.AfterStep( );
         }

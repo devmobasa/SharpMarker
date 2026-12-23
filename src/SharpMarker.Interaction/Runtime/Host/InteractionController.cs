@@ -45,6 +45,7 @@ public sealed partial class InteractionController
 
     public string ToolName => StatusFormat.ToolName( State, State.Session.Tools.CurrentTool, UiText );
 
+    [SettlesNothing( "The status line reads the version as each frame is built." )]
     public void ConfigureProductVersion( string version ) => State.ProductVersion = version;
 
     /// <summary>The committed session with the underlying tool while erasing temporarily; hold state and sticky-note mode remain runtime-only.</summary>
@@ -112,13 +113,16 @@ public sealed partial class InteractionController
 
     public bool IsViewGestureActive => _runtime.ViewMotion.Active;
 
+    [SettlesNothing( "It stops a pan, ends the motion of the view and keeps the place of a board; a frame reads the view as it is built." )]
     public void SettleView( ) => _runtime.SettleView( );
 
     public bool IsTransitioning => _runtime.IsTransitioning;
 
+    [SettlesNothing( "It ends each slide where it was going, which may move the view or keep the place of a board; a frame reads both as it is built." )]
     public void SettleVisualTransitions( ) => _runtime.SettleVisualTransitions( );
 
     /// <summary>The platform handed a visible frame of what was built last to the screen.</summary>
+    [SettlesNothing( "It only starts the time of a page transition whose first frame was shown." )]
     public void FrameShown( ) => State.Surfaces.FrameShown( );
 
     /// <summary>Follows the desktop's scheme, accent and reduced motion without a reload; false when nothing changed.</summary>
@@ -182,6 +186,7 @@ public sealed partial class InteractionController
     /// <summary>
     /// What shutting down ends and saves. What an end of passthrough told goes out with it if it still waits for an entry point: none follows.
     /// </summary>
+    [SettlesNothing( "No frame follows a shutdown; it asks the tour and the pending saves for their effects itself." )]
     public Outcome PrepareShutdown( )
     {
         var prepared = _runtime
@@ -205,20 +210,10 @@ public sealed partial class InteractionController
         _runtime.SettleWithoutOutcome( );
     }
 
-    /// <summary>A host without recording metadata still offers the unfinished take.</summary>
-    public void RecordingFound( ) => RecordingFound( new( LocalNames.UnfinishedRecording, 1, null, TimeSpan.Zero, 0 ) );
-
-    /// <summary>A worker's inspected recording condition, or no remaining take.</summary>
-    public void RecordingFound( RecordingFacts? facts )
-    {
-        _runtime.Decisions.RecordingFound( facts );
-        _runtime.SettleWithoutOutcome( );
-    }
-
-    public string? RecordingCondition => State.UnfinishedRecording ? _runtime.Decisions.RecordingCondition : null;
-
+    [SettlesNothing( "It only starts a decode; the result comes back as an input, which settles." )]
     public Outcome DecodeBackground( AssetId asset ) => _runtime.DecodeBackground( asset );
 
+    [SettlesNothing( "It only starts a decode; the result comes back as an input, which settles." )]
     public Outcome DecodeObject( AssetId asset ) => _runtime.DecodeObject( asset );
 
     /// <summary>
@@ -227,6 +222,7 @@ public sealed partial class InteractionController
     /// </summary>
     public Outcome OpenTrayLink( string link, string target ) => _runtime.SettleAfterChange( _runtime.Chrome.OpenTrayLink( link, target ) );
 
+    [SettlesNothing( "It keeps the folder; the palette reads it as it lists its rows." )]
     public void ConfigureLogFolder( string? folder ) => _runtime.HostCapabilities.LogFolder = folder;
 
     public bool HasGesture => State.HasPreview || State.PreviewTools is not null || Router.Captured is not null;
@@ -264,7 +260,11 @@ public sealed partial class InteractionController
     /// <summary>Whether the independent Result slot currently contains a toast.</summary>
     public bool NoticeToastShown => _runtime.NoticeToastShown;
 
-    public void OfferSettings( string message, ConfiguratorFieldTarget field ) => _runtime.Results.Settings( message, field );
+    public void OfferSettings( string message, ConfiguratorFieldTarget field )
+    {
+        _runtime.Results.Settings( message, field );
+        _runtime.SettleWithoutOutcome( );
+    }
 
     public void ReportWorkerNotice( WorkerNotice notice )
     {
@@ -314,9 +314,11 @@ public sealed partial class InteractionController
 
     public bool QuestionChipOnly => _runtime.Passthrough.Question.ChipOnly;
 
+    [SettlesNothing( "The chip reads the question as each frame is built, and nothing else is laid out by it." )]
     public void SetPendingQuestion( PendingQuestionView? view, Action<bool> answer, bool keepEmpty ) =>
         _runtime.Passthrough.Question.Set( view, answer, keepEmpty );
 
+    [SettlesNothing( "The showing has ended; it only stops the chip from standing alone." )]
     public void EndQuestionChipShowing( ) => _runtime.Passthrough.Question.EndShowing( );
 
     /// <summary>Passthrough with the keyboard wanted exclusively: drawing owns input, or a held request waits for the keyboard.</summary>
@@ -362,12 +364,6 @@ public sealed partial class InteractionController
     public Outcome ShowPickerWindows( int picker, IReadOnlyList<PickerWindow> windows ) =>
         _runtime.SettleAfterChange( _runtime.RegionPicking.ShowWindows( picker, windows ) );
 
-    public void ShowRecoveryNotice( int count, string? condition = null )
-    {
-        _runtime.Decisions.RecoveriesFound( count, condition );
-        _runtime.SettleWithoutOutcome( );
-    }
-
     public Session CreateSession( string name ) => SessionDefaults.NewSession( name, _time, State.Config );
 
     /// <summary>Gives the drawing on screen the name its file will have, before anything is saved.</summary>
@@ -384,6 +380,7 @@ public sealed partial class InteractionController
         if ( current.Info.Id == drawing && current.Info != saved )
         {
             _runtime.Publisher.Publish( current with { Info = saved } );
+            _runtime.SettleWithoutOutcome( );
         }
     }
 
@@ -393,6 +390,7 @@ public sealed partial class InteractionController
         _runtime.SettleWithoutOutcome( );
     }
 
+    [SettlesNothing( "It keeps a fact that commands read when they save a style." )]
     public void ConfigureStyleLibrary( bool available ) => _runtime.StyleLibraryAvailable = available;
 
     /// <summary>
@@ -429,6 +427,7 @@ public sealed partial class InteractionController
         _runtime.SettleWithoutOutcome( );
     }
 
+    [SettlesNothing( "It fills the lists that the palette reads as it lists its rows." )]
     public void RestorePaletteRecents( PaletteRecents recents ) => _runtime.PaletteHistory.RestorePaletteRecents( recents );
 
     public Outcome OpenToolbarMenu( string pane, Rect2 anchor ) => SettledOutside( _runtime.ToolbarCommands.OpenToolbarMenu( pane, anchor ) );
@@ -488,9 +487,4 @@ public sealed partial class InteractionController
 
         return _runtime.SettleAfterChange( outcome );
     }
-}
-
-file static class LocalNames
-{
-    internal const string UnfinishedRecording = "unfinished";
 }

@@ -7,13 +7,6 @@ namespace SharpMarker.App.Tests;
 public sealed class CheckpointAppTests
 {
     [Fact]
-    public void OutOfMemoryNestedInsideAggregatesRemainsFatal( )
-    {
-        Assert.True( FailurePolicy.IsOutOfMemory( new AggregateException( new IOException( ), new AggregateException( new OutOfMemoryException( ) ) ) ) );
-        Assert.False( FailurePolicy.IsOutOfMemory( new AggregateException( new IOException( ) ) ) );
-    }
-
-    [Fact]
     public void FullLogDeviceCannotKillDrawingOrDisposal( )
     {
         using var provider = new FileLoggerProvider( "/dev/full", LogLevel.Information, TimeProvider.System );

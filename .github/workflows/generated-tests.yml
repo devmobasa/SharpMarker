@@ -1,0 +1,84 @@
+name: Generated tests
+
+# The CsCheck tests run on random samples, and a pull request tries only a few of them. This workflow gives each sample more time once a
+# week, so that rare faults show without a slower pull request. It is not a required check. Run workflow in the Actions tab
+# (workflow_dispatch) starts it by hand, with another number of seconds if you like.
+#
+# When a generated test fails, its message names a seed. This is a real finding, even when the next run passes. Run the same test with the
+# environment variable CsCheck_Seed set to that seed to repeat it, fix the fault, and keep the case as a normal test. A message without a
+# seed comes from an ordinary test of the same project.
+#
+# In a public repository GitHub turns a schedule off after 60 days without repository activity
+# (https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Turn it on again in the
+# Actions tab.
+
+on:
+  schedule:
+    # The night from Saturday to Sunday, away from the full hour, when GitHub starts the most scheduled runs.
+    - cron: '23 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds for each generated sample, a whole number from 1 to 20. Below 10, some tests may try fewer samples than a pull request.
+        required: true
+        default: '15'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: generated-tests
+  cancel-in-progress: false
+
+jobs:
+  generated-tests:
+    name: Generated tests with more time
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # CsCheck reads this variable. It replaces the sample counts that the tests pass. A scheduled run has no input.
+      CsCheck_Time: ${{ inputs.seconds || '15' }}
+    steps:
+      - name: Check the seconds
+        # More than 20 seconds may not fit in the time limit of this job.
+        run: |
+          if ! [[ "$CsCheck_Time" =~ ^[1-9][0-9]?$ ]] || [ "$CsCheck_Time" -gt 20 ]; then
+            echo 'The seconds must be a whole number from 1 to 20.'
+            exit 1
+          fi
+      - name: Free runner disk space
+        # The Release build needs more room than a standard runner leaves free; drop preinstalled toolchains this project never uses.
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/boost
+          df -h /
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          global-json-file: global.json
+      - name: Test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libwayland-client0 libxkbcommon0 dbus fonts-dejavu-core fonts-noto-core bubblewrap gcc libwayland-dev libxkbcommon-dev
+      - name: Restore
+        run: dotnet restore SharpMarker.slnx
+      - name: Release build
+        run: dotnet build SharpMarker.slnx -c Release --no-restore -warnaserror
+      - name: Generated tests
+        # Every test project that uses CsCheck, as a whole and one after the other. A failure does not stop the projects after it.
+        run: |
+          result=0
+          for project in Domain Interaction Platform Rendering Services
+          do
+            dotnet test "tests/SharpMarker.$project.Tests" -c Release --no-build --no-restore \
+              --filter 'Category!=Mac&Category!=Windows&Category!=Interactive&Category!=Performance&Category!=Measurement' \
+              --logger trx --results-directory "$RUNNER_TEMP/test-results/$project" -- RunConfiguration.TreatNoTestsAsError=true || result=1
+          done
+          exit "$result"
+      - name: Keep the results of failed tests
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: generated-test-results
+          path: ${{ runner.temp }}/test-results
+          if-no-files-found: ignore
+          retention-days: 7

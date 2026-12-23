@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Capture;
 
 namespace SharpMarker.App;
@@ -122,7 +123,7 @@ internal sealed class FrozenDesktop
         {
             encoding.SetResult( _encode( raw ) is { } bytes ? new ReadOnlyMemory<byte>( bytes ) : null );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             encoding.SetException( error );
         }

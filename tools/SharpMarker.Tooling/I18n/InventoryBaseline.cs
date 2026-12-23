@@ -17,5 +17,6 @@ public static class InventoryBaseline
         .Select( group => string.Join( '\t', group.Key, group.Count( ).ToString( System.Globalization.CultureInfo.InvariantCulture ),
             group.First( ).File, Escape( group.First( ).Text ) ) );
 
-    private static string Escape( string value ) => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral( value, quote: true );
+    /// <summary>The text as a quoted C# literal, so that it stays on one line. The allow-list writes its texts the same way.</summary>
+    internal static string Escape( string value ) => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral( value, quote: true );
 }

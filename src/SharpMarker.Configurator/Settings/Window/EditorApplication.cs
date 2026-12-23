@@ -5,6 +5,7 @@ using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Portals;
@@ -95,7 +96,7 @@ internal sealed class EditorApplication( string? path, PickerOwner owner, bool o
                         CompanionHost.Emit( new PngPickerMessage.Ready( ) );
                     }
                 }
-                catch ( Exception error ) when ( error is not OutOfMemoryException )
+                catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
                 {
                     CompanionHost.Emit( new PngPickerMessage.Failed( error.Message ) );
                     desktop.Shutdown( 1 );

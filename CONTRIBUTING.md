@@ -54,10 +54,12 @@ dotnet tools/SharpMarker.Proofs/bin/Release/net11.0/smproof.dll demo monitors --
 
 - Braces on every block, a blank line between members and after each block, and lines of at most 160 characters. Run
   `dotnet format whitespace` before you commit; it does not wrap lines for you.
-- Methods read as short named steps. Named constants instead of magic strings and numbers. Files of at most 500 lines; class budgets are
-  checked by `SourceSizeTests`.
+- Methods read as short named steps. Named constants for values that several places must agree on or whose meaning does not show, not for
+  a name that only repeats its value. Files of at most 500 lines; class budgets are checked by `SourceSizeTests`.
 - Text that users see lives in the English and Simplified Chinese catalogues; the text inventory checks that both have it.
 - Caches, partial repaints and anything that can show what lies beneath a redaction have generated tests, as AGENTS.md describes.
+- [Generated tests](.github/workflows/generated-tests.yml) runs them for longer once a week and is not a required check. The comment at its
+  top says how to repeat a failure.
 - New repository tools are C# file-based apps (`dotnet run --file`), not Python.
 
 ## Pull requests

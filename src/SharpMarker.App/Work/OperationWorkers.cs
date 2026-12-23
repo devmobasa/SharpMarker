@@ -62,7 +62,7 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
             {
                 result = OperationCompletion<T>.Failed( token.IsCancellationRequested ? WorkerNoticeId.OperationCanceled : WorkerNoticeId.OperationTimeout );
             }
-            catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 logger.LogWarning( error, "Service operation failed." );
                 result = OperationCompletion<T>.Failed( WorkerNoticeId.OperationFailed );

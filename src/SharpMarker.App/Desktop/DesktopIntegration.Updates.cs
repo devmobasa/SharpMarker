@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services.Processes;
@@ -98,7 +99,7 @@ internal sealed partial class DesktopIntegration
                     .RunAsync( )
                     .ConfigureAwait( false );
             }
-            catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 _logger.LogWarning( error, "Update check failed." );
                 result = new( new UpdateFailedNotice( new FixedWorkerNotice( WorkerNoticeId.OperationFailed ) ), Failed: true );

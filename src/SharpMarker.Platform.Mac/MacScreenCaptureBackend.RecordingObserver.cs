@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Mac;
 
@@ -39,7 +40,7 @@ public sealed partial class MacScreenCaptureBackend
         {
             recording.Receive( sample, type );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             recording.Fail( error );
         }
@@ -54,7 +55,7 @@ public sealed partial class MacScreenCaptureBackend
             {
                 recording.Fail( new IOException( "ScreenCaptureKit stopped the recording stream." ) );
             }
-            catch ( Exception failure ) when ( failure is not OutOfMemoryException )
+            catch ( Exception failure ) when ( !FailureCause.IsOutOfMemory( failure ) )
             {
                 Console.Error.WriteLine( "Recording stop delivery failed: " + failure.Message );
             }

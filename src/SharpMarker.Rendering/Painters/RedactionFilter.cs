@@ -93,6 +93,15 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
     /// </summary>
     private const float HidingMargin = 1.5f;
 
+    /// <summary>How wide a smooth border is, in the scene.</summary>
+    private const float SmoothBorder = 1;
+
+    /// <summary>
+    /// The least width of a border that is not smoothed, in device pixels. The clip keeps its inner half, and with half a pixel or less there the
+    /// right and bottom sides of a redaction at whole pixels would not show.
+    /// </summary>
+    private const float HardBorderPixels = 2;
+
     private readonly NativeCache<RedactionSlot, FilteredImage> _redactions = new( 64L * 1024 * 1024, keepsFrame: true );
 
     private readonly FilterMotion _motion = new( painter );
@@ -154,11 +163,18 @@ internal sealed class RedactionFilter( ShapePainter painter, CancellationToken s
         replace.BlendMode = SKBlendMode.SrcOver;
         replace.Color = shape.Mode == RedactionMode.Secure || waiting ? new SKColor( 140, 146, 158 ) : new SKColor( 90, 95, 105 );
         replace.Style = SKPaintStyle.Stroke;
-        replace.StrokeWidth = 1;
+        replace.IsAntialias = SmoothsBorder( shape );
+        replace.StrokeWidth = replace.IsAntialias ? SmoothBorder : MathF.Max( SmoothBorder, HardBorderPixels / scale );
         using var dashes = waiting ? SKPathEffect.CreateDash( [5, 4], 0 ) : null;
         replace.PathEffect = dashes;
         canvas.DrawPath( path, replace );
     }
+
+    /// <summary>
+    /// Whether the border is smoothed. Only the border of a visual redaction follows the setting, and not in the sample of a redaction above it,
+    /// where a hard border would be too strong at a reduced scale. The fill, the image and the clip are always smoothed.
+    /// </summary>
+    private bool SmoothsBorder( RedactionShape shape ) => RedactionKind.HidesContent( shape ) || _samplesInProgress > 0 || painter.Antialiasing;
 
     /// <summary>How far past its edge a redaction that hides content is painted at this scale, in the scene; nothing outside a reduced sample.</summary>
     private float MarginAt( float scale ) => _reduction < 1 ? HidingMargin / scale : 0;

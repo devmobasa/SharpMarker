@@ -22,6 +22,13 @@ internal sealed class DocumentPublisher( InteractionRuntime owner )
 
     internal void SetQuestion( ScreenQuestion? question ) => Question = question;
 
+    /// <summary>A reload also reaches the drawing that a question or the tour's practice board has set aside, which comes back later.</summary>
+    internal void ReloadSetAsideDrawing( AppConfig previous, AppConfig config )
+    {
+        Question?.ReloadSettings( previous, config );
+        owner.Onboarding.ReloadDrawingBeforePractice( previous.Drawing, config.Drawing );
+    }
+
     private AppState State => owner.State;
 
     private UiText UiText => owner.UiText;

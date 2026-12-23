@@ -298,13 +298,12 @@ public sealed partial class FrameComposer
         _shapes.PaintAround( canvas, _visual, _background, viewport, scale, DamageRegions.Around( kept, _raster.Placed( 0, 0, 1 ) ) );
     }
 
-    private bool ReuseWholePixelPan( SKBitmap target, DocumentVisual visual, Backdrop background, Viewport viewport, float scale, DamageRegions exposed,
-        bool expandEdges = true )
+    private bool ReuseWholePixelPan( SKBitmap target, DocumentVisual visual, Backdrop background, Viewport viewport, float scale, DamageRegions exposed )
     {
         var rasterView = _raster.View;
         if ( !CanTransformView( target, visual, background, viewport, scale ) ||
              rasterView!.Zoom != viewport.Zoom || _documentDamage.ShowsArrivals( visual ) ||
-             expandEdges && visual.Nodes.Any( node => ShapePainter.DependsOnBelow( ( Shape ) node.Payload ) ) )
+             visual.Nodes.Any( node => ShapePainter.DependsOnBelow( ( Shape ) node.Payload ) ) )
         {
             return false;
         }
@@ -319,12 +318,8 @@ public sealed partial class FrameComposer
         _raster.Shift( target.Info, dx, dy );
         _raster.BoardOrigin = (_raster.BoardOrigin.X + dx, _raster.BoardOrigin.Y + dy);
         exposed.AddExposed( dx, dy, target.Width, target.Height );
-        var full = new Rect2( 0, 0, target.Width, target.Height );
-        if ( !expandEdges )
-        {
-            return true;
-        }
 
+        var full = new Rect2( 0, 0, target.Width, target.Height );
         _documentDamage.AddCutShapes( visual, rasterView, viewport, scale, full, exposed );
         _documentDamage.Expand( exposed, _visual, visual, viewport, scale, full, settled: false );
 

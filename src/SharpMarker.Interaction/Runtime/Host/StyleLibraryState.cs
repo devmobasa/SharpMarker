@@ -89,7 +89,12 @@ public sealed class StyleLibraryState
             ChosenPalette = Math.Clamp( ChosenPalette, 0, Math.Max( 0, palettes.Length - 1 ) );
         }
 
-        if ( ChosenPreset is { } chosen && presets.All( preset => preset.Id != chosen ) )
+        ForgetMissingPreset( );
+    }
+
+    private void ForgetMissingPreset( )
+    {
+        if ( ChosenPreset is { } chosen && Presets.All( preset => preset.Id != chosen ) )
         {
             ForgetPreset( );
         }
@@ -100,6 +105,17 @@ public sealed class StyleLibraryState
     {
         BeforePreset ??= tools;
         ChosenPreset = id;
+    }
+
+    /// <summary>
+    /// The preset that was chosen before the drawing was set aside is chosen again, or none, with the tools from before it. A preset that the
+    /// library no longer has is forgotten, as <see cref="Install"/> does.
+    /// </summary>
+    internal void GiveBackPreset( Guid? chosen, ToolSettings? before )
+    {
+        BeforePreset = before;
+        ChosenPreset = chosen;
+        ForgetMissingPreset( );
     }
 
     /// <summary>No preset is chosen any more, and the tools it replaced are not given back.</summary>

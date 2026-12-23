@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
@@ -157,7 +158,7 @@ internal sealed partial class SessionCoordinator
         {
             RunSessionFile( request );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogWarning( error, "Session file operation could not start." );
             FileOperationEnded( request.Operation );

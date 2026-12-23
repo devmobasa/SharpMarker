@@ -123,8 +123,6 @@ public sealed partial class DaemonControlTests
 
         private readonly ConfigurationStore _store;
 
-        private readonly AppPaths _paths;
-
         private readonly List<FakeWaylandCompositor> _servers = [];
 
         /// <summary>How many outputs each fake compositor offers, side by side.</summary>
@@ -143,7 +141,6 @@ public sealed partial class DaemonControlTests
             _outputs = outputs;
             var paths = new AppPaths( _root.FullName, _root.FullName, _root.FullName, _root.FullName );
             var store = new ConfigurationStore( paths );
-            _paths = paths;
             _store = store;
             Assert.True( store.Save( new( )
             {
@@ -169,7 +166,7 @@ public sealed partial class DaemonControlTests
 
             _app.Desktop.BackgroundSetup = backgroundSetup;
             ShowingInternals.Field( _app.Showing, "_daemonPolicy", new DaemonPolicy( TimeSpan.FromSeconds( 0.3 ), TimeProvider.System.TimestampFrequency ) );
-            Controller = ( InteractionController ) Field( "_controller" )!;
+            Controller = _app.Controller;
         }
 
         internal InteractionController Controller { get; }
@@ -184,6 +181,18 @@ public sealed partial class DaemonControlTests
 
         internal ContentTransfer Content => _app.Content;
 
+        internal OnboardingStartup Onboarding => _app.Onboarding;
+
+        internal OwnerCompletionQueue<OwnerResult> Completions => _app.Completions;
+
+        internal SessionPersistence Persistence => _app.Persistence;
+
+        internal AppPaths Paths => _app.Paths;
+
+        internal OperationWorkers Workers => _app.Workers;
+
+        internal IOwnerParticipant[] Participants { get => _app.Participants; set => _app.Participants = value; }
+
         /// <summary>Makes the clipboard every copy and delivery goes through a stand-in, which the application has no surface for.</summary>
         internal void UseClipboard( SharpMarker.Services.Clipboard.ClipboardService clipboard ) =>
             typeof( ContentTransfer ).GetField( "_clipboard", Flags )!.SetValue( _app.Content, clipboard );
@@ -194,13 +203,10 @@ public sealed partial class DaemonControlTests
         /// </summary>
         internal DesktopIntegration DesktopOver( InteractionController controller )
         {
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) Field( "_completions" )!;
-            var workers = ( OperationWorkers ) Field( "_workers" )!;
             var launch = LaunchOptions.Parse( ["--daemon"] );
-            var context = new OwnerContext( controller, queue, workers, NullLogger.Instance, TimeProvider.System, _paths, launch, _app );
-            var runner = new SharpMarker.Services.Images.ConfiguratorRunner( );
-            var setup = new DesktopSetup( TestDesktopTools.Create( ), _root.FullName, runner.RunAsync, _ => Task.FromResult( Report( ) ),
-                new( TimeProvider.System ), _store.WritePath, _paths.Log, new( context ) );
+            var context = new OwnerContext( controller, Completions, Workers, NullLogger.Instance, TimeProvider.System, Paths, launch, _app );
+            var setup = new DesktopSetup( TestDesktopTools.Create( ), _root.FullName, new ConfiguratorRunner( ).RunAsync, _ => Task.FromResult( Report( ) ),
+                new( TimeProvider.System ), _store.WritePath, Paths.Log, new( context ) );
 
             return new( context, _app.Showing, setup );
         }
@@ -216,7 +222,7 @@ public sealed partial class DaemonControlTests
         /// <summary>The arguments the About window would be opened with now.</summary>
         internal string[] AboutArguments( ) => _app.Desktop.AboutArguments( );
 
-        internal void AfterOwnerStep( ) => Invoke( "AfterOwnerStep" );
+        internal void AfterOwnerStep( ) => _app.AfterOwnerStep( );
 
         /// <summary>A step of the owner loop as a delegate made once, so calling it allocates only what the step does.</summary>
         internal Action Step( string method ) => typeof( ActiveApplication ).GetMethod( method, Flags )!.CreateDelegate<Action>( _app );
@@ -231,8 +237,8 @@ public sealed partial class DaemonControlTests
 
         internal void StartShortcuts( )
         {
-            Directory.CreateDirectory( Path.GetDirectoryName( _paths.DesktopEntry )! );
-            File.WriteAllText( _paths.DesktopEntry, "[Desktop Entry]\nName=Wayscriber\n" );
+            Directory.CreateDirectory( Path.GetDirectoryName( Paths.DesktopEntry )! );
+            File.WriteAllText( Paths.DesktopEntry, "[Desktop Entry]\nName=Wayscriber\n" );
             _app.Desktop.StartShortcuts( );
         }
 
@@ -259,12 +265,11 @@ public sealed partial class DaemonControlTests
 
         private void DrainUntil( Func<bool> ready, Action<OwnerResult> handle )
         {
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) Field( "_completions" )!;
             var deadline = DateTime.UtcNow + TimeSpan.FromSeconds( 10 );
             while ( !ready( ) && DateTime.UtcNow < deadline )
             {
-                queue.Wait( TimeSpan.FromMilliseconds( 20 ) );
-                queue.Drain( handle );
+                Completions.Wait( TimeSpan.FromMilliseconds( 20 ) );
+                Completions.Drain( handle );
             }
 
             Assert.True( ready( ) );
@@ -274,9 +279,8 @@ public sealed partial class DaemonControlTests
 
         internal void SaveSessionAndWait( )
         {
-            var persistence = ( SessionPersistence ) Field( "_persistence" )!;
             Dispatch( new SaveSession( Controller.PersistenceSnapshot ) );
-            DrainUntil( ( ) => !persistence.Saving );
+            DrainUntil( ( ) => !Persistence.Saving );
             Assert.False( _app.Sessions.SaveFailed );
         }
 
@@ -325,14 +329,12 @@ public sealed partial class DaemonControlTests
         /// <summary>Runs the owner loop of the overlay shown until <paramref name="ready"/>, or until <paramref name="limit"/> passes.</summary>
         internal void PumpUntil( Func<bool> ready, TimeSpan? limit = null, bool settleOwner = true )
         {
-            var type = typeof( ActiveApplication );
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) Field( "_completions" )!;
             var handle = new Action<OwnerResult>( _app.Handle );
-            Action afterStep = settleOwner ? type.GetMethod( "AfterOwnerStep", Flags )!.CreateDelegate<Action>( _app ) : static ( ) => { };
+            Action afterStep = settleOwner ? _app.AfterOwnerStep : static ( ) => { };
             var deadline = DateTime.UtcNow + (limit ?? TimeSpan.FromSeconds( 10 ));
             while ( !ready( ) && DateTime.UtcNow < deadline )
             {
-                Overlay!.Step( queue, handle, TimeSpan.Zero );
+                Overlay!.Step( Completions, handle, TimeSpan.Zero );
                 afterStep( );
                 Thread.Sleep( 5 );
             }
@@ -369,8 +371,6 @@ public sealed partial class DaemonControlTests
                 yield return new( 105 + ( uint ) _outputs, "zxdg_output_manager_v1", 3 );
             }
         }
-
-        private void Invoke( string method, params object[] arguments ) => typeof( ActiveApplication ).GetMethod( method, Flags )!.Invoke( _app, arguments );
 
         public void Dispose( )
         {

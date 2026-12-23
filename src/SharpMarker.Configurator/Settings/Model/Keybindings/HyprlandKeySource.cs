@@ -1,3 +1,4 @@
+using SharpMarker.Foundation;
 using SharpMarker.Services.Shortcuts;
 
 namespace SharpMarker.Configurator.Model;
@@ -45,7 +46,7 @@ internal sealed class HyprlandKeySource
         {
             return await _read( stop );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException && !stop.IsCancellationRequested )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) && !stop.IsCancellationRequested )
         {
             return HyprlandBindsReading.Unavailable( error.Message );
         }

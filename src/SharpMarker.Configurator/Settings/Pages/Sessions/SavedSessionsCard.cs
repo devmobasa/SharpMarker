@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Portals;
 
@@ -201,7 +202,7 @@ internal sealed partial class SavedSessionsCard : IQuestion
                 FollowFocus( changed, result.Path );
             }
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _status.Text = error.Message;
         }
@@ -247,7 +248,7 @@ internal sealed partial class SavedSessionsCard : IQuestion
                 _ => _text.RevealFailed( entry.DisplayName )
             };
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _status.Text = _text.RevealFailed( entry.DisplayName );
         }

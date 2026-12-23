@@ -128,7 +128,7 @@ internal sealed partial class WaylandDisplay : IDisposable
         {
             ReadLastEvents( );
         }
-        catch ( Exception error ) when ( !WaylandOverlayRuntime.ContainsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             handlerFailure = error;
         }

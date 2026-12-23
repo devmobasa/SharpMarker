@@ -1,4 +1,5 @@
 using System.Runtime.Versioning;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Mac;
 
@@ -38,7 +39,7 @@ public sealed partial class MacScreenCaptureBackend : IMacCaptureBackend
                 EnumerateContent( Class( "SCShareableContent" ), Sel( "getShareableContentExcludingDesktopWindows:onScreenWindowsOnly:completionHandler:" ),
                     0, 0, block ), error => CompleteFailure( completion, error, stop ) ) );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             CompleteFailure( completion, error, stop );
         }

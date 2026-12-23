@@ -72,6 +72,7 @@ public sealed class RenderProfilesPageTests
             var to = AboutWindowTests.Find<ColorField>( window, "profile_0_0_to" ).HexBox;
             SettingsWindowTests.Type( to, "blue" );
             Assert.Equal( "#0000FF", document.Config.RenderProfiles.Profiles[0].Mappings[0].To );
+            Assert.Equal( "Mappings need exact RGB colours, such as #FF0000", AboutWindowTests.Find<TextBlock>( window, "profile_0_problem" ).Text );
             SettingsWindowTests.Type( to, "#00FF00" );
             Assert.Equal( "#00FF00", document.Config.RenderProfiles.Profiles[0].Mappings[0].To );
             Assert.Null( AboutWindowTests.Find<TextBlock>( window, "profile_0_problem" ).Text );

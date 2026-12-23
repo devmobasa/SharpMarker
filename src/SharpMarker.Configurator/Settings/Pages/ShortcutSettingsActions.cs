@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using SharpMarker.Foundation;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Integration;
@@ -108,7 +109,7 @@ internal sealed class ShortcutSettingsActions
                 _status.Text += "\n" + _text.PortalShortcut;
             }
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _status.Text = error is ShortcutLauncherUnavailableException ? _text.ShortcutLauncherMissing : _text.ShortcutFailed;
             await Console.Error.WriteLineAsync( error.ToString( ) );

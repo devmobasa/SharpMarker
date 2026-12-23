@@ -223,7 +223,7 @@ internal static partial class MonitorFreeze
             .SnapshotUntil( snapshot => snapshot.Shapes.Count == 1, "The blur on SECOND", cancellation: cancellation )
             .ConfigureAwait( false );
 
-        var mode = Phase9Scene.Geometry( drawn, Phase9Scene.Records( drawn )[0] )[ToolingTokens.PropertyNames.Mode]
+        var mode = SceneRecords.Geometry( drawn, SceneRecords.Records( drawn )[0] )[ToolingTokens.PropertyNames.Mode]
             ?.ToString( );
 
         var kept = mode == LocalNames.Blur && Tiles( drawn ) == FrozenMonitors && MonitorSteps.ActiveOutput( drawn ) == overlay.SecondOutput;

@@ -1,14 +1,62 @@
+using System.Reflection;
 using SharpMarker.App;
+using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
+using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
 using static SharpMarker.App.Tests.SessionPersistenceTests;
+using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
+[Collection( "Native overlay" )]
 public sealed class SessionDiskFullTests
 {
+    /// <summary>A save that a remote command asked for fails on a full disk: its reply and the card on the screen hold the same sentence.</summary>
+    [Theory]
+    [InlineData( UiLanguageNames.English, "Session save failed: the disk is full; free some space" )]
+    [InlineData( UiLanguageNames.SimplifiedChinese, "会话保存失败：磁盘已满；请删除一些文件" )]
+    public void TheRemoteReplyAndTheCardSayTheSameAboutAFullDisk( string language, string sentence )
+    {
+        using var app = new Daemon( language: language );
+        LastingFailureTests.Show( app );
+        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        FillDisk( persistence );
+        var text = app.Controller.UiText;
+
+        var reply = Answer( app, app.Sessions.SaveAndReport( app.Controller.PersistenceSnapshot, text, TestContext.Current.CancellationToken ) );
+
+        Assert.Equal( RemoteReplyCode.Refused, reply.Code );
+        Assert.Equal( sentence, reply.Message );
+        Assert.EndsWith( WithoutSpaces( sentence ), WithoutSpaces( CardText( app ) ), StringComparison.Ordinal );
+    }
+
+    /// <summary>The reply once the owner has taken the save's result; the test stays on the owner's thread, which must also close the application.</summary>
+    private static RemoteCommandReply Answer( Daemon app, Task<RemoteCommandReply> reply )
+    {
+        app.DrainUntil( ( ) => reply.IsCompleted );
+
+        return reply
+            .GetAwaiter( )
+            .GetResult( );
+    }
+
+    /// <summary>The lines of the card, the file name first; it breaks its text where a line is full.</summary>
+    private static string CardText( Daemon app )
+    {
+        var lines = app.Controller
+            .Build( )
+            .Where( node => node.Key.Owner == "recoveries:label" )
+            .Select( node => (( WidgetVisual ) node.Payload).Label );
+
+        return string.Concat( lines );
+    }
+
+    /// <summary>A line break takes the place of a space, so the text is compared without them.</summary>
+    private static string WithoutSpaces( string text ) => text.Replace( " ", "", StringComparison.Ordinal );
+
     /// <summary>
     /// A full disk is named in the notice, and the exception comes with the result for the log. The same failure again, with another
     /// exception, gives no new notice.
@@ -42,7 +90,17 @@ public sealed class SessionDiskFullTests
             } );
         }
 
-        Assert.Equal( ["Session save failed: DiskFull", null], notices );
+        Assert.Equal( ["Session save failed: the disk is full; free some space", null], notices );
+    }
+
+    /// <summary>Lets every later save of the application's session fail as on a full disk; the application makes its persistence itself.</summary>
+    private static void FillDisk( SessionPersistence persistence )
+    {
+        var files = FileOperations.Durable with { WriteNewFile = ( path, write ) => WriteUnlessFull( full: true, path, write ) };
+
+        typeof( SessionPersistence )
+            .GetProperty( nameof( SessionPersistence.Files ), BindingFlags.Instance | BindingFlags.NonPublic )!
+            .SetValue( persistence, files );
     }
 
     private static void WriteUnlessFull( bool full, string path, Action<Stream> write )

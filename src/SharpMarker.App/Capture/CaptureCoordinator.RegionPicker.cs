@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Operations;
@@ -68,7 +69,7 @@ internal sealed partial class CaptureCoordinator
                 _completions.Post( new WindowsFound( request.Picker,
                     [.. windows.Select( window => new PickerWindow( InViewport( window.Visible, output, viewport ), window.Size ) )] ) );
             }
-            catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 _logger.LogDebug( error, "The compositor's windows could not be listed; the picker selects regions only." );
             }

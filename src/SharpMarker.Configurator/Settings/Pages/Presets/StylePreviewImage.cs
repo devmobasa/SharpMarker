@@ -7,6 +7,7 @@ using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Configurator;
 
@@ -107,7 +108,7 @@ internal sealed class StylePreviewImage : Image, IDisposable
             RenderCount++;
             _failure( null );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _failure( error.Message );
         }

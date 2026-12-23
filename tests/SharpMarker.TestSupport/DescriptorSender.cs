@@ -63,7 +63,7 @@ internal static unsafe class DescriptorSender
     }
 
     [StructLayout( LayoutKind.Sequential )]
-    private struct IoVector
+    internal struct IoVector
     {
         public void* Base;
 
@@ -71,7 +71,7 @@ internal static unsafe class DescriptorSender
     }
 
     [StructLayout( LayoutKind.Sequential )]
-    private struct MessageHeader
+    internal struct MessageHeader
     {
         public void* Name;
 

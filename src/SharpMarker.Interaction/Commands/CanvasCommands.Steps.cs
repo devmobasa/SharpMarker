@@ -63,8 +63,9 @@ internal sealed partial class CanvasCommands
 
     /// <summary>
     /// The commands that leave a style preview running. Undo, Redo, Undo all and Redo all end it themselves, and do nothing else then. Saving
-    /// the session and the floating badge and zoom pill toggles leave the drawing alone. Focus next and previous output and Set font family
-    /// ran ahead of this step before it had a name; availability refuses the font change during a preview anyway.
+    /// the session and the floating badge and zoom pill toggles leave the drawing alone, except that a save which puts a waiting redaction on
+    /// the page ends a preview of the selection, as the redaction's own arrival does. Focus next and previous output and Set font family ran
+    /// ahead of this step before it had a name; availability refuses the font change during a preview anyway.
     /// </summary>
     internal static FrozenSet<CommandId> KeepStylePreview { get; } = Ids(
     [

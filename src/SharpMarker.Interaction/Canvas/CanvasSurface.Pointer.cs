@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
@@ -79,9 +80,6 @@ internal sealed partial class CanvasSurface
 
         return outcome;
     }
-
-    private static bool IsOutOfMemory( Exception error ) => error is OutOfMemoryException ||
-                                                            error is AggregateException aggregate && aggregate.InnerExceptions.Any( IsOutOfMemory );
 
     private bool RefuseDesktopRedaction( PointerButton input, Tool tool )
     {
@@ -284,7 +282,7 @@ internal sealed partial class CanvasSurface
             result = gesture.Commit( );
             outcome = CommitRecognition( gesture, result );
         }
-        catch ( Exception error ) when ( !IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _selection.CancelPress( );
             _app.ReportEditFailure( error );

@@ -143,6 +143,6 @@ public sealed class KnownFailureTests
         // The rows listed today. Lower a limit when a row goes.
         public const int MacLimit = 64;
 
-        public const int WindowsLimit = 94;
+        public const int WindowsLimit = 93;
     }
 }

@@ -69,6 +69,49 @@ public sealed class PanelFilesTests
         await panel.SettingsSaved;
     }
 
+    /// <summary>Open and Save As change the session, so they wait for a paste; a plain save does not.</summary>
+    [AvaloniaTheory]
+    [InlineData( nameof( PreviewPanel.OpenDrawingAsync ), false, true )]
+    [InlineData( nameof( PreviewPanel.SaveDrawingAsync ), true, true )]
+    [InlineData( nameof( PreviewPanel.SaveDrawingAsync ), false, false )]
+    public async Task OnlyActionsThatChangeTheSessionAreRefusedDuringAPaste( string action, bool saveAs, bool refused )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        using var session = new PreviewSession( );
+        var selected = directory.File( "saved.wayscriber" );
+        var dialogs = new TestDialogs { SavePath = selected, OpenPath = directory.File( "open.wayscriber" ), Decision = UnsavedDecision.Discard };
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, dialogs, directory.File( "settings.json" ), windowedSample: false );
+        PreviewTestSteps.ShowPanel( panel );
+        await panel.InitializeRecoveryAsync( );
+        panel.ToggleDrawing( );
+        EditingTestHost.Pump( );
+        session.AddTestScene( );
+        SavedDrawings.Save( dialogs.OpenPath!, session.Snapshot );
+        var original = session.Snapshot.Document;
+        var operations = session.Controller.State.Operations;
+        Assert.True( operations.Admit( OperationSlot.ShapeClipboard, UiText.English.Operations ).Accepted );
+
+        await RunNativeFileAction( panel, action, saveAs );
+
+        Assert.Same( original, session.Snapshot.Document );
+        Assert.Equal( !refused, File.Exists( selected ) );
+        if ( refused )
+        {
+            Assert.True( panel.IsDrawing );
+            Assert.True( operations.IsBusy( OperationSlot.ShapeClipboard ) );
+            Assert.Equal( UiText.English.SessionActions.FinishTheCurrentOperationFirst, session.Controller.State.Notices.Text );
+
+            operations.Cancel( OperationSlot.ShapeClipboard );
+            await RunNativeFileAction( panel, action, saveAs );
+
+            Assert.Equal( saveAs, File.Exists( selected ) );
+            Assert.Equal( saveAs, ReferenceEquals( original, session.Snapshot.Document ) );
+        }
+
+        await panel.CloseRecoveryAsync( );
+        await panel.SettingsSaved;
+    }
+
     private static Task RunNativeFileAction( PreviewPanel panel, string action, bool saveAs ) => action switch
     {
         nameof( PreviewPanel.OpenDrawingAsync ) => panel.OpenDrawingAsync( ),

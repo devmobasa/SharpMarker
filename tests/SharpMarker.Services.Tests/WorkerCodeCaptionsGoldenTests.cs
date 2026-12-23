@@ -1,8 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text;
-using SharpMarker.Config.Storage;
 using SharpMarker.Services.Capture;
-using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Processes;
 using SharpMarker.TestSupport;
 
@@ -19,18 +17,11 @@ public sealed class WorkerCodeCaptionsGoldenTests
     public void EveryServiceErrorCodeKeepsItsCaptionInBothLanguages( )
     {
         var rows = new StringBuilder( );
-        Rows<SaveError>( rows, SessionErrorNotices.Save );
-        Rows<SessionOperationError>( rows, SessionErrorNotices.Operation );
-        Rows<StorageFailureCause>( rows, StorageNotice );
         Rows<ProcessFailure>( rows, ProcessNotices.Failure );
         Rows<AnnotatedCaptureBlock>( rows, AnnotatedCaptureNotices.Refusal );
 
         Verify( rows.ToString( ) );
     }
-
-    /// <summary>A save's plain I/O error, narrowed to the cause its storage failure names.</summary>
-    private static WorkerNotice StorageNotice( StorageFailureCause cause ) =>
-        SessionErrorNotices.Save( SaveError.Io, new StorageFailure( cause, "/profile/default.wayscriber", new IOException( ) ) );
 
     private static void Rows<TCode>( StringBuilder rows, Func<TCode, WorkerNotice> notices ) where TCode : struct, Enum
     {

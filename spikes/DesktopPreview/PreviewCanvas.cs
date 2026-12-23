@@ -116,6 +116,21 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
         return true;
     }
 
+    /// <summary>Refuses Open and Save As of the panel and the menu while a paste runs, as the session panel refuses its file actions.</summary>
+    internal bool RefuseSessionChangeDuringPaste( )
+    {
+        var controller = _session.Controller;
+        if ( !controller.State.Operations.IsBusy( OperationSlot.ShapeClipboard ) )
+        {
+            return false;
+        }
+
+        controller.Tell( controller.UiText.SessionActions.FinishTheCurrentOperationFirst );
+        RequestFrame( );
+
+        return true;
+    }
+
     internal void RequestFrame( )
     {
         if ( _disposed )
@@ -291,6 +306,7 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
             _freshShowingFrame = false;
             InvalidateVisual( );
             TraceInvalidated( traceFrame );
+            _session.Controller.FrameShown( );
         }
 
         ShowingFrameComposed?.Invoke( showingFrame );

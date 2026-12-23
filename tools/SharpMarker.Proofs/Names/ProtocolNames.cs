@@ -14,19 +14,11 @@ internal static partial class ProtocolNames
 
     internal const string ActivationToken = "activation-token";
 
-    internal const string ActiveRestored = "active-restored";
-
     internal const string AllBoardsPdfHidesDaemon = "all_boards_pdf_hides_daemon";
 
     internal const string AllCachedFramesBanded = "all_cached_frames_banded";
 
     internal const string AllDamageInsideTarget = "all_damage_inside_target";
-
-    internal const string AlreadyVisibleActive = "already-visible-active";
-
-    internal const string AnotherSceneAndSession = "another_scene_and_session";
-
-    internal const string AppExitCode = "app_exit_code";
 
     internal const string AppliedPng = "applied.png";
 
@@ -39,8 +31,6 @@ internal static partial class ProtocolNames
     internal const string BarrierMs = "barrier_ms";
 
     internal const string BeforePng = "before.png";
-
-    internal const string BindsJson = "binds.json";
 
     internal const string BlinkJson = "blink.json";
 
@@ -68,8 +58,6 @@ internal static partial class ProtocolNames
 
     internal const string Boards = "Boards:";
 
-    internal const string BoardsCard = "boards:card";
-
     internal const string BoardSessionJson = "board-session.json";
 
     internal const string BoardsJson = "boards.json";
@@ -82,11 +70,7 @@ internal static partial class ProtocolNames
 
     internal const string CanvasPixelsIdentical = "canvas_pixels_identical";
 
-    internal const string Capture1Png = "capture_1.png";
-
     internal const string CaptureBlink = "capture-blink";
-
-    internal const string CaptureCalls = "capture_calls";
 
     internal const string CaptureJson = "capture.json";
 
@@ -122,13 +106,7 @@ internal static partial class ProtocolNames
 
     internal const string ClipboardEqualsFile = "clipboard_equals_file";
 
-    internal const string ClipboardJson = "clipboard.json";
-
-    internal const string ClipboardOnlyExit = "clipboard_only_exit";
-
     internal const string CliWindow = "cli_window";
-
-    internal const string Command = "command-";
 
     internal const string CommandPalette = "command-palette";
 
@@ -148,8 +126,6 @@ internal static partial class ProtocolNames
 
     internal const string ComparedChannels = "compared_channels";
 
-    internal const string CompositorVersionJson = "compositor-version.json";
-
     internal const string ConfigJson = "config.json";
 
     internal const string ContendedNoResume = "contended-no-resume";
@@ -164,11 +140,7 @@ internal static partial class ProtocolNames
 
     internal const string CopyDetailsWhileOpen = "copy_details_while_open";
 
-    internal const string CopyEntered = "copy-entered";
-
     internal const string CopyPng = "copy.png";
-
-    internal const string CopyRelease = "copy-release";
 
     internal const string CopyVersion = "copy_version";
 
@@ -176,21 +148,11 @@ internal static partial class ProtocolNames
 
     internal const string CornersRendered = "corners_rendered";
 
-    internal const string CropPreview = "crop_preview";
-
-    internal const string CropPreviewPng = "crop-preview.png";
-
-    internal const string DaemonWayscriber = "daemon.wayscriber";
-
-    internal const string DaemonToActive = "daemon_to_active";
-
     internal const string DamageArea = "damage_area";
 
     internal const string DefaultDrawingsIncluded = "default_drawings_included";
 
     internal const string DemoWayscriber = "demo.wayscriber";
-
-    internal const string DesktopBaselinePng = "desktop-baseline.png";
 
     internal const string DesktopPng = "desktop.png";
 
@@ -202,15 +164,9 @@ internal static partial class ProtocolNames
 
     internal const string DirectWlr = "direct_wlr";
 
-    internal const string DisplayScale = "display_scale";
-
-    internal const string DoubleClickCrop = "double_click_crop";
-
     internal const string DrawingKeepsTheTerminalFocus = "drawing_keeps_the_terminal_focus";
 
     internal const string DrawingsChangePixels = "drawings_change_pixels";
-
-    internal const string DrawingWhileDeliveryBlocked = "drawing_while_delivery_blocked";
 
     internal const string DrawnPng = "drawn.png";
 
@@ -220,8 +176,6 @@ internal static partial class ProtocolNames
 
     internal const string EachPageShowsItsScene = "each_page_shows_its_scene";
 
-    internal const string EdgesJson = "edges.json";
-
     internal const string EditedSameIdentity = "edited_same_identity";
 
     internal const string EditedText = "edited-text";
@@ -230,29 +184,17 @@ internal static partial class ProtocolNames
 
     internal const string EditedTextPng = "edited-text.png";
 
-    internal const string EightPixelPanelMargins = "eight_pixel_panel_margins";
-
-    internal const string EmbeddedImageTransferred = "embedded_image_transferred";
-
     internal const string EmptyFontconfigXml = "empty-fontconfig.xml";
 
     internal const string EnteringStripMaxChannelError = "entering_strip_max_channel_error";
 
     internal const string EnumerationFailureRejected = "enumeration_failure_rejected";
 
-    internal const string EscapeClearsSelectionBeforeLive = "escape_clears_selection_before_live";
-
     internal const string EscapedInfo = "escaped-info";
 
     internal const string EscapeDismisses = "escape_dismisses";
 
-    internal const string EscapeGoesLive = "escape_goes_live";
-
-    internal const string EscapeResetsZoomBeforeLive = "escape_resets_zoom_before_live";
-
     internal const string ExcludedCompositorRegionsLogical = "excluded_compositor_regions_logical";
-
-    internal const string Executed = "executed-";
 
     internal const string ExistingProfileCountsAsToured = "existing_profile_counts_as_toured";
 
@@ -269,8 +211,6 @@ internal static partial class ProtocolNames
     internal const string FileCaptureExitsCleanly = "file_capture_exits_cleanly";
 
     internal const string FinishedTourStaysFinished = "finished_tour_stays_finished";
-
-    internal const string FirstShown = "first_shown";
 
     internal const string FitContentPreservesTransparentImageUnderlays = "fit_content_preserves_transparent_image_underlays";
 
@@ -294,17 +234,11 @@ internal static partial class ProtocolNames
 
     internal const string FontsUnavailableWayscriber = "fonts-unavailable.wayscriber";
 
-    internal const string ForwardedActive = "forwarded-active";
-
-    internal const string FourModesOverImage = "four_modes_over_image";
-
     internal const string FractionalScaleV1Xml = "fractional-scale-v1.xml";
 
     internal const string FramesCaptured = "frames_captured";
 
     internal const string FreezeExit = "freeze-exit";
-
-    internal const string FreezeInMemoryOnly = "freeze_in_memory_only";
 
     internal const string FreezeOnEveryDaemonShow = "freeze_on_every_daemon_show";
 
@@ -314,12 +248,6 @@ internal static partial class ProtocolNames
 
     internal const string FreezeStartsVerified = "freeze_starts_verified";
 
-    internal const string FreezeToggle = "freeze_toggle";
-
-    internal const string FreezeToggleJson = "freeze-toggle.json";
-
-    internal const string FreezeToggleWayscriber = "freeze-toggle.wayscriber";
-
     internal const string FrozenDesktopVerified = "frozen_desktop_verified";
 
     internal const string FrozenPng = "frozen.png";
@@ -327,8 +255,6 @@ internal static partial class ProtocolNames
     internal const string FrozenReadyFrames = "frozen_ready_frames";
 
     internal const string FullAndReviewedRegionIncludeInkWithoutUi = "full_and_reviewed_region_include_ink_without_ui";
-
-    internal const string FullEqualsPlainGrim = "full_equals_plain_grim";
 
     internal const string FullFrameApproximate = "full_frame_approximate";
 
@@ -342,15 +268,9 @@ internal static partial class ProtocolNames
 
     internal const string GaugeRefusalPng = "gauge-refusal.png";
 
-    internal const string GlobalshortcutsJson = "globalshortcuts.json";
-
-    internal const string GoLiveKeepsBlurs = "go_live_keeps_blurs";
-
     internal const string GotItEndsTips = "got_it_ends_tips";
 
     internal const string GuardCheck = "guard-check";
-
-    internal const string GuardedLua = "guarded-lua";
 
     internal const string HeldShortcutRepeatCounts = "held_shortcut_repeat_counts";
 
@@ -366,11 +286,5 @@ internal static partial class ProtocolNames
 
     internal const string HolderState = "holder-state";
 
-    internal const string HyprlandLog = "hyprland.log";
-
-    internal const string IgnoreMods = "ignore-mods";
-
     internal const string ImagePng = "image/png";
-
-    internal const string ImagesJson = "images.json";
 }

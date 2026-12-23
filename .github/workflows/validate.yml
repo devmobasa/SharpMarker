@@ -410,7 +410,7 @@ jobs:
       - name: CLI smoke tests
         run: dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll validate native-cli --binary "${{ runner.temp }}/sharp-marker-native/SharpMarker.App"
       # Real installer transactions run only in temporary prefixes in the headless test lane.
-      - name: Native AOT design spikes
+      - name: Native AOT contracts and frame budgets build
         run: >-
           dotnet publish spikes/Phase0/Phase0.csproj -c Release -r linux-x64
           -p:PublishAot=true -warnaserror -o "${{ runner.temp }}/sharp-marker-spikes"

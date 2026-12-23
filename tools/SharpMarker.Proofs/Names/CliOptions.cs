@@ -6,8 +6,6 @@ internal static partial class CliOptions
 
     internal const string Active = "--active";
 
-    internal const string Binding = "--binding";
-
     internal const string C = "-c";
 
     internal const string ClearSession = "--clear-session";
@@ -28,8 +26,6 @@ internal static partial class CliOptions
 
     internal const string Freeze = "--freeze";
 
-    internal const string Frozen = "--frozen";
-
     internal const string J = "-j";
 
     internal const string K = "-k";
@@ -46,8 +42,6 @@ internal static partial class CliOptions
 
     internal const string Mode = "--mode";
 
-    internal const string More = "-more";
-
     internal const string NoResumeSession = "--no-resume-session";
 
     internal const string P = "-P";
@@ -55,8 +49,6 @@ internal static partial class CliOptions
     internal const string Png = "-png";
 
     internal const string R = "-r";
-
-    internal const string ReloadHeld = "--reload-held";
 
     internal const string RenameSession = "--rename-session";
 
@@ -68,13 +60,9 @@ internal static partial class CliOptions
 
     internal const string SessionInfo = "--session-info";
 
-    internal const string State = "-state";
-
     internal const string Toggle = "--toggle";
 
     internal const string Verbose = "--verbose";
 
     internal const string Version = "--version";
-
-    internal const string WithoutLocked = "--without-locked";
 }

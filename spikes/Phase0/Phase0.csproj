@@ -7,10 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
-    <ProjectReference Include="../../vendor/Avalonia.Unicode/Avalonia.Unicode.csproj" />
     <PackageReference Include="SkiaSharp" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
-    <PackageReference Include="SkiaSharp.HarfBuzz" />
-    <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" />
   </ItemGroup>
 </Project>

@@ -22,7 +22,7 @@ public sealed class SourceSizeTests
     }
 
     [Fact]
-    public void ClassesStayWithinTheirBudgetOrTheirShrinkingBaseline( )
+    public void ClassesStayWithinTheBudgetOrTheCeilingOfTheirRow( )
     {
         var baseline = SourceSizeRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
         var unlisted = SourceSizeRules.Unlisted( Actual.Value, baseline );
@@ -42,7 +42,19 @@ public sealed class SourceSizeTests
             .Count( );
 
         Assert.Equal( baseline.Length, unique );
-        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( size => size.ToString( ) ) ) );
+        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( DescribeStaleRow ) ) );
+    }
+
+    [Fact]
+    public void EveryRowRoundsItsLinesToTheRowStep( )
+    {
+        var baseline = SourceSizeRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
+        var unrounded = baseline
+            .Where( row => row.Lines % SourceSizeRules.RowStepLines != 0 )
+            .Select( row => row.ToString( ) )
+            .ToArray( );
+
+        Assert.True( unrounded.Length == 0, string.Join( Environment.NewLine, unrounded ) );
     }
 
     [Theory]
@@ -79,8 +91,72 @@ public sealed class SourceSizeTests
 
         Assert.Equal( "src/Probe:Example.Shared`1", size.Name );
         Assert.Equal( 10, size.Lines );
-        Assert.Equal( 2, size.Files );
         Assert.Equal( 3, size.Fields );
+    }
+
+    [Theory]
+    [InlineData( "PanelText", "", 0 )]
+    [InlineData( "PanelText", "private readonly Func<string, string> _transform;", 0 )]
+    [InlineData( "PanelText", "private bool _disposed;", 41 )]
+    [InlineData( "Panel", "", 40 )]
+    public void OnlyATextClassWithoutStateLeavesItsFieldsOutOfTheBudget( string name, string otherField, int counted )
+    {
+        var messages = Enumerable
+            .Range( 0, 40 )
+            .Select( index => $"string _message{index};" );
+
+        var first = Tree( $"partial class {name}\n{{\n{string.Join( '\n', messages )}\n}}\n", "First.cs" );
+        var second = Tree( $"partial class {name}\n{{\n{otherField}\n}}\n", "Second.cs" );
+
+        var size = Assert.Single( SourceSizeRules.Classes( [first, second] ) );
+
+        Assert.Equal( counted, size.Fields );
+        Assert.Equal( 47, size.Lines );
+    }
+
+    [Theory]
+    [InlineData( "abstract class", 3 )]
+    [InlineData( "abstract record", 0 )]
+    public void AnAutoPropertyCountsAsAFieldInAClassButNotInARecord( string kind, int counted )
+    {
+        const string Members = """
+            int Settable { get; set; }
+            int ReadOnly { get; }
+            int Initial { get; init; }
+            int Computed => 1;
+            int Written { get { return 1; } set { } }
+            static int Shared { get; set; }
+            abstract int Open { get; set; }
+            """;
+
+        var size = Assert.Single( SourceSizeRules.Classes( [Tree( $"{kind} Probe\n{{\n{Members}\n}}\n", "Probe.cs" )] ) );
+
+        Assert.Equal( counted, size.Fields );
+    }
+
+    [Theory]
+    [InlineData( "int Value { get; set { field = value; } }" )]
+    [InlineData( "int Value { get; set { Refresh( ); } }" )]
+    [InlineData( "int Value { get => field; set => field = value; }" )]
+    [InlineData( "string Value => field ??= Load( );" )]
+    public void APropertyWithOneAutomaticAccessorOrTheFieldKeywordCountsAsOneField( string property )
+    {
+        var size = Assert.Single( SourceSizeRules.Classes( [Tree( $"class Probe {{ {property} }}", "Probe.cs" )] ) );
+
+        Assert.Equal( 1, size.Fields );
+    }
+
+    [Theory]
+    [InlineData( "string Title { get; } string Hint { get; init; }", 0 )]
+    [InlineData( "string Title { get; set; }", 0 )]
+    [InlineData( "bool _disposed; string _message; string Title { get; } string Hint { get; init; }", 2 )]
+    [InlineData( "bool _disposed; string Title { get; set; }", 2 )]
+    [InlineData( "string _message; string Title { get; } bool Shown { get; set; }", 2 )]
+    public void ATextClassWithStateCountsItsFieldsAndSettablePropertiesOnly( string members, int counted )
+    {
+        var size = Assert.Single( SourceSizeRules.Classes( [Tree( $"class PanelText {{ {members} }}", "PanelText.cs" )] ) );
+
+        Assert.Equal( counted, size.Fields );
     }
 
     [Fact]
@@ -100,35 +176,55 @@ public sealed class SourceSizeTests
     }
 
     [Theory]
-    [InlineData( 1500, 10, 30, false )]
-    [InlineData( 1501, 10, 30, true )]
-    [InlineData( 1500, 11, 30, true )]
-    [InlineData( 1500, 10, 31, true )]
-    public void EachClassLimitIsEnforcedIndependently( int lines, int files, int fields, bool over )
+    [InlineData( 1500, 30, false )]
+    [InlineData( 1501, 30, true )]
+    [InlineData( 1500, 31, true )]
+    public void EachClassLimitIsEnforcedIndependently( int lines, int fields, bool over )
     {
-        var size = new SourceSizeRules.ClassSize( "Probe", lines, files, fields );
+        var size = new SourceSizeRules.ClassSize( "Probe", lines, fields );
 
         Assert.Equal( over, size.IsOverBudget );
         Assert.Equal( over, SourceSizeRules.Unlisted( [size], [] ).Length == 1 );
     }
 
     [Fact]
-    public void EveryBaselineDimensionCanOnlyShrinkAndAnImprovementMustLowerTheEntry( )
+    public void ARowIsACeilingAndLeavesWhenItIsNoLongerNeeded( )
     {
-        var baseline = new SourceSizeRules.ClassSize( "Probe", 1700, 12, 40 );
-        var larger = new[] { baseline with { Lines = 1701 }, baseline with { Files = 13 }, baseline with { Fields = 41 } };
+        var baseline = new SourceSizeRules.ClassSize( "Probe", 1700, 40 );
+        var larger = new[] { baseline with { Lines = 1701 }, baseline with { Fields = 41 } };
         foreach ( var size in larger )
         {
             Assert.Equal( [size], SourceSizeRules.Unlisted( [size], [baseline] ) );
         }
 
-        var smaller = baseline with { Fields = 39 };
+        var allowed = new[] { baseline, baseline with { Fields = 39 }, baseline with { Lines = 1600 } };
+        foreach ( var size in allowed )
+        {
+            Assert.Empty( SourceSizeRules.Unlisted( [size], [baseline] ) );
+            Assert.Empty( SourceSizeRules.Stale( [size], [baseline] ) );
+        }
 
-        Assert.Empty( SourceSizeRules.Unlisted( [smaller], [baseline] ) );
-        Assert.Equal( [baseline], SourceSizeRules.Stale( [smaller], [baseline] ) );
+        Assert.Equal( [baseline], SourceSizeRules.Stale( [baseline with { Lines = 1599 }], [baseline] ) );
         Assert.Equal( [baseline], SourceSizeRules.Stale( [], [baseline] ) );
-        Assert.Equal( [baseline], SourceSizeRules.Stale( [new( "Probe", 1500, 10, 30 )], [baseline] ) );
-        Assert.Empty( SourceSizeRules.Stale( [baseline], [baseline] ) );
+        Assert.Equal( [baseline], SourceSizeRules.Stale( [new( "Probe", 1500, 30 )], [baseline] ) );
+    }
+
+    [Fact]
+    public void AClassListedOnlyForItsFieldsMayGrowWithinTheLineBudget( )
+    {
+        var baseline = new SourceSizeRules.ClassSize( "Probe", 238, 42 );
+        var grown = baseline with { Lines = 900 };
+
+        Assert.Empty( SourceSizeRules.Unlisted( [grown], [baseline] ) );
+        Assert.Empty( SourceSizeRules.Stale( [grown], [baseline] ) );
+    }
+
+    private static string DescribeStaleRow( SourceSizeRules.ClassSize row )
+    {
+        var size = Actual.Value.SingleOrDefault( candidate => candidate.Name == row.Name );
+        var measured = size?.ToString( ) ?? "no such class";
+
+        return $"row {row}, measured {measured} - remove the row, or lower it to the measured lines rounded up to the next {SourceSizeRules.RowStepLines}";
     }
 
     private static SyntaxTree Tree( string source, string file ) => CSharpSyntaxTree.ParseText( source, path: "src/Probe/" + file );

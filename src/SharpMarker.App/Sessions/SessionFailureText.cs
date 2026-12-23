@@ -149,14 +149,24 @@ internal abstract class SessionFailureText
 
     private sealed record FileFailureNotice( SessionOperationResult Result, SessionFailureReason Reason, string? ClearRecoveryPath ) : WorkerNotice
     {
-        public override string Format( UiText text )
-        {
-            var failures = ApplicationLanguages.Shipped
-                .ForLaunch( text.Language )
-                .Resolve( UiLanguageNames.Automatic ).Text.Sessions;
+        public override string Format( UiText text ) => FormatFailure( Result, Reason, ClearRecoveryPath, text, InLanguageOf( text ) );
+    }
 
-            return FormatFailure( Result, Reason, ClearRecoveryPath, text, failures );
-        }
+    /// <summary>A failed save in the words of its card, without the file name; the log gets the reason's name instead.</summary>
+    internal sealed record SaveFailureNotice( SessionFailureReason Reason ) : WorkerNotice
+    {
+        public override string Format( UiText text ) => text.Workers.SessionSaveFailed( InLanguageOf( text ).For( Reason ) );
+
+        protected override string FormatDiagnostic( UiText text ) => text.Workers.SessionSaveFailed( Reason.Name );
+    }
+
+    private static SessionFailureText InLanguageOf( UiText text )
+    {
+        var selection = ApplicationLanguages.Shipped
+            .ForLaunch( text.Language )
+            .Resolve( UiLanguageNames.Automatic );
+
+        return selection.Text.Sessions;
     }
 }
 

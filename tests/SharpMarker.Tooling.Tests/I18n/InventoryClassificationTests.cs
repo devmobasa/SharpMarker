@@ -6,6 +6,7 @@ public sealed class InventoryClassificationTests
 {
     [Theory]
     [InlineData( "Panel.cs", "[JsonPropertyName(\"wire\")] class Panel { string Title => \"Help\"; }", "wire", "Help" )]
+    [InlineData( "Panel.cs", "class Panel { [SettlesNothing(\"why\")] string Title() => \"Help\"; }", "why", "Help" )]
     [InlineData( "Panel.cs", "[DisplayName(\"Help\")] class Panel { void Fail() { throw new ArgumentException(\"diagnostic\"); } }",
         "diagnostic", "Help" )]
     [InlineData( "Panel.cs", "class Panel { void Show() { logger.LogWarning(\"diagnostic\"); logger.Show(\"Help\"); } }", "diagnostic", "Help" )]
@@ -123,6 +124,7 @@ public sealed class InventoryClassificationTests
         "yield return (Caption(\"Help\"), []); } }" )]
     [InlineData( "Panel.cs", "class Panel { IEnumerable<(string Caption, string[] Items)> FluentBrushes() { " +
         "yield return (\"\", [\"Help\"]); } }" )]
+    [InlineData( "Commands/CommandSpecifications.cs", "static class CommandSpecifications { static string Label => \"Help\"; }" )]
     [InlineData( "Panel.cs", "class KeyChords { string Caption => \"Ctrl\"; }" )]
     [InlineData( "Panel.cs", "class KeybindingRecorder { void Show() { parts.Add(\"Super\"); } }" )]
     [InlineData( "Panel.cs", "class Panel { void Theme() { ThemeStyles.State(Caption(\"Help\"), Prop, Value); } }" )]
@@ -137,6 +139,33 @@ public sealed class InventoryClassificationTests
             Directory.CreateDirectory( Path.GetDirectoryName( path )! );
             File.WriteAllText( path, code );
             Assert.False( Assert.Single( StringInventory.Scan( root.FullName ).Entries ).Allowed );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
+    [Theory]
+    [InlineData( """
+        static partial class CommandSpecifications { static object Row() => new("Help", ["F1"]); }
+        static class LocalNames { const string Caption = "Help nearby"; }
+        """ )]
+    [InlineData( """
+        static partial class CommandSpecifications { static object Row() => new("Help", ["F1"]) { HelpBindingOverride = "Help nearby" }; }
+        """ )]
+    public void TheCommandTableIsCoveredButNotItsGestureTextsOrOtherClassesOfItsFiles( string code )
+    {
+        var root = Directory.CreateTempSubdirectory( );
+        try
+        {
+            var directory = Directory.CreateDirectory( Path.Combine( root.FullName, "src", "SharpMarker.Config", "Commands" ) );
+            File.WriteAllText( Path.Combine( directory.FullName, "CommandSpecifications.Panel.cs" ), code );
+
+            var report = StringInventory.Scan( root.FullName );
+
+            Assert.Equal( ["Help", "F1"], report.Entries.Where( entry => entry.Classification is not null ).Select( entry => entry.Text ) );
+            Assert.False( Assert.Single( report.Entries, entry => entry.Text == "Help nearby" ).Allowed );
         }
         finally
         {

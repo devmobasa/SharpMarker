@@ -6,12 +6,6 @@ internal static partial class ProtocolNames
 
     internal const string RunsJson = "runs.json";
 
-    internal const string S = "s";
-
-    internal const string SameScene = "same_scene";
-
-    internal const string SanitizedCopy = "sanitized_copy";
-
     internal const string SavedAndReopened = "saved_and_reopened";
 
     internal const string SavedPng = "saved.png";
@@ -20,23 +14,11 @@ internal static partial class ProtocolNames
 
     internal const string ScreenEqual = "screen_equal";
 
-    internal const string ScrollLock = "Scroll_Lock";
-
     internal const string SearchPng = "search.png";
 
     internal const string SearchPreview = "search_preview";
 
-    internal const string SecondDaemon = "second-daemon";
-
-    internal const string SecureNoFreezePng = "secure-no-freeze.png";
-
-    internal const string SecureWithoutFreeze = "secure_without_freeze";
-
-    internal const string SelectionPng = "selection_png";
-
     internal const string SessionCliJson = "session-cli.json";
-
-    internal const string SessionCopyPng = "session-copy.png";
 
     internal const string SessionFileForcesRestore = "session_file_forces_restore";
 
@@ -62,8 +44,6 @@ internal static partial class ProtocolNames
 
     internal const string ShiftF1AfterPeekOpensQuickHelp = "shift_f1_after_peek_opens_quick_help";
 
-    internal const string ShortcutsAfterReload = "shortcuts_after_reload";
-
     internal const string ShutdownDrafts = "shutdown-drafts";
 
     internal const string SigtermExit = "sigterm_exit";
@@ -73,10 +53,6 @@ internal static partial class ProtocolNames
     internal const string SliderDragsPreserved = "slider_drags_preserved";
 
     internal const string SourceContentionKeepsOwnerResponsive = "source_contention_keeps_owner_responsive";
-
-    internal const string StartupModeLive = "startup_mode_live";
-
-    internal const string StartupTransparent = "startup-transparent";
 
     internal const string Status = "Status:";
 
@@ -106,35 +82,17 @@ internal static partial class ProtocolNames
 
     internal const string TipPng = "tip.png";
 
-    internal const string ToggleFrozen = "toggle-frozen";
-
-    internal const string ToggleFrozenPng = "toggle-frozen.png";
-
-    internal const string TogglePixelatePng = "toggle-pixelate.png";
-
-    internal const string ToggleReshownPng = "toggle-reshown.png";
-
     internal const string ToggleRestores = "toggle_restores";
 
-    internal const string ToggleUndonePng = "toggle-undone.png";
-
     internal const string Toolbar = "toolbar:";
-
-    internal const string ToolbarGrip = "toolbar:grip";
 
     internal const string ToolbarLayout = "toolbar:layout";
 
     internal const string ToolbarPicker = "toolbar_picker";
 
-    internal const string ToolbarRecover = "toolbar:recover";
-
     internal const string ToolbarWidth = "toolbar:width";
 
     internal const string TourJson = "tour.json";
-
-    internal const string TransferredPixelsVisible = "transferred_pixels_visible";
-
-    internal const string TransferredPng = "transferred.png";
 
     internal const string TransientPan = "transient-pan";
 
@@ -150,16 +108,6 @@ internal static partial class ProtocolNames
 
     internal const string TypingLimitNoticePng = "typing-limit-notice.png";
 
-    internal const string Ui = "ui-";
-
-    internal const string UndoKeepsFreeze = "undo_keeps_freeze";
-
-    internal const string UndoRedo = "undo_redo";
-
-    internal const string UndoReturnsLive = "undo_returns_live";
-
-    internal const string VerifiedAt100Percent = "verified_at_100_percent";
-
     internal const string ViewJson = "view.json";
 
     internal const string ViewPng = "view.png";
@@ -170,15 +118,11 @@ internal static partial class ProtocolNames
 
     internal const string ViewWayscriber = "view.wayscriber";
 
-    internal const string VisibleCancelChip = "visible_cancel_chip";
-
     internal const string WindowClass = "window_class";
 
     internal const string WindowJson = "window.json";
 
     internal const string WlrLayerShellUnstableV1Xml = "wlr-layer-shell-unstable-v1.xml";
-
-    internal const string WrongSchemaRefused = "wrong_schema_refused";
 
     internal const string XdgDesktopPortal = "xdg-desktop-portal";
 
@@ -187,8 +131,6 @@ internal static partial class ProtocolNames
     internal const string ZoomBudgetMs = "zoom_budget_ms";
 
     internal const string ZoomClearanceCorners = "zoom_clearance_corners";
-
-    internal const string ZoomedReshowAt100Percent = "zoomed_reshow_at_100_percent";
 
     internal const string ZoomP95Ms = "zoom_p95_ms";
 

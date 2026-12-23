@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Services.Styles;
@@ -8,7 +7,13 @@ namespace SharpMarker.Configurator.Tests;
 public sealed class SettingsCanonicalSearchTests
 {
     [Theory]
-    [MemberData( nameof( EnglishGoldenQueries ) )]
+    [InlineData( "language" )]
+    [InlineData( "halo" )]
+    [InlineData( "pen" )]
+    [InlineData( "layout" )]
+    [InlineData( "board" )]
+    [InlineData( "pdf" )]
+    [InlineData( "save" )]
     [InlineData( "" )]
     [InlineData( "visible items" )]
     [InlineData( "slot" )]
@@ -22,7 +27,7 @@ public sealed class SettingsCanonicalSearchTests
     [InlineData( "width" )]
     [InlineData( "unbound" )]
     [InlineData( "profile" )]
-    public void ChineseSearchPreservesEveryEnglishGoldenResultIdentity( string query )
+    public void ChineseSearchPreservesEveryEnglishResultIdentity( string query )
     {
         var defaults = new AppConfig( );
         var config = defaults with
@@ -60,22 +65,4 @@ public sealed class SettingsCanonicalSearchTests
             .SelectMany( group => group.Results )
             .Select( result => (result.Section, result.Kind, result.Key) )
             .ToHashSet( );
-
-    public static IEnumerable<object[]> EnglishGoldenQueries( ) => File.ReadLines( GoldenPath( ) )
-        .Where( line => line.StartsWith( LocalNames.SearchPrefix, StringComparison.Ordinal ) )
-        .Select( line => line[LocalNames.SearchPrefix.Length..line.IndexOf( LocalNames.ColumnSeparator, StringComparison.Ordinal )] )
-        .Distinct( StringComparer.Ordinal )
-        .Select( query => new object[] { query } );
-
-    private static string GoldenPath( [CallerFilePath] string source = "" ) =>
-        Path.Combine( Path.GetDirectoryName( source )!, LocalNames.GoldenRelativePath );
-
-    private static class LocalNames
-    {
-        internal const string SearchPrefix = "Search ";
-
-        internal const string ColumnSeparator = " | ";
-
-        internal const string GoldenRelativePath = "../../Text/SettingsEnglishGoldenTests.verified.txt";
-    }
 }

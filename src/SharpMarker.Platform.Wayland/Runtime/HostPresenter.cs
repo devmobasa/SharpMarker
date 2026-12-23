@@ -3,6 +3,7 @@ using global::PresentationTime;
 using global::Wayland;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Rendering;
 using SkiaSharp;
 
@@ -209,7 +210,7 @@ internal abstract class HostPresenter( WaylandConnection connection, WaylandRunt
         {
             replacement = NewChain( host, desired );
         }
-        catch ( Exception error ) when ( !WaylandOverlayRuntime.ContainsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             host.FailedRaster = desired;
             ChainRefused( host, error );

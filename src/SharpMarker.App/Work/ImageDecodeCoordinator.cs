@@ -26,7 +26,7 @@ internal sealed partial class ImageDecodeCoordinator
 
     private readonly InteractionController _controller;
 
-    private readonly SessionPersistence _persistence;
+    private readonly Func<Session, DecodeSource> _capture;
 
     private readonly OperationWorkers _workers;
 
@@ -39,6 +39,8 @@ internal sealed partial class ImageDecodeCoordinator
     private readonly Action<AssetId?> _refresh;
 
     private readonly TimeProvider _time;
+
+    private readonly Action<AssetId>? _installed;
 
     /// <summary>Where the background's decode stands; <see cref="Change"/> is its one writer.</summary>
     private BackgroundDecode _background = BackgroundDecode.None.Now;
@@ -67,20 +69,23 @@ internal sealed partial class ImageDecodeCoordinator
 
     private long? _objectRetryAt;
 
+    /// <param name="capture">Takes the images a decode of the session reads. Called once for each decode, on the owner thread.</param>
     /// <param name="dispatch">Runs an effect on the owner thread, as the application runs every effect.</param>
     /// <param name="shown">Whether the overlay is shown. Decodes are scheduled only while it is.</param>
     /// <param name="refresh">Asks the overlay to repaint with new pixels for one asset, or for every asset.</param>
-    internal ImageDecodeCoordinator( InteractionController controller, SessionPersistence persistence, OperationWorkers workers, ImageDecodeSlot codec,
-        Action<Effect> dispatch, Func<bool> shown, Action<AssetId?> refresh, TimeProvider time )
+    /// <param name="installed">Told when the pixels of a background were installed, after the refresh.</param>
+    internal ImageDecodeCoordinator( InteractionController controller, Func<Session, DecodeSource> capture, OperationWorkers workers,
+        ImageDecodeSlot codec, Action<Effect> dispatch, Func<bool> shown, Action<AssetId?> refresh, TimeProvider time, Action<AssetId>? installed = null )
     {
         _controller = controller;
-        _persistence = persistence;
+        _capture = capture;
         _workers = workers;
         _codec = codec;
         _dispatch = dispatch;
         _shown = shown;
         _refresh = refresh;
         _time = time;
+        _installed = installed;
     }
 
     /// <summary>The time of the earliest retry, so the owner loop wakes for it.</summary>
@@ -274,12 +279,10 @@ internal sealed partial class ImageDecodeCoordinator
         Change( new( pixels is null ? BackgroundStep.Unreadable : BackgroundStep.Installed, asset ) );
         _decodedBackground = pixels is { } decoded ? (asset, decoded) : null;
         _refresh( asset );
-#if WAYSCRIBER_DIAGNOSTICS
-        if ( pixels is not null && _controller.State.Viewport.Frozen?.Asset == asset )
+        if ( pixels is not null )
         {
-            Console.Error.WriteLine( "[zoom-ready]" );
+            _installed?.Invoke( asset );
         }
-#endif
     }
 
     internal void InstallObject( InstallObjectPixels result )
@@ -367,18 +370,17 @@ internal sealed partial class ImageDecodeCoordinator
     private void Start<T>( OperationRequest<T> request, Session snapshot, FrozenDesktop? frozen, AssetId asset, Func<AssetId, RasterPixels?, bool, T> result )
         where T : notnull
     {
-        var retained = _persistence.RetainSnapshot( snapshot );
-        var pending = _persistence.PendingAssets;
+        var source = _capture( snapshot );
         _workers.Start( request, stop =>
         {
             using var budget = Deadline.Start( WorkerBudget, _time, stop );
-            var reader = SnapshotAssets.Reader( retained, frozen, pending, budget.Token );
+            var reader = SnapshotAssets.Reader( source.Retained, frozen, source.Pending, budget.Token );
             RasterPixels? pixels = null;
             var deferred = reader( asset ) is { } png &&
                            !_codec.TryRun( budget.Token, CodecWait, ( ) => RasterDecoder.Decode( png, budget.Token ), out pixels );
 
             return result( asset, pixels, deferred );
-        }, retained );
+        }, source.Retained );
     }
 
     private long SecondsFromNow( int seconds ) => _time.GetTimestamp( ) + seconds * _time.TimestampFrequency;

@@ -7,6 +7,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Diagnostics;
 using Path = Avalonia.Controls.Shapes.Path;
 
@@ -169,7 +170,7 @@ internal sealed partial class DiagnosticsPage
         {
             await _write( TopLevel.GetTopLevel( View ), text );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _failure = _about.CopyFailure( error.Message );
             ShowStatus( );

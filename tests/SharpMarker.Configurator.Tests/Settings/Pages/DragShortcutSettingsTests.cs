@@ -77,6 +77,32 @@ public sealed class DragShortcutSettingsTests
     }
 
     [AvaloniaFact]
+    public async Task PreviewNamesTheFreeKeysAndTheCommandsThatHoldTheOthers( )
+    {
+        await Run( async host =>
+        {
+            host.Click( DragKeybindingNames.Suggest );
+
+            var apply = host.Find<Button>( DragKeybindingNames.Apply );
+            var preview = Assert.IsType<StackPanel>( Assert.IsType<StackPanel>( apply.Parent ).Parent );
+            var lines = preview.Children
+                .OfType<TextBlock>( )
+                .Select( line => line.Text );
+
+            Assert.Equal( "Apply suggested keys", apply.Content );
+            Assert.Equal(
+            [
+                "Line tool: skip L (used by Laser pointer)",
+                "Arrow tool: assign A",
+                "Rectangle tool: skip R (used by Colour: Red)",
+                "Ellipse tool: skip O (used by Colour: Orange)",
+                "Polygon: skip P (used by Colour: Pink)"
+            ], lines );
+            await Task.CompletedTask;
+        } );
+    }
+
+    [AvaloniaFact]
     public async Task DrawingHintSettingCanBeFoundEditedAndDiscarded( )
     {
         await SettingsWindowTests.With( async ( window, document, _ ) =>

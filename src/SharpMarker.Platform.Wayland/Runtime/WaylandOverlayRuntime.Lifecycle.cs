@@ -3,6 +3,7 @@ using FractionalScale;
 using global::Wayland;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
@@ -232,7 +233,7 @@ public sealed partial class WaylandOverlayRuntime
         {
             dispatch( state );
         }
-        catch ( Exception error ) when ( error is not ConnectionLostException && !ContainsOutOfMemory( error ) )
+        catch ( Exception error ) when ( error is not ConnectionLostException && !FailureCause.IsOutOfMemory( error ) )
         {
             RecordFailure( error );
         }
@@ -305,9 +306,6 @@ public sealed partial class WaylandOverlayRuntime
             host.Surface.RemapAfterDialog( );
         }
     }
-
-    internal static bool ContainsOutOfMemory( Exception error ) => error is OutOfMemoryException ||
-                                                                  error is AggregateException aggregate && aggregate.InnerExceptions.Any( ContainsOutOfMemory );
 }
 
 file static class LocalNames

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
@@ -56,9 +57,25 @@ internal sealed partial class ContentTransfer : IOwnerParticipant
         _time = context.Time;
         _clipboard = new( _time );
 
-        _imageDecodes = new( _controller, persistence, _workers, _imageDecodeSlot, _host.Effects, ( ) => _host.Overlay is not null,
-            asset => _host.Overlay?.RefreshAssets( asset ), context.Time );
+        Action<AssetId>? installed = null;
+#if WAYSCRIBER_DIAGNOSTICS
+        installed = WriteZoomReady;
+#endif
+
+        _imageDecodes = new( _controller, session => new( persistence.RetainSnapshot( session ), persistence.PendingAssets ), _workers, _imageDecodeSlot,
+            _host.Effects, ( ) => _host.Overlay is not null, asset => _host.Overlay?.RefreshAssets( asset ), context.Time, installed );
     }
+
+#if WAYSCRIBER_DIAGNOSTICS
+    /// <summary>Tells the overlay proof, which waits for this line, that the frozen desktop has its pixels.</summary>
+    private void WriteZoomReady( AssetId asset )
+    {
+        if ( _controller.State.Viewport.Frozen?.Asset == asset )
+        {
+            Console.Error.WriteLine( "[zoom-ready]" );
+        }
+    }
+#endif
 
     /// <summary>The clipboard every copy, read and capture delivery goes through.</summary>
     internal ClipboardService Clipboard => _clipboard;

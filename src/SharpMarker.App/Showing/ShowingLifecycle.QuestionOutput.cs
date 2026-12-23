@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Services;
 using SharpMarker.Services.Processes;
 
@@ -66,7 +67,7 @@ internal sealed partial class ShowingLifecycle
         {
             return default;
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogWarning( error, "Pointer output lookup failed." );
 

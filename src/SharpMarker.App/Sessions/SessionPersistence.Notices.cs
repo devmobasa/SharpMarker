@@ -34,16 +34,6 @@ internal sealed partial class SessionPersistence
             return new FixedWorkerNotice( WorkerNoticeId.SessionDurabilityWarning );
         }
 
-        if ( result.SaveError is { } save )
-        {
-            return new SessionSaveFailedNotice( SessionErrorNotices.Save( save, result.Failure ) );
-        }
-
-        if ( result.Error is { } operation )
-        {
-            return new SessionSaveFailedNotice( SessionErrorNotices.Operation( operation, result.Failure ) );
-        }
-
-        return new SessionSaveFailedNotice( null );
+        return new SessionFailureText.SaveFailureNotice( SessionFailureReason.Of( result ) );
     }
 }

@@ -21,7 +21,9 @@ internal sealed partial class InteractionRuntime
         review?.Tell( notice );
     }
 
-    internal bool IsOutputMoveBusy( ) => State.Operations.IsHeld( OperationHold.Document | OperationHold.Overlay ) ||
+    /// <summary>An operation tied to the monitor runs, or a screen question is open there, which a move would cancel with its marks.</summary>
+    internal bool IsOutputMoveBusy( ) => Publisher.Question is not null ||
+                                       State.Operations.IsHeld( OperationHold.Document | OperationHold.Overlay ) ||
                                        State.Freeze.Capturing ||
                                        State.Operations.IsBusy( OperationSlot.RedactionFreeze ) ||
                                        State.Operations.IsBusy( OperationSlot.ColorSample ) ||

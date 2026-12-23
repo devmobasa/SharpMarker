@@ -49,7 +49,7 @@ internal sealed partial class DesktopIntegration
                 .ConfigureAwait( false );
             result = new( installed.Path, null );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             result = new( null, error.Message );
         }

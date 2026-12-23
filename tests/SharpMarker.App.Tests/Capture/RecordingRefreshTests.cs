@@ -198,7 +198,7 @@ public sealed class RecordingRefreshTests
             var startup = Daemon.Sessions.Recoveries.Work;
             Assert.True( startup.Wait( TimeSpan.FromSeconds( 10 ) ) );
             Queue.Drain( Daemon.Handle );
-            Capture = Assert.Single( (( IOwnerParticipant[] ) Daemon.Field( "_participants" )!).OfType<CaptureCoordinator>( ) );
+            Capture = Assert.Single( Daemon.Participants.OfType<CaptureCoordinator>( ) );
             var field = typeof( CaptureCoordinator ).GetField( "_recordingConditions", BindingFlags.NonPublic | BindingFlags.Instance )!;
             var existing = ( RecordingConditions ) field.GetValue( Capture )!;
             Assert.True( existing.Work.Wait( TimeSpan.FromSeconds( 10 ) ) );

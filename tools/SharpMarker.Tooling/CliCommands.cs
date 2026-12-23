@@ -89,7 +89,7 @@ public static class CliCommands
     private static readonly IReadOnlyList<Definition> Definitions =
     [
         new( ToolCommand.I18n, ToolOperation.Inventory, [],
-            ["--root PATH", "--output JSON", "--allow-list PATH", "--baseline PATH", "--write-baseline PATH", I18nOptions.Check, "--explain KEY",
+            ["--root PATH", "--output JSON", "--allow-list PATH", "--baseline PATH", "--write-baseline PATH", I18nOptions.Check,
                 "--file PATH", "--moved-from PATH"] ),
         new( ToolCommand.Fonts, ToolOperation.Subset, ["--font PATH", "--text PATH", "--output PATH"], ["--face-index N"] ),
         new( ToolCommand.Vendor, ToolOperation.Tessera, ["--from PATH"], ["--root PATH", I18nOptions.Check] ),

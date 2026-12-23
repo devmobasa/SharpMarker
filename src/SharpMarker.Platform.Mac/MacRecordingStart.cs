@@ -1,3 +1,5 @@
+using SharpMarker.Foundation;
+
 namespace SharpMarker.Platform.Mac;
 
 /// <summary>Transfers a newly created stream to its awaiting owner.</summary>
@@ -35,7 +37,7 @@ internal sealed class MacRecordingStart : IDisposable
             var stream = create( );
             _completion.TrySetResult( stream );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _completion.TrySetException( error );
         }

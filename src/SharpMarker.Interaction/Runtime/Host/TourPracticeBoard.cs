@@ -1,7 +1,9 @@
+using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Sessions;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 
@@ -28,10 +30,11 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
         return wanted && canOpen && !HasPendingDrawingEdit( ) ? Open( ) : Outcome.Ignored;
     }
 
-    // Paste has no progress card, and hiding can remove a progress card before its operation finishes.
+    // Paste has no progress card, and hiding can remove a progress card before its operation finishes. A redaction that waits for its
+    // pixels is not on the page yet, and it could not be added to a drawing that is set aside.
     private bool HasPendingDrawingEdit( ) => owner.State.Operations.IsBusy( OperationSlot.SessionFile ) ||
         owner.State.Operations.IsBusy( OperationSlot.Import ) || owner.State.Operations.IsBusy( OperationSlot.PdfImport ) ||
-        owner.State.Operations.IsBusy( OperationSlot.ShapeClipboard );
+        owner.State.Operations.IsBusy( OperationSlot.ShapeClipboard ) || owner.State.Operations.IsBusy( OperationSlot.RedactionFreeze );
 
     private Outcome Open( )
     {
@@ -47,7 +50,8 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
             return before;
         }
 
-        Remember( new( original, previousBoard, state.PenBeforeBoards ) );
+        // The practice board starts with the preset's tools, so the preset stays chosen on it.
+        Remember( new( original, previousBoard, state.PenBeforeBoards, state.StyleLibrary.ChosenPreset, state.StyleLibrary.BeforePreset ) );
         state.PreviousBoard = null;
         state.PenBeforeBoards = null;
         state.Viewport = viewport;
@@ -72,14 +76,33 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
         Remember( null );
         state.PreviousBoard = previous.PreviousBoard;
         state.PenBeforeBoards = previous.PenBeforeBoards;
+        state.StyleLibrary.GiveBackPreset( previous.ChosenPreset, previous.BeforePreset );
         state.Viewport = state.Viewport.Reset( );
 
         return before.Combine( owner.Scenes.RefreshForScene( ) );
     }
 
+    /// <summary>
+    /// Gives the drawing that is set aside the settings a reload changed; its document and the user's own choices stay. The tools from before
+    /// a chosen preset stay too, as they do in a reload without the practice board.
+    /// </summary>
+    internal void ReloadDrawingSettings( DrawingConfig previous, DrawingConfig drawing )
+    {
+        if ( _original is not { } original )
+        {
+            return;
+        }
+
+        var tools = SessionDefaults.ReloadDrawingTools( original.Session.Tools, previous, drawing );
+        if ( tools != original.Session.Tools )
+        {
+            Remember( original with { Session = original.Session with { Tools = tools } } );
+        }
+    }
+
     private void Remember( OriginalDrawing? original ) => _original = original;
 
-    private sealed record OriginalDrawing( Session Session, BoardId? PreviousBoard, Rgba? PenBeforeBoards );
+    private sealed record OriginalDrawing( Session Session, BoardId? PreviousBoard, Rgba? PenBeforeBoards, Guid? ChosenPreset, ToolSettings? BeforePreset );
 
     private Session Create( ToolSettings tools, Viewport viewport )
     {
@@ -105,7 +128,7 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
         {
             Id = ShapeId.New( ),
             Placement = new( viewport.ToScene( location ), 0 ),
-            Style = style with { Stroke = DrawingColors.Named( SharpMarker.Config.TokenNames.Black ) },
+            Style = style with { Stroke = DrawingColors.Named( TokenNames.Black ) },
             Text = example,
             TextStyle = new( FontNames.Sans, SampleFontSize )
         };

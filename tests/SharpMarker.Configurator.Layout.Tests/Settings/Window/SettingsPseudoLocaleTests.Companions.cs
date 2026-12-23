@@ -56,7 +56,7 @@ public partial class SettingsPseudoLocaleTests
     private void ProbeWindow( string scope, Window window )
     {
         var rows = new StringBuilder( );
-        SettingsEnglishGoldenTests.Capture( rows, scope, window, "" );
+        SettingsTextCapture.Capture( rows, scope, window, "" );
         Inspect( rows );
     }
 

@@ -19,7 +19,7 @@ internal static class PersistedUndoDepthField
         follow.ContentTemplate = new FuncDataTemplate<string>( ( caption, _ ) => new TextBlock { Text = caption, TextWrapping = TextWrapping.Wrap } );
 
         // explicit depth
-        var number = BasicFields.Number( context.Section, context.Key, JsonValue.Create( undoLimit( ) ), null, context.Change, culture );
+        var number = BasicFields.Number( context.Section, context.Key, JsonValue.Create( undoLimit( ) ), null, wholeNumber: true, context.Change, culture );
         number.Name = context.Name;
         AutomationProperties.SetName( number, context.Label );
 

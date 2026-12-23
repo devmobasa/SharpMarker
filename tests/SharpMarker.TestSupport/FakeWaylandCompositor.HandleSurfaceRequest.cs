@@ -47,19 +47,8 @@ internal sealed partial class FakeWaylandCompositor
                 // damage, set_opaque_region, set_input_region, set_buffer_transform, set_buffer_scale, damage_buffer
                 break;
             case "wl_region/1" or "wl_region/2":
-                UpdateRegion( sender, request.EndsWith( "/1", StringComparison.Ordinal ), args );
+                _regions.Update( sender, request.EndsWith( "/1", StringComparison.Ordinal ), args );
 
-                break;
-            case "wl_shm/0": // create_pool; its descriptor arrives out of band and is not received
-                Record( "wl_shm.create_pool" );
-                Create( args, "wl_shm_pool" );
-
-                break;
-            case "wl_shm_pool/0": // create_buffer
-                Create( args, "wl_buffer" );
-
-                break;
-            case "wl_shm_pool/2": // resize
                 break;
             case "zwlr_layer_shell_v1/0": // get_layer_surface
                 var output = BinaryPrimitives.ReadUInt32LittleEndian( args[8..] );
@@ -101,8 +90,6 @@ internal sealed partial class FakeWaylandCompositor
                 break;
             case "wl_surface/0"
                 or "wl_region/0"
-                or "wl_shm_pool/1"
-                or "wl_buffer/0"
                 or "zwlr_layer_surface_v1/7"
                 or "zwlr_layer_shell_v1/1"
                 or "wl_seat/3"
@@ -155,13 +142,15 @@ internal sealed partial class FakeWaylandCompositor
             case SurfaceAttachment.Buffer:
                 state.Role = SurfaceRole.Mapped;
 
-                // This fixture never reads shared memory; release a committed buffer immediately.
+                // The release lets the client write into the buffer again, so its bytes are copied first.
+                Memory.Commit( surface, state.Buffer );
                 Send( state.Buffer, 0 );
 
                 break;
             case SurfaceAttachment.Nothing:
                 state.Role = SurfaceRole.Unconfigured;
                 state.WasUnmapped = true;
+                Memory.Unmap( surface );
 
                 break;
             default:
@@ -239,68 +228,6 @@ internal sealed partial class FakeWaylandCompositor
         }
 
         Destroy( feedback );
-    }
-
-    private void UpdateRegion( uint sender, bool add, ReadOnlySpan<byte> args )
-    {
-        var x = BinaryPrimitives.ReadInt32LittleEndian( args );
-        var y = BinaryPrimitives.ReadInt32LittleEndian( args[4..] );
-        var width = BinaryPrimitives.ReadInt32LittleEndian( args[8..] );
-        var height = BinaryPrimitives.ReadInt32LittleEndian( args[12..] );
-        if ( width <= 0 || height <= 0 )
-        {
-            return;
-        }
-
-        if ( !_regions.TryGetValue( sender, out var rectangles ) )
-        {
-            rectangles = [];
-            _regions[sender] = rectangles;
-        }
-
-        if ( add )
-        {
-            rectangles.Add( (x, y, width, height) );
-
-            return;
-        }
-
-        var remaining = new List<(int X, int Y, int Width, int Height)>( );
-        foreach ( var rectangle in rectangles )
-        {
-            var left = Math.Max( x, rectangle.X );
-            var top = Math.Max( y, rectangle.Y );
-            var right = Math.Min( x + width, rectangle.X + rectangle.Width );
-            var bottom = Math.Min( y + height, rectangle.Y + rectangle.Height );
-            if ( left >= right || top >= bottom )
-            {
-                remaining.Add( rectangle );
-
-                continue;
-            }
-
-            if ( rectangle.Y < top )
-            {
-                remaining.Add( (rectangle.X, rectangle.Y, rectangle.Width, top - rectangle.Y) );
-            }
-
-            if ( bottom < rectangle.Y + rectangle.Height )
-            {
-                remaining.Add( (rectangle.X, bottom, rectangle.Width, rectangle.Y + rectangle.Height - bottom) );
-            }
-
-            if ( rectangle.X < left )
-            {
-                remaining.Add( (rectangle.X, top, left - rectangle.X, bottom - top) );
-            }
-
-            if ( right < rectangle.X + rectangle.Width )
-            {
-                remaining.Add( (right, top, rectangle.X + rectangle.Width - right, bottom - top) );
-            }
-        }
-
-        _regions[sender] = remaining;
     }
 
     private bool HandleExtendedRequest( uint sender, string request, ReadOnlySpan<byte> args )

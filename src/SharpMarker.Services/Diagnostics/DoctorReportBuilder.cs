@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Integration;
 
 namespace SharpMarker.Services.Diagnostics;
@@ -87,7 +88,7 @@ public static class DoctorReportBuilder
                 .WaitAsync( timeout, time, stop )
                 .ConfigureAwait( false );
         }
-        catch ( Exception error ) when ( !stop.IsCancellationRequested && error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !stop.IsCancellationRequested && !FailureCause.IsOutOfMemory( error ) )
         {
             return unanswered( error is OperationCanceledException ? new TimeoutException( ).Message : error.Message );
         }

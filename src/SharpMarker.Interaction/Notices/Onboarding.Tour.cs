@@ -50,6 +50,8 @@ internal sealed partial class Onboarding
 
     internal Outcome EndPractice( ) => _practice.Restore( );
 
+    internal void ReloadDrawingBeforePractice( DrawingConfig previous, DrawingConfig drawing ) => _practice.ReloadDrawingSettings( previous, drawing );
+
     /// <summary>Whether the tour runs, and from what baseline; only <see cref="Tour"/> changes it.</summary>
     private TourRun _tour = TourRun.Idle;
 

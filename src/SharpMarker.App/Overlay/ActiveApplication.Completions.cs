@@ -42,7 +42,7 @@ internal sealed partial class ActiveApplication
         }
     }
 
-    private Task<RemoteCommandReply> RequestRemote( RemoteCommandRequest request, CancellationToken stop )
+    internal Task<RemoteCommandReply> RequestRemote( RemoteCommandRequest request, CancellationToken stop )
     {
         var received = new RemoteAsked( request, stop );
         lock ( Showing.StopGate )

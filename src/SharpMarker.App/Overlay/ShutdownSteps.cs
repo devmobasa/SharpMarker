@@ -17,7 +17,7 @@ internal sealed class ShutdownSteps( ILogger logger )
         {
             step( );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             Failed = true;
             logger.LogError( error, "Shutdown operation failed; remaining cleanup and final save will still be attempted." );

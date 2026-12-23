@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using System.Text;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Mac;
 
@@ -43,7 +44,7 @@ public sealed partial class MacVisionTextRecognizer : IMacTextRecognizer
         {
             throw;
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             // Never include native error descriptions or recognized content in engine feedback or logs.
             return new( Failure: MacTextRecognitionFailure.Failed );

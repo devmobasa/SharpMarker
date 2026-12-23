@@ -197,10 +197,12 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
             return new( RefusalReason.InvalidValue, Info.Conflict ?? text.SessionActions.Unavailable );
         }
 
-        var busy = owner.State.Operations.IsBlocked( OperationSlot.SessionFile ) || owner.Canvas.HasGesture || owner.Styles.Active is not null;
-
-        return busy ? new( RefusalReason.Busy, text.SessionActions.FinishTheCurrentOperationFirst ) : Availability.Yes;
+        return IsBusy( ) ? new( RefusalReason.Busy, text.SessionActions.FinishTheCurrentOperationFirst ) : Availability.Yes;
     }
+
+    // A paste holds nothing, but it belongs to the session it was started in. A copy runs in the same slot and is waited for too.
+    private bool IsBusy( ) => owner.State.Operations.IsBlocked( OperationSlot.SessionFile ) ||
+        owner.State.Operations.IsBusy( OperationSlot.ShapeClipboard ) || owner.Canvas.HasGesture || owner.Styles.Active is not null;
 
     private static bool ValidName( string name ) => name.Length is >= 1 and <= 64 &&
                                                     name.IndexOfAny( ['/', '\\', '\0'] ) < 0 &&
@@ -248,6 +250,10 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
         {
             return Outcome.Consumed;
         }
+
+        // The action saves or leaves the session as the snapshot has it, so a redaction still waiting for a frozen desktop is kept as Secure
+        // first. A request refused above leaves it waiting.
+        preparation = preparation.Combine( owner.Redactions.Fail( deliberate: true ) );
 
         owner.State.Surfaces.Push( new ProgressSurface( owner.Operations, OperationSlot.SessionFile ) );
 

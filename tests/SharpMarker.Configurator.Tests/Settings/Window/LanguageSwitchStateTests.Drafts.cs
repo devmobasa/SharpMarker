@@ -9,6 +9,8 @@ public sealed partial class LanguageSwitchStateTests
 {
     private const string Thickness = "drawing_defaultThickness";
 
+    private const string UndoLimit = "drawing_undoLimit";
+
     /// <summary>The draft survives whether or not the colour box still has the focus from typing when Save is pressed.</summary>
     [AvaloniaTheory]
     [InlineData( false )]
@@ -38,6 +40,24 @@ public sealed partial class LanguageSwitchStateTests
             Assert.Equal( "not a colour", color.Text );
             Assert.True( DataValidationErrors.GetHasErrors( color ) );
             Assert.Equal( thickness, host.Document.Config.Drawing.DefaultThickness );
+            Assert.False( host.Document.Dirty );
+        } );
+    }
+
+    /// <summary>A whole-number box refuses these texts, so each is a raw draft although a box with fractions would read it as a number.</summary>
+    [AvaloniaTheory]
+    [InlineData( "30.6" )]
+    [InlineData( "1,000" )]
+    public async Task ASwitchKeepsATextThatAWholeNumberBoxRefuses( string typed )
+    {
+        await Run( SettingsCatalogNames.Drawing, async host =>
+        {
+            await AboutWindowTests.Settle( );
+            host.Find<NumericUpDown>( UndoLimit ).Text = typed;
+
+            await Switch( host );
+
+            Assert.Equal( (typed, 200), (host.Find<NumericUpDown>( UndoLimit ).Text, host.Document.Config.Drawing.UndoLimit) );
             Assert.False( host.Document.Dirty );
         } );
     }

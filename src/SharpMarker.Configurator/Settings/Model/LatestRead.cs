@@ -1,3 +1,5 @@
+using SharpMarker.Foundation;
+
 namespace SharpMarker.Configurator.Model;
 
 /// <summary>
@@ -49,7 +51,7 @@ internal sealed class LatestRead<T>( Func<CancellationToken, Task<T>> read, Acti
         {
             return;
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             // A reading is a best-effort view of something outside Settings: one that fails leaves the last delivered one in place.
             return;

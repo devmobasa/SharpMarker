@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
+using SharpMarker.Foundation;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
 
@@ -148,7 +149,7 @@ internal sealed partial class DiagnosticsPage : ISettingsPage
         {
             return (null, null);
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             return (null, _text.LoadFailed( error.Message ));
         }

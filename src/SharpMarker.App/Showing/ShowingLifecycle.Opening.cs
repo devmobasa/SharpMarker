@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Platform.Wayland;
@@ -173,7 +174,7 @@ internal sealed partial class ShowingLifecycle
         {
             show( );
         }
-        catch ( Exception error ) when ( _daemonMode && !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( _daemonMode && !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogWarning( error, "Overlay show failed; daemon retained for its next activation." );
             _hooks.Notices.Failed( error );

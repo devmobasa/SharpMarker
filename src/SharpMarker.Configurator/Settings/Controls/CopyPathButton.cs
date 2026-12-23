@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input.Platform;
+using SharpMarker.Foundation;
 using Path = Avalonia.Controls.Shapes.Path;
 
 namespace SharpMarker.Configurator;
@@ -52,7 +53,7 @@ internal sealed class CopyPathButton
 
             await clipboard.SetTextAsync( path );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             Failure = text( ).Editor.CopyFailure( error.Message );
 

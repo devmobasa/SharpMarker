@@ -242,7 +242,7 @@ internal sealed partial class InteractionRuntime
         var normalized = StyleView.ReconcileHighlightRadius( ReferenceEquals( config, State.Config ) ? config : config.Normalize( ) );
         var tools = State.Session.Tools;
         var drawing = normalized.Drawing;
-        var previous = State.Config.Drawing;
+        var previous = State.Config;
         var panned = State.Config.Boards.PanEnabled;
 
         InputHud.Trim( normalized.InputHud );
@@ -280,9 +280,9 @@ internal sealed partial class InteractionRuntime
         }
 
         var overlay = ReconcileOverlayPreferences( );
-        var reloaded = SessionDefaults.ReloadDrawingTools( tools, previous, drawing );
+        var reloaded = SessionDefaults.ReloadDrawingTools( tools, previous.Drawing, drawing );
 
-        Publisher.Question?.ReloadDrawingSettings( previous, drawing );
+        Publisher.ReloadSetAsideDrawing( previous, normalized );
         Publisher.Publish( State.Session with { Tools = reloaded } );
 
         Commands = new( normalized, UiText.Commands, UiText.Drag, _chordGroups );

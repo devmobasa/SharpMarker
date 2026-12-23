@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Mac;
 
@@ -35,7 +36,7 @@ public sealed partial class MacScreenCaptureBackend
         {
             callback.Receive( value, error );
         }
-        catch ( Exception failure ) when ( failure is not OutOfMemoryException )
+        catch ( Exception failure ) when ( !FailureCause.IsOutOfMemory( failure ) )
         {
             callback.Fail( failure );
         }

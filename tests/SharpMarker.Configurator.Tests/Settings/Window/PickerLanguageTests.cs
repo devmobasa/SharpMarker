@@ -39,6 +39,7 @@ public sealed class PickerLanguageTests
             var filter = Assert.Single( options.FileTypeFilter! );
             Assert.Equal( session ? "[!! Wayscriber sessions !!]" : "[!! PNG and JPEG images !!]", filter.Name );
             Assert.Equal( session ? ["*.wayscriber"] : new[] { "*.png", "*.jpg", "*.jpeg" }, filter.Patterns );
+            Assert.Equal( session ? ["application/octet-stream"] : new[] { "image/png", "image/jpeg" }, filter.MimeTypes );
 
             var lines = output.ToString( ).Split( '\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries );
             using var result = JsonDocument.Parse( lines[^1] );
@@ -79,16 +80,29 @@ public sealed class PickerLanguageTests
             var files = new List<IStorageFile>( );
             if ( State != "cancel" )
             {
-                var file = DispatchProxy.Create<IStorageFile, SettingsEnglishGoldenTests.PickerStateFile>( );
-                (( SettingsEnglishGoldenTests.PickerStateFile ) file).Remote = State == "remote";
+                var file = DispatchProxy.Create<IStorageFile, PickerStateFile>( );
+                (( PickerStateFile ) file).Remote = State == "remote";
                 files.Add( file );
                 if ( State == "multiple" )
                 {
-                    files.Add( DispatchProxy.Create<IStorageFile, SettingsEnglishGoldenTests.PickerStateFile>( ) );
+                    files.Add( DispatchProxy.Create<IStorageFile, PickerStateFile>( ) );
                 }
             }
 
             return Task.FromResult<IReadOnlyList<IStorageFile>>( files );
         }
+    }
+
+    public class PickerStateFile : DispatchProxy
+    {
+        internal bool Remote { get; set; }
+
+        protected override object? Invoke( MethodInfo? targetMethod, object?[]? args ) => targetMethod?.Name switch
+        {
+            "get_Name" => "sample.png",
+            "get_Path" => new Uri( Remote ? "https://example.invalid/sample.png" : "file:///saved/sample.png" ),
+            "Dispose" => null,
+            _ => throw new NotSupportedException( targetMethod?.Name )
+        };
     }
 }

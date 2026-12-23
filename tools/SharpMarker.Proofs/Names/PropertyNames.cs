@@ -8,8 +8,6 @@ internal static partial class PropertyNames
 
     internal const string Asset = "Asset";
 
-    internal const string Assets = "assets";
-
     internal const string At = "at";
 
     internal const string B = "b";
@@ -24,8 +22,6 @@ internal static partial class PropertyNames
 
     internal const string Barriers = "barriers";
 
-    internal const string Binding = "binding";
-
     internal const string Board = "board";
 
     internal const string BoardBadge = "board-badge";
@@ -38,17 +34,11 @@ internal static partial class PropertyNames
 
     internal const string Bottom = "Bottom";
 
-    internal const string C = "c";
-
     internal const string Capture = "capture";
 
     internal const string Captures = "captures";
 
-    internal const string Cases = "cases";
-
     internal const string Channels = "channels";
-
-    internal const string Chord = "chord";
 
     internal const string ChromeMode = "ChromeMode";
 
@@ -64,11 +54,7 @@ internal static partial class PropertyNames
 
     internal const string Count = "count";
 
-    internal const string Crop = "crop";
-
     internal const string D = "d";
-
-    internal const string Dedicated = "dedicated";
 
     internal const string DefaultColor = "defaultColor";
 
@@ -82,23 +68,17 @@ internal static partial class PropertyNames
 
     internal const string DisplayMs = "displayMs";
 
-    internal const string DisplayName = "displayName";
-
     internal const string Down = "Down";
 
     internal const string Drawing = "drawing";
 
     internal const string E = "e";
 
-    internal const string Edges = "edges";
-
     internal const string Enabled = "enabled";
 
     internal const string End = "End";
 
     internal const string Equal = "equal";
-
-    internal const string Event = "event";
 
     internal const string ExitAfterCapture = "exitAfterCapture";
 
@@ -110,15 +90,9 @@ internal static partial class PropertyNames
 
     internal const string F12 = "F12";
 
-    internal const string F2 = "F2";
-
     internal const string F3 = "F3";
 
-    internal const string F4 = "F4";
-
     internal const string F6 = "F6";
-
-    internal const string F8 = "F8";
 
     internal const string F9 = "F9";
 
@@ -156,8 +130,6 @@ internal static partial class PropertyNames
 
     internal const string Home = "Home";
 
-    internal const string I = "i";
-
     internal const string Id = "id";
 
     internal const string IdleFade = "idleFade";
@@ -192,8 +164,6 @@ internal static partial class PropertyNames
 
     internal const string Levels = "levels";
 
-    internal const string Locked = "locked";
-
     internal const string Logging = "logging";
 
     internal const string M = "m";
@@ -213,8 +183,6 @@ internal static partial class PropertyNames
     internal const string N = "n";
 
     internal const string Namespace = "namespace";
-
-    internal const string Notice = "Notice";
 
     internal const string Now = "now";
 
@@ -276,37 +244,19 @@ internal static partial class PropertyNames
 
     internal const string Percentiles = "percentiles";
 
-    internal const string Picker = "picker";
-
-    internal const string PickerPalette2 = "picker:palette:2";
-
-    internal const string PickerSample = "picker:sample";
-
     internal const string Pinned = "pinned";
 
     internal const string Presented = "presented";
 
-    internal const string PropertiesPanel = "properties:panel";
-
-    internal const string PropertiesScroll = "properties:scroll";
-
     internal const string PropertiesWidth = "properties:width";
-
-    internal const string PropertyNamesBottom = "bottom";
 
     internal const string PropertyNamesDrawing = "Drawing";
 
     internal const string PropertyNamesFrozen = "frozen";
 
-    internal const string PropertyNamesLeft = "left";
-
     internal const string PropertyNamesPan = "pan";
 
-    internal const string PropertyNamesRight = "right";
-
     internal const string PropertyNamesSize = "Size";
-
-    internal const string PropertyNamesTop = "top";
 
     internal const string PropertyNamesZoom = "zoom";
 
@@ -316,15 +266,9 @@ internal static partial class PropertyNames
 
     internal const string RadialSize = "radial:size";
 
-    internal const string Ready = "ready";
-
     internal const string RecoveriesDismiss = "recoveries:dismiss";
 
     internal const string RegionPicker = "region-picker";
-
-    internal const string RegionReview = "regionReview";
-
-    internal const string Restart = "restart";
 
     internal const string RestoreOnStart = "restoreOnStart";
 
@@ -351,12 +295,6 @@ internal static partial class PropertyNames
     internal const string Session = "session";
 
     internal const string SessionFile = "session-file";
-
-    internal const string SessionName = "session-name";
-
-    internal const string Sessions = "sessions";
-
-    internal const string SessionsPanel = "sessions:panel";
 
     internal const string Settle = "settle";
 

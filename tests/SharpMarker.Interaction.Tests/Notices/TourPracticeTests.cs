@@ -51,6 +51,35 @@ public sealed class TourPracticeTests
     }
 
     [Fact]
+    public void DrawingSettingsChangedDuringPracticeReachTheSetAsideDrawing( )
+    {
+        var s = Scenario
+            .Start( size: new( 1000, 700 ) )
+            .Command( CommandNames.SetColorBlue );
+
+        var document = s.App.PersistenceSnapshot.Document;
+        var pen = s.Session.Tools.StyleFor( Tool.Pen );
+        var config = s.App.State.Config;
+        s.App.ConfigureOnboarding( new( ) );
+
+        s.App.ApplyConfiguration( config with { Drawing = config.Drawing with { FontSize = 30, SmoothingPasses = 5 } } );
+
+        var saved = s.App.PersistenceSnapshot;
+        Assert.NotNull( s.App.DrawingBeforeTour );
+        Assert.Equal( 30, saved.Tools.Text.Size );
+        Assert.Equal( 5, saved.Tools.SmoothingPasses );
+        Assert.Same( document, saved.Document );
+
+        s.Key( TestKeys.ShiftEscape );
+
+        Assert.Null( s.App.DrawingBeforeTour );
+        Assert.Same( document, s.Session.Document );
+        Assert.Equal( 30, s.Session.Tools.Text.Size );
+        Assert.Equal( 5, s.Session.Tools.SmoothingPasses );
+        Assert.Equal( pen, s.Session.Tools.StyleFor( Tool.Pen ) );
+    }
+
+    [Fact]
     public void FocusEndsPracticeBeforeTheCanvasAcceptsMoreInk( )
     {
         var s = Toured( );
@@ -180,5 +209,134 @@ public sealed class TourPracticeTests
         Draw( s );
 
         Assert.Equal( sample.Length + 1, s.Scene.Shapes.Length );
+    }
+
+    /// <summary>How the capture ends that a blur or pixelate redaction over the live desktop waits for.</summary>
+    public enum CaptureEnding
+    {
+        Arrives, Unverified, Fails, Refused, Never
+    }
+
+    public static readonly MatrixTheoryData<RedactionMode, CaptureEnding> WaitingRedactions =
+        new( [RedactionMode.Blur, RedactionMode.Pixelate], Enum.GetValues<CaptureEnding>( ) );
+
+    /// <summary>
+    /// What a redaction hides stays hidden when the tour starts while the redaction waits for its pixels: the page has it once the tour ends,
+    /// with the pixels it waited for or else as Secure.
+    /// </summary>
+    [Theory]
+    [MemberData( nameof( WaitingRedactions ) )]
+    public void ARedactionThatWaitsAsTheTourStartsIsOnThePageAfterTheTour( RedactionMode mode, CaptureEnding ending )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        var page = s.Scene.Id;
+        var capture = DrawWaitingRedaction( s, mode );
+        s.App.ConfigureOnboarding( new( ) );
+
+        EndCapture( s, capture, ending );
+        s.Key( TestKeys.ShiftEscape );
+
+        Assert.Equal( page, s.Scene.Id );
+        AssertHidden( s, s.Session, ending == CaptureEnding.Arrives ? mode : RedactionMode.Secure );
+    }
+
+    /// <summary>
+    /// The page stays until the capture has ended, however it ends. The practice board then opens without another input, and the drawing it
+    /// sets aside, which is what a save writes, already has the redaction.
+    /// </summary>
+    [Theory]
+    [MemberData( nameof( WaitingRedactions ) )]
+    public void PracticeOpensByItselfOnceAWaitingRedactionIsOnThePage( RedactionMode mode, CaptureEnding ending )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        var page = s.Scene.Id;
+        var capture = DrawWaitingRedaction( s, mode );
+
+        s.App.ConfigureOnboarding( new( ) );
+
+        Assert.NotNull( Card( s ) );
+        Assert.Null( s.App.DrawingBeforeTour );
+        Assert.Equal( page, s.Scene.Id );
+
+        EndCapture( s, capture, ending );
+
+        Assert.NotNull( s.App.DrawingBeforeTour );
+        Assert.Same( s.App.DrawingBeforeTour, s.App.PersistenceSnapshot );
+        AssertHidden( s, s.App.PersistenceSnapshot, ending == CaptureEnding.Arrives ? mode : RedactionMode.Secure );
+        Assert.NotEqual( page, s.Scene.Id );
+        Assert.Empty( s.Scene.Shapes.OfType<RedactionShape>( ) );
+        Assert.Null( s.App.State.Viewport.Frozen );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void LeavingWhilePracticeWaitsForARedactionSavesItAsSecure( bool shutdown )
+    {
+        var s = Scenario.Start( size: new( 1000, 700 ) );
+        DrawWaitingRedaction( s, RedactionMode.Blur );
+        s.App.ConfigureOnboarding( new( ) );
+
+        if ( shutdown )
+        {
+            s.App.PrepareShutdown( );
+        }
+        else
+        {
+            s.App.Suspend( );
+        }
+
+        AssertHidden( s, s.App.PersistenceSnapshot, RedactionMode.Secure );
+    }
+
+    /// <summary>Draws a redaction over the live desktop, which is not on the page until the capture it asked for ends.</summary>
+    private static CaptureBackground DrawWaitingRedaction( Scenario s, RedactionMode mode )
+    {
+        s
+            .Command( CommandNames.EnterRedactionMode )
+            .Command( mode == RedactionMode.Blur ? CommandNames.RedactionBlur : CommandNames.RedactionPixelate )
+            .Press( 300, 400 )
+            .Move( 420, 480 )
+            .Release( );
+
+        Assert.Empty( s.Scene.Shapes );
+
+        return Assert.Single( s.Effects.OfType<CaptureBackground>( ) );
+    }
+
+    private static void EndCapture( Scenario s, CaptureBackground capture, CaptureEnding ending )
+    {
+        switch ( ending )
+        {
+            case CaptureEnding.Arrives or CaptureEnding.Unverified:
+                var verified = ending == CaptureEnding.Arrives;
+                s.Complete( capture, new FrozenCaptured( capture.Scene, new( new( new string( 'c', 64 ) ), verified ), new byte[] { 1 } ) );
+
+                break;
+            case CaptureEnding.Fails:
+                s.Complete( capture, OperationCompletion<FrozenCaptured>.Failed( "Capture permission denied" ) );
+
+                break;
+            case CaptureEnding.Refused:
+                s.Complete( capture.Operation, OperationCompletion.Of( new OperationMessage( "Frozen" ) ) );
+
+                break;
+            case CaptureEnding.Never:
+                s.Advance( 4_001 );
+
+                break;
+            default:
+                throw new ArgumentOutOfRangeException( nameof( ending ) );
+        }
+    }
+
+    /// <summary>The shown page of the session covers the place that <see cref="DrawWaitingRedaction"/> drew over.</summary>
+    private static void AssertHidden( Scenario s, Session session, RedactionMode mode )
+    {
+        var redaction = Assert.IsType<RedactionShape>( Assert.Single( session.Document.Active.Shapes ) );
+        var covered = s.App.State.Kinds.WorldBounds( redaction, s.App.State.ShapeContext );
+
+        Assert.Equal( mode, redaction.Mode );
+        Assert.True( covered.Encloses( Rect2.FromPoints( new( 302, 402 ), new( 418, 478 ) ) ) );
     }
 }

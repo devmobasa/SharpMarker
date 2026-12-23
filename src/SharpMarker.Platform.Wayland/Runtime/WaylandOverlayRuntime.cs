@@ -3,6 +3,7 @@ using FractionalScale;
 using global::Wayland;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Domain;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
@@ -365,7 +366,7 @@ public sealed partial class WaylandOverlayRuntime : IDisposable, ICaptureOwner, 
         {
             step( );
         }
-        catch ( Exception error ) when ( !ContainsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogError( error, "A step of closing the overlay failed; the remaining steps still run." );
         }

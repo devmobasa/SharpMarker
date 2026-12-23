@@ -28,7 +28,7 @@ internal static class BasicFields
 
         if ( type == typeof( int ) || type == typeof( float ) )
         {
-            return Number( section, key, value!, unit, change, culture );
+            return Number( section, key, value!, unit, wholeNumber: type == typeof( int ), change, culture );
         }
 
         if ( type.IsEnum || key is FieldKeys.DefaultColor or FieldKeys.Format or LocalNames.ActivationSignal )
@@ -39,7 +39,9 @@ internal static class BasicFields
         return Text( key, value, change, text );
     }
 
-    internal static NumericUpDown Number( string section, string key, JsonNode value, string? unit, Action<JsonNode?> change, CultureInfo culture )
+    /// <param name="wholeNumber">The setting holds no fraction, so the box refuses the text of one before it becomes a value.</param>
+    internal static NumericUpDown Number( string section, string key, JsonNode value, string? unit, bool wholeNumber, Action<JsonNode?> change,
+        CultureInfo culture )
     {
         var range = SettingRanges.Of( section, key );
         var number = new NumericUpDown
@@ -52,6 +54,11 @@ internal static class BasicFields
             Width = SettingsTheme.ControlWidth,
             InnerRightContent = unit is null ? null : UnitLabel( unit )
         };
+
+        if ( wholeNumber )
+        {
+            number.ParsingNumberStyle = NumberStyles.Integer;
+        }
 
         number.PropertyChanged += ( _, args ) =>
         {

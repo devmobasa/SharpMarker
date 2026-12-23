@@ -668,7 +668,9 @@ ever.
 - A locked selection says so; unlock it in the panel to change it.
 - Blur and Pixelate redactions are visual only. Use Secure or Black out for sensitive content. Where a Secure or Black-out redaction lies over
   part of a blur or pixelate, the blur takes that part as filled, so it does not smear what is hidden into the rest. While something under a
-  blur or pixelate is dragged, the redaction is worked out from fewer pixels and may look slightly different until you let go.
+  blur or pixelate is dragged, the redaction is worked out from fewer pixels and may look slightly different until you let go. With
+  `performance.enableAntialiasing` off, the line around a blur or pixelate is hard on its inner side; its outer edge, and all of Secure and
+  Black out, stay smooth.
 - A redaction that cannot be painted is filled like Secure, also while it is moved, and a notice says that something could not be painted. If its
   area cannot be worked out, the whole page is filled.
 
@@ -1034,10 +1036,17 @@ label; the notice names the recovery copy, which Open and startup's recovery lis
 because nothing is deleted. Damaged copies of the session stay, and so does the image folder they may still need. The way home reads **Back to NAME** when the overlay was launched with `--session` or `--session-file`, and
 **Default session** otherwise; it saves the active session, then opens home as Open would, starting a new session there if home was never
 saved. It is off while home is active. During a gesture, an open style edit or another session operation all three are refused with a
-notice.
+notice. While a paste of objects, a cut, a copy or an image insertion is still running, session file actions are unavailable for the
+same reason, and **Save** still works.
 
 If the practice board is open, close Sessions and choose **Skip tour** before
 using session file actions.
+
+A blur or pixelate redaction over the live desktop that is not on the page yet
+becomes a Secure redaction when you choose **Save**, or when you open, create,
+rename, copy or clear a session, so the saved file has it. If the action is
+refused, the redaction keeps waiting. The automatic save also leaves it waiting.
+The file then gets the redaction with the next save after it is on the page.
 
 **A new session at each start.** With `session.restoreOnStart` off, each start begins a new session with the date and time in its name. Its
 first save adds it to the recent sessions; a start in which nothing is drawn leaves no file and no entry. The drawing saved before stays
@@ -1304,6 +1313,7 @@ With live badges hidden, select a mark and press the shortcut on the question ca
 You can also use the command palette to edit the selected mark's note or number.
 
 To zoom, change boards or pages, switch modes, or work with files, first send or cancel the question.
+When drawing across monitors, the question stays on its monitor until you send or cancel it. A click on another monitor does not move the toolbar there.
 Send or cancel the question before changing session settings, Pen Feel, or presets from the toolbar.
 Finish any text, note, or polygon before you press Enter to send. If Enter finishes a polygon, press it again to send.
 Press Escape outside the editor to cancel.
@@ -1671,7 +1681,10 @@ The first two steps use a practice board. Circle the mistake on the sample and
 then undo your mark. Wayscriber discards the practice board when you leave those
 steps, hide the overlay, or enter a mode that hides the tour card. Your own
 boards and their undo history stay as they were.
+If a style preset was on before the practice board, it is on again afterwards, unless you deleted it meanwhile.
+Choose it again to restore the tools you used before the preset.
 If a paste is still in progress, the practice board opens when the paste finishes.
+It also waits until a new blur or pixelate redaction is on the page.
 If you enter Focus mode during practice, select **Restore** to bring back the
 toolbar and other controls.
 If your drawing is on the live desktop, passthrough and its draw shortcut

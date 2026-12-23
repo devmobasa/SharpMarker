@@ -276,7 +276,7 @@ internal sealed partial class SessionPersistence : IDisposable
                     result = operations.SaveOrConflict( store, captured, newAssets );
                 }
             }
-            catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 result = new( null, SessionOperationError.SaveFailed ) { SaveError = SaveError.Io, Failure = StorageFailure.From( path, error ) };
             }
@@ -328,7 +328,7 @@ internal sealed partial class SessionPersistence : IDisposable
 
             return notice;
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             var failure = new SessionSaveFailedNotice( null );
             flight?.Completion?.TrySetResult( failure );
@@ -452,7 +452,7 @@ internal sealed partial class SessionPersistence : IDisposable
                     .GetResult( );
             }
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             // RunLoop already made the bounded final-save attempt. Worker payloads own independent asset leases.
         }

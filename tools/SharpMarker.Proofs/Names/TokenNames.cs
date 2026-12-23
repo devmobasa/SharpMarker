@@ -2,8 +2,6 @@ namespace SharpMarker.Proofs;
 
 internal static partial class TokenNames
 {
-    internal const string Activated = "Activated";
-
     internal const string AsidePng = "-aside.png";
 
     internal const string B = "b";
@@ -20,10 +18,6 @@ internal static partial class TokenNames
 
     internal const string Pending = "Pending";
 
-    internal const string DaemonCopy = "Daemon copy";
-
-    internal const string Deactivated = "Deactivated";
-
     internal const string DuplicateBoard = "Duplicate board";
 
     internal const string H = "H";
@@ -37,8 +31,6 @@ internal static partial class TokenNames
     internal const string KeyboardHelp = "Keyboard help";
 
     internal const string LivePng = "-live.png";
-
-    internal const string Lua = "lua";
 
     internal const string Monospace = "Monospace";
 
@@ -54,29 +46,17 @@ internal static partial class TokenNames
 
     internal const string PenTool = "Pen tool";
 
-    internal const string Picker = "picker";
-
-    internal const string Pixelate = "Pixelate";
-
     internal const string Presenter = "Presenter";
 
     internal const string QuickHelp = "Quick help";
 
     internal const string Rectangle = "Rectangle";
 
-    internal const string Rename = "Rename…";
-
-    internal const string RenamedDaemon = "Renamed daemon";
-
-    internal const string SaveAs = "Save As…";
-
     internal const string SavedDeckPdf = "Saved deck.pdf";
 
     internal const string SavedOptionsPdf = "Saved options.pdf";
 
     internal const string SavedRegion4Png = "Saved region_4.png";
-
-    internal const string Secure = "Secure";
 
     internal const string Status = "status";
 
@@ -95,8 +75,6 @@ internal static partial class TokenNames
     internal const string TipCtrlZRunsUndo = "Tip: Ctrl+Z runs Undo";
 
     internal const string TokenNamesNone = "none";
-
-    internal const string Tool = "Tool";
 
     internal const string TopLeft = "TopLeft";
 

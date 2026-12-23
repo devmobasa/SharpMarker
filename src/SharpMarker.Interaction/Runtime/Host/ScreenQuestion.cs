@@ -45,11 +45,13 @@ public sealed partial class ScreenQuestion
 
     private readonly Func<Outcome> _restoreMode;
 
-    private readonly Action _restoreEditing;
+    private readonly Func<Outcome> _restoreEditing;
 
     private readonly BoardId? _beforeBoard;
 
     private EraserShape _beforeEraserShape;
+
+    private float _beforeSpotlightMagnification;
 
     private readonly Dictionary<ShapeId, int> _drawingOrder = [];
 
@@ -61,6 +63,7 @@ public sealed partial class ScreenQuestion
         BeforeSession = owner.PersistenceSnapshot;
         _beforeView = owner.State.Viewport;
         _beforeEraserShape = owner.State.EraserShape;
+        _beforeSpotlightMagnification = owner.State.SpotlightMagnification;
         _restoreEditing = SaveEditingState( );
         _restoreMode = owner.State.ChromeMode switch
         {
@@ -83,14 +86,15 @@ public sealed partial class ScreenQuestion
 
     public QuestionResult? Result => (_stage as QuestionStage.Finished)?.Result;
 
-    private Action SaveEditingState( )
+    private Func<Outcome> SaveEditingState( )
     {
         var state = _owner.State;
         var selection = (state.Selection, state.Primary);
-        var tools = (state.StickyNoteMode, state.NextNoteColor, state.EraserMode, state.SpotlightMagnification);
+        var tools = (state.StickyNoteMode, state.NextNoteColor, state.EraserMode);
         var repeat = _owner.Repeat;
         var presentation = _owner.Canvas.Presentation;
         var pointer = (presentation.Mode, presentation.Clicks, _owner.InputHud.On);
+        var preferences = PointerPreferences( );
 
         return ( ) =>
         {
@@ -98,7 +102,7 @@ public sealed partial class ScreenQuestion
             state.NextNoteColor = tools.NextNoteColor;
             state.EraserMode = tools.EraserMode;
             state.EraserShape = _beforeEraserShape;
-            state.SpotlightMagnification = tools.SpotlightMagnification;
+            state.SpotlightMagnification = _beforeSpotlightMagnification;
             _owner.Repeat = repeat;
 
             if ( presentation.Mode != pointer.Mode )
@@ -109,20 +113,56 @@ public sealed partial class ScreenQuestion
             presentation.SetClicks( pointer.Clicks );
             _owner.InputHud.On = pointer.On;
             _owner.Publisher.Select( selection.Selection, selection.Primary );
+
+            return ApplyChangedPointers( preferences );
         };
     }
 
-    internal void ReloadDrawingSettings( DrawingConfig previous, DrawingConfig drawing )
+    private (bool Clicks, bool InputHud) PointerPreferences( ) =>
+        (_owner.Remembered( OverlayPreference.ClickHighlights ), _owner.Remembered( OverlayPreference.InputHud ));
+
+    /// <summary>
+    /// Click highlights and the input HUD follow a setting that changed during the question. They go through Presenter mode, as in an ordinary
+    /// reload, so that leaving it later does not turn off what the setting now turns on.
+    /// </summary>
+    private Outcome ApplyChangedPointers( (bool Clicks, bool InputHud) before )
     {
-        var tools = SessionDefaults.ReloadDrawingTools( BeforeSession.Tools, previous, drawing );
+        var now = PointerPreferences( );
+        if ( now == before )
+        {
+            return Outcome.Ignored;
+        }
+
+        if ( now.Clicks != before.Clicks )
+        {
+            _owner.Presenter.ConfigureClicks( now.Clicks );
+        }
+
+        if ( now.InputHud != before.InputHud )
+        {
+            _owner.Presenter.ConfigureInputHud( now.InputHud );
+        }
+
+        return _owner.Presenter.Reconcile( );
+    }
+
+    /// <summary>What comes back after the question takes the settings a reload changed; the user's own choices stay.</summary>
+    internal void ReloadSettings( AppConfig previous, AppConfig config )
+    {
+        var tools = SessionDefaults.ReloadDrawingTools( BeforeSession.Tools, previous.Drawing, config.Drawing );
         if ( tools != BeforeSession.Tools )
         {
             BeforeSession = BeforeSession with { Tools = tools };
         }
 
-        if ( drawing.EraserShape != previous.EraserShape )
+        if ( config.Drawing.EraserShape != previous.Drawing.EraserShape )
         {
             _beforeEraserShape = _owner.State.EraserShape;
+        }
+
+        if ( config.Overlay.SpotlightMagnification != previous.Overlay.SpotlightMagnification )
+        {
+            _beforeSpotlightMagnification = _owner.State.SpotlightMagnification;
         }
     }
 
@@ -298,9 +338,9 @@ public sealed partial class ScreenQuestion
         _owner.ChangeView( view );
 
         var mode = _restoreMode( );
-        _restoreEditing( );
+        var editing = _restoreEditing( );
 
-        return _owner.SettleAfterChange( settle.Combine( leaveMode ).Combine( cleanup ).Combine( mode ) );
+        return _owner.SettleAfterChange( settle.Combine( leaveMode ).Combine( cleanup ).Combine( mode ).Combine( editing ) );
     }
 
     private Viewport RestoredView( Viewport current )

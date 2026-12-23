@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
 using Avalonia.Themes.Fluent;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Configurator;
 
@@ -102,7 +103,7 @@ internal sealed class PickerApp( PickerOwner owner, bool session, ConfiguratorTe
                 ? new PngPickerMessage.Selected( path, selected.Name )
                 : new PngPickerMessage.Failed( text.NonLocalFile ) );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             CompanionHost.Emit( new PngPickerMessage.Failed( error.Message ) );
         }

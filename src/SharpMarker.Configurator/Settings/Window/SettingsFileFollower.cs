@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Styles;
 
@@ -33,7 +34,7 @@ internal sealed class SettingsFileFollower : IAsyncDisposable
         catch ( OperationCanceledException ) when ( _stop.IsCancellationRequested )
         {
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             await Console.Error.WriteLineAsync( DocumentDiagnostics.ExceptionInvariant( error.Message ) );
         }

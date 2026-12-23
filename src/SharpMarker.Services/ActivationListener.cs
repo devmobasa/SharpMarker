@@ -253,6 +253,7 @@ internal sealed partial class ActivationListener
             .ConfigureAwait( false );
     }
 
+    // Looks further than FailureCause, into InnerException too: the accept loop must not go on when another error wraps the failure.
     private static bool IsOutOfMemory( Exception error ) => error is OutOfMemoryException ||
                                                             error is AggregateException aggregate && aggregate.InnerExceptions.Any( IsOutOfMemory ) ||
                                                             error.InnerException is { } inner && IsOutOfMemory( inner );

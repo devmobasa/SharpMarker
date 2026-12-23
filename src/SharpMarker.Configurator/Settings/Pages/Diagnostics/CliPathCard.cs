@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Diagnostics;
 
 namespace SharpMarker.Configurator;
@@ -56,7 +57,7 @@ internal sealed class CliPathCard
                 _status.Text = _text.Feedback( result.Outcome, result.Path );
             }
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _status.Text = _text.Failed;
         }

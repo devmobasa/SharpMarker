@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using SharpMarker.AvaloniaHost;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Configurator;
 
@@ -41,7 +42,7 @@ internal static class CompanionHost
                 .With( new X11PlatformOptions { UseDBusFilePicker = false } )
                 .StartWithClassicDesktopLifetime( [], shutdown );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             Emit( new PngPickerMessage.Failed( error.Message ) );
 
@@ -74,7 +75,7 @@ internal static class CompanionHost
         catch ( OperationCanceledException ) when ( stop.IsCancellationRequested )
         {
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             await Console
                 .Error.WriteLineAsync( "Fallback picker liveness watch failed: " + error.Message )

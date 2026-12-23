@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Configurator;
 
@@ -134,7 +135,7 @@ public sealed partial class AboutWindow
 
             ShowFailure( failure( page.GetLeftPart( UriPartial.Query ) ), FailureKind.Page );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             ShowFailure( failure( error.Message ), FailureKind.Page );
         }

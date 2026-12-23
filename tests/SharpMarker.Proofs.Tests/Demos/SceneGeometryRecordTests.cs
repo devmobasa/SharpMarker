@@ -20,14 +20,14 @@ public sealed class SceneGeometryRecordTests : IDisposable
 
         var snapshot = new AppSnapshot( path );
 
-        var record = Assert.Single( Phase9Scene.Records( snapshot ) );
-        var crop = Phase9Scene
+        var record = Assert.Single( SceneRecords.Records( snapshot ) );
+        var crop = SceneRecords
             .Geometry( snapshot, record )["crop"];
 
         Assert.Null( record!["crop"] );
-        Assert.True( Phase9Scene.Same( crop, new JsonObject { ["top"] = 45, ["left"] = 80 } ) );
-        Assert.False( Phase9Scene.Same( crop, new JsonObject { ["left"] = 80, ["top"] = 46 } ) );
-        Assert.Equal( ["image"], Phase9Scene.Texts( Phase9Scene.Records( snapshot ), "type" ) );
+        Assert.True( SceneRecords.Same( crop, new JsonObject { ["top"] = 45, ["left"] = 80 } ) );
+        Assert.False( SceneRecords.Same( crop, new JsonObject { ["left"] = 80, ["top"] = 46 } ) );
+        Assert.Equal( ["image"], SceneRecords.Texts( SceneRecords.Records( snapshot ), "type" ) );
     }
 
     public void Dispose( ) => Directory.Delete( _root, recursive: true );

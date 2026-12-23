@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services;
@@ -45,7 +46,7 @@ internal sealed partial class ShowingLifecycle
         {
             return;
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             failure = error;
         }

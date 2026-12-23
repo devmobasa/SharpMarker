@@ -16,8 +16,6 @@ public static class I18nOptions
 
     public const string FaceIndex = "--face-index";
 
-    public const string Explain = "--explain";
-
     public const string File = "--file";
 
     public const string MovedFrom = "--moved-from";

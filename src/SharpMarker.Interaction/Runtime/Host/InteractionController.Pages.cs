@@ -30,6 +30,7 @@ public sealed partial class InteractionController
         State.Session.ViewPages.TryGetValue( view, out var page ) && State.Session.Document.Scenes.Any( scene => scene.Id == page ) ? page : null;
 
     /// <summary>A view now shows <paramref name="page"/>; the session keeps it with the drawing, outside the history.</summary>
+    [SettlesNothing( "It publishes only which page a monitor keeps; the page shown here stays." )]
     public void BindView( string view, SceneId page )
     {
         if ( State.Session.ViewPages.TryGetValue( view, out var bound ) && bound == page )

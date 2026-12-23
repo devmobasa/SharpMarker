@@ -5,5 +5,6 @@ public sealed record PaletteUpdateInfo( DateTimeOffset Checked, string? Availabl
 
 public sealed partial class InteractionController
 {
+    [SettlesNothing( "The palette reads the answer as each frame is built." )]
     public void ConfigurePaletteUpdate( PaletteUpdateInfo info ) => _runtime.PaletteSource.Update = info;
 }

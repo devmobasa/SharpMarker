@@ -5,13 +5,18 @@ using SharpMarker.Config;
 
 namespace SharpMarker.Config.Tests;
 
-public sealed partial class ConfigurationSchemaTests
+public sealed partial class ConfigurationSchemaTests( ITestOutputHelper output )
 {
     [Fact]
     public void PublishedSchemaMatchesTheConfigurationSerializationContract( )
     {
         var expected = File.ReadAllText( PublishedPath( ) ).ReplaceLineEndings( "\n" );
         var generated = ConfigurationSchema.Format( );
+        if ( generated != expected )
+        {
+            output.WriteLine( "docs/config.schema.json is out of date. To write it again, run this command in the repository root." );
+            output.WriteLine( "dotnet run --file tools/ExportConfigSchema.cs > docs/config.schema.json" );
+        }
 
         Assert.Equal( generated, expected );
     }

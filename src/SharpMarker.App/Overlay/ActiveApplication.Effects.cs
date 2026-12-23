@@ -79,7 +79,7 @@ internal sealed partial class ActiveApplication
             return true;
         }
 
-        foreach ( var participant in _participants )
+        foreach ( var participant in Participants )
         {
             if ( participant.TryAnswer( result ) )
             {
@@ -92,7 +92,7 @@ internal sealed partial class ActiveApplication
 
     private bool TryHandleInParticipant( OwnerResult result )
     {
-        foreach ( var participant in _participants )
+        foreach ( var participant in Participants )
         {
             if ( participant.TryHandle( result ) )
             {
@@ -105,7 +105,7 @@ internal sealed partial class ActiveApplication
 
     private bool TryHandleInParticipant( Effect effect )
     {
-        foreach ( var participant in _participants )
+        foreach ( var participant in Participants )
         {
             if ( participant.TryHandle( effect ) )
             {
@@ -236,7 +236,7 @@ internal sealed partial class ActiveApplication
                 .OpenAsync( file, CancellationToken.None )
                 .ConfigureAwait( false );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             failure = new DiagnosticWorkerNotice( error.Message );
         }

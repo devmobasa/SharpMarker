@@ -8,30 +8,14 @@ public sealed class InventoryLookupTests
 
     private const string NewPath = "src/SharpMarker.Demo/New/Panel.cs";
 
-    [Fact]
-    public void ExplainPrintsTheLiteralBehindARowAndCallsAnUnknownKeyStale( )
-    {
-        using var workspace = new Workspace( );
-        var key = workspace.Keys( NewPath )[0];
-        File.WriteAllText( workspace.AllowList, key + "\tNot shown. Reviewed occurrence in " + NewPath + "\n" );
-
-        var found = new StringWriter( );
-        var stale = new StringWriter( );
-
-        Assert.Equal( 0, InventoryLookup.Explain( workspace.Root, key, workspace.AllowList, found ) );
-        Assert.Contains( NewPath + ":1:", found.ToString( ), StringComparison.Ordinal );
-        Assert.Contains( "Internal name", found.ToString( ), StringComparison.Ordinal );
-        Assert.Contains( "allow-list: Not shown.", found.ToString( ), StringComparison.Ordinal );
-        Assert.Equal( 1, InventoryLookup.Explain( workspace.Root, new string( '0', 64 ), workspace.AllowList, stale ) );
-        Assert.Contains( "stale", stale.ToString( ), StringComparison.Ordinal );
-    }
+    // The columns after the file for the first literal of the workspace, with a reason.
+    private const string NameRow = "\tPanel\tliteral\t\"Internal name\"\tNot shown.\n";
 
     [Fact]
-    public void FileListsEveryLiteralWithItsKeyAndWhetherARowReviewsIt( )
+    public void FileListsEveryLiteralAsARowAndWhetherItIsReviewed( )
     {
         using var workspace = new Workspace( );
-        var keys = workspace.Keys( NewPath );
-        File.WriteAllText( workspace.AllowList, keys[0] + "\tNot shown.\n" );
+        File.WriteAllText( workspace.AllowList, NewPath + NameRow );
 
         var output = new StringWriter( );
 
@@ -39,27 +23,32 @@ public sealed class InventoryLookupTests
 
         var lines = output
             .ToString( )
-            .Split( '\n', StringSplitOptions.RemoveEmptyEntries );
+            .Split( output.NewLine, StringSplitOptions.RemoveEmptyEntries );
 
-        Assert.Equal( 2, lines.Length );
-        Assert.Contains( keys[0] + "\treviewed\tInternal name", lines[0], StringComparison.Ordinal );
-        Assert.Contains( keys[1] + "\tunreviewed\tCaption", lines[1], StringComparison.Ordinal );
+        string[] expected =
+        [
+            $"{NewPath}:1:30\treviewed\t{NewPath}\tPanel\tliteral\t\"Internal name\"",
+            $"{NewPath}:1:65\tunreviewed\t{NewPath}\tPanel\tliteral\t\"Caption\""
+        ];
+
+        Assert.Equal( expected, lines );
     }
 
     [Fact]
-    public void AMovedFilesRowsTakeTheirNewKeysAndPathAndOtherRowsStay( )
+    public void AMovedFilesRowsTakeItsNewPathAndOtherRowsStay( )
     {
         using var workspace = new Workspace( );
-        var oldKeys = workspace.Keys( OldPath );
-        var newKeys = workspace.Keys( NewPath );
-        var other = new string( 'a', 64 ) + "\tAnother file's row.";
-        File.WriteAllText( workspace.AllowList, oldKeys[0] + "\tNot shown. Reviewed occurrence in " + OldPath + "\n" + other + "\n" );
+        const string header = "# Header\n";
+        const string renamedType = OldPath + "\tOldPanel\tliteral\t\"Caption\"\tNot shown.\n";
+        const string otherFile = "src/SharpMarker.Demo/Other.cs" + NameRow;
+        File.WriteAllText( workspace.AllowList, header + OldPath + NameRow + renamedType + otherFile );
 
-        Assert.Equal( 0, InventoryLookup.Rekey( workspace.Root, NewPath, OldPath, workspace.AllowList, TextWriter.Null ) );
+        var output = new StringWriter( );
 
-        Assert.Equal(
-            newKeys[0] + "\tNot shown. Reviewed occurrence in " + NewPath + "\n" + other + "\n",
-            File.ReadAllText( workspace.AllowList ) );
+        Assert.Equal( 0, InventoryLookup.MoveRows( workspace.Root, NewPath, OldPath, workspace.AllowList, output ) );
+
+        Assert.Equal( header + NewPath + NameRow + renamedType + otherFile, File.ReadAllText( workspace.AllowList ) );
+        Assert.Contains( "Moved 1 allow-list rows", output.ToString( ), StringComparison.Ordinal );
     }
 
     private sealed class Workspace : IDisposable
@@ -76,11 +65,6 @@ public sealed class InventoryLookupTests
         public string Root => _root.FullName;
 
         public string AllowList => Path.Combine( Root, "allow.tsv" );
-
-        public string[] Keys( string asPath ) => StringInventory
-            .FileEntries( Root, NewPath, asPath )
-            .Select( entry => entry.Key )
-            .ToArray( );
 
         public void Dispose( ) => _root.Delete( recursive: true );
     }

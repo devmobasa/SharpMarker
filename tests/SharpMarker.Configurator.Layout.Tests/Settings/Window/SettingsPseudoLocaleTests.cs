@@ -7,7 +7,7 @@ using SharpMarker.Config;
 
 namespace SharpMarker.Configurator.Tests;
 
-/// <summary>Walks the complete Settings shell and companion windows with the English golden's six-channel traversal.</summary>
+/// <summary>Walks the complete Settings shell and companion windows with the six channels of <see cref="SettingsTextCapture"/>.</summary>
 public partial class SettingsPseudoLocaleTests
 {
     protected virtual bool IsChinese => false;
@@ -48,7 +48,7 @@ public partial class SettingsPseudoLocaleTests
     // Colour literals are stored values, not captions.
     private const string ColorPattern = @"\A#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\z";
 
-    // The golden normalizes this test's temporary paths; the picker fixture's file name also remains verbatim.
+    // The capture normalizes this test's temporary paths; the picker fixture's file name also remains verbatim.
     private const string PathPattern = @"\A(?:<config>(?:/[^\r\n]*)?|sample\.png)\z";
 
     // Product identity, readable endonyms and the bilingual recovery title deliberately remain verbatim.
@@ -130,9 +130,9 @@ public partial class SettingsPseudoLocaleTests
         RememberNames( host );
         RememberTemplatedValues( host.Window );
         var rows = new StringBuilder( );
-        SettingsEnglishGoldenTests.Capture( rows, scope, host.Window, host.Paths.StateDirectory );
+        SettingsTextCapture.Capture( rows, scope, host.Window, host.Paths.StateDirectory );
         var page = host.Find<ScrollViewer>( EditorNames.SettingsPage );
-        SettingsEnglishGoldenTests.ExtraControl( rows, scope, ( Control ) page.Content!, host.Paths.StateDirectory );
+        SettingsTextCapture.ExtraControl( rows, scope, ( Control ) page.Content!, host.Paths.StateDirectory );
         Inspect( rows );
     }
 
@@ -140,7 +140,7 @@ public partial class SettingsPseudoLocaleTests
     {
         RememberTemplatedValues( control );
         var rows = new StringBuilder( );
-        SettingsEnglishGoldenTests.ExtraControl( rows, scope, control, path );
+        SettingsTextCapture.ExtraControl( rows, scope, control, path );
         Inspect( rows );
     }
 

@@ -84,14 +84,12 @@ public sealed class AboutTests : IDisposable
         Assert.Equal( new SKRectI( 0, 0, 1280, 720 ), About.CropBox( (10, 5, 1260, 700), 1280, 720 ) );
     }
 
-    [Theory]
-    [InlineData( "about" )]
-    [InlineData( "phase6" )]
-    public async Task TheAboutAndPhase6DemosAreRefusedWithoutTheirApplicationBeforeAnythingIsCreated( string name )
+    [Fact]
+    public async Task TheAboutDemoIsRefusedWithoutItsApplicationBeforeAnythingIsCreated( )
     {
         var output = Path.Combine( _root, "untouched" );
 
-        Assert.Equal( 2, await Program.Main( ["demo", name, "--output", output] ) );
+        Assert.Equal( 2, await Program.Main( ["demo", "about", "--output", output] ) );
         Assert.False( Directory.Exists( output ) );
     }
 

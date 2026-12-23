@@ -69,14 +69,13 @@ public sealed partial class FreezeAcquisitionTests
 
                 Assert.True( store.Save( configuration ).Success );
 
-                var type = typeof( ActiveApplication );
                 string[] arguments = mode is null ? ["--daemon", "--active"] : ["--daemon", "--active", "--mode", mode];
                 _app = TestApplication.Create( LaunchOptions.Parse( arguments ), paths, store, store.Load( ) );
 
-                Controller = ( InteractionController ) type.GetField( "_controller", Flags )!.GetValue( _app )!;
-                _queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", Flags )!.GetValue( _app )!;
+                Controller = _app.Controller;
+                _queue = _app.Completions;
                 _handle = new Action<OwnerResult>( _app.Handle );
-                _afterStep = type.GetMethod( "AfterOwnerStep", Flags )!.CreateDelegate<Action>( _app );
+                _afterStep = _app.AfterOwnerStep;
                 FakeGlobal[] capturing = direct
                     ?
                     [

@@ -221,7 +221,7 @@ internal static class FontPicker
         var reopened = await ExpectFamily( restored, FontNames.Sans, cancellation )
             .ConfigureAwait( false );
 
-        Proof.Require( Phase9Scene.Same( reopened
+        Proof.Require( SceneRecords.Same( reopened
             .Shapes[0][PropertyNames.Id], changed
             .Shapes[0][PropertyNames.Id] ), "Restart keeps the text identity" );
 

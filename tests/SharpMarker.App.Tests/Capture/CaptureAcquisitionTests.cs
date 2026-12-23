@@ -28,11 +28,10 @@ public sealed class CaptureAcquisitionTests
                 .Success );
 
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var type = typeof( ActiveApplication );
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon", "--active"] ), paths, store, store.Load( ) );
 
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!;
+            var controller = app.Controller;
+            var queue = app.Completions;
             var slot = app.Content.Codec;
             var handle = new Action<OwnerResult>( app.Handle );
             using var server = new FakeWaylandCompositor( [
@@ -142,12 +141,10 @@ public sealed class CaptureAcquisitionTests
             } )
                 .Success );
 
-            var type = typeof( ActiveApplication );
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon", "--active"] ), paths, store, store.Load( ) );
 
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!;
+            var controller = app.Controller;
+            var queue = app.Completions;
             var handle = new Action<OwnerResult>( app.Handle );
             using var server = new FakeWaylandCompositor( [
                 .. FakeWaylandCompositor.OverlayGlobals( ),

@@ -1,5 +1,4 @@
 using SharpMarker.Services.Capture;
-using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Processes;
 using SharpMarker.TestSupport;
 
@@ -12,8 +11,6 @@ public sealed class InterfaceLanguageCodeTests
     {
         var expected = SourceCodes( );
         Assert.Equal( expected, PseudoLocale.Text.Workers.Codes.Keys.Select( code => code.ToString( ) ).Order( ) );
-        AssertCodes<SaveError>( SessionErrorNotices.Save );
-        AssertCodes<SessionOperationError>( SessionErrorNotices.Operation );
         AssertCodes<ProcessFailure>( ProcessNotices.Failure );
         AssertCodes<AnnotatedCaptureBlock>( AnnotatedCaptureNotices.Refusal );
     }
@@ -29,11 +26,7 @@ public sealed class InterfaceLanguageCodeTests
     }
 
     private static IEnumerable<string> SourceCodes( ) => Enum
-        .GetNames<SaveError>( )
-        .Concat( Enum.GetNames<SessionOperationError>( ) )
-        .Concat( Enum.GetNames<ProcessFailure>( ) )
+        .GetNames<ProcessFailure>( )
         .Concat( Enum.GetNames<AnnotatedCaptureBlock>( ) )
-        .Concat( ["DiskFull", "NotPermitted", "FolderMissing"] )
-        .Distinct( )
         .Order( );
 }

@@ -46,15 +46,7 @@ internal static partial class PropertyNames
 
     internal const string ToolbarGrip = "toolbar:grip";
 
-    internal const string ToolbarLayout = "toolbar:layout";
-
-    internal const string ToolbarOverflow = "toolbar:overflow";
-
     internal const string ToolbarPenFeel = "toolbar:pen-feel";
-
-    internal const string ToolbarPicker = "toolbar:picker";
-
-    internal const string ToolbarPopupLayout = "toolbar-popup:layout";
 
     internal const string ToolbarToolsPanel = "toolbar:tools:panel";
 
@@ -84,8 +76,6 @@ internal static partial class PropertyNames
 
     internal const string Value = "Value";
 
-    internal const string Value0 = "0";
-
     internal const string Verified = "Verified";
 
     internal const string Viewport = "Viewport";
@@ -105,6 +95,4 @@ internal static partial class PropertyNames
     internal const string Z = "z";
 
     internal const string Zoom = "Zoom";
-
-    internal const string ZoomPillLive = "zoom-pill:live";
 }

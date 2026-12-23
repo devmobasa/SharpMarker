@@ -82,7 +82,7 @@ public sealed class LastingFailureTests
             Assert.Contains( "the disk is full; free some space", Text( app ), StringComparison.Ordinal );
             var lines = File.ReadAllText( log ).Split( "Session save failed" );
             Assert.Equal( 2, lines.Length );
-            Assert.Contains( "/profile/default.wayscriber", lines[1], StringComparison.Ordinal );
+            Assert.StartsWith( ": DiskFull at /profile/default.wayscriber", lines[1], StringComparison.Ordinal );
             Assert.Contains( "No space left on device", lines[1], StringComparison.Ordinal );
         }
         finally

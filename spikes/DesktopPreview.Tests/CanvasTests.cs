@@ -82,6 +82,55 @@ public sealed class CanvasTests
         }
     }
 
+    /// <summary>
+    /// The first frame of a switch paints the page opened. The time that takes is added to the motion, so that it runs its whole length on screen.
+    /// </summary>
+    [AvaloniaFact]
+    public void ASwitchMovesForItsWholeTimeFromTheFirstFrameTheCanvasShows( )
+    {
+        var time = new ManualTimeProvider( );
+        var session = new PreviewSession( time );
+        using var canvas = new PreviewCanvas( session ) { Focusable = true };
+        var window = new Window { Width = 600, Height = 400, Content = canvas };
+        try
+        {
+            window.Show( );
+            canvas.Resume( );
+            session.Execute( CommandNames.SwitchBoard, BoardId.Whiteboard );
+            session.Execute( CommandNames.NewScene );
+            Dispatcher.UIThread.RunJobs( );
+            time.Advance( TimeSpan.FromMilliseconds( 1000 ) );
+            Assert.False( MovesBetweenPages( session ) );
+
+            var paints = 0;
+            canvas.FrameCopied += ( ) =>
+            {
+                if ( paints++ == 0 )
+                {
+                    time.Advance( TimeSpan.FromMilliseconds( 90 ) );
+                }
+            };
+
+            session.Execute( CommandNames.PreviousScene );
+            canvas.RequestFrame( );
+            Dispatcher.UIThread.RunJobs( );
+            Assert.True( paints > 0 );
+
+            time.Advance( TimeSpan.FromMilliseconds( 143 ) );
+            Assert.True( MovesBetweenPages( session ) );
+
+            time.Advance( TimeSpan.FromMilliseconds( 1 ) );
+            Assert.False( MovesBetweenPages( session ) );
+        }
+        finally
+        {
+            canvas.Pause( );
+            window.Close( );
+        }
+    }
+
+    private static bool MovesBetweenPages( PreviewSession session ) => session.Controller.Build( ).Any( node => node.Payload is PageTransitionVisual );
+
     private static void Escape( Window window )
     {
         window.KeyPress( Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null );

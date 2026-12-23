@@ -1,5 +1,4 @@
 using SharpMarker.Platform.Wayland;
-using SharpMarker.Services;
 
 namespace SharpMarker.App;
 

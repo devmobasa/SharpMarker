@@ -12,6 +12,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using Path = Avalonia.Controls.Shapes.Path;
 
 namespace SharpMarker.Configurator;
@@ -296,7 +297,7 @@ public sealed partial class AboutWindow
         {
             await WriteAsync( text );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             ShowFailure( _text.About.CopyFailure( error.Message ), FailureKind.Copy );
 
@@ -430,7 +431,7 @@ public sealed partial class AboutWindow
                        .WaitAsync( TimeSpan.FromSeconds( 1 ) ) ==
                    copied;
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             return false;
         }

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Processes;
@@ -48,7 +49,7 @@ internal sealed class RecordingConditions( ScreenRecording recorder, Interaction
         {
             found = new RecordingFound( recorder.InspectUnfinished( ), revision );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             logger.LogWarning( error, "Could not refresh unfinished recordings." );
         }
@@ -117,7 +118,7 @@ internal sealed class RecordingConditions( ScreenRecording recorder, Interaction
 
             found = new RecordingFound( RecordingTake.Summarize( takes ), revision );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             logger.LogWarning( error, "Could not refresh unfinished recordings." );
         }

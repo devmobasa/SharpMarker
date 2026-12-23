@@ -55,7 +55,7 @@ public sealed class ShutdownSurfaceTests
         var options = LaunchOptions.Parse( ["--daemon", "--active", "--no-tray"] );
         using var app = TestApplication.Create( options, paths, store, store.Load( ) );
 
-        var queue = QueueOf( app );
+        var queue = app.Completions;
         using var stop = cleanup.Register( ( ) => queue.Post( new StopRequested( ) ) );
 
         ShowingInternals.Field( app.Showing, "_createOverlay", new Func<WaylandRuntimeOptions, string?, string?, WaylandOverlayRuntime>( ( _, _, _ ) =>
@@ -101,9 +101,6 @@ public sealed class ShutdownSurfaceTests
         }
     }
 
-    private static OwnerCompletionQueue<OwnerResult> QueueOf( ActiveApplication app ) =>
-        ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", InstanceFields )!.GetValue( app )!;
-
     [Fact]
     [SupportedOSPlatform( "linux" )]
     public async Task OrdinarySocketControlsAreAcknowledgedBeforeTheOwnerRunsThemOnce( )
@@ -120,7 +117,7 @@ public sealed class ShutdownSurfaceTests
             app.Showing.Start( );
             app.RegisterActivation( holder );
 
-            var queue = QueueOf( app );
+            var queue = app.Completions;
             var read = new CommandHistoryRequest( false );
 
             var toggled = DaemonInstance.RequestControl( paths.StateDirectory, DaemonControl.Toggle );
@@ -148,10 +145,10 @@ public sealed class ShutdownSurfaceTests
     public async Task AShowRacingTheTransitionToStoppingIsRefused( )
     {
         using var daemon = new DaemonControlTests.Daemon( );
-        var request = ActivationOf( ApplicationOf( daemon ) );
+        var app = ApplicationOf( daemon );
 
         var reply = new TaskCompletionSource<Task<bool>>( TaskCreationOptions.RunContinuationsAsynchronously );
-        var listener = new Thread( ( ) => reply.SetResult( request( new( DaemonControl.Show, 0 ), default ) ) ) { IsBackground = true };
+        var listener = new Thread( ( ) => reply.SetResult( app.RequestActivation( new( DaemonControl.Show, 0 ), default ) ) ) { IsBackground = true };
         lock ( daemon.Showing.StopGate )
         {
             listener.Start( );
@@ -173,7 +170,7 @@ public sealed class ShutdownSurfaceTests
             Assert.True( store.Save( new( ) { Daemon = new( ) { AllowRemoteControl = false, Tray = false } } ).Success ) );
         var request = new ControlRequest( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard );
 
-        var decision = ActivationOf( ApplicationOf( daemon ) )( request, default );
+        var decision = ApplicationOf( daemon ).RequestActivation( request, default );
         daemon.DrainUntil( ( ) => decision.IsCompleted );
 
         Assert.False( await decision );
@@ -182,13 +179,6 @@ public sealed class ShutdownSurfaceTests
 
     private static ActiveApplication ApplicationOf( DaemonControlTests.Daemon daemon ) =>
         ( ActiveApplication ) typeof( DaemonControlTests.Daemon ).GetField( "_app", InstanceFields )!.GetValue( daemon )!;
-
-    private static Func<ControlRequest, ControlDispatchDeadline, Task<bool>> ActivationOf( ActiveApplication app )
-    {
-        return typeof( ActiveApplication )
-            .GetMethod( "RequestActivation", InstanceFields )!
-            .CreateDelegate<Func<ControlRequest, ControlDispatchDeadline, Task<bool>>>( app );
-    }
 
     [Theory]
     [InlineData( true )]
@@ -218,7 +208,7 @@ public sealed class ShutdownSurfaceTests
         var time = new ManualTimeProvider( );
         var deadline = new ControlDispatchDeadline( expiry.Token, time, time.GetTimestamp( ), DispatchBudget );
 
-        var decision = ActivationOf( app )( new( DaemonControl.Stop, 0 ), deadline );
+        var decision = app.RequestActivation( new( DaemonControl.Stop, 0 ), deadline );
         time.Advance( DispatchBudget );
         if ( signalCancellation )
         {
@@ -231,7 +221,7 @@ public sealed class ShutdownSurfaceTests
             Assert.False( decision.IsCompleted );
         }
 
-        QueueOf( app ).Drain( app.Handle );
+        app.Completions.Drain( app.Handle );
 
         Assert.False( app.Showing.Stopped );
 
@@ -282,7 +272,6 @@ public sealed class ShutdownSurfaceTests
 
         var enumeration = new TaskCompletionSource<FontCatalog>( TaskCreationOptions.RunContinuationsAsynchronously );
         var ready = new TaskCompletionSource<(OwnerCompletionQueue<OwnerResult> Queue, Task Fonts)>( TaskCreationOptions.RunContinuationsAsynchronously );
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var owner = Task.Factory.StartNew( ( ) =>
         {
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
@@ -295,11 +284,10 @@ public sealed class ShutdownSurfaceTests
             } )
                 .Success );
 
-            var type = typeof( ActiveApplication );
             var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon", "--no-tray"] ), paths, store, store.Load( ) );
 
             var fonts = app.Settings.LoadFonts( enumeration.Task );
-            ready.SetResult( (( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!, fonts) );
+            ready.SetResult( (app.Completions, fonts) );
             try
             {
                 app.Dispose( );
@@ -355,7 +343,6 @@ public sealed class ShutdownSurfaceTests
 
         var blocked = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var ready = new TaskCompletionSource<OwnerCompletionQueue<OwnerResult>>( TaskCreationOptions.RunContinuationsAsynchronously );
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var owner = Task.Factory.StartNew( ( ) =>
         {
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
@@ -363,11 +350,10 @@ public sealed class ShutdownSurfaceTests
             Assert.True( store.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" }, Session = new( ) { Save = false } } )
                 .Success );
 
-            var type = typeof( ActiveApplication );
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon", "--no-tray"] ), paths, store, store.Load( ) );
 
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!;
+            var controller = app.Controller;
+            var queue = app.Completions;
             controller.Execute( CommandNames.EnterTextMode );
             controller.Handle( new PointerButton( 0, new( 100, 400 ), MouseButton.Left, true, Modifiers.None ) );
             controller.Handle( new PointerButton( 0, new( 100, 400 ), MouseButton.Left, false, Modifiers.None ) );

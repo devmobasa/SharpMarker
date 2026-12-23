@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Configurator;
 
@@ -212,7 +213,7 @@ internal sealed class SaveFlow
                 _host.ShowRead( focus );
             }
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             Bar.ReportFailure( _host.Text( ).Editor.ReadFailure );
             await Console.Error.WriteLineAsync( error.ToString( ) );
@@ -257,7 +258,7 @@ internal sealed class SaveFlow
         {
             saved = await SaveDocumentsAsync( request with { Scope = writable } );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             Bar.ReportFailure( _host.Text( ).Editor.SaveFailure( error.Message ) );
             await Console.Error.WriteLineAsync( DocumentDiagnostics.ExceptionInvariant( error.Message ) );

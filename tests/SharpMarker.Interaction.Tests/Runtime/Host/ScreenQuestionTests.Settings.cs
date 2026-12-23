@@ -113,6 +113,106 @@ public sealed partial class ScreenQuestionTests
         Assert.Equal( pen, s.Session.Tools.StyleFor( Tool.Pen ) );
     }
 
+    [Fact]
+    public void AChangedSpotlightMagnificationSettingStaysAfterAQuestion( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.IncreaseSpotlightMagnification );
+
+        var config = s.App.State.Config;
+
+        ApplyDuringAQuestion( s, config with { Overlay = config.Overlay with { SpotlightMagnification = 2.5f } } );
+
+        Assert.Equal( 2.5f, s.App.State.SpotlightMagnification );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void AChangedClickHighlightSettingStaysAfterAQuestion( bool enabled )
+    {
+        var config = new AppConfig { ClickHighlight = new( ) { Enabled = !enabled } };
+        var s = Scenario.Start( config );
+
+        ApplyDuringAQuestion( s, config with { ClickHighlight = new( ) { Enabled = enabled } } );
+
+        Assert.Equal( enabled, s.App.Widgets.IsChecked( CommandNames.ToggleClickHighlights ) );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void AChangedInputHudSettingStaysAfterAQuestion( bool enabled )
+    {
+        var config = new AppConfig { InputHud = new( ) { Enabled = !enabled } };
+        var s = Scenario.Start( config );
+
+        ApplyDuringAQuestion( s, config with { InputHud = new( ) { Enabled = enabled } } );
+
+        Assert.Equal( enabled, s.App.Widgets.IsChecked( CommandNames.ToggleInputHud ) );
+    }
+
+    [Fact]
+    public void AReloadThatLeavesTheOverlaySettingsKeepsTheUsersOwnValuesAfterAQuestion( )
+    {
+        var s = Scenario
+            .Start( )
+            .Command( CommandNames.IncreaseSpotlightMagnification )
+            .Command( CommandNames.ToggleClickHighlights )
+            .Command( CommandNames.ToggleInputHud );
+
+        var config = s.App.State.Config;
+        var magnification = s.App.State.SpotlightMagnification;
+        Assert.NotEqual( config.Overlay.SpotlightMagnification, magnification );
+
+        ApplyDuringAQuestion( s, config with { Drawing = config.Drawing with { FontSize = 30 } } );
+
+        Assert.Equal( magnification, s.App.State.SpotlightMagnification );
+        Assert.True( s.App.Widgets.IsChecked( CommandNames.ToggleClickHighlights ) );
+        Assert.True( s.App.Widgets.IsChecked( CommandNames.ToggleInputHud ) );
+    }
+
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void PointerSettingsChangedDuringAQuestionOutlastPresenterMode( bool enabled )
+    {
+        var config = new AppConfig
+        {
+            Overlay = new( ) { PresenterClickHighlights = true, PresenterInputHud = true },
+            ClickHighlight = new( ) { Enabled = !enabled },
+            InputHud = new( ) { Enabled = !enabled }
+        };
+
+        var s = Scenario
+            .Start( config )
+            .Command( CommandNames.TogglePresenterMode );
+
+        ApplyDuringAQuestion( s, config with { ClickHighlight = new( ) { Enabled = enabled }, InputHud = new( ) { Enabled = enabled } } );
+
+        Assert.Equal( ChromeMode.Presenter, s.App.State.ChromeMode );
+        Assert.True( s.App.Widgets.IsChecked( CommandNames.ToggleClickHighlights ) );
+        Assert.True( s.App.Widgets.IsChecked( CommandNames.ToggleInputHud ) );
+
+        s.Command( CommandNames.TogglePresenterMode );
+
+        Assert.Equal( enabled, s.App.Widgets.IsChecked( CommandNames.ToggleClickHighlights ) );
+        Assert.Equal( enabled, s.App.Widgets.IsChecked( CommandNames.ToggleInputHud ) );
+    }
+
+    /// <summary>Opens a question, applies the configuration while it is open, and cancels it.</summary>
+    private static void ApplyDuringAQuestion( Scenario s, AppConfig config )
+    {
+        var question = Open( s, QuestionTarget.Screen );
+
+        s.App.ApplyConfiguration( config );
+        s.Key( TestKeys.Escape );
+        s.App.EndScreenQuestion( question );
+
+        Assert.IsType<QuestionResult.Cancel>( question.Result );
+    }
+
     private static void ClickQuestionWidget( Scenario s, string owner )
     {
         var point = Assert.Single( s.App.Build( ), node => node.Key.Owner == owner ).Bounds.Center;

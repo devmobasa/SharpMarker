@@ -1,5 +1,6 @@
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.Foundation;
 using SharpMarker.Interaction.Canvas;
 
 namespace SharpMarker.Rendering.Painters;
@@ -25,7 +26,7 @@ internal sealed class FailedShapes( Action<ShapeId, Exception>? onFailure, Actio
     /// Whether an error is kept with its shape. It is thrown on where nobody is told of it, as in an export, and always when it is a
     /// cancellation or memory has run out.
     /// </summary>
-    internal bool Keeps( Exception error ) => onFailure is not null && error is not OperationCanceledException && !IsOutOfMemory( error );
+    internal bool Keeps( Exception error ) => onFailure is not null && error is not OperationCanceledException && !FailureCause.IsOutOfMemory( error );
 
     /// <summary>Whether a shape is painted as nothing, because it was set aside and hides nothing.</summary>
     internal bool IsLeftOut( Shape shape ) => IsSetAside( shape ) && !RedactionKind.Hides( shape );
@@ -137,7 +138,4 @@ internal sealed class FailedShapes( Action<ShapeId, Exception>? onFailure, Actio
         Placement = new( new( -PageReach, -PageReach ), 0 ),
         Area = new( RedactionAreaKind.Rectangle, new( 2 * PageReach, 2 * PageReach ) )
     };
-
-    private static bool IsOutOfMemory( Exception error ) => error is OutOfMemoryException ||
-                                                            error is AggregateException aggregate && aggregate.InnerExceptions.Any( IsOutOfMemory );
 }

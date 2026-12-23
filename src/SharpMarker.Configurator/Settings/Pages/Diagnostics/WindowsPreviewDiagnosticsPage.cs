@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using SharpMarker.Config;
 using SharpMarker.Configurator.Model;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Diagnostics;
 using SharpMarker.Services.Portals;
 
@@ -106,7 +107,7 @@ internal sealed class WindowsPreviewDiagnosticsPage : ISettingsPage
             await clipboard.FlushAsync( );
             _status.Text = "";
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _status.Text = _text.About.ClipboardUnavailable;
         }

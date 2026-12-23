@@ -17,8 +17,8 @@ namespace SharpMarker.TestSupport;
 /// <remarks>
 /// A layer surface is configured, at <see cref = "SurfaceSize"/>, by its first commit and by the first commit
 /// after a commit that unmapped it, as layer-shell requires. Frame callbacks are answered at the commit that
-/// asks for them. Descriptors passed with <c>wl_shm.create_pool</c> are not received, so the kernel closes
-/// them; the fake never reads buffer contents.
+/// asks for them. A committed buffer is released at once; <see cref = "Memory"/> copies its pixels first when a
+/// test asks for them.
 /// </remarks>
 internal sealed partial class FakeWaylandCompositor : IDisposable
 {
@@ -37,9 +37,7 @@ internal sealed partial class FakeWaylandCompositor : IDisposable
 
     private readonly ConcurrentQueue<Action> _posted = new( );
 
-    private readonly List<string> _requests = [];
-
-    private readonly List<long> _requestTimes = [];
+    private readonly List<(string Request, long Time)> _requests = [];
 
     private readonly ConcurrentDictionary<uint, FakeGlobal> _globals = new( );
 
@@ -53,7 +51,7 @@ internal sealed partial class FakeWaylandCompositor : IDisposable
 
     private readonly Dictionary<uint, uint> _layerSurfaces = [];
 
-    private readonly Dictionary<uint, List<(int X, int Y, int Width, int Height)>> _regions = [];
+    private readonly FakeRegions _regions = new( );
 
     private readonly Lock _sendLock = new( );
 
@@ -95,6 +93,7 @@ internal sealed partial class FakeWaylandCompositor : IDisposable
         _initial = globals;
         Gestures = new( this );
         Cursor = new( this );
+        Memory = new( this );
 
         _transport = new( directory, socketName );
         _transport.Start( Serve );
@@ -104,6 +103,9 @@ internal sealed partial class FakeWaylandCompositor : IDisposable
 
     private FakeCursor Cursor { get; }
 
+    /// <summary>The client's shared memory, and the pixels it committed.</summary>
+    internal FakeSharedMemory Memory { get; }
+
     /// <summary>Absolute socket path to pass as the display name.</summary>
     public string SocketPath => _transport.SocketPath;
 
@@ -111,16 +113,16 @@ internal sealed partial class FakeWaylandCompositor : IDisposable
     public Exception? Failure { get; private set; }
 
     /// <summary>Ownership-relevant requests in arrival order, for example <c>wl_output.release DP-1</c>.</summary>
-    public IReadOnlyList<string> Requests => Snapshot( _requests );
+    public IReadOnlyList<string> Requests => Snapshot( entry => entry.Request );
 
-    /// <summary>When each request arrived, as Stopwatch timestamps, with both histories protected by the writer's lock.</summary>
-    public IReadOnlyList<long> RequestTimes => Snapshot( _requestTimes );
+    /// <summary>When each request arrived, as Stopwatch timestamps, in the order of <see cref="Requests"/>.</summary>
+    public IReadOnlyList<long> RequestTimes => Snapshot( entry => entry.Time );
 
-    private IReadOnlyList<T> Snapshot<T>( List<T> values )
+    private IReadOnlyList<T> Snapshot<T>( Func<(string Request, long Time), T> part )
     {
         lock ( _requests )
         {
-            return [.. values];
+            return [.. _requests.Select( part )];
         }
     }
 

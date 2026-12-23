@@ -77,6 +77,11 @@ internal static partial class InventoryClassification
             return "Typed English or Simplified Chinese catalogue definition, selected for the runtime's immutable text snapshot.";
         }
 
+        if ( IsCommandTable( expression, file ) )
+        {
+            return "English command table; SimplifiedChineseCommandText supplies the translation of each entry.";
+        }
+
         if ( IsComparisonOperand( expression ) )
         {
             return "Comparison operand or constant pattern; this occurrence tests identity and produces no display text.";
@@ -96,7 +101,7 @@ internal static partial class InventoryClassification
         var name = attribute?.Name.ToString( );
 
         return name is "JsonPropertyName" or "JsonDerivedType" or "JsonPolymorphic" or "LibraryImport" or "DllImport" or
-            "SupportedOSPlatform" or "UnmanagedCallersOnly" or "Guid" or "InternalsVisibleTo" or "AssemblyMetadata";
+            "SupportedOSPlatform" or "UnmanagedCallersOnly" or "Guid" or "InternalsVisibleTo" or "AssemblyMetadata" or "SettlesNothing";
     }
 
     private static bool IsExceptionArgument( ExpressionSyntax expression )

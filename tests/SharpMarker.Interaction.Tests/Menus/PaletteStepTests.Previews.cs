@@ -251,7 +251,10 @@ public sealed partial class PaletteStepTests
         var s = Step( PaletteCommandNames.Font );
         var fonts = Enumerable.Range( 1, 40 ).Select( index => new FontFamily( "Font" + index.ToString( "00", CultureInfo.InvariantCulture ) ) );
         s.App.ConfigureFonts( new( fonts ) );
+
+        // The focus stays on the current font, which is now near the end, and the wheel needs rows below it.
         s
+            .Key( TestKeys.Home )
             .Key( TestKeys.Down )
             .Advance( 200 );
 

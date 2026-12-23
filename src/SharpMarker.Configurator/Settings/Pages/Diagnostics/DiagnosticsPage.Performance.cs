@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Threading;
 using SharpMarker.Config;
+using SharpMarker.Foundation;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
 
@@ -98,7 +99,7 @@ internal sealed partial class DiagnosticsPage
         {
             return;
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             // A reading that fails every second writes its detail once, while its line shows.
             if ( _failure != _text.PerformanceFailed )

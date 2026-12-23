@@ -49,7 +49,7 @@ internal sealed partial class SessionPersistence
                 _completions.Drain( handle );
             }
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             // A completion unrelated to saving may fail after the latest revision was published.
         }
@@ -73,7 +73,7 @@ internal sealed partial class SessionPersistence
         {
             ShutdownWait.For( recovery, timeout );
         }
-        catch ( Exception error ) when ( error is not SessionRecoveryException && !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( error is not SessionRecoveryException && !FailureCause.IsOutOfMemory( error ) )
         {
             var failure = StorageFailure.From( destination, error );
 

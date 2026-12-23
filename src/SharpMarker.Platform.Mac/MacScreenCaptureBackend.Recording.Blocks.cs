@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Mac;
 
@@ -34,7 +35,7 @@ public sealed partial class MacScreenCaptureBackend
                 WithPool( action );
                 done.TrySetResult( );
             }
-            catch ( Exception error ) when ( error is not OutOfMemoryException )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 done.TrySetException( error );
             }
@@ -87,7 +88,7 @@ public sealed partial class MacScreenCaptureBackend
             var callback = ( Action<nint> ) GCHandle.FromIntPtr( block->Context ).Target!;
             callback( error );
         }
-        catch ( Exception failure ) when ( failure is not OutOfMemoryException )
+        catch ( Exception failure ) when ( !FailureCause.IsOutOfMemory( failure ) )
         {
             Console.Error.WriteLine( "Native media completion failed: " + failure.Message );
         }

@@ -51,8 +51,11 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
     private readonly OwnerContext _context;
 
-    /// <summary>The owner collaborators, in the order effects, results and the work after each step are handed to them.</summary>
-    private IOwnerParticipant[] _participants = [];
+    /// <summary>
+    /// The owner collaborators, in the order effects, results and the work after each step are handed to them. A failure test adds a participant
+    /// of its own.
+    /// </summary>
+    internal IOwnerParticipant[] Participants { get; set; } = [];
 
     /// <summary>Onboarding state, desktop integration probes and installed-release notices.</summary>
     internal OnboardingStartup Onboarding { get; }
@@ -74,6 +77,19 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
     /// <summary>The clipboard, image import, insertion and paste, and the image decodes with their shared codec.</summary>
     internal ContentTransfer Content { get; }
+
+    // The tests of this assembly read these by name.
+    internal InteractionController Controller => _controller;
+
+    internal OwnerCompletionQueue<OwnerResult> Completions => _completions;
+
+    internal SessionPersistence Persistence => _persistence;
+
+    internal AppPaths Paths => _paths;
+
+    internal ConfigurationStore ConfigStore => _configStore;
+
+    internal OperationWorkers Workers => _workers;
 
     private ActiveApplication( LaunchOptions options, AppPaths paths, ConfigurationStore configStore, ConfigLoadResult loaded )
         : this( options, paths, configStore, loaded, ApplicationLanguages.Shipped.ForLaunch( options.Language ) )
@@ -209,7 +225,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
             Capture = new( context, new( _persistence, recorder, Content.Codec, Content.Decodes, Desktop.PrepareProblemReport ) );
             Capture.StartRecordingDiscovery( startupScan );
-            _participants = [Showing, Desktop, Sessions, Settings, Capture, Content];
+            Participants = [Showing, Desktop, Sessions, Settings, Capture, Content];
 
             _ = Settings.LoadFonts( SystemFontCatalog.LoadAsync( ) );
 

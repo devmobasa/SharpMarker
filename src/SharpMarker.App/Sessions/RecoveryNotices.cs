@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.App;
@@ -48,7 +49,7 @@ internal sealed class RecoveryNotices( Task startup, ILogger logger )
                     entries = observation.Entries;
                 }
             }
-            catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 logger.LogWarning( error, "Could not refresh recovery copies." );
             }

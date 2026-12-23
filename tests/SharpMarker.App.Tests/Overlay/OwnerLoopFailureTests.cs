@@ -67,7 +67,7 @@ public sealed class OwnerLoopFailureTests
 
         Assert.Equal( 4, daemon.RunLoop( ) );
 
-        var path = (( SessionPersistence ) daemon.Field( "_persistence" )!).ActivePath;
+        var path = daemon.Persistence.ActivePath;
         using var store = new SessionStore( path );
         using var saved = store.Load( ).Value!;
 
@@ -84,7 +84,7 @@ public sealed class OwnerLoopFailureTests
     {
         await using var recorded = new RecordedTool( 1, "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
         using var daemon = new DaemonControlTests.Daemon( save: true, tools: TestDesktopTools.Create( ) with { Notifier = recorded.Tool.Path } );
-        var persistence = ( SessionPersistence ) daemon.Field( "_persistence" )!;
+        var persistence = daemon.Persistence;
         persistence.RecoveryFileBytes = 1;
         Directory.CreateDirectory( persistence.ActivePath );
         daemon.Handle( new TrayRequested( new( "switch_board", BoardId.Whiteboard ) ) );
@@ -103,7 +103,7 @@ public sealed class OwnerLoopFailureTests
     public void AFailedWaitAtShutdownDoesNotSkipTheWaitsAfterIt( )
     {
         using var daemon = new DaemonControlTests.Daemon( );
-        var onboarding = ( OnboardingStartup ) daemon.Field( "<Onboarding>k__BackingField" )!;
+        var onboarding = daemon.Onboarding;
         var busy = Task.Delay( TimeSpan.FromSeconds( 1 ), TestContext.Current.CancellationToken );
         onboarding.LoadWork = Task.FromException( new IOException( "The onboarding load failed." ) );
         onboarding.ReleaseNoticeWork = busy;
@@ -137,9 +137,9 @@ public sealed class OwnerLoopFailureTests
     public void ADisposalWaitThatFailsLetsTheRestOfTheDisposalRun( )
     {
         var daemon = new DaemonControlTests.Daemon( );
-        var onboarding = ( OnboardingStartup ) daemon.Field( "<Onboarding>k__BackingField" )!;
+        var onboarding = daemon.Onboarding;
         onboarding.LoadWork = Task.FromException( new IOException( "The onboarding load failed." ) );
-        var workers = daemon.Field( "_workers" )!;
+        var workers = daemon.Workers;
 
         daemon.Dispose( );
 
@@ -147,15 +147,10 @@ public sealed class OwnerLoopFailureTests
     }
 
     /// <summary>Adds <paramref name="participant"/> after the application's own, as one more owner of results and work after each step.</summary>
-    private static void Join( DaemonControlTests.Daemon daemon, IOwnerParticipant participant )
-    {
-        var participants = ( IOwnerParticipant[] ) daemon.Field( "_participants" )!;
+    private static void Join( DaemonControlTests.Daemon daemon, IOwnerParticipant participant ) =>
+        daemon.Participants = [.. daemon.Participants, participant];
 
-        daemon.Field( "_participants", ( IOwnerParticipant[] ) [.. participants, participant] );
-    }
-
-    private static void Post( DaemonControlTests.Daemon daemon, OwnerResult result ) =>
-        (( OwnerCompletionQueue<OwnerResult> ) daemon.Field( "_completions" )!).Post( result );
+    private static void Post( DaemonControlTests.Daemon daemon, OwnerResult result ) => daemon.Completions.Post( result );
 
     /// <summary>A result only <see cref="FailingParticipant"/> takes.</summary>
     private sealed record Fault : OwnerResult;

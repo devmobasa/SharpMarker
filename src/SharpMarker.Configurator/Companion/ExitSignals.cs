@@ -32,7 +32,7 @@ internal sealed class ExitSignals : IDisposable
             var work = Dispatcher.UIThread.InvokeAsync( beforeExit, DispatcherPriority.Send );
             ShutdownWait.For( work, Limit );
         }
-        catch ( Exception error ) when ( error is not OutOfMemoryException )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             Console.Error.WriteLine( "Settings could not finish before exit: " + error.Message );
         }

@@ -72,8 +72,7 @@ internal sealed partial class FakeWaylandCompositor
     {
         lock ( _requests )
         {
-            _requests.Add( request );
-            _requestTimes.Add( System.Diagnostics.Stopwatch.GetTimestamp( ) );
+            _requests.Add( (request, System.Diagnostics.Stopwatch.GetTimestamp( )) );
         }
     }
 

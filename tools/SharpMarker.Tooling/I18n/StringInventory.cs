@@ -9,7 +9,7 @@ namespace SharpMarker.Tooling;
 /// <summary>A conservative syntax inventory. Every nonempty C# string needs extraction or an explicit non-UI review.</summary>
 public static class StringInventory
 {
-    public sealed record Entry( string File, int Line, int Column, string Surface, string Kind, string Key, string Text, bool Allowed )
+    public sealed record Entry( string File, string Type, int Line, int Column, string Surface, string Kind, string Key, string Text, bool Allowed )
     {
         public string? Classification { get; init; }
     }
@@ -29,14 +29,14 @@ public static class StringInventory
             throw new ArgumentException( "Inventory root must contain src/." );
         }
 
-        var allowed = ReadAllowList( allowList );
+        var allowed = AllowListRow.Read( allowList );
         var entries = CollectEntries( root, source, allowed );
-        var stale = StaleKeys( entries, allowed );
+        var stale = StaleRows( entries, allowed );
 
         return new( entries, Counts( entries ), stale );
     }
 
-    private static Entry[] CollectEntries( string root, string source, IReadOnlySet<string> allowed ) => HostFolders( root )
+    private static Entry[] CollectEntries( string root, string source, IReadOnlySet<AllowListRow> allowed ) => HostFolders( root )
         .Prepend( source )
         .SelectMany( SourceFiles )
         .SelectMany( file => ReadConfigurations( root, file, allowed ) )
@@ -46,14 +46,17 @@ public static class StringInventory
         .ThenBy( entry => entry.Key, StringComparer.Ordinal )
         .ToArray( );
 
-    private static string[] StaleKeys( Entry[] entries, IReadOnlySet<string> allowed )
+    /// <summary>The rows that review nothing, because no string matches the row or a rule covers every string that does.</summary>
+    private static string[] StaleRows( Entry[] entries, IReadOnlySet<AllowListRow> allowed )
     {
-        var keys = entries
-            .Select( entry => entry.Key )
-            .ToHashSet( StringComparer.Ordinal );
+        var needed = entries
+            .Where( entry => entry.Classification is null )
+            .Select( AllowListRow.Of )
+            .ToHashSet( );
 
         return allowed
-            .Except( keys, StringComparer.Ordinal )
+            .Except( needed )
+            .Select( row => row.ToString( ) )
             .Order( StringComparer.Ordinal )
             .ToArray( );
     }
@@ -69,35 +72,26 @@ public static class StringInventory
             .Split( Path.DirectorySeparatorChar )
             .Any( part => part is LocalNames.Bin or LocalNames.Obj ) );
 
-    /// <summary>
-    /// The literals of one file under <paramref name="root"/>, keyed as if the file were at <paramref name="asPath"/>. A key includes
-    /// the file's path, so the keys a moved file had come from reading it at its new place as if it were still at its old one.
-    /// </summary>
-    public static IReadOnlyList<Entry> FileEntries( string root, string file, string asPath )
-    {
-        var none = new HashSet<string>( StringComparer.Ordinal );
-
-        return ReadConfigurations( root, Path.Combine( root, file ), asPath, none )
+    /// <summary>The literals of one file under <paramref name="root"/>, reviewed by the rows of <paramref name="allowList"/> and the rules.</summary>
+    public static IReadOnlyList<Entry> FileEntries( string root, string file, string? allowList = null ) =>
+        ReadConfigurations( root, Path.Combine( root, file ), AllowListRow.Read( allowList ) )
             .OrderBy( entry => entry.Line )
             .ThenBy( entry => entry.Column )
             .ThenBy( entry => entry.Key, StringComparer.Ordinal )
             .ToArray( );
-    }
 
-    private static IEnumerable<Entry> ReadConfigurations( string root, string file, IReadOnlySet<string> allowed ) =>
-        ReadConfigurations( root, file, RelativePath( root, file ), allowed );
-
-    private static IEnumerable<Entry> ReadConfigurations( string root, string file, string relative, IReadOnlySet<string> allowed ) =>
-        ReadEntries( root, file, relative, allowed, false )
-            .Concat( ReadEntries( root, file, relative, allowed, true ) )
+    private static IEnumerable<Entry> ReadConfigurations( string root, string file, IReadOnlySet<AllowListRow> allowed ) =>
+        ReadEntries( root, file, allowed, false )
+            .Concat( ReadEntries( root, file, allowed, true ) )
             .Distinct( );
 
     private static string RelativePath( string root, string file ) => Path
         .GetRelativePath( root, file )
         .Replace( '\\', '/' );
 
-    private static IEnumerable<Entry> ReadEntries( string root, string file, string relative, IReadOnlySet<string> allowed, bool diagnostics )
+    private static IEnumerable<Entry> ReadEntries( string root, string file, IReadOnlySet<AllowListRow> allowed, bool diagnostics )
     {
+        var relative = RelativePath( root, file );
         var symbols = diagnostics ? new[] { LocalNames.Diagnostics } : [];
         var options = new CSharpParseOptions( LanguageVersion.Preview, preprocessorSymbols: symbols );
         var tree = CSharpSyntaxTree.ParseText( File.ReadAllText( file ), options, file );
@@ -130,9 +124,12 @@ public static class StringInventory
 
             var classification = InventoryClassification.Reason( expression, relative );
 
-            yield return new( relative, line, position.Character + 1, Surface( relative ), kind, key, text,
-                allowed.Contains( key ) || classification is not null )
-            { Classification = classification };
+            var entry = new Entry( relative, type, line, position.Character + 1, Surface( relative ), kind, key, text, classification is not null )
+            {
+                Classification = classification
+            };
+
+            yield return entry with { Allowed = entry.Allowed || allowed.Contains( AllowListRow.Of( entry ) ) };
         }
     }
 
@@ -246,29 +243,6 @@ public static class StringInventory
         .Select( entry => (entry.Kind, entry.Text) )
         .Distinct( )
         .Count( );
-
-    private static HashSet<string> ReadAllowList( string? file )
-    {
-        var keys = new HashSet<string>( StringComparer.Ordinal );
-        if ( file is null )
-        {
-            return keys;
-        }
-
-        foreach ( var line in File
-                     .ReadLines( file )
-                     .Where( line => !string.IsNullOrWhiteSpace( line ) && !line.StartsWith( '#' ) ) )
-        {
-            var fields = line.Split( '\t', 2 );
-            if ( fields.Length != 2 || fields[0].Length != LocalNames.Sha256Characters || string.IsNullOrWhiteSpace( fields[1] ) ||
-                 !fields[0].All( char.IsAsciiHexDigit ) || !keys.Add( fields[0] ) )
-            {
-                throw new InvalidDataException( "Allow-list entries must be unique SHA-256 keys, a tab and a non-UI reason." );
-            }
-        }
-
-        return keys;
-    }
 }
 
 file static class LocalNames
@@ -294,8 +268,6 @@ file static class LocalNames
     internal const string RootSurface = "root";
 
     internal const int RootFileParts = 3;
-
-    internal const int Sha256Characters = 64;
 
     internal const string Literal = "literal";
 

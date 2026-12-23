@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.Foundation;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.App;
@@ -222,7 +223,7 @@ internal sealed partial class SessionPersistence
 
             return [.. sent.Where( id => !reached.Contains( id ) )];
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             return [];
         }

@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
+using SharpMarker.Foundation;
 using SharpMarker.Services;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Clipboard;
@@ -46,7 +47,7 @@ internal sealed partial class DesktopIntegration
 
             return DoctorTextReport.Format( report, text );
         }
-        catch ( Exception error ) when ( error is not OperationCanceledException && !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( error is not OperationCanceledException && !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogWarning( error, "Could not collect the problem report's debug information." );
 
@@ -108,7 +109,7 @@ internal sealed partial class DesktopIntegration
 
             return new( written.Success, written.Feedback );
         }
-        catch ( Exception error ) when ( !FailurePolicy.IsOutOfMemory( error ) )
+        catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
             _logger.LogWarning( error, "Copy debug info could not build the report." );
 

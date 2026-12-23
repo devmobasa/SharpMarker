@@ -77,7 +77,7 @@ public sealed partial class PaletteSearchRowsGoldenTests
         for ( var index = 0; index < rows.Length; index++ )
         {
             var marker = index == focus ? ">" : " ";
-            text.AppendLine( $" {marker}{index,3} {Describe( surface, rows[index], results.GetValueOrDefault( index ), index, s.Session )}" );
+            text.AppendLine( $" {marker} {Describe( surface, rows[index], results.GetValueOrDefault( index ), index, s.Session )}" );
         }
     }
 

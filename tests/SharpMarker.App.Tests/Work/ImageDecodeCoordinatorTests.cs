@@ -226,8 +226,8 @@ public sealed class ImageDecodeCoordinatorTests
             Controller = new( config ?? new AppConfig( ), _time, _text, new( 320, 200 ) );
             _persistence = new( Path.Combine( root.FullName, "decode.wayscriber" ), _time, _queue );
             _persistence.Start( Controller.State.Session );
-            Decodes = new( Controller, _persistence, _workers, new ImageDecodeSlot( ), Dispatch, ( ) => true,
-                Refreshed.Add, _time );
+            Decodes = new( Controller, session => new( _persistence.RetainSnapshot( session ), _persistence.PendingAssets ), _workers,
+                new ImageDecodeSlot( ), Dispatch, ( ) => true, Refreshed.Add, _time );
         }
 
         internal InteractionController Controller { get; }

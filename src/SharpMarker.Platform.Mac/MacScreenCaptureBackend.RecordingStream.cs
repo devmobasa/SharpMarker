@@ -1,3 +1,5 @@
+using SharpMarker.Foundation;
+
 namespace SharpMarker.Platform.Mac;
 
 public sealed partial class MacScreenCaptureBackend
@@ -89,7 +91,7 @@ public sealed partial class MacScreenCaptureBackend
                 await MediaCompletion( _stream, "startCaptureWithCompletionHandler:", hasError: true )
                     .ConfigureAwait( false );
             }
-            catch ( Exception error ) when ( error is not OutOfMemoryException )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 Fail( error );
             }
@@ -167,7 +169,7 @@ public sealed partial class MacScreenCaptureBackend
             catch ( OperationCanceledException ) when ( _pulseStop.IsCancellationRequested )
             {
             }
-            catch ( Exception error ) when ( error is not OutOfMemoryException )
+            catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
                 Fail( error );
             }

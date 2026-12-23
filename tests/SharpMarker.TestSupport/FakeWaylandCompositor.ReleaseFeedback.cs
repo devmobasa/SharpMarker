@@ -177,6 +177,8 @@ internal sealed partial class FakeWaylandCompositor
 
     public void Dispose( )
     {
+        // Disposed last to first, so that the serving thread has ended when the descriptors close.
+        using var memory = Memory;
         using var transport = _transport;
 
         transport.Socket.Dispose( );
@@ -193,7 +195,7 @@ internal sealed partial class FakeWaylandCompositor
             var chunk = new byte[4096];
             while ( true )
             {
-                var read = client.Receive( chunk );
+                var read = Memory.Receive( client, chunk );
                 if ( read == 0 )
                 {
                     _transport.SignalHangUp( );
@@ -299,8 +301,9 @@ internal sealed partial class FakeWaylandCompositor
             default:
                 var request = $"{_objects.GetValueOrDefault( sender )}/{opcode}";
                 if ( !Gestures.Handle( sender, request, args ) && !Cursor.Handle( sender, request, args ) &&
-                     !HandleScalingRequest( sender, request, args ) && !HandleTabletRequest( sender, request, args ) &&
-                     !HandleCaptureRequest( sender, request, args ) && !HandleExtendedRequest( sender, request, args ) )
+                     !Memory.Handle( sender, request, args ) && !HandleScalingRequest( sender, request, args ) &&
+                     !HandleTabletRequest( sender, request, args ) && !HandleCaptureRequest( sender, request, args ) &&
+                     !HandleExtendedRequest( sender, request, args ) )
                 {
                     HandleSurfaceRequest( sender, request, args );
                 }
@@ -333,7 +336,7 @@ internal sealed partial class FakeWaylandCompositor
                 return true;
             case "wl_surface/5":
                 var inputRegion = BinaryPrimitives.ReadUInt32LittleEndian( args );
-                var empty = !_regions.TryGetValue( inputRegion, out var rectangles ) || rectangles.Count == 0;
+                var empty = _regions.IsEmpty( inputRegion );
                 Record( inputRegion == 0 ? "input full" : empty ? "input empty" : "input populated" );
 
                 return true;

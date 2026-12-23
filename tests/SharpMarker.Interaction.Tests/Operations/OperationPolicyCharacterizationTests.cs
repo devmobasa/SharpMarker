@@ -9,7 +9,7 @@ namespace SharpMarker.Interaction.Tests;
 /// busy through the operation policy and then asks one production path: command availability, a command or context start,
 /// the toolbar and panel busy keys, the session panel, the canvas menu and Escape. The idle answers are the baseline; each busy
 /// slot lists only the answers that differ from it. <see cref="Original"/> holds the answers of the separate busy lists before
-/// <see cref="OperationPolicy"/> replaced them; <see cref="Changes"/> lists every answer the policy changed, with its reason.
+/// <see cref="OperationPolicy"/> replaced them; <see cref="Changes"/> lists every answer changed since then, with its reason.
 /// </summary>
 public sealed class OperationPolicyCharacterizationTests
 {
@@ -90,13 +90,16 @@ public sealed class OperationPolicyCharacterizationTests
     private const string MenuReason = "The canvas asks whether a document operation runs, as command availability does. Not visible: review " +
                                       "preparation and image import show a modal progress panel that takes the pointer first.";
 
-    /// <summary>Every answer the single policy changed, with its reason.</summary>
+    private const string PasteReason = "A paste belongs to the session it was started in, so a session file action waits for it.";
+
+    /// <summary>Every answer changed since the single policy, with its reason.</summary>
     private static readonly IReadOnlyDictionary<OperationSlot, (string Answer, string Reason)[]> Changes =
         new Dictionary<OperationSlot, (string Answer, string Reason)[]>
         {
             [OperationSlot.Review] = [("menu=blocked", MenuReason)],
             [OperationSlot.Import] = [("menu=blocked", MenuReason)],
-            [OperationSlot.PdfImport] = [("menu=blocked", MenuReason)]
+            [OperationSlot.PdfImport] = [("menu=blocked", MenuReason)],
+            [OperationSlot.ShapeClipboard] = [("session-panel=disabled", PasteReason)]
         };
 
     [Fact]
