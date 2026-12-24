@@ -20,7 +20,7 @@ public sealed partial class SimplifiedChineseEditorTests
         Keybindings = KeybindingsText.SimplifiedChinese,
         Background = new SimplifiedChineseBackgroundText( ),
         SavedSessions = SavedSessionsText.SimplifiedChinese,
-        About = new SimplifiedChineseAboutText( )
+        About = AboutText.SimplifiedChinese
     };
 
     [AvaloniaFact]

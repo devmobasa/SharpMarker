@@ -37,7 +37,7 @@ internal static class ConfiguratorTestText
 
     private static string Lengthen( string value ) => "[!! " + value + new string( '~', ( int ) Math.Ceiling( value.Length * Expansion ) ) + " !!]";
 
-    private static ConfiguratorText Create( Func<string, string> transform ) => new( "qps-ploc", new EnglishInterfaceText( transform ),
+    private static ConfiguratorText Create( Func<string, string> transform ) => new( "qps-ploc", TransformedText.Of( InterfaceText.English, transform ),
         new EnglishCompanionText( transform ),
         new EnglishChoiceText( transform ), new EnglishSettingsText( transform ), new EnglishCommandText( transform ) )
     {
@@ -45,8 +45,8 @@ internal static class ConfiguratorTestText
         Boards = TransformedText.Of( BoardsEditorText.English, transform ),
         Profiles = new EnglishRenderProfilesText( transform ),
         Editor = TransformedText.Of( EditorText.English, transform ),
-        Search = new EnglishSettingsSearchText( transform ),
-        About = new EnglishAboutText( transform ),
+        Search = TransformedText.Of( SettingsSearchText.English, transform ),
+        About = TransformedText.Of( AboutText.English, transform ),
         ConfigurationChoices = new EnglishConfigurationChoicesText( transform ),
         Keybindings = TransformedText.Of( KeybindingsText.English, transform ),
         ToolbarLayouts = TransformedText.Of( ToolbarLayoutsText.English, transform ),
@@ -56,7 +56,7 @@ internal static class ConfiguratorTestText
         Positions = new EnglishPositionPickerText( transform ),
         Previews = new EnglishStylePreviewText( transform ),
         ChromePreviews = ConfiguratorText.English.ChromePreviews,
-        Diagnostics = new EnglishDiagnosticsText( transform ),
+        Diagnostics = TransformedText.Of( DiagnosticsText.English, transform ),
         Structure = new EnglishSettingsStructureText( transform ),
         SavedSessions = TransformedText.Of( SavedSessionsText.English, transform ),
         WhatsNew = new EnglishWhatsNewText( transform ),

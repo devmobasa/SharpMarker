@@ -39,14 +39,15 @@ public sealed class SettingsEnglishWordingTests
 
     private static object[] OwnAreas( Func<string, string> transform ) =>
     [
-        new EnglishInterfaceText( transform ), new EnglishCompanionText( transform ), new EnglishChoiceText( transform ),
+        TransformedText.Of( InterfaceText.English, transform ), new EnglishCompanionText( transform ), new EnglishChoiceText( transform ),
         new EnglishSettingsText( transform ), TransformedText.Of( ControlsText.English, transform ),
         TransformedText.Of( BoardsEditorText.English, transform ),
-        new EnglishRenderProfilesText( transform ), TransformedText.Of( EditorText.English, transform ), new EnglishSettingsSearchText( transform ),
-        new EnglishAboutText( transform ), TransformedText.Of( KeybindingsText.English, transform ),
+        new EnglishRenderProfilesText( transform ), TransformedText.Of( EditorText.English, transform ),
+        TransformedText.Of( SettingsSearchText.English, transform ),
+        TransformedText.Of( AboutText.English, transform ), TransformedText.Of( KeybindingsText.English, transform ),
         TransformedText.Of( ToolbarLayoutsText.English, transform ),
         TransformedText.Of( PresetsText.English, transform ), new EnglishDocumentText( transform ), new EnglishBackgroundText( transform ),
-        new EnglishPositionPickerText( transform ), new EnglishDiagnosticsText( transform ), new EnglishSettingsStructureText( transform ),
+        new EnglishPositionPickerText( transform ), TransformedText.Of( DiagnosticsText.English, transform ), new EnglishSettingsStructureText( transform ),
         TransformedText.Of( SavedSessionsText.English, transform )
     ];
 
@@ -65,7 +66,7 @@ public sealed class SettingsEnglishWordingTests
 
         return
         [
-            new EnglishInterfaceText( ).SearchKeywords, PresetsText.English.PaletteKeywords, BoardsEditorText.English.GalleryKeywords,
+            InterfaceText.English.SearchKeywords, PresetsText.English.PaletteKeywords, BoardsEditorText.English.GalleryKeywords,
             drags.SuggestKeywords, drags.HintKeywords, .. commands, .. settings
         ];
     }

@@ -72,7 +72,7 @@ public sealed class ChineseCatalogueFontTests
     {
         Language = UiLanguageNames.SimplifiedChinese,
         Settings = new SimplifiedChineseSettingsText( ),
-        Interface = new SimplifiedChineseInterfaceText( ),
+        Interface = InterfaceText.SimplifiedChinese,
         Editor = EditorText.SimplifiedChinese,
         Controls = ControlsText.SimplifiedChinese
     };

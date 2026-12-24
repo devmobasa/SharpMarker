@@ -91,11 +91,11 @@ public sealed partial class EditorWindow
             LanguageChoice[] choices =
             [
                 new( UiLanguageNames.Automatic, _text.Interface.Automatic ),
-                new( UiLanguageNames.English, _text.Interface.English )
+                new( UiLanguageNames.English, _text.Interface.EnglishName )
             ];
             if ( _languages.Contains( UiLanguageNames.SimplifiedChinese ) )
             {
-                choices = [.. choices, new( UiLanguageNames.SimplifiedChinese, _text.Interface.SimplifiedChinese )];
+                choices = [.. choices, new( UiLanguageNames.SimplifiedChinese, _text.Interface.SimplifiedChineseName )];
             }
 
             if ( value is not null && choices.All( choice => choice.Value != value ) )

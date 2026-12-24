@@ -35,15 +35,15 @@ internal sealed class ConfiguratorLanguages( IReadOnlyDictionary<string, Func<Co
     private static ConfiguratorText CreateEnglish( ) => ConfiguratorText.English;
 
     private static ConfiguratorText CreateSimplifiedChinese( ) => new( UiLanguageNames.SimplifiedChinese,
-        new SimplifiedChineseInterfaceText( ), new SimplifiedChineseCompanionText( ), new SimplifiedChineseChoiceText( ),
+        InterfaceText.SimplifiedChinese, new SimplifiedChineseCompanionText( ), new SimplifiedChineseChoiceText( ),
         new SimplifiedChineseSettingsText( ), new SimplifiedChineseCommandText( ) )
     {
         Controls = ControlsText.SimplifiedChinese,
         Boards = BoardsEditorText.SimplifiedChinese,
         Profiles = new SimplifiedChineseRenderProfilesText( ),
         Editor = EditorText.SimplifiedChinese,
-        Search = new SimplifiedChineseSettingsSearchText( ),
-        About = new SimplifiedChineseAboutText( ),
+        Search = SettingsSearchText.SimplifiedChinese,
+        About = AboutText.SimplifiedChinese,
         ConfigurationChoices = new SimplifiedChineseConfigurationChoicesText( ),
         Keybindings = KeybindingsText.SimplifiedChinese,
         ToolbarLayouts = ToolbarLayoutsText.SimplifiedChinese,
@@ -53,7 +53,7 @@ internal sealed class ConfiguratorLanguages( IReadOnlyDictionary<string, Func<Co
         Positions = new SimplifiedChinesePositionPickerText( ),
         Previews = new SimplifiedChineseStylePreviewText( ),
         ChromePreviews = new SimplifiedChineseChromePreviewText( ),
-        Diagnostics = new SimplifiedChineseDiagnosticsText( ),
+        Diagnostics = DiagnosticsText.SimplifiedChinese,
         Structure = new SimplifiedChineseSettingsStructureText( ),
         SavedSessions = SavedSessionsText.SimplifiedChinese,
         WhatsNew = new SimplifiedChineseWhatsNewText( ),

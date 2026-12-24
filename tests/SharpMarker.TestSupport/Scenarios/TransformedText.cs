@@ -155,13 +155,6 @@ internal static class TransformedText
             return true;
         }
 
-        if ( type.BaseType?.IsAbstract != true )
-        {
-            transformed = null!;
-
-            return false;
-        }
-
         var constructors = type.GetConstructors( BindingFlags.Public | BindingFlags.Instance );
         if ( constructors.Length != 1 )
         {
@@ -171,16 +164,41 @@ internal static class TransformedText
         }
 
         var parameters = constructors[0].GetParameters( );
-        if ( parameters.Length != 1 || !parameters[0].IsOptional || parameters[0].ParameterType != typeof( Func<string, string> ) )
+        if ( type.BaseType?.IsAbstract == true &&
+             parameters.Length == 1 &&
+             parameters[0].IsOptional &&
+             parameters[0].ParameterType == typeof( Func<string, string> ) )
         {
-            transformed = null!;
+            transformed = constructors[0].Invoke( [transform] );
 
-            return false;
+            return true;
         }
 
-        transformed = constructors[0].Invoke( [transform] );
+        if ( parameters.Length > 0 && parameters.All( parameter => parameter.ParameterType == typeof( string ) ) )
+        {
+            var arguments = new object?[parameters.Length];
+            for ( var index = 0; index < parameters.Length; index++ )
+            {
+                var name = parameters[index].Name;
+                var property = name is null ? null : type.GetProperty( name, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase );
+                if ( property is null || !property.CanRead || property.GetValue( value ) is not string text )
+                {
+                    transformed = null!;
 
-        return true;
+                    return false;
+                }
+
+                arguments[index] = transform( text );
+            }
+
+            transformed = constructors[0].Invoke( arguments );
+
+            return true;
+        }
+
+        transformed = null!;
+
+        return false;
     }
 
     private static bool TryTransformDictionary( Type propertyType, object value, Func<string, string> transform, out object transformed )
