@@ -11,6 +11,8 @@ public static class PackageOptions
 
     public const string Distribution = "--distribution";
 
+    public const string DryRun = "--dry-run";
+
     public const string Identity = "--identity";
 
     public const string Input = "--input";

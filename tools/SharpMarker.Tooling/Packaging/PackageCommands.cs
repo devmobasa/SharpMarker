@@ -27,6 +27,10 @@ public static class PackageCommands
             case ToolOperation.AurCheck:
                 return await AurCheck( options )
                     .ConfigureAwait( false );
+            case ToolOperation.AurPush:
+                return await AurPublisher
+                    .Run( options )
+                    .ConfigureAwait( false );
             case ToolOperation.Nix:
                 return Nix( options );
             case ToolOperation.Homebrew:
@@ -46,6 +50,14 @@ public static class PackageCommands
             case ToolOperation.Rpm:
                 return await PackageBuildCommands
                     .Package( options, ReleaseManifest.RpmKind )
+                    .ConfigureAwait( false );
+            case ToolOperation.Repos:
+                return await PackageRepoBuilder
+                    .Run( options )
+                    .ConfigureAwait( false );
+            case ToolOperation.DeployRepos:
+                return await PackageRepoDeployer
+                    .Run( options )
                     .ConfigureAwait( false );
             case ToolOperation.InstallTest:
                 return await PackageInstallTest
