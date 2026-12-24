@@ -1,45 +1,45 @@
 ﻿Background scene/0 Backdrop 0,0,1000,1000
 Chrome status/0 StatusVisual 8,968,172,992 text=● Pen · 6 px · F1 Help notice=
-Chrome toolbar:grip-island:panel/0 Panel 18,8,54,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:tools:panel/0 Panel 60,8,492,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:history:panel/0 Panel 498,8,678,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:chrome:panel/0 Panel 684,8,828,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:presets:panel/0 Panel 834,8,982,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:style:panel/0 Panel 177,56,823,98 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:grip/0 Button 18,8,54,50 label=Move enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:tool.select/0 Toggle 60,8,96,50 label=Select tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:tool.pen/0 Toggle 96,8,132,50 label=Pen tool enabled=True focus=False pressed=False hover=False checked=True color= value= fraction=
-Chrome toolbar:tool.shape-pen/0 Toggle 132,8,168,50 label=Shape Pen tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:tool.highlighter/0 Toggle 168,8,204,50 label=Highlighter tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:tool.callout/0 Toggle 204,8,240,50 label=Callout tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:tool.eraser/0 Toggle 240,8,276,50 label=Object eraser tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:present.toggle-laser-pointer/0 Toggle 276,8,312,50 label=Laser pointer enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:present.toggle-highlight-pointer/0 Toggle 312,8,348,50 label=Highlight pointer enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:tool.line/0 Toggle 348,8,384,50 label=Line tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:tool.arrow/0 Toggle 384,8,420,50 label=Arrow tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:shapes/0 Toggle 420,8,456,50 label=Shapes enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:tool.text/0 Toggle 456,8,492,50 label=Text tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:edit.undo/0 Button 498,8,534,50 label=Undo enabled=False focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:edit.redo/0 Button 534,8,570,50 label=Redo enabled=False focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:share.capture-clipboard-region/0 Button 570,8,606,50 label=Screenshot: region to clipboard enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:input.open-command-palette/0 Button 606,8,642,50 label=Open command palette… enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:overflow/0 Button 642,8,678,50 label=More enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:toolbar.cycle-toolbar-display/0 Button 684,8,720,50 label=Cycle toolbar display enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:app.exit/0 Button 720,8,756,50 label=Exit overlay enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:layout/0 Button 756,8,792,50 label=Layout enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:pin/0 Toggle 792,8,828,50 label=Pin enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
-Chrome toolbar:save-style/0 Button 834,8,946,50 label=Save this style enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:style.choose-style-preset/0 Button 946,8,982,50 label=Next style preset enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
-Chrome toolbar:picker/0 Button 181,60,217,94 label=Colour enabled=True focus=False pressed=False hover=False checked= color=#FF4040 value= fraction=
-Chrome toolbar:swatch:0/0 Swatch 217,60,247,94 label=Red enabled=True focus=False pressed=False hover=False checked=True color=#FF4040 value= fraction=
-Chrome toolbar:swatch:1/0 Swatch 247,60,277,94 label=Green enabled=True focus=False pressed=False hover=False checked=False color=#43D951 value= fraction=
-Chrome toolbar:swatch:2/0 Swatch 277,60,307,94 label=Blue enabled=True focus=False pressed=False hover=False checked=False color=#409CFF value= fraction=
-Chrome toolbar:swatch:3/0 Swatch 307,60,337,94 label=Yellow enabled=True focus=False pressed=False hover=False checked=False color=#FFD60A value= fraction=
-Chrome toolbar:swatch:4/0 Swatch 337,60,367,94 label=Orange enabled=True focus=False pressed=False hover=False checked=False color=#FF9500 value= fraction=
-Chrome toolbar:swatch:5/0 Swatch 367,60,397,94 label=Pink enabled=True focus=False pressed=False hover=False checked=False color=#FF40FF value= fraction=
-Chrome toolbar:width/0 Slider 397,60,560,94 label=Thickness enabled=True focus=False pressed=False hover=False checked= color= value=6 fraction=0.39314693
-Chrome toolbar:opacity/0 Slider 560,60,723,94 label=Opacity enabled=True focus=False pressed=False hover=False checked= color= value=1 fraction=1
-Chrome toolbar:pen-feel/0 Toggle 723,60,819,94 label=Pen feel enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:grip-island:panel/0 Panel 12,8,48,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:tools:panel/0 Panel 54,8,486,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:history:panel/0 Panel 492,8,672,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:chrome:panel/0 Panel 678,8,822,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:presets:panel/0 Panel 828,8,988,50 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:style:panel/0 Panel 173,56,827,98 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:grip/0 Button 12,8,48,50 label=Move enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:tool.select/0 Toggle 54,8,90,50 label=Select tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:tool.pen/0 Toggle 90,8,126,50 label=Pen tool enabled=True focus=False pressed=False hover=False checked=True color= value= fraction=
+Chrome toolbar:tool.shape-pen/0 Toggle 126,8,162,50 label=Shape Pen tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:tool.highlighter/0 Toggle 162,8,198,50 label=Highlighter tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:tool.callout/0 Toggle 198,8,234,50 label=Callout tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:tool.eraser/0 Toggle 234,8,270,50 label=Object eraser tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:present.toggle-laser-pointer/0 Toggle 270,8,306,50 label=Laser pointer enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:present.toggle-highlight-pointer/0 Toggle 306,8,342,50 label=Highlight pointer enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:tool.line/0 Toggle 342,8,378,50 label=Line tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:tool.arrow/0 Toggle 378,8,414,50 label=Arrow tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:shapes/0 Toggle 414,8,450,50 label=Shapes enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:tool.text/0 Toggle 450,8,486,50 label=Text tool enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:edit.undo/0 Button 492,8,528,50 label=Undo enabled=False focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:edit.redo/0 Button 528,8,564,50 label=Redo enabled=False focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:share.capture-clipboard-region/0 Button 564,8,600,50 label=Screenshot: region to clipboard enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:input.open-command-palette/0 Button 600,8,636,50 label=Open command palette… enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:overflow/0 Button 636,8,672,50 label=More enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:toolbar.cycle-toolbar-display/0 Button 678,8,714,50 label=Cycle toolbar display enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:app.exit/0 Button 714,8,750,50 label=Exit overlay enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:layout/0 Button 750,8,786,50 label=Layout enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:pin/0 Toggle 786,8,822,50 label=Pin enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
+Chrome toolbar:save-style/0 Button 828,8,952,50 label=Save this style enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:style.choose-style-preset/0 Button 952,8,988,50 label=Next style preset enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
+Chrome toolbar:picker/0 Button 177,60,213,94 label=Colour enabled=True focus=False pressed=False hover=False checked= color=#FF4040 value= fraction=
+Chrome toolbar:swatch:0/0 Swatch 213,60,243,94 label=Red enabled=True focus=False pressed=False hover=False checked=True color=#FF4040 value= fraction=
+Chrome toolbar:swatch:1/0 Swatch 243,60,273,94 label=Green enabled=True focus=False pressed=False hover=False checked=False color=#43D951 value= fraction=
+Chrome toolbar:swatch:2/0 Swatch 273,60,303,94 label=Blue enabled=True focus=False pressed=False hover=False checked=False color=#409CFF value= fraction=
+Chrome toolbar:swatch:3/0 Swatch 303,60,333,94 label=Yellow enabled=True focus=False pressed=False hover=False checked=False color=#FFD60A value= fraction=
+Chrome toolbar:swatch:4/0 Swatch 333,60,363,94 label=Orange enabled=True focus=False pressed=False hover=False checked=False color=#FF9500 value= fraction=
+Chrome toolbar:swatch:5/0 Swatch 363,60,393,94 label=Pink enabled=True focus=False pressed=False hover=False checked=False color=#FF40FF value= fraction=
+Chrome toolbar:width/0 Slider 393,60,560,94 label=Thickness enabled=True focus=False pressed=False hover=False checked= color= value=6 fraction=0.39314693
+Chrome toolbar:opacity/0 Slider 560,60,727,94 label=Opacity enabled=True focus=False pressed=False hover=False checked= color= value=1 fraction=1
+Chrome toolbar:pen-feel/0 Toggle 727,60,823,94 label=Pen feel enabled=True focus=False pressed=False hover=False checked=False color= value= fraction=
 Chrome toolbar-popup:panel/0 Panel 400,106,680,862 label= enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar-popup:back/0 Button 400,106,680,134 label=‹ Canvas enabled=True focus=False pressed=False hover=False checked= color= value= fraction=
 Chrome toolbar-popup:step-header/0 SectionHeader 400,134,680,162 label=Step undo/redo enabled=True focus=False pressed=False hover=False checked= color= value= fraction=

@@ -159,6 +159,10 @@ internal sealed partial class ChromePainter
                 PresetSlot( canvas, bounds, widget );
 
                 return true;
+            case WidgetLook.IconLabel:
+                IconLabelPainter.Paint( canvas, bounds, widget, _context, _paint );
+
+                return true;
             case WidgetLook.Segment:
                 Segment( canvas, bounds, widget );
 

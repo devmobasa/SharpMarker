@@ -103,7 +103,7 @@ internal sealed partial class ToolbarSurface
     private static float ItemWidth( ToolbarConfig toolbar ) => toolbar.UseIcons ? toolbar.ShortcutHints ? 40 : 36 : 112;
 
     /// <summary>The button that names itself in words is wider than the icons; every other item of the strip has the same width.</summary>
-    private static float ItemWidth( Widget item, float width ) => item.Id == WidgetIds.SaveStyle ? MathF.Max( SaveStyleWidthPixels, width ) : width;
+    private static float ItemWidth( Widget item, float width ) => item.Id == WidgetIds.SaveStyle ? MathF.Max( SaveStyleWidth( item ), width ) : width;
 
     private Widget CommandButton( string name )
     {

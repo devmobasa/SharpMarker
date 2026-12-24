@@ -51,7 +51,7 @@ public sealed record Slider( string Id, string Property, float Value, float Mini
     /// <summary>The tooltip over a compact slider's value chip, such as "Thickness: click to type, scroll to adjust".</summary>
     public string? ValueHint { get; init; }
 
-    public const float CompactWidth = 163;
+    public const float CompactWidth = 167;
 
     private const float ChipWidth = 44;
 
@@ -59,6 +59,9 @@ public sealed record Slider( string Id, string Property, float Value, float Mini
 
     /// <summary>The chip ends this far inside the cell, so the style row's last value sits as far from its edge as the colour button.</summary>
     private const float ChipInset = 4;
+
+    /// <summary>The track starts this far inside the cell, so it stays clear of a chosen swatch's ring or the value chip before it.</summary>
+    private const float TrackInset = 4;
 
     /// <summary>The compact knob's radius; the knob travels inside the track by it, so ticks and the pointer meet the knob.</summary>
     public const float KnobRadius = 7;
@@ -88,7 +91,7 @@ public sealed record Slider( string Id, string Property, float Value, float Mini
     /// <summary>A compact slider's knob travel: the track left of its chip, inset by the knob's radius.</summary>
     public static Rect2 CompactTrack( Rect2 bounds )
     {
-        var left = bounds.Left + KnobRadius;
+        var left = bounds.Left + TrackInset + KnobRadius;
         var y = bounds.Top + bounds.Height / 2;
 
         return new( left, y, MathF.Max( left, bounds.Right - ChipInset - ChipWidth - ChipGap - KnobRadius ), y );

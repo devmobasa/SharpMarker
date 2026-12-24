@@ -68,6 +68,38 @@ public sealed class PresetSlotPaintingTests
         }
     }
 
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void TheSaveButtonIsFlatLikeItsNeighboursUntilItIsHovered( bool chinese )
+    {
+        using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
+        using var composer = new FrameComposer( text );
+        var s = Scenario.Start( Scenario.StillToolbar( ), size: new( OutputWidth, OutputHeight ),
+            uiText: chinese ? UiText.SimplifiedChinese : UiText.English );
+        var bounds = s
+            .App.Build( )
+            .Single( node => node.Key.Owner == "toolbar:save-style" ).Bounds;
+
+        using var resting = Render( composer, s, 2 );
+        s.Move( bounds.Center.X, bounds.Center.Y );
+        using var hovered = Render( composer, s, 2 );
+
+        if ( Environment.GetEnvironmentVariable( "WAYSCRIBER_SCREENSHOT_OUTPUT" ) is { } folder )
+        {
+            Directory.CreateDirectory( folder );
+            Save( resting, Path.Combine( folder, $"save-style-{chinese}-resting.png" ) );
+            Save( hovered, Path.Combine( folder, $"save-style-{chinese}-hovered.png" ) );
+        }
+
+        // The panel shows above every plate; the probe is just inside the hover plate, left of the icon.
+        var panel = resting.GetPixel( ( int ) (bounds.Center.X * 2), ( int ) ((bounds.Top + 2) * 2) );
+        var x = ( int ) ((bounds.Left + 6) * 2);
+        var y = ( int ) (bounds.Center.Y * 2);
+        Assert.Equal( panel, resting.GetPixel( x, y ) );
+        Assert.NotEqual( panel, hovered.GetPixel( x, y ) );
+    }
+
     private static SKBitmap Render( FrameComposer composer, Scenario s, float scale )
     {
         var bitmap = new SKBitmap( ( int ) MathF.Round( OutputWidth * scale ), ( int ) MathF.Round( OutputHeight * scale ),

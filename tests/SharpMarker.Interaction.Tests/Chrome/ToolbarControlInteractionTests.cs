@@ -88,6 +88,7 @@ public sealed class ToolbarControlInteractionTests
         Assert.All( sliders, node =>
         {
             Assert.Equal( Slider.CompactWidth, node.Bounds.Width );
+            Assert.Equal( 4, Slider.CompactTrack( node.Bounds ).Left - Slider.KnobRadius - node.Bounds.Left, 0.01f );
             Assert.Equal( 96, Slider.CompactTrack( node.Bounds )
                 .Width );
         } );

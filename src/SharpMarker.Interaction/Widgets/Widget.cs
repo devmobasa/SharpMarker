@@ -45,6 +45,9 @@ public enum WidgetLook
     /// <summary>A numbered tool snapshot with an icon and a corner colour swatch; an empty one keeps only its dim number.</summary>
     PresetSlot,
 
+    /// <summary>A toolbar button that names itself: an icon, then its label, with the plate of the icon buttons beside it.</summary>
+    IconLabel,
+
     /// <summary>A left-aligned text button with an optional icon and a hover plate, such as a grid row's label that toggles the row.</summary>
     RowLabel,
 

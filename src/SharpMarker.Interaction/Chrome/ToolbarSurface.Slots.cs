@@ -4,6 +4,7 @@ using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;
+using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Chrome;
@@ -14,7 +15,9 @@ internal sealed partial class ToolbarSurface
 
     private const int FirstSlot = 1;
 
-    private const float SaveStyleWidthPixels = 112;
+    private const float SaveStyleTextWidthPixels = 112;
+
+    private const float SaveStyleIconWidthPixels = 124;
 
     protected override Outcome SecondaryPress( WidgetBox box )
     {
@@ -61,12 +64,21 @@ internal sealed partial class ToolbarSurface
     /// <summary>The slots, or one button that says what they are for until the first of them holds a style.</summary>
     private IEnumerable<Widget> PresetButtons( ) => App.PresetSlots.All( slot => slot is null ) ? [SaveStyleButton( )] : SlotButtons( );
 
-    private Button SaveStyleButton( ) => new( WidgetIds.SaveStyle, PresetSlotCommands.Save( FirstSlot ) )
+    /// <summary>Flat like the buttons beside it, with an icon before its words when the toolbar shows icons.</summary>
+    private Button SaveStyleButton( )
     {
-        Label = App.UiText.Popup.SaveThisStyle,
-        Look = WidgetLook.Pill,
-        Hint = PresetSlotLabels.Hint( App.Commands, FirstSlot, null, App.UiText )
-    };
+        var icons = App.ShownToolbar.UseIcons;
+
+        return new( WidgetIds.SaveStyle, PresetSlotCommands.Save( FirstSlot ) )
+        {
+            Label = App.UiText.Popup.SaveThisStyle,
+            Look = icons ? WidgetLook.IconLabel : WidgetLook.Default,
+            IconKey = icons ? ProtocolNames.MenuInsert : null,
+            Hint = PresetSlotLabels.Hint( App.Commands, FirstSlot, null, App.UiText )
+        };
+    }
+
+    private static float SaveStyleWidth( Widget button ) => button.IconKey is null ? SaveStyleTextWidthPixels : SaveStyleIconWidthPixels;
 
     private static bool IsPresetButton( Widget item ) => item.Look == WidgetLook.PresetSlot || item.Id == WidgetIds.SaveStyle;
 
