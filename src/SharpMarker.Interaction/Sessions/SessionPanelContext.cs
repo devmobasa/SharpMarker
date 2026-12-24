@@ -78,7 +78,7 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
         }
 
         Info = info;
-        DamagedSessionCopiesSurface.SynchronizeNotice( owner, this );
+        DamagedSessionCopiesSurface.SynchronizeNotice( owner.Decisions, this );
     }
 
     internal Rect2 FreeArea => owner.Widgets.FreeArea;
@@ -89,7 +89,7 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
 
     internal ITextLayoutEngine TextLayout => owner.State.ShapeContext.TextLayout;
 
-    internal Outcome ReviewDamagedCopies( ) => DamagedSessionCopiesSurface.Open( owner, this );
+    internal Outcome ReviewDamagedCopies( ) => DamagedSessionCopiesSurface.Open( owner.State.Surfaces, this );
 
     internal void CloseDamagedCopies( ) => owner.State.Surfaces.Remove( new( SurfaceNames.DamagedSessionCopies ) );
 

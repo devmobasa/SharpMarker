@@ -19,7 +19,7 @@ internal sealed partial class InteractionRuntime
             return finished.Combine( Outcome.Consumed );
         }
 
-        var context = new FindContext( this );
+        var context = new FindContext( State, this, Panels, Text, Scenes, ChangeView );
         context.Refresh( "", false );
 
         return finished.Combine( Chrome.OpenContextSurface( new FindTextSurface( context ) ) );

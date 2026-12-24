@@ -32,10 +32,10 @@ internal sealed partial class FindContext
     {
         _glideTotal = delta;
         _glideApplied = default;
-        _glideMovesBoard = owner.Scenes.BoardMovable;
+        _glideMovesBoard = scenes.BoardMovable;
         _glideScene = Page;
         _glide = new( Clock, Clock.Timestamp, FrameSchedule.FrameMs );
-        if ( owner.State.Config.Ui.MotionReduced )
+        if ( state.Config.Ui.MotionReduced )
         {
             FinishGlide( );
         }
@@ -86,7 +86,7 @@ internal sealed partial class FindContext
         StepGlide( _glideTotal );
         if ( _glideMovesBoard )
         {
-            owner.Scenes.SettleBoard( );
+            scenes.SettleBoard( );
         }
     }
 
@@ -97,11 +97,11 @@ internal sealed partial class FindContext
         _glideApplied = reached;
         if ( _glideMovesBoard )
         {
-            owner.Scenes.MoveBoard( step );
+            scenes.MoveBoard( step );
         }
         else
         {
-            owner.ChangeView( Viewport.PanBy( step ) );
+            changeView( Viewport.PanBy( step ) );
         }
     }
 }

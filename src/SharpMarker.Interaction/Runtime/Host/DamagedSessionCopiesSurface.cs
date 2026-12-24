@@ -13,26 +13,26 @@ namespace SharpMarker.Interaction.Runtime.Host;
 internal sealed class DamagedSessionCopiesSurface( SessionPanelContext app, DamagedSessionCopies copies ) : ILocalizedCommandRefusal
 {
     /// <summary>The host composes surfaces; the session context only asks for the review.</summary>
-    internal static Outcome Open( InteractionRuntime owner, SessionPanelContext context )
+    internal static Outcome Open( SurfaceStack surfaces, SessionPanelContext context )
     {
         if ( context.Info.DamagedCopies.NeedsAttention )
         {
-            owner.State.Surfaces.Push( new DamagedSessionCopiesSurface( context, context.Info.DamagedCopies ) );
+            surfaces.Push( new DamagedSessionCopiesSurface( context, context.Info.DamagedCopies ) );
         }
 
         return Outcome.Consumed;
     }
 
-    internal static void SynchronizeNotice( InteractionRuntime owner, SessionPanelContext context )
+    internal static void SynchronizeNotice( DecisionBoard decisions, SessionPanelContext context )
     {
         if ( !context.Info.DamagedCopies.NeedsAttention )
         {
-            owner.Decisions.Remove( DecisionKind.DamagedCopies );
+            decisions.Remove( DecisionKind.DamagedCopies );
 
             return;
         }
 
-        owner.Decisions.Offer( CreateNotice( context ) );
+        decisions.Offer( CreateNotice( context ) );
     }
 
     internal static Decision CreateNotice( SessionPanelContext context )

@@ -66,7 +66,7 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
 
     private bool CanShow => owner.State.Viewport.Size.Width >= LocalNames.MinimumWidth && owner.State.Viewport.Size.Height >= LocalNames.MinimumHeight;
 
-    internal bool CanShowQuestion => CanShow && DecisionCardSurface.QuestionFits( new( owner ) );
+    internal bool CanShowQuestion => CanShow && DecisionCardSurface.QuestionFits( new( owner.State, owner, owner.ChromeLayout ) );
 
     internal bool ShowsQuestionDisclosure =>
         owner.State.Surfaces.Find<DecisionCardSurface>( ) is { Entry.Value.Kind: DecisionKind.ScreenQuestion } && CanShowQuestion;
@@ -337,7 +337,7 @@ internal sealed partial class DecisionBoard( InteractionRuntime owner )
             owner.State.Surfaces.Remove( surface.Id );
         }
 
-        owner.State.Surfaces.Push( new DecisionCardSurface( new( owner ), this, current ) );
+        owner.State.Surfaces.Push( new DecisionCardSurface( new( owner.State, owner, owner.ChromeLayout ), this, current ) );
     }
 
     private void RefreshText( )

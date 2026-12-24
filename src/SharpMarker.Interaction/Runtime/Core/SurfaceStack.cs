@@ -174,6 +174,20 @@ public sealed class SurfaceStack
         }
     }
 
+    /// <summary>Whether a surface open has one of <paramref name="traits"/>; it allocates nothing, for checks made on every frame.</summary>
+    public bool HasSurfaceWith( SurfaceTraits traits )
+    {
+        for ( var index = 0; index < _surfaces.Count; index++ )
+        {
+            if ( (_surfaces[index].Traits & traits) != 0 )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Whether a modal surface other than a context menu is open, such as a panel that holds the document.</summary>
     internal bool HasModalPanel( )
     {
