@@ -1,9 +1,8 @@
-using SharpMarker.App;
 using SharpMarker.Domain;
 using SharpMarker.Services.Capture;
 using SharpMarker.TestSupport;
 
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Hosting.Tests;
 
 public sealed class FrozenPngTests
 {

@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging.Abstractions;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
@@ -110,53 +109,5 @@ public sealed class OperationWorkersTests
         internal int Releases { get; private set; }
 
         public void Dispose( ) => Releases++;
-    }
-
-    private sealed class CompletionQueue<T>( Action<T> dispose ) : IDisposable
-    {
-        private readonly ConcurrentQueue<T> _queue = new( );
-
-        private readonly object _gate = new( );
-
-        private bool _closed;
-
-        internal bool Post( T result )
-        {
-            lock ( _gate )
-            {
-                if ( _closed )
-                {
-                    dispose( result );
-
-                    return false;
-                }
-
-                _queue.Enqueue( result );
-
-                return true;
-            }
-        }
-
-        internal void Drain( Action<T> handle )
-        {
-            while ( _queue.TryDequeue( out var result ) )
-            {
-                handle( result );
-            }
-        }
-
-        public void Dispose( )
-        {
-            lock ( _gate )
-            {
-                if ( _closed )
-                {
-                    return;
-                }
-
-                _closed = true;
-                Drain( dispose );
-            }
-        }
     }
 }

@@ -7,7 +7,7 @@ using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Rendering;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
 /// <summary>
 /// Owns the decodes that turn stored images into renderer pixels: the scene's background image and the images of objects. Both
@@ -16,7 +16,7 @@ namespace SharpMarker.App;
 /// replaces the running one, retries a deferred decode after a second and shows a failed one as missing; object decodes run one
 /// at a time, retry a deferred decode after a second and a failed one after five seconds.
 /// </summary>
-internal sealed partial class ImageDecodeCoordinator
+public sealed partial class ImageDecodeCoordinator
 {
     /// <summary>A decode worker stops after this budget.</summary>
     private static readonly TimeSpan WorkerBudget = TimeSpan.FromSeconds( 10 );
@@ -74,7 +74,7 @@ internal sealed partial class ImageDecodeCoordinator
     /// <param name="shown">Whether the overlay is shown. Decodes are scheduled only while it is.</param>
     /// <param name="refresh">Asks the overlay to repaint with new pixels for one asset, or for every asset.</param>
     /// <param name="installed">Told when the pixels of a background were installed, after the refresh.</param>
-    internal ImageDecodeCoordinator( InteractionController controller, Func<Session, DecodeSource> capture, OperationWorkers workers,
+    public ImageDecodeCoordinator( InteractionController controller, Func<Session, DecodeSource> capture, OperationWorkers workers,
         ImageDecodeSlot codec, Action<Effect> dispatch, Func<bool> shown, Action<AssetId?> refresh, TimeProvider time, Action<AssetId>? installed = null )
     {
         _controller = controller;
@@ -89,7 +89,7 @@ internal sealed partial class ImageDecodeCoordinator
     }
 
     /// <summary>The time of the earliest retry, so the owner loop wakes for it.</summary>
-    internal long? RetryAt => BackgroundRetryAt is { } background && _objectRetryAt is { } objects
+    public long? RetryAt => BackgroundRetryAt is { } background && _objectRetryAt is { } objects
         ? Math.Min( background, objects )
         : BackgroundRetryAt ?? _objectRetryAt;
 
@@ -97,7 +97,7 @@ internal sealed partial class ImageDecodeCoordinator
     private long? BackgroundRetryAt => _background is BackgroundDecode.Deferred deferred ? deferred.RetryAt : null;
 
     /// <summary>The renderer's decoded pixels for an asset. A miss queues an object decode or marks the background pending.</summary>
-    internal RasterPixels? ReadPixels( AssetId asset )
+    public RasterPixels? ReadPixels( AssetId asset )
     {
         if ( TryReadTile( asset, out var tile ) )
         {
@@ -121,14 +121,14 @@ internal sealed partial class ImageDecodeCoordinator
     }
 
     /// <summary>Whether the renderer should wait for an asset's pixels rather than show it as missing.</summary>
-    internal bool IsPending( AssetId asset ) => !_frozenTiles.ContainsKey( asset ) && IsDecodePending( asset );
+    public bool IsPending( AssetId asset ) => !_frozenTiles.ContainsKey( asset ) && IsDecodePending( asset );
 
     private bool IsDecodePending( AssetId asset ) => _objectAssets.Contains( asset ) && asset != BackgroundAsset( )
         ? !_missingObjects.Contains( asset )
         : _background.Pending;
 
     /// <summary>The renderer copied the pixels into its own cache, so this owner releases them.</summary>
-    internal void PixelsConsumed( AssetId asset )
+    public void PixelsConsumed( AssetId asset )
     {
         _objectPixels.Remove( asset );
         if ( _decodedBackground?.Asset == asset )
@@ -141,7 +141,7 @@ internal sealed partial class ImageDecodeCoordinator
     /// Another monitor's composer needs an image whose pixels the first one already took and released; it is decoded again on a worker,
     /// with the next admitted decode, instead of on the owner thread.
     /// </summary>
-    internal void DecodeAgain( AssetId asset )
+    public void DecodeAgain( AssetId asset )
     {
         if ( IsReleased( asset ) )
         {
@@ -156,7 +156,7 @@ internal sealed partial class ImageDecodeCoordinator
                                                 _objectFlight?.Asset != asset;
 
     /// <summary>Follows the background image, or the frozen desktop behind a transparent scene, and admits its decode.</summary>
-    internal void ScheduleBackground( )
+    public void ScheduleBackground( )
     {
         if ( !_shown( ) )
         {
@@ -208,15 +208,15 @@ internal sealed partial class ImageDecodeCoordinator
 
     private (Scene Page, Document Document, Backdrop Backdrop)? _shownBackdrop;
 
-    internal void StartBackground( DecodeBackgroundImage request, FrozenDesktop? frozen ) =>
+    public void StartBackground( DecodeBackgroundImage request, FrozenDesktop? frozen ) =>
         Start( request, request.Snapshot, frozen, request.Asset,
             static ( asset, pixels, deferred ) => deferred ? new BackgroundDecodeDeferred( asset ) : new BackgroundDecoded( asset, pixels ) );
 
-    internal void StartObject( DecodeObjectImage request ) =>
+    public void StartObject( DecodeObjectImage request ) =>
         Start( request, request.Snapshot, null, request.Asset, static ( asset, pixels, deferred ) => new ObjectPixelsReady( asset, pixels, deferred ) );
 
     /// <summary>A deferred background decode retries after a second. A failed one, or a refused payload, stops waiting.</summary>
-    internal void BackgroundCompleted( OperationId operation, OperationCompletion completion )
+    public void BackgroundCompleted( OperationId operation, OperationCompletion completion )
     {
         if ( !_controller.State.Operations.TrySlot( operation, out var slot ) || slot != OperationSlot.BackgroundDecode )
         {
@@ -237,7 +237,7 @@ internal sealed partial class ImageDecodeCoordinator
     }
 
     /// <summary>A failed object decode, or a refused payload of another type, retries the asset later.</summary>
-    internal void ObjectCompleted( OperationId operation, OperationCompletion result )
+    public void ObjectCompleted( OperationId operation, OperationCompletion result )
     {
         if ( _objectFlight is not { } flight || flight.Operation != operation )
         {
@@ -252,7 +252,7 @@ internal sealed partial class ImageDecodeCoordinator
         }
     }
 
-    internal void InstallBackground( InstallBackgroundPixels result )
+    public void InstallBackground( InstallBackgroundPixels result )
     {
         if ( result.Asset == _background.Requested )
         {
@@ -264,7 +264,7 @@ internal sealed partial class ImageDecodeCoordinator
     /// A freeze's pixels, decoded by its worker while the overlay was hidden. Installed with the freeze, they draw in the first frame
     /// shown after it, and no background decode starts for them.
     /// </summary>
-    internal void InstallFrozen( AssetId asset, RasterPixels pixels )
+    public void InstallFrozen( AssetId asset, RasterPixels pixels )
     {
         if ( !_shown( ) )
         {
@@ -285,7 +285,7 @@ internal sealed partial class ImageDecodeCoordinator
         }
     }
 
-    internal void InstallObject( InstallObjectPixels result )
+    public void InstallObject( InstallObjectPixels result )
     {
         if ( !_objectAssets.Contains( result.Asset ) )
         {
@@ -314,7 +314,7 @@ internal sealed partial class ImageDecodeCoordinator
     }
 
     /// <summary>A newly installed image asset is no longer missing, and a background still waiting for it is requested again.</summary>
-    internal void AssetInstalled( AssetId asset )
+    public void AssetInstalled( AssetId asset )
     {
         _missingObjects.Remove( asset );
         if ( asset == _background.Requested && _background is not BackgroundDecode.Ready )
@@ -324,7 +324,7 @@ internal sealed partial class ImageDecodeCoordinator
     }
 
     /// <summary>A hidden overlay retires its background pixels; the next show requests them again.</summary>
-    internal void Hidden( )
+    public void Hidden( )
     {
         Change( new( BackgroundStep.Hidden ) );
         _decodedBackground = null;

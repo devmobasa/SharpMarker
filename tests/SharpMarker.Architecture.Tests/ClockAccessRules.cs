@@ -58,7 +58,7 @@ internal static class ClockAccessRules
     /// </summary>
     internal static readonly string[] RemainingTimers =
     [
-        "src/SharpMarker.App/Work/ImageDecodeSlot.cs",
+        "src/SharpMarker.Hosting/Images/ImageDecodeSlot.cs",
         "src/SharpMarker.Foundation/Time/ShutdownWait.cs",
         "src/SharpMarker.Config/Storage/NativeFiles.Locking.cs",
         "src/SharpMarker.Configurator/About/AboutWindow.Layout.cs",

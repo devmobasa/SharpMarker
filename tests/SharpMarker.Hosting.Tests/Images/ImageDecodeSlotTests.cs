@@ -1,6 +1,4 @@
-using SharpMarker.App;
-
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Hosting.Tests;
 
 public sealed class ImageDecodeSlotTests
 {

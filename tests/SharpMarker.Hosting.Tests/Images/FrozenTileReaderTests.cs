@@ -1,16 +1,16 @@
 using System.Collections.Immutable;
-using SharpMarker.App;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Persistence;
 using SharpMarker.TestSupport;
 using SkiaSharp;
 
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Hosting.Tests;
 
 /// <summary>
 /// A worker that renders over a freeze of every monitor, as an export or an annotated capture does, reads the neighbouring monitors' tiles,

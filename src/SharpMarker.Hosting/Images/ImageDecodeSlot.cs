@@ -1,14 +1,14 @@
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
 /// <summary>Backgrounds and imports share one native-codec slot, including canceled codecs still unwinding.</summary>
-internal sealed class ImageDecodeSlot
+public sealed class ImageDecodeSlot
 {
     private readonly SemaphoreSlim _slot = new( 1, 1 );
 
     // Sanitizing stays outside the codec slot, but shares peak-memory admission with native decodes.
     private readonly SemaphoreSlim _memory = new( 1, 1 );
 
-    internal T RunLargeWork<T>( CancellationToken stop, Func<T> work )
+    public T RunLargeWork<T>( CancellationToken stop, Func<T> work )
     {
         _memory.Wait( stop );
         try
@@ -21,7 +21,7 @@ internal sealed class ImageDecodeSlot
         }
     }
 
-    internal T Run<T>( CancellationToken stop, Func<T> decode )
+    public T Run<T>( CancellationToken stop, Func<T> decode )
     {
         _slot.Wait( stop );
         try
@@ -34,7 +34,7 @@ internal sealed class ImageDecodeSlot
         }
     }
 
-    internal bool TryRun<T>( CancellationToken stop, TimeSpan wait, Func<T> decode, out T? result )
+    public bool TryRun<T>( CancellationToken stop, TimeSpan wait, Func<T> decode, out T? result )
     {
         result = default;
         var begun = System.Diagnostics.Stopwatch.GetTimestamp( );

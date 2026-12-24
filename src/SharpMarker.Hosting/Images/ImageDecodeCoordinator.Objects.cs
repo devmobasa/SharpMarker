@@ -3,10 +3,10 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Host;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
 /// <summary>The images of the objects shown, followed as what is shown changes, and their decodes admitted one at a time.</summary>
-internal sealed partial class ImageDecodeCoordinator
+public sealed partial class ImageDecodeCoordinator
 {
     /// <summary>The shown shapes, the pages other monitors keep or the document they come from changed since the images were gathered.</summary>
     private bool HasShownChanged( ImmutableArray<Shape> shown, Session session ) => _objectSource != shown ||
@@ -26,7 +26,7 @@ internal sealed partial class ImageDecodeCoordinator
         .OfType<AssetId>( );
 
     /// <summary>Follows the scene's object images and admits one object decode at a time while the overlay is shown.</summary>
-    internal void ScheduleObjects( )
+    public void ScheduleObjects( )
     {
         var state = _controller.State;
 

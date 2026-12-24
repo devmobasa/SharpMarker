@@ -1,12 +1,12 @@
 using SharpMarker.Foundation;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
 /// <summary>
 /// Encodes the PNGs of raw freezes as owned background work, one at a time. An encode whose desktop retired before its turn is
 /// skipped. Shutdown cancels the encodes still waiting and waits for the one running, as it waits for workers.
 /// </summary>
-internal sealed class FrozenPngs : IDisposable
+public sealed class FrozenPngs : IDisposable
 {
     private readonly object _gate = new( );
 
@@ -83,7 +83,7 @@ internal sealed class FrozenPngs : IDisposable
     }
 
     /// <summary>Cancels the encodes still waiting and waits for the one running.</summary>
-    internal void Finish( TimeSpan timeout )
+    public void Finish( TimeSpan timeout )
     {
         Task[] jobs;
         lock ( _gate )

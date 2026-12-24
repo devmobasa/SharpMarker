@@ -1,6 +1,6 @@
 using SharpMarker.Domain;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
 /// <summary>What happens to the background image's decode.</summary>
 internal enum BackgroundStep
@@ -41,17 +41,17 @@ internal readonly record struct BackgroundChange( BackgroundStep Step, AssetId? 
 /// state. A change a state does not name is a completion for an image no longer wanted, and leaves the state as it is: it arrives on the
 /// owner thread, where a throw would end a hidden daemon. The decoded pixels themselves are held beside it until the renderer takes them.
 /// </summary>
-internal abstract record BackgroundDecode
+public abstract record BackgroundDecode
 {
     private BackgroundDecode( )
     {
     }
 
     /// <summary>The asset a decode was admitted or installed for; null while none is.</summary>
-    internal virtual AssetId? Requested => null;
+    public virtual AssetId? Requested => null;
 
     /// <summary>Whether the renderer waits for the background's pixels instead of showing it missing.</summary>
-    internal virtual bool Pending => false;
+    public virtual bool Pending => false;
 
     /// <summary>The state <paramref name="change"/> leads to.</summary>
     internal abstract BackgroundDecode After( BackgroundChange change );
@@ -82,7 +82,7 @@ internal abstract record BackgroundDecode
     {
         internal static Wanted Now { get; } = new( );
 
-        internal override bool Pending => true;
+        public override bool Pending => true;
 
         internal override BackgroundDecode After( BackgroundChange change ) => Common( change ) ?? change.Step switch
         {
@@ -93,11 +93,11 @@ internal abstract record BackgroundDecode
     }
 
     /// <summary>A decode of <paramref name="Asset"/> was admitted and has not installed anything yet.</summary>
-    internal sealed record InFlight( AssetId Asset ) : BackgroundDecode
+    public sealed record InFlight( AssetId Asset ) : BackgroundDecode
     {
-        internal override AssetId? Requested => Asset;
+        public override AssetId? Requested => Asset;
 
-        internal override bool Pending => true;
+        public override bool Pending => true;
 
         internal override BackgroundDecode After( BackgroundChange change ) => Common( change ) ?? change.Step switch
         {
@@ -115,9 +115,9 @@ internal abstract record BackgroundDecode
     /// The decode of <paramref name="Asset"/> found the codec busy and waits until <paramref name="RetryAt"/>. It stays pending for the renderer
     /// until a hide or a stale failure, and a later paint makes it pending again.
     /// </summary>
-    internal sealed record Deferred( AssetId Asset, long RetryAt, bool Waiting ) : BackgroundDecode
+    public sealed record Deferred( AssetId Asset, long RetryAt, bool Waiting ) : BackgroundDecode
     {
-        internal override bool Pending => Waiting;
+        public override bool Pending => Waiting;
 
         internal override BackgroundDecode After( BackgroundChange change ) => Common( change ) ?? change.Step switch
         {
@@ -129,9 +129,9 @@ internal abstract record BackgroundDecode
     }
 
     /// <summary>Pixels of <paramref name="Asset"/> were installed; the renderer has them, or has taken them.</summary>
-    internal sealed record Ready( AssetId Asset ) : BackgroundDecode
+    public sealed record Ready( AssetId Asset ) : BackgroundDecode
     {
-        internal override AssetId? Requested => Asset;
+        public override AssetId? Requested => Asset;
 
         internal override BackgroundDecode After( BackgroundChange change ) => Common( change ) ?? change.Step switch
         {
@@ -147,7 +147,7 @@ internal abstract record BackgroundDecode
     /// <summary>The decode of <paramref name="Asset"/> failed or was unreadable; it shows as missing and is not tried again every frame.</summary>
     internal sealed record Failed( AssetId Asset ) : BackgroundDecode
     {
-        internal override AssetId? Requested => Asset;
+        public override AssetId? Requested => Asset;
 
         internal override BackgroundDecode After( BackgroundChange change ) => Common( change ) ?? change.Step switch
         {
