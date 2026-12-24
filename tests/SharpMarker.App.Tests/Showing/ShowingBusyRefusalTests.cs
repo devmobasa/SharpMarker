@@ -29,7 +29,7 @@ public sealed class ShowingBusyRefusalTests
             "printf '%s\\n' \"$*\" >> \"$0.calls\"\nprintf '73\\n'\n" );
 
         var notifier = recorded.Tool;
-        using var daemon = new DaemonControlTests.Daemon( language: language,
+        using var daemon = new Daemon( language: language,
             tools: TestDesktopTools.Create( ) with { Notifier = notifier.Path } );
         daemon.Controller.State.Operations.Admit( OperationSlot.Export, daemon.Controller.UiText.Operations );
 

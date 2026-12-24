@@ -7,6 +7,7 @@ using SharpMarker.Foundation;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Sessions;
 using SharpMarker.Services.Images;
 using SharpMarker.Services.Persistence;
@@ -29,7 +30,7 @@ internal sealed record SessionFileDelivery( SessionOperationResult Result, Immut
     /// <summary>Why Info could not read the saved root, when it exists; the owner words it in the selected language.</summary>
     internal LoadError? SummaryError { get; init; }
 
-    /// <summary>Where Clear moved the previous drawing.</summary>
+    /// <summary>Where Clear kept the previous drawing.</summary>
     internal string? RecoveryPath { get; init; }
 
     /// <summary>Whether home was chosen at launch, so Home's notice names it rather than the default session.</summary>
@@ -137,11 +138,11 @@ internal sealed partial class SessionCoordinator
 
                 break;
             case SessionFileStageWork.Cancel:
-                _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.SessionOperationCanceled ) ) );
+                _post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.SessionOperationCanceled ) ) );
 
                 break;
             case SessionFileStageWork.GiveUp:
-                _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.CurrentSessionSaveFailed ) ) );
+                _post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.CurrentSessionSaveFailed ) ) );
 
                 break;
         }
@@ -162,7 +163,7 @@ internal sealed partial class SessionCoordinator
         {
             _logger.LogWarning( error, "Session file operation could not start." );
             FileOperationEnded( request.Operation );
-            _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.OperationFailed ) ) );
+            _post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.OperationFailed ) ) );
         }
     }
 

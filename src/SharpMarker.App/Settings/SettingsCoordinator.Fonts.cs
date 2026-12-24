@@ -1,18 +1,17 @@
 using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
-using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App;
 
 internal sealed partial class SettingsCoordinator
 {
     /// <summary>The system font catalogue reaches the owner once enumerated, off the owner thread.</summary>
-    internal Task LoadFonts( Task<FontCatalog> enumeration ) => LoadFontsAsync( enumeration, _completions );
+    internal Task LoadFonts( Task<FontCatalog> enumeration ) => LoadFontsAsync( enumeration, _post );
 
-    private static async Task LoadFontsAsync( Task<FontCatalog> enumeration, OwnerCompletionQueue<OwnerResult> completions )
+    private static async Task LoadFontsAsync( Task<FontCatalog> enumeration, Action<OwnerResult> post )
     {
         var fonts = await enumeration.ConfigureAwait( false );
-        completions.Post( new FontsFound( fonts ) );
+        post( new FontsFound( fonts ) );
     }
 
     internal void ConfigureFonts( FontCatalog fonts )

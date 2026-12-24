@@ -16,6 +16,11 @@ public sealed class InventoryClassificationTests
         "Help", "Help nearby" )]
     [InlineData( "Text.cs", "class SimplifiedChinesePanelText : PanelText { string Title => \"帮助\"; } class Panel { string Title => \"附近的帮助\"; }",
         "帮助", "附近的帮助" )]
+    [InlineData( "Text.cs", "class PanelText { public static PanelText English { get; } = new() { Title = \"Help\" }; string Other => \"Help nearby\"; }",
+        "Help", "Help nearby" )]
+    [InlineData( "Text.cs",
+        "class PanelText { public static PanelText SimplifiedChinese { get; } = new() { Title = \"帮助\" }; string Other => \"附近的帮助\"; }",
+        "帮助", "附近的帮助" )]
     [InlineData( "Text.cs", """
         class EnglishPanelText : PanelText { public EnglishPanelText() : base(Labels.Captions) {} }
         static class Labels
@@ -32,8 +37,6 @@ public sealed class InventoryClassificationTests
             public static string Other => "附近的帮助";
         }
         """, "帮助", "附近的帮助" )]
-    [InlineData( "Names/WidgetKinds.cs", "static class WidgetKinds { const string Panel = \"Panel\"; static string Title => \"Help\"; }",
-        "Panel", "Help" )]
     [InlineData( "Panel.cs", "static class LocalNames { const string Id = \"panel:id\"; const string Title = \"Help\"; }", "panel:id", "Help" )]
     [InlineData( "Panel.cs", "class Panel { string Title(string id) => id == \"wire\" ? \"Help\" : null; }", "wire", "Help" )]
     [InlineData( "Panel.cs", "class Panel { string Title(string id) => id switch { \"wire\" => \"Help\", _ => null }; }", "wire", "Help" )]
@@ -93,6 +96,9 @@ public sealed class InventoryClassificationTests
     [InlineData( "Names/ProtocolNames.cs", "static class ProtocolNames { const string Explanatory = \"choose a tool\"; }" )]
     [InlineData( "Panel.cs", "class EnglishPanelText { string Caption => \"Help\"; }" )]
     [InlineData( "Panel.cs", "class SimplifiedChinesePanelText { string Caption => \"帮助\"; }" )]
+    [InlineData( "Panel.cs", "class Panel { public static Panel English { get; } = new() { Title = \"Help\" }; }" )]
+    [InlineData( "Panel.cs", "class PanelText { public PanelText English { get; } = new() { Title = \"Help\" }; }" )]
+    [InlineData( "Panel.cs", "class PanelText { public static PanelText Default { get; } = new() { Title = \"Help\" }; }" )]
     [InlineData( "Panel.cs", "class ChinesePanelText : PanelText { string Caption => \"帮助\"; }" )]
     [InlineData( "Panel.cs", """
         class EnglishPanelText : PanelText {}

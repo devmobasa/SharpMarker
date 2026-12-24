@@ -230,11 +230,5 @@ public sealed partial class SimplifiedChineseChromeTests
         internal const string Properties = "properties";
 
         internal const string Help = "help";
-
-        internal const string Caption = "Caption";
-
-        internal const string CaptionHint = "CaptionHint";
-
-        internal const string ColorField = "ColorField";
     }
 }

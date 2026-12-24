@@ -47,7 +47,7 @@ public sealed class ToolbarLookTests
 
         var nodes = s.App.Build( );
         var shown = nodes
-            .Where( node => node.Payload is WidgetVisual { Kind: "SectionHeader" } )
+            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.SectionHeader } )
             .Select( node => (( WidgetVisual ) node.Payload).Label );
 
         Assert.Equal( headings, string.Join( ' ', shown ) );

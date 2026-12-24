@@ -88,7 +88,7 @@ internal sealed partial class DesktopIntegration
 
         // The checkout file is read on the worker, beside the network request; the owner hands over only what it holds. A check that fails
         // in a way nobody listed still answers, so it never stays "already checking".
-        _ = Task.Run( async ( ) =>
+        Jobs.Start( OwnerJob.UpdateCheck, async stop =>
         {
             UpdateResult result;
             try
@@ -96,8 +96,12 @@ internal sealed partial class DesktopIntegration
                 var checkout = UpdateCheck.RecordedCheckout( bundle );
                 var source = checkout is null ? null : new UpdateCheck( checkout, build.Revision, git );
                 result = await new ReleaseUpdateCheck( http, build.Version, daemon, source )
-                    .RunAsync( )
+                    .RunAsync( stop )
                     .ConfigureAwait( false );
+            }
+            catch ( OperationCanceledException ) when ( stop.IsCancellationRequested )
+            {
+                throw;
             }
             catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {
@@ -105,7 +109,12 @@ internal sealed partial class DesktopIntegration
                 result = new( new UpdateFailedNotice( new FixedWorkerNotice( WorkerNoticeId.OperationFailed ) ), Failed: true );
             }
 
-            _completions.Post( new UpdateChecked( result, manual ) );
+            if ( stop.IsCancellationRequested )
+            {
+                return;
+            }
+
+            _post( new UpdateChecked( result, manual ) );
         } );
     }
 
@@ -212,7 +221,7 @@ internal sealed partial class DesktopIntegration
     private void WriteUpdateRecord( UpdateCheckRecord record, byte[] encoded ) => _host.QueueSettingsWork( ( ) => record.Write( encoded ) );
 
     private void Notify( string message ) =>
-        _ = Notifications.SendAsync( _controller.UiText.AppNotices.UpdateTitle, message );
+        Notifications.Send( _controller.UiText.AppNotices.UpdateTitle, message );
 }
 
 file static class UpdateNames

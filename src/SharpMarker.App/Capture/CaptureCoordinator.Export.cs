@@ -54,7 +54,7 @@ internal sealed partial class CaptureCoordinator
         }
         catch ( ArgumentException error )
         {
-            _completions.Post( new ServiceCompleted( operation, request.Fail( error.Message ) ) );
+            _post( new ServiceCompleted( operation, request.Fail( error.Message ) ) );
 
             return;
         }
@@ -63,7 +63,7 @@ internal sealed partial class CaptureCoordinator
         {
             var reason = AnnotatedCaptureNotices.Refusal( blocked );
             var unavailable = new AnnotatedCaptureUnavailableNotice( reason );
-            _completions.Post( new ServiceCompleted( operation, request.Fail( unavailable ) ) );
+            _post( new ServiceCompleted( operation, request.Fail( unavailable ) ) );
 
             return;
         }
@@ -132,7 +132,7 @@ internal sealed partial class CaptureCoordinator
             // The pages carry no desktop, but a live page's text halos read the frozen one, as on screen.
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, budget.Token );
             var prepared = PdfExportService.Prepare( request.Snapshot, request.Pages, request.Name, scale, readAsset, _time.GetLocalNow( ),
-                budget.Token, colors, options, ( done, total ) => _completions.Post( new ServiceProgress( request.Operation, done, total ) ) );
+                budget.Token, colors, options, ( done, total ) => _post( new ServiceProgress( request.Operation, done, total ) ) );
 
             var completion = prepared switch
             {
@@ -171,7 +171,7 @@ internal sealed partial class CaptureCoordinator
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, budget.Token );
             var result = new MarkdownExportService( )
                 .Save( request, capture, options, scale, readAsset, _time.GetLocalNow( ), budget.Token, colors,
-                    ( done, total ) => _completions.Post( new ServiceProgress( request.Operation, done, total ) ) );
+                    ( done, total ) => _post( new ServiceProgress( request.Operation, done, total ) ) );
 
             return MarkdownExportCompletion.From( result );
         }, owned );

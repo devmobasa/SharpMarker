@@ -12,18 +12,6 @@ using DomainTokens = global::SharpMarker.Domain;
 
 namespace SharpMarker.Interaction.Notices;
 
-/// <summary>A goal of the first-run tour, met by doing it whichever way: by key, toolbar, menu or palette.</summary>
-internal enum TourGoal
-{
-    Draw, Undo, Color, Size, Menu, Palette, Help, Hide
-}
-
-/// <summary>One thing a step asks for, and the command whose key it shows beside it.</summary>
-internal sealed record TourTask( TourGoal Goal, string Label, string? Command = null );
-
-/// <summary>A step of the tour: its title and the tasks that finish it.</summary>
-internal sealed record TourStep( string Title, ImmutableArray<TourTask> Tasks, bool RequiresAnswer = false );
-
 /// <summary>
 /// The first-run tour and the shortcut tips. The tour is a card of five steps, each finished by doing what it asks, however it is done;
 /// a step whose goals were met earlier is passed over. A tip suggests the key for a command run three times in a row the long way, from

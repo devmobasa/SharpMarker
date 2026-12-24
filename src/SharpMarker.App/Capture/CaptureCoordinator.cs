@@ -27,9 +27,11 @@ internal sealed partial class CaptureCoordinator( OwnerContext context, CaptureS
 {
     private readonly InteractionController _controller = context.Controller;
 
-    private readonly OwnerCompletionQueue<OwnerResult> _completions = context.Completions;
+    private readonly Action<OwnerResult> _post = context.Post;
 
     private readonly OperationWorkers _workers = context.Workers;
+
+    private readonly OwnerJobs _jobs = context.Jobs;
 
     private readonly ILogger _logger = context.Logger;
 
@@ -144,9 +146,6 @@ internal sealed partial class CaptureCoordinator( OwnerContext context, CaptureS
     /// <summary>Direct captures started while the application runs, across showings; diagnostics snapshots report it.</summary>
     internal int DesktopCaptures => _desktopCaptures;
 
-    /// <summary>The latest window listing, which shutdown waits for; each listing ends within the IPC timeout.</summary>
-    internal Task WindowWork => _windowWork;
-
     /// <summary>An operation was cancelled: its overlay capture ends, and so does the direct read of a pick, so neither falls back later.</summary>
     internal void Cancel( OperationId operation )
     {
@@ -232,7 +231,7 @@ internal sealed partial class CaptureCoordinator( OwnerContext context, CaptureS
                 return true;
             case AbandonScreenRecording:
                 _recordingConditions.Invalidate( );
-                _ = Task.Run( AbandonRecordingAsync );
+                _jobs.Start( OwnerJob.AbandonRecording, _ => AbandonRecordingAsync( ) );
 
                 return true;
             case ImportPdfFile pdf:

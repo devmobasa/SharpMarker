@@ -133,13 +133,13 @@ internal sealed class RecordingStartSurface( IRecordingStartContext app ) : ISur
         var text = app.UiText.Popup.Chrome;
         var panel = Panel;
         var message = new Rect2( panel.Left + Padding, panel.Top + Padding, panel.Right - Padding, CancelButton.Top - Gap );
-        Add( builder, PanelKey, panel, new WidgetVisual( WidgetKinds.Panel, "" ) );
-        Add( builder, MessageKey, message, new WidgetVisual( WidgetKinds.Label, text.RecordingWarning ) );
+        Add( builder, PanelKey, panel, new WidgetVisual( WidgetKind.Panel, "" ) );
+        Add( builder, MessageKey, message, new WidgetVisual( WidgetKind.Label, text.RecordingWarning ) );
         Add( builder, StartKey, StartButton, Action( text.RecordingStart, Part.Start ) );
         Add( builder, CancelKey, CancelButton, Action( text.RecordingCancel, Part.Cancel ) );
     }
 
-    private WidgetVisual Action( string label, Part part ) => new( WidgetKinds.ActionButton, label, Pressed: _pressed == part ) { Centered = true };
+    private WidgetVisual Action( string label, Part part ) => new( WidgetKind.ActionButton, label, Pressed: _pressed == part ) { Centered = true };
 
     private static void Add( DisplayListBuilder builder, string key, Rect2 bounds, object visual ) =>
         builder.Add( new( new( NodeLayer.Overlay, key, 0 ), bounds, NodeSpace.Screen, visual ) );

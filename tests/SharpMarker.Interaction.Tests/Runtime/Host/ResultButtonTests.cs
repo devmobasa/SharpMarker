@@ -96,7 +96,7 @@ public sealed class ResultButtonTests
     internal static void Click( Scenario s, string label )
     {
         var point = s.App.Build( )
-            .Single( node => node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton } visual && visual.Label == label ).Bounds.Center;
+            .Single( node => node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton } visual && visual.Label == label ).Bounds.Center;
         s.Press( point.X, point.Y ).Release( );
     }
 }

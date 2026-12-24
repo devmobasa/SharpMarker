@@ -22,7 +22,7 @@ public sealed class SaveCompletionTests
             using var source = new SessionStore( path );
             using var initial = source.Save( Session.Create( ), 0 ).Value!;
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var owner = new SessionPersistence( path, new ManualTimeProvider( ), queue );
+            using var owner = new SessionPersistence( path, new ManualTimeProvider( ), result => queue.Post( result ) );
             owner.Restore( load: false );
             Assert.True( owner.Restore( )
                 .Success );
@@ -59,7 +59,7 @@ public sealed class SaveCompletionTests
         {
             var path = Path.Combine( root.FullName, "session.json" );
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var owner = new SessionPersistence( path, TimeProvider.System, queue );
+            using var owner = new SessionPersistence( path, TimeProvider.System, result => queue.Post( result ) );
             var session = Session.Create( );
             owner.Start( session );
             if ( fail )

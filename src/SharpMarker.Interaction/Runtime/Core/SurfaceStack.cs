@@ -14,7 +14,27 @@ public readonly record struct SurfaceId( string Value );
 [Flags]
 public enum SurfaceTraits
 {
-    None = 0, Modal = 1, AcceptsKeys = 2, AcceptsText = 4, DismissOnOutsidePress = 8, HitTransparent = 16, HidePresentation = 32, Context = 64, Chrome = 128
+    None = 0,
+    Modal = 1,
+    AcceptsKeys = 2,
+    AcceptsText = 4,
+    DismissOnOutsidePress = 8,
+    HitTransparent = 16,
+    HidePresentation = 32,
+    Context = 64,
+    Chrome = 128,
+
+    /// <summary>The surface keeps text from its construction, so a language change cancels and closes it.</summary>
+    ClosesOnLanguageChange = 256,
+
+    /// <summary>The surface is created once with the runtime; hiding the overlay closes everything else.</summary>
+    Permanent = 512,
+
+    /// <summary>The surface stays open over a page change it or anything else makes; adopting another session still closes the boards panel.</summary>
+    StaysOverPageChange = 1024,
+
+    /// <summary>The surface serves drawing, so it neither refuses nor ends passthrough.</summary>
+    ServesDrawing = 2048
 }
 
 public enum Claim

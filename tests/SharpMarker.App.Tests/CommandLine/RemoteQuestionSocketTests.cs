@@ -171,7 +171,7 @@ public sealed class RemoteQuestionSocketTests : IDisposable
     private static Task ShutdownDuringBundleWrite( DaemonInstance holder, RemoteAsked call, string directory, bool published, CancellationToken stop )
     {
         // Keep the native render context on its creating thread through shutdown and disposal, as RunOwned does.
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         using var resume = new ManualResetEventSlim( );
         var time = TimeProvider.System;
         var positioned = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );

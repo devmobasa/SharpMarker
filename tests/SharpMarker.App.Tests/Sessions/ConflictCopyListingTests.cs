@@ -24,7 +24,7 @@ public sealed class ConflictCopyListingTests : IDisposable
     {
         var opened = SaveTwiceElsewhere( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( SessionPath, TimeProvider.System, queue ) { Recent = Catalogue };
+        using var owner = new SessionPersistence( SessionPath, TimeProvider.System, result => queue.Post( result ) ) { Recent = Catalogue };
         owner.Start( opened.Session );
         owner.Save( opened.Session, force: true );
         owner.Wait( );

@@ -62,7 +62,7 @@ internal sealed class RegionPickerContext : IRegionPickerContext, IMeasureContex
     /// <summary>The key of the measure command, which closes the ruler as it opened it.</summary>
     public bool MeasureBound( KeyEvent key ) => _owner
         .Commands.Matches( key )
-        .Any( match => match.Name == RegionPicking.MeasureCommand );
+        .Any( match => match.Name == CommandNames.ToggleMeasure );
 
     public Outcome EndMeasure( ) => _owner.RegionPicking.EndMeasure( );
 

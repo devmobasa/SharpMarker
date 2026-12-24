@@ -104,7 +104,7 @@ public sealed class PanelRedesignScreenshots
         }
 
         // Every colour field shows its whole value (#RRGGBB, or #RRGGBBAA with alpha) beside the swatch, whatever sits on its row.
-        foreach ( var node in nodes.Where( node => node.Payload is WidgetVisual { Kind: "ColorField" } ) )
+        foreach ( var node in nodes.Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.ColorField } ) )
         {
             var detail = (( WidgetVisual ) node.Payload).Detail!;
             var room = node.Bounds.Width - SharpMarker.Interaction.Widgets.PanelGrid.ColorText - SharpMarker.Interaction.Widgets.PanelGrid.TextInset;

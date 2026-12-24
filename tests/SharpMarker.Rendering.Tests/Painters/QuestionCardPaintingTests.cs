@@ -98,7 +98,7 @@ public sealed class QuestionCardPaintingTests
     private static bool IsMarkHint( DisplayNode node ) => node.Key.Owner == "recoveries:mark-hint";
 
     private static bool IsButton( DisplayNode node ) => node.Key.Owner.StartsWith( "recoveries:", StringComparison.Ordinal ) &&
-                                                        node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton };
+                                                        node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton };
 
     private static SKBitmap Render( SkiaTextLayoutEngine text, InteractionController app, ImmutableArray<DisplayNode> nodes )
     {

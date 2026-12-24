@@ -1,0 +1,53 @@
+namespace SharpMarker.Interaction.Localization;
+
+public sealed partial class AppNoticesText
+{
+    public static AppNoticesText SimplifiedChinese { get; } = new( )
+    {
+        DebugInfoCollecting = "正在收集调试信息…",
+        DebugInfoAlreadyCollecting = "已在收集调试信息",
+        DebugInfoCopied = "调试信息已复制 · 可用于排查问题",
+        DebugInfoNotCopied = "无法将调试信息复制到剪贴板",
+        RecentSessionMissingFormat = "{0} · 缺失",
+        SessionConflictCopyFormat = "{0} · 原会话已保留；更改已保存为 {1}",
+        SessionDeferredCleanupFormat = "{0} · 清理或最近会话列表更新已推迟",
+        SessionConflictDeferredCleanupFormat = "{0} · 原会话已保留；更改已保存为 {1} · 清理或最近会话列表更新已推迟",
+        VisualOnlyWarningFormat = " · 仅视觉效果：{0}",
+        TrayBusy = "请先结束当前交互，再使用托盘",
+        OperationBusy = "请先完成当前操作",
+        OperationBlockedFormat = "请先完成当前操作：{0}",
+        UpdateSettingsInvalid = "已跳过更新检查：请先修正更新设置",
+        UpdateAlreadyChecking = "已在检查更新",
+        UpdateChecking = "正在检查更新…",
+        UpdateTitle = "Wayscriber 更新",
+        ConfigurationSessionUnreadable = "配置未应用：无法读取会话设置 · 保留原设置",
+        ConfigurationInvalidValues = "配置包含无效值；有效设置已应用。",
+        StyleSaved = "样式库已保存",
+        StyleConflict = "预设已在设置中更改；上次预设更改未保存。",
+        MissingImageObject = "图像对象缺失。请恢复其资源文件，再选择“重试图像”。",
+        MissingPageImage = "页面图像缺失。请恢复其资源文件，再选择“重试页面图像”。",
+        SessionCreated = "会话已创建",
+        SessionOpened = "会话已打开",
+        RecentSessionRemoved = "最近会话记录已移除",
+        ConfigurationNotAppliedFormat = "配置未应用：{0} · 保留原设置",
+        ConfigurationNotReadFormat = "配置未读取：{0}",
+        UpdateDisabledFormat = "本次运行已关闭更新检查（{0}=1）",
+        InstalledReleaseFormat = "已更新到 {0}",
+        StyleRestoreFailedFormat = "无法恢复样式库：{0}",
+        StyleReloadFailedFormat = "样式库未应用：{0} · 保留当前预设",
+        StyleConflictUnreadableFormat = "预设已在设置中更改；上次预设更改未保存。无法读取文件：{0} · 保留当前预设",
+        SettingsSaveFailedFormat = "无法保存 {0}：{1}",
+        SessionSavedAsFormat = "会话已另存为 {0}",
+        SessionRenamedFormat = "会话已重命名为 {0}",
+        SanitizedCopySavedFormat = "脱敏副本已保存：{0}{1} · 原会话仍含未遮盖的像素",
+        SessionFailedFormat = "会话操作失败：{0}",
+        SessionNotOpenedFormat = "会话未打开：{0}",
+        NoticeAndWarningFormat = "{0} · {1}",
+        ImportImageFailedFormat = "导入图像：{0}",
+        OpenSessionFailedFormat = "打开会话：{0}",
+        AnnotatedCaptureUnavailableFormat = "无法获取带标注的截图：{0}",
+        RestoredAnnotationsOneFormat = "已从上次会话恢复 {0} 条标注",
+        RestoredAnnotationsManyFormat = "已从上次会话恢复 {0} 条标注",
+        PreferredOutputMissingFormat = "首选显示器 {0} 未连接 · 已在其他显示器上打开"
+    };
+}

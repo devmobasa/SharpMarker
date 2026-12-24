@@ -67,13 +67,13 @@ public sealed class NewSessionOnStartTests : IDisposable
     public void TheFirstSavePutsTheNewSessionInThePanel( )
     {
         using var app = Launch( "--daemon" );
-        var controller = Field<InteractionController>( app, "_controller" );
-        var persistence = Field<SessionPersistence>( app, "_persistence" );
+        var controller = app.Controller;
+        var persistence = app.Persistence;
         Assert.True( persistence.StartsNew );
         Draw( controller );
 
         app.Sessions.Observe( );
-        app.Sessions.Finish( TimeSpan.FromSeconds( 20 ), ( _, _ ) => Task.CompletedTask );
+        app.Sessions.Finish( TimeSpan.FromSeconds( 20 ), ( ) => app.Completions.Drain( app.Handle ), ( _, _ ) => Task.CompletedTask );
 
         Assert.False( persistence.StartsNew );
         Assert.Contains( RecentSessions( app ), item => item.Token == persistence.ActivePath );
@@ -86,7 +86,7 @@ public sealed class NewSessionOnStartTests : IDisposable
 
         using var app = Launch( "--daemon", "--session", named );
 
-        Assert.Equal( named, Field<SessionPersistence>( app, "_persistence" ).ActivePath );
+        Assert.Equal( named, app.Persistence.ActivePath );
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class NewSessionOnStartTests : IDisposable
     {
         using var app = Launch( "--daemon" );
         Assert.True( app.Sessions.Recoveries.Work.Wait( TimeSpan.FromSeconds( 20 ), TestContext.Current.CancellationToken ) );
-        var controller = Field<InteractionController>( app, "_controller" );
+        var controller = app.Controller;
         Assert.Empty( controller.State.Scene.Shapes );
         if ( draw )
         {
@@ -160,7 +160,7 @@ public sealed class NewSessionOnStartTests : IDisposable
         }
 
         app.Sessions.Observe( );
-        app.Sessions.Finish( TimeSpan.FromSeconds( 20 ), ( _, _ ) => Task.CompletedTask );
+        app.Sessions.Finish( TimeSpan.FromSeconds( 20 ), ( ) => app.Completions.Drain( app.Handle ), ( _, _ ) => Task.CompletedTask );
     }
 
     private ActiveApplication Launch( params string[] arguments )
@@ -183,8 +183,6 @@ public sealed class NewSessionOnStartTests : IDisposable
     private static System.Collections.Immutable.ImmutableArray<RecentSessionItem> RecentSessions( ActiveApplication app ) =>
         ( System.Collections.Immutable.ImmutableArray<RecentSessionItem> ) typeof( SessionCoordinator ).GetField( "_recentSessions", Hidden )!
             .GetValue( app.Sessions )!;
-
-    private static T Field<T>( ActiveApplication app, string name ) => ( T ) typeof( ActiveApplication ).GetField( name, Hidden )!.GetValue( app )!;
 
     /// <summary>The old drawing's file as it is on disk.</summary>
     private string Snapshot( ) => Convert.ToHexString( File.ReadAllBytes( _paths.DefaultSession ) );

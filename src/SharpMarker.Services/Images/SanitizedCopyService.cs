@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using System.Security.Cryptography;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
-using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 using SharpMarker.Rendering.Painters;
 using DomainTokens = global::SharpMarker.Domain;

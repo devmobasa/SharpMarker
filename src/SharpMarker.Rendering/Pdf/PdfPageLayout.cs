@@ -1,6 +1,6 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering.Painters;
 
 namespace SharpMarker.Rendering;

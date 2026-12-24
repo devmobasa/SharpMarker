@@ -10,7 +10,7 @@ public sealed class RecentScreenshotActionTests
     [InlineData( TrayActionNames.CopyScreenshot )]
     public async Task AScreenshotTrayActionReportsAMissingFileWhenTheWorkerReturns( string action )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var missing = Path.Combine( Path.GetTempPath( ), $"{Guid.NewGuid( ):N}.png" );
 
         daemon.Handle( new TrayRequested( new( action, missing ) ) );

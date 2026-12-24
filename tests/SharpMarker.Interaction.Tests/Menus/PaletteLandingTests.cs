@@ -189,7 +189,7 @@ public sealed class PaletteLandingTests
 
         var rows = s
             .App.Build( )
-            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
+            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
             .ToArray( );
 
         var second = rows[1];
@@ -213,7 +213,7 @@ public sealed class PaletteLandingTests
 
         var recent = Assert.IsType<WidgetVisual>( s
             .App.Build( )
-            .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
+            .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
             .Payload );
 
         Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, null), (recent.Label, recent.Detail) );
@@ -228,7 +228,7 @@ public sealed class PaletteLandingTests
 
         var second = s
             .App.Build( )
-            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
+            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
             .ElementAt( 1 );
 
         var label = Assert.IsType<WidgetVisual>( second.Payload ).Label;
@@ -254,7 +254,7 @@ public sealed class PaletteLandingTests
 
         var recent = Assert.IsType<WidgetVisual>( s
             .App.Build( )
-            .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
+            .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
             .Payload );
 
         Assert.Equal( (label == "Shape Pen tool" ? "Return to pen" : label, null), (recent.Label, recent.Detail) );

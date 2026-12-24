@@ -14,7 +14,7 @@ public sealed class RemoteCommandReceiptTests
     [InlineData( "open /home/someone/notes", "unknown" )]
     public async Task ARemoteCommandWithAnUnknownNameIsRecordedAsRefusedWithoutOtherText( string sent, string recorded )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
 
         daemon.Handle( new RemoteAsked( new( RemoteRequestKind.Command, sent ), CancellationToken.None ) );
 
@@ -29,7 +29,7 @@ public sealed class RemoteCommandReceiptTests
     [InlineData( "toggle_light_mode" )]
     public async Task ARemoteCommandRefusedByTheSettingIsRecordedWithTheWordsOfItsReply( string name )
     {
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) =>
+        using var daemon = new Daemon( prepare: ( _, store ) =>
             Assert.True( store.Save( new( ) { Daemon = new( ) { AllowRemoteControl = false, Tray = false } } ).Success ) );
         var command = new RemoteAsked( new( RemoteRequestKind.Command, name ), CancellationToken.None );
 
@@ -49,7 +49,7 @@ public sealed class RemoteCommandReceiptTests
     public async Task ARefusedRemoteCommandIsRecordedWithoutItsValue( string name )
     {
         const string value = "/home/someone/notes";
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, false ) );
         var command = new RemoteAsked( new( RemoteRequestKind.Command, name, value ), CancellationToken.None );
 
@@ -66,7 +66,7 @@ public sealed class RemoteCommandReceiptTests
     public async Task AQueuedRemoteCommandIsRecordedOnceAndRefusedWhenItsCallerLeft( )
     {
         using var stop = new CancellationTokenSource( );
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.Handle( new RemoteAsked( new( RemoteRequestKind.Command, CommandNames.ToggleWhiteboard ), stop.Token ) );
         Assert.Null( Assert.Single( await Receipts( daemon ) ).Refusal );
 
@@ -76,7 +76,7 @@ public sealed class RemoteCommandReceiptTests
         Assert.Equal( "The caller stopped waiting before it ran", Assert.Single( await Receipts( daemon ) ).Refusal );
     }
 
-    private static async Task<ImmutableArray<ReceivedCommand>> Receipts( DaemonControlTests.Daemon daemon )
+    private static async Task<ImmutableArray<ReceivedCommand>> Receipts( Daemon daemon )
     {
         var history = new CommandHistoryRequest( false );
         daemon.Handle( new CommandHistoryAsked( history ) );

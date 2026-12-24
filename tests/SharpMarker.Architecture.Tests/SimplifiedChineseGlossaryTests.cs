@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using System.Reflection;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Architecture.Tests;
 
@@ -11,20 +12,9 @@ public sealed partial class SimplifiedChineseGlossaryTests
     [Fact]
     public void ShippedChineseAreasUseRequiredGlossaryTerms( )
     {
-        foreach ( var assemblyName in LocalNames.Assemblies )
+        foreach ( var area in TranslatedAreas( ) )
         {
-            var assembly = Assembly.Load( assemblyName );
-            var areas = assembly
-                .GetTypes( )
-                .Where( IsChineseArea );
-            foreach ( var area in areas )
-            {
-                var contract = area.BaseType!;
-                var englishName = area.FullName!.Replace( LocalNames.ChinesePrefix, LocalNames.EnglishPrefix, StringComparison.Ordinal );
-                var englishType = assembly.GetType( englishName, throwOnError: true )!;
-                Assert.Equal( contract, englishType.BaseType );
-                CompareArea( contract, Create( englishType ), Create( area ) );
-            }
+            CompareArea( area.Contract, area.English, area.Chinese! );
         }
     }
 
@@ -46,8 +36,8 @@ public sealed partial class SimplifiedChineseGlossaryTests
     [Fact]
     public void TypedAreaComparisonAcceptsTermsAndRejectsEnglishFallback( )
     {
-        var english = new EnglishFontPickerText( );
-        var translated = new EnglishFontPickerText( value => value
+        var english = FontPickerText.English;
+        var translated = TransformedText.Of( english, value => value
             .Replace( "font picker", "字体选择器", StringComparison.OrdinalIgnoreCase )
             .Replace( "Monospace", "等宽字体", StringComparison.Ordinal ) );
         CompareArea( typeof( FontPickerText ), english, translated );
@@ -85,7 +75,7 @@ public sealed partial class SimplifiedChineseGlossaryTests
         var constructor = Assert.Single( type.GetConstructors( LocalNames.InstanceMembers ), HasSupportedParameters );
         var arguments = constructor
             .GetParameters( )
-            .Select( parameter => parameter.IsOptional ? parameter.DefaultValue : Samples( parameter.ParameterType, type )[0] )
+            .Select( parameter => parameter.IsOptional ? parameter.DefaultValue : Samples( parameter.ParameterType, IsChineseArea( type ) )[0] )
             .ToArray( );
 
         return constructor.Invoke( arguments );
@@ -94,8 +84,6 @@ public sealed partial class SimplifiedChineseGlossaryTests
     private static bool HasSupportedParameters( ConstructorInfo constructor ) => constructor
         .GetParameters( )
         .All( parameter => parameter.IsOptional || IsTextContract( parameter.ParameterType ) );
-
-    private static bool IsTextContract( Type type ) => type.IsAbstract && type.Name.EndsWith( LocalNames.TextSuffix, StringComparison.Ordinal );
 
     private static void CompareArea( Type contract, object english, object chinese, Action<string, string, string>? visit = null )
     {
@@ -137,10 +125,10 @@ public sealed partial class SimplifiedChineseGlossaryTests
 
         Assert.NotNull( chinese );
         var valueType = english.GetType( );
-        if ( IsTextArea( valueType, LocalNames.EnglishPrefix ) )
+        if ( ContractOf( valueType ) is { } contract )
         {
-            // Nested areas have different implementation types but share the same abstract display contract.
-            CompareArea( valueType.BaseType!, english, chinese, visit );
+            // Nested areas may have different implementation types but share the same display contract.
+            CompareArea( contract, english, chinese, visit );
 
             return;
         }
@@ -217,11 +205,11 @@ public sealed partial class SimplifiedChineseGlossaryTests
 
     private static object? EntryValue( object entry ) => entry.GetType( ).GetProperty( LocalNames.ValueProperty )!.GetValue( entry );
 
-    private static IEnumerable<object?[]> Arguments( MethodInfo method, Type area )
+    private static IEnumerable<object?[]> Arguments( MethodInfo method, bool chinese )
     {
         var samples = method
             .GetParameters( )
-            .Select( parameter => Samples( parameter.ParameterType, area ) )
+            .Select( parameter => Samples( parameter.ParameterType, chinese ) )
             .ToArray( );
 
         var baseline = samples
@@ -242,12 +230,12 @@ public sealed partial class SimplifiedChineseGlossaryTests
         }
     }
 
-    private static object?[] Samples( Type type, Type area )
+    private static object?[] Samples( Type type, bool chinese )
     {
         var underlying = Nullable.GetUnderlyingType( type );
         if ( underlying is not null )
         {
-            return [.. Samples( underlying, area ), null];
+            return [.. Samples( underlying, chinese ), null];
         }
 
         if ( type.IsEnum )
@@ -270,17 +258,12 @@ public sealed partial class SimplifiedChineseGlossaryTests
             return [new EnglishCommandText( _ => LocalNames.Argument )];
         }
 
-        if ( type.IsAbstract && type.Name.EndsWith( LocalNames.TextSuffix, StringComparison.Ordinal ) )
+        if ( IsTextContract( type ) )
         {
-            var prefix = IsChineseArea( area ) ? LocalNames.ChinesePrefix : LocalNames.EnglishPrefix;
-            var implementation = type.Assembly.GetType( type.Namespace + "." + prefix + type.Name );
-            if ( implementation is null )
-            {
-                // Parallel translation batches pass English for dependencies owned by a different area.
-                implementation = type.Assembly.GetType( type.Namespace + "." + LocalNames.EnglishPrefix + type.Name, throwOnError: true )!;
-            }
+            var area = AreaOf( type );
 
-            return [Create( implementation )];
+            // Parallel translation batches pass English for dependencies owned by a different area.
+            return [chinese ? area.Chinese ?? area.English : area.English];
         }
 
         return Type.GetTypeCode( type ) switch
@@ -324,6 +307,8 @@ public sealed partial class SimplifiedChineseGlossaryTests
 
         internal const string TextSuffix = "Text";
 
+        internal const string PatternSuffix = "Format";
+
         internal const string KeyProperty = "Key";
 
         internal const string ValueProperty = "Value";
@@ -335,6 +320,11 @@ public sealed partial class SimplifiedChineseGlossaryTests
         internal const string LayoutSections = "SharpMarker.Interaction.Localization.PopupText.LayoutSections[";
 
         internal const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        internal const BindingFlags StaticMembers = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        /// <summary>Text classes that hold the areas of a process and have a static instance for a language, but no text of their own.</summary>
+        internal static readonly string[] Bundles = ["UiText", "ConfiguratorText"];
 
         // Stable drawing values, automation ids, icon tokens and command names are deliberately outside translation.
         internal static readonly (string Type, string Member)[] PreservedMembers =

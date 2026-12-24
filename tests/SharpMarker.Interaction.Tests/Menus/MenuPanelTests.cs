@@ -15,7 +15,7 @@ public sealed class MenuPanelTests
 
         var nodes = s.App.Build( );
         Assert.Contains( nodes,
-            node => node.Key.Owner == "menu:summary" && node.Payload is WidgetVisual { Kind: "PanelHeader", Label: "Page 1", Detail: "Pen" } );
+            node => node.Key.Owner == "menu:summary" && node.Payload is WidgetVisual { Kind: WidgetKind.PanelHeader, Label: "Page 1", Detail: "Pen" } );
 
         var tool = Row( s, "Tool" );
         Assert.Equal( "Pen", tool.Detail );
@@ -76,13 +76,13 @@ public sealed class MenuPanelTests
             .Select( node => ( WidgetVisual ) node.Payload )
             .ToArray( );
 
-        Assert.All( rows.Where( row => row.Kind == "Command" ), row =>
+        Assert.All( rows.Where( row => row.Kind == WidgetKind.Command ), row =>
         {
             Assert.Equal( WidgetLook.Action, row.Look );
             Assert.NotNull( row.IconKey );
         } );
 
-        Assert.All( rows.Where( row => row.Kind == "Separator" ), row => Assert.Equal( WidgetLook.Action, row.Look ) );
+        Assert.All( rows.Where( row => row.Kind == WidgetKind.Separator ), row => Assert.Equal( WidgetLook.Action, row.Look ) );
     }
 
     [Fact]

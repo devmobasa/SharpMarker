@@ -1,21 +1,15 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Canvas;
-using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
-using SharpMarker.Interaction.Presentation;
-using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Interaction.Widgets;
 
 namespace SharpMarker.Interaction.Runtime.Core;
 
-internal interface IWidgetCommandCatalog
-{
-    CommandCatalog Commands { get; }
-}
-
 /// <summary>The commands a widget can activate, rebind or forward, and closing its surface.</summary>
-internal interface IWidgetCommands : IWidgetCommandCatalog
+internal interface IWidgetCommands
 {
+    bool HasCommand( string name );
+
     Outcome ActivateToolbar( string command, Rect2? anchor = null );
 
     Outcome EditShortcut( string command );
@@ -30,7 +24,7 @@ internal interface IWidgetCommands : IWidgetCommandCatalog
 /// <summary>The style edits made by a widget's slider or colour field.</summary>
 internal interface IWidgetStyleEdits
 {
-    StyleEditSession? BeginStyleEdit( string? property = null );
+    IPropertyEdit? BeginStyleEdit( string? property = null );
 
     Outcome StepHighlightRadius( int steps );
 
@@ -47,7 +41,7 @@ internal interface IWidgetStyleEdits
 
 internal interface IPropertiesStyleEdits
 {
-    StyleEditSession? BeginPropertiesEdit( );
+    IPropertyEdit? BeginPropertiesEdit( );
 
     Outcome ActivatePropertyChoice( string command );
 }
@@ -71,7 +65,7 @@ internal interface IWidgetSurfaceContext : IInteractionText, IInteractionClock, 
 }
 
 /// <summary>A command row's availability and checked state.</summary>
-internal interface IWidgetCommandQueries : IWidgetCommandCatalog
+internal interface IWidgetCommandQueries
 {
     Availability Availability( string name );
 
@@ -93,42 +87,6 @@ internal interface IPropertyRowsContext : IInteractionText, ISessionRead, IShape
     EraserMode EraserMode { get; }
 
     Rgba NextNoteColor { get; }
-}
-
-/// <summary>What the toolbar's style controls read, also when built inside a popup.</summary>
-internal interface IToolbarStylesContext : IPropertyRowsContext
-{
-    System.Collections.Immutable.ImmutableArray<ShapeId> Selection { get; }
-
-    Shape? PrimaryShape { get; }
-
-    Shape? TypedShape { get; }
-
-    ToolSettings? PreviewTools { get; }
-
-    PresentationMode PresentationMode { get; }
-
-    ToolbarConfig ShownToolbar { get; }
-
-    bool StickyNoteArmed { get; }
-
-    SharpMarker.Domain.Kinds.EraserShape EraserShape { get; }
-
-    string FontFamily { get; }
-
-    Shape? FillShape( );
-
-    string? HardToSeeOn( Rgba ink );
-
-    bool CanMagnifySpotlight { get; }
-
-    float SpotlightMagnification { get; }
-
-    float ClickRadius { get; }
-
-    AppConfig Config { get; }
-
-    bool PenFeelOpen { get; }
 }
 
 /// <summary>The toolbar's size edit, without access to the rest of the popup's context.</summary>

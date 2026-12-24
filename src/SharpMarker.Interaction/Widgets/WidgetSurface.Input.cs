@@ -1,7 +1,6 @@
 using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
@@ -308,7 +307,7 @@ public partial class WidgetSurface
         Toggle toggle => toggle.Command,
         _ => null
     } is { } name &&
-                                                        _app.Commands.All.Any( command => command.Name == name )
+                                                        _app.HasCommand( name )
         ? name
         : null;
 

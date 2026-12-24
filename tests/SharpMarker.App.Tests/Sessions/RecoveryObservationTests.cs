@@ -6,7 +6,6 @@ using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.App.Tests;
@@ -56,7 +55,7 @@ public sealed class RecoveryObservationTests
     {
         AppPaths? profile = null;
         ConfigurationStore? store = null;
-        using var daemon = new DaemonControlTests.Daemon( save: true, prepare: ( paths, configuration ) =>
+        using var daemon = new Daemon( save: true, prepare: ( paths, configuration ) =>
         {
             profile = paths;
             store = configuration;
@@ -95,7 +94,7 @@ public sealed class RecoveryObservationTests
     {
         string recovery = "";
         string catalogue = "";
-        using var daemon = new DaemonControlTests.Daemon( save: true, prepare: ( paths, _ ) =>
+        using var daemon = new Daemon( save: true, prepare: ( paths, _ ) =>
         {
             catalogue = paths.Catalogue;
             recovery = Path.Combine( paths.StateDirectory, "Drawing.recovery-0123456789abcdef0123456789abcdef.wayscriber" );
@@ -137,10 +136,10 @@ public sealed class RecoveryObservationTests
             status.Parts.Any( part => part.Segment.Action == StatusAction.WaitingMessages && part.Segment.Label == "1 waiting" ) );
     }
 
-    private static void DrainRefresh( DaemonControlTests.Daemon daemon )
+    private static void DrainRefresh( Daemon daemon )
     {
         Assert.True( daemon.Sessions.Recoveries.Work.Wait( TimeSpan.FromSeconds( 10 ) ) );
-        var queue = ( OwnerCompletionQueue<OwnerResult> ) daemon.Field( "_completions" )!;
+        var queue = daemon.Completions;
         queue.Drain( daemon.Handle );
     }
 }

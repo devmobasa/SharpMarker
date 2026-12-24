@@ -49,7 +49,7 @@ internal sealed partial class CaptureCoordinator
         // The toolbar's monitor froze on its own before: it keeps the moment it froze at, not the present the read finds.
         var kept = request.KeptAsset is { } asset ? HeldFrozen( asset ) : null;
         var direct = DirectCapture( );
-        var portalLayout = PortalLayout.Reader( _completions );
+        var portalLayout = PortalLayout.Reader( _post );
 
         async Task<OperationCompletion<FrozenCaptured>> Work( CancellationToken stop )
         {

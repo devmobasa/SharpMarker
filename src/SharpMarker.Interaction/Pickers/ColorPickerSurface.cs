@@ -100,7 +100,8 @@ internal sealed partial class ColorPickerSurface : ILocalizedCommandRefusal
 
     private int ActionCount => _edit.Default is null ? PlainActionCount : DefaultActionCount;
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.DismissOnOutsidePress;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.DismissOnOutsidePress |
+                                   SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 40;
 

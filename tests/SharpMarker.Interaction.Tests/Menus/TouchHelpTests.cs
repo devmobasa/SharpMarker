@@ -35,7 +35,7 @@ public sealed class TouchHelpTests
         Assert.Contains( Rows( s ), row => row.Detail ==
             "Turn on Two-finger gestures in Settings › Drawing › Tablet and touch to pinch, move and tap." );
         Assert.DoesNotContain( Rows( s ), row => row.Label == "Pinch" );
-        Assert.Equal( "Touchpad pinch", TouchRows( s ).Last( row => row.Kind == "HelpGesture" ).Label );
+        Assert.Equal( "Touchpad pinch", TouchRows( s ).Last( row => row.Kind == WidgetKind.HelpGesture ).Label );
         s.Command( command );
         s.App.Suspend( );
         s.Command( command );
@@ -105,7 +105,7 @@ public sealed class TouchHelpTests
         Assert.Contains( Rows( s ), row => row.Label == "双指拖动" && row.Detail == "移动视图；在画板上移动画板" );
         Assert.Contains( Rows( s ), row => row.Label == "双指轻点" && row.Detail == "撤销" );
         Assert.Contains( Rows( s ), row => row.Label == "三指轻点" && row.Detail == "重做" );
-        Assert.Equal( "触控板捏合", TouchRows( s ).Last( row => row.Kind == "HelpGesture" ).Label );
+        Assert.Equal( "触控板捏合", TouchRows( s ).Last( row => row.Kind == WidgetKind.HelpGesture ).Label );
     }
 
     [Theory]
@@ -132,14 +132,14 @@ public sealed class TouchHelpTests
         Assert.Equal( enabled, Rows( s ).Any( row => row.Label == "Touchpad pinch" && row.Detail == "Zoom" ) );
         if ( enabled )
         {
-            Assert.Equal( "Touchpad pinch", TouchRows( s ).Last( row => row.Kind == "HelpGesture" ).Label );
+            Assert.Equal( "Touchpad pinch", TouchRows( s ).Last( row => row.Kind == WidgetKind.HelpGesture ).Label );
         }
 
         s.App.ApplyConfiguration( config with { Touch = config.Touch with { TouchpadPinch = !enabled } } );
         Assert.Equal( !enabled, Rows( s ).Any( row => row.Label == "Touchpad pinch" && row.Detail == "Zoom" ) );
         if ( !enabled )
         {
-            Assert.Equal( "Touchpad pinch", TouchRows( s ).Last( row => row.Kind == "HelpGesture" ).Label );
+            Assert.Equal( "Touchpad pinch", TouchRows( s ).Last( row => row.Kind == WidgetKind.HelpGesture ).Label );
         }
     }
 

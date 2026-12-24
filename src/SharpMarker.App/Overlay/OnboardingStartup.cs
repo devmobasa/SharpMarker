@@ -1,6 +1,5 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Integration;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Shortcuts;
@@ -8,17 +7,11 @@ using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.App;
 
-internal sealed class OnboardingStartup( AppPaths paths, OwnerCompletionQueue<OwnerResult> completions ) : IDisposable
+internal sealed class OnboardingStartup( AppPaths paths, Action<OwnerResult> post, OwnerJobs jobs )
 {
-    private readonly CancellationTokenSource _stop = new( );
-
     private OnboardingStore? _store;
 
     private long _releaseNoticeRevision;
-
-    internal Task LoadWork { get; set; } = Task.CompletedTask;
-
-    internal Task ReleaseNoticeWork { get; set; } = Task.CompletedTask;
 
     /// <summary>
     /// Reads <c>onboarding.json</c> off the owner thread, so opening never waits for it; until it arrives neither the tour nor a tip shows.
@@ -35,8 +28,7 @@ internal sealed class OnboardingStartup( AppPaths paths, OwnerCompletionQueue<Ow
 
         var store = new OnboardingStore( paths.Onboarding );
         _store = store;
-        var stop = _stop.Token;
-        LoadWork = Task.Run( async ( ) =>
+        jobs.Start( OwnerJob.OnboardingLoad, async stop =>
         {
             var document = store.Load( existing );
             try
@@ -46,7 +38,7 @@ internal sealed class OnboardingStartup( AppPaths paths, OwnerCompletionQueue<Ow
 
                 var import = document is { Tour: TourProgress.Pending, ImportAnswered: false } ? ReadTourImport( ) : null;
 
-                completions.Post( new OnboardingFound( document, desktop.BackgroundInstalled, desktop.DesktopEntryInstalled, desktop.ToggleKey, import ) );
+                post( new OnboardingFound( document, desktop.BackgroundInstalled, desktop.DesktopEntryInstalled, desktop.ToggleKey, import ) );
             }
             catch ( OperationCanceledException ) when ( stop.IsCancellationRequested )
             {
@@ -86,14 +78,13 @@ internal sealed class OnboardingStartup( AppPaths paths, OwnerCompletionQueue<Ow
         }
 
         var revision = _releaseNoticeRevision;
-        var previous = ReleaseNoticeWork;
-        var work = Task.Run( ( ) =>
+        jobs.Start( OwnerJob.ReleaseNotice, _ =>
         {
             var release = WhatsNewStore.PendingNotice( paths, AppBuild.InformationalVersion, progress.LastNotifiedRelease );
-            completions.Post( new InstalledReleaseFound( overlay, release, revision ) );
-        } );
+            post( new InstalledReleaseFound( overlay, release, revision ) );
 
-        ReleaseNoticeWork = previous.IsCompleted ? work : Task.WhenAll( previous, work );
+            return Task.CompletedTask;
+        } );
     }
 
     internal void OfferReleaseNotice( InstalledReleaseFound found, OwnerContext context )
@@ -111,26 +102,6 @@ internal sealed class OnboardingStartup( AppPaths paths, OwnerCompletionQueue<Ow
         if ( _store is { } store )
         {
             settings.WriteSettings( SettingsWriteKind.TourProgress, ( ) => store.Save( document ) );
-        }
-    }
-
-    internal void Cancel( )
-    {
-        try
-        {
-            _stop.Cancel( );
-        }
-        catch ( ObjectDisposedException )
-        {
-        }
-    }
-
-    public void Dispose( )
-    {
-        Cancel( );
-        if ( LoadWork.IsCompleted )
-        {
-            _stop.Dispose( );
         }
     }
 

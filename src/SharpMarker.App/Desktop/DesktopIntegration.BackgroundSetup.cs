@@ -54,7 +54,7 @@ internal sealed partial class DesktopIntegration
             result = new( null, error.Message );
         }
 
-        _completions.Post( result );
+        _post( result );
     } );
 
     private void CompleteBackgroundSetup( BackgroundSetupFinished result ) =>

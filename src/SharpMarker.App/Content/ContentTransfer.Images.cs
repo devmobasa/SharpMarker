@@ -65,7 +65,7 @@ internal sealed partial class ContentTransfer
              !_controller.State.Session.Document.Assets.TryGetValue( assetId.Value, out var metadata ) ||
              metadata.Bytes > 32 * 1024 * 1024 )
         {
-            _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.PageImageUnavailable ) ) );
+            _post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.PageImageUnavailable ) ) );
 
             return;
         }

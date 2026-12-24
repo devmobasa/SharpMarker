@@ -142,6 +142,7 @@ public sealed class PointerLeavingTests
 
     private static Point2 Toolbar( Scenario s ) => s
         .App.Build( )
-        .First( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: "Button" or "Toggle" } )
+        .First( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) &&
+                        node.Payload is WidgetVisual { Kind: WidgetKind.Button or WidgetKind.Toggle } )
         .Bounds.Center;
 }

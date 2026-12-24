@@ -9,7 +9,7 @@ public sealed class ResultSettingsTests
     [Fact]
     public void ARejectedUpdateValueOpensThatFieldInsteadOfTheGeneralSettingsPage( )
     {
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) =>
+        using var daemon = new Daemon( prepare: ( _, store ) =>
             File.WriteAllText( store.WritePath, """{"daemon":{"updateCheckHours":"broken"}}""" ) );
         daemon.CheckUpdates( manual: true );
         Assert.False( daemon.Desktop.CheckingUpdates );

@@ -41,10 +41,10 @@ public sealed class WidgetTooltipInteractionTests
             .Move( undo.X + 1, undo.Y )
             .Advance( 1000 );
 
-        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Tooltip" } );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } );
         s.Command( CommandNames.FocusToolbar );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Tooltip" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } );
         s.Key( TestKeys.Escape );
-        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Tooltip" } );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } );
     }
 }

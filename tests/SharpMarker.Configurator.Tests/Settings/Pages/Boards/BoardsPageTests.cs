@@ -214,6 +214,26 @@ public sealed class BoardsPageTests
         } );
     }
 
+    /// <summary>Renaming a template updates its caption in the start choices at once, keeping it selected.</summary>
+    [AvaloniaFact]
+    public async Task RenamingATemplateUpdatesTheStartChoicesAtOnce( )
+    {
+        await SettingsWindowTests.With( async ( window, document, _ ) =>
+        {
+            Show( window, document );
+            BoardGalleryTestActions.Select( window, "kanban" );
+            var name = AboutWindowTests.Find<TextBox>( window, BoardsNames.Template( 1, BoardsNames.Name ) );
+            var start = AboutWindowTests.Find<ComboBox>( window, FieldNames.Of( ConfiguratorSections.Boards, BoardKeys.Start ) );
+
+            SettingsWindowTests.Type( name, "Sprint board" );
+            SettingsWindowTests.EndFrame( );
+
+            Assert.Contains( "Sprint board", start.Items.OfType<BoardStartChoice>( ).Select( choice => choice.Label ) );
+            Assert.Equal( "Sprint board", (( BoardStartChoice ) start.SelectedItem!).Label );
+            await Task.CompletedTask;
+        } );
+    }
+
     /// <summary>The numbers take whole numbers only: a fraction typed is refused on leaving the field, which shows what is saved.</summary>
     [AvaloniaFact]
     public async Task TheNumbersTakeWholeNumbersOnly( )
@@ -296,6 +316,75 @@ public sealed class BoardsPageTests
 
             var reset = SettingsDefaults.Reset( document.Config, ConfiguratorSections.Boards ).Boards;
             Assert.Equal( 150, reset.PeekDelayMs );
+            await Task.CompletedTask;
+        } );
+    }
+
+    /// <summary>The peek delay's box, marker and document agree after an edit, after its own reset and after the page's reset.</summary>
+    [AvaloniaFact]
+    public async Task ThePeekDelayFollowsItsOwnResetAndThePagesReset( )
+    {
+        await SettingsWindowTests.With( async ( window, document, _ ) =>
+        {
+            Show( window, document );
+            var name = FieldNames.Of( ConfiguratorSections.Boards, BoardKeys.PeekDelayMs );
+            var delay = AboutWindowTests.Find<NumericUpDown>( window, name );
+
+            void AssertDelay( int expected, bool modified )
+            {
+                SettingsWindowTests.EndFrame( );
+                Assert.Equal( (expected, ( decimal? ) expected), (document.Config.Boards.PeekDelayMs, delay.Value) );
+                Assert.Equal( modified, AboutWindowTests.Find<Control>( window, FieldNames.Modified( name ) ).IsVisible );
+            }
+
+            AssertDelay( 150, modified: false );
+
+            Enter( window, delay, "200" );
+            AssertDelay( 200, modified: true );
+
+            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, FieldNames.Reset( name ) ) );
+            AssertDelay( 150, modified: false );
+
+            Enter( window, delay, "300" );
+            AssertDelay( 300, modified: true );
+
+            var reset = EditorNames.ResetPage( ConfiguratorSections.Boards );
+            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, reset ) );
+            AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, reset + ResetPrompt.ConfirmSuffix ) );
+            AssertDelay( 150, modified: false );
+            Assert.Equal( Boards.Templates.Select( template => template.Id ), document.Config.Boards.Templates.Select( template => template.Id ) );
+            await Task.CompletedTask;
+        } );
+    }
+
+    /// <summary>Search and the Changed view both open the peek delay with the focus in its box.</summary>
+    [AvaloniaTheory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public async Task ThePeekDelayOpensFromSearchAndFromTheChangedView( bool fromChanged )
+    {
+        await SettingsWindowTests.With( async ( window, document, _ ) =>
+        {
+            Show( window, document, new( ) { PeekDelayMs = 200 } );
+            EditorTests.SelectSection( window, SettingsCatalogNames.Drawing );
+            if ( fromChanged )
+            {
+                AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, "changed_settings" ) );
+                window.UpdateLayout( );
+                AboutWindowTests.Click( AboutWindowTests.Find<Button>( window, "changed_boards_peekDelayMs" ) );
+            }
+            else
+            {
+                SettingsSearchWindowTests.Search( window, "peek delay" );
+                AboutWindowTests.Click( AboutWindowTests.Find<Button>( window,
+                    SearchResultsView.ResultName( SearchKind.Setting, ConfiguratorSections.Boards, BoardKeys.PeekDelayMs ) ) );
+            }
+
+            window.UpdateLayout( );
+
+            var delay = AboutWindowTests.Find<NumericUpDown>( window, FieldNames.Of( ConfiguratorSections.Boards, BoardKeys.PeekDelayMs ) );
+            Assert.True( delay.IsKeyboardFocusWithin );
+            Assert.Equal( 200m, delay.Value );
             await Task.CompletedTask;
         } );
     }

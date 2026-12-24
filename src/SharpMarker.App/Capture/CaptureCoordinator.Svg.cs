@@ -24,7 +24,7 @@ internal sealed partial class CaptureCoordinator
             using var budget = StartDeadline( OperationSlot.Export, _time, stop );
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, budget.Token );
             var prepared = SvgExportService.Prepare( request.Snapshot, request.Pages, scale, readAsset, budget.Token, colors,
-                ( done, total ) => _completions.Post( new ServiceProgress( request.Operation, done, total ) ) );
+                ( done, total ) => _post( new ServiceProgress( request.Operation, done, total ) ) );
 
             var completion = prepared switch
             {

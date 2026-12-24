@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Widgets;
 
@@ -91,13 +91,13 @@ public abstract record Widget( string Id )
 
     public virtual ImmutableArray<Widget> Children => [];
 
-    /// <summary>What the painter draws the widget as, one of <see cref="WidgetKinds"/>; renaming a widget record never changes it.</summary>
-    public abstract string Kind { get; }
+    /// <summary>What the painter draws the widget as, one of <see cref="WidgetKind"/>; renaming a widget record never changes it.</summary>
+    public abstract WidgetKind Kind { get; }
 }
 
 public sealed record Row( string Id, ImmutableArray<Widget> Items ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Row;
+    public override WidgetKind Kind => WidgetKind.Row;
 
     public float Gap { get; init; }
 
@@ -127,7 +127,7 @@ public sealed record Row( string Id, ImmutableArray<Widget> Items ) : Widget( Id
 
 public sealed record Column( string Id, ImmutableArray<Widget> Items ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Column;
+    public override WidgetKind Kind => WidgetKind.Column;
 
     public float Gap { get; init; }
 
@@ -138,7 +138,7 @@ public sealed record Column( string Id, ImmutableArray<Widget> Items ) : Widget(
 
 public sealed record Stack( string Id, ImmutableArray<Widget> Items ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Stack;
+    public override WidgetKind Kind => WidgetKind.Stack;
 
     public override bool Focusable => false;
 
@@ -147,17 +147,17 @@ public sealed record Stack( string Id, ImmutableArray<Widget> Items ) : Widget( 
 
 public sealed record Button( string Id, string Command ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Button;
+    public override WidgetKind Kind => WidgetKind.Button;
 }
 
 public sealed record Toggle( string Id, string Command, bool Checked ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Toggle;
+    public override WidgetKind Kind => WidgetKind.Toggle;
 }
 
 public sealed record Swatch : Widget
 {
-    public override string Kind => WidgetKinds.Swatch;
+    public override WidgetKind Kind => WidgetKind.Swatch;
 
     public Swatch( string id, Rgba color ) : base( id ) => base.Color = color;
 
@@ -168,12 +168,12 @@ public sealed record Swatch : Widget
 
 public sealed record TextField( string Id, string Text ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.TextField;
+    public override WidgetKind Kind => WidgetKind.TextField;
 }
 
 public sealed record List( string Id, ImmutableArray<Widget> Items, int Offset = 0, int VisibleRows = 8 ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.List;
+    public override WidgetKind Kind => WidgetKind.List;
 
     public override bool Focusable => false;
 
@@ -187,14 +187,14 @@ public sealed record List( string Id, ImmutableArray<Widget> Items, int Offset =
 
 public sealed record Tooltip( string Id, string Text ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Tooltip;
+    public override WidgetKind Kind => WidgetKind.Tooltip;
 
     public override bool Focusable => false;
 }
 
 public sealed record Popover( string Id, ImmutableArray<Widget> Items ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Popover;
+    public override WidgetKind Kind => WidgetKind.Popover;
 
     public override bool Focusable => false;
 
@@ -213,7 +213,7 @@ public sealed record Popover( string Id, ImmutableArray<Widget> Items ) : Widget
 
 public sealed record Separator( string Id ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Separator;
+    public override WidgetKind Kind => WidgetKind.Separator;
 
     public override bool Focusable => false;
 }
@@ -221,7 +221,7 @@ public sealed record Separator( string Id ) : Widget( Id )
 /// <summary>A small muted uppercase heading with a thin rule above it, which starts a panel section.</summary>
 public sealed record SectionHeader( string Id ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.SectionHeader;
+    public override WidgetKind Kind => WidgetKind.SectionHeader;
 
     public override bool Focusable => false;
 }
@@ -233,7 +233,7 @@ public sealed record SectionHeader( string Id ) : Widget( Id )
 public sealed record Caption( string Id ) : Widget( Id )
 {
     /// <summary>A muted caption is painted as a hint, smaller and dimmer than a row label.</summary>
-    public override string Kind => Muted ? WidgetKinds.CaptionHint : WidgetKinds.Caption;
+    public override WidgetKind Kind => Muted ? WidgetKind.CaptionHint : WidgetKind.Caption;
 
     public bool Muted { get; init; }
 
@@ -246,7 +246,7 @@ public sealed record Caption( string Id ) : Widget( Id )
 /// <summary>A grip that starts a drag, such as the handle of a row that can be reordered. Keys reorder through other controls.</summary>
 public sealed record Handle( string Id ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.DragGrip;
+    public override WidgetKind Kind => WidgetKind.DragGrip;
 
     public override bool Focusable => false;
 }
@@ -254,7 +254,7 @@ public sealed record Handle( string Id ) : Widget( Id )
 /// <summary>Empty space in a packed row, such as the label column before a row of chips.</summary>
 public sealed record Spacer( string Id ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Spacer;
+    public override WidgetKind Kind => WidgetKind.Spacer;
 
     public override bool Focusable => false;
 }
@@ -265,7 +265,7 @@ public sealed record Spacer( string Id ) : Widget( Id )
 /// </summary>
 public sealed record ColorField( string Id, string Command, Rgba? Value ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.ColorField;
+    public override WidgetKind Kind => WidgetKind.ColorField;
 
     public bool Mixed { get; init; }
 

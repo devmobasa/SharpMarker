@@ -1,105 +1,175 @@
+using System.Globalization;
+
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>Toolbar style rows: captions, sliders and tooltips.</summary>
-public abstract partial class ToolbarStylesText
+public sealed partial class ToolbarStylesText
 {
-    public abstract string Color { get; }
+    public required string Color { get; init; }
 
-    public abstract string ColorChooseAnyColor { get; }
+    public required string ColorChooseAnyColor { get; init; }
 
-    public abstract string EraserSize { get; }
+    public required string EraserSize { get; init; }
 
-    public abstract string Thickness { get; }
+    public required string Thickness { get; init; }
 
-    public abstract string Opacity { get; }
+    public required string Opacity { get; init; }
 
-    public abstract string TextSize { get; }
+    public required string TextSize { get; init; }
 
-    public abstract string Fill { get; }
+    public required string Fill { get; init; }
 
-    public abstract string FillTheShapeWithItsColour { get; }
+    public required string FillTheShapeWithItsColour { get; init; }
 
-    public abstract string PenFeel { get; }
+    public required string PenFeel { get; init; }
 
-    public abstract string FontFamilySearchInstalledFonts { get; }
+    public required string FontFamilySearchInstalledFonts { get; init; }
 
-    public abstract string FillColor { get; }
+    public required string FillColor { get; init; }
 
-    public abstract string TickFillToChooseItsColor { get; }
+    public required string TickFillToChooseItsColor { get; init; }
 
-    public abstract string FillColorChooseTheFill { get; }
+    public required string FillColorChooseTheFill { get; init; }
 
-    public abstract string Object { get; }
+    public required string Object { get; init; }
 
-    public abstract string EraseWholeObjects { get; }
+    public required string EraseWholeObjects { get; init; }
 
-    public abstract string Pixel { get; }
+    public required string Pixel { get; init; }
 
-    public abstract string PixelEraserHint { get; }
+    public required string PixelEraserHint { get; init; }
 
-    public abstract string Round { get; }
+    public required string Round { get; init; }
 
-    public abstract string RoundBrushHint { get; }
+    public required string RoundBrushHint { get; init; }
 
-    public abstract string Rectangle { get; }
+    public required string Rectangle { get; init; }
 
-    public abstract string RectangleBrushHint { get; }
+    public required string RectangleBrushHint { get; init; }
 
-    public abstract string ArrowHeadAtTheStart { get; }
+    public required string ArrowHeadAtTheStart { get; init; }
 
-    public abstract string ArrowHeadsAtBothEnds { get; }
+    public required string ArrowHeadsAtBothEnds { get; init; }
 
-    public abstract string ArrowHeadAtTheEnd { get; }
+    public required string ArrowHeadAtTheEnd { get; init; }
 
-    public abstract string Numbered { get; }
+    public required string Numbered { get; init; }
 
-    public abstract string NumberFutureArrows { get; }
+    public required string NumberFutureArrows { get; init; }
 
-    public abstract string RestartAt1 { get; }
+    public required string RestartAt1 { get; init; }
 
-    public abstract string Sides { get; }
+    public required string Sides { get; init; }
 
-    public abstract string StickyNote { get; }
+    public required string StickyNote { get; init; }
 
-    public abstract string StickyNoteClickToPlace { get; }
+    public required string StickyNoteClickToPlace { get; init; }
 
-    public abstract string NoteColor { get; }
+    public required string NoteColor { get; init; }
 
-    public abstract string NoteColorChooseAnyColor { get; }
+    public required string NoteColorChooseAnyColor { get; init; }
 
-    public abstract string Secure { get; }
+    public required string Secure { get; init; }
 
-    public abstract string Black { get; }
+    public required string Black { get; init; }
 
-    public abstract string BlackOut { get; }
+    public required string BlackOut { get; init; }
 
-    public abstract string Blur { get; }
+    public required string Blur { get; init; }
 
-    public abstract string BlurVisualOnly { get; }
+    public required string BlurVisualOnly { get; init; }
 
-    public abstract string Pixelate { get; }
+    public required string Pixelate { get; init; }
 
-    public abstract string PixelateVisualOnly { get; }
+    public required string PixelateVisualOnly { get; init; }
 
-    public abstract string Rect { get; }
+    public required string Rect { get; init; }
 
-    public abstract string RectangleArea { get; }
+    public required string RectangleArea { get; init; }
 
-    public abstract string Ellipse { get; }
+    public required string Ellipse { get; init; }
 
-    public abstract string EllipseArea { get; }
+    public required string EllipseArea { get; init; }
 
-    public abstract string Strength { get; }
+    public required string Strength { get; init; }
 
-    public abstract string Magnification { get; }
+    public required string Magnification { get; init; }
 
-    public abstract string MagnifyTheSpotlightOpening { get; }
+    public required string MagnifyTheSpotlightOpening { get; init; }
 
-    public abstract string FreezeForPreview { get; }
+    public required string FreezeForPreview { get; init; }
 
-    public abstract string SpotlightMagnificationClickToTypeScrollToAdjust { get; }
+    public required string SpotlightMagnificationClickToTypeScrollToAdjust { get; init; }
 
-    public abstract string HighlightRingSize { get; }
+    public required string HighlightRingSize { get; init; }
 
-    public abstract string HighlightRingSizeClickToTypeScrollToAdjust { get; }
+    public required string HighlightRingSizeClickToTypeScrollToAdjust { get; init; }
+
+    // Details
+    public required string Selection { get; init; }
+
+    public required string NextStroke { get; init; }
+
+    public required string NextText { get; init; }
+
+    public required string NextRedaction { get; init; }
+
+    public required string EraserBrush { get; init; }
+
+    public required string NextShape { get; init; }
+
+    public required string QuickColorHintFormat { get; init; }
+
+    public required string FillSwatchFormat { get; init; }
+
+    public required string SwatchFormat { get; init; }
+
+    public required string SizeOfFormat { get; init; }
+
+    public required string SliderOfFormat { get; init; }
+
+    public required string ValueHintFormat { get; init; }
+
+    public required string ArrowHintFormat { get; init; }
+
+    public required string RestartArrowFormat { get; init; }
+
+    public required string RestartArrowUnchangedFormat { get; init; }
+
+    public required string RestartCalloutFormat { get; init; }
+
+    public required string RestartCalloutUnchangedFormat { get; init; }
+
+    public required string VisualRedactionFormat { get; init; }
+
+    // Readable
+    /// <summary>The colour button's tooltip while its colour is hard to see on the page's board, naming the board.</summary>
+    public required string ColorHardToSeeOnFormat { get; init; }
+
+    public string QuickColorHint( string label, string keys ) =>
+        string.Format( CultureInfo.InvariantCulture, QuickColorHintFormat, label, keys );
+
+    public string SwatchHint( string color, bool fill ) =>
+        string.Format( CultureInfo.InvariantCulture, fill ? FillSwatchFormat : SwatchFormat, color );
+
+    public string SliderHint( string label, string target, bool eraser ) =>
+        string.Format( CultureInfo.InvariantCulture, eraser ? SizeOfFormat : SliderOfFormat, label, target );
+
+    public string ValueHint( string label ) =>
+        string.Format( CultureInfo.InvariantCulture, ValueHintFormat, label );
+
+    public string ArrowHint( string caption ) =>
+        string.Format( CultureInfo.InvariantCulture, ArrowHintFormat, caption );
+
+    public string RestartArrow( int next ) =>
+        string.Format( CultureInfo.InvariantCulture, next > 1 ? RestartArrowFormat : RestartArrowUnchangedFormat, next );
+
+    public string RestartCallout( int next ) =>
+        string.Format( CultureInfo.InvariantCulture, next > 1 ? RestartCalloutFormat : RestartCalloutUnchangedFormat, next );
+
+    public string VisualRedactionHint( string caption ) =>
+        string.Format( CultureInfo.InvariantCulture, VisualRedactionFormat, caption );
+
+    public string ColorHardToSeeOn( string board ) =>
+        string.Format( CultureInfo.InvariantCulture, ColorHardToSeeOnFormat, board );
 }

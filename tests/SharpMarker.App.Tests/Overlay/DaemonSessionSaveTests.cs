@@ -16,8 +16,8 @@ public sealed class DaemonSessionSaveTests
     [Fact]
     public void ASessionFileOperationUnderWayRefusesAnExplicitSave( )
     {
-        using var daemon = new DaemonControlTests.Daemon( save: true );
-        var persistence = ( SessionPersistence ) daemon.Field( "_persistence" )!;
+        using var daemon = new Daemon( save: true );
+        var persistence = daemon.Persistence;
         var operation = new OperationId( 1 );
         daemon.Sessions.FileOperationStarted( operation );
 
@@ -36,9 +36,9 @@ public sealed class DaemonSessionSaveTests
     [Fact]
     public void HidingANewProfileWithNothingDrawnWritesNoSession( )
     {
-        using var daemon = new DaemonControlTests.Daemon( save: true );
-        var persistence = ( SessionPersistence ) daemon.Field( "_persistence" )!;
-        var paths = ( AppPaths ) daemon.Field( "_paths" )!;
+        using var daemon = new Daemon( save: true );
+        var persistence = daemon.Persistence;
+        var paths = daemon.Paths;
         var tour = Tour( paths );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
@@ -59,8 +59,8 @@ public sealed class DaemonSessionSaveTests
     [InlineData( true )]
     public void AHideSavesASessionOnlyWhenItChanged( bool change )
     {
-        using var daemon = new DaemonControlTests.Daemon( save: true, saved: Session.Create( ) );
-        var persistence = ( SessionPersistence ) daemon.Field( "_persistence" )!;
+        using var daemon = new Daemon( save: true, saved: Session.Create( ) );
+        var persistence = daemon.Persistence;
         var before = File.ReadAllBytes( persistence.ActivePath );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );

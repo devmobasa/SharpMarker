@@ -127,7 +127,7 @@ internal sealed partial class BoardsPanelSurface
 
         var chip = new Rect2( left, picture.Bottom, left + DragWidth, top + DragHeight );
         builder.Add( new( new( NodeLayer.Chrome, PanelMotion.DragChipOwner, 0 ), chip, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.PageCard, _app.UiText.Boards.DragAction( dragging.Drop?.Copy ?? _app.AltHeld ) ) ) );
+            new WidgetVisual( WidgetKind.PageCard, _app.UiText.Boards.DragAction( dragging.Drop?.Copy ?? _app.AltHeld ) ) ) );
     }
 }
 

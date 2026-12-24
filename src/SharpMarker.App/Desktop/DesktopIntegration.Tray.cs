@@ -20,14 +20,19 @@ internal sealed partial class DesktopIntegration
 
     private void CaptureRecorded( RecentCapture _ ) => RefreshRecentScreenshots( );
 
-    private void RefreshRecentScreenshots( ) => _ = Task.Run( ReadRecentScreenshots );
+    private void RefreshRecentScreenshots( ) => Jobs.Start( OwnerJob.ReadRecentScreenshots, _ =>
+    {
+        ReadRecentScreenshots( );
+
+        return Task.CompletedTask;
+    } );
 
     private void ReadRecentScreenshots( )
     {
         // Keep each worker's history read and publication in order.
         lock ( _trayMenu )
         {
-            _completions.Post( new RecentScreenshotsChanged( RecentCaptures.Read( ) ) );
+            _post( new RecentScreenshotsChanged( RecentCaptures.Read( ) ) );
         }
     }
 
@@ -38,12 +43,12 @@ internal sealed partial class DesktopIntegration
         var receipt = _receipts.Receiving;
         var clipboard = _host.Clipboard;
 
-        _ = Task.Run( async ( ) =>
+        Jobs.Start( OwnerJob.UseRecentScreenshot, async stop =>
         {
             if ( reveal )
             {
                 var found = RecentCaptures.ReadExisting( path ) is not null;
-                _completions.Post( new RecentScreenshotChecked( path, receipt, found ) );
+                _post( new RecentScreenshotChecked( path, receipt, found ) );
 
                 return;
             }
@@ -52,21 +57,27 @@ internal sealed partial class DesktopIntegration
             {
                 var bytes = RecentCaptures.ReadImage( path );
                 var result = await clipboard
-                    .WriteAsync( bytes, Path.GetExtension( path ), CancellationToken.None )
+                    .WriteAsync( bytes, Path.GetExtension( path ), stop )
                     .ConfigureAwait( false );
-                if ( result.Success )
+
+                if ( result.Success || stop.IsCancellationRequested )
                 {
                     return;
                 }
             }
             catch ( FileNotFoundException )
             {
-                _completions.Post( new RecentScreenshotChecked( path, receipt, Found: false ) );
+                _post( new RecentScreenshotChecked( path, receipt, Found: false ) );
 
                 return;
             }
             catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
             {
+            }
+
+            if ( stop.IsCancellationRequested )
+            {
+                return;
             }
 
             await Notifications
@@ -88,7 +99,7 @@ internal sealed partial class DesktopIntegration
             _trayMenu.RecentScreenshots = _trayMenu.RecentScreenshots.RemoveAll( capture => capture.Path == result.Path );
             RefreshRecentScreenshots( );
             _receipts.RefuseReceipt( result.Receipt, text.RecentScreenshotMissing );
-            _ = Notifications.SendAsync( text.RecentScreenshots, text.RecentScreenshotMissing );
+            Notifications.Send( text.RecentScreenshots, text.RecentScreenshotMissing );
         }
         else if ( TrayMenuModel.Ready( _controller ) )
         {
@@ -109,7 +120,7 @@ internal sealed partial class DesktopIntegration
         if ( _daemonMode && _host.Config.Daemon.Tray && !_launch.NoTray )
         {
             _tray = new( Environment.GetEnvironmentVariable( ConfigTokens.EnvironmentNames.DBUSSESSIONBUSADDRESS ), TrayMenu( ),
-                action => _completions.Post( new TrayRequested( action ) ), _logger, menuOpened: RefreshRecentScreenshots );
+                action => _post( new TrayRequested( action ) ), _logger, menuOpened: RefreshRecentScreenshots );
             StartRecentScreenshots( );
         }
     }

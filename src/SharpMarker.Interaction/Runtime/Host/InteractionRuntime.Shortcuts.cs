@@ -37,7 +37,7 @@ internal sealed partial class InteractionRuntime
 
         if ( owners.Any( command => command.Specification.Forwarded ) )
         {
-            return Held.GuardForwardedShortcut( key, Shortcut( key ), Commands );
+            return GuardForwarded( key, Shortcut( key ) );
         }
 
         var matches = Commands.Matches( key );
@@ -49,7 +49,22 @@ internal sealed partial class InteractionRuntime
 
         var guarded = matches.FirstOrDefault( command => Styles.RequiresTextStyleAdmission( command.Name, null ) );
 
-        return guarded is null ? null : Held.GuardForwardedShortcut( key, Execute( guarded.Name, mods: key.Mods, fromKey: true ), Commands );
+        return guarded is null ? null : GuardForwarded( key, Execute( guarded.Name, mods: key.Mods, fromKey: true ) );
+    }
+
+    /// <summary>Guards the key of a forwarded shortcut that ran, unless a command of the key may repeat.</summary>
+    private Outcome GuardForwarded( KeyEvent key, Outcome result )
+    {
+        if ( !key.Repeat &&
+             result.Handled &&
+             !Commands
+                 .Owners( key )
+                 .Any( command => command.Specification.Repeatable ) )
+        {
+            Held.Guard( key );
+        }
+
+        return result;
     }
 
     /// <summary>A key pressed as the binding text the configuration keeps, or null when it cannot be a shortcut.</summary>

@@ -7,21 +7,6 @@ using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Commands;
 
-public enum RefusalReason
-{
-    None, NoSelection, SelectToolRequired, NeedTwoObjects, AlreadyGrouped, NoGroup, NeedText, Locked, NoUndo, NoRedo,
-    NoRepeat, NoPreset, NotZoomed, NotTransparent, ToolbarDisabled, CaptureDisabled, SaveDisabled, Busy, TextInput,
-    ReviewOpen, SceneLimit, FirstScene, LastScene, LastSceneDeletion, NoDeletedScene, InvalidValue, MaxZoom,
-    BoardNotMoved, NothingToExport, ChromeHidden, BoardLimit, NoDeletedBoard, FirstBoard, LastBoard, NoBoard, ToolLocked
-}
-
-public readonly record struct Availability( RefusalReason Reason, string? Text = null )
-{
-    public bool Available => Reason == RefusalReason.None;
-
-    public static Availability Yes => new( RefusalReason.None );
-}
-
 /// <summary>
 /// What a command is checked and run against. It is a value, so an availability check, which the toolbar, menus, palette rows and panels
 /// make once per control each time they are built, puts nothing on the heap.

@@ -290,7 +290,7 @@ public sealed class ComposerTests
                     }
 
                     var widget = new DisplayNode( new( NodeLayer.Chrome, TestNodeNames.PaletteRow, 0 ),
-                        new( 20 + operation, 20, 180 + operation, 48 ), NodeSpace.Screen, new WidgetVisual( "Button", "Paint" ) );
+                        new( 20 + operation, 20, 180 + operation, 48 ), NodeSpace.Screen, new WidgetVisual( WidgetKind.Button, "Paint" ) );
 
                     var frame = Frame( shapes, widget );
                     incremental.Render( actual, frame, viewport, scale );
@@ -323,7 +323,8 @@ public sealed class ComposerTests
 
         var frame = Frame( shapes );
         composer.Render( pixels, frame, viewport );
-        var widget = new DisplayNode( new( NodeLayer.Chrome, "toolbar:pen", 0 ), new( 10, 10, 42, 42 ), NodeSpace.Screen, new WidgetVisual( "Button", "Pen" ) );
+        var widget = new DisplayNode( new( NodeLayer.Chrome, "toolbar:pen", 0 ), new( 10, 10, 42, 42 ), NodeSpace.Screen,
+            new WidgetVisual( WidgetKind.Button, "Pen" ) );
         composer.Render( pixels, frame.Add( widget ), viewport );
         var bytes = AllocationMeasurement.Minimum( ( ) =>
         {

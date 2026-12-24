@@ -36,7 +36,7 @@ internal sealed partial class CaptureCoordinator
             .PixelsAcquired( stop )
             .ConfigureAwait( false );
 
-        void Report( int done, int total ) => _completions.Post( new ServiceProgress( request.Operation, done, total ) );
+        void Report( int done, int total ) => _post( new ServiceProgress( request.Operation, done, total ) );
 
         var result = await new PdfImportService( new ProcessRunner( ) )
             .ImportAsync( file.Path, dpi, request.MostPages, request.MostBytes, Report, stop )

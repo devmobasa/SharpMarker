@@ -175,13 +175,11 @@ internal sealed class RotateSession : SceneGesture<IRotateContext>
 
         var degrees = ShapeTransforms.NormalizeAngle( _initialAngle + _delta ) * 180 / MathF.PI;
         builder.Add( new( new( NodeLayer.Live, LocalNames.RotationAngle, 0 ), new( point.X, point.Y, point.X + 68, point.Y + 28 ), NodeSpace.Screen,
-            new WidgetVisual( LocalNames.Angle, MathF.Round( degrees ) + "°" ) ) );
+            new WidgetVisual( WidgetKind.Angle, MathF.Round( degrees ) + "°" ) ) );
     }
 }
 
 file static class LocalNames
 {
-    internal const string Angle = "angle";
-
     internal const string RotationAngle = "rotation-angle";
 }

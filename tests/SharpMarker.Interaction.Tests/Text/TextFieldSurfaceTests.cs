@@ -145,6 +145,6 @@ public sealed class TextFieldSurfaceTests
         return nodes
             .Select( node => node.Payload )
             .OfType<WidgetVisual>( )
-            .Single( visual => visual is { Kind: WidgetKinds.PanelHeader, Detail: not null } ).Detail!;
+            .Single( visual => visual is { Kind: WidgetKind.PanelHeader, Detail: not null } ).Detail!;
     }
 }

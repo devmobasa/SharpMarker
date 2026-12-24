@@ -64,7 +64,7 @@ public sealed class FreeformPolygonInteractionTests
             .App.Build( )
             .Where( node => node.Key.Owner == "selection:vertex:0" ) );
 
-        Assert.Equal( "vertex-handle", Assert.IsType<WidgetVisual>( vertex.Payload )
+        Assert.Equal( WidgetKind.VertexHandle, Assert.IsType<WidgetVisual>( vertex.Payload )
             .Kind );
 
         s.Move( vertex.Bounds.Center.X, vertex.Bounds.Center.Y );

@@ -1,148 +1,205 @@
+using System.Collections.Immutable;
+using System.Globalization;
+
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>Capture review and the region picker: buttons, hints and results.</summary>
-public abstract partial class CaptureText
+public sealed partial class CaptureText
 {
-    public abstract System.Collections.Immutable.ImmutableArray<string> ExportButtons { get; }
+    public required ImmutableArray<string> ExportButtons { get; init; }
 
-    public abstract System.Collections.Immutable.ImmutableArray<string> RegionButtons { get; }
+    public required ImmutableArray<string> RegionButtons { get; init; }
 
-    public abstract string CloseTheRegionPickerFirst { get; }
+    public required string CloseTheRegionPickerFirst { get; init; }
 
-    public abstract string FreezingTheScreen { get; }
+    public required string FreezingTheScreen { get; init; }
 
-    public abstract string EnterCtrlCCopyCtrlSSaveRReset { get; }
+    public required string EnterCtrlCCopyCtrlSSaveRReset { get; init; }
 
-    public abstract string CloseReviewFirst { get; }
+    public required string CloseReviewFirst { get; init; }
 
-    public abstract string CutPreviewTimedOut { get; }
+    public required string CutPreviewTimedOut { get; init; }
 
-    public abstract string TimedOutRetryCopyOrSave { get; }
+    public required string TimedOutRetryCopyOrSave { get; init; }
 
-    public abstract string CancellationRequestedAwaitingDeliveryOutcome { get; }
+    public required string CancellationRequestedAwaitingDeliveryOutcome { get; init; }
 
-    public abstract string DeliveringEscapeRequestsCancellation { get; }
+    public required string DeliveringEscapeRequestsCancellation { get; init; }
 
-    public abstract string UpdatingCutPreview { get; }
+    public required string UpdatingCutPreview { get; init; }
 
-    public abstract string CutModeHint { get; }
+    public required string CutModeHint { get; init; }
 
-    public abstract string XCutCtrlZUndoCtrlYRedoR { get; }
+    public required string XCutCtrlZUndoCtrlYRedoR { get; init; }
 
-    public abstract string ThatCutWouldRemoveTheEntireRemainingImage { get; }
+    public required string ThatCutWouldRemoveTheEntireRemainingImage { get; init; }
 
-    public abstract string Reset { get; }
+    public required string Reset { get; init; }
 
-    public abstract string RecentScreenshots { get; }
+    public required string RecentScreenshots { get; init; }
 
-    public abstract string ShowScreenshotInFolder { get; }
+    public required string RecentScreenshotFormat { get; init; }
 
-    public abstract string RecentScreenshotMissing { get; }
+    public required string ShowScreenshotInFolder { get; init; }
 
-    public abstract string RecentScreenshotCopyFailed { get; }
+    public required string RecentScreenshotMissing { get; init; }
 
-    public abstract string Copy { get; }
+    public required string RecentScreenshotCopyFailed { get; init; }
 
-    public abstract string Save { get; }
+    public required string Copy { get; init; }
 
-    public abstract string Close { get; }
+    public required string Save { get; init; }
 
-    public abstract string Both { get; }
+    public required string Close { get; init; }
 
-    public abstract string Board { get; }
+    public required string Both { get; init; }
 
-    public abstract string Cancel { get; }
+    public required string Board { get; init; }
 
-    public abstract string Cut { get; }
+    public required string Cancel { get; init; }
 
-    public abstract string Undo { get; }
+    public required string Cut { get; init; }
 
-    public abstract string Redo { get; }
+    public required string Undo { get; init; }
 
-    public abstract string IncludeDrawings { get; }
+    public required string Redo { get; init; }
 
-    public abstract string AddingImageEscapeRequestsCancellation { get; }
+    public required string IncludeDrawings { get; init; }
 
-    public abstract string ProblemReportTitle { get; }
+    public required string AddingImageEscapeRequestsCancellation { get; init; }
 
-    public abstract string ProblemReportSaveFailed { get; }
+    public required string ProblemReportTitle { get; init; }
 
-    public abstract string ProblemReportDiagnosticMissing { get; }
+    public required string ProblemReportSavedFormat { get; init; }
 
-    public abstract string ProblemReportReadingGuide { get; }
+    public required string ProblemReportSaveFailed { get; init; }
+
+    public required string ProblemReportDiagnosticMissing { get; init; }
+
+    public required string ProblemReportReadingGuide { get; init; }
 
     /// <summary>What a Markdown export or a question's mark list says in place of a text under a Secure or Black-out redaction.</summary>
-    public abstract string HiddenText { get; }
+    public required string HiddenText { get; init; }
 
-    public abstract string BundleReadingGuide { get; }
+    public required string BundleReadingGuide { get; init; }
 
-    public abstract string QuestionCaption { get; }
+    public required string QuestionCaption { get; init; }
 
-    public abstract string QuestionCaptureUnavailable { get; }
+    public required string QuestionCaptureUnavailable { get; init; }
 
-    public abstract string QuestionMarkNow { get; }
+    public required string QuestionMarkNow { get; init; }
 
-    public abstract string QuestionChooseDisplay { get; }
+    public required string QuestionChooseDisplay { get; init; }
 
-    public abstract string QuestionTimeLeft( int seconds );
+    public required string QuestionTimeLeftFormat { get; init; }
 
-    public abstract string QuestionFinishFirst { get; }
+    public required string QuestionFinishFirst { get; init; }
 
-    public abstract string QuestionInstructions { get; }
+    public required string QuestionInstructions { get; init; }
 
-    public abstract string QuestionBadgeTooltip { get; }
+    public required string QuestionBadgeTooltip { get; init; }
 
-    protected abstract string QuestionBadgeAndKeyHint { get; }
+    public required string QuestionBadgeAndKeyHintFormat { get; init; }
 
-    protected abstract string QuestionBadgeOnlyHint { get; }
+    public required string QuestionBadgeOnlyHint { get; init; }
 
-    protected abstract string QuestionSelectedMarkKeyHint { get; }
+    public required string QuestionSelectedMarkKeyHintFormat { get; init; }
 
-    protected abstract string QuestionSelectedMarkPaletteHint { get; }
+    public required string QuestionSelectedMarkPaletteHint { get; init; }
+
+    public required string QuestionOriginalPixels { get; init; }
+
+    public required string QuestionNeedsSpace { get; init; }
+
+    public required string QuestionRegionLegend { get; init; }
+
+    public required string QuestionSend { get; init; }
+
+    public required string AddMarkNote { get; init; }
+
+    public required string MakeMarkFirst { get; init; }
+
+    public required string MarkNumber { get; init; }
+
+    public required string MarkNumberNeedsSelection { get; init; }
+
+    public required string RemoveMarkNumber { get; init; }
+
+    public required string NumberThisMark { get; init; }
+
+    public required string MarkNeedsNumber { get; init; }
+
+    public required string MarkAlreadyNumbered { get; init; }
+
+    public required string UnnumberedMarksHeading { get; init; }
+
+    public required string MarkNoteAction { get; init; }
+
+    public required string MarkNotePlaceholder { get; init; }
+
+    public required string MarkNoteHint { get; init; }
+
+    public required string MarkNoteNeedsMark { get; init; }
+
+    public required string MarkNoteLengthLimitFormat { get; init; }
+
+    public required string QuestionWindowLegend { get; init; }
+
+    public required string CutPreviewFailedFormat { get; init; }
+
+    public required string PxOfFormat { get; init; }
+
+    public required string PortalPurpose { get; init; }
+
+    public required string PortalColorPurpose { get; init; }
+
+    public required string PortalRecordingPurpose { get; init; }
+
+    public required string TextLegend { get; init; }
+
+    public required string ImageLegend { get; init; }
+
+    public required string RegionLegend { get; init; }
+
+    /// <summary>The region legend while the compositor has listed windows, which Space chooses among by key.</summary>
+    public required string RegionWindowsLegend { get; init; }
+
+    public required string TextWindowsLegend { get; init; }
+
+    public required string ImageWindowsLegend { get; init; }
+
+    /// <summary>The legend while Space has the picker choose windows.</summary>
+    public required string WindowLegend { get; init; }
+
+    public required string DrawingsUnavailable { get; init; }
+
+    public required string ImageNotAdded { get; init; }
+
+    public required string RegionHint { get; init; }
 
     public string QuestionMarkHint( bool showBadges, string? noteKey ) => (showBadges, noteKey) switch
     {
         (true, null ) => QuestionBadgeOnlyHint,
-        (true, not null ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, QuestionBadgeAndKeyHint, noteKey ),
+        (true, not null ) => string.Format( CultureInfo.InvariantCulture, QuestionBadgeAndKeyHintFormat, noteKey ),
         (false, null ) => QuestionSelectedMarkPaletteHint,
-        (false, not null ) => string.Format( System.Globalization.CultureInfo.InvariantCulture, QuestionSelectedMarkKeyHint, noteKey )
+        (false, not null ) => string.Format( CultureInfo.InvariantCulture, QuestionSelectedMarkKeyHintFormat, noteKey )
     };
 
-    public abstract string QuestionOriginalPixels { get; }
+    public string RecentScreenshotLabel( string name, DateTimeOffset capturedAt ) =>
+        string.Format( CultureInfo.InvariantCulture, RecentScreenshotFormat, name, capturedAt.ToLocalTime( ) );
 
-    public abstract string QuestionNeedsSpace { get; }
+    public string ProblemReportSaved( string folder ) =>
+        string.Format( CultureInfo.InvariantCulture, ProblemReportSavedFormat, folder );
 
-    public abstract string QuestionRegionLegend { get; }
+    public string CutPreviewFailed( string text ) =>
+        string.Format( CultureInfo.InvariantCulture, CutPreviewFailedFormat, text );
 
-    public abstract string QuestionSend { get; }
+    public string PxOf( int width, int height, int originalWidth, int originalHeight, string label ) =>
+        string.Format( CultureInfo.InvariantCulture, PxOfFormat, width, height, originalWidth, originalHeight, label );
 
-    public abstract string AddMarkNote { get; }
+    public string MarkNoteLengthLimit( int maximum ) =>
+        string.Format( CultureInfo.InvariantCulture, MarkNoteLengthLimitFormat, maximum );
 
-    public abstract string MakeMarkFirst { get; }
-
-    public abstract string MarkNumber { get; }
-
-    public abstract string MarkNumberNeedsSelection { get; }
-
-    public abstract string RemoveMarkNumber { get; }
-
-    public abstract string NumberThisMark { get; }
-
-    public abstract string MarkNeedsNumber { get; }
-
-    public abstract string MarkAlreadyNumbered { get; }
-
-    public abstract string UnnumberedMarksHeading { get; }
-
-    public abstract string MarkNoteAction { get; }
-
-    public abstract string MarkNotePlaceholder { get; }
-
-    public abstract string MarkNoteHint { get; }
-
-    public abstract string MarkNoteNeedsMark { get; }
-
-    public abstract string MarkNoteLengthLimit( int maximum );
-
-    public abstract string QuestionWindowLegend { get; }
+    public string QuestionTimeLeft( int seconds ) =>
+        string.Format( CultureInfo.InvariantCulture, QuestionTimeLeftFormat, seconds );
 }

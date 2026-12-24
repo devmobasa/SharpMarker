@@ -22,11 +22,11 @@ public sealed class PaletteLiveValueTests
 
         s.Command( CommandNames.OpenCommandPalette ).Text( "Interface theme" );
         var value = s.App.Build( ).Select( node => node.Payload ).OfType<WidgetVisual>( )
-            .Single( row => row is { Focused: true, Kind: WidgetKinds.Command } ).Detail;
+            .Single( row => row is { Focused: true, Kind: WidgetKind.Command } ).Detail;
         s.Key( TestKeys.Enter );
 
         Assert.Equal( "Dark", value );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKinds.Command, Label: "Dark", Checked: true } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Command, Label: "Dark", Checked: true } );
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public sealed class PaletteLiveValueTests
         var label = s.App.Commands.Get( command ).Label;
         s.Command( CommandNames.OpenCommandPalette ).Text( label );
         var visual = s.App.Build( ).Select( node => node.Payload ).OfType<WidgetVisual>( )
-            .Single( row => row.Kind == WidgetKinds.Command && row.Label == label );
+            .Single( row => row.Kind == WidgetKind.Command && row.Label == label );
         s.Key( TestKeys.Escape );
 
         return visual.Detail;

@@ -25,7 +25,7 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
         var name = coordinator.ShownName( );
         if ( config.Format is not (ServicesTokens.TokenNames.Png or ServicesTokens.TokenNames.Jpg or ServicesTokens.TokenNames.Jpeg) )
         {
-            context.Completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.ScreenshotFormatUnsupported ) ) );
+            context.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.ScreenshotFormatUnsupported ) ) );
 
             return;
         }

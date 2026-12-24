@@ -59,12 +59,12 @@ internal sealed partial class InteractionRuntime
             FreeformDraft = Canvas.HasFreeformDraft,
             PresetSelected = State.StyleLibrary.ChosenPreset is not null || value is ToolPreset,
             Value = value,
+            // The key of an open peek goes on into the boards panel.
             Busy = command.Operation is { } operation && State.Operations.IsBlocked( operation.Slot ) ||
-                       (fontChange || command.Name is CommandNames.ToggleQuickHelp or CommandNames.DuplicateBoard or CommandNames.PeekBoards) &&
-                       (State.Operations.IsHeld( OperationHold.Document | OperationHold.Overlay ) || State.Surfaces.HasModalPanel( )) ||
-                       command.Name is CommandNames.ToggleQuickHelp or CommandNames.DuplicateBoard && State.Surfaces.Contains( BoardPeekSurface.SurfaceId ) ||
-                       command.Name is CommandNames.ToggleQuickHelp or CommandNames.DuplicateBoard or CommandNames.PeekBoards &&
-                       State.Surfaces.Contains( BoardEditorSurface.SurfaceId ),
+                   (fontChange || command.Specification.NeedsSettledInput) &&
+                   (State.Operations.IsHeld( OperationHold.Document | OperationHold.Overlay ) || State.Surfaces.HasModalPanel( )) ||
+                   command.Specification.NeedsSettledInput && (State.Surfaces.Contains( BoardEditorSurface.SurfaceId ) ||
+                   command.Name != CommandNames.PeekBoards && State.Surfaces.Contains( BoardPeekSurface.SurfaceId )),
             RepeatAvailable = Repeat is not null,
             FontChange = fontChange,
             PendingEdits = State.Operations.IsBusy( OperationSlot.ShapeClipboard ) ||

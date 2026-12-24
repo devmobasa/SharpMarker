@@ -26,7 +26,7 @@ public sealed class DesktopWorkerFailureTests
             UpdateHttp = ( ) => new HttpClient( new ThrowingFeed( ) )
         };
 
-        using var daemon = new DaemonControlTests.Daemon( tools: tools );
+        using var daemon = new Daemon( tools: tools );
 
         daemon.CheckUpdates( manual: true );
         daemon.DrainUntil( ( ) => !daemon.Desktop.CheckingUpdates && notifier.Calls( ).Length > 0 );
@@ -41,7 +41,7 @@ public sealed class DesktopWorkerFailureTests
     public void ACopyOfDebugInfoThatThrowsSaysItWasNotCopied( )
     {
         using var notifier = new StandInTool( Notifier );
-        using var daemon = new DaemonControlTests.Daemon( tools: TestDesktopTools.Create( ) with { Notifier = notifier.Path },
+        using var daemon = new Daemon( tools: TestDesktopTools.Create( ) with { Notifier = notifier.Path },
             debugInfo: _ => Task.FromException<SharpMarker.Services.Diagnostics.DoctorReport>( new NotSupportedException( "No report here." ) ) );
 
         daemon.Handle( new TrayRequested( new( "copy_debug_info" ) ) );
@@ -53,7 +53,7 @@ public sealed class DesktopWorkerFailureTests
     [Fact]
     public void ABackgroundSetupThatThrowsReportsItsFailure( )
     {
-        using var daemon = new DaemonControlTests.Daemon( launch: ["--active"],
+        using var daemon = new Daemon( launch: ["--active"],
             backgroundSetup: _ => Task.FromException<SetupResult>( new NotSupportedException( "No user units here." ) ) );
 
         daemon.ShowThroughApplication( );
@@ -66,7 +66,7 @@ public sealed class DesktopWorkerFailureTests
         Assert.Contains( "could not be enabled", BackgroundMessage( daemon ) );
     }
 
-    private static string? BackgroundMessage( DaemonControlTests.Daemon daemon ) => daemon.Controller
+    private static string? BackgroundMessage( Daemon daemon ) => daemon.Controller
         .Build( )
         .Where( node => node.Key.Owner == "background-mode-toast:label" )
         .Select( node => (( WidgetVisual ) node.Payload).Label )

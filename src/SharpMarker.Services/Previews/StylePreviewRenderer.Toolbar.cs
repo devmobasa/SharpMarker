@@ -32,7 +32,7 @@ public sealed partial class StylePreviewRenderer
             {
                 var bounds = ToolbarPreviewButton( nodes.Count - 1, logicalWidth );
                 nodes.Add( new( new( NodeLayer.Chrome, ChromePreviewOwner, nodes.Count ), bounds, NodeSpace.Screen,
-                    new WidgetVisual( WidgetKinds.Button, "" ) { IconKey = ToolbarIcon( tool, id ), Checked = tool == CommandNames.EnterPenMode } ) );
+                    new WidgetVisual( WidgetKind.Button, "" ) { IconKey = ToolbarIcon( tool, id ), Checked = tool == CommandNames.EnterPenMode } ) );
             }
         }
 

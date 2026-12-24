@@ -58,16 +58,16 @@ SharpMarker.Interaction.Notices.OnboardingLoad	src/SharpMarker.Interaction/Notic
 SharpMarker.Interaction.Notices.TourRun	src/SharpMarker.Interaction/Notices/TourRun.cs	src/SharpMarker.Interaction/Notices/Onboarding.Tour.cs
 SharpMarker.Interaction.Operations.ActivityState	src/SharpMarker.Interaction/Operations/ActivityHistory.cs	src/SharpMarker.Interaction/Operations/ActivityHistory.cs
 SharpMarker.Interaction.Operations.OperationEntryState	src/SharpMarker.Interaction/Operations/OperationEntryState.cs	src/SharpMarker.Interaction/Operations/OperationTable.cs
-SharpMarker.Interaction.Presentation.PresentationMode	src/SharpMarker.Interaction/Presentation/PresentationMode.cs	src/SharpMarker.Interaction/Commands/EraserHold.cs;src/SharpMarker.Interaction/Presentation/PresentationState.cs
 SharpMarker.Interaction.Pickers.CaptureMode	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs	src/SharpMarker.Interaction/Pickers/ShortcutCaptureSurface.cs
 SharpMarker.Interaction.Presentation.TimerPhase	src/SharpMarker.Interaction/Presentation/PresenterTimer.cs	not a machine
 SharpMarker.Interaction.Recording.RecordingPhase	src/SharpMarker.Interaction/Recording/RecordingStartSurface.cs	not a machine
 SharpMarker.Interaction.Recording.RecordingStage	src/SharpMarker.Interaction/Recording/RecordingStage.cs	src/SharpMarker.Interaction/Runtime/Host/AppState.Chrome.cs
 SharpMarker.Interaction.Replay.PlaybackState	src/SharpMarker.Interaction/Replay/PlaybackState.cs	src/SharpMarker.Interaction/Replay/PlaybackController.cs
-SharpMarker.Interaction.Runtime.Host.EraserMode	src/SharpMarker.Interaction/Runtime/Host/AppState.cs	not a machine
+SharpMarker.Interaction.Runtime.Core.EraserMode	src/SharpMarker.Interaction/Runtime/Core/EraserMode.cs	not a machine
+SharpMarker.Interaction.Runtime.Core.PresentationMode	src/SharpMarker.Interaction/Runtime/Core/PresentationMode.cs	src/SharpMarker.Interaction/Commands/EraserHold.cs;src/SharpMarker.Interaction/Presentation/PresentationState.cs
+SharpMarker.Interaction.Runtime.Core.SavedFileState	src/SharpMarker.Interaction/Runtime/Core/SessionFileSummary.cs	not a machine
 SharpMarker.Interaction.Runtime.Host.TouchView	src/SharpMarker.Interaction/Runtime/Host/TouchView.cs	src/SharpMarker.Interaction/Runtime/Host/TouchViewGesture.cs
 SharpMarker.Interaction.Runtime.Host.UserFreeze	src/SharpMarker.Interaction/Runtime/Host/DesktopFreeze.cs	src/SharpMarker.Interaction/Runtime/Host/DesktopFreeze.cs
-SharpMarker.Interaction.Sessions.SavedFileState	src/SharpMarker.Interaction/Sessions/SessionPanelContext.cs	not a machine
 SharpMarker.Interaction.Text.TextDrag	src/SharpMarker.Interaction/Text/TextDrag.cs	src/SharpMarker.Interaction/Text/TextSurface.Pointer.cs
 SharpMarker.Interaction.Widgets.WidgetGesture	src/SharpMarker.Interaction/Widgets/WidgetGesture.cs	src/SharpMarker.Interaction/Widgets/WidgetSurface.cs
 SharpMarker.Platform.Wayland.CapturePhase	src/SharpMarker.Platform.Wayland/Capture/CapturePhase.cs	src/SharpMarker.Platform.Wayland/Capture/CaptureSuppression.cs

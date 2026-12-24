@@ -1,11 +1,9 @@
 using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Interaction.Runtime.Host;
 
 namespace SharpMarker.Interaction.Widgets;
 
@@ -51,12 +49,6 @@ public partial class WidgetSurface : IDodging, ILocalizedCommandRefusal
     private void Gesture( WidgetGestureEvent change ) => _gesture = _gesture.After( change );
 
     public virtual int PointerOrder => Entry is not null ? 60 : StackOrder;
-
-    // The public ownership fixture constructs this engine with the public context; production subclasses use the typed constructor.
-    public WidgetSurface( WidgetContext app, string id, Widget root, Rect2 bounds, bool modal = false )
-        : this( ( IWidgetSurfaceContext ) app, id, root, bounds, modal )
-    {
-    }
 
     internal WidgetSurface( IWidgetSurfaceContext app, string id, Widget root, Rect2 bounds, bool modal = false )
     {

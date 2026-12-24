@@ -78,6 +78,6 @@ internal sealed partial class ShowingLifecycle
     private async Task WakeAfterQuestionPointer( Task lookup )
     {
         await lookup.ConfigureAwait( ConfigureAwaitOptions.SuppressThrowing );
-        _completions.Post( new QuestionWake( ) );
+        _post( new QuestionWake( ) );
     }
 }

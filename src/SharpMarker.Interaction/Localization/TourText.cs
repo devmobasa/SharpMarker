@@ -1,17 +1,11 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using System.Globalization;
 using SharpMarker.Config;
-using SharpMarker.Interaction.Notices;
 
 namespace SharpMarker.Interaction.Localization;
 
-/// <summary>The tour's steps, in order: the key list each language names the step titles and texts by.</summary>
-internal enum TourStepId
-{
-    DrawAndUndo, ColourAndSize, Menus, FindAnything, HideAndComeBack
-}
-
-public abstract partial class TourText
+public sealed partial class TourText
 {
     internal const int IntegrationPartCount = 3;
 
@@ -25,108 +19,203 @@ public abstract partial class TourText
         (TourStepId.HideAndComeBack, [(TourGoal.Hide, CommandNames.Exit)])
     ];
 
-    /// <param name="transform">The language's construction-time transform, applied once to each text.</param>
-    /// <param name="titles">The language's title for each step.</param>
-    /// <param name="goals">The language's label for each goal.</param>
-    /// <param name="bodies">The language's text for each step that has a fixed one.</param>
-    /// <param name="discovery">The language's message for each discovery tip.</param>
-    private protected TourText( Func<string, string>? transform, IReadOnlyDictionary<TourStepId, string> titles,
-        IReadOnlyDictionary<TourGoal, string> goals, IReadOnlyDictionary<TourStepId, string> bodies, IReadOnlyDictionary<DiscoveryTip, string> discovery )
-    {
-        transform ??= static value => value;
-        Steps = BuildSteps( transform, titles, goals );
-        Bodies = BuildBodies( transform, bodies );
-        DiscoveryMessages = Enum.GetValues<DiscoveryTip>( ).ToFrozenDictionary( tip => tip, tip => transform( discovery[tip] ) );
-    }
+    private ImmutableArray<TourStep> _steps;
 
-    internal ImmutableArray<TourStep> Steps { get; }
+    private FrozenDictionary<int, string>? _bodies;
+
+    private TourStep? _backgroundStep;
+
+    public required IReadOnlyDictionary<TourStepId, string> TitleCaptions { get; init; }
+
+    public required IReadOnlyDictionary<TourGoal, string> GoalCaptions { get; init; }
+
+    public required IReadOnlyDictionary<TourStepId, string> BodyCaptions { get; init; }
+
+    public required IReadOnlyDictionary<DiscoveryTip, string> DiscoveryMessages { get; init; }
+
+    public required string PlainBody { get; init; }
+
+    public required string RedBodyFormat { get; init; }
+
+    public required string SizeBodyFormat { get; init; }
+
+    public required string BothBodyFormat { get; init; }
+
+    public required string DrawPlainBody { get; init; }
+
+    public required string DrawAndClearBodyFormat { get; init; }
+
+    public required string HideWithKeyBodyFormat { get; init; }
+
+    public required string HidePlainBody { get; init; }
+
+    public required string PositionFormat { get; init; }
+
+    public required string TipFormat { get; init; }
+
+    public required string PaletteTipFormat { get; init; }
+
+    public required string TouchTapUndo { get; init; }
+
+    public required string Completed { get; init; }
+
+    public required string Skipped { get; init; }
+
+    public required string Finish { get; init; }
+
+    public required string Next { get; init; }
+
+    public required string Back { get; init; }
+
+    public required string ReadyTitle { get; init; }
+
+    public required string ReadyBody { get; init; }
+
+    public required string ReadyAtLogin { get; init; }
+
+    public required string ShowHideOverlay { get; init; }
+
+    public required string Unbound { get; init; }
+
+    public required string TryAgain { get; init; }
+
+    public required string SetupPosition { get; init; }
+
+    public required string PermissionTitle { get; init; }
+
+    public required string PermissionBody { get; init; }
+
+    public required string PermissionAllow { get; init; }
+
+    public required string ImportTitle { get; init; }
+
+    public required string ImportCopied { get; init; }
+
+    public required string ImportCopyCommand { get; init; }
+
+    public required string ImportCopyPrompt { get; init; }
+
+    public required string ImportSkip { get; init; }
+
+    public required string ImportPreviewFormat { get; init; }
+
+    public required string ImportPromptFormat { get; init; }
+
+    public required string IntegrationProgressFormat { get; init; }
+
+    public required string PracticeBoard { get; init; }
+
+    public required string PracticeSample { get; init; }
+
+    public required string ContinueHintFormat { get; init; }
+
+    public required string Skip { get; init; }
+
+    public required string GotIt { get; init; }
+
+    public required string BackgroundBody { get; init; }
+
+    public required string IntegrationSetup { get; init; }
+
+    public required string BackgroundLater { get; init; }
+
+    public required string BackgroundDaemonDisabled { get; init; }
+
+    public required string BackgroundSucceededFormat { get; init; }
+
+    public required string BackgroundFailedFormat { get; init; }
+
+    internal ImmutableArray<TourStep> Steps
+    {
+        get
+        {
+            if ( _steps.IsDefault )
+            {
+                _steps = BuildSteps( TitleCaptions, GoalCaptions );
+            }
+
+            return _steps;
+        }
+    }
 
     /// <summary>
     /// Each step's text by its index, except those that <see cref="DrawBody"/>, <see cref="ColorAndSizeBody"/> and <see cref="HideBody"/> compose.
     /// </summary>
-    public IReadOnlyDictionary<int, string> Bodies { get; }
+    public IReadOnlyDictionary<int, string> Bodies => _bodies ??= BuildBodies( BodyCaptions );
+
+    internal TourStep BackgroundStep => _backgroundStep ??= new( IntegrationProgress( 0 ), [], true );
 
     /// <summary>What to try first, and the key that clears everything, since it is a plain letter beside other keys.</summary>
     /// <param name="clear">The key that clears all drawings, or null when there is none.</param>
-    public abstract string DrawBody( string? clear );
+    public string DrawBody( string? clear ) =>
+        clear is null ? DrawPlainBody : string.Format( CultureInfo.InvariantCulture, DrawAndClearBodyFormat, clear );
 
-    public abstract string ColorAndSizeBody( string? red, string? larger, string? smaller );
+    public string ColorAndSizeBody( string? red, string? larger, string? smaller )
+    {
+        if ( larger is not null && smaller is not null )
+        {
+            return SizeBody( red, larger, smaller );
+        }
+
+        return red is null ? PlainBody : string.Format( CultureInfo.InvariantCulture, RedBodyFormat, red );
+    }
 
     /// <summary>How to hide the overlay and bring it back.</summary>
     /// <param name="showHide">The desktop's shortcut that opens the overlay, or null when there is none.</param>
-    public abstract string HideBody( string? showHide );
+    public string HideBody( string? showHide ) =>
+        showHide is null ? HidePlainBody : string.Format( CultureInfo.InvariantCulture, HideWithKeyBodyFormat, showHide );
 
-    public abstract string Position( int position, int count );
+    public string Position( int position, int count ) =>
+        string.Format( CultureInfo.InvariantCulture, PositionFormat, position, count );
 
-    public abstract string Tip( string key, string command );
+    public string Tip( string key, string command ) =>
+        string.Format( CultureInfo.InvariantCulture, TipFormat, key, command );
 
-    public abstract string PaletteTip( string key, string command );
+    public string PaletteTip( string key, string command ) =>
+        string.Format( CultureInfo.InvariantCulture, PaletteTipFormat, key, command );
 
-    public abstract string Completed { get; }
+    public string ImportPreview( int settings, int drawings ) =>
+        string.Format( CultureInfo.InvariantCulture, ImportPreviewFormat, settings, drawings );
 
-    public abstract string Skipped { get; }
+    public string ImportPrompt( string command, string dryRun ) =>
+        string.Format( CultureInfo.InvariantCulture, ImportPromptFormat, command, dryRun );
 
-    public abstract string Finish { get; }
+    public string IntegrationProgress( int done ) =>
+        string.Format( CultureInfo.InvariantCulture, IntegrationProgressFormat, done, IntegrationPartCount );
 
-    public abstract string Next { get; }
+    public string ContinueHint( string action ) =>
+        string.Format( CultureInfo.InvariantCulture, ContinueHintFormat, action );
 
-    public abstract string Back { get; }
+    public string TouchGestures( bool tapUndo )
+    {
+        var zoom = DiscoveryMessages[DiscoveryTip.TouchGestures];
 
-    public abstract string ReadyTitle { get; }
+        return tapUndo ? string.Join( ' ', zoom, TouchTapUndo ) : zoom;
+    }
 
-    public abstract string ReadyBody { get; }
+    public string BackgroundSucceeded( string path ) =>
+        string.Format( CultureInfo.InvariantCulture, BackgroundSucceededFormat, path );
 
-    public abstract string ReadyAtLogin { get; }
+    public string BackgroundFailed( string reason ) =>
+        string.Format( CultureInfo.InvariantCulture, BackgroundFailedFormat, reason );
 
-    public abstract string ShowHideOverlay { get; }
+    private string SizeBody( string? red, string larger, string smaller )
+    {
+        if ( red is null )
+        {
+            return string.Format( CultureInfo.InvariantCulture, SizeBodyFormat, larger, smaller );
+        }
 
-    public abstract string Unbound { get; }
+        return string.Format( CultureInfo.InvariantCulture, BothBodyFormat, red, larger, smaller );
+    }
 
-    public abstract string TryAgain { get; }
+    private static ImmutableArray<TourStep> BuildSteps( IReadOnlyDictionary<TourStepId, string> titles,
+        IReadOnlyDictionary<TourGoal, string> goals ) => [.. StepGoals.Select( step => Step( titles[step.Step], step.Goals, goals ) )];
 
-    public abstract string SetupPosition { get; }
+    private static TourStep Step( string title, (TourGoal Goal, string? Command)[] tasks, IReadOnlyDictionary<TourGoal, string> goals ) =>
+        new( title, [.. tasks.Select( task => new TourTask( task.Goal, goals[task.Goal], task.Command ) )] );
 
-    public abstract string PermissionTitle { get; }
-
-    public abstract string PermissionBody { get; }
-
-    public abstract string PermissionAllow { get; }
-
-    public abstract string ImportTitle { get; }
-
-    public abstract string ImportCopied { get; }
-
-    public abstract string ImportCopyCommand { get; }
-
-    public abstract string ImportCopyPrompt { get; }
-
-    public abstract string ImportSkip { get; }
-
-    public abstract string ImportPreview( int settings, int drawings );
-
-    public abstract string ImportPrompt( string command, string dryRun );
-
-    public abstract string IntegrationProgress( int done );
-
-    public abstract string PracticeBoard { get; }
-
-    public abstract string PracticeSample { get; }
-
-
-    public abstract string ContinueHint( string action );
-
-    public abstract string Skip { get; }
-
-    public abstract string GotIt { get; }
-
-    private static ImmutableArray<TourStep> BuildSteps( Func<string, string> transform, IReadOnlyDictionary<TourStepId, string> titles,
-        IReadOnlyDictionary<TourGoal, string> goals ) => [.. StepGoals.Select( step => Step( transform, titles[step.Step], step.Goals, goals ) )];
-
-    private static TourStep Step( Func<string, string> transform, string title, (TourGoal Goal, string? Command)[] tasks,
-        IReadOnlyDictionary<TourGoal, string> goals ) =>
-        new( transform( title ), [.. tasks.Select( task => new TourTask( task.Goal, transform( goals[task.Goal] ), task.Command ) )] );
-
-    private static FrozenDictionary<int, string> BuildBodies( Func<string, string> transform, IReadOnlyDictionary<TourStepId, string> bodies )
+    private static FrozenDictionary<int, string> BuildBodies( IReadOnlyDictionary<TourStepId, string> bodies )
     {
         var texts = new Dictionary<int, string>( );
         for ( var index = 0; index < StepGoals.Length; index++ )
@@ -134,7 +223,7 @@ public abstract partial class TourText
             var step = StepGoals[index].Step;
             if ( HasFixedBody( step ) )
             {
-                texts[index] = transform( bodies[step] );
+                texts[index] = bodies[step];
             }
         }
 

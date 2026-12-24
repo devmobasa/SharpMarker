@@ -18,7 +18,7 @@ public sealed class OwnerLoopFailureTests
     [Fact]
     public void AHandlerThatThrowsWhileHiddenLeavesTheDaemonRunning( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         Join( daemon, new FailingParticipant( ) );
         Post( daemon, new Fault( ) );
         Post( daemon, new StopRequested( ) );
@@ -34,7 +34,7 @@ public sealed class OwnerLoopFailureTests
     [Fact]
     public void AnExceptionalLoopExitStopsTheShowingBeforeShutdownDrainsItsResults( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var created = 0;
         ShowingInternals.Field( daemon.Showing, "_createOverlay", new Func<WaylandRuntimeOptions, string?, string?, WaylandOverlayRuntime>( ( _, _, _ ) =>
         {
@@ -60,7 +60,7 @@ public sealed class OwnerLoopFailureTests
     [Fact]
     public void ADesktopIntegrationThatFailsToEndStillLetsTheFinalSaveRun( )
     {
-        using var daemon = new DaemonControlTests.Daemon( save: true );
+        using var daemon = new Daemon( save: true );
         daemon.Desktop.Shortcuts = FailingShortcuts( );
         daemon.Handle( new TrayRequested( new( "switch_board", BoardId.Whiteboard ) ) );
         daemon.Handle( new TrayRequested( new( "stop" ) ) );
@@ -83,7 +83,7 @@ public sealed class OwnerLoopFailureTests
     public async Task EditsThatNoFileCanKeepAreToldInADesktopNotification( )
     {
         await using var recorded = new RecordedTool( 1, "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
-        using var daemon = new DaemonControlTests.Daemon( save: true, tools: TestDesktopTools.Create( ) with { Notifier = recorded.Tool.Path } );
+        using var daemon = new Daemon( save: true, tools: TestDesktopTools.Create( ) with { Notifier = recorded.Tool.Path } );
         var persistence = daemon.Persistence;
         persistence.RecoveryFileBytes = 1;
         Directory.CreateDirectory( persistence.ActivePath );
@@ -102,16 +102,15 @@ public sealed class OwnerLoopFailureTests
     [Fact]
     public void AFailedWaitAtShutdownDoesNotSkipTheWaitsAfterIt( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
-        var onboarding = daemon.Onboarding;
+        using var daemon = new Daemon( );
         var busy = Task.Delay( TimeSpan.FromSeconds( 1 ), TestContext.Current.CancellationToken );
-        onboarding.LoadWork = Task.FromException( new IOException( "The onboarding load failed." ) );
-        onboarding.ReleaseNoticeWork = busy;
+        daemon.Workers.JoinAtShutdown( Task.FromException( new IOException( "The worker wait failed." ) ) );
+        daemon.Jobs.Track( OwnerJob.ReleaseNotice, busy );
         Post( daemon, new StopRequested( ) );
 
         var status = daemon.RunLoop( );
 
-        Assert.True( busy.IsCompleted, "The shutdown did not wait for the release notice." );
+        Assert.True( busy.IsCompleted, "The shutdown did not wait for the background jobs." );
         Assert.Equal( 4, status );
     }
 
@@ -136,9 +135,8 @@ public sealed class OwnerLoopFailureTests
     [Fact]
     public void ADisposalWaitThatFailsLetsTheRestOfTheDisposalRun( )
     {
-        var daemon = new DaemonControlTests.Daemon( );
-        var onboarding = daemon.Onboarding;
-        onboarding.LoadWork = Task.FromException( new IOException( "The onboarding load failed." ) );
+        var daemon = new Daemon( );
+        ShowingInternals.Field( daemon.Showing, "_outputLookupWork", Task.FromException( new IOException( "The output lookup failed." ) ) );
         var workers = daemon.Workers;
 
         daemon.Dispose( );
@@ -147,10 +145,10 @@ public sealed class OwnerLoopFailureTests
     }
 
     /// <summary>Adds <paramref name="participant"/> after the application's own, as one more owner of results and work after each step.</summary>
-    private static void Join( DaemonControlTests.Daemon daemon, IOwnerParticipant participant ) =>
+    private static void Join( Daemon daemon, IOwnerParticipant participant ) =>
         daemon.Participants = [.. daemon.Participants, participant];
 
-    private static void Post( DaemonControlTests.Daemon daemon, OwnerResult result ) => daemon.Completions.Post( result );
+    private static void Post( Daemon daemon, OwnerResult result ) => daemon.Completions.Post( result );
 
     /// <summary>A result only <see cref="FailingParticipant"/> takes.</summary>
     private sealed record Fault : OwnerResult;

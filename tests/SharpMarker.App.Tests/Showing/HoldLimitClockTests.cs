@@ -12,7 +12,7 @@ public sealed class HoldLimitClockTests
     public void AHoldRetiresWhenTheApplicationsClockPassesItsLimitAndNotBefore( )
     {
         var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
-        using var daemon = new DaemonControlTests.Daemon( time: time );
+        using var daemon = new Daemon( time: time );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
         daemon.Controller.Execute( CommandNames.TogglePassthrough );

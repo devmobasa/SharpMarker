@@ -99,9 +99,9 @@ public sealed class RemoteRegionWaitTests
         Assert.Equal( RemoteReplyCode.Refused, (await command.Reply).Code );
     }
 
-    private static DaemonControlTests.Daemon Open( bool standalone = false )
+    private static Daemon Open( bool standalone = false )
     {
-        var daemon = new DaemonControlTests.Daemon( launch: standalone ? ["--active"] : ["--daemon"], prepare: ( _, store ) =>
+        var daemon = new Daemon( launch: standalone ? ["--active"] : ["--daemon"], prepare: ( _, store ) =>
             Assert.True( store.Save( new( )
             {
                 Capture = new( ) { RegionReview = false, AllowPortalFallback = false, CopyToClipboard = true },
@@ -115,7 +115,7 @@ public sealed class RemoteRegionWaitTests
         return daemon;
     }
 
-    private static RemoteAsked StartRegion( DaemonControlTests.Daemon daemon )
+    private static RemoteAsked StartRegion( Daemon daemon )
     {
         var command = new RemoteAsked( new( RemoteRequestKind.Command, "capture_region", Wait: true ), CancellationToken.None );
         daemon.Handle( command );
@@ -123,7 +123,7 @@ public sealed class RemoteRegionWaitTests
         return command;
     }
 
-    private static CaptureScreen ChooseRegion( DaemonControlTests.Daemon daemon )
+    private static CaptureScreen ChooseRegion( Daemon daemon )
     {
         var chosen = daemon.Controller.Handle( Key( KeyCode.A, Modifiers.Ctrl ) );
 
@@ -133,7 +133,7 @@ public sealed class RemoteRegionWaitTests
     private static KeyEvent Key( KeyCode key, Modifiers modifiers = Modifiers.None ) =>
         new( TimeProvider.System.GetTimestamp( ), key, "", true, false, modifiers );
 
-    private static void SupplyFreeze( DaemonControlTests.Daemon daemon, OperationId id )
+    private static void SupplyFreeze( Daemon daemon, OperationId id )
     {
         var controller = daemon.Controller;
         OperationCompletion<FrozenCaptured> frozen = new FrozenCaptured( controller.State.Scene.Id,

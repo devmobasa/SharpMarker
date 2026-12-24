@@ -58,7 +58,7 @@ public sealed partial class ToolbarInkTests( ITestOutputHelper output )
         var failures = new System.Collections.Generic.List<string>( );
         foreach ( var node in nodes )
         {
-            if ( node.Payload is not WidgetVisual widget || widget.Kind == "Panel" )
+            if ( node.Payload is not WidgetVisual widget || widget.Kind == WidgetKind.Panel )
             {
                 continue;
             }

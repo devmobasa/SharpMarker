@@ -36,7 +36,8 @@ internal sealed record GeneratedPageHost(
     Action<string, string, StackPanel> AfterCard,
     Action<string, StackPanel, Func<string, StackPanel>> Below,
     Func<string, string, bool>? IncludeSetting = null,
-    Func<string, string>? DescribeSection = null );
+    Func<string, string>? DescribeSection = null,
+    Func<string, string, JsonNode?, string?>? DescribeSetting = null );
 
 /// <summary>What a person chose on the generated pages that a rebuild keeps, as a language switch rebuilds them.</summary>
 internal sealed class PageMemory

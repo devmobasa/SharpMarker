@@ -29,7 +29,7 @@ public sealed class AcquisitionBoundaryTests
         var time = TimeProvider.System;
         var controller = new InteractionController( new( ), time, new TestTextLayout( ), new( 1200, 600 ) );
         var start = StartRecording( controller, time.GetTimestamp( ) );
-        var chooser = AcquisitionBoundary.OpenPortalAsync( queue, start.Operation, time, stop.Token );
+        var chooser = AcquisitionBoundary.OpenPortalAsync( result => queue.Post( result ), start.Operation, time, stop.Token );
         Assert.Equal( RecordingPhase.Starting, controller.State.Recording );
         Assert.True( queue.Wait( TimeSpan.FromSeconds( 1 ) ) );
 
@@ -75,7 +75,7 @@ public sealed class AcquisitionBoundaryTests
     {
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         using var stop = new CancellationTokenSource( );
-        var request = AcquisitionBoundary.OpenPortalAsync( queue, new( 1 ), TimeProvider.System, stop.Token );
+        var request = AcquisitionBoundary.OpenPortalAsync( result => queue.Post( result ), new( 1 ), TimeProvider.System, stop.Token );
 
         stop.Cancel( );
 
@@ -95,7 +95,7 @@ public sealed class AcquisitionBoundaryTests
     {
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var stop = TestContext.Current.CancellationToken;
-        var request = AcquisitionBoundary.OpenPortalAsync( queue, new( 1 ), TimeProvider.System, stop );
+        var request = AcquisitionBoundary.OpenPortalAsync( result => queue.Post( result ), new( 1 ), TimeProvider.System, stop );
         AcquisitionBoundary? explanation = null;
         Assert.True( queue.Wait( TimeSpan.FromSeconds( 1 ) ) );
         queue.Drain( result => explanation = Assert.IsType<AcquisitionBoundary>( result ) );

@@ -173,7 +173,7 @@ internal sealed partial class ToolbarPopupSurface
         if ( Layout.Find( WidgetIds.Item + _drag ) is { } row )
         {
             builder.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.DragRow, 0 ), row.Bounds, NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.DragRow, "" ) ) );
+                new WidgetVisual( WidgetKind.DragRow, "" ) ) );
         }
 
         var others = Group( _drag )
@@ -186,7 +186,7 @@ internal sealed partial class ToolbarPopupSurface
         if ( line is { } y )
         {
             builder.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Drop, 0 ), new( Bounds.Left + 10, y - 3, Bounds.Right - 10, y + 3 ),
-                NodeSpace.Screen, new WidgetVisual( WidgetKinds.DropLine, "" ) ) );
+                NodeSpace.Screen, new WidgetVisual( WidgetKind.DropLine, "" ) ) );
         }
     }
 

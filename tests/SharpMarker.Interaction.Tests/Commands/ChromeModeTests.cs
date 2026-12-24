@@ -356,7 +356,7 @@ public sealed class ChromeModeTests
     [
         .. s
             .App.Build( )
-            .Where( node => node.Payload is WidgetVisual { Kind: not "Panel" } && node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) )
+            .Where( node => node.Payload is WidgetVisual { Kind: not WidgetKind.Panel } && node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) )
             .Select( node => node.Key.Owner )
     ];
 

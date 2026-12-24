@@ -94,7 +94,7 @@ public sealed class SliderValueEditingTests
 
         var field = Assert.IsType<WidgetVisual>( entry.Payload );
         Assert.Equal( value, entry.Bounds );
-        Assert.Equal( ("ValueField", "", "50%"), (field.Kind, field.Label, field.Detail) );
+        Assert.Equal( (WidgetKind.ValueField, "", "50%"), (field.Kind, field.Label, field.Detail) );
         Assert.Equal( value, s.App.Router.TextInput!.CursorRect );
 
         s.Text( "75" );
@@ -209,7 +209,7 @@ public sealed class SliderValueEditingTests
         var scenario = Scenario.Start( );
         var slider = scenario
             .App.Build( )
-            .First( n => n.Payload is WidgetVisual { Kind: "Slider" } );
+            .First( n => n.Payload is WidgetVisual { Kind: WidgetKind.Slider } );
 
         var entry = Slider.Entry( slider.Bounds );
         scenario

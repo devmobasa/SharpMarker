@@ -32,7 +32,7 @@ internal sealed partial class ZoomPillSurface( IZoomPillContext app ) : IDodging
 
     public SurfaceId Id { get; } = new( SurfaceNames.ZoomPill );
 
-    public SurfaceTraits Traits => SurfaceTraits.Chrome;
+    public SurfaceTraits Traits => SurfaceTraits.Chrome | SurfaceTraits.Permanent;
 
     public int StackOrder => 19;
 
@@ -199,12 +199,12 @@ internal sealed partial class ZoomPillSurface( IZoomPillContext app ) : IDodging
             ? []
             :
             [
-                Node( LocalNames.ZoomPill, Bounds, new( WidgetKinds.Panel, "" ) ),
-                Node( LocalNames.ZoomPillOut, Part( 0 ), new( WidgetKinds.Button, "−", zoomed, Pressed: _pressed == CommandNames.ZoomOut ) ),
-                Node( LocalNames.ZoomPillValue, Part( 1 ), new( WidgetKinds.Label, percent ) ),
-                Node( LocalNames.ZoomPillIn, Part( 2 ), new( WidgetKinds.Button, "+", app.Zoom < Viewport.MaxZoom, Pressed: _pressed == CommandNames.ZoomIn ) ),
+                Node( LocalNames.ZoomPill, Bounds, new( WidgetKind.Panel, "" ) ),
+                Node( LocalNames.ZoomPillOut, Part( 0 ), new( WidgetKind.Button, "−", zoomed, Pressed: _pressed == CommandNames.ZoomOut ) ),
+                Node( LocalNames.ZoomPillValue, Part( 1 ), new( WidgetKind.Label, percent ) ),
+                Node( LocalNames.ZoomPillIn, Part( 2 ), new( WidgetKind.Button, "+", app.Zoom < Viewport.MaxZoom, Pressed: _pressed == CommandNames.ZoomIn ) ),
                 .. PanNodes( ),
-                Node( LocalNames.ZoomPillReset, Part( 3 ), new( WidgetKinds.ActionButton, app.UiText.Zoom.Reset, zoomed,
+                Node( LocalNames.ZoomPillReset, Part( 3 ), new( WidgetKind.ActionButton, app.UiText.Zoom.Reset, zoomed,
                      Pressed: _pressed == CommandNames.ResetZoom ) )
             ];
 
@@ -212,10 +212,10 @@ internal sealed partial class ZoomPillSurface( IZoomPillContext app ) : IDodging
             ? pill
             :
             [
-                Node( LocalNames.ZoomPillFrozen, bounds, new( WidgetKinds.Panel, "" ), styled: false ),
-                Node( LocalNames.ZoomPillFrozenLabel, ChipPart( bounds, 0 ), new( WidgetKinds.Label, app.UiText.Zoom.Frozen ), styled: false ),
+                Node( LocalNames.ZoomPillFrozen, bounds, new( WidgetKind.Panel, "" ), styled: false ),
+                Node( LocalNames.ZoomPillFrozenLabel, ChipPart( bounds, 0 ), new( WidgetKind.Label, app.UiText.Zoom.Frozen ), styled: false ),
                 Node( LocalNames.ZoomPillLive, ChipPart( bounds, 1 ),
-                    new( WidgetKinds.ActionButton, app.UiText.Zoom.GoLive, Pressed: _pressed == CommandNames.ReturnToTransparent ), styled: false ),
+                    new( WidgetKind.ActionButton, app.UiText.Zoom.GoLive, Pressed: _pressed == CommandNames.ReturnToTransparent ), styled: false ),
                 .. pill
             ];
     }
@@ -346,7 +346,7 @@ internal sealed partial class ZoomPillSurface( IZoomPillContext app ) : IDodging
         {
             var pan = PanButtons[index];
             var enabled = _pan.CanMove( pan.Direction );
-            var visual = new WidgetVisual( WidgetKinds.Button, pan.Arrow, enabled, Pressed: _pressed == pan.Key )
+            var visual = new WidgetVisual( WidgetKind.Button, pan.Arrow, enabled, Pressed: _pressed == pan.Key )
             {
                 Centered = true,
                 HelpStyle = StyleFor( enabled ),

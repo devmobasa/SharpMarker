@@ -18,7 +18,7 @@ internal static class HelpTextPainter
             return;
         }
 
-        var fraction = widget.Kind == WidgetKinds.HelpTyping ? TypingColumnFraction : TouchGestureColumnFraction;
+        var fraction = widget.Kind == WidgetKind.HelpTyping ? TypingColumnFraction : TouchGestureColumnFraction;
         var split = bounds.Left + bounds.Width * fraction;
         var gesture = new SKRect( bounds.Left, bounds.Top, split, bounds.Bottom );
         var action = new SKRect( split, bounds.Top, bounds.Right, bounds.Bottom );

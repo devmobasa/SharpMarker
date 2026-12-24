@@ -1,7 +1,6 @@
 using System.Runtime.Versioning;
 using SharpMarker.App;
 using SharpMarker.Interaction.Sessions;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
@@ -32,11 +31,11 @@ public sealed class SessionChooserDeadlineTests
 
     private static void AssertSelectedBoundary( FakePortal portal )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var operations = daemon.Controller.State.Operations;
         var admission = operations.Admit( OperationSlot.SessionFile, daemon.Controller.UiText.Operations, choosing: true );
         daemon.Dispatch( new SessionFileRequest( admission.Id, SessionFileAction.Open, null, daemon.Controller.State.Session ) );
-        var queue = ( OwnerCompletionQueue<OwnerResult> ) daemon.Field( "_completions" )!;
+        var queue = daemon.Completions;
         var acquired = false;
         var until = DateTime.UtcNow + TimeSpan.FromSeconds( 10 );
         while ( operations.IsBusy( OperationSlot.SessionFile ) && DateTime.UtcNow < until )

@@ -20,10 +20,7 @@ public sealed class StartupLanguageTests
                 ApplicationTestLanguages.Create( ), new SharpMarker.Services.Images.ConfiguratorRunner( ).RunAsync,
                 root.FullName, TestDesktopTools.Create( ) );
 
-            var controller = ( InteractionController ) typeof( ActiveApplication )
-                .GetField( "_controller", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic )!
-                .GetValue( app )!;
-
+            var controller = app.Controller;
             var text = string.Join( " ", controller.Build( ).Select( node => (node.Payload as WidgetVisual)?.Label ) );
             Assert.Contains( PseudoLocale.Expand( "the file is not valid JSON" ), text );
         }

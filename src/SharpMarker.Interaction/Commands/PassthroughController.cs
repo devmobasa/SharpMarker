@@ -1,11 +1,8 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Find;
 using SharpMarker.Interaction.Input;
-using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
-using SharpMarker.Interaction.Pickers;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Recording;
 using SharpMarker.Interaction.Runtime.Core;
@@ -114,7 +111,7 @@ internal sealed partial class PassthroughController
     /// </summary>
     private static bool IsDrawingSurface( ISurface surface )
     {
-        return surface is RadialMenuSurface or CommandPanelSurface or ShortcutCaptureSurface or FindTextSurface { HasKeyboardFocus: true };
+        return surface.Traits.HasFlag( SurfaceTraits.ServesDrawing );
     }
 
     internal Outcome TogglePassthrough( Action? restoreTool = null )

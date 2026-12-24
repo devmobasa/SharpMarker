@@ -22,7 +22,7 @@ public sealed class SessionIdentityTests
 
         File.Move( directory.Path, renamed );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( renamed, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( renamed, TimeProvider.System, result => queue.Post( result ) );
         var opened = owner.Restore( );
         Assert.True( opened.Success, opened.Error?.ToString( ) );
 
@@ -40,7 +40,7 @@ public sealed class SessionIdentityTests
         using var initial = source.Save( Session.Create( ), 0 ).Value!;
 
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var opened = owner.Restore( );
         using var elsewhere = source.Save( initial.Session, initial.Revision ).Value!;
 

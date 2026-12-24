@@ -1,14 +1,9 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Menus;
-
-/// <summary>One choice on the radial menu's ring: a tool to choose, or a group whose tools open on the band outside it.</summary>
-public sealed record RadialSlice( string Label, string Icon, string? Command, ImmutableArray<RadialSlice> Children )
-{
-    public bool Opens => !Children.IsDefaultOrEmpty;
-}
 
 public enum RadialPart
 {

@@ -15,7 +15,7 @@ public sealed class OwnerNoticeFrameTests
     [InlineData( true )]
     public void HelperFeedbackPublishedAfterAnIdleStepPaintsItsSetupButton( bool clipboard )
     {
-        using var daemon = new DaemonControlTests.Daemon( debugInfo: _ => Task.FromResult( DaemonControlTests.Report( ) ) );
+        using var daemon = new Daemon( debugInfo: _ => Task.FromResult( DaemonControlTests.Report( ) ) );
         daemon.UseClipboard( new ClipboardService( TimeProvider.System, writer: "/nonexistent-wayscriber-test-wl-copy" ) );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
@@ -24,7 +24,7 @@ public sealed class OwnerNoticeFrameTests
         {
             daemon.Handle( new TrayRequested( new( "copy_debug_info" ) ) );
             daemon.DrainUntil<DebugInfoCopied>( _ => true );
-            daemon.Step( "StepOwner" )( );
+            daemon.OwnerStep( );
         }
         else
         {

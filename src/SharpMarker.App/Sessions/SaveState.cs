@@ -55,7 +55,10 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
         internal override SaveState After( SaveEvent change ) => change switch
         {
             SaveEvent.Edited edited => new Dirty( edited.At, edited.At, Failure?.Changed( ) ),
-            SaveEvent.Started { Forced: true } started => new InFlight( started.At, LastEditAt, null, false, Failure ) { Completion = started.Report },
+            SaveEvent.Started { Forced: true } started => new InFlight( started.At, LastEditAt, null, false, Failure, started.Work )
+            {
+                Completion = started.Report
+            },
             SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = Failed( completed, notice, changed: false ) },
             SaveEvent.Completed => this,
             SaveEvent.RetryRestarted => this with { Failure = Failure?.Restarted( ) },
@@ -70,7 +73,7 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
         internal override SaveState After( SaveEvent change ) => change switch
         {
             SaveEvent.Edited edited => this with { LastEditAt = edited.At, Failure = Failure?.Changed( ) },
-            SaveEvent.Started started => new InFlight( FirstUnsavedAt, LastEditAt, null, false, Failure ) { Completion = started.Report },
+            SaveEvent.Started started => new InFlight( FirstUnsavedAt, LastEditAt, null, false, Failure, started.Work ) { Completion = started.Report },
             SaveEvent.Completed { Failure: { } notice } completed => this with { Failure = Failed( completed, notice, changed: false ) },
             SaveEvent.Completed => this,
             SaveEvent.RetryRestarted => this with { Failure = Failure?.Restarted( ) },
@@ -84,7 +87,7 @@ internal abstract record SaveState( long LastEditAt, SaveFailure? Failure )
     /// <paramref name="FirstEditSinceStart"/> is the first edit it does not carry, where the next period starts if it succeeds.
     /// <paramref name="ExplicitQueued"/> is an explicit save asked for meanwhile, which runs once it ends.
     /// </summary>
-    internal sealed record InFlight( long FirstUnsavedAt, long LastEditAt, long? FirstEditSinceStart, bool ExplicitQueued, SaveFailure? Failure )
+    internal sealed record InFlight( long FirstUnsavedAt, long LastEditAt, long? FirstEditSinceStart, bool ExplicitQueued, SaveFailure? Failure, Task Work )
         : SaveState( LastEditAt, Failure )
     {
         internal TaskCompletionSource<WorkerNotice?>? Completion { get; init; }
@@ -114,8 +117,10 @@ internal abstract record SaveEvent
     /// <summary>The session changed at <paramref name="At"/>.</summary>
     internal sealed record Edited( long At ) : SaveEvent;
 
-    /// <summary>A save started at <paramref name="At"/>; <paramref name="Forced"/> when it was asked for with every edit saved.</summary>
-    internal sealed record Started( long At, bool Forced, TaskCompletionSource<WorkerNotice?>? Report = null ) : SaveEvent;
+    /// <summary>
+    /// A save started at <paramref name="At"/> on <paramref name="Work"/>; <paramref name="Forced"/> when it was asked for with every edit saved.
+    /// </summary>
+    internal sealed record Started( long At, bool Forced, Task Work, TaskCompletionSource<WorkerNotice?>? Report = null ) : SaveEvent;
 
     /// <summary>An explicit save was asked for while one ran.</summary>
     internal sealed record ExplicitRequested( TaskCompletionSource<WorkerNotice?>? Report = null ) : SaveEvent;

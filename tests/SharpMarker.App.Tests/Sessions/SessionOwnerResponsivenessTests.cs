@@ -1,4 +1,3 @@
-using System.Reflection;
 using SharpMarker.App;
 using SharpMarker.Config;
 using SharpMarker.Domain;
@@ -37,16 +36,12 @@ public sealed class SessionOwnerResponsivenessTests
             Assert.True( configuration.Save( initial )
                 .Success );
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var type = typeof( ActiveApplication );
             var launch = LaunchOptions.Parse( ["--daemon", "--active", "--session", source] );
             using var app = TestApplication.Create( launch, paths, configuration, configuration.Load( ) );
 
-            T Field<T>( string name ) => ( T ) type.GetField( name, flags )!.GetValue( app )!;
-
-            var controller = Field<InteractionController>( "_controller" );
-            var persistence = Field<SessionPersistence>( "_persistence" );
-            var queue = Field<OwnerCompletionQueue<OwnerResult>>( "_completions" );
+            var controller = app.Controller;
+            var persistence = app.Persistence;
+            var queue = app.Completions;
             var handle = new Action<OwnerResult>( app.Handle );
             var effects = new Action<Effect>( app.Effects );
             using var server = new FakeWaylandCompositor( [

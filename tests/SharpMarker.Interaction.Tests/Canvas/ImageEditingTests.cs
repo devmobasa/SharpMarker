@@ -375,9 +375,9 @@ public sealed class ImageEditingTests
             .Key( TestKeys.CtrlAltI );
 
         var frame = s.App.Build( );
-        Assert.Contains( frame, node => node.Payload is WidgetVisual { Kind: "Panel" } );
+        Assert.Contains( frame, node => node.Payload is WidgetVisual { Kind: WidgetKind.Panel } );
         Assert.Contains( frame, node => node.Payload is WidgetVisual { Label: "Choose an image…" } );
-        var cancel = Assert.Single( frame.Where( node => node.Payload is WidgetVisual { Kind: "Button", Label: "Cancel" } ) );
+        var cancel = Assert.Single( frame.Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.Button, Label: "Cancel" } ) );
         s
             .Press( cancel.Bounds.Center.X, cancel.Bounds.Center.Y )
             .Release( );

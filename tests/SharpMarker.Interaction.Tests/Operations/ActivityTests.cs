@@ -25,7 +25,7 @@ public sealed class ActivityTests
         s.Command( CommandNames.ShowActivity );
         Assert.Equal( 0, history.UnreadCount );
         Assert.Contains( "Export failed here", s.DisplayText( ), StringComparison.Ordinal );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKinds.Hint, Label: var label } &&
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Hint, Label: var label } &&
             label.Contains( "Failed · now · page 3/12 · Export failed here", StringComparison.Ordinal ) );
         s.Key( TestKeys.Escape );
         Assert.DoesNotContain( "activity", s.Surfaces );

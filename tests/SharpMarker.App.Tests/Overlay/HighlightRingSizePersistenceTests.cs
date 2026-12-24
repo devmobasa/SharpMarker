@@ -13,7 +13,7 @@ public sealed class HighlightRingSizePersistenceTests
     public void UnrelatedSettingsReloadKeepsThePendingStepForShutdown( )
     {
         ConfigurationStore? store = null;
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, config ) => store = config );
+        using var daemon = new Daemon( prepare: ( _, config ) => store = config );
         var configStore = Assert.IsType<ConfigurationStore>( store );
 
         daemon.Run( daemon.Controller.Execute( CommandNames.ToggleHighlightPointer ) );
@@ -39,7 +39,7 @@ public sealed class HighlightRingSizePersistenceTests
     public void FillingMonitorRolesSavesThePendingStepInTheSameWrite( )
     {
         ConfigurationStore? store = null;
-        using var daemon = new DaemonControlTests.Daemon( outputs: 2, prepare: ( _, config ) =>
+        using var daemon = new Daemon( outputs: 2, prepare: ( _, config ) =>
         {
             store = config;
             var saved = config.Load( ).Config;
@@ -78,7 +78,7 @@ public sealed class HighlightRingSizePersistenceTests
     public void ShutdownSavesTheFinalStepAndWatcherReloadKeepsIt( )
     {
         ConfigurationStore? store = null;
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, config ) => store = config );
+        using var daemon = new Daemon( prepare: ( _, config ) => store = config );
 
         var configStore = Assert.IsType<ConfigurationStore>( store );
         daemon.Run( daemon.Controller.Execute( CommandNames.ToggleHighlightPointer ) );

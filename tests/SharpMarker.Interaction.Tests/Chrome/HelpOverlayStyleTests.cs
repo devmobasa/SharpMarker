@@ -20,7 +20,7 @@ public sealed class HelpOverlayStyleTests
         } );
 
         var nodes = s.App.Build( );
-        var row = nodes.First( node => node.Key.Owner == TestNodeNames.HelpRow && node.Payload is WidgetVisual { Kind: "Command" } );
+        var row = nodes.First( node => node.Key.Owner == TestNodeNames.HelpRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } );
         var panel = nodes.Single( node => node.Key.Owner == "help:panel" );
         Assert.Equal( 40, row.Bounds.Height );
         Assert.Equal( panel.Bounds.Left + 12, row.Bounds.Left );

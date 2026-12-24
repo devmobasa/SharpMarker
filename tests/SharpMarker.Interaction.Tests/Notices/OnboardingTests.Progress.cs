@@ -335,7 +335,7 @@ public sealed partial class OnboardingTests
 
             var row = s
                 .App.Build( )
-                .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } );
+                .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } );
 
             s
                 .Press( row.Bounds.Center.X, row.Bounds.Center.Y )

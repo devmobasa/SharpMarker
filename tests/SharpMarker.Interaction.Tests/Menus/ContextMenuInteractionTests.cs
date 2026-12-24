@@ -103,7 +103,7 @@ public sealed class ContextMenuInteractionTests
 
         var separator = s
             .App.Build( )
-            .First( node => node.Payload is WidgetVisual { Kind: "Separator" } ).Bounds.Center;
+            .First( node => node.Payload is WidgetVisual { Kind: WidgetKind.Separator } ).Bounds.Center;
 
         s
             .Press( separator.X, separator.Y )
@@ -269,7 +269,7 @@ public sealed class ContextMenuInteractionTests
             .ToArray( );
 
         Assert.DoesNotContain( rows, node => node.Payload is WidgetVisual { Focused: true, Enabled: false } );
-        Assert.All( rows.Where( node => node.Payload is WidgetVisual { Kind: "Separator" } ), node => Assert.InRange( node.Bounds.Height, 1, 8 ) );
+        Assert.All( rows.Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.Separator } ), node => Assert.InRange( node.Bounds.Height, 1, 8 ) );
         Assert.Contains( rows, node => node.Payload is WidgetVisual { Opens: true, Detail.Length: > 0 } );
         foreach ( var key in new[] { TestKeys.Home, TestKeys.End, TestKeys.Home, TestKeys.Up, TestKeys.ShiftTab } )
         {
@@ -360,7 +360,7 @@ public sealed class ContextMenuInteractionTests
 
         // A submenu row keeps its name as the label; its live summary is separate muted text before the chevron.
         var labels = rows
-            .Select( row => row.Kind == "Separator" ? "---" :
+            .Select( row => row.Kind == WidgetKind.Separator ? "---" :
                 row.Opens ? row.Label + (string.IsNullOrEmpty( row.Detail ) ? "" : " · " + row.Detail) + " ›" : row.Label )
             .ToArray( );
 
@@ -388,7 +388,7 @@ public sealed class ContextMenuInteractionTests
             .App.Build( )
             .Select( node => node.Payload )
             .OfType<WidgetVisual>( )
-            .Single( item => item is { Kind: "Command", Focused: true } );
+            .Single( item => item is { Kind: WidgetKind.Command, Focused: true } );
 
         Assert.Equal( "Exit overlay", focused.Label );
     }

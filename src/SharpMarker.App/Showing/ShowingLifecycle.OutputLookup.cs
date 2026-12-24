@@ -51,7 +51,7 @@ internal sealed partial class ShowingLifecycle
             failure = error;
         }
 
-        _completions.Post( new FocusedOutputFound( showing, output, failure ) );
+        _post( new FocusedOutputFound( showing, output, failure ) );
     }
 
     private void CompleteOutputLookup( FocusedOutputFound found )

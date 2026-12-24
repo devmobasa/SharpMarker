@@ -27,13 +27,13 @@ public sealed class TextFormattingHelpPaintingTests
         var app = new InteractionController( new( ), new ManualTimeProvider( ), text, new( Width, Height ), uiText: ui );
         app.Execute( quick ? CommandNames.ToggleQuickHelp : CommandNames.ToggleHelp );
         var frame = app.Build( );
-        var node = Assert.Single( frame, node => node.Payload is WidgetVisual { Kind: "HelpTyping", Label.Length: > 0 } );
+        var node = Assert.Single( frame, node => node.Payload is WidgetVisual { Kind: WidgetKind.HelpTyping, Label.Length: > 0 } );
         var row = Assert.IsType<WidgetVisual>( node.Payload );
         var gesture = text.Layout( row.Label, new( "Sans", 13 ), null, ui.Language );
         Assert.True( gesture.Size.Width <= node.Bounds.Width * TypingColumnFraction - TextInset );
         var action = text.Layout( row.Detail!, new( "Sans", 11 ), node.Bounds.Width * (1 - TypingColumnFraction) - TextInset, ui.Language );
         Assert.True( action.Size.Height <= node.Bounds.Height );
-        Assert.Contains( frame, node => node.Payload is WidgetVisual { Kind: "HelpTyping", Label.Length: 0 } );
+        Assert.Contains( frame, node => node.Payload is WidgetVisual { Kind: WidgetKind.HelpTyping, Label.Length: 0 } );
         using var composer = FrameComposer.ForController( app, _ => null, stop: TestContext.Current.CancellationToken );
         using var bitmap = new SKBitmap( Width, Height, SKColorType.Rgba8888, SKAlphaType.Premul );
         composer.Render( bitmap, frame, app.State.Viewport );

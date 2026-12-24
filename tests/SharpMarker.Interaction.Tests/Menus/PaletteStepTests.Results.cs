@@ -23,7 +23,7 @@ public sealed partial class PaletteStepTests
         var s = Ready( )
             .Command( CommandNames.OpenCommandPalette )
             .Text( query );
-        Assert.Contains( Rows( s ), row => row.Label == expected && row.Kind == WidgetKinds.Command );
+        Assert.Contains( Rows( s ), row => row.Label == expected && row.Kind == WidgetKind.Command );
     }
 
     /// <summary>Two boards can both have a "Page 1": each page is named after its board, and the board shown lists its pages first.</summary>
@@ -38,7 +38,7 @@ public sealed partial class PaletteStepTests
             .Key( TestKeys.Enter );
 
         var pages = Rows( s )
-            .Where( row => row.Kind == WidgetKinds.Command )
+            .Where( row => row.Kind == WidgetKind.Command )
             .ToArray( );
         Assert.All( pages[..2], row => Assert.StartsWith( "Lecture board › ", row.Label, StringComparison.Ordinal ) );
         Assert.NotEmpty( pages[2..] );
@@ -62,7 +62,7 @@ public sealed partial class PaletteStepTests
             .Command( CommandNames.OpenCommandPalette )
             .Text( "Lecture page" );
         var rows = Rows( s );
-        Assert.Contains( rows, row => row.Kind == WidgetKinds.SectionHeader && row.Label == "Pages" );
+        Assert.Contains( rows, row => row.Kind == WidgetKind.SectionHeader && row.Label == "Pages" );
         Assert.Equal( 5, rows.Count( row => row.Label.StartsWith( "Lecture board › Lecture page", StringComparison.Ordinal ) ) );
         var all = RowNode( s, "All 8 pages ›" ).Bounds.Center;
         s
@@ -71,7 +71,7 @@ public sealed partial class PaletteStepTests
         Assert.NotNull( Chip( s ) );
         Assert.Equal( "Lecture page", Query( s ) );
         Assert.Equal( 8, Rows( s ).Count( row => row.Label.StartsWith( "Lecture board › Lecture page", StringComparison.Ordinal ) ) );
-        Assert.Equal( 8, Rows( s ).Count( row => row.Kind == WidgetKinds.Command ) );
+        Assert.Equal( 8, Rows( s ).Count( row => row.Kind == WidgetKind.Command ) );
     }
 
     [Fact]

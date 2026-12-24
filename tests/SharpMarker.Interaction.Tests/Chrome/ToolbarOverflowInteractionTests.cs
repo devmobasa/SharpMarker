@@ -18,7 +18,7 @@ public sealed class ToolbarOverflowInteractionTests
         Assert.DoesNotContain( nodes, node => node.Key.Owner == "toolbar-popup:scroll" );
         Assert.Contains( nodes, node => node.Payload is WidgetVisual { Label: "Open command palette…", Shortcut: "Ctrl+K / Ctrl+Shift+P" } );
         Assert.Single( nodes.Where( node => node.Key.Owner.StartsWith( "toolbar-popup:", StringComparison.Ordinal ) &&
-                                            node.Payload is WidgetVisual { Kind: "Panel" } ) );
+                                            node.Payload is WidgetVisual { Kind: WidgetKind.Panel } ) );
     }
 
     [Theory]

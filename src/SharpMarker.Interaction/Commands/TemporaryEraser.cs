@@ -104,7 +104,7 @@ internal sealed class TemporaryEraser( InteractionRuntime owner )
         if ( !proximity.Near )
         {
             _tools.Remove( proximity.Tool );
-            _keys.RemoveWhere( hold => IsDepartingTool( hold.Key, hold.Tool, proximity.Tool ) );
+            _keys.RemoveWhere( hold => HeldInput.IsDepartingTool( hold.Key, hold.Tool, proximity.Tool ) );
 
             return;
         }
@@ -114,11 +114,6 @@ internal sealed class TemporaryEraser( InteractionRuntime owner )
             Remember( );
             _tools.Add( proximity.Tool );
         }
-    }
-
-    internal static bool IsDepartingTool( KeyCode key, long? source, long departing )
-    {
-        return source == departing || source is null && key is KeyCode.StylusPrimary or KeyCode.StylusSecondary;
     }
 
     private void Remember( )

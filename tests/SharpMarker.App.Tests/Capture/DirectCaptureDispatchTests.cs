@@ -53,7 +53,8 @@ public sealed class DirectCaptureDispatchTests
     {
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var host = new OverlayCountingHost( );
-        var context = new OwnerContext( null!, queue, null!, NullLogger.Instance, TimeProvider.System, null!, null!, host );
+        var context = new OwnerContext( null!, result => queue.Post( result ), null!, null!, NullLogger.Instance, TimeProvider.System, null!, null!,
+            host );
         using var coordinator = new CaptureCoordinator( context, new( null!, null!, null!, null! ) );
 
         Assert.True( queue.Post( request ) );

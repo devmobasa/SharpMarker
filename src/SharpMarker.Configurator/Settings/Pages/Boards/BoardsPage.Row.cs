@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
-using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using SharpMarker.Config;
@@ -15,83 +14,6 @@ namespace SharpMarker.Configurator;
 
 internal sealed partial class BoardsPage
 {
-    /// <summary>What one click of the peek delay's box adds or takes.</summary>
-    private const int PeekDelayStepMs = 10;
-
-    private Border Row( string key, Control control, string defaultText, Action reset )
-    {
-        var built = SettingRowBuilder.Build( ConfiguratorSections.Boards, key, control, control, defaultText, reset, _text,
-            labels => AddPrerequisiteNote( labels, key ) );
-
-        _markers[key] = built.Marker;
-
-        return built.Row;
-    }
-
-    /// <summary>The note below a row that needs a switch, naming it; the Boards page's rows that need one follow it on the same card.</summary>
-    private void AddPrerequisiteNote( StackPanel labels, string key )
-    {
-        if ( SettingsCatalog.Structure( ConfiguratorSections.Boards, key ).Requires is { } parent )
-        {
-            labels.Children.Add( SettingsLayout.Note( _text.Structure.UsedWhen( SettingRowBuilder.Label( ConfiguratorSections.Boards, parent, _text ) ) ) );
-        }
-    }
-
-    private ComboBox Start( )
-    {
-        _start.Width = SettingsTheme.ControlWidth;
-        _start.ItemTemplate = new FuncDataTemplate<BoardStartChoice>( ( choice, _ ) => new TextBlock { Text = choice?.Label } );
-        _start.SelectionChanged += ( _, _ ) =>
-        {
-            if ( !_quiet.IsRunning && _start.SelectedItem is BoardStartChoice choice )
-            {
-                Update( boards => boards with { Start = choice.Id } );
-            }
-        };
-
-        return _start;
-    }
-
-    /// <summary>The default mode's board, the shipped boards and the other templates, by the names their templates give; an unknown id is kept.</summary>
-    private void ShowStart( ) => _quiet.Run( ListStartChoices );
-
-    private void ListStartChoices( )
-    {
-        var boards = _document.Config.Boards;
-        List<BoardStartChoice> choices =
-        [
-            new( null, _text.Boards.DefaultModeBoard ), .. BoardsConfig.Shipped.Select( board => new BoardStartChoice( board.Id,
-                boards.Templates.FirstOrDefault( template => template.Id == board.Id )
-                    ?.Name ??
-                _text.Boards.Shipped[board.Id] ) ),
-            .. boards
-                .Templates.Where( template => !BoardsConfig.Shipped.Any( board => board.Id == template.Id ) )
-                .Select( template => new BoardStartChoice( template.Id, template.Name ) )
-        ];
-
-        if ( boards.Start is { } start && !choices.Any( choice => choice.Id == start ) )
-        {
-            choices.Add( new( start, _text.Boards.UnknownBoard( start ) ) );
-        }
-
-        _start.ItemsSource = choices;
-        _start.SelectedItem = choices.Single( choice => choice.Id == boards.Start );
-    }
-
-    /// <summary>The row of a setting that is a whole number, bound to it in the board settings' one list.</summary>
-    private Border NumberRow( string key, (int Smallest, int Largest, int Step) range )
-    {
-        var setting = BoardSettings.Of( key );
-        var unit = SettingsCatalog.Setting( ConfiguratorSections.Boards, key, _text ).Unit;
-        var number = BoardNumberBox.Create( Number( setting, _document.Config.Boards ), range, unit, _formatCulture,
-            edited => Update( boards => setting.Write( boards, edited ) ) );
-
-        _numbers[key] = number;
-        var shown = _text.Controls.NumberWithUnit( Number( setting, Defaults ).ToString( CultureInfo.InvariantCulture ), unit );
-
-        return Row( key, number, shown, ( ) => ResetNumber( number, setting ) );
-    }
-
     private Button AddButton( )
     {
         _add.Name = BoardsNames.AddTemplate;
@@ -113,7 +35,6 @@ internal sealed partial class BoardsPage
             } );
 
             var card = Card( index, template );
-            ShowStart( );
             SelectCard( card, spotlight: true );
         };
 
@@ -150,7 +71,6 @@ internal sealed partial class BoardsPage
             _cards.Add( Make( index, templates[index] ) );
         }
 
-        ShowStart( );
         ReconcileGallery( );
     }
 
@@ -203,7 +123,6 @@ internal sealed partial class BoardsPage
 
         ReconcileGallery( );
         OfferUndo( template, place, position );
-        ShowStart( );
         _selected?.Focus( );
     }
 

@@ -52,10 +52,6 @@ internal static class SchemaNames
 
     internal const string String = "string";
 
-    internal const string Integer = "integer";
-
-    internal const string Number = "number";
-
     internal const string Minimum = "minimum";
 
     internal const string Maximum = "maximum";

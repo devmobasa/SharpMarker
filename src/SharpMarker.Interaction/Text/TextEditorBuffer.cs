@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Text;
 

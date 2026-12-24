@@ -4,12 +4,6 @@ using DomainTokens = global::SharpMarker.Domain;
 
 namespace SharpMarker.Interaction.Canvas;
 
-/// <summary>A dark pill with a label, at an opacity so it can fade: the shape and text recognition chips and the input HUD's chips.</summary>
-public sealed record ChipVisual( string Label, float Opacity )
-{
-    public float FontSize { get; init; } = LocalNames.DefaultChipFontSize;
-}
-
 internal sealed class RecognitionChip( IRecognitionChipContext app, Shape shape )
 {
     private const double FadesFromMs = 1100;
@@ -96,12 +90,5 @@ internal sealed class RecognitionChip( IRecognitionChipContext app, Shape shape 
 
 file static class LocalNames
 {
-    internal const float DefaultChipFontSize = 13;
-
-
-
-
     internal const string RecognitionChip = "recognition-chip";
-
-
 }

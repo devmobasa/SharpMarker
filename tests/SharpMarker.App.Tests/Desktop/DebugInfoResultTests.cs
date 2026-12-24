@@ -12,7 +12,7 @@ public sealed class DebugInfoResultTests
     [SupportedOSPlatform( "linux" )]
     public void AMissingClipboardHelperOffersSetupWhenCopyingDebugInfo( )
     {
-        using var daemon = new DaemonControlTests.Daemon( debugInfo: _ => Task.FromResult( DaemonControlTests.Report( ) ) );
+        using var daemon = new Daemon( debugInfo: _ => Task.FromResult( DaemonControlTests.Report( ) ) );
         daemon.UseClipboard( new ClipboardService( TimeProvider.System, writer: "/nonexistent-wayscriber-test-wl-copy" ) );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );

@@ -114,7 +114,7 @@ internal sealed partial class DesktopIntegration
 
         if ( _host.Overlay is not { } overlay )
         {
-            _ = Notifications.SendAsync( title, message );
+            Notifications.Send( title, message );
 
             return;
         }

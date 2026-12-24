@@ -21,10 +21,6 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
 
     internal static readonly SurfaceId SurfaceId = new( SurfaceNames.Peek );
 
-    internal const string Command = "peek_boards";
-
-    private const string Panel = "toggle_scene_list";
-
     private readonly IBoardPeekContext _app;
 
     /// <summary>The key whose release ends the peek, or none when the strip was opened without one held.</summary>
@@ -84,7 +80,8 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
 
     public SurfaceId Id => SurfaceId;
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context |
+                                   SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 31;
 
@@ -92,7 +89,7 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
 
     public string CommandRefusal( UiText text ) => text.Boards.CloseTheBoardPeekFirst;
 
-    public Outcome? HandleCommand( string name ) => name is Command or Panel ? Continue( ) : null;
+    public Outcome? HandleCommand( string name ) => name is CommandNames.PeekBoards or CommandNames.ToggleSceneList ? Continue( ) : null;
 
     /// <summary>The strip is showing, or sliding in; before then the key is only being held.</summary>
     internal bool Showing => _slide is not null;
@@ -234,7 +231,7 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
         if ( !key.Repeat &&
              _app
                  .Commands.Matches( key )
-                 .Any( command => command.Name is Command or Panel ) )
+                 .Any( command => command.Name is CommandNames.PeekBoards or CommandNames.ToggleSceneList ) )
         {
             return Continue( );
         }
@@ -321,7 +318,7 @@ internal sealed partial class BoardPeekSurface : ILocalizedCommandRefusal
 
         if ( now < TapEnds )
         {
-            _app.KeyUsed( Panel );
+            _app.KeyUsed( CommandNames.ToggleSceneList );
 
             return Continue( );
         }

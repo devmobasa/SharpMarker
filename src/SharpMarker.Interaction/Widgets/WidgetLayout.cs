@@ -457,7 +457,7 @@ public sealed partial class WidgetLayout
     /// <summary>A note colour chip, ticked by the background the Note color button shows while the picker previews it.</summary>
     private static bool IsNoteColor( Toggle toggle ) => toggle.Id.StartsWith( WidgetIds.Note, StringComparison.Ordinal );
 
-    private static readonly WidgetVisual PanelVisual = new( WidgetKinds.Panel, "" );
+    private static readonly WidgetVisual PanelVisual = new( WidgetKind.Panel, "" );
 
     private string Key( string owner, string id )
     {

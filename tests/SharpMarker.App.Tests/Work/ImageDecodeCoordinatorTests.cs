@@ -224,7 +224,7 @@ public sealed class ImageDecodeCoordinatorTests
             _time = time ?? TimeProvider.System;
             _workers = new( result => _queue.Post( result ), NullLogger.Instance );
             Controller = new( config ?? new AppConfig( ), _time, _text, new( 320, 200 ) );
-            _persistence = new( Path.Combine( root.FullName, "decode.wayscriber" ), _time, _queue );
+            _persistence = new( Path.Combine( root.FullName, "decode.wayscriber" ), _time, result => _queue.Post( result ) );
             _persistence.Start( Controller.State.Session );
             Decodes = new( Controller, session => new( _persistence.RetainSnapshot( session ), _persistence.PendingAssets ), _workers,
                 new ImageDecodeSlot( ), Dispatch, ( ) => true, Refreshed.Add, _time );

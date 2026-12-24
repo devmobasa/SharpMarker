@@ -12,7 +12,7 @@ public sealed class RemoteCommandShowingTests
     [Fact]
     public async Task DisabledRemoteControlRefusesCommandsWithoutShowingAndKeepsReadsAndToggle( )
     {
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) =>
+        using var daemon = new Daemon( prepare: ( _, store ) =>
             Assert.True( store.Save( new( ) { Daemon = new( ) { AllowRemoteControl = false, Tray = false } } ).Success ) );
         var command = new RemoteAsked( new( RemoteRequestKind.Command, CommandNames.ToggleFreeze ), CancellationToken.None );
         var listing = new RemoteAsked( new( RemoteRequestKind.ListCommands ), CancellationToken.None );
@@ -35,7 +35,7 @@ public sealed class RemoteCommandShowingTests
     [Fact]
     public async Task AHideFinishesAQueuedRemoteRequestAsRefused( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var command = new RemoteAsked( new( RemoteRequestKind.Command, CommandNames.ToggleWhiteboard ), CancellationToken.None );
         daemon.Handle( command );
 
@@ -48,7 +48,7 @@ public sealed class RemoteCommandShowingTests
     [Fact]
     public async Task ExplicitReplyLanguageAppliesToLiveCatalogueAndRefusal( )
     {
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) => Assert.True( store.Save( new( )
+        using var daemon = new Daemon( prepare: ( _, store ) => Assert.True( store.Save( new( )
         {
             Daemon = new( ) { AllowRemoteControl = false, Tray = false },
             Ui = new( ) { Language = "en" }
@@ -75,7 +75,7 @@ public sealed class RemoteCommandShowingTests
     [InlineData( false )]
     public async Task OnlyAStandaloneExitWaitsForTheEndpointToClose( bool daemonMode )
     {
-        using var daemon = new DaemonControlTests.Daemon( launch: daemonMode ? ["--daemon"] : ["--active"] );
+        using var daemon = new Daemon( launch: daemonMode ? ["--daemon"] : ["--active"] );
         ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, false ) );
         var command = new RemoteAsked( new( RemoteRequestKind.Command, CommandNames.Exit ), CancellationToken.None );
 
@@ -92,7 +92,7 @@ public sealed class RemoteCommandShowingTests
     public async Task TurningRemoteControlOffRefusesBothQueuedSocketCommandsAndStillRunsLocalCommands( )
     {
         ConfigurationStore? store = null;
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, config ) => store = config );
+        using var daemon = new Daemon( prepare: ( _, config ) => store = config );
         var command = new RemoteAsked( new( RemoteRequestKind.Command, CommandNames.ToggleWhiteboard ), CancellationToken.None );
         daemon.Handle( new ActivationRequested( new( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard ) ) );
         daemon.Handle( command );

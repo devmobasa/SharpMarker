@@ -17,7 +17,7 @@ internal sealed partial class PropertyRows
         ["arrowStyle", "heads", "bend", "headLength", "headAngle", "label", "redactionMode", "redactionArea", "strength", "sides", "radius"];
 
 
-    private readonly IPropertyRowsContext _app;
+    private readonly IPropertiesContext _app;
 
     private readonly float _width;
 
@@ -29,7 +29,7 @@ internal sealed partial class PropertyRows
 
     private bool _editable = true;
 
-    private PropertyRows( IPropertyRowsContext app, float width )
+    private PropertyRows( IPropertiesContext app, float width )
     {
         _app = app;
         _width = width;

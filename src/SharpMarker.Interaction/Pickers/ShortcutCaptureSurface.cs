@@ -35,7 +35,8 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
 
     public SurfaceId Id => SurfaceId;
 
-    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.Modal | SurfaceTraits.DismissOnOutsidePress;
+    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.Modal | SurfaceTraits.DismissOnOutsidePress |
+                                   SurfaceTraits.ClosesOnLanguageChange | SurfaceTraits.ServesDrawing;
 
     public int StackOrder => 60;
 
@@ -281,7 +282,7 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
     {
         var bounds = Bounds;
         var keys = app.ShortcutKeys( command );
-        builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutCapture, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+        builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutCapture, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Panel, "" ) ) );
         var title = app.UiText.Shortcuts.ChangeTheShortcutFor( command.Label );
         string[] lines = _mode switch
         {
@@ -295,7 +296,7 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
             if ( lines[index].Length > 0 )
             {
                 builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutCaptureLine, index ), Row( bounds, index ), NodeSpace.Screen,
-                    new WidgetVisual( index == 0 ? WidgetKinds.Label : WidgetKinds.Hint, lines[index] ) ) );
+                    new WidgetVisual( index == 0 ? WidgetKind.Label : WidgetKind.Hint, lines[index] ) ) );
             }
         }
 
@@ -306,7 +307,7 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
             {
                 var chip = chips[index];
                 builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutCaptureChip, chip.Index ), chip.Bounds, NodeSpace.Screen,
-                    new WidgetVisual( WidgetKinds.Button, chip.Label, Focused: chip.Index == Choice, Pressed: chip.Index == PressedChip )
+                    new WidgetVisual( WidgetKind.Button, chip.Label, Focused: chip.Index == Choice, Pressed: chip.Index == PressedChip )
                     {
                         Look = WidgetLook.Pill,
                         Centered = true
@@ -320,7 +321,7 @@ internal sealed partial class ShortcutCaptureSurface( IShortcutCaptureContext ap
         {
             var row = HasDragChoice ? RefusalRow + ExtraDragRows : 3;
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutCaptureRefusal, 0 ), Row( bounds, row ), NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Label, refusal ) { Destructive = true } ) );
+                new WidgetVisual( WidgetKind.Label, refusal ) { Destructive = true } ) );
         }
     }
 
@@ -439,6 +440,37 @@ internal abstract record CaptureEvent
 
     /// <summary>The configuration was applied again; <see cref="Chords"/> are the command's keys now.</summary>
     internal sealed record Reloaded( ImmutableArray<KeyChord> Chords ) : CaptureEvent;
+}
+
+/// <summary>A command's keys and changing them, the drag modifiers of the tools, and the notice a refused change told.</summary>
+internal interface IShortcutEdits
+{
+    string? ShortcutRefusal( CommandDef command, KeyEvent key );
+
+    Outcome SetShortcut( CommandDef command, KeyEvent key );
+
+    Outcome AddShortcut( CommandDef command, KeyEvent key );
+
+    Outcome ReplaceShortcut( CommandDef command, KeyChord old, KeyEvent key );
+
+    Outcome RemoveShortcut( CommandDef command, KeyChord chord );
+
+    /// <summary>A command's keys, in the order the palette shows them.</summary>
+    ImmutableArray<ParsedChord> ShortcutChords( CommandDef command );
+
+    /// <summary>A command's keys as the palette shows them, or empty with none.</summary>
+    string ShortcutKeys( CommandDef command );
+
+    Outcome ChooseToolDrag( CommandDef command, DragModifier modifier );
+
+    DrawingConfig DrawingConfig { get; }
+
+    string? Notice { get; }
+}
+
+/// <summary>What shortcut capture uses.</summary>
+internal interface IShortcutCaptureContext : IPanelBasics, IPanelPlacement, IPanelCommands, IShortcutEdits
+{
 }
 
 file static class LocalNames

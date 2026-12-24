@@ -7,13 +7,17 @@ namespace SharpMarker.Configurator.Tests;
 public sealed class SettingsMetadataTests
 {
     [Fact]
-    public void CaptionAndSectionTablesCoverTheSchemaWithoutStaleIdentities( )
+    public void CaptionTablesHoldOnlyWhatHasNoLabel( )
+    {
+        AssertCaptionKeys( new EnglishSettingsText( ) );
+        AssertCaptionKeys( new SimplifiedChineseSettingsText( ) );
+    }
+
+    [Fact]
+    public void SectionAndSettingTablesCoverTheSchemaWithoutStaleIdentities( )
     {
         var data = JsonSerializer.SerializeToNode( new AppConfig( ), ConfigJson.Default.AppConfig )!.AsObject( );
-        var keys = new HashSet<string>( StringComparer.Ordinal ) { "left", "middle", "right", "presets", "background" };
-        CollectKeys( data, keys );
         var text = ConfiguratorText.English.Settings;
-        Assert.Equal( keys.Order( StringComparer.Ordinal ), text.CaptionEntries.Keys.Order( StringComparer.Ordinal ) );
 
         var sections = SettingsSections.Available( )
             .SelectMany( SettingsSections.OnPage )
@@ -39,32 +43,52 @@ public sealed class SettingsMetadataTests
         Assert.Equal( "Custom extension", pseudo.Caption( "Custom extension" ) );
     }
 
+    private static void AssertCaptionKeys( SettingsText text )
+    {
+        // The window shows the captions of the drag tools' mouse buttons and of the switch that the toolbar's layout rows need directly.
+        string[] direct = ["left", "middle", "right", "enabled"];
+        var data = JsonSerializer.SerializeToNode( new AppConfig( ), ConfigJson.Default.AppConfig )!.AsObject( );
+        var expected = UnlabelledSettingKeys( data, text )
+            .Concat( SectionsTitledByCaption( text ) )
+            .Concat( direct )
+            .ToHashSet( StringComparer.Ordinal );
+
+        var missing = expected.Except( text.CaptionEntries.Keys );
+        var unused = text.CaptionEntries.Keys.Except( expected );
+
+        Assert.Equal( "", string.Join( ", ", missing.Order( StringComparer.Ordinal ) ) );
+        Assert.Equal( "", string.Join( ", ", unused.Order( StringComparer.Ordinal ) ) );
+    }
+
+    /// <summary>
+    /// The settings without a label in their own entry: the rows, and the keys without a row, such as the board templates, which the notice
+    /// about unused values can name.
+    /// </summary>
+    private static IEnumerable<string> UnlabelledSettingKeys( JsonObject data, SettingsText text )
+    {
+        foreach ( var (section, value) in data )
+        {
+            if ( value is not JsonObject settings )
+            {
+                continue;
+            }
+
+            foreach ( var (key, _) in settings.Where( setting => text.Setting( section, setting.Key ).Label is null ) )
+            {
+                yield return key;
+            }
+        }
+    }
+
+    /// <summary>The sections and pages without a title of their own.</summary>
+    private static IEnumerable<string> SectionsTitledByCaption( SettingsText text ) => text.SectionEntries.Keys
+        .Except( EnglishSettingsText.SectionTitles.Keys )
+        .Except( new EnglishTouchSettingsText( ).Sections.Keys );
+
     private static bool HasSetting( JsonObject data, string path )
     {
         var parts = path.Split( '.' );
 
         return parts.Length == 2 && data[parts[0]] is JsonObject section && section.ContainsKey( parts[1] );
-    }
-
-    private static void CollectKeys( JsonNode node, HashSet<string> keys )
-    {
-        if ( node is JsonObject value )
-        {
-            foreach ( var pair in value )
-            {
-                keys.Add( pair.Key );
-                if ( pair.Value is { } child )
-                {
-                    CollectKeys( child, keys );
-                }
-            }
-        }
-        else if ( node is JsonArray array )
-        {
-            foreach ( var child in array.OfType<JsonNode>( ) )
-            {
-                CollectKeys( child, keys );
-            }
-        }
     }
 }

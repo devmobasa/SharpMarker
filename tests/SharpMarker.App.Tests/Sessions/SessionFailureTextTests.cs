@@ -21,7 +21,7 @@ public sealed class SessionFailureTextTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         owner.Start( Session.Create( ) );
         var failure = new StorageFailure( cause, directory.Path, new IOException( ) );
         using var completion = new SaveCompleted( 0, new( null, SessionOperationError.SaveFailed ) { SaveError = error, Failure = failure } );

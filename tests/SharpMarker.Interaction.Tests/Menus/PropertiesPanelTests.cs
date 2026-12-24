@@ -21,7 +21,7 @@ public sealed class PropertiesPanelTests
         var nodes = s.App.Build( );
         Assert.Contains( nodes, node => node.Key.Owner == "properties:header" && node.Payload is WidgetVisual visual && visual.Label == title );
         var headers = nodes
-            .Where( node => node.Payload is WidgetVisual { Kind: "SectionHeader" } )
+            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.SectionHeader } )
             .Select( node => (( WidgetVisual ) node.Payload).Label );
 
         Assert.Equal( sections, string.Join( ",", headers ) );
@@ -175,7 +175,7 @@ public sealed class PropertiesPanelTests
                 .Single( node => node.Key.Owner.StartsWith( "properties:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Focused: true } );
 
             var visual = Assert.IsType<WidgetVisual>( focused.Payload );
-            Assert.DoesNotContain( visual.Kind, new[] { "SectionHeader", "Caption", "CaptionHint" } );
+            Assert.DoesNotContain( visual.Kind, new[] { WidgetKind.SectionHeader, WidgetKind.Caption, WidgetKind.CaptionHint } );
             visited.Add( focused.Key.Owner["properties:".Length..] );
         }
 
@@ -304,7 +304,7 @@ public sealed class PropertiesPanelTests
     private static string FirstRow( Scenario s ) => s
         .App.Build( )
         .Where( node => node.Key.Owner.StartsWith( "properties:", StringComparison.Ordinal ) &&
-                        node.Payload is WidgetVisual { Kind: not ("Panel" or "PanelHeader") } &&
+                        node.Payload is WidgetVisual { Kind: not (WidgetKind.Panel or WidgetKind.PanelHeader) } &&
                         node.Key.Owner != "properties:scroll" )
         .MinBy( node => node.Bounds.Top )!.Key.Owner;
 
@@ -312,7 +312,7 @@ public sealed class PropertiesPanelTests
     [
         .. s
             .App.Build( )
-            .Where( node => node.Payload is WidgetVisual { Kind: "CaptionHint" } )
+            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.CaptionHint } )
             .Select( node => (( WidgetVisual ) node.Payload).Label )
     ];
 

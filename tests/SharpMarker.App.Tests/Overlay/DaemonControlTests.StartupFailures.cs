@@ -144,7 +144,7 @@ public sealed partial class DaemonControlTests
     public void ARejectedReloadReplacesThePendingKeybindingsCondition( )
     {
         using var daemon = new Daemon( prepare: ( _, store ) => File.WriteAllText( store.WritePath, InvalidKeybindingsJson ) );
-        var store = ( ConfigurationStore ) daemon.Field( "_configStore" )!;
+        var store = daemon.ConfigStore;
         File.WriteAllText( store.WritePath, InvalidJson );
         daemon.Handle( new ConfigChanged( store.Load( ) ) );
         daemon.Handle( new ShowRequested( ) );
@@ -163,7 +163,7 @@ public sealed partial class DaemonControlTests
     {
         using var daemon = new Daemon( mode: "whiteboard", saved: Scenario.Start( ).Session,
             prepare: ( _, store ) => File.WriteAllText( store.WritePath, InvalidKeybindingsJson ) );
-        var store = ( ConfigurationStore ) daemon.Field( "_configStore" )!;
+        var store = daemon.ConfigStore;
         File.WriteAllText( store.WritePath, InvalidJson );
         daemon.Handle( new ConfigChanged( store.Load( ) ) );
         File.WriteAllText( store.WritePath, json );
@@ -189,7 +189,7 @@ public sealed partial class DaemonControlTests
     public void AReadableStyleObservationRetiresStartupOrReloadFailure( bool startup, bool removeFile )
     {
         using var app = new Daemon( mode: "whiteboard", prepare: startup ? BreakStyleLibrary : null );
-        var paths = ( AppPaths ) app.Field( "_paths" )!;
+        var paths = app.Paths;
         var store = new StyleLibraryStore( paths.Styles );
         if ( !startup )
         {
@@ -254,7 +254,7 @@ public sealed partial class DaemonControlTests
     public void AStyleConflictWaitsUntilALaterReadableLibrary( bool readableAgain )
     {
         using var app = new Daemon( );
-        var paths = ( AppPaths ) app.Field( "_paths" )!;
+        var paths = app.Paths;
         File.WriteAllText( paths.Styles, InvalidJson );
         app.Handle( new SettingWritten( SettingsWriteKind.StyleLibrary, new( SettingsError.Conflict ) ) );
         if ( readableAgain )
@@ -292,7 +292,7 @@ public sealed partial class DaemonControlTests
             daemon.Hide( );
         }
 
-        var paths = ( AppPaths ) daemon.Field( "_paths" )!;
+        var paths = daemon.Paths;
         File.WriteAllText( paths.Styles, InvalidJson );
         daemon.Handle( new StyleLibraryChanged( new StyleLibraryStore( paths.Styles ).Load( ) ) );
         daemon.Handle( new ShowRequested( ) );
@@ -307,7 +307,7 @@ public sealed partial class DaemonControlTests
     public void TheNewerLibraryFailureReplacesTheHeldRestoreFailure( )
     {
         using var daemon = new Daemon( prepare: BreakStyleLibrary );
-        var paths = ( AppPaths ) daemon.Field( "_paths" )!;
+        var paths = daemon.Paths;
         File.WriteAllText( paths.Styles, "[]" );
         daemon.Handle( new StyleLibraryChanged( new StyleLibraryStore( paths.Styles ).Load( ) ) );
         daemon.ShowThroughApplication( );

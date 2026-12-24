@@ -130,5 +130,5 @@ public sealed partial class DecisionCardTests
         .ToArray( );
 
     private static bool IsCardButton( DisplayNode node ) => node.Key.Owner.StartsWith( "recoveries:", StringComparison.Ordinal ) &&
-        node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton };
+        node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton };
 }

@@ -38,6 +38,10 @@ public sealed partial class EditorWindow : Window
 
     private readonly (bool OwnerBound, bool MacPreview, bool WindowsPreview, Action<string, bool>? RequireSessionAvailable) _platform;
 
+    private readonly SettingsSidebar _sidebar;
+
+    private readonly ChangedSettingsView _changes;
+
     private readonly ListBox _sections = new( );
 
     private readonly ScrollViewer _page = new( );
@@ -124,6 +128,7 @@ public sealed partial class EditorWindow : Window
         _sidebarRead = new LatestRead<DoctorReport?>( stop => DiagnosticsSource( stop ), ShowSidebarReport );
         _sidebar = new SettingsSidebar( _sections, ( ) => _text );
         _search = new SearchController( SearchHost( ) );
+        _changes = new ChangedSettingsView( ChangedSettingsHost( ) );
         _languageSwitch = new LanguageSwitch( this, ( ) => _pages, _quiet );
         Content = Shell( groups );
         ListenForNavigation( );

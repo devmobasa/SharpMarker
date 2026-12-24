@@ -42,7 +42,7 @@ public sealed class SessionPanelPaintingTests
 
         AssertNoRing( bitmap, row.Bounds, row.Bounds.Left, row.Bounds.Left + EdgeReach );
         AssertNoRing( bitmap, row.Bounds, row.Bounds.Right - ScrollBarReach, row.Bounds.Right );
-        Assert.Contains( nodes, node => node.Key.Owner == "sessions:title" && node.Payload is WidgetVisual { Kind: "PanelHeader" } );
+        Assert.Contains( nodes, node => node.Key.Owner == "sessions:title" && node.Payload is WidgetVisual { Kind: WidgetKind.PanelHeader } );
     }
 
     private static ImmutableArray<RecentSessionItem> Recent( ) =>

@@ -17,12 +17,9 @@ public sealed partial class SimplifiedChineseGlossaryTests
     {
         foreach ( var assemblyName in LocalNames.Assemblies )
         {
-            var areas = Assembly.Load( assemblyName )
-                .GetTypes( )
-                .Where( type => IsTextArea( type, LocalNames.EnglishPrefix ) );
-            foreach ( var area in areas )
+            foreach ( var contract in AreaContracts( Assembly.Load( assemblyName ) ) )
             {
-                yield return [assemblyName, area.FullName!];
+                yield return [assemblyName, contract.FullName!];
             }
         }
     }
@@ -31,20 +28,16 @@ public sealed partial class SimplifiedChineseGlossaryTests
     [MemberData( nameof( EnglishAreas ) )]
     public void EnglishAreasHaveOnlyRequiredChineseCounterparts( string assemblyName, string typeName )
     {
-        var assembly = Assembly.Load( assemblyName );
-        var english = assembly.GetType( typeName, throwOnError: true )!;
-        var chineseName = typeName.Replace( LocalNames.EnglishPrefix, LocalNames.ChinesePrefix, StringComparison.Ordinal );
-        var chinese = assembly.GetType( chineseName );
-        if ( english == typeof( EnglishInterfaceFontNoticeText ) )
+        var area = NamedArea( assemblyName, typeName );
+        if ( area.English is EnglishInterfaceFontNoticeText )
         {
             // Missing CJK fonts require readable English guidance. This area is deliberately English-only, with no dead translation.
-            Assert.Null( chinese );
+            Assert.Null( area.Chinese );
 
             return;
         }
 
-        Assert.NotNull( chinese );
-        Assert.Equal( english.BaseType, chinese.BaseType );
+        Assert.NotNull( area.Chinese );
     }
 
     [Theory]
@@ -54,8 +47,8 @@ public sealed partial class SimplifiedChineseGlossaryTests
         // Discover every English contract, including the bundles' areas and standalone Config, Services and Domain areas.
         // This includes the English-only missing-CJK-font notice, which deliberately has no Chinese counterpart.
         // The Chinese comparison's traversal makes unsupported inputs fail before a translator adds an area.
-        var type = Assembly.Load( assemblyName ).GetType( typeName, throwOnError: true )!;
-        var values = AreaValues( type.BaseType!, Create( type ) ).ToArray( );
+        var area = NamedArea( assemblyName, typeName );
+        var values = AreaValues( area.Contract, area.English ).ToArray( );
         Assert.NotEmpty( values );
         Assert.All( values, value => Assert.NotNull( value.Value ) );
     }
@@ -66,7 +59,12 @@ public sealed partial class SimplifiedChineseGlossaryTests
         {
             Assert.Empty( property.GetIndexParameters( ) );
 
-            if ( property.PropertyType.IsAbstract && property.PropertyType.Name.EndsWith( LocalNames.TextSuffix, StringComparison.Ordinal ) )
+            if ( IsPattern( property ) )
+            {
+                continue;
+            }
+
+            if ( IsTextContract( property.PropertyType ) )
             {
                 // Referenced text areas have their own discovery and comparison; they may still be English in an isolated batch.
                 continue;
@@ -80,7 +78,7 @@ public sealed partial class SimplifiedChineseGlossaryTests
             .Where( method => !method.IsSpecialName && (method.IsPublic || method.IsAbstract) && method.DeclaringType != typeof( object ) );
         foreach ( var method in methods )
         {
-            foreach ( var arguments in Arguments( method, area.GetType( ) ) )
+            foreach ( var arguments in Arguments( method, IsChinese( area ) ) )
             {
                 yield return (contract.FullName + "." + method.Name, method.Invoke( area, arguments ));
             }
@@ -217,31 +215,31 @@ public sealed partial class SimplifiedChineseGlossaryTests
 
     private static object?[] SessionSamples( Type type )
     {
-        if ( type == typeof( SharpMarker.Interaction.Sessions.SessionFileSummary ) )
+        if ( type == typeof( SharpMarker.Interaction.Runtime.Core.SessionFileSummary ) )
         {
             return
             [
-                new SharpMarker.Interaction.Sessions.SessionFileSummary( LocalNames.Argument, null, null ),
-                new SharpMarker.Interaction.Sessions.SessionFileSummary( LocalNames.Argument, null, 2048 )
+                new SharpMarker.Interaction.Runtime.Core.SessionFileSummary( LocalNames.Argument, null, null ),
+                new SharpMarker.Interaction.Runtime.Core.SessionFileSummary( LocalNames.Argument, null, 2048 )
                 {
-                    State = SharpMarker.Interaction.Sessions.SavedFileState.BackupOnly,
+                    State = SharpMarker.Interaction.Runtime.Core.SavedFileState.BackupOnly,
                     RootMissing = true,
                     MissingImages = 1
                 },
-                new SharpMarker.Interaction.Sessions.SessionFileSummary( LocalNames.Argument, 512, 2048 )
+                new SharpMarker.Interaction.Runtime.Core.SessionFileSummary( LocalNames.Argument, 512, 2048 )
                 {
-                    State = SharpMarker.Interaction.Sessions.SavedFileState.BackupOnly,
+                    State = SharpMarker.Interaction.Runtime.Core.SavedFileState.BackupOnly,
                     Reason = LocalNames.Argument,
                     MissingImages = 2
                 },
-                new SharpMarker.Interaction.Sessions.SessionFileSummary( LocalNames.Argument, 512, null )
+                new SharpMarker.Interaction.Runtime.Core.SessionFileSummary( LocalNames.Argument, 512, null )
                 {
-                    State = SharpMarker.Interaction.Sessions.SavedFileState.Unreadable,
+                    State = SharpMarker.Interaction.Runtime.Core.SavedFileState.Unreadable,
                     Reason = LocalNames.Argument
                 },
-                new SharpMarker.Interaction.Sessions.SessionFileSummary( LocalNames.Argument, 3 * 1024 * 1024, 2048 )
+                new SharpMarker.Interaction.Runtime.Core.SessionFileSummary( LocalNames.Argument, 3 * 1024 * 1024, 2048 )
                 {
-                    State = SharpMarker.Interaction.Sessions.SavedFileState.Saved,
+                    State = SharpMarker.Interaction.Runtime.Core.SavedFileState.Saved,
                     Boards = 2,
                     Pages = 3,
                     Shapes = 1,

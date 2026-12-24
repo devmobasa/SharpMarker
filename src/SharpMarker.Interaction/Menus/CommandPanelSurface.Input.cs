@@ -31,10 +31,10 @@ internal sealed partial class CommandPanelSurface : ILocalizedCommandRefusal, IT
         var text = _app.UiText.CommandPanel;
         if ( Quick )
         {
-            return new( WidgetKinds.PanelHeader, text.QuickHelp ) { Detail = text.UsefulKeys };
+            return new( WidgetKind.PanelHeader, text.QuickHelp ) { Detail = text.UsefulKeys };
         }
 
-        return new WidgetVisual( WidgetKinds.PanelHeader, text.KeyboardHelp ) { Detail = text.TypeToFilter }.WithFilter( _search, text.Filter );
+        return new WidgetVisual( WidgetKind.PanelHeader, text.KeyboardHelp ) { Detail = text.TypeToFilter }.WithFilter( _search, text.Filter );
     }
 
     public void Dodged( Vector2 shift ) => _shift = shift;

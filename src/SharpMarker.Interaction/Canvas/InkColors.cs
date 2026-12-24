@@ -1,6 +1,7 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Canvas;
 

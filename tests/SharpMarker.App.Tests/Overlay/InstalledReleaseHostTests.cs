@@ -18,7 +18,7 @@ public sealed class InstalledReleaseHostTests
     public void OpeningSettingsWhileHiddenClearsThePendingReleaseCue( bool visitedSettings )
     {
         AppPaths? paths = null;
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( profile, _ ) =>
+        using var daemon = new Daemon( prepare: ( profile, _ ) =>
         {
             paths = profile;
             Assert.True( new OnboardingStore( profile.Onboarding ).Save( new( ) { Tour = TourProgress.Completed } ).Success );
@@ -45,7 +45,7 @@ public sealed class InstalledReleaseHostTests
         AppPaths? paths = null;
         var time = new ManualTimeProvider( );
         using var companion = new StandInTool( "exit 0\n", "wayscriber-configurator" );
-        using var daemon = new DaemonControlTests.Daemon( language: UiLanguageNames.English, time: time, companionDirectory: companion.Folder,
+        using var daemon = new Daemon( language: UiLanguageNames.English, time: time, companionDirectory: companion.Folder,
             prepare: ( profile, store ) =>
         {
             paths = profile;
@@ -94,7 +94,7 @@ public sealed class InstalledReleaseHostTests
     public void ALateReleaseCuePaintsWhileTheOnboardingSaveIsHeld( )
     {
         using var releaseSave = new ManualResetEventSlim( );
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( profile, _ ) =>
+        using var daemon = new Daemon( prepare: ( profile, _ ) =>
             Assert.True( new OnboardingStore( profile.Onboarding ).Save( new( ) { Tour = TourProgress.Completed } ).Success ) );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
@@ -125,7 +125,7 @@ public sealed class InstalledReleaseHostTests
         }
     }
 
-    private static bool ReleaseCueShown( DaemonControlTests.Daemon daemon ) => daemon.Controller
+    private static bool ReleaseCueShown( Daemon daemon ) => daemon.Controller
         .Build( )
         .Any( node => node.Payload is StatusVisual status && status.Parts.Any( part => part.Segment.Action == StatusAction.WhatsNew ) );
 }

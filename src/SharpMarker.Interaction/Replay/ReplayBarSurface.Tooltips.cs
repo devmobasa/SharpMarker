@@ -79,7 +79,7 @@ internal sealed partial class ReplayBarSurface
         var width = MathF.Ceiling( app.TextLayout.Layout( tip, new( FontNames.Sans, TipFontSize ), null, app.UiText.Language ).Size.Width );
         var size = new Size2( width + TipPadding, TipHeight );
         var bounds = Popover.Anchor( Layout.Bounds( part ), size, app.Size );
-        builder.Add( new( new( NodeLayer.Overlay, LocalTipNames.Tooltip, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.Tooltip, tip ) ) );
+        builder.Add( new( new( NodeLayer.Overlay, LocalTipNames.Tooltip, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Tooltip, tip ) ) );
     }
 
     public long? NextDeadline( long now ) => _tooltip?.NextDeadline;

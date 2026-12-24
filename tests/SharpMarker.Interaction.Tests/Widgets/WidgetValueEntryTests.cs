@@ -14,7 +14,7 @@ public sealed class WidgetValueEntryTests
         var scenario = Scenario.Start( );
         var slider = scenario
             .App.Build( )
-            .First( node => node.Payload is WidgetVisual { Kind: "Slider" } );
+            .First( node => node.Payload is WidgetVisual { Kind: WidgetKind.Slider } );
 
         var entry = Slider.Entry( slider.Bounds );
         scenario
@@ -121,7 +121,7 @@ public sealed class WidgetValueEntryTests
         var scenario = Scenario.Start( );
         var slider = scenario
             .App.Build( )
-            .First( node => node.Payload is WidgetVisual { Kind: "Slider" } );
+            .First( node => node.Payload is WidgetVisual { Kind: WidgetKind.Slider } );
 
         var entry = Slider.Entry( slider.Bounds );
         scenario

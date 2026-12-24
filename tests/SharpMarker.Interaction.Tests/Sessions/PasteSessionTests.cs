@@ -70,8 +70,7 @@ public sealed class PasteSessionTests
     [Fact]
     public void ARemoteRequestIsRefusedWithTheSameReason( )
     {
-        var app = new InteractionController( new( ), new ManualTimeProvider( ), new TestTextLayout( ), new( 1000, 700 ) );
-        app.ConfigureSessions( new( "Current", FileOperationsAvailable: true, Recent: [new( "Lecture", "/sessions/lecture.wayscriber" )] ) );
+        var app = StartRemote( );
         var command = app.Commands.Get( PaletteCommandNames.Session );
         app.Execute( CommandNames.PasteShapes );
 
@@ -86,6 +85,33 @@ public sealed class PasteSessionTests
 
         Assert.Null( accepted.Reason );
         Assert.Single( accepted.Outcome.Effects.OfType<SessionFileRequest>( ) );
+    }
+
+    [Theory]
+    [InlineData( CommandNames.PasteShapes, "请先完成当前操作" )]
+    [InlineData( CommandNames.ReplayTour, "请先选择“跳过导览”，再执行此操作。" )]
+    public void ARemoteSanitizedCopyIsRefusedWithTheReasonInTheCallersLanguage( string running, string reason )
+    {
+        var app = StartRemote( );
+        app.Execute( running );
+
+        var refused = app.ExecuteExternalCommand( app.Commands.Get( CommandNames.SaveSanitizedCopy ), null, ExternalCommandOrigin.Cli,
+            UiText.SimplifiedChinese );
+
+        Assert.Equal( ExternalCommandError.Refused, refused.Error );
+        Assert.Equal( reason, refused.Reason );
+        Assert.Empty( refused.Outcome.Effects );
+    }
+
+    [Fact]
+    public void ARefusedRemoteSanitizedCopyLeavesItsReasonOnTheScreen( )
+    {
+        var app = StartRemote( );
+        app.Execute( CommandNames.PasteShapes );
+
+        app.ExecuteExternalCommand( app.Commands.Get( CommandNames.SaveSanitizedCopy ), null, ExternalCommandOrigin.Cli );
+
+        Assert.Equal( UiText.English.SessionActions.FinishTheCurrentOperationFirst, app.State.Notices.Text );
     }
 
     [Fact]
@@ -152,6 +178,14 @@ public sealed class PasteSessionTests
     {
         var app = new InteractionRuntime( new( ), new ManualTimeProvider( ), new TestTextLayout( ), new( 1000, 700 ) );
         app.ConfigureSessions( new( "Current", FileOperationsAvailable: true ) );
+
+        return app;
+    }
+
+    private static InteractionController StartRemote( )
+    {
+        var app = new InteractionController( new( ), new ManualTimeProvider( ), new TestTextLayout( ), new( 1000, 700 ) );
+        app.ConfigureSessions( new( "Current", FileOperationsAvailable: true, Recent: [new( "Lecture", "/sessions/lecture.wayscriber" )] ) );
 
         return app;
     }

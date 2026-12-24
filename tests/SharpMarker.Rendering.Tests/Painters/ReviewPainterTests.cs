@@ -253,7 +253,7 @@ public sealed class ReviewPainterTests
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
         var widget = new DisplayNode( new( NodeLayer.Chrome, "slider", 0 ), new( 30, 30, 266, 72 ), NodeSpace.Screen,
-            new WidgetVisual( "Slider", "Width", Value: 1, Slider: new( 1, 50, 0, 1, [], SliderCurve.Width ) ) );
+            new WidgetVisual( WidgetKind.Slider, "Width", Value: 1, Slider: new( 1, 50, 0, 1, [], SliderCurve.Width ) ) );
 
         composer.Render( target, ComposerTests.Frame( [], widget ), new( new( 400, 300 ) ) );
         Assert.Equal( new SKColor( 32, 114, 213 ), target.GetPixel( 38, 58 ) );
@@ -295,7 +295,7 @@ public sealed class ReviewPainterTests
         for ( var i = 0; i < keys.Length; i++ )
         {
             frame = frame.Add( new( new( NodeLayer.Chrome, "icon", i ), new( 20 + i * 40, 20, 58 + i * 40, 58 ), NodeSpace.Screen,
-                new WidgetVisual( "Button", "Icon" ) { IconKey = keys[i] } ) );
+                new WidgetVisual( WidgetKind.Button, "Icon" ) { IconKey = keys[i] } ) );
         }
 
         var alternate = frame

@@ -1,8 +1,7 @@
 using System.Collections.Frozen;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Presentation;
-using SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Localization;
 

@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Presentation;
@@ -59,10 +58,10 @@ internal sealed partial class ContextMenuSurface
     private void Paint( DisplayListBuilder builder )
     {
         var root = _root.Bounds;
-        var hint = new WidgetVisual( WidgetKinds.Hint, DisabledReason( ) ?? _app.UiText.ContextMenu.Footer ) { Look = Widgets.WidgetLook.Action };
+        var hint = new WidgetVisual( WidgetKind.Hint, DisabledReason( ) ?? _app.UiText.ContextMenu.Footer ) { Look = Widgets.WidgetLook.Action };
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.MenuPanel, 0 ), root, NodeSpace.Screen, PanelVisual ) );
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.MenuSummary, 0 ), new( root.Left, root.Top, root.Right, root.Top + Header ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.PanelHeader, _title ?? _app.Scene.Name ) { Detail = _title is null ? _app.MenuDetail : null } ) );
+            new WidgetVisual( WidgetKind.PanelHeader, _title ?? _app.Scene.Name ) { Detail = _title is null ? _app.MenuDetail : null } ) );
 
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.MenuFooter, 0 ), new( root.Left, root.Bottom - Footer, root.Right, root.Bottom ), NodeSpace.Screen,
             hint ) );
@@ -112,7 +111,7 @@ internal sealed partial class ContextMenuSurface
         var current = index == column.Focus && sub == _inSub;
         var focused = current && _keyboard;
         var hovered = current && !_keyboard || !sub && _sub is not null && index == _parent;
-        if ( visual.Kind != WidgetKinds.Separator && (visual.Focused != focused || visual.Hovered != hovered) )
+        if ( visual.Kind != WidgetKind.Separator && (visual.Focused != focused || visual.Hovered != hovered) )
         {
             visual = visual with { Focused = focused, Hovered = hovered };
         }
@@ -136,7 +135,7 @@ internal sealed partial class ContextMenuSurface
     {
         if ( !entry.Actionable )
         {
-            return new( WidgetKinds.Separator, "" ) { Look = Widgets.WidgetLook.Action };
+            return new( WidgetKind.Separator, "" ) { Look = Widgets.WidgetLook.Action };
         }
 
         var command = entry.Command;
@@ -147,7 +146,7 @@ internal sealed partial class ContextMenuSurface
         // A submenu row keeps its own name; its live summary is separate detail painted before the chevron.
         var label = back ? _app.UiText.ContextMenu.Back : RowLabel( entry );
 
-        return new( WidgetKinds.Command, label, availability.Available )
+        return new( WidgetKind.Command, label, availability.Available )
         {
             Look = back ? Widgets.WidgetLook.Back : Widgets.WidgetLook.Action,
             IconKey = back ? null : MenuEntries.Icon( entry, _app.Session.Tools.CurrentTool ),

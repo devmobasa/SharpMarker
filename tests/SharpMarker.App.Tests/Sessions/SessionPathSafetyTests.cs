@@ -1,4 +1,3 @@
-using System.Reflection;
 using SharpMarker.App;
 using SharpMarker.Config;
 using SharpMarker.Domain;
@@ -37,7 +36,7 @@ public sealed class SessionPathSafetyTests
             var target = new SessionPathFixture( root.FullName, kind );
             var drawing = SessionPathFixture.Drawing( );
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var persistence = new SessionPersistence( target.Target, TimeProvider.System, queue );
+            using var persistence = new SessionPersistence( target.Target, TimeProvider.System, result => queue.Post( result ) );
             persistence.Start( drawing.Session );
             foreach ( var asset in drawing.Assets )
             {
@@ -125,13 +124,11 @@ public sealed class SessionPathSafetyTests
             Assert.True( configuration.Save( initial )
                 .Success );
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var type = typeof( ActiveApplication );
             var launch = LaunchOptions.Parse( ["--daemon", "--session", target.Target] );
             using var app = TestApplication.Create( launch, paths, configuration, configuration.Load( ) );
 
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!;
+            var controller = app.Controller;
+            var queue = app.Completions;
             var handle = new Action<OwnerResult>( app.Handle );
             using var server = new FakeWaylandCompositor( [
                 .. FakeWaylandCompositor.OverlayGlobals( ),
@@ -192,7 +189,7 @@ public sealed class SessionPathSafetyTests
             var discovery = reopened.Sessions.Recoveries.Work;
             Assert.True( SpinWait.SpinUntil( ( ) => discovery.IsCompleted, TimeSpan.FromSeconds( 10 ) ) );
             Assert.False( discovery.IsFaulted, discovery.Exception?.ToString( ) );
-            var reopenedQueue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( reopened )!;
+            var reopenedQueue = reopened.Completions;
             var reopenedHandle = new Action<OwnerResult>( reopened.Handle );
             reopenedQueue.Drain( reopenedHandle );
             var notices = reopened.Sessions.Recoveries.Entries;
@@ -220,11 +217,9 @@ public sealed class SessionPathSafetyTests
             } )
                 .Success );
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var type = typeof( ActiveApplication );
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, configuration, configuration.Load( ) );
 
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
+            var controller = app.Controller;
             controller.Handle( new PointerButton( 0, new( 600, 500 ), MouseButton.Left, true, Modifiers.None ) );
             controller.Handle( new PointerMoved( 1, new( 700, 530 ), PointerButtons.Left, Modifiers.None ) );
             controller.Handle( new PointerButton( 2, new( 700, 530 ), MouseButton.Left, false, Modifiers.None ) );
@@ -280,7 +275,9 @@ public sealed class SessionPathSafetyTests
             var before = outside.Snapshot( );
             var recoveryDirectory = Path.Combine( root.FullName, "rewrite-state" );
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var persistence = new SessionPersistence( target.Target, TimeProvider.System, queue, recoveryDirectory: recoveryDirectory );
+            using var persistence = new SessionPersistence( target.Target, TimeProvider.System, result => queue.Post( result ),
+                recoveryDirectory: recoveryDirectory );
+
             persistence.Start( drawing.Session );
             foreach ( var image in drawing.Assets )
             {
@@ -288,13 +285,13 @@ public sealed class SessionPathSafetyTests
             }
 
             persistence.Save( drawing.Session, force: true );
-            var recovery = persistence.Finish( drawing.Session, result =>
+            var recovery = persistence.Finish( drawing.Session, ( ) => queue.Drain( result =>
             {
                 using ( result )
                 {
                     persistence.Accept( Assert.IsType<SaveCompleted>( result ) );
                 }
-            }, TimeSpan.FromSeconds( 5 ) );
+            } ), TimeSpan.FromSeconds( 5 ) );
 
             Assert.Equal( before, outside.Snapshot( ) );
             if ( recovery is not null )

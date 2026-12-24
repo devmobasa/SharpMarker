@@ -154,5 +154,5 @@ public sealed class PanelKeyRoutingTests
         .App.Build( )
         .Single( node => node.Key.Owner.StartsWith( panel + ":", StringComparison.Ordinal ) &&
                          node.Payload is WidgetVisual { Focused: true } visual &&
-                         (panel != "palette" || visual.Kind == "Command") );
+                         (panel != "palette" || visual.Kind == WidgetKind.Command) );
 }

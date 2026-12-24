@@ -57,13 +57,15 @@ public sealed partial class EnglishSettingsText : SettingsText
                 Label: "Custom profiles" ),
         [LocalNames.OverlayDefaultMode] = new( "Background of a new session, while Boards names no start board." ),
         [SpotlightSettingNames.MagnificationPath] =
-            new( $"Starting magnification, {SettingRangeText.Magnification}×. Freeze a live desktop to magnify it.", "×",
+            new( $"Starting magnification, {SettingRangeText.Of( SpotlightSettingNames.MagnificationPath )}×. Freeze a live desktop to magnify it.", "×",
                 "Spotlight magnification" ),
         [SpotlightSettingNames.DimOpacityPath] =
-            new( $"Darkness outside the opening, {SettingRangeText.DimOpacity}. Preview spotlight dimming, feather and magnification below.",
+            new( $"Darkness outside the opening, {SettingRangeText.Of( SpotlightSettingNames.DimOpacityPath )}. " +
+                "Preview spotlight dimming, feather and magnification below.",
                 Label: "Spotlight dim opacity" ),
         [SpotlightSettingNames.FeatherPath] =
-            new( $"Softness of the spotlight edge, {SettingRangeText.Feather}. Zero keeps its sharp edge.", Label: "Spotlight feather" ),
+            new( $"Softness of the spotlight edge, {SettingRangeText.Of( SpotlightSettingNames.FeatherPath )}. Zero keeps its sharp edge.",
+                Label: "Spotlight feather" ),
         [DragSettingNames.HintsPath] = new( "Show a tool badge beside the pointer while a drag modifier is held.", Label: "Drag tool hints" ),
         [DragSettingNames.ShapeDragModifierKeysPath] =
             new( "Use colour and +/- keys with Ctrl/Shift held during shape drags.", Label: "Ctrl/Shift style keys" ),
@@ -143,7 +145,7 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.InputHudDisplayMs] = new( "How long a chip stays after its last press, before it fades.", "ms", "Display time" ),
         [LocalNames.InputHudFadeMs] = new( "How long chips take to fade. 0 removes them at once after the display time.", "ms", "Fade time" ),
         [LocalNames.InputHudFontSize] = new( "Chip label size. The row grows to fit the labels. Preview the input HUD chips below.", "px" ),
-        [LocalNames.InputHudMaxEntries] = new( $"Most chips shown at once, {SettingRangeText.HudChips}.", Label: "Most chips" ),
+        [LocalNames.InputHudMaxEntries] = new( $"Most chips shown at once, {SettingRangeText.Of( LocalNames.InputHudMaxEntries )}.", Label: "Most chips" ),
         [LocalNames.InputHudCombineRepeats] = new( "Count a repeated key on one chip, such as Z ×3." ),
         [LocalNames.ClickHighlightEnabled] = new( "Start with click rings on. The overlay switch remembers its choice.", Label: "Show click highlights" ),
         [LocalNames.ClickHighlightRadius] = new(
@@ -172,7 +174,8 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.OverlayPresenterToolBehavior] =
             new( "Keep the tool, turn the Laser on, or turn it on and lock it: presses only show click highlights.", Label: "Tool behaviour" ),
         [LocalNames.OverlayPresenterNotice] = new( "Say so in a notice when Presenter mode starts and ends.", Label: "Enter and exit notice" ),
-        [LocalNames.OverlayTimerMinutes] = new( $"Length of the presenter timer, {SettingRangeText.TimerMinutes} minutes.", Label: "Timer length" ),
+        [LocalNames.OverlayTimerMinutes] =
+            new( $"Length of the presenter timer, {SettingRangeText.Of( LocalNames.OverlayTimerMinutes )} minutes.", Label: "Timer length" ),
         [LocalNames.OverlayTimerPosition] = new( "Corner for the timer, clear of the toolbar and status line.", Label: "Timer corner" ),
         [LocalNames.OverlayTimerStartsWithPresenter] =
             new( "Show the timer and start it from full when Presenter mode starts, and pause it when Presenter mode ends.",
@@ -226,9 +229,10 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.DrawingFontSize] = new( "Starting size for new text.", "px" ),
         [LocalNames.DrawingSmoothingPasses] = new( "Pen smoothing when a stroke ends, from Off to Maximum; Off keeps the raw ink. Pen feel sets it too." ),
         [LocalNames.DrawingHighlighterOpacity] =
-            new( $"Starting opacity of the highlighter, {SettingRangeText.HighlighterOpacity}; its opacity commands step it.",
+            new( $"Starting opacity of the highlighter, {SettingRangeText.Of( LocalNames.DrawingHighlighterOpacity )}; its opacity commands step it.",
                 Label: "Highlighter opacity" ),
-        [LocalNames.DrawingPolygonSides] = new( $"Sides of new regular polygons, {SettingRangeText.PolygonSides}.", Label: "Polygon sides" ),
+        [LocalNames.DrawingPolygonSides] =
+            new( $"Sides of new regular polygons, {SettingRangeText.Of( LocalNames.DrawingPolygonSides )}.", Label: "Polygon sides" ),
         [LocalNames.DrawingStampSize] = new( "The size of a stamp placed with a click; dragging sets it for that stamp.", "px", "Stamp size" ),
         [LocalNames.DrawingArrowsAttach] =
             new( "An arrow drawn from or to a shape attaches to it and follows it. Hold Alt to draw freely.", Label: "Attach arrows to shapes" ),
@@ -242,7 +246,8 @@ public sealed partial class EnglishSettingsText : SettingsText
             Label: "Eraser brush" ),
         [LocalNames.DrawingFillShapes] = new( "New rectangles, ellipses, polygons and Shape Pen shapes start filled with their colour.",
             Label: "Fill new shapes" ),
-        [LocalNames.DrawingFontWeight] = new( $"Weight of new text, {SettingRangeText.FontWeight}: 400 is regular and 700 bold.", Label: "Text weight" ),
+        [LocalNames.DrawingFontWeight] =
+            new( $"Weight of new text, {SettingRangeText.Of( LocalNames.DrawingFontWeight )}: 400 is regular and 700 bold.", Label: "Text weight" ),
         [LocalNames.DrawingFontItalic] = new( "New text starts italic.", Label: "Italic text" ),
         [LocalNames.DrawingTextBackground] = new( "New text sits on a translucent box that contrasts with the default colour.",
             Label: "Text background" ),
@@ -251,7 +256,7 @@ public sealed partial class EnglishSettingsText : SettingsText
             new( "What text halos contrast with: the text's colour, or what lies under the text, a board, picture or frozen desktop.",
                 Label: "Text halo colour" ),
         [LocalNames.DrawingShapeRecognitionFeedback] = new( "The Shape Pen briefly names the shape it recognized.", Label: "Name recognized shapes" ),
-        [LocalNames.DrawingUndoLimit] = new( $"Undo steps kept for each page, {SettingRangeText.UndoSteps}.", Label: "Undo steps" ),
+        [LocalNames.DrawingUndoLimit] = new( $"Undo steps kept for each page, {SettingRangeText.Of( LocalNames.DrawingUndoLimit )}.", Label: "Undo steps" ),
         [LocalNames.DrawingHitTolerance] = new( "How near a click must land to a shape to select or erase it.", "px", "Click tolerance" ),
         [LocalNames.DrawingRecognitionSensitivity] =
             new( "How readily Shape Pen recognizes shapes, from Precise to Very forgiving. Pen feel sets it too." ),
@@ -282,9 +287,11 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.DrawingReplayLastSteps] = new( "How many steps the replay player's Last steps range covers.", Label: "Steps in Last steps" ),
         [LocalNames.DrawingReplayLastMinutes] = new( "How many minutes the replay player's Last minutes range covers.", Label: "Minutes in Last minutes" ),
         [LocalNames.DrawingCustomUndoSteps] =
-            new( $"Steps Step undo takes back, one at the replay pace, {SettingRangeText.StepSteps}.", Label: "Steps per Step undo" ),
+            new( $"Steps Step undo takes back, one at the replay pace, {SettingRangeText.Of( LocalNames.DrawingCustomUndoSteps )}.",
+                Label: "Steps per Step undo" ),
         [LocalNames.DrawingCustomRedoSteps] =
-            new( $"Steps Step redo brings back, one at the replay pace, {SettingRangeText.StepSteps}.", Label: "Steps per Step redo" ),
+            new( $"Steps Step redo brings back, one at the replay pace, {SettingRangeText.Of( LocalNames.DrawingCustomRedoSteps )}.",
+                Label: "Steps per Step redo" ),
         [LocalNames.DrawingStrokeHalo] =
             new(
                 "A contrasting rim under pen strokes and shapes so ink reads on any background: on always, or auto only where it is hard to see. " +
@@ -314,21 +321,26 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.PdfPageSize] = new( "Screen keeps today's page size; A4, Letter and Custom use a paper size.", Label: "Page size" ),
         [LocalNames.PdfOrientation] = new( "Auto follows the source; Portrait and Landscape turn the paper, leaving the drawing upright." ),
         [LocalNames.PdfFit] = new( "Viewport keeps 1:1 size; Fit viewport to page fits the screen; Fit content to page fits padded drawing bounds." ),
-        [LocalNames.PdfCustomWidth] = new( $"Paper width for Custom, {SettingRangeText.PageSize} points.", "pt", "Custom width" ),
-        [LocalNames.PdfCustomHeight] = new( $"Paper height for Custom, {SettingRangeText.PageSize} points.", "pt", "Custom height" ),
+        [LocalNames.PdfCustomWidth] = new( $"Paper width for Custom, {SettingRangeText.Of( LocalNames.PdfCustomWidth )} points.", "pt", "Custom width" ),
+        [LocalNames.PdfCustomHeight] = new( $"Paper height for Custom, {SettingRangeText.Of( LocalNames.PdfCustomHeight )} points.", "pt", "Custom height" ),
         [LocalNames.PdfPageMargin] =
-            new( $"Blank margin inside each paper edge, {SettingRangeText.Margin} points. A margin that fills the page refuses export.", "pt" ),
+            new( $"Blank margin inside each paper edge, {SettingRangeText.Of( LocalNames.PdfPageMargin )} points. A margin that fills the page refuses export.",
+                "pt" ),
         [LocalNames.PdfImportDpi] =
-            new( $"How finely Import PDF renders a page, {SettingRangeText.ImportDpi} dots per inch. Pages stay under 2400 pixels.", Label: "Import density" ),
+            new( $"How finely Import PDF renders a page, {SettingRangeText.Of( LocalNames.PdfImportDpi )} dots per inch. Pages stay under 2400 pixels.",
+                Label: "Import density" ),
         [LocalNames.PdfContentSourcePadding] =
-            new( $"Space around drawings before Fit content to page scales them, {SettingRangeText.ContentPadding} scene units.", "px", "Content padding" ),
+            new( $"Space around drawings before Fit content to page scales them, {SettingRangeText.Of( LocalNames.PdfContentSourcePadding )} scene units.",
+                "px", "Content padding" ),
         [LocalNames.PdfLabels] = new( "Add a one-line label over each finished page, including redacted pages.", Label: "Show labels" ),
         [LocalNames.PdfLabelPosition] = new( "Place the label in a header or footer corner, or at the bottom centre." ),
         [LocalNames.PdfLabelContent] = new( "Board and page names, document page number, or the custom template below." ),
         [LocalNames.PdfLabelTemplate] =
             new( $"Label with placeholders {string.Join( ", ", PdfLabelTemplate.Placeholders )}. {{{{ and }}}} are braces." ),
-        [LocalNames.PdfLabelFontSize] = new( $"Sans label size, {SettingRangeText.LabelFontSize} points; long labels are shortened to one line.", "pt" ),
-        [LocalNames.PdfLabelMargin] = new( $"Distance of labels from paper edges, {SettingRangeText.Margin} points; tiny pages omit labels.", "pt" ),
+        [LocalNames.PdfLabelFontSize] =
+            new( $"Sans label size, {SettingRangeText.Of( LocalNames.PdfLabelFontSize )} points; long labels are shortened to one line.", "pt" ),
+        [LocalNames.PdfLabelMargin] =
+            new( $"Distance of labels from paper edges, {SettingRangeText.Of( LocalNames.PdfLabelMargin )} points; tiny pages omit labels.", "pt" ),
         [LocalNames.DaemonEnabled] = new( "Allow Wayscriber to wait in the background." ),
         [LocalNames.DaemonTray] = new( "Show the system tray icon in daemon mode. Requires a tray host and a daemon restart.", null, "System tray icon" ),
         [LocalNames.DaemonAllowRemoteControl] = new( "Let scripts and agents run commands on Linux.", Label: "Allow scripts and agents to control Wayscriber" ),
@@ -344,12 +356,12 @@ public sealed partial class EnglishSettingsText : SettingsText
             new( "Show a desktop notification once for each newer release an automatic check finds. The tray lists it either way.", null,
                 "Notify about updates" ),
         [LocalNames.DaemonUpdateCheckHours] =
-            new( $"Hours between automatic update checks, {SettingRangeText.UpdateCheckHours}.", "h", "Update check interval" ),
+            new( $"Hours between automatic update checks, {SettingRangeText.Of( LocalNames.DaemonUpdateCheckHours )}.", "h", "Update check interval" ),
         [LocalNames.DaemonUpdateFeedUrl] = new( "HTTPS feed URL without credentials or query strings. Empty uses GitHub releases.", null, "Release feed URL" ),
         [LocalNames.DaemonUpdateIncludePreReleases] = new( "Allow pre-releases supplied by the feed. GitHub latest returns stable releases only.", null,
             "Include pre-releases" ),
         [LocalNames.PerformancePreferFractionalScaling] = new( "Render at the output's exact scale when supported." ),
-        [LocalNames.PerformanceBufferCount] = new( $"Frame buffers the overlay cycles through, {SettingRangeText.BufferCount}." ),
+        [LocalNames.PerformanceBufferCount] = new( $"Frame buffers the overlay cycles through, {SettingRangeText.Of( LocalNames.PerformanceBufferCount )}." ),
         [LocalNames.PerformanceUseFrameCallbacks] = new( "Pace drawing to the compositor's frame callbacks." ),
         [LocalNames.PerformanceLockShmPages] = new( "Keep shared-memory frame buffers in RAM.", Label: "Lock shared-memory pages" ),
         [LocalNames.PerformanceEnableAntialiasing] = new( "Smooth the edges of strokes and shapes." ),
@@ -372,10 +384,11 @@ public sealed partial class EnglishSettingsText : SettingsText
         [LocalNames.SessionMaxFileSizeMb] = new( "The largest session file a save writes; a larger save is refused and the saved file stays as it was.",
             "MiB", "Max file size" ),
         [LocalNames.BoardsMaxCount] =
-            new( $"The most boards a session holds, {SettingRangeText.BoardCount}. " +
+            new( $"The most boards a session holds, {SettingRangeText.Of( LocalNames.BoardsMaxCount )}. " +
                 "New and restored boards beyond it are refused.", Label: "Most boards" ),
         [LocalNames.BoardsPeekDelayMs] =
-            new( $"How long Peek at boards (F3) is held before the strip of pages slides in, {SettingRangeText.BoardPeekDelay} ms; 0 is at once. " +
+            new( "How long Peek at boards (F3) is held before the strip of pages slides in, " +
+                $"{SettingRangeText.Of( LocalNames.BoardsPeekDelayMs )} ms; 0 is at once. " +
                 "With a short delay, a slow tap can show a bit of the strip.", "ms", "Board peek delay" ),
         [LocalNames.BoardsStart] = new( "The board a new session opens on, before Default mode under Overlay; --mode chooses one for a single launch.",
             Label: "Start board" ),

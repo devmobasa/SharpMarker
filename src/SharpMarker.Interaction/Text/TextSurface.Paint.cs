@@ -41,7 +41,7 @@ internal sealed partial class TextSurface
         }
 
         builder.Add( new( new( NodeLayer.Chrome, LocalNames.TextWrap, 0 ), WrapBounds, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.WrapHandle, _app.UiText.Feedback.WrapWidth ) ) );
+            new WidgetVisual( WidgetKind.WrapHandle, _app.UiText.Feedback.WrapWidth ) ) );
     }
 }
 

@@ -68,7 +68,7 @@ public sealed class TextEditorCaretPresentationTests
             .X, node.Bounds.Center.X, 3 );
 
         var wrap = Assert.Single( nodes.Where( item => item.Key.Owner == "text-wrap" ) );
-        Assert.Equal( "wrap-handle", Assert.IsType<WidgetVisual>( wrap.Payload )
+        Assert.Equal( WidgetKind.WrapHandle, Assert.IsType<WidgetVisual>( wrap.Payload )
             .Kind );
 
         Assert.True( wrap.Bounds.Left > node.Bounds.Right );

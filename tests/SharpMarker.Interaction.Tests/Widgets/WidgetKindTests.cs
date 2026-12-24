@@ -8,25 +8,25 @@ namespace SharpMarker.Interaction.Tests;
 /// </summary>
 public sealed class WidgetKindTests
 {
-    public static TheoryData<Widget, string> Widgets => new( )
+    public static TheoryData<Widget, WidgetKind> Widgets => new( )
     {
-        { new Button( "b", "c" ), "Button" },
-        { new Toggle( "t", "c", true ), "Toggle" },
-        { new Slider( "s", "width", 4, 1, 10 ), "Slider" },
-        { new Swatch( "w", new Rgba( 1, 2, 3 ) ), "Swatch" },
-        { new TextField( "f", "text" ), "TextField" },
-        { new Separator( "p" ), "Separator" },
-        { new Tooltip( "o", "tip" ), "Tooltip" },
-        { new SectionHeader( "h" ), "SectionHeader" },
-        { new Caption( "c" ), "Caption" },
-        { new Caption( "m" ) { Muted = true }, "CaptionHint" },
-        { new ColorField( "l", "c", null ), "ColorField" },
-        { new Handle( "g" ), "Handle" }
+        { new Button( "b", "c" ), WidgetKind.Button },
+        { new Toggle( "t", "c", true ), WidgetKind.Toggle },
+        { new Slider( "s", "width", 4, 1, 10 ), WidgetKind.Slider },
+        { new Swatch( "w", new Rgba( 1, 2, 3 ) ), WidgetKind.Swatch },
+        { new TextField( "f", "text" ), WidgetKind.TextField },
+        { new Separator( "p" ), WidgetKind.Separator },
+        { new Tooltip( "o", "tip" ), WidgetKind.Tooltip },
+        { new SectionHeader( "h" ), WidgetKind.SectionHeader },
+        { new Caption( "c" ), WidgetKind.Caption },
+        { new Caption( "m" ) { Muted = true }, WidgetKind.CaptionHint },
+        { new ColorField( "l", "c", null ), WidgetKind.ColorField },
+        { new Handle( "g" ), WidgetKind.DragGrip }
     };
 
     [Theory]
     [MemberData( nameof( Widgets ) )]
-    public void EachPaintedWidgetHasItsPaintersKind( Widget widget, string kind )
+    public void EachPaintedWidgetHasItsPaintersKind( Widget widget, WidgetKind kind )
     {
         Assert.Equal( kind, widget.Kind );
 

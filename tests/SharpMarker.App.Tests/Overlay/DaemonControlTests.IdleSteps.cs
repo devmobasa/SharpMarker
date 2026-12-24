@@ -30,8 +30,8 @@ public sealed partial class DaemonControlTests
         var decodes = daemon.Content.Decodes;
         var retry = decodes.GetType( ).GetField( "_objectRetryAt", BindingFlags.Instance | BindingFlags.NonPublic )!;
         var due = ( object ) ( long? ) 0L;
-        var step = daemon.Step( "StepOwner" );
-        var after = daemon.Step( "AfterOwnerStep" );
+        var step = daemon.OwnerStep;
+        var after = daemon.AfterStep;
         for ( var index = 0; index < IdleSteps; index++ )
         {
             retry.SetValue( decodes, due );

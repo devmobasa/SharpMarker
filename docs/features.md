@@ -1030,14 +1030,15 @@ writing it and reports, in one notice, its size, boards, pages, shapes, whether 
 its images are missing. It says when nothing is saved yet, when only the backup can be read (and why the file cannot), and when neither
 can be read, never showing an unreadable file as an empty session; `--session-info` reports the same states on its `State:` and
 `Missing images:` lines. If the image folder cannot be read, the saved-file summary still appears;
-the notice omits image statistics and the CLI prints `Missing images: unknown`. **Clear session** saves the drawing, moves it with its
-images to a `.recovery-` copy beside the session, as `--clear-session` does, and continues in an empty session at the same path that keeps the tools in use and the recent-list
+the notice omits image statistics and the CLI prints `Missing images: unknown`. **Clear session** saves the drawing, copies it with its
+images to a `.recovery-` file beside the session, and then saves an empty session over the same file, which keeps the tools in use and the recent-list
 label; the notice names the recovery copy, which Open and startup's recovery list both find. As in Wayscriber 0.9 it has no confirmation step,
 because nothing is deleted. Damaged copies of the session stay, and so does the image folder they may still need. The way home reads **Back to NAME** when the overlay was launched with `--session` or `--session-file`, and
 **Default session** otherwise; it saves the active session, then opens home as Open would, starting a new session there if home was never
 saved. It is off while home is active. During a gesture, an open style edit or another session operation all three are refused with a
 notice. While a paste of objects, a cut, a copy or an image insertion is still running, session file actions are unavailable for the
-same reason, and **Save** still works.
+same reason, and **Save** still works. On macOS and Windows, the native **Open drawing**, **Save drawing**, **Save as** and
+**Export PNG** actions are refused until it ends, because they hide the overlay, which would cancel it.
 
 If the practice board is open, close Sessions and choose **Skip tour** before
 using session file actions.

@@ -12,7 +12,7 @@ public sealed class RecordingOpeningTests
     public void UntilChangedReopensOnTheNextOpeningWhenTheTakeChanged( )
     {
         string video = "";
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( paths, store ) =>
+        using var daemon = new Daemon( prepare: ( paths, store ) =>
         {
             var folder = Directory.CreateDirectory( Path.Combine( paths.StateDirectory, PathNames.Recordings, "one" ) ).FullName;
             video = Path.Combine( folder, "take.mkv" );
@@ -43,7 +43,7 @@ public sealed class RecordingOpeningTests
     public void ARealFailedRecoverySaveReoffersTheSameConditionThroughCaptureCoordinator( )
     {
         string video = "";
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( paths, store ) =>
+        using var daemon = new Daemon( prepare: ( paths, store ) =>
         {
             var folder = Directory.CreateDirectory( Path.Combine( paths.StateDirectory, PathNames.Recordings, "one" ) ).FullName;
             video = Path.Combine( folder, "take.mkv" );

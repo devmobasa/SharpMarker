@@ -17,7 +17,7 @@ public sealed class MissingPreferredOutputTests
     [InlineData( "zh-CN", "首选显示器 DP-9 未连接 · 已在其他显示器上打开" )]
     public void AShowingOpensOnAnotherMonitorAndSaysSo( string language, string expected )
     {
-        using var daemon = new DaemonControlTests.Daemon( language: language, outputs: 2, prepare: PreferUnplugged );
+        using var daemon = new Daemon( language: language, outputs: 2, prepare: PreferUnplugged );
 
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
@@ -29,7 +29,7 @@ public sealed class MissingPreferredOutputTests
     [Fact]
     public void ALaunchWithoutTheDaemonOpensOnAnotherMonitorToo( )
     {
-        using var overlay = new DaemonControlTests.Daemon( language: "en", launch: ["--active"], prepare: PreferUnplugged );
+        using var overlay = new Daemon( language: "en", launch: ["--active"], prepare: PreferUnplugged );
 
         overlay.ShowThroughApplication( );
         overlay.PumpUntilShown( );
@@ -40,7 +40,7 @@ public sealed class MissingPreferredOutputTests
     [Fact]
     public void AConnectedPreferredMonitorNeedsNoNotice( )
     {
-        using var daemon = new DaemonControlTests.Daemon( outputs: 2 );
+        using var daemon = new Daemon( outputs: 2 );
 
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );

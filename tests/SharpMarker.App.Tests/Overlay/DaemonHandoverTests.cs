@@ -111,7 +111,7 @@ public sealed class DaemonHandoverTests
         using var compositor = Compositor( Directory.CreateTempSubdirectory( "sm-handover-" ) );
         using var display = NativeEnvironmentVariable.Set( "WAYLAND_DISPLAY", compositor.SocketPath );
         using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
-        using var daemon = new DaemonControlTests.Daemon( language: language,
+        using var daemon = new Daemon( language: language,
             tools: TestDesktopTools.Create( ) with { Notifier = notifier.Tool.Path } );
         StartedOn( daemon, compositor );
 
@@ -136,7 +136,7 @@ public sealed class DaemonHandoverTests
         using var first = Compositor( directory );
         using var display = NativeEnvironmentVariable.Set( "WAYLAND_DISPLAY", first.SocketPath );
         using var inherited = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         StartedOn( daemon, first );
 
         first.Dispose( );
@@ -153,7 +153,7 @@ public sealed class DaemonHandoverTests
     }
 
     /// <summary>The application reads its display from this process's environment, which the tests that run beside this one share.</summary>
-    private static void StartedOn( DaemonControlTests.Daemon daemon, FakeWaylandCompositor compositor )
+    private static void StartedOn( Daemon daemon, FakeWaylandCompositor compositor )
     {
         var hooks = ( ShowingHooks ) ShowingInternals.Field( daemon.Showing, "_hooks" )!;
         var display = DisplaySocket.Remember( name => name == "WAYLAND_DISPLAY" ? compositor.SocketPath : null );

@@ -46,9 +46,6 @@ internal sealed partial class CaptureCoordinator
         _workers.Start( request, stop => CapturedObject( ExportPixels.Crop( request.Png, request.Crop ), request.Scene, request.Bounds, style, stop ) );
     }
 
-    /// <summary>The latest window listing, which shutdown waits for; each listing ends within the IPC timeout.</summary>
-    private Task _windowWork = Task.CompletedTask;
-
     private void ListPickerWindows( ListWindows request )
     {
         if ( Overlay is not { } overlay )
@@ -58,16 +55,20 @@ internal sealed partial class CaptureCoordinator
 
         var output = overlay.CaptureGeometry;
         var viewport = _controller.State.Viewport.Size;
-        _windowWork = Task.Run( async ( ) =>
+        _jobs.Start( OwnerJob.WindowList, async stop =>
         {
             try
             {
                 var windows = await new WindowLister( )
-                    .ListAsync( output, CancellationToken.None )
+                    .ListAsync( output, stop )
                     .ConfigureAwait( false );
 
-                _completions.Post( new WindowsFound( request.Picker,
+                _post( new WindowsFound( request.Picker,
                     [.. windows.Select( window => new PickerWindow( InViewport( window.Visible, output, viewport ), window.Size ) )] ) );
+            }
+            catch ( OperationCanceledException ) when ( stop.IsCancellationRequested )
+            {
+                throw;
             }
             catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
             {

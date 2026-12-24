@@ -1,9 +1,11 @@
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Replay;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Widgets;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 
@@ -31,7 +33,11 @@ public sealed partial class WidgetContext
 
     (EraserMode Mode, SharpMarker.Domain.Kinds.EraserShape Shape) IToolbarMenus.Eraser => Eraser;
 
+    bool IWidgetCommands.HasCommand( string name ) => Commands.All.Any( command => command.Name == name );
+
     Outcome? IWidgetCommands.HandleForwardedShortcut( KeyEvent key ) => HandleForwardedShortcut( key );
+
+    IPropertyEdit? IWidgetStyleEdits.BeginStyleEdit( string? property ) => BeginStyleEdit( property );
 
     Shape? IToolbarStylesContext.FillShape( ) => FillShape( );
 
@@ -39,7 +45,7 @@ public sealed partial class WidgetContext
 
     float IToolbarStylesContext.ClickRadius => _owner.Canvas.Presentation.ClickRadius;
 
-    StyleEditSession? IPropertiesStyleEdits.BeginPropertiesEdit( ) => _owner.Styles.BeginStyleEdit( PropertiesTarget );
+    IPropertyEdit? IPropertiesStyleEdits.BeginPropertiesEdit( ) => _owner.Styles.BeginStyleEdit( PropertiesTarget );
 
     Outcome IPropertiesStyleEdits.ActivatePropertyChoice( string command ) => _owner.ToolbarCommands.ActivateToolbar( command, styleTarget: PropertiesTarget );
 

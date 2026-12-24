@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Text;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
@@ -18,8 +17,6 @@ namespace SharpMarker.App.Tests;
 /// </summary>
 public sealed class OnboardingStartupTests
 {
-    private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
-
     [Fact]
     public void FindingLegacySettingsPreviewsTheirImportWithoutWritingTheProfile( )
     {
@@ -89,9 +86,9 @@ public sealed class OnboardingStartupTests
             Assert.True( new OnboardingStore( paths.Onboarding ).Save( new( ) { Step = 5, ImportAnswered = true } ).Success );
             File.WriteAllText( Path.Combine( paths.StateDirectory, ConfiguratorProfileNames.BundledExecutable ), "" );
             using var app = StartWithShortcutSetup( paths, applyShortcut );
-            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", Flags )!.GetValue( app )!;
-            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", Flags )!.GetValue( app )!;
+            Assert.True( SpinWait.SpinUntil( ( ) => !app.Jobs.Unfinished.Contains( OwnerJob.OnboardingLoad ), TimeSpan.FromSeconds( 5 ) ) );
+            var queue = app.Completions;
+            var controller = app.Controller;
             queue.Drain( app.Handle );
             controller.BeginOnboardingShowing( );
             var before = TourCard( controller );
@@ -189,7 +186,7 @@ public sealed class OnboardingStartupTests
 
             // Spun for rather than awaited: an await that finds the load still running resumes on another thread, and the application must
             // be let go on the thread that made it, which owns its rendering.
-            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => !app.Jobs.Unfinished.Contains( OwnerJob.OnboardingLoad ), TimeSpan.FromSeconds( 5 ) ) );
             Assert.Equal( installed, DrainOnboarding( Completions( app ) )?.BackgroundInstalled );
         }
         finally
@@ -252,9 +249,9 @@ public sealed class OnboardingStartupTests
 
             // The real load finishes first, so nothing it writes outlives the test; a load still under way stands in for it.
             // Spun for rather than awaited: the application is let go on the thread that made it, which owns its rendering.
-            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => !app.Jobs.Unfinished.Contains( OwnerJob.OnboardingLoad ), TimeSpan.FromSeconds( 5 ) ) );
             var load = new TaskCompletionSource( );
-            app.Onboarding.LoadWork = load.Task;
+            app.Jobs.Track( OwnerJob.OnboardingLoad, load.Task );
             var finished = 0;
             _ = Task.Run( async ( ) =>
             {
@@ -283,10 +280,10 @@ public sealed class OnboardingStartupTests
         try
         {
             var app = Start( Paths( root ) );
-            Assert.True( SpinWait.SpinUntil( ( ) => app.Onboarding.LoadWork.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            Assert.True( SpinWait.SpinUntil( ( ) => !app.Jobs.Unfinished.Contains( OwnerJob.OnboardingLoad ), TimeSpan.FromSeconds( 5 ) ) );
 
             var release = new TaskCompletionSource( );
-            app.Onboarding.ReleaseNoticeWork = release.Task;
+            app.Jobs.Track( OwnerJob.ReleaseNotice, release.Task );
             var finished = 0;
             _ = Task.Run( async ( ) =>
             {
@@ -352,7 +349,63 @@ public sealed class OnboardingStartupTests
             app.Dispose( );
 
             Assert.Equal( 1, Volatile.Read( ref cancelled ) );
-            Assert.True( app.Onboarding.LoadWork.IsCompleted );
+            Assert.DoesNotContain( OwnerJob.OnboardingLoad, app.Jobs.Unfinished );
+            Assert.True( File.Exists( Path.Combine( paths.StateDirectory, "whats-new.json" ) ) );
+        }
+        finally
+        {
+            root.Delete( true );
+        }
+    }
+
+    [Fact]
+    public void StoppingTheAppWhileOnboardingReadsTheDesktopStillWritesTheMarker( )
+    {
+        var root = Directory.CreateTempSubdirectory( "sm-onboarding-stop-" );
+        try
+        {
+            var paths = Paths( root );
+            var entered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
+            var cancelled = 0;
+            var config = new ConfigurationStore( paths );
+            Assert.True( config.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" }, Session = new( ) { Save = false } } )
+                .Success );
+
+            var launch = LaunchOptions.Parse( ["--daemon", "--no-tray"] );
+            var tools = TestDesktopTools.Create( ) with
+            {
+                DetectShortcutSetup = async ( _, stop ) =>
+                {
+                    entered.TrySetResult( );
+                    try
+                    {
+                        await Task
+                            .Delay( Timeout.Infinite, stop )
+                            .ConfigureAwait( false );
+                    }
+                    catch ( OperationCanceledException )
+                    {
+                        Volatile.Write( ref cancelled, 1 );
+
+                        throw;
+                    }
+
+                    return new ShortcutSetup( ShortcutBackend.Manual, "", ( _, _ ) => throw new InvalidOperationException( ) );
+                }
+            };
+
+            using var app = new ActiveApplication( launch, paths, config, config.Load( ), ApplicationLanguages.Shipped.ForLaunch( launch.Language ),
+                ( _, _ ) => Task.FromResult( new CompanionResult( null ) ), paths.StateDirectory, tools );
+
+            Assert.True( SpinWait.SpinUntil( ( ) => entered.Task.IsCompleted, TimeSpan.FromSeconds( 5 ) ) );
+            app.Completions.Post( new StopRequested( ) );
+
+            var status = app.RunLoop( );
+
+            Assert.Equal( 0, status );
+            Assert.Equal( 1, Volatile.Read( ref cancelled ) );
+            Assert.DoesNotContain( OwnerJob.OnboardingLoad, app.Jobs.Unfinished );
+            Assert.True( File.Exists( Path.Combine( paths.StateDirectory, "whats-new.json" ) ) );
         }
         finally
         {
@@ -381,8 +434,7 @@ public sealed class OnboardingStartupTests
         }
     }
 
-    private static OwnerCompletionQueue<OwnerResult> Completions( ActiveApplication app ) =>
-        ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", Flags )!.GetValue( app )!;
+    private static OwnerCompletionQueue<OwnerResult> Completions( ActiveApplication app ) => app.Completions;
 
     private static OnboardingFound? DrainOnboarding( OwnerCompletionQueue<OwnerResult> queue )
     {

@@ -63,7 +63,7 @@ internal sealed partial class ColorPickerSurface
         builder.Add( HexNode( bounds ) );
         AddHint( builder, bounds );
         builder.Add( Node( PropertyNames.PickerRevert, Regions.Revert,
-            new WidgetVisual( WidgetKinds.Button, _app.UiText.Picker.Revert, Enabled: _color != _old )
+            new WidgetVisual( WidgetKind.Button, _app.UiText.Picker.Revert, Enabled: _color != _old )
             { Look = WidgetLook.Pill, Destructive = _color != _old } ) );
         AddPalette( builder );
         foreach ( var node in _staticNodes )
@@ -90,7 +90,7 @@ internal sealed partial class ColorPickerSurface
         AddActions( regions );
 
         _staticNodes.Add( Node( PropertyNames.PickerDone, regions.Done,
-            new WidgetVisual( WidgetKinds.Button, _app.UiText.Picker.Done ) { Look = WidgetLook.Pill, Positive = true } ) );
+            new WidgetVisual( WidgetKind.Button, _app.UiText.Picker.Done ) { Look = WidgetLook.Pill, Positive = true } ) );
 
         ArrangePalette( regions );
         ArrangeRecents( regions );
@@ -113,13 +113,13 @@ internal sealed partial class ColorPickerSurface
         for ( var i = 0; i < names.Length; i++ )
         {
             _staticNodes.Add( Node( PropertyNames.Picker + names[i], regions.Action( i, ActionCount ),
-                new WidgetVisual( WidgetKinds.Button, labels[i] ) { IconKey = icons[i], Look = WidgetLook.Action } ) );
+                new WidgetVisual( WidgetKind.Button, labels[i] ) { IconKey = icons[i], Look = WidgetLook.Action } ) );
         }
 
         if ( _edit.Default is not null )
         {
             _staticNodes.Add( Node( PropertyNames.PickerDefault, regions.Action( DefaultAction, DefaultActionCount ),
-                new WidgetVisual( WidgetKinds.Button, _app.UiText.Picker.Default ) { IconKey = ProtocolNames.MenuReplay, Look = WidgetLook.Action } ) );
+                new WidgetVisual( WidgetKind.Button, _app.UiText.Picker.Default ) { IconKey = ProtocolNames.MenuReplay, Look = WidgetLook.Action } ) );
         }
     }
 
@@ -128,7 +128,7 @@ internal sealed partial class ColorPickerSurface
         for ( var i = 0; i < _shownPalette.Length; i++ )
         {
             _paletteNodes.Add( Node( PropertyNames.PickerPalette + i, regions.PaletteSwatch( i, _shownPalette.Length ),
-                new WidgetVisual( WidgetKinds.Swatch, _app.PaletteLabel( i ) )
+                new WidgetVisual( WidgetKind.Swatch, _app.PaletteLabel( i ) )
                 { Color = _shownPalette[i], Checked = _shownPalette[i] == _color, Look = WidgetLook.Chip } ) );
         }
     }
@@ -139,12 +139,12 @@ internal sealed partial class ColorPickerSurface
         {
             var recent = _shownRecents[i];
             _staticNodes.Add( Node( PropertyNames.PickerRecent + i, regions.Swatch( i ),
-                new WidgetVisual( WidgetKinds.Swatch, recent.ToHex( ) ) { Color = recent, Look = WidgetLook.Chip } ) );
+                new WidgetVisual( WidgetKind.Swatch, recent.ToHex( ) ) { Color = recent, Look = WidgetLook.Chip } ) );
         }
 
         if ( _shownRecents.IsEmpty )
         {
-            _staticNodes.Add( Node( PropertyNames.PickerRecentEmpty, regions.Recent, new WidgetVisual( WidgetKinds.Hint,
+            _staticNodes.Add( Node( PropertyNames.PickerRecentEmpty, regions.Recent, new WidgetVisual( WidgetKind.Hint,
                 _app.UiText.Picker.NoRecentColors ) ) );
         }
     }
@@ -187,7 +187,7 @@ internal sealed partial class ColorPickerSurface
         }
 
         _hexNode = Node( PropertyNames.PickerHex, Regions.Hex,
-            new WidgetVisual( WidgetKinds.TextField, _hex, Focused: true ) { Checked = _replaceHex } );
+            new WidgetVisual( WidgetKind.TextField, _hex, Focused: true ) { Checked = _replaceHex } );
 
         return _hexNode;
     }
@@ -203,11 +203,11 @@ internal sealed partial class ColorPickerSurface
         var regions = Regions;
         if ( _hintNode?.Payload is not WidgetVisual hint || hint.Label != text )
         {
-            _hintNode = Node( PropertyNames.PickerWarning, regions.HintText, new WidgetVisual( WidgetKinds.Hint, text ) { Warning = true } );
+            _hintNode = Node( PropertyNames.PickerWarning, regions.HintText, new WidgetVisual( WidgetKind.Hint, text ) { Warning = true } );
         }
 
         _fixNode ??= Node( PropertyNames.PickerFix, regions.Fix,
-            new WidgetVisual( WidgetKinds.Button, _app.UiText.Picker.MakeReadable ) { Look = WidgetLook.Pill } );
+            new WidgetVisual( WidgetKind.Button, _app.UiText.Picker.MakeReadable ) { Look = WidgetLook.Pill } );
 
         builder.Add( _hintNode );
         builder.Add( _fixNode );

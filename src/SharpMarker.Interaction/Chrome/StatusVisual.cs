@@ -2,8 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Localization;
-using SharpMarker.Interaction.Notices;
-using SharpMarker.Interaction.Presentation;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using FontNames = SharpMarker.Domain.FontNames;
 

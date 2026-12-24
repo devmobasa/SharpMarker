@@ -47,7 +47,7 @@ public sealed class LaserInkPaintingTests
         using var aloneCanvas = new SKCanvas( alone );
         var trail = new PresentationVisual( PresentationKind.Laser, new( 300, 60 ), 6, 1 ) { Trail = [new( 260, 40 ), new( 280, 50 ), new( 300, 60 )] };
         var slider = new DisplayNode( new( NodeLayer.Chrome, "size", 0 ), new( 20, 120, 200, 160 ), NodeSpace.Screen,
-            new WidgetVisual( "Button", "Size", Value: 5, Slider: new( 1, 50, 0.3f, 1, [] ) ) );
+            new WidgetVisual( WidgetKind.Button, "Size", Value: 5, Slider: new( 1, 50, 0.3f, 1, [] ) ) );
 
         painter.Paint( afterCanvas, new( new( NodeLayer.Presentation, "laser", 0 ), new( 240, 20, 320, 80 ), NodeSpace.Screen, trail ) );
         afterCanvas.Clear( SKColors.Transparent );

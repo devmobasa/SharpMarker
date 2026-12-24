@@ -117,138 +117,111 @@ public sealed record UiText( string Language, CommandText Commands, PanelText Pa
     internal string CommandRefusal( ISurface surface ) =>
         surface is ILocalizedCommandRefusal localized ? localized.CommandRefusal( this ) : Feedback.ClosePanel;
 
-    public static UiText English { get; } = new( UiLanguageNames.English, EnglishCommandText.Instance, new EnglishPanelText( ) )
+    public static UiText English { get; } = new( UiLanguageNames.English, EnglishCommandText.Instance, PanelText.English )
     {
         Platform = new EnglishPlatformNoticesText( ),
         Configuration = new EnglishConfigurationNoticesText( ),
-        AppNotices = new EnglishAppNoticesText( ),
-        Workers = new EnglishWorkerNoticesText( ),
+        AppNotices = AppNoticesText.English,
+        Workers = WorkerNoticesText.English,
         Labels = new EnglishLabelText( ),
-        Menus = new EnglishMenuText( ),
-        Refusals = new EnglishRefusalsText( ),
-        Canvas = new EnglishCanvasText( ),
-        BoardEditor = new EnglishBoardEditorText( ),
-        Boards = new EnglishBoardsText( ),
-        CommandPanel = new EnglishCommandPanelText( ),
-        ContextMenu = new EnglishContextMenuText( ),
-        Properties = new EnglishPropertiesText( ),
-        Picker = new EnglishPickerText( ),
-        FontPicker = new EnglishFontPickerText( ),
-        Shortcuts = new EnglishShortcutsText( ),
-        Capture = new EnglishCaptureText( ),
-        Tour = new EnglishTourText( ),
-        ChromeNotices = new EnglishChromeNoticesText( ),
-        CanvasNotices = new EnglishCanvasNoticesText( ),
-        StyleNotices = new EnglishStyleNoticesText( ),
-        RuntimeNotices = new EnglishRuntimeNoticesText( ),
-        Popup = new EnglishPopupText( ),
-        ToolbarStyles = new EnglishToolbarStylesText( ),
-        Prompt = new EnglishPromptText( ),
-        Passthrough = new EnglishPassthroughText( ),
-        Sessions = new EnglishSessionsText( ),
-        Paint = new EnglishPaintText( ),
-        Status = new EnglishStatusText( ),
+        Menus = MenuText.English,
+        Refusals = RefusalsText.English,
+        Canvas = CanvasText.English,
+        BoardEditor = BoardEditorText.English,
+        Boards = BoardsText.English,
+        CommandPanel = CommandPanelText.English,
+        ContextMenu = ContextMenuText.English,
+        Properties = PropertiesText.English,
+        Picker = PickerText.English,
+        FontPicker = FontPickerText.English,
+        Shortcuts = ShortcutsText.English,
+        Capture = CaptureText.English,
+        Tour = TourText.English,
+        ChromeNotices = ChromeNoticesText.English,
+        CanvasNotices = CanvasNoticesText.English,
+        StyleNotices = StyleNoticesText.English,
+        RuntimeNotices = RuntimeNoticesText.English,
+        Popup = PopupText.English,
+        ToolbarStyles = ToolbarStylesText.English,
+        Prompt = PromptText.English,
+        Passthrough = PassthroughText.English,
+        Sessions = SessionsText.English,
+        Paint = PaintText.English,
+        Status = StatusText.English,
         TrayStatus = new EnglishTrayStatusText( ),
         Domain = new SharpMarker.Domain.EnglishCaptionsText( ),
-        Zoom = new EnglishZoomText( ),
+        Zoom = ZoomText.English,
         Hud = new EnglishHudText( ),
-        PenFeel = new EnglishPenFeelText( ),
-        Feedback = new EnglishFeedbackText( ),
-        SceneNotices = new EnglishSceneNoticesText( ),
-        ToolbarNotices = new EnglishToolbarNoticesText( ),
-        Toolbar = new EnglishToolbarText( ),
+        PenFeel = PenFeelText.English,
+        Feedback = FeedbackText.English,
+        SceneNotices = SceneNoticesText.English,
+        ToolbarNotices = ToolbarNoticesText.English,
+        Toolbar = ToolbarText.English,
         Radial = new EnglishRadialText( ),
-        Drag = new EnglishDragText( ),
+        Drag = DragText.English,
         Operations = new EnglishOperationText( ),
-        Ruler = new EnglishRulerText( ),
-        Find = new EnglishFindText( ),
-        Eyedropper = new EnglishEyedropperText( ),
-        SessionActions = new EnglishSessionActionsText( ),
-        HostNotices = new EnglishHostNoticesText( ),
-        HostRecovery = new EnglishHostRecoveryText( ),
-        HostFiles = new EnglishHostFilesText( ),
-        HostProfile = new EnglishHostProfileText( )
+        Ruler = RulerText.English,
+        Find = FindText.English,
+        Eyedropper = EyedropperText.English,
+        SessionActions = SessionActionsText.English,
+        HostNotices = HostNoticesText.English,
+        HostRecovery = HostRecoveryText.English,
+        HostFiles = HostFilesText.English,
+        HostProfile = HostProfileText.English
     };
 
     public static UiText SimplifiedChinese { get; } = new( UiLanguageNames.SimplifiedChinese,
-        new SimplifiedChineseCommandText( ), new SimplifiedChinesePanelText( ) )
+        new SimplifiedChineseCommandText( ), PanelText.SimplifiedChinese )
     {
         Platform = new SimplifiedChinesePlatformNoticesText( ),
         Configuration = new SimplifiedChineseConfigurationNoticesText( ),
-        AppNotices = new SimplifiedChineseAppNoticesText( ),
-        Workers = new SimplifiedChineseWorkerNoticesText( ),
+        AppNotices = AppNoticesText.SimplifiedChinese,
+        Workers = WorkerNoticesText.SimplifiedChinese,
         Labels = new SimplifiedChineseLabelText( ),
-        Menus = new SimplifiedChineseMenuText( ),
-        Refusals = new SimplifiedChineseRefusalsText( ),
-        Canvas = new SimplifiedChineseCanvasText( ),
-        BoardEditor = new SimplifiedChineseBoardEditorText( ),
-        Boards = new SimplifiedChineseBoardsText( ),
-        CommandPanel = new SimplifiedChineseCommandPanelText( ),
-        ContextMenu = new SimplifiedChineseContextMenuText( ),
-        Properties = new SimplifiedChinesePropertiesText( ),
-        Picker = new SimplifiedChinesePickerText( ),
-        FontPicker = new SimplifiedChineseFontPickerText( ),
-        Shortcuts = new SimplifiedChineseShortcutsText( ),
-        Capture = new SimplifiedChineseCaptureText( ),
-        Tour = new SimplifiedChineseTourText( ),
-        ChromeNotices = new SimplifiedChineseChromeNoticesText( ),
-        CanvasNotices = new SimplifiedChineseCanvasNoticesText( ),
-        StyleNotices = new SimplifiedChineseStyleNoticesText( ),
-        RuntimeNotices = new SimplifiedChineseRuntimeNoticesText( ),
-        Popup = new SimplifiedChinesePopupText( ),
-        ToolbarStyles = new SimplifiedChineseToolbarStylesText( ),
-        Prompt = new SimplifiedChinesePromptText( ),
-        Passthrough = new SimplifiedChinesePassthroughText( ),
-        Sessions = new SimplifiedChineseSessionsText( ),
-        Paint = new SimplifiedChinesePaintText( ),
-        Status = new SimplifiedChineseStatusText( ),
+        Menus = MenuText.SimplifiedChinese,
+        Refusals = RefusalsText.SimplifiedChinese,
+        Canvas = CanvasText.SimplifiedChinese,
+        BoardEditor = BoardEditorText.SimplifiedChinese,
+        Boards = BoardsText.SimplifiedChinese,
+        CommandPanel = CommandPanelText.SimplifiedChinese,
+        ContextMenu = ContextMenuText.SimplifiedChinese,
+        Properties = PropertiesText.SimplifiedChinese,
+        Picker = PickerText.SimplifiedChinese,
+        FontPicker = FontPickerText.SimplifiedChinese,
+        Shortcuts = ShortcutsText.SimplifiedChinese,
+        Capture = CaptureText.SimplifiedChinese,
+        Tour = TourText.SimplifiedChinese,
+        ChromeNotices = ChromeNoticesText.SimplifiedChinese,
+        CanvasNotices = CanvasNoticesText.SimplifiedChinese,
+        StyleNotices = StyleNoticesText.SimplifiedChinese,
+        RuntimeNotices = RuntimeNoticesText.SimplifiedChinese,
+        Popup = PopupText.SimplifiedChinese,
+        ToolbarStyles = ToolbarStylesText.SimplifiedChinese,
+        Prompt = PromptText.SimplifiedChinese,
+        Passthrough = PassthroughText.SimplifiedChinese,
+        Sessions = SessionsText.SimplifiedChinese,
+        Paint = PaintText.SimplifiedChinese,
+        Status = StatusText.SimplifiedChinese,
         TrayStatus = new SimplifiedChineseTrayStatusText( ),
         Domain = new SharpMarker.Domain.SimplifiedChineseCaptionsText( ),
-        Zoom = new SimplifiedChineseZoomText( ),
+        Zoom = ZoomText.SimplifiedChinese,
         Hud = new SimplifiedChineseHudText( ),
-        PenFeel = new SimplifiedChinesePenFeelText( ),
-        Feedback = new SimplifiedChineseFeedbackText( ),
-        SceneNotices = new SimplifiedChineseSceneNoticesText( ),
-        ToolbarNotices = new SimplifiedChineseToolbarNoticesText( ),
-        Toolbar = new SimplifiedChineseToolbarText( ),
+        PenFeel = PenFeelText.SimplifiedChinese,
+        Feedback = FeedbackText.SimplifiedChinese,
+        SceneNotices = SceneNoticesText.SimplifiedChinese,
+        ToolbarNotices = ToolbarNoticesText.SimplifiedChinese,
+        Toolbar = ToolbarText.SimplifiedChinese,
         Radial = new SimplifiedChineseRadialText( ),
-        Drag = new SimplifiedChineseDragText( ),
+        Drag = DragText.SimplifiedChinese,
         Operations = new SimplifiedChineseOperationText( ),
-        Ruler = new SimplifiedChineseRulerText( ),
-        Find = new SimplifiedChineseFindText( ),
-        Eyedropper = new SimplifiedChineseEyedropperText( ),
-        SessionActions = new SimplifiedChineseSessionActionsText( ),
-        HostNotices = new SimplifiedChineseHostNoticesText( ),
-        HostRecovery = new SimplifiedChineseHostRecoveryText( ),
-        HostFiles = new SimplifiedChineseHostFilesText( ),
-        HostProfile = new SimplifiedChineseHostProfileText( ),
+        Ruler = RulerText.SimplifiedChinese,
+        Find = FindText.SimplifiedChinese,
+        Eyedropper = EyedropperText.SimplifiedChinese,
+        SessionActions = SessionActionsText.SimplifiedChinese,
+        HostNotices = HostNoticesText.SimplifiedChinese,
+        HostRecovery = HostRecoveryText.SimplifiedChinese,
+        HostFiles = HostFilesText.SimplifiedChinese,
+        HostProfile = HostProfileText.SimplifiedChinese,
         Decisions = new SimplifiedChineseDecisionText( )
     };
-}
-
-public abstract class PanelText
-{
-    public abstract string Help { get; }
-
-    public abstract string Commands { get; }
-
-    public abstract string ToolbarHidden { get; }
-}
-
-/// <summary>English area values are transformed at construction, so a test locale grows with this implementation.</summary>
-public sealed class EnglishPanelText : PanelText
-{
-    public EnglishPanelText( Func<string, string>? transform = null )
-    {
-        transform ??= static value => value;
-        Help = transform( "Help" );
-        ToolbarHidden = transform( "Toolbar hidden" );
-        Commands = transform( "Commands" );
-    }
-
-    public override string Help { get; }
-
-    public override string ToolbarHidden { get; }
-
-    public override string Commands { get; }
 }

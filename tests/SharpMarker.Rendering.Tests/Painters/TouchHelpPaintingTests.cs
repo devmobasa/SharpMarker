@@ -41,7 +41,7 @@ public sealed class TouchHelpPaintingTests
 
         app.Execute( quick ? CommandNames.ToggleQuickHelp : CommandNames.ToggleHelp );
         var nodes = app.Build( );
-        var rows = nodes.Where( node => node.Payload is WidgetVisual { Kind: "HelpGesture" } ).ToArray( );
+        var rows = nodes.Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.HelpGesture } ).ToArray( );
         var touchRows = rows.Where( node => IsTouchRow( ( WidgetVisual ) node.Payload, uiText ) );
         Assert.Equal( gestures ? 7 : 3, touchRows.Count( ) );
         foreach ( var row in rows )

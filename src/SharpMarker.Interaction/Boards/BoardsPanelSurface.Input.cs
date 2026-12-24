@@ -15,7 +15,7 @@ internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
 
     public Outcome? HandleCommand( string name )
     {
-        if ( name is not (Toggle or BoardPeekSurface.Command) )
+        if ( name is not (CommandNames.ToggleSceneList or CommandNames.PeekBoards) )
         {
             return null;
         }
@@ -29,7 +29,7 @@ internal sealed partial class BoardsPanelSurface : ILocalizedCommandRefusal
     {
         if ( _app
                 .Commands.Matches( key )
-                .FirstOrDefault( command => command.Name is Toggle or BoardPeekSurface.Command ) is { } own )
+                .FirstOrDefault( command => command.Name is CommandNames.ToggleSceneList or CommandNames.PeekBoards ) is { } own )
         {
             // The panel's own keys close it, and so does the peek's, which a tap opens it with: the key is known, as when it opens it.
             _app.KeyUsed( own.Name );

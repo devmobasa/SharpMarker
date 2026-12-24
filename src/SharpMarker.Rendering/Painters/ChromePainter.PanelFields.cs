@@ -13,65 +13,65 @@ internal sealed partial class ChromePainter
     {
         switch ( widget.Kind )
         {
-            case WidgetKinds.HelpTyping:
-            case WidgetKinds.HelpGesture:
+            case WidgetKind.HelpTyping:
+            case WidgetKind.HelpGesture:
                 HelpTextPainter.Gesture( canvas, bounds, widget, _context, _paint );
 
                 return true;
-            case WidgetKinds.PanelHeader:
+            case WidgetKind.PanelHeader:
                 PanelHeaderPainter.Paint( canvas, bounds, widget, _context, _paint );
 
                 return true;
-            case WidgetKinds.SectionHeader:
+            case WidgetKind.SectionHeader:
                 SectionHeader( canvas, bounds, widget );
 
                 return true;
-            case LocalNames.Caption:
+            case WidgetKind.Caption:
                 Caption( canvas, bounds, widget );
 
                 return true;
-            case LocalNames.CaptionHint:
+            case WidgetKind.CaptionHint:
                 HelpTextPainter.Hint( canvas, bounds, widget.Label, _context, _paint );
 
                 return true;
-            case LocalNames.ColorField:
+            case WidgetKind.ColorField:
                 ColorField( canvas, bounds, widget );
 
                 return true;
-            case WidgetKinds.Command when widget.Look is WidgetLook.Action or WidgetLook.Back:
+            case WidgetKind.Command when widget.Look is WidgetLook.Action or WidgetLook.Back:
                 MenuRowPainter.Paint( canvas, bounds, widget, _context, _paint );
 
                 return true;
-            case WidgetKinds.Command when widget.Look == WidgetLook.ListRow:
+            case WidgetKind.Command when widget.Look == WidgetLook.ListRow:
                 ListRowPainter.Paint( canvas, bounds, widget, _context, _paint );
 
                 return true;
-            case WidgetKinds.Separator when widget.Look == WidgetLook.Action:
+            case WidgetKind.Separator when widget.Look == WidgetLook.Action:
                 PanelRule( canvas, bounds.Left + 16, bounds.Right - 16, bounds.MidY );
 
                 return true;
-            case WidgetKinds.Hint when widget.Look == WidgetLook.Action:
+            case WidgetKind.Hint when widget.Look == WidgetLook.Action:
                 PanelRule( canvas, bounds.Left + PanelGrid.TextInset, bounds.Right - PanelGrid.TextInset, bounds.Top );
                 HelpTextPainter.Footer( canvas, bounds, widget, _context, _paint );
 
                 return true;
-            case LocalNames.Slider when widget.Slider is { Inline: true } slider:
+            case WidgetKind.Slider when widget.Slider is { Inline: true } slider:
                 InlineSlider( canvas, bounds, widget, slider );
 
                 return true;
-            case LocalNames.Handle or WidgetKinds.DragRow or WidgetKinds.DropLine:
+            case WidgetKind.DragGrip or WidgetKind.DragRow or WidgetKind.DropLine:
                 Reorder( canvas, bounds, widget );
 
                 return true;
-            case WidgetKinds.ValueField:
+            case WidgetKind.ValueField:
                 ValueField( canvas, bounds, widget );
 
                 return true;
-            case WidgetKinds.PageCard:
+            case WidgetKind.PageCard:
                 PageCard( canvas, bounds, widget );
 
                 return true;
-            case WidgetKinds.SearchField:
+            case WidgetKind.SearchField:
                 SearchFieldPainter.Field( canvas, bounds, widget, _context, _paint );
 
                 return true;
@@ -214,7 +214,7 @@ internal sealed partial class ChromePainter
         _paint.Style = SKPaintStyle.Fill;
         switch ( widget.Kind )
         {
-            case LocalNames.Handle:
+            case WidgetKind.DragGrip:
                 _paint.Color = widget is { Hovered: true } or { Pressed: true } ? Ink : Muted;
                 for ( var bar = -1; bar <= 1; bar++ )
                 {
@@ -223,7 +223,7 @@ internal sealed partial class ChromePainter
                 }
 
                 break;
-            case WidgetKinds.DragRow:
+            case WidgetKind.DragRow:
                 _paint.Color = Accent.WithAlpha( 48 );
                 canvas.DrawRoundRect( bounds, 6, 6, _paint );
 
@@ -382,17 +382,4 @@ internal sealed partial class ChromePainter
 
         _context.Text( canvas, _paint, widget.Label, plate, ink, 12, LabelAlign.Center );
     }
-}
-
-file static class LocalNames
-{
-    internal const string Caption = "Caption";
-
-    internal const string CaptionHint = "CaptionHint";
-
-    internal const string ColorField = "ColorField";
-
-    internal const string Handle = "Handle";
-
-    internal const string Slider = "Slider";
 }

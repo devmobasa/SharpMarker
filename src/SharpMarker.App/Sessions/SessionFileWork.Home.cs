@@ -1,5 +1,5 @@
 using SharpMarker.Config.Storage;
-using SharpMarker.Interaction.Sessions;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
 
@@ -51,9 +51,9 @@ internal static partial class SessionFileWork
     }
 
     /// <summary>
-    /// Saves the active session, moves it aside to a recovery copy as <c>--clear-session</c> does, and continues in an empty session at
-    /// the same path that keeps its identity, catalogue label and tools; an uncatalogued session, such as the default one, stays out of the
-    /// recent list. A failure at any step keeps the drawing open and saved.
+    /// Saves the active session, copies it to a recovery copy, and continues in an empty session saved over the same file, which keeps its
+    /// identity, catalogue label and tools; an uncatalogued session, such as the default one, stays out of the recent list. A failure at any
+    /// step keeps the drawing open and saved.
     /// </summary>
     private static (SessionOperationResult Result, string? Recovery) ClearActive( SessionFileInput input, SessionOperations operations,
         Func<string, bool> reserve )
@@ -73,63 +73,9 @@ internal static partial class SessionFileWork
             return (saved, null);
         }
 
-        var active = saved.Active!;
-        SessionClearResult cleared;
-        using ( var source = new SessionStore( active.Path, input.Files, policy: input.Policy ) )
-        {
-            cleared = SessionClearing.Clear( source, active.Value, quiet, preserveOriginal: true );
-        }
+        var cleared = SessionClearing.ClearInPlace( current, saved, input.Initial, activeOperations, quiet );
 
-        if ( !cleared.Cleared )
-        {
-            if ( cleared.Result.Active is { } recovery && !File.Exists( active.Path ) )
-            {
-                active.Value.Dispose( );
-
-                return (cleared.Result with { Error = cleared.Result.Error ?? SessionOperationError.Io }, recovery.Path);
-            }
-
-            cleared.Result.Active?.Value.Dispose( );
-            var refused = cleared.Result;
-            var failed = saved with { Error = refused.Error ?? SessionOperationError.Io, SaveError = refused.SaveError, Failure = refused.Failure };
-
-            return (failed, cleared.Result.Active?.Path);
-        }
-
-        var fresh = activeOperations.Create( active.Path, active.Value.Session.Info.Id, input.Initial );
-        if ( !fresh.Success )
-        {
-            quiet.DiscardFailedCreate( fresh );
-            fresh.Active?.Value.Dispose( );
-
-            return (RestoreAfterFailedClear( input, quiet, active, cleared, fresh ), cleared.RecoveryPath);
-        }
-
-        cleared.Result.Active?.Value.Dispose( );
-        active.Value.Dispose( );
-
-        return (fresh with { Created = false }, cleared.RecoveryPath);
-    }
-
-    /// <summary>Refuses Clear on the fully saved original, or on the recovery copy if restoration did not fully succeed.</summary>
-    private static SessionOperationResult RestoreAfterFailedClear( SessionFileInput input, SessionOperations operations, ActiveSession original,
-        SessionClearResult cleared, SessionOperationResult failure )
-    {
-        using var recovery = new SessionStore( cleared.RecoveryPath, input.Files, policy: input.Policy );
-        var restored = operations.RestoreMove( recovery, cleared, original );
-        original.Value.Dispose( );
-        var kept = cleared.Result;
-        if ( restored.Success )
-        {
-            cleared.Result.Active?.Value.Dispose( );
-            kept = restored;
-        }
-        else
-        {
-            restored.Active?.Value.Dispose( );
-        }
-
-        return kept with { Error = failure.Error ?? SessionOperationError.SaveFailed, SaveError = failure.SaveError, Failure = failure.Failure };
+        return (cleared.Result, cleared.RecoveryPath);
     }
 
     /// <summary>Operations that keep a session out of the recent list, except a conflict copy.</summary>

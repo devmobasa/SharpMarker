@@ -1,7 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
-using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Input;
 
 namespace SharpMarker.Interaction.Runtime.Core;

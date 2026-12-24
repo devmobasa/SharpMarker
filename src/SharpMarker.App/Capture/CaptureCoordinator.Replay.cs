@@ -24,7 +24,7 @@ internal sealed partial class CaptureCoordinator
             var files = new SavedFileClipboard( Clipboard );
             var before = request.Copy ? await files.BeforeAsync( stop ).ConfigureAwait( false ) : null;
             var readAsset = SnapshotAssets.Reader( owned, frozen, pending, stop );
-            void Report( int done, int total ) => _completions.Post( new ServiceProgress( request.Operation, done, total ) );
+            void Report( int done, int total ) => _post( new ServiceProgress( request.Operation, done, total ) );
 
             var saved = await new ReplayExportService( new ProcessRunner( ) )
                 .SaveAsync( request, capture, readAsset, colors, Report, stop )

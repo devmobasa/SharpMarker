@@ -6,52 +6,55 @@ using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Localization;
 
-public abstract class MenuText
+public sealed class MenuText
 {
+    public required IReadOnlyDictionary<string, string> Panes { get; init; }
 
-    public abstract IReadOnlyDictionary<string, string> Panes { get; }
+    public required IReadOnlyDictionary<BoardId, string> BoardTemplates { get; init; }
 
-    public abstract IReadOnlyDictionary<BoardId, string> BoardTemplates { get; }
+    public required string Rename { get; init; }
 
-    public abstract string Rename { get; }
+    public required string EditBoard { get; init; }
 
-    public abstract string EditBoard { get; }
+    public required string DuplicateBoard { get; init; }
 
-    public abstract string DuplicateBoard { get; }
+    public required string Unpin { get; init; }
 
-    public abstract string Unpin { get; }
+    public required string PinToTop { get; init; }
 
-    public abstract string PinToTop { get; }
+    public required string MoveUp { get; init; }
 
-    public abstract string MoveUp { get; }
+    public required string MoveDown { get; init; }
 
-    public abstract string MoveDown { get; }
+    public required string DeleteMore { get; init; }
 
-    public abstract string DeleteMore { get; }
+    public required string Duplicate { get; init; }
 
-    public abstract string Duplicate { get; }
+    public required string MoveEarlier { get; init; }
 
-    public abstract string MoveEarlier { get; }
+    public required string MoveLater { get; init; }
 
-    public abstract string MoveLater { get; }
+    public required string Delete { get; init; }
 
-    public abstract string Delete { get; }
+    public required string DeleteEmptyFormat { get; init; }
 
-    public abstract string DeleteBoard( string name, int pages );
-}
+    public required string DeletePageFormat { get; init; }
 
-public sealed class EnglishMenuText : MenuText
-{
-    private readonly string _deleteEmpty;
+    public required string DeletePagesFormat { get; init; }
 
-    private readonly string _deletePage;
-
-    private readonly string _deletePages;
-
-    public EnglishMenuText( Func<string, string>? transform = null )
+    public string DeleteBoard( string name, int pages )
     {
-        transform ??= static value => value;
-        var panes = new Dictionary<string, string>( StringComparer.Ordinal )
+        if ( pages == 0 )
+        {
+            return string.Format( CultureInfo.InvariantCulture, DeleteEmptyFormat, name );
+        }
+
+        return string.Format( CultureInfo.InvariantCulture, pages == 1 ? DeletePageFormat : DeletePagesFormat, name, pages );
+    }
+
+    public static MenuText English { get; } = new( )
+    {
+        Panes = new Dictionary<string, string>( StringComparer.Ordinal )
         {
             [TokenNames.Tool] = "Tool",
             [TokenNames.Selection] = "Selection",
@@ -67,62 +70,65 @@ public sealed class EnglishMenuText : MenuText
             [ProtocolNames.CopyPage] = "Copy to board",
             [ProtocolNames.MenuView] = "View",
             [ProtocolNames.MenuRecord] = "Recording and replay"
-        };
-        Panes = panes.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ), StringComparer.Ordinal );
-        BoardTemplates = SharpMarker.Domain.BoardTemplates.Definitions.ToFrozenDictionary( board => board.Id, board => transform( board.Name ) );
-        Rename = transform( "Rename…" );
-        EditBoard = transform( "Edit board…" );
-        DuplicateBoard = transform( "Duplicate board" );
-        Unpin = transform( "Unpin" );
-        PinToTop = transform( "Pin to the top" );
-        MoveUp = transform( "Move up" );
-        MoveDown = transform( "Move down" );
-        DeleteMore = transform( "Delete…" );
-        Duplicate = transform( "Duplicate" );
-        MoveEarlier = transform( "Move earlier" );
-        MoveLater = transform( "Move later" );
-        Delete = transform( "Delete" );
-        _deleteEmpty = transform( "Delete {0}" );
-        _deletePage = transform( "Delete {0} and its page" );
-        _deletePages = transform( "Delete {0} and its {1} pages" );
-    }
+        }.ToFrozenDictionary( StringComparer.Ordinal ),
+        BoardTemplates = SharpMarker.Domain.BoardTemplates.Definitions.ToFrozenDictionary( board => board.Id, board => board.Name ),
+        Rename = "Rename…",
+        EditBoard = "Edit board…",
+        DuplicateBoard = "Duplicate board",
+        Unpin = "Unpin",
+        PinToTop = "Pin to the top",
+        MoveUp = "Move up",
+        MoveDown = "Move down",
+        DeleteMore = "Delete…",
+        Duplicate = "Duplicate",
+        MoveEarlier = "Move earlier",
+        MoveLater = "Move later",
+        Delete = "Delete",
+        DeleteEmptyFormat = "Delete {0}",
+        DeletePageFormat = "Delete {0} and its page",
+        DeletePagesFormat = "Delete {0} and its {1} pages"
+    };
 
-    public override IReadOnlyDictionary<string, string> Panes { get; }
-
-    public override IReadOnlyDictionary<BoardId, string> BoardTemplates { get; }
-
-
-    public override string Rename { get; }
-
-    public override string EditBoard { get; }
-
-    public override string DuplicateBoard { get; }
-
-    public override string Unpin { get; }
-
-    public override string PinToTop { get; }
-
-    public override string MoveUp { get; }
-
-    public override string MoveDown { get; }
-
-    public override string DeleteMore { get; }
-
-    public override string Duplicate { get; }
-
-    public override string MoveEarlier { get; }
-
-    public override string MoveLater { get; }
-
-    public override string Delete { get; }
-
-    public override string DeleteBoard( string name, int pages )
+    public static MenuText SimplifiedChinese { get; } = new( )
     {
-        if ( pages == 0 )
+        Panes = new Dictionary<string, string>( StringComparer.Ordinal )
         {
-            return string.Format( CultureInfo.InvariantCulture, _deleteEmpty, name );
-        }
-
-        return string.Format( CultureInfo.InvariantCulture, pages == 1 ? _deletePage : _deletePages, name, pages );
-    }
+            [TokenNames.Tool] = "工具",
+            [TokenNames.Selection] = "选区",
+            [TokenNames.Background] = "画板",
+            [TokenNames.Present] = "演示",
+            [TokenNames.Zoom] = "缩放",
+            [TokenNames.Scenes] = "页面",
+            [TokenNames.Insert] = "插入",
+            [TokenNames.Share] = "分享",
+            [TokenNames.Session] = "会话",
+            [ProtocolNames.NewBoard] = "新建画板",
+            [ProtocolNames.MovePage] = "移至画板",
+            [ProtocolNames.CopyPage] = "复制到画板",
+            [ProtocolNames.MenuView] = "视图",
+            [ProtocolNames.MenuRecord] = "录制与回放"
+        }.ToFrozenDictionary( StringComparer.Ordinal ),
+        BoardTemplates = new Dictionary<BoardId, string>
+        {
+            [SharpMarker.Domain.BoardTemplates.Whiteboard.Id] = "白板",
+            [SharpMarker.Domain.BoardTemplates.Blackboard.Id] = "黑板",
+            [SharpMarker.Domain.BoardTemplates.GraphPaper.Id] = "方格纸",
+            [SharpMarker.Domain.BoardTemplates.Blueprint.Id] = "蓝图"
+        }.ToFrozenDictionary( ),
+        Rename = "重命名…",
+        EditBoard = "编辑画板…",
+        DuplicateBoard = "复制画板",
+        Unpin = "取消固定",
+        PinToTop = "固定到顶部",
+        MoveUp = "上移",
+        MoveDown = "下移",
+        DeleteMore = "删除…",
+        Duplicate = "创建副本",
+        MoveEarlier = "向前",
+        MoveLater = "向后",
+        Delete = "删除",
+        DeleteEmptyFormat = "删除 {0}",
+        DeletePageFormat = "删除 {0} 及其页面",
+        DeletePagesFormat = "删除 {0} 及其 {1} 个页面"
+    };
 }

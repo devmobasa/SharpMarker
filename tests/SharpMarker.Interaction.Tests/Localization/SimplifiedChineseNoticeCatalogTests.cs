@@ -7,33 +7,36 @@ namespace SharpMarker.Interaction.Tests;
 public sealed class SimplifiedChineseNoticeCatalogTests
 {
     [Theory]
-    [InlineData( typeof( EnglishWorkerNoticesText ), typeof( SimplifiedChineseWorkerNoticesText ) )]
-    [InlineData( typeof( EnglishRuntimeNoticesText ), typeof( SimplifiedChineseRuntimeNoticesText ) )]
-    [InlineData( typeof( EnglishRefusalsText ), typeof( SimplifiedChineseRefusalsText ) )]
-    [InlineData( typeof( EnglishStyleNoticesText ), typeof( SimplifiedChineseStyleNoticesText ) )]
-    [InlineData( typeof( EnglishChromeNoticesText ), typeof( SimplifiedChineseChromeNoticesText ) )]
-    [InlineData( typeof( EnglishSceneNoticesText ), typeof( SimplifiedChineseSceneNoticesText ) )]
-    [InlineData( typeof( EnglishAppNoticesText ), typeof( SimplifiedChineseAppNoticesText ) )]
-    [InlineData( typeof( EnglishCanvasNoticesText ), typeof( SimplifiedChineseCanvasNoticesText ) )]
-    [InlineData( typeof( EnglishToolbarNoticesText ), typeof( SimplifiedChineseToolbarNoticesText ) )]
-    [InlineData( typeof( EnglishPlatformNoticesText ), typeof( SimplifiedChinesePlatformNoticesText ) )]
-    [InlineData( typeof( EnglishConfigurationNoticesText ), typeof( SimplifiedChineseConfigurationNoticesText ) )]
-    [InlineData( typeof( EnglishFeedbackText ), typeof( SimplifiedChineseFeedbackText ) )]
-    [InlineData( typeof( EnglishActivityText ), typeof( SimplifiedChineseActivityText ) )]
-    [InlineData( typeof( EnglishOperationText ), typeof( SimplifiedChineseOperationText ) )]
-    [InlineData( typeof( EnglishSessionsText ), typeof( SimplifiedChineseSessionsText ) )]
-    [InlineData( typeof( EnglishSessionActionsText ), typeof( SimplifiedChineseSessionActionsText ) )]
-    [InlineData( typeof( EnglishHostNoticesText ), typeof( SimplifiedChineseHostNoticesText ) )]
-    [InlineData( typeof( EnglishHostRecoveryText ), typeof( SimplifiedChineseHostRecoveryText ) )]
-    [InlineData( typeof( EnglishHostFilesText ), typeof( SimplifiedChineseHostFilesText ) )]
-    [InlineData( typeof( EnglishHostProfileText ), typeof( SimplifiedChineseHostProfileText ) )]
-    public void EveryNoticeMemberIsTranslatedAndTablesHaveExactlyTheEnglishKeys( Type englishType, Type chineseType )
+    [InlineData( typeof( WorkerNoticesText ) )]
+    [InlineData( typeof( RuntimeNoticesText ) )]
+    [InlineData( typeof( RefusalsText ) )]
+    [InlineData( typeof( StyleNoticesText ) )]
+    [InlineData( typeof( ChromeNoticesText ) )]
+    [InlineData( typeof( SceneNoticesText ) )]
+    [InlineData( typeof( AppNoticesText ) )]
+    [InlineData( typeof( CanvasNoticesText ) )]
+    [InlineData( typeof( ToolbarNoticesText ) )]
+    [InlineData( typeof( PlatformNoticesText ) )]
+    [InlineData( typeof( ConfigurationNoticesText ) )]
+    [InlineData( typeof( FeedbackText ) )]
+    [InlineData( typeof( ActivityText ) )]
+    [InlineData( typeof( OperationText ) )]
+    [InlineData( typeof( SessionsText ) )]
+    [InlineData( typeof( SessionActionsText ) )]
+    [InlineData( typeof( HostNoticesText ) )]
+    [InlineData( typeof( HostRecoveryText ) )]
+    [InlineData( typeof( HostFilesText ) )]
+    [InlineData( typeof( HostProfileText ) )]
+    public void EveryNoticeMemberIsTranslatedAndTablesHaveExactlyTheEnglishKeys( Type contract )
     {
-        var contract = englishType.BaseType!;
-        Assert.Equal( contract, chineseType.BaseType );
-        var english = Create( englishType );
-        var chinese = Create( chineseType );
-        foreach ( var property in contract.GetProperties( ) )
+        var english = Instance( contract, LocalNames.English );
+        var chinese = Instance( contract, LocalNames.Chinese );
+
+        // The methods that fill in a pattern are compared below.
+        var properties = contract
+            .GetProperties( BindingFlags.Instance | BindingFlags.Public )
+            .Where( property => !property.Name.EndsWith( LocalNames.PatternSuffix, StringComparison.Ordinal ) );
+        foreach ( var property in properties )
         {
             Compare( contract, property.Name, property.GetValue( english ), property.GetValue( chinese ) );
         }
@@ -48,6 +51,20 @@ public sealed class SimplifiedChineseNoticeCatalogTests
                 Compare( contract, method.Name, method.Invoke( english, arguments ), method.Invoke( chinese, arguments ) );
             }
         }
+    }
+
+    /// <summary>A text class has a static instance for each language, or is the abstract base of a class for each language.</summary>
+    private static object Instance( Type contract, string language )
+    {
+        if ( contract.GetProperty( language, BindingFlags.Static | BindingFlags.Public ) is { } instance )
+        {
+            return instance.GetValue( null )!;
+        }
+
+        var type = contract.Assembly.GetType( contract.Namespace + "." + language + contract.Name, throwOnError: true )!;
+        Assert.Equal( contract, type.BaseType );
+
+        return Create( type );
     }
 
     private static object Create( Type type )
@@ -220,6 +237,12 @@ public sealed class SimplifiedChineseNoticeCatalogTests
     private static class LocalNames
     {
         internal const string PreservedArgument = "/tmp/原稿 Page 2 Ctrl+Shift+T.png";
+
+        internal const string English = "English";
+
+        internal const string Chinese = "SimplifiedChinese";
+
+        internal const string PatternSuffix = "Format";
 
         internal const string KeyProperty = "Key";
 

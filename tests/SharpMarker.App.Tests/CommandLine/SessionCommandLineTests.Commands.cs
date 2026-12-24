@@ -301,7 +301,7 @@ public sealed partial class CommandLineTests
         SaveSession( _paths.DefaultSession, SavedDrawing( ) );
         var before = File.ReadAllBytes( _paths.DefaultSession );
         using var completions = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var liveSession = new SessionPersistence( _paths.DefaultSession, TimeProvider.System, completions );
+        using var liveSession = new SessionPersistence( _paths.DefaultSession, TimeProvider.System, result => completions.Post( result ) );
         liveSession.Restore( load: false );
 
         var result = await Run( command );

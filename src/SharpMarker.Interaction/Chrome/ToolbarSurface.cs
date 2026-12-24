@@ -28,7 +28,7 @@ internal sealed partial class ToolbarSurface : WidgetSurface<IToolbarContext>
 
     protected override float Opacity => _opacity;
 
-    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Chrome;
+    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Chrome | SurfaceTraits.Permanent;
 
     public override float CoordinateScale => App.Toolbar.Scale;
 

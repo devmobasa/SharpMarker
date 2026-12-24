@@ -83,7 +83,7 @@ public sealed partial class EditorWindow
         }
 
         _resetAll?.Refresh( );
-        RefreshChanges( );
+        _changes.Refresh( _search.View is PaneView.Changed, RefreshSidebarName );
         RefreshCounts( );
     }
 

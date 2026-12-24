@@ -8,7 +8,6 @@ using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Styles;
 using SharpMarker.TestSupport;
 using static SharpMarker.App.Tests.LastingFailureTests;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -48,14 +47,14 @@ public sealed class SessionConditionTests
             app.Dispatch( new SaveSession( app.Controller.PersistenceSnapshot ) );
             app.DrainUntil<SaveCompleted>( result => !result.Result.Success );
             Assert.Contains( "Session save failed", Text( app ), StringComparison.Ordinal );
-            var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+            var persistence = app.Persistence;
             if ( retryInFlight )
             {
                 app.Dispatch( new SaveSession( app.Controller.PersistenceSnapshot ) );
                 Assert.True( persistence.Saving );
             }
 
-            var paths = ( AppPaths ) app.Field( "_paths" )!;
+            var paths = app.Paths;
             if ( blockDestination )
             {
                 if ( Directory.Exists( paths.SessionsDirectory ) )
@@ -156,7 +155,7 @@ public sealed class SessionConditionTests
         app.Run( retry );
         app.DrainUntil<ServiceCompleted>( result => result.Operation == next.Operation );
 
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         Assert.Contains( available, persistence.PendingAssets.Keys );
         Assert.Contains( "1 session images missing", Text( app ), StringComparison.Ordinal );
     }
@@ -227,7 +226,7 @@ public sealed class SessionConditionTests
         var result = Click( app, "Settings" );
         var launch = Assert.Single( result.Effects.OfType<LaunchConfigurator>( ) );
         Assert.Equal( "session.maxShapesPerPage", launch.Field?.ToString( ) );
-        var store = ( ConfigurationStore ) app.Field( "_configStore" )!;
+        var store = app.ConfigStore;
         var current = store.Load( ).Config;
         Assert.True( store.Save( current with { Session = current.Session with { MaxShapesPerPage = 3 } } ).Success );
         app.Handle( new ConfigChanged( store.Load( ) ) );
@@ -299,7 +298,7 @@ public sealed class SessionConditionTests
         var retry = Click( app, "Retry" );
         var request = Assert.Single( retry.Effects.OfType<LoadImage>( ) );
         app.Run( retry );
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         app.DrainUntil<ServiceCompleted>( result => result.Operation == request.Operation );
 
         Assert.True( persistence.PendingAssets.ContainsKey( asset ) );
@@ -329,7 +328,7 @@ public sealed class SessionConditionTests
         var styles = app.Controller.State.StyleLibrary;
         app.Dispatch( new SaveStyleLibrary( styles.Presets, styles.Palettes, styles.PresetSlots ) );
         ShutdownWait.For( app.Settings.Work, TimeSpan.FromSeconds( 10 ) );
-        var paths = ( AppPaths ) app.Field( "_paths" )!;
+        var paths = app.Paths;
         File.WriteAllText( paths.Styles, "{broken" );
         app.Handle( new StyleLibraryChanged( new StyleLibraryStore( paths.Styles ).Load( ) ) );
         app.DrainUntil<SettingWritten>( result => result is { Kind: SettingsWriteKind.StyleLibrary, Result.Success: true } );

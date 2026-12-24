@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 using SharpMarker.Tooling;
 using SkiaSharp;

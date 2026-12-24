@@ -35,10 +35,10 @@ scenes.move-scene-later	move_scene_later	Palette, Menu, Toolbar, Help	AllowDurin
 scenes.delete-scene	delete_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
 scenes.restore-deleted-scene	restore_deleted_scene	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
 scenes.toggle-scene-list	toggle_scene_list	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable	-
-scenes.peek-boards	peek_boards	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable Forwarded	-
+scenes.peek-boards	peek_boards	Palette, Menu, Toolbar, Help	AllowDuringTextInput Bindable Forwarded NeedsSettledInput	-
 app.exit	exit	Palette, Menu, Toolbar, Help	AllowWhenHelpVisible Bindable	-
 present.toggle-help	toggle_help	Palette, Menu, Toolbar, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable	-
-present.toggle-quick-help	toggle_quick_help	Palette, Menu, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable Forwarded	-
+present.toggle-quick-help	toggle_quick_help	Palette, Menu, Help	AllowDuringTextInput AllowWhenHelpVisible Bindable Forwarded NeedsSettledInput	-
 present.toggle-floating-badge	toggle_floating_badge	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded	-
 present.toggle-zoom-chip	toggle_zoom_chip	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded	-
 present.toggle-presenter-timer	toggle_presenter_timer	Palette, Menu, Help	AllowDuringTextInput Bindable	-
@@ -79,7 +79,7 @@ boards.move-board-up	move_board_earlier	Palette, Menu, Help	Bindable	-
 boards.move-board-down	move_board_later	Palette, Menu, Help	Bindable	-
 boards.previous-board	previous_board	Palette, Menu, Help	Bindable	-
 boards.next-board	next_board	Palette, Menu, Help	Bindable	-
-boards.duplicate-board	duplicate_board	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded	-
+boards.duplicate-board	duplicate_board	Palette, Menu, Help	AllowDuringTextInput Bindable Forwarded NeedsSettledInput	-
 boards.delete-board	delete_board	Palette, Menu, Help	Bindable	-
 boards.restore-deleted-board	restore_deleted_board	Palette, Menu, Help	Bindable	-
 boards.switch-board-1	switch_board_1	Palette	Bindable	-

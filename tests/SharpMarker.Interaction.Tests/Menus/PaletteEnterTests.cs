@@ -22,7 +22,7 @@ public sealed class PaletteEnterTests
 
         Assert.NotNull( Chip( s ) );
         Assert.Equal( "line", Query( s ) );
-        Assert.True( Rows( s ).Count( row => row.Kind == WidgetKinds.Command ) > 5 );
+        Assert.True( Rows( s ).Count( row => row.Kind == WidgetKind.Command ) > 5 );
 
         s
             .Key( TestKeys.CtrlU )

@@ -72,8 +72,8 @@ public sealed class ContentTransferShapeTextTests
             using var app = new ActiveApplication( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ), ApplicationLanguages.Shipped,
                 new SharpMarker.Services.Images.ConfiguratorRunner( ).RunAsync, root.FullName, TestDesktopTools.Create( ) );
 
-            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", PrivateInstance )!.GetValue( app )!;
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", PrivateInstance )!.GetValue( app )!;
+            var controller = app.Controller;
+            var queue = app.Completions;
             var clipboard = new ClipboardService( TimeProvider.System, reader: reader.Path );
             typeof( ContentTransfer ).GetField( "_clipboard", PrivateInstance )!.SetValue( app.Content, clipboard );
             if ( !notes )

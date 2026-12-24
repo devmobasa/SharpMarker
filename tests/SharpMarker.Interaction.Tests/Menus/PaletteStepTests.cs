@@ -34,7 +34,7 @@ public sealed partial class PaletteStepTests( ITestOutputHelper output )
         Assert.Equal( ["palette"], s.Surfaces
             .Where( name => name is "palette" or "fonts" or "prompt" or "sessions" )
             .ToArray( ) );
-        Assert.Contains( Rows( s ), row => row.Kind == WidgetKinds.SectionHeader && row.Label == heading );
+        Assert.Contains( Rows( s ), row => row.Kind == WidgetKind.SectionHeader && row.Label == heading );
         Assert.NotNull( Chip( s ) );
         Assert.Equal( "Choose…", Query( s ) );
         s.Key( TestKeys.Backspace );

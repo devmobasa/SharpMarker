@@ -33,7 +33,7 @@ internal sealed class LanguageSwitch
         internal static Drafts None => new( [], [] );
     }
 
-    private IEnumerable<GeneratedSettingsPage> Generated => _pages( ).Values.OfType<GeneratedSettingsPage>( );
+    private IEnumerable<GeneratedSettingsPage> Generated => _pages( ).Values.Select( page => page.Rows ).OfType<GeneratedSettingsPage>( );
 
     /// <summary>The drafts of the pages built now, to replay into those built in the new words.</summary>
     internal Drafts Capture( ) => new( CaptureTextDrafts( ), CapturePageDrafts( ) );

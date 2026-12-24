@@ -10,8 +10,7 @@ public sealed partial class SetAsideStateTests
     /// <summary>The start of a reason that nobody has given yet: the row says what the code does today.</summary>
     private const string NotDecided = "not decided";
 
-    private const string ToolChoice = $"{NotDecided} - the choice is kept beside the session, so the one made on the practice board stays, while a " +
-        "question gives back the one from before. The current tool, the colours and the widths are in the session and come back from both";
+    private const string ToolChoice = "A tool choice kept beside the session, given back with the rest of the tools when the drawing returns.";
 
     private const string PresetChoice = "The practice board lets the user choose, change and turn off a preset, so it gives back the preset from " +
         "before it and the tools that preset replaced, unless the preset was deleted meanwhile. A question refuses to choose a preset, and styling " +
@@ -30,14 +29,15 @@ public sealed partial class SetAsideStateTests
 
     private static Row[] ToolRows =>
     [
-        new( nameof( AppState.EraserMode ), Answer.GivenBack, Answer.Stays, static s => s.App.State.EraserMode,
+        new( nameof( AppState.EraserMode ), Answer.GivenBack, Answer.GivenBack, static s => s.App.State.EraserMode,
             static s => s.Command( CommandNames.EraserModeObject ), static s => s.Command( CommandNames.EraserModePixel ), ToolChoice ),
         new( nameof( AppState.EraserShape ), Answer.GivenBack, Answer.Stays, static s => s.App.State.EraserShape,
             static s => s.Command( CommandNames.EraserShapeRound ), static s => s.Command( CommandNames.EraserShapeRectangle ),
-            $"{ToolChoice}. A changed setting wins in both." ),
-        new( nameof( AppState.StickyNoteMode ), Answer.GivenBack, Answer.Stays, static s => s.App.State.StickyNoteMode,
+            $"{NotDecided} - the choice is kept beside the session, so the one made on the practice board stays, while a question gives back " +
+            "the one from before. A changed setting wins in both." ),
+        new( nameof( AppState.StickyNoteMode ), Answer.GivenBack, Answer.GivenBack, static s => s.App.State.StickyNoteMode,
             static s => s.Command( CommandNames.EnterRectangleMode ), static s => s.Command( CommandNames.EnterStickyNoteMode ), ToolChoice ),
-        new( nameof( AppState.NextNoteColor ), Answer.GivenBack, Answer.Stays, static s => s.App.State.NextNoteColor,
+        new( nameof( AppState.NextNoteColor ), Answer.GivenBack, Answer.GivenBack, static s => s.App.State.NextNoteColor,
             static s => s.Command( CommandNames.NoteColorBlue ), static s => s.Command( CommandNames.NoteColorPink ), ToolChoice ),
         new( nameof( AppState.SpotlightMagnification ), Answer.GivenBack, Answer.Stays, static s => s.App.State.SpotlightMagnification,
             static s => Magnify( s, CommandNames.IncreaseSpotlightMagnification, 1 ),

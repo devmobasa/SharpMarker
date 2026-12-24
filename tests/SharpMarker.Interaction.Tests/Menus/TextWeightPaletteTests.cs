@@ -130,7 +130,7 @@ public sealed class TextWeightPaletteTests
     public void PaletteTogglesApplyAndOfferTheirOffLabels( string on, string off, int weight, bool italic, bool halo )
     {
         var s = TextFormattingCommandTests.Start( ).Command( CommandNames.OpenCommandPalette ).Text( on );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Command" } row && row.Label == on );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Command } row && row.Label == on );
         s.Key( TestKeys.Enter );
         Assert.Equal( weight, s.Session.Tools.Text.Weight );
         Assert.Equal( italic, s.Session.Tools.Text.Italic );

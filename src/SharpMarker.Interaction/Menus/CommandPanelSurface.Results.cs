@@ -193,7 +193,7 @@ internal static class PaletteResultVisuals
 {
     /// <summary>A result row under the heading of its group, which names the group, so the row's end says only what is its own.</summary>
     internal static WidgetVisual Visual( this PaletteResult row, bool insideStep, LabelEmphasis? emphasis ) =>
-        new( WidgetKinds.Command, row.Shown ?? row.Label, row.Availability.Available )
+        new( WidgetKind.Command, row.Shown ?? row.Label, row.Availability.Available )
         {
             Look = Widgets.WidgetLook.Action,
             Detail = row.Availability.Text ?? row.Detail,

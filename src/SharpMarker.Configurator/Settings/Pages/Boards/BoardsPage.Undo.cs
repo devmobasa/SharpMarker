@@ -108,7 +108,6 @@ internal sealed partial class BoardsPage
         }
 
         ReconcileGallery( );
-        ShowStart( );
         SelectCard( card, spotlight: false );
     }
 

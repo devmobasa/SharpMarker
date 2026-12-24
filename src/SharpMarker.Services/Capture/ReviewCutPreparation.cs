@@ -1,5 +1,6 @@
 using SharpMarker.Foundation;
 using SharpMarker.Interaction.Capture;
+using SharpMarker.Interaction.Runtime.Core;
 using SkiaSharp;
 
 namespace SharpMarker.Services.Capture;

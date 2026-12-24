@@ -1,4 +1,5 @@
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Canvas;
 

@@ -3,7 +3,6 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Input;
-using SharpMarker.Interaction.Replay;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Sessions;
@@ -180,9 +179,9 @@ internal sealed partial class CanvasCommands
         (CommandNames.MarkReplayStart, static ( canvas, call ) => canvas._owner.Playback.MarkReplay( call.Name )),
         (CommandNames.MarkReplayEnd, static ( canvas, call ) => canvas._owner.Playback.MarkReplay( call.Name )),
         (CommandNames.ClearReplayMarks, static ( canvas, call ) => canvas._owner.Playback.MarkReplay( call.Name )),
-        (PlaybackController.ReplayCommand, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
-        (PlaybackController.UndoAllSlowly, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
-        (PlaybackController.RedoAllSlowly, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
+        (CommandNames.ReplayDrawing, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
+        (CommandNames.UndoAllDelayed, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
+        (CommandNames.RedoAllDelayed, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
         (CommandNames.CustomUndo, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
         (CommandNames.CustomRedo, static ( canvas, call ) => canvas._owner.Playback.Begin( call.Name )),
         (CommandNames.Undo, static ( canvas, call ) => canvas.HistoryCommand( call.Name )),

@@ -332,10 +332,10 @@ internal sealed partial class ReplayBarSurface( IReplayBarContext app, ReplayPla
 
         var readout = text.ReplayReadout( player.Steps, player.Frames.Length - 1, Seconds( ) );
         AddFade( builder );
-        Add( builder, LocalNames.Panel, bar.Panel, new WidgetVisual( WidgetKinds.Panel, "" ) );
+        Add( builder, LocalNames.Panel, bar.Panel, new WidgetVisual( WidgetKind.Panel, "" ) );
         Add( builder, LocalNames.Play, bar.Play, Action( "", ReplayPart.Play ) with { IconKey = icon } );
         Add( builder, LocalNames.Timeline, bar.Timeline, timeline );
-        Add( builder, LocalNames.Readout, bar.Readout, new WidgetVisual( WidgetKinds.Label, readout ) );
+        Add( builder, LocalNames.Readout, bar.Readout, new WidgetVisual( WidgetKind.Label, readout ) );
         Add( builder, LocalNames.Scope, bar.Scope, Action( text.ReplayScopeName( player.Scope ), ReplayPart.Scope ) with { Opens = true } );
         Add( builder, LocalNames.Range, bar.Range, Action( range, ReplayPart.Range ) with { Opens = true } );
         Add( builder, LocalNames.Speed, bar.Speed, Action( text.ReplaySpeedName( player.Speed ), ReplayPart.Speed ) with { Opens = true } );
@@ -389,7 +389,7 @@ internal sealed partial class ReplayBarSurface( IReplayBarContext app, ReplayPla
 
     private float? Mark( int? index ) => index is { } frame ? Fraction( frame ) : null;
 
-    private WidgetVisual Action( string label, ReplayPart part ) => new( WidgetKinds.ActionButton, label, Pressed: _pressed == part ) { Centered = true };
+    private WidgetVisual Action( string label, ReplayPart part ) => new( WidgetKind.ActionButton, label, Pressed: _pressed == part ) { Centered = true };
 
     private static void Add( DisplayListBuilder builder, string key, Rect2 bounds, object visual ) =>
         builder.Add( new( new( NodeLayer.Overlay, key, 0 ), bounds, NodeSpace.Screen, visual ) );

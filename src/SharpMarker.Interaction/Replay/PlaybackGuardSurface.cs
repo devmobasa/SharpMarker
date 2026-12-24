@@ -20,7 +20,7 @@ internal sealed class PlaybackGuardSurface( PlaybackController playback ) : ISur
 {
     public SurfaceId Id { get; } = new( SurfaceNames.PlaybackGuard );
 
-    public SurfaceTraits Traits => SurfaceTraits.HitTransparent;
+    public SurfaceTraits Traits => SurfaceTraits.HitTransparent | SurfaceTraits.Permanent;
 
     /// <summary>Just below the tour card, whose Shift+Escape the router offers first.</summary>
     public int StackOrder => 25;

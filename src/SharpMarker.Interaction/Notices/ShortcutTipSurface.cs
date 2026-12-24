@@ -1,6 +1,5 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
@@ -155,12 +154,12 @@ internal sealed class ShortcutTipSurface( Onboarding app, CommandId command = de
         }
 
         var bounds = Bounds;
-        builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutTip, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+        builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutTip, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Panel, "" ) ) );
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutTipLabel, 0 ), new( bounds.Left + 8, bounds.Top, GotItBounds.Left - 4, bounds.Bottom ),
-            NodeSpace.Screen, new WidgetVisual( WidgetKinds.Label, Text ) ) );
+            NodeSpace.Screen, new WidgetVisual( WidgetKind.Label, Text ) ) );
 
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.ShortcutTipGotIt, 0 ), GotItBounds, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.ActionButton, app.UiText.Tour.GotIt, Pressed: _pressed == LocalNames.GotIt ) { Centered = true } ) );
+            new WidgetVisual( WidgetKind.ActionButton, app.UiText.Tour.GotIt, Pressed: _pressed == LocalNames.GotIt ) { Centered = true } ) );
     }
 
     /// <summary>Stops the tip's time while a panel, a mode or a stroke hides it, and lets it go on once it shows again.</summary>

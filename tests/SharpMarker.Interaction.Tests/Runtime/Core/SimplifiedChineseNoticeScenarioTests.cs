@@ -103,7 +103,7 @@ public sealed class SimplifiedChineseNoticeScenarioTests
     [Fact]
     public void SessionSummaryUsesTheExplicitChineseLocalDateAndSinglePluralForm( )
     {
-        var text = new SimplifiedChineseSessionsText( );
+        var text = SessionsText.SimplifiedChinese;
         var saved = new DateTimeOffset( new DateTime( 2026, 10, 27, 9, 5, 0, DateTimeKind.Local ) );
         Assert.Equal( "1 页 · 已保存于 10月27日 09:05", text.Summary( 1, saved, null ) );
         Assert.Equal( "2 页 · 已保存于 10月27日 09:05 · 1 KiB 图像", text.Summary( 2, saved, 1024 ) );

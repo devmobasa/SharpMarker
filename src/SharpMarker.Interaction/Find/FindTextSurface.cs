@@ -1,5 +1,4 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
@@ -26,7 +25,9 @@ internal sealed partial class FindTextSurface( FindContext app ) : IDodging, ITe
 
     public SurfaceId Id { get; } = new( FindNames.Surface );
 
-    public SurfaceTraits Traits => SurfaceTraits.Context | SurfaceTraits.AcceptsKeys | (IsQueryFocused ? SurfaceTraits.AcceptsText : SurfaceTraits.None);
+    public SurfaceTraits Traits => SurfaceTraits.Context | SurfaceTraits.AcceptsKeys | SurfaceTraits.StaysOverPageChange |
+                                   (IsQueryFocused ? SurfaceTraits.AcceptsText : SurfaceTraits.None) |
+                                   (HasKeyboardFocus ? SurfaceTraits.ServesDrawing : SurfaceTraits.None);
 
     public int StackOrder => FindNames.SurfaceStackOrder;
 

@@ -2,7 +2,6 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Notices;
-using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
 

@@ -71,5 +71,5 @@ public sealed partial class RenderProfilePaintingTests
     }
 
     private static DisplayNode Swatch( string owner, Rect2 bounds, bool hovered ) =>
-        new( new( NodeLayer.Chrome, owner, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( "Swatch", "red" ) { Color = Red, Hovered = hovered } );
+        new( new( NodeLayer.Chrome, owner, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Swatch, "red" ) { Color = Red, Hovered = hovered } );
 }

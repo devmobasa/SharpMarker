@@ -88,7 +88,7 @@ public sealed class WidgetsPresentationTests
             .App.Build( )
             .Select( node => node.Payload )
             .OfType<WidgetVisual>( )
-            .Single( item => item.Kind == "Tooltip" );
+            .Single( item => item.Kind == WidgetKind.Tooltip );
 
         Assert.Equal( "Nothing to undo", tooltip.Label );
         s

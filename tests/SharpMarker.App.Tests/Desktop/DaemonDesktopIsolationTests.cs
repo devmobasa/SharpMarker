@@ -9,7 +9,7 @@ public sealed class DaemonDesktopIsolationTests
     [Fact]
     public void ADefaultDaemonCannotLaunchTheDesktopNotifierOrUseTheSessionBus( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var tools = ( DesktopTools ) typeof( DesktopIntegration ).GetField( "_tools", flags )!.GetValue( daemon.Desktop )!;
 

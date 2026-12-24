@@ -1,6 +1,5 @@
 using System.Runtime.Versioning;
 using SharpMarker.App;
-using SharpMarker.Config;
 using SharpMarker.Services.Processes;
 using SharpMarker.Services.Tray;
 using SharpMarker.Services.Updates;
@@ -34,7 +33,7 @@ public sealed partial class DaemonControlTests
         using var git = new StandInTool( $"printf 'call\\n' >> \"$0.calls\"\nprintf '{OtherMain}\\trefs/heads/main\\n'\n" );
         using var notifier = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
         using var daemon = UpdateDaemon( git, notifier, automatic: true );
-        var record = Path.Combine( (( AppPaths ) daemon.Field( "_paths" )!).StateDirectory, "update-check" );
+        var record = Path.Combine( daemon.Paths.StateDirectory, "update-check" );
 
         daemon.CheckUpdates( manual: false );
         daemon.DrainUntil( ( ) => notifier.Calls( ).Length > 0 && File.Exists( record ) );
@@ -67,7 +66,7 @@ public sealed partial class DaemonControlTests
         using var git = new StandInTool( $"printf '{OtherMain}\\trefs/heads/main\\n'\n" );
         using var notifier = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
         using var daemon = UpdateDaemon( git, notifier, automatic: true );
-        var record = Path.Combine( (( AppPaths ) daemon.Field( "_paths" )!).StateDirectory, "update-check" );
+        var record = Path.Combine( daemon.Paths.StateDirectory, "update-check" );
         var held = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         daemon.Settings.QueueSettingsWork( ( ) => held.Task.Wait( ) );
 

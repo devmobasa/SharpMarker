@@ -1,5 +1,3 @@
-using System.Reflection;
-
 namespace SharpMarker.Architecture.Tests;
 
 public sealed partial class SimplifiedChineseGlossaryTests
@@ -8,24 +6,9 @@ public sealed partial class SimplifiedChineseGlossaryTests
     public void EveryAreaUsesOneTranslationForEachEnglishValueUnlessItsContextsDiffer( )
     {
         var pairs = new List<(string Member, string English, string Chinese)>( );
-        foreach ( var assemblyName in LocalNames.Assemblies )
+        foreach ( var area in TranslatedAreas( ) )
         {
-            var assembly = Assembly.Load( assemblyName );
-            var areas = assembly
-                .GetTypes( )
-                .Where( type => IsTextArea( type, LocalNames.EnglishPrefix ) );
-            foreach ( var english in areas )
-            {
-                if ( english == typeof( SharpMarker.Config.EnglishInterfaceFontNoticeText ) )
-                {
-                    // Missing CJK glyphs require English-only recovery guidance; no Chinese counterpart exists.
-                    continue;
-                }
-
-                var chineseName = english.FullName!.Replace( LocalNames.EnglishPrefix, LocalNames.ChinesePrefix, StringComparison.Ordinal );
-                var area = assembly.GetType( chineseName, throwOnError: true )!;
-                CompareArea( area.BaseType!, Create( english ), Create( area ), ( member, source, target ) => pairs.Add( (member, source, target) ) );
-            }
+            CompareArea( area.Contract, area.English, area.Chinese!, ( member, source, target ) => pairs.Add( (member, source, target) ) );
         }
 
         var conflicts = InconsistentTranslations( pairs ).ToArray( );

@@ -174,7 +174,7 @@ internal sealed class Scenario
 
             var kind = node.Payload is Shape shape ? App.State.Kinds.For( shape )
                     .TypeName :
-                node.Payload is WidgetVisual widget ? widget.Kind : node.Payload.GetType( ).Name;
+                node.Payload is WidgetVisual widget ? WidgetKindText( widget.Kind ) : node.Payload.GetType( ).Name;
 
             var box = node.Bounds;
             var bounds = FormattableString.Invariant( $"{box.Left:0.##},{box.Top:0.##},{box.Right:0.##},{box.Bottom:0.##}" );
@@ -197,6 +197,19 @@ internal sealed class Scenario
 
         return string.Join( "\n", lines );
     }
+
+    private static string WidgetKindText( WidgetKind kind ) => kind switch
+    {
+        WidgetKind.Handle => "handle",
+        WidgetKind.Marquee => "marquee",
+        WidgetKind.WrapHandle => "wrap-handle",
+        WidgetKind.DragGrip => "Handle",
+        WidgetKind.RotateHandle => "rotate-handle",
+        WidgetKind.VertexHandle => "vertex-handle",
+        WidgetKind.Angle => "angle",
+        WidgetKind.Caret => "caret",
+        _ => kind.ToString( )
+    };
 
     private const PointerButtons MouseSideButtons = PointerButtons.Back | PointerButtons.Forward | PointerButtons.Extra1 | PointerButtons.Extra2 |
                                                     PointerButtons.Extra3 | PointerButtons.Extra4;

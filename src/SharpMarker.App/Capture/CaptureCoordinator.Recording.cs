@@ -1,7 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Recording;
 
 namespace SharpMarker.App;
@@ -9,7 +8,7 @@ namespace SharpMarker.App;
 internal sealed partial class CaptureCoordinator
 {
     /// <summary>Made with the application, before the startup worker looks for leftovers, so every thread reaches the one recorder.</summary>
-    private readonly RecordingConditions _recordingConditions = new( setup.Recorder, context.Controller, context.Completions, context.Logger );
+    private readonly RecordingConditions _recordingConditions = new( setup.Recorder, context.Controller, context.Post, context.Logger );
 
     /// <summary>The latest start, which a give-up must wait for, as it may be about to take the recorder.</summary>
     private Task _recordingStart = Task.CompletedTask;
@@ -36,7 +35,7 @@ internal sealed partial class CaptureCoordinator
         var acquisition = Acquisition( request.Operation );
 
         var failure = await _recordingConditions.Recorder
-            .StartAsync( request.RememberScreen, ( ) => _completions.Post( new RecordingStopped( request.Operation ) ), stop, acquisition )
+            .StartAsync( request.RememberScreen, ( ) => _post( new RecordingStopped( request.Operation ) ), stop, acquisition )
             .ConfigureAwait( false );
 
         if ( failure is not null )
@@ -125,7 +124,7 @@ internal sealed partial class CaptureCoordinator
         }
         finally
         {
-            _completions.Post( new RecordingAbandoned( ) );
+            _post( new RecordingAbandoned( ) );
         }
     }
 

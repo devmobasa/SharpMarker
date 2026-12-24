@@ -19,7 +19,7 @@ public sealed class WorkerProgressEffectsTests
         var time = new ManualTimeProvider( );
         string? onboardingPath = null;
         ConfigurationStore? store = null;
-        using var daemon = new DaemonControlTests.Daemon( time: time, prepare: ( paths, config ) =>
+        using var daemon = new Daemon( time: time, prepare: ( paths, config ) =>
         {
             onboardingPath = paths.Onboarding;
             store = config;
@@ -64,7 +64,7 @@ public sealed class WorkerProgressEffectsTests
     }
 
     /// <summary>A stroke on the page, so it has something to export.</summary>
-    private static void DrawStroke( DaemonControlTests.Daemon daemon, ManualTimeProvider time )
+    private static void DrawStroke( Daemon daemon, ManualTimeProvider time )
     {
         var app = daemon.Controller;
         daemon.Run( app.Handle( new PointerButton( time.Timestamp, new( 300, 270 ), MouseButton.Left, true, Modifiers.None ) ) );

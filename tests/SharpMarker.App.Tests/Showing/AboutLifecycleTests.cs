@@ -176,14 +176,13 @@ public sealed class AboutLifecycleTests
             } )
                 .Success );
 
-            var type = typeof( ActiveApplication );
             _app = new( LaunchOptions.Parse( ["--daemon", "--active"] ), paths, store, store.Load( ), ApplicationLanguages.Shipped,
                 new SharpMarker.Services.Images.ConfiguratorRunner( ).RunAsync, companionFolder, TestDesktopTools.Create( ) );
 
             var clipboard = new SharpMarker.Services.Clipboard.ClipboardService( TimeProvider.System, writer: _writer.Path );
             typeof( ContentTransfer ).GetField( "_clipboard", Private )!.SetValue( _app.Content, clipboard );
-            Controller = ( InteractionController ) type.GetField( "_controller", Private )!.GetValue( _app )!;
-            _queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", Private )!.GetValue( _app )!;
+            Controller = _app.Controller;
+            _queue = _app.Completions;
             _handle = new Action<OwnerResult>( _app.Handle );
             Server = new FakeWaylandCompositor( [
                 .. FakeWaylandCompositor.OverlayGlobals( ),
@@ -212,7 +211,7 @@ public sealed class AboutLifecycleTests
         {
             get
             {
-                var workers = typeof( ActiveApplication ).GetField( "_workers", Private )!.GetValue( _app )!;
+                var workers = _app.Workers;
                 var flights = workers
                     .GetType( )
                     .GetField( "_flights", Private )!.GetValue( workers )!;

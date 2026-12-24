@@ -85,43 +85,7 @@ internal sealed partial class PreviewSessionFiles
             return renamed with { Active = active };
         }
 
-        return ClearSavedSession( operations, source, active, initial );
-    }
-
-    private static SessionOperationResult ClearSavedSession( SessionOperations operations, SessionStore source, ActiveSession active, Session? initial )
-    {
-        var cleared = SessionClearing.Clear( source, active.Value, operations, preserveOriginal: true );
-        if ( !cleared.Cleared )
-        {
-            cleared.Result.Active?.Value.Dispose( );
-
-            return new( active, cleared.Result.Error ?? SessionOperationError.Io );
-        }
-
-        var fresh = operations.Create( active.Path, active.Value.Session.Info.Id, initial );
-        if ( fresh.Success )
-        {
-            cleared.Result.Active?.Value.Dispose( );
-            active.Value.Dispose( );
-
-            return fresh with { Created = false };
-        }
-
-        operations.DiscardFailedCreate( fresh );
-        fresh.Active?.Value.Dispose( );
-        using var recovery = new SessionStore( cleared.RecoveryPath );
-        var restored = operations.RestoreMove( recovery, cleared, active );
-        active.Value.Dispose( );
-        if ( restored.Success )
-        {
-            cleared.Result.Active?.Value.Dispose( );
-
-            return restored with { Error = fresh.Error ?? SessionOperationError.SaveFailed };
-        }
-
-        restored.Active?.Value.Dispose( );
-
-        return cleared.Result with { Error = fresh.Error ?? SessionOperationError.SaveFailed };
+        return SessionClearing.ClearInPlace( source, saved, initial, operations, operations ).Result;
     }
 
     private static SessionFileSummary InspectSession( string path )

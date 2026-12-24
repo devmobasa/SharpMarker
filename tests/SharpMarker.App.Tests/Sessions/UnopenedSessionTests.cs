@@ -4,7 +4,6 @@ using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Sessions;
 using SharpMarker.Services.Persistence;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -22,14 +21,14 @@ public sealed class UnopenedSessionTests
         using var app = new Daemon( save: true, prepare: ( paths, _ ) => WriteNewerSchema( failed = paths.DefaultSession ) );
         Assert.NotNull( failed );
         var before = File.ReadAllBytes( failed );
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         LastingFailureTests.Show( app );
 
         AssertCard( app );
         Assert.NotEqual( failed, persistence.ActivePath );
         Draw( app );
         app.Sessions.Observe( );
-        app.Sessions.Finish( TimeSpan.FromSeconds( 20 ), ( _, _ ) => Task.CompletedTask );
+        app.Sessions.Finish( TimeSpan.FromSeconds( 20 ), ( ) => app.Completions.Drain( app.Handle ), ( _, _ ) => Task.CompletedTask );
 
         Assert.True( File.Exists( persistence.ActivePath ) );
         Assert.Equal( before, File.ReadAllBytes( failed ) );
@@ -112,7 +111,7 @@ public sealed class UnopenedSessionTests
 
     private static void CreateSession( Daemon app, string name )
     {
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         var operation = app.Controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
         app.Dispatch( new SessionFileRequest( operation.Id, SessionFileAction.New, name, app.Controller.PersistenceSnapshot ) );
         app.DrainUntil( ( ) => Path.GetFileNameWithoutExtension( persistence.ActivePath ) == name );

@@ -14,7 +14,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         var time = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue );
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) );
         owner.Settings = new( ) { AutosaveSeconds = 1 };
         var session = Session.Create( );
         owner.Start( session );
@@ -54,7 +54,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         File.CreateSymbolicLink( directory.Path, directory.Path );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( System.IO.Path.Combine( directory.Path, "child.json" ), TimeProvider.System, queue );
+        using var owner = new SessionPersistence( System.IO.Path.Combine( directory.Path, "child.json" ), TimeProvider.System, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Start( session );
         owner.Observe( session with { Info = session.Info with { Name = "Unsaved" } } );

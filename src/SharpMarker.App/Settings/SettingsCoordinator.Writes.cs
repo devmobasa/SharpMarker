@@ -127,7 +127,7 @@ internal sealed partial class SettingsCoordinator
         SettingsButton? failure = null ) => QueueSettingsWork( ( ) =>
     {
         var result = write( );
-        _completions.Post( new SettingWritten( kind, result, savedConfig, announceSuccess, failure ) );
+        _post( new SettingWritten( kind, result, savedConfig, announceSuccess, failure ) );
     } );
 
     /// <summary>Runs <paramref name="work"/> on the settings worker, after every write queued before it.</summary>

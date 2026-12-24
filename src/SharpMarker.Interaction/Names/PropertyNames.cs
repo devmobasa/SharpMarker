@@ -25,4 +25,10 @@ internal static partial class PropertyNames
     internal const string PropertyNamesPicker = "picker";
 
     internal const string Spacing = "spacing";
+
+    internal const string SmoothingProperty = "pen-feel-smoothing";
+
+    internal const string DetectionProperty = "pen-feel-detection";
+
+    internal const string SpotlightProperty = "spotlight-magnification";
 }

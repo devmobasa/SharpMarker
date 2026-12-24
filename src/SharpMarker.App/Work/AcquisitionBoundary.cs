@@ -26,9 +26,9 @@ internal sealed record AcquisitionBoundary( OperationId Operation, AcquisitionBo
         return Acknowledged;
     }
 
-    internal static async Task OpenPortalAsync( OwnerCompletionQueue<OwnerResult> queue, OperationId operation, TimeProvider time, CancellationToken stop )
+    internal static async Task OpenPortalAsync( Action<OwnerResult> post, OperationId operation, TimeProvider time, CancellationToken stop )
     {
-        var shown = await SendAsync( queue, operation, AcquisitionBoundaryKind.PortalPurpose, stop )
+        var shown = await SendAsync( post, operation, AcquisitionBoundaryKind.PortalPurpose, stop )
             .ConfigureAwait( false );
 
         if ( shown )
@@ -37,15 +37,15 @@ internal sealed record AcquisitionBoundary( OperationId Operation, AcquisitionBo
                 .ConfigureAwait( false );
         }
 
-        await SendAsync( queue, operation, AcquisitionBoundaryKind.OpenPortal, stop )
+        await SendAsync( post, operation, AcquisitionBoundaryKind.OpenPortal, stop )
             .ConfigureAwait( false );
     }
 
-    internal static Task<bool> SendAsync( OwnerCompletionQueue<OwnerResult> queue, OperationId operation, AcquisitionBoundaryKind kind, CancellationToken stop )
+    internal static Task<bool> SendAsync( Action<OwnerResult> post, OperationId operation, AcquisitionBoundaryKind kind, CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
         var boundary = new AcquisitionBoundary( operation, kind );
-        queue.Post( boundary );
+        post( boundary );
 
         return boundary.Acknowledged.Task.WaitAsync( stop );
     }

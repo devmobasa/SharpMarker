@@ -3,6 +3,7 @@ using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Runtime.Core;
 using SkiaSharp;
 
 namespace SharpMarker.Rendering.Painters;

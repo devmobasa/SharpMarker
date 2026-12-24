@@ -1,4 +1,3 @@
-using System.Reflection;
 using Microsoft.Extensions.Logging.Abstractions;
 using SharpMarker.App;
 using SharpMarker.Config;
@@ -172,10 +171,9 @@ public sealed class TypedCompletionTests
             _log = Path.Combine( root.FullName, "app.log" );
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
             var store = new ConfigurationStore( paths );
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             _app = TestApplication.Create( LaunchOptions.Parse( ["--daemon", "--log-file", _log] ), paths, store, store.Load( ) );
 
-            Controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", flags )!.GetValue( _app )!;
+            Controller = _app.Controller;
             _handle = new Action<OwnerResult>( _app.Handle );
         }
 

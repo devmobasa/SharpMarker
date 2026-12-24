@@ -8,10 +8,8 @@ using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
-using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
-using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Sessions;
 
@@ -93,17 +91,7 @@ internal sealed partial class InteractionRuntime
         return RegionPicking.WithEnd( result.Combine( touch ) );
     }
 
-    /// <summary>The surfaces created once with the runtime; hiding the overlay or changing scene closes everything else.</summary>
-    internal static bool Permanent( ISurface surface ) => surface.Id.Value is SurfaceNames.Canvas
-        or SurfaceNames.Toolbar
-        or SurfaceNames.StatusBar
-        or SurfaceNames.ZoomPill
-        or InputHudSurface.Name
-        or PassthroughChipSurface.Name
-        or PresenterTimerSurface.Name
-        or TourCardSurface.Name
-        or SurfaceNames.PlaybackGuard
-        or BoardBadgeSurface.Name;
+    internal static bool Permanent( ISurface surface ) => surface.Traits.HasFlag( SurfaceTraits.Permanent );
 
     internal void SettleView( )
     {

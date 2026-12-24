@@ -25,7 +25,7 @@ public sealed class SettingsToggleTests
         await using var notifier = new RecordedTool( 1, "printf '%s\\n' \"$*\" >> \"$0.calls\"\nprintf '73\\n'\n" );
         var opened = new TaskCompletionSource<CancellationToken>( TaskCreationOptions.RunContinuationsAsynchronously );
         var closed = new TaskCompletionSource<CompanionResult>( TaskCreationOptions.RunContinuationsAsynchronously );
-        using var daemon = new DaemonControlTests.Daemon( language: language, companionDirectory: companion.Folder,
+        using var daemon = new Daemon( language: language, companionDirectory: companion.Folder,
             tools: TestDesktopTools.Create( ) with { Notifier = notifier.Tool.Path }, launcher: ( _, stop ) =>
             {
                 opened.TrySetResult( stop );

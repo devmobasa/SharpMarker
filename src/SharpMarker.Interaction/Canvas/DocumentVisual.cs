@@ -14,12 +14,6 @@ public sealed record DocumentVisual( ImmutableArray<DisplayNode> Nodes, ShapePre
     public RedactionShape? Draft { get; init; }
 }
 
-public abstract record ShapePreviewVisual
-{
-    /// <summary>Attached arrows as they will land when the shapes the preview moves land.</summary>
-    public ImmutableDictionary<ShapeId, Shape> Followers { get; init; } = ImmutableDictionary<ShapeId, Shape>.Empty;
-}
-
 public sealed record MoveVisual( IReadOnlySet<ShapeId> Targets, Vector2 Offset, Rect2? SelectionBounds ) : ShapePreviewVisual;
 
 /// <summary>Bounds use ShapeLocal for a single shape, SelectionAxes for an aligned group, and SceneWorld for mixed groups/kind handles.</summary>

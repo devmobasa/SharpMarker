@@ -52,7 +52,7 @@ internal sealed partial class CaptureCoordinator
                 }
                 else
                 {
-                    _completions.Post( new ServiceCompleted( request.Operation, OperationCompletion<Rgba>.Failed( WorkerNoticeId.OperationCanceled ) ) );
+                    _post( new ServiceCompleted( request.Operation, OperationCompletion<Rgba>.Failed( WorkerNoticeId.OperationCanceled ) ) );
                 }
 
                 return;
@@ -62,7 +62,7 @@ internal sealed partial class CaptureCoordinator
             {
                 var x = Math.Clamp( ( int ) Math.Floor( request.Point.X * frame.Width / Math.Max( 1, geometry.LogicalWidth ) ), 0, frame.Width - 1 );
                 var y = Math.Clamp( ( int ) Math.Floor( request.Point.Y * frame.Height / Math.Max( 1, geometry.LogicalHeight ) ), 0, frame.Height - 1 );
-                _completions.Post( new ServiceCompleted( request.Operation, OperationCompletion.Of( frame.Sample( x, y ) ) ) );
+                _post( new ServiceCompleted( request.Operation, OperationCompletion.Of( frame.Sample( x, y ) ) ) );
             }
         } );
 
@@ -105,7 +105,7 @@ internal sealed partial class CaptureCoordinator
         var shown = Overlay!.ShownPixel( request.Point );
         if ( shown is { A: 255 } opaque )
         {
-            _completions.Post( new ServiceCompleted( request.Operation, OperationCompletion.Of( opaque ) ) );
+            _post( new ServiceCompleted( request.Operation, OperationCompletion.Of( opaque ) ) );
 
             return;
         }
@@ -135,8 +135,7 @@ internal sealed partial class CaptureCoordinator
                 if ( barrier == CaptureBarrier.Canceled )
                 {
                     owned?.Dispose( );
-                    _completions.Post( new ServiceCompleted( operation,
-                        OperationCompletion<T>.Failed( WorkerNoticeId.AcquisitionCanceled ) ) );
+                    _post( new ServiceCompleted( operation, OperationCompletion<T>.Failed( WorkerNoticeId.AcquisitionCanceled ) ) );
 
                     return;
                 }
@@ -152,7 +151,7 @@ internal sealed partial class CaptureCoordinator
             } ) )
         {
             owned?.Dispose( );
-            _completions.Post( new ServiceCompleted( operation, OperationCompletion<T>.Failed( WorkerNoticeId.AcquisitionStopping ) ) );
+            _post( new ServiceCompleted( operation, OperationCompletion<T>.Failed( WorkerNoticeId.AcquisitionStopping ) ) );
         }
     }
 
@@ -175,8 +174,8 @@ internal sealed partial class CaptureCoordinator
 
     /// <summary>The boundaries an acquisition's worker reports to the owner: when it has the pixels, and when its dialog took over.</summary>
     internal AcquisitionLifecycle Acquisition( OperationId operation ) => new(
-        stop => AcquisitionBoundary.SendAsync( _completions, operation, AcquisitionBoundaryKind.PixelsAcquired, stop ),
-        stop => AcquisitionBoundary.OpenPortalAsync( _completions, operation, _time, stop ) );
+        stop => AcquisitionBoundary.SendAsync( _post, operation, AcquisitionBoundaryKind.PixelsAcquired, stop ),
+        stop => AcquisitionBoundary.OpenPortalAsync( _post, operation, _time, stop ) );
 
     private void HandleAcquisitionBoundary( AcquisitionBoundary boundary )
     {

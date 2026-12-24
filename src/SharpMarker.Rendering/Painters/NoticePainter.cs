@@ -46,19 +46,19 @@ internal static class NoticePainter
     {
         switch ( widget )
         {
-            case { Kind: WidgetKinds.ActionButton, Primary: true, Enabled: true }:
+            case { Kind: WidgetKind.ActionButton, Primary: true, Enabled: true }:
                 PrimaryAction( canvas, paint, context, bounds, widget );
 
                 return true;
-            case { Kind: WidgetKinds.NoticeHeading }:
+            case { Kind: WidgetKind.NoticeHeading }:
                 context.Text( canvas, paint, widget.Label, LineBox( bounds ), context.Ink, LabelSize, LabelAlign.Start, HeadingWeight );
 
                 return true;
-            case { Kind: WidgetKinds.NoticeDetail }:
+            case { Kind: WidgetKind.NoticeDetail }:
                 context.Text( canvas, paint, widget.Label, LineBox( bounds ), context.Palette.Soft, DetailSize );
 
                 return true;
-            case { Kind: WidgetKinds.NoticeMark }:
+            case { Kind: WidgetKind.NoticeMark }:
                 ChromeContext.Plate( canvas, paint, bounds, WarningInk, bounds.Width / 2 );
 
                 return true;

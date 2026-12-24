@@ -5,23 +5,6 @@ using SharpMarker.Interaction.Runtime.Core;
 namespace SharpMarker.Interaction.Chrome;
 
 /// <summary>
-/// Floating chrome that slides aside from a contact under way: the toolbar, the status line, the zoom pill, the input HUD, the tour card,
-/// the shortcut tip and a notice's toast. It says where it rests, and is told where it is drawn and hit from there: the router hands it input
-/// where it rests, and its display nodes are drawn shifted, so it is hit where it shows.
-/// </summary>
-internal interface IDodging : ISurface
-{
-    /// <summary>Where the chrome rests now, or none while it shows nothing.</summary>
-    Rect2? Resting { get; }
-
-    /// <summary>The current drawn obstacles the surface must not slide over.</summary>
-    IReadOnlyList<Rect2> Avoid => [];
-
-    /// <summary>The chrome is now drawn and hit <paramref name="shift"/> from where it rests.</summary>
-    void Dodged( Vector2 shift );
-}
-
-/// <summary>
 /// The dodges of the chrome on the stack, one for each surface by its identity, kept by the runtime and moved after every input, tick,
 /// command, reload and resize and as each frame is built, so that within a frame the chrome is drawn where it is hit. A surface gets a dodge
 /// once a contact is under way; while none is and every dodge rests, an update costs one check. Chrome being pressed stays where it shows. A

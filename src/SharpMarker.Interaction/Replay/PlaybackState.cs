@@ -27,7 +27,7 @@ internal abstract record PlaybackState
 /// <summary>A history playback under way: which way it goes, the scene it plays, when the next step is due and how far it has gone.</summary>
 internal sealed record HistoryPlayback( string Command, SceneId Scene, long Due, int Done, int Total ) : PlaybackState
 {
-    internal bool Backward => Command is PlaybackController.UndoAllSlowly or CommandNames.CustomUndo;
+    internal bool Backward => Command is CommandNames.UndoAllDelayed or CommandNames.CustomUndo;
 }
 
 /// <summary>A replay open in its player, which shows the history's frames in place of the scene.</summary>

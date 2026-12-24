@@ -27,7 +27,7 @@ internal sealed partial class ContextMenuSurface : ILocalizedCommandRefusal
 
     private static readonly TimeSpan RestDelay = TimeSpan.FromMilliseconds( 200 );
 
-    private static readonly WidgetVisual PanelVisual = new( WidgetKinds.Panel, "" );
+    private static readonly WidgetVisual PanelVisual = new( WidgetKind.Panel, "" );
 
     private readonly IContextMenuContext _app;
 
@@ -99,7 +99,8 @@ internal sealed partial class ContextMenuSurface : ILocalizedCommandRefusal
 
     public SurfaceId Id => SurfaceId;
 
-    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.Context | SurfaceTraits.Modal | SurfaceTraits.DismissOnOutsidePress;
+    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.Context | SurfaceTraits.Modal | SurfaceTraits.DismissOnOutsidePress |
+                                   SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 50;
 
@@ -136,3 +137,8 @@ internal sealed partial class ContextMenuSurface : ILocalizedCommandRefusal
 }
 
 internal sealed record CustomMenuEntries( IReadOnlyList<MenuEntry> Root, IReadOnlyList<MenuEntry> Submenu, float Width );
+
+/// <summary>What the right-click context menu uses.</summary>
+internal interface IContextMenuContext : IPanelBasics, IPanelPlacement, IPanelCommands, IDocumentGlance, IMenuRows, IViewZoom, IMenuContent
+{
+}

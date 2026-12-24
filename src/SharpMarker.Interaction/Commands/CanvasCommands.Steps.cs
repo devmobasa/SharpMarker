@@ -1,7 +1,6 @@
 using System.Collections.Frozen;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
@@ -110,16 +109,16 @@ internal sealed partial class CanvasCommands
         handlers.Add( Id( CommandNames.HoldEraser ), static ( commands, call ) => commands.HoldEraser( call.FromKey ) );
 
         // boards
-        handlers.Add( Id( BoardPeekSurface.Command ), static ( commands, call ) => commands.PeekBoards( call.FromKey ) );
+        handlers.Add( Id( CommandNames.PeekBoards ), static ( commands, call ) => commands.PeekBoards( call.FromKey ) );
 
         // regions picked on the screen
         AddRegionScreenshots( handlers );
-        handlers.Add( Id( RegionPicking.CaptureRegionObjectCommand ), static ( commands, _ ) => commands.CaptureRegionObject( ) );
+        handlers.Add( Id( CommandNames.CaptureRegionObject ), static ( commands, _ ) => commands.CaptureRegionObject( ) );
 
         // operations, which give way to the commands above; those below must not start one
         AddOperations( handlers );
-        handlers.Add( Id( InteractionRuntime.CopyTextCommand ), static ( commands, _ ) => commands._owner.RegionPicking.Begin( new TextPurpose( ) ) );
-        handlers.Add( Id( RegionPicking.MeasureCommand ), static ( commands, _ ) => commands._owner.RegionPicking.ToggleMeasure( ) );
+        handlers.Add( Id( CommandNames.CopyTextFromScreen ), static ( commands, _ ) => commands._owner.RegionPicking.Begin( new TextPurpose( ) ) );
+        handlers.Add( Id( CommandNames.ToggleMeasure ), static ( commands, _ ) => commands._owner.RegionPicking.ToggleMeasure( ) );
 
         // styles
         handlers.Add( Id( CommandNames.SetFontFamily ), static ( commands, call ) => commands._owner.Styles.SetFontFamily( call.Value as string ?? "" ) );

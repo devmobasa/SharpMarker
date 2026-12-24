@@ -9,13 +9,22 @@ internal sealed partial class SettingsCoordinator
     private int _appearanceRead;
 
     /// <summary>Asks the desktop portal for the appearance; only the latest read is applied.</summary>
-    internal async Task ReadAppearanceAsync( )
+    internal void ReadAppearance( )
     {
         var read = ++_appearanceRead;
-        var appearance = await PortalMotionPreference.ReadAppearanceAsync( )
-            .ConfigureAwait( false );
+        context.Jobs.Start( OwnerJob.Appearance, async stop =>
+        {
+            var appearance = await PortalMotionPreference
+                .ReadAppearanceAsync( stop: stop )
+                .ConfigureAwait( false );
 
-        _completions.Post( new AppearanceObserved( appearance, read ) );
+            if ( stop.IsCancellationRequested )
+            {
+                return;
+            }
+
+            _post( new AppearanceObserved( appearance, read ) );
+        } );
     }
 
     /// <summary>The desktop appearance read last; an older read that answers late changes nothing.</summary>

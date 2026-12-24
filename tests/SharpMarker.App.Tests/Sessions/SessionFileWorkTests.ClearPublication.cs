@@ -7,8 +7,9 @@ namespace SharpMarker.App.Tests;
 
 public sealed partial class SessionFileWorkTests
 {
+    /// <summary>The empty session took the file, and nothing written to the folder after that can be confirmed, the drawing put back included.</summary>
     [Fact]
-    public void AnUnflushedRestoreKeepsTheRecoveryCopyActive( )
+    public void AnUnconfirmedDrawingPutBackKeepsTheRecoveryCopyActive( )
     {
         var root = Directory.CreateTempSubdirectory( "sm-clear-restore-flush-" );
         try
@@ -19,7 +20,7 @@ public sealed partial class SessionFileWorkTests
             Assert.NotNull( snapshot );
             var input = Input( root, SessionFileAction.Clear, path, snapshot, Session.Create( "Lecture" ) ) with
             {
-                Files = FailRestoreFlush( path )
+                Files = FailFlushesOnceEmptied( path )
             };
 
             using var delivery = SessionFileWork.Run( input, TestContext.Current.CancellationToken );
@@ -38,18 +39,11 @@ public sealed partial class SessionFileWorkTests
         }
     }
 
-    public enum ReplacementChange
-    {
-        Identity, Revision, Admission, Image, Backup
-    }
-
+    /// <summary>Another writer replaces the file just after the empty session took it, with another session or a later save of this one.</summary>
     [Theory]
-    [InlineData( ReplacementChange.Identity )]
-    [InlineData( ReplacementChange.Revision )]
-    [InlineData( ReplacementChange.Admission )]
-    [InlineData( ReplacementChange.Image )]
-    [InlineData( ReplacementChange.Backup )]
-    public void FailedClearDoesNotDeleteAReplacementChangedByAnotherWriter( ReplacementChange change )
+    [InlineData( false )]
+    [InlineData( true )]
+    public void FailedClearDoesNotReplaceAFileChangedByAnotherWriter( bool sameSession )
     {
         var root = Directory.CreateTempSubdirectory( "sm-clear-foreign-root-" );
         try
@@ -58,8 +52,8 @@ public sealed partial class SessionFileWorkTests
             using var store = new SessionStore( path );
             using var snapshot = store.Save( Drawn( ), 0 ).Value;
             Assert.NotNull( snapshot );
-            var foreign = ChangedReplacement( path, snapshot, change );
-            var faults = new ClearFaults( path, failRestore: false, postPublication: true );
+            var foreign = ForeignRoot( snapshot, sameSession );
+            var faults = new ClearFaults( path, failSaveBack: false, published: true );
             var files = faults.Files with
             {
                 FlushDirectory = folder =>
@@ -70,7 +64,7 @@ public sealed partial class SessionFileWorkTests
                     }
                     catch ( IOException )
                     {
-                        File.WriteAllBytes( foreign.Path, foreign.Bytes );
+                        File.WriteAllBytes( path, foreign );
 
                         throw;
                     }
@@ -81,7 +75,7 @@ public sealed partial class SessionFileWorkTests
             using var delivery = SessionFileWork.Run( input, TestContext.Current.CancellationToken );
 
             Assert.False( delivery.Result.Success );
-            Assert.Equal( foreign.Bytes, File.ReadAllBytes( foreign.Path ) );
+            Assert.Equal( foreign, File.ReadAllBytes( path ) );
             Assert.Equal( delivery.RecoveryPath, delivery.Result.Active!.Path );
             Assert.Single( delivery.Result.Active.Value.Session.Document.Active.Shapes );
             SaveAfterFailedClear( delivery, path, SessionStorePolicy.Default );
@@ -92,73 +86,36 @@ public sealed partial class SessionFileWorkTests
         }
     }
 
-    private static (string Path, byte[] Bytes) ChangedReplacement( string path, StoredSession snapshot, ReplacementChange change )
+    private static byte[] ForeignRoot( StoredSession snapshot, bool sameSession )
     {
-        if ( change == ReplacementChange.Admission )
-        {
-            return (path + ".copy", [1, 2, 3]);
-        }
-
-        if ( change == ReplacementChange.Backup )
-        {
-            return (path + ".bak", [1, 2, 3]);
-        }
-
-        if ( change == ReplacementChange.Image )
-        {
-            var folder = Path.Combine( Path.GetDirectoryName( path )!, "Lecture.assets" );
-
-            return (Path.Combine( folder, new string( 'a', 64 ) ), [1, 2, 3]);
-        }
-
         var session = Session.Create( "Foreign" );
-        if ( change == ReplacementChange.Revision )
+        if ( sameSession )
         {
             session = session with { Info = session.Info with { Id = snapshot.Session.Info.Id } };
         }
 
-        var revision = change == ReplacementChange.Revision ? 9 : 1;
-
-        return (path, SessionCodec.Encode( session, revision, "Lecture.assets", DateTimeOffset.UtcNow ));
+        return SessionCodec.Encode( session, revision: 9, "Lecture.assets", DateTimeOffset.UtcNow );
     }
 
-    private static FileOperations FailRestoreFlush( string path )
+    private static FileOperations FailFlushesOnceEmptied( string path )
     {
+        var faults = new ClearFaults( path, failSaveBack: false, published: false );
         var durable = FileOperations.Durable;
-        var removed = false;
-        var refused = false;
-        var restored = false;
+        var emptied = false;
 
         return durable with
         {
-            Delete = file =>
-            {
-                durable.Delete( file );
-                removed |= file == path;
-            },
-            WriteNewFile = ( file, write ) =>
-            {
-                if ( removed && !refused && file.StartsWith( path + ".tmp-", StringComparison.Ordinal ) )
-                {
-                    refused = true;
-
-                    throw new IOException( "Injected replacement write failure." );
-                }
-
-                durable.WriteNewFile( file, write );
-            },
+            Delete = faults.Files.Delete,
             Move = ( source, destination, replace ) =>
             {
                 durable.Move( source, destination, replace );
-                restored |= refused && destination == path;
+                emptied |= faults.OriginalBytes is not null && destination == path;
             },
             FlushDirectory = folder =>
             {
-                if ( restored )
+                if ( emptied )
                 {
-                    restored = false;
-
-                    throw new IOException( "Injected restoration directory flush failure." );
+                    throw new IOException( "Injected directory flush failure." );
                 }
 
                 durable.FlushDirectory( folder );

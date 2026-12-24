@@ -230,7 +230,7 @@ public sealed partial class DaemonControlTests
 
         Assert.Equal( 0, daemon.RunLoop( ) );
 
-        var path = (( SessionPersistence ) daemon.Field( "_persistence" )!).ActivePath;
+        var path = daemon.Persistence.ActivePath;
         Assert.True( File.Exists( path ), "A deliberate board choice must be saved even when no overlay was mapped." );
         using var store = new SessionStore( path );
         using var saved = store.Load( ).Value!;

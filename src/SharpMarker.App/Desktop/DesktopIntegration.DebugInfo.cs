@@ -77,29 +77,40 @@ internal sealed partial class DesktopIntegration
             overlay.RequestFrame( );
         }
 
-        _ = PostDebugInfoAsync( _debugInfo, _host.Clipboard, _host.LanguageText.Report );
+        var build = _debugInfo;
+        var clipboard = _host.Clipboard;
+        var words = _host.LanguageText.Report;
+        Jobs.Start( OwnerJob.DebugInfo, async stop =>
+        {
+            var copied = await CopyReportAsync( build, clipboard, words, stop )
+                .ConfigureAwait( false );
+
+            if ( copied is null || stop.IsCancellationRequested )
+            {
+                return;
+            }
+
+            _post( copied );
+        } );
     }
 
-    private async Task PostDebugInfoAsync( Func<CancellationToken, Task<DoctorReport>> build, ClipboardService clipboard, DoctorText words )
-    {
-        var copied = await Task
-            .Run( ( ) => CopyReportAsync( build, clipboard, words ) )
-            .ConfigureAwait( false );
-
-        _completions.Post( copied );
-    }
-
-    private async Task<DebugInfoCopied> CopyReportAsync( Func<CancellationToken, Task<DoctorReport>> build, ClipboardService clipboard, DoctorText words )
+    private async Task<DebugInfoCopied?> CopyReportAsync( Func<CancellationToken, Task<DoctorReport>> build, ClipboardService clipboard,
+        DoctorText words, CancellationToken stop )
     {
         try
         {
-            var report = await build( CancellationToken.None )
+            var report = await build( stop )
                 .ConfigureAwait( false );
 
             var text = Encoding.UTF8.GetBytes( DoctorTextReport.Format( report, words ) );
             var written = await clipboard
-                .WriteAsync( text, LocalNames.Text, CancellationToken.None )
+                .WriteAsync( text, LocalNames.Text, stop )
                 .ConfigureAwait( false );
+
+            if ( stop.IsCancellationRequested )
+            {
+                return null;
+            }
 
             if ( !written.Success )
             {
@@ -108,6 +119,10 @@ internal sealed partial class DesktopIntegration
             }
 
             return new( written.Success, written.Feedback );
+        }
+        catch ( OperationCanceledException ) when ( stop.IsCancellationRequested )
+        {
+            throw;
         }
         catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
         {
@@ -130,7 +145,7 @@ internal sealed partial class DesktopIntegration
     {
         if ( _host.Overlay is not { } overlay )
         {
-            _ = Notifications.SendAsync( _host.LanguageText.Tray.TrayCopyDebugInfo, message );
+            Notifications.Send( _host.LanguageText.Tray.TrayCopyDebugInfo, message );
 
             return;
         }

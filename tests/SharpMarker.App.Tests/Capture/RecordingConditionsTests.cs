@@ -14,7 +14,7 @@ public sealed class RecordingConditionsTests : IDisposable
     [Fact]
     public void AnUnfinishedRecordingHasNoHiddenOwnerDeadline( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.Controller.RecordingFound( new( "take", 1, null, TimeSpan.Zero, 1 ) );
         var participants = daemon.Participants;
         var capture = Assert.Single( participants.OfType<CaptureCoordinator>( ) );
@@ -29,7 +29,7 @@ public sealed class RecordingConditionsTests : IDisposable
         app.RecordingFound( new( "take", 1, null, TimeSpan.Zero, 1 ) );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var recorder = new ScreenRecording( _root, new ProcessRunner( ), find: _ => throw new IOException( "Unavailable" ) );
-        var conditions = new RecordingConditions( recorder, app, queue, NullLogger.Instance );
+        var conditions = new RecordingConditions( recorder, app, result => queue.Post( result ), NullLogger.Instance );
 
         conditions.Refresh( );
         queue.Wait( TimeSpan.FromSeconds( 2 ) );
@@ -50,7 +50,7 @@ public sealed class RecordingConditionsTests : IDisposable
         var shown = recorder.InspectUnfinished( )!;
         var app = new InteractionController( new( ), new ManualTimeProvider( ), new TestTextLayout( ), new( 800, 600 ) );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        var conditions = new RecordingConditions( recorder, app, queue, NullLogger.Instance );
+        var conditions = new RecordingConditions( recorder, app, result => queue.Post( result ), NullLogger.Instance );
 
         conditions.Discover( );
         await conditions.Work.WaitAsync( TestContext.Current.CancellationToken );

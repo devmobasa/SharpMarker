@@ -290,9 +290,9 @@ internal static class SettingsSearch
     /// <summary>The Boards page's own settings, which its rows name by the same keys, and a result for each board template.</summary>
     private static IEnumerable<SearchResult> BoardItems( BoardsConfig boards, ConfiguratorText uiText )
     {
-        foreach ( var setting in BoardSettings.All )
+        foreach ( var key in BoardKeys.All )
         {
-            yield return SettingItem( ConfiguratorSections.Boards, setting.Key, uiText );
+            yield return SettingItem( ConfiguratorSections.Boards, key, uiText );
         }
 
         var shipped = SharpMarker.Services.Previews.StylePreviewRenderer.ShippedBoards;
@@ -475,4 +475,7 @@ internal static class BoardKeys
     internal const string ShowPanBadge = "showPanBadge";
 
     internal const string Start = "start";
+
+    /// <summary>The keys in page and search order: the start board, then the rest of the card.</summary>
+    internal static ImmutableArray<string> All { get; } = [Start, MaxCount, PeekDelayMs, AutoCreate, PanEnabled, ShowPanBadge];
 }

@@ -2,15 +2,13 @@ using Microsoft.Extensions.Logging;
 using SharpMarker.Config;
 using SharpMarker.Foundation;
 using SharpMarker.Interaction.Runtime.Host;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Processes;
 using SharpMarker.Services.Recording;
 
 namespace SharpMarker.App;
 
 /// <summary>The worker snapshots that own an unfinished-recording decision, including guarded refresh and discard.</summary>
-internal sealed class RecordingConditions( ScreenRecording recorder, InteractionController controller,
-    OwnerCompletionQueue<OwnerResult> completions, ILogger logger )
+internal sealed class RecordingConditions( ScreenRecording recorder, InteractionController controller, Action<OwnerResult> post, ILogger logger )
 {
     private readonly ConditionRefresh _refresh = new( Task.CompletedTask );
 
@@ -55,7 +53,7 @@ internal sealed class RecordingConditions( ScreenRecording recorder, Interaction
         }
         finally
         {
-            completions.Post( new RecordingRefreshed( found, revision ) );
+            post( new RecordingRefreshed( found, revision ) );
         }
     }
 
@@ -106,7 +104,7 @@ internal sealed class RecordingConditions( ScreenRecording recorder, Interaction
         return Task.WhenAll( Work, recorder.EndForShutdownAsync( ) );
     }
 
-    internal void OfferKept( bool deleted = false ) => completions.Post( new RecordingDiscoveryRequested( deleted ) );
+    internal void OfferKept( bool deleted = false ) => post( new RecordingDiscoveryRequested( deleted ) );
 
     private async Task OfferKeptAsync( long revision )
     {
@@ -124,7 +122,7 @@ internal sealed class RecordingConditions( ScreenRecording recorder, Interaction
         }
         finally
         {
-            completions.Post( found );
+            post( found );
         }
     }
 

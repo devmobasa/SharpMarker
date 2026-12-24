@@ -99,7 +99,7 @@ public sealed class StatusBarLayoutTests
         s.Send( new AcquisitionFinished( 0, request.Operation ) );
         var nodes = s.App.Build( );
         var cancel = nodes.Single( node => node.Payload is WidgetVisual { Label: "Cancel" } );
-        var delivery = nodes.Single( node => node.Key.Owner == cancel.Key.Owner && node.Payload is WidgetVisual { Kind: WidgetKinds.Panel } );
+        var delivery = nodes.Single( node => node.Key.Owner == cancel.Key.Owner && node.Payload is WidgetVisual { Kind: WidgetKind.Panel } );
         Assert.Null( Node( s, TestNodeNames.Status ).Bounds.Intersect( delivery.Bounds ) );
 
         s.Complete( request, new OperationMessage( "Saved example.png", SavedPath: "/tmp/example.png" ) );

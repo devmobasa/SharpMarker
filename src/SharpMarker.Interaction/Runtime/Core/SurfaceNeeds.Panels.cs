@@ -1,8 +1,5 @@
-using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Localization;
-using SharpMarker.Interaction.Runtime.Host;
 
 namespace SharpMarker.Interaction.Runtime.Core;
 
@@ -18,11 +15,9 @@ internal interface IPanelBasics
     ITextLayoutEngine TextLayout { get; }
 }
 
-/// <summary>The commands a panel lists and runs, whether each may run or is checked, and closing a surface.</summary>
+/// <summary>The commands a panel runs, whether each may run or is checked, and closing a surface.</summary>
 internal interface IPanelCommands
 {
-    CommandCatalog Commands { get; }
-
     Availability Availability( string name, object? value = null );
 
     Outcome Execute( string name, Point2? anchor = null, bool fromPalette = false, object? value = null );
@@ -51,15 +46,6 @@ internal interface IDocumentGlance
     Scene Scene { get; }
 
     int SelectionCount { get; }
-}
-
-/// <summary>What a menu's command rows show: a toggle's label for its state, and what the rows show besides their own input.</summary>
-internal interface IMenuRows
-{
-    /// <summary>A row's label: a toggle's label for its current state, otherwise the command's stable label.</summary>
-    string RowLabel( CommandDef command );
-
-    PanelVisualState VisualState { get; }
 }
 
 /// <summary>What the state revisions count now, which a retained surface keys what it built on.</summary>

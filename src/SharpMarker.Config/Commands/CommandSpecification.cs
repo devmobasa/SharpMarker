@@ -67,6 +67,12 @@ public sealed record CommandSpecification(
     /// <summary>The command acts on the selected objects, so it is refused while nothing is selected; a screenshot of a selection does not.</summary>
     public bool NeedsSelection { get; init; }
 
+    /// <summary>
+    /// The command is refused while something is composed, drawn or held, and while an operation, a modal panel, the board editor or the
+    /// board peek is open.
+    /// </summary>
+    public bool NeedsSettledInput { get; init; }
+
     /// <summary>A two-state command's labels for what it does next, shown by the palette, the right-click menu and the tray.</summary>
     public ToggleLabels? Toggle { get; init; }
 }

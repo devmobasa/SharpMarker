@@ -52,7 +52,7 @@ internal sealed partial class ToolbarPopupSurface : WidgetSurface<IToolbarPopupC
         }
     }
 
-    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Context;
+    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Context | SurfaceTraits.ClosesOnLanguageChange;
 
     public override string CommandRefusal( UiText text )
     {

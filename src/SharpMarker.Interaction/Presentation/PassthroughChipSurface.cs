@@ -28,7 +28,7 @@ internal sealed class PassthroughChipSurface( IPassthroughChipContext app, Quest
 
     public SurfaceId Id { get; } = new( Name );
 
-    public SurfaceTraits Traits => SurfaceTraits.None;
+    public SurfaceTraits Traits => SurfaceTraits.Permanent;
 
     /// <summary>
     /// Above the notices, chips and toasts that may share the top of the output, so none of them takes the clicks meant for the chip. A modal
@@ -153,21 +153,39 @@ internal sealed class PassthroughChipSurface( IPassthroughChipContext app, Quest
             new( new( NodeLayer.Overlay, key, 0 ), bounds, NodeSpace.Screen, visual with { Centered = true } );
 
         var (label, button) = Texts( drawing, compact );
-        var main = Node( Name + LocalNames.Draw, Part( chip, Main ), new( WidgetKinds.ActionButton, button, Pressed: _pressed == Main ) );
-        var close = Node( Name + LocalNames.Close, Part( chip, Close ), new( WidgetKinds.ActionButton, "×", Pressed: _pressed == Close ) );
+        var main = Node( Name + LocalNames.Draw, Part( chip, Main ), new( WidgetKind.ActionButton, button, Pressed: _pressed == Main ) );
+        var close = Node( Name + LocalNames.Close, Part( chip, Close ), new( WidgetKind.ActionButton, "×", Pressed: _pressed == Close ) );
 
         return chip.Width < 220
-            ? [Node( Name, chip, new( WidgetKinds.Panel, "" ) ), main, close]
+            ? [Node( Name, chip, new( WidgetKind.Panel, "" ) ), main, close]
             :
             [
-                Node( Name, chip, new( WidgetKinds.Panel, "" ) ),
-                Node( Name + LocalNames.Label, Part( chip, 0 ), new( WidgetKinds.Label, label ) ),
+                Node( Name, chip, new( WidgetKind.Panel, "" ) ),
+                Node( Name + LocalNames.Label, Part( chip, 0 ), new( WidgetKind.Label, label ) ),
                 main,
                 close
             ];
     }
 
     public long? NextDeadline( long now ) => question.NextDeadline( now );
+}
+
+/// <summary>Whether passthrough lets input reach the desktop, what its drawing was asked to do and where its chip is.</summary>
+internal interface IPassthroughChrome
+{
+    /// <summary>Passthrough lets input reach the desktop; only its chip takes pointer input.</summary>
+    bool Passthrough { get; }
+
+    /// <summary>What passthrough's drawing was asked to do, for the chip's label and button.</summary>
+    DrawRequest Drawing { get; }
+
+    /// <summary>Where passthrough's chip is and how it shows.</summary>
+    PassthroughLayout PassthroughLayout { get; }
+}
+
+/// <summary>What passthrough's chip uses.</summary>
+internal interface IPassthroughChipContext : IPanelBasics, IPanelCommands, IPassthroughChrome
+{
 }
 
 file static class LocalNames
@@ -302,13 +320,13 @@ internal sealed class QuestionChip( InteractionClock clock )
 
         return
         [
-            Node( QuestionChipNames.Panel, chip, new( WidgetKinds.Panel, "" ) ),
-            Node( QuestionChipNames.Question, caption, new( WidgetKinds.NoticeHeading, view.Text ) ),
-            Node( QuestionChipNames.Time, countdown, new( WidgetKinds.NoticeDetail, text.Capture.QuestionTimeLeft( seconds ) ) ),
-            Node( QuestionChipNames.Refusal, details, new( WidgetKinds.NoticeDetail, view.Refusal?.Invoke( text ) ?? "" ) ),
-            Node( QuestionChipNames.Mark, mark, new( WidgetKinds.ActionButton, text.Capture.QuestionMarkNow, Pressed: _pressed == Part.Mark )
+            Node( QuestionChipNames.Panel, chip, new( WidgetKind.Panel, "" ) ),
+            Node( QuestionChipNames.Question, caption, new( WidgetKind.NoticeHeading, view.Text ) ),
+            Node( QuestionChipNames.Time, countdown, new( WidgetKind.NoticeDetail, text.Capture.QuestionTimeLeft( seconds ) ) ),
+            Node( QuestionChipNames.Refusal, details, new( WidgetKind.NoticeDetail, view.Refusal?.Invoke( text ) ?? "" ) ),
+            Node( QuestionChipNames.Mark, mark, new( WidgetKind.ActionButton, text.Capture.QuestionMarkNow, Pressed: _pressed == Part.Mark )
                 { Centered = true, Primary = true } ),
-            Node( QuestionChipNames.Cancel, Button( chip, Part.Cancel ), new( WidgetKinds.ActionButton, text.Capture.Cancel, Pressed: _pressed == Part.Cancel )
+            Node( QuestionChipNames.Cancel, Button( chip, Part.Cancel ), new( WidgetKind.ActionButton, text.Capture.Cancel, Pressed: _pressed == Part.Cancel )
                 { Centered = true } )
         ];
     }

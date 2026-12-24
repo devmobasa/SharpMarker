@@ -1,10 +1,10 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
@@ -38,63 +38,11 @@ public sealed record SessionPanelInfo(
 
 /// <summary>
 /// The panel's file actions. Home returns to the session the overlay started with, as Open would; Info inspects the saved file without
-/// writing; Clear moves the active session aside to a recovery copy and continues in an empty one at the same path.
+/// writing; Clear keeps the active session in a recovery copy and continues in an empty one at the same path.
 /// </summary>
 public enum SessionFileAction
 {
     New, Open, SaveAs, Rename, ForgetRecent, Sanitized, Home, Info, Clear, RemoveDamagedCopies, RestoreRecent
-}
-
-/// <summary>The removed entry's original facts and position; Undo never opens or edits its session file.</summary>
-public sealed record RecentSessionRestore( Guid Id, string Name, string Path, DateTimeOffset CreatedUtc,
-    DateTimeOffset? LastOpenedUtc, DateTimeOffset? LastSavedUtc, int Index )
-{
-    public Guid Revision { get; init; }
-}
-
-/// <summary>What a session's saved files hold, classified as <c>--session-info</c> classifies them.</summary>
-public enum SavedFileState
-{
-    /// <summary>Neither the root nor its backup exists.</summary>
-    NoFile,
-
-    /// <summary>The root is readable.</summary>
-    Saved,
-
-    /// <summary>The root is missing or unreadable and only the backup can be read.</summary>
-    BackupOnly,
-
-    /// <summary>A root or backup exists, but neither can be read.</summary>
-    Unreadable
-}
-
-/// <summary>
-/// The active session's saved files as Info reports them, read without locks, recovery or writes. The counts and times come from the root
-/// startup would open; <see cref="Reason"/> says, in the selected language, why the root could not be read.
-/// </summary>
-public sealed record SessionFileSummary( string Name, long? FileBytes, long? BackupBytes )
-{
-    public SavedFileState State { get; init; }
-
-    /// <summary>For <see cref="SavedFileState.BackupOnly"/>, whether the root is missing rather than unreadable.</summary>
-    public bool RootMissing { get; init; }
-
-    public string Reason { get; init; } = "";
-
-    /// <summary>Images the summary references whose files are absent; null when the image folder could not be inspected.</summary>
-    public int? MissingImages { get; init; } = 0;
-
-    public int Boards { get; init; }
-
-    public int Pages { get; init; }
-
-    public int Shapes { get; init; }
-
-    public bool History { get; init; }
-
-    public DateTimeOffset? SavedAtUtc { get; init; }
-
-    public long? ImageBytes { get; init; } = 0;
 }
 
 /// <summary>Worker-facing request; Open with a null target asks for a file chooser. No panel touches a file.</summary>
@@ -112,19 +60,6 @@ public sealed record SessionFileRequest( OperationId Operation, SessionFileActio
 
     /// <summary>Exactly the copies displayed by the confirmation, never a fresh deletion wildcard.</summary>
     public DamagedSessionCopies DamagedCopies { get; init; } = DamagedSessionCopies.None;
-}
-
-/// <summary>With Adopt and no Session, acknowledges a stored revision without replacing the live drawing or view.</summary>
-public sealed record SessionFileResolved( Session? Session, bool Adopt, bool Success, string Notice )
-{
-    public WorkerNotice? FailureFeedback { get; init; }
-
-    public RecentSessionRestore? Forgotten { get; init; }
-
-    public string? RecoveryPath { get; init; }
-
-    /// <summary>Whether the session is a new one, its pen as the configuration and the board it opens on give it.</summary>
-    public bool Created { get; init; }
 }
 
 public sealed record SessionFileAccepted( OperationId Operation ) : Effect;
@@ -180,24 +115,29 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
 
     internal Availability Availability => AvailabilityFor( UiText );
 
-    internal Availability AvailabilityFor( UiText text )
+    internal Availability AvailabilityFor( UiText text ) =>
+        CurrentRefusal( ) is { } refusal ? new( refusal.Reason, refusal.Describe( text ) ) : Availability.Yes;
+
+    private (RefusalReason Reason, Func<UiText, string> Describe)? CurrentRefusal( )
     {
         if ( owner.Publisher.Question is not null )
         {
-            return new( RefusalReason.Busy, text.Capture.QuestionFinishFirst );
+            return (RefusalReason.Busy, static text => text.Capture.QuestionFinishFirst);
         }
 
         if ( owner.Onboarding.SessionBeforePractice is not null )
         {
-            return new( RefusalReason.Busy, text.SessionActions.SkipTourFirst );
+            return (RefusalReason.Busy, static text => text.SessionActions.SkipTourFirst);
         }
 
         if ( !Info.FileOperationsAvailable )
         {
-            return new( RefusalReason.InvalidValue, Info.Conflict ?? text.SessionActions.Unavailable );
+            var conflict = Info.Conflict;
+
+            return (RefusalReason.InvalidValue, text => conflict ?? text.SessionActions.Unavailable);
         }
 
-        return IsBusy( ) ? new( RefusalReason.Busy, text.SessionActions.FinishTheCurrentOperationFirst ) : Availability.Yes;
+        return IsBusy( ) ? (RefusalReason.Busy, static text => text.SessionActions.FinishTheCurrentOperationFirst) : null;
     }
 
     // A paste holds nothing, but it belongs to the session it was started in. A copy runs in the same slot and is waited for too.
@@ -213,14 +153,12 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
     {
         if ( owner.Onboarding.RefuseFileAction( ) )
         {
-            return Outcome.Consumed;
+            return Outcome.Refused( new CommandRefusalNotice( static text => text.SessionActions.SkipTourFirst ) );
         }
 
-        if ( !Availability.Available )
+        if ( CurrentRefusal( ) is { } refusal )
         {
-            owner.State.Notices.Tell( Availability.Text! );
-
-            return Outcome.Consumed;
+            return Refuse( refusal.Describe );
         }
 
         if ( target is null && action is SessionFileAction.New or SessionFileAction.SaveAs or SessionFileAction.Rename or SessionFileAction.Sanitized )
@@ -239,16 +177,14 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
              action is SessionFileAction.New or SessionFileAction.SaveAs or SessionFileAction.Rename or SessionFileAction.Sanitized &&
              !ValidName( target ) )
         {
-            owner.State.Notices.Tell( UiText.SessionActions.ValidNameHint );
-
-            return Outcome.Consumed;
+            return Refuse( static text => text.SessionActions.ValidNameHint );
         }
 
         var preparation = owner.Text.FinishText( keep: true, exit: false );
         var admission = owner.State.Operations.Admit( OperationSlot.SessionFile, UiText.Operations, action == SessionFileAction.Open && target is null );
         if ( !admission.Accepted )
         {
-            return Outcome.Consumed;
+            return Refuse( static text => text.Operations.Finish );
         }
 
         // The action saves or leaves the session as the snapshot has it, so a redaction still waiting for a frozen desktop is kept as Secure
@@ -264,6 +200,13 @@ internal sealed class SessionPanelContext( InteractionRuntime owner )
             SaveOriginal = saveOriginal,
             DamagedCopies = confirmed ?? DamagedSessionCopies.None
         } ) );
+    }
+
+    private Outcome Refuse( Func<UiText, string> describe )
+    {
+        owner.State.Notices.Tell( describe( UiText ) );
+
+        return Outcome.Refused( new CommandRefusalNotice( describe ) );
     }
 }
 

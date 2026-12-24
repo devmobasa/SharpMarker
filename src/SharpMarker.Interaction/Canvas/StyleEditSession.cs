@@ -1,12 +1,12 @@
 using System.Collections.Frozen;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Text;
 using SharpMarker.Interaction.Widgets;
 using DomainTokens = global::SharpMarker.Domain;
+using PropertyNames = SharpMarker.Interaction.Names.PropertyNames;
 
 namespace SharpMarker.Interaction.Canvas;
 
@@ -139,7 +139,7 @@ public sealed class StyleEditSession : IPropertyEdit
 
         if ( Target == StyleTarget.Spotlight )
         {
-            if ( id != ToolbarStyles.SpotlightProperty || value is not PropertyValue.Number number || !float.IsFinite( number.Value ) )
+            if ( id != PropertyNames.SpotlightProperty || value is not PropertyValue.Number number || !float.IsFinite( number.Value ) )
             {
                 return false;
             }

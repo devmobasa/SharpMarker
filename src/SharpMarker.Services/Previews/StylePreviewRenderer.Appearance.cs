@@ -30,7 +30,7 @@ public sealed partial class StylePreviewRenderer
             var left = ChromeInset + item * (ChromeButtonSize + ChromeInset);
             var bounds = new Rect2( left, ChromeInset, left + ChromeButtonSize, ChromeInset + ChromeButtonSize );
             nodes.Add( new( new( NodeLayer.Chrome, ChromePreviewOwner, item + 1 ), bounds, NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Button, "", Pressed: item == 1 ) { Checked = item == 0, IconKey = ChromeIcons[item] } ) );
+                new WidgetVisual( WidgetKind.Button, "", Pressed: item == 1 ) { Checked = item == 0, IconKey = ChromeIcons[item] } ) );
         }
 
         return RenderChromeNodes( ui, width, height, scale, nodes.ToImmutable( ) );
@@ -40,7 +40,7 @@ public sealed partial class StylePreviewRenderer
     {
         var nodes = ImmutableArray.CreateBuilder<DisplayNode>( );
         nodes.Add( new( new( NodeLayer.Chrome, ChromePreviewOwner, 0 ), new( 0, 0, width, height ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+            new WidgetVisual( WidgetKind.Panel, "" ) ) );
 
         return nodes;
     }

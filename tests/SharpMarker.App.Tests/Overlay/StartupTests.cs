@@ -65,10 +65,9 @@ public sealed class StartupTests
             Assert.True( configuration.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" } } )
                 .Success );
 
-            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--active"] ), paths, configuration, configuration.Load( ) );
 
-            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", flags )!.GetValue( app )!;
+            var controller = app.Controller;
             if ( sharedDirectory )
             {
                 Assert.Contains( "shared directory", controller.State.Notices.Text!, StringComparison.OrdinalIgnoreCase );

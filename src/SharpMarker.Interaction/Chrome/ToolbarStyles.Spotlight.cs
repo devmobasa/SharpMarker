@@ -1,19 +1,18 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;
+using PropertyNames = SharpMarker.Interaction.Names.PropertyNames;
 
 namespace SharpMarker.Interaction.Chrome;
 
 internal static partial class ToolbarStyles
 {
-    internal const string SpotlightProperty = "spotlight-magnification";
-
     private const string SpotlightRow = "spotlight-style";
 
     private const string HighlightRow = "highlight-style";
 
     private static Row Spotlight( IToolbarStylesContext app ) => PointerStyle( SpotlightRow,
-        new Slider( SpotlightProperty, SpotlightProperty, app.SpotlightMagnification,
+        new Slider( PropertyNames.SpotlightProperty, PropertyNames.SpotlightProperty, app.SpotlightMagnification,
             SpotlightValues.MinimumMagnification, SpotlightValues.MaximumMagnification )
         {
             Label = app.UiText.ToolbarStyles.Magnification,

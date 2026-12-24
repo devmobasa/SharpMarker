@@ -53,7 +53,7 @@ public sealed partial class ToolbarInkTests
 
     private static void AssertSpacing( ChromePainter painter, DisplayNode[] nodes, float scale, int width )
     {
-        var panels = nodes.Where( node => node.Payload is WidgetVisual { Kind: "Panel" } ).ToArray( );
+        var panels = nodes.Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.Panel } ).ToArray( );
         if ( nodes.Any( node => node.Key.Owner == "toolbar:recover" ) )
         {
             Assert.DoesNotContain( nodes, node => node.Payload is WidgetVisual { IconKey: not null } );
@@ -152,7 +152,7 @@ public sealed partial class ToolbarInkTests
     }
 
     private static DisplayNode[] ButtonsInside( DisplayNode[] nodes, Rect2 bounds ) => nodes
-        .Where( node => node.Payload is WidgetVisual { Kind: not "Panel" } &&
+        .Where( node => node.Payload is WidgetVisual { Kind: not WidgetKind.Panel } &&
                         node.Bounds.Left >= bounds.Left && node.Bounds.Right <= bounds.Right &&
                         node.Bounds.Top >= bounds.Top && node.Bounds.Bottom <= bounds.Bottom )
         .OrderBy( node => node.Bounds.Left )

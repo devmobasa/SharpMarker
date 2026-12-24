@@ -34,14 +34,15 @@ public sealed class ToolbarControlInteractionTests
         .App.Build( )
         .Single( node => node.Key.Owner.StartsWith( panel + ":", StringComparison.Ordinal ) &&
                          node.Payload is WidgetVisual { Focused: true } visual &&
-                         (panel != "palette" || visual.Kind == "Command") );
+                         (panel != "palette" || visual.Kind == WidgetKind.Command) );
 
     [Fact]
     public void ToolbarAndPanelsHaveAContinuousIslandBehindCells( )
     {
         var s = Scenario.Start( );
         var frame = s.App.Build( );
-        Assert.Contains( frame, node => node.Payload is WidgetVisual { Kind: "Panel" } && node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) );
+        Assert.Contains( frame, node => node.Payload is WidgetVisual { Kind: WidgetKind.Panel } &&
+                                        node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) );
     }
 
     [Fact]
@@ -98,7 +99,7 @@ public sealed class ToolbarControlInteractionTests
         var s = Scenario.Start( size: new( 1280, 720 ) );
         var nodes = s.App.Build( );
         var panels = nodes
-            .Where( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: "Panel" } )
+            .Where( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: WidgetKind.Panel } )
             .ToArray( );
 
         Assert.True( panels.Length >= 4 );

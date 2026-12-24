@@ -181,7 +181,7 @@ internal sealed partial class ActiveApplication
     {
         _performance.Ready( SharpMarker.Services.Diagnostics.DoctorReadings.ProcessAgeMs( ) );
         StartDiagnostics( );
-        _ = Settings.ReadAppearanceAsync( );
+        Settings.ReadAppearance( );
         using var watcherStop = new CancellationTokenSource( );
         var watcher = new ConfigurationWatcher( _configStore );
         Settings.Watcher = watcher;
@@ -268,55 +268,48 @@ internal sealed partial class ActiveApplication
         }
         finally
         {
-            var shutdownStarted = System.Diagnostics.Stopwatch.GetTimestamp( );
-
-            TimeSpan Remaining( bool reserveSave = false ) => TimeSpan.FromTicks( Math.Max( 0,
-                (TimeSpan.FromSeconds( reserveSave ? 10 : 30 ) - System.Diagnostics.Stopwatch.GetElapsedTime( shutdownStarted )).Ticks ) );
-
-            void WaitFor( Func<Task> work ) => _shutdown.Run( ( ) => ShutdownWait.For( work( ), Remaining( reserveSave: true ) ) );
+            _shutdown.Begin( );
 
             // A loop that ended with an exception never stopped the showing: results its drains take must not show or open anything.
-            _shutdown.Run( Showing.Stop );
+            _shutdown.Run( ShutdownStep.StopShowing, Showing.Stop );
             Task? activationClosed = null;
             if ( instance is not null )
             {
-                _shutdown.Run( ( ) => activationClosed = instance.StopActivation( ) );
+                _shutdown.Run( ShutdownStep.StopActivation, ( ) => activationClosed = instance.StopActivation( ) );
             }
 
-            _shutdown.Run( Showing.UnmapForShutdown );
-            _shutdown.Run( Desktop.EndForShutdown );
-            _shutdown.Run( ( ) => activation?.Dispose( ) );
+            _shutdown.Run( ShutdownStep.UnmapOverlay, Showing.UnmapForShutdown );
+            _shutdown.Run( ShutdownStep.EndDesktop, Desktop.EndForShutdown );
+            _shutdown.Run( ShutdownStep.ReleaseActivationSignal, ( ) => activation?.Dispose( ) );
             try
             {
-                _shutdown.Run( ( ) =>
+                _shutdown.Run( ShutdownStep.CancelBackgroundWork, ( ) =>
                 {
                     Settings.Watcher = null;
                     watcherStop.Cancel( );
                     Sessions.Recoveries.Close( );
-                    Onboarding.Cancel( );
+                    _jobs.Cancel( );
                 } );
 
                 // Each wait is a step of its own, so one that fails or times out does not skip the others.
-                WaitFor( ( ) => styleWatcher
+                _shutdown.WaitFor( ShutdownStep.StopStyleWatcher, ( ) => styleWatcher
                     .DisposeAsync( )
-                    .AsTask( ) );
+                    .AsTask( ), reserveSave: true );
 
-                WaitFor( ( ) => Sessions.Recoveries.Work );
-                WaitFor( ( ) => Onboarding.LoadWork );
-                WaitFor( ( ) => Onboarding.ReleaseNoticeWork );
-                WaitFor( ( ) => Capture.WindowWork );
-                WaitFor( ( ) => watcher
+                _shutdown.WaitFor( ShutdownStep.WaitForRecoveries, ( ) => Sessions.Recoveries.Work, reserveSave: true );
+                _shutdown.WaitFor( ShutdownStep.StopConfigurationWatcher, ( ) => watcher
                     .DisposeAsync( )
-                    .AsTask( ) );
+                    .AsTask( ), reserveSave: true );
 
-                WaitFor( ( ) => watchTask );
+                _shutdown.WaitFor( ShutdownStep.WaitForConfigurationWatcher, ( ) => watchTask, reserveSave: true );
 
-                _shutdown.Run( ( ) => _workers.Finish( Remaining( reserveSave: true ) ) );
-                _shutdown.Run( Showing.FinishQuestionsForShutdown );
-                _shutdown.Run( ( ) => ShutdownWait.For( Capture.EndRecordingForShutdownAsync( ), Remaining( reserveSave: true ) ) );
-                _shutdown.Run( ( ) => Capture.FinishFrozenPngs( Remaining( reserveSave: true ) ) );
-                _shutdown.Run( ( ) => _completions.Drain( Handle ) );
-                _shutdown.Run( ( ) =>
+                _shutdown.Run( ShutdownStep.FinishWorkers, ( ) => _workers.Finish( _shutdown.Remaining( reserveSave: true ) ) );
+                _shutdown.Run( ShutdownStep.BackgroundJobs, ( ) => _jobs.Finish( _shutdown.Remaining( reserveSave: true ) ) );
+                _shutdown.Run( ShutdownStep.FinishQuestions, Showing.FinishQuestionsForShutdown );
+                _shutdown.WaitFor( ShutdownStep.EndRecording, Capture.EndRecordingForShutdownAsync, reserveSave: true );
+                _shutdown.Run( ShutdownStep.FinishFrozenPngs, ( ) => Capture.FinishFrozenPngs( _shutdown.Remaining( reserveSave: true ) ) );
+                _shutdown.Run( ShutdownStep.DrainBeforeSave, ( ) => _completions.Drain( Handle ) );
+                _shutdown.Run( ShutdownStep.PrepareControllerShutdown, ( ) =>
                 {
                     foreach ( var effect in _controller.PrepareShutdown( )
                                  .Effects )
@@ -330,24 +323,24 @@ internal sealed partial class ActiveApplication
                     }
                 } );
 
-                _shutdown.Run( ( ) =>
+                _shutdown.Run( ShutdownStep.SaveSession, ( ) =>
                 {
-                    if ( Sessions.Finish( Remaining( ), Desktop.NotifyAsync ) != FinalSave.Saved )
+                    if ( Sessions.Finish( _shutdown.Remaining( ), ( ) => _completions.Drain( Handle ), Desktop.NotifyAsync ) != FinalSave.Saved )
                     {
                         _shutdown.Fail( );
                     }
                 } );
 
-                _shutdown.Run( ( ) => ShutdownWait.For( Settings.Work, Remaining( ) ) );
-                _shutdown.Run( ( ) => _completions.Drain( Handle ) );
+                _shutdown.WaitFor( ShutdownStep.WaitForSettings, ( ) => Settings.Work );
+                _shutdown.Run( ShutdownStep.DrainAfterSave, ( ) => _completions.Drain( Handle ) );
 
-                _shutdown.Run( ( ) => ShutdownWait.For( _showNotices.Sends, Remaining( ) ) );
+                _shutdown.Run( ShutdownStep.FinishRemainingJobs, ( ) => _jobs.Finish( _shutdown.Remaining( ) ) );
 
                 // A one-shot showing can exit before its folder request reaches the portal.
-                _shutdown.Run( ( ) => ShutdownWait.For( _openFolderWork, Remaining( ) ) );
+                _shutdown.WaitFor( ShutdownStep.WaitForOpenFolder, ( ) => _openFolderWork );
 
                 // A slow reply or error report must leave the final saves their full budget.
-                _shutdown.Run( ( ) => ShutdownWait.For( activationClosed, Remaining( ) ) );
+                _shutdown.WaitFor( ShutdownStep.WaitForActivationReply, ( ) => activationClosed );
             }
             finally
             {
@@ -441,7 +434,7 @@ internal sealed partial class ActiveApplication
         if ( Showing.TryApplyActivation( ) )
         {
             Sessions.Observe( );
-            _showNotices.Succeeded( );
+            ShowNotices.Succeeded( );
         }
         else
         {

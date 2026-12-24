@@ -16,7 +16,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         var time = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue );
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) );
         owner.Settings = new( ) { AutosaveSeconds = 60, AutosaveIdleMs = 2000, AutosaveFailureBackoffMs = 8000 };
         var session = Session.Create( );
         owner.Start( session );
@@ -53,7 +53,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         owner.Settings = new( ) { PersistHistory = false, Compress = SessionCompression.On, BackupRetention = 0 };
         var drawn = Scenario
             .Start( )

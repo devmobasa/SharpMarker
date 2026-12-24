@@ -10,7 +10,6 @@ using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Interaction.Sessions;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Images;
 using SharpMarker.Services.Persistence;
@@ -38,7 +37,7 @@ internal sealed partial class SessionCoordinator(
 
     private readonly InteractionController _controller = context.Controller;
 
-    private readonly OwnerCompletionQueue<OwnerResult> _completions = context.Completions;
+    private readonly Action<OwnerResult> _post = context.Post;
 
     private readonly OperationWorkers _workers = context.Workers;
 
@@ -195,10 +194,11 @@ internal sealed partial class SessionCoordinator(
     }
 
     /// <summary>
-    /// The final save at shutdown, with saving on, within <paramref name="budget"/>. When it fails, the latest edits go to a recovery copy,
-    /// which is logged. When that fails too, the edits are lost, which a desktop notification tells: no overlay is left to show it.
+    /// The final save at shutdown, with saving on, within <paramref name="budget"/>. <paramref name="drain"/> handles every result that has
+    /// arrived. When the save fails, the latest edits go to a recovery copy, which is logged. When that fails too, the edits are lost, which a
+    /// desktop notification tells: no overlay is left to show it.
     /// </summary>
-    internal FinalSave Finish( TimeSpan budget, Func<string, string, Task> notify )
+    internal FinalSave Finish( TimeSpan budget, Action drain, Func<string, string, Task> notify )
     {
         if ( !_host.Config.Session.Save )
         {
@@ -207,7 +207,7 @@ internal sealed partial class SessionCoordinator(
 
         try
         {
-            var recovery = _persistence.Finish( _controller.PersistenceSnapshot, _host.Handle, budget );
+            var recovery = _persistence.Finish( _controller.PersistenceSnapshot, drain, budget );
             if ( recovery is null )
             {
                 return FinalSave.Saved;
@@ -313,7 +313,7 @@ internal sealed partial class SessionCoordinator(
         }
 
         var directory = Path.GetDirectoryName( _persistence.ActivePath )!;
-        Recoveries.Refresh( new SessionCatalogue( _paths.Catalogue ), directory, _paths.StateDirectory, found => _completions.Post( found ) );
+        Recoveries.Refresh( new SessionCatalogue( _paths.Catalogue ), directory, _paths.StateDirectory, found => _post( found ) );
     }
 
     private void ShowRecoveries( RecoveriesFound found )

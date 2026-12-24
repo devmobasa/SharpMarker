@@ -1,105 +1,131 @@
+using System.Globalization;
+
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>The Properties panel's titles, sections, rows and hints.</summary>
-public abstract partial class PropertiesText
+public sealed partial class PropertiesText
 {
-    public abstract string ClosePropertiesFirst { get; }
+    public required string ClosePropertiesFirst { get; init; }
 
-    public abstract string LockedUnlockItToChangeTheseSettings { get; }
+    public required string LockedUnlockItToChangeTheseSettings { get; init; }
 
-    public abstract string TheSelectionIsLocked { get; }
+    public required string TheSelectionIsLocked { get; init; }
 
-    public abstract string Locked { get; }
+    public required string Locked { get; init; }
 
-    public abstract string Grouped { get; }
+    public required string Grouped { get; init; }
 
-    public abstract string Style { get; }
+    public required string Style { get; init; }
 
-    public abstract string Color { get; }
+    public required string Color { get; init; }
 
-    public abstract string Fill { get; }
+    public required string Fill { get; init; }
 
-    public abstract string RemoveFill { get; }
+    public required string RemoveFill { get; init; }
 
-    public abstract string AddFill { get; }
+    public required string AddFill { get; init; }
 
-    public abstract string Remove { get; }
+    public required string Remove { get; init; }
 
-    public abstract string Add { get; }
+    public required string Add { get; init; }
 
-    public abstract string Text { get; }
+    public required string Text { get; init; }
 
-    public abstract string MixedFonts { get; }
+    public required string MixedFonts { get; init; }
 
-    public abstract string EditText { get; }
+    public required string EditText { get; init; }
 
-    public abstract string Background { get; }
+    public required string Background { get; init; }
 
-    public abstract string RemoveBackground { get; }
+    public required string RemoveBackground { get; init; }
 
-    public abstract string AddBackground { get; }
+    public required string AddBackground { get; init; }
 
-    public abstract string Shape { get; }
+    public required string Shape { get; init; }
 
-    public abstract string ClearLabel { get; }
+    public required string ClearLabel { get; init; }
 
-    public abstract string CropImage { get; }
+    public required string CropImage { get; init; }
 
-    public abstract string ResetCrop { get; }
+    public required string ResetCrop { get; init; }
 
-    public abstract string RetryImage { get; }
+    public required string RetryImage { get; init; }
 
-    public abstract string Transform { get; }
+    public required string Transform { get; init; }
 
-    public abstract string Arrange { get; }
+    public required string Arrange { get; init; }
 
-    public abstract string Object { get; }
+    public required string Object { get; init; }
 
-    public abstract string Duplicate { get; }
+    public required string Duplicate { get; init; }
 
-    public abstract string Lock { get; }
+    public required string Lock { get; init; }
 
-    public abstract string UnlockSelection { get; }
+    public required string UnlockSelection { get; init; }
 
-    public abstract string LockSelection { get; }
+    public required string LockSelection { get; init; }
 
-    public abstract string Group { get; }
+    public required string Group { get; init; }
 
-    public abstract string Ungroup { get; }
+    public required string Ungroup { get; init; }
 
-    public abstract string Delete { get; }
+    public required string Delete { get; init; }
 
-    public abstract string Presets { get; }
+    public required string Presets { get; init; }
 
-    public abstract string NextPreset { get; }
+    public required string NextPreset { get; init; }
 
-    public abstract string Apply { get; }
+    public required string Apply { get; init; }
 
-    public abstract string Save { get; }
+    public required string Save { get; init; }
 
-    public abstract string Palette { get; }
+    public required string Palette { get; init; }
 
-    public abstract string ToolSettings { get; }
+    public required string ToolSettings { get; init; }
 
-    public abstract string Eraser { get; }
+    public required string Eraser { get; init; }
 
-    public abstract string Mode { get; }
+    public required string Mode { get; init; }
 
-    public abstract string Brush { get; }
+    public required string Brush { get; init; }
 
-    public abstract string EraseWholeObjects { get; }
+    public required string EraseWholeObjects { get; init; }
 
-    public abstract string Pixel { get; }
+    public required string Pixel { get; init; }
 
-    public abstract string PixelEraserHint { get; }
+    public required string PixelEraserHint { get; init; }
 
-    public abstract string Round { get; }
+    public required string Round { get; init; }
 
-    public abstract string RoundBrushHint { get; }
+    public required string RoundBrushHint { get; init; }
 
-    public abstract string Rectangle { get; }
+    public required string Rectangle { get; init; }
 
-    public abstract string RectangleBrushHint { get; }
+    public required string RectangleBrushHint { get; init; }
 
-    public abstract string Width { get; }
+    public required string Width { get; init; }
+
+    // Details
+    public required string VisualOnlyHint { get; init; }
+
+    // Formats
+    public required string ObjectsFormat { get; init; }
+
+    public required string KindsFormat { get; init; }
+
+    public required string NoteFormat { get; init; }
+
+    public required string NextColorPaletteFormat { get; init; }
+
+    public string Objects( int count ) =>
+        string.Format( CultureInfo.InvariantCulture, ObjectsFormat, count );
+
+    public string Kinds( int length ) =>
+        string.Format( CultureInfo.InvariantCulture, KindsFormat, length );
+
+    public string Note( string name ) =>
+        string.Format( CultureInfo.InvariantCulture, NoteFormat, name );
+
+    public string NextColorPalette( string name ) =>
+        string.Format( CultureInfo.InvariantCulture, NextColorPaletteFormat, name );
 }

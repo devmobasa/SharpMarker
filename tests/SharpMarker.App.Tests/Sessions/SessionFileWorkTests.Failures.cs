@@ -109,7 +109,7 @@ public sealed partial class SessionFileWorkTests
             var request = Assert.Single( scenario.Effects.OfType<SessionFileRequest>( ) );
             Assert.Equal( SessionFileAction.Rename, request.Action );
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var persistence = new SessionPersistence( source, TimeProvider.System, queue );
+            using var persistence = new SessionPersistence( source, TimeProvider.System, result => queue.Post( result ) );
             persistence.Start( scenario.Session );
             using var snapshot = persistence.RetainSnapshot( scenario.Session );
             using var delivered =

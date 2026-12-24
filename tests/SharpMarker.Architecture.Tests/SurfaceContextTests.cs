@@ -15,19 +15,13 @@ public sealed class SurfaceContextTests
     private const BindingFlags Declared =
         BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-    /// <summary>Only the public widget engine constructor retains a whole context for the ownership fixture and public engine callers.</summary>
-    private static readonly Dictionary<string, int> Baseline = new( StringComparer.Ordinal )
-    {
-        ["WidgetContext"] = 89
-    };
-
     private static readonly Assembly Interaction = typeof( InteractionController ).Assembly;
 
     [Fact]
     public void SurfaceContextInterfacesDeclareAtMostTwentyMembers( )
     {
         var wide = ContextInterfaces( )
-            .Where( type => MemberCount( type ) > Allowed( type ) )
+            .Where( type => MemberCount( type ) > MemberLimit )
             .Select( type => $"{type.Name}: {MemberCount( type )}" )
             .ToArray( );
 
@@ -38,25 +32,11 @@ public sealed class SurfaceContextTests
     public void ContextClassesASurfaceTakesWholeOnlyShrink( )
     {
         var wide = ContextClassesTakenWhole( )
-            .Where( type => MemberCount( type ) > Allowed( type ) )
+            .Where( type => MemberCount( type ) > MemberLimit )
             .Select( type => $"{type.Name}: {MemberCount( type )}" )
             .ToArray( );
 
         Assert.True( wide.Length == 0, string.Join( Environment.NewLine, wide ) );
-    }
-
-    [Fact]
-    public void TheBaselineNamesOnlyContextsStillOverTheLimit( )
-    {
-        var taken = ContextClassesTakenWhole( )
-            .ToDictionary( type => type.Name, MemberCount, StringComparer.Ordinal );
-
-        var stale = Baseline
-            .Where( entry => !taken.TryGetValue( entry.Key, out var count ) || count <= MemberLimit || count < entry.Value )
-            .Select( entry => taken.TryGetValue( entry.Key, out var count ) ? $"{entry.Key}: {count}, baseline {entry.Value}" : entry.Key )
-            .ToArray( );
-
-        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale ) );
     }
 
     [Fact]
@@ -96,7 +76,7 @@ public sealed class SurfaceContextTests
     }
 
     [Fact]
-    public void OnlyThePublicWidgetEngineConstructorTakesTheWholeWidgetContext( )
+    public void NoWidgetSurfaceTakesTheWholeWidgetContext( )
     {
         var widgets = Interaction
             .GetTypes( )
@@ -107,9 +87,7 @@ public sealed class SurfaceContextTests
             .SelectMany( type => type.GetConstructors( BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic ) )
             .Where( constructor => constructor.GetParameters( ).Any( parameter => parameter.ParameterType == typeof( WidgetContext ) ) );
 
-        var allowed = Assert.Single( constructors );
-        Assert.Equal( typeof( WidgetSurface ), allowed.DeclaringType );
-        Assert.True( allowed.IsPublic );
+        Assert.Empty( constructors );
         Assert.Empty( widgets.SelectMany( WholeContextFields ) );
     }
 
@@ -137,8 +115,6 @@ public sealed class SurfaceContextTests
             }
         }
     }
-
-    private static int Allowed( Type type ) => Baseline.GetValueOrDefault( type.Name, MemberLimit );
 
     /// <summary>The interfaces a surface takes and every interface a surface context implements, the needs these list included.</summary>
     private static IEnumerable<Type> ContextInterfaces( ) => SurfaceParameters( )

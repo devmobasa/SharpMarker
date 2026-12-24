@@ -14,7 +14,7 @@ public sealed class PendingQuestionShowingTests
     [InlineData( "zh-CN", false, "回答屏幕标注请求…" )]
     public async Task TheToggleAndLocalizedTrayItemStartMarking( string language, bool toggle, string label )
     {
-        using var daemon = new DaemonControlTests.Daemon( language: language );
+        using var daemon = new Daemon( language: language );
         ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
         Freeze( daemon.Controller );
         var menu = new TrayMenuModel( );
@@ -53,7 +53,7 @@ public sealed class PendingQuestionShowingTests
     [Fact]
     public async Task AHiddenOverlayMapsOnlyTheChipWithoutTakingTheKeyboard( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var before = daemon.Controller.PersistenceSnapshot;
         var question = Ask( );
         daemon.Handle( question );

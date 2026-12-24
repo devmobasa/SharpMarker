@@ -129,7 +129,7 @@ public sealed class DocumentDecisionTests
     internal static void Click( Scenario s, string label )
     {
         var labels = s.App.Build( )
-            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton or WidgetKinds.Command } )
+            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton or WidgetKind.Command } )
             .Select( node => (( WidgetVisual ) node.Payload).Label );
         Assert.Contains( label, labels );
         var node = s.App
@@ -145,7 +145,7 @@ public sealed class DocumentDecisionTests
     {
         var node = app
             .Build( )
-            .Single( node => node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton } visual && visual.Label == label );
+            .Single( node => node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton } visual && visual.Label == label );
         var point = node.Bounds.Center + node.Offset;
         app.Handle( new PointerButton( 0, point, MouseButton.Left, true, Modifiers.None ) );
 

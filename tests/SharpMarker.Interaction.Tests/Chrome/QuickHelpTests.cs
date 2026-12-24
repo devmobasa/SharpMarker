@@ -140,7 +140,7 @@ public sealed class QuickHelpTests
         Assert.Contains( Rows( s ), row => row is { Label: "Undo", Shortcut: "Not bound" } );
         Assert.Contains( Rows( s ), row => row is { Label: "Line tool", Shortcut: "Shift+F2 / Shift + drag" } );
         Assert.Contains( Rows( s ), row => row is { Label: "Help", Shortcut: "Shift+F3" } );
-        Assert.Contains( Rows( s ), row => row.Kind == "Hint" && row.Label.Contains( "Ctrl+Alt+H", StringComparison.Ordinal ) );
+        Assert.Contains( Rows( s ), row => row.Kind == WidgetKind.Hint && row.Label.Contains( "Ctrl+Alt+H", StringComparison.Ordinal ) );
         s.Key( "Ctrl+Alt+H" );
         Assert.DoesNotContain( TestSurfaceNames.Help, s.Surfaces );
     }

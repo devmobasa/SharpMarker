@@ -1,3 +1,5 @@
+using SharpMarker.Config;
+
 namespace SharpMarker.Configurator;
 
 internal static class SettingsCatalogNames
@@ -72,8 +74,6 @@ internal static class SettingsCatalogNames
     internal const string DaemonTray = "daemon.tray";
 
     internal const string DaemonAllowRemoteControl = "daemon.allowRemoteControl";
-
-    internal const string DaemonAllowRemoteControlKey = "allowRemoteControl";
 
     internal const string DaemonShowQuestionMarkNumbersKey = "showQuestionMarkNumbers";
 
@@ -249,6 +249,8 @@ internal static class SettingsCatalogNames
 
     internal const string OverlayLaserWidth = "overlay.laserWidth";
 
+    internal const string OverlayNoticeMs = MessageLimits.NoticePath;
+
     internal const string OverlayOnboardingHints = "overlay.onboardingHints";
 
     internal const string OverlayPaletteNoticeMs = "overlay.paletteNoticeMs";
@@ -308,6 +310,8 @@ internal static class SettingsCatalogNames
     internal const string OverlayTimerPosition = "overlay.timerPosition";
 
     internal const string OverlayTimerStartsWithPresenter = "overlay.timerStartsWithPresenter";
+
+    internal const string OverlayToastMs = MessageLimits.ToastPath;
 
     internal const string UiTheme = "ui.theme";
 

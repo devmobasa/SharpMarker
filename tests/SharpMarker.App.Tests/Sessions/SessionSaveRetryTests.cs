@@ -24,7 +24,7 @@ public sealed class SessionSaveRetryTests
         using var directory = new TestDirectory( );
         var time = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue ) { Settings = new( ) { MaxFileSizeMb = 1 } };
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) ) { Settings = new( ) { MaxFileSizeMb = 1 } };
         var session = Session.Create( );
         owner.Start( session );
         session = WithText( session, 2 * OneMebibyte );
@@ -72,7 +72,7 @@ public sealed class SessionSaveRetryTests
         using var directory = new TestDirectory( );
         var time = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue ) { Settings = new( ) { MaxFileSizeMb = 1 } };
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) ) { Settings = new( ) { MaxFileSizeMb = 1 } };
         var session = Session.Create( );
         owner.Start( session );
         session = WithText( session, 2 * OneMebibyte );
@@ -96,7 +96,7 @@ public sealed class SessionSaveRetryTests
         using var directory = new TestDirectory( );
         var time = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue );
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Start( session );
         session = Edit( owner, session );

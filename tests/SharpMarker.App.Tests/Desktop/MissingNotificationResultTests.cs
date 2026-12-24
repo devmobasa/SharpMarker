@@ -11,7 +11,7 @@ public sealed class MissingNotificationResultTests
     [Fact]
     public void AHiddenNotificationFailureOffersTheSetupCheckAtTheNextShowing( )
     {
-        using var daemon = new DaemonControlTests.Daemon( launch: ["--active"] );
+        using var daemon = new Daemon( launch: ["--active"] );
         daemon.Handle( new DesktopNotificationFinished( new FixedWorkerNotice( WorkerNoticeId.NotificationHelperMissing ) ) );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );

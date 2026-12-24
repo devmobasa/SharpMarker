@@ -1,17 +1,10 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Sessions;
 
 namespace SharpMarker.Interaction.Menus;
-
-internal enum PaletteKind
-{
-    Commands, Stamps, Selection, Boards, Pages, Presets, Colours, Sessions, Fonts, Profiles, Templates, Layouts, Themes, StatusPositions, ZoomPositions,
-    HudPositions, Landings, Languages, TextWeights, DrawingAreas
-}
 
 /// <summary>A cached search result; its value travels through the normal command dispatcher only on confirmation.</summary>
 internal sealed record PaletteResult( PaletteKind Kind, string Label, string Command, object? Value = null )

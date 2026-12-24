@@ -203,7 +203,7 @@ public sealed class ToolSelectionTests
 
         Assert.Equal( 2, s
             .App.Build( )
-            .Count( node => node.Payload is WidgetVisual { Kind: "handle" } ) );
+            .Count( node => node.Payload is WidgetVisual { Kind: WidgetKind.Handle } ) );
 
         s
             .Press( 300, 250, Modifiers.Shift )

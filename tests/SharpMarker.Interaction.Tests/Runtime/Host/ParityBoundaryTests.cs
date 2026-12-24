@@ -167,7 +167,7 @@ public sealed class ParityBoundaryTests
 
         Assert.Contains( "Open command palette…", labels );
         Assert.Contains( "Review annotated screen PNG", labels );
-        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Slider" } );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Slider } );
         var tools = s.Session.Tools;
         var id = s.App.State.StyleLibrary.Presets[0].Id;
         s.Command( CommandNames.ChooseStylePreset, id );

@@ -181,7 +181,7 @@ public sealed partial class NoticeButtonTests
             .Where( node => node.Key.Owner.StartsWith( toast + ":", StringComparison.Ordinal ) )
             .Select( node => node.Payload )
             .OfType<WidgetVisual>( )
-            .Where( widget => widget.Kind == WidgetKinds.ActionButton )
+            .Where( widget => widget.Kind == WidgetKind.ActionButton )
             .Select( widget => widget.Label )
     ];
 

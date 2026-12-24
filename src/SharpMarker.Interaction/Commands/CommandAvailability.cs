@@ -3,6 +3,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Recording;
+using SharpMarker.Interaction.Runtime.Core;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 
 namespace SharpMarker.Interaction.Commands;
@@ -22,7 +23,7 @@ internal static partial class CommandAvailability
             return new( RefusalReason.Busy, BusyText( context ) );
         }
 
-        if ( Presentation( name, context ) is { } presentation )
+        if ( Presentation( command, context ) is { } presentation )
         {
             return presentation;
         }
@@ -104,16 +105,25 @@ internal static partial class CommandAvailability
         return null;
     }
 
-    private static Availability? Presentation( string name, CommandContext context ) =>
-        name is not (CommandNames.ToggleQuickHelp or CommandNames.DuplicateBoard or CommandNames.PeekBoards)
-            ? null
-            :
-            name == CommandNames.ToggleQuickHelp && context.ChromeHidden
-                ?
-                new( RefusalReason.ChromeHidden, context.UiText.Refusals.QuickHelpNeedsVisibleChrome )
-                : context is { ComposingText: true } or { Gesture: true } or { ButtonsHeld: true } or { Busy: true }
-                    ? new( RefusalReason.Busy, BusyText( context ) )
-                    : null;
+    private static Availability? Presentation( CommandDef command, CommandContext context )
+    {
+        if ( !command.Specification.NeedsSettledInput )
+        {
+            return null;
+        }
+
+        if ( command.Name == CommandNames.ToggleQuickHelp && context.ChromeHidden )
+        {
+            return new( RefusalReason.ChromeHidden, context.UiText.Refusals.QuickHelpNeedsVisibleChrome );
+        }
+
+        if ( context is { ComposingText: true } or { Gesture: true } or { ButtonsHeld: true } or { Busy: true } )
+        {
+            return new( RefusalReason.Busy, BusyText( context ) );
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// A command that chooses the tool: a tool, the radial menu that offers them, the tool reset, holding or switching the eraser, or a preset

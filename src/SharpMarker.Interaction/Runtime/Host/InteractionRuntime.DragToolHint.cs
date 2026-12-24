@@ -1,7 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
@@ -111,7 +110,7 @@ internal sealed partial class InteractionRuntime
         var icon = DragHintIcons[hint.Tool];
         if ( _badge is not { Payload: WidgetVisual kept } || _badge.Bounds != bounds || kept.IconKey != icon || kept.Color != hint.Color )
         {
-            var visual = new WidgetVisual( WidgetKinds.Button, "" )
+            var visual = new WidgetVisual( WidgetKind.Button, "" )
             {
                 Look = WidgetLook.PresetSlot,
                 Hovered = true,

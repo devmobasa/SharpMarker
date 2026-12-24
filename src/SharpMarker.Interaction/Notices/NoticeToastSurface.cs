@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
@@ -225,14 +224,14 @@ internal sealed class NoticeToastSurface : IDodging
     {
         var bounds = Bounds;
         var messageBounds = new Rect2( bounds.Left + MessageInset, bounds.Top, ButtonBounds( 0 ).Left - Gap, bounds.Bottom );
-        var label = new WidgetVisual( WidgetKinds.Label, _message );
-        builder.Add( new( new( NodeLayer.Overlay, Id.Value, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+        var label = new WidgetVisual( WidgetKind.Label, _message );
+        builder.Add( new( new( NodeLayer.Overlay, Id.Value, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Panel, "" ) ) );
         builder.Add( new( new( NodeLayer.Overlay, _labelOwner, 0 ), messageBounds, NodeSpace.Screen, label ) );
 
         for ( var index = 0; index < _actions.Length; index++ )
         {
             var action = _actions[index];
-            var visual = new WidgetVisual( WidgetKinds.ActionButton, action.Label, Pressed: _pressed == action.Name ) { Centered = true };
+            var visual = new WidgetVisual( WidgetKind.ActionButton, action.Label, Pressed: _pressed == action.Name ) { Centered = true };
             builder.Add( new( new( NodeLayer.Overlay, _buttonOwners[index], 0 ), ButtonBounds( index ), NodeSpace.Screen, visual ) );
         }
     }

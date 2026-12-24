@@ -68,7 +68,7 @@ public sealed class CaptureRoutingTests
         Assert.True( s.App.State.Operations.IsBusy( OperationSlot.Capture ) );
         var chip = s
             .App.Build( )
-            .Single( node => node.Payload is WidgetVisual { Label: "Cancel", Kind: "ActionButton" } );
+            .Single( node => node.Payload is WidgetVisual { Label: "Cancel", Kind: WidgetKind.ActionButton } );
 
         s
             .Press( chip.Bounds.Center.X, chip.Bounds.Center.Y )

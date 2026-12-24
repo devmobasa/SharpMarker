@@ -53,15 +53,16 @@ internal sealed partial class InteractionRuntime
     /// Nothing ties the toolbar to its monitor: no press or gesture, text edit, menu, panel or dialog, and no zoom or freeze of that
     /// monitor's own desktop. A freeze of every monitor at 100% goes with the toolbar, so it does not hold it.
     /// </summary>
-    internal bool CanFollowPointer( ) => CanPressElsewhere( ) && (IsFrozenEverywhere( ) || State.Viewport.Frozen is null && !State.Freeze.HeldByUser);
+    internal bool CanFollowPointer( ) => !Canvas.HasGesture && CanPressElsewhere( ) &&
+                                         (IsFrozenEverywhere( ) || State.Viewport.Frozen is null && !State.Freeze.HeldByUser);
 
     /// <summary>Every monitor is frozen, each into a tile the toolbar takes along to it.</summary>
     private bool IsFrozenEverywhere( ) => State.Viewport.Frozen is { Tiles.IsEmpty: false };
 
     /// <summary>
-    /// Nothing on the toolbar's monitor holds a press: no press or gesture, text edit, menu, panel or dialog, and its view is at 100%, so a
-    /// press on another monitor lands where it was made. A freeze leaves the other monitors drawing, over their own frozen desktops when
-    /// every monitor froze.
+    /// Nothing on the toolbar's monitor holds a press: no captured press or touch gesture, text edit, menu, panel or dialog, and its view is
+    /// at 100%, so a press on another monitor lands where it was made, including further points of a freeform polygon. A freeze leaves the
+    /// other monitors drawing, over their own frozen desktops when every monitor froze.
     /// </summary>
     internal bool CanPressElsewhere( ) => !TouchInput.Recognizing && Router.Captured is null &&
                                         Router.TextInput is null &&

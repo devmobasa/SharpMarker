@@ -98,7 +98,7 @@ public sealed class CanvasReviewFlowTests
 
     private static bool IsReviewButton( DisplayNode node )
     {
-        return node.Key.Owner.StartsWith( ReviewPrefix, StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: WidgetKinds.Button };
+        return node.Key.Owner.StartsWith( ReviewPrefix, StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: WidgetKind.Button };
     }
 
     private static void Click( PreviewSession session, string owner )

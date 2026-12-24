@@ -26,7 +26,7 @@ internal sealed partial class ChromePainter
 
     private void PaintWidget( SKCanvas canvas, SKRect bounds, WidgetVisual widget )
     {
-        if ( widget.Kind is WidgetKinds.Panel or WidgetKinds.Tooltip )
+        if ( widget.Kind is WidgetKind.Panel or WidgetKind.Tooltip )
         {
             WidgetPanel( canvas, bounds, widget );
 
@@ -38,7 +38,7 @@ internal sealed partial class ChromePainter
             return;
         }
 
-        if ( widget.Kind == WidgetKinds.Eyedropper )
+        if ( widget.Kind == WidgetKind.Eyedropper )
         {
             // The node is the hint strip itself.
             canvas.DrawRoundRect( bounds, 7, 7, _paint );
@@ -47,7 +47,7 @@ internal sealed partial class ChromePainter
             return;
         }
 
-        if ( widget.Kind == LocalNames.Caret )
+        if ( widget.Kind == WidgetKind.Caret )
         {
             if ( widget.Focused )
             {
@@ -58,7 +58,7 @@ internal sealed partial class ChromePainter
             return;
         }
 
-        if ( widget.Kind == LocalNames.RotateHandle )
+        if ( widget.Kind == WidgetKind.RotateHandle )
         {
             _paint.Color = Accent;
             _paint.Style = SKPaintStyle.Fill;
@@ -67,7 +67,7 @@ internal sealed partial class ChromePainter
             return;
         }
 
-        if ( widget.Kind == LocalNames.VertexHandle )
+        if ( widget.Kind == WidgetKind.VertexHandle )
         {
             _paint.Style = SKPaintStyle.Fill;
             _paint.Color = Accent;
@@ -83,7 +83,7 @@ internal sealed partial class ChromePainter
             return;
         }
 
-        if ( widget.Kind == WidgetKinds.WrapHandle )
+        if ( widget.Kind == WidgetKind.WrapHandle )
         {
             // A filled grip at the frame's right edge: drag to set the wrap width.
             _paint.Color = Accent;
@@ -98,9 +98,9 @@ internal sealed partial class ChromePainter
             return;
         }
 
-        if ( widget.Kind is WidgetKinds.Handle or WidgetKinds.Marquee )
+        if ( widget.Kind is WidgetKind.Handle or WidgetKind.Marquee )
         {
-            _paint.Style = widget.Kind == WidgetKinds.Handle ? SKPaintStyle.Fill : SKPaintStyle.Stroke;
+            _paint.Style = widget.Kind == WidgetKind.Handle ? SKPaintStyle.Fill : SKPaintStyle.Stroke;
             _paint.StrokeWidth = 1;
             _paint.Color = Accent;
             canvas.DrawRect( bounds, _paint );
@@ -108,7 +108,7 @@ internal sealed partial class ChromePainter
             return;
         }
 
-        if ( widget.Kind == WidgetKinds.Separator )
+        if ( widget.Kind == WidgetKind.Separator )
         {
             _paint.Color = Edge( 40 );
             canvas.DrawRect( bounds.Left + 6, bounds.MidY, MathF.Max( 1, bounds.Width - 12 ), 1, _paint );
@@ -180,7 +180,7 @@ internal sealed partial class ChromePainter
                 labelBounds = NoticePainter.WarningMark( canvas, _paint, Panel, labelBounds );
             }
 
-            _context.Label( canvas, _paint, widget.Label, labelBounds, ink, widget.Kind == WidgetKinds.Hint ? 11 : 13, widget.Centered );
+            _context.Label( canvas, _paint, widget.Label, labelBounds, ink, widget.Kind == WidgetKind.Hint ? 11 : 13, widget.Centered );
         }
         else if ( widget.Opens )
         {
@@ -232,7 +232,7 @@ internal sealed partial class ChromePainter
 
     private void WidgetPanel( SKCanvas canvas, SKRect bounds, WidgetVisual widget )
     {
-        if ( widget.Kind == WidgetKinds.Panel )
+        if ( widget.Kind == WidgetKind.Panel )
         {
             // A soft drop shadow lifts a panel off light boards; its hairline edge keeps it apart from dark boards and windows.
             _paint.Color = new SKColor( 0, 0, 0, 56 );
@@ -241,14 +241,14 @@ internal sealed partial class ChromePainter
             canvas.DrawRoundRect( shadow, 7, 7, _paint );
         }
 
-        _paint.Color = widget.Kind == WidgetKinds.Tooltip ? new SKColor( 63, 66, 77 ) : ChromeContext.HelpColor( _context.HelpStyle?.Background, Panel );
+        _paint.Color = widget.Kind == WidgetKind.Tooltip ? new SKColor( 63, 66, 77 ) : ChromeContext.HelpColor( _context.HelpStyle?.Background, Panel );
         canvas.DrawRoundRect( bounds, 7, 7, _paint );
-        if ( widget.Kind == WidgetKinds.Panel )
+        if ( widget.Kind == WidgetKind.Panel )
         {
             _context.Hairline( canvas, _paint, bounds, 7 );
         }
 
-        if ( widget.Kind == WidgetKinds.Tooltip )
+        if ( widget.Kind == WidgetKind.Tooltip )
         {
             _context.Label( canvas, _paint, widget.Label, bounds, SKColors.White, 12 );
         }
@@ -345,13 +345,4 @@ internal sealed partial class ChromePainter
 
         canvas.Restore( );
     }
-}
-
-file static class LocalNames
-{
-    internal const string Caret = "caret";
-
-    internal const string RotateHandle = "rotate-handle";
-
-    internal const string VertexHandle = "vertex-handle";
 }

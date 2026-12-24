@@ -1,6 +1,5 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 

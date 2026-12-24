@@ -37,7 +37,7 @@ public sealed partial class PaletteCloseMatchTests
         s.Key( TestKeys.Enter );
 
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
-        Assert.Contains( Rows( s ), row => row.Kind == WidgetKinds.SectionHeader && row.Label == "Interface theme" );
+        Assert.Contains( Rows( s ), row => row.Kind == WidgetKind.SectionHeader && row.Label == "Interface theme" );
     }
 
     [Fact]

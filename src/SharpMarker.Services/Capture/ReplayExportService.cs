@@ -4,6 +4,7 @@ using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Replay;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 using SharpMarker.Services.Processes;

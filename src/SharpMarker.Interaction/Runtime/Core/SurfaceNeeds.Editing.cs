@@ -1,9 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Commands;
-using SharpMarker.Interaction.Input;
-using SharpMarker.Interaction.Presentation;
 
 namespace SharpMarker.Interaction.Runtime.Core;
 
@@ -17,32 +14,6 @@ internal interface IFontChoice
     string FontFamily { get; }
 
     Outcome ChooseFont( string family );
-}
-
-/// <summary>A command's keys and changing them, the drag modifiers of the tools, and the notice a refused change told.</summary>
-internal interface IShortcutEdits
-{
-    string? ShortcutRefusal( CommandDef command, KeyEvent key );
-
-    Outcome SetShortcut( CommandDef command, KeyEvent key );
-
-    Outcome AddShortcut( CommandDef command, KeyEvent key );
-
-    Outcome ReplaceShortcut( CommandDef command, KeyChord old, KeyEvent key );
-
-    Outcome RemoveShortcut( CommandDef command, KeyChord chord );
-
-    /// <summary>A command's keys, in the order the palette shows them.</summary>
-    ImmutableArray<ParsedChord> ShortcutChords( CommandDef command );
-
-    /// <summary>A command's keys as the palette shows them, or empty with none.</summary>
-    string ShortcutKeys( CommandDef command );
-
-    Outcome ChooseToolDrag( CommandDef command, DragModifier modifier );
-
-    DrawingConfig DrawingConfig { get; }
-
-    string? Notice { get; }
 }
 
 /// <summary>What the context menu's entries and header show besides the commands: the boards, the tool, the selection and the presentation.</summary>

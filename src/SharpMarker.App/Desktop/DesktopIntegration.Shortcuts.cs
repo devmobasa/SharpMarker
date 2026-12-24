@@ -36,11 +36,11 @@ internal sealed partial class DesktopIntegration
         }
 
         Shortcuts = new( Environment.GetEnvironmentVariable( ConfigTokens.EnvironmentNames.DBUSSESSIONBUSADDRESS ), entry,
-            edge => _completions.Post( new ShortcutReceived( edge, _time.GetTimestamp( ) ) ),
-            generation => _completions.Post( new ShortcutsLost( generation ) ), _logger, _host.LanguageText.Services,
+            edge => _post( new ShortcutReceived( edge, _time.GetTimestamp( ) ) ),
+            generation => _post( new ShortcutsLost( generation ) ), _logger, _host.LanguageText.Services,
             preferredTrigger: _host.Config.Daemon.ToggleShortcut );
 
-        _lockWatch = new( ( ) => _completions.Post( new SessionLocked( ) ), _logger );
+        _lockWatch = new( ( ) => _post( new SessionLocked( ) ), _logger );
     }
 
     private void StopShortcuts( )

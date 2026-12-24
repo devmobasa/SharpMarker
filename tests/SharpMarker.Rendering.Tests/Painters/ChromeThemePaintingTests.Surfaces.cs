@@ -140,9 +140,9 @@ public sealed partial class ChromeThemePaintingTests
         if ( name == "warning" )
         {
             var panel = new DisplayNode( new( NodeLayer.Chrome, "warning", 0 ), new( 20, 20, 380, 80 ), NodeSpace.Screen,
-                new WidgetVisual( "Panel", "" ) );
+                new WidgetVisual( WidgetKind.Panel, "" ) );
             var warning = new DisplayNode( new( NodeLayer.Chrome, "warning", 1 ), new( 24, 28, 376, 72 ), NodeSpace.Screen,
-                new WidgetVisual( "Hint", "Colour is hard to see on this board" ) { Warning = true } );
+                new WidgetVisual( WidgetKind.Hint, "Colour is hard to see on this board" ) { Warning = true } );
 
             return (ComposerTests.Frame( [], panel ).Add( warning ), new( 400, 100 ));
         }
@@ -159,7 +159,7 @@ public sealed partial class ChromeThemePaintingTests
                 .Where( node => node.Key.Owner.StartsWith( "saved:", StringComparison.Ordinal ) )
                 .Select( node => node.Payload )
                 .OfType<WidgetVisual>( )
-                .Where( visual => visual.Kind == WidgetKinds.ActionButton )
+                .Where( visual => visual.Kind == WidgetKind.ActionButton )
                 .Select( visual => visual.Label ) );
 
             return (frame, new( 800, 600 ));

@@ -4,7 +4,6 @@ using SharpMarker.Config;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Processes;
 using SharpMarker.TestSupport;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -30,8 +29,8 @@ public sealed class RestoreNoticeTests
     {
         using var app = new Daemon( save: true, tray: true );
         var controller = app.Controller;
-        var paths = ( AppPaths ) app.Field( "_paths" )!;
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var paths = app.Paths;
+        var persistence = app.Persistence;
 
         using var reservations = new SessionReservations( null );
         var path = Path.Combine( paths.StateDirectory, "Created.wayscriber" );
@@ -62,7 +61,7 @@ public sealed class RestoreNoticeTests
         controller.Execute( CommandNames.ToggleBlackboard );
         var white = controller.State.Session.Tools.StyleFor( Domain.Tool.Pen ).Stroke;
 
-        var paths = ( AppPaths ) app.Field( "_paths" )!;
+        var paths = app.Paths;
         var path = Path.Combine( paths.StateDirectory, "Current.wayscriber" );
         using var reservations = new SessionReservations( null );
         Assert.True( reservations.Reserve( path ) );
@@ -143,10 +142,7 @@ public sealed class RestoreNoticeTests
             File.WriteAllText( paths.DefaultSession, "broken JSON" );
             var store = new ConfigurationStore( paths );
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
-            var controller = ( InteractionController ) typeof( ActiveApplication )
-                .GetField( "_controller", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic )!
-                .GetValue( app )!;
-
+            var controller = app.Controller;
             var text = string.Join( " ", controller.Build( ).Select( node => (node.Payload as WidgetVisual)?.Label ) );
             Assert.Contains( Path.GetFileName( paths.DefaultSession ), text );
             Assert.Contains( "Open sessions", text );

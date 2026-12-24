@@ -20,7 +20,7 @@ public sealed class ToolbarScaleTests
         Assert.Equal( Tool.Arrow, s.Session.Tools.CurrentTool );
 
         var slider = s.App.Build( ).First( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) &&
-                                                node.Payload is WidgetVisual { Kind: "Slider", Slider.Compact: true } );
+                                                node.Payload is WidgetVisual { Kind: WidgetKind.Slider, Slider.Compact: true } );
         var before = Assert.IsType<WidgetVisual>( slider.Payload ).Value;
         s.Move( slider.Bounds.Center.X, slider.Bounds.Center.Y ).Scroll( 1 );
         var after = Assert.IsType<WidgetVisual>( Node( s, slider.Key.Owner ).Payload ).Value;

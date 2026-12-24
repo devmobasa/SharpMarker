@@ -144,20 +144,17 @@ internal readonly struct SessionRootFiles(
 
     /// <summary>
     /// Records what a save left beside the path, once every link and rename is done, since each changes a file's identity: the root it wrote,
-    /// when it wrote its own encoding, and the root it replaced when the backup is a second name for that file. A backup made from the written
-    /// root shares the root's file, so recording the root records it too.
+    /// and the root it replaced when the backup is a second name for that file. A backup made from the written root shares the root's file, so
+    /// recording the root records it too.
     /// </summary>
-    public void RememberPublished( RootFacts written, bool encoded, RootFacts? replaced )
+    public void RememberPublished( RootFacts written, RootFacts? replaced )
     {
         if ( replaced is not null )
         {
             Remember( files.Backup, replaced );
         }
 
-        if ( encoded )
-        {
-            Remember( files.Root, written );
-        }
+        Remember( files.Root, written );
     }
 
     /// <summary>

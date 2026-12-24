@@ -31,14 +31,14 @@ public sealed class PaletteDiscoverabilityTests
     {
         var s = Scenario.Start( ).Command( CommandNames.OpenCommandPalette );
         var rows = Rows( s );
-        Assert.Equal( WidgetKinds.SectionHeader, rows[0].Kind );
+        Assert.Equal( WidgetKind.SectionHeader, rows[0].Kind );
         Assert.Equal( "Suggested", rows[0].Label );
-        Assert.Contains( rows, row => row.Kind == WidgetKinds.SectionHeader && row.Label == "All commands" );
-        Assert.Equal( rows.Where( row => row.Kind == WidgetKinds.Command ).Select( row => row.Label ).Distinct( ),
-            rows.Where( row => row.Kind == WidgetKinds.Command ).Select( row => row.Label ) );
-        Assert.DoesNotContain( rows, row => row.Kind == WidgetKinds.SectionHeader && row.Focused );
+        Assert.Contains( rows, row => row.Kind == WidgetKind.SectionHeader && row.Label == "All commands" );
+        Assert.Equal( rows.Where( row => row.Kind == WidgetKind.Command ).Select( row => row.Label ).Distinct( ),
+            rows.Where( row => row.Kind == WidgetKind.Command ).Select( row => row.Label ) );
+        Assert.DoesNotContain( rows, row => row.Kind == WidgetKind.SectionHeader && row.Focused );
         s.Key( TestKeys.Down );
-        Assert.DoesNotContain( Rows( s ), row => row.Kind == WidgetKinds.SectionHeader && row.Focused );
+        Assert.DoesNotContain( Rows( s ), row => row.Kind == WidgetKind.SectionHeader && row.Focused );
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class PaletteDiscoverabilityTests
         var suggested = Rows( s )
             .SkipWhile( row => row.Label != "Suggested" )
             .Skip( 1 )
-            .TakeWhile( row => row.Kind == WidgetKinds.Command )
+            .TakeWhile( row => row.Kind == WidgetKind.Command )
             .ToArray( );
 
         Assert.Equal( ["Capture region with review", "Copy text from screen", "Go to whiteboard", "Enter presenter mode", "Go to page…", "Manage sessions…"],

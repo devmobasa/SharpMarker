@@ -158,7 +158,7 @@ public sealed partial class RedactionOutputTests
         var session = PicturePage( page );
         var after = session.Document.Active;
         var before = after with { Shapes = RedactedStacks.BeforeMove( after.Shapes ) };
-        var frames = Interaction.Runtime.Core.ReplayFrames.Covered( [before, after], KindCatalog.Create( ), new( new TestTextLayout( ), _ => null ) );
+        var frames = Interaction.Replay.ReplayFrames.Covered( [before, after], KindCatalog.Create( ), new( new TestTextLayout( ), _ => null ) );
         var view = new Viewport( new( RedactedPage.Width, RedactedPage.Height ) );
         var request = new SaveReplay( new( 1 ), session, after.Id, frames, view, ReplayFormat.Mp4, [ReplayStepMilliseconds], ReplayOptions, Title, Title,
             Title );

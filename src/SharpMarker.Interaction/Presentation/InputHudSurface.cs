@@ -1,7 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Canvas;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
@@ -27,7 +26,7 @@ internal sealed class InputHudSurface( IInputHudContext app ) : IDodging
 
     public SurfaceId Id { get; } = new( Name );
 
-    public SurfaceTraits Traits => SurfaceTraits.Chrome;
+    public SurfaceTraits Traits => SurfaceTraits.Chrome | SurfaceTraits.Permanent;
 
     public int StackOrder => 27;
 
@@ -275,6 +274,14 @@ internal sealed class InputHudSurface( IInputHudContext app ) : IDodging
     private float Clamp( float top, Size2 size ) => Math.Clamp( top, Gap, MathF.Max( Gap, size.Height - Height - Gap ) );
 
     public long? NextDeadline( long now ) => app.InputHud.NextDeadline( app.InputHudConfig );
+}
+
+/// <summary>What the input HUD uses.</summary>
+internal interface IInputHudContext : IPanelBasics, IChromeObstacles, IChromeMenus, IStateRevisions, IPassthroughChrome
+{
+    InputHud InputHud { get; }
+
+    InputHudConfig InputHudConfig { get; }
 }
 
 file static class LocalNames

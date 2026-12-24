@@ -8,7 +8,7 @@ public sealed class InteractionOwnershipTests
 {
     [Theory]
     [InlineData( "context.Session = session;", "CS0200" )]
-    [InlineData( "var surface = new WidgetSurface(controller, \"bad\", new Button(\"b\",\"undo\"), default);", "CS1503" )]
+    [InlineData( "var surface = new WidgetSurface(controller, \"bad\", new Button(\"b\",\"undo\"), default);", "CS1729" )]
     [InlineData( "var state = context.State;", "CS1061" )]
     public void PanelsCannotAssignSessionsOrReceiveTheController( string statement, string error )
     {

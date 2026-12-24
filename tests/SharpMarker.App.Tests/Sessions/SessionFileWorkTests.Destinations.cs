@@ -99,7 +99,7 @@ public sealed partial class SessionFileWorkTests
             Directory.CreateSymbolicLink( alias, real );
             var source = Path.Combine( real, "Current.wayscriber" );
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var persistence = new SessionPersistence( source, TimeProvider.System, queue );
+            using var persistence = new SessionPersistence( source, TimeProvider.System, result => queue.Post( result ) );
             persistence.Restore( load: false );
             var session = Scenario
                 .Start( )
@@ -156,16 +156,10 @@ public sealed partial class SessionFileWorkTests
             Assert.True( store.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" } } )
                 .Success );
 
-            var type = typeof( ActiveApplication );
-            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon", "--active"] ), paths, store, store.Load( ) );
 
-            T Field<T>( string name ) => ( T ) type.GetField( name, flags )!.GetValue( app )!;
-
-            void Invoke( string name ) => type.GetMethod( name, flags )!.Invoke( app, null );
-
-            var controller = Field<InteractionController>( "_controller" );
-            var queue = Field<OwnerCompletionQueue<OwnerResult>>( "_completions" );
+            var controller = app.Controller;
+            var queue = app.Completions;
             var handle = new Action<OwnerResult>( app.Handle );
             using var server = new FakeWaylandCompositor( [
                 .. FakeWaylandCompositor.OverlayGlobals( ),
@@ -196,7 +190,7 @@ public sealed partial class SessionFileWorkTests
             controller.Handle( new TextCommit( 0, "Renamed", 0, 0 ) );
             outcome = controller.Handle( new KeyEvent( 0, KeyCode.Enter, "", true, false, Modifiers.None ) );
             var request = Assert.Single( outcome.Effects.OfType<SessionFileRequest>( ) );
-            var persistence = Field<SessionPersistence>( "_persistence" );
+            var persistence = app.Persistence;
             var source = persistence.ActivePath;
             using var snapshot = persistence.RetainSnapshot( request.Snapshot );
             using var delivered =
@@ -223,7 +217,7 @@ public sealed partial class SessionFileWorkTests
             Assert.True( hideTime < TimeSpan.FromMilliseconds( 200 ), "Hide waited for file publication: " + hideTime );
             Assert.Null( app.Showing.Overlay );
             queue.Drain( handle );
-            Invoke( "AfterOwnerStep" );
+            app.AfterOwnerStep( );
             persistence.Wait( );
             queue.Drain( handle );
             Assert.Equal( "Session renamed to Renamed", controller.State.Notices.Text );

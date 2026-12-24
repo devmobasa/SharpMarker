@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Text.Json.Nodes;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -27,12 +28,13 @@ internal sealed partial class BoardsPage : ISettingsPage
 
     private readonly ConfigurationDocument _document;
 
+    /// <summary>The rows the page does not build itself, which the window treats like the rows of a generated page.</summary>
+    private readonly GeneratedSettingsPage _generated;
+
     private readonly Action _changed;
 
     /// <summary>Whether the page still shows what the document holds; a page a rebuild or a load has retired writes nothing.</summary>
     private readonly Func<bool> _current;
-
-    private readonly ComboBox _start = new( );
 
     private readonly BoardGalleryGrid _templates = new( ) { Name = BoardsNames.Gallery };
 
@@ -40,20 +42,20 @@ internal sealed partial class BoardsPage : ISettingsPage
 
     private readonly Button _add = new( );
 
-    private readonly QuietUpdate _quiet = new( );
-
     private int _made;
 
     /// <param name="document">The edited configuration.</param>
+    /// <param name="generated">The generated rows of the page's settings.</param>
     /// <param name="changed">Runs after an edit.</param>
     /// <param name="current">Whether the page still belongs to the window's current build and the document's current content.</param>
-    internal BoardsPage( ConfigurationDocument document, Action changed, ConfiguratorText text, CultureInfo formatCulture,
+    internal BoardsPage( ConfigurationDocument document, GeneratedSettingsPage generated, Action changed, ConfiguratorText text, CultureInfo formatCulture,
         Func<StylePreviewRenderer> renderer, string? selectedId = null, Func<bool>? current = null )
     {
         _current = current ?? (( ) => true);
         _text = text;
         _formatCulture = formatCulture;
         _document = document;
+        _generated = generated;
         _changed = changed;
         _renderer = renderer;
         _selectedId = selectedId;
@@ -61,13 +63,7 @@ internal sealed partial class BoardsPage : ISettingsPage
         View = SettingsLayout.Page( SettingsCatalog.Title( ConfiguratorSections.Boards, _text ),
             SettingsCatalog.SectionDescription( "boards", _text ), Reset.View );
         var rows = new StackPanel( );
-        rows.Children.Add( Row( BoardKeys.Start, Start( ), _text.Boards.DefaultModeBoard, ResetStart ) );
-        rows.Children.Add( NumberRow( BoardKeys.MaxCount, (BoardsConfig.SmallestMaxCount, BoardsConfig.LargestMaxCount, 1) ) );
-        rows.Children.Add( NumberRow( BoardKeys.PeekDelayMs, (0, BoardsConfig.LargestPeekDelayMs, PeekDelayStepMs) ) );
-        foreach ( var row in SwitchRows( ) )
-        {
-            rows.Children.Add( row );
-        }
+        rows.Children.AddRange( generated.BareRows );
 
         SettingsLayout.Separate( rows );
         View.Children.Add( SettingsLayout.Card( rows ) );
@@ -88,6 +84,8 @@ internal sealed partial class BoardsPage : ISettingsPage
 
     Control ISettingsPage.View => View;
 
+    GeneratedSettingsPage ISettingsPage.Rows => _generated;
+
     /// <summary>Reveals a setting row or a template's card by key; the page takes every key it is asked for.</summary>
     bool ISettingsPage.Reveal( string key )
     {
@@ -96,7 +94,14 @@ internal sealed partial class BoardsPage : ISettingsPage
         return true;
     }
 
-    void ISettingsPage.Refresh( SettingsSession session ) => RefreshMarkers( );
+    string? ISettingsPage.Describe( string key, JsonNode? value ) =>
+        key == BoardKeys.Start ? (( ISettingsPage ) _generated).Describe( key, value ) : null;
+
+    void ISettingsPage.Refresh( SettingsSession session )
+    {
+        (( ISettingsPage ) _generated).Refresh( session );
+        RefreshMarkers( );
+    }
 
     void ISettingsPage.Leave( ) => DismissRemoval( );
 
@@ -396,7 +401,6 @@ internal sealed partial class BoardsPage : ISettingsPage
                 }
 
                 _page.TemplateEdited( this );
-                _page.ShowStart( );
             }
 
             return (written, taken);

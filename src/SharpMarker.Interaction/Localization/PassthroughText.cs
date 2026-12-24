@@ -1,19 +1,41 @@
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>The passthrough chip and its states.</summary>
-public abstract class PassthroughText
+public sealed partial class PassthroughText
 {
-    public abstract string Draw { get; }
+    public required string Draw { get; init; }
 
-    public abstract string Pass { get; }
+    public required string Pass { get; init; }
 
-    public abstract string Drawing { get; }
+    public required string Drawing { get; init; }
 
-    public abstract string PassThrough { get; }
+    public required string PassThrough { get; init; }
 
-    public abstract string DrawingHeld { get; }
+    public required string DrawingHeld { get; init; }
 
-    public abstract string DrawingOneStroke { get; }
+    public required string DrawingOneStroke { get; init; }
 
-    public abstract string ClicksReachTheDesktop { get; }
+    public required string ClicksReachTheDesktop { get; init; }
+
+    public static PassthroughText English { get; } = new( )
+    {
+        Draw = "Draw",
+        Pass = "Pass",
+        Drawing = "Drawing",
+        PassThrough = "Pass through",
+        DrawingHeld = "Drawing · held",
+        DrawingOneStroke = "Drawing · one stroke",
+        ClicksReachTheDesktop = "Clicks reach the desktop"
+    };
+
+    public static PassthroughText SimplifiedChinese { get; } = new( )
+    {
+        Draw = "绘制",
+        Pass = "穿透",
+        Drawing = "绘图",
+        PassThrough = "穿透",
+        DrawingHeld = "绘图 · 按住",
+        DrawingOneStroke = "绘图 · 一笔",
+        ClicksReachTheDesktop = "点击穿透到桌面"
+    };
 }

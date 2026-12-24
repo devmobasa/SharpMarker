@@ -24,7 +24,7 @@ public sealed partial class SessionPersistenceTests
             Directory.CreateDirectory( directory.Path );
         }
 
-        using var owner = new SessionPersistence( directory.Path, clock, queue );
+        using var owner = new SessionPersistence( directory.Path, clock, result => queue.Post( result ) );
         var app = new InteractionController( new AppConfig( ), clock, new TestTextLayout( ), new( 800, 600 ) );
         app.Execute( command );
         owner.Start( app.PersistenceSnapshot );
@@ -53,7 +53,7 @@ public sealed partial class SessionPersistenceTests
         var path = directory.Path;
         if ( failPrimary )
         {
-            var recovery = owner.Finish( app.PersistenceSnapshot, Accept, TimeSpan.FromSeconds( 2 ) );
+            var recovery = owner.Finish( app.PersistenceSnapshot, ( ) => queue.Drain( Accept ), TimeSpan.FromSeconds( 2 ) );
             Assert.NotNull( recovery );
             path = recovery;
         }

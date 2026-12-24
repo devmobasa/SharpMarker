@@ -15,14 +15,14 @@ internal sealed partial class ActiveApplication
     /// <summary>App failure conditions, held through opening commands or offered to the Decision queue.</summary>
     private readonly FailureGateway _failures;
 
-    private readonly ShowNotices _showNotices;
+    internal ShowNotices ShowNotices { get; }
 
     /// <summary>The overlay's connection failed. That is told while the user still waits for the overlay, not after a hide.</summary>
     private void TellTransportFailure( Exception error )
     {
         if ( Showing.State.IsAwaited )
         {
-            _showNotices.Failed( error );
+            ShowNotices.Failed( error );
         }
     }
 
@@ -31,7 +31,7 @@ internal sealed partial class ActiveApplication
     {
         if ( StartupFailure.Concerns( _launch ) && !Showing.Stopped && !Showing.HasActivated )
         {
-            _showNotices.Failed( error );
+            ShowNotices.Failed( error );
         }
     }
 

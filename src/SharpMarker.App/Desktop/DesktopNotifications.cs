@@ -17,6 +17,8 @@ internal sealed class DesktopNotifications( OwnerContext owner, DesktopTools too
 
     private string? _unseen;
 
+    internal void Send( string title, string message ) => owner.Jobs.Track( OwnerJob.Notification, SendAsync( title, message ) );
+
     internal async Task SendAsync( string title, string message )
     {
         var unseen = owner.Controller.UiText.AppNotices.NoticeAndWarning( title, message );
@@ -24,7 +26,7 @@ internal sealed class DesktopNotifications( OwnerContext owner, DesktopTools too
                 tools.Notifier, timeoutSeconds: tools.NotificationTimeoutSeconds )
             .ConfigureAwait( false );
 
-        owner.Completions.Post( new DesktopNotificationFinished( result.Feedback, Problem( result ), result.Success ? null : unseen ) );
+        owner.Post( new DesktopNotificationFinished( result.Feedback, Problem( result ), result.Success ? null : unseen ) );
     }
 
     /// <summary>What ended a send that did not deliver its notification, in English for the log; null when it did, or was cancelled.</summary>

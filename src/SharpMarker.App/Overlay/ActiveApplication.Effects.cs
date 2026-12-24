@@ -21,6 +21,8 @@ internal sealed partial class ActiveApplication
 {
     private static readonly TimeSpan OutputLookupShutdownTimeout = TimeSpan.FromSeconds( 3 );
 
+    private static readonly TimeSpan BackgroundJobsShutdownTimeout = TimeSpan.FromSeconds( 5 );
+
     private Task _openFolderWork = Task.CompletedTask;
 
     public void Handle( OwnerResult result )
@@ -250,24 +252,23 @@ internal sealed partial class ActiveApplication
     public void Dispose( )
     {
         Showing?.CancelOutputLookup( );
-        Onboarding?.Cancel( );
+        _jobs?.Cancel( );
 
         // A construction that failed before it had a logger has nothing to wait for either.
         var shutdown = _shutdown ?? new( Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance );
         try
         {
             // Each wait that times out or fails is logged, as a shutdown step is, so the disposal after it still runs.
-            shutdown.Run( ( ) => ShutdownWait.For( Showing?.OutputLookups ?? Task.CompletedTask, OutputLookupShutdownTimeout ) );
+            shutdown.Run( ShutdownStep.DisposeOutputLookups, ( ) => ShutdownWait.For( Showing?.OutputLookups, OutputLookupShutdownTimeout ) );
 
-            // The onboarding load may still be writing a new profile's state. Give it a bounded chance to finish.
-            shutdown.Run( ( ) => ShutdownWait.For( Onboarding?.LoadWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
-            shutdown.Run( ( ) => ShutdownWait.For( Onboarding?.ReleaseNoticeWork ?? Task.CompletedTask, TimeSpan.FromSeconds( 5 ) ) );
-            shutdown.Run( ( ) => Desktop?.Stop( ) );
+            // Background jobs may still be writing a new profile's onboarding state. Give them a bounded chance to finish.
+            shutdown.Run( ShutdownStep.DisposeBackgroundJobs, ( ) => _jobs?.Finish( BackgroundJobsShutdownTimeout ) );
+            shutdown.Run( ShutdownStep.DisposeStopDesktop, ( ) => Desktop?.Stop( ) );
             Showing?.DisposeOverlay( );
             _workers?.Dispose( );
+            _jobs?.Dispose( );
             Capture?.Dispose( );
             Desktop?.Dispose( );
-            Onboarding?.Dispose( );
         }
         finally
         {

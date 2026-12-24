@@ -67,7 +67,7 @@ internal sealed class ZoomPillPan( IZoomPillContext app )
         var width = app.TextLayout.Layout( tooltip.Text, new( FontNames.Sans, TooltipFontSize ), null, app.UiText.Language ).Size.Width;
         var size = new Size2( MathF.Ceiling( width ) + TooltipPadding, TooltipHeight );
         var bounds = Popover.Anchor( anchor, size, app.Size );
-        builder.Add( new( new( NodeLayer.Overlay, TooltipName, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.Tooltip, tooltip.Text ) ) );
+        builder.Add( new( new( NodeLayer.Overlay, TooltipName, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Tooltip, tooltip.Text ) ) );
     }
 
     internal bool CanMove( PanDirection direction ) => app.CanMovePillView( Delta( direction ) );

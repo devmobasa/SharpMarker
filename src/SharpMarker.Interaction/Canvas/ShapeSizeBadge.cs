@@ -4,9 +4,6 @@ using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Canvas;
 
-/// <summary>The size of a shape as it is dragged, in a small label by the pointer, painted like the measure tool's size label.</summary>
-public sealed record SizeBadgeVisual( string Text );
-
 /// <summary>
 /// The size badge of a shape drag: its text in scene units, which do not change with zoom, and its place beside the pointer. It is chrome
 /// in the presentation layer, so a capture, an export and a replay never hold it, and it is hidden where the recognition chip is.

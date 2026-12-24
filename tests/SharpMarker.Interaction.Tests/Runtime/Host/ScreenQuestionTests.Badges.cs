@@ -72,13 +72,13 @@ public sealed partial class ScreenQuestionTests
         Assert.Equal( "pointer", s.Effects.OfType<SetCursor>( ).Last( ).Shape );
         Assert.Equal( 0, BadgeLayout( s ).HoveredBadgeIndex );
         Assert.Same( original.Badges, BadgeLayout( s ).Badges );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKinds.Tooltip } tip && tip.Label == hint );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } tip && tip.Label == hint );
 
         s.Move( point.X + 80, point.Y + 40 );
 
         Assert.Equal( "crosshair", s.Effects.OfType<SetCursor>( ).Last( ).Shape );
         Assert.Same( original, BadgeLayout( s ) );
-        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKinds.Tooltip } tip && tip.Label == hint );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } tip && tip.Label == hint );
     }
 
     [Fact]

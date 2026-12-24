@@ -49,7 +49,7 @@ public sealed class HelpOverlayPaintingTests
 
         app.Execute( CommandNames.ToggleHelp );
         var nodes = app.Build( );
-        var rows = nodes.Where( node => node.Payload is WidgetVisual { Kind: "HelpGesture" } ).ToArray( );
+        var rows = nodes.Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.HelpGesture } ).ToArray( );
         Assert.Equal( gestures ? 7 : 3, rows.Length );
 
         using var bitmap = new SKBitmap( Width * scale, Height * scale, SKColorType.Rgba8888, SKAlphaType.Premul );

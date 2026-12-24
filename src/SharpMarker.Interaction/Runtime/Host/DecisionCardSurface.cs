@@ -362,7 +362,7 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
     private void Lay( Rect2 bounds )
     {
         _nodes.Clear( );
-        _nodes.Add( new( new( NodeLayer.Overlay, Id.Value, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+        _nodes.Add( new( new( NodeLayer.Overlay, Id.Value, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Panel, "" ) ) );
 
         var label = new Rect2( bounds.Left + Inset, bounds.Top + Inset, bounds.Right - Inset, bounds.Bottom - ButtonHeight - 2 * Inset );
         LayMark( label );
@@ -372,7 +372,7 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
         {
             var caption = Caption( index );
             var role = RoleAt( index );
-            var visual = new WidgetVisual( WidgetKinds.ActionButton, caption, Pressed: _pressed == index, Focused: _focused && _focus == index )
+            var visual = new WidgetVisual( WidgetKind.ActionButton, caption, Pressed: _pressed == index, Focused: _focused && _focus == index )
             {
                 Centered = true,
                 Primary = role == DecisionRole.Primary,
@@ -391,7 +391,7 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
         }
 
         var bar = new Rect2( message.Left, message.Top, message.Left + MarkWidth, message.Bottom );
-        var visual = new WidgetVisual( WidgetKinds.NoticeMark, "" );
+        var visual = new WidgetVisual( WidgetKind.NoticeMark, "" );
         _nodes.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Mark, 0 ), bar, NodeSpace.Screen, visual ) );
     }
 
@@ -406,17 +406,17 @@ internal sealed partial class DecisionCardSurface( DecisionCardContext app, Deci
         var (heading, detail) = Lines;
         if ( detail.Length == 0 )
         {
-            LayLine( bounds, WidgetKinds.NoticeHeading, heading, 0 );
+            LayLine( bounds, WidgetKind.NoticeHeading, heading, 0 );
 
             return;
         }
 
         var middle = (bounds.Top + bounds.Bottom) / 2;
-        LayLine( new( bounds.Left, bounds.Top, bounds.Right, middle ), WidgetKinds.NoticeHeading, heading, 0 );
-        LayLine( new( bounds.Left, middle, bounds.Right, bounds.Bottom ), WidgetKinds.NoticeDetail, detail, 1 );
+        LayLine( new( bounds.Left, bounds.Top, bounds.Right, middle ), WidgetKind.NoticeHeading, heading, 0 );
+        LayLine( new( bounds.Left, middle, bounds.Right, bounds.Bottom ), WidgetKind.NoticeDetail, detail, 1 );
     }
 
-    private void LayLine( Rect2 bounds, string kind, string text, int index, string? owner = null )
+    private void LayLine( Rect2 bounds, WidgetKind kind, string text, int index, string? owner = null )
     {
         var visual = new WidgetVisual( kind, text );
         _nodes.Add( new( new( NodeLayer.Overlay, owner ?? Id.Value + LocalNames.Label, index ), bounds, NodeSpace.Screen, visual ) );

@@ -6,12 +6,12 @@ namespace SharpMarker.App;
 /// <summary>Copies portal mapping inputs on the owner thread, including connected outputs that do not show the overlay.</summary>
 internal static class PortalLayout
 {
-    internal static Func<CancellationToken, Task<PortalCaptureLayout?>> Reader( OwnerCompletionQueue<OwnerResult> completions ) => async stop =>
+    internal static Func<CancellationToken, Task<PortalCaptureLayout?>> Reader( Action<OwnerResult> post ) => async stop =>
     {
         stop.ThrowIfCancellationRequested( );
 
         var request = new PortalLayoutRequest( );
-        completions.Post( request );
+        post( request );
 
         return await request.Result
             .WaitAsync( stop )

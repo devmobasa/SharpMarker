@@ -4,6 +4,7 @@ using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Find;
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
@@ -325,9 +326,8 @@ internal sealed partial class SceneCommands
         var keepText = keepExistingText || _owner.Text.Active?.IsExisting != true;
         var result = touch.Combine( _owner.EndInProgress( InProgress.All, "Scene changed", keepText ) );
 
-        // The boards panel stays open over a page change it or anything else makes; adopting another session closes it.
-        var closing = State.Surfaces.Items.Where( surface =>
-            !InteractionRuntime.Permanent( surface ) && surface is not (ExportProgressSurface or BoardsPanelSurface or FindTextSurface) );
+        var closing = State.Surfaces.Items.Where( static surface =>
+            !InteractionRuntime.Permanent( surface ) && !surface.Traits.HasFlag( SurfaceTraits.StaysOverPageChange ) );
 
         foreach ( var surface in closing.ToArray( ) )
         {

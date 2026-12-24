@@ -1,7 +1,5 @@
-using System.Reflection;
 using SharpMarker.App;
 using SharpMarker.Config;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
@@ -39,10 +37,9 @@ public sealed class PdfCaptureExitTests
                 .Success );
 
             var args = exit is null ? new[] { "--daemon" } : ["--daemon", exit.Value ? "--exit-after-capture" : "--no-exit-after-capture"];
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             using var app = TestApplication.Create( LaunchOptions.Parse( args ), paths, store, store.Load( ) );
 
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", flags )!.GetValue( app )!;
+            var queue = app.Completions;
             var scenario = Scenario
                 .Start( config )
                 .Press( 600, 500 )

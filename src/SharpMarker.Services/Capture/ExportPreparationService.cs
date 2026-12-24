@@ -2,8 +2,8 @@ using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Foundation;
 using SharpMarker.Interaction.Canvas;
-using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Rendering;
 
 namespace SharpMarker.Services.Capture;

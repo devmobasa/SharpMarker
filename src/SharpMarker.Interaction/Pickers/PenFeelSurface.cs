@@ -27,7 +27,8 @@ internal sealed class PenFeelSurface( PenFeelContext app, Rect2 chip ) : ISurfac
 
     public SurfaceId Id => SurfaceId;
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context |
+                                   SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 50;
 

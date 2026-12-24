@@ -17,7 +17,7 @@ public sealed class RecoveryOpeningTests
     public void OpeningRemovesVanishedRecoveryCardsAndWaitingCounts( bool later, bool acknowledge )
     {
         string recovery = "";
-        using var daemon = new DaemonControlTests.Daemon( save: true, prepare: ( paths, _ ) =>
+        using var daemon = new Daemon( save: true, prepare: ( paths, _ ) =>
         {
             recovery = Path.Combine( paths.StateDirectory, "Drawing.recovery-0123456789abcdef0123456789abcdef.wayscriber" );
             using var snapshot = new StoredSession( Session.Create( ), 0, "unused.assets", DateTimeOffset.UtcNow );
@@ -54,7 +54,7 @@ public sealed class RecoveryOpeningTests
         Assert.Equal( acknowledge, File.Exists( recovery ) );
     }
 
-    private static IEnumerable<string> WaitingLabels( DaemonControlTests.Daemon daemon ) => daemon.Controller
+    private static IEnumerable<string> WaitingLabels( Daemon daemon ) => daemon.Controller
         .Build( )
         .Select( node => node.Payload )
         .OfType<StatusVisual>( )

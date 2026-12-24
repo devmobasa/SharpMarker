@@ -67,7 +67,8 @@ internal sealed class RadialMenuSurface : ISurface
 
     public SurfaceId Id => SurfaceId;
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context |
+                                   SurfaceTraits.ClosesOnLanguageChange | SurfaceTraits.ServesDrawing;
 
     public int StackOrder => 50;
 

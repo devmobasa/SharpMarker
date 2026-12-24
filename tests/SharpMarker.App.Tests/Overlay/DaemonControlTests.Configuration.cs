@@ -51,7 +51,7 @@ public sealed partial class DaemonControlTests
     public void ASettingTheOverlaySavesReachesTheSessionAtOnce( )
     {
         using var daemon = new Daemon( save: true );
-        var persistence = ( SharpMarker.App.SessionPersistence ) daemon.Field( "_persistence" )!;
+        var persistence = daemon.Persistence;
         var config = daemon.Controller.State.Config;
 
         daemon.Dispatch( new SaveConfiguration( config with { Session = config.Session with { AutosaveSeconds = 7 } } ) );

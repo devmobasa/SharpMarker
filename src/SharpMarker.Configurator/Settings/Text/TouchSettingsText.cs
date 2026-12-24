@@ -41,7 +41,6 @@ public abstract class TouchSettingsText
     {
         var captions = new Dictionary<string, string>( StringComparer.Ordinal )
         {
-            [TouchNames.Section] = words[Key.Title],
             [TouchNames.TouchpadPinch] = words[Key.TouchpadPinch],
             [TouchNames.Gestures] = words[Key.Gestures],
             [TouchNames.TwoFingerTapUndo] = words[Key.Undo],

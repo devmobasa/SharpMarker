@@ -139,10 +139,15 @@ public sealed partial class GoldenTests
         if ( name == "widgets" )
         {
             var builder = new DisplayListBuilder( );
-            string[] kinds = ["Button", "Toggle", "Swatch", "Slider", "TextField", "Tooltip", "Separator", "handle", "marquee", "caret"];
+            WidgetKind[] kinds =
+            [
+                WidgetKind.Button, WidgetKind.Toggle, WidgetKind.Swatch, WidgetKind.Slider, WidgetKind.TextField, WidgetKind.Tooltip, WidgetKind.Separator,
+                WidgetKind.Handle, WidgetKind.Marquee, WidgetKind.Caret
+            ];
+            string[] labels = ["Button", "Toggle", "Swatch", "Slider", "TextField", "Tooltip", "Separator", "handle", "marquee", "caret"];
             for ( var i = 0; i < kinds.Length; i++ )
             {
-                var visual = new WidgetVisual( kinds[i], kinds[i], Focused: i % 3 == 0, Pressed: i == 0, Value: 12,
+                var visual = new WidgetVisual( kinds[i], labels[i], Focused: i % 3 == 0, Pressed: i == 0, Value: 12,
                     Slider: i == 3 ? new( 1, 50, 0.52f, 1, [5, 10, 20], SharpMarker.Interaction.Widgets.SliderCurve.Width ) { Readout = "12px" } : null )
                 {
                     Checked = i == 1,

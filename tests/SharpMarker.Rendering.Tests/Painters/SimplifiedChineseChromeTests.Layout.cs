@@ -115,7 +115,7 @@ public sealed partial class SimplifiedChineseChromeTests
 
     private static IEnumerable<LabelBox> WidgetBoxes( SkiaTextLayoutEngine text, Rect2 bounds, WidgetVisual widget, string language )
     {
-        if ( widget.Kind == WidgetKinds.PanelHeader )
+        if ( widget.Kind == WidgetKind.PanelHeader )
         {
             var detail = widget.Detail ?? "";
             var width = MathF.Min( Measure( text, detail, 12, 400, language ), (bounds.Width - 32) / 2 );
@@ -125,7 +125,7 @@ public sealed partial class SimplifiedChineseChromeTests
             yield break;
         }
 
-        if ( widget.Kind == LocalNames.CaptionHint )
+        if ( widget.Kind == WidgetKind.CaptionHint )
         {
             var width = bounds.Width - 2 * PanelGrid.TextInset;
             yield return new( widget.Label, width, 11, Wrap: width );
@@ -149,7 +149,7 @@ public sealed partial class SimplifiedChineseChromeTests
             yield break;
         }
 
-        if ( widget.Kind == WidgetKinds.Command && widget.Look is WidgetLook.Action or WidgetLook.Back )
+        if ( widget.Kind == WidgetKind.Command && widget.Look is WidgetLook.Action or WidgetLook.Back )
         {
             foreach ( var box in MenuBoxes( text, bounds, widget, language ) )
             {
@@ -170,21 +170,21 @@ public sealed partial class SimplifiedChineseChromeTests
 
     private static LabelBox SimpleWidgetBox( Rect2 bounds, WidgetVisual widget )
     {
-        if ( widget.Kind == LocalNames.Caption || widget.Kind == LocalNames.ColorField )
+        if ( widget.Kind is WidgetKind.Caption or WidgetKind.ColorField )
         {
             var width = widget.Centered ? bounds.Width : PanelGrid.ValueColumn - PanelGrid.TextInset - 4;
 
             return new( widget.Label, width, 12 );
         }
 
-        if ( widget.Kind == WidgetKinds.SectionHeader )
+        if ( widget.Kind == WidgetKind.SectionHeader )
         {
             return new( widget.Label, bounds.Width - PanelGrid.TextInset, 10, 700 );
         }
 
-        if ( widget.Kind is WidgetKinds.NoticeHeading or WidgetKinds.NoticeDetail )
+        if ( widget.Kind is WidgetKind.NoticeHeading or WidgetKind.NoticeDetail )
         {
-            var heading = widget.Kind == WidgetKinds.NoticeHeading;
+            var heading = widget.Kind == WidgetKind.NoticeHeading;
 
             return new( widget.Label, bounds.Width - 16, heading ? 13 : 12, heading ? 600 : 400 );
         }
@@ -207,7 +207,7 @@ public sealed partial class SimplifiedChineseChromeTests
             width -= MathF.Min( bounds.Width * 0.45f, shortcut.Length * 6 + 16 ) + 10;
         }
 
-        return new( widget.Label, width - (widget.Centered ? 8 : 16), widget.Kind == WidgetKinds.Hint ? 11 : 13 );
+        return new( widget.Label, width - (widget.Centered ? 8 : 16), widget.Kind == WidgetKind.Hint ? 11 : 13 );
     }
 
     private static IEnumerable<LabelBox> MenuBoxes( SkiaTextLayoutEngine text, Rect2 bounds, WidgetVisual widget, string language )
@@ -265,7 +265,7 @@ public sealed partial class SimplifiedChineseChromeTests
         using var bitmap = new SKBitmap( 1, 1 );
         using var canvas = new SKCanvas( bitmap );
         painter.Paint( canvas, new( new( NodeLayer.Chrome, "fit-probe", 0 ), new( 0, 0, 1, 1 ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Label, "" ) )
+            new WidgetVisual( WidgetKind.Label, "" ) )
         { Language = UiLanguageNames.SimplifiedChinese } );
         var context = typeof( ChromePainter ).GetField( "_context", BindingFlags.Instance | BindingFlags.NonPublic )!.GetValue( painter );
         var method = typeof( ChromeContext ).GetMethod( "FitLabel", BindingFlags.Instance | BindingFlags.NonPublic )!;

@@ -20,7 +20,7 @@ public sealed class DamagedSessionCopyFlowTests : IDisposable
         using var second = store.Save( first.Session, first.Revision ).Value!;
         File.WriteAllText( store.Path, "damaged root" );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var persistence = new SessionPersistence( SessionPath, TimeProvider.System, queue );
+        using var persistence = new SessionPersistence( SessionPath, TimeProvider.System, result => queue.Post( result ) );
 
         var restored = persistence.Restore( );
 
@@ -36,7 +36,7 @@ public sealed class DamagedSessionCopyFlowTests : IDisposable
         using var store = new SessionStore( SessionPath );
         using var first = store.Save( Session.Create( ), 0 ).Value!;
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var persistence = new SessionPersistence( SessionPath, TimeProvider.System, queue );
+        using var persistence = new SessionPersistence( SessionPath, TimeProvider.System, result => queue.Post( result ) );
         var restored = persistence.Restore( );
         persistence.Start( restored.Value!.Session );
         File.WriteAllText( SessionPath + ".bak", "damaged backup" );

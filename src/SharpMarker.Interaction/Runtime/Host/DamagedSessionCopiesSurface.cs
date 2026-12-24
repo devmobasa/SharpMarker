@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
@@ -244,16 +243,16 @@ internal sealed class DamagedSessionCopiesSurface( SessionPanelContext app, Dama
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         var bounds = Bounds;
-        Add( builder, LocalNames.Panel, 0, bounds, WidgetKinds.Panel, "" );
+        Add( builder, LocalNames.Panel, 0, bounds, WidgetKind.Panel, "" );
         var header = new Rect2( bounds.Left + LocalNames.Padding, bounds.Top, bounds.Right - LocalNames.Padding, bounds.Top + LocalNames.HeaderHeight );
-        Add( builder, LocalNames.Header, 0, header, WidgetKinds.PanelHeader, app.UiText.SessionActions.ReviewDamagedCopies );
+        Add( builder, LocalNames.Header, 0, header, WidgetKind.PanelHeader, app.UiText.SessionActions.ReviewDamagedCopies );
         var lines = Lines( );
         _scroll = Math.Clamp( _scroll, 0, Math.Max( 0, lines.Length - Visible ) );
         for ( var row = 0; row < Math.Min( Visible, lines.Length - _scroll ); row++ )
         {
             var top = bounds.Top + LocalNames.HeaderHeight + LocalNames.Padding + row * LocalNames.LineHeight;
             var line = new Rect2( bounds.Left + LocalNames.Padding, top, bounds.Right - LocalNames.Padding, top + LocalNames.LineHeight );
-            Add( builder, LocalNames.Line, row, line, WidgetKinds.Hint, lines[_scroll + row] );
+            Add( builder, LocalNames.Line, row, line, WidgetKind.Hint, lines[_scroll + row] );
         }
 
         AddButton( builder, LocalNames.Keep, app.UiText.SessionActions.KeepDamagedCopies, enabled: true );
@@ -264,9 +263,9 @@ internal sealed class DamagedSessionCopiesSurface( SessionPanelContext app, Dama
 
     private void AddButton( DisplayListBuilder builder, int choice, string label, bool enabled ) =>
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.Button, choice ), ButtonBounds( choice ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Button, label, enabled, _focus == choice, _pressed == choice ) ) );
+            new WidgetVisual( WidgetKind.Button, label, enabled, _focus == choice, _pressed == choice ) ) );
 
-    private static void Add( DisplayListBuilder builder, string id, int local, Rect2 bounds, string kind, string label ) =>
+    private static void Add( DisplayListBuilder builder, string id, int local, Rect2 bounds, WidgetKind kind, string label ) =>
         builder.Add( new( new( NodeLayer.Overlay, id, local ), bounds, NodeSpace.Screen, new WidgetVisual( kind, label ) ) );
 
     public long? NextDeadline( long now ) => null;

@@ -196,14 +196,14 @@ internal sealed partial class ShortcutCaptureSurface
         var text = app.UiText.Drag.Shortcuts;
         var drags = ToolDragShortcuts.ForCommand( app.DrawingConfig, command.Id, text );
         var summary = drags.IsEmpty || keys.Length == 0 ? "" : text.DrawsOne( keys, string.Join( " / ", drags ) );
-        AddDragNode( builder, Row( bounds, 3 ), 0, new( WidgetKinds.Hint, summary ) );
+        AddDragNode( builder, Row( bounds, 3 ), 0, new( WidgetKind.Hint, summary ) );
         BuildDragChips( builder, bounds, drags );
-        AddDragNode( builder, Row( bounds, 5 + ExtraDragRows ), 1, new( WidgetKinds.Hint, text.DragWith ) );
+        AddDragNode( builder, Row( bounds, 5 + ExtraDragRows ), 1, new( WidgetKind.Hint, text.DragWith ) );
         for ( var index = 0; index < ApplyChoice; index++ )
         {
             var modifier = ( DragModifier ) index;
             var label = modifier == DragModifier.None ? text.None : DragShortcutText.Modifier( modifier );
-            AddDragNode( builder, DragBounds( bounds, index ), index + 2, new( WidgetKinds.Button, label, Focused: _dragFocus && modifier == ChosenDrag )
+            AddDragNode( builder, DragBounds( bounds, index ), index + 2, new( WidgetKind.Button, label, Focused: _dragFocus && modifier == ChosenDrag )
             {
                 Look = WidgetLook.Segment,
                 Checked = modifier == ChosenDrag,
@@ -211,11 +211,11 @@ internal sealed partial class ShortcutCaptureSurface
             } );
         }
 
-        AddDragNode( builder, Row( bounds, 7 + ExtraDragRows ), 7, new( WidgetKinds.Hint, PendingDescription( ) ) );
-        AddDragNode( builder, DragBounds( bounds, ApplyChoice ), 8, new( WidgetKinds.Button, text.ApplyDrag ) { Look = WidgetLook.Pill, Centered = true } );
+        AddDragNode( builder, Row( bounds, 7 + ExtraDragRows ), 7, new( WidgetKind.Hint, PendingDescription( ) ) );
+        AddDragNode( builder, DragBounds( bounds, ApplyChoice ), 8, new( WidgetKind.Button, text.ApplyDrag ) { Look = WidgetLook.Pill, Centered = true } );
         if ( _refusal is null )
         {
-            AddDragNode( builder, Row( bounds, RefusalRow + ExtraDragRows ), 9, new( WidgetKinds.Hint, text.ChooseDragHint ) );
+            AddDragNode( builder, Row( bounds, RefusalRow + ExtraDragRows ), 9, new( WidgetKind.Hint, text.ChooseDragHint ) );
         }
     }
 
@@ -249,7 +249,7 @@ internal sealed partial class ShortcutCaptureSurface
 
             var right = left + width;
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.DragChip, index ), new( left, row.Top, right, row.Bottom ), NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Button, drags[index] ) { Look = WidgetLook.Pill, Centered = true } ) );
+                new WidgetVisual( WidgetKind.Button, drags[index] ) { Look = WidgetLook.Pill, Centered = true } ) );
             left = right + ChipGap;
         }
     }

@@ -21,7 +21,23 @@ internal static partial class InventoryClassification
             .OfType<ClassDeclarationSyntax>( )
             .FirstOrDefault( );
 
-        return IsLanguageCatalogue( type ) || type is not null && IsForwardedCatalogueTable( expression, type );
+        return IsLanguageCatalogue( type ) || IsLanguageInstance( expression ) || type is not null && IsForwardedCatalogueTable( expression, type );
+    }
+
+    /// <summary>A text class with one static instance for each language sets the texts in the initializers of these two properties only.</summary>
+    private static bool IsLanguageInstance( ExpressionSyntax expression )
+    {
+        var property = expression
+            .Ancestors( )
+            .OfType<PropertyDeclarationSyntax>( )
+            .FirstOrDefault( );
+        if ( property?.Parent is not ClassDeclarationSyntax type || property.Initializer?.Contains( expression ) != true )
+        {
+            return false;
+        }
+
+        return property.Modifiers.Any( SyntaxKind.StaticKeyword ) && CataloguePrefixes.Contains( property.Identifier.ValueText ) &&
+               type.Identifier.ValueText.EndsWith( CatalogueSuffix, StringComparison.Ordinal );
     }
 
     /// <summary>

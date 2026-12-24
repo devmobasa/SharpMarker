@@ -58,7 +58,7 @@ public sealed class StatusCommandTests : IDisposable
     [Fact]
     public async Task TheOwnerCanReportAHiddenInstanceWithoutShowingTheOverlay( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var query = new RemoteAsked( new( RemoteRequestKind.Status ), CancellationToken.None );
 
         daemon.Handle( query );
@@ -82,7 +82,7 @@ public sealed class StatusCommandTests : IDisposable
             printf '%s\n' "$*" >> "$0.calls"
             printf '%s\n' 'notify-send 1.0'
             """, SharpMarker.Services.ProtocolNames.NotifySend );
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var send = RemoteRequests( daemon );
         var profile = new[] { "HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME" };
         var original = profile
@@ -114,14 +114,12 @@ public sealed class StatusCommandTests : IDisposable
         }
     }
 
-    private static Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>> RemoteRequests( DaemonControlTests.Daemon daemon )
+    private static Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>> RemoteRequests( Daemon daemon )
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var app = typeof( DaemonControlTests.Daemon ).GetField( "_app", flags )!.GetValue( daemon );
+        var app = ( ActiveApplication ) typeof( Daemon ).GetField( "_app", flags )!.GetValue( daemon )!;
 
-        return typeof( ActiveApplication )
-            .GetMethod( "RequestRemote", flags )!
-            .CreateDelegate<Func<RemoteCommandRequest, CancellationToken, Task<RemoteCommandReply>>>( app );
+        return app.RequestRemote;
     }
 
     [Theory]
@@ -129,7 +127,7 @@ public sealed class StatusCommandTests : IDisposable
     [InlineData( RemoteRequestKind.ListCommands )]
     public async Task ReadRequestsDoNotRequestAnOverlayFrame( RemoteRequestKind kind )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var overlay = ( WaylandOverlayRuntime ) RuntimeHelpers.GetUninitializedObject( typeof( WaylandOverlayRuntime ) );
         typeof( WaylandOverlayRuntime ).GetField( "_activated", BindingFlags.Instance | BindingFlags.NonPublic )!.SetValue( overlay, true );
         ShowingInternals.Install( daemon.Showing, overlay );

@@ -159,5 +159,5 @@ public sealed partial class PaletteStepTests
     private static DisplayNode AlternateThumbnailRow( Scenario s ) => s.App
         .Build( )
         .First( node => node.Key.Owner == TestNodeNames.PaletteRow &&
-            node.Payload is WidgetVisual { Kind: WidgetKinds.Command, Focused: false, Checked: not true } );
+            node.Payload is WidgetVisual { Kind: WidgetKind.Command, Focused: false, Checked: not true } );
 }

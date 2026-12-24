@@ -69,7 +69,7 @@ public sealed class HiddenWorkNotificationTests : IDisposable
         Assert.Contains( "Save recording", daemon.Controller.State.Notices.Text, StringComparison.Ordinal );
     }
 
-    private DaemonControlTests.Daemon Daemon( RecordedTool notifier ) => new( launch: ["--daemon", "--log-file", LogPath], language: "en",
+    private Daemon Daemon( RecordedTool notifier ) => new( launch: ["--daemon", "--log-file", LogPath], language: "en",
         tools: TestDesktopTools.Create( ) with { Notifier = notifier.Tool.Path } );
 
     private static OperationCompletion Completed( OperationSlot slot )
@@ -83,7 +83,7 @@ public sealed class HiddenWorkNotificationTests : IDisposable
     }
 
     /// <summary>A recording's save ends, and the owner takes the end of its notification's helper.</summary>
-    private static void FinishRecording( DaemonControlTests.Daemon daemon )
+    private static void FinishRecording( Daemon daemon )
     {
         var operation = daemon.Controller.State.Operations.Admit( OperationSlot.RecordingFinish, daemon.Controller.UiText.Operations );
         daemon.Handle( new ServiceCompleted( operation.Id, Completed( OperationSlot.RecordingFinish ) ) );

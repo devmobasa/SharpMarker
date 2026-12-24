@@ -150,7 +150,7 @@ internal sealed partial class SessionPersistence
     /// owner calls on every step, even a settled step would allocate them.
     /// </summary>
     private Task StartCheck( Session session, ImmutableArray<AssetId> sent, PendingAssetsChecked check ) =>
-        Task.Run( ( ) => _completions.Post( check with { Unreached = Unreached( session, sent ) } ) );
+        Task.Run( ( ) => _post( check with { Unreached = Unreached( session, sent ) } ) );
 
     /// <summary>
     /// How long until a check of pending images against <paramref name="session"/> falls due, so the owner wakes for it when nothing else

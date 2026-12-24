@@ -203,11 +203,11 @@ public sealed class RecordingRefreshTests
             var existing = ( RecordingConditions ) field.GetValue( Capture )!;
             Assert.True( existing.Work.Wait( TimeSpan.FromSeconds( 10 ) ) );
             Queue.Drain( Daemon.Handle );
-            _conditions = new RecordingConditions( recorder, Daemon.Controller, Queue, NullLogger.Instance );
+            _conditions = new RecordingConditions( recorder, Daemon.Controller, result => Queue.Post( result ), NullLogger.Instance );
             field.SetValue( Capture, _conditions );
         }
 
-        internal DaemonControlTests.Daemon Daemon { get; }
+        internal Daemon Daemon { get; }
 
         internal CaptureCoordinator Capture { get; }
 
@@ -219,7 +219,7 @@ public sealed class RecordingRefreshTests
 
         internal int MaximumConcurrent => Volatile.Read( ref _maximum );
 
-        private OwnerCompletionQueue<OwnerResult> Queue => ( OwnerCompletionQueue<OwnerResult> ) Daemon.Field( "_completions" )!;
+        private OwnerCompletionQueue<OwnerResult> Queue => Daemon.Completions;
 
         internal Task Discover( ) => Task.Run( ( ) => _conditions.OfferKept( ) );
 

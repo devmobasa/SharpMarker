@@ -1,8 +1,6 @@
-using System.Reflection;
 using SharpMarker.App;
 using SharpMarker.Config;
 using SharpMarker.Foundation;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
@@ -30,10 +28,9 @@ public sealed class MarkdownCaptureTests
             var config = new AppConfig { Capture = new( ) { ScreenshotDirectory = folder, ExitAfterCapture = true } };
             var store = new ConfigurationStore( paths );
             Assert.True( store.Save( config ).Success );
-            const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--daemon", "--exit-after-capture"] ), paths, store, store.Load( ) );
 
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", Flags )!.GetValue( app )!;
+            var queue = app.Completions;
             var scenario = Scenario.Start( config ).Command( CommandNames.ToggleWhiteboard ).Command( CommandNames.NewScene )
                 .Command( CommandNames.SaveBoardMarkdown );
             var request = Assert.Single( scenario.Effects.OfType<SaveBoardMarkdown>( ) );

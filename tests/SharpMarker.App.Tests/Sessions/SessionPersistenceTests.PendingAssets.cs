@@ -16,7 +16,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue ) { Settings = new( ) { Save = false } };
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) ) { Settings = new( ) { Save = false } };
         var kinds = KindCatalog.Create( );
         var session = LargeSessions.Build( kinds, pages: 4, shapes: 1_000, steps: 50, images: true );
         var edits = new List<Session>( );
@@ -45,7 +45,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var (session, shown, shownBytes) = Imported( Session.Create( ), 1 );
         var (_, dropped, droppedBytes) = Imported( Session.Create( ), 2 );
         var (_, again, againBytes) = Imported( Session.Create( ), 3 );
@@ -75,7 +75,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var clock = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
-        using var owner = new SessionPersistence( directory.Path, clock, queue ) { Settings = new( ) { AutosaveSeconds = 0 } };
+        using var owner = new SessionPersistence( directory.Path, clock, result => queue.Post( result ) ) { Settings = new( ) { AutosaveSeconds = 0 } };
         var (session, shown, shownBytes) = Imported( Session.Create( ), 1 );
         var (_, dropped, droppedBytes) = Imported( Session.Create( ), 2 );
 
@@ -105,7 +105,11 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue ) { Settings = new( ) { PersistHistory = false } };
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) )
+        {
+            Settings = new( ) { PersistHistory = false }
+        };
+
         var kinds = KindCatalog.Create( );
         var (_, asset, png) = Imported( Session.Create( ), 1 );
         var start = Session.Create( );
@@ -140,7 +144,7 @@ public sealed partial class SessionPersistenceTests
         using var second = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var clock = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
-        using var owner = new SessionPersistence( first.Path, clock, queue ) { Settings = new( ) { AutosaveSeconds = 0 } };
+        using var owner = new SessionPersistence( first.Path, clock, result => queue.Post( result ) ) { Settings = new( ) { AutosaveSeconds = 0 } };
         var (_, dropped, droppedBytes) = Imported( Session.Create( ), 2 );
         owner.Restore( load: false );
         owner.Start( Session.Create( ) );
@@ -175,7 +179,7 @@ public sealed partial class SessionPersistenceTests
             var path = System.IO.Path.Combine( home.FullName, "missing", "Drawing.wayscriber" );
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
             var clock = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
-            using var owner = new SessionPersistence( path, clock, queue );
+            using var owner = new SessionPersistence( path, clock, result => queue.Post( result ) );
             var (session, kept, keptPng) = Imported( Session.Create( ), 1 );
             owner.Start( session );
             owner.InstallAsset( kept, keptPng );
@@ -204,7 +208,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var clock = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
-        using var owner = new SessionPersistence( directory.Path, clock, queue ) { Settings = new( ) { Save = false } };
+        using var owner = new SessionPersistence( directory.Path, clock, result => queue.Post( result ) ) { Settings = new( ) { Save = false } };
         var (session, shown, png) = Imported( Session.Create( ), 1 );
         owner.Start( Session.Create( ) );
         owner.InstallAsset( shown, png );
@@ -233,7 +237,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var clock = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
-        using var owner = new SessionPersistence( directory.Path, clock, queue ) { Settings = new( ) { Save = false } };
+        using var owner = new SessionPersistence( directory.Path, clock, result => queue.Post( result ) ) { Settings = new( ) { Save = false } };
         var (keeping, kept, keptPng) = Imported( Session.Create( ), 1 );
         var (_, dropped, droppedPng) = Imported( Session.Create( ), 2 );
         owner.Start( Session.Create( ) );
@@ -291,7 +295,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var (_, whole, png) = Imported( Session.Create( ), 1 );
         var (_, part, other) = Imported( Session.Create( ), 2 );
 

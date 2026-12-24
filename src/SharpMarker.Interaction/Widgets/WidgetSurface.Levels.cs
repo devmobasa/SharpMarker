@@ -1,7 +1,7 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
+using PropertyNames = SharpMarker.Interaction.Names.PropertyNames;
 
 namespace SharpMarker.Interaction.Widgets;
 
@@ -10,7 +10,7 @@ public partial class WidgetSurface
     /// <summary>Discrete controls publish through their surface's owner, as panel meters do.</summary>
     private Outcome SetLevel( Slider slider, int value )
     {
-        if ( slider.Property == ToolbarStyles.SmoothingProperty )
+        if ( slider.Property == PropertyNames.SmoothingProperty )
         {
             return _app.SetPenSmoothing( value );
         }

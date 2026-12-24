@@ -74,7 +74,7 @@ internal sealed partial class CanvasSurface : ISurface
 
     public SurfaceId Id { get; } = new( SurfaceNames.Canvas );
 
-    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys;
+    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.Permanent;
 
     public int StackOrder => 0;
 

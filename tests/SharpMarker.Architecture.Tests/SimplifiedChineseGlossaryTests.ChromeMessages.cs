@@ -13,8 +13,10 @@ public sealed partial class SimplifiedChineseGlossaryTests
     [MemberData( nameof( ChromeAreas ) )]
     public void ChromeKeyHintsNameTheArrowKeysInChinese( string assemblyName, string typeName )
     {
-        var chinese = Assembly.Load( assemblyName ).GetType( typeName, throwOnError: true )!;
-        var values = AreaValues( chinese.BaseType!, Create( chinese ) )
+        var area = NamedArea( assemblyName, typeName );
+        Assert.NotNull( area.Chinese );
+
+        var values = AreaValues( area.Contract, area.Chinese )
             .Select( value => value.Value )
             .OfType<string>( );
 
@@ -26,20 +28,20 @@ public sealed partial class SimplifiedChineseGlossaryTests
     [InlineData( 2, "Project Page 2 · 2 页" )]
     public void ChinesePageCountsKeepSavedNamesAndUseOnePluralForm( int count, string expected )
     {
-        var popup = new SimplifiedChinesePopupText( );
+        var popup = PopupText.SimplifiedChinese;
         Assert.Equal( expected, popup.PageCount( "Project Page 2", count ) );
     }
 
     [Fact]
     public void ChineseChromePreservesExternalArgumentsAndContextualMeanings( )
     {
-        var capture = new SimplifiedChineseCaptureText( );
+        var capture = CaptureText.SimplifiedChinese;
         Assert.Equal( "10 × 20 像素，原尺寸 30 × 40 · Source.png", capture.PxOf( 10, 20, 30, 40, "Source.png" ) );
         Assert.Equal( "裁切预览失败；撤销或重置以恢复。external: failed /tmp/input.png", capture.CutPreviewFailed( "external: failed /tmp/input.png" ) );
         Assert.Equal( "两者", capture.Both );
         Assert.Equal( "两端", new SimplifiedChineseCaptionsText( ).Both );
 
-        var paint = new SimplifiedChinesePaintText( );
+        var paint = PaintText.SimplifiedChinese;
         // The glossary keeps px only in the narrow numeric fields. Full unit labels remain translated.
         Assert.Equal( "20 px", paint.SliderValue( 20, "px" ) );
         Assert.Equal( "像素", paint.UnitCaption( "px" ) );

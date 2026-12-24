@@ -1,57 +1,12 @@
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
-using SharpMarker.Services.Wire;
 using ConfigTokens = global::SharpMarker.Config;
 
 namespace SharpMarker.Services.Persistence;
 
 public sealed partial class SessionOperations
 {
-    /// <summary>
-    /// Removes only an unchanged, published create whose durability failed, before Clear restores its original. A changed root, backup,
-    /// image folder or admission record is left alone; the caller can continue in its recovery copy when restoration is refused.
-    /// </summary>
-    public bool DiscardFailedCreate( SessionOperationResult result )
-    {
-        if ( result is not { Created: true, Error: SessionOperationError.SavedNotFlushed, Active: { } active } )
-        {
-            return false;
-        }
-
-        try
-        {
-            using var store = new SessionStore( active.Path, _files, _time, _policy );
-            var root = store.ReadRootForRestore( active.Value );
-            if ( root is null || PendingCopy.ReadCreateId( active.Path ) != active.Value.Session.Info.Id || !CanDiscardFolder( store, active.Value ) )
-            {
-                return false;
-            }
-
-            var snapshot = new SourceSnapshot( new( ), WireHash.Of( root ), null );
-            if ( !RemoveSource( store, active.Value, snapshot ) )
-            {
-                return false;
-            }
-
-            return PendingCopy.Complete( active.Path, _files );
-        }
-        catch ( Exception error ) when ( error is IOException or UnauthorizedAccessException )
-        {
-            return false;
-        }
-    }
-
-    /// <summary>Whether the folder holds nothing but this create's images. One beside damaged copies is kept whole, so it may hold more.</summary>
-    private static bool CanDiscardFolder( SessionStore store, StoredSession state ) => store.Files.HasDamagedCopies( ) || OnlyCreatedAssets( store, state );
-
-    private static bool OnlyCreatedAssets( SessionStore store, StoredSession state ) => Directory
-        .EnumerateFiles( store.Files.AssetFolder( state.AssetsDir ) )
-        .All( file => IsMarkerOrCreated( Path.GetFileName( file ), state ) );
-
-    private static bool IsMarkerOrCreated( string name, StoredSession state ) =>
-        SessionFiles.IsOwnerMarker( name ) || state.RetainedAssets.Keys.Any( id => id.Sha256Hex == name );
-
     /// <summary>
     /// Removes an unchanged root and its backup, then its image folder. A folder that belongs to another file stays as it is, and so does one
     /// beside damaged copies, which may still need its images. Any other folder that cannot be removed whole refuses before anything is removed.

@@ -120,5 +120,5 @@ public sealed class DrawingAreaPaletteTests
         .Where( node => node.Key.Owner == TestNodeNames.PaletteRow )
         .Select( node => node.Payload )
         .OfType<WidgetVisual>( )
-        .Where( row => row.Kind == "Command" );
+        .Where( row => row.Kind == WidgetKind.Command );
 }

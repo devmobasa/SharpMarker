@@ -2,6 +2,7 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
 using SharpMarker.Interaction.Canvas;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Sessions;
 using SharpMarker.Rendering;
 using SkiaSharp;

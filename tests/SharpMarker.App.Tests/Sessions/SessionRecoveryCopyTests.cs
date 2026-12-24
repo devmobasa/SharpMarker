@@ -19,13 +19,17 @@ public sealed class SessionRecoveryCopyTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue ) { Settings = new SessionConfig { MaxFileSizeMb = 1 } };
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) )
+        {
+            Settings = new SessionConfig { MaxFileSizeMb = 1 }
+        };
+
         var session = Session.Create( );
         owner.Start( session );
         var large = WithText( session, 2 * OneMebibyte );
         owner.Observe( large );
 
-        var recovery = Finish( owner, large );
+        var recovery = Finish( owner, queue, large );
 
         Assert.NotNull( recovery );
         Assert.False( File.Exists( directory.Path ) );
@@ -40,7 +44,7 @@ public sealed class SessionRecoveryCopyTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue )
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) )
         {
             Settings = new SessionConfig { MaxFileSizeMb = 1 },
             RecoveryFileBytes = OneMebibyte
@@ -51,7 +55,7 @@ public sealed class SessionRecoveryCopyTests
         var drawn = WithErasedText( session, 2 * OneMebibyte );
         owner.Observe( drawn );
 
-        var recovery = Finish( owner, drawn );
+        var recovery = Finish( owner, queue, drawn );
 
         Assert.NotNull( recovery );
         using var reader = new SessionStore( recovery );
@@ -66,7 +70,7 @@ public sealed class SessionRecoveryCopyTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue )
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) )
         {
             Settings = new SessionConfig { MaxFileSizeMb = 1 },
             RecoveryFileBytes = OneMebibyte
@@ -77,7 +81,7 @@ public sealed class SessionRecoveryCopyTests
         var large = WithText( session, 2 * OneMebibyte );
         owner.Observe( large );
 
-        var error = Assert.Throws<SessionRecoveryException>( ( ) => Finish( owner, large ) );
+        var error = Assert.Throws<SessionRecoveryException>( ( ) => Finish( owner, queue, large ) );
 
         var refused = Assert.IsType<Config.Storage.FileTooLargeException>( error.InnerException );
         Assert.Equal( 1024 * 1024, refused.Limit );
@@ -85,13 +89,18 @@ public sealed class SessionRecoveryCopyTests
         Assert.Contains( ".recovery-", refused.FilePath, StringComparison.Ordinal );
     }
 
-    private static string? Finish( SessionPersistence owner, Session latest ) => owner.Finish( latest, result =>
+    private static string? Finish( SessionPersistence owner, OwnerCompletionQueue<OwnerResult> queue, Session latest )
     {
-        using ( result )
+        return owner.Finish( latest, ( ) => queue.Drain( Accept ), TimeSpan.FromSeconds( 30 ) );
+
+        void Accept( OwnerResult result )
         {
-            owner.Accept( Assert.IsType<SaveCompleted>( result ) );
+            using ( result )
+            {
+                owner.Accept( Assert.IsType<SaveCompleted>( result ) );
+            }
         }
-    }, TimeSpan.FromSeconds( 30 ) );
+    }
 
     internal static Session WithText( Session session, int length )
     {

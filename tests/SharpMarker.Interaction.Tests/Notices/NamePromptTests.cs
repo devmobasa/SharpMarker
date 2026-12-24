@@ -207,7 +207,7 @@ public sealed class NamePromptTests
     {
         var label = s
             .App.Build( )
-            .Single( node => node.Key.Owner.EndsWith( ":label", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: WidgetKinds.Label } );
+            .Single( node => node.Key.Owner.EndsWith( ":label", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: WidgetKind.Label } );
 
         return Assert.IsType<WidgetVisual>( label.Payload ).Label;
     }

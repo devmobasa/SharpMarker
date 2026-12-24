@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Runtime.Core;
 using TokenNames = SharpMarker.Interaction.Names.TokenNames;
 
 namespace SharpMarker.Interaction.Commands;
@@ -63,14 +64,6 @@ public sealed record CaptureCommand( string Area, string Sink ) : OperationComma
 
 /// <param name="AlsoSave">Copy the image and save it as a file too, as <c>copy_and_save_canvas_png</c> does.</param>
 public sealed record ExportCommand( bool Annotated, bool Clipboard, bool AlsoSave = false ) : OperationCommand( OperationSlot.Export );
-
-/// <summary>What a PDF holds: the page shown, the shown board's pages, or every board's.</summary>
-public enum PdfScope
-{
-    Page,
-    Board,
-    All
-}
 
 /// <summary>The page shown, its board's pages or every board's, saved as a PDF of a page each.</summary>
 public sealed record PdfCommand( PdfScope Scope ) : OperationCommand( OperationSlot.Export );

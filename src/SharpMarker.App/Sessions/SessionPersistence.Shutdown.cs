@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Foundation;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
 
@@ -18,9 +17,11 @@ internal sealed partial class SessionPersistence
 
     /// <summary>
     /// The final save. Returns the recovery copy that holds the latest edits when that save did not land, or null when it did.
+    /// <paramref name="drain"/> handles every result that has arrived, on the owner thread. The final save needs it up to three times, each
+    /// time after a wait for the running save.
     /// </summary>
     /// <exception cref="SessionRecoveryException">Neither the session nor a recovery copy could be written.</exception>
-    internal string? Finish( Session snapshot, Action<OwnerResult> handle, TimeSpan timeout )
+    internal string? Finish( Session snapshot, Action drain, TimeSpan timeout )
     {
         if ( !Saving && (!Dirty || IsUnused( snapshot )) )
         {
@@ -36,17 +37,17 @@ internal sealed partial class SessionPersistence
 
         try
         {
-            ShutdownWait.For( _saving, Remaining( reserveRecovery: true ) );
-            _completions.Drain( handle );
+            ShutdownWait.For( Running, Remaining( reserveRecovery: true ) );
+            drain( );
 
             // All primary flights share one deadline, including a queued explicit save.
-            ShutdownWait.For( _saving, Remaining( reserveRecovery: true ) );
-            _completions.Drain( handle );
+            ShutdownWait.For( Running, Remaining( reserveRecovery: true ) );
+            drain( );
             if ( Dirty && !Saving )
             {
                 Save( snapshot );
-                ShutdownWait.For( _saving, Remaining( reserveRecovery: true ) );
-                _completions.Drain( handle );
+                ShutdownWait.For( Running, Remaining( reserveRecovery: true ) );
+                drain( );
             }
         }
         catch ( Exception error ) when ( !FailureCause.IsOutOfMemory( error ) )
@@ -54,7 +55,7 @@ internal sealed partial class SessionPersistence
             // A completion unrelated to saving may fail after the latest revision was published.
         }
 
-        var kept = !Dirty || _publishedVersion >= _version || IsUnused( snapshot );
+        var kept = !Dirty || _versions.IsInPlace || IsUnused( snapshot );
 
         return kept ? null : SaveRecovery( snapshot, Remaining( ) );
     }

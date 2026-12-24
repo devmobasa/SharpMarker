@@ -43,7 +43,7 @@ internal sealed partial class DesktopIntegration
             message = text.State( ActivityState.Done );
         }
 
-        _ = Notifications.SendAsync( ActivityTitle( operation, slot ), message );
+        Notifications.Send( ActivityTitle( operation, slot ), message );
     }
 
     private string ActivityTitle( OperationId operation, OperationSlot slot )

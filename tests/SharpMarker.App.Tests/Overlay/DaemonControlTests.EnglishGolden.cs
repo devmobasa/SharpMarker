@@ -76,5 +76,5 @@ public sealed partial class DaemonControlTests
     }
 
     private static bool IsDecisionButton( DisplayNode node ) => node.Key.Owner.StartsWith( "recoveries:", StringComparison.Ordinal ) &&
-        node.Key.Owner is not "recoveries:later" && node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton };
+        node.Key.Owner is not "recoveries:later" && node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton };
 }

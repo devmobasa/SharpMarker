@@ -1,9 +1,7 @@
-using System.Reflection;
 using SharpMarker.App;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Operations;
-using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App.Tests;
 
@@ -84,8 +82,7 @@ public sealed class SvgBatchCaptureTests
 
     private static OperationCompletion<OperationMessage> WaitForExport( ActiveApplication app, OperationId operation )
     {
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        var queue = ( OwnerCompletionQueue<OwnerResult> ) typeof( ActiveApplication ).GetField( "_completions", flags )!.GetValue( app )!;
+        var queue = app.Completions;
         OperationCompletion<OperationMessage>? completed = null;
         var deadline = DateTime.UtcNow.AddSeconds( 10 );
         while ( completed is null && DateTime.UtcNow < deadline )

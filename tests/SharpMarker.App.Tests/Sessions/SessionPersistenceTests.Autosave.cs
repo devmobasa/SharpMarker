@@ -14,7 +14,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var initial = Session.Create( );
         owner.Start( initial );
         var png = ScenePngBuilder.Padded( 200, 1 );
@@ -86,7 +86,7 @@ public sealed partial class SessionPersistenceTests
         }
 
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         Assert.True( owner.Restore( )
             .Success );
 
@@ -125,13 +125,13 @@ public sealed partial class SessionPersistenceTests
         try
         {
             var started = System.Diagnostics.Stopwatch.GetTimestamp( );
-            var recovery = owner.Finish( latest, result =>
+            var recovery = owner.Finish( latest, ( ) => queue.Drain( result =>
             {
                 using ( result )
                 {
                     owner.Accept( Assert.IsType<SaveCompleted>( result ) );
                 }
-            }, TimeSpan.FromSeconds( 2 ) );
+            } ), TimeSpan.FromSeconds( 2 ) );
 
             Assert.True( System.Diagnostics.Stopwatch.GetElapsedTime( started ) < TimeSpan.FromSeconds( 2 ),
                 "Primary and recovery waits must share the caller's total deadline" );
@@ -160,7 +160,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var initial = Session.Create( );
         owner.Start( initial );
         var first = initial with { Info = initial.Info with { Name = "First" } };
@@ -210,7 +210,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var initial = Session.Create( );
         owner.Start( initial );
         var first = initial with { Info = initial.Info with { Name = "First" } };
@@ -250,7 +250,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         var time = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue );
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Settings = new( ) { AutosaveSeconds = 10 };
         owner.Start( session );
@@ -271,7 +271,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Start( session );
         var first = session with { Info = session.Info with { Name = "First" } };
@@ -314,7 +314,7 @@ public sealed partial class SessionPersistenceTests
         using var directory = new TestDirectory( );
         var time = new ManualTimeProvider( timestamp: 0, frequency: 1, utcNow: ClockOrigin );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue );
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Start( session );
         for ( var edit = 0; edit < 4; edit++ )

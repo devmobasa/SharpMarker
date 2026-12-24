@@ -12,8 +12,8 @@ public sealed class SessionFileStartTests
     [Fact]
     public void ASessionFileOperationThatCannotStartLeavesSavesRunning( )
     {
-        using var daemon = new DaemonControlTests.Daemon( save: true );
-        var persistence = ( SessionPersistence ) daemon.Field( "_persistence" )!;
+        using var daemon = new Daemon( save: true );
+        var persistence = daemon.Persistence;
         var request = new SessionFileRequest( new( 1 ), SessionFileAction.Clear, null, null! );
 
         var thrown = Record.Exception( ( ) => daemon.Dispatch( request ) );

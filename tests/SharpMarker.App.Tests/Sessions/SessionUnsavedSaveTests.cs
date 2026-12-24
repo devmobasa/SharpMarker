@@ -15,7 +15,7 @@ public sealed class SessionUnsavedSaveTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Start( session );
         for ( var revision = 0; revision < 2; revision++ )
@@ -44,7 +44,7 @@ public sealed class SessionUnsavedSaveTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Start( session );
         session = Edit( owner, session );

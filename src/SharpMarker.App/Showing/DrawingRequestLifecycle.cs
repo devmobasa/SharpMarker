@@ -2,13 +2,12 @@ using SharpMarker.Config;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
-using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App;
 
 /// <summary>Owns drawing requests from the command line and the portal drawing shortcut on the overlay's owner thread.</summary>
 internal sealed partial class DrawingRequestLifecycle( ShowingLifecycle showing, InteractionController controller, TimeProvider time,
-    IOwnerHost host, CommandReceipts receipts, OwnerCompletionQueue<OwnerResult> completions )
+    IOwnerHost host, CommandReceipts receipts, Action<OwnerResult> post )
 {
     private readonly ShowingLifecycle _showing = showing;
 
@@ -193,7 +192,7 @@ internal sealed partial class DrawingRequestLifecycle( ShowingLifecycle showing,
         {
             _ = Task
                 .Delay( HoldAcquireLimit, _time )
-                .ContinueWith( _ => completions.Post( new HoldDeadline( held ) ), TaskScheduler.Default );
+                .ContinueWith( _ => post( new HoldDeadline( held ) ), TaskScheduler.Default );
         }
     }
 

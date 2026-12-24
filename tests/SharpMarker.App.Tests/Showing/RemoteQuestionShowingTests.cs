@@ -13,7 +13,7 @@ public sealed class RemoteQuestionShowingTests
     [Fact]
     public async Task RemoteControlOffDoesNotQueueAnOverlayForAQuestion( )
     {
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) =>
+        using var daemon = new Daemon( prepare: ( _, store ) =>
             Assert.True( store.Save( new( ) { Daemon = new( ) { AllowRemoteControl = false, Tray = false } } ).Success ) );
         var question = Ask( TestContext.Current.CancellationToken );
 
@@ -26,7 +26,7 @@ public sealed class RemoteQuestionShowingTests
     [Fact]
     public async Task ASecondQuestionIsRefusedWhileTheFirstWaitsForTheOverlay( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var first = Ask( TestContext.Current.CancellationToken );
         var second = Ask( TestContext.Current.CancellationToken );
 
@@ -44,7 +44,7 @@ public sealed class RemoteQuestionShowingTests
     [InlineData( "toggle_light_mode" )]
     public async Task DaemonControlAliasesReplyWithTheQuestionRefusal( string alias )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
         OpenQuestionOnFrozenDesktop( daemon );
         var received = new RemoteAsked( new( RemoteRequestKind.Command, alias, Wait: true ), TestContext.Current.CancellationToken );
@@ -59,7 +59,7 @@ public sealed class RemoteQuestionShowingTests
     [Fact]
     public void GlobalPassthroughKeepsTheOtherMonitorPassingThroughDuringAQuestion( )
     {
-        using var daemon = new DaemonControlTests.Daemon( outputs: 2, prepare: ( _, store ) =>
+        using var daemon = new Daemon( outputs: 2, prepare: ( _, store ) =>
         {
             var config = store.Load( ).Config;
             Assert.True( store.Save( config with { Overlay = config.Overlay with { UseSeveralMonitors = true } } ).Success );
@@ -88,7 +88,7 @@ public sealed class RemoteQuestionShowingTests
     public async Task TimeoutAndDisconnectDropAQuestionBeforeItsOverlayStarts( bool timedOut, RemoteReplyCode code )
     {
         var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
-        using var daemon = new DaemonControlTests.Daemon( time: time );
+        using var daemon = new Daemon( time: time );
         using var stop = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
         var question = Ask( stop.Token );
         daemon.Handle( question );
@@ -115,7 +115,7 @@ public sealed class RemoteQuestionShowingTests
     public async Task AnExplicitShowKeepsTheOverlayOpenAfterTheQuestionIsCanceled( )
     {
         var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
-        using var daemon = new DaemonControlTests.Daemon( time: time );
+        using var daemon = new Daemon( time: time );
         daemon.Controller.DirectCapture = true;
         var freeze = daemon.Controller.Execute( CommandNames.ToggleFreeze );
         var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
@@ -139,7 +139,7 @@ public sealed class RemoteQuestionShowingTests
     [Fact]
     public void AutomaticallyHidingForAQuestionKeepsTheToursHideStepPending( )
     {
-        using var daemon = new DaemonControlTests.Daemon( language: "en" );
+        using var daemon = new Daemon( language: "en" );
         daemon.Controller.ConfigureOnboarding( new( ) { Step = 4 } );
         ShowingInternals.Move( daemon.Showing, new ShowingState.Open( null!, Finished: true ) );
 
@@ -156,7 +156,7 @@ public sealed class RemoteQuestionShowingTests
     {
         var stop = TestContext.Current.CancellationToken;
         var time = TimeProvider.System;
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var written = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
         var workerStop = CancellationToken.None;
         var requests = new QuestionRequests( daemon.Controller, time, static ( ) => { }, daemon.Run, static _ => { }, ( _, _, _, lease ) =>
@@ -195,7 +195,7 @@ public sealed class RemoteQuestionShowingTests
     public async Task ShowRequestedAfterAFinishedQuestionShowsTheOverlayAndStaysIdle( )
     {
         var time = new ManualTimeProvider( timers: ManualTimeProvider.TimerScheduling.Manual );
-        using var daemon = new DaemonControlTests.Daemon( time: time );
+        using var daemon = new Daemon( time: time );
         daemon.Controller.DirectCapture = true;
         var freeze = daemon.Controller.Execute( CommandNames.ToggleFreeze );
         var capture = Assert.Single( freeze.Effects.OfType<CaptureBackground>( ) );
@@ -226,7 +226,7 @@ public sealed class RemoteQuestionShowingTests
     {
         var stop = TestContext.Current.CancellationToken;
         var time = TimeProvider.System;
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var written = new TaskCompletionSource<RemoteCommandReply>( TaskCreationOptions.RunContinuationsAsynchronously );
         var requests = new QuestionRequests( daemon.Controller, time, static ( ) => { }, daemon.Run, static _ => { }, ( _, _, _, _ ) => written.Task );
         ShowingInternals.Field( daemon.Showing, "_questions", requests );
@@ -256,13 +256,13 @@ public sealed class RemoteQuestionShowingTests
         Assert.Equal( RemoteReplyCode.Done, (await question.Reply.WaitAsync( stop )).Code );
     }
 
-    private static QuestionRequests QuestionRequestsOf( DaemonControlTests.Daemon daemon ) =>
+    private static QuestionRequests QuestionRequestsOf( Daemon daemon ) =>
         ( QuestionRequests ) typeof( ShowingLifecycle ).GetField( "_questions", BindingFlags.Instance | BindingFlags.NonPublic )!.GetValue( daemon.Showing )!;
 
     private static string QuestionStateName( QuestionRequests requests ) =>
         typeof( QuestionRequests ).GetField( "_question", BindingFlags.Instance | BindingFlags.NonPublic )!.GetValue( requests )!.GetType( ).Name;
 
-    private static void OpenQuestionOnFrozenDesktop( DaemonControlTests.Daemon daemon )
+    private static void OpenQuestionOnFrozenDesktop( Daemon daemon )
     {
         var time = TimeProvider.System;
         daemon.Controller.DirectCapture = true;

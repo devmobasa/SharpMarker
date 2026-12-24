@@ -6,7 +6,6 @@ using SharpMarker.Domain.Kinds;
 using SharpMarker.Foundation;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Sessions;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
 using ConfigTokens = global::SharpMarker.Config;
@@ -18,7 +17,7 @@ internal sealed partial class SessionPersistence : IDisposable
 {
     private readonly TimeProvider _time;
 
-    private readonly OwnerCompletionQueue<OwnerResult> _completions;
+    private readonly Action<OwnerResult> _post;
 
     private readonly SessionOperations _operations;
 
@@ -38,23 +37,17 @@ internal sealed partial class SessionPersistence : IDisposable
 
     private StoredSession? _stored;
 
-    private Task? _saving;
+    private SessionVersions _versions;
 
-    private long _version;
-
-    private long _savedVersion;
-
-    private long _publishedVersion;
-
-    /// <summary>Where the save lifecycle stands; <see cref="Apply"/> is its one writer.</summary>
+    /// <summary>Where the save lifecycle stands; <see cref="Apply"/> is its one lifecycle writer.</summary>
     private SaveState _state = new SaveState.Clean( 0, null );
 
-    internal SessionPersistence( string path, TimeProvider time, OwnerCompletionQueue<OwnerResult> completions, SessionCatalogue? catalogue = null,
+    internal SessionPersistence( string path, TimeProvider time, Action<OwnerResult> post, SessionCatalogue? catalogue = null,
         string? recoveryDirectory = null )
     {
         ActivePath = path;
         _time = time;
-        _completions = completions;
+        _post = post;
         _operations = new( time: time, catalogue: catalogue, policy: SessionStorePolicy.Default ); // Records recent-list entries only; it writes no session.
         _catalogue = catalogue;
         _recoveryDirectory = recoveryDirectory ?? Path.GetDirectoryName( Path.GetFullPath( path ) )!;
@@ -132,23 +125,34 @@ internal sealed partial class SessionPersistence : IDisposable
         StartsNew = false;
         _observed = retained.Session;
         ClearPendingAssets( );
-        _version = 0;
-        _savedVersion = 0;
-        _publishedVersion = 0;
+        _versions = default;
         Apply( new SaveEvent.Adopted( ) );
         DamagedCopies = damagedCopies ?? DamagedSessionCopies.None;
     }
 
     internal string ActivePath { get; private set; }
 
-    internal bool Dirty => _version != _savedVersion;
+    internal bool Dirty => !_versions.IsConfirmed;
 
     internal bool Saving => _state is SaveState.InFlight;
 
     /// <summary>Whether the last save failed, with no save or switch of session since that succeeded.</summary>
     internal bool SaveFailed => _state.Failure is not null;
 
+    private Task? Running => (_state as SaveState.InFlight)?.Work;
+
     private void Apply( SaveEvent change ) => _state = _state.After( change );
+
+    /// <summary>Replaces the running save's task, for tests that keep worker cleanup alive after completion arrives.</summary>
+    internal void ReplaceRunning( Task work )
+    {
+        if ( _state is not SaveState.InFlight flight )
+        {
+            throw new InvalidOperationException( "No save is in flight." );
+        }
+
+        _state = flight with { Work = work };
+    }
 
     /// <summary>Startup only, before the owner loop exists. Storage work runs on a worker; adoption only changes memory.</summary>
     internal LoadResult Restore( bool load = true )
@@ -210,7 +214,7 @@ internal sealed partial class SessionPersistence : IDisposable
         }
 
         Apply( new SaveEvent.Edited( _time.GetTimestamp( ) ) );
-        _version++;
+        _versions = _versions with { Edited = _versions.Edited + 1 };
         _observed = session;
     }
 
@@ -235,7 +239,7 @@ internal sealed partial class SessionPersistence : IDisposable
         var forced = force && !Dirty;
         if ( forced )
         {
-            _version++;
+            _versions = _versions with { Edited = _versions.Edited + 1 };
         }
 
         if ( force )
@@ -243,8 +247,13 @@ internal sealed partial class SessionPersistence : IDisposable
             Apply( new SaveEvent.RetryRestarted( ) );
         }
 
+        var work = StartSaving( snapshot, _versions.Edited );
+        Apply( new SaveEvent.Started( _time.GetTimestamp( ), forced, work, report ) );
+    }
+
+    private Task StartSaving( Session snapshot, long version )
+    {
         var captured = RetainSnapshot( snapshot );
-        var version = _version;
         var path = ActivePath;
         var ownedPath = OwnedPath;
         var newAssets = _newAssets;
@@ -252,8 +261,8 @@ internal sealed partial class SessionPersistence : IDisposable
         var policy = Policy;
         var files = Files;
         var startsNew = StartsNew;
-        Apply( new SaveEvent.Started( _time.GetTimestamp( ), forced, report ) );
-        _saving = Task.Run( ( ) =>
+
+        return Task.Run( ( ) =>
         {
             using var owned = captured;
             var reservations = new SessionReservations( ownedPath );
@@ -282,7 +291,7 @@ internal sealed partial class SessionPersistence : IDisposable
             }
 
             var copies = SessionStore.InspectDamagedCopies( result.Active?.Path ?? path );
-            _completions.Post( new SaveCompleted( version, result )
+            _post( new SaveCompleted( version, result )
             {
                 Reservations = reservations,
                 Sent = newAssets,
@@ -340,10 +349,7 @@ internal sealed partial class SessionPersistence : IDisposable
 
     private WorkerNotice? AcceptSave( SaveCompleted completion, SaveState.InFlight? flight )
     {
-        _saving = null;
-
-        // The save ends first: a step below that throws, such as an adoption with no lease, must not leave it in flight with no task,
-        // which would stop every later autosave.
+        // The save ends first: a step below that throws, such as an adoption with no lease, must not leave it in flight.
         var notice = EndFlight( completion );
         if ( completion.Result.Active is { } active )
         {
@@ -357,7 +363,7 @@ internal sealed partial class SessionPersistence : IDisposable
             _stored?.Dispose( );
             _stored = retained;
             StartsNew = false;
-            _publishedVersion = completion.Version;
+            _versions = _versions with { InPlace = completion.Version };
         }
 
         UpdateDamagedCopies( completion.DamagedCopies );
@@ -389,12 +395,12 @@ internal sealed partial class SessionPersistence : IDisposable
         {
             var failure = SaveFailure( completion.Result );
             var notice = failure == _state.Failure?.Notice ? null : failure;
-            Apply( new SaveEvent.Completed( _time.GetTimestamp( ), completion.Version == _version, failure, NeedsChange( completion.Result ) ) );
+            Apply( new SaveEvent.Completed( _time.GetTimestamp( ), completion.Version == _versions.Edited, failure, NeedsChange( completion.Result ) ) );
 
             return notice;
         }
 
-        _savedVersion = completion.Version;
+        _versions = _versions with { Confirmed = completion.Version };
         Apply( new SaveEvent.Completed( _time.GetTimestamp( ), !Dirty, null ) );
 
         return null;
@@ -413,7 +419,7 @@ internal sealed partial class SessionPersistence : IDisposable
         }
     }
 
-    internal void Wait( ) => ShutdownWait.For( _saving, TimeSpan.FromSeconds( 30 ) );
+    internal void Wait( ) => ShutdownWait.For( Running, TimeSpan.FromSeconds( 30 ) );
 
     /// <summary>
     /// The drawing as the next save writes it. It carries the identity of the file in use, which a conflict copy, or the first save of a
@@ -445,9 +451,9 @@ internal sealed partial class SessionPersistence : IDisposable
     {
         try
         {
-            if ( _saving?.IsCompleted == true )
+            if ( Running is { IsCompleted: true } work )
             {
-                _saving
+                work
                     .GetAwaiter( )
                     .GetResult( );
             }

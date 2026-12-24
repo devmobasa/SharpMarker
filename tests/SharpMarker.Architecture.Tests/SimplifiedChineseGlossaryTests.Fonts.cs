@@ -81,35 +81,39 @@ public sealed partial class SimplifiedChineseGlossaryTests
 
     private static IEnumerable<string> ChineseCatalogueStrings( )
     {
-        foreach ( var assemblyName in LocalNames.Assemblies )
+        foreach ( var translated in TranslatedAreas( ) )
         {
-            var areas = Assembly.Load( assemblyName ).GetTypes( ).Where( IsChineseArea );
-            foreach ( var type in areas )
+            var literals = new List<string>( );
+            var area = CreateForFontAudit( translated.Chinese!, literals );
+            foreach ( var literal in literals )
             {
-                var literals = new List<string>( );
-                var area = CreateForFontAudit( type, literals );
-                foreach ( var literal in literals )
-                {
-                    yield return literal;
-                }
+                yield return literal;
+            }
 
-                foreach ( var (member, value) in AreaValues( type.BaseType!, area ) )
+            foreach ( var (member, value) in AreaValues( translated.Contract, area ) )
+            {
+                foreach ( var caption in DisplayStrings( member, value ) )
                 {
-                    foreach ( var caption in DisplayStrings( member, value ) )
-                    {
-                        yield return caption;
-                    }
+                    yield return caption;
                 }
             }
         }
     }
 
-    private static object CreateForFontAudit( Type type, List<string> literals )
+    private static object CreateForFontAudit( object area, List<string> literals )
     {
+        var type = area.GetType( );
         var constructor = type.GetConstructor( [typeof( Func<string, string> )] );
         if ( constructor is null )
         {
-            return Create( type );
+            var patterns = type
+                .GetProperties( LocalNames.InstanceMembers )
+                .Where( IsPattern )
+                .Select( pattern => ( string ) pattern.GetValue( area )! );
+
+            literals.AddRange( patterns );
+
+            return area;
         }
 
         string Capture( string value )

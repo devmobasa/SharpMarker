@@ -32,24 +32,25 @@ public sealed class ClearWithDamagedCopiesTests : IDisposable
         AssertSaves( delivered.Result.Active.Value );
     }
 
-    /// <summary>The empty session could not be written, so the drawing comes back, whether or not the empty file was already published.</summary>
+    /// <summary>The empty session could not be saved, so the drawing stays in its file, or goes back when the empty one had taken it.</summary>
     [Theory]
     [InlineData( false )]
     [InlineData( true )]
-    public void AClearThatCannotStartEmptyPutsTheDrawingBack( bool published )
+    public void AClearThatCannotStartEmptyKeepsTheDrawing( bool published )
     {
         var (image, snapshot) = SaveDrawing( );
         using var owned = snapshot;
-        var faults = new SessionFileWorkTests.ClearFaults( SessionPath, failRestore: false, postPublication: published );
+        var faults = new SessionFileWorkTests.ClearFaults( SessionPath, failSaveBack: false, published );
         var input = SessionFileWorkTests.Input( _root, SessionFileAction.Clear, SessionPath, snapshot, Session.Create( "Lecture" ) );
 
         using var delivered = SessionFileWork.Run( input with { Files = faults.Files }, TestContext.Current.CancellationToken );
 
-        Assert.True( faults.CreateFailed );
+        Assert.True( faults.EmptySaveFailed );
         Assert.False( delivered.Result.Success );
         Assert.Equal( SessionPath, delivered.Result.Active!.Path );
         Assert.Single( delivered.Result.Active.Value.RetainedAssets );
-        Assert.Equal( faults.OriginalBytes, File.ReadAllBytes( SessionPath ) );
+        Assert.Equal( !published, faults.OriginalBytes.AsSpan( ).SequenceEqual( File.ReadAllBytes( SessionPath ) ) );
+        Assert.Empty( _root.GetFiles( "*.recovery-*.wayscriber" ) );
         AssertKept( image );
         AssertSaves( delivered.Result.Active.Value );
     }

@@ -242,7 +242,7 @@ internal sealed class LanguagePanelWorkload : IDisposable
 
     private bool IsCommandRow( DisplayNode node ) =>
         node.Key.Owner == (_help ? TestNodeNames.HelpRow : TestNodeNames.PaletteRow)
-            && node.Payload is WidgetVisual { Kind: WidgetKinds.Command, Enabled: true };
+            && node.Payload is WidgetVisual { Kind: WidgetKind.Command, Enabled: true };
 
     public void Dispose( )
     {

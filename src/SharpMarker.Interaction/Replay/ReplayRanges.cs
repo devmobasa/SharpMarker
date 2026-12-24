@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Replay;
 
@@ -126,10 +127,6 @@ internal static class ReplayRanges
 /// <summary>How long each step of a range lasts.</summary>
 internal static class ReplaySpeeds
 {
-    private const int ShortFitSeconds = 10;
-
-    private const int LongFitSeconds = 30;
-
     /// <summary>Real timing's shortest step, so a quick run of strokes can still be seen.</summary>
     private static readonly TimeSpan ShortestGap = TimeSpan.FromMilliseconds( 100 );
 
@@ -151,8 +148,6 @@ internal static class ReplaySpeeds
         return [.. natural.Select( pace => pace * scale )];
     }
 
-    internal static int FitSeconds( ReplaySpeed speed ) => speed == ReplaySpeed.FitTenSeconds ? ShortFitSeconds : LongFitSeconds;
-
     /// <summary>A step with no time on one side has only the even pace to go on.</summary>
     private static TimeSpan Natural( ReplaySettings settings, DateTimeOffset? from, DateTimeOffset? to )
     {
@@ -169,7 +164,7 @@ internal static class ReplaySpeeds
         ReplaySpeed.Half => 2,
         ReplaySpeed.Double => 0.5,
         ReplaySpeed.Quadruple => 0.25,
-        ReplaySpeed.FitTenSeconds or ReplaySpeed.FitThirtySeconds => FitSeconds( speed ) / natural.Sum( pace => pace.TotalSeconds ),
+        ReplaySpeed.FitTenSeconds or ReplaySpeed.FitThirtySeconds => ReplayFitTimes.FitSeconds( speed ) / natural.Sum( pace => pace.TotalSeconds ),
         _ => 1
     };
 }

@@ -44,7 +44,7 @@ public sealed class RemoteWaitSocketTests : IDisposable
     {
         var stop = TestContext.Current.CancellationToken;
         using var holder = DaemonInstance.TryAcquire( _cli.Paths.StateDirectory, daemon: false );
-        using var owner = new DaemonControlTests.Daemon( launch: ["--active"] );
+        using var owner = new Daemon( launch: ["--active"] );
         ShowingInternals.Move( owner.Showing, new ShowingState.Open( null!, false ) );
         var arrived = new TaskCompletionSource<RemoteAsked>( TaskCreationOptions.RunContinuationsAsynchronously );
         holder!.RegisterDispatch( static ( _, _ ) => Task.FromResult( false ), TimeProvider.System, remote: ( request, deadline ) =>

@@ -405,13 +405,13 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
 
         var label = app.UiText.Capture.PxOf( OutputCrop.Width, OutputCrop.Height, image.Width, image.Height, image.Caption.Format( app.UiText ) );
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.ReviewLabel, 0 ), new( 0, 0, layout.Viewport.Width, 26 ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Label, label ) ) );
+            new WidgetVisual( WidgetKind.Label, label ) ) );
 
         BuildButtons( builder );
 
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.ReviewStatus, 0 ),
             new( 0, MathF.Max( 0, layout.Viewport.Height - 26 ), layout.Viewport.Width, layout.Viewport.Height ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Hint, _message ?? _instruction( app.UiText.Capture ) ) ) );
+            new WidgetVisual( WidgetKind.Hint, _message ?? _instruction( app.UiText.Capture ) ) ) );
     }
 
     /// <summary>
@@ -426,7 +426,7 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
             var owner = LocalNames.Review + ButtonIds[index];
             var bounds = ButtonBounds( index );
             var toggle = image.Region is null ? null : RegionToggle( index );
-            var button = new WidgetVisual( WidgetKinds.Button, names[index], ButtonEnabled( index ), Pressed: _pressed == index )
+            var button = new WidgetVisual( WidgetKind.Button, names[index], ButtonEnabled( index ), Pressed: _pressed == index )
             {
                 Look = toggle is null ? WidgetLook.Pill : WidgetLook.Check,
                 Checked = toggle ?? IsDefault( index )
@@ -434,7 +434,7 @@ internal sealed partial class ReviewSurface( ReviewContext app, ReviewImage imag
 
             if ( toggle is not null )
             {
-                var plate = new WidgetVisual( WidgetKinds.Button, "", button.Enabled, Pressed: button.Pressed ) { Look = WidgetLook.Pill };
+                var plate = new WidgetVisual( WidgetKind.Button, "", button.Enabled, Pressed: button.Pressed ) { Look = WidgetLook.Pill };
                 builder.Add( new( new( NodeLayer.Overlay, owner + LocalNames.Plate, 0 ), bounds, NodeSpace.Screen, plate ) );
             }
 

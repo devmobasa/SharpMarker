@@ -22,7 +22,7 @@ public sealed class ChromeChurnTests
     public void RepaintingAnIconKeepsItsTint( )
     {
         var icon = new DisplayNode( new( NodeLayer.Chrome, "icon", 0 ), new( 20, 20, 58, 58 ), NodeSpace.Screen,
-            new WidgetVisual( "Button", "Icon" ) { IconKey = CommandIds.ToolPen } );
+            new WidgetVisual( WidgetKind.Button, "Icon" ) { IconKey = CommandIds.ToolPen } );
 
         var bytes = PaintedBytes( icon );
 

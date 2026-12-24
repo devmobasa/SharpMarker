@@ -53,7 +53,6 @@ internal sealed partial class BoardsPage
         var card = Make( index, template );
         _cards.Insert( index, card );
         ReconcileGallery( );
-        ShowStart( );
         SelectCard( card, spotlight: true );
     }
 
@@ -87,10 +86,7 @@ internal sealed partial class BoardsPage
             if ( _page._document.Config.Boards.Start != Id )
             {
                 AddAction( menu, BoardsNames.UseStart, _page._text.Boards.UseStart, ( ) =>
-                {
-                    _page.Update( boards => boards with { Start = Id } );
-                    _page.ShowStart( );
-                } );
+                    _page.Update( boards => boards with { Start = Id } ) );
             }
 
             if ( Shipped is not null && Card is not null )

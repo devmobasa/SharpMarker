@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Canvas;
 
 namespace SharpMarker.Interaction.Runtime.Core;
 
@@ -138,7 +137,7 @@ public sealed class DisplayListBuilder
 }
 
 public sealed record WidgetVisual(
-    string Kind,
+    WidgetKind Kind,
     string Label,
     bool Enabled = true,
     bool Focused = false,

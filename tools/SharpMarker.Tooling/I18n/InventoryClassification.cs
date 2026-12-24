@@ -153,7 +153,7 @@ internal static partial class InventoryClassification
         var token = text?.Token.ValueText;
 
         var identity = type.Identifier.ValueText;
-        if ( file.Contains( "/Names/", StringComparison.Ordinal ) && identity is "WidgetIds" or "WidgetKinds" or "NodeOwners" or "ValueFormats" )
+        if ( file.Contains( "/Names/", StringComparison.Ordinal ) && identity is "WidgetIds" or "NodeOwners" or "ValueFormats" )
         {
             return true;
         }

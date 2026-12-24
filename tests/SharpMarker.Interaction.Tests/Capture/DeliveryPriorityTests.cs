@@ -61,7 +61,7 @@ public sealed class DeliveryPriorityTests
         var nodes = s.App.Build( );
         var label = Assert.Single( nodes.Where( node => node.Payload is WidgetVisual { Label: "Saving screenshot…" } ) );
         Assert.InRange( label.Bounds.Top, s.App.State.Viewport.Size.Height - 32, s.App.State.Viewport.Size.Height );
-        var cancel = Assert.Single( nodes.Where( node => node.Payload is WidgetVisual { Label: "Cancel", Kind: "ActionButton" } ) );
+        var cancel = Assert.Single( nodes.Where( node => node.Payload is WidgetVisual { Label: "Cancel", Kind: WidgetKind.ActionButton } ) );
         s
             .Press( label.Bounds.Center.X, label.Bounds.Center.Y )
             .Release( );

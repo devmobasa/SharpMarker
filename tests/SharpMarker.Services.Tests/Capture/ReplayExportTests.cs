@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.Interaction.Replay;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Processes;
 using SharpMarker.TestSupport;

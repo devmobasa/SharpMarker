@@ -7,7 +7,6 @@ using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
 using static SharpMarker.App.Tests.SessionPersistenceTests;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -26,7 +25,7 @@ public sealed class SessionDiskFullTests
         app.Controller.ReportInterfaceFontCoverage( static _ => true );
         LastingFailureTests.Show( app );
 
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         FillDisk( persistence );
         var text = app.Controller.UiText;
 
@@ -72,7 +71,7 @@ public sealed class SessionDiskFullTests
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var full = false;
         var files = FileOperations.Durable with { WriteNewFile = ( path, write ) => WriteUnlessFull( full, path, write ) };
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue ) { Files = files };
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) ) { Files = files };
         var session = Session.Create( );
         owner.Start( session );
         session = Edit( owner, session );

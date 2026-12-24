@@ -35,7 +35,7 @@ public sealed partial class EditorWindow
         [
             _sections,
             .. _search.ShellControls,
-            _changedSettings,
+            _changes.Button,
             _page,
             .. Saving.Bar.ShellControls
         ];

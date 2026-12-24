@@ -8,7 +8,6 @@ using SharpMarker.Interaction.Sessions;
 using SharpMarker.Services.Persistence;
 using SharpMarker.TestSupport;
 using static SharpMarker.App.Tests.LastingFailureTests;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -102,7 +101,7 @@ public sealed class SaveAsRecoveryTests
         app.Handle( new ServiceCompleted( import.Operation,
             OperationCompletion.Of( new ImportedImage( drawing.Pending.Info, drawing.Pending.Bytes, "Pending pixels" ) ) ) );
 
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         Assert.Contains( drawing.Pending.Id, persistence.PendingAssets.Keys );
 
         app.Run( app.Controller.Handle( new PointerButton( 0, new( 300, 300 ), MouseButton.Left, true, Modifiers.None ) ) );
@@ -134,8 +133,8 @@ public sealed class SaveAsRecoveryTests
 
     private static void AssertRecovered( Daemon app, RecoveryDrawing drawing, Session expected, bool historyOnly )
     {
-        var paths = ( AppPaths ) app.Field( "_paths" )!;
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var paths = app.Paths;
+        var persistence = app.Persistence;
         Assert.Equal( Path.Combine( paths.SessionsDirectory, "Recovered.wayscriber" ), persistence.ActivePath );
         Assert.NotEqual( expected.Info.Id, app.Controller.State.Session.Info.Id );
         Assert.Equal( expected.Document.Scenes, app.Controller.State.Session.Document.Scenes );

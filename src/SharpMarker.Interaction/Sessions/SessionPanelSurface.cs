@@ -1,5 +1,4 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
@@ -44,7 +43,8 @@ internal sealed class SessionPanelSurface( SessionPanelContext app ) : ILocalize
 
     public SurfaceId Id { get; } = new( SurfaceNames.Sessions );
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.Context |
+                                   SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 30;
 
@@ -298,9 +298,9 @@ internal sealed class SessionPanelSurface( SessionPanelContext app ) : ILocalize
     private void Paint( DisplayListBuilder builder )
     {
         var bounds = Bounds;
-        builder.Add( new( new( NodeLayer.Overlay, LocalNames.SessionsPanel, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKinds.Panel, "" ) ) );
-        Add( builder, LocalNames.Title, bounds.Top, new( WidgetKinds.PanelHeader, app.UiText.Sessions.Title( app.Info.Name ) ) );
-        Add( builder, LocalNames.Info, bounds.Top + 28, new( WidgetKinds.Hint, Summary( ) ) );
+        builder.Add( new( new( NodeLayer.Overlay, LocalNames.SessionsPanel, 0 ), bounds, NodeSpace.Screen, new WidgetVisual( WidgetKind.Panel, "" ) ) );
+        Add( builder, LocalNames.Title, bounds.Top, new( WidgetKind.PanelHeader, app.UiText.Sessions.Title( app.Info.Name ) ) );
+        Add( builder, LocalNames.Info, bounds.Top + 28, new( WidgetKind.Hint, Summary( ) ) );
 
         // The rows are Help's list rows, and the footer is the one Help, the palette and the canvas menu end in.
         for ( var row = _scroll; row < Math.Min( Count, _scroll + Visible ); row++ )
@@ -310,7 +310,7 @@ internal sealed class SessionPanelSurface( SessionPanelContext app ) : ILocalize
                 RowVisual( row ) ) );
         }
 
-        Add( builder, LocalNames.Footer, bounds.Bottom - 28, new WidgetVisual( WidgetKinds.Hint, Footer( ) ).AsListFooter( ) );
+        Add( builder, LocalNames.Footer, bounds.Bottom - 28, new WidgetVisual( WidgetKind.Hint, Footer( ) ).AsListFooter( ) );
 
         ScrollIndicator.Build( builder, SurfaceNames.Sessions, new( bounds.Left, bounds.Top + 56, bounds.Right, bounds.Bottom - 28 ), _scroll, Visible, Count );
     }
@@ -319,7 +319,7 @@ internal sealed class SessionPanelSurface( SessionPanelContext app ) : ILocalize
     private WidgetVisual RowVisual( int row )
     {
         var current = row == _focus;
-        var visual = new WidgetVisual( WidgetKinds.Command, Label( row ), Enabled( row ), current && _keyboard ) { Hovered = current && !_keyboard };
+        var visual = new WidgetVisual( WidgetKind.Command, Label( row ), Enabled( row ), current && _keyboard ) { Hovered = current && !_keyboard };
 
         return visual.AsListRow( );
     }

@@ -17,7 +17,7 @@ public sealed class PaletteLookTests
 
         s.Command( CommandNames.OpenCommandPalette );
 
-        var commands = Rows( s ).Where( row => row.Kind == WidgetKinds.Command ).ToArray( );
+        var commands = Rows( s ).Where( row => row.Kind == WidgetKind.Command ).ToArray( );
         var first = commands[0];
         Assert.Equal( "Rectangle tool", first.Label );
         Assert.Null( first.Detail );

@@ -1,4 +1,5 @@
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace SharpMarker.Architecture.Tests;
@@ -19,6 +20,11 @@ internal static class EnglishTextRules
                  !IsRuntimeDefault( node, symbol ) && !IsApplicationComposition( node, model ) && !IsReadableFontNotice( node, model, symbol ) )
             {
                 errors.Add( $"{tree.FilePath}: Language catalogues belong in the selected snapshot" );
+            }
+
+            if ( symbol is IPropertySymbol property && IsPattern( property ) && !IsInsideOwner( node, model, property ) )
+            {
+                errors.Add( $"{tree.FilePath}: only the methods of a text class may fill in its patterns" );
             }
 
             if ( IsWorkerDiagnostic( symbol ) && !IsCliOwner( tree.FilePath ) && !IsLoggerArgument( node, model ) )
@@ -49,8 +55,8 @@ internal static class EnglishTextRules
 
     private static bool IsCatalogueReference( ISymbol? symbol )
     {
-        if ( symbol is { Name: "English" or "SimplifiedChinese", ContainingType.Name: "UiText" or "ConfiguratorText" } ||
-             symbol is { Name: "English", ContainingType.Name: "TrayText" or "ServiceText" } )
+        // InterfaceText has two instance properties with these names, the captions of the language choices.
+        if ( symbol is IPropertySymbol { Name: "English" or "SimplifiedChinese", IsStatic: true } instance && IsTextArea( instance.ContainingType ) )
         {
             return true;
         }
@@ -64,6 +70,16 @@ internal static class EnglishTextRules
 
     private static bool IsLanguageImplementation( INamedTypeSymbol type ) =>
         type.Name.StartsWith( "English", StringComparison.Ordinal ) || type.Name.StartsWith( "SimplifiedChinese", StringComparison.Ordinal );
+
+    /// <summary>A pattern that a text class with one instance for each language shows only through its methods, for example BadgeFormat.</summary>
+    private static bool IsPattern( IPropertySymbol property ) =>
+        property.DeclaredAccessibility is Accessibility.Public or Accessibility.Internal &&
+        property.Name.EndsWith( "Format", StringComparison.Ordinal ) && IsTextArea( property.ContainingType );
+
+    private static bool IsInsideOwner( SyntaxNode node, SemanticModel model, IPropertySymbol member ) => node
+        .Ancestors( )
+        .OfType<BaseTypeDeclarationSyntax>( )
+        .Any( declaration => SymbolEqualityComparer.Default.Equals( model.GetDeclaredSymbol( declaration ), member.ContainingType ) );
 
     private static bool IsReadableFontNotice( SyntaxNode node, SemanticModel model, ISymbol? reference )
     {
@@ -110,7 +126,7 @@ internal static class EnglishTextRules
             return true;
         }
 
-        var chinese = reference is { Name: "SimplifiedChinese", ContainingType.Name: "UiText" } ||
+        var chinese = reference is { Name: "SimplifiedChinese", IsStatic: true } ||
             referenceType?.Name.StartsWith( "SimplifiedChinese", StringComparison.Ordinal ) == true;
         if ( symbol.Name != (chinese ? "CreateSimplifiedChinese" : "CreateEnglish") )
         {
@@ -137,13 +153,18 @@ internal static class EnglishTextRules
             return false;
         }
 
-        return type.Name is "UiText" or "ConfiguratorText" or "WorkerDiagnosticText" or "SessionDiagnosticText" || IsStaticCatalogueDefinition( node, type ) ||
+        return type.Name is "UiText" or "ConfiguratorText" or "WorkerDiagnosticText" or "SessionDiagnosticText" || IsLanguageInstance( node ) ||
                !type.IsAbstract && IsLanguageImplementation( type ) && type.BaseType?.Name.EndsWith( "Text", StringComparison.Ordinal ) == true;
     }
 
-    private static bool IsStaticCatalogueDefinition( SyntaxNode node, INamedTypeSymbol type ) =>
-        type.Name is "ServiceText" or "TrayText" &&
-        node.FirstAncestorOrSelf<PropertyDeclarationSyntax>( )?.Identifier.ValueText == "English";
+    /// <summary>What sets a text class's own static instance for a language.</summary>
+    private static bool IsLanguageInstance( SyntaxNode node )
+    {
+        var property = node.FirstAncestorOrSelf<PropertyDeclarationSyntax>( );
+
+        return property is { Identifier.ValueText: "English" or "SimplifiedChinese", Initializer: { } initializer } &&
+               property.Modifiers.Any( SyntaxKind.StaticKeyword ) && initializer.Contains( node );
+    }
 
     private static bool IsWorkerDiagnostic( ISymbol? symbol ) =>
         symbol is IPropertySymbol { Name: "Diagnostic", ContainingType.Name: "WorkerNotice" } &&

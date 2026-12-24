@@ -2,8 +2,7 @@ spikes/DesktopPreview:SharpMarker.DesktopPreview.PreviewPanel	3050	68
 spikes/DesktopPreview:SharpMarker.DesktopPreview.PreviewSession	2750	78
 src/SharpMarker.App:SharpMarker.App.DesktopIntegration	1400	34
 src/SharpMarker.App:SharpMarker.App.ShowingLifecycle	1500	31
-src/SharpMarker.Configurator:SharpMarker.Configurator.BoardsPage	1500	32
-src/SharpMarker.Configurator:SharpMarker.Configurator.EditorWindow	2150	57
+src/SharpMarker.Configurator:SharpMarker.Configurator.EditorWindow	2000	56
 src/SharpMarker.Configurator:SharpMarker.Configurator.KeybindingRow	650	36
 src/SharpMarker.Interaction:SharpMarker.Interaction.Boards.BoardsPanelSurface	1450	38
 src/SharpMarker.Interaction:SharpMarker.Interaction.Chrome.ToolbarPopupSurface	1750	28
@@ -14,8 +13,7 @@ src/SharpMarker.Platform.Mac:SharpMarker.Platform.Mac.MacScreenCaptureBackend	17
 src/SharpMarker.Platform.Wayland:SharpMarker.Platform.Wayland.WaylandConnection	850	33
 src/SharpMarker.Rendering:SharpMarker.Rendering.FrameComposer	1800	39
 src/SharpMarker.Rendering:SharpMarker.Rendering.Painters.ChromePainter	2000	14
-tests/SharpMarker.App.Tests:SharpMarker.App.Tests.DaemonControlTests	3250	0
-tests/SharpMarker.App.Tests:SharpMarker.App.Tests.SessionFileWorkTests	1600	0
+tests/SharpMarker.App.Tests:SharpMarker.App.Tests.DaemonControlTests	2950	0
 tests/SharpMarker.Interaction.Tests:SharpMarker.Interaction.Tests.OnboardingTests	1850	0
 tests/SharpMarker.TestSupport:SharpMarker.TestSupport.FakeWaylandCompositor	1400	51
 tools/SharpMarker.Proofs:SharpMarker.Proofs.Showcases.Showcase	1950	3

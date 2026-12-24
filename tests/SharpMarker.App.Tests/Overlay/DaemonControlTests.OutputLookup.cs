@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using SharpMarker.App;
 using SharpMarker.Config;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.TestSupport;
 
 namespace SharpMarker.App.Tests;
@@ -99,7 +98,7 @@ public sealed partial class DaemonControlTests
     private static void WaitForLookup( Daemon daemon ) =>
         Assert.True( daemon.Showing.OutputLookups.Wait( TimeSpan.FromSeconds( 5 ), TestContext.Current.CancellationToken ) );
 
-    private static void DrainLookup( Daemon daemon ) => (( OwnerCompletionQueue<OwnerResult> ) daemon.Field( "_completions" )!).Drain( daemon.Handle );
+    private static void DrainLookup( Daemon daemon ) => daemon.Completions.Drain( daemon.Handle );
 
     [System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
     private sealed class FocusedOutputTool : IDisposable

@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
@@ -59,11 +58,8 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
 
     public SurfaceId Id { get; } = new( LocalNames.Fonts );
 
-    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys |
-                                   SurfaceTraits.AcceptsText |
-                                   SurfaceTraits.Context |
-                                   SurfaceTraits.Modal |
-                                   SurfaceTraits.DismissOnOutsidePress;
+    public SurfaceTraits Traits => SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.Context | SurfaceTraits.Modal |
+                                   SurfaceTraits.DismissOnOutsidePress | SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 50;
 
@@ -292,10 +288,10 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
         Refresh( );
-        Add( "panel", 0, _bounds, new WidgetVisual( WidgetKinds.Panel, "" ) );
+        Add( "panel", 0, _bounds, new WidgetVisual( WidgetKind.Panel, "" ) );
         var detail = _monospace ? app.UiText.FontPicker.Monospace : app.UiText.FontPicker.AllFontsRecentFirst;
         Add( "title", 0, Band( 0, 32 ),
-            new WidgetVisual( WidgetKinds.PanelHeader, app.UiText.FontPicker.FontPicker ) { Detail = detail } );
+            new WidgetVisual( WidgetKind.PanelHeader, app.UiText.FontPicker.FontPicker ) { Detail = detail } );
 
         Add( "query", 0, QueryBounds, _query.Visual( app.UiText.FontPicker.SearchInstalledFamilies ) );
 
@@ -303,13 +299,13 @@ internal sealed class FontPickerSurface( IFontPickerContext app, Rect2? anchor, 
             ? app.UiText.FontPicker.LoadingInstalledFonts
             : _catalog.Error ?? (_rows.IsEmpty ? app.UiText.FontPicker.NoMatches : app.UiText.FontPicker.Footer);
 
-        Add( "hint", 0, Band( _bounds.Height - Footer, _bounds.Height ), new WidgetVisual( WidgetKinds.Hint, hint ) );
+        Add( "hint", 0, Band( _bounds.Height - Footer, _bounds.Height ), new WidgetVisual( WidgetKind.Hint, hint ) );
         for ( var index = _scroll; index < _rows.Length && index < _scroll + Visible; index++ )
         {
             var family = _rows[index].Name;
             var top = Header + (index - _scroll) * RowHeight;
             Add( "row", index, Band( top, top + RowHeight ),
-                new WidgetVisual( WidgetKinds.Command, family, Focused: index == _focus && _keyboard )
+                new WidgetVisual( WidgetKind.Command, family, Focused: index == _focus && _keyboard )
                 {
                     Look = WidgetLook.Action,
                     Decoration = new FontPreviewVisual( family, app.UiText.Paint.FontSample ),

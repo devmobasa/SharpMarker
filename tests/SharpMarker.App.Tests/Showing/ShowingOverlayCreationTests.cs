@@ -15,7 +15,7 @@ public sealed class ShowingOverlayCreationTests
     public void AnOverlayIsNotMadeForAShowingThatCannotTakeIt( )
     {
         using var lookup = new CancellationTokenSource( );
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var created = 0;
         ShowingInternals.Field( daemon.Showing, "_createOverlay", new Func<WaylandRuntimeOptions, string?, string?, WaylandOverlayRuntime>( ( _, _, _ ) =>
         {

@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
-using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Notices;
@@ -12,12 +11,6 @@ using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Sessions;
 
 namespace SharpMarker.Interaction.Runtime.Host;
-
-/// <summary>The current eraser choice. Numbered presets retain it; session files and the UI preference file do not.</summary>
-public enum EraserMode
-{
-    Object, Pixel
-}
 
 public sealed partial class AppState
 {

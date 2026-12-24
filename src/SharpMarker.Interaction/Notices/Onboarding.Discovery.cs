@@ -106,7 +106,7 @@ internal sealed partial class Onboarding
 
     private void SettleDiscovery( )
     {
-        if ( !Arrived || _saved.Unavailable || !Hints || Touring || !TipShown || !Quiet || HasTip ||
+        if ( !Arrived || _saved.Unavailable || !Hints || Touring || owner.Publisher.Question is not null || !TipShown || !Quiet || HasTip ||
              State.Notices.Kind == NoticeKind.InstalledRelease || HasSurface<NoticeToastSurface>( ) )
         {
             return;

@@ -35,12 +35,12 @@ public sealed partial class PaletteStepTests
     public void WarmStepHoverAndRepaintStayWithinTheirAllocationBudgets( string command )
     {
         var s = Step( command );
-        var text = UiText.English with { CommandPanel = new EnglishCommandPanelText( ) };
+        var text = UiText.English with { CommandPanel = CommandPanelText.English };
         s.App.ApplyConfiguration( s.App.State.Config, text );
 
         var surface = s.App.State.Surfaces.Items.Single( item => item.Id.Value == TestSurfaceNames.Palette );
         var rows = s.App.Build( )
-            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
+            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
             .ToArray( );
 
         var first = new PointerMoved( 0, rows[0].Bounds.Center, PointerButtons.None, Modifiers.None );

@@ -20,8 +20,17 @@ internal static class ChineseCatalogueAssertions
             {
                 Assert.StartsWith( "SimplifiedChinese", area.GetType( ).Name, StringComparison.Ordinal );
             }
+            else if ( ShippedChinese( property.PropertyType ) is { } shipped )
+            {
+                Assert.Same( shipped, area );
+            }
 
             AllAreasAreChinese( area );
         }
     }
+
+    /// <summary>The Chinese instance of a text class that has one instance for each language, whose class name does not tell the language.</summary>
+    private static object? ShippedChinese( Type area ) => area
+        .GetProperty( "SimplifiedChinese", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static )
+        ?.GetValue( null );
 }

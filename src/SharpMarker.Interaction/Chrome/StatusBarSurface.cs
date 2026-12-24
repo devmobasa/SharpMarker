@@ -50,7 +50,7 @@ internal sealed partial class StatusBarSurface( IStatusBarContext app ) : IDodgi
 
     public SurfaceId Id { get; } = new( SurfaceNames.StatusBar );
 
-    public SurfaceTraits Traits => SurfaceTraits.Chrome;
+    public SurfaceTraits Traits => SurfaceTraits.Chrome | SurfaceTraits.Permanent;
 
     /// <summary>Under the zoom pill, which never overlaps it, and under every panel and popup.</summary>
     public int StackOrder => 18;
@@ -281,7 +281,7 @@ internal sealed partial class StatusBarSurface( IStatusBarContext app ) : IDodgi
                                      24, 28 );
 
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.StatusTooltip, 0 ), Popover.Anchor( part.Hit, tipSize, layout.Viewport ), NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Tooltip, tip ) ) );
+                new WidgetVisual( WidgetKind.Tooltip, tip ) ) );
         }
     }
 
@@ -299,6 +299,15 @@ internal sealed partial class StatusBarSurface( IStatusBarContext app ) : IDodgi
     }
 
     public long? NextDeadline( long now ) => _tooltip.NextDeadline;
+}
+
+/// <summary>What the status line uses.</summary>
+internal interface IStatusBarContext : IPanelBasics, IPanelCommands, IChromeObstacles, IChromeMenus, IStatusChrome, IStateRevisions, IFontChoice
+{
+    /// <summary>The status line while it or a notice shows; none while the review screen shows its own.</summary>
+    StatusVisual? Status { get; }
+
+    int WaitingMessages { get; }
 }
 
 file static class LocalNames

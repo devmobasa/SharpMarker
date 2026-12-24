@@ -57,7 +57,7 @@ internal sealed class BoardEditorSurface : WidgetSurface<IBoardEditorWidgetsCont
         Refresh( );
     }
 
-    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Context;
+    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Context | SurfaceTraits.ClosesOnLanguageChange;
 
     public override bool WantsKeys => true;
 
@@ -153,7 +153,7 @@ internal sealed class BoardEditorSurface : WidgetSurface<IBoardEditorWidgetsCont
         if ( _header is null || _header.Bounds != header || _header.Payload is not WidgetVisual { Label: var shown } || shown != title )
         {
             _header = new( new( NodeLayer.Chrome, SurfaceId.Value + NodeOwners.Header, 0 ), header, NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.PanelHeader, title ) { Detail = App.UiText.BoardEditor.ThisSessionSBoard } );
+                new WidgetVisual( WidgetKind.PanelHeader, title ) { Detail = App.UiText.BoardEditor.ThisSessionSBoard } );
         }
 
         builder.Add( _header );

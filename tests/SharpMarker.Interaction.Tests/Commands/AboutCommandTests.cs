@@ -251,7 +251,8 @@ public sealed class AboutCommandTests
         s.App.OpenToolbarMenu( "overflow", new( 0, 0, 32, 32 ) );
         var labels = s
             .App.Build( )
-            .Where( node => node.Key.Owner.StartsWith( "toolbar-popup:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: "Toggle" } )
+            .Where( node => node.Key.Owner.StartsWith( "toolbar-popup:", StringComparison.Ordinal ) &&
+                            node.Payload is WidgetVisual { Kind: WidgetKind.Toggle } )
             .Select( node => (( WidgetVisual ) node.Payload).Label )
             .ToList( );
 

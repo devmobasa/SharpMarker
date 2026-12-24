@@ -1,3 +1,4 @@
+using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
@@ -21,7 +22,7 @@ internal sealed partial class BoardPeekSurface
         Refresh( );
     }
 
-    private static readonly WidgetVisual StripVisual = new( WidgetKinds.Panel, "" );
+    private static readonly WidgetVisual StripVisual = new( WidgetKind.Panel, "" );
 
     public void Build( DisplayListBuilder builder, LayoutContext layout )
     {
@@ -53,7 +54,7 @@ internal sealed partial class BoardPeekSurface
                     .Left, card.Top - BoardPeekLayout.Title, card.Right, card.Top );
 
                 builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekBoard, _first + start ), BoardTitleBounds( title ), NodeSpace.Screen,
-                    new WidgetVisual( WidgetKinds.SectionHeader, name ) { Checked = _boards[item] == _app.Scene.Board } ) );
+                    new WidgetVisual( WidgetKind.SectionHeader, name ) { Checked = _boards[item] == _app.Scene.Board } ) );
 
                 if ( _app.BoardHints )
                 {
@@ -72,10 +73,10 @@ internal sealed partial class BoardPeekSurface
         // On a narrow strip the link keeps its place and the hint gets what is left, if anything.
         var hint = MathF.Min( footer.Left + BoardPeekLayout.Padding, link.Left );
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekFooter, 0 ), new( hint, footer.Top, link.Left, footer.Bottom ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Hint, Hint( ) ) ) );
+            new WidgetVisual( WidgetKind.Hint, Hint( ) ) ) );
 
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekLink, 0 ), link, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Button, _app.UiText.Boards.AllBoardsAndPages, Pressed: _pressedLink )
+            new WidgetVisual( WidgetKind.Button, _app.UiText.Boards.AllBoardsAndPages, Pressed: _pressedLink )
             {
                 Look = Widgets.WidgetLook.Link,
                 Hovered = _hoverLink
@@ -97,7 +98,7 @@ internal sealed partial class BoardPeekSurface
         if ( _scenes[item] is not { } page )
         {
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekCard, item ), card, NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.PageCard, _app.UiText.Boards.NoPagesYet, Focused: chosen, Pressed: chosen || _pressedItem == _items[item] )
+                new WidgetVisual( WidgetKind.PageCard, _app.UiText.Boards.NoPagesYet, Focused: chosen, Pressed: chosen || _pressedItem == _items[item] )
                 {
                     Centered = true,
                     Hovered = chosen
@@ -113,7 +114,7 @@ internal sealed partial class BoardPeekSurface
                     page.Name;
 
         builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekCard, item ), card, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.PageCard, label, Focused: chosen, Pressed: chosen || _pressedItem == _items[item] )
+            new WidgetVisual( WidgetKind.PageCard, label, Focused: chosen, Pressed: chosen || _pressedItem == _items[item] )
             {
                 Checked = page.Id == _app.Scene.Id,
                 Hovered = chosen
@@ -133,13 +134,13 @@ internal sealed partial class BoardPeekSurface
         if ( _first > 0 )
         {
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekMore, 0 ), new( Layout.Bounds.Left, middle - 10, Layout.Left, middle + 10 ),
-                NodeSpace.Screen, new WidgetVisual( WidgetKinds.Hint, "‹" ) { Centered = true } ) );
+                NodeSpace.Screen, new WidgetVisual( WidgetKind.Hint, "‹" ) { Centered = true } ) );
         }
 
         if ( _first + shown < _items.Length )
         {
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.PeekMore, 1 ), new( Layout.Right, middle - 10, Layout.Bounds.Right, middle + 10 ),
-                NodeSpace.Screen, new WidgetVisual( WidgetKinds.Hint, "›" ) { Centered = true } ) );
+                NodeSpace.Screen, new WidgetVisual( WidgetKind.Hint, "›" ) { Centered = true } ) );
         }
     }
 
@@ -170,7 +171,7 @@ internal sealed partial class BoardPeekSurface
     /// <summary>The key held, as its binding to Peek at boards shows it.</summary>
     private string KeyName( )
     {
-        var command = _app.Commands.Get( Command );
+        var command = _app.Commands.Get( CommandNames.PeekBoards );
         foreach ( var binding in _app.Commands.Bindings( command.Id ) )
         {
             if ( binding.Chord.Key == _key )

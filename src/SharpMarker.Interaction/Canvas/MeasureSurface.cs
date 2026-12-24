@@ -1,3 +1,4 @@
+using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Capture;
 using SharpMarker.Interaction.Input;
@@ -27,7 +28,7 @@ internal sealed class MeasureSurface( IMeasureContext app ) : ILocalizedCommandR
 
     public SurfaceId Id => SurfaceId;
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 60;
 
@@ -35,7 +36,7 @@ internal sealed class MeasureSurface( IMeasureContext app ) : ILocalizedCommandR
 
     public string CommandRefusal( UiText text ) => text.Ruler.CloseTheRulerFirst;
 
-    public Outcome? HandleCommand( string name ) => name == RegionPicking.MeasureCommand ? app.EndMeasure( ) : null;
+    public Outcome? HandleCommand( string name ) => name == CommandNames.ToggleMeasure ? app.EndMeasure( ) : null;
 
     public bool Contains( Point2 point ) => true;
 

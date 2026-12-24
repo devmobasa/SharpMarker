@@ -83,7 +83,7 @@ internal static class PaletteHeaderNodes
     internal static void AddSearch( DisplayListBuilder builder, Rect2 header, PaletteSearch search )
     {
         // field
-        var field = new WidgetVisual( WidgetKinds.SearchField, "" )
+        var field = new WidgetVisual( WidgetKind.SearchField, "" )
         {
             IconKey = search.StepTitle is null ? Names.ProtocolNames.MenuSearch : null,
             Clearable = search.Clearable
@@ -95,7 +95,7 @@ internal static class PaletteHeaderNodes
         if ( search.StepTitle is { } title )
         {
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.Chip, 0 ), PaletteSearchField.Chip( header, search.ChipWidth ), NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Button, title ) { Current = true, Look = Widgets.WidgetLook.Pill } ) );
+                new WidgetVisual( WidgetKind.Button, title ) { Current = true, Look = Widgets.WidgetLook.Pill } ) );
         }
 
         // query
@@ -106,7 +106,7 @@ internal static class PaletteHeaderNodes
     /// <summary>The footer: its one line of text, the same as keycaps, and above them the hint a shortcut being waited for shows.</summary>
     internal static void AddFooter( DisplayListBuilder builder, Rect2 bounds, CommandPanelText text, PaletteFooterParts parts, string? hint )
     {
-        var footer = new WidgetVisual( WidgetKinds.Hint, text.FooterLine( parts ) )
+        var footer = new WidgetVisual( WidgetKind.Hint, text.FooterLine( parts ) )
         {
             Look = Widgets.WidgetLook.Action,
             Detail = hint,

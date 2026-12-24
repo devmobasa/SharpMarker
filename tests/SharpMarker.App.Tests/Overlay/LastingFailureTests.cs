@@ -3,7 +3,6 @@ using SharpMarker.Config.Storage;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Services.Persistence;
 using SharpMarker.Services.Styles;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -31,7 +30,7 @@ public sealed class LastingFailureTests
         app.Controller.Handle( new Tick( app.Controller.State.Clock.After( TimeSpan.FromMinutes( 1 ) ) ) );
         AssertDecision( app );
 
-        var store = ( ConfigurationStore ) app.Field( "_configStore" )!;
+        var store = app.ConfigStore;
         File.WriteAllText( store.WritePath, """{"overlay":{"preferredOutput":"TEST"},"session":{"save":false}}""" );
         app.Handle( new ConfigChanged( store.Load( ) ) );
 
@@ -156,7 +155,7 @@ public sealed class LastingFailureTests
     {
         using var app = new Daemon( );
         Show( app );
-        var paths = ( AppPaths ) app.Field( "_paths" )!;
+        var paths = app.Paths;
         File.WriteAllText( paths.Styles, "{broken" );
         app.Handle( new StyleLibraryChanged( new StyleLibraryStore( paths.Styles ).Load( ) ) );
 
@@ -188,7 +187,7 @@ public sealed class LastingFailureTests
     {
         var button = app.Controller
             .Build( )
-            .Single( node => node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton } visual && visual.Label == label );
+            .Single( node => node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton } visual && visual.Label == label );
         var point = button.Bounds.Center + button.Offset;
         app.Controller.Handle( new PointerButton( 0, point, MouseButton.Left, true, Modifiers.None ) );
 

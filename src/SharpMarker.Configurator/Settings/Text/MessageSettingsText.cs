@@ -16,14 +16,6 @@ public abstract class MessageSettingsText
     {
         transform ??= static value => value;
         var words = Enum.GetValues<Key>( ).ToFrozenDictionary( key => key, key => transform( strings[key] ) );
-        Captions = new Dictionary<string, string>
-        {
-            [MessageLimits.NoticeKey] = words[Key.Notice],
-            [MessageLimits.ToastKey] = words[Key.Toast],
-            [MessageLimits.PauseKey] = words[Key.Pause],
-            [MessageLimits.PositionKey] = words[Key.Position],
-            [MessageLimits.LaterKey] = words[Key.Later]
-        };
         Settings = new Dictionary<string, SettingText>
         {
             [MessageLimits.NoticePath] = new( words[Key.NoticeDescription], words[Key.Unit], words[Key.Notice] ),
@@ -42,8 +34,6 @@ public abstract class MessageSettingsText
             [MessageLimits.UntilChanged] = words[Key.UntilChanged]
         };
     }
-
-    public IReadOnlyDictionary<string, string> Captions { get; }
 
     public IReadOnlyDictionary<string, SettingText> Settings { get; }
 

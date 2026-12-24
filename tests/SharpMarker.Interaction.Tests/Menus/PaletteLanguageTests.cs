@@ -72,7 +72,7 @@ public sealed class PaletteLanguageTests
         .Where( node => node.Key.Owner == TestNodeNames.PaletteRow )
         .Select( node => node.Payload )
         .OfType<WidgetVisual>( )
-        .Where( visual => visual.Kind == WidgetKinds.Command );
+        .Where( visual => visual.Kind == WidgetKind.Command );
 
     private static string[] Labels( Scenario s ) => [.. Rows( s ).Select( visual => visual.Label )];
 

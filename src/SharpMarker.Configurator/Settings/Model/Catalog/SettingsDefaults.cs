@@ -37,7 +37,9 @@ internal static class SettingsDefaults
     {
         if ( section == ConfiguratorSections.Boards )
         {
-            return BoardSettings.CountModified( snapshot.Config.Boards );
+            return snapshot
+                .Section( section )
+                .Count( pair => ConfiguratorSettings.HasRow( section, pair.Key ) && IsModified( snapshot, section, pair.Key ) );
         }
 
         if ( !IsGenerated( section ) || !Defaults.ContainsKey( section ) )
@@ -73,7 +75,7 @@ internal static class SettingsDefaults
     {
         if ( section == ConfiguratorSections.Boards )
         {
-            return config with { Boards = BoardSettings.Reset( config.Boards ) };
+            return config with { Boards = new BoardsConfig { Templates = config.Boards.Templates } };
         }
 
         return SettingsJson.With( config, section, Defaults[section]!.DeepClone( ).AsObject( ) );

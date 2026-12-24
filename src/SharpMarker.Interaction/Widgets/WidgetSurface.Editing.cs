@@ -1,11 +1,9 @@
 using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Interaction.Text;
 using DomainTokens = global::SharpMarker.Domain;
 
 namespace SharpMarker.Interaction.Widgets;
@@ -317,7 +315,7 @@ public partial class WidgetSurface
             if ( _footerNode is null || _footerNode.Bounds != footerBounds || _footerNode.Payload is not WidgetVisual { Label: var label } || label != footer )
             {
                 _footerNode = new( new( PaintLayer, Id.Value + LocalNames.Footer, 0 ), footerBounds, NodeSpace.Screen,
-                    new WidgetVisual( WidgetKinds.Hint, footer ) );
+                    new WidgetVisual( WidgetKind.Hint, footer ) );
             }
 
             builder.Add( _footerNode );
@@ -341,7 +339,7 @@ public partial class WidgetSurface
         {
             // Until a digit is typed the field shows the current value, dimmed: typing replaces it.
             builder.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Entry, 0 ), entry, NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.ValueField, entered.Buffer, Focused: true ) { Detail = slider.Readout( _app.UiText.Paint ) } ) );
+                new WidgetVisual( WidgetKind.ValueField, entered.Buffer, Focused: true ) { Detail = slider.Readout( _app.UiText.Paint ) } ) );
         }
 
         if ( !SuppressTooltips && _tooltip.Visible is { } tooltip )
@@ -349,7 +347,7 @@ public partial class WidgetSurface
             var anchor = _tooltip.Owner is { } owner ? TooltipAnchor( owner ) : Bounds;
             var bounds = Popover.Anchor( anchor, TooltipSize( tooltip ), SurfaceCoordinates.Scale( layout.Viewport, 1 / CoordinateScale ) );
             builder.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Tooltip, 0 ), bounds, NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Tooltip, tooltip ) ) );
+                new WidgetVisual( WidgetKind.Tooltip, tooltip ) ) );
         }
     }
 

@@ -165,7 +165,7 @@ public sealed partial class ScreenQuestion
         var text = _owner.State.ShapeContext.TextLayout;
         var measured = text.Layout( hint, new( FontNames.Sans, BadgeTooltipFontSize ), null, ui.Language ).Size;
         var size = new Size2( MathF.Ceiling( measured.Width ) + BadgeTooltipPadding, BadgeTooltipHeight );
-        var tooltip = new WidgetVisual( WidgetKinds.Tooltip, hint );
+        var tooltip = new WidgetVisual( WidgetKind.Tooltip, hint );
         var tooltipKey = new NodeKey( NodeLayer.Overlay, BadgeTooltipName, 0 );
         var badges = new BadgeHoverNodes[marks.Badges.Count];
 

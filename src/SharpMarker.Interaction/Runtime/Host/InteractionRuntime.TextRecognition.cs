@@ -14,8 +14,6 @@ namespace SharpMarker.Interaction.Runtime.Host;
 /// </summary>
 internal sealed partial class InteractionRuntime
 {
-    internal const string CopyTextCommand = "copy_text_from_screen";
-
     private Outcome CompleteTextRecognition( OperationCompletion<TextRecognized> completion, OperationId operation )
     {
         var text = !completion.TryGetValue( out var read ) ? completion.Describe( UiText ) :

@@ -94,7 +94,7 @@ public sealed partial class EditorWindow
         DockPanel.SetDock( search, Dock.Top );
         sidebar.Children.Add( header );
         sidebar.Children.Add( search );
-        var changed = ChangedButton( );
+        var changed = _changes.CreateButton( );
         DockPanel.SetDock( changed, Dock.Top );
         sidebar.Children.Add( changed );
         sidebar.Children.Add( SettingsSidebar.AboutButton( _text.Editor.About, ShowAbout ) );

@@ -1,145 +1,160 @@
+using System.Globalization;
+using SharpMarker.Interaction.Runtime.Core;
+
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>Reasons a command cannot run now.</summary>
-public abstract partial class RefusalsText
+public sealed partial class RefusalsText
 {
-    public abstract string PageLimit( int maximum );
+    public required string PageLimitFormat { get; init; }
 
-    public abstract string BoardLimit( int maximum );
+    public required string BoardLimitFormat { get; init; }
 
-    public abstract string NoBoard( int number );
+    public required string NoBoardFormat { get; init; }
 
-    public abstract string CloseReviewFirst { get; }
+    public required string CloseReviewFirst { get; init; }
 
-    public abstract string FinishTypingFirst { get; }
+    public required string FinishTypingFirst { get; init; }
 
-    public abstract string FinishOrCancelTheCrop { get; }
+    public required string FinishOrCancelTheCrop { get; init; }
 
-    public abstract string FinishThePointerInteractionBeforeChangingTheEraser { get; }
+    public required string FinishThePointerInteractionBeforeChangingTheEraser { get; init; }
 
-    public abstract string EnableTheToolbarInSettingsFirst { get; }
+    public required string EnableTheToolbarInSettingsFirst { get; init; }
 
-    public abstract string SessionSavingIsDisabled { get; }
+    public required string SessionSavingIsDisabled { get; init; }
 
-    public abstract string CaptureIsDisabledInConfig { get; }
+    public required string CaptureIsDisabledInConfig { get; init; }
 
-    public abstract string PDFExportIsDisabledInConfig { get; }
+    public required string PDFExportIsDisabledInConfig { get; init; }
 
-    public abstract string SVGExportIsDisabledInConfig { get; }
+    public required string SVGExportIsDisabledInConfig { get; init; }
 
-    public abstract string PNGExportIsDisabledInConfig { get; }
+    public required string PNGExportIsDisabledInConfig { get; init; }
 
-    public abstract string QuickHelpNeedsVisibleChrome { get; }
+    public required string QuickHelpNeedsVisibleChrome { get; init; }
 
-    public abstract string TourNeedsVisibleChrome { get; }
+    public required string TourNeedsVisibleChrome { get; init; }
 
-    public abstract string PresenterModeKeepsTheLaser { get; }
+    public required string PresenterModeKeepsTheLaser { get; init; }
 
-    public abstract string OnlyWhileZoomed { get; }
+    public required string OnlyWhileZoomed { get; init; }
 
-    public abstract string TheBoardIsWhereItStarted { get; }
+    public required string TheBoardIsWhereItStarted { get; init; }
 
-    public abstract string AlreadyAtTheLargestZoom { get; }
+    public required string AlreadyAtTheLargestZoom { get; init; }
 
-    public abstract string OnlyOnTheLiveDesktop { get; }
+    public required string OnlyOnTheLiveDesktop { get; init; }
 
-    public abstract string FinishComposingTextFirst { get; }
+    public required string FinishComposingTextFirst { get; init; }
 
-    public abstract string FinishCroppingWithEnterOrCancelWithEscape { get; }
+    public required string FinishCroppingWithEnterOrCancelWithEscape { get; init; }
 
-    public abstract string FinishThePolygonFirst { get; }
+    public required string FinishThePolygonFirst { get; init; }
 
-    public abstract string FinishThePointerInteractionFirst { get; }
+    public required string FinishThePointerInteractionFirst { get; init; }
 
-    public abstract string FinishTheCurrentOperationFirst { get; }
+    public required string FinishTheCurrentOperationFirst { get; init; }
 
-    public abstract string SelectObjectsToCopy { get; }
+    public required string SelectObjectsToCopy { get; init; }
 
-    public abstract string TheSelectionIsLocked { get; }
+    public required string TheSelectionIsLocked { get; init; }
 
-    public abstract string SelectOneImage { get; }
+    public required string SelectOneImage { get; init; }
 
-    public abstract string TheImageIsLocked { get; }
+    public required string TheImageIsLocked { get; init; }
 
-    public abstract string NothingToUndoDeletePageForImage { get; }
+    public required string NothingToUndoDeletePageForImage { get; init; }
 
-    public abstract string NothingToUndo { get; }
+    public required string NothingToUndo { get; init; }
 
-    public abstract string NothingToRedo { get; }
+    public required string NothingToRedo { get; init; }
 
-    public abstract string NothingToReplay { get; }
+    public required string NothingToReplay { get; init; }
 
-    public abstract string RecordingBusy { get; }
+    public required string RecordingBusy { get; init; }
 
-    public abstract string StopTheRecordingFirst { get; }
+    public required string StopTheRecordingFirst { get; init; }
 
-    public abstract string NoUnfinishedRecording { get; }
+    public required string NoUnfinishedRecording { get; init; }
 
-    public abstract string NoReplayMarks { get; }
+    public required string NoReplayMarks { get; init; }
 
-    public abstract string ChooseTheSelectToolFirst { get; }
+    public required string ChooseTheSelectToolFirst { get; init; }
 
-    public abstract string SelectAnObjectFirst { get; }
+    public required string SelectAnObjectFirst { get; init; }
 
-    public abstract string TheSelectionIsAlreadyGrouped { get; }
+    public required string TheSelectionIsAlreadyGrouped { get; init; }
 
-    public abstract string SelectAtLeastTwoObjects { get; }
+    public required string SelectAtLeastTwoObjects { get; init; }
 
-    public abstract string SelectAtLeastThreeObjects { get; }
+    public required string SelectAtLeastThreeObjects { get; init; }
 
-    public abstract string SelectAGroupFirst { get; }
+    public required string SelectAGroupFirst { get; init; }
 
-    public abstract string SelectOneTextObject { get; }
+    public required string SelectOneTextObject { get; init; }
 
-    public abstract string ThereIsNoRepeatableObjectActionForThisSelection { get; }
+    public required string ThereIsNoRepeatableObjectActionForThisSelection { get; init; }
 
-    public abstract string ChooseAStylePresetFirst { get; }
+    public required string ChooseAStylePresetFirst { get; init; }
 
-    public abstract string LiveDesktopBoardCannotBeDuplicated { get; }
+    public required string LiveDesktopBoardCannotBeDuplicated { get; init; }
 
-    public abstract string TheLiveDesktopSBoardStays { get; }
+    public required string TheLiveDesktopSBoardStays { get; init; }
 
-    public abstract string NoDeletedBoard { get; }
+    public required string NoDeletedBoard { get; init; }
 
-    public abstract string AlreadyTheFirstPinnedBoard { get; }
+    public required string AlreadyTheFirstPinnedBoard { get; init; }
 
-    public abstract string AlreadyTheFirstBoard { get; }
+    public required string AlreadyTheFirstBoard { get; init; }
 
-    public abstract string AlreadyTheLastPinnedBoard { get; }
+    public required string AlreadyTheLastPinnedBoard { get; init; }
 
-    public abstract string AlreadyTheLastBoard { get; }
+    public required string AlreadyTheLastBoard { get; init; }
 
-    public abstract string NoOtherBoard { get; }
+    public required string NoOtherBoard { get; init; }
 
-    public abstract string APictureStaysOffTheLiveDesktop { get; }
+    public required string APictureStaysOffTheLiveDesktop { get; init; }
 
-    public abstract string AlreadyAtTheFirstPage { get; }
+    public required string AlreadyAtTheFirstPage { get; init; }
 
-    public abstract string AlreadyAtTheLastPage { get; }
+    public required string AlreadyAtTheLastPage { get; init; }
 
-    public abstract string NoDeletedPage { get; }
+    public required string NoDeletedPage { get; init; }
 
-    public abstract string NoPageToGoBackTo { get; }
+    public required string NoPageToGoBackTo { get; init; }
 
-    public abstract string NothingOnThisPageToExport { get; }
+    public required string NothingOnThisPageToExport { get; init; }
 
-    public abstract string NothingOnThisBoardToExport { get; }
+    public required string NothingOnThisBoardToExport { get; init; }
 
-    public abstract string NothingOnAnyPageToExport { get; }
+    public required string NothingOnAnyPageToExport { get; init; }
 
-    public abstract string FinishTheCurrentOperationBeforeImportingAnImage { get; }
+    public required string FinishTheCurrentOperationBeforeImportingAnImage { get; init; }
 
-    public abstract string FinishTheCurrentGestureFirst { get; }
+    public required string FinishTheCurrentGestureFirst { get; init; }
 
-    public abstract string MovingBetweenMonitorsIsDisabledInSettings { get; }
+    public required string MovingBetweenMonitorsIsDisabledInSettings { get; init; }
 
-    public abstract string CloseReviewBeforeMovingToAnotherMonitor { get; }
+    public required string CloseReviewBeforeMovingToAnotherMonitor { get; init; }
 
-    public abstract string GoLiveAndResetZoomBeforeMovingMonitor { get; }
+    public required string GoLiveAndResetZoomBeforeMovingMonitor { get; init; }
 
-    public abstract string FinishTheCurrentOperationBeforeMovingToAnotherMonitor { get; }
+    public required string FinishTheCurrentOperationBeforeMovingToAnotherMonitor { get; init; }
 
-    public abstract string NoOtherMonitorIsConnected { get; }
+    public required string NoOtherMonitorIsConnected { get; init; }
 
-    public abstract string MovingBetweenMonitorsNeedsALayerShellOrFullscreen { get; }
+    public required string MovingBetweenMonitorsNeedsALayerShellOrFullscreen { get; init; }
+
+    // Reasons
+    public required IReadOnlyDictionary<RefusalReason, string> Reasons { get; init; }
+
+    public string PageLimit( int maximum ) =>
+        string.Format( CultureInfo.InvariantCulture, PageLimitFormat, maximum );
+
+    public string BoardLimit( int maximum ) =>
+        string.Format( CultureInfo.InvariantCulture, BoardLimitFormat, maximum );
+
+    public string NoBoard( int number ) =>
+        string.Format( CultureInfo.InvariantCulture, NoBoardFormat, number );
 }

@@ -10,16 +10,12 @@ public sealed partial class SimplifiedChineseGlossaryTests
     {
         Type[] areas =
         [
-            typeof( SimplifiedChineseToolbarStylesText ), typeof( SimplifiedChinesePropertiesText ), typeof( SimplifiedChinesePopupText ),
-            typeof( SimplifiedChineseCaptionsText ), typeof( SimplifiedChineseColorCaptionsText ), typeof( SimplifiedChineseStatusText ),
-            typeof( SimplifiedChineseCaptureText ), typeof( SimplifiedChineseBoardsText ), typeof( SimplifiedChineseShortcutsText ),
-            typeof( SimplifiedChineseMenuText ), typeof( SimplifiedChineseBoardEditorText ), typeof( SimplifiedChineseToolbarText ),
-            typeof( SimplifiedChineseFontPickerText ), typeof( SimplifiedChineseCommandPanelText ), typeof( SimplifiedChineseCanvasText ),
-            typeof( SimplifiedChineseRadialText ), typeof( SimplifiedChinesePickerText ), typeof( SimplifiedChinesePenFeelText ),
-            typeof( SimplifiedChinesePaintText ), typeof( SimplifiedChineseHudText ), typeof( SimplifiedChineseTourText ),
-            typeof( SimplifiedChineseLabelText ), typeof( SimplifiedChineseZoomText ), typeof( SimplifiedChinesePassthroughText ),
-            typeof( SimplifiedChineseContextMenuText ), typeof( SimplifiedChineseDragText ), typeof( SimplifiedChineseRulerText ),
-            typeof( SimplifiedChinesePromptText ), typeof( SimplifiedChineseEyedropperText ), typeof( SimplifiedChinesePanelText )
+            typeof( ToolbarStylesText ), typeof( PropertiesText ), typeof( PopupText ), typeof( CaptionsText ), typeof( ColorCaptionsText ),
+            typeof( StatusText ), typeof( CaptureText ), typeof( BoardsText ), typeof( ShortcutsText ), typeof( MenuText ), typeof( BoardEditorText ),
+            typeof( ToolbarText ), typeof( FontPickerText ), typeof( CommandPanelText ), typeof( CanvasText ), typeof( RadialText ),
+            typeof( PickerText ), typeof( PenFeelText ), typeof( PaintText ), typeof( HudText ), typeof( TourText ), typeof( LabelText ),
+            typeof( ZoomText ), typeof( PassthroughText ), typeof( ContextMenuText ), typeof( DragText ), typeof( RulerText ), typeof( PromptText ),
+            typeof( EyedropperText ), typeof( PanelText )
         ];
         foreach ( var area in areas )
         {
@@ -31,11 +27,11 @@ public sealed partial class SimplifiedChineseGlossaryTests
     [MemberData( nameof( ChromeAreas ) )]
     public void ChromeCataloguesCoverExactlyTheEnglishKeysAndTranslateEveryValue( string assemblyName, string typeName )
     {
-        var chinese = Assembly.Load( assemblyName ).GetType( typeName, throwOnError: true )!;
-        var english = chinese.Assembly.GetType( typeName.Replace( LocalNames.ChinesePrefix, LocalNames.EnglishPrefix, StringComparison.Ordinal ), true )!;
-        var contract = chinese.BaseType!;
-        var source = AreaValues( contract, Create( english ) ).ToArray( );
-        var target = AreaValues( contract, Create( chinese ) ).ToArray( );
+        var area = NamedArea( assemblyName, typeName );
+        Assert.NotNull( area.Chinese );
+
+        var source = AreaValues( area.Contract, area.English ).ToArray( );
+        var target = AreaValues( area.Contract, area.Chinese ).ToArray( );
         Assert.NotEmpty( source );
         Assert.Equal( source.Length, target.Length );
         for ( var index = 0; index < source.Length; index++ )

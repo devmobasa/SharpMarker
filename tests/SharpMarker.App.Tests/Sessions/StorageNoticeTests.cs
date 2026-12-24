@@ -1,4 +1,3 @@
-using System.Reflection;
 using SharpMarker.App;
 using SharpMarker.Config;
 using SharpMarker.Domain;
@@ -32,14 +31,13 @@ public sealed class StorageNoticeTests
             Assert.True( config.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" } } )
                 .Success );
 
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             using var app = TestApplication.Create( LaunchOptions.Parse( ["--active", "--session", path] ), paths, config, config.Load( ) );
 
             // Keep the native context on this thread while completing the shutdown wait this constructor-only test skips.
             var discovery = app.Sessions.Recoveries.Work;
             ShutdownWait.For( discovery, TimeSpan.FromSeconds( 10 ) );
 
-            var controller = ( InteractionController ) typeof( ActiveApplication ).GetField( "_controller", flags )!.GetValue( app )!;
+            var controller = app.Controller;
             var nodes = controller.Build( );
             var text = string.Join( " ", nodes.Select( node => (node.Payload as WidgetVisual)?.Label ) );
             Assert.Equal( warning, text.Contains( "512 MiB", StringComparison.Ordinal ) );

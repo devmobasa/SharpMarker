@@ -38,5 +38,5 @@ public sealed class ProgressSurfaceTests
 
     private static DisplayNode CancelButton( Scenario s ) => s
         .App.Build( )
-        .Single( node => node is { Key.Layer: NodeLayer.Overlay, Key.Local: 2, Payload: WidgetVisual { Kind: WidgetKinds.Button, Label: "Cancel" } } );
+        .Single( node => node is { Key.Layer: NodeLayer.Overlay, Key.Local: 2, Payload: WidgetVisual { Kind: WidgetKind.Button, Label: "Cancel" } } );
 }

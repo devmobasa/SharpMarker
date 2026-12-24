@@ -3,7 +3,6 @@ using SharpMarker.Config;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Styles;
 
 namespace SharpMarker.App;
@@ -28,7 +27,7 @@ internal sealed partial class SettingsCoordinator(
 {
     private readonly InteractionController _controller = context.Controller;
 
-    private readonly OwnerCompletionQueue<OwnerResult> _completions = context.Completions;
+    private readonly Action<OwnerResult> _post = context.Post;
 
     private readonly ILogger _logger = context.Logger;
 
@@ -162,7 +161,7 @@ internal sealed partial class SettingsCoordinator(
             _hooks.ToggleShortcutChanged( );
         }
 
-        _ = ReadAppearanceAsync( );
+        ReadAppearance( );
         LanguageText = ResolveLanguage( _languages, Config, _logger );
         var preferences = _uiStore.Reconfigure( Config );
         RunConfigurationEffects( );

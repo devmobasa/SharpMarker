@@ -53,11 +53,30 @@ internal sealed partial class GeneratedSettingsPage : ISettingsPage
         host.Below( section, View, targetOf );
     }
 
+    /// <summary>Rows without a heading, tabs or cards, for <see cref="RowsOnly"/>.</summary>
+    private GeneratedSettingsPage( string section, IEnumerable<KeyValuePair<string, JsonNode?>> settings, GeneratedPageHost host )
+    {
+        Section = section;
+        _host = host;
+        Prompt = PagePrompt( );
+        View = new StackPanel( );
+        BareRows = [.. BuildRows( settings ).SelectMany( row => row.Controls )];
+    }
+
+    /// <summary>The rows of some of a section's settings, in the order of the keys, for a page that puts them on a card of its own.</summary>
+    internal static GeneratedSettingsPage RowsOnly( string section, IEnumerable<string> keys, ConfigSnapshot snapshot, GeneratedPageHost host ) =>
+        new( section, keys.Select( key => KeyValuePair.Create( key, snapshot.Value( section, key ) ) ), host );
+
     internal string Section { get; }
+
+    /// <summary>The rows built by <see cref="RowsOnly"/>, each with what it keeps below it, in order; empty for a page with cards.</summary>
+    internal IReadOnlyList<Control> BareRows { get; } = [];
 
     internal StackPanel View { get; }
 
     Control ISettingsPage.View => View;
+
+    GeneratedSettingsPage ISettingsPage.Rows => this;
 
     bool ISettingsPage.Reveal( string key ) => RevealSetting( key );
 
@@ -81,16 +100,38 @@ internal sealed partial class GeneratedSettingsPage : ISettingsPage
 
     private ConfiguratorText Text => _host.Text;
 
+    /// <summary>The window's shared snapshot of the draft.</summary>
+    internal ConfigSnapshot Snapshot => _host.Snapshot( );
+
     /// <summary>The main control of a setting of the page; none for a key without a row.</summary>
     internal Control? Field( string key ) => _rows.GetValueOrDefault( key )?.Primary;
 
     /// <summary>A value of a setting as its own row describes it, as the Changed view shows it; none for a key without a row.</summary>
-    private string? Describe( string key, JsonNode? value ) => _rows.GetValueOrDefault( key )?.Describe( value );
+    private string? Describe( string key, JsonNode? value ) =>
+        _rows.GetValueOrDefault( key )?.Describe( value ) ?? _host.DescribeSetting?.Invoke( Section, key, value );
 
     /// <summary>The rows of the settings the catalogue shows, by the card each belongs to, with what a row keeps below it.</summary>
     private Dictionary<string, StackPanel> AddRows( JsonObject settings )
     {
         var cards = new Dictionary<string, StackPanel>( StringComparer.Ordinal );
+        foreach ( var (key, controls) in BuildRows( settings ) )
+        {
+            var group = SettingsCatalog.Structure( Section, key ).Group;
+            if ( !cards.TryGetValue( group, out var target ) )
+            {
+                target = new StackPanel( );
+                cards.Add( group, target );
+            }
+
+            target.Children.AddRange( controls );
+        }
+
+        return cards;
+    }
+
+    /// <summary>Each setting the catalogue shows, in order, with its row and what the row keeps below it.</summary>
+    private IEnumerable<(string Key, Control[] Controls)> BuildRows( IEnumerable<KeyValuePair<string, JsonNode?>> settings )
+    {
         var metadata = ConfigJson.Default.AppConfig.Properties.Single( property => property.Name == Section );
         var type = ConfigJson.Default.GetTypeInfo( metadata.PropertyType )!;
         foreach ( var (key, value) in settings )
@@ -107,22 +148,17 @@ internal sealed partial class GeneratedSettingsPage : ISettingsPage
 
             var property = type.Properties.Single( candidate => candidate.Name == key );
             var (row, parts) = AddSetting( key, value, property.PropertyType );
-            var group = SettingsCatalog.Structure( Section, key ).Group;
-            if ( !cards.TryGetValue( group, out var target ) )
-            {
-                target = new StackPanel( );
-                cards.Add( group, target );
-            }
-
-            target.Children.Add( row );
             if ( parts.Below is { } below )
             {
                 below.Margin = BelowMargin( row );
-                target.Children.Add( below );
+
+                yield return (key, [row, below]);
+            }
+            else
+            {
+                yield return (key, [row]);
             }
         }
-
-        return cards;
     }
 
     /// <summary>Details below a row, such as a filename example or theme cards, line up with the row's content, indented with it.</summary>

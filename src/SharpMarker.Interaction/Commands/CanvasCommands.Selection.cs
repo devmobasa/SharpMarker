@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
-using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;

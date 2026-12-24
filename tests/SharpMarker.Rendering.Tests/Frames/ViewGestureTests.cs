@@ -138,7 +138,7 @@ public sealed class ViewGestureTests
         using var actual = Target( scale, width, height );
         using var expected = Target( scale, width, height );
         var chrome = new DisplayNode( new( NodeLayer.Chrome, "sharp-toolbar", 0 ), new( 10, 10, 160, 40 ), NodeSpace.Screen,
-            new WidgetVisual( "Button", "Sharp toolbar" ) );
+            new WidgetVisual( WidgetKind.Button, "Sharp toolbar" ) );
 
         var nodes = ComposerTests.Frame( MixedDamageTests.MixedShapes( ), chrome );
         var viewport = new Viewport( new( width, height ) );
@@ -335,7 +335,7 @@ public sealed class ViewGestureTests
         var viewport = new Viewport( new( 400, 300 ) );
         composer.Render( target, ComposerTests.Frame( [] ), viewport );
         var chrome = new DisplayNode( new( NodeLayer.Chrome, "notice", 0 ), new( 20, 20, 300, 60 ), NodeSpace.Screen,
-            new WidgetVisual( "Button", "A transient notice with oversized text" ) );
+            new WidgetVisual( WidgetKind.Button, "A transient notice with oversized text" ) );
 
         composer.Render( target, ComposerTests.Frame( [], chrome ), viewport.ZoomAt( 2, new( 200, 150 ) ), transientView: true );
         Assert.Equal( 0, text.Usage.Bytes );

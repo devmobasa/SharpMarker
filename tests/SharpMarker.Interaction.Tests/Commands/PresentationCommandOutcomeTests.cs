@@ -222,7 +222,7 @@ public sealed class PresentationCommandOutcomeTests
 
         Assert.Contains( TestSurfaceNames.Palette, s.Surfaces );
         Assert.Contains( s.App.Build( ),
-            node => node.Key.Owner.StartsWith( "palette:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: "Command" } );
+            node => node.Key.Owner.StartsWith( "palette:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: WidgetKind.Command } );
 
         s.PressDefaultKey( CommandNames.OpenCommandPalette, "Ctrl+K" );
 

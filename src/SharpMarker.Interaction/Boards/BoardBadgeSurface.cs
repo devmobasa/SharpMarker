@@ -5,7 +5,6 @@ using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Interaction.Text;
 using FontNames = SharpMarker.Domain.FontNames;
 
 namespace SharpMarker.Interaction.Boards;
@@ -44,7 +43,7 @@ internal sealed class BoardBadgeSurface( IBoardBadgeContext app ) : IDodging
 
     public SurfaceId Id { get; } = new( Name );
 
-    public SurfaceTraits Traits => SurfaceTraits.Chrome;
+    public SurfaceTraits Traits => SurfaceTraits.Chrome | SurfaceTraits.Permanent;
 
     public int StackOrder => 20;
 

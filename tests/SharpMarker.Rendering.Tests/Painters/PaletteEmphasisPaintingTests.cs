@@ -182,7 +182,7 @@ public sealed class PaletteEmphasisPaintingTests( ITestOutputHelper output )
     }
 
     private static WidgetVisual Row( string label, ImmutableArray<LabelRun> runs ) =>
-        new( WidgetKinds.Command, label ) { Look = WidgetLook.Action, Decoration = runs.IsEmpty ? null : new LabelEmphasis( runs ) };
+        new( WidgetKind.Command, label ) { Look = WidgetLook.Action, Decoration = runs.IsEmpty ? null : new LabelEmphasis( runs ) };
 
     private static DisplayNode Node( WidgetVisual visual, float width ) =>
         new( new( NodeLayer.Overlay, TestNodeNames.PaletteRow, 0 ), new( 0, 0, width, Height ), NodeSpace.Screen, visual );
@@ -205,7 +205,7 @@ public sealed class PaletteEmphasisPaintingTests( ITestOutputHelper output )
     {
         var rows = nodes
             .Where( node => node.Key.Owner == TestNodeNames.PaletteRow )
-            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKinds.Command, Focused: false, Hovered: false } )
+            .Where( node => node.Payload is WidgetVisual { Kind: WidgetKind.Command, Focused: false, Hovered: false } )
             .Select( node => node.Bounds )
             .ToArray( );
 

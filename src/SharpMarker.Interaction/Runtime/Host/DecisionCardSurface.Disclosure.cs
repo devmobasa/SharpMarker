@@ -1,6 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 
@@ -84,7 +84,7 @@ internal sealed partial class DecisionCardSurface
             var line = new Rect2( bounds.Left, y, bounds.Right, y + lineHeight );
             var label = layout.Lines[index].Text.TrimEnd( );
 
-            LayLine( line, WidgetKinds.NoticeDetail, label, firstLine + index, owner );
+            LayLine( line, WidgetKind.NoticeDetail, label, firstLine + index, owner );
         }
 
         return new( bounds.Left, bounds.Top, bounds.Right, top );

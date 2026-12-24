@@ -5,16 +5,13 @@ using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Pickers;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Widgets;
+using PropertyNames = SharpMarker.Interaction.Names.PropertyNames;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 
 namespace SharpMarker.Interaction.Chrome;
 
 internal static partial class ToolbarStyles
 {
-    internal const string SmoothingProperty = "pen-feel-smoothing";
-
-    internal const string DetectionProperty = "pen-feel-detection";
-
     private const float PenFeelChipWidth = 96;
 
     private static void AddPenFeel( System.Collections.Generic.List<Widget> items, ToolSettings tools, IToolbarStylesContext app )
@@ -37,10 +34,11 @@ internal static partial class ToolbarStyles
         }
 
         var text = app.UiText.PenFeel;
-        items.Insert( index++, LevelControl( SmoothingProperty, tools.SmoothingPasses, text.SmoothingLabel, text.Smoothing, app ) );
+        items.Insert( index++, LevelControl( PropertyNames.SmoothingProperty, tools.SmoothingPasses, text.SmoothingLabel, text.Smoothing, app ) );
         if ( tools.CurrentTool == Tool.ShapePen )
         {
-            items.Insert( index, LevelControl( DetectionProperty, app.Config.Drawing.RecognitionSensitivity, text.DetectionLabel, text.Detection, app ) );
+            items.Insert( index, LevelControl( PropertyNames.DetectionProperty, app.Config.Drawing.RecognitionSensitivity, text.DetectionLabel,
+                text.Detection, app ) );
         }
     }
 

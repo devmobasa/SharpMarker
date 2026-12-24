@@ -4,6 +4,7 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
+using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
 
 namespace SharpMarker.Interaction.Chrome;

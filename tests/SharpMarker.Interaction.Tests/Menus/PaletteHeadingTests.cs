@@ -16,8 +16,8 @@ public sealed class PaletteHeadingTests
         {
             var rows = Rows( s );
 
-            Assert.Equal( WidgetKinds.SectionHeader, rows[0].Kind );
-            Assert.NotEqual( WidgetKinds.SectionHeader, rows[^1].Kind );
+            Assert.Equal( WidgetKind.SectionHeader, rows[0].Kind );
+            Assert.NotEqual( WidgetKind.SectionHeader, rows[^1].Kind );
             Assert.Single( rows, row => row.Focused );
 
             s.Key( TestKeys.Down );

@@ -2,11 +2,11 @@ using System.Collections.Immutable;
 using System.Globalization;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Runtime.Core;
 using DomainTokens = global::SharpMarker.Domain;
+using PropertyNames = SharpMarker.Interaction.Names.PropertyNames;
 
 namespace SharpMarker.Interaction.Widgets;
 
@@ -17,16 +17,16 @@ public enum SliderCurve
 
 public sealed record Slider( string Id, string Property, float Value, float Minimum, float Maximum, SliderCurve Curve = SliderCurve.Linear ) : Widget( Id )
 {
-    public override string Kind => WidgetKinds.Slider;
+    public override WidgetKind Kind => WidgetKind.Slider;
 
     public string Unit => Property switch
     {
-        ToolbarStyles.SmoothingProperty or ToolbarStyles.DetectionProperty => "",
+        PropertyNames.SmoothingProperty or PropertyNames.DetectionProperty => "",
         StepSectionNames.Pace => StepSectionNames.SecondsUnit,
         DomainTokens.DrawingPropertyNames.Sides or DomainTokens.DrawingPropertyNames.Label or DomainTokens.DrawingPropertyNames.Strength => "",
         DomainTokens.DrawingPropertyNames.Opacity or DomainTokens.DrawingPropertyNames.Bend or ChromeMenuNames.ToolbarSize => "%",
         DomainTokens.DrawingPropertyNames.HeadAngle or DomainTokens.DrawingPropertyNames.Rotation => "°",
-        ToolbarStyles.SpotlightProperty => "×",
+        PropertyNames.SpotlightProperty => "×",
         _ => "px"
     };
 

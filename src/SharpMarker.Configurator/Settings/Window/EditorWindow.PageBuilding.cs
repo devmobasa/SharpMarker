@@ -140,7 +140,9 @@ public sealed partial class EditorWindow
                 return new RenderProfilesPage( _session.Document, RefreshAfterEdit, _text, ( ) => PreviewRenderer, PaletteColors,
                     _session.CurrentBuild( ) );
             case SettingNames.Boards:
-                return new BoardsPage( _session.Document, RefreshStatusSoon, _text, _formatCulture, ( ) => PreviewRenderer, selectedBoard,
+                var boardRows = GeneratedSettingsPage.RowsOnly( SettingNames.Boards, BoardKeys.All, snapshot, PageHost( ) );
+
+                return new BoardsPage( _session.Document, boardRows, RefreshAfterEdit, _text, _formatCulture, ( ) => PreviewRenderer, selectedBoard,
                     _session.CurrentBuild( ) );
             case ConfigTokens.TokenNames.Keybindings:
                 return new KeybindingsPage( _session.Document, search, RefreshStatusSoon, Rebuild, _text, _hyprland, OpenSetting, _launcher,

@@ -37,7 +37,7 @@ public sealed class AccentInkPaintingTests
     [MemberData( nameof( Accents ) )]
     public void AChosenSegmentIsReadable( Rgba accent, bool light )
     {
-        using var pixels = PaintButton( accent, light, new( WidgetKinds.Button, "Regular" ) { Look = WidgetLook.Segment, Checked = true } );
+        using var pixels = PaintButton( accent, light, new( WidgetKind.Button, "Regular" ) { Look = WidgetLook.Segment, Checked = true } );
 
         AssertReadable( pixels, SKRectI.Inflate( Button, -8, -8 ), accent );
     }
@@ -46,7 +46,7 @@ public sealed class AccentInkPaintingTests
     [MemberData( nameof( Accents ) )]
     public void AnOpenDropDownIsReadable( Rgba accent, bool light )
     {
-        var widget = new WidgetVisual( WidgetKinds.Button, "Pen feel" ) { Look = WidgetLook.Pill, Opens = true, Checked = true };
+        var widget = new WidgetVisual( WidgetKind.Button, "Pen feel" ) { Look = WidgetLook.Pill, Opens = true, Checked = true };
         using var pixels = PaintButton( accent, light, widget );
 
         AssertReadable( pixels, SKRectI.Inflate( Button, -8, -8 ), accent );
@@ -70,7 +70,7 @@ public sealed class AccentInkPaintingTests
     [MemberData( nameof( Accents ) )]
     public void TheFocusRingOfAChosenSegmentStandsOutFromThePanel( Rgba accent, bool light )
     {
-        var widget = new WidgetVisual( WidgetKinds.Button, "Regular", Focused: true ) { Look = WidgetLook.Segment, Checked = true };
+        var widget = new WidgetVisual( WidgetKind.Button, "Regular", Focused: true ) { Look = WidgetLook.Segment, Checked = true };
         using var pixels = PaintButton( accent, light, widget );
 
         // The segment's plate starts four pixels below its cell, and the ring lies on the two rows above the plate.

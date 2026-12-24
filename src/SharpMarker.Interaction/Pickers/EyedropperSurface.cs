@@ -26,7 +26,7 @@ internal sealed class EyedropperSurface( OperationContext app, OperationId opera
 
     public SurfaceId Id { get; } = new( SurfaceNames.Eyedropper );
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 60;
 
@@ -90,7 +90,7 @@ internal sealed class EyedropperSurface( OperationContext app, OperationId opera
         var height = _pointer.Y > layout.Viewport.Height * 0.75f ? HintBand : layout.Viewport.Height;
         var hint = HintStrip.In( new( 0, 0, layout.Viewport.Width, height ) );
         builder.Add( new( new( NodeLayer.Overlay, SurfaceNames.Eyedropper, 0 ), hint, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Eyedropper, app.UiText.Eyedropper.ClickAnywhereToPickItsColourEscCancels ) ) );
+            new WidgetVisual( WidgetKind.Eyedropper, app.UiText.Eyedropper.ClickAnywhereToPickItsColourEscCancels ) ) );
 
         LoupeVisual.Add( builder, LocalNames.Loupe, _pointer, LoupeVisual.Panel( _pointer, layout.Viewport ), LoupeSource.Screen );
     }

@@ -14,14 +14,14 @@ public sealed class SessionAdoptionTests
         try
         {
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var persistence = new SessionPersistence( Path.Combine( root.FullName, "Current.wayscriber" ), TimeProvider.System, queue );
+            var currentPath = Path.Combine( root.FullName, "Current.wayscriber" );
+            using var persistence = new SessionPersistence( currentPath, TimeProvider.System, result => queue.Post( result ) );
             var session = Session.Create( );
             persistence.Start( session );
             persistence.Save( session, force: true );
             persistence.Wait( );
             var remainingCleanup = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
-            typeof( SessionPersistence ).GetField( "_saving", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic )!.SetValue(
-                persistence, remainingCleanup.Task );
+            persistence.ReplaceRunning( remainingCleanup.Task );
 
             var release = new Thread( ( ) =>
             {
@@ -79,7 +79,8 @@ public sealed class SessionAdoptionTests
             Directory.Move( directory, moved );
             Directory.CreateSymbolicLink( directory, Path.Combine( root.FullName, "missing" ) );
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var persistence = new SessionPersistence( Path.Combine( root.FullName, "Current.wayscriber" ), TimeProvider.System, queue );
+            var currentPath = Path.Combine( root.FullName, "Current.wayscriber" );
+            using var persistence = new SessionPersistence( currentPath, TimeProvider.System, result => queue.Post( result ) );
 
             persistence.PrepareAdoption( path, reservations.Take( path ) );
             persistence.Adopt( new( path, saved ) );

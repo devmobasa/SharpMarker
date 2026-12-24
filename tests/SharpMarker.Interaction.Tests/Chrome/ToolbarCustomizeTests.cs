@@ -233,7 +233,7 @@ public sealed class ToolbarCustomizeTests
                 .Where( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) &&
                                 node.Bounds.Top == grip.Top &&
                                 node.Bounds.Left > grip.Left &&
-                                node.Payload is WidgetVisual { Kind: "Toggle" or "Button" } )
+                                node.Payload is WidgetVisual { Kind: WidgetKind.Toggle or WidgetKind.Button } )
                 .OrderBy( node => node.Bounds.Left )
                 .Select( node => node.Key.Owner["toolbar:".Length..] )
         ];

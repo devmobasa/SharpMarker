@@ -3,7 +3,6 @@ using SharpMarker.Domain;
 using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
 using SharpMarker.TestSupport;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 

@@ -15,7 +15,7 @@ public sealed class SessionFileReplyTests
     {
         const string name = "Locked session";
         string path = "";
-        using var owner = new DaemonControlTests.Daemon( launch: ["--daemon", "--language=en"], prepare: ( paths, _ ) =>
+        using var owner = new Daemon( launch: ["--daemon", "--language=en"], prepare: ( paths, _ ) =>
         {
             Directory.CreateDirectory( paths.SessionsDirectory );
             path = Path.Combine( paths.SessionsDirectory, $"{name}.wayscriber" );

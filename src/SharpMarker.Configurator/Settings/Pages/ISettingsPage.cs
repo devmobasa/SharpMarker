@@ -15,6 +15,9 @@ internal interface ISettingsPage : IDisposable
     /// <summary>The page as the pane shows it.</summary>
     Control View { get; }
 
+    /// <summary>The generated rows the page shows, which the window brings up to date after an edit; none for a page without any.</summary>
+    GeneratedSettingsPage? Rows => null;
+
     /// <summary>Brings a setting or a card of the page into view, focuses it and spotlights it; says whether the page took it.</summary>
     bool Reveal( string key ) => false;
 

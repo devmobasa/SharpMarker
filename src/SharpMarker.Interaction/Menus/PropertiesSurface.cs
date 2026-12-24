@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Names;
@@ -26,7 +27,7 @@ internal sealed class PropertiesSurface : WidgetSurface<IPropertiesContext>
 
     public override int StackOrder => 20;
 
-    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Context;
+    public override SurfaceTraits Traits => base.Traits | SurfaceTraits.Context | SurfaceTraits.ClosesOnLanguageChange;
 
     public override bool WantsKeys => true;
 
@@ -273,11 +274,25 @@ internal sealed class PropertiesSurface : WidgetSurface<IPropertiesContext>
              detail != _detail )
         {
             _header = new( new( NodeLayer.Chrome, LocalNames.PropertiesHeader, 0 ), header, NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.PanelHeader, _title ) { Detail = _detail } );
+                new WidgetVisual( WidgetKind.PanelHeader, _title ) { Detail = _detail } );
         }
 
         builder.Add( _header );
     }
+}
+
+internal interface IPropertiesContext : IWidgetSurfaceContext, IPropertyRowsContext, IWidgetCommandCatalog, ISceneIndex, IStateRevisions,
+    IPropertiesStyleEdits
+{
+    ImmutableArray<ShapeId> Selection { get; }
+
+    bool HasPreview { get; }
+
+    Rect2 FreeArea { get; }
+
+    Outcome OpenPropertyColor( string property, Rect2? anchor = null );
+
+    Outcome Execute( string command, Point2? anchor = null );
 }
 
 file static class LocalNames

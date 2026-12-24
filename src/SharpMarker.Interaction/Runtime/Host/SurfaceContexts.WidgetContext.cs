@@ -7,6 +7,7 @@ using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Pickers;

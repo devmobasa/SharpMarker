@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
@@ -126,7 +125,7 @@ internal sealed class TourCardSurface( Onboarding app ) : IDodging
 
     public SurfaceId Id { get; } = new( Name );
 
-    public SurfaceTraits Traits => app.Touring ? SurfaceTraits.AcceptsKeys : SurfaceTraits.None;
+    public SurfaceTraits Traits => SurfaceTraits.Permanent | (app.Touring ? SurfaceTraits.AcceptsKeys : SurfaceTraits.None);
 
     public int StackOrder => 26;
 

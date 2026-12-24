@@ -14,12 +14,6 @@ namespace SharpMarker.Interaction.Replay;
 /// </summary>
 internal sealed partial class PlaybackController( InteractionRuntime owner )
 {
-    internal const string ReplayCommand = "replay_drawing";
-
-    internal const string UndoAllSlowly = "undo_all_delayed";
-
-    internal const string RedoAllSlowly = "redo_all_delayed";
-
     private PlaybackState _state = PlaybackState.Idle;
 
     private AppState State => owner.State;
@@ -48,7 +42,7 @@ internal sealed partial class PlaybackController( InteractionRuntime owner )
     {
         var outcome = PrepareForPlayback( );
         var history = State.Session.Histories[State.Scene.Id];
-        if ( command == ReplayCommand )
+        if ( command == CommandNames.ReplayDrawing )
         {
             return outcome.Combine( BeginReplay( owner.Remembered( OverlayPreference.ReplayFormat ), playing: true ) );
         }
@@ -123,8 +117,8 @@ internal sealed partial class PlaybackController( InteractionRuntime owner )
     /// <summary>How many steps a one-way playback takes: all of them, or Step undo's or Step redo's count where the history holds that many.</summary>
     private int PlaybackSteps( string command, SceneHistory history ) => command switch
     {
-        UndoAllSlowly => history.Undo.Length,
-        RedoAllSlowly => history.Redo.Length,
+        CommandNames.UndoAllDelayed => history.Undo.Length,
+        CommandNames.RedoAllDelayed => history.Redo.Length,
         CommandNames.CustomUndo => Math.Min( history.Undo.Length, State.Config.Drawing.CustomUndoSteps ),
         _ => Math.Min( history.Redo.Length, State.Config.Drawing.CustomRedoSteps )
     };
@@ -228,13 +222,13 @@ internal sealed partial class PlaybackController( InteractionRuntime owner )
 
     private string Progress( HistoryPlayback playback ) => playback.Command switch
     {
-        UndoAllSlowly or CommandNames.CustomUndo => UiText.RuntimeNotices.UndoProgress( playback.Done, playback.Total ),
+        CommandNames.UndoAllDelayed or CommandNames.CustomUndo => UiText.RuntimeNotices.UndoProgress( playback.Done, playback.Total ),
         _ => UiText.RuntimeNotices.RedoProgress( playback.Done, playback.Total )
     };
 
     private string Finished( HistoryPlayback playback ) => playback.Command switch
     {
-        UndoAllSlowly => UiText.RuntimeNotices.UndoAllFinished,
+        CommandNames.UndoAllDelayed => UiText.RuntimeNotices.UndoAllFinished,
         CommandNames.CustomUndo => UiText.RuntimeNotices.StepUndoFinished,
         CommandNames.CustomRedo => UiText.RuntimeNotices.StepRedoFinished,
         _ => UiText.RuntimeNotices.RedoAllFinished

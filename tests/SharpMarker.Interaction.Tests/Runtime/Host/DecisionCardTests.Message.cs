@@ -24,7 +24,7 @@ public sealed partial class DecisionCardTests
 
         var lines = MessageVisuals( s );
 
-        Assert.Equal( [WidgetKinds.NoticeHeading, WidgetKinds.NoticeDetail], lines.Select( line => line.Kind ) );
+        Assert.Equal( [WidgetKind.NoticeHeading, WidgetKind.NoticeDetail], lines.Select( line => line.Kind ) );
         Assert.Equal( "Configuration not applied: config.json", lines[0].Label );
         Assert.Equal( "could not read or write the file · keeping previous settings", lines[1].Label );
     }
@@ -37,7 +37,7 @@ public sealed partial class DecisionCardTests
 
         var line = Assert.Single( MessageVisuals( s ) );
 
-        Assert.Equal( WidgetKinds.NoticeHeading, line.Kind );
+        Assert.Equal( WidgetKind.NoticeHeading, line.Kind );
         Assert.Equal( "2 recovery copies found", line.Label );
     }
 
@@ -74,7 +74,7 @@ public sealed partial class DecisionCardTests
         var mark = Assert.Single( s.App.Build( ), node => node.Key.Owner == "recoveries:mark" );
         var lines = MessageLines( s );
 
-        Assert.Equal( WidgetKinds.NoticeMark, Assert.IsType<WidgetVisual>( mark.Payload ).Kind );
+        Assert.Equal( WidgetKind.NoticeMark, Assert.IsType<WidgetVisual>( mark.Payload ).Kind );
         Assert.Equal( lines[0].Left, mark.Bounds.Left );
         Assert.True( mark.Bounds.Width < MarkRoom, "The bar stays inside the label's padding: " + mark.Bounds.Width );
         Assert.Equal( (lines[0].Top, lines[^1].Bottom), (mark.Bounds.Top, mark.Bounds.Bottom) );

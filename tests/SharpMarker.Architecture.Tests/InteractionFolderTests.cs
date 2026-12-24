@@ -59,26 +59,39 @@ public sealed class InteractionFolderTests
     }
 
     [Fact]
-    public void FeatureAndCoreFolderDependenciesOnlyShrink( )
-    {
-        var baseline = InteractionFolderRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
-        var unlisted = InteractionFolderRules.Unlisted( Actual.Value, baseline );
-
-        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted.Select( edge => edge.ToString( ) ) ) );
-    }
+    public void FeatureFolderDependenciesOnlyShrink( ) => AssertNoneUnlisted( FeatureEdges( ) );
 
     [Fact]
-    public void RemovedFolderDependenciesLeaveTheBaseline( )
+    public void RemovedFolderDependenciesLeaveTheBaseline( ) => AssertNoneStale( FeatureEdges( ) );
+
+    [Fact]
+    public void TheBaseUsesNoFeatureAndNotTheHub( )
     {
-        var baseline = InteractionFolderRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
-        var stale = InteractionFolderRules.Stale( Actual.Value, baseline );
+        var violations = BaseEdges( )
+            .ToArray( );
 
-        var unique = baseline
-            .Distinct( )
-            .Count( );
+        Assert.True( violations.Length == 0, FormatBaseViolation( violations ) );
+    }
 
-        Assert.Equal( baseline.Length, unique );
-        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( edge => edge.ToString( ) ) ) );
+    [Theory]
+    [InlineData( "Canvas", "Names" )]
+    [InlineData( "Canvas", "Widgets/Inner" )]
+    [InlineData( "Names", "Widgets" )]
+    public void EveryFolderMayUseTheBase( string folder, string target )
+    {
+        Assert.Empty( EdgesOfUse( folder, target ) );
+    }
+
+    [Theory]
+    [InlineData( "Names", "Canvas", true )]
+    [InlineData( "Names", "Runtime/Host", true )]
+    [InlineData( "Canvas", "Runtime/Host", false )]
+    public void UsesOfAFeatureOrTheHubAreEdges( string folder, string target, bool fromBase )
+    {
+        var edge = Assert.Single( EdgesOfUse( folder, target ) );
+
+        Assert.Equal( new InteractionFolderRules.Edge( folder + "/Probe.cs", "reference", target ), edge );
+        Assert.Equal( fromBase, InteractionFolderRules.IsFromBase( edge ) );
     }
 
     [Theory]
@@ -278,6 +291,54 @@ public sealed class InteractionFolderTests
         {
             Assert.Equal( new InteractionFolderRules.Edge( file, "reference", "." ), Assert.Single( edges ) );
         }
+    }
+
+    private static IEnumerable<InteractionFolderRules.Edge> BaseEdges( ) => Actual.Value.Where( InteractionFolderRules.IsFromBase );
+
+    private static IEnumerable<InteractionFolderRules.Edge> FeatureEdges( ) => Actual.Value.Where( edge => !InteractionFolderRules.IsFromBase( edge ) );
+
+    private static string FormatBaseViolation( InteractionFolderRules.Edge[] violations )
+    {
+        const string advice = "Move the small type that the base needs into Runtime/Core, or move this file to its feature.";
+        var lines = violations
+            .Select( edge => edge.ToString( ) )
+            .Append( advice );
+
+        return string.Join( Environment.NewLine, lines );
+    }
+
+    private static void AssertNoneUnlisted( IEnumerable<InteractionFolderRules.Edge> actual )
+    {
+        var baseline = InteractionFolderRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
+        var unlisted = InteractionFolderRules.Unlisted( actual, baseline );
+
+        Assert.True( unlisted.Length == 0, string.Join( Environment.NewLine, unlisted.Select( edge => edge.ToString( ) ) ) );
+    }
+
+    private static void AssertNoneStale( IEnumerable<InteractionFolderRules.Edge> actual )
+    {
+        var baseline = InteractionFolderRules.ReadBaseline( ProjectModel.RepositoryRoot( ) );
+        var stale = InteractionFolderRules.Stale( actual, baseline );
+
+        var unique = baseline
+            .Distinct( )
+            .Count( );
+
+        Assert.Equal( baseline.Length, unique );
+        Assert.True( stale.Length == 0, string.Join( Environment.NewLine, stale.Select( edge => edge.ToString( ) ) ) );
+    }
+
+    private static InteractionFolderRules.Edge[] EdgesOfUse( string folder, string target )
+    {
+        var used = "SharpMarker.Interaction." + target.Replace( '/', '.' );
+        var source = "namespace " + used + " { class Used {} } " +
+                     "namespace SharpMarker.Interaction." + folder + " { class Probe { " + used + ".Used Value = new(); } }";
+
+        var (compilation, tree) = ArchitectureRuleTests.Compile( source, "/interaction/" + folder + "/Probe.cs" );
+
+        return InteractionFolderRules
+            .Violations( compilation, tree, "/interaction" )
+            .ToArray( );
     }
 
     private static (string Directory, Compilation Compilation) Load( )

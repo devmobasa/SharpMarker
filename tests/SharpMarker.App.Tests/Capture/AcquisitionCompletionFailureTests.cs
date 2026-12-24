@@ -18,7 +18,7 @@ public sealed class AcquisitionCompletionFailureTests
         using var companion = new StandInTool( "exit 0\n", "wayscriber-configurator" );
         var entered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var closed = new TaskCompletionSource<CompanionResult>( TaskCreationOptions.RunContinuationsAsynchronously );
-        using var daemon = new DaemonControlTests.Daemon( companionDirectory: companion.Folder, launcher: ( _, stop ) =>
+        using var daemon = new Daemon( companionDirectory: companion.Folder, launcher: ( _, stop ) =>
         {
             entered.TrySetResult( );
 

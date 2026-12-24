@@ -71,7 +71,7 @@ internal sealed class MarqueeSession : SceneGesture<IMarqueeContext>
         if ( _moved )
         {
             builder.Add( new( new( NodeLayer.Live, NodeOwners.Marquee, 0 ), State.Viewport.ToScreen( _box ), NodeSpace.Screen,
-                new WidgetVisual( WidgetKinds.Marquee, "" ) ) );
+                new WidgetVisual( WidgetKind.Marquee, "" ) ) );
         }
     }
 }

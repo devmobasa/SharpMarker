@@ -455,7 +455,7 @@ public sealed class MenuCascadeTests
 
     private static string FirstRow( Scenario s, bool menu ) => s
         .App.Build( )
-        .Where( node => node.Key.Owner == TestNodeNames.MenuRow && node.Key.Local < 1000 == menu && node.Payload is WidgetVisual { Kind: "Command" } )
+        .Where( node => node.Key.Owner == TestNodeNames.MenuRow && node.Key.Local < 1000 == menu && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
         .OrderBy( node => node.Bounds.Top )
         .Select( node => (( WidgetVisual ) node.Payload).Label )
         .First( );

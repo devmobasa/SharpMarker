@@ -47,7 +47,7 @@ internal sealed partial class ShowingLifecycle(
 {
     private readonly InteractionController _controller = context.Controller;
 
-    private readonly OwnerCompletionQueue<OwnerResult> _completions = context.Completions;
+    private readonly Action<OwnerResult> _post = context.Post;
 
     private readonly ILogger _logger = context.Logger;
 
@@ -70,7 +70,7 @@ internal sealed partial class ShowingLifecycle(
     private QuestionRequests? _questions;
 
     private QuestionRequests Questions => _questions ??= new(
-        _controller, _time, ( ) => _completions.Post( new QuestionWake( ) ), _host.Run, SetQuestionShowing, _hooks.WriteQuestion );
+        _controller, _time, ( ) => _post( new QuestionWake( ) ), _host.Run, SetQuestionShowing, _hooks.WriteQuestion );
 
     private readonly bool _daemonMode = context.Launch.Daemon;
 
@@ -92,7 +92,7 @@ internal sealed partial class ShowingLifecycle(
 
     private DrawingRequestLifecycle? _drawing;
 
-    internal DrawingRequestLifecycle Drawing => _drawing ??= new( this, _controller, _time, _host, _receipts, _completions );
+    internal DrawingRequestLifecycle Drawing => _drawing ??= new( this, _controller, _time, _host, _receipts, _post );
 
     /// <summary>A showing owned the session, so a hide saves it: an overlay activated, or the tray chose a board. Never taken back.</summary>
     private bool _hasActivated;

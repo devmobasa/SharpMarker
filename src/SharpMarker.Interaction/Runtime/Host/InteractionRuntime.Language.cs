@@ -1,16 +1,10 @@
-using SharpMarker.Interaction.Boards;
-using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Capture;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
-using SharpMarker.Interaction.Menus;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
-using SharpMarker.Interaction.Pickers;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Interaction.Sessions;
 namespace SharpMarker.Interaction.Runtime.Host;
 
 internal sealed partial class InteractionRuntime
@@ -75,9 +69,7 @@ file static class LanguageSurfaces
                 continue;
             }
 
-            if ( surface is ContextMenuSurface or RadialMenuSurface or ToolbarPopupSurface or ColorPickerSurface or PropertiesSurface or
-                 BoardEditorSurface or BoardsPanelSurface or BoardPeekSurface or FontPickerSurface or PenFeelSurface or ShortcutCaptureSurface or
-                 PromptSurface or SessionPanelSurface or EyedropperSurface or MeasureSurface )
+            if ( surface.Traits.HasFlag( SurfaceTraits.ClosesOnLanguageChange ) )
             {
                 result = result.Combine( surface.Handle( new InteractionCanceled( state.Clock.Timestamp, LocalNames.LanguageChanged ) ) );
                 if ( state.Surfaces.Items.Contains( surface ) )

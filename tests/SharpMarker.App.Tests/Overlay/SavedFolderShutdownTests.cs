@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Runtime.Versioning;
 using SharpMarker.App;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.TestSupport;
 using ConfigEnvironment = SharpMarker.Config.EnvironmentNames;
 
@@ -89,8 +88,8 @@ public sealed class SavedFolderShutdownTests
     {
         using var socket = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
         using var wayland = NativeEnvironmentVariable.Set( ConfigEnvironment.WAYLANDDISPLAY, display );
-        using var app = new DaemonControlTests.Daemon( launch: ["--active", "--log-file", log] );
-        var queue = ( OwnerCompletionQueue<OwnerResult> ) app.Field( "_completions" )!;
+        using var app = new Daemon( launch: ["--active", "--log-file", log] );
+        var queue = app.Completions;
         using var stop = cleanup.Register( ( ) => queue.Post( new StopRequested( ) ) );
 
         app.Participants = [.. app.Participants, new OpenWhenShown( app, file )];
@@ -129,7 +128,7 @@ public sealed class SavedFolderShutdownTests
         }
     }
 
-    private sealed class OpenWhenShown( DaemonControlTests.Daemon app, string file ) : IOwnerParticipant
+    private sealed class OpenWhenShown( Daemon app, string file ) : IOwnerParticipant
     {
         public void AfterStep( )
         {

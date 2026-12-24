@@ -20,7 +20,22 @@ public sealed partial class EditorWindow
     /// <summary>What a generated page borrows from the window, in the words of the current build.</summary>
     private GeneratedPageHost PageHost( ) => new( _text, CreatePageField, Changer, _session.EndEdit,
         ( section, key ) => ResetSetting( section, key ), ResetPage, ( ) => Snapshot, _quiet, _page, _pageMemory, DrawingPreview, AddAfterCard,
-        AddBelowCards, SettingSupported, DescribeSection );
+        AddBelowCards, SettingSupported, DescribeSection, DescribePageSetting );
+
+    private string? DescribePageSetting( string section, string key, JsonNode? value )
+    {
+        if ( section == ToolbarLayoutSettings.Section && ToolbarLayoutSettings.Rows.FirstOrDefault( row => row.Key == key ) is { } layoutRow )
+        {
+            return ToolbarLayoutsCard.Describe( layoutRow, value, _session.Document.Config.Toolbar, _text );
+        }
+
+        if ( ConfiguratorSettings.IsMonitorsCard( section, key ) )
+        {
+            return MonitorsCard.Describe( value, _text.Editor );
+        }
+
+        return null;
+    }
 
     private string DescribeSection( string section ) =>
         (_platform.WindowsPreview ? WindowsPreviewSettings.SectionDescription( section, _text ) : null) ?? SettingsCatalog.SectionDescription( section, _text );
@@ -34,11 +49,11 @@ public sealed partial class EditorWindow
             : field;
     }
 
-    /// <summary>The generated page of a section, when the current build has it.</summary>
-    private GeneratedSettingsPage? Generated( string section ) => _pages.GetValueOrDefault( section ) as GeneratedSettingsPage;
+    /// <summary>The generated page of a section, or the generated rows its own page shows, when the current build has them.</summary>
+    private GeneratedSettingsPage? Generated( string section ) => _pages.GetValueOrDefault( section )?.Rows;
 
-    /// <summary>The generated pages of the current build, in the order they were built.</summary>
-    private IEnumerable<GeneratedSettingsPage> GeneratedPages => _pages.Values.OfType<GeneratedSettingsPage>( );
+    /// <summary>The generated pages and rows of the current build, in the order they were built.</summary>
+    private IEnumerable<GeneratedSettingsPage> GeneratedPages => _pages.Values.Select( page => page.Rows ).OfType<GeneratedSettingsPage>( );
 
     /// <summary>
     /// The edit a control makes: it writes the value into the draft, unless the controls are being brought up to date, or the document has

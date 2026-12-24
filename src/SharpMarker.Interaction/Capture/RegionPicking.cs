@@ -4,6 +4,7 @@ using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Notices;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
@@ -18,10 +19,6 @@ namespace SharpMarker.Interaction.Capture;
 /// </summary>
 internal sealed class RegionPicking( InteractionRuntime owner )
 {
-    internal const string CaptureRegionObjectCommand = "capture_region_object";
-
-    internal const string MeasureCommand = "toggle_measure";
-
     private RegionPickerContext? _context;
 
     /// <summary>The picker's session: what it is for, and whether it holds the freeze it caused. <see cref="Change"/> is its only writer.</summary>

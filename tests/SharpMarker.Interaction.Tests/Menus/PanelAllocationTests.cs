@@ -122,7 +122,7 @@ public sealed class PanelAllocationTests( ITestOutputHelper output )
         Click( app, new( 600, 120 ), MouseButton.Right );
         var rows = app
             .Build( )
-            .Where( node => node.Key.Owner == TestNodeNames.MenuRow && node.Payload is WidgetVisual { Kind: "Command" } )
+            .Where( node => node.Key.Owner == TestNodeNames.MenuRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
             .ToArray( );
 
         return

@@ -68,8 +68,8 @@ public sealed partial class ChromeThemePaintingTests
         using var actual = new SKBitmap( ( int ) size.Width, ( int ) size.Height, SKColorType.Rgba8888, SKAlphaType.Premul );
         composer.Render( actual, frame, new( size ) );
         var panel = frame
-            .Single(
-                node => node.Key.Owner.StartsWith( TestNodeNames.Menu, StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: "Panel" } ).Bounds;
+            .Single( node => node.Key.Owner.StartsWith( TestNodeNames.Menu, StringComparison.Ordinal ) &&
+                             node.Payload is WidgetVisual { Kind: WidgetKind.Panel } ).Bounds;
 
         Assert.Equal( new SKColor( 255, 255, 255 ), actual.GetPixel( ( int ) panel.Left + 3, ( int ) panel.Top + 10 ) );
         var darkest = Darkest( actual, panel );

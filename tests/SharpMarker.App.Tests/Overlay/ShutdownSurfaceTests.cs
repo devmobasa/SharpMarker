@@ -144,7 +144,7 @@ public sealed class ShutdownSurfaceTests
     [Fact]
     public async Task AShowRacingTheTransitionToStoppingIsRefused( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var app = ApplicationOf( daemon );
 
         var reply = new TaskCompletionSource<Task<bool>>( TaskCreationOptions.RunContinuationsAsynchronously );
@@ -166,7 +166,7 @@ public sealed class ShutdownSurfaceTests
     [Fact]
     public async Task DisabledRemoteControlRefusesTheLegacySocketAdmission( )
     {
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) =>
+        using var daemon = new Daemon( prepare: ( _, store ) =>
             Assert.True( store.Save( new( ) { Daemon = new( ) { AllowRemoteControl = false, Tray = false } } ).Success ) );
         var request = new ControlRequest( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard );
 
@@ -177,8 +177,8 @@ public sealed class ShutdownSurfaceTests
         Assert.Empty( daemon.Pending.Commands );
     }
 
-    private static ActiveApplication ApplicationOf( DaemonControlTests.Daemon daemon ) =>
-        ( ActiveApplication ) typeof( DaemonControlTests.Daemon ).GetField( "_app", InstanceFields )!.GetValue( daemon )!;
+    private static ActiveApplication ApplicationOf( Daemon daemon ) =>
+        ( ActiveApplication ) typeof( Daemon ).GetField( "_app", InstanceFields )!.GetValue( daemon )!;
 
     [Theory]
     [InlineData( true )]
@@ -231,7 +231,7 @@ public sealed class ShutdownSurfaceTests
     [Fact]
     public async Task TheOwnerAcknowledgesStopAndRefusesAShowBehindIt( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var time = new ManualTimeProvider( );
         var deadline = new ControlDispatchDeadline( CancellationToken.None, time, time.GetTimestamp( ), DispatchBudget );
         var stop = new ActivationDispatch( deadline );
@@ -363,7 +363,7 @@ public sealed class ShutdownSurfaceTests
                 Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance, displayName: server.SocketPath );
 
             ShowingInternals.Install( app.Showing, overlay );
-            app.Onboarding.LoadWork = blocked.Task;
+            app.Jobs.Track( OwnerJob.OnboardingLoad, blocked.Task );
             ready.SetResult( queue );
             var status = app.RunLoop( );
             Assert.Equal( "Text survives early unmapping", Assert.IsType<TextShape>( Assert.Single( controller.State.Scene.Shapes ) )

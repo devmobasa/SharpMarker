@@ -1,6 +1,4 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Boards;
-using SharpMarker.Interaction.Canvas;
 using SharpMarker.Interaction.Input;
 
 namespace SharpMarker.Interaction.Runtime.Core;
@@ -29,14 +27,4 @@ internal interface ITextContext : ISceneRead, ISessionRead, IShapeGeometry, IInt
     void SetPreview( object owner, ScenePreview preview );
 
     void ReleasePreview( object owner );
-}
-
-/// <summary>The crop's geometry, its preview and finishing or forwarding its keys.</summary>
-internal interface IImageCropContext : IViewportRead, IShapeGeometry, IInteractionText
-{
-    Outcome? HandleForwardedShortcut( KeyEvent key );
-
-    void Preview( ImageCropSurface crop, ShapeId id, Func<Shape> shape );
-
-    Outcome Finish( bool keep );
 }

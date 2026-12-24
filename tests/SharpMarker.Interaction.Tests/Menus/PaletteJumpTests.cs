@@ -27,7 +27,7 @@ public sealed class PaletteJumpTests
         var s = Pages( "Print notes" );
         s.Command( CommandNames.PreviousScene ).Command( CommandNames.OpenCommandPalette ).Text( "print" );
 
-        Assert.NotEqual( "Print notes", Rows( s ).First( row => row.Kind == WidgetKinds.Command ).Label );
+        Assert.NotEqual( "Print notes", Rows( s ).First( row => row.Kind == WidgetKind.Command ).Label );
     }
 
     /// <summary>A command run by habit keeps doing what it did, even with a page of the same name.</summary>
@@ -38,7 +38,7 @@ public sealed class PaletteJumpTests
         s.Command( CommandNames.PreviousScene ).Command( CommandNames.OpenCommandPalette ).Text( "undo" );
 
         Assert.Equal( "Undo", Rows( s ).Single( row => row.Focused ).Label );
-        Assert.Equal( "Undo", Rows( s ).First( row => row.Kind == WidgetKinds.Command ).Label );
+        Assert.Equal( "Undo", Rows( s ).First( row => row.Kind == WidgetKind.Command ).Label );
         Assert.NotEqual( "Pages", Rows( s ).First( ).Detail );
     }
 

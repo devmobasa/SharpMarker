@@ -8,7 +8,8 @@ namespace SharpMarker.Config.Tests;
 /// The table was captured from the rows before they named their traits, so a row that names one wrongly, or forgets one, fails here.
 /// NeedsToolbar and NeedsSelection joined it when they replaced rules that read the command's name; the interaction availability table
 /// shows that no refusal changed with them. Forwarded joined it when it replaced the runtime's list of the seven commands a forwarding
-/// panel runs without closing.
+/// panel runs without closing. NeedsSettledInput joined it when it replaced the three command names in the runtime and availability check
+/// that wait for settled input.
 /// </summary>
 public sealed class CommandTraitsTests
 {
@@ -41,6 +42,7 @@ public sealed class CommandTraitsTests
         AddWhen( traits, command.NeedsToolbar, nameof( command.NeedsToolbar ) );
         AddWhen( traits, command.NeedsSelection, nameof( command.NeedsSelection ) );
         AddWhen( traits, command.Forwarded, nameof( command.Forwarded ) );
+        AddWhen( traits, command.NeedsSettledInput, nameof( command.NeedsSettledInput ) );
 
         return traits.Count == 0 ? "-" : string.Join( ' ', traits );
     }

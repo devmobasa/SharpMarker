@@ -1,6 +1,5 @@
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Chrome;
 
 namespace SharpMarker.Interaction.Runtime.Core;
 
@@ -39,9 +38,6 @@ internal interface IChromeMenus
 /// <summary>The status line, its options and the band at its end, and whether the zoom pill and the Frozen chip are wanted.</summary>
 internal interface IStatusChrome
 {
-    /// <summary>The status line while it or a notice shows; none while the review screen shows its own.</summary>
-    StatusVisual? Status { get; }
-
     /// <summary>The status line itself is on; a notice shown alone never takes clicks.</summary>
     bool StatusVisible { get; }
 

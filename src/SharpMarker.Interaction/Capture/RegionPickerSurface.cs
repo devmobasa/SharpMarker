@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
@@ -20,7 +21,7 @@ public sealed record ScreenRegionVisual( Rect2? Region, string? Legend, bool Win
 internal abstract record RegionPurpose( string Command );
 
 /// <summary>Copy text from screen.</summary>
-internal sealed record TextPurpose( ) : RegionPurpose( InteractionRuntime.CopyTextCommand );
+internal sealed record TextPurpose( ) : RegionPurpose( CommandNames.CopyTextFromScreen );
 
 /// <summary>A screenshot of the region, delivered to <paramref name="Sink"/>.</summary>
 internal sealed record ScreenshotPurpose( string Name, string Sink, bool Review = false, bool IncludeDrawings = false ) : RegionPurpose( Name );
@@ -28,7 +29,7 @@ internal sealed record ScreenshotPurpose( string Name, string Sink, bool Review 
 internal sealed record QuestionPurpose( ScreenQuestion Question ) : RegionPurpose( QuestionNames.Surface );
 
 /// <summary>Capture region as image object.</summary>
-internal sealed record ImageObjectPurpose( ) : RegionPurpose( RegionPicking.CaptureRegionObjectCommand );
+internal sealed record ImageObjectPurpose( ) : RegionPurpose( CommandNames.CaptureRegionObject );
 
 /// <summary>
 /// The region picker over the frozen desktop, as in wayscriber. A drag picks a region; without one, the window under the pointer is

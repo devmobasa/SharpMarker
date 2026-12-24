@@ -19,12 +19,12 @@ public sealed class ToolbarTooltipAndFocusTests
             .Move( undo.Bounds.Center.X, undo.Bounds.Center.Y )
             .Advance( 250 );
 
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Tooltip" } );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } );
         s
             .Move( 700, 500 )
             .Advance( 1000 );
 
-        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Tooltip" } );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } );
     }
 
     [Fact]

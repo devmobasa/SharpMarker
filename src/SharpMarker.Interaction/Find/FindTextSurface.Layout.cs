@@ -80,12 +80,12 @@ internal sealed partial class FindTextSurface
         var text = app.UiText.Find;
         var empty = _query.Text.Length > 0 && app.Matches.IsEmpty && _due is null;
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Surface, 0 ), Bounds, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Panel, "" ) ) );
+            new WidgetVisual( WidgetKind.Panel, "" ) ) );
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Field, 0 ), Field, NodeSpace.Screen,
             _query.Visual( text.Placeholder, empty, IsQueryFocused ) ) );
         var count = MatchCount( );
         builder.Add( new( new( NodeLayer.Chrome, FindNames.Count, 0 ), Count, NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Label, _query.Text.Length == 0 ? "" : count ) { Centered = true } ) );
+            new WidgetVisual( WidgetKind.Label, _query.Text.Length == 0 ? "" : count ) { Centered = true } ) );
         AddButton( builder, FindControl.Previous, FindNames.Previous, text.Previous, FindNames.PreviousSymbol );
         AddButton( builder, FindControl.Next, FindNames.Next, text.Next, FindNames.NextSymbol );
         AddButton( builder, FindControl.Scope, FindNames.Scope, _allBoards ? text.AllBoards : text.ThisPage );
@@ -110,7 +110,7 @@ internal sealed partial class FindTextSurface
     private void AddButton( DisplayListBuilder builder, FindControl control, string name, string label, string? symbol = null )
     {
         builder.Add( new( new( NodeLayer.Chrome, name, 0 ), Button( control ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Button, symbol ?? label, Focused: _focused && _focus == control, Pressed: _pressed == control )
+            new WidgetVisual( WidgetKind.Button, symbol ?? label, Focused: _focused && _focus == control, Pressed: _pressed == control )
             {
                 Detail = symbol is null ? null : label,
                 Centered = true

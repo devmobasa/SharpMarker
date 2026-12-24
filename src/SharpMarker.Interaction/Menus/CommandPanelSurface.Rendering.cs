@@ -102,7 +102,7 @@ internal sealed partial class CommandPanelSurface
     private void Paint( DisplayListBuilder builder )
     {
         builder.Add( new( new( NodeLayer.Overlay, Id.Value + LocalNames.Panel, 0 ), _bounds,
-            NodeSpace.Screen, StyledHelp( new WidgetVisual( WidgetKinds.Panel, "" ) ) ) );
+            NodeSpace.Screen, StyledHelp( new WidgetVisual( WidgetKind.Panel, "" ) ) ) );
         if ( Id.Value == SurfaceNames.Palette )
         {
             PaintPaletteHeader( builder );
@@ -119,13 +119,13 @@ internal sealed partial class CommandPanelSurface
             {
                 var label = _app.Commands.Get( CommandNames.OpenCommandPalette ).Label + "  " + _app.PaletteKey;
                 builder.Add( new( new( NodeLayer.Overlay, LocalNames.HelpSearch, 0 ), search, NodeSpace.Screen,
-                    StyledHelp( new WidgetVisual( WidgetKinds.ActionButton, label ) { Centered = true } ) ) );
+                    StyledHelp( new WidgetVisual( WidgetKind.ActionButton, label ) { Centered = true } ) ) );
             }
 
             builder.Add( new( new( NodeLayer.Overlay, LocalNames.HelpFooter, 0 ),
                 new( ContentBounds.Left, ContentBounds.Bottom - Footer, ContentBounds.Right, ContentBounds.Bottom ),
                 NodeSpace.Screen,
-                StyledHelp( new WidgetVisual( WidgetKinds.Hint, HelpFooter( ) ) { Look = Widgets.WidgetLook.Action } ) ) );
+                StyledHelp( new WidgetVisual( WidgetKind.Hint, HelpFooter( ) ) { Look = Widgets.WidgetLook.Action } ) ) );
         }
 
         var top = ContentBounds.Top + Header;
@@ -198,12 +198,12 @@ internal sealed partial class CommandPanelSurface
 
         if ( Grouped && _help[index] is { Gesture: { } gesture, Action: { } action } )
         {
-            return new( _help[index].Typing ? WidgetKinds.HelpTyping : WidgetKinds.HelpGesture, gesture ) { Detail = action };
+            return new( _help[index].Typing ? WidgetKind.HelpTyping : WidgetKind.HelpGesture, gesture ) { Detail = action };
         }
 
         if ( Grouped && _help[index].Command is null )
         {
-            return new( WidgetKinds.SectionHeader, _help[index].Category );
+            return new( WidgetKind.SectionHeader, _help[index].Category );
         }
 
         var command = RowCommand( index );
@@ -215,7 +215,7 @@ internal sealed partial class CommandPanelSurface
             var definition = _app.Commands.Get( command );
             var label = Label( index );
 
-            return new( WidgetKinds.Command, label, availability.Available )
+            return new( WidgetKind.Command, label, availability.Available )
             {
                 Look = Widgets.WidgetLook.Action,
                 IconKey = MenuEntries.CommandIcon( command ),
@@ -228,7 +228,7 @@ internal sealed partial class CommandPanelSurface
             };
         }
 
-        return new( WidgetKinds.Command, Label( index ), availability.Available )
+        return new( WidgetKind.Command, Label( index ), availability.Available )
         {
             Look = Widgets.WidgetLook.ListRow,
             Destructive = DestructiveCommands.Includes( command ),

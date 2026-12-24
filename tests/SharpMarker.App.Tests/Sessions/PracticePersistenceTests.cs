@@ -2,7 +2,6 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Services.Persistence;
 using SharpMarker.TestSupport;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -34,7 +33,7 @@ public sealed class PracticePersistenceTests
 
         time.Advance( interval );
         daemon.Sessions.AfterStep( );
-        var owner = Assert.IsType<SessionPersistence>( daemon.Field( "_persistence" ) );
+        var owner = daemon.Persistence;
         daemon.DrainUntil( ( ) => File.Exists( owner.ActivePath ) && !owner.Saving );
 
         using var store = new SessionStore( owner.ActivePath );

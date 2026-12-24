@@ -14,7 +14,7 @@ public sealed class ShowingCancelledHideTests
     [Fact]
     public void AShowThatCancelsAHideKeepsTheOpeningFinished( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
         Assert.True( daemon.Showing.OpeningFinished );
@@ -32,7 +32,7 @@ public sealed class ShowingCancelledHideTests
     [Fact]
     public void AShowRightAfterAnExitInTheSameStepCancelsTheExit( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
         var first = daemon.Overlay;
@@ -51,7 +51,7 @@ public sealed class ShowingCancelledHideTests
     [Fact]
     public void AToggleRightAfterAnExitInTheSameStepStillHides( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
 
@@ -69,7 +69,7 @@ public sealed class ShowingCancelledHideTests
     [Fact]
     public void ACommandRightAfterAnExitOfAQueuedShowQueuesForTheShow( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.Handle( new ShowRequested( ) );
         daemon.Dispatch( new Exit( "test" ) );
 

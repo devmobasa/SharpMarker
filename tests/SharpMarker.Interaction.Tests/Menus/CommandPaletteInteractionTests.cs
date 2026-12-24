@@ -170,7 +170,7 @@ public sealed class CommandPaletteInteractionTests
 
         var first = s
             .App.Build( )
-            .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } );
+            .First( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } );
 
         Assert.Equal( "Line tool", Assert.IsType<WidgetVisual>( first.Payload )
             .Label );
@@ -237,7 +237,7 @@ public sealed class CommandPaletteInteractionTests
 
         var row = s
             .App.Build( )
-            .First( node => node.Payload is WidgetVisual { Enabled: false, Kind: "Command" } );
+            .First( node => node.Payload is WidgetVisual { Enabled: false, Kind: WidgetKind.Command } );
 
         s.Move( row.Bounds.Center.X, row.Bounds.Center.Y );
         var reason = Assert.IsType<WidgetVisual>( s

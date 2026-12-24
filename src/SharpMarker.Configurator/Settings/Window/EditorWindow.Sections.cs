@@ -41,7 +41,7 @@ public sealed partial class EditorWindow
             page.Leave( );
         }
 
-        _search.ShowContent( ( ) => ChangesPage( Snapshot.Changes ), ( ) => Page( _section ) );
+        _search.ShowContent( ( ) => _changes.Page( Snapshot.Changes ), ( ) => Page( _section ) );
         _pageSection = _search.View is PaneView.Section or PaneView.Opened ? _section : null;
         Saving.Bar.ShowPageActions( IsColourPage );
         UpdateLayout( );

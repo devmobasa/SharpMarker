@@ -1,6 +1,5 @@
 using SharpMarker.App;
 using SharpMarker.Config;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Diagnostics;
 
@@ -17,7 +16,7 @@ public sealed class ShowingDroppedCommandsTests
     [Fact]
     public async Task ACommandDroppedByAHideIsRecordedAsRefused( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.Handle( new ActivationRequested( new( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard ) ) );
         Assert.Single( daemon.Pending.Commands );
 
@@ -29,7 +28,7 @@ public sealed class ShowingDroppedCommandsTests
     [Fact]
     public async Task ACommandDroppedByARefusedShowIsRecordedAsRefused( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.Controller.State.Operations.Admit( OperationSlot.Export, daemon.Controller.UiText.Operations );
         daemon.Handle( new ActivationRequested( new( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard ) ) );
         Assert.Single( daemon.Pending.Commands );
@@ -43,7 +42,7 @@ public sealed class ShowingDroppedCommandsTests
     [Fact]
     public async Task ACommandLeftWhenTheOpeningEndsInAHideIsRecordedAsRefused( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.Handle( new ActivationRequested( new( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard ) ) );
         daemon.ApplyLifecycle( );
         daemon.Dispatch( new Exit( "test" ) );
@@ -57,7 +56,7 @@ public sealed class ShowingDroppedCommandsTests
     [Fact]
     public async Task ACommandLeftWhenTheOpeningEndsInAStopIsRecordedAsRefused( )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         daemon.Handle( new ActivationRequested( new( DaemonControl.ExecuteCommand, 0, CommandNames.ToggleWhiteboard ) ) );
         daemon.ApplyLifecycle( );
         daemon.Handle( new StopRequested( ) );
@@ -68,9 +67,9 @@ public sealed class ShowingDroppedCommandsTests
     }
 
     /// <summary>Steps only the overlay, without the work after each step that would apply the hide, until its first frame's opening ran.</summary>
-    private static void StepUntilTheOpeningRan( DaemonControlTests.Daemon daemon )
+    private static void StepUntilTheOpeningRan( Daemon daemon )
     {
-        var queue = ( OwnerCompletionQueue<OwnerResult> ) daemon.Field( "_completions" )!;
+        var queue = daemon.Completions;
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds( 10 );
         while ( !daemon.Pending.Commands.IsEmpty && DateTime.UtcNow < deadline )
         {
@@ -81,7 +80,7 @@ public sealed class ShowingDroppedCommandsTests
     }
 
     /// <summary>The refusal the command history records for the one command received.</summary>
-    private static async Task<string?> Refusal( DaemonControlTests.Daemon daemon )
+    private static async Task<string?> Refusal( Daemon daemon )
     {
         var history = new CommandHistoryRequest( false );
         daemon.Handle( new CommandHistoryAsked( history ) );

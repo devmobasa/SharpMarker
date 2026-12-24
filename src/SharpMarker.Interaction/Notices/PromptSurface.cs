@@ -45,7 +45,8 @@ internal sealed partial class PromptSurface : ISurface, ITextFieldSurface
 
     public SurfaceId Id { get; }
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.DismissOnOutsidePress;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.DismissOnOutsidePress |
+                                   SurfaceTraits.ClosesOnLanguageChange;
 
     public int StackOrder => 40;
 
@@ -203,10 +204,10 @@ internal sealed partial class PromptSurface : ISurface, ITextFieldSurface
         }
 
         var bounds = Bounds;
-        Add( "", bounds, new WidgetVisual( WidgetKinds.Panel, "" ) );
+        Add( "", bounds, new WidgetVisual( WidgetKind.Panel, "" ) );
 
         var label = new Rect2( bounds.Left, bounds.Top, bounds.Right, FieldBounds.Top );
-        Add( LocalNames.LabelPart, label, new WidgetVisual( WidgetKinds.Label, _name!.Label ) );
+        Add( LocalNames.LabelPart, label, new WidgetVisual( WidgetKind.Label, _name!.Label ) );
         Add( LocalNames.FieldPart, FieldBounds, _field.Visual( "", _field.Text.AsSpan( ).Trim( ).Length > LocalNames.NameCharacters ) );
 
         void Add( string part, Rect2 area, object visual ) =>

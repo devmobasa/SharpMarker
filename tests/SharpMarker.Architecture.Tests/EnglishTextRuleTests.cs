@@ -73,6 +73,14 @@ public sealed class EnglishTextRuleTests
         "src/SharpMarker.App/Overlay/ActiveApplication.Configuration.cs" )]
     [InlineData( "using T = SharpMarker.Interaction.Localization.UiText; class Probe { object Read() => T.English; }" )]
     [InlineData( "class Probe { object Read() => new SharpMarker.Interaction.Localization.EnglishLabelText(); }" )]
+    [InlineData( "class Probe { object Read() => SharpMarker.Interaction.Localization.BoardsText.English; }" )]
+    [InlineData( "class Probe { object Read() => SharpMarker.Interaction.Localization.BoardsText.SimplifiedChinese; }" )]
+    [InlineData( "namespace SharpMarker.App { class ApplicationLanguages { object CreateEnglish() => " +
+                 "SharpMarker.Interaction.Localization.BoardsText.SimplifiedChinese; } }",
+        "src/SharpMarker.App/Overlay/ApplicationLanguages.cs" )]
+    [InlineData( "namespace SharpMarker.Interaction.Localization { class ProbeText { static object Other { get; } = BoardsText.English; } }" )]
+    [InlineData( "namespace SharpMarker.Interaction.Localization { class ProbeText { object English { get; } = BoardsText.English; } }" )]
+    [InlineData( "class Probe { string Read(SharpMarker.Interaction.Localization.BoardsText text) => text.BadgeFormat; }" )]
     [InlineData( "class Probe { object Read() => SharpMarker.Config.EnglishCommandText.Instance; }" )]
     [InlineData( "class Probe { object Read() => new SharpMarker.Config.EnglishInterfaceFontNoticeText(); }",
         "src/SharpMarker.Config/Integration/Probe.cs" )]
@@ -100,9 +108,10 @@ public sealed class EnglishTextRuleTests
     [InlineData( "namespace SharpMarker.App { class ApplicationLanguages { object CreateEnglish() => " +
                  "SharpMarker.Interaction.Localization.UiText.SimplifiedChinese; } }",
         "src/SharpMarker.App/Overlay/ApplicationLanguages.cs" )]
-    [InlineData( "namespace SharpMarker.Interaction.Localization { abstract class EnglishProbeText : PanelText { object Read() => UiText.English; } }" )]
+    [InlineData( "namespace SharpMarker.Interaction.Localization { abstract class EnglishProbeText : HudText { " +
+                 "protected EnglishProbeText() : base(null, null!) {} object Read() => UiText.English; } }" )]
     [InlineData( "namespace SharpMarker.Configurator { abstract class ProbeText { object Read() => ConfiguratorText.English; } }" )]
-    [InlineData( "class Probe { object Read() => new SharpMarker.Interaction.Localization.SimplifiedChinesePanelText(); }" )]
+    [InlineData( "class Probe { object Read() => new SharpMarker.Interaction.Localization.SimplifiedChineseHudText(); }" )]
     [InlineData( "namespace SharpMarker.App { class ApplicationLanguages { object Other() => " +
                  "SharpMarker.Interaction.Localization.UiText.SimplifiedChinese; } }",
         "src/SharpMarker.App/Overlay/ApplicationLanguages.cs" )]
@@ -123,8 +132,9 @@ public sealed class EnglishTextRuleTests
         "src/SharpMarker.App/CommandLine/Program.cs" )]
     [InlineData( "namespace SharpMarker.App { class ApplicationLanguages { object Other() => SharpMarker.Interaction.Localization.UiText.English; } }",
         "src/SharpMarker.App/Overlay/ApplicationLanguages.cs" )]
-    [InlineData( "namespace SharpMarker.Interaction.Localization { abstract class EnglishProbeText : ZoomText { " +
-                 "protected EnglishProbeText() : base(new System.Collections.Generic.Dictionary<PanDirection, string>(), null) {} " +
+    [InlineData( "namespace SharpMarker.Interaction.Localization { abstract class EnglishProbeText : HudText { " +
+                 "protected EnglishProbeText() : base(null, " +
+                 "new System.Collections.Generic.Dictionary<SharpMarker.Interaction.Input.MouseButton, string>()) {} " +
                  "string Caption(SharpMarker.Interaction.Operations.WorkerNotice n) => n.Diagnostic; } }",
         "src/SharpMarker.Interaction/Localization/EnglishProbeText.cs" )]
     [InlineData( "class Probe { object Read() => new SharpMarker.Configurator.EnglishKeybindingsText(); }" )]

@@ -33,5 +33,5 @@ public sealed class ToolbarEnabledTests
     /// <summary>The full toolbar's style row has the width slider; the compact strip has no slider.</summary>
     private static bool HasStyleRow( Scenario s ) => s
         .App.Build( )
-        .Any( node => node.Payload is WidgetVisual { Kind: "Slider" } );
+        .Any( node => node.Payload is WidgetVisual { Kind: WidgetKind.Slider } );
 }

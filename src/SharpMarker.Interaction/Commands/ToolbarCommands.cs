@@ -372,8 +372,6 @@ internal sealed partial class ToolbarCommands
             ?.Value as PropertyValue.Color)?.Value;
 }
 
-public sealed record SaveToolbar( ToolbarConfig Config ) : Effect;
-
 file static class LocalNames
 {
     internal const string ToolbarFill = "toolbar.fill";

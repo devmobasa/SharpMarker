@@ -120,7 +120,7 @@ public sealed class RedactionPanelTests
             node => node.Key.Owner == "properties:redactionMode:Blur · visual only" && node.Payload is WidgetVisual { Label: "Blur", Checked: true } );
 
         Assert.Contains( nodes,
-            node => node.Payload is WidgetVisual { Kind: "CaptionHint" } visual && visual.Label.Contains( "visual only", StringComparison.Ordinal ) );
+            node => node.Payload is WidgetVisual { Kind: WidgetKind.CaptionHint } visual && visual.Label.Contains( "visual only", StringComparison.Ordinal ) );
 
         foreach ( var node in nodes.Where( node => node.Key.Owner.StartsWith( "properties:", StringComparison.Ordinal ) ) )
         {
@@ -161,11 +161,11 @@ public sealed class RedactionPanelTests
         {
             var visual = Assert.IsType<WidgetVisual>( node.Payload );
             Assert.InRange( node.Bounds.Right, 0, 400 );
-            if ( visual.Kind == "Swatch" )
+            if ( visual.Kind == WidgetKind.Swatch )
             {
                 Assert.InRange( node.Bounds.Width, 20, 32 );
             }
-            else if ( visual.Kind is "Button" or "Toggle" )
+            else if ( visual.Kind is WidgetKind.Button or WidgetKind.Toggle )
             {
                 Assert.Null( visual.IconKey );
                 Assert.NotEmpty( visual.Label );

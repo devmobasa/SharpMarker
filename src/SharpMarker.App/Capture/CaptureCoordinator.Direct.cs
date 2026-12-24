@@ -164,7 +164,7 @@ internal sealed partial class CaptureCoordinator
         public async Task<DirectCaptureResult> CaptureAsync( TimeSpan budget, CancellationToken stop, string? output = null )
         {
             var request = new DirectCaptureRequest( budget, stop, output );
-            capture._completions.Post( request );
+            capture._post( request );
             DesktopCaptureResult captured;
             try
             {
@@ -175,7 +175,7 @@ internal sealed partial class CaptureCoordinator
             catch ( OperationCanceledException )
             {
                 request.Abandon( );
-                capture._completions.Post( new DirectCaptureAbandoned( request ) );
+                capture._post( new DirectCaptureAbandoned( request ) );
 
                 throw;
             }

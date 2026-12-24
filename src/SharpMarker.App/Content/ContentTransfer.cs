@@ -24,7 +24,7 @@ internal sealed partial class ContentTransfer : IOwnerParticipant
 {
     private readonly InteractionController _controller;
 
-    private readonly OwnerCompletionQueue<OwnerResult> _completions;
+    private readonly Action<OwnerResult> _post;
 
     private readonly OperationWorkers _workers;
 
@@ -48,7 +48,7 @@ internal sealed partial class ContentTransfer : IOwnerParticipant
     internal ContentTransfer( OwnerContext context, SessionPersistence persistence, ContentHooks hooks )
     {
         _controller = context.Controller;
-        _completions = context.Completions;
+        _post = context.Post;
         _workers = context.Workers;
         _logger = context.Logger;
         _host = context.Host;

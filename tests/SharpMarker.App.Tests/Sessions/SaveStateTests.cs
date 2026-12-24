@@ -32,17 +32,17 @@ public sealed class SaveStateTests
         ["dirty"] = new SaveState.Dirty( 10, 20, null ),
         ["dirty, failed"] = new SaveState.Dirty( 10, 20, Before ),
         ["dirty, waiting"] = new SaveState.Dirty( 10, 20, Waiting ),
-        ["saving"] = new SaveState.InFlight( 10, 20, null, false, null ),
-        ["saving, restarted"] = new SaveState.InFlight( 10, 20, null, false, null ) { RetryRestarted = true },
-        ["saving, edited"] = new SaveState.InFlight( 10, 20, 25, false, null ),
-        ["saving, explicit queued, failed"] = new SaveState.InFlight( 10, 20, null, true, Before )
+        ["saving"] = new SaveState.InFlight( 10, 20, null, false, null, Task.CompletedTask ),
+        ["saving, restarted"] = new SaveState.InFlight( 10, 20, null, false, null, Task.CompletedTask ) { RetryRestarted = true },
+        ["saving, edited"] = new SaveState.InFlight( 10, 20, 25, false, null, Task.CompletedTask ),
+        ["saving, explicit queued, failed"] = new SaveState.InFlight( 10, 20, null, true, Before, Task.CompletedTask )
     };
 
     private static readonly Dictionary<string, SaveEvent> Changes = new( )
     {
         ["edited"] = new SaveEvent.Edited( Now ),
-        ["autosave started"] = new SaveEvent.Started( Now, Forced: false ),
-        ["explicit save started"] = new SaveEvent.Started( Now, Forced: true ),
+        ["autosave started"] = new SaveEvent.Started( Now, Forced: false, Task.CompletedTask ),
+        ["explicit save started"] = new SaveEvent.Started( Now, Forced: true, Task.CompletedTask ),
         ["explicit requested"] = new SaveEvent.ExplicitRequested( ),
         ["completed, covering"] = new SaveEvent.Completed( Now, Covered: true, null ),
         ["completed, partial"] = new SaveEvent.Completed( Now, Covered: false, null ),
@@ -56,7 +56,7 @@ public sealed class SaveStateTests
     {
         [("clean", "edited")] = new SaveState.Dirty( Now, Now, null ),
         [("clean", "autosave started")] = null,
-        [("clean", "explicit save started")] = new SaveState.InFlight( Now, 5, null, false, null ),
+        [("clean", "explicit save started")] = new SaveState.InFlight( Now, 5, null, false, null, Task.CompletedTask ),
         [("clean", "explicit requested")] = null,
         [("clean", "completed, covering")] = new SaveState.Clean( 5, null ),
         [("clean", "completed, partial")] = new SaveState.Clean( 5, null ),
@@ -67,7 +67,7 @@ public sealed class SaveStateTests
 
         [("clean, failed", "edited")] = new SaveState.Dirty( Now, Now, Before ),
         [("clean, failed", "autosave started")] = null,
-        [("clean, failed", "explicit save started")] = new SaveState.InFlight( Now, 5, null, false, Before ),
+        [("clean, failed", "explicit save started")] = new SaveState.InFlight( Now, 5, null, false, Before, Task.CompletedTask ),
         [("clean, failed", "explicit requested")] = null,
         [("clean, failed", "completed, covering")] = new SaveState.Clean( 5, Before ),
         [("clean, failed", "completed, partial")] = new SaveState.Clean( 5, Before ),
@@ -77,8 +77,8 @@ public sealed class SaveStateTests
         [("clean, failed", "adopted")] = new SaveState.Clean( 5, null ),
 
         [("dirty", "edited")] = new SaveState.Dirty( 10, Now, null ),
-        [("dirty", "autosave started")] = new SaveState.InFlight( 10, 20, null, false, null ),
-        [("dirty", "explicit save started")] = new SaveState.InFlight( 10, 20, null, false, null ),
+        [("dirty", "autosave started")] = new SaveState.InFlight( 10, 20, null, false, null, Task.CompletedTask ),
+        [("dirty", "explicit save started")] = new SaveState.InFlight( 10, 20, null, false, null, Task.CompletedTask ),
         [("dirty", "explicit requested")] = null,
         [("dirty", "completed, covering")] = new SaveState.Dirty( 10, 20, null ),
         [("dirty", "completed, partial")] = new SaveState.Dirty( 10, 20, null ),
@@ -88,8 +88,8 @@ public sealed class SaveStateTests
         [("dirty", "adopted")] = new SaveState.Clean( 20, null ),
 
         [("dirty, failed", "edited")] = new SaveState.Dirty( 10, Now, Before ),
-        [("dirty, failed", "autosave started")] = new SaveState.InFlight( 10, 20, null, false, Before ),
-        [("dirty, failed", "explicit save started")] = new SaveState.InFlight( 10, 20, null, false, Before ),
+        [("dirty, failed", "autosave started")] = new SaveState.InFlight( 10, 20, null, false, Before, Task.CompletedTask ),
+        [("dirty, failed", "explicit save started")] = new SaveState.InFlight( 10, 20, null, false, Before, Task.CompletedTask ),
         [("dirty, failed", "explicit requested")] = null,
         [("dirty, failed", "completed, covering")] = new SaveState.Dirty( 10, 20, Before ),
         [("dirty, failed", "completed, partial")] = new SaveState.Dirty( 10, 20, Before ),
@@ -99,8 +99,8 @@ public sealed class SaveStateTests
         [("dirty, failed", "adopted")] = new SaveState.Clean( 20, null ),
 
         [("dirty, waiting", "edited")] = new SaveState.Dirty( 10, Now, Before ),
-        [("dirty, waiting", "autosave started")] = new SaveState.InFlight( 10, 20, null, false, Waiting ),
-        [("dirty, waiting", "explicit save started")] = new SaveState.InFlight( 10, 20, null, false, Waiting ),
+        [("dirty, waiting", "autosave started")] = new SaveState.InFlight( 10, 20, null, false, Waiting, Task.CompletedTask ),
+        [("dirty, waiting", "explicit save started")] = new SaveState.InFlight( 10, 20, null, false, Waiting, Task.CompletedTask ),
         [("dirty, waiting", "explicit requested")] = null,
         [("dirty, waiting", "completed, covering")] = new SaveState.Dirty( 10, 20, Waiting ),
         [("dirty, waiting", "completed, partial")] = new SaveState.Dirty( 10, 20, Waiting ),
@@ -109,48 +109,51 @@ public sealed class SaveStateTests
         [("dirty, waiting", "retry restarted")] = new SaveState.Dirty( 10, 20, Restarted ),
         [("dirty, waiting", "adopted")] = new SaveState.Clean( 20, null ),
 
-        [("saving", "edited")] = new SaveState.InFlight( 10, Now, Now, false, null ),
+        [("saving", "edited")] = new SaveState.InFlight( 10, Now, Now, false, null, Task.CompletedTask ),
         [("saving", "autosave started")] = null,
         [("saving", "explicit save started")] = null,
-        [("saving", "explicit requested")] = new SaveState.InFlight( 10, 20, null, true, null ),
+        [("saving", "explicit requested")] = new SaveState.InFlight( 10, 20, null, true, null, Task.CompletedTask ),
         [("saving", "completed, covering")] = new SaveState.Clean( 20, null ),
         [("saving", "completed, partial")] = new SaveState.Dirty( Now, 20, null ),
         [("saving", "completed, failed")] = new SaveState.Dirty( 10, 20, Failed ),
         [("saving", "completed, needs change")] = new SaveState.Dirty( 10, 20, FailedForGood ),
-        [("saving", "retry restarted")] = new SaveState.InFlight( 10, 20, null, false, null ) { RetryRestarted = true },
+        [("saving", "retry restarted")] = new SaveState.InFlight( 10, 20, null, false, null, Task.CompletedTask ) { RetryRestarted = true },
         [("saving", "adopted")] = null,
 
-        [("saving, restarted", "edited")] = new SaveState.InFlight( 10, Now, Now, false, null ) { RetryRestarted = true },
+        [("saving, restarted", "edited")] = new SaveState.InFlight( 10, Now, Now, false, null, Task.CompletedTask ) { RetryRestarted = true },
         [("saving, restarted", "autosave started")] = null,
         [("saving, restarted", "explicit save started")] = null,
-        [("saving, restarted", "explicit requested")] = new SaveState.InFlight( 10, 20, null, true, null ) { RetryRestarted = true },
+        [("saving, restarted", "explicit requested")] = new SaveState.InFlight( 10, 20, null, true, null, Task.CompletedTask ) { RetryRestarted = true },
         [("saving, restarted", "completed, covering")] = new SaveState.Clean( 20, null ),
         [("saving, restarted", "completed, partial")] = new SaveState.Dirty( Now, 20, null ),
         [("saving, restarted", "completed, failed")] = new SaveState.Dirty( 10, 20, Failed ),
         [("saving, restarted", "completed, needs change")] = new SaveState.Dirty( 10, 20, Failed ),
-        [("saving, restarted", "retry restarted")] = new SaveState.InFlight( 10, 20, null, false, null ) { RetryRestarted = true },
+        [("saving, restarted", "retry restarted")] = new SaveState.InFlight( 10, 20, null, false, null, Task.CompletedTask ) { RetryRestarted = true },
         [("saving, restarted", "adopted")] = null,
 
-        [("saving, edited", "edited")] = new SaveState.InFlight( 10, Now, 25, false, null ),
+        [("saving, edited", "edited")] = new SaveState.InFlight( 10, Now, 25, false, null, Task.CompletedTask ),
         [("saving, edited", "autosave started")] = null,
         [("saving, edited", "explicit save started")] = null,
-        [("saving, edited", "explicit requested")] = new SaveState.InFlight( 10, 20, 25, true, null ),
+        [("saving, edited", "explicit requested")] = new SaveState.InFlight( 10, 20, 25, true, null, Task.CompletedTask ),
         [("saving, edited", "completed, covering")] = new SaveState.Clean( 20, null ),
         [("saving, edited", "completed, partial")] = new SaveState.Dirty( 25, 20, null ),
         [("saving, edited", "completed, failed")] = new SaveState.Dirty( 10, 20, Failed ),
         [("saving, edited", "completed, needs change")] = new SaveState.Dirty( 10, 20, Failed ),
-        [("saving, edited", "retry restarted")] = new SaveState.InFlight( 10, 20, 25, false, null ) { RetryRestarted = true },
+        [("saving, edited", "retry restarted")] = new SaveState.InFlight( 10, 20, 25, false, null, Task.CompletedTask ) { RetryRestarted = true },
         [("saving, edited", "adopted")] = null,
 
-        [("saving, explicit queued, failed", "edited")] = new SaveState.InFlight( 10, Now, Now, true, Before ),
+        [("saving, explicit queued, failed", "edited")] = new SaveState.InFlight( 10, Now, Now, true, Before, Task.CompletedTask ),
         [("saving, explicit queued, failed", "autosave started")] = null,
         [("saving, explicit queued, failed", "explicit save started")] = null,
-        [("saving, explicit queued, failed", "explicit requested")] = new SaveState.InFlight( 10, 20, null, true, Before ),
+        [("saving, explicit queued, failed", "explicit requested")] = new SaveState.InFlight( 10, 20, null, true, Before, Task.CompletedTask ),
         [("saving, explicit queued, failed", "completed, covering")] = new SaveState.Clean( 20, null ),
         [("saving, explicit queued, failed", "completed, partial")] = new SaveState.Dirty( Now, 20, null ),
         [("saving, explicit queued, failed", "completed, failed")] = new SaveState.Dirty( 10, 20, FailedTwice ),
         [("saving, explicit queued, failed", "completed, needs change")] = new SaveState.Dirty( 10, 20, FailedForGood ),
-        [("saving, explicit queued, failed", "retry restarted")] = new SaveState.InFlight( 10, 20, null, true, Restarted ) { RetryRestarted = true },
+        [("saving, explicit queued, failed", "retry restarted")] = new SaveState.InFlight( 10, 20, null, true, Restarted, Task.CompletedTask )
+        {
+            RetryRestarted = true
+        },
         [("saving, explicit queued, failed", "adopted")] = null
     };
 
@@ -190,5 +193,49 @@ public sealed class SaveStateTests
 
         Assert.Same( clean, clean.After( completed ) );
         Assert.Same( dirty, dirty.After( completed ) );
+    }
+
+    [Fact]
+    public void AnEditIsNeitherInPlaceNorConfirmed( )
+    {
+        var versions = new SessionVersions( 0, 0, 0 );
+
+        var edited = versions with { Edited = 1 };
+
+        Assert.False( edited.IsInPlace );
+        Assert.False( edited.IsConfirmed );
+    }
+
+    [Fact]
+    public void AFileInPlaceWithAnErrorAfterItIsInPlaceButNotConfirmed( )
+    {
+        var versions = new SessionVersions( 1, 0, 0 );
+
+        var inPlace = versions with { InPlace = 1 };
+
+        Assert.True( inPlace.IsInPlace );
+        Assert.False( inPlace.IsConfirmed );
+    }
+
+    [Fact]
+    public void AConfirmedSaveIsBothInPlaceAndConfirmed( )
+    {
+        var versions = new SessionVersions( 1, 0, 0 );
+
+        var confirmed = versions with { InPlace = 1, Confirmed = 1 };
+
+        Assert.True( confirmed.IsInPlace );
+        Assert.True( confirmed.IsConfirmed );
+    }
+
+    [Fact]
+    public void AnEditMadeDuringASaveLeavesVersionsNotInPlaceAndUnconfirmed( )
+    {
+        var versions = new SessionVersions( 2, 0, 0 );
+
+        var saved = versions with { InPlace = 1, Confirmed = 1 };
+
+        Assert.False( saved.IsInPlace );
+        Assert.False( saved.IsConfirmed );
     }
 }

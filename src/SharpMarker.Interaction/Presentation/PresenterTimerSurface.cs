@@ -34,7 +34,7 @@ internal sealed class PresenterTimerSurface( IPresenterTimerContext app ) : ISur
 
     public SurfaceId Id { get; } = new( Name );
 
-    public SurfaceTraits Traits => SurfaceTraits.None;
+    public SurfaceTraits Traits => SurfaceTraits.Permanent;
 
     public int StackOrder => 20;
 
@@ -122,4 +122,12 @@ internal sealed class PresenterTimerSurface( IPresenterTimerContext app ) : ISur
     }
 
     public long? NextDeadline( long now ) => app.Timer.NextChange;
+}
+
+/// <summary>What the presenter timer uses.</summary>
+internal interface IPresenterTimerContext : IPanelBasics, IPanelCommands, IChromeObstacles, IChromeMenus, IStatusChrome
+{
+    PresenterTimer Timer { get; }
+
+    bool HidesPresentation { get; }
 }

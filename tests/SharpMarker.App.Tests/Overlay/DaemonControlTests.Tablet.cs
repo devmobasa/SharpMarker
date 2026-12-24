@@ -15,7 +15,7 @@ public sealed partial class DaemonControlTests
         using var daemon = new Daemon( save: true, autosaveSeconds: 1 );
         daemon.ShowThroughApplication( );
         daemon.PumpUntilShown( );
-        var owner = ( SessionPersistence ) daemon.Field( "_persistence" )!;
+        var owner = daemon.Persistence;
         Assert.False( owner.Dirty );
         HoldTabletEraser( daemon );
         daemon.AfterOwnerStep( );
@@ -48,7 +48,7 @@ public sealed partial class DaemonControlTests
         daemon.PumpUntilShown( );
         HoldTabletEraser( daemon );
         daemon.Controller.Execute( CommandNames.SetDrawingThickness, 20f );
-        var owner = ( SessionPersistence ) daemon.Field( "_persistence" )!;
+        var owner = daemon.Persistence;
         if ( failPrimary )
         {
             Directory.CreateDirectory( owner.ActivePath );
@@ -60,7 +60,7 @@ public sealed partial class DaemonControlTests
         var path = owner.ActivePath;
         if ( failPrimary )
         {
-            var paths = ( AppPaths ) daemon.Field( "_paths" )!;
+            var paths = daemon.Paths;
             path = Assert.Single( Directory.GetFiles( paths.StateDirectory, "*.recovery-*.wayscriber" ) );
         }
 
@@ -80,7 +80,7 @@ public sealed partial class DaemonControlTests
         using var daemon = new Daemon( save: true );
         HoldTabletEraser( daemon );
         daemon.Handle( new TrayRequested( new( CommandNames.SwitchBoard, BoardId.Overlay ) ) );
-        Assert.False( (( SessionPersistence ) daemon.Field( "_persistence" )!).Dirty );
+        Assert.False( daemon.Persistence.Dirty );
         Assert.Equal( Tool.Eraser, daemon.Controller.State.Session.Tools.CurrentTool );
     }
 

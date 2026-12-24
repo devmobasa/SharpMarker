@@ -21,7 +21,7 @@ public sealed partial class SessionPersistenceTests
         using var initial = source.Save( Session.Create( ), 0 ).Value!;
 
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, time, queue );
+        using var owner = new SessionPersistence( directory.Path, time, result => queue.Post( result ) );
         owner.Restore( load: false );
         Assert.True( owner.Restore( )
             .Success );
@@ -73,7 +73,7 @@ public sealed partial class SessionPersistenceTests
         using var target = new SessionStore( path );
         using var held = target.TryAcquireOwnership( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( path, TimeProvider.System, result => queue.Post( result ) );
         var session = Scenario
             .Start( )
             .Press( 600, 500 )
@@ -118,7 +118,7 @@ public sealed partial class SessionPersistenceTests
 
         var catalogue = new SessionCatalogue( directory.Path + ".catalogue" );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using ( var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue, catalogue ) )
+        using ( var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ), catalogue ) )
         {
             Assert.True( owner.Restore( )
                 .Success );
@@ -131,7 +131,7 @@ public sealed partial class SessionPersistenceTests
         }
 
         var unavailable = new SessionCatalogue( System.IO.Path.Combine( directory.Path, "catalogue.json" ) );
-        using var retained = new SessionPersistence( directory.Path, TimeProvider.System, queue, unavailable );
+        using var retained = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ), unavailable );
         Assert.True( retained.Restore( )
             .Success );
 
@@ -148,7 +148,7 @@ public sealed partial class SessionPersistenceTests
         using var first = new TestDirectory( );
         using var second = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        var owner = new SessionPersistence( first.Path, TimeProvider.System, queue );
+        var owner = new SessionPersistence( first.Path, TimeProvider.System, result => queue.Post( result ) );
         using var cleanup = owner;
         owner.Restore( load: false );
         using var initial = new SessionStore( first.Path );
@@ -184,7 +184,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var session = Session.Create( );
         owner.Start( session );
         if ( published )
@@ -199,7 +199,7 @@ public sealed partial class SessionPersistenceTests
             queue.Post( new StopRequested( ) );
         }
 
-        var recovery = owner.Finish( session, result =>
+        var recovery = owner.Finish( session, ( ) => queue.Drain( result =>
         {
             using ( result )
             {
@@ -210,7 +210,7 @@ public sealed partial class SessionPersistenceTests
 
                 throw new IOException( "A different completion failed after the save was published" );
             }
-        }, TimeSpan.FromSeconds( 1 ) );
+        } ), TimeSpan.FromSeconds( 1 ) );
 
         Assert.Null( recovery );
         Assert.Empty( Directory.GetFiles( System.IO.Path.GetDirectoryName( directory.Path )!, "*.recovery-*" ) );
@@ -222,7 +222,7 @@ public sealed partial class SessionPersistenceTests
     {
         using var directory = new TestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, queue );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
         var original = Session.Create( );
         owner.Start( original );
         var session = original with { Info = original.Info with { Name = "Published latest edit" } };
@@ -239,7 +239,7 @@ public sealed partial class SessionPersistenceTests
             }
         } );
 
-        var recovery = owner.Finish( session, result => throw new IOException( "Final completion delivery failed" ), TimeSpan.Zero );
+        var recovery = owner.Finish( session, ( ) => queue.Drain( result => throw new IOException( "Final completion delivery failed" ) ), TimeSpan.Zero );
         Assert.Null( recovery );
 
         // A zero shutdown budget can return while the last save is still writing; let it finish before reading and cleanup.
@@ -324,20 +324,20 @@ public sealed partial class SessionPersistenceTests
         var stem = new string( 'r', 19 );
         var path = named ? Path.Combine( folder, $"{stem}😀.wayscriber" ) : directory.Path;
         var destination = named ? Path.Combine( folder, "recovery" ) : folder;
-        using var owner = new SessionPersistence( path, TimeProvider.System, queue, recoveryDirectory: destination );
+        using var owner = new SessionPersistence( path, TimeProvider.System, result => queue.Post( result ), recoveryDirectory: destination );
         var session = Session.Create( );
         owner.Start( session );
         var latest = session with { Info = session.Info with { Name = "Unsaved final edit" } };
         owner.Observe( latest );
         Directory.CreateDirectory( path );
 
-        var recovery = owner.Finish( latest, result =>
+        var recovery = owner.Finish( latest, ( ) => queue.Drain( result =>
         {
             using ( result )
             {
                 owner.Accept( Assert.IsType<SaveCompleted>( result ) );
             }
-        }, TimeSpan.FromSeconds( 5 ) );
+        } ), TimeSpan.FromSeconds( 5 ) );
 
         Assert.NotNull( recovery );
         Assert.Equal( destination, Path.GetDirectoryName( recovery ) );

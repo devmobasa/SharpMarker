@@ -26,8 +26,8 @@ internal sealed partial class SelectionGestures
 
     private IReadOnlyList<SelectionHandle>? _styledHandles;
 
-    private static string HandleKind( string id ) => id == LocalNames.Rotate ? LocalNames.RotateHandle :
-        id.StartsWith( DomainTokens.ProtocolNames.Vertex, StringComparison.Ordinal ) ? LocalNames.VertexHandle : "handle";
+    private static WidgetKind HandleKind( string id ) => id == LocalNames.Rotate ? WidgetKind.RotateHandle :
+        id.StartsWith( DomainTokens.ProtocolNames.Vertex, StringComparison.Ordinal ) ? WidgetKind.VertexHandle : WidgetKind.Handle;
 
     /// <summary>The handles and the preview the frame and handle nodes were made for, which steady frames draw again as they are.</summary>
     private (IReadOnlyList<SelectionHandle> Handles, ShapePreviewVisual? Preview)? _builtFor;
@@ -259,11 +259,7 @@ file static class LocalNames
 {
     internal const string Rotate = "rotate";
 
-    internal const string RotateHandle = "rotate-handle";
-
     internal const string Selection = "selection:";
 
     internal const string SelectionFrame = "selection-frame";
-
-    internal const string VertexHandle = "vertex-handle";
 }

@@ -51,7 +51,8 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
         }
 
         // The practice board starts with the preset's tools, so the preset stays chosen on it.
-        Remember( new( original, previousBoard, state.PenBeforeBoards, state.StyleLibrary.ChosenPreset, state.StyleLibrary.BeforePreset ) );
+        Remember( new( original, previousBoard, state.PenBeforeBoards, state.StyleLibrary.ChosenPreset, state.StyleLibrary.BeforePreset,
+            state.StickyNoteMode, state.NextNoteColor, state.EraserMode ) );
         state.PreviousBoard = null;
         state.PenBeforeBoards = null;
         state.Viewport = viewport;
@@ -76,6 +77,9 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
         Remember( null );
         state.PreviousBoard = previous.PreviousBoard;
         state.PenBeforeBoards = previous.PenBeforeBoards;
+        state.StickyNoteMode = previous.StickyNoteMode;
+        state.NextNoteColor = previous.NextNoteColor;
+        state.EraserMode = previous.EraserMode;
         state.StyleLibrary.GiveBackPreset( previous.ChosenPreset, previous.BeforePreset );
         state.Viewport = state.Viewport.Reset( );
 
@@ -102,7 +106,9 @@ internal sealed class TourPracticeBoard( InteractionRuntime owner )
 
     private void Remember( OriginalDrawing? original ) => _original = original;
 
-    private sealed record OriginalDrawing( Session Session, BoardId? PreviousBoard, Rgba? PenBeforeBoards, Guid? ChosenPreset, ToolSettings? BeforePreset );
+    private sealed record OriginalDrawing(
+        Session Session, BoardId? PreviousBoard, Rgba? PenBeforeBoards, Guid? ChosenPreset, ToolSettings? BeforePreset,
+        bool StickyNoteMode, Rgba NextNoteColor, EraserMode EraserMode );
 
     private Session Create( ToolSettings tools, Viewport viewport )
     {

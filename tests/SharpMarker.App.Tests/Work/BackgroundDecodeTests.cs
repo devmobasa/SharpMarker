@@ -27,13 +27,11 @@ public sealed class BackgroundDecodeTests
         {
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
             var store = new ConfigurationStore( paths );
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var type = typeof( ActiveApplication );
             app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
 
             var decodes = app.Content.Decodes;
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!;
+            var controller = app.Controller;
+            var queue = app.Completions;
             var slot = app.Content.Codec;
             var handle = new Action<OwnerResult>( app.Handle );
             var png = ScenePngBuilder.Image( 32, 16, PngColor.Rgba, ( _, _ ) => SKColors.Blue );
@@ -128,14 +126,12 @@ public sealed class BackgroundDecodeTests
         ActiveApplication? app = null;
         try
         {
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var paths = new AppPaths( root.FullName, root.FullName, root.FullName, root.FullName );
             var store = new ConfigurationStore( paths );
-            var type = typeof( ActiveApplication );
             app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
 
             var decodes = app.Content.Decodes;
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
+            var controller = app.Controller;
             var background = new AssetId( new string( 'a', 64 ) );
             var png = ScenePngBuilder.Image( 32, 16, PngColor.Rgba, ( _, _ ) => SKColors.Blue );
             var metadata = ImageImporter.Admit( png, TestContext.Current.CancellationToken ).Asset!;
@@ -174,7 +170,7 @@ public sealed class BackgroundDecodeTests
 
             ShowingInternals.Install( app.Showing, overlay );
             decodes.ScheduleObjects( );
-            var queue = ( OwnerCompletionQueue<OwnerResult> ) type.GetField( "_completions", flags )!.GetValue( app )!;
+            var queue = app.Completions;
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource( TestContext.Current.CancellationToken );
             deadline.CancelAfter( TimeSpan.FromSeconds( 5 ) );
             while ( controller.State.Operations.IsBusy( OperationSlot.ObjectDecode ) )
@@ -214,8 +210,6 @@ public sealed class BackgroundDecodeTests
             Assert.True( store.Save( new( ) { Overlay = new( ) { PreferredOutput = "TEST" } } )
                 .Success );
 
-            var type = typeof( ActiveApplication );
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             app = TestApplication.Create( LaunchOptions.Parse( ["--daemon"] ), paths, store, store.Load( ) );
 
             var decodes = app.Content.Decodes;
@@ -229,7 +223,7 @@ public sealed class BackgroundDecodeTests
             Assert.Null( read( asset ) );
             Assert.True( Background( decodes ).Pending, "The first paint must not identify an unscheduled decode as a missing image" );
             SetBackground( decodes, new BackgroundDecode.InFlight( asset ) );
-            var controller = ( InteractionController ) type.GetField( "_controller", flags )!.GetValue( app )!;
+            var controller = app.Controller;
             var request = Assert.Single( controller
                 .DecodeBackground( asset )
                 .Effects.OfType<DecodeBackgroundImage>( ) );
@@ -263,8 +257,7 @@ public sealed class BackgroundDecodeTests
         var guard = TimeSpan.FromSeconds( TestTimeouts.HandshakeGuardSeconds );
         try
         {
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            var workers = ( OperationWorkers ) typeof( ActiveApplication ).GetField( "_workers", flags )!.GetValue( app )!;
+            var workers = app.Workers;
             workers.Finish( guard );
             ShutdownWait.For( app.Sessions.Recoveries.Work, guard );
             ShutdownWait.For( app.Settings.Work, guard );

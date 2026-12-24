@@ -123,7 +123,7 @@ public sealed class DecisionCardPaintingTests
     }
 
     private static Rect2 Button( ImmutableArray<DisplayNode> frame, string owner ) => frame
-        .Single( node => node.Key.Owner == owner && node.Payload is WidgetVisual { Kind: WidgetKinds.ActionButton } )
+        .Single( node => node.Key.Owner == owner && node.Payload is WidgetVisual { Kind: WidgetKind.ActionButton } )
         .Bounds;
 
     private static SKColor Plate( SKBitmap pixels, Rect2 button ) => pixels.GetPixel( ( int ) button.Left + PlateProbe, ( int ) button.Center.Y );

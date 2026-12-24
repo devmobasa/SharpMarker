@@ -17,7 +17,7 @@ public sealed partial class DaemonControlTests
         using var notifier = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
         var feed = new PublishedFeed( );
         using var daemon = UpdateDaemon( git, notifier, automatic: true, feed );
-        var record = Path.Combine( (( AppPaths ) daemon.Field( "_paths" )!).StateDirectory, "update-check" );
+        var record = Path.Combine( daemon.Paths.StateDirectory, "update-check" );
 
         daemon.CheckUpdates( manual: false );
         daemon.DrainUntil( ( ) => notifier.Calls( ).Length > 0 && !daemon.Desktop.CheckingUpdates && daemon.SettingsWritten );
@@ -47,7 +47,7 @@ public sealed partial class DaemonControlTests
         using var git = new StandInTool( "exit 93" );
         using var notifier = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
         using var daemon = UpdateDaemon( git, notifier, automatic: true, new PublishedFeed( ) );
-        var record = Path.Combine( (( AppPaths ) daemon.Field( "_paths" )!).StateDirectory, "update-check" );
+        var record = Path.Combine( daemon.Paths.StateDirectory, "update-check" );
         var config = daemon.Settings.Config;
         daemon.Settings.Adopt( config with { Daemon = config.Daemon with { UpdateNotify = false } } );
 
@@ -79,7 +79,7 @@ public sealed partial class DaemonControlTests
 
         daemon.CheckUpdates( manual: true );
         daemon.DrainUntil( ( ) => !daemon.Desktop.CheckingUpdates && notifier.Calls( ).Length > 0 && daemon.SettingsWritten );
-        var paths = ( AppPaths ) daemon.Field( "_paths" )!;
+        var paths = daemon.Paths;
 
         Assert.Contains( "Update check skipped:", File.ReadAllText( notifier.Path + ".calls" ), StringComparison.Ordinal );
         Assert.False( UpdateCheckRecord.Load( Path.Combine( paths.StateDirectory, "update-check" ) ).Due( DateTimeOffset.UtcNow, 24 ) );
@@ -93,7 +93,7 @@ public sealed partial class DaemonControlTests
         using var notifier = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
         var feed = new PublishedFeed { Version = "0.2.0-rc.1" };
         using var daemon = UpdateDaemon( git, notifier, automatic: false, feed );
-        var paths = ( AppPaths ) daemon.Field( "_paths" )!;
+        var paths = daemon.Paths;
         var store = new ConfigurationStore( paths );
         var config = store.Load( ).Config;
         config = config with { Daemon = config.Daemon with { UpdateFeedUrl = "https://releases.example/latest.json", UpdateIncludePreReleases = true } };

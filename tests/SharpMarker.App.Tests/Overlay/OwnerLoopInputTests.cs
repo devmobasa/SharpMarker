@@ -265,7 +265,7 @@ public sealed class OwnerLoopInputTests
             string[] launch = ["--active", "--mode", "transparent", "--log-file", LogFile];
             using var socket = NativeEnvironmentVariable.Unset( "WAYLAND_SOCKET" );
             using var wayland = NativeEnvironmentVariable.Set( ConfigEnvironment.WAYLANDDISPLAY, _server.SocketPath );
-            using var app = new DaemonControlTests.Daemon( save: _save, autosaveSeconds: AutosaveOffSeconds, launch: launch, prepare: Prepare );
+            using var app = new Daemon( save: _save, autosaveSeconds: AutosaveOffSeconds, launch: launch, prepare: Prepare );
 
             using var stop = _stop.Token.Register( ( ) => app.Completions.Post( new StopRequested( ) ) );
 
@@ -331,7 +331,7 @@ public sealed class OwnerLoopInputTests
         }
 
         /// <summary>Hands what the tests need from the controller out of the owner thread, the only one that may read it.</summary>
-        private sealed class Observer( DaemonControlTests.Daemon app, OwnerRun run ) : IOwnerParticipant
+        private sealed class Observer( Daemon app, OwnerRun run ) : IOwnerParticipant
         {
             public void AfterStep( )
             {

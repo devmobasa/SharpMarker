@@ -57,22 +57,6 @@ internal static class PendingCopy
 
     private static string ReadJournal( string journal ) => Encoding.UTF8.GetString( NativeFiles.ReadRegular( journal, StorageLimits.JournalBytes ) );
 
-    /// <summary>Reads the admitted create's identity before its failed publication is removed; null for another kind of admission.</summary>
-    internal static Guid? ReadCreateId( string destination )
-    {
-        var record = LineRecord.Fields( ReadJournal( new SessionFiles( destination ).CopyJournal ), LocalNames.WayscriberCopyV1, FieldCount );
-        if ( record is not [var recordedSource, var recordedSourceId, var recordedId, var recordedName] ||
-             recordedSource != Encode( CreateSource ) ||
-             recordedSourceId != Guid.Empty.ToString( GuidFormats.Hyphenated ) ||
-             recordedName != Encode( Path.GetFileName( destination ) ) ||
-             !Guid.TryParse( recordedId, out var id ) )
-        {
-            return null;
-        }
-
-        return id;
-    }
-
     internal static bool Complete( string destination, FileOperations files )
     {
         try

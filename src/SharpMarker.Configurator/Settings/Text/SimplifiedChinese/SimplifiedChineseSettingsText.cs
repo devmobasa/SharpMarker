@@ -12,7 +12,6 @@ public sealed partial class SimplifiedChineseSettingsText : SettingsText
 
         CaptionEntries = Captions
             .Concat( touch.Captions )
-            .Concat( new SimplifiedChineseMessageSettingsText( ).Captions )
             .ToFrozenDictionary( StringComparer.Ordinal );
 
         SectionEntries = Sections

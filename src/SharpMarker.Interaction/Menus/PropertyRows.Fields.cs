@@ -17,7 +17,7 @@ namespace SharpMarker.Interaction.Menus;
 internal sealed partial class PropertyRows
 {
     /// <summary>Rows for the selected objects, or the eraser's settings when nothing is selected.</summary>
-    internal static PropertyRows Create( IPropertyRowsContext app, IReadOnlyList<Shape> shapes, float width )
+    internal static PropertyRows Create( IPropertiesContext app, IReadOnlyList<Shape> shapes, float width )
     {
         var rows = new PropertyRows( app, width );
         if ( shapes.Count == 0 )

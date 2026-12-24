@@ -39,6 +39,25 @@ public sealed partial class LanguageSwitchStateTests
         } );
     }
 
+    [AvaloniaFact]
+    public async Task ThePeekDelayKeepsItsValueAndStillTakesEdits( )
+    {
+        await Run( "boards", async host =>
+        {
+            var name = FieldNames.Of( ConfiguratorSections.Boards, BoardKeys.PeekDelayMs );
+            host.Find<NumericUpDown>( name ).Value = 200;
+
+            await SwitchOverDrafts( host );
+
+            Assert.Equal( 200m, host.Find<NumericUpDown>( name ).Value );
+            host.Find<NumericUpDown>( name ).Value = 300;
+            Assert.Equal( 300, host.Document.Config.Boards.PeekDelayMs );
+            host.Click( FieldNames.Reset( name ) );
+            Assert.Equal( (150, 150m), (host.Document.Config.Boards.PeekDelayMs, host.Find<NumericUpDown>( name ).Value) );
+            await Task.CompletedTask;
+        } );
+    }
+
     [AvaloniaTheory]
     [InlineData( SettingsCatalogNames.Drawing, "drawing_defaultThickness" )]
     [InlineData( "session", "session_path" )]

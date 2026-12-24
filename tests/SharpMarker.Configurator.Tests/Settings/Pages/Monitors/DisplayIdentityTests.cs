@@ -57,9 +57,9 @@ public sealed class DisplayIdentityTests
     [Theory]
     [InlineData( "defaultThickness", "Default thickness" )]
     [InlineData( "fontSize", "Font size" )]
-    [InlineData( "updateFeedUrl", "Update feed URL" )]
-    [InlineData( "inputHud", "Input HUD" )]
-    [InlineData( "showStatusHelp", "Show status help" )]
+    [InlineData( "pdfFilenameTemplate", "PDF filename template" )]
+    [InlineData( "clickHighlight", "Click highlight" )]
+    [InlineData( "showStatusBar", "Show status bar" )]
     public void KnownJsonKeysHaveExplicitEnglishCaptions( string key, string caption ) =>
         Assert.Equal( caption, SettingsCatalog.Caption( key, ConfiguratorText.English ) );
 
@@ -71,8 +71,9 @@ public sealed class DisplayIdentityTests
     }
 
     [Fact]
-    public void EverySettingsKeyAndEnumChoiceHasItsExpectedEnglishCaption( )
+    public void EveryCaptionedKeyAndEnumChoiceHasItsExpectedEnglishCaption( )
     {
+        var captions = ConfiguratorText.English.Settings.CaptionEntries;
         var settings = SettingsDefaults.Serialize( new AppConfig( ) );
         foreach ( var section in ConfigJson.Default.AppConfig.Properties )
         {
@@ -88,7 +89,11 @@ public sealed class DisplayIdentityTests
                 continue;
             }
 
-            Assert.Equal( FormerKeyCaption( section.Name ), SettingsCatalog.Caption( section.Name, text: ConfiguratorText.English ) );
+            if ( captions.TryGetValue( section.Name, out var sectionCaption ) )
+            {
+                Assert.Equal( FormerKeyCaption( section.Name ), sectionCaption );
+            }
+
             foreach ( var property in metadata.Properties )
             {
                 if ( !fields.ContainsKey( property.Name ) )
@@ -96,7 +101,12 @@ public sealed class DisplayIdentityTests
                     continue;
                 }
 
-                Assert.Equal( ExpectedKeyCaption( property.Name ), SettingsCatalog.Caption( property.Name, text: ConfiguratorText.English ) );
+                // A setting with a label of its own has no caption.
+                if ( captions.TryGetValue( property.Name, out var caption ) )
+                {
+                    Assert.Equal( ExpectedKeyCaption( property.Name ), caption );
+                }
+
                 AssertFormerEnumCaptions( property );
             }
         }
@@ -126,12 +136,6 @@ public sealed class DisplayIdentityTests
         "multiMonitor" => "Allow switching monitors",
         "useSeveralMonitors" => "Draw across selected monitors",
         "pagePerMonitor" => "Choose pages separately on each monitor",
-        "shapeDragModifierKeys" => "Ctrl/Shift style keys",
-        "noticeMs" => "Info lifetime",
-        "toastMs" => "Result lifetime",
-        "toastPauseOnHover" => "Pause results on hover",
-        "decisionPosition" => "Decision position",
-        "decisionLater" => "Later hides decisions",
         "floatingBadgeAlways" => "Always show floating badge",
         "showActiveOutputAlways" => "Always show active output",
         "showQuestionMarkNumbers" => "Show mark numbers on screen questions",

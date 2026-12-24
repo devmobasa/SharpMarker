@@ -39,6 +39,8 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
     private readonly OperationWorkers _workers;
 
+    private readonly OwnerJobs _jobs;
+
     private readonly ShutdownSteps _shutdown;
 
     private readonly bool _daemonMode;
@@ -90,6 +92,10 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
     internal ConfigurationStore ConfigStore => _configStore;
 
     internal OperationWorkers Workers => _workers;
+
+    internal OwnerJobs Jobs => _jobs;
+
+    internal ShutdownSteps Shutdown => _shutdown;
 
     private ActiveApplication( LaunchOptions options, AppPaths paths, ConfigurationStore configStore, ConfigLoadResult loaded )
         : this( options, paths, configStore, loaded, ApplicationLanguages.Shipped.ForLaunch( options.Language ) )
@@ -146,11 +152,13 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             _shutdown = new( _logger );
             var languageText = SettingsCoordinator.ResolveLanguage( languages, config, _logger );
             _completions = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            _workers = new( result => _completions.Post( result ), _logger );
+            Action<OwnerResult> post = result => _completions.Post( result );
+            _workers = new( post, _logger );
+            _jobs = new( _logger );
             SharpMarker.Config.Storage.FileOperations.Durable.CreatePrivateDirectory( _paths.StateDirectory );
             var recentList = new SessionCatalogue( _paths.Catalogue );
             _persistence = new SessionPersistence( SessionCli.SessionTarget( options.Session, config.Session, _paths ), _time,
-                _completions, options.NamedSession ? recentList : null, recoveryDirectory: _paths.StateDirectory )
+                post, options.NamedSession ? recentList : null, recoveryDirectory: _paths.StateDirectory )
             { Recent = recentList };
             _persistence.Settings = config.Session;
             _persistence.RuntimeUndoLimit = config.Drawing.UndoLimit;
@@ -159,7 +167,7 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             var startup = SessionStartup.Open( _persistence, config.Session, options, _paths, _time, _logger );
             var restored = startup.Restored;
 
-            Onboarding = new( _paths, _completions );
+            Onboarding = new( _paths, post, _jobs );
             Onboarding.Load( restored.Value is not null, desktopTools.DetectShortcutSetup );
             var announceRestore = !_daemonMode && restored.Value is not null;
             var recoveryDirectory = Path.GetDirectoryName( startup.Home.Path )!;
@@ -205,16 +213,16 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
 
             // The owner collaborators, given what they share.
             _failures = new( _controller, ( ) => Showing!.OpeningFinished );
-            var context = new OwnerContext( _controller, _completions, _workers, _logger, _time, _paths, _launch, this );
+            var context = new OwnerContext( _controller, post, _workers, _jobs, _logger, _time, _paths, _launch, this );
             _context = context;
             var receipts = new CommandReceipts( context );
             Content = new( context, _persistence, new( ( ) => Capture!.FrozenAsset, operation => Capture!.Acquisition( operation ), ( ) => PickerCommand( ) ) );
             Sessions = new( context, _persistence, _failures, startup.Home, startupScan, Content.Codec, ( ) => PickerCommand( session: true ), languages );
-            _showNotices = new( context, desktopTools );
+            ShowNotices = new( context, desktopTools );
             var display = _daemonMode ? DisplaySocket.Remember( Environment.GetEnvironmentVariable ) : null;
             var questions = new QuestionBundles( context, _persistence, ( ) => Capture!.FrozenAsset );
             Showing = new( context, _failures, receipts, new( CreateOverlay, _performance, announceRestore, activationToken, languages.ContainsGlyph ),
-                new( OverlayHidden, Sessions.Observe, _showNotices, OverlayOpened, display, Sessions.SaveAndReport, questions.Write ) );
+                new( OverlayHidden, Sessions.Observe, ShowNotices, OverlayOpened, display, Sessions.SaveAndReport, questions.Write ) );
 
             var report = debugInfo ?? (stop => AppDoctor.BuildAsync( _time, stop ));
             Desktop = new( context, Showing,

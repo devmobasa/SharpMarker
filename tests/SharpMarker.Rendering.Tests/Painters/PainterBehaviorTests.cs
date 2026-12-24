@@ -14,7 +14,7 @@ public sealed class PainterBehaviorTests
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
         var chip = new DisplayNode( new( NodeLayer.Chrome, "black-swatch", 0 ), new( 20, 20, 100, 62 ), NodeSpace.Screen,
-            new WidgetVisual( "Swatch", "Black" ) { Color = new( 0, 0, 0 ) } );
+            new WidgetVisual( WidgetKind.Swatch, "Black" ) { Color = new( 0, 0, 0 ) } );
 
         composer.Render( target, ComposerTests.Frame( [], chip ), new( new( 400, 300 ) ) );
         Assert.True( target.GetPixel( 24, 40 )
@@ -32,7 +32,7 @@ public sealed class PainterBehaviorTests
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
         var chip = new DisplayNode( new( NodeLayer.Chrome, "black-swatch", 0 ), new( 20, 20, 100, 62 ), NodeSpace.Screen,
-            new WidgetVisual( "Swatch", "Black" ) { Color = new( 0, 0, 0 ) } )
+            new WidgetVisual( WidgetKind.Swatch, "Black" ) { Color = new( 0, 0, 0 ) } )
         { Opacity = 0.55f };
 
         var viewport = new Viewport( new( 400, 300 ) );
@@ -57,7 +57,7 @@ public sealed class PainterBehaviorTests
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
         var chip = new DisplayNode( new( NodeLayer.Chrome, "black-swatch", 0 ), new( 20, 20, 100, 62 ), NodeSpace.Screen,
-            new WidgetVisual( "Swatch", "Black" ) { Color = new( 0, 0, 0 ) } );
+            new WidgetVisual( WidgetKind.Swatch, "Black" ) { Color = new( 0, 0, 0 ) } );
 
         var viewport = new Viewport( new( 400, 300 ) );
         composer.Render( target, ComposerTests.Frame( [], chip ), viewport );
@@ -133,7 +133,7 @@ public sealed class PainterBehaviorTests
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
         var node = new DisplayNode( new( NodeLayer.Chrome, "swatch", 0 ), new( 20, 20, 60, 60 ), NodeSpace.Screen,
-            new WidgetVisual( "Swatch", "red" ) { Color = new( 230, 20, 20 ) } );
+            new WidgetVisual( WidgetKind.Swatch, "red" ) { Color = new( 230, 20, 20 ) } );
 
         var viewport = new Viewport( new( 400, 300 ) );
         composer.Render( target, ComposerTests.Frame( [], node ), viewport );
@@ -354,7 +354,7 @@ public sealed class PainterBehaviorTests
         using var painter = new FrameComposer( text );
         using var pixels = ComposerTests.Target( );
         var hint = new DisplayNode( new( NodeLayer.Overlay, "eyedropper", 0 ), HintStrip.In( new( 0, 0, 400, 300 ) ), NodeSpace.Screen,
-            new WidgetVisual( "Eyedropper", "Click to sample" ) );
+            new WidgetVisual( WidgetKind.Eyedropper, "Click to sample" ) );
 
         painter.Render( pixels, ComposerTests.Frame( [ComposerTests.Box( 80, 80 )], hint ), new( new( 400, 300 ) ) );
         Assert.Equal( new SKColor( 200, 20, 80 ), pixels.GetPixel( 100, 100 ) );
@@ -367,7 +367,7 @@ public sealed class PainterBehaviorTests
         using var painter = new FrameComposer( text );
         using var pixels = ComposerTests.Target( );
         var widget = new DisplayNode( new( NodeLayer.Chrome, "slider", 0 ), new( 30, 30, 266, 70 ), NodeSpace.Screen,
-            new WidgetVisual( "Slider", "Width", Value: 1, Slider: new( 1, 50, 0.75f, 1, [], SharpMarker.Interaction.Widgets.SliderCurve.Width ) ) );
+            new WidgetVisual( WidgetKind.Slider, "Width", Value: 1, Slider: new( 1, 50, 0.75f, 1, [], SharpMarker.Interaction.Widgets.SliderCurve.Width ) ) );
 
         painter.Render( pixels, ComposerTests.Frame( [], widget ), new( new( 400, 300 ) ) );
         Assert.Equal( new SKColor( 32, 114, 213 ), pixels.GetPixel( 203, 57 ) );
@@ -381,7 +381,7 @@ public sealed class PainterBehaviorTests
         using var painter = new FrameComposer( text );
         using var pixels = ComposerTests.Target( );
         var first = new DisplayNode( new( NodeLayer.Chrome, "unchanged", 0 ), new( 20, 20, 160, 60 ), NodeSpace.Screen,
-            new WidgetVisual( "Button", "Keep this label" ) );
+            new WidgetVisual( WidgetKind.Button, "Keep this label" ) );
 
         var second = first with { Key = new( NodeLayer.Chrome, "changing", 0 ), Bounds = new( 240, 100, 390, 140 ) };
         var viewport = new Viewport( new( 400, 300 ) );
@@ -392,7 +392,7 @@ public sealed class PainterBehaviorTests
         var cached = text.Layout( "Keep this label", new( "Sans", 13 ), null );
         painter.Render( pixels, ComposerTests
             .Frame( [], first )
-            .Add( second with { Payload = new WidgetVisual( "Button", "Changed" ) } ), viewport );
+            .Add( second with { Payload = new WidgetVisual( WidgetKind.Button, "Changed" ) } ), viewport );
 
         Assert.Same( cached, text.Layout( "Keep this label", new( "Sans", 13 ), null ) );
         painter.Render( pixels, ComposerTests.Frame( [] ), viewport );
@@ -406,9 +406,9 @@ public sealed class PainterBehaviorTests
         using var painter = new FrameComposer( text );
         using var pixels = ComposerTests.Target( );
         var first = new DisplayNode( new( NodeLayer.Chrome, "one", 0 ), new( 30, 30, 100, 100 ), NodeSpace.Screen,
-            new WidgetVisual( "Swatch", "" ) { Color = new( 255, 0, 0 ) } );
+            new WidgetVisual( WidgetKind.Swatch, "" ) { Color = new( 255, 0, 0 ) } );
 
-        var second = first with { Key = new( NodeLayer.Chrome, "two", 0 ), Payload = new WidgetVisual( "Swatch", "" ) { Color = new( 0, 0, 255 ) } };
+        var second = first with { Key = new( NodeLayer.Chrome, "two", 0 ), Payload = new WidgetVisual( WidgetKind.Swatch, "" ) { Color = new( 0, 0, 255 ) } };
         var viewport = new Viewport( new( 400, 300 ) );
         var frame = ComposerTests
             .Frame( [] )

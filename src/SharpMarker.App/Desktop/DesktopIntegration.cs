@@ -3,7 +3,6 @@ using SharpMarker.Config;
 using SharpMarker.Foundation;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Diagnostics;
@@ -41,7 +40,7 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
 
     private readonly InteractionController _controller = context.Controller;
 
-    private readonly OwnerCompletionQueue<OwnerResult> _completions = context.Completions;
+    private readonly Action<OwnerResult> _post = context.Post;
 
     private readonly OperationWorkers _workers = context.Workers;
 
@@ -52,6 +51,8 @@ internal sealed partial class DesktopIntegration( OwnerContext context, IShowing
     private readonly AppPaths _paths = context.Paths;
 
     private CaptureRecents RecentCaptures => context.Captures;
+
+    private OwnerJobs Jobs => context.Jobs;
 
     private readonly LaunchOptions _launch = context.Launch;
 

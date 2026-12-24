@@ -1,83 +1,138 @@
+using System.Globalization;
+
 namespace SharpMarker.Interaction.Localization;
 
 /// <summary>Notices from toggling chrome, presentation and render settings.</summary>
-public abstract partial class ChromeNoticesText
+public sealed partial class ChromeNoticesText
 {
-    public abstract string LeftPassthrough( string notice );
+    public required string PresentationMode { get; init; }
 
-    public abstract string RenderProfile( string name );
+    public required string InputHUDOn { get; init; }
 
-    public abstract string PresentationMode { get; }
+    public required string InputHUDOff { get; init; }
 
-    public abstract string InputHUDOn { get; }
+    public required string HaloOnEveryStrokeAndShape { get; init; }
 
-    public abstract string InputHUDOff { get; }
+    public required string HaloWhereInkIsHardToSee { get; init; }
 
-    public abstract string HaloOnEveryStrokeAndShape { get; }
+    public required string HaloAroundInkOff { get; init; }
 
-    public abstract string HaloWhereInkIsHardToSee { get; }
+    public required string SmartGuidesOn { get; init; }
 
-    public abstract string HaloAroundInkOff { get; }
+    public required string SmartGuidesOff { get; init; }
 
-    public abstract string SmartGuidesOn { get; }
+    public required string FloatingBoardPageBadgeOn { get; init; }
 
-    public abstract string SmartGuidesOff { get; }
+    public required string FloatingBoardPageBadgeOff { get; init; }
 
-    public abstract string FloatingBoardPageBadgeOn { get; }
+    public required string ZoomPillOn { get; init; }
 
-    public abstract string FloatingBoardPageBadgeOff { get; }
+    public required string ZoomPillOff { get; init; }
 
-    public abstract string ZoomPillOn { get; }
+    public required string EnterANameEnterSavesEscapeCancels { get; init; }
 
-    public abstract string ZoomPillOff { get; }
+    public required string StyleLibraryPersistenceIsNotAvailableYet { get; init; }
 
-    public abstract string EnterANameEnterSavesEscapeCancels { get; }
+    public required string PresenterModeOff { get; init; }
 
-    public abstract string StyleLibraryPersistenceIsNotAvailableYet { get; }
+    public required string PresenterMode { get; init; }
 
-    public abstract string PresenterModeOff { get; }
+    public required string FocusModeOff { get; init; }
 
-    public abstract string PresenterMode { get; }
+    public required string ToolbarAndStatusBarShown { get; init; }
 
-    public abstract string FocusModeOff { get; }
+    public required string FocusMode { get; init; }
 
-    public abstract string EverythingIsInThePalette( string key );
+    public required string PassingThroughOneStrokeDrawn { get; init; }
 
-    public abstract string ToolbarAndStatusBarShown { get; }
+    public required string PassthroughOff { get; init; }
 
-    public abstract string FocusMode { get; }
+    public required string Passthrough { get; init; }
 
-    public abstract string PassingThroughOneStrokeDrawn { get; }
+    public required string PassthroughLeaveHint { get; init; }
 
-    public abstract string PassthroughOff { get; }
+    public required string PassthroughInputReachesTheDesktopUntilDraw { get; init; }
 
-    public abstract string Passthrough { get; }
+    public required string DrawingPassThroughOrEscapeToStop { get; init; }
 
-    public abstract string PassthroughLeaveHint { get; }
+    public required string DrawingOneStrokeEscapeToStop { get; init; }
 
-    public abstract string PassthroughInputReachesTheDesktopUntilDraw { get; }
+    public required string PassingThroughDrawToDrawAgain { get; init; }
 
-    public abstract string DrawingPassThroughOrEscapeToStop { get; }
+    public required string PassthroughNeedsALayerShellCompositor { get; init; }
 
-    public abstract string DrawingOneStrokeEscapeToStop { get; }
+    public required string PassthroughNeedsRoomForItsDrawChip { get; init; }
 
-    public abstract string PassingThroughDrawToDrawAgain { get; }
+    public required string PassthroughNeedsTheLiveDesktop { get; init; }
 
-    public abstract string PassthroughNeedsALayerShellCompositor { get; }
+    public required string PassthroughNeedsTheLiveDesktopGoLiveFirst { get; init; }
 
-    public abstract string PassthroughNeedsRoomForItsDrawChip { get; }
+    public required string PassthroughWaitsForWhatIsUnderWayToFinish { get; init; }
 
-    public abstract string PassthroughNeedsTheLiveDesktop { get; }
+    public required string ColourProfileSelectedCanvasPreviewOff { get; init; }
 
-    public abstract string PassthroughNeedsTheLiveDesktopGoLiveFirst { get; }
+    public required string NormalColours { get; init; }
 
-    public abstract string PassthroughWaitsForWhatIsUnderWayToFinish { get; }
+    public required string ToolDefaultsResetToConfigurationDefaultsDrawingsWerePreserved { get; init; }
 
-    public abstract string ColourProfileSelectedCanvasPreviewOff { get; }
+    public required string FreezeTheScreenToPreviewSpotlightMagnification { get; init; }
 
-    public abstract string NormalColours { get; }
+    public required string EverythingIsInThePaletteFormat { get; init; }
 
-    public abstract string ToolDefaultsResetToConfigurationDefaultsDrawingsWerePreserved { get; }
+    public required string LeftPassthroughFormat { get; init; }
 
-    public abstract string FreezeTheScreenToPreviewSpotlightMagnification { get; }
+    public required string RenderProfileFormat { get; init; }
+
+    // Formats
+    public required string OnFormat { get; init; }
+
+    public required string ToLeaveFormat { get; init; }
+
+    public required string SpotlightFormat { get; init; }
+
+    public required string HighlightRingSizeFormat { get; init; }
+
+    public required string SavingFormat { get; init; }
+
+    public required string InputHudPlaceFormat { get; init; }
+
+    // Profiles
+    public required string PrintExported { get; init; }
+
+    public required string PrintCanvas { get; init; }
+
+    public required string ContrastExported { get; init; }
+
+    public required string ContrastCanvas { get; init; }
+
+    public string LeftPassthrough( string notice ) =>
+        string.Format( CultureInfo.InvariantCulture, LeftPassthroughFormat, notice );
+
+    public string RenderProfile( string name ) =>
+        string.Format( CultureInfo.InvariantCulture, RenderProfileFormat, name );
+
+    public string EverythingIsInThePalette( string key ) =>
+        string.Format( CultureInfo.InvariantCulture, EverythingIsInThePaletteFormat, key );
+
+    public string On( string name ) =>
+        string.Format( CultureInfo.InvariantCulture, OnFormat, name );
+
+    public string ToLeave( string name, string key ) =>
+        string.Format( CultureInfo.InvariantCulture, ToLeaveFormat, name, key );
+
+    public string Spotlight( float spotlightMagnification ) =>
+        string.Format( CultureInfo.InvariantCulture, SpotlightFormat, spotlightMagnification );
+
+    public string HighlightRingSize( float radius ) =>
+        string.Format( CultureInfo.InvariantCulture, HighlightRingSizeFormat, radius );
+
+    public string Saving( string name, string currentDirectory ) =>
+        string.Format( CultureInfo.InvariantCulture, SavingFormat, name, currentDirectory );
+
+    public string InputHudPlace( string place ) =>
+        string.Format( CultureInfo.InvariantCulture, InputHudPlaceFormat, place );
+
+    public string PrintProfile( bool exported ) => exported ? PrintExported : PrintCanvas;
+
+    public string HighContrastProfile( bool exported ) => exported ? ContrastExported : ContrastCanvas;
 }

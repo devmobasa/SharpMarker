@@ -90,6 +90,38 @@ public sealed class SeveralMonitorsTests
         Assert.False( s.App.CanFollowPointer );
     }
 
+    /// <summary>
+    /// A freeform polygon draft stays open after its first click is released, so the toolbar does not follow the pointer to another monitor
+    /// and cancel it, while a left press on another monitor showing the active page can still place the next vertex.
+    /// </summary>
+    [Theory]
+    [InlineData( false )]
+    [InlineData( true )]
+    public void AnUnfinishedFreeformPolygonKeepsTheToolbarFromFollowingUntilItEnds( bool finish )
+    {
+        var s = Scenario.Start( );
+        s.App.ConfigureOutputs( "DP-1", 2, views: 2 );
+
+        s
+            .Command( CommandNames.EnterFreeformPolygonMode )
+            .Press( 300, 300 )
+            .Release( )
+            .Advance( 500 )
+            .Press( 450, 300 )
+            .Release( )
+            .Advance( 500 )
+            .Press( 375, 420 )
+            .Release( );
+
+        Assert.False( s.App.CanFollowPointer );
+        Assert.True( s.App.PressActsAcrossMonitors( MouseButton.Left, toolbarStays: false ) );
+
+        s.Key( finish ? TestKeys.Enter : TestKeys.Escape );
+
+        Assert.True( s.App.CanFollowPointer );
+        Assert.Equal( finish ? 1 : 0, s.Scene.Shapes.Length );
+    }
+
     [Fact]
     public void BlurOnTheLiveDesktopFreezesEveryMonitorFirst( )
     {

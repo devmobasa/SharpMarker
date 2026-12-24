@@ -225,7 +225,7 @@ public sealed class StickyNoteTests
             .App.Build( )
             .Single( node => node.Key.Owner == "properties:background" );
 
-        Assert.True( row.Payload is WidgetVisual { Kind: "ColorField", Label: "Colour", Detail: "#FFF08C" } );
+        Assert.True( row.Payload is WidgetVisual { Kind: WidgetKind.ColorField, Label: "Colour", Detail: "#FFF08C" } );
         Assert.Contains( s.App.Build( ), node => node.Key.Owner == "properties:section:background" );
 
         s

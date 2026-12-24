@@ -17,7 +17,7 @@ public sealed class SceneRenamePresentationTests
         var frame = app.App.Build( );
         var prompt = frame.Single( node => node.Key.Owner == "rename" );
         var panels = frame
-            .Where( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: "Panel" } )
+            .Where( node => node.Key.Owner.StartsWith( "toolbar:", StringComparison.Ordinal ) && node.Payload is WidgetVisual { Kind: WidgetKind.Panel } )
             .ToArray( );
 
         Assert.NotEmpty( panels );

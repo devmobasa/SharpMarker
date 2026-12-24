@@ -98,10 +98,19 @@ public sealed class InterfaceLanguageKeySetTests
         foreach ( var property in areas )
         {
             var area = property.GetValue( PseudoLocale.Text );
+            var english = property.GetValue( UiText.English );
             Assert.NotNull( area );
+            Assert.NotNull( english );
             foreach ( var caption in property.PropertyType.GetProperties( ).Where( member => member.PropertyType == typeof( string ) ) )
             {
                 var value = Assert.IsType<string>( caption.GetValue( area ) );
+                if ( TransformedText.IsPreserved( property.PropertyType, caption.Name ) )
+                {
+                    Assert.Equal( caption.GetValue( english ), value );
+
+                    continue;
+                }
+
                 Assert.StartsWith( "[!!", value, StringComparison.Ordinal );
                 Assert.EndsWith( "!!]", value, StringComparison.Ordinal );
             }

@@ -20,7 +20,8 @@ public sealed class MissingImageReferenceTests
         try
         {
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var owner = new SessionPersistence( Path.Combine( root.FullName, "drawing.wayscriber" ), new ManualTimeProvider( ), queue );
+            var sessionPath = Path.Combine( root.FullName, "drawing.wayscriber" );
+            using var owner = new SessionPersistence( sessionPath, new ManualTimeProvider( ), result => queue.Post( result ) );
             var original = Session.Create( );
             owner.Start( original );
             ImmutableArray<AssetId> missing = [new( new string( 'a', 64 ) )];
@@ -47,7 +48,8 @@ public sealed class MissingImageReferenceTests
         try
         {
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            using var owner = new SessionPersistence( Path.Combine( root.FullName, "drawing.wayscriber" ), new ManualTimeProvider( ), queue );
+            var sessionPath = Path.Combine( root.FullName, "drawing.wayscriber" );
+            using var owner = new SessionPersistence( sessionPath, new ManualTimeProvider( ), result => queue.Post( result ) );
             var original = Session.Create( );
             owner.Start( original );
             AssetId asset = new( new string( 'a', 64 ) );
@@ -82,7 +84,11 @@ public sealed class MissingImageReferenceTests
         {
             using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
             var clock = new ManualTimeProvider( timestamp: 0, frequency: 1 );
-            using var owner = new SessionPersistence( Path.Combine( root.FullName, "session.json" ), clock, queue ) { Settings = new( ) { Save = false } };
+            using var owner = new SessionPersistence( Path.Combine( root.FullName, "session.json" ), clock, result => queue.Post( result ) )
+            {
+                Settings = new( ) { Save = false }
+            };
+
             owner.Start( Session.Create( ) );
             var large = CheckLargePage( owner, queue, clock );
             Assert.Empty( owner.PendingAssets );

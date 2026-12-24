@@ -23,7 +23,7 @@ public sealed class PanelLayoutInteractionTests
 
         var panels = s
             .App.Build( )
-            .Where( node => node is { Payload: WidgetVisual { Kind: "Panel" }, Key.Owner: "properties:panel" or "help:panel" or "sessions:panel" } )
+            .Where( node => node is { Payload: WidgetVisual { Kind: WidgetKind.Panel }, Key.Owner: "properties:panel" or "help:panel" or "sessions:panel" } )
             .ToArray( );
 
         Assert.NotEmpty( panels );

@@ -29,7 +29,7 @@ internal sealed partial class DesktopIntegration
         var command = CompanionCommand( ConfiguratorLaunchArguments.For( _configPath, request.Section, request.Search, request.Field ) );
         if ( command is null )
         {
-            _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.SettingsCompanionMissing ) ) );
+            _post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.SettingsCompanionMissing ) ) );
 
             return;
         }
@@ -50,7 +50,7 @@ internal sealed partial class DesktopIntegration
                 .ConfigureAwait( false );
 
             stop.ThrowIfCancellationRequested( );
-            _completions.Post( desktop );
+            _post( desktop );
 
             return new OperationMessage( WorkerNoticeId.SettingsClosed );
         } );
@@ -86,7 +86,7 @@ internal sealed partial class DesktopIntegration
         var command = CompanionCommand( AboutArguments( ) );
         if ( command is null )
         {
-            _completions.Post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.AboutCompanionMissing ) ) );
+            _post( new ServiceCompleted( request.Operation, request.Fail( WorkerNoticeId.AboutCompanionMissing ) ) );
 
             return;
         }

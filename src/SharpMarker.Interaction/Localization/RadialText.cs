@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Config;
-using SharpMarker.Interaction.Menus;
+using SharpMarker.Interaction.Runtime.Core;
 using ProtocolNames = SharpMarker.Interaction.Names.ProtocolNames;
 
 namespace SharpMarker.Interaction.Localization;

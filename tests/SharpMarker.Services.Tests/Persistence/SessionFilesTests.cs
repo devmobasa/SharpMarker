@@ -92,7 +92,6 @@ public sealed class SessionFilesTests : IDisposable
 
         Assert.Equal( "wayscriber.copy.v1\n" + Base64( source ) + "\n" + sourceId.ToString( "D" ) + "\n" + copyId.ToString( "D" ) + "\n" +
                       Base64( "Copy.wayscriber" ), journal );
-        Assert.Null( PendingCopy.ReadCreateId( destination ) );
         Assert.Throws<IOException>( ( ) => PendingCopy.Begin( destination, source, Guid.NewGuid( ), null, FileOperations.Durable ) );
     }
 
@@ -103,7 +102,7 @@ public sealed class SessionFilesTests : IDisposable
         var created = PendingCopy.Begin( destination, PendingCopy.CreateSource, Guid.Empty, null, FileOperations.Durable );
 
         Assert.NotNull( created );
-        Assert.Equal( created, PendingCopy.ReadCreateId( destination ) );
+        Assert.Equal( created, PendingCopy.Begin( destination, PendingCopy.CreateSource, Guid.Empty, null, FileOperations.Durable ) );
         Assert.True( PendingCopy.Complete( destination, FileOperations.Durable ) );
         Assert.False( File.Exists( destination + ".copy" ) );
     }

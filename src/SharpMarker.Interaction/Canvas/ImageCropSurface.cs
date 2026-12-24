@@ -158,15 +158,25 @@ internal sealed class ImageCropSurface : ISurface
         {
             builder.Add( new( new( NodeLayer.Live, LocalNames.NodeOwnersImageCrop + grip.Name, 0 ), Rect2
                 .FromPoints( grip.Point, grip.Point )
-                .Inflate( 4 ), NodeSpace.Screen, new WidgetVisual( WidgetKinds.Handle, "" ) ) );
+                .Inflate( 4 ), NodeSpace.Screen, new WidgetVisual( WidgetKind.Handle, "" ) ) );
         }
 
         builder.Add( new( new( NodeLayer.Chrome, LocalNames.ImageCropHint, 0 ),
             new( 8, _app.Viewport.Size.Height - 60, MathF.Min( _app.Viewport.Size.Width - 8, 340 ), _app.Viewport.Size.Height - 34 ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Tooltip, _app.UiText.Canvas.CropHint ) ) );
+            new WidgetVisual( WidgetKind.Tooltip, _app.UiText.Canvas.CropHint ) ) );
     }
 
     public long? NextDeadline( long now ) => null;
+}
+
+/// <summary>The crop's geometry, its preview and finishing or forwarding its keys.</summary>
+internal interface IImageCropContext : IViewportRead, IShapeGeometry, IInteractionText
+{
+    Outcome? HandleForwardedShortcut( KeyEvent key );
+
+    void Preview( ImageCropSurface crop, ShapeId id, Func<Shape> shape );
+
+    Outcome Finish( bool keep );
 }
 
 file static class LocalNames

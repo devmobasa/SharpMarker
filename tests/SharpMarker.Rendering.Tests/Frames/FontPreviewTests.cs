@@ -19,7 +19,11 @@ public sealed class FontPreviewTests
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
         var row = new DisplayNode( new( NodeLayer.Overlay, "font-row", 0 ), new( 10, 10, 390, 60 ), NodeSpace.Screen,
-            new WidgetVisual( "Command", "iiii WWWW 012345" ) { Look = WidgetLook.Action, Decoration = new FontPreviewVisual( "Sans", "Aa Bb 0123" ) } );
+            new WidgetVisual( WidgetKind.Command, "iiii WWWW 012345" )
+            {
+                Look = WidgetLook.Action,
+                Decoration = new FontPreviewVisual( "Sans", "Aa Bb 0123" )
+            } );
 
         composer.Render( target, ComposerTests.Frame( [], chrome: row ), new( new( 400, 300 ) ), forceFull: true );
         var sans = target.Bytes;
@@ -58,7 +62,7 @@ public sealed class FontPreviewTests
         const string sample = "iiii WWWW 012345";
         if ( component == ZoomSample )
         {
-            return new WidgetVisual( WidgetKinds.Label, sample ) { HelpStyle = new( 2, 1, null, null, null ) { FontFamily = family } };
+            return new WidgetVisual( WidgetKind.Label, sample ) { HelpStyle = new( 2, 1, null, null, null ) { FontFamily = family } };
         }
 
         var status = new StatusVisual( sample, null ) { TextStyle = new( family, 24 ) };

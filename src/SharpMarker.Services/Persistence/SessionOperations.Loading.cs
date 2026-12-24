@@ -175,20 +175,8 @@ public sealed partial class SessionOperations
     public SessionOperationResult Rename( SessionStore source, StoredSession state, string destination ) => Copy( source, state,
         destination, rename: true, null, null );
 
-    /// <summary>Moves a recovery copy back, restoring the removed session's identity, revision, save time and image folder.</summary>
-    public SessionOperationResult RestoreMove( SessionStore source, SessionClearResult cleared, ActiveSession original )
-    {
-        var root = cleared.OriginalRoot;
-        if ( root is null || cleared.Result.Active is not { } recovery )
-        {
-            return new( null, SessionOperationError.SourceChanged );
-        }
-
-        return Copy( source, recovery.Value, original.Path, rename: true, null, null, original.Value, root );
-    }
-
     private SessionOperationResult Copy( SessionStore source, StoredSession state, string destination, bool rename,
-        IReadOnlyDictionary<AssetId, byte[]>? newAssets, Guid? destinationId, StoredSession? original = null, byte[]? originalRoot = null )
+        IReadOnlyDictionary<AssetId, byte[]>? newAssets, Guid? destinationId )
     {
         Guid? cleanupId = null;
         var published = false;
@@ -245,7 +233,8 @@ public sealed partial class SessionOperations
 
             cleanupId = admitted.Value;
             var info = state.Session.Info with { Name = name, Id = admitted.Value, CreatedUtc = rename ? state.Session.Info.CreatedUtc : _time.GetUtcNow( ) };
-            var saved = PublishCopy( store, state, info, snapshot, newAssets, rename, original, originalRoot );
+            var saved = store.SaveFromPaths( state.Session with { Info = info }, snapshot.Assets, newAssets, rename ? state.Revision : 0,
+                state.RetainedAssets, state.MissingAssets );
 
             published = saved.Value is not null;
             if ( saved.Value is not null && !saved.Success )
@@ -299,18 +288,6 @@ public sealed partial class SessionOperations
                 }
             }
         }
-    }
-
-    private static SaveResult PublishCopy( SessionStore store, StoredSession state, SessionInfo info, SourceSnapshot snapshot,
-        IReadOnlyDictionary<AssetId, byte[]>? newAssets, bool rename, StoredSession? original, byte[]? originalRoot )
-    {
-        if ( original is not null )
-        {
-            return store.RestoreFromPaths( original, snapshot.Assets, originalRoot );
-        }
-
-        return store.SaveFromPaths( state.Session with { Info = info }, snapshot.Assets, newAssets, rename ? state.Revision : 0, state.RetainedAssets,
-            state.MissingAssets );
     }
 
     private static (SourceSnapshot? Snapshot, SessionOperationResult? Error) CaptureSource( SessionStore source, StoredSession state, bool rename,

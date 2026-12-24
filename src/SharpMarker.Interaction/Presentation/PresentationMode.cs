@@ -1,9 +1,6 @@
-namespace SharpMarker.Interaction.Presentation;
+using SharpMarker.Interaction.Runtime.Core;
 
-public enum PresentationMode
-{
-    None, Laser, Spotlight, Highlight
-}
+namespace SharpMarker.Interaction.Presentation;
 
 internal abstract record PresentationModeEvent
 {

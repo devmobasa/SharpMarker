@@ -22,8 +22,6 @@ internal sealed partial class BoardsPanelSurface : ISurface, ITextFieldSurface
 {
     internal static readonly SurfaceId SurfaceId = new( LocalNames.Boards );
 
-    private const string Toggle = "toggle_scene_list";
-
     private static readonly TimeSpan DoubleClick = TimeSpan.FromMilliseconds( 500 );
 
     private readonly IBoardsPanelContext _app;
@@ -104,11 +102,8 @@ internal sealed partial class BoardsPanelSurface : ISurface, ITextFieldSurface
 
     public SurfaceId Id => SurfaceId;
 
-    public SurfaceTraits Traits => SurfaceTraits.Modal |
-                                   SurfaceTraits.AcceptsKeys |
-                                   SurfaceTraits.AcceptsText |
-                                   SurfaceTraits.DismissOnOutsidePress |
-                                   SurfaceTraits.Context;
+    public SurfaceTraits Traits => SurfaceTraits.Modal | SurfaceTraits.AcceptsKeys | SurfaceTraits.AcceptsText | SurfaceTraits.DismissOnOutsidePress |
+                                   SurfaceTraits.Context | SurfaceTraits.ClosesOnLanguageChange | SurfaceTraits.StaysOverPageChange;
 
     public int StackOrder => 30;
 
@@ -131,7 +126,7 @@ internal sealed partial class BoardsPanelSurface : ISurface, ITextFieldSurface
 
     private WidgetVisual Header => Titled( _app.UiText.Boards ).WithFilter( _filter, _app.UiText.Boards.Filter );
 
-    private static WidgetVisual Titled( BoardsText text ) => new( WidgetKinds.PanelHeader, text.BoardsAndPages ) { Detail = text.TypeToFilter };
+    private static WidgetVisual Titled( BoardsText text ) => new( WidgetKind.PanelHeader, text.BoardsAndPages ) { Detail = text.TypeToFilter };
 
     private BoardsPanelLayout Layout => _layout!;
 

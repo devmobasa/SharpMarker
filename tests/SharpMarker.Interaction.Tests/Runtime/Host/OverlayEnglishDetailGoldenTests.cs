@@ -44,7 +44,7 @@ public sealed class OverlayEnglishDetailGoldenTests
 
         var pages = Scenario.Start( size: new( 1280, 814 ) ).Command( CommandNames.ToggleSceneList );
         pages.App.SettleVisualTransitions( );
-        var card = pages.App.Build( ).First( node => node.Payload is WidgetVisual { Kind: "PageCard" } );
+        var card = pages.App.Build( ).First( node => node.Payload is WidgetVisual { Kind: WidgetKind.PageCard } );
         pages.Press( card.Bounds.Center.X, card.Bounds.Center.Y, button: MouseButton.Right ).Release( button: MouseButton.Right );
         Capture( text, "Page actions", pages );
     }

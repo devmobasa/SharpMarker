@@ -6,19 +6,6 @@ using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Capture;
 
-public sealed record ReviewImage( ReadOnlyMemory<byte> Png, ReadOnlyMemory<byte> Preview, int Width, int Height, WorkerNotice Caption )
-{
-
-    public RegionReviewImage? Region { get; init; }
-}
-
-/// <summary>The alternate committed rendering and the exact scene rectangle the captured pixels occupy.</summary>
-public sealed record RegionReviewImage( ReviewImage? Drawings, SceneId Scene, Rect2 Bounds, bool IncludeDrawings )
-{
-    public WorkerNotice? DrawingsFailure { get; init; }
-
-}
-
 public sealed record PrepareRegionReview( OperationId Operation, Session Snapshot, Viewport Viewport, AssetId Frozen, Rect2 Region, bool IncludeDrawings )
     : OperationRequest<ReviewImage>( Operation );
 

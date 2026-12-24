@@ -178,14 +178,14 @@ public sealed class PaletteSizeTests
         var s = Open( 2 );
         var row = s
             .App.Build( )
-            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command } )
+            .Where( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command } )
             .ElementAt( 3 );
 
         s.Move( row.Bounds.Left + 40, (row.Bounds.Top + row.Bounds.Bottom) / 2 );
 
         var hovered = s
             .App.Build( )
-            .Single( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKinds.Command, Hovered: true } )
+            .Single( node => node.Key.Owner == TestNodeNames.PaletteRow && node.Payload is WidgetVisual { Kind: WidgetKind.Command, Hovered: true } )
             .Key;
 
         Assert.Equal( row.Key, hovered );

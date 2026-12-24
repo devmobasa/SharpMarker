@@ -20,7 +20,7 @@ internal sealed partial class ChromePainter
     {
         _paint.Color = widget.Pressed ? PressedPlate :
             widget.Checked == true ? CheckedPlate :
-            widget is { Hovered: true } or { Kind: WidgetKinds.ActionButton } ? Hover : Panel;
+            widget is { Hovered: true } or { Kind: WidgetKind.ActionButton } ? Hover : Panel;
 
         if ( ButtonPlateRule.HasPlate( widget ) )
         {
@@ -279,6 +279,6 @@ file static class ButtonPlateRule
             return true;
         }
 
-        return widget.Kind == WidgetKinds.TextField || widget is { Kind: WidgetKinds.ActionButton, Enabled: true };
+        return widget.Kind == WidgetKind.TextField || widget is { Kind: WidgetKind.ActionButton, Enabled: true };
     }
 }

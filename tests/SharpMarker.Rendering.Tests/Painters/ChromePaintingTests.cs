@@ -21,9 +21,10 @@ public sealed class ChromePaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
-        var panel = new DisplayNode( new( NodeLayer.Chrome, "delivery", 0 ), new( 20, 20, 200, 60 ), NodeSpace.Screen, new WidgetVisual( "Panel", "" ) );
+        var panel = new DisplayNode( new( NodeLayer.Chrome, "delivery", 0 ), new( 20, 20, 200, 60 ), NodeSpace.Screen,
+            new WidgetVisual( WidgetKind.Panel, "" ) );
         var cancel = new DisplayNode( new( NodeLayer.Chrome, "delivery-cancel", 0 ), new( 130, 20, 200, 60 ), NodeSpace.Screen,
-            new WidgetVisual( "ActionButton", "Cancel" ) );
+            new WidgetVisual( WidgetKind.ActionButton, "Cancel" ) );
 
         composer.Render( target, ComposerTests
             .Frame( [], panel )
@@ -44,9 +45,10 @@ public sealed class ChromePaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text, lightChrome: ( ) => light );
         using var target = ComposerTests.Target( );
-        var panel = new DisplayNode( new( NodeLayer.Chrome, "zoom-pill", 0 ), new( 20, 20, 200, 60 ), NodeSpace.Screen, new WidgetVisual( "Panel", "" ) );
+        var panel = new DisplayNode( new( NodeLayer.Chrome, "zoom-pill", 0 ), new( 20, 20, 200, 60 ), NodeSpace.Screen,
+            new WidgetVisual( WidgetKind.Panel, "" ) );
         var reset = new DisplayNode( new( NodeLayer.Chrome, "zoom-pill:reset", 0 ), new( 130, 20, 200, 60 ), NodeSpace.Screen,
-            new WidgetVisual( "ActionButton", "Reset", Enabled: false ) );
+            new WidgetVisual( WidgetKind.ActionButton, "Reset", Enabled: false ) );
 
         composer.Render( target, ComposerTests
             .Frame( [], panel )
@@ -63,9 +65,9 @@ public sealed class ChromePaintingTests
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
-        var panel = new DisplayNode( new( NodeLayer.Chrome, "panel", 0 ), new( 20, 20, 100, 62 ), NodeSpace.Screen, new WidgetVisual( "Panel", "" ) );
+        var panel = new DisplayNode( new( NodeLayer.Chrome, "panel", 0 ), new( 20, 20, 100, 62 ), NodeSpace.Screen, new WidgetVisual( WidgetKind.Panel, "" ) );
         var button = new DisplayNode( new( NodeLayer.Chrome, "button", 0 ), panel.Bounds, NodeSpace.Screen,
-            new WidgetVisual( "Button", "Tool" ) { Checked = active } );
+            new WidgetVisual( WidgetKind.Button, "Tool" ) { Checked = active } );
 
         composer.Render( target, ComposerTests
             .Frame( [], panel )
@@ -82,7 +84,7 @@ public sealed class ChromePaintingTests
         using var composer = new FrameComposer( text );
         using var target = ComposerTests.Target( );
         var row = new DisplayNode( new( NodeLayer.Chrome, "command", 0 ), new( 20, 20, 170, 55 ), NodeSpace.Screen,
-            new WidgetVisual( "Command", "A long command name that must stay inside its row" ) { Shortcut = "Ctrl+Shift+Alt+R" } );
+            new WidgetVisual( WidgetKind.Command, "A long command name that must stay inside its row" ) { Shortcut = "Ctrl+Shift+Alt+R" } );
 
         composer.Render( target, ComposerTests.Frame( [], row ), new( new( 400, 300 ) ) );
         Assert.Equal( new SKColor( 250, 250, 250 ), target.GetPixel( 175, 37 ) );
@@ -137,18 +139,18 @@ public sealed class ChromePaintingTests
 
         var bounds = new Rect2( 20, 20, 20 + width, 55 );
         var node = new DisplayNode( new( NodeLayer.Chrome, "long-label", 0 ), bounds, NodeSpace.Screen,
-            status ? new StatusVisual( "HelloWWWWWWWWWWWWWW", null ) : new WidgetVisual( "Command", "HelloWWWWWWWWWWWWWW" ) );
+            status ? new StatusVisual( "HelloWWWWWWWWWWWWWW", null ) : new WidgetVisual( WidgetKind.Command, "HelloWWWWWWWWWWWWWW" ) );
 
-        var reference = node with { Payload = status ? new StatusVisual( "Hello…", null ) : new WidgetVisual( "Command", "Hello…" ) };
+        var reference = node with { Payload = status ? new StatusVisual( "Hello…", null ) : new WidgetVisual( WidgetKind.Command, "Hello…" ) };
         actualComposer.Render( actual, ComposerTests.Frame( [], node ), new( new( 400, 300 ) ) );
         referenceComposer.Render( expected, ComposerTests.Frame( [], reference ), new( new( 400, 300 ) ) );
         Assert.Equal( expected.Bytes, actual.Bytes );
     }
 
     [Theory]
-    [InlineData( "Button" )]
-    [InlineData( "Swatch" )]
-    public void ColorControlsPaintVisibleFocusAboveTheirFill( string kind )
+    [InlineData( WidgetKind.Button )]
+    [InlineData( WidgetKind.Swatch )]
+    public void ColorControlsPaintVisibleFocusAboveTheirFill( WidgetKind kind )
     {
         using var text = new SkiaTextLayoutEngine( ComposerTests.Font( ) );
         using var composer = new FrameComposer( text );

@@ -10,6 +10,7 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo( "SharpMarker.Proofs.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Config.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Tooling.Tests" )]
+[assembly: InternalsVisibleTo( "SharpMarker.Architecture.Tests" )]
 
 [assembly: InternalsVisibleTo( "SharpMarker.Configurator.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Configurator.Layout.Tests" )]

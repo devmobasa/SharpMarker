@@ -18,7 +18,7 @@ public sealed class InterfaceLanguageFontTests
         using var composer = new FrameComposer( engine );
         using var target = new SKBitmap( 200, 100 );
         var node = new DisplayNode( new( NodeLayer.Chrome, "language-probe", 0 ), new( 0, 0, 200, 100 ), NodeSpace.Screen,
-            new WidgetVisual( WidgetKinds.Label, "骨直令" ) )
+            new WidgetVisual( WidgetKind.Label, "骨直令" ) )
         { Language = "zh-Hans" };
         var viewport = new Viewport( new( 200, 100 ) );
         composer.Render( target, [node], viewport );

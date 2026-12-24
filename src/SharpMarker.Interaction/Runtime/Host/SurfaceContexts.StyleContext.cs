@@ -3,11 +3,11 @@ using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Boards;
 using SharpMarker.Interaction.Canvas;
-using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Names;
 using SharpMarker.Interaction.Presentation;
 using SharpMarker.Interaction.Runtime.Core;
+using PropertyNames = SharpMarker.Interaction.Names.PropertyNames;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 
@@ -35,7 +35,7 @@ internal sealed class StyleContext : DocumentReadContext
     internal StyleTarget? PresentationTargetFor( string? property ) => PresentationStyleTarget switch
     {
         StyleTarget.HighlightRing when property == HighlightRingStyle.Property => StyleTarget.HighlightRing,
-        StyleTarget.Spotlight when property == ToolbarStyles.SpotlightProperty => StyleTarget.Spotlight,
+        StyleTarget.Spotlight when property == PropertyNames.SpotlightProperty => StyleTarget.Spotlight,
         _ => null
     };
 

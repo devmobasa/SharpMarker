@@ -22,6 +22,7 @@ public sealed partial class EditorWindow
 
     private Dictionary<(string Section, string Key), Func<FieldContext, FieldParts>> Registry => _registry ??= new( )
     {
+        [(ConfiguratorSections.Boards, BoardKeys.Start)] = context => BoardStartField.Create( context, _text, ( ) => _session.Document.Config.Boards ),
         [(ToggleShortcut.Section, ToggleShortcut.Key)] = ToggleShortcutField,
         [(UiLanguageNames.Section, UiLanguageNames.Language)] = LanguageField,
         [(UiLanguageNames.Section, LocalNames.UiTheme)] = ThemeField,

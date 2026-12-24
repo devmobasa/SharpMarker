@@ -45,7 +45,7 @@ public sealed class PropertiesInteractionTests
 
         var controls = nodes
             .Where( node => node.Key.Owner.StartsWith( "properties:", StringComparison.Ordinal ) &&
-                            node.Payload is WidgetVisual { Kind: "Slider" or "Swatch" } )
+                            node.Payload is WidgetVisual { Kind: WidgetKind.Slider or WidgetKind.Swatch } )
             .ToArray( );
 
         Assert.NotEmpty( controls );

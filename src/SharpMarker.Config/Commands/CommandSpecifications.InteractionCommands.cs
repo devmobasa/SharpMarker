@@ -108,7 +108,8 @@ public static partial class CommandSpecifications
             CommandVisibility.Menu | CommandVisibility.Toolbar | CommandVisibility.Palette | CommandVisibility.Help )
         {
             AllowDuringTextInput = true,
-            Forwarded = true
+            Forwarded = true,
+            NeedsSettledInput = true
         },
         new( new( CommandIds.AppExit ), CommandNames.Exit, "Exit overlay", CommandGroups.App, "quit", ["Escape", "Ctrl+Q"],
             CommandVisibility.Menu | CommandVisibility.Toolbar | CommandVisibility.Palette | CommandVisibility.Help ) { AllowWhenHelpVisible = true },
@@ -124,7 +125,8 @@ public static partial class CommandSpecifications
         {
             AllowDuringTextInput = true,
             AllowWhenHelpVisible = true,
-            Forwarded = true
+            Forwarded = true,
+            NeedsSettledInput = true
         },
         new( new( CommandIds.PresentToggleFloatingBadge ), CommandNames.ToggleFloatingBadge, "Floating board/page badge", CommandGroups.Present,
             "show hide board page corner indicator", [],
@@ -229,7 +231,12 @@ public static partial class CommandSpecifications
             CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
         new( new( CommandIds.BoardsDuplicateBoard ), CommandNames.DuplicateBoard, "Duplicate board", CommandGroups.Boards,
             "copy clone pages paper colour color pen", ["Ctrl+Shift+D"],
-            CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ) { AllowDuringTextInput = true, Forwarded = true },
+            CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help )
+        {
+            AllowDuringTextInput = true,
+            Forwarded = true,
+            NeedsSettledInput = true
+        },
         new( new( CommandIds.BoardsDeleteBoard ), CommandNames.DeleteBoard, "Delete board", CommandGroups.Boards, "remove bin", ["Ctrl+Shift+Delete"],
             CommandVisibility.Menu | CommandVisibility.Palette | CommandVisibility.Help ),
         new( new( CommandIds.BoardsRestoreDeletedBoard ), CommandNames.RestoreDeletedBoard, "Restore deleted board", CommandGroups.Boards, "undelete bin", [],

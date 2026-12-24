@@ -119,4 +119,30 @@ public sealed partial class ScreenQuestionTests
         Assert.Equal( Tool.Rectangle, s.Session.Tools.CurrentTool );
         Assert.Equal( PresentationMode.Spotlight, s.App.PresentationMode );
     }
+
+    [Fact]
+    public void AQuestionDefersDiscoveryUntilTheDrawingReturns( )
+    {
+        var s = Scenario.Start( size: new( 1280, 800 ) );
+
+        var progress = new DiscoveryProgress
+        {
+            Sessions = 2,
+            Learned = [.. Enum.GetValues<DiscoveryTip>( ).Where( tip => tip != DiscoveryTip.Help )]
+        };
+
+        s.App.ConfigureOnboarding( new( ) { Tour = TourProgress.Completed, Discovery = progress }, showing: false );
+        var question = Open( s, QuestionTarget.Screen );
+
+        s.Effects.AddRange( s.App.BeginOnboardingShowing( ).Effects );
+
+        Assert.Null( question.Result );
+        Assert.DoesNotContain( s.App.Build( ), node => node.Key.Owner == "shortcut-tip:label" );
+        Assert.Equal( 0, OnboardingTests.Saved( s ).Discovery.Counts.GetValueOrDefault( DiscoveryTip.Help ) );
+
+        s.Effects.AddRange( s.App.EndScreenQuestion( question ).Effects );
+
+        Assert.Single( s.App.Build( ), node => node.Key.Owner == "shortcut-tip:label" );
+        Assert.Equal( 1, OnboardingTests.Saved( s ).Discovery.Counts[DiscoveryTip.Help] );
+    }
 }

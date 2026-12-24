@@ -47,7 +47,6 @@ public sealed partial class EnglishSettingsText : SettingsText
         CaptionEntries = Captions
             .Select( pair => KeyValuePair.Create( pair.Key, transform( pair.Value ) ) )
             .Concat( touch.Captions )
-            .Concat( new EnglishMessageSettingsText( transform ).Captions )
             .ToFrozenDictionary( StringComparer.Ordinal );
 
         SectionEntries = Sections
@@ -117,7 +116,8 @@ public sealed partial class EnglishSettingsText : SettingsText
         return result;
     }
 
-    private static readonly IReadOnlyDictionary<string, string> SectionTitles = new Dictionary<string, string>( StringComparer.Ordinal )
+    /// <summary>The titles of the sections and pages that take none from the captions.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> SectionTitles = new Dictionary<string, string>( StringComparer.Ordinal )
     {
         [SettingsCatalogNames.InputHud] = "Input HUD",
         [ConfiguratorSections.Presets] = "Presets & colours",

@@ -95,7 +95,7 @@ public sealed class GoldenTilesTests
 
     private static ImmutableArray<DisplayNode> WithoutSearchIcon( ImmutableArray<DisplayNode> frame )
     {
-        var node = frame.Single( node => node.Payload is WidgetVisual { Kind: WidgetKinds.SearchField, IconKey: not null } );
+        var node = frame.Single( node => node.Payload is WidgetVisual { Kind: WidgetKind.SearchField, IconKey: not null } );
         var field = ( WidgetVisual ) node.Payload;
 
         return frame.Replace( node, node with { Payload = field with { IconKey = null } } );

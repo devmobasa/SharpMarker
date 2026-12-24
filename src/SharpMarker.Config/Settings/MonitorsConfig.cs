@@ -96,9 +96,3 @@ public sealed record MonitorRole
         return !string.IsNullOrEmpty( Make ) && Make == make && Model == model;
     }
 }
-
-/// <summary>Authored monitor keys used by schema-based Settings metadata.</summary>
-public static class MonitorSettingNames
-{
-    public const string IncludeNew = "includeNew";
-}

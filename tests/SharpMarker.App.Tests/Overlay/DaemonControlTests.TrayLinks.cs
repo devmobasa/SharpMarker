@@ -103,8 +103,8 @@ public sealed partial class DaemonControlTests
         using var helper = new StandInTool( "printf '%s\\n' \"$#\" \"$1\" >> \"$0.calls\"\n" );
         using var notifier = new StandInTool( "printf '%s\\n' \"$*\" >> \"$0.calls\"\n" );
         using var daemon = LinkDaemon( helper.Path, notifier );
-        var config = (( ConfigurationStore ) daemon.Field( "_configStore" )!).WritePath;
-        var state = (( AppPaths ) daemon.Field( "_paths" )!).StateDirectory;
+        var config = daemon.ConfigStore.WritePath;
+        var state = daemon.Paths.StateDirectory;
 
         daemon.Handle( new TrayRequested( new( "open_config_file" ) ) );
         // The helper records its call before its completion reaches the owner, so the next link waits for the first to let the overlay go.

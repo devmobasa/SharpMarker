@@ -4,7 +4,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace SharpMarker.Architecture.Tests;
 
-/// <summary>Bound source edges, including constants, aliases, inferred receivers and surface construction.</summary>
+/// <summary>
+/// Bound source edges, including constants, aliases, inferred receivers and surface construction. There are three kinds of folders. The base
+/// (<c>Names</c>, <c>Input</c>, <c>Localization</c>, <c>Widgets</c>, <c>Operations</c> and <c>Runtime/Core</c>) may use only the base, with no
+/// exception list. A feature may use itself and the base. The hub, <c>Runtime/Host</c>, may use everything and is the only one that constructs surfaces.
+/// </summary>
 internal static class InteractionFolderRules
 {
     internal const string RootNamespace = "SharpMarker.Interaction";
@@ -16,6 +20,8 @@ internal static class InteractionFolderRules
     internal const string Reference = "reference";
 
     internal const string Construction = "construction";
+
+    private static readonly string[] Base = ["Names", "Input", "Localization", "Widgets", "Operations", Core];
 
     private const string SurfaceContract = "ISurface";
 
@@ -48,7 +54,7 @@ internal static class InteractionFolderRules
             foreach ( var type in ReferencedTypes( node, model ) )
             {
                 var target = TypeFolder( type );
-                if ( target is not null && target != from && !IsWithin( target, Core ) )
+                if ( target is not null && target != from && !IsBase( target ) )
                 {
                     found.Add( new( file, Reference, target ) );
                 }
@@ -106,6 +112,10 @@ internal static class InteractionFolderRules
             }
         }
     }
+
+    internal static bool IsBase( string folder ) => Base.Any( parent => IsWithin( folder, parent ) );
+
+    internal static bool IsFromBase( Edge edge ) => IsBase( Folder( edge.File ) );
 
     internal static Edge[] ReadBaseline( string root ) => File
         .ReadAllLines( Path.Combine( root, BaselineFile ) )

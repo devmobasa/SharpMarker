@@ -1,10 +1,6 @@
-namespace SharpMarker.Interaction.Runtime.Host;
+using SharpMarker.Interaction.Runtime.Core;
 
-/// <summary>
-/// The state revisions at one moment. Each counts the changes of the state it covers, so a retained surface keys what it built on the few
-/// it reads instead of copying every input it shows; <see cref="AppState.Revisions"/> says what each covers.
-/// </summary>
-internal readonly record struct StateRevisions( long Session, long Tools, long Selection, long Toolbar, long Chrome, long View );
+namespace SharpMarker.Interaction.Runtime.Host;
 
 /// <summary>
 /// The revisions. A setter of the state a revision covers counts a change only when the value differs as the surfaces compared it: by

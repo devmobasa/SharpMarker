@@ -60,7 +60,7 @@ internal sealed partial class PreviewPanel
 
     internal void PassThrough( ) => ShowOverlay( drawing: false );
 
-    internal Task SaveDrawingAsync( bool saveAs = false ) => RunFileActionAsync( async ( ) => await SaveDrawingCoreAsync( saveAs ), changesSession: saveAs );
+    internal Task SaveDrawingAsync( bool saveAs = false ) => RunFileActionAsync( async ( ) => await SaveDrawingCoreAsync( saveAs ) );
 
     internal async Task OpenDrawingAsync( )
     {
@@ -70,7 +70,7 @@ internal sealed partial class PreviewPanel
         {
             revealEpoch = _lifecycle.Epoch;
             opened = await OpenDrawingCoreAsync( );
-        }, changesSession: true );
+        } );
 
         if ( opened && _lifecycle.IsCurrent( revealEpoch ) )
         {
@@ -106,10 +106,10 @@ internal sealed partial class PreviewPanel
         _quit( );
     }
 
-    private async Task RunFileActionAsync( Func<Task> action, bool quitting = false, bool changesSession = false )
+    private async Task RunFileActionAsync( Func<Task> action, bool quitting = false )
     {
         var recording = _session.Controller.State.Recording is RecordingPhase.Starting or RecordingPhase.Recording or RecordingPhase.Finishing;
-        if ( _busy || _quitting || !quitting && (recording || _canvas.RefuseTourFileAction( )) || changesSession && _canvas.RefuseSessionChangeDuringPaste( ) )
+        if ( _busy || _quitting || !quitting && (recording || _canvas.RefuseTourFileAction( ) || _canvas.RefuseFileActionDuringPaste( )) )
         {
             return;
         }

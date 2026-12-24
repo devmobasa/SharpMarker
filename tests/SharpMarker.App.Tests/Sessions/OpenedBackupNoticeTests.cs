@@ -4,7 +4,6 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Sessions;
 using SharpMarker.Services.Persistence;
 using SharpMarker.TestSupport;
-using Daemon = SharpMarker.App.Tests.DaemonControlTests.Daemon;
 
 namespace SharpMarker.App.Tests;
 
@@ -28,7 +27,7 @@ public sealed class OpenedBackupNoticeTests
         AssertOpened( app, reason, damaged );
 
         // The hide writes the missing file again, and the card stays, because that save does not bring the lost changes back.
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         app.Hide( );
         app.DrainUntil( ( ) => !persistence.Saving );
         Assert.True( File.Exists( persistence.ActivePath ) );
@@ -80,7 +79,7 @@ public sealed class OpenedBackupNoticeTests
 
     private static void Open( Daemon app, string path )
     {
-        var persistence = ( SessionPersistence ) app.Field( "_persistence" )!;
+        var persistence = app.Persistence;
         var operation = app.Controller.State.Operations.Admit( OperationSlot.SessionFile, UiText.English.Operations, true );
         app.Dispatch( new SessionFileRequest( operation.Id, SessionFileAction.Open, path, app.Controller.PersistenceSnapshot ) );
         app.DrainUntil( ( ) => persistence.ActivePath == path );

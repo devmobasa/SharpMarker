@@ -16,7 +16,7 @@ public sealed class ShowingTouchSettingsTests
     [InlineData( FingerDrawing.Never, FingerDrawingMode.UnlessPenNearby )]
     public void TouchAdmissionMapsPersistedModesAndReloadWaitsForTheNextOpen( FingerDrawing mode, FingerDrawingMode expected )
     {
-        using var daemon = new DaemonControlTests.Daemon( prepare: ( _, store ) =>
+        using var daemon = new Daemon( prepare: ( _, store ) =>
         {
             var config = store.Load( ).Config;
             Assert.True( store.Save( config with { Touch = new( ) { FingerDrawing = mode } } ).Success );
@@ -25,7 +25,7 @@ public sealed class ShowingTouchSettingsTests
         daemon.PumpUntilShown( );
         Assert.Equal( expected, Admission( daemon ) );
 
-        var paths = ( AppPaths ) daemon.Field( "_paths" )!;
+        var paths = daemon.Paths;
         var store = new ConfigurationStore( paths );
         var config = store.Load( ).Config;
         var next = mode == FingerDrawing.Always ? FingerDrawing.Never : FingerDrawing.Always;
@@ -41,7 +41,7 @@ public sealed class ShowingTouchSettingsTests
         Assert.Equal( next == FingerDrawing.Always ? FingerDrawingMode.Always : FingerDrawingMode.UnlessPenNearby, Admission( daemon ) );
     }
 
-    private static FingerDrawingMode Admission( DaemonControlTests.Daemon daemon )
+    private static FingerDrawingMode Admission( Daemon daemon )
     {
         var connection = typeof( WaylandOverlayRuntime ).GetField( "_connection", Flags )!.GetValue( daemon.Overlay );
 

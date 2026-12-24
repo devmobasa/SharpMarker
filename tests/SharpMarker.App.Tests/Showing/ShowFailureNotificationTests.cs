@@ -74,8 +74,28 @@ public sealed class ShowFailureNotificationTests
 
         FailToShow( daemon );
 
-        Assert.True( Notices( daemon ).Sends.IsCompleted );
+        Assert.DoesNotContain( OwnerJob.ShowNotice, daemon.Jobs.Unfinished );
+        Assert.DoesNotContain( OwnerJob.Notification, daemon.Jobs.Unfinished );
         Assert.False( notifier.Tool.Called( ) );
+    }
+
+    [Fact]
+    public async Task ShutdownWaitsForNotificationsFromBothSendPaths( )
+    {
+        const string slowRecord = "sleep 0.1\n" + RecordCall;
+        await using var notifier = new RecordedTool( 2, slowRecord );
+        using var daemon = Daemon( notifier );
+
+        Notices( daemon ).Refused( "First refusal notice" );
+        daemon.Handle( new RecentScreenshotChecked( "/nonexistent/wayscriber-missing-capture.png", 0, Found: false ) );
+        Post( daemon, new StopRequested( ) );
+
+        Assert.Equal( 0, daemon.RunLoop( ) );
+
+        var calls = notifier.Tool.Calls( );
+        Assert.Equal( 2, calls.Length );
+        Assert.Contains( calls, call => call.Contains( "First refusal notice", StringComparison.Ordinal ) );
+        Assert.Contains( calls, call => call.Contains( "This screenshot is no longer available.", StringComparison.Ordinal ) );
     }
 
     /// <summary>The compositor goes while the overlay opens. The daemon hides, and the user who still waits is told.</summary>
@@ -158,16 +178,15 @@ public sealed class ShowFailureNotificationTests
         Assert.False( new ShowingState.Stopped( new ShowingState.ShowQueued( ) ).IsAwaited );
     }
 
-    private static DaemonControlTests.Daemon Daemon( RecordedTool notifier, string language = "en", string[]? launch = null,
+    private static Daemon Daemon( RecordedTool notifier, string language = "en", string[]? launch = null,
         Action<Config.AppPaths, Config.ConfigurationStore>? prepare = null ) =>
         new( language: language, launch: launch, prepare: prepare, tools: TestDesktopTools.Create( ) with { Notifier = notifier.Tool.Path } );
 
-    private static ShowNotices Notices( DaemonControlTests.Daemon daemon ) => ( ShowNotices ) daemon.Field( "_showNotices" )!;
+    private static ShowNotices Notices( Daemon daemon ) => daemon.ShowNotices;
 
-    private static void Post( DaemonControlTests.Daemon daemon, OwnerResult result ) =>
-        (( OwnerCompletionQueue<OwnerResult> ) daemon.Field( "_completions" )!).Post( result );
+    private static void Post( Daemon daemon, OwnerResult result ) => daemon.Completions.Post( result );
 
-    private static void FailToShow( DaemonControlTests.Daemon daemon )
+    private static void FailToShow( Daemon daemon )
     {
         using var display = NativeEnvironmentVariable.Set( "WAYLAND_DISPLAY", MissingDisplay );
         daemon.Handle( new ShowRequested( ) );

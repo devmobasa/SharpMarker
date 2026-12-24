@@ -116,8 +116,8 @@ internal sealed partial class PreviewCanvas : Control, IDisposable
         return true;
     }
 
-    /// <summary>Refuses Open and Save As of the panel and the menu while a paste runs, as the session panel refuses its file actions.</summary>
-    internal bool RefuseSessionChangeDuringPaste( )
+    /// <summary>Refuses the file actions of the panel and the menu while a paste runs: they hide the overlay, which would cancel the paste.</summary>
+    internal bool RefuseFileActionDuringPaste( )
     {
         var controller = _session.Controller;
         if ( !controller.State.Operations.IsBusy( OperationSlot.ShapeClipboard ) )

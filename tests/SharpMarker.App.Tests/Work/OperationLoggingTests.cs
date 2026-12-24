@@ -15,7 +15,7 @@ public sealed class OperationLoggingTests
     [InlineData( "hide" )]
     public void OverlayHoldsLogTheirIdentityAndKindAtStartAndRetirement( string ending )
     {
-        using var daemon = new DaemonControlTests.Daemon( );
+        using var daemon = new Daemon( );
         var log = new RecordingLogger( );
         daemon.Field( "_logger", log );
         var operations = daemon.Controller.State.Operations;
@@ -51,7 +51,7 @@ public sealed class OperationLoggingTests
     public void ARefusedShowLogsTheBlockingIdentityAndKindAtInformation( )
     {
         using var notifier = new StandInTool( "printf '73\\n'\n" );
-        using var daemon = new DaemonControlTests.Daemon( tools: TestDesktopTools.Create( ) with { Notifier = notifier.Path } );
+        using var daemon = new Daemon( tools: TestDesktopTools.Create( ) with { Notifier = notifier.Path } );
         var log = new RecordingLogger( );
         ShowingInternals.Field( daemon.Showing, "_logger", log );
         daemon.Controller.State.Operations.Admit( OperationSlot.Configurator, daemon.Controller.UiText.Operations );

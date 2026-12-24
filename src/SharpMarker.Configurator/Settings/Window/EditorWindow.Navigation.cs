@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using SharpMarker.Config;
+using SharpMarker.Configurator.Model;
 
 namespace SharpMarker.Configurator;
 
@@ -18,12 +20,62 @@ public sealed partial class EditorWindow
     {
         AddHandler( KeyDownEvent, _search.OnNavigationKey, RoutingStrategies.Tunnel );
         AddHandler( PointerPressedEvent, _search.OnNavigationButton, RoutingStrategies.Tunnel );
-        _changedSettings.Click += ( _, _ ) => ShowChangedSettings( );
+        _changes.Button.Click += ( _, _ ) => ShowChangedSettings( );
     }
 
     /// <summary>What the search borrows from the window: its words, the session, the pane, and the window's ways to show and open pages.</summary>
     private SearchHost SearchHost( ) => new( ( ) => _text, _session, _page, ShowPage, ShowSelection, ShowSections, OpenResult,
         ( ) => IsRecordingShortcut, SearchResultSupported );
+
+    /// <summary>What the Changed view borrows from the window.</summary>
+    private ChangedSettingsHost ChangedSettingsHost( ) => new( ( ) => _text, ( ) => Snapshot, _sidebar, _page, _pages, EnsureChangedPages,
+        OpenModifiedShortcuts, OpenChangedSetting, ResetChangedSetting );
+
+    private void ShowChangedSettings( )
+    {
+        _search.Clear( );
+        _search.Go( new PaneEvent.ChangedChosen( ) );
+        ShowPage( );
+    }
+
+    private void EnsureChangedPages( IEnumerable<string> sections )
+    {
+        if ( BuildMissingPages( sections ) )
+        {
+            RefreshStatusLater( );
+        }
+    }
+
+    private void OpenModifiedShortcuts( )
+    {
+        _search.Clear( );
+        ShowSection( ConfiguratorSections.Keybindings );
+        Bindings?.ShowModified( );
+    }
+
+    private void OpenChangedSetting( string section, string key )
+    {
+        _search.Clear( );
+        ShowSection( section );
+        UpdateLayout( );
+        RevealSetting( section, key );
+    }
+
+    private void ResetChangedSetting( string section, string key )
+    {
+        if ( section == ToolbarLayoutSettings.Section && ToolbarLayoutSettings.Rows.FirstOrDefault( row => row.Key == key ) is { } row )
+        {
+            EditToolbarConfig( toolbar => toolbar.WithValueEverywhere( row.Setting, new ToolbarConfig( ).Shared( row.Setting ) ) );
+
+            return;
+        }
+
+        ResetSetting( section, key, focusField: false );
+        if ( section is RenderProfileNames.Section )
+        {
+            Rebuild( );
+        }
+    }
 
     /// <summary>The page pane: the Back button above the page, shown only while an opened result keeps the query.</summary>
     private DockPanel PagePane( )
@@ -44,6 +96,6 @@ public sealed partial class EditorWindow
     private void ShowSections( bool shown )
     {
         _sections.IsVisible = shown;
-        _changedSettings.IsVisible = shown;
+        _changes.Button.IsVisible = shown;
     }
 }

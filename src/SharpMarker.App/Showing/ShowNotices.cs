@@ -15,15 +15,12 @@ internal sealed class ShowNotices( OwnerContext context, DesktopTools tools )
     private const int MaximumReasonLength = 200;
 
     private readonly ReplacingDesktopNotification _notification = new( tools.Notifier, tools.NotificationTimeoutSeconds,
-        result => context.Completions.Post( new DesktopNotificationFinished( result.Feedback, DesktopNotifications.Problem( result ) ) ) );
+        result => context.Post( new DesktopNotificationFinished( result.Feedback, DesktopNotifications.Problem( result ) ) ) );
 
     /// <summary>The failures told since a showing last succeeded.</summary>
     private readonly HashSet<string> _told = new( StringComparer.Ordinal );
 
     private ApplicationText Text => context.Host.LanguageText;
-
-    /// <summary>The notifications still being sent; shutdown waits for them, so one about a failed launch arrives.</summary>
-    internal Task Sends { get; private set; } = Task.CompletedTask;
 
     /// <summary>The overlay opens, but not on <paramref name="missing"/>, the monitor it was asked for: said when that is the preferred one.</summary>
     internal void Opening( string? missing )
@@ -73,11 +70,13 @@ internal sealed class ShowNotices( OwnerContext context, DesktopTools tools )
         }
         else
         {
-            Sends = StartupFailure.TellAsync( Text.Services.StartupFailureTitle, body, tools.Notifier, tools.NotificationTimeoutSeconds );
+            context.Jobs.Track( OwnerJob.ShowNotice,
+                StartupFailure.TellAsync( Text.Services.StartupFailureTitle, body, tools.Notifier, tools.NotificationTimeoutSeconds ) );
         }
     }
 
-    private void Replace( string title, string body ) => Sends = _notification.ShowAsync( title, body, CancellationToken.None );
+    private void Replace( string title, string body ) =>
+        context.Jobs.Track( OwnerJob.ShowNotice, _notification.ShowAsync( title, body, CancellationToken.None ) );
 
     /// <summary>The first line of the failure's own text where that text is written for people; the kind of failure otherwise.</summary>
     private static string Reason( Exception error )

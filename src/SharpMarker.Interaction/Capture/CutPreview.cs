@@ -1,4 +1,5 @@
 using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Runtime.Core;
 namespace SharpMarker.Interaction.Capture;
 
 /// <summary>

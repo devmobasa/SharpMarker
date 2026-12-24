@@ -17,10 +17,13 @@ public sealed partial class SessionStore
         SaveCore( session, 0, newAssets, DefaultAssetsDir, sources, initialRevision,
             retained, missing );
 
-    /// <summary>Restores a removed root's metadata and image folder through the same publication and asset checks as a new copy.</summary>
-    internal SaveResult RestoreFromPaths( StoredSession original, IReadOnlyDictionary<AssetId, string> sources, byte[]? root ) =>
-        SaveCore( original.Session, 0, null, original.AssetsDir, sources, original.Revision - 1,
-            original.RetainedAssets, original.MissingAssets, original.SavedAtUtc, root );
+    /// <summary>
+    /// Saves <paramref name="state"/> over another drawing and leaves nothing of that drawing behind: the written root becomes the backup
+    /// too, and the images that only the replaced drawing held are collected.
+    /// </summary>
+    internal SaveResult SaveReplacing( StoredSession state ) =>
+        SaveCore( state.Session, state.Revision, null, state.AssetsDir, null, 0,
+            state.RetainedAssets, state.MissingAssets, leavesNothing: true );
 
     internal SaveResult SaveRetained( StoredSession state, IReadOnlyDictionary<AssetId, byte[]>? newAssets ) =>
         SaveCore( state.Session, state.Revision, newAssets, state.AssetsDir, null, 0,
@@ -28,7 +31,7 @@ public sealed partial class SessionStore
 
     private SaveResult SaveCore( Session session, long expectedRevision, IReadOnlyDictionary<AssetId, byte[]>? newAssets, string? assetsDir,
         IReadOnlyDictionary<AssetId, string>? sources, long initialRevision, IReadOnlyDictionary<AssetId, RetainedAsset>? retained,
-        ImmutableHashSet<AssetId>? missing = null, DateTimeOffset? restoredAt = null, byte[]? restoredRoot = null, Guid? replacementId = null )
+        ImmutableHashSet<AssetId>? missing = null, Guid? replacementId = null, bool leavesNothing = false )
     {
         var fileId = session.Info.Id;
         if ( replacementId is { } id )
@@ -41,7 +44,7 @@ public sealed partial class SessionStore
         // session as written, while the session handed back is the one given, holding every image it shows, written or not.
         var given = session;
         session = Policy.PreserveCheckpointPages ? session : BoardEdits.Saved( session );
-        var keptToItself = !ReferenceEquals( given, session );
+        leavesNothing |= !ReferenceEquals( given, session );
         session = Policy.LimitHistory( session );
         var trimmed = !ReferenceEquals( given, session );
         lock ( Gate )
@@ -94,7 +97,7 @@ public sealed partial class SessionStore
                 var written = WrittenImages( session, given, reached );
                 session = Pruned( session, written );
                 revision = Math.Max( revision, initialRevision );
-                var savedAt = restoredAt ?? _time.GetUtcNow( );
+                var savedAt = _time.GetUtcNow( );
                 var root = SessionCodec.Encode( session, checked(revision + 1), assetsDir, savedAt, Policy.MaximumPersistedUndoDepth );
                 if ( root.Length > StorageLimits.SessionRootBytes )
                 {
@@ -102,7 +105,7 @@ public sealed partial class SessionStore
                     return RefuseSize( SaveError.TooLarge, StorageLimits.SessionRootBytes, root.Length );
                 }
 
-                var bytes = RootForPublication( root, restoredRoot );
+                var bytes = SessionFileCodec.Pack( root, Policy );
                 if ( bytes.Length > Policy.MaximumFileBytes )
                 {
                     return RefuseSize( SaveError.FileSizeCap, Policy.MaximumFileBytes, bytes.Length );
@@ -124,18 +127,19 @@ public sealed partial class SessionStore
                     _roots.Quarantine( Files.Backup );
                 }
 
-                // While a board keeps its pages to itself the backup is the root just written rather than the one it replaces, so it does not hold them.
-                var linked = BacksUpReplacedRoot( keptToItself ) && _roots.BackUp( current );
+                // While a board keeps its pages to itself, or a drawing is replaced, the backup is the root just written rather than the one it
+                // replaces, so it does not hold them.
+                var linked = BacksUpReplacedRoot( leavesNothing ) && _roots.BackUp( current );
                 published = PublishRoot( trimmed ? Pruned( given, reached ) : session, revision + 1, assetsDir, savedAt, bytes, prepared,
                     absent );
 
                 // Whatever the replaced root was, also one a load set aside: an older backup must not keep the pages either.
-                if ( BacksUpWrittenRoot( keptToItself ) )
+                if ( BacksUpWrittenRoot( leavesNothing ) )
                 {
                     _roots.BackUpPublished( );
                 }
 
-                _roots.RememberPublished( RootFacts.Written( session, revision + 1, assetsDir, written ), restoredRoot is null, linked ? current : null );
+                _roots.RememberPublished( RootFacts.Written( session, revision + 1, assetsDir, written ), linked ? current : null );
 
                 // One flush makes both new names durable: the backup holds the replaced root and the root the written one, each already on disk.
                 _operations.FlushDirectory( Files.Directory );
@@ -168,14 +172,16 @@ public sealed partial class SessionStore
     private SaveResult RefuseSize( SaveError error, long limit, long size ) =>
         new( null, error ) { Failure = StorageFailure.From( Path, new FileTooLargeException( Path, limit, size ) ) };
 
-    /// <summary>Whether the policy keeps the root a save replaces as the backup; private pages keep the written root instead.</summary>
-    private bool BacksUpReplacedRoot( bool keptToItself ) => !keptToItself && Policy.KeepBackup;
+    /// <summary>
+    /// Whether the policy keeps the root a save replaces as the backup; a save that leaves nothing of that root keeps the written one instead.
+    /// </summary>
+    private bool BacksUpReplacedRoot( bool leavesNothing ) => !leavesNothing && Policy.KeepBackup;
 
     /// <summary>
-    /// Whether the written root becomes the backup, so a board that keeps its pages to itself leaves none in it. With backups off a backup
-    /// left from before is still replaced, so it cannot keep those pages either.
+    /// Whether the written root becomes the backup, so a board that keeps its pages to itself leaves none in it, nor does a replaced drawing.
+    /// With backups off a backup left from before is still replaced, so it cannot keep those pages either.
     /// </summary>
-    private bool BacksUpWrittenRoot( bool keptToItself ) => keptToItself && (Policy.KeepBackup || NativeFiles.Exists( Files.Backup ));
+    private bool BacksUpWrittenRoot( bool leavesNothing ) => leavesNothing && (Policy.KeepBackup || NativeFiles.Exists( Files.Backup ));
 
     /// <summary>The images the written session holds: the given session's, unless saving left part of it out.</summary>
     private HashSet<AssetId> WrittenImages( Session written, Session given, HashSet<AssetId> reached ) =>

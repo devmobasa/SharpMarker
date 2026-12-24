@@ -76,7 +76,7 @@ public sealed partial class BoardPeekTests
 
         var handle = s
             .App.Build( )
-            .Single( node => node.Payload is WidgetVisual { Kind: "wrap-handle" } ).Bounds.Center;
+            .Single( node => node.Payload is WidgetVisual { Kind: WidgetKind.WrapHandle } ).Bounds.Center;
 
         s
             .Press( handle.X, handle.Y )

@@ -304,7 +304,8 @@ public sealed class ReviewComposerTests
         var viewport = new Viewport( new( 400, 300 ) );
         var shape = ComposerTests.Box( 80, 80 );
         var frame = ComposerTests.Frame( [shape] );
-        var widget = new DisplayNode( new( NodeLayer.Chrome, "button", 0 ), new( 10, 10, 42, 42 ), NodeSpace.Screen, new WidgetVisual( "Button", "Pen" ) );
+        var widget = new DisplayNode( new( NodeLayer.Chrome, "button", 0 ), new( 10, 10, 42, 42 ), NodeSpace.Screen,
+            new WidgetVisual( WidgetKind.Button, "Pen" ) );
         var frames = new[] { frame.Add( widget ), frame.Add( widget with { Bounds = widget.Bounds.Translate( new( 2, 0 ) ) } ) };
         for ( var i = 0; i < 10; i++ )
         {

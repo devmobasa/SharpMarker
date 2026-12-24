@@ -210,7 +210,7 @@ public sealed class ZoomPillPanTests
         s
             .Move( hit.X, hit.Y )
             .Advance( 250 );
-        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: "Tooltip" } tip && tip.Label == name );
+        Assert.Contains( s.App.Build( ), node => node.Payload is WidgetVisual { Kind: WidgetKind.Tooltip } tip && tip.Label == name );
     }
 
     [Fact]

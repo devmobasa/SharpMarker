@@ -1,7 +1,6 @@
 using SharpMarker.Domain;
 using SharpMarker.Interaction.Chrome;
 using SharpMarker.Interaction.Notices;
-using SharpMarker.Interaction.Operations;
 
 namespace SharpMarker.Interaction.Runtime.Host;
 

@@ -1,5 +1,4 @@
 using SharpMarker.Domain;
-using SharpMarker.Interaction.Commands;
 using SharpMarker.Interaction.Runtime.Core;
 
 namespace SharpMarker.Interaction.Input;
@@ -152,20 +151,6 @@ internal sealed class HeldInput( InputRouter router )
     internal bool IsGuardedRepeat( KeyEvent key ) =>
         key.Repeat && _keys.TryGetValue( key.Key, out var held ) && held.GuardedShortcut == new KeyChord( key.Key, key.Mods );
 
-    internal Outcome GuardForwardedShortcut( KeyEvent key, Outcome result, CommandCatalog commands )
-    {
-        if ( !key.Repeat &&
-             result.Handled &&
-             !commands
-                 .Owners( key )
-                 .Any( command => command.Specification.Repeatable ) )
-        {
-            Guard( key );
-        }
-
-        return result;
-    }
-
     /// <summary>A repeat cannot acquire a different shortcut meaning when a shape drag starts or ends during its hold.</summary>
     internal bool TryKeepShortcut( KeyEvent resolved, Modifiers original )
     {
@@ -195,7 +180,7 @@ internal sealed class HeldInput( InputRouter router )
     }
 
     /// <summary>The held key's press ran a forwarded shortcut, which its repeats must not run again.</summary>
-    private void Guard( KeyEvent key )
+    internal void Guard( KeyEvent key )
     {
         if ( _keys.TryGetValue( key.Key, out var held ) )
         {
@@ -250,7 +235,7 @@ internal sealed class HeldInput( InputRouter router )
     /// <summary>A stylus tool went out of range: the barrel buttons it held are no longer held.</summary>
     internal void ForgetStylusTool( long tool )
     {
-        _shortcuts.RemoveWhere( hold => TemporaryEraser.IsDepartingTool( hold.Key, hold.Tool, tool ) );
+        _shortcuts.RemoveWhere( hold => IsDepartingTool( hold.Key, hold.Tool, tool ) );
         foreach ( var key in new[] { KeyCode.StylusPrimary, KeyCode.StylusSecondary } )
         {
             if ( !_shortcuts.Any( hold => hold.Key == key ) )
@@ -258,5 +243,10 @@ internal sealed class HeldInput( InputRouter router )
                 _keys.Remove( key );
             }
         }
+    }
+
+    internal static bool IsDepartingTool( KeyCode key, long? source, long departing )
+    {
+        return source == departing || source is null && key is KeyCode.StylusPrimary or KeyCode.StylusSecondary;
     }
 }
