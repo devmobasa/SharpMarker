@@ -20,7 +20,6 @@ SharpMarker.Interaction.Runtime.Host.CanvasContext
 SharpMarker.Interaction.Runtime.Host.CheckboxCommands
 SharpMarker.Interaction.Runtime.Host.ChromeLayout
 SharpMarker.Interaction.Runtime.Host.DecisionBoard
-SharpMarker.Interaction.Runtime.Host.DesktopFreeze
 SharpMarker.Interaction.Runtime.Host.DocumentPublisher
 SharpMarker.Interaction.Runtime.Host.ExternalCommands
 SharpMarker.Interaction.Runtime.Host.ImageCropContext

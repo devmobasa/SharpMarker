@@ -8,7 +8,7 @@ src/SharpMarker.Interaction:SharpMarker.Interaction.Boards.BoardsPanelSurface	14
 src/SharpMarker.Interaction:SharpMarker.Interaction.Chrome.ToolbarPopupSurface	1750	28
 src/SharpMarker.Interaction:SharpMarker.Interaction.Menus.CommandPanelSurface	1800	41
 src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.AppState	600	53
-src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.InteractionRuntime	3250	72
+src/SharpMarker.Interaction:SharpMarker.Interaction.Runtime.Host.InteractionRuntime	3250	73
 src/SharpMarker.Platform.Mac:SharpMarker.Platform.Mac.MacScreenCaptureBackend	1750	0
 src/SharpMarker.Platform.Wayland:SharpMarker.Platform.Wayland.WaylandConnection	850	33
 src/SharpMarker.Rendering:SharpMarker.Rendering.FrameComposer	1800	39

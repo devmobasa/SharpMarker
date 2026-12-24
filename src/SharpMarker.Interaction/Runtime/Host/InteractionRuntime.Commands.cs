@@ -63,7 +63,7 @@ internal sealed partial class InteractionRuntime
 
             if ( State.Freeze.IsCaptureStranded )
             {
-                State.Freeze.EndStrandedCapture( this );
+                FreezeCompletion.EndStrandedCapture( );
             }
 
             var redactionFallback = redactionExpired && !State.Operations.IsBusy( OperationSlot.RedactionFreeze ) ? Redactions.Fail( ) : Outcome.Ignored;

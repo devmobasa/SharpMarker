@@ -81,7 +81,7 @@ internal sealed partial class InteractionRuntime
         OperationSlot.PdfImport => CompletePdfImport( completion.As<ImportedPdf>( ) ),
         OperationSlot.RecordingStart => CompleteRecordingStart( completion.As<RecordingBegun>( ) ),
         OperationSlot.RecordingFinish => CompleteRecordingFinish( completion.As<OperationMessage>( ), operation ),
-        OperationSlot.ZoomFreeze => State.Freeze.Complete( this, completion.As<FrozenCaptured>( ) ),
+        OperationSlot.ZoomFreeze => FreezeCompletion.Complete( completion.As<FrozenCaptured>( ) ),
         OperationSlot.TextRecognition => CompleteTextRecognition( completion.As<TextRecognized>( ), operation ),
         OperationSlot.TrayLink => CompleteTrayLink( completion.As<OperationMessage>( ), operation ),
         _ => CompleteMessage( slot, completion.As<OperationMessage>( ), operation )

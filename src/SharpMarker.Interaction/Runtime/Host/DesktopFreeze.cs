@@ -62,7 +62,7 @@ internal enum UserFreezeEvent
 /// claim is its session's; a capture on its way is the zoom freeze operation. Whether the freeze is still wanted is one question,
 /// <see cref="IsHeld"/>, which each caller asks of the holders it means.
 /// </summary>
-internal sealed partial class DesktopFreeze( AppState state )
+internal sealed class DesktopFreeze( AppState state )
 {
     /// <summary>
     /// A two-finger view gesture's lease of the view, which holds the pixels it shows through 100%; <see cref="TouchViewGesture"/> alone
@@ -178,26 +178,21 @@ internal sealed partial class DesktopFreeze( AppState state )
     {
         if ( before is { Zoom: 1, Frozen: null } && state.Backdrop.IsLive )
         {
-            ChangeZoomBefore( before );
+            _beforeZoom = before;
         }
     }
 
-    private void ChangeZoomBefore( Viewport? before ) => _beforeZoom = before;
-
-    /// <summary>A capture that ended without pixels returns the previous view; success only releases the snapshot.</summary>
-    private void SettleZoom( InteractionRuntime owner )
+    /// <summary>Takes and clears the view kept while a zoom capture waits, so the caller can restore it if the capture yields no pixels.</summary>
+    internal Viewport? TakeViewBeforeZoom( )
     {
-        if ( _beforeZoom is not { } before )
-        {
-            return;
-        }
+        var before = _beforeZoom;
+        _beforeZoom = null;
 
-        ChangeZoomBefore( null );
-        if ( state.Viewport is { Zoom: > 1, Frozen: null } )
-        {
-            owner.ChangeView( before );
-        }
+        return before;
     }
+
+    /// <summary>Clears the view kept while a zoom capture waits.</summary>
+    internal void ForgetZoom( ) => _beforeZoom = null;
 
     /// <summary>
     /// The frozen desktop returns to the live one once nothing holds it. Its pixels leave memory with the next freeze change or when the overlay
@@ -214,7 +209,7 @@ internal sealed partial class DesktopFreeze( AppState state )
     /// <summary>Cancels a capture still on its way, whose late result is then rejected.</summary>
     internal ImmutableArray<OperationId> CancelCapture( )
     {
-        ChangeZoomBefore( null );
+        ForgetZoom( );
 
         return state.Operations.Cancel( OperationSlot.ZoomFreeze );
     }
