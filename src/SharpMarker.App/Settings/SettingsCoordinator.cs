@@ -179,7 +179,7 @@ internal sealed partial class SettingsCoordinator(
             _controller.ConfigureFonts( fonts );
         }
 
-        if ( _host.Overlay?.HasActivated == true )
+        if ( _host.OverlayActivated )
         {
             _controller.ReportInterfaceFontCoverage( _languages.ContainsGlyph );
         }

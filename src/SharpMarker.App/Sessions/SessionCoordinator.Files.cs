@@ -81,7 +81,7 @@ internal sealed partial class SessionCoordinator
                 RefreshBackupCondition( );
                 RefreshStorageCondition( );
                 _switchSaveFailed = transfer.Delivery.Result.SaveError is not null;
-                _host.Overlay?.RefreshAssets( );
+                _host.RefreshAssets( );
             }
 
             _persistence.UpdateDamagedCopies( transfer.Delivery.DamagedCopies );

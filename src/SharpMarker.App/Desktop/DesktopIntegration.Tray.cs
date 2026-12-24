@@ -128,7 +128,7 @@ internal sealed partial class DesktopIntegration
     private void PublishTray( ) => _tray?.Publish( TrayMenu( ) );
 
     private TraySnapshot TrayMenu( ) =>
-        _trayMenu.Capture( _controller, _host.Overlay is not null, _host.LanguageText.Tray, AvailableRelease, _trayMenu.RecentScreenshots );
+        _trayMenu.Capture( _controller, _host.HasOverlay, _host.LanguageText.Tray, AvailableRelease, _trayMenu.RecentScreenshots );
 
     private void HandleTray( TrayAction action )
     {
@@ -198,12 +198,12 @@ internal sealed partial class DesktopIntegration
         {
             _showing.Passthrough( );
         }
-        else if ( action.Command != CommandNames.ToggleFreeze || _host.Overlay is not null )
+        else if ( action.Command != CommandNames.ToggleFreeze || _host.HasOverlay )
         {
             RunTrayCommand( action );
         }
 
-        _host.Overlay?.RequestFrame( );
+        _host.RequestFrame( );
     }
 
     /// <summary>
@@ -222,13 +222,13 @@ internal sealed partial class DesktopIntegration
         }
 
         _controller.Tell( busy );
-        _host.Overlay?.RequestFrame( );
+        _host.RequestFrame( );
     }
 
     private void RunTrayCommand( TrayAction action )
     {
         _receipts.ObserveCommandRefusal( action.Command, action.Value );
-        if ( _host.Overlay is null &&
+        if ( !_host.HasOverlay &&
              _controller.State.Viewport.Zoom > 1 &&
              action is { Command: CommandNames.SwitchBoard, Value: BoardId target } &&
              target != _controller.State.Session.Document.ActiveBoard.Id &&

@@ -38,7 +38,7 @@ internal sealed partial class ScreenCaptures( OwnerContext context, CaptureCoord
             return;
         }
 
-        var overlay = context.Host.Overlay!;
+        var overlay = coordinator.Overlay!;
         var geometry = overlay.CaptureGeometry;
         var others = request.Area == InteractionTokens.TokenNames.Monitors ? overlay.OtherMonitorGeometries : overlay.OtherCaptureOutputs;
         var views = overlay.OtherMonitorViews;

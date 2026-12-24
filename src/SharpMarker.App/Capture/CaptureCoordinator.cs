@@ -16,7 +16,7 @@ namespace SharpMarker.App;
 /// the recorder made with the application, the shared image codec and the image decodes, which take the frozen desktop's pixels.
 /// </summary>
 internal sealed record CaptureSetup( SessionPersistence Persistence, ScreenRecording Recorder, ImageDecodeSlot Codec, ImageDecodeCoordinator Decodes,
-    Func<Func<CancellationToken, Task<CaptureReportDetails>>>? ProblemReport = null );
+    Func<WaylandOverlayRuntime?> Overlay, Func<Func<CancellationToken, Task<CaptureReportDetails>>>? ProblemReport = null );
 
 /// <summary>
 /// The overlay's captures on the owner thread: screenshots and the eyedropper, direct capture for workers, the acquisition that hides the
@@ -48,7 +48,7 @@ internal sealed partial class CaptureCoordinator( OwnerContext context, CaptureS
     private readonly ImageDecodeCoordinator _imageDecodes = setup.Decodes;
 
     /// <summary>The overlay shown now; null while hidden.</summary>
-    private WaylandOverlayRuntime? Overlay => _host.Overlay;
+    internal WaylandOverlayRuntime? Overlay => setup.Overlay( );
 
     /// <summary>The clipboard deliveries write to, read from the application each time.</summary>
     private ClipboardService Clipboard => _host.Clipboard;

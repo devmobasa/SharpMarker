@@ -3,7 +3,6 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Interaction.Runtime.Host;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Clipboard;
 using SharpMarker.Services.Images;
@@ -63,7 +62,7 @@ internal sealed partial class ContentTransfer : IOwnerParticipant
 #endif
 
         _imageDecodes = new( _controller, session => new( persistence.RetainSnapshot( session ), persistence.PendingAssets ), _workers, _imageDecodeSlot,
-            _host.Effects, ( ) => _host.Overlay is not null, asset => _host.Overlay?.RefreshAssets( asset ), context.Time, installed );
+            _host.Effects, ( ) => _host.HasOverlay, asset => _host.RefreshAssets( asset ), context.Time, installed );
     }
 
 #if WAYSCRIBER_DIAGNOSTICS
@@ -85,9 +84,6 @@ internal sealed partial class ContentTransfer : IOwnerParticipant
 
     /// <summary>The background and object image decodes the renderer reads.</summary>
     internal ImageDecodeCoordinator Decodes => _imageDecodes;
-
-    /// <summary>The overlay shown now; null while hidden.</summary>
-    private WaylandOverlayRuntime? Overlay => _host.Overlay;
 
     /// <summary>The clipboard effects, then the image effects.</summary>
     public bool TryHandle( Effect effect ) => ClipboardEffect( effect ) || ImageEffect( effect );

@@ -3,6 +3,7 @@ using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Capture;
@@ -197,7 +198,7 @@ internal sealed partial class CaptureCoordinator
 
         if ( boundary.Kind == AcquisitionBoundaryKind.OpenPortal )
         {
-            boundary.HideForPortal( Overlay, _controller, slot, ( ) => _acquisitionDialog = boundary.Operation );
+            HideForPortal( boundary, Overlay, _controller, slot, ( ) => _acquisitionDialog = boundary.Operation );
 
             return;
         }
@@ -216,6 +217,40 @@ internal sealed partial class CaptureCoordinator
         }
 
         boundary.AfterRestore( CompleteAcquisition );
+    }
+
+    internal static void HideForPortal( AcquisitionBoundary boundary, WaylandOverlayRuntime? overlay, InteractionController controller, OperationSlot slot,
+        Action unmapping )
+    {
+        if ( slot == OperationSlot.RecordingStart )
+        {
+            controller.ClearRecordingPortalPurpose( );
+        }
+
+        if ( overlay is null )
+        {
+            boundary.Acknowledged.TrySetResult( false );
+
+            return;
+        }
+
+        var acknowledged = boundary.TransferAcknowledgement( );
+        if ( !overlay.SuppressForCapture( boundary.Operation, barrier =>
+            {
+                if ( barrier == CaptureBarrier.Canceled )
+                {
+                    acknowledged.TrySetCanceled( );
+
+                    return;
+                }
+
+                unmapping( );
+                overlay.UnmapForDialog( );
+                acknowledged.TrySetResult( true );
+            } ) )
+        {
+            acknowledged.TrySetCanceled( );
+        }
     }
 
     /// <summary>An acquisition's worker completed: its dialog gives the overlay back, which restores; with none showing, its worker goes on.</summary>

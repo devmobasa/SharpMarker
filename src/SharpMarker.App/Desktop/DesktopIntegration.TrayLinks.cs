@@ -60,7 +60,7 @@ internal sealed partial class DesktopIntegration
     /// </summary>
     private void StartTrayLink( LaunchTrayLink request )
     {
-        _host.Overlay?.YieldKeyboardForWindow( );
+        _host.YieldKeyboardForWindow( );
         _trayLink = request;
         var launcher = new TrayLauncher( new PortalFolderOpener( _logger, _tools.DesktopBus ), _tools.Helper );
         _host.BeginAcquisition( request, async stop =>
@@ -112,7 +112,7 @@ internal sealed partial class DesktopIntegration
             _ => (_controller.UiText.AppNotices.UpdateTitle, text.ReleasePageNotOpened( reason ))
         };
 
-        if ( _host.Overlay is not { } overlay )
+        if ( !_host.HasOverlay )
         {
             Notifications.Send( title, message );
 
@@ -120,6 +120,6 @@ internal sealed partial class DesktopIntegration
         }
 
         _controller.Tell( message );
-        overlay.RequestFrame( );
+        _host.RequestFrame( );
     }
 }

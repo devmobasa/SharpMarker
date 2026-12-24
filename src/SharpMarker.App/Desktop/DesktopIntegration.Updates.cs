@@ -67,7 +67,7 @@ internal sealed partial class DesktopIntegration
         if ( !manual &&
              (!_daemonMode ||
               !config.Daemon.UpdateCheck ||
-              _host.Overlay is not null ||
+              _host.HasOverlay ||
               !UpdateRecord.Due( _time.GetUtcNow( ), config.Daemon.UpdateCheckHours )) )
         {
             return;
@@ -185,7 +185,7 @@ internal sealed partial class DesktopIntegration
             return;
         }
 
-        if ( _host.Overlay is not { } overlay )
+        if ( !_host.HasOverlay )
         {
             Notify( message );
 
@@ -193,7 +193,7 @@ internal sealed partial class DesktopIntegration
         }
 
         _controller.Tell( message );
-        overlay.RequestFrame( );
+        _host.RequestFrame( );
     }
 
     /// <summary>

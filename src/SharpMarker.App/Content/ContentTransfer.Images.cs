@@ -44,7 +44,7 @@ internal sealed partial class ContentTransfer
                 _persistence.InstallAsset( image.Asset, image.Png );
                 _controller.ImageRestored( image.Asset );
                 _imageDecodes.AssetInstalled( image.Asset );
-                Overlay?.RefreshAssets( image.Asset );
+                _host.RefreshAssets( image.Asset );
 
                 return true;
             case LoadImage image:
@@ -124,7 +124,7 @@ internal sealed partial class ContentTransfer
         var helper = _hooks.Picker( );
         var text = _host.LanguageText.Services.FileChoosers;
         var viewport = _controller.State.Viewport;
-        var scale = Overlay?.RasterScale ?? 1;
+        var scale = _host.OverlayScale;
         var style = _controller.State.Session.Tools.StyleFor( Tool.Image );
         _host.BeginAcquisition( request,
             stop => ChooseImage( request.Operation, helper, text,

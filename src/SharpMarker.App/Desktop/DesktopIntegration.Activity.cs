@@ -13,7 +13,7 @@ internal sealed partial class DesktopIntegration
     /// </summary>
     internal void NotifyHiddenActivity( OperationId operation, OperationCompletion completion )
     {
-        if ( _host.Overlay is not null || !_controller.State.Operations.TrySlot( operation, out var slot ) ||
+        if ( _host.HasOverlay || !_controller.State.Operations.TrySlot( operation, out var slot ) ||
              slot == OperationSlot.UpdateCheck || !OperationSpecs.For( slot ).FinishesHidden )
         {
             return;

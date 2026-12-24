@@ -46,7 +46,7 @@ internal sealed partial class SettingsCoordinator
         Adopt( appearance.Apply( Config ) );
         if ( _controller.ApplyDesktopAppearance( appearance.Light, appearance.Accent, appearance.ReducedMotion ) )
         {
-            _host.Overlay?.RequestFrame( );
+            _host.RequestFrame( );
         }
     }
 }

@@ -53,7 +53,7 @@ public sealed class AcquisitionBoundaryTests
         {
             using var boundary = Assert.IsType<AcquisitionBoundary>( result );
             Assert.Equal( AcquisitionBoundaryKind.OpenPortal, boundary.Kind );
-            boundary.HideForPortal( null, controller, OperationSlot.RecordingStart, ( ) => { } );
+            CaptureCoordinator.HideForPortal( boundary, null, controller, OperationSlot.RecordingStart, ( ) => { } );
         } );
         await chooser.WaitAsync( TimeSpan.FromSeconds( 1 ), stop.Token );
         Assert.DoesNotContain( controller.Build( ), node => node.Payload is StatusVisual );

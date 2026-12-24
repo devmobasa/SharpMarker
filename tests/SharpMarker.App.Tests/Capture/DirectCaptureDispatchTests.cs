@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
@@ -31,9 +32,9 @@ public sealed class DirectCaptureDispatchTests
             stop.Cancel( );
         }
 
-        var host = Dispatch( request );
+        var reads = Dispatch( request );
 
-        Assert.Equal( 0, host.OverlayReads );
+        Assert.Equal( 0, reads );
     }
 
     /// <summary>The control: a request its worker still waits for asks for the overlay, and is told it is hidden when none shows.</summary>
@@ -42,20 +43,28 @@ public sealed class DirectCaptureDispatchTests
     {
         var request = new DirectCaptureRequest( TimeSpan.FromMilliseconds( 1500 ), TestContext.Current.CancellationToken );
 
-        var host = Dispatch( request );
+        var reads = Dispatch( request );
 
-        Assert.Equal( 1, host.OverlayReads );
+        Assert.Equal( 1, reads );
         Assert.Equal( WorkerNoticeId.DirectOverlayHidden, Assert.IsType<FixedWorkerNotice>( (await request.Result).Failure ).Kind );
     }
 
-    /// <summary>Posts the request to an owner queue and drains it through a capture coordinator whose host shows no overlay.</summary>
-    private static OverlayCountingHost Dispatch( DirectCaptureRequest request )
+    /// <summary>Posts the request to an owner queue and drains it through a capture coordinator whose setup shows no overlay.</summary>
+    private static int Dispatch( DirectCaptureRequest request )
     {
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        var host = new OverlayCountingHost( );
+        var overlayReads = 0;
+        Func<WaylandOverlayRuntime?> overlay = ( ) =>
+        {
+            overlayReads++;
+
+            return null;
+        };
+
+        var host = new UnusedHost( );
         var context = new OwnerContext( null!, result => queue.Post( result ), null!, null!, NullLogger.Instance, TimeProvider.System, null!, null!,
             host );
-        using var coordinator = new CaptureCoordinator( context, new( null!, null!, null!, null! ) );
+        using var coordinator = new CaptureCoordinator( context, new( null!, null!, null!, null!, overlay ) );
 
         Assert.True( queue.Post( request ) );
         queue.Drain( result =>
@@ -66,23 +75,19 @@ public sealed class DirectCaptureDispatchTests
             }
         } );
 
-        return host;
+        return overlayReads;
     }
 
-    /// <summary>A host with no overlay that counts how often the overlay is asked for; nothing else of it is used.</summary>
-    private sealed class OverlayCountingHost : IOwnerHost
+    /// <summary>A host whose members are unused by direct capture dispatch.</summary>
+    private sealed class UnusedHost : IOwnerHost
     {
-        internal int OverlayReads { get; private set; }
+        public bool HasOverlay => false;
 
-        public WaylandOverlayRuntime? Overlay
-        {
-            get
-            {
-                OverlayReads++;
+        public bool OverlayActivated => false;
 
-                return null;
-            }
-        }
+        public float OverlayScale => 1;
+
+        public object? OverlayIdentity => null;
 
         public bool Stopped => false;
 
@@ -93,6 +98,12 @@ public sealed class DirectCaptureDispatchTests
         public ApplicationText LanguageText => throw new NotSupportedException( );
 
         public ClipboardService Clipboard => throw new NotSupportedException( );
+
+        public void RequestFrame( ) => throw new NotSupportedException( );
+
+        public void RefreshAssets( AssetId? asset = null ) => throw new NotSupportedException( );
+
+        public void YieldKeyboardForWindow( ) => throw new NotSupportedException( );
 
         public void Effects( Effect effect ) => throw new NotSupportedException( );
 

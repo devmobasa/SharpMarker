@@ -106,7 +106,7 @@ internal sealed partial class ContentTransfer
         var owned = _persistence.RetainSnapshot( request.Snapshot );
         var pending = _persistence.PendingAssets;
         var generation = ++_clipboardGeneration;
-        var scale = Overlay?.RasterScale ?? 1;
+        var scale = _host.OverlayScale;
         var antialiasing = _host.Config.Performance.EnableAntialiasing;
 
         // The picture has no board, but its ink and text halos show as they do on the board it was copied from, or over the frozen desktop.
@@ -162,7 +162,7 @@ internal sealed partial class ContentTransfer
     private void ReadShapePaste( ReadPaste request )
     {
         var viewport = _controller.State.Viewport;
-        var scale = Overlay?.RasterScale ?? 1;
+        var scale = _host.OverlayScale;
         var style = _controller.State.Session.Tools.StyleFor( Tool.Image );
         _workers.Start( request, async stop =>
         {

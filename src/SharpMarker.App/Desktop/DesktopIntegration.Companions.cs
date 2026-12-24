@@ -14,7 +14,7 @@ internal sealed partial class DesktopIntegration
 
     private void OpenCaptureDirectory( OpenCaptureDirectory request )
     {
-        _host.Overlay?.YieldKeyboardForWindow( );
+        _host.YieldKeyboardForWindow( );
         _workers.Start( request, async stop =>
         {
             var failure = await new CaptureFolderLauncher( _logger, _tools.Helper ).OpenAsync( request.Directory, stop )

@@ -71,10 +71,10 @@ internal sealed partial class DesktopIntegration
         }
 
         _copyingDebugInfo = true;
-        if ( _host.Overlay is { } overlay )
+        if ( _host.HasOverlay )
         {
             _controller.Tell( _controller.UiText.AppNotices.DebugInfoCollecting );
-            overlay.RequestFrame( );
+            _host.RequestFrame( );
         }
 
         var build = _debugInfo;
@@ -143,7 +143,7 @@ internal sealed partial class DesktopIntegration
     /// <summary>A shown overlay says it in a notice; while hidden, as after the tray item, a desktop notification titled with the item says it.</summary>
     private void ReportDebugInfo( string message )
     {
-        if ( _host.Overlay is not { } overlay )
+        if ( !_host.HasOverlay )
         {
             Notifications.Send( _host.LanguageText.Tray.TrayCopyDebugInfo, message );
 
@@ -151,7 +151,7 @@ internal sealed partial class DesktopIntegration
         }
 
         _controller.Tell( message );
-        overlay.RequestFrame( );
+        _host.RequestFrame( );
     }
 }
 

@@ -65,7 +65,7 @@ internal sealed class OnboardingStartup( AppPaths paths, Action<OwnerResult> pos
     /// <summary>Read the marker for this showing at opening and again when Settings gives the overlay back.</summary>
     internal void ReadReleaseNotice( OwnerContext context, bool openingFinished, bool afterSettings = false )
     {
-        if ( !openingFinished || context.Host.Overlay is not { } overlay || context.Controller.OnboardingProgress is not { } progress )
+        if ( !openingFinished || context.Host.OverlayIdentity is not { } overlay || context.Controller.OnboardingProgress is not { } progress )
         {
             return;
         }
@@ -89,7 +89,7 @@ internal sealed class OnboardingStartup( AppPaths paths, Action<OwnerResult> pos
 
     internal void OfferReleaseNotice( InstalledReleaseFound found, OwnerContext context )
     {
-        if ( !ReferenceEquals( found.Overlay, context.Host.Overlay ) || found.Revision != _releaseNoticeRevision )
+        if ( !ReferenceEquals( found.Overlay, context.Host.OverlayIdentity ) || found.Revision != _releaseNoticeRevision )
         {
             return;
         }

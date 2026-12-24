@@ -1,4 +1,5 @@
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
@@ -12,7 +13,21 @@ namespace SharpMarker.App;
 /// <summary>What the owner collaborators read of the application, and what the showing lifecycle asks of it at its points.</summary>
 internal sealed partial class ActiveApplication
 {
-    public WaylandOverlayRuntime? Overlay => Showing.Overlay;
+    internal WaylandOverlayRuntime? Overlay => Showing.Overlay;
+
+    public bool HasOverlay => Overlay is not null;
+
+    public bool OverlayActivated => Overlay?.HasActivated == true;
+
+    public float OverlayScale => Overlay?.RasterScale ?? 1;
+
+    public object? OverlayIdentity => Overlay;
+
+    public void RequestFrame( ) => Overlay?.RequestFrame( );
+
+    public void RefreshAssets( AssetId? asset = null ) => Overlay?.RefreshAssets( asset );
+
+    public void YieldKeyboardForWindow( ) => Overlay?.YieldKeyboardForWindow( );
 
     public bool Stopped => Showing.Stopped;
 

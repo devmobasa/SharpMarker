@@ -1,8 +1,8 @@
 using SharpMarker.Config;
+using SharpMarker.Domain;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Core;
-using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Clipboard;
 
@@ -11,8 +11,26 @@ namespace SharpMarker.App;
 /// <summary>What owner collaborators ask of the application that owns them. Every member is read or called on the owner thread.</summary>
 internal interface IOwnerHost
 {
-    /// <summary>The overlay shown now; null while hidden.</summary>
-    WaylandOverlayRuntime? Overlay { get; }
+    /// <summary>Whether an overlay is shown now.</summary>
+    bool HasOverlay { get; }
+
+    /// <summary>Whether the overlay shown now has activated.</summary>
+    bool OverlayActivated { get; }
+
+    /// <summary>The overlay's raster scale; 1 while hidden.</summary>
+    float OverlayScale { get; }
+
+    /// <summary>The identity of the overlay shown now, compared by reference; null while hidden.</summary>
+    object? OverlayIdentity { get; }
+
+    /// <summary>Asks the overlay shown now for a frame; does nothing while hidden.</summary>
+    void RequestFrame( );
+
+    /// <summary>Refreshes one image asset, or all of them, on the overlay shown now; does nothing while hidden.</summary>
+    void RefreshAssets( AssetId? asset = null );
+
+    /// <summary>Yields keyboard focus so a companion or external window can take it; does nothing while hidden.</summary>
+    void YieldKeyboardForWindow( );
 
     /// <summary>Whether the owner loop is stopping.</summary>
     bool Stopped { get; }

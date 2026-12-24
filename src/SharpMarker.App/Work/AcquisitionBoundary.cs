@@ -2,7 +2,6 @@ using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Localization;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Interaction.Runtime.Host;
-using SharpMarker.Platform.Wayland;
 
 namespace SharpMarker.App;
 
@@ -77,39 +76,6 @@ internal sealed record AcquisitionBoundary( OperationId Operation, AcquisitionBo
         }
 
         AfterRestore( restore );
-    }
-
-    internal void HideForPortal( WaylandOverlayRuntime? overlay, InteractionController controller, OperationSlot slot, Action unmapping )
-    {
-        if ( slot == OperationSlot.RecordingStart )
-        {
-            controller.ClearRecordingPortalPurpose( );
-        }
-
-        if ( overlay is null )
-        {
-            Acknowledged.TrySetResult( false );
-
-            return;
-        }
-
-        var acknowledged = TransferAcknowledgement( );
-        if ( !overlay.SuppressForCapture( Operation, barrier =>
-            {
-                if ( barrier == CaptureBarrier.Canceled )
-                {
-                    acknowledged.TrySetCanceled( );
-
-                    return;
-                }
-
-                unmapping( );
-                overlay.UnmapForDialog( );
-                acknowledged.TrySetResult( true );
-            } ) )
-        {
-            acknowledged.TrySetCanceled( );
-        }
     }
 
     internal void AfterRestore( Action<OperationId, Action<bool>> restore )

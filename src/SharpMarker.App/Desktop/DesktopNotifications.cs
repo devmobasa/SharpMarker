@@ -53,7 +53,7 @@ internal sealed class DesktopNotifications( OwnerContext owner, DesktopTools too
 
     internal void AfterStep( )
     {
-        if ( owner.Host.Overlay is not { } overlay )
+        if ( !owner.Host.HasOverlay )
         {
             return;
         }
@@ -62,15 +62,15 @@ internal sealed class DesktopNotifications( OwnerContext owner, DesktopTools too
         {
             _failure = null;
             owner.Controller.ReportWorkerNotice( failure );
-            overlay.RequestFrame( );
+            owner.Host.RequestFrame( );
         }
 
         // The opening tells notices of its own, so the message waits until the overlay is up.
-        if ( overlay.HasActivated && _unseen is { } unseen )
+        if ( owner.Host.OverlayActivated && _unseen is { } unseen )
         {
             _unseen = null;
             TellUnseen( unseen );
-            overlay.RequestFrame( );
+            owner.Host.RequestFrame( );
         }
     }
 
