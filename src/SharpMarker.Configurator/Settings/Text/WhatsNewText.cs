@@ -6,18 +6,23 @@ namespace SharpMarker.Configurator;
 
 internal enum WhatsNewEntryId
 {
-    Language, PaletteRows, DragTools, ClickHighlight
+    Language, ControlsDodge, InputHud, ClickHighlight, OcrLanguages
 }
 
 internal abstract class WhatsNewText( IReadOnlyDictionary<WhatsNewEntryId, (string Title, string Description)> descriptions,
     Func<string, string>? transform = null )
 {
+    private const string ControlsDodgeKey = "controlsDodge";
+
+    private const string OcrLanguagesKey = "ocrLanguages";
+
     internal static ImmutableArray<(WhatsNewEntryId Id, ConfiguratorFieldTarget Target)> Entries { get; } =
     [
         (WhatsNewEntryId.Language, ConfiguratorFieldTarget.Language),
-        (WhatsNewEntryId.PaletteRows, new( ConfiguratorSections.Overlay, PaletteRowLimits.Key )),
-        (WhatsNewEntryId.DragTools, new( DragSettingNames.Drawing, DragSettingNames.DragTools )),
-        (WhatsNewEntryId.ClickHighlight, ConfiguratorFieldTarget.ClickHighlight)
+        (WhatsNewEntryId.ControlsDodge, new( ConfiguratorSections.Overlay, ControlsDodgeKey )),
+        (WhatsNewEntryId.InputHud, ConfiguratorFieldTarget.InputHud),
+        (WhatsNewEntryId.ClickHighlight, ConfiguratorFieldTarget.ClickHighlight),
+        (WhatsNewEntryId.OcrLanguages, new( SettingsCatalogNames.Capture, OcrLanguagesKey ))
     ];
 
     internal abstract string TryIt { get; }
@@ -54,9 +59,10 @@ internal sealed class EnglishWhatsNewText( Func<string, string>? transform = nul
         new Dictionary<WhatsNewEntryId, (string, string)>
         {
             [WhatsNewEntryId.Language] = ("Interface language", "Switch Wayscriber between English and Simplified Chinese."),
-            [WhatsNewEntryId.PaletteRows] = ("Command palette rows", "Choose how many results the command palette shows before it scrolls."),
-            [WhatsNewEntryId.DragTools] = ("Drag shortcuts", "Choose the drawing tool for each mouse button and modifier."),
-            [WhatsNewEntryId.ClickHighlight] = ("Click highlight", "Show a ring around the pointer when you click on the canvas.")
+            [WhatsNewEntryId.ControlsDodge] = ("Controls dodge the pen", "Slide the toolbar and status bar aside while you draw near them."),
+            [WhatsNewEntryId.InputHud] = ("Input HUD", "Show pressed keys and mouse clicks as chips for demos and screencasts."),
+            [WhatsNewEntryId.ClickHighlight] = ("Click highlight", "Show a ring around the pointer when you click on the canvas."),
+            [WhatsNewEntryId.OcrLanguages] = ("Copy text from screen", "Choose the Tesseract languages used to recognize text in a screen region.")
         };
 }
 
@@ -74,8 +80,9 @@ internal sealed class SimplifiedChineseWhatsNewText( ) : WhatsNewText( Words )
         new Dictionary<WhatsNewEntryId, (string, string)>
         {
             [WhatsNewEntryId.Language] = ("界面语言", "在英语和简体中文之间切换 Wayscriber 的界面语言。"),
-            [WhatsNewEntryId.PaletteRows] = ("命令面板行数", "设置命令面板滚动前最多显示多少条结果。"),
-            [WhatsNewEntryId.DragTools] = ("拖动快捷键", "为每种鼠标按键和修饰键组合选择绘图工具。"),
-            [WhatsNewEntryId.ClickHighlight] = ("点击高亮", "在画布上点击时，在指针周围显示圆环。")
+            [WhatsNewEntryId.ControlsDodge] = ("控件避让画笔", "在控件附近绘图时，自动移开工具栏和状态栏。"),
+            [WhatsNewEntryId.InputHud] = ("输入提示", "在录屏和演示时，用标签片显示按下的按键和鼠标点击。"),
+            [WhatsNewEntryId.ClickHighlight] = ("点击高亮", "在画布上点击时，在指针周围显示圆环。"),
+            [WhatsNewEntryId.OcrLanguages] = ("复制屏幕文字", "选择识别屏幕区域文字时使用的 Tesseract 语言。")
         };
 }
