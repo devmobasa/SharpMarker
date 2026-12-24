@@ -14,10 +14,10 @@ public sealed partial class SimplifiedChineseEditorTests
         Controls = new SimplifiedChineseControlsText( ),
         Boards = new SimplifiedChineseBoardsEditorText( ),
         Profiles = new SimplifiedChineseRenderProfilesText( ),
-        Presets = new SimplifiedChinesePresetsText( ),
+        Presets = PresetsText.SimplifiedChinese,
         ToolbarLayouts = new SimplifiedChineseToolbarLayoutsText( ),
         Documents = new SimplifiedChineseDocumentText( new EnglishConfigurationNoticesText( ) ),
-        Keybindings = new SimplifiedChineseKeybindingsText( ),
+        Keybindings = KeybindingsText.SimplifiedChinese,
         Background = new SimplifiedChineseBackgroundText( ),
         SavedSessions = new SimplifiedChineseSavedSessionsText( ),
         About = new SimplifiedChineseAboutText( )

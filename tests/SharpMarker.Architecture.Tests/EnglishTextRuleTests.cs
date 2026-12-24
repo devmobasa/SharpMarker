@@ -141,7 +141,7 @@ public sealed class EnglishTextRuleTests
                  "new System.Collections.Generic.Dictionary<SharpMarker.Interaction.Input.MouseButton, string>()) {} " +
                  "string Caption(SharpMarker.Interaction.Operations.WorkerNotice n) => n.Diagnostic; } }",
         "src/SharpMarker.Interaction/Localization/EnglishProbeText.cs" )]
-    [InlineData( "class Probe { object Read() => new SharpMarker.Configurator.EnglishKeybindingsText(); }" )]
+    [InlineData( "class Probe { object Read() => new SharpMarker.Configurator.EnglishDocumentText(); }" )]
     [InlineData( "class Probe { void Read(SharpMarker.Configurator.KeybindingsText text = null) {} }" )]
     [InlineData( "class Probe { void Read(SharpMarker.Configurator.ToolbarLayoutsText text = null) {} }" )]
     [InlineData( "class Probe { string Read(SharpMarker.Config.BindingIssue issue) => SharpMarker.Config.BindingValidation.FormatDiagnostic(issue); }",

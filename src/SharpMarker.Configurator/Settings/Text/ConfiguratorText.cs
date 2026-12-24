@@ -58,9 +58,9 @@ public sealed record ConfiguratorText(
         Search = new EnglishSettingsSearchText( ),
         About = new EnglishAboutText( ),
         ConfigurationChoices = new EnglishConfigurationChoicesText( ),
-        Keybindings = new EnglishKeybindingsText( ),
+        Keybindings = KeybindingsText.English,
         ToolbarLayouts = new EnglishToolbarLayoutsText( ),
-        Presets = new EnglishPresetsText( ),
+        Presets = PresetsText.English,
         Documents = new EnglishDocumentText( ),
         Background = new EnglishBackgroundText( ),
         Positions = new EnglishPositionPickerText( ),
@@ -70,7 +70,7 @@ public sealed record ConfiguratorText(
         Structure = new EnglishSettingsStructureText( ),
         SavedSessions = new EnglishSavedSessionsText( ),
         CanonicalSearch = new( new EnglishInterfaceText( ), new EnglishSettingsText( ), new EnglishBoardsEditorText( ),
-            new EnglishSettingsSearchText( ), new EnglishPresetsText( ), new EnglishToolbarLayoutsText( ), new EnglishConfigurationChoicesText( ),
+            new EnglishSettingsSearchText( ), PresetsText.English, new EnglishToolbarLayoutsText( ), new EnglishConfigurationChoicesText( ),
             new EnglishStylePreviewText( ), new EnglishDiagnosticsText( ), new EnglishSettingsStructureText( ), new EnglishDragShortcutText( ),
             new EnglishSavedSessionsText( ) )
     };

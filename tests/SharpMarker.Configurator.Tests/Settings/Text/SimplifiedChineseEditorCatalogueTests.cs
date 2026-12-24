@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using System.Reflection;
 using SharpMarker.Config;
+using SharpMarker.Domain;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -124,7 +125,7 @@ public sealed class SimplifiedChineseEditorCatalogueTests
     private static void AssertInvariantNumbers( )
     {
         var editor = EditorText.SimplifiedChinese;
-        var presets = new SimplifiedChinesePresetsText( );
+        var presets = PresetsText.SimplifiedChinese;
         Assert.Equal( "1.5%", editor.Percent( 1.5 ) );
         Assert.Equal( "1.25x", editor.AdjacentUnit( 1.25, "x" ) );
         Assert.Equal( "1.5 像素", editor.Pixels( "1.5" ) );
@@ -132,7 +133,7 @@ public sealed class SimplifiedChineseEditorCatalogueTests
         Assert.Equal( "重置 1000 项设置？", new SimplifiedChineseControlsText( ).ResetQuestion( 1000 ) );
         Assert.Equal( "快捷颜色 · 2 种颜色", presets.OneColor( 2 ) );
         Assert.Equal( presets.OneColor( 2 ), presets.ManyColors( 2 ) );
-        var bindings = new SimplifiedChineseKeybindingsText( );
+        var bindings = KeybindingsText.SimplifiedChinese;
         Assert.Equal( bindings.ResetOne( 2 ), bindings.ResetMany( 2 ) );
         Assert.Equal( bindings.ResetOneTaking( 2, "Ctrl+K" ), bindings.ResetManyTaking( 2, "Ctrl+K" ) );
     }
@@ -191,6 +192,57 @@ public sealed class SimplifiedChineseEditorCatalogueTests
                 1 => WindowsDisplayIdentityStatus.Ambiguous,
                 _ => WindowsDisplayIdentityStatus.Unavailable
             };
+        }
+
+        if ( type == typeof( BindingProblem ) )
+        {
+            var kind = variant switch
+            {
+                0 => BindingProblemKind.Empty,
+                1 => BindingProblemKind.CannotBind,
+                _ => BindingProblemKind.UnsupportedKey
+            };
+
+            return new BindingProblem( kind, LocalNames.Argument );
+        }
+
+        if ( type == typeof( BindingIssue ) )
+        {
+            var ids = EnglishCommandText.Instance.Entries.Keys.Take( 2 ).ToArray( );
+
+            return variant switch
+            {
+                0 => new BindingIssue( BindingIssueKind.UnknownCommand, ids[0], LocalNames.Argument ),
+                1 => new BindingIssue( BindingIssueKind.UnsupportedBinding, ids[0], LocalNames.Argument ),
+                _ => new BindingIssue( BindingIssueKind.Collision, ids[0], "Ctrl+Shift+K", ids[1], WinnerExplicit: true )
+            };
+        }
+
+        if ( type == typeof( CommandText ) )
+        {
+            return EnglishCommandText.Instance;
+        }
+
+        if ( type == typeof( IReadOnlyList<CommandId> ) )
+        {
+            return EnglishCommandText.Instance.Entries.Keys.Take( variant == 0 ? 2 : 3 ).ToArray( );
+        }
+
+        if ( type == typeof( BoardTone ) )
+        {
+            return variant switch
+            {
+                0 => BoardTone.Light,
+                1 => BoardTone.Dark,
+                _ => BoardTone.Both
+            };
+        }
+
+        if ( type == typeof( PresetSlot ) )
+        {
+            var style = new Style( new Rgba( 0, 0, 0 ), 2, null, 1, LineCap.Round, LineJoin.Round );
+
+            return variant == 0 ? null! : new PresetSlot( Tool.Pen, style, new TextStyle( "Sans", 20 ) );
         }
 
         return Type.GetTypeCode( type ) switch

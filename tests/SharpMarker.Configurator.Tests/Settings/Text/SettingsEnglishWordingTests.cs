@@ -42,8 +42,8 @@ public sealed class SettingsEnglishWordingTests
         new EnglishInterfaceText( transform ), new EnglishCompanionText( transform ), new EnglishChoiceText( transform ),
         new EnglishSettingsText( transform ), new EnglishControlsText( transform ), new EnglishBoardsEditorText( transform ),
         new EnglishRenderProfilesText( transform ), TransformedText.Of( EditorText.English, transform ), new EnglishSettingsSearchText( transform ),
-        new EnglishAboutText( transform ), new EnglishKeybindingsText( transform ), new EnglishToolbarLayoutsText( transform ),
-        new EnglishPresetsText( transform ), new EnglishDocumentText( transform ), new EnglishBackgroundText( transform ),
+        new EnglishAboutText( transform ), TransformedText.Of( KeybindingsText.English, transform ), new EnglishToolbarLayoutsText( transform ),
+        TransformedText.Of( PresetsText.English, transform ), new EnglishDocumentText( transform ), new EnglishBackgroundText( transform ),
         new EnglishPositionPickerText( transform ), new EnglishDiagnosticsText( transform ), new EnglishSettingsStructureText( transform ),
         new EnglishSavedSessionsText( transform )
     ];
@@ -63,7 +63,7 @@ public sealed class SettingsEnglishWordingTests
 
         return
         [
-            new EnglishInterfaceText( ).SearchKeywords, new EnglishPresetsText( ).PaletteKeywords, new EnglishBoardsEditorText( ).GalleryKeywords,
+            new EnglishInterfaceText( ).SearchKeywords, PresetsText.English.PaletteKeywords, new EnglishBoardsEditorText( ).GalleryKeywords,
             drags.SuggestKeywords, drags.HintKeywords, .. commands, .. settings
         ];
     }
