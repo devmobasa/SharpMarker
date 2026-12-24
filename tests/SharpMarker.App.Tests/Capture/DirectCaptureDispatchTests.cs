@@ -81,13 +81,13 @@ public sealed class DirectCaptureDispatchTests
     /// <summary>A host whose members are unused by direct capture dispatch.</summary>
     private sealed class UnusedHost : IOwnerHost
     {
-        public bool HasOverlay => false;
+        public bool HasOverlay => throw new NotSupportedException( );
 
-        public bool OverlayActivated => false;
+        public bool OverlayActivated => throw new NotSupportedException( );
 
-        public float OverlayScale => 1;
+        public float OverlayScale => throw new NotSupportedException( );
 
-        public object? OverlayIdentity => null;
+        public object? OverlayIdentity => throw new NotSupportedException( );
 
         public bool Stopped => false;
 
