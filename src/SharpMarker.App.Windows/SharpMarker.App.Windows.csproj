@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../licenses/Notices.props" />
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SharpMarker.App.Windows</AssemblyName>
+    <!-- The file description Task Manager shows for the running app; it matches BuildInfo.ProductName. -->
+    <AssemblyTitle>Wayscriber</AssemblyTitle>
+    <Version>$(SharpMarkerProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SharpMarker.App.Windows.Tests" />
+    <ProjectReference Include="../SharpMarker.Desktop/SharpMarker.Desktop.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+</Project>

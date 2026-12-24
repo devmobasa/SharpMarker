@@ -109,8 +109,8 @@ public sealed class KnownFailureTests
         return tests;
     }
 
-    private static IEnumerable<string> TestSources( string root ) => new[] { "tests", "spikes" }
-        .SelectMany( folder => Directory.EnumerateFiles( Path.Combine( root, folder ), "*Tests*.cs", SearchOption.AllDirectories ) )
+    private static IEnumerable<string> TestSources( string root ) => Directory
+        .EnumerateFiles( Path.Combine( root, "tests" ), "*Tests*.cs", SearchOption.AllDirectories )
         .Concat( Directory.EnumerateFiles( Path.Combine( root, "tests" ), "*Measurements.cs", SearchOption.AllDirectories ) )
         .Where( path => !path.Contains( $"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal ) );
 

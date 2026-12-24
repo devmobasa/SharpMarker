@@ -8,8 +8,8 @@ namespace SharpMarker.Architecture.Tests;
 public sealed class StateMachineTests
 {
     private static IEnumerable<string> Projects => ArchitectureRules.AllowedReferences.Keys
-        .Append( ProjectModel.DesktopPreview )
-        .Append( ProjectModel.DesktopPreviewMac );
+        .Append( ProjectModel.Desktop )
+        .Append( ProjectModel.AppMac );
 
     [Fact]
     public void EveryStateShapedTypeHeldByAFieldIsListed( )

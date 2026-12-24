@@ -6,9 +6,9 @@ Wayscriber for Windows can request several composition paths, including an exper
 antialiasing. Diagnostics reports the selected display's refresh rate, the renderer once observed, and the latest compose/copy
 timings. The CSV trace records application stages with a monotonic clock. The Windows smoke test on the 4K Dell at 60 Hz validated
 Settings and the diagnostic report. Sustained 240 FPS on an active 240 Hz output still needs measurement.
-[Launch options](../../spikes/WindowsProof/ProofOptions.cs) · [Frame CSV](../../spikes/WindowsProof/FrameTraceFile.cs) ·
-[Canvas frame events](../../spikes/DesktopPreview/PreviewFrameEvents.cs) ·
-[Diagnostics report](../../spikes/DesktopPreview/PreviewPanel.Diagnostics.cs)
+[Launch options](../../src/SharpMarker.App.Windows/ProofOptions.cs) · [Frame CSV](../../src/SharpMarker.App.Windows/FrameTraceFile.cs) ·
+[Canvas frame events](../../src/SharpMarker.Desktop/PreviewFrameEvents.cs) ·
+[Diagnostics report](../../src/SharpMarker.Desktop/PreviewPanel.Diagnostics.cs)
 
 ## Plan
 

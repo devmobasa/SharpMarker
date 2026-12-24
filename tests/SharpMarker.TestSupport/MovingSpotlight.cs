@@ -8,9 +8,9 @@ using SkiaSharp;
 namespace SharpMarker.TestSupport;
 
 /// <summary>
-/// The moving-spotlight frames whose budget the Rendering tests time under the JIT and the Phase0 harness times in a Native AOT build: 200
-/// boxes on a board or over a frozen desktop, and a magnifying lens moving two pixels a frame. Phase0 compiles this same file, so both
-/// time the same frames over the same window.
+/// The moving-spotlight frames whose budget the Rendering tests time under the JIT and the SharpMarker.AotChecks harness times in a Native
+/// AOT build: 200 boxes on a board or over a frozen desktop, and a magnifying lens moving two pixels a frame. SharpMarker.AotChecks compiles
+/// this same file, so both time the same frames over the same window.
 /// </summary>
 public static class MovingSpotlight
 {

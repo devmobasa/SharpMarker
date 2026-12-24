@@ -58,24 +58,21 @@ public sealed class DesktopSessionIsolationTests
     {
         var root = ProjectModel.RepositoryRoot( );
         var unsafeCalls = new List<string>( );
-        foreach ( var folder in new[] { "tests", "spikes/DesktopPreview.Tests", "spikes/DesktopPreview.Mac.Tests" } )
+        foreach ( var file in Directory.EnumerateFiles( Path.Combine( root, "tests" ), "*.cs", SearchOption.AllDirectories ) )
         {
-            foreach ( var file in Directory.EnumerateFiles( Path.Combine( root, folder ), "*.cs", SearchOption.AllDirectories ) )
+            if ( IsBuildOutput( file ) )
             {
-                if ( IsBuildOutput( file ) )
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                var tree = CSharpSyntaxTree.ParseText( File.ReadAllText( file ), cancellationToken: TestContext.Current.CancellationToken );
-                var calls = Invocations( tree );
-                foreach ( var call in calls )
+            var tree = CSharpSyntaxTree.ParseText( File.ReadAllText( file ), cancellationToken: TestContext.Current.CancellationToken );
+            var calls = Invocations( tree );
+            foreach ( var call in calls )
+            {
+                if ( call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ForThisProcess" } member &&
+                     member.Expression.ToString( ).EndsWith( "DesktopTools", StringComparison.Ordinal ) )
                 {
-                    if ( call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ForThisProcess" } member &&
-                         member.Expression.ToString( ).EndsWith( "DesktopTools", StringComparison.Ordinal ) )
-                    {
-                        unsafeCalls.Add( Path.GetRelativePath( root, file ) );
-                    }
+                    unsafeCalls.Add( Path.GetRelativePath( root, file ) );
                 }
             }
         }

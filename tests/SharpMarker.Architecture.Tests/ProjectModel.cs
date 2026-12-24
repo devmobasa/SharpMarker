@@ -14,11 +14,11 @@ internal static class ProjectModel
 {
     public const string SolutionFile = "SharpMarker.slnx";
 
-    internal const string DesktopPreview = "DesktopPreview";
+    internal const string Desktop = "Desktop";
 
-    internal const string DesktopPreviewMac = "DesktopPreview.Mac";
+    internal const string AppMac = "App.Mac";
 
-    internal const string WindowsProof = "WindowsProof";
+    internal const string AppWindows = "App.Windows";
 
     internal const string WindowsLauncher = "WindowsLauncher";
 
@@ -37,14 +37,12 @@ internal static class ProjectModel
         throw new DirectoryNotFoundException( "Run architecture checks in the repository checkout." );
     }
 
-    public static string ProjectDirectory( string root, string project ) => project is DesktopPreview or DesktopPreviewMac or WindowsProof or WindowsLauncher
-        ? Path.Combine( root, "spikes", project )
-        : Path.Combine( root, "src", "SharpMarker." + project );
+    public static string ProjectDirectory( string root, string project ) => Path.Combine( root, "src", "SharpMarker." + project );
 
     public static string[] RecordedArguments( string root, string project )
     {
         var directory = ProjectDirectory( root, project );
-        var framework = project == WindowsProof ? "net11.0-windows10.0.19041.0" : "net11.0";
+        var framework = project == AppWindows ? "net11.0-windows10.0.19041.0" : "net11.0";
         var path = Path.Combine( directory, "obj", Configuration, framework, "SharpMarker." + project + ".CompilerArguments.rsp" );
         if ( !File.Exists( path ) )
         {

@@ -22,7 +22,7 @@ public sealed class PreparedResultExhaustivenessTests
         var root = ProjectModel.RepositoryRoot( );
         var services = ProjectModel.Load( root, "Services" );
         var app = ProjectModel.Load( root, "App" );
-        var preview = LoadPreview( root );
+        var preview = ProjectModel.Load( root, ProjectModel.Desktop );
         Assert.Empty( Errors( services ) );
         Assert.Empty( Errors( app ) );
         Assert.Empty( Errors( preview ) );
@@ -33,14 +33,6 @@ public sealed class PreparedResultExhaustivenessTests
         Assert.Empty( Errors( changed ) );
         AssertCheckedReader( WithServices( app, changed ), appFile, appMethod );
         AssertCheckedReader( WithServices( preview, changed ), previewFile, previewMethod );
-    }
-
-    private static CSharpCompilation LoadPreview( string root )
-    {
-        var directory = Path.Combine( root, "spikes", "DesktopPreview" );
-        var arguments = Path.Combine( directory, "obj", ProjectModel.Configuration, "net11.0", "SharpMarker.DesktopPreview.CompilerArguments.rsp" );
-
-        return ProjectModel.Create( "DesktopPreview", directory, File.ReadAllLines( arguments ) );
     }
 
     private static CSharpCompilation WithServices( CSharpCompilation reader, CSharpCompilation services )

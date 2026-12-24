@@ -43,8 +43,8 @@ public sealed class ProvenanceTests
     /// </summary>
     [Theory]
     [InlineData( "runtimes/linux-", "src/SharpMarker.App", "src/SharpMarker.Configurator" )]
-    [InlineData( "runtimes/win", "spikes/WindowsProof", "spikes/WindowsLauncher", "src/SharpMarker.Configurator" )]
-    [InlineData( "runtimes/osx", "spikes/DesktopPreview.Mac", "src/SharpMarker.Configurator" )]
+    [InlineData( "runtimes/win", "src/SharpMarker.App.Windows", "src/SharpMarker.WindowsLauncher", "src/SharpMarker.Configurator" )]
+    [InlineData( "runtimes/osx", "src/SharpMarker.App.Mac", "src/SharpMarker.Configurator" )]
     public void EveryPackageOfEachReleaseHasAVersionedNotice( string nativeAssets, params string[] projects )
     {
         var root = ProjectModel.RepositoryRoot( );

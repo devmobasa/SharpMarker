@@ -10,7 +10,7 @@ public sealed class PublishNoticeTests
     [Theory]
     [InlineData( "src/SharpMarker.App/SharpMarker.App.csproj" )]
     [InlineData( "src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" )]
-    [InlineData( "spikes/WindowsProof/SharpMarker.WindowsProof.csproj" )]
+    [InlineData( "src/SharpMarker.App.Windows/SharpMarker.App.Windows.csproj" )]
     public async Task PublishIncludesEveryNoticeAndNotTheNoticeProps( string project )
     {
         var configuration = typeof( PublishNoticeTests ).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>( )!.Configuration;

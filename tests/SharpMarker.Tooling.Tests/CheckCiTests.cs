@@ -13,22 +13,22 @@ public sealed class CheckCiTests
         work.Write( "SharpMarker.slnx", """
             <Solution>
               <Project Path="src/SharpMarker.App/SharpMarker.App.csproj" />
-              <Project Path="spikes/NewProof/NewProof.csproj" />
+              <Project Path="tools/NewProof/NewProof.csproj" />
             </Solution>
             """ );
         work.Write( "src/SharpMarker.App/obj/project.assets.json", "{}" );
-        work.Write( "spikes/NewProof/NewProof.csproj", "<Project />" );
+        work.Write( "tools/NewProof/NewProof.csproj", "<Project />" );
         var stub = work.Write( "dotnet", """
             #!/bin/sh
             set -eu
             case "$1" in
               restore)
                 test "$2" = SharpMarker.slnx
-                mkdir -p spikes/NewProof/obj
-                touch spikes/NewProof/obj/project.assets.json
+                mkdir -p tools/NewProof/obj
+                touch tools/NewProof/obj/project.assets.json
                 ;;
               build)
-                test -f spikes/NewProof/obj/project.assets.json || exit 42
+                test -f tools/NewProof/obj/project.assets.json || exit 42
                 exit 43
                 ;;
             esac

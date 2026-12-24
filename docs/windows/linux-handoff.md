@@ -11,24 +11,24 @@ git fetch origin
 git switch windows
 git pull --ff-only origin windows
 dotnet --version
-dotnet build spikes/WindowsProof/SharpMarker.WindowsProof.csproj -c Release
-dotnet build spikes/WindowsProof.Tests/SharpMarker.WindowsProof.Tests.csproj -c Release
-dotnet test spikes/DesktopPreview.Tests/SharpMarker.DesktopPreview.Tests.csproj -c Release \
+dotnet build src/SharpMarker.App.Windows/SharpMarker.App.Windows.csproj -c Release
+dotnet build tests/SharpMarker.App.Windows.Tests/SharpMarker.App.Windows.Tests.csproj -c Release
+dotnet test tests/SharpMarker.Desktop.Tests/SharpMarker.Desktop.Tests.csproj -c Release \
   --filter 'FullyQualifiedName~DisplayInputTests|FullyQualifiedName~OutputPresentationTests|FullyQualifiedName~DisplayRegionCaptureTests|FullyQualifiedName~ForegroundReturnTests'
 dotnet test tests/SharpMarker.Domain.Tests/SharpMarker.Domain.Tests.csproj -c Release
 ```
 
-The Windows projects already set `EnableWindowsTargeting`. A Linux build checks compilation against the Windows SDK. Keep native WinRT, Win32, and Media Foundation calls isolated under `spikes/WindowsProof`, and test orchestration with fake frames, outputs, or lifecycle events. Run builds and tests sequentially within one checkout because the compiler source-formatting pass shares intermediate directories. Commit each feature separately. Use C# runfiles for new standalone tools. [Repository conventions](../../AGENTS.md)
+The Windows projects already set `EnableWindowsTargeting`. A Linux build checks compilation against the Windows SDK. Keep native WinRT, Win32, and Media Foundation calls isolated under `src/SharpMarker.App.Windows`, and test orchestration with fake frames, outputs, or lifecycle events. Run builds and tests sequentially within one checkout because the compiler source-formatting pass shares intermediate directories. Commit each feature separately. Use C# runfiles for new standalone tools. [Repository conventions](../../AGENTS.md)
 
 ## Multiple drawing displays
 
-Start with shared decoded image delivery. Each presenter needs access to the same decoded asset, including when one output is added or replaced. Then add an owner for the set of drawing and passthrough windows. Reconcile output geometry and visibility on that owner, retire input from stale geometry, and keep one pointer gesture and one keyboard owner across the shared scene and undo history. Include every owned window in capture suppression. Keep the existing single-output default while bringing up additional surfaces. [Display plan](displays.md) · [Input ownership](../../spikes/DesktopPreview/PreviewDisplayInput.cs) · [Output presentation](../../spikes/DesktopPreview/PreviewOutputPresentation.cs) · [Image decode flow](../../spikes/DesktopPreview/PreviewImageDecodes.cs)
+Start with shared decoded image delivery. Each presenter needs access to the same decoded asset, including when one output is added or replaced. Then add an owner for the set of drawing and passthrough windows. Reconcile output geometry and visibility on that owner, retire input from stale geometry, and keep one pointer gesture and one keyboard owner across the shared scene and undo history. Include every owned window in capture suppression. Keep the existing single-output default while bringing up additional surfaces. [Display plan](displays.md) · [Input ownership](../../src/SharpMarker.Desktop/PreviewDisplayInput.cs) · [Output presentation](../../src/SharpMarker.Desktop/PreviewOutputPresentation.cs) · [Image decode flow](../../src/SharpMarker.Desktop/PreviewImageDecodes.cs)
 
 On Linux, extend headless tests for asset reuse, independent damage, topology changes during gestures, and capture suppression across all surfaces. On Windows, check rendering and input across mixed-DPI outputs, clone mode, disconnect and reconnect, and lock and resume. Enable monitor-role settings after their behavior is verified.
 
 ## Live recording and capture
 
-The Windows frame source can reuse a device, frame pool, and staging texture. The bounded clip prototype accepts timestamped frames and has encoded and decoded synthetic H.264 video on Windows. Start by replacing the finite clip path with a bounded, continuous producer and encoder flow. Test timestamp ordering, queue overflow, source loss, cancellation, and stop versus discard with fake frames. Keep completed takes private until finalization and validation succeed, and preserve a completed take when export fails so it can be retried. [Capture and recording plan](capture.md#c-recording) · [Windows display frame source](../../spikes/WindowsProof/WindowsDisplayFrameSource.cs) · [Clip prototype](../../spikes/WindowsProof/WindowsVideoClip.cs) · [Take storage](../../src/SharpMarker.Services/Recording/RecordingTake.cs)
+The Windows frame source can reuse a device, frame pool, and staging texture. The bounded clip prototype accepts timestamped frames and has encoded and decoded synthetic H.264 video on Windows. Start by replacing the finite clip path with a bounded, continuous producer and encoder flow. Test timestamp ordering, queue overflow, source loss, cancellation, and stop versus discard with fake frames. Keep completed takes private until finalization and validation succeed, and preserve a completed take when export fails so it can be retried. [Capture and recording plan](capture.md#c-recording) · [Windows display frame source](../../src/SharpMarker.App.Windows/WindowsDisplayFrameSource.cs) · [Clip prototype](../../src/SharpMarker.App.Windows/WindowsVideoClip.cs) · [Take storage](../../src/SharpMarker.Services/Recording/RecordingTake.cs)
 
 On Windows, verify sustained capture, playback, sleep, output loss, window exclusion, ink behavior, and export retries before enabling Record. For screenshots, verify real pixels and exclusion on the selected display first. Window picking, full-display annotated export, and cross-display capture are separate milestones. Confirm region OCR with the configured engine and the Windows clipboard. [Screenshot acceptance](capture.md#screenshot-acceptance) · [OCR acceptance](capture.md#ocr-acceptance)
 

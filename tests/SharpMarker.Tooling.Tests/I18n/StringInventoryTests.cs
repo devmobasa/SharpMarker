@@ -135,23 +135,25 @@ public sealed class StringInventoryTests
     }
 
     [Fact]
-    public void TheShippedHostsUnderSpikesAreInventoriedAndTheirTestsAndExperimentsAreNot( )
+    public void TheShippedHostsUnderSrcAreInventoriedAndTestProjectsAreNot( )
     {
         var root = Directory.CreateTempSubdirectory( );
         try
         {
-            Directory.CreateDirectory( Path.Combine( root.FullName, "src" ) );
-            string[] folders = ["DesktopPreview", "DesktopPreview.Mac", "WindowsProof", "WindowsLauncher", "DesktopPreview.Tests", "Experiment"];
+            string[] folders = ["SharpMarker.Desktop", "SharpMarker.App.Mac", "SharpMarker.App.Windows", "SharpMarker.WindowsLauncher"];
             foreach ( var folder in folders )
             {
-                var host = Directory.CreateDirectory( Path.Combine( root.FullName, "spikes", folder ) );
+                var host = Directory.CreateDirectory( Path.Combine( root.FullName, "src", folder ) );
                 File.WriteAllText( Path.Combine( host.FullName, "Panel.cs" ), "class Panel { string Title => \"Help\"; }" );
             }
+
+            var tests = Directory.CreateDirectory( Path.Combine( root.FullName, "tests", "SharpMarker.Desktop.Tests" ) );
+            File.WriteAllText( Path.Combine( tests.FullName, "Panel.cs" ), "class Panel { string Title => \"Help\"; }" );
 
             var report = StringInventory.Scan( root.FullName );
 
             Assert.True( report.HasUnreviewed );
-            Assert.Equal( ["DesktopPreview.Mac", "DesktopPreview", "WindowsLauncher", "WindowsProof"],
+            Assert.Equal( ["SharpMarker.App.Mac", "SharpMarker.App.Windows", "SharpMarker.Desktop", "SharpMarker.WindowsLauncher"],
                 report.Entries.Select( entry => entry.File.Split( '/' )[1] ) );
         }
         finally

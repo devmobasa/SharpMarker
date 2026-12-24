@@ -90,8 +90,8 @@ step 'Diagnostics binary positive control'
 step 'CLI smoke tests'
 "$sm_dotnet" "$sm_tool" validate native-cli --binary "$sm_out/native/SharpMarker.App"
 step 'Native AOT contracts and frame budgets build'
-"$sm_dotnet" publish spikes/Phase0/Phase0.csproj -c Release -r linux-x64 -p:PublishAot=true -warnaserror -o "$sm_out/spikes"
+"$sm_dotnet" publish tools/SharpMarker.AotChecks/SharpMarker.AotChecks.csproj -c Release -r linux-x64 -p:PublishAot=true -warnaserror -o "$sm_out/aot-checks"
 step 'Native persistence and rendering contracts'
-"$sm_out/spikes/Phase0" --contracts tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
+"$sm_out/aot-checks/SharpMarker.AotChecks" --contracts tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
 step 'Native frame budgets'
-"$sm_out/spikes/Phase0" --frame-budgets tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf
+"$sm_out/aot-checks/SharpMarker.AotChecks" --frame-budgets tests/SharpMarker.TestSupport/Fixtures/ExportBaseline/LiberationSans-Regular.ttf

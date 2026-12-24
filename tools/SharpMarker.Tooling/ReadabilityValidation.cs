@@ -9,7 +9,7 @@ public static class ReadabilityValidation
     {
         root = Path.GetFullPath( root );
         output ??= Console.Out;
-        var projects = new[] { "src", "vendor", "tests", "tools", "spikes" }
+        var projects = new[] { "src", "vendor", "tests", "tools" }
             .SelectMany( folder => Directory.EnumerateFiles( Path.Combine( root, folder ), "*.csproj", SearchOption.AllDirectories ) )
             .Where( path => !Path
                 .GetRelativePath( root, path )

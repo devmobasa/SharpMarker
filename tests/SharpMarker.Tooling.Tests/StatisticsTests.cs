@@ -57,7 +57,7 @@ public sealed class StatisticsTests
 
         var binary = Path.Combine( work.Root, "round" );
         var compilation = await ToolProcess.Run( "gcc",
-            ["-Wall", "-Wextra", "-Werror", "-I" + Path.Combine( Workspace.Repository, "spikes/fractional" ), source, "-o", binary],
+            ["-Wall", "-Wextra", "-Werror", "-I" + Path.Combine( Workspace.Repository, "tools/SharpMarker.Proofs/Fractional" ), source, "-o", binary],
             cancellation: TestContext.Current.CancellationToken );
 
         Assert.Equal( 0, compilation.ExitCode );

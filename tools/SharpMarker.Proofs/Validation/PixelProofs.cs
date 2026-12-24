@@ -233,7 +233,7 @@ internal static class PixelProofs
         var binary = Path.Combine( output, PathNames.ReferenceClient );
         await Checked( ToolingTokens.PathNames.Gcc, [
                 ToolingTokens.CliOptions.O2, ToolingTokens.CliOptions.Wall, ToolingTokens.CliOptions.Wextra, ToolingTokens.CliOptions.Werror,
-                ToolingTokens.CliOptions.I + output, ToolingTokens.CliOptions.O, binary, Path.Combine( root, PathNames.SpikesFractionalClientC ),
+                ToolingTokens.CliOptions.I + output, ToolingTokens.CliOptions.O, binary, Path.Combine( root, PathNames.ProofsFractionalClientC ),
                 .. Protocols.Select( protocol => Path.Combine( output, protocol.Name + ToolingTokens.PathNames.C ) ), ToolingTokens.CliOptions.LwaylandClient,
                 CliOptions.Lm
             ], cancellation )

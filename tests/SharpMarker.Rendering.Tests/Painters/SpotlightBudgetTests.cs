@@ -5,8 +5,8 @@ using SkiaSharp;
 namespace SharpMarker.Rendering.Tests;
 
 /// <summary>
-/// A moving magnifier repaints only the lens, never the document, within the frame budget. These time it under the JIT; Phase0 times the
-/// same frames in a Native AOT build (<see cref="MovingSpotlight"/>).
+/// A moving magnifier repaints only the lens, never the document, within the frame budget. These time it under the JIT;
+/// SharpMarker.AotChecks times the same frames in a Native AOT build (<see cref="MovingSpotlight"/>).
 /// </summary>
 [Collection( "Rendering frame budgets" )]
 public sealed class SpotlightBudgetTests

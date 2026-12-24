@@ -37,7 +37,7 @@ internal static class ArchitectureRules
         ["Rendering"] = ["SharpMarker.Rendering.Tests", "smproof"],
         ["Services"] = ["SharpMarker.Services.Tests"],
         ["Platform.Wayland"] = ["SharpMarker.Platform.Tests"],
-        ["Platform.Mac"] = ["SharpMarker.DesktopPreview.Mac.Tests"],
+        ["Platform.Mac"] = ["SharpMarker.App.Mac.Tests"],
         ["Configurator"] = ["SharpMarker.Configurator.Tests", "SharpMarker.Configurator.Layout.Tests"],
         ["App"] = ["SharpMarker.App.Tests"]
     };
@@ -50,7 +50,7 @@ internal static class ArchitectureRules
     /// </summary>
     internal static readonly IReadOnlyDictionary<string, VendoredLibrary> Vendored = new Dictionary<string, VendoredLibrary>
     {
-        ["Avalonia.Unicode"] = new( ["Rendering"], ["SharpMarker.Rendering", "SharpMarker.Rendering.Tests", "Phase0"] ),
+        ["Avalonia.Unicode"] = new( ["Rendering"], ["SharpMarker.Rendering", "SharpMarker.Rendering.Tests", "SharpMarker.AotChecks"] ),
         ["Tessera"] = new( ["Configurator"], [], ExportsTypes: true ),
         ["Tessera.Tokens"] = new( ["Rendering"], [], ExportsTypes: true )
     };
@@ -75,7 +75,7 @@ internal static class ArchitectureRules
 
     /// <summary>
     /// Project files, by repository path, that a production project may not reference: the rules here cover the production projects
-    /// under <c>src/</c> and the vendored libraries under <c>vendor/</c>, and a project anywhere else, such as a spike, follows none of them.
+    /// under <c>src/</c> and the vendored libraries under <c>vendor/</c>, and a project anywhere else, such as a tool, follows none of them.
     /// </summary>
     public static IReadOnlyList<string> ProjectPathViolations( string project, IEnumerable<string> paths ) => paths
         .Where( path => !IsSourceOrVendoredProject( path ) )

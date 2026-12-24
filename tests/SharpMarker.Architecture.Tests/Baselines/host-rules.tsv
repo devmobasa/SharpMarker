@@ -1,106 +1,106 @@
-spikes/DesktopPreview.Mac/MacDrawingShortcut.cs	writes to standard error	2
-spikes/DesktopPreview.Mac/MacPdfDocument.cs	uses SkiaSharp.SKAlphaType	1
-spikes/DesktopPreview.Mac/MacPdfDocument.cs	uses SkiaSharp.SKBitmap	8
-spikes/DesktopPreview.Mac/MacPdfDocument.cs	uses SkiaSharp.SKColorType	1
-spikes/DesktopPreview.Mac/MacPdfDocument.cs	uses SkiaSharp.SKColors	1
-spikes/DesktopPreview.Mac/MacPdfDocument.cs	uses SkiaSharp.SKData	2
-spikes/DesktopPreview.Mac/MacPdfDocument.cs	uses SkiaSharp.SKEncodedImageFormat	1
-spikes/DesktopPreview.Mac/MacWindow.CapturePermission.cs	waits on the system clock with Task.Delay	1
-spikes/DesktopPreview.Mac/MacWindow.Displays.cs	writes to standard error	2
-spikes/DesktopPreview.Mac/MacWorkspaceNotifications.Block.cs	writes to standard error	1
-spikes/DesktopPreview.Mac/PreviewDesktopCapture.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
-spikes/DesktopPreview.Mac/PreviewLaunchCheck.cs	waits on the system clock with Task.WaitAsync	1
-spikes/DesktopPreview.Mac/PreviewScreenRecording.cs	reads System.DateTimeOffset.Now	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	classifies ImageShape	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	classifies RectangleShape	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	classifies StrokeShape	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	classifies TextShape	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKBitmap	5
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKColors	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKData	2
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKEncodedImageFormat	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Exports.cs	reads System.DateTime.UtcNow	2
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKBitmap	7
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKCanvas	2
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKColor	3
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKColors	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKDocument	4
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Exports.cs	waits on the system clock with Task.Delay	1
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Screen.cs	reads System.DateTime.UtcNow	2
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Screen.cs	uses SkiaSharp.SKBitmap	2
-spikes/DesktopPreview.Mac/PreviewSmokeScenario.Screen.cs	waits on the system clock with Task.Delay	2
-spikes/DesktopPreview.Mac/PreviewStartupProbe.cs	waits on the system clock with Task.WaitAsync	3
-spikes/DesktopPreview/BackendProbe.cs	uses SkiaSharp.GRContext	1
-spikes/DesktopPreview/FrameMetricsText.cs	waits on the system clock with DispatcherTimer.RunOnce	1
-spikes/DesktopPreview/PreviewAutosave.cs	waits on the system clock with DispatcherTimer.RunOnce	1
-spikes/DesktopPreview/PreviewCanvas.Clipboard.cs	waits on the system clock with Task.WaitAsync	4
-spikes/DesktopPreview/PreviewCanvas.cs	uses SkiaSharp.SKBitmap	7
-spikes/DesktopPreview/PreviewCanvas.cs	waits on the system clock with DispatcherTimer.RunOnce	1
-spikes/DesktopPreview/PreviewCaptureSettings.cs	reads System.TimeProvider.System	1
-spikes/DesktopPreview/PreviewDisplays.cs	waits on the system clock with Task.WaitAsync	1
-spikes/DesktopPreview/PreviewExportService.ProblemReports.cs	reads System.DateTimeOffset.UtcNow	2
-spikes/DesktopPreview/PreviewExportService.cs	reads System.DateTimeOffset.Now	1
-spikes/DesktopPreview/PreviewExportService.cs	uses SkiaSharp.SKBitmap	2
-spikes/DesktopPreview/PreviewExportService.cs	uses SkiaSharp.SKData	2
-spikes/DesktopPreview/PreviewExportService.cs	uses SkiaSharp.SKEncodedImageFormat	1
-spikes/DesktopPreview/PreviewImageCodec.cs	waits on the system clock with SemaphoreSlim.Wait	1
-spikes/DesktopPreview/PreviewImageDecodes.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
-spikes/DesktopPreview/PreviewLauncher.cs	uses System.Diagnostics.Process	1
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKAlphaType	1
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKBitmap	3
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKCanvas	3
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKColorType	1
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKColors	2
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKData	2
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKEncodedImageFormat	1
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKPaint	2
-spikes/DesktopPreview/PreviewMenu.cs	uses SkiaSharp.SKStrokeCap	1
-spikes/DesktopPreview/PreviewMenu.cs	waits on the system clock with DispatcherTimer..ctor	1
-spikes/DesktopPreview/PreviewMonitorFeed.cs	waits on the system clock with DispatcherTimer.RunOnce	1
-spikes/DesktopPreview/PreviewOutputPresentation.cs	uses SkiaSharp.SKAlphaType	1
-spikes/DesktopPreview/PreviewOutputPresentation.cs	uses SkiaSharp.SKBitmap	6
-spikes/DesktopPreview/PreviewOutputPresentation.cs	uses SkiaSharp.SKColorType	1
-spikes/DesktopPreview/PreviewOutputPresentation.cs	uses SkiaSharp.SKColors	1
-spikes/DesktopPreview/PreviewOutputPresentation.cs	uses SkiaSharp.SKNativeObject	1
-spikes/DesktopPreview/PreviewPanel.Companion.cs	waits on the system clock with Task.WaitAsync	1
-spikes/DesktopPreview/PreviewPanel.Files.cs	reads System.DateTimeOffset.Now	1
-spikes/DesktopPreview/PreviewPanel.Profile.cs	waits on the system clock with Task.Delay	1
-spikes/DesktopPreview/PreviewPanel.ProfileReload.cs	waits on the system clock with DispatcherTimer.RunOnce	1
-spikes/DesktopPreview/PreviewPanel.ProfileReload.cs	waits on the system clock with Task.Delay	1
-spikes/DesktopPreview/PreviewPanel.cs	reads System.TimeProvider.System	1
-spikes/DesktopPreview/PreviewPermissionHelper.cs	uses System.Diagnostics.Process	2
-spikes/DesktopPreview/PreviewRecovery.cs	waits on the system clock with DispatcherTimer.RunOnce	1
-spikes/DesktopPreview/PreviewRecoveryCodec.cs	reads System.DateTimeOffset.UtcNow	1
-spikes/DesktopPreview/PreviewSession.Sampling.cs	uses SkiaSharp.SKBitmap	6
-spikes/DesktopPreview/PreviewSession.Sampling.cs	uses SkiaSharp.SKColor	2
-spikes/DesktopPreview/PreviewSession.ShapeClipboard.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
-spikes/DesktopPreview/PreviewSession.TextRecognition.cs	uses SkiaSharp.SKBitmap	1
-spikes/DesktopPreview/PreviewSession.TextRecognition.cs	uses SkiaSharp.SKImageInfo	2
-spikes/DesktopPreview/PreviewSession.cs	reads System.TimeProvider.System	1
-spikes/DesktopPreview/PreviewSession.cs	uses SkiaSharp.SKBitmap	1
-spikes/DesktopPreview/PreviewSettingsQueue.cs	waits on the system clock with Task.Wait	1
-spikes/WindowsLauncher/Program.cs	uses System.Diagnostics.Process	3
-spikes/WindowsLauncher/WindowsPreviewPublisher.cs	uses System.Diagnostics.Process	3
-spikes/WindowsProof/CaptureFrameWake.cs	waits on the system clock with WaitHandle.WaitAny	1
-spikes/WindowsProof/FrameTraceFile.cs	waits on the system clock with Task.Wait	1
-spikes/WindowsProof/FrameTraceFile.cs	writes to standard error	5
-spikes/WindowsProof/LayeredInkWindow.cs	uses SkiaSharp.SKAlphaType	1
-spikes/WindowsProof/LayeredInkWindow.cs	uses SkiaSharp.SKBitmap	7
-spikes/WindowsProof/LayeredInkWindow.cs	uses SkiaSharp.SKColorType	1
-spikes/WindowsProof/LayeredInkWindow.cs	writes to standard error	5
-spikes/WindowsProof/MessageWindow.cs	writes to standard error	2
-spikes/WindowsProof/WindowsCaptureDevice.cs	waits on the system clock with WaitHandle.WaitOne	1
-spikes/WindowsProof/WindowsClipboard.cs	reads System.TimeProvider.System	1
-spikes/WindowsProof/WindowsDisplayCapture.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
-spikes/WindowsProof/WindowsDisplayCapture.cs	waits on the system clock with Task.WaitAsync	1
-spikes/WindowsProof/WindowsDisplayCapture.cs	writes to standard error	1
-spikes/WindowsProof/WindowsDisplays.cs	uses SkiaSharp.SKBitmap	1
-spikes/WindowsProof/WindowsDisplays.cs	writes to standard error	2
-spikes/WindowsProof/WindowsHotkeys.cs	waits on the system clock with DispatcherTimer..ctor	1
-spikes/WindowsProof/WindowsHotkeys.cs	writes to standard error	2
-spikes/WindowsProof/WindowsLifecycle.cs	writes to standard error	2
-spikes/WindowsProof/WindowsPreviewInstance.cs	uses System.Diagnostics.Process	2
-spikes/WindowsProof/WindowsPreviewInstance.cs	waits on the system clock with CancellationTokenSource.CancelAfter	3
-spikes/WindowsProof/WindowsPreviewInstance.cs	waits on the system clock with Task.Delay	2
-spikes/WindowsProof/WindowsTextRecognition.cs	reads System.TimeProvider.System	1
-spikes/WindowsProof/WindowsVideoClip.cs	waits on the system clock with CancellationTokenSource.CancelAfter	2
+src/SharpMarker.App.Mac/MacDrawingShortcut.cs	writes to standard error	2
+src/SharpMarker.App.Mac/MacPdfDocument.cs	uses SkiaSharp.SKAlphaType	1
+src/SharpMarker.App.Mac/MacPdfDocument.cs	uses SkiaSharp.SKBitmap	8
+src/SharpMarker.App.Mac/MacPdfDocument.cs	uses SkiaSharp.SKColorType	1
+src/SharpMarker.App.Mac/MacPdfDocument.cs	uses SkiaSharp.SKColors	1
+src/SharpMarker.App.Mac/MacPdfDocument.cs	uses SkiaSharp.SKData	2
+src/SharpMarker.App.Mac/MacPdfDocument.cs	uses SkiaSharp.SKEncodedImageFormat	1
+src/SharpMarker.App.Mac/MacWindow.CapturePermission.cs	waits on the system clock with Task.Delay	1
+src/SharpMarker.App.Mac/MacWindow.Displays.cs	writes to standard error	2
+src/SharpMarker.App.Mac/MacWorkspaceNotifications.Block.cs	writes to standard error	1
+src/SharpMarker.App.Mac/PreviewDesktopCapture.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
+src/SharpMarker.App.Mac/PreviewLaunchCheck.cs	waits on the system clock with Task.WaitAsync	1
+src/SharpMarker.App.Mac/PreviewScreenRecording.cs	reads System.DateTimeOffset.Now	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	classifies ImageShape	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	classifies RectangleShape	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	classifies StrokeShape	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	classifies TextShape	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKBitmap	5
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKColors	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKData	2
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Drawing.cs	uses SkiaSharp.SKEncodedImageFormat	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Exports.cs	reads System.DateTime.UtcNow	2
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKBitmap	7
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKCanvas	2
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKColor	3
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKColors	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Exports.cs	uses SkiaSharp.SKDocument	4
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Exports.cs	waits on the system clock with Task.Delay	1
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Screen.cs	reads System.DateTime.UtcNow	2
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Screen.cs	uses SkiaSharp.SKBitmap	2
+src/SharpMarker.App.Mac/PreviewSmokeScenario.Screen.cs	waits on the system clock with Task.Delay	2
+src/SharpMarker.App.Mac/PreviewStartupProbe.cs	waits on the system clock with Task.WaitAsync	3
+src/SharpMarker.App.Windows/CaptureFrameWake.cs	waits on the system clock with WaitHandle.WaitAny	1
+src/SharpMarker.App.Windows/FrameTraceFile.cs	waits on the system clock with Task.Wait	1
+src/SharpMarker.App.Windows/FrameTraceFile.cs	writes to standard error	5
+src/SharpMarker.App.Windows/LayeredInkWindow.cs	uses SkiaSharp.SKAlphaType	1
+src/SharpMarker.App.Windows/LayeredInkWindow.cs	uses SkiaSharp.SKBitmap	7
+src/SharpMarker.App.Windows/LayeredInkWindow.cs	uses SkiaSharp.SKColorType	1
+src/SharpMarker.App.Windows/LayeredInkWindow.cs	writes to standard error	5
+src/SharpMarker.App.Windows/MessageWindow.cs	writes to standard error	2
+src/SharpMarker.App.Windows/WindowsCaptureDevice.cs	waits on the system clock with WaitHandle.WaitOne	1
+src/SharpMarker.App.Windows/WindowsClipboard.cs	reads System.TimeProvider.System	1
+src/SharpMarker.App.Windows/WindowsDisplayCapture.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
+src/SharpMarker.App.Windows/WindowsDisplayCapture.cs	waits on the system clock with Task.WaitAsync	1
+src/SharpMarker.App.Windows/WindowsDisplayCapture.cs	writes to standard error	1
+src/SharpMarker.App.Windows/WindowsDisplays.cs	uses SkiaSharp.SKBitmap	1
+src/SharpMarker.App.Windows/WindowsDisplays.cs	writes to standard error	2
+src/SharpMarker.App.Windows/WindowsHotkeys.cs	waits on the system clock with DispatcherTimer..ctor	1
+src/SharpMarker.App.Windows/WindowsHotkeys.cs	writes to standard error	2
+src/SharpMarker.App.Windows/WindowsLifecycle.cs	writes to standard error	2
+src/SharpMarker.App.Windows/WindowsPreviewInstance.cs	uses System.Diagnostics.Process	2
+src/SharpMarker.App.Windows/WindowsPreviewInstance.cs	waits on the system clock with CancellationTokenSource.CancelAfter	3
+src/SharpMarker.App.Windows/WindowsPreviewInstance.cs	waits on the system clock with Task.Delay	2
+src/SharpMarker.App.Windows/WindowsTextRecognition.cs	reads System.TimeProvider.System	1
+src/SharpMarker.App.Windows/WindowsVideoClip.cs	waits on the system clock with CancellationTokenSource.CancelAfter	2
+src/SharpMarker.Desktop/BackendProbe.cs	uses SkiaSharp.GRContext	1
+src/SharpMarker.Desktop/FrameMetricsText.cs	waits on the system clock with DispatcherTimer.RunOnce	1
+src/SharpMarker.Desktop/PreviewAutosave.cs	waits on the system clock with DispatcherTimer.RunOnce	1
+src/SharpMarker.Desktop/PreviewCanvas.Clipboard.cs	waits on the system clock with Task.WaitAsync	4
+src/SharpMarker.Desktop/PreviewCanvas.cs	uses SkiaSharp.SKBitmap	7
+src/SharpMarker.Desktop/PreviewCanvas.cs	waits on the system clock with DispatcherTimer.RunOnce	1
+src/SharpMarker.Desktop/PreviewCaptureSettings.cs	reads System.TimeProvider.System	1
+src/SharpMarker.Desktop/PreviewDisplays.cs	waits on the system clock with Task.WaitAsync	1
+src/SharpMarker.Desktop/PreviewExportService.ProblemReports.cs	reads System.DateTimeOffset.UtcNow	2
+src/SharpMarker.Desktop/PreviewExportService.cs	reads System.DateTimeOffset.Now	1
+src/SharpMarker.Desktop/PreviewExportService.cs	uses SkiaSharp.SKBitmap	2
+src/SharpMarker.Desktop/PreviewExportService.cs	uses SkiaSharp.SKData	2
+src/SharpMarker.Desktop/PreviewExportService.cs	uses SkiaSharp.SKEncodedImageFormat	1
+src/SharpMarker.Desktop/PreviewImageCodec.cs	waits on the system clock with SemaphoreSlim.Wait	1
+src/SharpMarker.Desktop/PreviewImageDecodes.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
+src/SharpMarker.Desktop/PreviewLauncher.cs	uses System.Diagnostics.Process	1
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKAlphaType	1
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKBitmap	3
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKCanvas	3
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKColorType	1
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKColors	2
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKData	2
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKEncodedImageFormat	1
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKPaint	2
+src/SharpMarker.Desktop/PreviewMenu.cs	uses SkiaSharp.SKStrokeCap	1
+src/SharpMarker.Desktop/PreviewMenu.cs	waits on the system clock with DispatcherTimer..ctor	1
+src/SharpMarker.Desktop/PreviewMonitorFeed.cs	waits on the system clock with DispatcherTimer.RunOnce	1
+src/SharpMarker.Desktop/PreviewOutputPresentation.cs	uses SkiaSharp.SKAlphaType	1
+src/SharpMarker.Desktop/PreviewOutputPresentation.cs	uses SkiaSharp.SKBitmap	6
+src/SharpMarker.Desktop/PreviewOutputPresentation.cs	uses SkiaSharp.SKColorType	1
+src/SharpMarker.Desktop/PreviewOutputPresentation.cs	uses SkiaSharp.SKColors	1
+src/SharpMarker.Desktop/PreviewOutputPresentation.cs	uses SkiaSharp.SKNativeObject	1
+src/SharpMarker.Desktop/PreviewPanel.Companion.cs	waits on the system clock with Task.WaitAsync	1
+src/SharpMarker.Desktop/PreviewPanel.Files.cs	reads System.DateTimeOffset.Now	1
+src/SharpMarker.Desktop/PreviewPanel.Profile.cs	waits on the system clock with Task.Delay	1
+src/SharpMarker.Desktop/PreviewPanel.ProfileReload.cs	waits on the system clock with DispatcherTimer.RunOnce	1
+src/SharpMarker.Desktop/PreviewPanel.ProfileReload.cs	waits on the system clock with Task.Delay	1
+src/SharpMarker.Desktop/PreviewPanel.cs	reads System.TimeProvider.System	1
+src/SharpMarker.Desktop/PreviewPermissionHelper.cs	uses System.Diagnostics.Process	2
+src/SharpMarker.Desktop/PreviewRecovery.cs	waits on the system clock with DispatcherTimer.RunOnce	1
+src/SharpMarker.Desktop/PreviewRecoveryCodec.cs	reads System.DateTimeOffset.UtcNow	1
+src/SharpMarker.Desktop/PreviewSession.Sampling.cs	uses SkiaSharp.SKBitmap	6
+src/SharpMarker.Desktop/PreviewSession.Sampling.cs	uses SkiaSharp.SKColor	2
+src/SharpMarker.Desktop/PreviewSession.ShapeClipboard.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
+src/SharpMarker.Desktop/PreviewSession.TextRecognition.cs	uses SkiaSharp.SKBitmap	1
+src/SharpMarker.Desktop/PreviewSession.TextRecognition.cs	uses SkiaSharp.SKImageInfo	2
+src/SharpMarker.Desktop/PreviewSession.cs	reads System.TimeProvider.System	1
+src/SharpMarker.Desktop/PreviewSession.cs	uses SkiaSharp.SKBitmap	1
+src/SharpMarker.Desktop/PreviewSettingsQueue.cs	waits on the system clock with Task.Wait	1
+src/SharpMarker.WindowsLauncher/Program.cs	uses System.Diagnostics.Process	3
+src/SharpMarker.WindowsLauncher/WindowsPreviewPublisher.cs	uses System.Diagnostics.Process	3

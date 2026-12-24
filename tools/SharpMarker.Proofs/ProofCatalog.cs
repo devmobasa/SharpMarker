@@ -54,7 +54,7 @@ internal static partial class ProofCatalog
         {
             var text = new StringBuilder( "Usage: smproof GROUP NAME --output PATH [--app PATH] [--dotnet PATH] [--aquamarine PATH] " +
                                           "[--compositor hyprland|sway|kwin] [OPTIONS]\n\n" +
-                                          "Runs a proof and writes its evidence and result.json to --output; offline spikes do not start a compositor.\n\n" );
+                                          "Runs a proof and writes its evidence and result.json to --output; offline proofs do not start a compositor.\n\n" );
 
             foreach ( var group in All.GroupBy( proof => proof.Group ) )
             {

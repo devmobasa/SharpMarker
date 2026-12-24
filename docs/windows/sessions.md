@@ -17,8 +17,8 @@ Recovery tracks which file a drawing and its Discard marker belong to. When the 
 becomes an independent copy in Recent sessions with its available images and undo history. A named checkpoint remains attached to its
 named file and an explicit save can publish a conflict copy if the original changed.
 
-[Windows startup tests](../../spikes/DesktopPreview.Tests/WindowsSessionStartupTests.cs) ·
-[Session location tests](../../spikes/DesktopPreview.Tests/WindowsCustomSessionPathTests.cs) ·
-[Ownership wait tests](../../spikes/DesktopPreview.Tests/WindowsRecoveryLeaseTests.cs) ·
-[Discard tests](../../spikes/DesktopPreview.Tests/WindowsRecoveryDiscardTests.cs) ·
-[Windows recovery tests](../../spikes/DesktopPreview.Tests/WindowsRecoveryStoreTests.cs)
+[Windows startup tests](../../tests/SharpMarker.Desktop.Tests/WindowsSessionStartupTests.cs) ·
+[Session location tests](../../tests/SharpMarker.Desktop.Tests/WindowsCustomSessionPathTests.cs) ·
+[Ownership wait tests](../../tests/SharpMarker.Desktop.Tests/WindowsRecoveryLeaseTests.cs) ·
+[Discard tests](../../tests/SharpMarker.Desktop.Tests/WindowsRecoveryDiscardTests.cs) ·
+[Windows recovery tests](../../tests/SharpMarker.Desktop.Tests/WindowsRecoveryStoreTests.cs)

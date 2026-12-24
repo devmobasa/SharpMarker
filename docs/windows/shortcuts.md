@@ -11,8 +11,8 @@ with **Ctrl** or **Win**, optionally **Shift** and **Alt**. When a global chord 
 error and keeps the
 existing registration and saved setting. The Settings Keybindings page explains the difference and edits local bindings.
 [Passthrough command](../../src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs) ·
-[Shortcut rules](../../spikes/DesktopPreview/PreviewShortcut.cs) ·
-[Windows hotkey delivery](../../spikes/WindowsProof/WindowsHotkeys.cs)
+[Shortcut rules](../../src/SharpMarker.Desktop/PreviewShortcut.cs) ·
+[Windows hotkey delivery](../../src/SharpMarker.App.Windows/WindowsHotkeys.cs)
 
 ## Experimental two-way F6
 
@@ -30,8 +30,8 @@ passthrough. If native click-through is unavailable, the overlay hides. Use **Dr
 ## Acceptance
 
 - Unit-test letter chords, the temporary F6 virtual key, registration failure, key-down repeat, stale delivery after unregistering,
-  lifecycle resets, and persistence of current bindings. Extend [Windows hotkey tests](../../spikes/WindowsProof.Tests/WindowsHotkeyTests.cs)
-  and [key mapping tests](../../spikes/WindowsProof.Tests/WindowsKeysTests.cs).
+  lifecycle resets, and persistence of current bindings. Extend [Windows hotkey tests](../../tests/SharpMarker.App.Windows.Tests/WindowsHotkeyTests.cs)
+  and [key mapping tests](../../tests/SharpMarker.App.Windows.Tests/WindowsKeysTests.cs).
 - In a real desktop session, press F6 to enter passthrough, work in another window, and return with the configured chord. With the opt-in
   enabled, test two-way F6 and confirm the underlying app receives F6 again after hiding or exiting Wayscriber.
 - Verify keyboard focus with a normal app, mixed-DPI outputs, a fullscreen application, a deliberate registration conflict, and lock

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>SharpMarker.Desktop</AssemblyName>
+    <Version>$(SharpMarkerProductVersion)</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The shared preview: no platform's native code. The Mac app and the Windows app compose their own adapters. -->
+    <InternalsVisibleTo Include="SharpMarker.App.Mac" />
+    <InternalsVisibleTo Include="SharpMarker.Desktop.Tests" />
+    <InternalsVisibleTo Include="SharpMarker.App.Mac.Tests" />
+    <!-- The Windows app hosts the real panel and canvas. -->
+    <InternalsVisibleTo Include="SharpMarker.App.Windows" />
+    <InternalsVisibleTo Include="SharpMarker.App.Windows.Tests" />
+    <ProjectReference Include="../SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../SharpMarker.Config/SharpMarker.Config.csproj" />
+    <ProjectReference Include="../SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <ProjectReference Include="../SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
+    <ProjectReference Include="../SharpMarker.Services/SharpMarker.Services.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+</Project>

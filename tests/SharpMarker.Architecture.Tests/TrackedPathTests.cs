@@ -50,7 +50,7 @@ public sealed class TrackedPathTests
 
     [Theory]
     [InlineData( "tests/SharpMarker.Configurator.Tests/Settings/Text/Golden.received.txt", true )]
-    [InlineData( "spikes/DesktopPreview.Tests/.nuget/NuGet/NuGet.Config", true )]
+    [InlineData( "tests/SharpMarker.Desktop.Tests/.nuget/NuGet/NuGet.Config", true )]
     [InlineData( "src/SharpMarker.App/obj/project.assets.json", true )]
     [InlineData( "tests/SharpMarker.Configurator.Tests/Settings/Text/Golden.verified.txt", false )]
     [InlineData( "src/SharpMarker.Interaction/Binding/Binder.cs", false )]

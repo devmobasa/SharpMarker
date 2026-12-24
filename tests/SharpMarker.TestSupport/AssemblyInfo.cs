@@ -14,5 +14,5 @@ using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo( "SharpMarker.Configurator.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Configurator.Layout.Tests" )]
-[assembly: InternalsVisibleTo( "SharpMarker.DesktopPreview.Tests" )]
-[assembly: InternalsVisibleTo( "SharpMarker.DesktopPreview.Mac.Tests" )]
+[assembly: InternalsVisibleTo( "SharpMarker.Desktop.Tests" )]
+[assembly: InternalsVisibleTo( "SharpMarker.App.Mac.Tests" )]

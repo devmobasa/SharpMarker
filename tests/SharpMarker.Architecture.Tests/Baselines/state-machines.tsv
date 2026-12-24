@@ -11,7 +11,7 @@
 # The permission card's presence is derived from the host's grant; the grant is never saved by the tour.
 # Portal consent restores the overlay to show its purpose, then suppresses it again before the desktop dialog.
 SharpMarker.App.AcquisitionBoundaryKind	src/SharpMarker.App/Work/AcquisitionBoundary.cs	not a machine
-SharpMarker.DesktopPreview.PreviewKeyState	spikes/DesktopPreview/PreviewKeyState.cs	spikes/DesktopPreview/PreviewKeys.Holds.cs
+SharpMarker.Desktop.PreviewKeyState	src/SharpMarker.Desktop/PreviewKeyState.cs	src/SharpMarker.Desktop/PreviewKeys.Holds.cs
 SharpMarker.Interaction.Notices.DecisionState	src/SharpMarker.Interaction/Notices/DecisionState.cs	src/SharpMarker.Interaction/Runtime/Host/DecisionBoard.cs
 SharpMarker.Interaction.Notices.ToastLifetime	src/SharpMarker.Interaction/Notices/ToastLifetime.cs	src/SharpMarker.Interaction/Notices/NoticeToastSurface.cs
 SharpMarker.App.BackgroundDecode	src/SharpMarker.App/Work/BackgroundDecode.cs	src/SharpMarker.App/Work/ImageDecodeCoordinator.cs

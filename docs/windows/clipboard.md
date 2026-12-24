@@ -7,7 +7,7 @@ and a two-second request budget. It publishes `CF_UNICODETEXT` and the registere
 data after copy. Windows canvas PNG export uses the existing Avalonia bitmap clipboard adapter. Paste reads the registered Windows
 `PNG` format for image objects and page backgrounds. Configurator has its own path for
 copying diagnostic text.
-[Windows clipboard adapter](../../spikes/WindowsProof/WindowsClipboard.cs) · [Windows PNG adapter](../../spikes/WindowsProof/WindowsImageClipboard.cs)
+[Windows clipboard adapter](../../src/SharpMarker.App.Windows/WindowsClipboard.cs) · [Windows PNG adapter](../../src/SharpMarker.App.Windows/WindowsImageClipboard.cs)
 
 ## Implementation
 

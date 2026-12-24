@@ -4,7 +4,7 @@ using Microsoft.CodeAnalysis;
 namespace SharpMarker.Architecture.Tests;
 
 /// <summary>
-/// The macOS and Windows hosts under <c>spikes/</c> follow the rules of the Linux app: the projects they may reference, no clock but an
+/// The macOS and Windows hosts follow the rules of the Linux app: the projects they may reference, no clock but an
 /// injected one, no graphics library or process of their own, and shape kinds only in Kinds and Painters. They also report failures through
 /// <c>PreviewFailures</c>, since an installed app has no console. What broke these rules when they came is listed in the baseline, which may
 /// only shrink.
@@ -21,23 +21,23 @@ internal static class HostRules
     /// <summary>The projects each host may reference, and the assemblies it may show its internals to.</summary>
     internal static readonly IReadOnlyDictionary<string, Host> Hosts = new Dictionary<string, Host>
     {
-        [ProjectModel.DesktopPreview] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services"],
-            ["DesktopPreview.Mac", "DesktopPreview.Tests", "DesktopPreview.Mac.Tests", "WindowsProof", "WindowsProof.Tests"] ),
-        [ProjectModel.DesktopPreviewMac] = new(
-            ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "DesktopPreview", "Platform.Mac"], ["DesktopPreview.Mac.Tests"] ),
-        [ProjectModel.WindowsProof] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "DesktopPreview"],
-            ["WindowsProof.Tests"] ),
-        [ProjectModel.WindowsLauncher] = new( ["Foundation", "Config"], ["WindowsProof.Tests"] )
+        [ProjectModel.Desktop] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services"],
+            ["App.Mac", "Desktop.Tests", "App.Mac.Tests", "App.Windows", "App.Windows.Tests"] ),
+        [ProjectModel.AppMac] = new(
+            ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Desktop", "Platform.Mac"], ["App.Mac.Tests"] ),
+        [ProjectModel.AppWindows] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Desktop"],
+            ["App.Windows.Tests"] ),
+        [ProjectModel.WindowsLauncher] = new( ["Foundation", "Config"], ["App.Windows.Tests"] )
     };
 
     /// <summary>Where a host process starts: the only files that choose the system clock for what they build.</summary>
     private static readonly string[] CompositionRoots =
     [
-        "spikes/DesktopPreview.Mac/PreviewApplication.cs",
-        "spikes/DesktopPreview.Mac/Program.cs",
-        "spikes/WindowsLauncher/Program.cs",
-        "spikes/WindowsProof/ProofApplication.cs",
-        "spikes/WindowsProof/Program.cs"
+        "src/SharpMarker.App.Mac/PreviewApplication.cs",
+        "src/SharpMarker.App.Mac/Program.cs",
+        "src/SharpMarker.App.Windows/Program.cs",
+        "src/SharpMarker.App.Windows/ProofApplication.cs",
+        "src/SharpMarker.WindowsLauncher/Program.cs"
     ];
 
     /// <summary>
@@ -46,13 +46,13 @@ internal static class HostRules
     /// </summary>
     private static readonly string[] ErrorWriters =
     [
-        "spikes/DesktopPreview.Mac/PreviewLaunchCheck.cs",
-        "spikes/DesktopPreview.Mac/PreviewStartupProbe.cs",
-        "spikes/DesktopPreview.Mac/Program.cs",
-        "spikes/DesktopPreview/PreviewFailures.cs",
-        "spikes/WindowsLauncher/Program.cs",
-        "spikes/WindowsProof/ProofApplication.cs",
-        "spikes/WindowsProof/Program.cs"
+        "src/SharpMarker.App.Mac/PreviewLaunchCheck.cs",
+        "src/SharpMarker.App.Mac/PreviewStartupProbe.cs",
+        "src/SharpMarker.App.Mac/Program.cs",
+        "src/SharpMarker.App.Windows/Program.cs",
+        "src/SharpMarker.App.Windows/ProofApplication.cs",
+        "src/SharpMarker.Desktop/PreviewFailures.cs",
+        "src/SharpMarker.WindowsLauncher/Program.cs"
     ];
 
     internal sealed record Host( string[] References, string[] Grants );

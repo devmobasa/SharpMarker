@@ -61,7 +61,6 @@ public sealed class SourceSizeTests
     [InlineData( "src/One/Value.cs", true )]
     [InlineData( "tests/One/Value.cs", true )]
     [InlineData( "tools/One/Value.cs", true )]
-    [InlineData( "spikes/One/Value.cs", true )]
     [InlineData( "tools/Wayland.SourceGenerator/Value.cs", false )]
     [InlineData( "vendor/Avalonia.Unicode/Value.cs", false )]
     [InlineData( "tools/Wayland.SourceGeneratorExtra/Value.cs", true )]

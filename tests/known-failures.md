@@ -33,7 +33,7 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | SimplifiedChineseSettingsWindowTests | EverySectionShowsChineseMetadataOnEverySettingRow | [Test Case Cleanup Failure (SharpMarker.Configurator.Tests.SimplifiedChineseSettingsWindowTests.EverySectionShowsChinese |
 | Configurator | WindowLifetimeTests | (whole class) | System.PlatformNotSupportedException : Owned helpers require parent-exit termination on this platform. |
 | Configurator | WindowsSessionLocationTests | AnotherSessionFileIsStillCheckedForAnotherInstancesLease | Assert.Equal() Failure: Values differ |
-| DesktopPreview | RecoveryPanelTests | SaveSessionKeepsAReopenedNamedDrawingOnScreenAndRefusesItWhileBusy | Assert.Equal() Failure: Values differ |
+| Desktop | RecoveryPanelTests | SaveSessionKeepsAReopenedNamedDrawingOnScreenAndRefusesItWhileBusy | Assert.Equal() Failure: Values differ |
 | Rendering | AntialiasingTests | (whole class) | Assert.Equal() Failure: Collections differ |
 | Rendering | DocumentSvgTests | TextIsOutlinedSoAFileNeedsNoFont | Assert.NotEmpty() Failure: Collection was empty |
 | Rendering | ListGlyphRenderingTests | PngPdfAndSvgExportEachSymbolUsingCoveredGlyphs | Assert.InRange() Failure: Value not in range |
@@ -74,11 +74,11 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Services | SessionStoreScaleTests | AnInterruptedLinkedBackupLeavesACompleteRevision | rows backup and publish only, skipped at run time on macOS; Assert.Equal() Failure: Values differ |
 | Services | SessionStoreTests | InterruptedSaveAlwaysLeavesACompleteRecoverableRevision | rows publish and directory only, skipped at run time on macOS; Assert.False() Failure |
 | Services | SessionStoreVerifiedAssetsTests | LibraryActionsKeepThePrimaryImagesWhenTheBackupFillsTheCache | Assert.Equal() Failure: Strings differ |
-| WindowsProof | ProofStartupTests | (whole class) | [Test Case Cleanup Failure] System.TypeInitializationException : The type initializer for 'SkiaSharp.SkiaApi' threw an exception (libSkiaSharp is not loaded for the Windows target on macOS) |
-| WindowsProof | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
-| WindowsProof | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |
-| WindowsProof | WindowsShapeClipboardTests | SeparateClipboardWorkersRoundTripEditableGeometryStyleAndImageBytes | System.TypeInitializationException : The type initializer for 'SkiaSharp.SKImageInfo' threw an exception. |
-| WindowsProof | WindowsShapeClipboardTests | WindowsPngCreatesAnImageObjectOrPage | [Test Case Cleanup Failure (SharpMarker.WindowsProof.Tests.WindowsShapeClipboardTests.WindowsPngCreatesAnImageObjectOrPa |
+| App.Windows | ProofStartupTests | (whole class) | [Test Case Cleanup Failure] System.TypeInitializationException : The type initializer for 'SkiaSharp.SkiaApi' threw an exception (libSkiaSharp is not loaded for the Windows target on macOS) |
+| App.Windows | WindowsHotkeyTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.App.Windows.Tests.WindowsHotkeyTests.RegistrationConflictLeavesTheModifiedChord |
+| App.Windows | WindowsImageClipboardTests | (whole class) | [Test Case Cleanup Failure (SharpMarker.App.Windows.Tests.WindowsImageClipboardTests.ClipboardPublishesAReadableBitmapF |
+| App.Windows | WindowsShapeClipboardTests | SeparateClipboardWorkersRoundTripEditableGeometryStyleAndImageBytes | System.TypeInitializationException : The type initializer for 'SkiaSharp.SKImageInfo' threw an exception. |
+| App.Windows | WindowsShapeClipboardTests | WindowsPngCreatesAnImageObjectOrPage | [Test Case Cleanup Failure (SharpMarker.App.Windows.Tests.WindowsShapeClipboardTests.WindowsPngCreatesAnImageObjectOrPa |
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read's retry was cancelled after 2 seconds |
 | Configurator | ToolbarLayoutsCardTests | EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack | Intermittent: passed in three runs, then the draft text differed (Strings differ) |
 | Config | ConfigurationWatcherSubscriptionsTests | SelfWriteProducesReload | Intermittent: failed in 1 of the 15 macOS lane runs on 2026-12-02 (OperationCanceledException waiting for the reload) |
@@ -90,9 +90,9 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Config | LiveConfigurationTests | ARejectedReadCanBeRequestedAgainWithoutChangingTheFile | Intermittent: passed in three runs, then the rejected read was not reported (Assert.True() Failure) |
 | Config | WriterRegressionTests | ConcurrentAuthoredSavesQueueUntilEarlierPublicationFinishes | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02 (System.TimeoutException once, Assert.True() Failure once) |
 | Config | ConfigurationWatcherSubscriptionsTests | WatcherResubscribesAfterDirectoryRecreation | Intermittent: failed in 1 of the 14 Windows lane runs on 2026-12-02 (System.IO.IOException: the recreated config folder was in use) |
-| WindowsProof | CaptureFrameWakeTests | StoppingTheCaptureEndsAWait | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02, one of them on main (Assert.True() Failure) |
+| App.Windows | CaptureFrameWakeTests | StoppingTheCaptureEndsAWait | Intermittent: failed in 2 of the 14 Windows lane runs on 2026-12-02, one of them on main (Assert.True() Failure) |
 | Configurator | SaveSessionTests | AskingToCloseAndContinuingToEditWhileSavingKeepsSaveOff | Intermittent: failed in 1 of the 23 Windows lane runs on 2026-12-02 (the wait for the released save to finish and editing to resume ran out) |
-| WindowsProof | WindowsVideoEncoderTests | SelectedDisplayFrameStreamProducesAPlayableBoundedClip | Intermittent: failed in 2 of the 23 Windows lane runs on 2026-12-02, both on main (TaskCanceledException while decoding a frame of the clip) |
+| App.Windows | WindowsVideoEncoderTests | SelectedDisplayFrameStreamProducesAPlayableBoundedClip | Intermittent: failed in 2 of the 23 Windows lane runs on 2026-12-02, both on main (TaskCanceledException while decoding a frame of the clip) |
 | Config | ConfigDocumentWriteTests | PatternNamedDirectoriesAndSymlinksAreNeverPruned | Assert.Equal() Failure: Values differ |
 | Config | ConfigDocumentWriteTests | RefusingALinkNeverPrunesItsPatternNamedTarget | Assert.Equal() Failure: Values differ |
 | Config | ConfigurationWatcherEventTests | HealthyWatcherIsEventDrivenWithoutAnyIdleTimer | 7 timers were created before the watcher settled |
@@ -134,13 +134,13 @@ an intermittent test, it counts the lane runs it failed in. `SettingsChineseLoca
 | Configurator | ShortcutSettingsActionsTests | TypedSyntaxSavesOneGtkPreferenceAndAppliesItToTheDesktop | Assert.True() Failure |
 | Configurator | ToolbarLayoutsCardTests | EditsAreDraftEditsThatTheFileAndTheSaveBarSeeAndDiscardTakesBack | Assert.Equal() Failure: Strings differ |
 | Config | WriterRegressionTests | ASaveReadsTheFileOnceToAdmitItAndOnlyRechecksItBeforeReplacingIt | Assert.Equal() Failure: Values differ |
-| DesktopPreview | LifecycleFilesTests | OrdinaryDialogFocusLossStillAllowsASuccessfulOpenToReveal | Assert.True() Failure |
-| DesktopPreview | LifecycleFilesTests | SleepDuringSaveRetainsTheSnapshotAndDoesNotRevealAfterWake | Assert.False() Failure |
-| DesktopPreview | OnboardingHostTests | AnExistingMacProfileIsNotAutomaticallyToured | System.IO.IOException : The process cannot access the file '<temp path>' because it is being used by another process. |
-| DesktopPreview | PassThroughModeTests | AnInvalidSettingsValueKeepsTheOtherFilesAndACopyOfTheDamagedOne | Assert.True() Failure |
-| DesktopPreview | PassThroughModeTests | AnUnreadableFileThatCannotBeCopiedAsideIsNeverReplaced | Assert.Contains() Failure: Filter not matched in collection |
-| DesktopPreview | ProfileStoreTests | ProfileUsesSharedUiFingerprintAndPreservesDamagedBytesBeforeRepair | System.IO.FileNotFoundException : Could not find file '<temp path> |
-| DesktopPreview | SessionAutosaveTests | ADueSaveHeldBackByAGestureRunsOnItsOwnOnceTheGestureEndsWithoutAnEdit | Assert.False() Failure |
+| Desktop | LifecycleFilesTests | OrdinaryDialogFocusLossStillAllowsASuccessfulOpenToReveal | Assert.True() Failure |
+| Desktop | LifecycleFilesTests | SleepDuringSaveRetainsTheSnapshotAndDoesNotRevealAfterWake | Assert.False() Failure |
+| Desktop | OnboardingHostTests | AnExistingMacProfileIsNotAutomaticallyToured | System.IO.IOException : The process cannot access the file '<temp path>' because it is being used by another process. |
+| Desktop | PassThroughModeTests | AnInvalidSettingsValueKeepsTheOtherFilesAndACopyOfTheDamagedOne | Assert.True() Failure |
+| Desktop | PassThroughModeTests | AnUnreadableFileThatCannotBeCopiedAsideIsNeverReplaced | Assert.Contains() Failure: Filter not matched in collection |
+| Desktop | ProfileStoreTests | ProfileUsesSharedUiFingerprintAndPreservesDamagedBytesBeforeRepair | System.IO.FileNotFoundException : Could not find file '<temp path> |
+| Desktop | SessionAutosaveTests | ADueSaveHeldBackByAGestureRunsOnItsOwnOnceTheGestureEndsWithoutAnEdit | Assert.False() Failure |
 | Rendering | InlinePenFeelPaintingTests | (whole class) | pen-feel-inline-Meter-True.png: 1044 pixels outside channel tolerance 3; expected/actual/diff: <temp path> |
 | Rendering | InterfaceLanguageMeasurements | TenFurtherLanguagePairsRetainTheSameCacheEntriesAndAccountedBytes | Assert.True() Failure |
 | Rendering | MotionLookGoldenTests | AMovingSnapshotHasStablePixelsAndLeavesNoPixelsInTheRetainedDrawing | page-slide-zh-CN-1.png: 855 pixels outside channel tolerance 3; expected/actual/diff: <temp path> |

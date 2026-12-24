@@ -6,8 +6,8 @@ Wayscriber runs as a regular interactive process with a tray icon. The publish r
 and companion. Settings hides the Linux background and daemon sections. The app writes startup errors and
 platform information to the console and can emit a separate CSV trace. Session recovery leases protect recovery files.
 [Windows publish runfile](../../tools/PublishWindowsPreview.cs) ·
-[Windows startup and console output](../../spikes/WindowsProof/Program.cs) ·
-[Recovery lease retry](../../spikes/DesktopPreview/PreviewRecovery.Lease.cs)
+[Windows startup and console output](../../src/SharpMarker.App.Windows/Program.cs) ·
+[Recovery lease retry](../../src/SharpMarker.Desktop/PreviewRecovery.Lease.cs)
 
 ## A. Background startup and activation
 
@@ -20,8 +20,8 @@ background launch confirms the existing owner without showing a window.
 The profile lease is scoped to the Windows user and interactive session. It stays held while the owner accepts requests over a
 same-user named pipe. A launcher can take over if the owner exits before accepting its request. Use a distinct private `--profile`
 for independent owners, and configure distinct global shortcuts for profiles used together in one session.
-[Profile routing](../../spikes/WindowsProof/WindowsPreviewInstance.cs) ·
-[Owner initialization](../../spikes/WindowsProof/ProofApplication.cs)
+[Profile routing](../../src/SharpMarker.App.Windows/WindowsPreviewInstance.cs) ·
+[Owner initialization](../../src/SharpMarker.App.Windows/ProofApplication.cs)
 
 The installer copies the app and its companion into a new private version directory and checks the published list of files
 and their sizes before switching the active pointer. Upgrades reuse the installed GUI launcher. The launcher checks the
@@ -31,7 +31,7 @@ The bundle runs the app as `wayscriber.exe` and Settings as `companion\wayscribe
 as Wayscriber and Wayscriber Settings.
 
 Wayscriber installs to `%LOCALAPPDATA%\Programs\Wayscriber` by default and keeps its profile in `%LOCALAPPDATA%\Wayscriber`.
-[Installation folder](../../spikes/WindowsLauncher/WindowsPreviewLayout.cs) ·
+[Installation folder](../../src/SharpMarker.WindowsLauncher/WindowsPreviewLayout.cs) ·
 [Profile folder](../../src/SharpMarker.Config/Names/WindowsProfileNames.cs)
 
 ### Rolling back
@@ -50,7 +50,7 @@ Status also checks the registered launcher and active bundle. An owned shortcut 
 
 A registered shortcut can still be turned off in **Startup apps**; the installer does not read that switch, so check
 **Task Manager > Startup apps** or **Settings > Apps > Startup**.
-[Startup registration](../../spikes/WindowsLauncher/WindowsPreviewStartup.cs) ·
+[Startup registration](../../src/SharpMarker.WindowsLauncher/WindowsPreviewStartup.cs) ·
 [Windows Startup app controls](https://support.microsoft.com/en-us/windows/experience/startup-boot/configure-startup-applications-in-windows)
 [Windows Startup and Run behavior](https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys) ·
 [Windows console creation](https://learn.microsoft.com/en-us/windows/console/creation-of-a-console)

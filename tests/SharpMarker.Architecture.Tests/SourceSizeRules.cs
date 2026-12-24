@@ -39,7 +39,7 @@ internal static class SourceSizeRules
         !path.StartsWith( "vendor/Avalonia.Unicode/", StringComparison.Ordinal ) &&
         !path.StartsWith( "tools/Wayland.SourceGenerator/", StringComparison.Ordinal );
 
-    internal static string[] Files( string root ) => new[] { "src", "tests", "tools", "spikes" }
+    internal static string[] Files( string root ) => new[] { "src", "tests", "tools" }
         .SelectMany( folder => Directory.EnumerateFiles( Path.Combine( root, folder ), "*.cs", SearchOption.AllDirectories ) )
         .Select( path => RepositoryPath( root, path ) )
         .Where( IsHandwritten )

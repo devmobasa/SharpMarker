@@ -51,7 +51,7 @@ public sealed class ReadabilityRuleTests
 
     [Theory]
     [InlineData( "src/SharpMarker.Domain/Avalonia.Unicode/Fake.cs" )]
-    [InlineData( "spikes/Avalonia.Unicode/Fake.cs" )]
+    [InlineData( "tools/Avalonia.Unicode/Fake.cs" )]
     [InlineData( "tests/Wayland.SourceGenerator/Fake.cs" )]
     [InlineData( "nested/tools/Wayland.SourceGenerator/Fake.cs" )]
     public async Task AHandwrittenFolderWithAVendorNameCannotSilenceReadability( string path )

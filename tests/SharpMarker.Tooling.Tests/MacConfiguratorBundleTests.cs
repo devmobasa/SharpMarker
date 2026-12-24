@@ -15,7 +15,7 @@ public sealed class MacConfiguratorBundleTests
         var companion = Path.Combine( publish, "companion" );
         Directory.CreateDirectory( companion );
         var executable = Convert.FromHexString( "CFFAEDFE0C00000100000000" );
-        File.WriteAllBytes( Path.Combine( publish, "SharpMarker.DesktopPreview.Mac" ), executable );
+        File.WriteAllBytes( Path.Combine( publish, "SharpMarker.App.Mac" ), executable );
         File.WriteAllBytes( Path.Combine( companion, "SharpMarker.Configurator" ), executable );
         File.WriteAllBytes( Path.Combine( companion, "libAvaloniaNative.dylib" ), executable );
         File.WriteAllText( Path.Combine( companion, "THIRD-PARTY-NOTICES.md" ), "Companion notices" );
@@ -34,7 +34,7 @@ public sealed class MacConfiguratorBundleTests
         File.WriteAllText( Path.Combine( folder.Root, "LICENSE" ), "App license" );
         Directory.CreateDirectory( Path.Combine( folder.Root, "packaging/icons" ) );
         File.WriteAllText( Path.Combine( folder.Root, "packaging/icons/application.icns" ), "icon" );
-        foreach ( var project in new[] { "spikes/DesktopPreview.Mac", "src/SharpMarker.Configurator" } )
+        foreach ( var project in new[] { "src/SharpMarker.App.Mac", "src/SharpMarker.Configurator" } )
         {
             var obj = Path.Combine( folder.Root, project, "obj" );
             Directory.CreateDirectory( obj );
@@ -47,7 +47,7 @@ public sealed class MacConfiguratorBundleTests
         create.Invoke( null, [publish, bundle, folder.Root] );
 
         Assert.Equal( executable, File.ReadAllBytes( Path.Combine( bundle, "Contents/MacOS/Wayscriber" ) ) );
-        Assert.False( File.Exists( Path.Combine( bundle, "Contents/MacOS/SharpMarker.DesktopPreview.Mac" ) ) );
+        Assert.False( File.Exists( Path.Combine( bundle, "Contents/MacOS/SharpMarker.App.Mac" ) ) );
         Assert.Equal( executable, File.ReadAllBytes( Path.Combine( bundle, "Contents/MacOS/companion/wayscriber-configurator" ) ) );
         Assert.False( File.Exists( Path.Combine( bundle, "Contents/MacOS/companion/SharpMarker.Configurator" ) ) );
         Assert.Equal( executable, File.ReadAllBytes( Path.Combine( bundle, "Contents/MacOS/companion/libAvaloniaNative.dylib" ) ) );

@@ -1,4 +1,4 @@
-#:project ../spikes/WindowsLauncher/SharpMarker.WindowsLauncher.csproj
+#:project ../src/SharpMarker.WindowsLauncher/SharpMarker.WindowsLauncher.csproj
 using System.ComponentModel;
 using SharpMarker.Config;
 using SharpMarker.WindowsLauncher;

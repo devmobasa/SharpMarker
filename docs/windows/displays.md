@@ -10,8 +10,8 @@ A saved GDI output name such as `\\.\DISPLAY2` continues to work as a runtime hi
 in Settings to save its identity. If a target path changes after docking or becomes unavailable, the saved choice stays in Settings and
 drawing uses the primary display until the identity returns or you pick another display. Windows shows one overlay view and keeps
 multi-display controls hidden.
-[Windows display host](../../spikes/WindowsProof/WindowsDisplays.cs) ·
-[Display selection](../../spikes/DesktopPreview/PreviewDisplaySelection.cs) ·
+[Windows display host](../../src/SharpMarker.App.Windows/WindowsDisplays.cs) ·
+[Display selection](../../src/SharpMarker.Desktop/PreviewDisplaySelection.cs) ·
 [Configurator capability filter](../../src/SharpMarker.Configurator/Settings/Window/EditorWindow.PageBuilding.cs)
 
 ## Plan
@@ -43,7 +43,7 @@ multi-display controls hidden.
 
 - Cover duplicate models, rebinding after docking, repeated and ambiguous identifiers, primary changes, and clones. Reassign a
   legacy GDI name between two physical monitors and verify the newly matching alias is never silently stored as the user's
-  physical preference. Extend [PreferredOutputTests](../../spikes/DesktopPreview.Tests/PreferredOutputTests.cs).
+  physical preference. Extend [PreferredOutputTests](../../tests/SharpMarker.Desktop.Tests/PreferredOutputTests.cs).
 - On a real mixed-DPI extended desktop, draw and undo across adjacent outputs, pin the toolbar, move keyboard ownership, and use
   passthrough over the underlying apps. Unplug the active display during a stroke and passthrough. Rotate or change DPI on the owner
   mid-stroke and check for jumps, duplicate commits, and stale capture events. Test lock, reconnect, mirroring, and single-display mode.

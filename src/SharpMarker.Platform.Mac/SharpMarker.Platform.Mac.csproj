@@ -6,6 +6,6 @@
     <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="SharpMarker.DesktopPreview.Mac.Tests" />
+    <InternalsVisibleTo Include="SharpMarker.App.Mac.Tests" />
   </ItemGroup>
 </Project>

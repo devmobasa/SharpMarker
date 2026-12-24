@@ -66,16 +66,16 @@ public sealed class HostArchitectureTests
         var references = ProjectModel.Load( ProjectModel.RepositoryRoot( ), ProjectModel.WindowsLauncher ).References;
         var compilation = CSharpCompilation.Create( "Probe", [tree], references );
 
-        var found = HostRules.SourceFindings( ProjectModel.WindowsLauncher, compilation, tree, "spikes/WindowsLauncher/Probe.cs" );
+        var found = HostRules.SourceFindings( ProjectModel.WindowsLauncher, compilation, tree, "src/SharpMarker.WindowsLauncher/Probe.cs" );
 
-        Assert.Equal( new HostRules.Finding( "spikes/WindowsLauncher/Probe.cs", rule, 1 ), Assert.Single( found ) );
+        Assert.Equal( new HostRules.Finding( "src/SharpMarker.WindowsLauncher/Probe.cs", rule, 1 ), Assert.Single( found ) );
     }
 
     [Fact]
     public void AProjectOutsideAHostsLayersIsRefused( )
     {
-        Assert.Empty( HostRules.ReferenceViolations( ProjectModel.WindowsProof, ["SharpMarker.DesktopPreview", "Avalonia"] ) );
-        Assert.Equal( ["WindowsProof must not reference SharpMarker.App"], HostRules.ReferenceViolations( ProjectModel.WindowsProof, ["SharpMarker.App"] ) );
+        Assert.Empty( HostRules.ReferenceViolations( ProjectModel.AppWindows, ["SharpMarker.Desktop", "Avalonia"] ) );
+        Assert.Equal( ["App.Windows must not reference SharpMarker.App"], HostRules.ReferenceViolations( ProjectModel.AppWindows, ["SharpMarker.App"] ) );
         Assert.Equal( ["WindowsLauncher must not show its internals to SharpMarker.App"],
             HostRules.GrantViolations( ProjectModel.WindowsLauncher, ["SharpMarker.App"] ) );
     }

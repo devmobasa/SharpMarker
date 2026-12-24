@@ -82,7 +82,7 @@ internal static partial class PathNames
 
     internal const string SessionExtension = ".wayscriber";
 
-    internal const string SpikesFractionalClientC = "spikes/fractional/client.c";
+    internal const string ProofsFractionalClientC = "tools/SharpMarker.Proofs/Fractional/client.c";
 
     internal const string ViewFramesJson = "-view-frames.json";
 

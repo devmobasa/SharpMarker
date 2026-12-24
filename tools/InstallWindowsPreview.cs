@@ -1,4 +1,4 @@
-#:project ../spikes/WindowsLauncher/SharpMarker.WindowsLauncher.csproj
+#:project ../src/SharpMarker.WindowsLauncher/SharpMarker.WindowsLauncher.csproj
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using SharpMarker.Config;

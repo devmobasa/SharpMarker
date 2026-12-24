@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);AVA3001</MSBuildWarningsAsMessages>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="Fixtures/recording-fragments.mp4" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Using Include="Xunit" />
+    <ProjectReference Include="../../src/SharpMarker.App.Mac/SharpMarker.App.Mac.csproj" />
+    <ProjectReference Include="../SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
+  </ItemGroup>
+  <!-- The Mac preview's tests share the portable suite's bootstrap and fixtures, compiled into this assembly. -->
+  <ItemGroup>
+    <Compile Include="../SharpMarker.Desktop.Tests/GlobalUsings.cs" Link="Shared/GlobalUsings.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/TestApplicationBuilder.cs" Link="Shared/TestApplicationBuilder.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/PreviewTemporaryDirectory.cs" Link="Shared/PreviewTemporaryDirectory.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/ReadinessTestTime.cs" Link="Shared/ReadinessTestTime.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/EditingTestHost.cs" Link="Shared/EditingTestHost.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/PanelTestFactory.cs" Link="Shared/PanelTestFactory.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/DisplayTestHost.cs" Link="Shared/DisplayTestHost.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/SavedDrawings.cs" Link="Shared/SavedDrawings.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/ExportTestClipboard.cs" Link="Shared/ExportTestClipboard.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/ExportTestDirectory.cs" Link="Shared/ExportTestDirectory.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/TestImages.cs" Link="Shared/TestImages.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/PdfDocumentFake.cs" Link="Shared/PdfDocumentFake.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/PdfDialogs.cs" Link="Shared/PdfDialogs.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/PreviewTestSteps.cs" Link="Shared/PreviewTestSteps.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/PreviewTestDispatcher.cs" Link="Shared/PreviewTestDispatcher.cs" />
+    <Compile Include="../SharpMarker.Desktop.Tests/PreviewRepository.cs" Link="Shared/PreviewRepository.cs" />
+  </ItemGroup>
+</Project>
