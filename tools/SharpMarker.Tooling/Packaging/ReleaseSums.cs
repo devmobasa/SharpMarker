@@ -3,8 +3,8 @@ namespace SharpMarker.Tooling;
 /// <summary>
 /// SHA256SUMS: one sha256sum line for every file of a release, Linux, Windows and macOS alike, written once every platform's files are
 /// in one folder. The folder must hold exactly one release's files first: those its Linux <c>checksums.txt</c> lists, which include the
-/// x86_64 archive, with <c>checksums.txt</c> and <c>manifest.json</c>; the Windows archive; one macOS archive, notarized or unsigned;
-/// and each archive's SHA-256 file. A missing, unknown or changed file is refused.
+/// x86_64 archive, with <c>checksums.txt</c> and <c>manifest.json</c>; the Windows setup installer and archive; one macOS archive,
+/// notarized or unsigned; and each Windows and macOS download's SHA-256 file. A missing, unknown or changed file is refused.
 /// </summary>
 public static class ReleaseSums
 {
@@ -48,7 +48,7 @@ public static class ReleaseSums
             problems.Add( $"A release has one macOS archive, {mac[0]} or {mac[1]}; this folder has {macArchives.Length}" );
         }
 
-        string[] archives = [ReleaseAssets.WindowsArchive( identity, version ), .. macArchives];
+        string[] archives = [ReleaseAssets.WindowsInstaller( identity, version ), ReleaseAssets.WindowsArchive( identity, version ), .. macArchives];
         var expected = Expected( checksums, archives );
         if ( checksums is not null )
         {

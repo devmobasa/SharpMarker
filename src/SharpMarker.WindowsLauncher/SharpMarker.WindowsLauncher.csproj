@@ -4,6 +4,7 @@
     <!-- BuildInfo.ProductName: the launcher's file names and the Task Manager name; tests check that they agree. -->
     <AssemblyName>Wayscriber</AssemblyName>
     <Version>$(SharpMarkerProductVersion)</Version>
+    <ApplicationIcon>../../packaging/icons/application.ico</ApplicationIcon>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsPackable>false</IsPackable>
   </PropertyGroup>

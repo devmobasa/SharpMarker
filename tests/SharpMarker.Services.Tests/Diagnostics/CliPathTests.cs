@@ -298,6 +298,55 @@ public sealed class CliPathTests
         Assert.Equal( first, rollback );
     }
 
+    [Fact]
+    public void WindowsDirectInstallAppendsBinWhenActiveBundleIsAbsent( )
+    {
+        using var folder = new PathFixture( );
+        var own = folder.WriteFile( "bin", "wayscriber.exe" );
+        var parent = Path.GetDirectoryName( own )!;
+        folder.WriteFile( "app", "wayscriber.exe" );
+        var settings = folder.PathTo( "app", "companion" );
+        var wrongLeaf = folder.PathTo( "app", "other" );
+        string? updated = null;
+
+        var result = CliPath.InstallWindows( settings, [], "%USERPROFILE%\\bin;", value => updated = value );
+        var repeat = CliPath.InstallWindows( settings, [parent], updated, _ => throw new InvalidOperationException( ) );
+        var rejected = CliPath.InstallWindows( wrongLeaf, [], null, _ => throw new InvalidOperationException( ) );
+
+        Assert.Equal( new CliPathResult( CliPathOutcome.AddedOnWindows, own ), result );
+        Assert.Equal( new CliPathResult( CliPathOutcome.Present, own ), repeat );
+        Assert.Equal( $"%USERPROFILE%\\bin;{parent}", updated );
+        Assert.Equal( CliPathOutcome.Unavailable, rejected.Outcome );
+    }
+
+    [Fact]
+    public void WindowsDirectInstallReadsAppVersionAndDefersToActiveBundle( )
+    {
+        using var folder = new PathFixture( );
+        var launcher = folder.WriteFile( "bin", "wayscriber.exe" );
+        var direct = folder.WriteFile( "app", "wayscriber.exe" );
+        var activeId = Guid.NewGuid( );
+        var bundleExecutable = folder.WriteFile( "bundles", activeId.ToString( "N" ), "wayscriber.exe" );
+        var settings = folder.PathTo( "app", "companion" );
+        File.Copy( typeof( CliPathTests ).Assembly.Location, direct, overwrite: true );
+        File.Copy( typeof( object ).Assembly.Location, bundleExecutable, overwrite: true );
+        string[] path = [Path.GetDirectoryName( launcher )!];
+
+        var directReading = CliPath.Inspect( path, windows: true );
+
+        var pointer = folder.PathTo( "active-bundle" );
+        File.WriteAllText( pointer, $"wayscriber-windows-preview-1\n{activeId:N}\n\n" );
+        var bundleReading = CliPath.Inspect( path, windows: true );
+        var rootWithPointer = WindowsBundlePath.RootFromSettings( settings );
+
+        Assert.Equal( launcher, directReading?.Path );
+        Assert.NotNull( directReading?.Version );
+        Assert.Equal( launcher, bundleReading?.Path );
+        Assert.NotNull( bundleReading?.Version );
+        Assert.NotEqual( directReading?.Version, bundleReading?.Version );
+        Assert.Null( rootWithPointer );
+    }
+
     private sealed class PathFixture : IDisposable
     {
         private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory( );

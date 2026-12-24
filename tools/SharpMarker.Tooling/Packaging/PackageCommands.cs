@@ -85,6 +85,7 @@ public static class PackageCommands
         Console.WriteLine( LocalNames.VersionKey + "=" + version );
         Console.WriteLine( LocalNames.LinuxArchiveKey + "=" + ReleaseArchive.FileName( identity, version, ReleaseArchive.X8664 ) );
         Console.WriteLine( LocalNames.WindowsArchiveKey + "=" + ReleaseAssets.WindowsArchive( identity, version ) );
+        Console.WriteLine( LocalNames.WindowsInstallerKey + "=" + ReleaseAssets.WindowsInstaller( identity, version ) );
         Console.WriteLine( LocalNames.WindowsFolderKey + "=" + ReleaseAssets.WindowsFolder( identity, version ) );
         Console.WriteLine( LocalNames.HomebrewTapKey + "=" + HomebrewCask.TapRepository( identity ) );
         Console.WriteLine( LocalNames.HomebrewCaskKey + "=" + HomebrewCask.DefaultPath( identity ) );
@@ -365,6 +366,8 @@ file static class LocalNames
     internal const string LinuxArchiveKey = "linuxArchive";
 
     internal const string WindowsArchiveKey = "windowsArchive";
+
+    internal const string WindowsInstallerKey = "windowsInstaller";
 
     internal const string WindowsFolderKey = "windowsFolder";
 

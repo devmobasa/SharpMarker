@@ -218,7 +218,7 @@ public sealed class WindowsPreviewInstallation
         var current = ReadPointer( tree );
         if ( current is null )
         {
-            throw new IOException( $"Install a published {BuildInfo.ProductName} bundle before starting the launcher." );
+            return ActiveDirectBundle( tree );
         }
 
         tree.RequirePrivateFile( Launcher );
@@ -227,6 +227,20 @@ public sealed class WindowsPreviewInstallation
         _ = WindowsPreviewBundle.Verify( path, tree );
 
         return path;
+    }
+
+    private string ActiveDirectBundle( WindowsInstallTree tree )
+    {
+        var direct = WindowsBundlePath.DirectBundle( Root );
+        if ( !NativeFiles.Exists( Path.Combine( direct, WindowsPreviewLayout.PreviewFile ) ) )
+        {
+            throw new IOException( $"Install a published {BuildInfo.ProductName} bundle before starting the launcher." );
+        }
+
+        tree.RequirePrivateFile( Launcher );
+        _ = WindowsPreviewBundle.Verify( direct, tree, requireManifest: true );
+
+        return direct;
     }
 
     internal void RequireStartupLauncher( )

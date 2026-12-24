@@ -175,6 +175,26 @@ public sealed class ReleaseWorkflowTests
         Assert.All( secrets, secret => Assert.Contains( $"| `{secret}` |", document ) );
     }
 
+    [Fact]
+    public void TheWindowsJobBuildsSignsVerifiesAndChecksumsTheSetupInstaller( )
+    {
+        var text = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
+        var build = text.IndexOf( "- name: Build the Windows setup installer\n", StringComparison.Ordinal );
+        var sign = text.IndexOf( "- name: Sign the Windows setup installer\n", StringComparison.Ordinal );
+        var verify = text.IndexOf( "- name: Verify the Windows setup installer signature and write its checksum\n", StringComparison.Ordinal );
+        var upload = text.IndexOf( "          name: windows-files\n", StringComparison.Ordinal );
+
+        Assert.Contains( "      windows-installer: ${{ steps.identity.outputs.windowsInstaller }}\n", text );
+        Assert.Contains( "      INSTALLER: ${{ needs.plan.outputs.windows-installer }}\n", text );
+        Assert.Contains( "      signed: ${{ steps.installer-signature.outputs.signed }}\n", text );
+        Assert.True( build >= 0 && build < sign, "The setup installer must be built before signing." );
+        Assert.True( sign < verify, "The setup installer must be signed before verification and checksumming." );
+        Assert.True( verify < upload, "The setup installer must be verified and checksummed before upload." );
+        Assert.Contains( "packaging\\windows\\wayscriber.iss", text );
+        Assert.Contains( "choco install innosetup -y --no-progress", text );
+        Assert.Contains( "New-Object System.Text.UTF8Encoding($false)", text );
+    }
+
     /// <summary>The events directly under <c>on:</c>, one level of indentation in.</summary>
     private static string[] Triggers( string[] lines )
     {

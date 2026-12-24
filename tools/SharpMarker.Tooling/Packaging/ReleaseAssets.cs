@@ -13,6 +13,8 @@ public static class ReleaseAssets
 
     private const string ZipExtension = ".zip";
 
+    private const string InstallerSuffix = "-setup.exe";
+
     private const string WindowsPlatform = "windows-x64";
 
     private const string MacPlatform = "macos-arm64";
@@ -23,6 +25,9 @@ public static class ReleaseAssets
     public static string WindowsFolder( PackageIdentity identity, string version ) => $"{identity.Package}-v{version}-{WindowsPlatform}";
 
     public static string WindowsArchive( PackageIdentity identity, string version ) => WindowsFolder( identity, version ) + ZipExtension;
+
+    /// <summary>The Windows setup installer: <c>&lt;package&gt;-v&lt;version&gt;-windows-x64-setup.exe</c>.</summary>
+    public static string WindowsInstaller( PackageIdentity identity, string version ) => WindowsFolder( identity, version ) + InstallerSuffix;
 
     /// <summary>The macOS archive: <c>Wayscriber-v&lt;version&gt;-macos-arm64.zip</c>, or <c>…-unsigned.zip</c> when it is not notarized.</summary>
     public static string MacArchive( string version, bool notarized ) =>

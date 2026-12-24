@@ -10,7 +10,7 @@ namespace SharpMarker.WindowsLauncher;
 [SupportedOSPlatform( "windows" )]
 internal static class WindowsPreviewBundle
 {
-    internal static byte[] Verify( string root, WindowsInstallTree? installTree = null )
+    internal static byte[] Verify( string root, WindowsInstallTree? installTree = null, bool requireManifest = false )
     {
         var files = new SortedDictionary<string, long>( StringComparer.Ordinal );
         ReadTree( root, "", files, installTree );
@@ -27,13 +27,18 @@ internal static class WindowsPreviewBundle
         }
 
         var inventory = Encode( files );
-        if ( NativeFiles.Exists( Path.Combine( root, ManifestFile ) ) )
+        var manifest = Path.Combine( root, ManifestFile );
+        if ( NativeFiles.Exists( manifest ) )
         {
-            var published = NativeFiles.ReadRegular( Path.Combine( root, ManifestFile ), MaximumInventoryBytes );
+            var published = NativeFiles.ReadRegular( manifest, MaximumInventoryBytes );
             if ( !published.AsSpan( ).SequenceEqual( inventory ) )
             {
                 throw new InvalidDataException( $"The {BuildInfo.ProductName} bundle does not match its published file inventory: {root}" );
             }
+        }
+        else if ( requireManifest )
+        {
+            throw new IOException( $"The {BuildInfo.ProductName} bundle is missing its published file inventory: {root}" );
         }
 
         return inventory;
