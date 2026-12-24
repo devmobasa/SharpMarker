@@ -98,6 +98,68 @@ public sealed class ReleaseWorkflowTests
     }
 
     [Fact]
+    public void RepositoryAndAurPublishingAreGuardedByRepositoryAndSecrets( )
+    {
+        var text = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
+        var channelsIndex = text.IndexOf( "\n  channels:\n", StringComparison.Ordinal );
+        Assert.True( channelsIndex >= 0, Workflow + " has no channels job." );
+
+        var channelsJob = text[channelsIndex..];
+        const string repoGuard = "        if: env.PUBLISH_REPOSITORY == 'true' && env.REPO_SECRETS == 'true'\n";
+        const string aurGuard = "        if: env.PUBLISH_REPOSITORY == 'true' && env.AUR_SECRETS == 'true'\n";
+        const string repoSkipGuard = "        if: env.PUBLISH_REPOSITORY != 'true' || env.REPO_SECRETS != 'true'\n";
+        const string aurSkipGuard = "        if: env.PUBLISH_REPOSITORY != 'true' || env.AUR_SECRETS != 'true'\n";
+
+        Assert.Contains( "      PUBLISH_REPOSITORY: ${{ github.repository == 'devmobasa/wayscriber' }}\n", channelsJob );
+        Assert.Contains(
+            "      REPO_SECRETS: >-\n" +
+            "        ${{ secrets.PACKAGE_REPO_GPG_PRIVATE_KEY_B64 != '' && secrets.PACKAGE_REPO_REMOTE_HOST != '' &&\n" +
+            "        secrets.PACKAGE_REPO_REMOTE_PATH != '' && secrets.PACKAGE_REPO_REMOTE_USER != '' && secrets.PACKAGE_REPO_SSH_KEY != '' }}\n",
+            channelsJob );
+        Assert.Contains(
+            "      AUR_SECRETS: >-\n" +
+            "        ${{ secrets.AUR_SSH_PRIVATE_KEY != '' && secrets.AUR_SSH_KNOWN_HOSTS != '' &&\n" +
+            "        secrets.AUR_GIT_USERNAME != '' && secrets.AUR_GIT_EMAIL != '' }}\n",
+            channelsJob );
+        Assert.Contains( "          PACKAGE_REPO_SSH_KNOWN_HOSTS: ${{ secrets.PACKAGE_REPO_SSH_KNOWN_HOSTS }}\n", channelsJob );
+        Assert.Contains( "      - name: Install APT and RPM repository tools\n" + repoGuard, channelsJob );
+        Assert.Contains( "      - name: Build APT and RPM repositories\n" + repoGuard, channelsJob );
+        Assert.Contains( "      - name: Upload package repositories\n" + repoGuard, channelsJob );
+        Assert.Contains( "      - name: Deploy APT and RPM repositories\n" + repoGuard, channelsJob );
+        Assert.Contains( "      - name: Put the package into AUR\n" + aurGuard, channelsJob );
+        Assert.Contains( "      - name: Without APT and RPM repository publishing\n" + repoSkipGuard, channelsJob );
+        Assert.Contains( "      - name: Without AUR publishing\n" + aurSkipGuard, channelsJob );
+        Assert.Contains( "::notice::Skipping APT and RPM repository publishing because this repository is not devmobasa/wayscriber.", channelsJob );
+        Assert.Contains( "::notice::Skipping APT and RPM repository publishing because one or more required PACKAGE_REPO_* secrets are not set.", channelsJob );
+        Assert.Contains( "::notice::Skipping AUR publishing because this repository is not devmobasa/wayscriber.", channelsJob );
+        Assert.Contains( "::notice::Skipping AUR publishing because one or more required AUR_* secrets are not set.", channelsJob );
+    }
+
+    [Fact]
+    public void ChannelsPublishesRepositoriesAndAurAndDraftNeverDoes( )
+    {
+        var text = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
+        var planIndex = text.IndexOf( "\n  plan:\n", StringComparison.Ordinal );
+        var channelsIndex = text.IndexOf( "\n  channels:\n", StringComparison.Ordinal );
+        Assert.True( planIndex >= 0 && planIndex < channelsIndex, Workflow + " must place plan before channels." );
+
+        var draftJobs = text[planIndex..channelsIndex];
+        var channelsJob = text[channelsIndex..];
+
+        Assert.Contains( "sudo apt-get update && sudo apt-get install -y apt-utils createrepo-c rpm gnupg rsync openssh-client", channelsJob );
+        Assert.Contains( "gh release download \"$TAG\" --pattern '*.deb' --pattern '*.rpm' --dir \"$RUNNER_TEMP/published\" --clobber", channelsJob );
+        Assert.Contains( "dotnet \"$SMTOOL\" package repos --identity \"$IDENTITY\" --version \"$VERSION\"", channelsJob );
+        Assert.Contains( "          name: package-repos\n", channelsJob );
+        Assert.Contains( "dotnet \"$SMTOOL\" package deploy-repos --input \"$RUNNER_TEMP/repo-out\"", channelsJob );
+        Assert.Contains(
+            "dotnet \"$SMTOOL\" package aur-push --identity \"$IDENTITY\" --input \"packaging/aur/$PACKAGE-bin\" --version \"$VERSION\"",
+            channelsJob );
+        Assert.DoesNotContain( "package repos", draftJobs );
+        Assert.DoesNotContain( "package deploy-repos", draftJobs );
+        Assert.DoesNotContain( "package aur-push", draftJobs );
+    }
+
+    [Fact]
     public void EverySecretTheWorkflowReadsIsDocumentedForTheOwner( )
     {
         var workflow = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
@@ -109,7 +171,7 @@ public sealed class ReleaseWorkflowTests
             .Distinct( StringComparer.Ordinal )
             .ToArray( );
 
-        Assert.Equal( 13, secrets.Length );
+        Assert.Equal( 26, secrets.Length );
         Assert.All( secrets, secret => Assert.Contains( $"| `{secret}` |", document ) );
     }
 

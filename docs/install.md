@@ -639,13 +639,13 @@ not a published release. The archive is `<package>-v<version>-linux-<arch>.tar.g
 | `share/licenses/<package>/` | `LICENSE`, `THIRD-PARTY-NOTICES.md` and `licenses/`, once for both executables |
 | `share/doc/<package>/README.md` | Install and first-run notes, from `packaging/archive/README.md` |
 
-The binaries may need no newer glibc than 2.39, Ubuntu 24.04 LTS's (`readelf` reads every ELF file; a newer need is refused, or only
-warned about with `--development`). Native AOT links against the building host's libm, so a release is built on the workflow's Ubuntu
-24.04 runner or in an Ubuntu 24.04 container, never on a rolling distribution. Entries are sorted, owned by root and stamped with the
-commit's time, so the same tree packs to the same bytes. The archive is checked against the contract before it is listed in
-`manifest.json` (identity, version, source commit, tag and development flag, and every published file's name, kind, architecture,
-size and SHA-256) and in `checksums.txt`, which also lists `manifest.json`. An output folder that already holds another build's
-manifest is refused rather than mixed.
+The Ubuntu 24.04 build ceiling is glibc 2.39 (`MaximumGlibc`), and `readelf` checks every ELF file against it (a newer need is refused,
+or only warned about with `--development`). The published 1.0 binaries currently require glibc 2.38 (`libc6 (>= 2.38)` / `glibc >= 2.38`).
+Native AOT links against the building host's libm, so a release is built on the workflow's Ubuntu 24.04 runner or in an Ubuntu 24.04
+container, never on a rolling distribution. Entries are sorted, owned by root and stamped with the commit's time, so the same tree
+packs to the same bytes. The archive is checked against the contract before it is listed in `manifest.json` (identity, version, source
+commit, tag and development flag, and every published file's name, kind, architecture, size and SHA-256) and in `checksums.txt`, which
+also lists `manifest.json`. An output folder that already holds another build's manifest is refused rather than mixed.
 
 **Using the archive without a package.** The archive carries no installer. The deb, rpm, AUR and Nix packages are the ways to install
 a release; the archive's notes tell everyone else to check it against `checksums.txt` (`sha256sum --check --ignore-missing
@@ -722,20 +722,19 @@ nix build --impure --expr 'let f = builtins.getFlake (toString ./.); in
 The recipe does not provide GTK, so the Configurator's file and folder pickers are unavailable under Nix; GTK would also need
 `wrapGAppsHook` for its settings schemas.
 
-**Release workflow.** `.github/workflows/release.yml` runs only when started by hand: Run workflow in the Actions tab. Its draft stage
+**Release workflow.** `.github/workflows/release.yml` runs only when started by hand - Run workflow in the Actions tab. Its draft stage
 builds the archive, deb and rpm on Ubuntu 24.04, the Windows zip on Windows and the macOS zip on Apple silicon from one commit, before
 the release tag exists, writes `SHA256SUMS` over every file, renders the AUR, Nix and Homebrew recipes from it (workflow artifact
 `release-recipes`) and creates or replaces a draft release. Its channels stage runs on the tag once the release is published, checks
-the tagged recipes against the published `SHA256SUMS` and updates the Homebrew tap. [Publishing a release](release.md) gives the order:
-the tag goes on the commit that pins the recipes, so installing from a tag installs the release it names. It also lists the signing
-secrets and the one-time setup of the Homebrew tap.
+the tagged recipes against the published `SHA256SUMS`, updates the Homebrew tap, and when running on `devmobasa/wayscriber` with their
+secrets set, publishes the `wayscriber.com` APT and RPM repositories and pushes `wayscriber-bin` to the AUR.
+[Publishing a release](release.md) gives the order - the tag goes on the commit that pins the recipes, so installing from a tag
+installs the release it names. It also lists the secrets and the one-time setup of each channel.
 
-**Not tested yet:** a run of the release workflow on GitHub (its YAML is parsed and its shell steps pass shellcheck locally); signing
-with real Authenticode and Developer ID certificates and notarization; a real archive from a clean revision on the hosted runner (the
-acceptance and refusal of source trees are tested with throwaway repositories); the packaged overlay, tray and Configurator on a
-desktop (the dlopen list comes from the binaries and their packages, not from a run that loads each library); the Configurator's file
-pickers; a Nix build of the archive with the wrapped launchers, and an AUR install of it; aarch64; and publication to the AUR or
-nixpkgs, which stays manual.
+**Not tested yet.** Signing with real Authenticode and Developer ID certificates and notarization; live `wayscriber.com` repository
+deployment and live AUR push; the packaged overlay, tray, Configurator, and its file pickers on a desktop (the dlopen list comes from
+the binaries and their packages, not from a run that loads each library); a Nix build of the archive with the wrapped launchers and an
+AUR live install; aarch64; and nixpkgs submission, which stays manual.
 
 ## Simplified Chinese fonts
 

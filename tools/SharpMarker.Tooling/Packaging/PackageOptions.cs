@@ -3,6 +3,9 @@ namespace SharpMarker.Tooling;
 /// <summary>The options of <c>smtool package</c> that several of its commands share.</summary>
 public static class PackageOptions
 {
+    /// <summary>Permit <c>smtool package repos</c> to build unsigned repositories when no GPG key is configured.</summary>
+    public const string AllowUnsigned = "--allow-unsigned";
+
     public const string Archive = "--archive";
 
     public const string Checksums = "--checksums";
@@ -10,6 +13,8 @@ public static class PackageOptions
     public const string Development = "--development";
 
     public const string Distribution = "--distribution";
+
+    public const string DryRun = "--dry-run";
 
     public const string Identity = "--identity";
 

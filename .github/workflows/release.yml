@@ -9,8 +9,9 @@ run-name: Release ${{ inputs.tag }} (${{ inputs.stage }})
 #   Homebrew recipes from those checksums (workflow artifact release-recipes) and creates or replaces a draft release of that commit,
 #   once the required checks of a pull request pass on it and the Linux packages install on clean systems.
 #   Publishing stays manual: the pinned recipes are committed first, and the tag goes on that commit.
-# - channels runs on the tag after the release is published: it checks that the tagged recipes pin the published SHA256SUMS and puts
-#   the cask into the Homebrew tap when the tap's token exists.
+# - channels runs on the tag after the release is published: it checks that the tagged recipes pin the published SHA256SUMS, puts
+#   the cask into the Homebrew tap when the tap's token exists, and in devmobasa/wayscriber builds and deploys the wayscriber.com
+#   APT/RPM repositories and updates the wayscriber-bin AUR package when their secrets exist.
 # The Linux files come from `smtool package archive|deb|rpm`, whose binaries may need no newer glibc than this Ubuntu 24.04 runner's.
 
 on:
@@ -21,7 +22,7 @@ on:
         required: true
         type: string
       stage:
-        description: draft builds every download into a draft release; channels checks the tag and updates the Homebrew tap
+        description: draft builds every download into a draft release; channels checks the tag and updates release channels
         required: true
         default: draft
         type: choice
@@ -442,13 +443,20 @@ jobs:
           gh release create "$TAG" dist/* --draft --target "$GITHUB_SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md" --generate-notes
 
   channels:
-    name: Tagged recipes and the Homebrew tap
+    name: Tagged recipes and release channels
     if: inputs.stage == 'channels'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       TAG: ${{ inputs.tag }}
       TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN != '' }}
+      PUBLISH_REPOSITORY: ${{ github.repository == 'devmobasa/wayscriber' }}
+      REPO_SECRETS: >-
+        ${{ secrets.PACKAGE_REPO_GPG_PRIVATE_KEY_B64 != '' && secrets.PACKAGE_REPO_REMOTE_HOST != '' &&
+        secrets.PACKAGE_REPO_REMOTE_PATH != '' && secrets.PACKAGE_REPO_REMOTE_USER != '' && secrets.PACKAGE_REPO_SSH_KEY != '' }}
+      AUR_SECRETS: >-
+        ${{ secrets.AUR_SSH_PRIVATE_KEY != '' && secrets.AUR_SSH_KNOWN_HOSTS != '' &&
+        secrets.AUR_GIT_USERNAME != '' && secrets.AUR_GIT_EMAIL != '' }}
     steps:
       # Checking out refs/tags/<tag> fails when the tag does not exist.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -527,3 +535,67 @@ jobs:
           TAP: ${{ steps.identity.outputs.homebrewTap }}
           CASK: ${{ steps.identity.outputs.homebrewCask }}
         run: echo "::notice::HOMEBREW_TAP_TOKEN is not set, so $TAP was not updated; copy $CASK into its Casks folder by hand."
+      - name: Install APT and RPM repository tools
+        if: env.PUBLISH_REPOSITORY == 'true' && env.REPO_SECRETS == 'true'
+        run: sudo apt-get update && sudo apt-get install -y apt-utils createrepo-c rpm gnupg rsync openssh-client
+      - name: Build APT and RPM repositories
+        if: env.PUBLISH_REPOSITORY == 'true' && env.REPO_SECRETS == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.identity.outputs.version }}
+          PACKAGE_REPO_GPG_PRIVATE_KEY_B64: ${{ secrets.PACKAGE_REPO_GPG_PRIVATE_KEY_B64 }}
+          PACKAGE_REPO_GPG_PASSPHRASE: ${{ secrets.PACKAGE_REPO_GPG_PASSPHRASE }}
+          PACKAGE_REPO_GPG_KEY_ID: ${{ secrets.PACKAGE_REPO_GPG_KEY_ID }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --pattern '*.deb' --pattern '*.rpm' --dir "$RUNNER_TEMP/published" --clobber
+          dotnet "$SMTOOL" package repos --identity "$IDENTITY" --version "$VERSION" --input "$RUNNER_TEMP/published" --output "$RUNNER_TEMP/repo-out"
+      - name: Upload package repositories
+        if: env.PUBLISH_REPOSITORY == 'true' && env.REPO_SECRETS == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: package-repos
+          path: ${{ runner.temp }}/repo-out/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Deploy APT and RPM repositories
+        if: env.PUBLISH_REPOSITORY == 'true' && env.REPO_SECRETS == 'true'
+        env:
+          PACKAGE_REPO_REMOTE_HOST: ${{ secrets.PACKAGE_REPO_REMOTE_HOST }}
+          PACKAGE_REPO_REMOTE_PATH: ${{ secrets.PACKAGE_REPO_REMOTE_PATH }}
+          PACKAGE_REPO_REMOTE_USER: ${{ secrets.PACKAGE_REPO_REMOTE_USER }}
+          PACKAGE_REPO_SSH_KEY: ${{ secrets.PACKAGE_REPO_SSH_KEY }}
+          PACKAGE_REPO_SSH_KNOWN_HOSTS: ${{ secrets.PACKAGE_REPO_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          dotnet "$SMTOOL" package deploy-repos --input "$RUNNER_TEMP/repo-out"
+      - name: Without APT and RPM repository publishing
+        if: env.PUBLISH_REPOSITORY != 'true' || env.REPO_SECRETS != 'true'
+        run: |
+          if [ "$PUBLISH_REPOSITORY" != true ]; then
+            echo "::notice::Skipping APT and RPM repository publishing because this repository is not devmobasa/wayscriber."
+          else
+            echo "::notice::Skipping APT and RPM repository publishing because one or more required PACKAGE_REPO_* secrets are not set."
+          fi
+      - name: Put the package into AUR
+        if: env.PUBLISH_REPOSITORY == 'true' && env.AUR_SECRETS == 'true'
+        env:
+          PACKAGE: ${{ steps.identity.outputs.package }}
+          VERSION: ${{ steps.identity.outputs.version }}
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          AUR_SSH_KNOWN_HOSTS: ${{ secrets.AUR_SSH_KNOWN_HOSTS }}
+          AUR_SSH_PASSPHRASE: ${{ secrets.AUR_SSH_PASSPHRASE }}
+          AUR_GIT_USERNAME: ${{ secrets.AUR_GIT_USERNAME }}
+          AUR_GIT_EMAIL: ${{ secrets.AUR_GIT_EMAIL }}
+        run: |
+          set -euo pipefail
+          dotnet "$SMTOOL" package aur-push --identity "$IDENTITY" --input "packaging/aur/$PACKAGE-bin" --version "$VERSION"
+      - name: Without AUR publishing
+        if: env.PUBLISH_REPOSITORY != 'true' || env.AUR_SECRETS != 'true'
+        run: |
+          if [ "$PUBLISH_REPOSITORY" != true ]; then
+            echo "::notice::Skipping AUR publishing because this repository is not devmobasa/wayscriber."
+          else
+            echo "::notice::Skipping AUR publishing because one or more required AUR_* secrets are not set."
+          fi

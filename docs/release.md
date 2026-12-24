@@ -86,11 +86,23 @@ binaries are built from the release commit, and the tag goes on the commit after
    name, so publishing it now attaches the files to that tag. Publish the draft.
 6. **The channels.** Run **Release** (`release.yml`) from the tag `v1.0.0` with the tag `v1.0.0` and the stage `channels`
    (`gh workflow run release.yml --repo devmobasa/wayscriber --ref v1.0.0 -f tag=v1.0.0 -f stage=channels`). It checks that the
-   release is published and that the tagged recipes are the renderings of the published `SHA256SUMS`, then puts the cask into the
-   Homebrew tap.
+   release is published and that the tagged recipes are the renderings of the published `SHA256SUMS`, then updates each channel whose
+   secrets are configured.
+   - **Homebrew tap** - updates `Casks/wayscriber.rb` in `devmobasa/homebrew-tap` when `HOMEBREW_TAP_TOKEN` is set.
+   - **APT and RPM repositories** - downloads the published deb, rpm and `SHA256SUMS`, assembles and GPG-signs the `wayscriber.com/apt`
+     and `wayscriber.com/rpm` repositories and RPM packages with `smtool package repos`, uploads them as the `package-repos` workflow
+     artifact, and deploys them over SSH and rsync with `smtool package deploy-repos`.
+   - **AUR (`wayscriber-bin`)** - pushes the verified tagged `packaging/aur/wayscriber-bin` files with `smtool package aur-push`,
+     removing any obsolete 0.9 `wayscriber-bin.install` file if present.
+
+   APT/RPM publishing and the AUR push run only when `github.repository == 'devmobasa/wayscriber'` and that channel's required
+   secrets are non-empty. Test runs on `devmobasa/SharpMarker` or any fork emit a `::notice::` and skip both channels cleanly, never
+   touching `wayscriber.com` or the AUR. When a channel's secrets are absent, publish it by hand as described in step 7.
 7. **The rest, before announcing.** Merge the branch into the default branch, so `nix run github:devmobasa/wayscriber` builds the
-   release too. Copy `PKGBUILD` and `.SRCINFO` into the AUR repository `wayscriber-bin` and push it. Check the feed the update check
-   reads, `https://api.github.com/repos/devmobasa/wayscriber/releases/latest`, and its release-page link.
+   release too. If the `AUR_*` secrets were absent, copy `PKGBUILD` and `.SRCINFO` into the AUR repository `wayscriber-bin` and push
+   it by hand. If the `PACKAGE_REPO_*` secrets were absent, build and sign the repositories with `smtool package repos` and deploy
+   them with `smtool package deploy-repos`. Check the feed the update check reads,
+   `https://api.github.com/repos/devmobasa/wayscriber/releases/latest`, and its release-page link.
 
 A mistake found before the tag is pushed is fixed on the branch and built again from step 3. Once the tag is pushed, the draft stage
 refuses to run for it: delete the tag and the pin commit first, or release the next patch version. The archive's `manifest.json` names
@@ -116,7 +128,7 @@ dotnet "$smtool" package aur --identity packaging/identity.json --checksums ../p
 | draft, Windows | Both executables start and report the release; every executable and library is validly signed when the signing secrets exist; the sealed bundle installs into a private folder and its launcher starts |
 | draft, macOS | The archive's extracted copy passes `codesign --verify --deep --strict`, Gatekeeper accepts a notarized app with its stapled ticket, and both executables report the release |
 | draft, release | The files are exactly one release's, each archive matches its `.sha256` file, and the recipes render from `SHA256SUMS` |
-| channels | The release is published, and the tagged AUR, Nix and Homebrew recipes are the renderings of its `SHA256SUMS` |
+| channels | The release is published, and the tagged AUR, Nix and Homebrew recipes are the renderings of its `SHA256SUMS`; then updates the Homebrew tap (`HOMEBREW_TAP_TOKEN`), and on `devmobasa/wayscriber` with matching secrets set, builds/signs/uploads the `package-repos` artifact and deploys `wayscriber.com/apt` and `wayscriber.com/rpm` (`smtool package repos`, `smtool package deploy-repos`) and pushes `packaging/aur/wayscriber-bin` to the AUR (`smtool package aur-push`, removing any obsolete 0.9 `wayscriber-bin.install`). Other repositories or missing secrets emit a `::notice::` and skip those channels cleanly |
 
 The macOS version check runs `--version` and `-V` through a temporary link to the extracted main executable.
 
@@ -146,6 +158,19 @@ repository that publishes the release. `GITHUB_TOKEN` needs no setup; the draft 
 | `APP_STORE_CONNECT_KEY_ID` | That key's ID |
 | `APP_STORE_CONNECT_ISSUER_ID` | The issuer ID that App Store Connect shows above its API keys |
 | `HOMEBREW_TAP_TOKEN` | A token that may write the tap repository's contents |
+| `PACKAGE_REPO_GPG_PRIVATE_KEY_B64` | Base64-encoded ASCII-armored GPG private key that signs the APT/RPM repository metadata and RPM packages |
+| `PACKAGE_REPO_GPG_PASSPHRASE` | Passphrase for the repository GPG signing key (optional when the key has no passphrase) |
+| `PACKAGE_REPO_GPG_KEY_ID` | Explicit GPG key ID to sign with (optional; auto-detected from the imported secret key when unset) |
+| `PACKAGE_REPO_REMOTE_HOST` | SSH host serving `wayscriber.com/apt` and `wayscriber.com/rpm` |
+| `PACKAGE_REPO_REMOTE_PATH` | Remote web root directory containing the `apt` and `rpm` folders |
+| `PACKAGE_REPO_REMOTE_USER` | SSH user for rsync deployment to the repository host |
+| `PACKAGE_REPO_SSH_KEY` | SSH private key authorized to deploy to the repository host |
+| `PACKAGE_REPO_SSH_KNOWN_HOSTS` | Verified `known_hosts` entry for the repository host (optional; falls back to `ssh-keyscan` when unset) |
+| `AUR_SSH_PRIVATE_KEY` | SSH private key for the AUR maintainer account (`aur@aur.archlinux.org`) |
+| `AUR_SSH_KNOWN_HOSTS` | Verified `known_hosts` entry for `aur.archlinux.org` |
+| `AUR_SSH_PASSPHRASE` | Passphrase for the AUR SSH private key (optional when the key has no passphrase) |
+| `AUR_GIT_USERNAME` | Git author name for automated AUR commits |
+| `AUR_GIT_EMAIL` | Git author email for automated AUR commits |
 
 **Windows: Azure Artifact Signing**, formerly Trusted Signing.
 
@@ -183,6 +208,41 @@ under the hardened runtime, the .NET runtime needs another exception, most likel
 
 Screen Recording permission follows the code signature: macOS keeps it for a notarized release across updates, because every release
 has the same identifier (`cs.wayscriber.mac`) and team, and asks again after every update of an ad-hoc build.
+
+**APT and RPM repositories - `wayscriber.com`.**
+
+The `channels` stage publishes `wayscriber.com/apt` and `wayscriber.com/rpm` only when `github.repository == 'devmobasa/wayscriber'`
+and the required `PACKAGE_REPO_*` secrets are set (`PACKAGE_REPO_GPG_PASSPHRASE` and `PACKAGE_REPO_GPG_KEY_ID` are optional).
+
+1. Export the ASCII-armored GPG private key that signs the repository metadata and RPM packages, base64-encode it, and store it as
+   `PACKAGE_REPO_GPG_PRIVATE_KEY_B64`. Add `PACKAGE_REPO_GPG_PASSPHRASE` if the key is passphrase-protected, and
+   `PACKAGE_REPO_GPG_KEY_ID` only if you want to pin a specific key ID instead of auto-detecting it from the imported secret key.
+2. Store the SSH deployment host, remote web root (the directory containing `apt` and `rpm`), SSH user and authorized private key in
+   `PACKAGE_REPO_REMOTE_HOST`, `PACKAGE_REPO_REMOTE_PATH`, `PACKAGE_REPO_REMOTE_USER` and `PACKAGE_REPO_SSH_KEY`. Optionally set
+   `PACKAGE_REPO_SSH_KNOWN_HOSTS` to a pinned `known_hosts` entry for the host (when unset, `deploy-repos` falls back to `ssh-keyscan`).
+
+On `devmobasa/SharpMarker` or any fork, or when any required secret is missing, the workflow emits a `::notice::` and skips publishing
+without touching `wayscriber.com`.
+
+`smtool package repos` requires GPG signing by default (pass `--allow-unsigned` for local testing without a key), and
+`smtool package deploy-repos` refuses unsigned or incomplete repository trees. To publish by hand, install `apt-utils`, `createrepo_c`,
+`rpm`, `gpg`, `rsync` and `ssh`, export `PACKAGE_REPO_GPG_PRIVATE_KEY_B64` (plus optional `PACKAGE_REPO_GPG_PASSPHRASE` and
+`PACKAGE_REPO_GPG_KEY_ID`) for `smtool package repos`, and export `PACKAGE_REPO_REMOTE_HOST`, `PACKAGE_REPO_REMOTE_PATH`,
+`PACKAGE_REPO_REMOTE_USER`, `PACKAGE_REPO_SSH_KEY` (plus optional `PACKAGE_REPO_SSH_KNOWN_HOSTS`) for `smtool package deploy-repos`.
+
+**AUR - `wayscriber-bin`.**
+
+The `channels` stage pushes `packaging/aur/wayscriber-bin` to the AUR only when `github.repository == 'devmobasa/wayscriber'` and the
+required `AUR_*` secrets are set (`AUR_SSH_PASSPHRASE` is optional).
+
+1. Store the SSH private key for the `aur@aur.archlinux.org` maintainer account in `AUR_SSH_PRIVATE_KEY`, and add
+   `AUR_SSH_PASSPHRASE` if it is passphrase-protected.
+2. Store a verified `known_hosts` entry for `aur.archlinux.org` in `AUR_SSH_KNOWN_HOSTS`.
+3. Store the commit author name and email in `AUR_GIT_USERNAME` and `AUR_GIT_EMAIL`.
+
+The automated push removes any obsolete 0.9 `wayscriber-bin.install` file if present. On `devmobasa/SharpMarker` or any fork, or when
+any required secret is missing, the workflow emits a `::notice::` and skips the push without touching the AUR. To push by hand, copy
+`PKGBUILD` and `.SRCINFO` from `packaging/aur/wayscriber-bin` into the `wayscriber-bin` AUR repository and push.
 
 ## Homebrew tap
 
