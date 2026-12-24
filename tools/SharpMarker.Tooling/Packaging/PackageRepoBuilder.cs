@@ -1,14 +1,11 @@
 using System.IO.Compression;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace SharpMarker.Tooling;
 
-/// <summary>Builds APT and RPM repository trees from verified release packages, signing them when a GPG key is configured.</summary>
+/// <summary>Builds APT and RPM repository trees from verified release packages, requiring GPG signing unless explicitly allowed unsigned.</summary>
 public static class PackageRepoBuilder
 {
-    private static readonly UTF8Encoding Utf8NoBom = new( encoderShouldEmitUTF8Identifier: false );
-
     public static async Task<int> Run( CommandArguments options )
     {
         ArgumentNullException.ThrowIfNull( options );
@@ -19,8 +16,9 @@ public static class PackageRepoBuilder
         var version = PackageCommands.Version( options, identity );
         var input = options.Require( PackageOptions.Input );
         var output = options.Require( CliOptions.Output );
+        var allowUnsigned = options.Has( PackageOptions.AllowUnsigned );
 
-        await Build( identity, version, input, output )
+        await Build( identity, version, input, output, allowUnsigned )
             .ConfigureAwait( false );
 
         Console.WriteLine( $"Built APT and RPM repositories for {identity.Package} {version} in {Path.GetFullPath( output )}" );
@@ -29,7 +27,7 @@ public static class PackageRepoBuilder
     }
 
     internal static async Task Build( PackageIdentity identity, string version, string input, string output,
-        IReadOnlyDictionary<string, string>? environment = null )
+        bool allowUnsigned = false, IReadOnlyDictionary<string, string>? environment = null )
     {
         ArgumentNullException.ThrowIfNull( identity );
 
@@ -37,7 +35,7 @@ public static class PackageRepoBuilder
 
         environment ??= PackagingSecrets.CurrentEnvironment( );
         var inputRoot = Path.GetFullPath( input );
-        var outputRoot = Path.GetFullPath( output );
+        var outputRoot = Path.TrimEndingDirectorySeparator( Path.GetFullPath( output ) );
         var checksums = ReleaseChecksums.Load( Path.Combine( inputRoot, ReleaseSums.FileName ) );
         var debPath = FindSinglePackage( inputRoot, DebPattern( identity.Package, version ), ".deb" );
         var rpmPath = FindSinglePackage( inputRoot, RpmPattern( identity.Package, version ), ".rpm" );
@@ -49,14 +47,41 @@ public static class PackageRepoBuilder
             .CreateAsync( environment )
             .ConfigureAwait( false );
 
-        var aptRoot = ResetDirectory( Path.Combine( outputRoot, LocalNames.AptFolder ) );
-        var rpmRoot = ResetDirectory( Path.Combine( outputRoot, LocalNames.RpmFolder ) );
+        if ( signing is null )
+        {
+            if ( !allowUnsigned )
+            {
+                throw new InvalidOperationException(
+                    $"Missing required environment variable {PackageRepoSigning.PrivateKeyVariable}. " +
+                    $"Configure it to sign repositories, or pass {PackageOptions.AllowUnsigned} for an unsigned build." );
+            }
 
-        await BuildAptRepositoryAsync( identity, debPath, aptRoot, signing, environment )
-            .ConfigureAwait( false );
+            Console.Error.WriteLine(
+                $"WARNING: {PackageRepoSigning.PrivateKeyVariable} is not set; building unsigned APT and RPM repositories " +
+                $"because {PackageOptions.AllowUnsigned} was passed." );
+        }
 
-        await BuildRpmRepositoryAsync( identity, rpmPath, rpmRoot, signing, environment )
-            .ConfigureAwait( false );
+        var stagingRoot = CreateStagingDirectory( outputRoot );
+        try
+        {
+            var stagedApt = CreateDirectory( Path.Combine( stagingRoot, LocalNames.AptFolder ) );
+            var stagedRpm = CreateDirectory( Path.Combine( stagingRoot, LocalNames.RpmFolder ) );
+
+            await BuildAptRepositoryAsync( identity, debPath, stagedApt, signing, environment )
+                .ConfigureAwait( false );
+
+            await BuildRpmRepositoryAsync( identity, rpmPath, stagedRpm, signing, environment )
+                .ConfigureAwait( false );
+
+            ReplaceRepositoryDirectories( stagingRoot, outputRoot );
+        }
+        finally
+        {
+            if ( Directory.Exists( stagingRoot ) )
+            {
+                Directory.Delete( stagingRoot, recursive: true );
+            }
+        }
     }
 
     private static async Task BuildAptRepositoryAsync( PackageIdentity identity, string debPath, string aptRoot, PackageRepoSigning? signing,
@@ -79,8 +104,8 @@ public static class PackageRepoBuilder
             .ConfigureAwait( false );
 
         var packagesPath = Path.Combine( binaryDir, LocalNames.PackagesFile );
-        File.WriteAllText( packagesPath, packagesResult.Output, Utf8NoBom );
-        WriteGzipFile( Path.Combine( binaryDir, LocalNames.PackagesGzFile ), Utf8NoBom.GetBytes( packagesResult.Output ) );
+        File.WriteAllText( packagesPath, packagesResult.Output, PackagingSecrets.Utf8NoBom );
+        WriteGzipFile( Path.Combine( binaryDir, LocalNames.PackagesGzFile ), PackagingSecrets.Utf8NoBom.GetBytes( packagesResult.Output ) );
 
         string[] releaseArguments =
         [
@@ -97,7 +122,7 @@ public static class PackageRepoBuilder
             .ConfigureAwait( false );
 
         var releasePath = Path.Combine( stableDir, LocalNames.ReleaseFile );
-        File.WriteAllText( releasePath, releaseResult.Output, Utf8NoBom );
+        File.WriteAllText( releasePath, releaseResult.Output, PackagingSecrets.Utf8NoBom );
 
         if ( signing is not null )
         {
@@ -144,21 +169,88 @@ public static class PackageRepoBuilder
         if ( signing is not null )
         {
             await signing
-                .DetachSignAscii( repomdPath, repomdPath + ".asc" )
+                .DetachSignAscii( repomdPath, $"{repomdPath}.asc" )
                 .ConfigureAwait( false );
         }
     }
 
-    private static string ResetDirectory( string path )
+    private static string CreateStagingDirectory( string outputRoot )
     {
-        if ( Directory.Exists( path ) )
+        var parentDir = Path.GetDirectoryName( outputRoot );
+        if ( string.IsNullOrEmpty( parentDir ) )
         {
-            Directory.Delete( path, recursive: true );
+            parentDir = outputRoot;
         }
 
+        Directory.CreateDirectory( parentDir );
+        var folderName = Path.GetFileName( outputRoot );
+        var stagingName = string.IsNullOrEmpty( folderName )
+            ? $".{LocalNames.StagingPrefix}-{Guid.NewGuid( ):N}"
+            : $".{folderName}-{LocalNames.StagingPrefix}-{Guid.NewGuid( ):N}";
+
+        return CreateDirectory( Path.Combine( parentDir, stagingName ) );
+    }
+
+    private static string CreateDirectory( string path )
+    {
         Directory.CreateDirectory( path );
 
         return path;
+    }
+
+    private static void ReplaceRepositoryDirectories( string stagingRoot, string outputRoot )
+    {
+        Directory.CreateDirectory( outputRoot );
+
+        var backupRoot = CreateDirectory( Path.Combine( stagingRoot, LocalNames.BackupFolder ) );
+        var stagedApt = Path.Combine( stagingRoot, LocalNames.AptFolder );
+        var stagedRpm = Path.Combine( stagingRoot, LocalNames.RpmFolder );
+        var targetApt = Path.Combine( outputRoot, LocalNames.AptFolder );
+        var targetRpm = Path.Combine( outputRoot, LocalNames.RpmFolder );
+        var backupApt = Path.Combine( backupRoot, LocalNames.AptFolder );
+        var backupRpm = Path.Combine( backupRoot, LocalNames.RpmFolder );
+
+        var movedOldApt = MoveIfExists( targetApt, backupApt );
+        var movedOldRpm = false;
+        var movedNewApt = false;
+        try
+        {
+            movedOldRpm = MoveIfExists( targetRpm, backupRpm );
+            Directory.Move( stagedApt, targetApt );
+            movedNewApt = true;
+            Directory.Move( stagedRpm, targetRpm );
+        }
+        catch
+        {
+            if ( movedNewApt && Directory.Exists( targetApt ) )
+            {
+                Directory.Move( targetApt, stagedApt );
+            }
+
+            if ( movedOldApt && Directory.Exists( backupApt ) && !Directory.Exists( targetApt ) )
+            {
+                Directory.Move( backupApt, targetApt );
+            }
+
+            if ( movedOldRpm && Directory.Exists( backupRpm ) && !Directory.Exists( targetRpm ) )
+            {
+                Directory.Move( backupRpm, targetRpm );
+            }
+
+            throw;
+        }
+    }
+
+    private static bool MoveIfExists( string source, string destination )
+    {
+        if ( !Directory.Exists( source ) )
+        {
+            return false;
+        }
+
+        Directory.Move( source, destination );
+
+        return true;
     }
 
     private static string FindSinglePackage( string folder, Regex pattern, string kind )
@@ -258,4 +350,8 @@ file static class LocalNames
     internal const string AptFtpArchive = "apt-ftparchive";
 
     internal const string CreateRepo = "createrepo_c";
+
+    internal const string StagingPrefix = "smtool-repo-stage";
+
+    internal const string BackupFolder = "backup";
 }

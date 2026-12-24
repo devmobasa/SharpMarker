@@ -111,6 +111,17 @@ public sealed class ReleaseWorkflowTests
         const string aurSkipGuard = "        if: env.PUBLISH_REPOSITORY != 'true' || env.AUR_SECRETS != 'true'\n";
 
         Assert.Contains( "      PUBLISH_REPOSITORY: ${{ github.repository == 'devmobasa/wayscriber' }}\n", channelsJob );
+        Assert.Contains(
+            "      REPO_SECRETS: >-\n" +
+            "        ${{ secrets.PACKAGE_REPO_GPG_PRIVATE_KEY_B64 != '' && secrets.PACKAGE_REPO_REMOTE_HOST != '' &&\n" +
+            "        secrets.PACKAGE_REPO_REMOTE_PATH != '' && secrets.PACKAGE_REPO_REMOTE_USER != '' && secrets.PACKAGE_REPO_SSH_KEY != '' }}\n",
+            channelsJob );
+        Assert.Contains(
+            "      AUR_SECRETS: >-\n" +
+            "        ${{ secrets.AUR_SSH_PRIVATE_KEY != '' && secrets.AUR_SSH_KNOWN_HOSTS != '' &&\n" +
+            "        secrets.AUR_GIT_USERNAME != '' && secrets.AUR_GIT_EMAIL != '' }}\n",
+            channelsJob );
+        Assert.Contains( "          PACKAGE_REPO_SSH_KNOWN_HOSTS: ${{ secrets.PACKAGE_REPO_SSH_KNOWN_HOSTS }}\n", channelsJob );
         Assert.Contains( "      - name: Install APT and RPM repository tools\n" + repoGuard, channelsJob );
         Assert.Contains( "      - name: Build APT and RPM repositories\n" + repoGuard, channelsJob );
         Assert.Contains( "      - name: Upload package repositories\n" + repoGuard, channelsJob );
@@ -160,7 +171,7 @@ public sealed class ReleaseWorkflowTests
             .Distinct( StringComparer.Ordinal )
             .ToArray( );
 
-        Assert.Equal( 25, secrets.Length );
+        Assert.Equal( 26, secrets.Length );
         Assert.All( secrets, secret => Assert.Contains( $"| `{secret}` |", document ) );
     }
 

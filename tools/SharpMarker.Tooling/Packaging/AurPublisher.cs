@@ -31,10 +31,10 @@ public static class AurPublisher
         var inputRoot = Path.GetFullPath( input );
         var (buildFilePath, sourceInfoPath) = ValidateRecipe( identity, inputRoot, version );
 
-        var sshKey = RequireSetting( environment, LocalNames.SshKeyVariable );
-        var knownHosts = RequireSetting( environment, LocalNames.KnownHostsVariable );
-        var username = RequireSetting( environment, LocalNames.GitUsernameVariable );
-        var email = RequireSetting( environment, LocalNames.GitEmailVariable );
+        var sshKey = PackagingSecrets.RequireSetting( environment, LocalNames.SshKeyVariable );
+        var knownHosts = PackagingSecrets.RequireSetting( environment, LocalNames.KnownHostsVariable );
+        var username = PackagingSecrets.RequireSetting( environment, LocalNames.GitUsernameVariable );
+        var email = PackagingSecrets.RequireSetting( environment, LocalNames.GitEmailVariable );
         var passphrase = environment.GetValueOrDefault( LocalNames.SshPassphraseVariable );
 
         using var temp = new PackagingSecrets.PrivateTempDirectory( LocalNames.TempPrefix );
@@ -42,6 +42,33 @@ public static class AurPublisher
         var targetRemote = remoteUrl ?? $"ssh://aur@aur.archlinux.org/{identity.Package}-bin.git";
         var repoDir = Path.Combine( temp.Root, LocalNames.RepoFolder );
 
+        var committed = await CloneStageAndCommitAsync( repoDir, targetRemote, identity, version, buildFilePath, sourceInfoPath, username, email,
+                gitEnvironment )
+            .ConfigureAwait( false );
+
+        if ( !committed )
+        {
+            return false;
+        }
+
+        if ( dryRun )
+        {
+            Console.WriteLine( $"Dry run: committed {identity.Package}-bin {version} locally without pushing." );
+
+            return true;
+        }
+
+        await RunGitAsync( ["-C", repoDir, "push", "origin", "HEAD"], gitEnvironment )
+            .ConfigureAwait( false );
+
+        Console.WriteLine( $"Pushed {identity.Package}-bin {version} to {targetRemote}." );
+
+        return true;
+    }
+
+    private static async Task<bool> CloneStageAndCommitAsync( string repoDir, string targetRemote, PackageIdentity identity, string version,
+        string buildFilePath, string sourceInfoPath, string username, string email, IReadOnlyDictionary<string, string> gitEnvironment )
+    {
         await RunGitAsync( ["clone", targetRemote, repoDir], gitEnvironment )
             .ConfigureAwait( false );
 
@@ -75,18 +102,6 @@ public static class AurPublisher
 
         await RunGitAsync( commitArguments, gitEnvironment )
             .ConfigureAwait( false );
-
-        if ( dryRun )
-        {
-            Console.WriteLine( $"Dry run: committed {identity.Package}-bin {version} locally without pushing." );
-
-            return true;
-        }
-
-        await RunGitAsync( ["-C", repoDir, "push", "origin", "HEAD"], gitEnvironment )
-            .ConfigureAwait( false );
-
-        Console.WriteLine( $"Pushed {identity.Package}-bin {version} to {targetRemote}." );
 
         return true;
     }
@@ -124,7 +139,7 @@ public static class AurPublisher
 
         if ( problems.Length > 0 )
         {
-            throw new InvalidDataException( "AUR recipe validation failed:\n" + string.Join( '\n', problems ) );
+            throw new InvalidDataException( $"AUR recipe validation failed:\n{string.Join( '\n', problems )}" );
         }
 
         return (buildFilePath, sourceInfoPath);
@@ -203,17 +218,6 @@ public static class AurPublisher
         }
 
         throw new IOException( $"git diff --cached --quiet exited {diff.ExitCode}: {diff.Error.Trim( )}" );
-    }
-
-    private static string RequireSetting( IReadOnlyDictionary<string, string> environment, string name )
-    {
-        var value = environment.GetValueOrDefault( name );
-        if ( string.IsNullOrWhiteSpace( value ) )
-        {
-            throw new InvalidOperationException( $"Missing required environment variable: {name}" );
-        }
-
-        return value;
     }
 
     private static async Task RunGitAsync( IEnumerable<string> arguments, IReadOnlyDictionary<string, string> gitEnvironment )

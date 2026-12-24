@@ -731,10 +731,10 @@ secrets set, publishes the `wayscriber.com` APT and RPM repositories and pushes 
 [Publishing a release](release.md) gives the order - the tag goes on the commit that pins the recipes, so installing from a tag
 installs the release it names. It also lists the secrets and the one-time setup of each channel.
 
-**Not tested yet.** Signing with real Authenticode and Developer ID certificates and notarization; the packaged overlay, tray,
-Configurator, and its file pickers on a desktop (the dlopen list comes from the binaries and their packages, not from a run that loads
-each library); a Nix build of the archive with the wrapped launchers and an AUR live install; aarch64; and nixpkgs submission, which
-stays manual.
+**Not tested yet.** Signing with real Authenticode and Developer ID certificates and notarization; live `wayscriber.com` repository
+deployment and live AUR push; the packaged overlay, tray, Configurator, and its file pickers on a desktop (the dlopen list comes from
+the binaries and their packages, not from a run that loads each library); a Nix build of the archive with the wrapped launchers and an
+AUR live install; aarch64; and nixpkgs submission, which stays manual.
 
 ## Simplified Chinese fonts
 

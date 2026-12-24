@@ -165,6 +165,7 @@ repository that publishes the release. `GITHUB_TOKEN` needs no setup; the draft 
 | `PACKAGE_REPO_REMOTE_PATH` | Remote web root directory containing the `apt` and `rpm` folders |
 | `PACKAGE_REPO_REMOTE_USER` | SSH user for rsync deployment to the repository host |
 | `PACKAGE_REPO_SSH_KEY` | SSH private key authorized to deploy to the repository host |
+| `PACKAGE_REPO_SSH_KNOWN_HOSTS` | Verified `known_hosts` entry for the repository host (optional; falls back to `ssh-keyscan` when unset) |
 | `AUR_SSH_PRIVATE_KEY` | SSH private key for the AUR maintainer account (`aur@aur.archlinux.org`) |
 | `AUR_SSH_KNOWN_HOSTS` | Verified `known_hosts` entry for `aur.archlinux.org` |
 | `AUR_SSH_PASSPHRASE` | Passphrase for the AUR SSH private key (optional when the key has no passphrase) |
@@ -217,10 +218,17 @@ and the required `PACKAGE_REPO_*` secrets are set (`PACKAGE_REPO_GPG_PASSPHRASE`
    `PACKAGE_REPO_GPG_PRIVATE_KEY_B64`. Add `PACKAGE_REPO_GPG_PASSPHRASE` if the key is passphrase-protected, and
    `PACKAGE_REPO_GPG_KEY_ID` only if you want to pin a specific key ID instead of auto-detecting it from the imported secret key.
 2. Store the SSH deployment host, remote web root (the directory containing `apt` and `rpm`), SSH user and authorized private key in
-   `PACKAGE_REPO_REMOTE_HOST`, `PACKAGE_REPO_REMOTE_PATH`, `PACKAGE_REPO_REMOTE_USER` and `PACKAGE_REPO_SSH_KEY`.
+   `PACKAGE_REPO_REMOTE_HOST`, `PACKAGE_REPO_REMOTE_PATH`, `PACKAGE_REPO_REMOTE_USER` and `PACKAGE_REPO_SSH_KEY`. Optionally set
+   `PACKAGE_REPO_SSH_KNOWN_HOSTS` to a pinned `known_hosts` entry for the host (when unset, `deploy-repos` falls back to `ssh-keyscan`).
 
 On `devmobasa/SharpMarker` or any fork, or when any required secret is missing, the workflow emits a `::notice::` and skips publishing
-without touching `wayscriber.com`. To publish by hand, run `smtool package repos` and `smtool package deploy-repos` locally.
+without touching `wayscriber.com`.
+
+`smtool package repos` requires GPG signing by default (pass `--allow-unsigned` for local testing without a key), and
+`smtool package deploy-repos` refuses unsigned or incomplete repository trees. To publish by hand, install `apt-utils`, `createrepo_c`,
+`rpm`, `gpg`, `rsync` and `ssh`, export `PACKAGE_REPO_GPG_PRIVATE_KEY_B64` (plus optional `PACKAGE_REPO_GPG_PASSPHRASE` and
+`PACKAGE_REPO_GPG_KEY_ID`) for `smtool package repos`, and export `PACKAGE_REPO_REMOTE_HOST`, `PACKAGE_REPO_REMOTE_PATH`,
+`PACKAGE_REPO_REMOTE_USER`, `PACKAGE_REPO_SSH_KEY` (plus optional `PACKAGE_REPO_SSH_KNOWN_HOSTS`) for `smtool package deploy-repos`.
 
 **AUR - `wayscriber-bin`.**
 

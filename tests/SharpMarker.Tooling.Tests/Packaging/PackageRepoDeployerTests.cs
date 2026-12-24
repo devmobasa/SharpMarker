@@ -37,10 +37,71 @@ public sealed class PackageRepoDeployerTests
         Assert.Contains( variable, error.Message );
     }
 
+    [Fact]
+    public async Task FailsWhenAptOrRpmTreeIsIncompleteOrUnsignedBeforeRunningSshOrRsync( )
+    {
+        string[] removals =
+        [
+            "apt/pool/main/w/wayscriber/wayscriber_1.2.3-1_amd64.deb",
+            "apt/dists/stable/main/binary-amd64/Packages",
+            "apt/dists/stable/main/binary-amd64/Packages.gz",
+            "apt/dists/stable/Release",
+            "apt/dists/stable/InRelease",
+            "apt/dists/stable/Release.gpg",
+            "apt/WAYSCRIBER-GPG-KEY.asc",
+            "apt/WAYSCRIBER-GPG-KEY.gpg",
+            "rpm/wayscriber-1.2.3-1.x86_64.rpm",
+            "rpm/repodata/repomd.xml",
+            "rpm/repodata/repomd.xml.asc",
+            "rpm/RPM-GPG-KEY-wayscriber.asc",
+            "rpm/RPM-GPG-KEY-wayscriber"
+        ];
+
+        foreach ( var removal in removals )
+        {
+            using var folder = new Workspace( );
+            var input = CreateRepoTree( folder );
+            File.Delete( Path.Combine( input, removal ) );
+            var bin = Path.Combine( folder.Root, "bin" );
+            var logPath = Path.Combine( folder.Root, "deploy.log" );
+            WriteStubs( bin, logPath, Path.Combine( folder.Root, "key-path.txt" ) );
+            var environment = ValidEnvironment( bin );
+
+            await Assert.ThrowsAsync<InvalidDataException>( ( ) => PackageRepoDeployer.Deploy( input, environment ) );
+            Assert.False( File.Exists( logPath ), $"Expected no ssh/rsync calls when {removal} is missing." );
+        }
+    }
+
+    [Fact]
+    public async Task FailsWhenRequiredFileIsEmptyBeforeRunningSshOrRsync( )
+    {
+        using var folder = new Workspace( );
+        var input = CreateRepoTree( folder );
+        File.WriteAllText( Path.Combine( input, "apt/dists/stable/InRelease" ), "" );
+        var bin = Path.Combine( folder.Root, "bin" );
+        var logPath = Path.Combine( folder.Root, "deploy.log" );
+        WriteStubs( bin, logPath, Path.Combine( folder.Root, "key-path.txt" ) );
+        var environment = ValidEnvironment( bin );
+
+        await Assert.ThrowsAsync<InvalidDataException>( ( ) => PackageRepoDeployer.Deploy( input, environment ) );
+        Assert.False( File.Exists( logPath ) );
+    }
+
     [Theory]
     [InlineData( "PACKAGE_REPO_REMOTE_HOST", "host;rm -rf /" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_HOST", "-oProxyCommand=evil" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_HOST", "host<>" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_HOST", "host*" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_HOST", "host?" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_HOST", "host\n" )]
     [InlineData( "PACKAGE_REPO_REMOTE_USER", "user name" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_USER", "-admin" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_USER", "user(test)" )]
     [InlineData( "PACKAGE_REPO_REMOTE_PATH", "/srv/$(id)" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_PATH", "-/srv/repos" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_PATH", "/srv/repos*" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_PATH", "/srv/../etc" )]
+    [InlineData( "PACKAGE_REPO_REMOTE_PATH", "/srv/repos\n" )]
     public async Task FailsOnUnsafeRemoteValues( string variable, string value )
     {
         using var folder = new Workspace( );
@@ -106,10 +167,27 @@ public sealed class PackageRepoDeployerTests
     private static string CreateRepoTree( Workspace folder )
     {
         var input = Path.Combine( folder.Root, "repos" );
-        Directory.CreateDirectory( Path.Combine( input, "apt" ) );
-        Directory.CreateDirectory( Path.Combine( input, "rpm" ) );
+        WriteFile( Path.Combine( input, "apt/pool/main/w/wayscriber/wayscriber_1.2.3-1_amd64.deb" ), "deb" );
+        WriteFile( Path.Combine( input, "apt/dists/stable/main/binary-amd64/Packages" ), "Package: wayscriber\n" );
+        WriteFile( Path.Combine( input, "apt/dists/stable/main/binary-amd64/Packages.gz" ), "gzip" );
+        WriteFile( Path.Combine( input, "apt/dists/stable/Release" ), "Suite: stable\n" );
+        WriteFile( Path.Combine( input, "apt/dists/stable/InRelease" ), "-----BEGIN PGP SIGNED MESSAGE-----\n" );
+        WriteFile( Path.Combine( input, "apt/dists/stable/Release.gpg" ), "-----BEGIN PGP SIGNATURE-----\n" );
+        WriteFile( Path.Combine( input, "apt/WAYSCRIBER-GPG-KEY.asc" ), "-----BEGIN PGP PUBLIC KEY BLOCK-----\n" );
+        WriteFile( Path.Combine( input, "apt/WAYSCRIBER-GPG-KEY.gpg" ), "gpg-bytes" );
+        WriteFile( Path.Combine( input, "rpm/wayscriber-1.2.3-1.x86_64.rpm" ), "rpm" );
+        WriteFile( Path.Combine( input, "rpm/repodata/repomd.xml" ), "<repomd/>\n" );
+        WriteFile( Path.Combine( input, "rpm/repodata/repomd.xml.asc" ), "-----BEGIN PGP SIGNATURE-----\n" );
+        WriteFile( Path.Combine( input, "rpm/RPM-GPG-KEY-wayscriber.asc" ), "-----BEGIN PGP PUBLIC KEY BLOCK-----\n" );
+        WriteFile( Path.Combine( input, "rpm/RPM-GPG-KEY-wayscriber" ), "-----BEGIN PGP PUBLIC KEY BLOCK-----\n" );
 
         return input;
+    }
+
+    private static void WriteFile( string path, string content )
+    {
+        Directory.CreateDirectory( Path.GetDirectoryName( path )! );
+        File.WriteAllText( path, content );
     }
 
     private static Dictionary<string, string> ValidEnvironment( string bin )

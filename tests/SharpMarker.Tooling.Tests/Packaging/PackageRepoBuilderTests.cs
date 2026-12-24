@@ -14,6 +14,22 @@ public sealed class PackageRepoBuilderTests
     private const string RpmName = "wayscriber-1.2.3-1.x86_64.rpm";
 
     [Fact]
+    public async Task RefusesUnsignedBuildWithoutAllowUnsignedFlag( )
+    {
+        using var folder = new Workspace( );
+        var input = WriteReleaseInput( folder );
+        var output = Path.Combine( folder.Root, "repos" );
+        var environment = WithPath( folder.Root, removeGpgVars: true );
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>( ( ) =>
+            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: false, environment ) );
+
+        Assert.Contains( "PACKAGE_REPO_GPG_PRIVATE_KEY_B64", error.Message );
+        Assert.Contains( PackageOptions.AllowUnsigned, error.Message );
+        Assert.False( Directory.Exists( output ) );
+    }
+
+    [Fact]
     public async Task UnsignedBuildStagesAptAndRpmLayoutWithoutSignatureFiles( )
     {
         using var folder = new Workspace( );
@@ -24,7 +40,7 @@ public sealed class PackageRepoBuilderTests
         WriteAptAndRepoStubs( bin, logPath );
         var environment = WithPath( bin, removeGpgVars: true );
 
-        await PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, environment );
+        await PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: true, environment );
 
         var aptRoot = Path.Combine( output, "apt" );
         var rpmRoot = Path.Combine( output, "rpm" );
@@ -60,13 +76,40 @@ public sealed class PackageRepoBuilderTests
         Assert.Contains( "APT::FTPArchive::Release::Architectures=amd64", log );
         Assert.Contains( "APT::FTPArchive::Release::Components=main", log );
         Assert.Contains( "release dists/stable", log );
-        Assert.Contains( "createrepo_c --update " + rpmRoot, log );
+        Assert.Matches( @"createrepo_c --update [^\n]+/rpm\n", log );
+    }
+
+    [Fact]
+    public async Task FailedBuildPreservesExistingAptAndRpmDirectories( )
+    {
+        using var folder = new Workspace( );
+        var input = WriteReleaseInput( folder );
+        var output = Path.Combine( folder.Root, "repos" );
+        var existingApt = Directory.CreateDirectory( Path.Combine( output, "apt" ) ).FullName;
+        var existingRpm = Directory.CreateDirectory( Path.Combine( output, "rpm" ) ).FullName;
+        var aptSentinel = Path.Combine( existingApt, "sentinel.txt" );
+        var rpmSentinel = Path.Combine( existingRpm, "sentinel.txt" );
+        File.WriteAllText( aptSentinel, "keep-apt" );
+        File.WriteAllText( rpmSentinel, "keep-rpm" );
+
+        var bin = Path.Combine( folder.Root, "bin" );
+        var logPath = Path.Combine( folder.Root, "calls.log" );
+        WriteAptAndRepoStubs( bin, logPath, createRepoExitCode: 1 );
+        var environment = WithPath( bin, removeGpgVars: true );
+
+        await Assert.ThrowsAsync<IOException>( ( ) =>
+            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: true, environment ) );
+
+        Assert.Equal( "keep-apt", File.ReadAllText( aptSentinel ) );
+        Assert.Equal( "keep-rpm", File.ReadAllText( rpmSentinel ) );
+        Assert.Empty( Directory.GetDirectories( folder.Root, "*smtool-repo-stage*" ) );
     }
 
     [Theory]
     [InlineData( "", "4.18.2", false )]
     [InlineData( "test-passphrase-value", "4.18.2", false )]
     [InlineData( "", "6.0.0", true )]
+    [InlineData( "test-passphrase-value", "6.0.0", true )]
     public async Task SignedBuildCreatesKeysSignaturesAndMatchingRpmMacros( string passphrase, string rpmVersion, bool expectsRpm6 )
     {
         if ( !PackagingTools.Exist( "gpg" ) )
@@ -91,7 +134,7 @@ public sealed class PackageRepoBuilderTests
             environment["PACKAGE_REPO_GPG_PASSPHRASE"] = passphrase;
         }
 
-        await PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, environment );
+        await PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: false, environment );
 
         var aptRoot = Path.Combine( output, "apt" );
         var rpmRoot = Path.Combine( output, "rpm" );
@@ -166,7 +209,7 @@ public sealed class PackageRepoBuilderTests
         environment["PACKAGE_REPO_GPG_KEY_ID"] = "DEADBEEFDEADBEEF";
 
         var error = await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
-            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, environment ) );
+            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: false, environment ) );
 
         Assert.Contains( "DEADBEEFDEADBEEF", error.Message );
     }
@@ -193,7 +236,7 @@ public sealed class PackageRepoBuilderTests
         environment["PACKAGE_REPO_GPG_PRIVATE_KEY_B64"] = keyBase64;
 
         var error = await Assert.ThrowsAsync<IOException>( ( ) =>
-            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, environment ) );
+            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: false, environment ) );
 
         Assert.Contains( "rpmsign --addsign exited 1", error.Message );
     }
@@ -206,7 +249,8 @@ public sealed class PackageRepoBuilderTests
         var output = Path.Combine( folder.Root, "repos" );
 
         var error = await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
-            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, WithPath( folder.Root, removeGpgVars: true ) ) );
+            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: false,
+                WithPath( folder.Root, removeGpgVars: true ) ) );
 
         Assert.Contains( ReleaseSums.FileName, error.Message );
     }
@@ -220,7 +264,8 @@ public sealed class PackageRepoBuilderTests
         var output = Path.Combine( folder.Root, "repos" );
 
         var error = await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
-            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, WithPath( folder.Root, removeGpgVars: true ) ) );
+            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: false,
+                WithPath( folder.Root, removeGpgVars: true ) ) );
 
         Assert.Contains( ".rpm", error.Message );
     }
@@ -234,7 +279,8 @@ public sealed class PackageRepoBuilderTests
         var output = Path.Combine( folder.Root, "repos" );
 
         var error = await Assert.ThrowsAsync<InvalidDataException>( ( ) =>
-            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, WithPath( folder.Root, removeGpgVars: true ) ) );
+            PackageRepoBuilder.Build( PackagingFixtures.Wayscriber, Version, input, output, allowUnsigned: false,
+                WithPath( folder.Root, removeGpgVars: true ) ) );
 
         Assert.Contains( "found 2", error.Message );
     }
@@ -255,7 +301,7 @@ public sealed class PackageRepoBuilderTests
         return input;
     }
 
-    private static void WriteAptAndRepoStubs( string bin, string logPath )
+    private static void WriteAptAndRepoStubs( string bin, string logPath, int createRepoExitCode = 0 )
     {
         var aptScript = $$"""
                           #!/bin/sh
@@ -270,6 +316,10 @@ public sealed class PackageRepoBuilderTests
         var repoScript = $$"""
                            #!/bin/sh
                            printf 'createrepo_c %s\n' "$*" >> '{{logPath}}'
+                           if [ {{createRepoExitCode}} -ne 0 ]; then
+                               printf 'createrepo_c failed\n' >&2
+                               exit {{createRepoExitCode}}
+                           fi
                            mkdir -p "$2/repodata"
                            printf '<repomd/>\n' > "$2/repodata/repomd.xml"
                            """;

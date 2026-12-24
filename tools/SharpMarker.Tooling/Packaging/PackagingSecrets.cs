@@ -10,7 +10,7 @@ internal static class PackagingSecrets
 
     internal const UnixFileMode PrivateDirectoryMode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute;
 
-    private static readonly UTF8Encoding Utf8NoBom = new( encoderShouldEmitUTF8Identifier: false );
+    internal static readonly UTF8Encoding Utf8NoBom = new( encoderShouldEmitUTF8Identifier: false );
 
     internal sealed class PrivateTempDirectory : IDisposable
     {
@@ -69,7 +69,20 @@ internal static class PackagingSecrets
         WriteWithMode( path, Utf8NoBom.GetBytes( content ), PrivateDirectoryMode );
     }
 
-    internal static string EnsureTrailingNewline( string value ) => value.EndsWith( '\n' ) ? value : value + "\n";
+    internal static string EnsureTrailingNewline( string value ) => value.EndsWith( '\n' ) ? value : $"{value}\n";
+
+    internal static string RequireSetting( IReadOnlyDictionary<string, string> environment, string name )
+    {
+        ArgumentNullException.ThrowIfNull( environment );
+
+        var value = environment.GetValueOrDefault( name );
+        if ( string.IsNullOrWhiteSpace( value ) )
+        {
+            throw new InvalidOperationException( $"Missing required environment variable: {name}" );
+        }
+
+        return value;
+    }
 
     internal static Dictionary<string, string> CurrentEnvironment( )
     {
@@ -113,7 +126,7 @@ internal static class PackagingSecrets
         return null;
     }
 
-    internal static string ShellQuote( string value ) => "'" + value.Replace( "'", "'\\''", StringComparison.Ordinal ) + "'";
+    internal static string ShellQuote( string value ) => $"'{value.Replace( "'", "'\\''", StringComparison.Ordinal )}'";
 
     private static void WriteWithMode( string path, byte[] content, UnixFileMode mode )
     {

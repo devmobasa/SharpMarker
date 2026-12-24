@@ -7,6 +7,8 @@ namespace SharpMarker.Tooling;
 /// <summary>An isolated GPG home and RPM signing configuration used to sign release repositories and RPM packages.</summary>
 internal sealed partial class PackageRepoSigning : IDisposable
 {
+    internal const string PrivateKeyVariable = "PACKAGE_REPO_GPG_PRIVATE_KEY_B64";
+
     private readonly PackagingSecrets.PrivateTempDirectory _temp;
 
     private readonly string _gnupgHome;
@@ -45,7 +47,7 @@ internal sealed partial class PackageRepoSigning : IDisposable
 
         PackagingSecrets.RequireLinux( );
 
-        var encodedKey = environment.GetValueOrDefault( LocalNames.PrivateKeyVariable );
+        var encodedKey = environment.GetValueOrDefault( PrivateKeyVariable );
         if ( string.IsNullOrWhiteSpace( encodedKey ) )
         {
             return null;
@@ -160,7 +162,7 @@ internal sealed partial class PackageRepoSigning : IDisposable
         }
         catch ( FormatException )
         {
-            throw new InvalidDataException( $"{LocalNames.PrivateKeyVariable} is not valid base64." );
+            throw new InvalidDataException( $"{PrivateKeyVariable} is not valid base64." );
         }
 
         var keyFile = Path.Combine( tempRoot, LocalNames.PrivateKeyFile );
@@ -271,7 +273,7 @@ internal sealed partial class PackageRepoSigning : IDisposable
 
     private static void WriteRpmMacros( string macrosPath, string keyId, string gnupgHome, string gpgPath, string? passphrasePath, int rpmMajor )
     {
-        var passphraseArg = passphrasePath is null ? "" : " --passphrase-file " + passphrasePath;
+        var passphraseArg = passphrasePath is null ? "" : $" --passphrase-file {passphrasePath}";
         var text = new StringBuilder( );
         text.Append( CultureInfo.InvariantCulture, $"%_signature gpg\n" );
         text.Append( CultureInfo.InvariantCulture, $"%_gpg_name {keyId}\n" );
@@ -325,8 +327,6 @@ internal sealed partial class PackageRepoSigning : IDisposable
 
 file static class LocalNames
 {
-    internal const string PrivateKeyVariable = "PACKAGE_REPO_GPG_PRIVATE_KEY_B64";
-
     internal const string PassphraseVariable = "PACKAGE_REPO_GPG_PASSPHRASE";
 
     internal const string KeyIdVariable = "PACKAGE_REPO_GPG_KEY_ID";
