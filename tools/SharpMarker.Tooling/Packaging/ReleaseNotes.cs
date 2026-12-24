@@ -62,8 +62,10 @@ public static class ReleaseNotes
         if ( !notarized )
         {
             lines.Add( $"- **macOS:** `{mac}` is signed ad hoc, not with a Developer ID, and is not notarized, so macOS refuses to open it " +
-                       "at first. Open it once, then choose **Open Anyway** in System Settings › Privacy & Security. macOS asks for Screen " +
-                       "Recording permission again after each update of an unsigned build." );
+                       "at first. Open it once, then choose **Open Anyway** in System Settings › Privacy & Security. If macOS Sequoia or " +
+                       "Tahoe reports that the app is damaged, clear the quarantine attribute in Terminal with " +
+                       $"`xattr -dr com.apple.quarantine /Applications/{MacBundleNames.App}`. macOS asks for Screen Recording permission " +
+                       "again after each update of an unsigned build." );
         }
 
         if ( !windowsSigned )

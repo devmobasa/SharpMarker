@@ -38,6 +38,7 @@ public sealed class ReleaseNotesTests
         Assert.Contains( "`Wayscriber-v1.2.3-macos-arm64-unsigned.zip`, **not signed with a Developer ID or notarized**", notes );
         Assert.Contains( "### Unsigned downloads", notes );
         Assert.Contains( "choose **Open Anyway** in System Settings › Privacy & Security", notes );
+        Assert.Contains( "xattr -dr com.apple.quarantine /Applications/Wayscriber.app", notes );
         Assert.Contains( "SmartScreen", notes );
     }
 }
