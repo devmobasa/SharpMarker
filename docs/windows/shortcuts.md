@@ -11,7 +11,7 @@ with **Ctrl** or **Win**, optionally **Shift** and **Alt**. When a global chord 
 error and keeps the
 existing registration and saved setting. The Settings Keybindings page explains the difference and edits local bindings.
 [Passthrough command](../../src/SharpMarker.Config/Commands/CommandSpecifications.InteractionCommands.cs) ·
-[Shortcut rules](../../src/SharpMarker.Desktop/PreviewShortcut.cs) ·
+[Shortcut rules](../../src/SharpMarker.Desktop/Shortcuts/PreviewShortcut.cs) ·
 [Windows hotkey delivery](../../src/SharpMarker.App.Windows/WindowsHotkeys.cs)
 
 ## Experimental two-way F6

@@ -85,7 +85,7 @@ public sealed class HomebrewCaskTests
     [Fact]
     public void TheZapStanzaKeepsTheProfileFolderThatHoldsTheDrawings( )
     {
-        var source = File.ReadAllText( Path.Combine( Workspace.Repository, "src/SharpMarker.Desktop/PreviewFileIO.cs" ) );
+        var source = File.ReadAllText( Path.Combine( Workspace.Repository, "src/SharpMarker.Desktop/Host/PreviewFileIO.cs" ) );
         var text = HomebrewCask.Unpinned( PackagingFixtures.Wayscriber, "1.0.0" ).Text( );
         var zap = text[text.IndexOf( "  zap trash: [", StringComparison.Ordinal )..];
 

@@ -11,7 +11,7 @@ in Settings to save its identity. If a target path changes after docking or beco
 drawing uses the primary display until the identity returns or you pick another display. Windows shows one overlay view and keeps
 multi-display controls hidden.
 [Windows display host](../../src/SharpMarker.App.Windows/WindowsDisplays.cs) ·
-[Display selection](../../src/SharpMarker.Desktop/PreviewDisplaySelection.cs) ·
+[Display selection](../../src/SharpMarker.Desktop/Displays/PreviewDisplaySelection.cs) ·
 [Configurator capability filter](../../src/SharpMarker.Configurator/Settings/Window/EditorWindow.PageBuilding.cs)
 
 ## Plan

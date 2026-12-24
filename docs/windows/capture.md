@@ -8,8 +8,8 @@ PNG. Region commands use the existing picker and review card when the overlay co
 match the drawing viewport. Review can include the drawings rendered once over the captured pixels. Window picking, all-monitor
 capture, full-display annotated export, and Windows recording remain later milestones.
 [Windows frame source](../../src/SharpMarker.App.Windows/WindowsDisplayCapture.cs) ·
-[Screenshot command](../../src/SharpMarker.Desktop/PreviewSessionDisplayCapture.cs) ·
-[Recording interface](../../src/SharpMarker.Desktop/IPreviewScreenRecording.cs)
+[Screenshot command](../../src/SharpMarker.Desktop/Capture/PreviewSessionDisplayCapture.cs) ·
+[Recording interface](../../src/SharpMarker.Desktop/Capture/IPreviewScreenRecording.cs)
 
 The frame source binds the selected `HMONITOR`, uses a free-threaded D3D11 frame pool, and validates the frame against the display
 bounds and geometry revision before delivery. Wayscriber suppresses its controls, drawing overlay, and layered passthrough window

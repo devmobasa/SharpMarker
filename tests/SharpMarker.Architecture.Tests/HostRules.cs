@@ -51,7 +51,7 @@ internal static class HostRules
         "src/SharpMarker.App.Mac/Program.cs",
         "src/SharpMarker.App.Windows/Program.cs",
         "src/SharpMarker.App.Windows/ProofApplication.cs",
-        "src/SharpMarker.Desktop/PreviewFailures.cs",
+        "src/SharpMarker.Desktop/Host/PreviewFailures.cs",
         "src/SharpMarker.WindowsLauncher/Program.cs"
     ];
 

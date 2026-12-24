@@ -212,48 +212,48 @@ src/SharpMarker.App.Mac/PreviewStartupProbe.cs	PreviewStartupProbe	interpolated	
 src/SharpMarker.App.Mac/PreviewStartupProbe.cs	PreviewStartupProbe	interpolated	"$\"{BuildInfo.ProductName} startup check\""	Developer startup check of the macOS app - its fixture or console result; the app never shows it.
 src/SharpMarker.App.Mac/PreviewStartupProbe.cs	PreviewStartupProbe	literal	"Text annotation · é"	Developer startup check of the macOS app - its fixture or console result; the app never shows it.
 src/SharpMarker.App.Mac/Program.cs	Program	literal	"--windowed"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
-src/SharpMarker.Desktop/PreviewDialogs.cs	PreviewDialogs	literal	"image/svg+xml"	Media type or uniform type identifier of a file or clipboard format; not shown.
-src/SharpMarker.Desktop/PreviewDialogs.cs	PreviewDialogs	literal	"public.svg-image"	Media type or uniform type identifier of a file or clipboard format; not shown.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	interpolated	"$\"preview.{request.GetType().Name}\""	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-exclusion"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-permission"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-target"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-window"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.clipboard-image"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.damaged-settings-copy"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.debug-info"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.export-name-taken"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.export-pages-kept"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.file-action"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.frame-batch"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.problem-report"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recording-abandon"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recording-save"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recording-shutdown"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-archive"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-cleanup"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-close"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-save"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-start"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.release"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.saved-drawing-read"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.saved-folder"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.saved-folder-stale"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.settings"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.settings-shutdown"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.update-check"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewFailures.cs	PreviewFailureNames	literal	"preview.window-list"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
-src/SharpMarker.Desktop/PreviewLauncher.cs	LaunchNames	literal	"/usr/bin/open"	Path of a system library or program in the macOS app; not shown.
-src/SharpMarker.Desktop/PreviewLauncher.cs	PreviewLauncher	literal	"-R"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
-src/SharpMarker.Desktop/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--args"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
-src/SharpMarker.Desktop/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--resume-drawing"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
-src/SharpMarker.Desktop/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--resume-pass-through"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
-src/SharpMarker.Desktop/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"-n"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
-src/SharpMarker.Desktop/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"/usr/bin/open"	Path of a system library or program in the macOS app; not shown.
-src/SharpMarker.Desktop/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/jpeg"	Media type or uniform type identifier of a file or clipboard format; not shown.
-src/SharpMarker.Desktop/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/png"	Media type or uniform type identifier of a file or clipboard format; not shown.
-src/SharpMarker.Desktop/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/tiff"	Media type or uniform type identifier of a file or clipboard format; not shown.
-src/SharpMarker.Desktop/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"public.file-url"	Media type or uniform type identifier of a file or clipboard format; not shown.
+src/SharpMarker.Desktop/Panel/PreviewDialogs.cs	PreviewDialogs	literal	"image/svg+xml"	Media type or uniform type identifier of a file or clipboard format; not shown.
+src/SharpMarker.Desktop/Panel/PreviewDialogs.cs	PreviewDialogs	literal	"public.svg-image"	Media type or uniform type identifier of a file or clipboard format; not shown.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	interpolated	"$\"preview.{request.GetType().Name}\""	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-exclusion"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-permission"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-target"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.capture-window"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.clipboard-image"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.damaged-settings-copy"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.debug-info"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.export-name-taken"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.export-pages-kept"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.file-action"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.frame-batch"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.problem-report"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recording-abandon"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recording-save"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recording-shutdown"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-archive"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-cleanup"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-close"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-save"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.recovery-start"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.release"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.saved-drawing-read"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.saved-folder"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.saved-folder-stale"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.settings"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.settings-shutdown"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.update-check"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewFailures.cs	PreviewFailureNames	literal	"preview.window-list"	Operation name in the private diagnostic log of the desktop apps; stays English for problem reports.
+src/SharpMarker.Desktop/Host/PreviewLauncher.cs	LaunchNames	literal	"/usr/bin/open"	Path of a system library or program in the macOS app; not shown.
+src/SharpMarker.Desktop/Host/PreviewLauncher.cs	PreviewLauncher	literal	"-R"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/SharpMarker.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--args"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/SharpMarker.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--resume-drawing"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/SharpMarker.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"--resume-pass-through"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/SharpMarker.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"-n"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/SharpMarker.Desktop/Capture/PreviewPermissionHelper.cs	PreviewPermissionHelper	literal	"/usr/bin/open"	Path of a system library or program in the macOS app; not shown.
+src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/jpeg"	Media type or uniform type identifier of a file or clipboard format; not shown.
+src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/png"	Media type or uniform type identifier of a file or clipboard format; not shown.
+src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/tiff"	Media type or uniform type identifier of a file or clipboard format; not shown.
+src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"public.file-url"	Media type or uniform type identifier of a file or clipboard format; not shown.
 src/SharpMarker.WindowsLauncher/Program.cs	Program	literal	"--background"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--root"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.

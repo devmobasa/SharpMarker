@@ -7,8 +7,8 @@ antialiasing. Diagnostics reports the selected display's refresh rate, the rende
 timings. The CSV trace records application stages with a monotonic clock. The Windows smoke test on the 4K Dell at 60 Hz validated
 Settings and the diagnostic report. Sustained 240 FPS on an active 240 Hz output still needs measurement.
 [Launch options](../../src/SharpMarker.App.Windows/ProofOptions.cs) · [Frame CSV](../../src/SharpMarker.App.Windows/FrameTraceFile.cs) ·
-[Canvas frame events](../../src/SharpMarker.Desktop/PreviewFrameEvents.cs) ·
-[Diagnostics report](../../src/SharpMarker.Desktop/PreviewPanel.Diagnostics.cs)
+[Canvas frame events](../../src/SharpMarker.Desktop/Canvas/PreviewFrameEvents.cs) ·
+[Diagnostics report](../../src/SharpMarker.Desktop/Panel/PreviewPanel.Diagnostics.cs)
 
 ## Plan
 
