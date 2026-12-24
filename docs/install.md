@@ -551,8 +551,11 @@ Settings › System › Diagnostics.
 
 ### Windows command location
 
-On Windows, use the same installation folder for updates and rollbacks. The `wayscriber` command in that folder's `bin` directory
-follows the active version. If you remove the installation, remove its `bin` folder from your user PATH.
+The Inno Setup installer (`wayscriber-v<version>-windows-x64-setup.exe`) installs into `%LOCALAPPDATA%\Programs\Wayscriber`, upgrades in
+place, optionally adds `%LOCALAPPDATA%\Programs\Wayscriber\bin` to your user `PATH`, and removes that entry cleanly on uninstall while
+leaving your drawings and settings in `%LOCALAPPDATA%\Wayscriber` untouched. If you use the portable zip instead, keep using the same
+installation folder for updates and rollbacks; the `wayscriber` command in that folder's `bin` directory follows the active version, and
+if you remove a manual installation, remove its `bin` folder from your user `PATH`.
 
 ### Linux update checks
 
@@ -596,7 +599,7 @@ that installs any file not named after the identity or any folder that is neithe
 | --- | --- | --- |
 | Release archive `<package>-v<version>-linux-x86_64.tar.gz`, `checksums.txt`, `manifest.json` | GitHub release | `smtool package archive` |
 | Debian and RPM packages | GitHub release | `smtool package deb`, `smtool package rpm` |
-| Windows zip `<package>-v<version>-windows-x64.zip` | GitHub release | `tools/PublishWindowsPreview.cs`, on a Windows runner |
+| Windows installer `<package>-v<version>-windows-x64-setup.exe` and portable zip `<package>-v<version>-windows-x64.zip` | GitHub release | `tools/PublishWindowsPreview.cs` and Inno Setup (`packaging/windows/wayscriber.iss`), on a Windows runner |
 | macOS zip `Wayscriber-v<version>-macos-arm64.zip`, `-unsigned` when signed ad hoc | GitHub release | `smtool mac-preview build`, on Apple silicon |
 | `SHA256SUMS` over every file | GitHub release | `smtool package sums` |
 | AUR `<package>-bin` | `packaging/aur/wayscriber-bin/PKGBUILD`, `.SRCINFO` | `smtool package aur`, checked by `smtool package aur-check` |
@@ -723,11 +726,12 @@ The recipe does not provide GTK, so the Configurator's file and folder pickers a
 `wrapGAppsHook` for its settings schemas.
 
 **Release workflow.** `.github/workflows/release.yml` runs only when started by hand - Run workflow in the Actions tab. Its draft stage
-builds the archive, deb and rpm on Ubuntu 24.04, the Windows zip on Windows and the macOS zip on Apple silicon from one commit, before
-the release tag exists, writes `SHA256SUMS` over every file, renders the AUR, Nix and Homebrew recipes from it (workflow artifact
-`release-recipes`) and creates or replaces a draft release. Its channels stage runs on the tag once the release is published, checks
-the tagged recipes against the published `SHA256SUMS`, updates the Homebrew tap, and when running on `devmobasa/wayscriber` with their
-secrets set, publishes the `wayscriber.com` APT and RPM repositories and pushes `wayscriber-bin` to the AUR.
+builds the archive, deb and rpm on Ubuntu 24.04, the Windows installer (`-setup.exe`) and portable zip on Windows, and the macOS zip on
+Apple silicon from one commit, before the release tag exists, writes `SHA256SUMS` over every file, renders the AUR, Nix and Homebrew
+recipes from it (workflow artifact `release-recipes`) and creates or replaces a draft release. Its channels stage runs on the tag once
+the release is published, checks the tagged recipes against the published `SHA256SUMS`, updates the Homebrew tap, and when running on
+`devmobasa/wayscriber` with their secrets set, publishes the `wayscriber.com` APT and RPM repositories and pushes `wayscriber-bin` to
+the AUR.
 [Publishing a release](release.md) gives the order - the tag goes on the commit that pins the recipes, so installing from a tag
 installs the release it names. It also lists the secrets and the one-time setup of each channel.
 

@@ -54,6 +54,7 @@ jobs:
       homepage: ${{ steps.identity.outputs.homepage }}
       linux-archive: ${{ steps.identity.outputs.linuxArchive }}
       windows-archive: ${{ steps.identity.outputs.windowsArchive }}
+      windows-installer: ${{ steps.identity.outputs.windowsInstaller }}
       windows-folder: ${{ steps.identity.outputs.windowsFolder }}
     env:
       TAG: ${{ inputs.tag }}
@@ -150,18 +151,19 @@ jobs:
           retention-days: 7
 
   windows:
-    name: Windows zip
+    name: Windows installer and zip
     needs: plan
     runs-on: windows-2025
     timeout-minutes: 45
     outputs:
-      signed: ${{ steps.signatures.outputs.signed }}
+      signed: ${{ steps.installer-signature.outputs.signed }}
     defaults:
       run:
         shell: pwsh
     env:
       VERSION: ${{ needs.plan.outputs.version }}
       ARCHIVE: ${{ needs.plan.outputs.windows-archive }}
+      INSTALLER: ${{ needs.plan.outputs.windows-installer }}
       FOLDER: ${{ needs.plan.outputs.windows-folder }}
       # The bundle is checked to be on a local NTFS drive. The runner's D: drive, which holds RUNNER_TEMP, is ReFS, so it goes to C:.
       BUNDLES: C:\wayscriber-release
@@ -268,8 +270,78 @@ jobs:
       - name: Archive the sealed bundle
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          $files = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'windows-files')
+          $files = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'windows-files')
           dotnet run --file tools/PublishWindowsPreview.cs -- --archive (Join-Path $env:BUNDLES $env:FOLDER) (Join-Path $files $env:ARCHIVE)
+      - name: Build the Windows setup installer
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $innoUrl = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe'
+          $innoSha256 = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
+          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Invoke-WebRequest -Uri $innoUrl -OutFile $innoExe
+          $actualHash = (Get-FileHash -LiteralPath $innoExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $innoSha256) {
+            throw "Inno Setup SHA-256 mismatch: expected $innoSha256, got $actualHash."
+          }
+          $innoInstall = Start-Process -FilePath $innoExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER `"/DIR=$innoDir`"" -Wait -PassThru
+          if ($innoInstall.ExitCode -ne 0) {
+            throw "Inno Setup installer exited $($innoInstall.ExitCode)."
+          }
+          $iscc = Join-Path $innoDir 'ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc -PathType Leaf)) {
+            throw "Could not find ISCC.exe at $iscc"
+          }
+
+          $bundle = Join-Path $env:BUNDLES $env:FOLDER
+          $files = New-Item -ItemType Directory -Force -Path (Join-Path $env:RUNNER_TEMP 'windows-files')
+          $baseName = [System.IO.Path]::GetFileNameWithoutExtension($env:INSTALLER)
+          $icon = Join-Path $env:GITHUB_WORKSPACE 'packaging\icons\application.ico'
+          $license = Join-Path $env:GITHUB_WORKSPACE 'LICENSE'
+          $script = Join-Path $env:GITHUB_WORKSPACE 'packaging\windows\wayscriber.iss'
+          & $iscc "/DMyAppVersion=$env:VERSION" "/DMyBundleDir=$bundle" "/DMyOutputDir=$files" "/DMyOutputBaseFilename=$baseName" "/DMyIconFile=$icon" "/DMyLicenseFile=$license" $script
+          $installer = Join-Path $files $env:INSTALLER
+          if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+            throw "Expected installer was not produced: $installer"
+          }
+      - name: Sign the Windows setup installer
+        if: env.SIGNING == 'true'
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+          endpoint: ${{ secrets.ARTIFACT_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ secrets.ARTIFACT_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ secrets.ARTIFACT_SIGNING_PROFILE }}
+          files: ${{ runner.temp }}\windows-files\${{ needs.plan.outputs.windows-installer }}
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+          description: ${{ needs.plan.outputs.display-name }}
+          description-url: ${{ needs.plan.outputs.homepage }}
+      - name: Verify the Windows setup installer signature and write its checksum
+        id: installer-signature
+        env:
+          BUNDLE_SIGNED: ${{ steps.signatures.outputs.signed }}
+        run: |
+          $installer = Join-Path (Join-Path $env:RUNNER_TEMP 'windows-files') $env:INSTALLER
+          if ($env:SIGNING -eq 'true') {
+            $signature = Get-AuthenticodeSignature -LiteralPath $installer
+            if ($signature.Status -ne 'Valid') {
+              throw "The Windows setup installer is not validly signed: $($signature.Status)"
+            }
+            if ($env:BUNDLE_SIGNED -ne 'true') {
+              throw 'The Windows bundle was not verified as signed.'
+            }
+            'signed=true' >> $env:GITHUB_OUTPUT
+          } else {
+            'signed=false' >> $env:GITHUB_OUTPUT
+          }
+
+          $hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+          $line = "$hash  $env:INSTALLER`n"
+          [System.IO.File]::WriteAllText("$installer.sha256", $line, (New-Object System.Text.UTF8Encoding($false)))
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-files

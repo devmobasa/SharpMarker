@@ -89,7 +89,9 @@ public sealed class PackageCommandsTests
 
         Assert.True( printed.ExitCode == 0, printed.Error );
         Assert.Contains( "\nlinuxArchive=wayscriber-v1.0.0-linux-x86_64.tar.gz\n", printed.Output );
-        Assert.Contains( "\nwindowsArchive=wayscriber-v1.0.0-windows-x64.zip\nwindowsFolder=wayscriber-v1.0.0-windows-x64\n", printed.Output );
+        Assert.Contains( "\nwindowsArchive=wayscriber-v1.0.0-windows-x64.zip\n" +
+                         "windowsInstaller=wayscriber-v1.0.0-windows-x64-setup.exe\n" +
+                         "windowsFolder=wayscriber-v1.0.0-windows-x64\n", printed.Output );
         Assert.Contains( "\nhomebrewTap=devmobasa/homebrew-tap\nhomebrewCask=packaging/homebrew/wayscriber.rb\n", printed.Output );
         Assert.Equal( 2, otherTag.ExitCode );
         Assert.Contains( "v1.0.1 does not match the release version 1.0.0", otherTag.Error );

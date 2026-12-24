@@ -140,14 +140,16 @@ public static partial class CliPath
         }
 
         var pointer = Path.Combine( root.FullName, WindowsBundlePath.PointerFile );
-        if ( !File.Exists( pointer ) )
+        if ( File.Exists( pointer ) )
         {
-            return command;
+            var (active, _) = WindowsBundlePath.ReadPointer( pointer );
+
+            return Path.Combine( WindowsBundlePath.Version( root.FullName, active ), WindowsBundlePath.Executable );
         }
 
-        var (active, _) = WindowsBundlePath.ReadPointer( pointer );
+        var direct = Path.Combine( WindowsBundlePath.DirectBundle( root.FullName ), WindowsBundlePath.Executable );
 
-        return Path.Combine( WindowsBundlePath.Version( root.FullName, active ), WindowsBundlePath.Executable );
+        return File.Exists( direct ) ? direct : command;
     }
 
     [SupportedOSPlatform( "windows" )]

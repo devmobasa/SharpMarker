@@ -134,6 +134,8 @@ public sealed record HomebrewCask( PackageIdentity Identity, string Version, str
             caveats <<~EOS
               This build of {{BuildInfo.ProductName}} is signed ad hoc, not with a Developer ID, and is not notarized, so macOS
               refuses to open it at first. Open it once, then choose Open Anyway in System Settings > Privacy & Security.
+              If macOS reports that the app is damaged, clear the quarantine attribute in Terminal.
+                xattr -dr com.apple.quarantine /Applications/{{MacBundleNames.App}}
               macOS asks for Screen Recording permission again after each update of an unsigned build.
             EOS
 

@@ -200,7 +200,7 @@ Pick the path that matches your setup:
 
 | You want | Use |
 |----------|-----|
-| Windows 11 on x64 | [Wayscriber for Windows](#wayscriber-for-windows): the release's zip |
+| Windows 11 on x64 | [Wayscriber for Windows](#wayscriber-for-windows): the release's installer (or portable zip) |
 | macOS 26 or newer on Apple silicon | [Wayscriber for macOS](#wayscriber-for-macos): Homebrew or the release's zip |
 | Fast CLI install with auto-updates on Debian/Ubuntu/Mint/Pop!_OS | [Debian and Ubuntu](#debian-and-ubuntu) |
 | Fast CLI install with auto-updates on Fedora/Nobara or RHEL/Rocky/Alma 10+ | [Fedora and RHEL](#fedora-and-rhel) |
@@ -225,23 +225,32 @@ Wayscriber for Windows runs the drawing overlay on Windows 11 x64 from the [Wind
 the test suite runs on Windows for every change, while rendering, click-through and global shortcuts are still being checked on real
 machines. It draws on one display at a time. Screen recording, window picking and capture across displays are still missing.
 
-**Download.** Each [release](https://github.com/devmobasa/wayscriber/releases/latest) has `wayscriber-v1.0.0-windows-x64.zip` (`1.0.0`
-stands for the release version). Compare `Get-FileHash .\wayscriber-v1.0.0-windows-x64.zip` in PowerShell with its line in the
-release's `SHA256SUMS`, then extract it. The extracted folder is a published bundle. The installer is a C# file in this repository, so
-installing it still needs the SDK pinned in `global.json` and a checkout of the release tag; from that checkout:
+**Installer.** Download `wayscriber-v1.0.0-windows-x64-setup.exe` (`1.0.0` stands for the release version) from each
+[release](https://github.com/devmobasa/wayscriber/releases/latest) and run it. No `.NET SDK` or git checkout is required.
+Compare `Get-FileHash .\wayscriber-v1.0.0-windows-x64-setup.exe` in PowerShell with its line in the release's `SHA256SUMS` before running.
+The per-user installer places Wayscriber in `%LOCALAPPDATA%\Programs\Wayscriber`, adds Start Menu shortcuts, and offers optional
+`PATH` and sign-in start entries. Uninstalling removes those entries cleanly while leaving your drawings and settings in
+`%LOCALAPPDATA%\Wayscriber` intact.
+
+**Portable zip.** Each release also provides `wayscriber-v1.0.0-windows-x64.zip` as a portable option. Compare
+`Get-FileHash .\wayscriber-v1.0.0-windows-x64.zip` in PowerShell with its line in `SHA256SUMS`, then extract it.
+`wayscriber.exe` in the extracted folder runs on its own, beside a console window and without the launcher or sign-in start.
+If you want to install a portable zip through the repository script instead, a checkout of the release tag and the SDK pinned in
+`global.json` can run:
 
 ```powershell
 Expand-Archive "$env:USERPROFILE\Downloads\wayscriber-v1.0.0-windows-x64.zip" -DestinationPath "$env:USERPROFILE\Downloads"
 dotnet run --file tools/InstallWindowsPreview.cs -- install "$env:USERPROFILE\Downloads\wayscriber-v1.0.0-windows-x64"
 ```
 
-`wayscriber.exe` in the extracted folder also runs on its own, beside a console window and without the launcher or sign-in start.
+Do not run `InstallWindowsPreview.cs install` into the same `%LOCALAPPDATA%\Programs\Wayscriber` folder managed by the setup `.exe`
+installer; pass a separate `--root` if testing manual bundle installs alongside it.
 
 The release notes say whether its files are signed with Authenticode. When they are not, Microsoft Defender SmartScreen may say that
-Windows protected your PC the first time a program starts: check the download against `SHA256SUMS`, then choose **More info** and
+Windows protected your PC the first time a program starts - check the download against `SHA256SUMS`, then choose **More info** and
 **Run anyway**.
 
-To build Wayscriber and its Settings companion yourself, run from the checkout with the SDK pinned in `global.json`:
+**From source.** To build Wayscriber and its Settings companion yourself, run from a checkout with the pinned `.NET 11 SDK` from `global.json`:
 
 ```powershell
 dotnet run --file tools/PublishWindowsPreview.cs -- "$env:LOCALAPPDATA\Programs\Wayscriber Build"
@@ -286,8 +295,12 @@ brew install --cask devmobasa/tap/wayscriber
 Or download `Wayscriber-v1.0.0-macos-arm64.zip` from the [latest release](https://github.com/devmobasa/wayscriber/releases/latest),
 check it with `grep 'macos-arm64.*\.zip$' SHA256SUMS | shasum -a 256 --check` beside the release's `SHA256SUMS`, open it, and move `Wayscriber.app` to
 Applications. A release signed with a Developer ID and notarized opens like any other app. When the release's macOS file is named
-`…-macos-arm64-unsigned.zip`, it is signed ad hoc only: macOS refuses to open it at first, so open it once, then choose **Open Anyway**
-in System Settings › Privacy & Security.
+`…-macos-arm64-unsigned.zip`, it is signed ad hoc only - macOS refuses to open it at first, so open it once, then choose **Open Anyway**
+in System Settings › Privacy & Security. If macOS reports that the app is damaged, clear the quarantine attribute in Terminal.
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Wayscriber.app
+```
 
 Screen capture needs Screen Recording permission: turn on **Wayscriber** in System Settings › Privacy & Security › Screen Recording,
 then quit and reopen it. macOS grants the permission to the app's signature and identifier, `cs.wayscriber.mac`. A notarized release

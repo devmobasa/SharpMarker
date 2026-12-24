@@ -175,6 +175,46 @@ public sealed class ReleaseWorkflowTests
         Assert.All( secrets, secret => Assert.Contains( $"| `{secret}` |", document ) );
     }
 
+    [Fact]
+    public void TheWindowsJobBuildsSignsVerifiesAndChecksumsTheSetupInstaller( )
+    {
+        var text = File.ReadAllText( Path.Combine( Workspace.Repository, Workflow ) );
+        var seal = text.IndexOf( "- name: Seal the bundle\n", StringComparison.Ordinal );
+        var build = text.IndexOf( "- name: Build the Windows setup installer\n", StringComparison.Ordinal );
+        var sign = text.IndexOf( "- name: Sign the Windows setup installer\n", StringComparison.Ordinal );
+        var verify = text.IndexOf( "- name: Verify the Windows setup installer signature and write its checksum\n", StringComparison.Ordinal );
+        var upload = text.IndexOf( "          name: windows-files\n", StringComparison.Ordinal );
+        var verifyBlock = text[verify..upload];
+        var bundleCheck = verifyBlock.IndexOf( "if ($env:BUNDLE_SIGNED -ne 'true')", StringComparison.Ordinal );
+        var signedOutput = verifyBlock.IndexOf( "'signed=true' >> $env:GITHUB_OUTPUT", StringComparison.Ordinal );
+
+        Assert.Contains( "      windows-installer: ${{ steps.identity.outputs.windowsInstaller }}\n", text );
+        Assert.Contains( "      INSTALLER: ${{ needs.plan.outputs.windows-installer }}\n", text );
+        Assert.Contains( "      signed: ${{ steps.installer-signature.outputs.signed }}\n", text );
+        Assert.True( seal >= 0 && seal < build, "The bundle must be sealed before building the setup installer." );
+        Assert.True( build < sign, "The setup installer must be built before signing." );
+        Assert.True( sign < verify, "The setup installer must be signed before verification and checksumming." );
+        Assert.True( verify < upload, "The setup installer must be verified and checksummed before upload." );
+        Assert.Contains( "packaging\\windows\\wayscriber.iss", text );
+        Assert.Contains( "https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe", text );
+        Assert.Contains( "9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732", text );
+        Assert.DoesNotContain( "choco install innosetup", text );
+        Assert.Contains( "BUNDLE_SIGNED: ${{ steps.signatures.outputs.signed }}", verifyBlock );
+        Assert.True( bundleCheck >= 0 && bundleCheck < signedOutput, "BUNDLE_SIGNED must be checked before writing signed=true." );
+        Assert.Contains( "New-Object System.Text.UTF8Encoding($false)", text );
+    }
+
+    [Fact]
+    public void TheWindowsInstallerScriptGuardsDirectoryVersionAndRunningApps( )
+    {
+        var script = File.ReadAllText( Path.Combine( Workspace.Repository, "packaging/windows/wayscriber.iss" ) );
+
+        Assert.Contains( "DisableDirPage=yes", script );
+        Assert.Contains( "MinVersion=10.0.22000", script );
+        Assert.Contains( "CloseApplications=no", script );
+        Assert.Contains( "PrepareToInstall", script );
+    }
+
     /// <summary>The events directly under <c>on:</c>, one level of indentation in.</summary>
     private static string[] Triggers( string[] lines )
     {

@@ -21,7 +21,8 @@ public sealed class ReleaseSumsTests
         string[] names =
         [
             "Wayscriber-v1.2.3-macos-arm64.zip", "Wayscriber-v1.2.3-macos-arm64.zip.sha256", "checksums.txt", "manifest.json",
-            "wayscriber-1.2.3-1.x86_64.rpm", "wayscriber-v1.2.3-linux-x86_64.tar.gz", "wayscriber-v1.2.3-windows-x64.zip",
+            "wayscriber-1.2.3-1.x86_64.rpm", "wayscriber-v1.2.3-linux-x86_64.tar.gz", "wayscriber-v1.2.3-windows-x64-setup.exe",
+            "wayscriber-v1.2.3-windows-x64-setup.exe.sha256", "wayscriber-v1.2.3-windows-x64.zip",
             "wayscriber-v1.2.3-windows-x64.zip.sha256", "wayscriber_1.2.3-1_amd64.deb"
         ];
         Assert.Equal( names, listed.Select( line => line[66..] ) );
@@ -45,6 +46,7 @@ public sealed class ReleaseSumsTests
         WriteRelease( folder, notarized: true );
         folder.Write( "notes.txt", "stray" );
         folder.Write( "Wayscriber-v1.2.3-macos-arm64-unsigned.zip", "second macOS archive" );
+        File.Delete( Path.Combine( folder.Root, "wayscriber-v1.2.3-windows-x64-setup.exe.sha256" ) );
         File.Delete( Path.Combine( folder.Root, "wayscriber-v1.2.3-windows-x64.zip.sha256" ) );
         File.AppendAllText( Path.Combine( folder.Root, "wayscriber_1.2.3-1_amd64.deb" ), "changed" );
         Directory.CreateDirectory( Path.Combine( folder.Root, "launcher" ) );
@@ -56,6 +58,7 @@ public sealed class ReleaseSumsTests
             "wayscriber_1.2.3-1_amd64.deb differs from the checksum checksums.txt lists",
             "notes.txt is not one of wayscriber 1.2.3's files",
             "Wayscriber-v1.2.3-macos-arm64-unsigned.zip.sha256 is missing",
+            "wayscriber-v1.2.3-windows-x64-setup.exe.sha256 is missing",
             "wayscriber-v1.2.3-windows-x64.zip.sha256 is missing"
         ];
         Assert.Equal( expected, ReleaseSums.Problems( folder.Root, Identity, Version ) );
@@ -64,14 +67,20 @@ public sealed class ReleaseSumsTests
     }
 
     [Fact]
-    public void AnArchiveWhoseChecksumFileDiffersIsRefused( )
+    public void AnArchiveOrInstallerWhoseChecksumFileDiffersIsRefused( )
     {
         using var folder = new Workspace( );
         WriteRelease( folder, notarized: true );
         folder.Write( "wayscriber-v1.2.3-windows-x64.zip.sha256", ReleaseAssets.ChecksumLine( new string( '0', 64 ), "wayscriber-v1.2.3-windows-x64.zip" ) );
+        folder.Write( "wayscriber-v1.2.3-windows-x64-setup.exe.sha256",
+            ReleaseAssets.ChecksumLine( new string( '0', 64 ), "wayscriber-v1.2.3-windows-x64-setup.exe" ) );
 
-        Assert.Equal( ["wayscriber-v1.2.3-windows-x64.zip.sha256 does not hold wayscriber-v1.2.3-windows-x64.zip's checksum"],
-            ReleaseSums.Problems( folder.Root, Identity, Version ) );
+        string[] expected =
+        [
+            "wayscriber-v1.2.3-windows-x64-setup.exe.sha256 does not hold wayscriber-v1.2.3-windows-x64-setup.exe's checksum",
+            "wayscriber-v1.2.3-windows-x64.zip.sha256 does not hold wayscriber-v1.2.3-windows-x64.zip's checksum"
+        ];
+        Assert.Equal( expected, ReleaseSums.Problems( folder.Root, Identity, Version ) );
     }
 
     [Fact]
@@ -86,7 +95,7 @@ public sealed class ReleaseSumsTests
         var result = await ToolCliTests.Run( "package", "sums", "--identity", identity, "--version", Version, "--input", release );
 
         Assert.True( result.ExitCode == 0, result.Error );
-        Assert.Equal( 9, File.ReadAllLines( Path.Combine( release, "SHA256SUMS" ) ).Length );
+        Assert.Equal( 11, File.ReadAllLines( Path.Combine( release, "SHA256SUMS" ) ).Length );
     }
 
     /// <summary>One release's files: the Linux files and their listing, and each archive with its SHA-256 file.</summary>
@@ -96,7 +105,13 @@ public sealed class ReleaseSumsTests
         var listing = linux.Select( name => ReleaseAssets.ChecksumLine( ReleaseChecksums.Hash( folder.Write( prefix + name, name ) ), name ) );
         folder.Write( prefix + "checksums.txt", string.Concat( listing ) );
 
-        foreach ( var archive in new[] { ReleaseAssets.WindowsArchive( Identity, Version ), ReleaseAssets.MacArchive( Version, notarized ) } )
+        string[] downloads =
+        [
+            ReleaseAssets.WindowsInstaller( Identity, Version ),
+            ReleaseAssets.WindowsArchive( Identity, Version ),
+            ReleaseAssets.MacArchive( Version, notarized )
+        ];
+        foreach ( var archive in downloads )
         {
             var hash = ReleaseChecksums.Hash( folder.Write( prefix + archive, archive ) );
             folder.Write( prefix + archive + ReleaseAssets.ChecksumSuffix, ReleaseAssets.ChecksumLine( hash, archive ) );

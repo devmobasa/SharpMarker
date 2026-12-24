@@ -1,15 +1,16 @@
 # Publishing a release
 
-One GitHub release carries every download: the Linux archive, deb and rpm, the Windows zip and the macOS zip, with `SHA256SUMS` over
-all of them. [Release workflow](../.github/workflows/release.yml) builds them on hosted runners only when it is started by hand, and it
-only ever creates a draft; publishing stays a manual step. The packaging channels themselves (the release archive's layout, the deb,
-rpm, AUR and Nix recipes) are described in [install.md](install.md#publishing-a-release-manually).
+One GitHub release carries every download - the Linux archive, deb and rpm, the Windows installer (`-setup.exe`) and portable zip,
+and the macOS zip, with `.sha256` files and `SHA256SUMS` over all of them. [Release workflow](../.github/workflows/release.yml) builds
+them on hosted runners only when it is started by hand, and it only ever creates a draft; publishing stays a manual step. The packaging
+channels themselves (the release archive's layout, the deb, rpm, AUR and Nix recipes) are described in
+[install.md](install.md#publishing-a-release-manually).
 
 `smtool` is this repository's packaging tool. Build it with `dotnet build tools/SharpMarker.Tool -c Release` and run it as
 `dotnet tools/SharpMarker.Tool/bin/Release/net11.0/smtool.dll`, as the workflow does; the commands below keep that path in `$smtool`.
 
 [Release order](#release-order) · [What each run checks](#what-each-run-checks) · [Secrets](#secrets) · [Homebrew tap](#homebrew-tap) ·
-[AUR package names](#aur-package-names)
+[Winget](#winget) · [AUR package names](#aur-package-names)
 
 ## Release order
 
@@ -125,7 +126,7 @@ dotnet "$smtool" package aur --identity packaging/identity.json --checksums ../p
 | draft | The tag is `v` and the release version, it does not exist yet, and this repository publishes the identity's release page |
 | draft, validation | Every job of [Validate](../.github/workflows/validate.yml) runs on the release commit, as it does for a pull request; the draft needs all of them except the advisory proofs |
 | draft, Linux | The archive builds from the clean release commit; `checksums.txt` lists and matches the archive, deb and rpm; the deb installs on Ubuntu 24.04, Debian 13 and Ubuntu 26.04 and the rpm on Fedora 45, each a clean container (`smtool package install-test`) |
-| draft, Windows | Both executables start and report the release; every executable and library is validly signed when the signing secrets exist; the sealed bundle installs into a private folder and its launcher starts |
+| draft, Windows | Builds, signs (when the signing secrets exist), verifies, and ships both `<package>-v<version>-windows-x64-setup.exe` (Inno Setup per-user installer) and `<package>-v<version>-windows-x64.zip` (portable zip), with `.sha256` files; both executables start and report the release; every bundled executable and library, and the setup installer, are validly signed when the signing secrets exist (Inno Setup's generated `unins000.exe` is not separately signed); the sealed bundle installs into a private folder and its launcher starts |
 | draft, macOS | The archive's extracted copy passes `codesign --verify --deep --strict`, Gatekeeper accepts a notarized app with its stapled ticket, and both executables report the release |
 | draft, release | The files are exactly one release's, each archive matches its `.sha256` file, and the recipes render from `SHA256SUMS` |
 | channels | The release is published, and the tagged AUR, Nix and Homebrew recipes are the renderings of its `SHA256SUMS`; then updates the Homebrew tap (`HOMEBREW_TAP_TOKEN`), and on `devmobasa/wayscriber` with matching secrets set, builds/signs/uploads the `package-repos` artifact and deploys `wayscriber.com/apt` and `wayscriber.com/rpm` (`smtool package repos`, `smtool package deploy-repos`) and pushes `packaging/aur/wayscriber-bin` to the AUR (`smtool package aur-push`, removing any obsolete 0.9 `wayscriber-bin.install`). Other repositories or missing secrets emit a `::notice::` and skip those channels cleanly |
@@ -184,8 +185,10 @@ repository that publishes the release. `GITHUB_TOKEN` needs no setup; the draft 
    Profile Signer role (Artifact Signing Certificate Profile Signer) on the account.
 5. Store the tenant ID, client ID, client secret, endpoint, account name and profile name as the six Windows secrets.
 
-The signing action signs every executable and library that arrives without a signature; the .NET runtime's files keep Microsoft's.
-SmartScreen trusts a signed download by the publisher's reputation, which a new certificate builds over time.
+The signing action signs every bundled executable and library that arrives without a signature and signs `<package>-v<version>-windows-x64-setup.exe`;
+the .NET runtime's files keep Microsoft's signatures. Inno Setup's generated `unins000.exe` is not separately signed. The job ships both
+the Inno Setup per-user installer and the portable zip, each with its `.sha256` file for `SHA256SUMS`. SmartScreen trusts a signed
+download by the publisher's reputation, which a new certificate builds over time.
 
 **macOS: Developer ID and notarization.**
 
@@ -264,6 +267,28 @@ notable. One-time setup:
 
 Users install with `brew install --cask devmobasa/tap/wayscriber` and upgrade with `brew upgrade`. A cask of an unsigned build carries
 caveats on opening it past Gatekeeper, because Homebrew no longer opens a way around it.
+
+## Winget
+
+The Windows installer `<package>-v<version>-windows-x64-setup.exe` can be submitted to `microsoft/winget-pkgs` under the package ID
+`devmobasa.Wayscriber`.
+
+Run the one-time initial submission after a release is published.
+
+```powershell
+wingetcreate new https://github.com/devmobasa/wayscriber/releases/download/v<version>/wayscriber-v<version>-windows-x64-setup.exe
+```
+
+When prompted by `wingetcreate`, set the package identifier to `devmobasa.Wayscriber`, confirm `InstallerType: inno` and `Scope: user`,
+and submit the pull request to `microsoft/winget-pkgs`. Inno Setup handles silent installation and upgrade switches natively.
+
+For future releases, update the manifest with `wingetcreate`.
+
+```powershell
+wingetcreate update devmobasa.Wayscriber --version <version> --urls https://github.com/devmobasa/wayscriber/releases/download/v<version>/wayscriber-v<version>-windows-x64-setup.exe --submit
+```
+
+Once the initial pull request is merged into `microsoft/winget-pkgs`, subsequent release updates can be automated with `winget-releaser`.
 
 ## AUR package names
 

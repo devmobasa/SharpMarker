@@ -1620,6 +1620,7 @@ src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	interpolat
 src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	interpolated	"$\"{ProtocolNames.AppId}.exe\""	Windows preview executable file name.
 src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	literal	"N"	GUID format used in installed Windows bundle paths and the active pointer.
 src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	literal	"active-bundle"	Windows installation's active bundle pointer file name.
+src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	literal	"app"	Windows installation's direct bundle directory name.
 src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	literal	"bin"	Windows installation's stable console directory name.
 src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	literal	"bundles"	Windows installation's bundle directory name.
 src/SharpMarker.Config/Storage/WindowsBundlePath.cs	WindowsBundlePath	literal	"wayscriber-windows-preview-1"	Windows active bundle pointer file format marker.

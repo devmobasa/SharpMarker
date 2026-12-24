@@ -233,7 +233,7 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 
 | 您的需求 | 安装方式 |
 |----------|-----|
-| x64 上的 Windows 11 | [Windows 版 Wayscriber](#windows-版-wayscriber)：发布版的 zip |
+| x64 上的 Windows 11 | [Windows 版 Wayscriber](#windows-版-wayscriber)：发布版安装程序（或便携 zip） |
 | Apple 芯片上的 macOS 26 或更新版本 | [macOS 版 Wayscriber](#macos-版-wayscriber)：Homebrew 或发布版的 zip |
 | 在 Debian/Ubuntu/Mint/Pop!_OS 上通过 CLI 快速安装并自动更新 | [Debian 和 Ubuntu](#debian-和-ubuntu) |
 | 在 Fedora/Nobara 或 RHEL/Rocky/Alma 10+ 上通过 CLI 快速安装并自动更新 | [Fedora 和 RHEL](#fedora-和-rhel) |
@@ -256,11 +256,15 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 
 [Windows 版 Wayscriber](src/SharpMarker.App.Windows/)可在 Windows 11 x64 上运行绘图叠层。它是预览版：每次更改都会在 Windows 上运行测试套件，而渲染、鼠标穿透和全局快捷键仍在真实设备上验证。它每次只能在一个显示器上绘图，尚不支持录屏、选取窗口和跨显示器捕获。
 
-**下载。** 每个[发布版](https://github.com/devmobasa/wayscriber/releases/latest)都提供 `wayscriber-v1.0.0-windows-x64.zip`（`1.0.0` 代表发布版本号）。请在 PowerShell 中将 `Get-FileHash` 的结果与发布版 `SHA256SUMS` 中对应的行比较，然后解压。解压出的文件夹是已发布的程序包；安装程序是本仓库中的 C# 文件，因此安装仍需要 `global.json` 固定的 SDK 和发布标签的检出，具体命令见[英文 README](README.md#wayscriber-for-windows)。解压出的 `wayscriber.exe` 也可以直接运行，但会同时打开控制台窗口，且没有启动器和登录时启动。
+**安装程序。** 从每个[发布版](https://github.com/devmobasa/wayscriber/releases/latest)下载 `wayscriber-v1.0.0-windows-x64-setup.exe`（`1.0.0` 代表发布版本号）并双击运行。无需 `.NET SDK` 或 git 检出。运行前请在 PowerShell 中用 `Get-FileHash .\wayscriber-v1.0.0-windows-x64-setup.exe` 与发布版 `SHA256SUMS` 中对应的行核对。该用户级安装程序将 Wayscriber 安装到 `%LOCALAPPDATA%\Programs\Wayscriber`，添加“开始”菜单快捷方式，并提供可选的 `PATH` 条目和登录时启动选项。卸载时会干净地移除这些条目，同时保留 `%LOCALAPPDATA%\Wayscriber` 中的绘图和设置。
 
-发布说明会注明文件是否带有 Authenticode 签名。未签名时，Microsoft Defender SmartScreen 可能在程序首次启动时提示“Windows 已保护你的电脑”：请先用 `SHA256SUMS` 核对下载，再选择**更多信息**和**仍要运行**。
+**便携 zip。** 每个发布版也提供 `wayscriber-v1.0.0-windows-x64.zip` 作为便携/手动选项。请在 PowerShell 中将 `Get-FileHash .\wayscriber-v1.0.0-windows-x64.zip` 的结果与 `SHA256SUMS` 中对应的行比较后解压。解压文件夹中的 `wayscriber.exe` 可以直接运行，但会同时打开控制台窗口，且没有启动器和登录时启动；如需通过仓库脚本安装该便携包，也可使用 `global.json` 固定的 `.NET 11 SDK` 运行 `tools/InstallWindowsPreview.cs`，详见[英文 README](README.md#wayscriber-for-windows)。请勿将 `InstallWindowsPreview.cs install` 运行到由安装程序 `.exe` 管理的同一个 `%LOCALAPPDATA%\Programs\Wayscriber` 文件夹中；如需测试手动捆绑包安装，请使用单独的 `--root`。
 
-Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscriber` 中。
+**从源码构建。** 如需自行构建 Wayscriber 及其设置程序，请在检出目录中使用 `global.json` 固定的 `.NET 11 SDK` 运行 `tools/PublishWindowsPreview.cs` 和 `tools/InstallWindowsPreview.cs`，具体命令见[英文 README](README.md#wayscriber-for-windows)。
+
+发布说明会注明文件是否带有 Authenticode 签名。未签名时，Microsoft Defender SmartScreen 可能在程序首次启动时提示“Windows 已保护你的电脑” - 请先用 `SHA256SUMS` 核对下载，再选择**更多信息**和**仍要运行**。
+
+Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscriber` 中。可使用 `--background` 在托盘中后台启动，或使用 `--open-settings` 直接打开设置；在设置 › **诊断** 中可查看当前渲染器和帧耗时，并打开日志文件夹。请参阅 [Windows 捕获与 OCR](docs/windows/capture.md)（英文）和 [Windows 路线图](docs/windows/README.md)（英文）。
 
 ### macOS 版 Wayscriber
 
@@ -270,7 +274,11 @@ Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscri
 brew install --cask devmobasa/tap/wayscriber
 ```
 
-也可以从[最新发布版](https://github.com/devmobasa/wayscriber/releases/latest)下载 `Wayscriber-v1.0.0-macos-arm64.zip`，在 `SHA256SUMS` 所在文件夹中用 `grep 'macos-arm64.*\.zip$' SHA256SUMS | shasum -a 256 --check` 核对，打开后将 `Wayscriber.app` 移到“应用程序”文件夹。使用 Developer ID 签名并经过公证的发布版可以像其他应用一样打开。如果发布版的 macOS 文件名为 `…-macos-arm64-unsigned.zip`，它只有临时（ad hoc）签名：macOS 首次会拒绝打开，请先打开一次，再在“系统设置 › 隐私与安全性”中选择**仍要打开**。
+也可以从[最新发布版](https://github.com/devmobasa/wayscriber/releases/latest)下载 `Wayscriber-v1.0.0-macos-arm64.zip`，在 `SHA256SUMS` 所在文件夹中用 `grep 'macos-arm64.*\.zip$' SHA256SUMS | shasum -a 256 --check` 核对，打开后将 `Wayscriber.app` 移到“应用程序”文件夹。使用 Developer ID 签名并经过公证的发布版可以像其他应用一样打开。如果发布版的 macOS 文件名为 `…-macos-arm64-unsigned.zip`，它只有临时（ad hoc）签名 - macOS 首次会拒绝打开，请先打开一次，再在“系统设置 › 隐私与安全性”中选择**仍要打开**。如果 macOS 提示应用已损坏，请在终端中清除隔离属性。
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Wayscriber.app
+```
 
 捕获屏幕需要在“系统设置”中为 Wayscriber 打开“屏幕录制”权限，然后退出并重新打开应用。macOS 按应用的签名和标识符 `cs.wayscriber.mac` 授予该权限。经过公证的发布版在更新后仍保留该权限；未签名的版本每次更新后 macOS 都会再次询问。
 

@@ -157,6 +157,63 @@ jobs:
           $launcher = Start-Process -FilePath (Join-Path $root 'Wayscriber.exe') -ArgumentList '--help', '--background' -Wait -PassThru
           if ( $launcher.ExitCode -ne 0 ) { throw "The installed launcher exited $($launcher.ExitCode)." }
           dotnet run --file tools/PublishWindowsPreview.cs -- --archive $bundle (Join-Path $bundles 'wayscriber-preview.zip')
+      - name: Build, silently install and uninstall the Windows setup installer
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        working-directory: Windows checkout
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          function Test-UserPathEntry([string]$PathValue, [string]$Target) {
+            if ([string]::IsNullOrWhiteSpace($PathValue)) { return $false }
+            $normalizedTarget = $Target.Trim().Trim('"').TrimEnd('\')
+            foreach ($entry in ($PathValue -split ';')) {
+              if ($entry.Trim().Trim('"').TrimEnd('\').Equals($normalizedTarget, [System.StringComparison]::OrdinalIgnoreCase)) {
+                return $true
+              }
+            }
+            return $false
+          }
+          $innoUrl = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe'
+          $innoSha256 = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
+          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Invoke-WebRequest -Uri $innoUrl -OutFile $innoExe
+          $actualHash = (Get-FileHash -LiteralPath $innoExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ( $actualHash -ne $innoSha256 ) { throw "Inno Setup SHA-256 mismatch: expected $innoSha256, got $actualHash." }
+          $innoInstall = Start-Process -FilePath $innoExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER `"/DIR=$innoDir`"" -Wait -PassThru
+          if ( $innoInstall.ExitCode -ne 0 ) { throw "Inno Setup installer exited $($innoInstall.ExitCode)." }
+          $iscc = Join-Path $innoDir 'ISCC.exe'
+          if ( -not (Test-Path -LiteralPath $iscc -PathType Leaf) ) { throw "Could not find ISCC.exe at $iscc" }
+          $bundle = 'C:\wayscriber-preview\Wayscriber Windows Preview'
+          $setupDir = New-Item -ItemType Directory -Force -Path 'C:\wayscriber-preview\setup'
+          $version = (Get-Item -LiteralPath (Join-Path $bundle 'wayscriber.exe')).VersionInfo.ProductVersion.Split('+')[0]
+          $icon = Join-Path $PWD 'packaging\icons\application.ico'
+          $license = Join-Path $PWD 'LICENSE'
+          $script = Join-Path $PWD 'packaging\windows\wayscriber.iss'
+          & $iscc "/DMyAppVersion=$version" "/DMyBundleDir=$bundle" "/DMyOutputDir=$setupDir" "/DMyOutputBaseFilename=wayscriber-setup-check" "/DMyIconFile=$icon" "/DMyLicenseFile=$license" $script
+          $setup = Join-Path $setupDir 'wayscriber-setup-check.exe'
+          $innoRoot = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Inno Check'
+          $binDir = Join-Path $innoRoot 'bin'
+          $pathBefore = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if ( Test-UserPathEntry $pathBefore $binDir ) { throw "Unexpected pre-existing $binDir in user Path before install." }
+          $install = Start-Process -FilePath $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART `"/DIR=$innoRoot`" /TASKS=`"addtopath`"" -Wait -PassThru
+          if ( $install.ExitCode -ne 0 ) { throw "Silent install exited $($install.ExitCode)." }
+          $pathAfterInstall = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if ( -not (Test-UserPathEntry $pathAfterInstall $binDir) ) { throw "Expected $binDir in user Path after install, got '$pathAfterInstall'." }
+          $launcher = Start-Process -FilePath (Join-Path $innoRoot 'Wayscriber.exe') -ArgumentList '--help', '--background' -Wait -PassThru
+          if ( $launcher.ExitCode -ne 0 ) { throw "Inno-installed launcher exited $($launcher.ExitCode)." }
+          $reported = & (Join-Path $innoRoot 'bin\wayscriber.exe') --version
+          if ( "$reported".Trim() -ne $version ) { throw "Inno-installed console command reports '$reported', not '$version'." }
+          $mac = 'SharpMarker.Platform.Mac.dll', 'SharpMarker.App.Mac.dll'
+          $foundMac = Get-ChildItem -LiteralPath $innoRoot -Recurse -File -Force | Where-Object { $mac -contains $_.Name }
+          if ( $foundMac ) { throw "Mac assemblies in the Inno-installed copy: $($foundMac.FullName -join ', ')" }
+          $uninstaller = Join-Path $innoRoot 'unins000.exe'
+          $uninstall = Start-Process -FilePath $uninstaller -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ( $uninstall.ExitCode -ne 0 ) { throw "Silent uninstall exited $($uninstall.ExitCode)." }
+          $deadline = (Get-Date).AddSeconds(15)
+          while ( (Test-Path -LiteralPath $innoRoot) -and (Get-Date) -lt $deadline ) { Start-Sleep -Milliseconds 250 }
+          if ( Test-Path -LiteralPath $innoRoot ) { throw "Silent uninstall left $innoRoot behind." }
+          $pathAfterUninstall = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if ( Test-UserPathEntry $pathAfterUninstall $binDir ) { throw "Expected $binDir to be removed from user Path after uninstall, got '$pathAfterUninstall'." }
       - name: The Windows preview carries no Mac assembly
         # Neither the bundle, its installed copy, its zip nor the proof's dependency manifest names the Mac preview's assemblies.
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
@@ -181,7 +238,10 @@ jobs:
         if: always()
         run: |
           $installed = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Validate Check'
-          Remove-Item -LiteralPath $installed, 'C:\wayscriber-preview' -Recurse -Force -ErrorAction SilentlyContinue
+          $innoRoot = Join-Path $env:LOCALAPPDATA 'Programs\Wayscriber Inno Check'
+          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Remove-Item -LiteralPath $installed, $innoRoot, $innoExe, $innoDir, 'C:\wayscriber-preview' -Recurse -Force -ErrorAction SilentlyContinue
       - name: Keep the results and hang dumps of failed tests
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

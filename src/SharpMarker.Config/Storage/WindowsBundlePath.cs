@@ -9,6 +9,8 @@ public static class WindowsBundlePath
 
     public const string ConsoleFolder = "bin";
 
+    public const string DirectBundleFolder = "app";
+
     public const string PointerFile = "active-bundle";
 
     private const string PointerVersion = "wayscriber-windows-preview-1";
@@ -21,15 +23,36 @@ public static class WindowsBundlePath
 
     public static string Bundles( string root ) => Path.Combine( root, BundlesFolder );
 
+    public static string DirectBundle( string root ) => Path.Combine( root, DirectBundleFolder );
+
     public static string Version( string root, Guid id ) => Path.Combine( Bundles( root ), id.ToString( BundleIdFormat ) );
 
     public static string Console( string root ) => Path.Combine( root, ConsoleFolder, Executable );
 
     public static string? RootFromSettings( string settingsFolder )
     {
-        var bundle = Directory.GetParent( Path.TrimEndingDirectorySeparator( settingsFolder ) );
-        var bundles = bundle?.Parent;
-        if ( bundle is null || !Guid.TryParseExact( bundle.Name, BundleIdFormat, out _ ) ||
+        var trimmed = Path.TrimEndingDirectorySeparator( settingsFolder );
+        var leaf = Path.GetFileName( trimmed );
+        var bundle = Directory.GetParent( trimmed );
+        if ( bundle is null )
+        {
+            return null;
+        }
+
+        if ( string.Equals( leaf, ConfiguratorProfileNames.CompanionDirectory, StringComparison.OrdinalIgnoreCase ) &&
+             string.Equals( bundle.Name, DirectBundleFolder, StringComparison.OrdinalIgnoreCase ) )
+        {
+            var directRoot = bundle.Parent?.FullName;
+            if ( directRoot is not null && !File.Exists( Path.Combine( directRoot, PointerFile ) ) )
+            {
+                return directRoot;
+            }
+
+            return null;
+        }
+
+        var bundles = bundle.Parent;
+        if ( !Guid.TryParseExact( bundle.Name, BundleIdFormat, out _ ) ||
              !string.Equals( bundles?.Name, BundlesFolder, StringComparison.OrdinalIgnoreCase ) )
         {
             return null;
