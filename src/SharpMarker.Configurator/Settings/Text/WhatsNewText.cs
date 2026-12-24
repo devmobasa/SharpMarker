@@ -12,17 +12,13 @@ internal enum WhatsNewEntryId
 internal abstract class WhatsNewText( IReadOnlyDictionary<WhatsNewEntryId, (string Title, string Description)> descriptions,
     Func<string, string>? transform = null )
 {
-    private const string ControlsDodgeKey = "controlsDodge";
-
-    private const string OcrLanguagesKey = "ocrLanguages";
-
     internal static ImmutableArray<(WhatsNewEntryId Id, ConfiguratorFieldTarget Target)> Entries { get; } =
     [
         (WhatsNewEntryId.Language, ConfiguratorFieldTarget.Language),
-        (WhatsNewEntryId.ControlsDodge, new( ConfiguratorSections.Overlay, ControlsDodgeKey )),
+        (WhatsNewEntryId.ControlsDodge, ParseTarget( SettingsCatalogNames.OverlayControlsDodge )),
         (WhatsNewEntryId.InputHud, ConfiguratorFieldTarget.InputHud),
         (WhatsNewEntryId.ClickHighlight, ConfiguratorFieldTarget.ClickHighlight),
-        (WhatsNewEntryId.OcrLanguages, new( SettingsCatalogNames.Capture, OcrLanguagesKey ))
+        (WhatsNewEntryId.OcrLanguages, ParseTarget( SettingsCatalogNames.CaptureOcrLanguages ))
     ];
 
     internal abstract string TryIt { get; }
@@ -43,6 +39,17 @@ internal abstract class WhatsNewText( IReadOnlyDictionary<WhatsNewEntryId, (stri
     protected string Text( string value ) => transform?.Invoke( value ) ?? value;
 
     protected string Format( string format, string value ) => string.Format( CultureInfo.CurrentCulture, Text( format ), value );
+
+    private static ConfiguratorFieldTarget ParseTarget( string path )
+    {
+        var target = ConfiguratorFieldTarget.Parse( path );
+        if ( target is null )
+        {
+            throw new InvalidOperationException( $"Unknown What's New setting target '{path}'." );
+        }
+
+        return target;
+    }
 }
 
 internal sealed class EnglishWhatsNewText( Func<string, string>? transform = null ) : WhatsNewText( Words, transform )

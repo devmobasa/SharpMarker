@@ -15,7 +15,8 @@ internal static class WindowsPreviewBundle
         var files = new SortedDictionary<string, long>( StringComparer.Ordinal );
         ReadTree( root, "", files, installTree );
         var companion = $"{ConfiguratorProfileNames.CompanionDirectory}/";
-        var apps = RequiredFiles( WindowsPreviewLayout.PreviewApp, WindowsPreviewLayout.PreviewFile )
+        var previewApp = SelectPreviewApp( files, installTree );
+        var apps = RequiredFiles( previewApp, WindowsPreviewLayout.PreviewFile )
             .Concat( RequiredFiles( ConfiguratorProfileNames.Executable, WindowsPreviewLayout.CompanionFile, companion ) );
         foreach ( var path in apps )
         {
@@ -93,6 +94,26 @@ internal static class WindowsPreviewBundle
         return bytes;
     }
 
+    private static string SelectPreviewApp( SortedDictionary<string, long> files, WindowsInstallTree? installTree )
+    {
+        if ( installTree is null )
+        {
+            return WindowsPreviewLayout.PreviewApp;
+        }
+
+        if ( files.ContainsKey( WindowsPreviewLayout.PreviewApp + AssemblySuffix ) )
+        {
+            return WindowsPreviewLayout.PreviewApp;
+        }
+
+        if ( files.ContainsKey( WindowsPreviewLayout.LegacyPreviewApp + AssemblySuffix ) )
+        {
+            return WindowsPreviewLayout.LegacyPreviewApp;
+        }
+
+        return WindowsPreviewLayout.PreviewApp;
+    }
+
     /// <summary>An app's renamed executable, the code files that keep its assembly name, and its runtime.</summary>
     private static IEnumerable<string> RequiredFiles( string app, string executable, string prefix = "" )
     {
@@ -114,7 +135,9 @@ internal static class WindowsPreviewBundle
 
     private const int MaximumInventoryBytes = 512 * 1024;
 
-    private static readonly string[] AppFiles = [".dll", ".deps.json", ".runtimeconfig.json"];
+    private const string AssemblySuffix = ".dll";
+
+    private static readonly string[] AppFiles = [AssemblySuffix, ".deps.json", ".runtimeconfig.json"];
 
     private static readonly string[] RuntimeFiles =
     [

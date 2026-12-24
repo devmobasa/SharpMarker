@@ -189,6 +189,46 @@ public sealed class WindowsPreviewInstallationTests
         Assert.Throws<InvalidDataException>( ( ) => fixture.Installation.ActiveBundle( ) );
     }
 
+    [Fact]
+    public void UpgradingFromALegacyInstalledBundleSupportsActiveBundleAndRollback( )
+    {
+        Assert.SkipUnless( OperatingSystem.IsWindows( ), "The Windows installation uses ordinary local NTFS storage." );
+        using var fixture = new InstallationFixture( );
+        var legacySource = fixture.Bundle( "legacy-source", appName: WindowsPreviewLayout.LegacyPreviewApp );
+        Assert.Throws<IOException>( ( ) => fixture.Installation.Install( legacySource ) );
+        Assert.False( Directory.Exists( fixture.Installation.Root ) );
+
+        var legacy = fixture.Installation.Install( fixture.Bundle( "first" ) );
+        ConvertToLegacyInstalledBundle( legacy );
+        Assert.Equal( legacy, fixture.Installation.ActiveBundle( ) );
+        CheckPayload( legacy, "first" );
+
+        var updated = fixture.Installation.Install( fixture.Bundle( "second" ) );
+        Assert.NotEqual( legacy, updated );
+        Assert.Equal( updated, fixture.Installation.ActiveBundle( ) );
+        CheckPayload( updated, "second" );
+
+        Assert.Equal( legacy, fixture.Installation.Rollback( ) );
+        Assert.Equal( legacy, fixture.Installation.ActiveBundle( ) );
+        CheckPayload( legacy, "first" );
+    }
+
+    private static void ConvertToLegacyInstalledBundle( string bundle )
+    {
+        string[] suffixes = [".dll", ".deps.json", ".runtimeconfig.json"];
+        foreach ( var suffix in suffixes )
+        {
+            var current = Path.Combine( bundle, WindowsPreviewLayout.PreviewApp + suffix );
+            var legacy = Path.Combine( bundle, WindowsPreviewLayout.LegacyPreviewApp + suffix );
+            File.Move( current, legacy );
+        }
+
+        var manifest = Path.Combine( bundle, WindowsPreviewBundle.ManifestFile );
+        var updated = File.ReadAllText( manifest )
+            .Replace( WindowsPreviewLayout.PreviewApp, WindowsPreviewLayout.LegacyPreviewApp, StringComparison.Ordinal );
+        File.WriteAllText( manifest, updated );
+    }
+
     private static void CheckPayload( string bundle, string version )
     {
         Assert.Equal( version, File.ReadAllText( Path.Combine( bundle, PreviewExecutable ) ) );
@@ -221,14 +261,16 @@ public sealed class WindowsPreviewInstallationTests
 
         internal WindowsPreviewInstallation Installation => new( Path.Combine( _root.FullName, "stable" ) );
 
-        internal string Bundle( string version, bool includeBundledLauncher = true )
+        internal string Bundle( string version, bool includeBundledLauncher = true, string? appName = null )
         {
+            var app = appName ?? WindowsPreviewLayout.PreviewApp;
             var directory = Directory.CreateDirectory( Path.Combine( _root.FullName, version ) ).FullName;
             var launcher = Directory.CreateDirectory( Path.Combine( directory, "launcher" ) ).FullName;
             Directory.CreateDirectory( Path.Combine( directory, "companion" ) );
             foreach ( var file in Payload )
             {
-                File.WriteAllText( Path.Combine( directory, file ), version );
+                var name = file.Replace( WindowsPreviewLayout.PreviewApp, app, StringComparison.Ordinal );
+                File.WriteAllText( Path.Combine( directory, name ), version );
             }
 
             var executable = Path.Combine( launcher, WindowsPreviewLayout.LauncherFile );

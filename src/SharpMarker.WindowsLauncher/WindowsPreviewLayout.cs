@@ -12,6 +12,9 @@ internal static class WindowsPreviewLayout
     /// <summary>The app's assembly, whose code files keep this name beside the app's executable.</summary>
     internal const string PreviewApp = "SharpMarker.App.Windows";
 
+    /// <summary>The app's former assembly name, accepted only for already-installed bundles from before the rename.</summary>
+    internal const string LegacyPreviewApp = "SharpMarker.WindowsProof";
+
     /// <summary>
     /// The app's executable, which Task Manager's details show: the command Linux packages install. The publisher renames the published
     /// executable to it, which still starts the assembly whose name was built into it.

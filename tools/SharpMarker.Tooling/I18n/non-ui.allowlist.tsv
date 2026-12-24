@@ -257,6 +257,7 @@ src/SharpMarker.Desktop/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"
 src/SharpMarker.WindowsLauncher/Program.cs	Program	literal	"--background"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--root"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
+src/SharpMarker.WindowsLauncher/WindowsPreviewLayout.cs	WindowsPreviewLayout	literal	"SharpMarker.WindowsProof"	Former Windows app assembly name accepted only for already-installed bundles from before the rename; not interface text.
 src/SharpMarker.WindowsLauncher/WindowsPreviewPublisher.cs	WindowsPreviewPublisher	literal	"--output"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsPreviewPublisher.cs	WindowsPreviewPublisher	literal	"--self-contained"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsPreviewPublisher.cs	WindowsPreviewPublisher	literal	"-c"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.

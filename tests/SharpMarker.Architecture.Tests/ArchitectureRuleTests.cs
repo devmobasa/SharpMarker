@@ -151,7 +151,7 @@ public sealed class ArchitectureRuleTests
         Assert.Empty( ArchitectureRules.ReferenceViolations( project, [reference] ) );
 
     [Theory]
-    [InlineData( "Rendering", "spikes/Avalonia.Unicode/Avalonia.Unicode.csproj" )]
+    [InlineData( "Rendering", "other/Avalonia.Unicode/Avalonia.Unicode.csproj" )]
     [InlineData( "Services", "tools/SharpMarker.Tooling/SharpMarker.Tooling.csproj" )]
     [InlineData( "Rendering", "vendor/Unlisted/Unlisted.csproj" )]
     public void AProjectOutsideSrcAndVendorIsRejected( string project, string path ) =>
