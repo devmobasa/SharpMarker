@@ -9,27 +9,6 @@ namespace SharpMarker.App;
 
 internal sealed record ServiceProgress( OperationId Operation, int Done, int Total ) : OwnerResult;
 
-/// <summary>A completion owns its typed result until the owner takes it, including queue-close and stale-drop paths.</summary>
-internal sealed record ServiceCompleted : OwnerResult
-{
-    private OperationCompletion? _completion;
-
-    internal OperationId Operation { get; }
-
-    internal ServiceCompleted( OperationId operation, OperationCompletion completion )
-    {
-        Operation = operation;
-        _completion = completion;
-    }
-
-    internal OperationCompletion Take( ) => Interlocked.Exchange( ref _completion, null ) ??
-                                            throw new InvalidOperationException( "Completion already consumed" );
-
-    public override void Dispose( ) => Interlocked
-        .Exchange( ref _completion, null )
-        ?.Dispose( );
-}
-
 /// <summary>The saved tour and tip state, read off the owner thread.</summary>
 internal sealed record OnboardingFound( OnboardingDocument Document, bool BackgroundInstalled = false, bool DesktopEntryInstalled = false,
     string? ToggleKey = null, TourImportPreview? Import = null ) : OwnerResult;

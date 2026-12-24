@@ -24,6 +24,7 @@
     <ProjectReference Include="../../src/SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
     <ProjectReference Include="../../src/SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
     <ProjectReference Include="../../src/SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../../src/SharpMarker.Hosting/SharpMarker.Hosting.csproj" />
     <ProjectReference Include="../../src/SharpMarker.Platform.Wayland/SharpMarker.Platform.Wayland.csproj" />
     <ProjectReference Include="../../src/SharpMarker.Platform.Mac/SharpMarker.Platform.Mac.csproj" />
     <ProjectReference Include="../../src/SharpMarker.Configurator/SharpMarker.Configurator.csproj" />

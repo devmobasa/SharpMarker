@@ -275,7 +275,7 @@ jobs:
         if: always()
         run: >-
           dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/macos'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
       - name: Build the Mac app bundle
         id: bundle
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -357,7 +357,7 @@ jobs:
         working-directory: Windows checkout
         run: >-
           dotnet run --file tools/CheckLaneResults.cs -- '${{ runner.temp }}/test-results/windows-lane'
-          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
+          'SharpMarker.Config.Tests,SharpMarker.Configurator.Tests,SharpMarker.Configurator.Layout.Tests,SharpMarker.Domain.Tests,SharpMarker.Foundation.Tests,SharpMarker.Hosting.Tests,SharpMarker.Interaction.Tests,SharpMarker.Proofs.Tests,SharpMarker.Rendering.Tests,SharpMarker.Services.Tests,SharpMarker.Tooling.Tests,SharpMarker.Desktop.Tests,SharpMarker.App.Mac.Tests,SharpMarker.App.Windows.Tests' 'SharpMarker.App.Tests,SharpMarker.Platform.Tests,SharpMarker.Architecture.Tests'
       - name: Known Windows failures, run so their state stays visible
         # tests/known-failures.md lists them with the failure each showed. Their result does not decide the job.
         if: always()

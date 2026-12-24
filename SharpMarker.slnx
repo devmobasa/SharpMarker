@@ -9,6 +9,7 @@
     <Project Path="src/SharpMarker.Desktop/SharpMarker.Desktop.csproj" />
     <Project Path="src/SharpMarker.Domain/SharpMarker.Domain.csproj" />
     <Project Path="src/SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
+    <Project Path="src/SharpMarker.Hosting/SharpMarker.Hosting.csproj" />
     <Project Path="src/SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
     <Project Path="src/SharpMarker.Platform.Wayland/SharpMarker.Platform.Wayland.csproj" />
     <Project Path="src/SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
@@ -26,6 +27,7 @@
     <Project Path="tests/SharpMarker.Desktop.Tests/SharpMarker.Desktop.Tests.csproj" />
     <Project Path="tests/SharpMarker.Domain.Tests/SharpMarker.Domain.Tests.csproj" />
     <Project Path="tests/SharpMarker.Foundation.Tests/SharpMarker.Foundation.Tests.csproj" />
+    <Project Path="tests/SharpMarker.Hosting.Tests/SharpMarker.Hosting.Tests.csproj" />
     <Project Path="tests/SharpMarker.Interaction.Tests/SharpMarker.Interaction.Tests.csproj" />
     <Project Path="tests/SharpMarker.Platform.Tests/SharpMarker.Platform.Tests.csproj" />
     <Project Path="tests/SharpMarker.Proofs.Tests/SharpMarker.Proofs.Tests.csproj" />

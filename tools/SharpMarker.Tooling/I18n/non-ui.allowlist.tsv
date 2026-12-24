@@ -1972,6 +1972,7 @@ src/SharpMarker.Domain/Shapes/ToolCaptions.cs	ToolCaptions	literal	"ShapePen"	Pe
 src/SharpMarker.Domain/Text/CaptionsText.Metadata.cs	CaptionsText	literal	"Black out"	Stored choice value or historical ControlId: the translated caption must not change this identity.
 src/SharpMarker.Domain/Text/CaptionsText.Metadata.cs	CaptionsText	literal	"Blur · visual only"	Stored choice value or historical ControlId: the translated caption must not change this identity.
 src/SharpMarker.Domain/Text/CaptionsText.Metadata.cs	CaptionsText	literal	"Pixelate · visual only"	Stored choice value or historical ControlId: the translated caption must not change this identity.
+src/SharpMarker.Hosting/AssemblyInfo.cs	LocalNames	literal	"SharpMarker.Hosting.Tests"	Friend-assembly identity.
 src/SharpMarker.Interaction/AssemblyInfo.cs	LocalNames	literal	"SharpMarker.Interaction.Tests"	Friend-assembly identity.
 src/SharpMarker.Interaction/Boards/BoardBadgeSurface.cs	BoardBadgeSurface	concatenated	"(readout is null ? \"\" : readout + \" | \") + BoardLabel(document)"	Stable node/command/kind identity or punctuation joining persisted board/page names verbatim (D7).
 src/SharpMarker.Interaction/Boards/BoardBadgeSurface.cs	BoardBadgeSurface	literal	" ●"	Language-neutral unread dot appended to the selected board/page text; contains no words.

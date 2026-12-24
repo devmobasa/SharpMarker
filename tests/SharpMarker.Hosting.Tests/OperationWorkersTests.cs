@@ -1,15 +1,17 @@
+using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging.Abstractions;
-using SharpMarker.App;
-using SharpMarker.Platform.Wayland;
+using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Operations;
 
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Hosting.Tests;
 
 public sealed class OperationWorkersTests
 {
     [Fact]
     public async Task CancellationReturnsThroughTheOwnerQueueAndKeepsItsOperationIdentity( )
     {
-        using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
+        using var queue = new CompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var posted = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var entered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         using var workers = new OperationWorkers( result =>
@@ -46,7 +48,7 @@ public sealed class OperationWorkersTests
     [Fact]
     public async Task AQueueClosedDuringWorkDisposesTheLatePayloadOnce( )
     {
-        using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
+        using var queue = new CompletionQueue<OwnerResult>( result => result.Dispose( ) );
         using var workers = new OperationWorkers( result => queue.Post( result ), NullLogger.Instance );
         var payload = new OwnedPayload( );
         var release = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
@@ -108,5 +110,53 @@ public sealed class OperationWorkersTests
         internal int Releases { get; private set; }
 
         public void Dispose( ) => Releases++;
+    }
+
+    private sealed class CompletionQueue<T>( Action<T> dispose ) : IDisposable
+    {
+        private readonly ConcurrentQueue<T> _queue = new( );
+
+        private readonly object _gate = new( );
+
+        private bool _closed;
+
+        internal bool Post( T result )
+        {
+            lock ( _gate )
+            {
+                if ( _closed )
+                {
+                    dispose( result );
+
+                    return false;
+                }
+
+                _queue.Enqueue( result );
+
+                return true;
+            }
+        }
+
+        internal void Drain( Action<T> handle )
+        {
+            while ( _queue.TryDequeue( out var result ) )
+            {
+                handle( result );
+            }
+        }
+
+        public void Dispose( )
+        {
+            lock ( _gate )
+            {
+                if ( _closed )
+                {
+                    return;
+                }
+
+                _closed = true;
+                Drain( dispose );
+            }
+        }
     }
 }

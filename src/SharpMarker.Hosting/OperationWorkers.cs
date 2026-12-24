@@ -3,13 +3,13 @@ using SharpMarker.Foundation;
 using SharpMarker.Interaction.Input;
 using SharpMarker.Interaction.Operations;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
 /// <summary>
 /// Owner-thread worker registry. Workers receive immutable requests and only publish owned completions. A worker returns the
 /// payload type its request declares, so a worker that returns another payload does not compile.
 /// </summary>
-internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger ) : IDisposable
+public sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger ) : IDisposable
 {
     private sealed record Flight( CancellationTokenSource Stop, Task Work );
 
@@ -19,7 +19,7 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
 
     private bool _closed;
 
-    internal void CancelAll( OperationId? preserve = null, OperationPolicy? active = null )
+    public void CancelAll( OperationId? preserve = null, OperationPolicy? active = null )
     {
         foreach ( var pair in _flights )
         {
@@ -30,15 +30,15 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
         }
     }
 
-    internal void Start<T>( OperationRequest<T> request, Func<CancellationToken, Task<OperationCompletion<T>>> work, IDisposable? owned = null )
+    public void Start<T>( OperationRequest<T> request, Func<CancellationToken, Task<OperationCompletion<T>>> work, IDisposable? owned = null )
         where T : notnull => Start( request.Operation, work, owned );
 
     /// <summary>Starts work that does not wait, such as a decode; it still runs on a worker thread.</summary>
-    internal void Start<T>( OperationRequest<T> request, Func<CancellationToken, OperationCompletion<T>> work, IDisposable? owned = null ) where T : notnull =>
+    public void Start<T>( OperationRequest<T> request, Func<CancellationToken, OperationCompletion<T>> work, IDisposable? owned = null ) where T : notnull =>
         Start( request.Operation, stop => Task.FromResult( work( stop ) ), owned );
 
     /// <summary>Starts work whose result the owner retypes before delivery, as a session file's delivery becomes its resolved session.</summary>
-    internal void Start<T>( OperationId id, Func<CancellationToken, Task<OperationCompletion<T>>> work, IDisposable? owned = null ) where T : notnull
+    public void Start<T>( OperationId id, Func<CancellationToken, Task<OperationCompletion<T>>> work, IDisposable? owned = null ) where T : notnull
     {
         if ( _closed || _flights.Count >= 16 || _flights.ContainsKey( id ) )
         {
@@ -79,11 +79,11 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
         _flights.Add( id, new( stop, task ) );
     }
 
-    internal void Cancel( OperationId id ) => _flights
+    public void Cancel( OperationId id ) => _flights
         .GetValueOrDefault( id )
         ?.Stop.Cancel( );
 
-    internal void Complete( OperationId id )
+    public void Complete( OperationId id )
     {
         if ( _flights.Remove( id, out var flight ) )
         {
@@ -92,13 +92,13 @@ internal sealed class OperationWorkers( Action<OwnerResult> post, ILogger logger
     }
 
     /// <summary>Tracks work with its own cancellation and reply, so shutdown still waits for it.</summary>
-    internal void JoinAtShutdown( Task work )
+    public void JoinAtShutdown( Task work )
     {
         _joined.RemoveAll( static task => task.IsCompleted );
         _joined.Add( work );
     }
 
-    internal void Finish( TimeSpan timeout )
+    public void Finish( TimeSpan timeout )
     {
         foreach ( var flight in _flights.Values )
         {
