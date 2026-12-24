@@ -54,7 +54,7 @@ public sealed record ConfiguratorText(
         Controls = new EnglishControlsText( ),
         Boards = new EnglishBoardsEditorText( ),
         Profiles = new EnglishRenderProfilesText( ),
-        Editor = new EnglishEditorText( ),
+        Editor = EditorText.English,
         Search = new EnglishSettingsSearchText( ),
         About = new EnglishAboutText( ),
         ConfigurationChoices = new EnglishConfigurationChoicesText( ),

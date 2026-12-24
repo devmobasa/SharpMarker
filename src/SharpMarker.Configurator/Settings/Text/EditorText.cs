@@ -1,65 +1,304 @@
-using System.Collections.Frozen;
 using System.Globalization;
+using SharpMarker.Config;
 
 namespace SharpMarker.Configurator;
 
-public abstract partial class EditorText
+/// <summary>
+/// The Settings window's own captions, messages and page notes, with one instance for each language. A property whose name ends in
+/// <c>Format</c> is a pattern that only the methods and computed properties of this class fill in.
+/// </summary>
+public sealed partial class EditorText
 {
-    public abstract string Unsaved { get; }
+    public required string Unsaved { get; init; }
 
-    public abstract string Saved { get; }
+    public required string Saved { get; init; }
 
-    public abstract string StylesConflict { get; }
+    public required string StylesConflict { get; init; }
 
-    public abstract string StylesBroken { get; }
+    public required string StylesBroken { get; init; }
 
-    public abstract string StylesLabel { get; }
+    public required string StylesLabel { get; init; }
 
-    public abstract string AddFont { get; }
+    public required string AddFont { get; init; }
 
-    public abstract string EmptyFontCycle { get; }
+    public required string EmptyFontCycle { get; init; }
 
-    public abstract string DefaultSessionFile { get; }
+    public required string DefaultSessionFile { get; init; }
 
-    public abstract string About { get; }
+    public required string About { get; init; }
 
-    public abstract string ResetAll { get; }
+    public required string ResetAll { get; init; }
 
-    public abstract string ResetAllHelp { get; }
+    public required string ResetAllHelp { get; init; }
 
-    public abstract string ResetPage { get; }
+    public required string ResetPage { get; init; }
+
+    public required string SearchPlaceholderFormat { get; init; }
+
+    public required string WindowTitle { get; init; }
+
+    public required string AutosaveNote { get; init; }
+
+    public required string FollowRuntimeUndoLimit { get; init; }
+
+    public required string ContinueEditing { get; init; }
+
+    public required string DiscardAndClose { get; init; }
+
+    public required string SaveAndClose { get; init; }
+
+    public required string Settings { get; init; }
+
+    public required string SettingsSections { get; init; }
+
+    public required string ReloadHelp { get; init; }
+
+    public required string CopyPath { get; init; }
+
+    public required string Search { get; init; }
+
+    public required string Save { get; init; }
+
+    public required string SaveAndApply { get; init; }
+
+    public required string SavedFileFormat { get; init; }
+
+    public required string Discard { get; init; }
+
+    public required string Reload { get; init; }
+
+    public required string ReplaceBroken { get; init; }
+
+    public required string DiscardAndReload { get; init; }
+
+    public required string Overwrite { get; init; }
+
+    public required string Loading { get; init; }
+
+    public required string CloseQuestion { get; init; }
+
+    public required string ConfigConflict { get; init; }
+
+    public required string ConfigBroken { get; init; }
+
+    public required string FontCatalogUnavailable { get; init; }
+
+    public required string ReadFailure { get; init; }
+
+    public required string FixToSave { get; init; }
+
+    public required string ShowProblem { get; init; }
+
+    public required string UnexpectedFailure { get; init; }
+
+    public required string DraftOffer { get; init; }
+
+    public required string Restore { get; init; }
+
+    public required string RestoreBlocked { get; init; }
+
+    public required string DragPerButton { get; init; }
+
+    public required string DefaultDrags { get; init; }
+
+    public required string DragColorPlaceholder { get; init; }
+
+    public required string DragHelp { get; init; }
+
+    public required string DragColorProblem { get; init; }
+
+    public required string FocusedOutput { get; init; }
+
+    public required IReadOnlyList<string> Smoothing { get; init; }
+
+    public required IReadOnlyList<string> Recognition { get; init; }
+
+    public required IReadOnlyDictionary<string, string> Drags { get; init; }
+
+    public required string AddFontLabelFormat { get; init; }
+
+    public required string CopyFailureFormat { get; init; }
+
+    public required string SaveFailureFormat { get; init; }
+
+    /// <summary>Asks before more than one unsaved change is discarded.</summary>
+    public required string DiscardQuestionFormat { get; init; }
+
+    public required string FontUnavailableFormat { get; init; }
+
+    public required string OneBindingConflictFormat { get; init; }
+
+    public required string ManyBindingConflictsFormat { get; init; }
+
+    public required string DocumentNoteFormat { get; init; }
+
+    public required string PercentFormat { get; init; }
+
+    public required string PixelsFormat { get; init; }
+
+    public required string AdjacentUnitFormat { get; init; }
+
+    public required string ButtonHeadingFormat { get; init; }
+
+    public required string DragToolLabelFormat { get; init; }
+
+    public required string DragColorLabelFormat { get; init; }
+
+    /// <summary>Whether drag tool and colour labels lower-case the mouse-button caption, as English does.</summary>
+    public required bool LowercaseDragButton { get; init; }
+
+    public required string WindowsCaptureDescription { get; init; }
+
+    public required string WindowsCaptureEnabledHelp { get; init; }
+
+    public required string WindowsCaptureDirectoryHelp { get; init; }
+
+    public required string WindowsCaptureFilenameHelp { get; init; }
+
+    public required string WindowsPdfFilenameHelp { get; init; }
+
+    public required string WindowsCaptureClipboardHelp { get; init; }
+
+    public required string EmptyFilenameTemplate { get; init; }
+
+    public required string ExampleBoard { get; init; }
+
+    public required string ExamplePage { get; init; }
+
+    public required string SavesAsFormat { get; init; }
+
+    public required string UnknownPlaceholderFormat { get; init; }
+
+    /// <summary>A number setting's description followed by the range its box takes.</summary>
+    public required string DescriptionWithRangeFormat { get; init; }
+
+    /// <summary>A number setting's description followed by the least its box takes, when nothing but the number's type limits it above.</summary>
+    public required string DescriptionWithMinimumFormat { get; init; }
+
+    /// <summary>Below a box that must hold something: what the configuration uses while it is empty.</summary>
+    public required string EmptyTextProblemFormat { get; init; }
+
+    public required string OcrLanguagesProblemFormat { get; init; }
+
+    public required string LabelTemplateProblem { get; init; }
+
+    public required string NumberProblem { get; init; }
+
+    public required string General { get; init; }
+
+    public required string GroupSectionFormat { get; init; }
+
+    public required string GroupExpandedFormat { get; init; }
+
+    public required string GroupCollapsedFormat { get; init; }
+
+    public required string ChangedValueFormat { get; init; }
+
+    public required string Changed { get; init; }
+
+    public required string EverythingDefault { get; init; }
+
+    public required string ChangedSectionFormat { get; init; }
+
+    public required string OneChangedShortcutFormat { get; init; }
+
+    public required string ManyChangedShortcutsFormat { get; init; }
+
+    /// <summary>The Keybindings page's note in the Windows preview: where its shortcuts work, and where the Windows-wide ones are set.</summary>
+    public required string WindowsShortcutScopeFormat { get; init; }
+
+    public string WindowsShortcutScope => string.Format( CultureInfo.InvariantCulture, WindowsShortcutScopeFormat, BuildInfo.ProductName );
+
+    public required string IncludeNewMonitors { get; init; }
+
+    public required string IncludeNewMonitorsNote { get; init; }
+
+    public required string ConnectedMonitors { get; init; }
+
+    public required string SavedMonitorRoles { get; init; }
+
+    public required string MonitorDiscoveryUnavailable { get; init; }
+
+    public required string MonitorDiscoveryFailed { get; init; }
+
+    public required string UnnamedMonitor { get; init; }
+
+    public required string MonitorJoins { get; init; }
+
+    public required string MonitorLeftOut { get; init; }
+
+    public required string GiveMonitorRole { get; init; }
+
+    public required string MonitorRebind { get; init; }
+
+    public required string MonitorDetailsFormat { get; init; }
+
+    public required string MonitorUnknownGeometryFormat { get; init; }
+
+    public required string MonitorIdentityUnavailable { get; init; }
+
+    public required string MonitorRoleFormat { get; init; }
+
+    public required string GiveMonitorRoleFormat { get; init; }
+
+    public required string WindowsPrimaryDisplay { get; init; }
+
+    public required string WindowsDisplay { get; init; }
+
+    public required string WindowsLegacyDisplayFormat { get; init; }
+
+    public required string WindowsMirroredDisplayFormat { get; init; }
+
+    public required string WindowsAmbiguousDisplayFormat { get; init; }
+
+    public required string WindowsUnavailableIdentityDisplayFormat { get; init; }
+
+    public required string WindowsPreferredDisplayHelp { get; init; }
+
+    public required string WindowsUnavailableDisplayFormat { get; init; }
+
+    /// <summary>The Overlay page's Monitors card: the roles of the monitors taking part, and the monitor that keeps the toolbar.</summary>
+    public required string MonitorsTitle { get; init; }
+
+    public required string MonitorsNote { get; init; }
+
+    public required string NoMonitorRoles { get; init; }
+
+    public required string ToolbarMonitor { get; init; }
+
+    public required string ToolbarFollowsPointer { get; init; }
+
+    public required string RemoveMonitor { get; init; }
+
+    /// <summary>What Remove is called for a screen reader: removing the named role.</summary>
+    public required string RemoveMonitorNamedFormat { get; init; }
+
+    public required string ForgetMonitors { get; init; }
+
+    public required string ForgetMonitorsQuestion { get; init; }
+
+    /// <summary>The Monitors card under Changed settings: the toolbar monitor, and how many monitors have a role.</summary>
+    public required string OneRoleMonitorsSummaryFormat { get; init; }
+
+    public required string ManyRolesMonitorsSummaryFormat { get; init; }
+
+    public required string WindowsSessionLocationHelpFormat { get; init; }
+
+    public string WindowsSessionLocationHelp => string.Format( CultureInfo.InvariantCulture, WindowsSessionLocationHelpFormat, BuildInfo.ProductName );
+
+    public required string WindowsSessionLocationUnavailable { get; init; }
+
+    public required string WindowsSessionLocationFormat { get; init; }
+
+    public required string WindowsUpdatesDescription { get; init; }
+
+    public required string WindowsUpdateCheckHelp { get; init; }
+
+    public required string WindowsUpdateNotifyHelp { get; init; }
 
     public string SearchPlaceholder( string shortcut ) => string.Format( CultureInfo.InvariantCulture, SearchPlaceholderFormat, shortcut );
 
-    protected abstract string SearchPlaceholderFormat { get; }
-
-    public abstract string WindowTitle { get; }
-
-    public abstract string AutosaveNote { get; }
-
-    public abstract string FollowRuntimeUndoLimit { get; }
-
-    public abstract string ContinueEditing { get; }
-
-    public abstract string DiscardAndClose { get; }
-
-    public abstract string SaveAndClose { get; }
-
-    public abstract string Settings { get; }
-
-    public abstract string SettingsSections { get; }
-
-    public abstract string ReloadHelp { get; }
-
-    public abstract string CopyPath { get; }
-
-    public abstract string Search { get; }
-
-    public abstract string Save { get; }
-
-    public abstract string SaveAndApply { get; }
-
-    public abstract string SavedFile( string file );
+    public string SavedFile( string file ) => string.Format( CultureInfo.InvariantCulture, SavedFileFormat, file );
 
     internal string PartialSave( string file, IEnumerable<string> details, string? validation )
     {
@@ -79,230 +318,105 @@ public abstract partial class EditorText
         return dirty ? Unsaved : Saved;
     }
 
-    public abstract string Discard { get; }
+    public string AddFontLabel( string label ) => string.Format( CultureInfo.InvariantCulture, AddFontLabelFormat, label );
 
-    public abstract string Reload { get; }
+    public string CopyFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, CopyFailureFormat, detail );
 
-    public abstract string ReplaceBroken { get; }
+    public string SaveFailure( string detail ) => string.Format( CultureInfo.InvariantCulture, SaveFailureFormat, detail );
 
-    public abstract string DiscardAndReload { get; }
+    public string DiscardQuestion( int count ) => string.Format( CultureInfo.InvariantCulture, DiscardQuestionFormat, count );
 
-    public abstract string Overwrite { get; }
+    public string FontUnavailable( string key ) => string.Format( CultureInfo.InvariantCulture, FontUnavailableFormat, key );
 
-    public abstract string Loading { get; }
+    public string BindingConflicts( int count ) =>
+        string.Format( CultureInfo.InvariantCulture, count == 1 ? OneBindingConflictFormat : ManyBindingConflictsFormat, count );
 
-    public abstract string CloseQuestion { get; }
+    public string DocumentNote( string label, string detail ) => string.Format( CultureInfo.InvariantCulture, DocumentNoteFormat, label, detail );
 
-    public abstract string ConfigConflict { get; }
+    public string Percent( double value ) => string.Format( CultureInfo.InvariantCulture, PercentFormat, value );
 
-    public abstract string ConfigBroken { get; }
+    public string Pixels( string value ) => string.Format( CultureInfo.InvariantCulture, PixelsFormat, value );
 
-    public abstract string FontCatalogUnavailable { get; }
+    public string AdjacentUnit( double value, string? unit ) => string.Format( CultureInfo.InvariantCulture, AdjacentUnitFormat, value, unit );
 
-    public abstract string ReadFailure { get; }
+    public string ButtonHeading( string label ) => string.Format( CultureInfo.InvariantCulture, ButtonHeadingFormat, label );
 
-    public abstract string FixToSave { get; }
+    public string DragToolLabel( string button, string gesture ) =>
+        string.Format( CultureInfo.InvariantCulture, DragToolLabelFormat, DragButton( button ), gesture );
 
-    public abstract string ShowProblem { get; }
+    public string DragColorLabel( string button, string gesture ) =>
+        string.Format( CultureInfo.InvariantCulture, DragColorLabelFormat, DragButton( button ), gesture );
 
-    public abstract string UnexpectedFailure { get; }
+    public string SavesAs( string path ) => string.Format( CultureInfo.InvariantCulture, SavesAsFormat, path );
 
-    public abstract string DraftOffer { get; }
+    public string UnknownPlaceholder( string token ) => string.Format( CultureInfo.InvariantCulture, UnknownPlaceholderFormat, token );
 
-    public abstract string Restore { get; }
+    public string DescriptionWithRange( string description, string range ) =>
+        string.Format( CultureInfo.InvariantCulture, DescriptionWithRangeFormat, description, range );
 
-    public abstract string RestoreBlocked { get; }
+    public string DescriptionWithMinimum( string description, string minimum ) =>
+        string.Format( CultureInfo.InvariantCulture, DescriptionWithMinimumFormat, description, minimum );
 
-    public abstract string DragPerButton { get; }
+    public string EmptyTextProblem( string fallback ) => string.Format( CultureInfo.InvariantCulture, EmptyTextProblemFormat, fallback );
 
-    public abstract string DefaultDrags { get; }
+    public string OcrLanguagesProblem( string fallback ) => string.Format( CultureInfo.InvariantCulture, OcrLanguagesProblemFormat, fallback );
 
-    public abstract string DragColorPlaceholder { get; }
+    public string GroupSection( string group, string section ) => string.Format( CultureInfo.InvariantCulture, GroupSectionFormat, group, section );
 
-    public abstract string DragHelp { get; }
+    public string GroupExpanded( string group ) => string.Format( CultureInfo.InvariantCulture, GroupExpandedFormat, group );
 
-    public abstract string DragColorProblem { get; }
+    public string GroupCollapsed( string group ) => string.Format( CultureInfo.InvariantCulture, GroupCollapsedFormat, group );
 
-    public abstract string FocusedOutput { get; }
+    public string ChangedValue( string label, string value ) => string.Format( CultureInfo.InvariantCulture, ChangedValueFormat, label, value );
 
-}
+    public string ChangedSection( string title, int count ) => string.Format( CultureInfo.InvariantCulture, ChangedSectionFormat, title, count );
 
-public sealed partial class EnglishEditorText : EditorText
-{
-    private readonly string _savedFile;
+    public string ChangedShortcuts( int count ) =>
+        string.Format( CultureInfo.InvariantCulture, count == 1 ? OneChangedShortcutFormat : ManyChangedShortcutsFormat, count );
 
-    public EnglishEditorText( Func<string, string>? transform = null )
+    public string MonitorRole( string role ) => string.Format( CultureInfo.InvariantCulture, MonitorRoleFormat, role );
+
+    public string GiveMonitorRoleNamed( string name ) => string.Format( CultureInfo.InvariantCulture, GiveMonitorRoleFormat, name );
+
+    public string MonitorDetails( ConnectedOutput output )
     {
-        transform ??= static value => value;
-        FollowRuntimeUndoLimit = transform( "Use runtime undo limit" );
-        InitializeChanges( transform );
-        Unsaved = transform( "Unsaved changes" );
-        Saved = transform( "All changes saved" );
-        StylesConflict = transform( "Presets & colours changed on disk after they were loaded." );
-        StylesBroken = transform( "The Presets & colours file cannot be read. Replacing it discards what it holds." );
-        StylesLabel = transform( "Presets & colours" );
-        AddFont = transform( "Add" );
-        EmptyFontCycle = transform( "Empty disables cycling." );
-        DefaultSessionFile = transform( "Default session file" );
-        About = transform( "About Wayscriber" );
-        ResetAll = transform( "Reset to defaults" );
-        ResetAllHelp = transform( "Set every setting to its default. Nothing changes on disk until you save." );
-        ResetPage = transform( "Reset this page" );
-        SearchPlaceholderFormat = transform( "Search settings ({0})" );
-        WindowTitle = transform( "Wayscriber · Settings" );
-        AutosaveNote = transform( "Autosave 0 disables automatic saves. Otherwise, save once editing pauses for Autosave idle or unsaved work reaches the " +
-                                  "Autosave age, whichever comes first." );
-        ContinueEditing = transform( "Continue editing" );
-        DiscardAndClose = transform( "Discard and close" );
-        SaveAndClose = transform( "Save and close" );
-        Settings = transform( "Settings" );
-        SettingsSections = transform( "Settings sections" );
-        ReloadHelp = transform( "Read the settings file again" );
-        CopyPath = transform( "Copy path" );
-        Search = transform( "Search settings" );
-        Save = transform( "Save" );
-        SaveAndApply = transform( "Save & Apply All Changes" );
-        _savedFile = transform( "Saved {0}." );
-        Discard = transform( "Discard" );
-        Reload = transform( "Reload" );
-        ReplaceBroken = transform( "Replace the broken file" );
-        DiscardAndReload = transform( "Discard my edits and reload" );
-        Overwrite = transform( "Replace the file with my version" );
-        Loading = transform( "Loading…" );
-        CloseQuestion = transform( "Save before closing?" );
-        ConfigConflict = transform( "The settings file changed on disk after it was loaded." );
-        ConfigBroken = transform( "The settings file cannot be read. Replacing it discards what it holds." );
-        FontCatalogUnavailable = transform( "Installed fonts could not be loaded; generic fallbacks remain available" );
-        ReadFailure = transform( "Could not read the settings files again." );
-        FixToSave = transform( "Fix to save" );
-        ShowProblem = transform( "Show" );
-        UnexpectedFailure = transform( "Something went wrong. Save your changes, then open Settings again." );
-        DraftOffer = transform( "Settings closed with unsaved changes last time. Restore them?" );
-        Restore = transform( "Restore" );
-        RestoreBlocked = transform( "Save or discard your current changes first." );
-        DragPerButton = transform( "Tool and colour for each button" );
-        DefaultDrags = transform( "Inherit on left; menus and pan on right and middle" );
-        DragColorPlaceholder = transform( "Current colour, name or #RRGGBB" );
-        DragHelp = transform( "Tool and optional gesture colour" );
-        DragColorProblem = transform( "Use a named drawing colour or #RGB, #RRGGBB or #RRGGBBAA." );
-        FocusedOutput = transform( "Focused output" );
-        Smoothing = Array.AsReadOnly( SmoothingCaptions.Select( transform ).ToArray( ) );
-        Recognition = Array.AsReadOnly( RecognitionCaptions.Select( transform ).ToArray( ) );
-        Drags = DragCaptions.ToFrozenDictionary( pair => pair.Key, pair => transform( pair.Value ), StringComparer.Ordinal );
-        _addFontLabel = transform( "{0} to add" );
-        _copyFailure = transform( "Could not copy the path: {0}" );
-        _saveFailure = transform( "Save failed: {0}" );
-        _discardQuestion = transform( "Discard {0} unsaved changes?" );
-        _fontUnavailable = transform( "Font unavailable · {0}" );
-        _oneConflict = transform( "{0} keybinding conflict · see Keybindings" );
-        _manyConflicts = transform( "{0} keybinding conflicts · see Keybindings" );
-        _documentNote = transform( "{0} · {1}" );
-        _percent = transform( "{0:0.#} %" );
-        _pixels = transform( "{0} px" );
-        _adjacentUnit = transform( "{0:0.##}{1}" );
-        _buttonHeading = transform( "{0} button" );
-        _dragToolLabel = transform( "{0} {1} tool" );
-        _dragColorLabel = transform( "{0} {1} colour" );
+        var identity = string.Join( ' ', new[] { output.Make, output.Model }.Where( value => !string.IsNullOrEmpty( value ) ) );
+        if ( identity.Length == 0 )
+        {
+            identity = MonitorIdentityUnavailable;
+        }
+
+        if ( output.Logical is not { } logical )
+        {
+            return string.Format( CultureInfo.InvariantCulture, MonitorUnknownGeometryFormat, identity, output.Scale );
+        }
+
+        return string.Format( CultureInfo.InvariantCulture, MonitorDetailsFormat, identity, logical.Width, logical.Height,
+            output.Scale, logical.X, logical.Y );
     }
 
-    public override string Unsaved { get; }
+    public string WindowsLegacyDisplay( string name ) => string.Format( CultureInfo.InvariantCulture, WindowsLegacyDisplayFormat, name );
 
-    public override string Saved { get; }
+    public string WindowsUnselectableDisplay( string name, WindowsDisplayIdentityStatus status )
+    {
+        var format = status switch
+        {
+            WindowsDisplayIdentityStatus.Mirrored => WindowsMirroredDisplayFormat,
+            WindowsDisplayIdentityStatus.Ambiguous => WindowsAmbiguousDisplayFormat,
+            _ => WindowsUnavailableIdentityDisplayFormat
+        };
 
-    public override string StylesConflict { get; }
+        return string.Format( CultureInfo.InvariantCulture, format, name );
+    }
 
-    public override string StylesBroken { get; }
+    public string WindowsUnavailableDisplay( string name ) => string.Format( CultureInfo.InvariantCulture, WindowsUnavailableDisplayFormat, name );
 
-    public override string StylesLabel { get; }
+    public string RemoveMonitorNamed( string role ) => string.Format( CultureInfo.InvariantCulture, RemoveMonitorNamedFormat, role );
 
-    public override string AddFont { get; }
+    public string MonitorsSummary( string toolbar, int roles ) =>
+        string.Format( CultureInfo.InvariantCulture, roles == 1 ? OneRoleMonitorsSummaryFormat : ManyRolesMonitorsSummaryFormat, toolbar, roles );
 
-    public override string EmptyFontCycle { get; }
+    public string WindowsSessionLocation( string path ) => string.Format( CultureInfo.InvariantCulture, WindowsSessionLocationFormat, path );
 
-    public override string DefaultSessionFile { get; }
-
-    public override string About { get; }
-
-    public override string ResetAll { get; }
-
-    public override string ResetAllHelp { get; }
-
-    public override string ResetPage { get; }
-
-    protected override string SearchPlaceholderFormat { get; }
-
-    public override string WindowTitle { get; }
-
-    public override string AutosaveNote { get; }
-
-    public override string FollowRuntimeUndoLimit { get; }
-
-    public override string ContinueEditing { get; }
-
-    public override string DiscardAndClose { get; }
-
-    public override string SaveAndClose { get; }
-
-    public override string Settings { get; }
-
-    public override string SettingsSections { get; }
-
-    public override string ReloadHelp { get; }
-
-    public override string CopyPath { get; }
-
-    public override string Search { get; }
-
-    public override string Save { get; }
-
-    public override string SaveAndApply { get; }
-
-    public override string SavedFile( string file ) => string.Format( CultureInfo.InvariantCulture, _savedFile, file );
-
-    public override string Discard { get; }
-
-    public override string Reload { get; }
-
-    public override string ReplaceBroken { get; }
-
-    public override string DiscardAndReload { get; }
-
-    public override string Overwrite { get; }
-
-    public override string Loading { get; }
-
-    public override string CloseQuestion { get; }
-
-    public override string ConfigConflict { get; }
-
-    public override string ConfigBroken { get; }
-
-    public override string FontCatalogUnavailable { get; }
-
-    public override string ReadFailure { get; }
-
-    public override string FixToSave { get; }
-
-    public override string ShowProblem { get; }
-
-    public override string UnexpectedFailure { get; }
-
-    public override string DraftOffer { get; }
-
-    public override string Restore { get; }
-
-    public override string RestoreBlocked { get; }
-
-    public override string DragPerButton { get; }
-
-    public override string DefaultDrags { get; }
-
-    public override string DragColorPlaceholder { get; }
-
-    public override string DragHelp { get; }
-
-    public override string DragColorProblem { get; }
-
-    public override string FocusedOutput { get; }
-
+    private string DragButton( string button ) => LowercaseDragButton ? button.ToLowerInvariant( ) : button;
 }

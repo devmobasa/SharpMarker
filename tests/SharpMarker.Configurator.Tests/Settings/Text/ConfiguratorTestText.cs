@@ -1,5 +1,6 @@
 using SharpMarker.Config;
 using SharpMarker.Services.Previews;
+using SharpMarker.TestSupport;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -43,7 +44,7 @@ internal static class ConfiguratorTestText
         Controls = new EnglishControlsText( transform ),
         Boards = new EnglishBoardsEditorText( transform ),
         Profiles = new EnglishRenderProfilesText( transform ),
-        Editor = new EnglishEditorText( transform ),
+        Editor = TransformedText.Of( EditorText.English, transform ),
         Search = new EnglishSettingsSearchText( transform ),
         About = new EnglishAboutText( transform ),
         ConfigurationChoices = new EnglishConfigurationChoicesText( transform ),

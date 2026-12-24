@@ -41,7 +41,7 @@ public sealed class SettingsEnglishWordingTests
     [
         new EnglishInterfaceText( transform ), new EnglishCompanionText( transform ), new EnglishChoiceText( transform ),
         new EnglishSettingsText( transform ), new EnglishControlsText( transform ), new EnglishBoardsEditorText( transform ),
-        new EnglishRenderProfilesText( transform ), new EnglishEditorText( transform ), new EnglishSettingsSearchText( transform ),
+        new EnglishRenderProfilesText( transform ), TransformedText.Of( EditorText.English, transform ), new EnglishSettingsSearchText( transform ),
         new EnglishAboutText( transform ), new EnglishKeybindingsText( transform ), new EnglishToolbarLayoutsText( transform ),
         new EnglishPresetsText( transform ), new EnglishDocumentText( transform ), new EnglishBackgroundText( transform ),
         new EnglishPositionPickerText( transform ), new EnglishDiagnosticsText( transform ), new EnglishSettingsStructureText( transform ),

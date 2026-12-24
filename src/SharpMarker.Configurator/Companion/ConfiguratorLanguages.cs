@@ -41,7 +41,7 @@ internal sealed class ConfiguratorLanguages( IReadOnlyDictionary<string, Func<Co
         Controls = new SimplifiedChineseControlsText( ),
         Boards = new SimplifiedChineseBoardsEditorText( ),
         Profiles = new SimplifiedChineseRenderProfilesText( ),
-        Editor = new SimplifiedChineseEditorText( ),
+        Editor = EditorText.SimplifiedChinese,
         Search = new SimplifiedChineseSettingsSearchText( ),
         About = new SimplifiedChineseAboutText( ),
         ConfigurationChoices = new SimplifiedChineseConfigurationChoicesText( ),

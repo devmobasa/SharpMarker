@@ -10,7 +10,9 @@ internal static class TransformedText
     private static readonly HashSet<(string Type, string Property)> PreservedProperties =
     [
         (typeof( SessionsText ).FullName!, nameof( SessionsText.SavedDatePattern )),
-        (typeof( CommandPanelText ).FullName!, nameof( CommandPanelText.CommandListSeparator ))
+        (typeof( CommandPanelText ).FullName!, nameof( CommandPanelText.CommandListSeparator )),
+        ("SharpMarker.Configurator.EditorText", "ExamplePage"),
+        ("SharpMarker.Configurator.EditorText", "LowercaseDragButton")
     ];
 
     private static readonly HashSet<(string Type, string Property)> PreservedFirstElements =
@@ -60,6 +62,13 @@ internal static class TransformedText
                 continue;
             }
 
+            if ( value is IReadOnlyList<string> list )
+            {
+                property.SetValue( copy, TransformReadOnlyList( list, transform ) );
+
+                continue;
+            }
+
             if ( value is ImmutableArray<(string First, string Second)> pairs )
             {
                 var key = (typeof( T ).FullName!, property.Name);
@@ -99,6 +108,17 @@ internal static class TransformedText
         }
 
         return builder.MoveToImmutable( );
+    }
+
+    private static IReadOnlyList<string> TransformReadOnlyList( IReadOnlyList<string> items, Func<string, string> transform )
+    {
+        var copy = new string[items.Count];
+        for ( var index = 0; index < items.Count; index++ )
+        {
+            copy[index] = transform( items[index] );
+        }
+
+        return Array.AsReadOnly( copy );
     }
 
     private static ImmutableArray<(string, string)> TransformPairs( ImmutableArray<(string First, string Second)> pairs, bool preserveFirst,

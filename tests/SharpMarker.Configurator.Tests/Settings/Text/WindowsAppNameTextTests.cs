@@ -13,7 +13,7 @@ public sealed class WindowsAppNameTextTests
     public void WindowsMessagesNameTheAppAndNeverAPreview( )
     {
         var english = ConfiguratorText.English;
-        var chinese = (Diagnostics: new SimplifiedChineseDiagnosticsText( ), Editor: new SimplifiedChineseEditorText( ));
+        var chinese = (Diagnostics: new SimplifiedChineseDiagnosticsText( ), Editor: EditorText.SimplifiedChinese);
         string[] messages =
         [
             english.Diagnostics.WindowsPreviewUnavailable, english.Diagnostics.WindowsLogFolderUnavailable, english.Diagnostics.WindowsLoggingHelp,

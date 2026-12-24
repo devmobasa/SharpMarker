@@ -10,7 +10,7 @@ public sealed partial class SimplifiedChineseEditorTests
     internal static ConfiguratorText Text( ) => ConfiguratorText.English with
     {
         Companion = new SimplifiedChineseCompanionText( ),
-        Editor = new SimplifiedChineseEditorText( ),
+        Editor = EditorText.SimplifiedChinese,
         Controls = new SimplifiedChineseControlsText( ),
         Boards = new SimplifiedChineseBoardsEditorText( ),
         Profiles = new SimplifiedChineseRenderProfilesText( ),
