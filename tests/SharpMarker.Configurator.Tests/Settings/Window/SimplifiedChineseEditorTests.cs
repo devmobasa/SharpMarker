@@ -11,15 +11,15 @@ public sealed partial class SimplifiedChineseEditorTests
     {
         Companion = new SimplifiedChineseCompanionText( ),
         Editor = EditorText.SimplifiedChinese,
-        Controls = new SimplifiedChineseControlsText( ),
-        Boards = new SimplifiedChineseBoardsEditorText( ),
+        Controls = ControlsText.SimplifiedChinese,
+        Boards = BoardsEditorText.SimplifiedChinese,
         Profiles = new SimplifiedChineseRenderProfilesText( ),
         Presets = PresetsText.SimplifiedChinese,
-        ToolbarLayouts = new SimplifiedChineseToolbarLayoutsText( ),
+        ToolbarLayouts = ToolbarLayoutsText.SimplifiedChinese,
         Documents = new SimplifiedChineseDocumentText( new EnglishConfigurationNoticesText( ) ),
         Keybindings = KeybindingsText.SimplifiedChinese,
         Background = new SimplifiedChineseBackgroundText( ),
-        SavedSessions = new SimplifiedChineseSavedSessionsText( ),
+        SavedSessions = SavedSessionsText.SimplifiedChinese,
         About = new SimplifiedChineseAboutText( )
     };
 

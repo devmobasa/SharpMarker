@@ -20,7 +20,7 @@ public sealed class SelectedFormattingTests
     [AvaloniaFact]
     public async Task UnknownToolbarItemsUseTheSelectedListSeparator( )
     {
-        var text = ConfiguratorTestText.Pseudo( ) with { Controls = new EnglishControlsText( TranslateSeparator ) };
+        var text = ConfiguratorTestText.Pseudo( ) with { Controls = TransformedText.Of( ControlsText.English, TranslateSeparator ) };
         await SettingsWindowTests.WithText( text, ( window, document, _ ) =>
         {
             document.Update( config => config with { Toolbar = config.Toolbar with { ItemOrder = ["future_one", "future_two"] } } );

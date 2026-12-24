@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Configurator.Tests;
 
@@ -94,7 +95,8 @@ public sealed class SimplifiedChineseEditorCatalogueTests
 
     private static bool IsSingleClassSkippedProperty( PropertyInfo property ) =>
         property.Name.EndsWith( "Format", StringComparison.Ordinal ) ||
-        property.DeclaringType == typeof( EditorText ) && property.Name == nameof( EditorText.LowercaseDragButton );
+        property.DeclaringType == typeof( EditorText ) && property.Name == nameof( EditorText.LowercaseDragButton ) ||
+        property.DeclaringType == typeof( ControlsText ) && property.Name == nameof( ControlsText.LowercaseLabel );
 
     [Fact]
     public void InvariantNumbersAndSinglePluralFormFollowTheGlossary( )
@@ -130,7 +132,7 @@ public sealed class SimplifiedChineseEditorCatalogueTests
         Assert.Equal( "1.25x", editor.AdjacentUnit( 1.25, "x" ) );
         Assert.Equal( "1.5 像素", editor.Pixels( "1.5" ) );
         Assert.Equal( "宽度 1.5 像素 · 不透明度 25%", presets.SlotSummary( 1.5f, 0.25 ) );
-        Assert.Equal( "重置 1000 项设置？", new SimplifiedChineseControlsText( ).ResetQuestion( 1000 ) );
+        Assert.Equal( "重置 1000 项设置？", ControlsText.SimplifiedChinese.ResetQuestion( 1000 ) );
         Assert.Equal( "快捷颜色 · 2 种颜色", presets.OneColor( 2 ) );
         Assert.Equal( presets.OneColor( 2 ), presets.ManyColors( 2 ) );
         var bindings = KeybindingsText.SimplifiedChinese;
@@ -245,6 +247,16 @@ public sealed class SimplifiedChineseEditorCatalogueTests
             return variant == 0 ? null! : new PresetSlot( Tool.Pen, style, new TextStyle( "Sans", 20 ) );
         }
 
+        if ( type == typeof( SessionArtifacts ) )
+        {
+            return variant switch
+            {
+                0 => new SessionArtifacts( Primary: false, Backup: false, Damaged: false, Images: false, Bytes: 0 ),
+                1 => new SessionArtifacts( Primary: true, Backup: false, Damaged: true, Images: false, Bytes: 2048 ),
+                _ => new SessionArtifacts( Primary: true, Backup: true, Damaged: true, Images: true, Bytes: 2 * 1024 * 1024 )
+            };
+        }
+
         return Type.GetTypeCode( type ) switch
         {
             TypeCode.Int32 => variant,
@@ -261,6 +273,14 @@ public sealed class SimplifiedChineseEditorCatalogueTests
         {
             var chineseDrag = Assert.IsAssignableFrom<DragShortcutText>( target );
             CompareArea( member, typeof( DragShortcutText ), englishDrag, chineseDrag, singleClass: false );
+
+            return;
+        }
+
+        if ( source is ColorCaptionsText englishColors )
+        {
+            var chineseColors = Assert.IsAssignableFrom<ColorCaptionsText>( target );
+            CompareArea( member, typeof( ColorCaptionsText ), englishColors, chineseColors, singleClass: false );
 
             return;
         }

@@ -40,12 +40,14 @@ public sealed class SettingsEnglishWordingTests
     private static object[] OwnAreas( Func<string, string> transform ) =>
     [
         new EnglishInterfaceText( transform ), new EnglishCompanionText( transform ), new EnglishChoiceText( transform ),
-        new EnglishSettingsText( transform ), new EnglishControlsText( transform ), new EnglishBoardsEditorText( transform ),
+        new EnglishSettingsText( transform ), TransformedText.Of( ControlsText.English, transform ),
+        TransformedText.Of( BoardsEditorText.English, transform ),
         new EnglishRenderProfilesText( transform ), TransformedText.Of( EditorText.English, transform ), new EnglishSettingsSearchText( transform ),
-        new EnglishAboutText( transform ), TransformedText.Of( KeybindingsText.English, transform ), new EnglishToolbarLayoutsText( transform ),
+        new EnglishAboutText( transform ), TransformedText.Of( KeybindingsText.English, transform ),
+        TransformedText.Of( ToolbarLayoutsText.English, transform ),
         TransformedText.Of( PresetsText.English, transform ), new EnglishDocumentText( transform ), new EnglishBackgroundText( transform ),
         new EnglishPositionPickerText( transform ), new EnglishDiagnosticsText( transform ), new EnglishSettingsStructureText( transform ),
-        new EnglishSavedSessionsText( transform )
+        TransformedText.Of( SavedSessionsText.English, transform )
     ];
 
     /// <summary>The catalogues of other projects that Settings areas build with their own transform.</summary>
@@ -63,7 +65,7 @@ public sealed class SettingsEnglishWordingTests
 
         return
         [
-            new EnglishInterfaceText( ).SearchKeywords, PresetsText.English.PaletteKeywords, new EnglishBoardsEditorText( ).GalleryKeywords,
+            new EnglishInterfaceText( ).SearchKeywords, PresetsText.English.PaletteKeywords, BoardsEditorText.English.GalleryKeywords,
             drags.SuggestKeywords, drags.HintKeywords, .. commands, .. settings
         ];
     }

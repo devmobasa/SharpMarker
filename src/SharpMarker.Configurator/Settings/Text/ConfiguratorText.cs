@@ -51,15 +51,15 @@ public sealed record ConfiguratorText(
     public static ConfiguratorText English { get; } = new( UiLanguageNames.English, new EnglishInterfaceText( ), new EnglishCompanionText( ),
         new EnglishChoiceText( ), new EnglishSettingsText( ), new EnglishCommandText( ) )
     {
-        Controls = new EnglishControlsText( ),
-        Boards = new EnglishBoardsEditorText( ),
+        Controls = ControlsText.English,
+        Boards = BoardsEditorText.English,
         Profiles = new EnglishRenderProfilesText( ),
         Editor = EditorText.English,
         Search = new EnglishSettingsSearchText( ),
         About = new EnglishAboutText( ),
         ConfigurationChoices = new EnglishConfigurationChoicesText( ),
         Keybindings = KeybindingsText.English,
-        ToolbarLayouts = new EnglishToolbarLayoutsText( ),
+        ToolbarLayouts = ToolbarLayoutsText.English,
         Presets = PresetsText.English,
         Documents = new EnglishDocumentText( ),
         Background = new EnglishBackgroundText( ),
@@ -68,11 +68,11 @@ public sealed record ConfiguratorText(
         ChromePreviews = new EnglishChromePreviewText( ),
         Diagnostics = new EnglishDiagnosticsText( ),
         Structure = new EnglishSettingsStructureText( ),
-        SavedSessions = new EnglishSavedSessionsText( ),
-        CanonicalSearch = new( new EnglishInterfaceText( ), new EnglishSettingsText( ), new EnglishBoardsEditorText( ),
-            new EnglishSettingsSearchText( ), PresetsText.English, new EnglishToolbarLayoutsText( ), new EnglishConfigurationChoicesText( ),
+        SavedSessions = SavedSessionsText.English,
+        CanonicalSearch = new( new EnglishInterfaceText( ), new EnglishSettingsText( ), BoardsEditorText.English,
+            new EnglishSettingsSearchText( ), PresetsText.English, ToolbarLayoutsText.English, new EnglishConfigurationChoicesText( ),
             new EnglishStylePreviewText( ), new EnglishDiagnosticsText( ), new EnglishSettingsStructureText( ), new EnglishDragShortcutText( ),
-            new EnglishSavedSessionsText( ) )
+            SavedSessionsText.English )
     };
 }
 

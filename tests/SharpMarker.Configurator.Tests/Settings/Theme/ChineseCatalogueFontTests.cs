@@ -74,7 +74,7 @@ public sealed class ChineseCatalogueFontTests
         Settings = new SimplifiedChineseSettingsText( ),
         Interface = new SimplifiedChineseInterfaceText( ),
         Editor = EditorText.SimplifiedChinese,
-        Controls = new SimplifiedChineseControlsText( )
+        Controls = ControlsText.SimplifiedChinese
     };
 
     private static bool HasHan( string? text ) => text is not null && text.Any( character => character is >= '\u3400' and <= '\u9fff' );

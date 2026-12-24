@@ -12,7 +12,8 @@ internal static class TransformedText
         (typeof( SessionsText ).FullName!, nameof( SessionsText.SavedDatePattern )),
         (typeof( CommandPanelText ).FullName!, nameof( CommandPanelText.CommandListSeparator )),
         ("SharpMarker.Configurator.EditorText", "ExamplePage"),
-        ("SharpMarker.Configurator.EditorText", "LowercaseDragButton")
+        ("SharpMarker.Configurator.EditorText", "LowercaseDragButton"),
+        ("SharpMarker.Configurator.ControlsText", "LowercaseLabel")
     ];
 
     private static readonly HashSet<(string Type, string Property)> PreservedFirstElements =

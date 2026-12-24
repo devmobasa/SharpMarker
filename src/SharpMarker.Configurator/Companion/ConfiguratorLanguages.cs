@@ -38,15 +38,15 @@ internal sealed class ConfiguratorLanguages( IReadOnlyDictionary<string, Func<Co
         new SimplifiedChineseInterfaceText( ), new SimplifiedChineseCompanionText( ), new SimplifiedChineseChoiceText( ),
         new SimplifiedChineseSettingsText( ), new SimplifiedChineseCommandText( ) )
     {
-        Controls = new SimplifiedChineseControlsText( ),
-        Boards = new SimplifiedChineseBoardsEditorText( ),
+        Controls = ControlsText.SimplifiedChinese,
+        Boards = BoardsEditorText.SimplifiedChinese,
         Profiles = new SimplifiedChineseRenderProfilesText( ),
         Editor = EditorText.SimplifiedChinese,
         Search = new SimplifiedChineseSettingsSearchText( ),
         About = new SimplifiedChineseAboutText( ),
         ConfigurationChoices = new SimplifiedChineseConfigurationChoicesText( ),
         Keybindings = KeybindingsText.SimplifiedChinese,
-        ToolbarLayouts = new SimplifiedChineseToolbarLayoutsText( ),
+        ToolbarLayouts = ToolbarLayoutsText.SimplifiedChinese,
         Presets = PresetsText.SimplifiedChinese,
         Documents = new SimplifiedChineseDocumentText( new SimplifiedChineseConfigurationNoticesText( ) ),
         Background = new SimplifiedChineseBackgroundText( ),
@@ -55,7 +55,7 @@ internal sealed class ConfiguratorLanguages( IReadOnlyDictionary<string, Func<Co
         ChromePreviews = new SimplifiedChineseChromePreviewText( ),
         Diagnostics = new SimplifiedChineseDiagnosticsText( ),
         Structure = new SimplifiedChineseSettingsStructureText( ),
-        SavedSessions = new SimplifiedChineseSavedSessionsText( ),
+        SavedSessions = SavedSessionsText.SimplifiedChinese,
         WhatsNew = new SimplifiedChineseWhatsNewText( ),
         CanonicalSearch = CreateEnglish( ).CanonicalSearch
     };

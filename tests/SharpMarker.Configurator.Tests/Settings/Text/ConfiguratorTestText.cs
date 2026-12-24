@@ -41,15 +41,15 @@ internal static class ConfiguratorTestText
         new EnglishCompanionText( transform ),
         new EnglishChoiceText( transform ), new EnglishSettingsText( transform ), new EnglishCommandText( transform ) )
     {
-        Controls = new EnglishControlsText( transform ),
-        Boards = new EnglishBoardsEditorText( transform ),
+        Controls = TransformedText.Of( ControlsText.English, transform ),
+        Boards = TransformedText.Of( BoardsEditorText.English, transform ),
         Profiles = new EnglishRenderProfilesText( transform ),
         Editor = TransformedText.Of( EditorText.English, transform ),
         Search = new EnglishSettingsSearchText( transform ),
         About = new EnglishAboutText( transform ),
         ConfigurationChoices = new EnglishConfigurationChoicesText( transform ),
         Keybindings = TransformedText.Of( KeybindingsText.English, transform ),
-        ToolbarLayouts = new EnglishToolbarLayoutsText( transform ),
+        ToolbarLayouts = TransformedText.Of( ToolbarLayoutsText.English, transform ),
         Presets = TransformedText.Of( PresetsText.English, transform ),
         Documents = new EnglishDocumentText( transform ),
         Background = new EnglishBackgroundText( transform ),
@@ -58,7 +58,7 @@ internal static class ConfiguratorTestText
         ChromePreviews = ConfiguratorText.English.ChromePreviews,
         Diagnostics = new EnglishDiagnosticsText( transform ),
         Structure = new EnglishSettingsStructureText( transform ),
-        SavedSessions = new EnglishSavedSessionsText( transform ),
+        SavedSessions = TransformedText.Of( SavedSessionsText.English, transform ),
         WhatsNew = new EnglishWhatsNewText( transform ),
         CanonicalSearch = ConfiguratorText.English.CanonicalSearch
     };
