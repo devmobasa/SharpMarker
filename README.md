@@ -243,6 +243,9 @@ Expand-Archive "$env:USERPROFILE\Downloads\wayscriber-v1.0.0-windows-x64.zip" -D
 dotnet run --file tools/InstallWindowsPreview.cs -- install "$env:USERPROFILE\Downloads\wayscriber-v1.0.0-windows-x64"
 ```
 
+Do not run `InstallWindowsPreview.cs install` into the same `%LOCALAPPDATA%\Programs\Wayscriber` folder managed by the setup `.exe`
+installer; pass a separate `--root` if testing manual bundle installs alongside it.
+
 The release notes say whether its files are signed with Authenticode. When they are not, Microsoft Defender SmartScreen may say that
 Windows protected your PC the first time a program starts - check the download against `SHA256SUMS`, then choose **More info** and
 **Run anyway**.
@@ -293,7 +296,7 @@ Or download `Wayscriber-v1.0.0-macos-arm64.zip` from the [latest release](https:
 check it with `grep 'macos-arm64.*\.zip$' SHA256SUMS | shasum -a 256 --check` beside the release's `SHA256SUMS`, open it, and move `Wayscriber.app` to
 Applications. A release signed with a Developer ID and notarized opens like any other app. When the release's macOS file is named
 `…-macos-arm64-unsigned.zip`, it is signed ad hoc only - macOS refuses to open it at first, so open it once, then choose **Open Anyway**
-in System Settings › Privacy & Security. If macOS Sequoia or Tahoe reports that the app is damaged, clear the quarantine attribute in Terminal.
+in System Settings › Privacy & Security. If macOS reports that the app is damaged, clear the quarantine attribute in Terminal.
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Wayscriber.app

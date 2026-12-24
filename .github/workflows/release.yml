@@ -275,14 +275,22 @@ jobs:
       - name: Build the Windows setup installer
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          choco install innosetup -y --no-progress
-          $candidates = @(
-            (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
-            (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe')
-          )
-          $iscc = $candidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-          if (-not $iscc) {
-            throw "Could not find ISCC.exe under: $($candidates -join ', ')"
+          $innoUrl = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe'
+          $innoSha256 = '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732'
+          $innoExe = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          Invoke-WebRequest -Uri $innoUrl -OutFile $innoExe
+          $actualHash = (Get-FileHash -LiteralPath $innoExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualHash -ne $innoSha256) {
+            throw "Inno Setup SHA-256 mismatch: expected $innoSha256, got $actualHash."
+          }
+          $innoInstall = Start-Process -FilePath $innoExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER `"/DIR=$innoDir`"" -Wait -PassThru
+          if ($innoInstall.ExitCode -ne 0) {
+            throw "Inno Setup installer exited $($innoInstall.ExitCode)."
+          }
+          $iscc = Join-Path $innoDir 'ISCC.exe'
+          if (-not (Test-Path -LiteralPath $iscc -PathType Leaf)) {
+            throw "Could not find ISCC.exe at $iscc"
           }
 
           $bundle = Join-Path $env:BUNDLES $env:FOLDER

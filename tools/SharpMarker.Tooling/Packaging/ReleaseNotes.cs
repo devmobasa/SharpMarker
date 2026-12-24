@@ -24,7 +24,12 @@ public static class ReleaseNotes
         var notarized = File.Exists( Path.Combine( folder, ReleaseAssets.MacArchive( version, notarized: true ) ) );
         var mac = ReleaseAssets.MacArchive( version, notarized );
         var repository = identity.Releases[..^ReleasesPath.Length];
-        var windowsState = windowsSigned ? "signed with Authenticode" : "**not signed**";
+        var windowsState = "**not signed**";
+        if ( windowsSigned )
+        {
+            windowsState = "app binaries and setup installer signed with Authenticode (Inno Setup's `unins000.exe` is not separately signed)";
+        }
+
         var macState = notarized ? "signed with a Developer ID and notarized" : "**not signed with a Developer ID or notarized**";
 
         return $"""
@@ -62,8 +67,8 @@ public static class ReleaseNotes
         if ( !notarized )
         {
             lines.Add( $"- **macOS:** `{mac}` is signed ad hoc, not with a Developer ID, and is not notarized, so macOS refuses to open it " +
-                       "at first. Open it once, then choose **Open Anyway** in System Settings › Privacy & Security. If macOS Sequoia or " +
-                       "Tahoe reports that the app is damaged, clear the quarantine attribute in Terminal with " +
+                       "at first. Open it once, then choose **Open Anyway** in System Settings › Privacy & Security. If macOS " +
+                       "reports that the app is damaged, clear the quarantine attribute in Terminal with " +
                        $"`xattr -dr com.apple.quarantine /Applications/{MacBundleNames.App}`. macOS asks for Screen Recording permission " +
                        "again after each update of an unsigned build." );
         }

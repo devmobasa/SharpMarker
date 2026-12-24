@@ -45,6 +45,7 @@ public sealed class HomebrewCaskTests
         Assert.Contains( "/v#{version}/Wayscriber-v#{version}-macos-arm64-unsigned.zip\",\n", text );
         Assert.Contains( "  caveats <<~EOS\n", text );
         Assert.Contains( "Open Anyway in System Settings > Privacy & Security", text );
+        Assert.Contains( "If macOS reports that the app is damaged", text );
         Assert.Contains( "xattr -dr com.apple.quarantine /Applications/Wayscriber.app", text );
         Assert.EndsWith( "  EOS\nend\n", text );
         Assert.Equal( cask, HomebrewCask.Parse( PackagingFixtures.Wayscriber, text ) );

@@ -258,7 +258,7 @@ Wayscriber 此时才截图并打开临时画布。若正在绘制、编辑或按
 
 **安装程序。** 从每个[发布版](https://github.com/devmobasa/wayscriber/releases/latest)下载 `wayscriber-v1.0.0-windows-x64-setup.exe`（`1.0.0` 代表发布版本号）并双击运行。无需 `.NET SDK` 或 git 检出。运行前请在 PowerShell 中用 `Get-FileHash .\wayscriber-v1.0.0-windows-x64-setup.exe` 与发布版 `SHA256SUMS` 中对应的行核对。该用户级安装程序将 Wayscriber 安装到 `%LOCALAPPDATA%\Programs\Wayscriber`，添加“开始”菜单快捷方式，并提供可选的 `PATH` 条目和登录时启动选项。卸载时会干净地移除这些条目，同时保留 `%LOCALAPPDATA%\Wayscriber` 中的绘图和设置。
 
-**便携 zip。** 每个发布版也提供 `wayscriber-v1.0.0-windows-x64.zip` 作为便携/手动选项。请在 PowerShell 中将 `Get-FileHash .\wayscriber-v1.0.0-windows-x64.zip` 的结果与 `SHA256SUMS` 中对应的行比较后解压。解压文件夹中的 `wayscriber.exe` 可以直接运行，但会同时打开控制台窗口，且没有启动器和登录时启动；如需通过仓库脚本安装该便携包，也可使用 `global.json` 固定的 `.NET 11 SDK` 运行 `tools/InstallWindowsPreview.cs`，详见[英文 README](README.md#wayscriber-for-windows)。
+**便携 zip。** 每个发布版也提供 `wayscriber-v1.0.0-windows-x64.zip` 作为便携/手动选项。请在 PowerShell 中将 `Get-FileHash .\wayscriber-v1.0.0-windows-x64.zip` 的结果与 `SHA256SUMS` 中对应的行比较后解压。解压文件夹中的 `wayscriber.exe` 可以直接运行，但会同时打开控制台窗口，且没有启动器和登录时启动；如需通过仓库脚本安装该便携包，也可使用 `global.json` 固定的 `.NET 11 SDK` 运行 `tools/InstallWindowsPreview.cs`，详见[英文 README](README.md#wayscriber-for-windows)。请勿将 `InstallWindowsPreview.cs install` 运行到由安装程序 `.exe` 管理的同一个 `%LOCALAPPDATA%\Programs\Wayscriber` 文件夹中；如需测试手动捆绑包安装，请使用单独的 `--root`。
 
 **从源码构建。** 如需自行构建 Wayscriber 及其设置程序，请在检出目录中使用 `global.json` 固定的 `.NET 11 SDK` 运行 `tools/PublishWindowsPreview.cs` 和 `tools/InstallWindowsPreview.cs`，具体命令见[英文 README](README.md#wayscriber-for-windows)。
 
@@ -274,7 +274,7 @@ Wayscriber 将设置、全局快捷键和绘图保存在 `%LOCALAPPDATA%\Wayscri
 brew install --cask devmobasa/tap/wayscriber
 ```
 
-也可以从[最新发布版](https://github.com/devmobasa/wayscriber/releases/latest)下载 `Wayscriber-v1.0.0-macos-arm64.zip`，在 `SHA256SUMS` 所在文件夹中用 `grep 'macos-arm64.*\.zip$' SHA256SUMS | shasum -a 256 --check` 核对，打开后将 `Wayscriber.app` 移到“应用程序”文件夹。使用 Developer ID 签名并经过公证的发布版可以像其他应用一样打开。如果发布版的 macOS 文件名为 `…-macos-arm64-unsigned.zip`，它只有临时（ad hoc）签名 - macOS 首次会拒绝打开，请先打开一次，再在“系统设置 › 隐私与安全性”中选择**仍要打开**。如果 macOS Sequoia 或 Tahoe 提示应用已损坏，请在终端中清除隔离属性。
+也可以从[最新发布版](https://github.com/devmobasa/wayscriber/releases/latest)下载 `Wayscriber-v1.0.0-macos-arm64.zip`，在 `SHA256SUMS` 所在文件夹中用 `grep 'macos-arm64.*\.zip$' SHA256SUMS | shasum -a 256 --check` 核对，打开后将 `Wayscriber.app` 移到“应用程序”文件夹。使用 Developer ID 签名并经过公证的发布版可以像其他应用一样打开。如果发布版的 macOS 文件名为 `…-macos-arm64-unsigned.zip`，它只有临时（ad hoc）签名 - macOS 首次会拒绝打开，请先打开一次，再在“系统设置 › 隐私与安全性”中选择**仍要打开**。如果 macOS 提示应用已损坏，请在终端中清除隔离属性。
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Wayscriber.app
