@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Runtime.Versioning;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Platform.Mac;
 
@@ -15,7 +16,7 @@ public static class MacCaptureSupport
 {
     public const int MinimumMacMajorVersion = 14;
 
-    [SupportedOSPlatformGuard( "macos14.0" )]
+    [SupportedOSPlatformGuard( OsPlatformNames.MacOsCaptureMinimum )]
     public static bool IsSupported => OperatingSystem.IsMacOSVersionAtLeast( MinimumMacMajorVersion );
 }
 

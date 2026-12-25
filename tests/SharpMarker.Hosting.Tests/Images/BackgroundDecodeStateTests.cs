@@ -1,7 +1,6 @@
-using SharpMarker.App;
 using SharpMarker.Domain;
 
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Hosting.Tests;
 
 /// <summary>
 /// Every change of every background decode state, against a table: a paint makes an image pending, a busy codec defers and keeps it

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.Versioning;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Themes.Fluent;
@@ -15,7 +14,6 @@ namespace SharpMarker.App.Windows;
 /// and the preview's tray menu. Settings, global shortcuts and drawing recovery share the local profile.
 /// An unexpected fault ends the run with exit code 1, so a damaged run cannot pass for a clean one.
 /// </summary>
-[SupportedOSPlatform( "windows10.0.19041" )]
 internal sealed class ProofApplication( ProofOptions options, bool profileAvailable, WindowsPreviewInstance? instance, WindowsRunLog? log ) : Application
 {
     private IClassicDesktopStyleApplicationLifetime? _desktop;

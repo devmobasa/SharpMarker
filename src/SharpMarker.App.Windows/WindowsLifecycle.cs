@@ -1,11 +1,9 @@
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using SharpMarker.Desktop;
 
 namespace SharpMarker.App.Windows;
 
 /// <summary>Session, sleep and display-power notifications as the preview's lifecycle signals. Lock is reported reliably here.</summary>
-[SupportedOSPlatform( "windows" )]
 internal sealed unsafe class WindowsLifecycleSource : IPreviewLifecycleSource
 {
     private readonly MessageWindow _messages;

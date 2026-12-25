@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.TestSupport;
 
@@ -9,7 +10,7 @@ namespace SharpMarker.TestSupport;
 /// it reaches <c>execve</c>. If this process had written the script, such a copy of its write descriptor could outlive
 /// the write, and starting the script then fails with ETXTBSY ("Text file busy").
 /// </remarks>
-[System.Runtime.Versioning.SupportedOSPlatform( "linux" )]
+[System.Runtime.Versioning.SupportedOSPlatform( OsPlatformNames.Linux )]
 internal sealed class StandInTool : IDisposable
 {
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory( "wayscriber-tool-" );

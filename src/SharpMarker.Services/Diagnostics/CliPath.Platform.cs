@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using Microsoft.Win32;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.Services.Diagnostics;
 
@@ -110,7 +111,7 @@ public static partial class CliPath
 
     private static IEnumerable<string> MacFolders( ) => PathEntries( Environment.GetEnvironmentVariable( EnvironmentNames.PATH ), Path.PathSeparator );
 
-    [SupportedOSPlatform( "windows" )]
+    [SupportedOSPlatform( OsPlatformNames.Windows )]
     private static CliPathResult InstallOnWindows( )
     {
         using var environment = Registry.CurrentUser.CreateSubKey( WindowsEnvironmentKey );
@@ -152,7 +153,7 @@ public static partial class CliPath
         return File.Exists( direct ) ? direct : command;
     }
 
-    [SupportedOSPlatform( "windows" )]
+    [SupportedOSPlatform( OsPlatformNames.Windows )]
     private static IEnumerable<string> WindowsFolders( )
     {
         var system = Environment.GetEnvironmentVariable( EnvironmentNames.PATH, EnvironmentVariableTarget.Machine );

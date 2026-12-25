@@ -3,11 +3,12 @@ using System.Reflection.PortableExecutable;
 using System.Runtime.Versioning;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.WindowsLauncher;
 
 /// <summary>A stable launcher and a single atomically published pointer to an immutable self-contained app and companion.</summary>
-[SupportedOSPlatform( "windows" )]
+[SupportedOSPlatform( OsPlatformNames.Windows )]
 public sealed class WindowsPreviewInstallation
 {
     private readonly FileOperations _files;

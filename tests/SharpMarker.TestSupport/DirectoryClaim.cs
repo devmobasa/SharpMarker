@@ -1,10 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.TestSupport;
 
 /// <summary>Unlike Directory.CreateDirectory, mkdir reports whether this caller won a directory-name race.</summary>
-[SupportedOSPlatform( "linux" )]
+[SupportedOSPlatform( OsPlatformNames.Linux )]
 internal static partial class DirectoryClaim
 {
     private const int AlreadyExists = 17; // EEXIST

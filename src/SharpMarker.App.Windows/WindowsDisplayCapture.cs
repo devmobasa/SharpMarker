@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using SharpMarker.Desktop;
 using SharpMarker.Interaction.Operations;
 using Windows.Graphics.Capture;
@@ -9,7 +8,6 @@ using WinRT;
 
 namespace SharpMarker.App.Windows;
 
-[SupportedOSPlatform( "windows10.0.19041" )]
 internal sealed class WindowsDisplayCapture : IPreviewDisplayCapture, IWindowsDisplayFrameSource
 {
     private int _busy;

@@ -1,15 +1,16 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using SharpMarker.App;
-using SharpMarker.Platform.Wayland;
+using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Operations;
 
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Hosting.Tests;
 
 public sealed class OperationWorkersTests
 {
     [Fact]
     public async Task CancellationReturnsThroughTheOwnerQueueAndKeepsItsOperationIdentity( )
     {
-        using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
+        using var queue = new CompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var posted = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         var entered = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );
         using var workers = new OperationWorkers( result =>
@@ -46,7 +47,7 @@ public sealed class OperationWorkersTests
     [Fact]
     public async Task AQueueClosedDuringWorkDisposesTheLatePayloadOnce( )
     {
-        using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
+        using var queue = new CompletionQueue<OwnerResult>( result => result.Dispose( ) );
         using var workers = new OperationWorkers( result => queue.Post( result ), NullLogger.Instance );
         var payload = new OwnedPayload( );
         var release = new TaskCompletionSource( TaskCreationOptions.RunContinuationsAsynchronously );

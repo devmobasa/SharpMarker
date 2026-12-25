@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.WindowsLauncher;
 
@@ -16,7 +17,7 @@ public enum WindowsStartupRegistration
 }
 
 /// <summary>The current user's opt-in Startup shortcut for one stable installation.</summary>
-[SupportedOSPlatform( "windows" )]
+[SupportedOSPlatform( OsPlatformNames.Windows )]
 public sealed class WindowsPreviewStartup
 {
     private readonly WindowsPreviewInstallation _installation;

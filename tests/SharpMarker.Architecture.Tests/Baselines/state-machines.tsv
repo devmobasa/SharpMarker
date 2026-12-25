@@ -14,7 +14,7 @@ SharpMarker.App.AcquisitionBoundaryKind	src/SharpMarker.App/Work/AcquisitionBoun
 SharpMarker.Desktop.PreviewKeyState	src/SharpMarker.Desktop/Input/PreviewKeyState.cs	src/SharpMarker.Desktop/Input/PreviewKeys.Holds.cs
 SharpMarker.Interaction.Notices.DecisionState	src/SharpMarker.Interaction/Notices/DecisionState.cs	src/SharpMarker.Interaction/Runtime/Host/DecisionBoard.cs
 SharpMarker.Interaction.Notices.ToastLifetime	src/SharpMarker.Interaction/Notices/ToastLifetime.cs	src/SharpMarker.Interaction/Notices/NoticeToastSurface.cs
-SharpMarker.App.BackgroundDecode	src/SharpMarker.App/Work/BackgroundDecode.cs	src/SharpMarker.App/Work/ImageDecodeCoordinator.cs
+SharpMarker.Hosting.BackgroundDecode	src/SharpMarker.Hosting/Images/BackgroundDecode.cs	src/SharpMarker.Hosting/Images/ImageDecodeCoordinator.cs
 SharpMarker.App.ConditionRefreshStage	src/SharpMarker.App/Work/ConditionRefreshStage.cs	src/SharpMarker.App/Work/ConditionRefresh.cs
 SharpMarker.App.Logging.FileLoggerProvider.FileLoggerWriter.LogFileState	src/SharpMarker.App/Logging/FileLoggerProvider.cs	src/SharpMarker.App/Logging/FileLoggerProvider.cs
 # A save in flight carries the optional reply for that save and the queued explicit save.

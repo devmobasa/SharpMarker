@@ -3,11 +3,12 @@ using System.Runtime.Versioning;
 using System.Text;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.WindowsLauncher;
 
 /// <summary>Admits the two self-contained apps and verifies the publisher's exact file inventory.</summary>
-[SupportedOSPlatform( "windows" )]
+[SupportedOSPlatform( OsPlatformNames.Windows )]
 internal static class WindowsPreviewBundle
 {
     internal static byte[] Verify( string root, WindowsInstallTree? installTree = null, bool requireManifest = false )

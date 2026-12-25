@@ -1,5 +1,4 @@
 using System.Runtime.ExceptionServices;
-using System.Runtime.Versioning;
 using SharpMarker.Desktop;
 using SharpMarker.Interaction.Operations;
 using SharpMarker.Services.Clipboard;
@@ -51,7 +50,6 @@ internal sealed class WindowsClipboard : IPreviewClipboard, IPreviewShapeClipboa
         worker.Start( );
     }
 
-    [SupportedOSPlatform( "windows" )]
     internal static WindowsClipboard Start( ) => new( ( ) => new NativeWindowsClipboard( ), TimeSpan.FromSeconds( 2 ) );
 
     public Task<string?> ReadAsync( CancellationToken stop = default ) =>

@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo( "SharpMarker.Interaction.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Rendering.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Services.Tests" )]
+[assembly: InternalsVisibleTo( "SharpMarker.Hosting.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Platform.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.App.Tests" )]
 [assembly: InternalsVisibleTo( "SharpMarker.Proofs.Tests" )]

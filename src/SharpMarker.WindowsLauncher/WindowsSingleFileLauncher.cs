@@ -3,11 +3,12 @@ using System.Reflection.PortableExecutable;
 using System.Runtime.Versioning;
 using System.Text;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.WindowsLauncher;
 
 /// <summary>Validates the Windows apphost and the .NET single-file bundle written by the publisher.</summary>
-[SupportedOSPlatform( "windows" )]
+[SupportedOSPlatform( OsPlatformNames.Windows )]
 internal static class WindowsSingleFileLauncher
 {
     internal static void Require( string path, Subsystem subsystem = Subsystem.WindowsGui )

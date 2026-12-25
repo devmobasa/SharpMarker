@@ -6,11 +6,12 @@ using System.Security.Principal;
 using Microsoft.Win32.SafeHandles;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.WindowsLauncher;
 
 /// <summary>Admits executable material owned and writable only by the installing user or Windows administrators.</summary>
-[SupportedOSPlatform( "windows" )]
+[SupportedOSPlatform( OsPlatformNames.Windows )]
 internal sealed partial class WindowsInstallTree
 {
     private readonly SecurityIdentifier _user;

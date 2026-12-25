@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Runtime.Versioning;
 using Avalonia.Threading;
 using SharpMarker.Desktop;
 
@@ -26,7 +25,6 @@ internal sealed class WindowsHotkeys : IDisposable
 
     private int _lastId;
 
-    [SupportedOSPlatform( "windows" )]
     internal WindowsHotkeys( MessageWindow messages )
         : this( ( id, modifiers, key ) => NativeMethods.RegisterHotKey( messages.Handle, id, modifiers, key ) ? 0 : Marshal.GetLastPInvokeError( ),
             id => NativeMethods.UnregisterHotKey( messages.Handle, id ) ? 0 : Marshal.GetLastPInvokeError( ), WindowsKeys.IsDown,

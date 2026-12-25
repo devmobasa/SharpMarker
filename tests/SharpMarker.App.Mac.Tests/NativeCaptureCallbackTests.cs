@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using SharpMarker.Foundation;
 using SharpMarker.Platform.Mac;
 
 namespace SharpMarker.App.Mac.Tests;
@@ -10,7 +11,7 @@ public sealed partial class NativeCaptureCallbackTests
     [InlineData( false )]
     [InlineData( true )]
     [Trait( "Category", "Mac" )]
-    [SupportedOSPlatform( "macos14.0" )]
+    [SupportedOSPlatform( OsPlatformNames.MacOsCaptureMinimum )]
     public unsafe void CopiedNativeCallbackSurvivesItsInitiatingScopeAndReportsExceptions( bool throws )
     {
         Assert.SkipUnless( OperatingSystem.IsMacOSVersionAtLeast( 14 ), "The capture code under test needs macOS 14." );

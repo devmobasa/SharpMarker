@@ -18,7 +18,7 @@ support obligation. The [principles](https://wayscriber.com/docs/ethos/gift-exch
 
 | Folder | What it holds |
 | --- | --- |
-| `src/` | The Linux app (`SharpMarker.App`), the macOS app (`SharpMarker.App.Mac`), the Windows app (`SharpMarker.App.Windows`, `SharpMarker.WindowsLauncher`), the shared desktop host (`SharpMarker.Desktop`), the Settings app (`SharpMarker.Configurator`), and the libraries they share: domain, interaction, rendering, services, platform and config |
+| `src/` | The Linux app (`SharpMarker.App`), the macOS app (`SharpMarker.App.Mac`), the Windows app (`SharpMarker.App.Windows`, `SharpMarker.WindowsLauncher`), the shared desktop host (`SharpMarker.Desktop`), the Settings app (`SharpMarker.Configurator`), and the libraries they share: domain, interaction, rendering, services, hosting, platform and config |
 | `tests/` | One test project per library and host, a second one for the Settings tests that walk every page (`SharpMarker.Configurator.Layout.Tests`), plus architecture tests that check project references, file sizes and the code style rules |
 | `tools/` | `smtool` (packaging, release and install tasks), `SharpMarker.AotChecks`, the code style analyzers and the local CI lane |
 | `vendor/` | Vendored sources, kept unchanged |

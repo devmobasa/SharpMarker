@@ -1,15 +1,20 @@
 using System.Collections.Immutable;
 using Microsoft.Extensions.Logging.Abstractions;
-using SharpMarker.App;
 using SharpMarker.Config;
 using SharpMarker.Domain;
-using SharpMarker.Platform.Wayland;
+using SharpMarker.Interaction.Commands;
+using SharpMarker.Interaction.Input;
+using SharpMarker.Interaction.Localization;
+using SharpMarker.Interaction.Operations;
+using SharpMarker.Interaction.Runtime.Core;
+using SharpMarker.Interaction.Runtime.Host;
 using SharpMarker.Rendering;
 using SharpMarker.Services.Images;
+using SharpMarker.Services.Persistence;
 using SharpMarker.TestSupport;
 using SkiaSharp;
 
-namespace SharpMarker.App.Tests;
+namespace SharpMarker.Hosting.Tests;
 
 /// <summary>
 /// The decode coordinator admits background and object decodes through the operation policy. A new background replaces the
@@ -206,28 +211,23 @@ public sealed class ImageDecodeCoordinatorTests
 
     private sealed class Host : IDisposable
     {
-        private readonly DirectoryInfo _root;
-
         private readonly SkiaTextLayoutEngine _text = new( );
 
-        private readonly OwnerCompletionQueue<OwnerResult> _queue = new( result => result.Dispose( ) );
+        private readonly CompletionQueue<OwnerResult> _queue = new( result => result.Dispose( ) );
 
         private readonly OperationWorkers _workers;
 
-        private readonly SessionPersistence _persistence;
+        private readonly Dictionary<AssetId, byte[]> _pending = [];
 
         private readonly TimeProvider _time;
 
-        private Host( DirectoryInfo root, AppConfig? config, TimeProvider? time )
+        private Host( AppConfig? config, TimeProvider? time )
         {
-            _root = root;
             _time = time ?? TimeProvider.System;
             _workers = new( result => _queue.Post( result ), NullLogger.Instance );
             Controller = new( config ?? new AppConfig( ), _time, _text, new( 320, 200 ) );
-            _persistence = new( Path.Combine( root.FullName, "decode.wayscriber" ), _time, result => _queue.Post( result ) );
-            _persistence.Start( Controller.State.Session );
-            Decodes = new( Controller, session => new( _persistence.RetainSnapshot( session ), _persistence.PendingAssets ), _workers,
-                new ImageDecodeSlot( ), Dispatch, ( ) => true, Refreshed.Add, _time );
+            Decodes = new( Controller, session => new DecodeSource( new StoredSession( session, 0, "Decode.assets", _time.GetUtcNow( ) ),
+                _pending.ToImmutableDictionary( ) ), _workers, new ImageDecodeSlot( ), Dispatch, ( ) => true, Refreshed.Add, _time );
         }
 
         internal InteractionController Controller { get; }
@@ -238,8 +238,7 @@ public sealed class ImageDecodeCoordinatorTests
 
         internal List<AssetId?> Refreshed { get; } = [];
 
-        internal static Host Start( AppConfig? config = null, TimeProvider? time = null ) =>
-            new( Directory.CreateTempSubdirectory( "sm-decode-coordinator-" ), config, time );
+        internal static Host Start( AppConfig? config = null, TimeProvider? time = null ) => new( config, time );
 
         internal List<T> Requests<T>( ) where T : Effect => [.. Effects.OfType<T>( )];
 
@@ -379,7 +378,7 @@ public sealed class ImageDecodeCoordinatorTests
 
                     break;
                 case InstallImageAsset image:
-                    _persistence.InstallAsset( image.Asset, image.Png );
+                    _pending[image.Asset] = image.Png.ToArray( );
                     Decodes.AssetInstalled( image.Asset );
 
                     break;
@@ -400,17 +399,9 @@ public sealed class ImageDecodeCoordinatorTests
 
         public void Dispose( )
         {
-            try
-            {
-                _workers.Dispose( );
-                _persistence.Dispose( );
-                _queue.Dispose( );
-                _text.Dispose( );
-            }
-            finally
-            {
-                _root.Delete( true );
-            }
+            _workers.Dispose( );
+            _queue.Dispose( );
+            _text.Dispose( );
         }
     }
 }

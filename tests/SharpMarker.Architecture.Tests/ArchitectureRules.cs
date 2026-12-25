@@ -18,10 +18,11 @@ internal static class ArchitectureRules
         ["Interaction"] = ["Foundation", "Domain", "Config"],
         ["Rendering"] = ["Foundation", "Domain", "Interaction"],
         ["Services"] = ["Foundation", "Domain", "Interaction", "Config", "Rendering"],
+        ["Hosting"] = ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services"],
         ["Platform.Wayland"] = ["Foundation", "Domain", "Interaction", "Rendering"],
         ["Platform.Mac"] = ["Foundation"],
         ["Configurator"] = ["Foundation", "Config", "Services", "Domain"],
-        ["App"] = ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Platform.Wayland"]
+        ["App"] = ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Hosting", "Platform.Wayland"]
     };
 
     /// <summary>
@@ -36,6 +37,7 @@ internal static class ArchitectureRules
         ["Interaction"] = ["SharpMarker.Interaction.Tests"],
         ["Rendering"] = ["SharpMarker.Rendering.Tests", "smproof"],
         ["Services"] = ["SharpMarker.Services.Tests"],
+        ["Hosting"] = ["SharpMarker.Hosting.Tests"],
         ["Platform.Wayland"] = ["SharpMarker.Platform.Tests"],
         ["Platform.Mac"] = ["SharpMarker.App.Mac.Tests"],
         ["Configurator"] = ["SharpMarker.Configurator.Tests", "SharpMarker.Configurator.Layout.Tests"],

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../SharpMarker.Domain/SharpMarker.Domain.csproj" />
+    <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
+    <ProjectReference Include="../SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
+    <ProjectReference Include="../SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
+    <ProjectReference Include="../SharpMarker.Services/SharpMarker.Services.csproj" />
+  </ItemGroup>
+</Project>

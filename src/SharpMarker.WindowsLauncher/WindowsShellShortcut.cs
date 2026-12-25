@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.WindowsLauncher;
 
@@ -30,7 +31,7 @@ internal static class ShellShortcutDefaults
 }
 
 /// <summary>Serializes Shell links through native COM without resolving or invoking their targets.</summary>
-[SupportedOSPlatform( "windows" )]
+[SupportedOSPlatform( OsPlatformNames.Windows )]
 internal static unsafe partial class WindowsShellShortcut
 {
     internal const int MaximumBytes = 64 * 1024;

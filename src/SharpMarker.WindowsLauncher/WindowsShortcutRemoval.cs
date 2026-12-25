@@ -2,11 +2,12 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
+using SharpMarker.Foundation;
 
 namespace SharpMarker.WindowsLauncher;
 
 /// <summary>Holds the shortcut against writes and replacement until the verified handle can be deleted.</summary>
-[SupportedOSPlatform( "windows" )]
+[SupportedOSPlatform( OsPlatformNames.Windows )]
 internal static partial class WindowsShortcutRemoval
 {
     internal static SafeFileHandle? Open( string path )

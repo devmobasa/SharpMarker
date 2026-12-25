@@ -1,4 +1,3 @@
-using System.Runtime.Versioning;
 using Avalonia.Input;
 using SharpMarker.Desktop;
 
@@ -48,7 +47,6 @@ internal static class WindowsKeys
         return true;
     }
 
-    [SupportedOSPlatform( "windows" )]
     internal static bool IsDown( int key ) => (NativeMethods.GetAsyncKeyState( key ) & NativeMethods.KeyDownBit) != 0;
 
     private static readonly (KeyModifiers Modifier, uint Native, int[] Keys)[] ModifierMap =

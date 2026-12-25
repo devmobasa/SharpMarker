@@ -3,7 +3,7 @@ using SharpMarker.Domain;
 using SharpMarker.Foundation;
 using SharpMarker.Services.Capture;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
 /// <summary>
 /// The desktop frozen for this showing, held in memory only. A raw capture arrives without its PNG, so the overlay can return with
@@ -11,7 +11,7 @@ namespace SharpMarker.App;
 /// a desktop that retires before its turn is encoded only if a reader still asks. The renderer draws the pixels themselves, so only a
 /// diagnostics snapshot reads the PNG on the owner thread.
 /// </summary>
-internal sealed class FrozenDesktop
+public sealed class FrozenDesktop
 {
     private readonly object _gate = new( );
 
@@ -24,7 +24,7 @@ internal sealed class FrozenDesktop
     private volatile bool _retired;
 
     /// <param name="encode">Encodes a raw capture; tests replace <see cref="CapturePixels.Png"/> to control its timing.</param>
-    internal FrozenDesktop( AssetId id, ReadOnlyMemory<byte> png, RasterPixels? pixels, FrozenPngs encoder, Func<RasterPixels, byte[]?>? encode = null )
+    public FrozenDesktop( AssetId id, ReadOnlyMemory<byte> png, RasterPixels? pixels, FrozenPngs encoder, Func<RasterPixels, byte[]?>? encode = null )
     {
         Id = id;
         _encode = encode ?? CapturePixels.Png;
@@ -39,7 +39,7 @@ internal sealed class FrozenDesktop
         encoder.Queue( this );
     }
 
-    internal AssetId Id { get; }
+    public AssetId Id { get; }
 
     /// <summary>Test observation after a reader queues its cancellable wait for an existing encode; must not block.</summary>
     internal Action? ReaderWaiting { get; init; }
@@ -48,13 +48,13 @@ internal sealed class FrozenDesktop
     /// Every monitor's frozen pixels in a freeze of every monitor, by their assets, so a worker that renders a blur across a seam, as an export
     /// does, samples the neighbouring monitor's pixels as the overlay does.
     /// </summary>
-    internal ImmutableDictionary<AssetId, RasterPixels> Tiles { get; init; } = ImmutableDictionary<AssetId, RasterPixels>.Empty;
+    public ImmutableDictionary<AssetId, RasterPixels> Tiles { get; init; } = ImmutableDictionary<AssetId, RasterPixels>.Empty;
 
     /// <summary>
     /// The PNG, or null when it could not be encoded. A reader waits for an encode running elsewhere only while its token allows, and
     /// encodes on its own worker when none has started.
     /// </summary>
-    internal ReadOnlyMemory<byte>? Png( CancellationToken stop )
+    public ReadOnlyMemory<byte>? Png( CancellationToken stop )
     {
         stop.ThrowIfCancellationRequested( );
         var encoding = Encoding( );
@@ -77,7 +77,7 @@ internal sealed class FrozenDesktop
     /// The raster, for a crop: the raw capture while it is still held, else its PNG decoded. Null when neither can be had while the token
     /// allows.
     /// </summary>
-    internal RasterPixels? Pixels( CancellationToken stop )
+    public RasterPixels? Pixels( CancellationToken stop )
     {
         lock ( _gate )
         {
@@ -91,7 +91,7 @@ internal sealed class FrozenDesktop
     }
 
     /// <summary>The desktop is no longer shown, so its queued encode is skipped. A reader that still holds it encodes it.</summary>
-    internal void Retire( ) => _retired = true;
+    public void Retire( ) => _retired = true;
 
     /// <summary>The queued encode, when its turn comes.</summary>
     internal void EncodeUnlessRetired( )

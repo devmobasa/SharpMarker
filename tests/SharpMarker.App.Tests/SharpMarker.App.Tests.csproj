@@ -10,6 +10,7 @@
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
     <Using Include="Xunit" />
+    <Using Include="SharpMarker.Hosting" />
     <ProjectReference Include="../SharpMarker.TestSupport/SharpMarker.TestSupport.csproj" />
     <ProjectReference Include="../../src/SharpMarker.App/SharpMarker.App.csproj" />
   </ItemGroup>

@@ -4,12 +4,12 @@ using SharpMarker.Interaction.Runtime.Core;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Persistence;
 
-namespace SharpMarker.App;
+namespace SharpMarker.Hosting;
 
-internal static class SnapshotAssets
+public static class SnapshotAssets
 {
     /// <summary>A worker-side asset reader over a retained snapshot; copying a retained file stops with the worker's token.</summary>
-    internal static Func<AssetId, ReadOnlyMemory<byte>?> Reader( StoredSession snapshot, FrozenDesktop? frozen,
+    public static Func<AssetId, ReadOnlyMemory<byte>?> Reader( StoredSession snapshot, FrozenDesktop? frozen,
         IReadOnlyDictionary<AssetId, byte[]> pending, CancellationToken stop )
     {
         var cache = new Dictionary<AssetId, ReadOnlyMemory<byte>?>( );
