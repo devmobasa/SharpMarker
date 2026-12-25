@@ -29,7 +29,7 @@ internal sealed partial class PreviewPanel
         };
         overlay.Closing += ( _, args ) =>
         {
-            if ( !_quitting )
+            if ( !_gate.Quitting )
             {
                 args.Cancel = true;
                 HideOverlay( );
@@ -91,7 +91,7 @@ internal sealed partial class PreviewPanel
 
     private void CloseControls( WindowClosingEventArgs args )
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }

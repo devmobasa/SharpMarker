@@ -9,10 +9,9 @@ internal sealed partial class PreviewPanel
     private void ShowHostNotice( string text )
     {
         _captureAccess.IsVisible = PreviewPermissionHelper.UpdateInlineControls( _captureAccess, _session, OpenCaptureSettings );
-        if ( !_quitting )
+        if ( !_gate.Quitting )
         {
-            _shortcutNotice = null;
-            _status.Text = text;
+            _status.ShowHostNotice( text );
         }
 
         StateChanged?.Invoke( );
@@ -56,7 +55,7 @@ internal sealed partial class PreviewPanel
             RefreshPassthroughNotice( );
         }
 
-        _status.Text = _shortcutNotice ?? _session.Notice;
+        _status.Refresh( );
         WindowsPreviewReportChanged?.Invoke( );
     }
 }

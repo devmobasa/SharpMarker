@@ -35,11 +35,11 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
         }
     }
 
-    bool IPreviewRecoveryHost.Quitting => _quitting;
+    bool IPreviewRecoveryHost.Quitting => _gate.Quitting;
 
-    bool IPreviewRecoveryHost.QuitPending => _quitRequest is { IsCompleted: false };
+    bool IPreviewRecoveryHost.QuitPending => _gate.QuitPending;
 
-    bool IPreviewRecoveryHost.Busy => _busy;
+    bool IPreviewRecoveryHost.Busy => _gate.Busy;
 
     string IPreviewRecoveryHost.RecoveryStatus
     {
@@ -59,11 +59,11 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     bool IPreviewRecoveryHost.HasProfile => _profile is not null;
 
-    Task IPreviewRecoveryHost.RunWhenIdleAsync( Func<Task> action ) => RunWhenIdleAsync( action );
+    Task IPreviewRecoveryHost.RunWhenIdleAsync( Func<Task> action ) => _gate.RunWhenIdleAsync( action );
 
-    void IPreviewRecoveryHost.BeginBusy( ) => BeginBusy( );
+    void IPreviewRecoveryHost.BeginBusy( ) => _gate.BeginBusy( );
 
-    void IPreviewRecoveryHost.EndBusy( ) => EndBusy( );
+    void IPreviewRecoveryHost.EndBusy( ) => _gate.EndBusy( );
 
     Task IPreviewRecoveryHost.LoadProfileAsync( ) => OperatingSystem.IsWindows( ) ? InitializeWindowsProfileAsync( ) : RestoreProfileAsync( );
 

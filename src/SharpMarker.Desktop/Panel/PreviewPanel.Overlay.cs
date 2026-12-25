@@ -25,7 +25,7 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
         RefreshDisplays( );
         if ( _screen is null )
         {
-            _status.Text = "No display is available. Connect a display, then choose Draw.";
+            _status.Set( "No display is available. Connect a display, then choose Draw." );
 
             return;
         }
@@ -34,7 +34,7 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
         var returning = drawing && !starting && PassesClicks && _foregroundReturn.RequiresForegroundForReturn;
         var revealEpoch = _lifecycle.Epoch;
         PrepareMode( drawing, starting );
-        if ( _quitting || !_lifecycle.CanShow || !_lifecycle.IsCurrent( revealEpoch ) )
+        if ( _gate.Quitting || !_lifecycle.CanShow || !_lifecycle.IsCurrent( revealEpoch ) )
         {
             return;
         }
@@ -63,7 +63,8 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
         StateChanged?.Invoke( );
     }
 
-    private string? OverlayRefusal( ) => OverlayRefusals.For( _quitting, _quitRequest, _busy, _recovery.Start, _acquisition is not null, _lifecycle.CanShow );
+    private string? OverlayRefusal( ) =>
+        OverlayRefusals.For( _gate.Quitting, _gate.QuitRequest, _gate.Busy, _recovery.Start, _acquisition is not null, _lifecycle.CanShow );
 
     private bool RefuseOverlay( )
     {
@@ -72,7 +73,7 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
             return false;
         }
 
-        _status.Text = refusal;
+        _status.Set( refusal );
 
         return true;
     }
@@ -138,13 +139,13 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
         }
     }
 
-    private bool CanContinueReveal( long epoch ) => !_quitting && _overlay.IsVisible && _lifecycle.IsCurrent( epoch ) && _lifecycle.CanShow;
+    private bool CanContinueReveal( long epoch ) => !_gate.Quitting && _overlay.IsVisible && _lifecycle.IsCurrent( epoch ) && _lifecycle.CanShow;
 
     internal void HideOverlay( ) => HideOverlay( displayChanged: false );
 
     private void HideOverlay( bool displayChanged )
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }
@@ -274,7 +275,7 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
     /// <summary>The engine entered or left passthrough by itself while ink shows: the window follows without another transition.</summary>
     private void EnginePassthroughChanged( )
     {
-        if ( _quitting || _changingMode || _acquisition is not null || !_lifecycle.CanShow || !_overlay.IsVisible )
+        if ( _gate.Quitting || _changingMode || _acquisition is not null || !_lifecycle.CanShow || !_overlay.IsVisible )
         {
             return;
         }
@@ -294,7 +295,7 @@ internal sealed partial class PreviewPanel : IPreviewForegroundReturnHost
 
     bool IPreviewForegroundReturnHost.PassesClicks => PassesClicks;
 
-    bool IPreviewForegroundReturnHost.Quitting => _quitting;
+    bool IPreviewForegroundReturnHost.Quitting => _gate.Quitting;
 
     bool IPreviewForegroundReturnHost.Acquiring => _acquisition is not null;
 

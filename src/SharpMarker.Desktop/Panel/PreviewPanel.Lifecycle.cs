@@ -6,7 +6,7 @@ internal sealed partial class PreviewPanel
 
     private void LifecycleAvailabilityChanged( bool unavailable )
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }
@@ -20,7 +20,7 @@ internal sealed partial class PreviewPanel
 
     private void ApplyLifecycleTransition( PreviewLifecycleAction action )
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }

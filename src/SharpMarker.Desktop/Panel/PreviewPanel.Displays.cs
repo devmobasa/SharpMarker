@@ -31,7 +31,7 @@ internal sealed partial class PreviewPanel
 
     private PreviewDisplayCaptureTarget? ReadDisplayCaptureTarget( )
     {
-        if ( _quitting || !_lifecycle.CanShow || _screen is not { } selected )
+        if ( _gate.Quitting || !_lifecycle.CanShow || _screen is not { } selected )
         {
             return null;
         }
@@ -39,7 +39,7 @@ internal sealed partial class PreviewPanel
         return _displayHost.Read( ).Any( selected.HasSameGeometry ) ? new( selected, _displayCaptureRevision ) : null;
     }
 
-    internal string DisplayStatus => _status.Text ?? "";
+    internal string DisplayStatus => _status.Text;
 
     internal event EventHandler? MonitorDiscoveryChanged;
 
@@ -47,7 +47,7 @@ internal sealed partial class PreviewPanel
 
     internal void SelectDisplay( nint id )
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }
@@ -83,7 +83,7 @@ internal sealed partial class PreviewPanel
 
     private void RefreshDisplays( bool resetSelection )
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }
@@ -98,7 +98,7 @@ internal sealed partial class PreviewPanel
                 HideOverlay( displayChanged: true );
             }
 
-            _status.Text = "Selected display changed. Choose Draw to use its current geometry.";
+            _status.Set( "Selected display changed. Choose Draw to use its current geometry." );
         }
 
         _screen = selected;
@@ -212,7 +212,7 @@ internal sealed partial class PreviewPanel
 
             if ( !valid )
             {
-                _status.Text = "Waiting for the selected display and window geometry.";
+                _status.Set( "Waiting for the selected display and window geometry." );
                 ScheduleShowingRetry( generation );
 
                 return;
@@ -241,7 +241,7 @@ internal sealed partial class PreviewPanel
     private void OverlayGeometryChanged( )
     {
         _canvas.RequestFrame( );
-        if ( _placingOverlay || _quitting || !_overlay.IsVisible )
+        if ( _placingOverlay || _gate.Quitting || !_overlay.IsVisible )
         {
             return;
         }
@@ -304,13 +304,13 @@ internal sealed partial class PreviewPanel
             if ( IsCurrentShowing( frame.Generation ) )
             {
                 HideOverlay( );
-                _status.Text = "Drawing could not become ready: " + error.Message;
+                _status.Set( "Drawing could not become ready: " + error.Message );
             }
         }
     }
 
     private bool IsCurrentShowing( long generation ) =>
-        !_quitting && _awaitingDrawing && _overlay.IsVisible && _lifecycle.CanShow && generation == _showingGeneration;
+        !_gate.Quitting && _awaitingDrawing && _overlay.IsVisible && _lifecycle.CanShow && generation == _showingGeneration;
 
     private bool HasCurrentFrameGeometry( PreviewFrame frame )
     {

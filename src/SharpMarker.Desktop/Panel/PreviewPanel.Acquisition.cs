@@ -42,7 +42,7 @@ internal sealed partial class PreviewPanel
         var activated = ShowActivated;
         try
         {
-            if ( suppression.Restore && !_quitting && _lifecycle.IsCurrent( suppression.Epoch ) && _lifecycle.CanShow )
+            if ( suppression.Restore && !_gate.Quitting && _lifecycle.IsCurrent( suppression.Epoch ) && _lifecycle.CanShow )
             {
                 ShowActivated = false;
                 Show( );
@@ -121,7 +121,7 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private bool CanRestoreAcquisition( Acquisition acquisition ) => acquisition.Visible && !_quitting && !_busy &&
+    private bool CanRestoreAcquisition( Acquisition acquisition ) => acquisition.Visible && !_gate.Quitting && !_gate.Busy &&
         _session.CanRestoreOperations && ReferenceEquals( acquisition.Controller, _session.Controller ) &&
         _lifecycle.CanShow && _lifecycle.IsCurrent( acquisition.Epoch );
 

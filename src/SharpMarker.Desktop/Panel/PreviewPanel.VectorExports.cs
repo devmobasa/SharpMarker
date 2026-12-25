@@ -4,12 +4,12 @@ internal sealed partial class PreviewPanel
 {
     private async Task<string?> ChooseVectorFileAsync( PreviewVectorDestination destination, CancellationToken stop )
     {
-        if ( _busy || _quitting )
+        if ( _gate.Busy || _gate.Quitting )
         {
             throw new InvalidOperationException( "Finish the current file action first." );
         }
 
-        BeginBusy( );
+        _gate.BeginBusy( );
         try
         {
             ShowControls( );
@@ -24,12 +24,12 @@ internal sealed partial class PreviewPanel
         }
         finally
         {
-            if ( !_quitting )
+            if ( !_gate.Quitting )
             {
                 SetDialogMode( false );
             }
 
-            EndBusy( );
+            _gate.EndBusy( );
         }
     }
 }

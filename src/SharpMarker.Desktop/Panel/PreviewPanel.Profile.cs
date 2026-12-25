@@ -41,7 +41,7 @@ internal sealed partial class PreviewPanel
             var observed = Interlocked.Read( ref _windowsProfileChanges );
             var loaded = await ReadStartupProfileAsync( root );
 
-            if ( _quitting )
+            if ( _gate.Quitting )
             {
                 return;
             }
@@ -81,7 +81,7 @@ internal sealed partial class PreviewPanel
             {
                 return await Task.Run( ( ) => _settingsSaves.LoadProfile( root ) );
             }
-            catch ( WindowsProfileBusyException ) when ( attempt < ProfileReloadTiming.WindowsAttempts && !_quitting )
+            catch ( WindowsProfileBusyException ) when ( attempt < ProfileReloadTiming.WindowsAttempts && !_gate.Quitting )
             {
                 await Task.Delay( ProfileReloadTiming.DebounceMilliseconds * attempt );
             }
@@ -103,7 +103,7 @@ internal sealed partial class PreviewPanel
 
     private void SaveSettings( PreviewSettingsChange change )
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }
@@ -134,9 +134,9 @@ internal sealed partial class PreviewPanel
         _session.Links.Failures.Report( PreviewFailureNames.Settings, error );
         Dispatcher.UIThread.Post( ( ) =>
         {
-            if ( !_quitting )
+            if ( !_gate.Quitting )
             {
-                _status.Text = notice( _session.Controller.UiText );
+                _status.Set( notice( _session.Controller.UiText ) );
             }
         } );
     }

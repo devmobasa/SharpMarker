@@ -12,12 +12,12 @@ internal sealed partial class PreviewPanel
         var display = displays.FirstOrDefault( item => ( uint ) item.Id == remembered );
         if ( display is null )
         {
-            if ( _busy || _quitting || _dialogs is not IPreviewRecordingPicker picker )
+            if ( _gate.Busy || _gate.Quitting || _dialogs is not IPreviewRecordingPicker picker )
             {
                 throw new InvalidOperationException( "The recording display chooser is unavailable while a file action is open." );
             }
 
-            BeginBusy( );
+            _gate.BeginBusy( );
             try
             {
                 ShowControls( );
@@ -26,12 +26,12 @@ internal sealed partial class PreviewPanel
             }
             finally
             {
-                if ( !_quitting )
+                if ( !_gate.Quitting )
                 {
                     SetDialogMode( false );
                 }
 
-                EndBusy( );
+                _gate.EndBusy( );
             }
         }
 

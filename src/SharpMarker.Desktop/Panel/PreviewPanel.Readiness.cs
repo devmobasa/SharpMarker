@@ -87,8 +87,8 @@ internal sealed partial class PreviewPanel
         }
 
         HideOverlay( );
-        _status.Text = $"Drawing could not become ready within {ReadinessLimits.DeadlineSeconds} second. " +
-                       "Ink hidden; choose Draw or use the drawing shortcut to retry.";
+        _status.Set( $"Drawing could not become ready within {ReadinessLimits.DeadlineSeconds} second. " +
+                     "Ink hidden; choose Draw or use the drawing shortcut to retry." );
     }
 
     private void StopShowingTimers( )

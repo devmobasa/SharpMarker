@@ -28,7 +28,7 @@ internal sealed partial class PreviewPanel
                 TrackSessionWork( SaveSessionEffectAsync( save.Snapshot ) );
 
                 break;
-            case SessionFileRequest request when _busy || _quitting:
+            case SessionFileRequest request when _gate.Busy || _gate.Quitting:
                 // Refuse before either the replacement or the file chooser hides the drawing.
                 using ( var failure = request.Fail( "Finish the current file action first." ) )
                 {
@@ -54,7 +54,7 @@ internal sealed partial class PreviewPanel
 
     private async Task SaveSessionEffectAsync( Session snapshot, bool automatic = false )
     {
-        if ( !_session.Controller.State.Config.Session.Save || _quitting || !_profileAvailable )
+        if ( !_session.Controller.State.Config.Session.Save || _gate.Quitting || !_profileAvailable )
         {
             return;
         }
@@ -80,7 +80,7 @@ internal sealed partial class PreviewPanel
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )
         {
             _autosave.Failed( );
-            if ( !_quitting )
+            if ( !_gate.Quitting )
             {
                 _session.Controller.Tell( "Could not save the session: " + error.Message );
             }
@@ -94,7 +94,7 @@ internal sealed partial class PreviewPanel
         var generation = files.DrawingGeneration;
         var pending = _sessionFlight;
 
-        bool IsCurrentDrawing( ) => !_quitting && ReferenceEquals( controller, _session.Controller ) && generation == files.DrawingGeneration;
+        bool IsCurrentDrawing( ) => !_gate.Quitting && ReferenceEquals( controller, _session.Controller ) && generation == files.DrawingGeneration;
 
         await _sessionWriter.WaitAsync( );
         try
@@ -161,7 +161,7 @@ internal sealed partial class PreviewPanel
         try
         {
             await _session.RunOperation( request, stop => PrepareSessionRequestAsync( flight, stop ) );
-            if ( flight.Transfer is { Accepted: true, Adopt: true } && !_quitting )
+            if ( flight.Transfer is { Accepted: true, Adopt: true } && !_gate.Quitting )
             {
                 await FlushRecoveryAsync( discardCurrentDrawing: flight.DiscardPrevious && flight.Transfer.Result.Success );
             }
@@ -179,12 +179,12 @@ internal sealed partial class PreviewPanel
                 finally
                 {
                     _sessionWriter.Release( );
-                    EndBusy( );
+                    _gate.EndBusy( );
                 }
             }
 
             // Quit waits for EndBusy. Keep ink hidden until it closes the panel or the user cancels.
-            if ( overlay is not null && _quitRequest is { IsCompleted: false } quit )
+            if ( overlay is not null && _gate.QuitRequest is { IsCompleted: false } quit )
             {
                 await quit;
             }
@@ -193,7 +193,7 @@ internal sealed partial class PreviewPanel
 
     private async Task<OperationCompletion> PrepareSessionRequestAsync( SessionFileFlight flight, CancellationToken stop )
     {
-        BeginBusy( );
+        _gate.BeginBusy( );
         _sessionFlight = flight;
 
         try
@@ -237,7 +237,7 @@ internal sealed partial class PreviewPanel
             if ( flight.Transfer is null )
             {
                 _sessionFlight = null;
-                EndBusy( );
+                _gate.EndBusy( );
             }
         }
     }

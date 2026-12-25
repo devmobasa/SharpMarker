@@ -19,7 +19,7 @@ internal sealed partial class PreviewPanel
 
     private void RequestProfileReload( TimeSpan delay ) => Dispatcher.UIThread.Post( ( ) =>
     {
-        if ( _quitting )
+        if ( _gate.Quitting )
         {
             return;
         }
@@ -30,7 +30,7 @@ internal sealed partial class PreviewPanel
 
     internal async Task ReloadProfileAsync( )
     {
-        if ( _quitting || _profile is null &&
+        if ( _gate.Quitting || _profile is null &&
              (!OperatingSystem.IsWindows( ) || _profileMonitor is null || _windowsProfileStartup is not { IsCompleted: true }) )
         {
             return;
@@ -42,7 +42,7 @@ internal sealed partial class PreviewPanel
         try
         {
             var (profile, preferences) = await ReadReloadProfileAsync( root, request );
-            if ( _quitting || request != _profileReloadRequest )
+            if ( _gate.Quitting || request != _profileReloadRequest )
             {
                 return;
             }
@@ -102,7 +102,7 @@ internal sealed partial class PreviewPanel
                 return await _settingsSaves.Read( ( ) => _settingsSaves.LoadProfile( root ) );
             }
             catch ( WindowsProfileBusyException ) when ( attempt < ProfileReloadTiming.WindowsAttempts &&
-                                          !_quitting && request == _profileReloadRequest )
+                                          !_gate.Quitting && request == _profileReloadRequest )
             {
                 await Task.Delay( ProfileReloadTiming.DebounceMilliseconds * attempt );
             }

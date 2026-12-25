@@ -24,7 +24,9 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private readonly bool _windowedSample;
 
-    private readonly TextBlock _status = new( ) { TextWrapping = TextWrapping.Wrap };
+    private readonly PanelStatus _status;
+
+    private readonly PanelGate _gate;
 
     private readonly FrameMetricsText _metrics = new( );
 
@@ -33,8 +35,6 @@ internal sealed partial class PreviewPanel : Window, IDisposable
     private readonly ComboBox _displays = new( ) { HorizontalAlignment = HorizontalAlignment.Stretch };
 
     private PreviewDisplay? _screen;
-
-    private bool _quitting;
 
     private bool _initializedWindows;
 
@@ -63,6 +63,8 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _recovery = new( this, _session, _lifecycle, _settingsSaves, options.ProfileAvailable, options.WindowedSample,
             options.RevealRecoveredInk, _readinessTime );
         _autosave = new( _session, CanAutosave, AutosaveBlocked, StartAutosave );
+        _gate = new( ( ) => _autosave.Observe( ) );
+        _status = new( _session );
         Shortcuts = new( this, _session, _settingsPath, services?.ShortcutRegister, _readinessTime );
         _displaySelection = new( _displayHost, _session, _canvas );
         _canvas.InputCancellationRequested += LoseFocus;
@@ -76,12 +78,11 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     public void Dispose( )
     {
-        if ( _quitting )
+        if ( !_gate.TryBeginDispose( ) )
         {
             return;
         }
 
-        _quitting = true;
         _profileMonitor?.Dispose( );
         _profileReloadTimer?.Dispose( );
         _metrics.Dispose( );
@@ -140,7 +141,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
             return;
         }
 
-        if ( _quitting || _busy )
+        if ( _gate.Quitting || _gate.Busy )
         {
             RefuseOverlay( );
 
@@ -202,10 +203,10 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         content.Children.Add( Row( ("Thin", ( ) => Command( CommandNames.SetDrawingThickness, ThinWidth )),
             ("Medium", ( ) => Command( CommandNames.SetDrawingThickness, MediumWidth )),
             ("Thick", ( ) => Command( CommandNames.SetDrawingThickness, ThickWidth )) ) );
-        content.Children.Add( _status );
+        content.Children.Add( _status.Control );
         content.Children.Add( _captureAccess );
         content.Children.Add( _metrics.Block );
-        _status.Text = _session.Notice;
+        _status.Set( _session.Notice );
         UpdateDrawingStatus( );
 
         return new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -235,7 +236,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private void AddTestScene( )
     {
-        if ( _busy || _quitting )
+        if ( _gate.Busy || _gate.Quitting )
         {
             return;
         }
@@ -246,7 +247,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private void Command( string name, object? value = null )
     {
-        if ( _busy || _quitting )
+        if ( _gate.Busy || _gate.Quitting )
         {
             return;
         }
@@ -255,11 +256,11 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         _canvas.RequestFrame( );
     }
 
-    private bool CanStartControlsShortcut => !_busy && IsDrawing && Shortcuts.RecordingAction is null;
+    private bool CanStartControlsShortcut => !_gate.Busy && IsDrawing && Shortcuts.RecordingAction is null;
 
     private void CommandKey( KeyEventArgs args, bool pressed )
     {
-        if ( !_quitting && !_canvas.RouteControlsKey( args, pressed, CanStartControlsShortcut ) )
+        if ( !_gate.Quitting && !_canvas.RouteControlsKey( args, pressed, CanStartControlsShortcut ) )
         {
             Shortcuts.CaptureShortcut( args, pressed );
         }
@@ -267,7 +268,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private void InitializeWindows( )
     {
-        if ( _initializedWindows || _quitting )
+        if ( _initializedWindows || _gate.Quitting )
         {
             return;
         }

@@ -7,8 +7,6 @@ internal sealed partial class PreviewPanel : IPreviewShortcutsHost
 {
     private readonly string _settingsPath;
 
-    private string? _shortcutNotice;
-
     /// <summary>The global drawing shortcuts, their saved settings and the hold a held shortcut keeps.</summary>
     internal PreviewShortcuts Shortcuts { get; }
 
@@ -42,24 +40,12 @@ internal sealed partial class PreviewPanel : IPreviewShortcutsHost
 
     private void TellShortcutNotice( string notice )
     {
-        _shortcutNotice = notice;
-        _status.Text = notice;
+        _status.ShowShortcutNotice( notice );
         _session.Controller.Tell( notice );
         _canvas.RequestFrame( );
     }
 
-    private void ClearShortcutNotice( )
-    {
-        if ( _shortcutNotice is not null )
-        {
-            if ( _status.Text == _shortcutNotice )
-            {
-                _status.Text = _session.Notice;
-            }
-
-            _shortcutNotice = null;
-        }
-    }
+    private void ClearShortcutNotice( ) => _status.ClearShortcutNotice( );
 
     private bool IsCurrentDrawingShortcut( PreviewShortcutAction action, object press, long epoch ) =>
         OverlayRefusal( ) is null && _lifecycle.IsCurrent( epoch ) && Shortcuts.IsCurrentPress( action, press );
@@ -91,15 +77,15 @@ internal sealed partial class PreviewPanel : IPreviewShortcutsHost
         }
     }
 
-    bool IPreviewShortcutsHost.Quitting => _quitting;
+    bool IPreviewShortcutsHost.Quitting => _gate.Quitting;
 
-    bool IPreviewShortcutsHost.Busy => _busy;
+    bool IPreviewShortcutsHost.Busy => _gate.Busy;
 
     bool IPreviewShortcutsHost.HasProfile => _profile is not null;
 
-    void IPreviewShortcutsHost.BeginBusy( ) => BeginBusy( );
+    void IPreviewShortcutsHost.BeginBusy( ) => _gate.BeginBusy( );
 
-    void IPreviewShortcutsHost.EndBusy( ) => EndBusy( );
+    void IPreviewShortcutsHost.EndBusy( ) => _gate.EndBusy( );
 
     void IPreviewShortcutsHost.HideOverlay( ) => HideOverlay( );
 
@@ -141,7 +127,7 @@ internal sealed partial class PreviewPanel : IPreviewShortcutsHost
 
     void IPreviewShortcutsHost.RequestFrame( ) => _canvas.RequestFrame( );
 
-    void IPreviewShortcutsHost.ReportStatus( string message ) => _status.Text = message;
+    void IPreviewShortcutsHost.ReportStatus( string message ) => _status.Set( message );
 
     void IPreviewShortcutsHost.ShowShortcutStatus( string message ) => _shortcutStatus.Text = message;
 

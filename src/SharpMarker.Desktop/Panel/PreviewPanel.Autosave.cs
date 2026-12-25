@@ -9,11 +9,11 @@ internal sealed partial class PreviewPanel
 
     internal bool CheckSessionAutosave( ) => _autosave.Check( );
 
-    private bool CanAutosave( ) => !_quitting && _recovery.Start != RecoveryStart.NotStarted &&
+    private bool CanAutosave( ) => !_gate.Quitting && _recovery.Start != RecoveryStart.NotStarted &&
                                  !HasRecoveredNamedDrawing && (!OperatingSystem.IsWindows( ) ||
                                   _sessionFiles is { } files && (files.DefaultReady || files.OwnsNamedSession));
 
-    private bool AutosaveBlocked( ) => _busy || !_sessionWork.IsCompleted || _session.Controller.HasGesture ||
+    private bool AutosaveBlocked( ) => _gate.Busy || !_sessionWork.IsCompleted || _session.Controller.HasGesture ||
                                       _session.Controller.Router.AcceptsText;
 
     private void StartAutosave( Session snapshot ) => TrackSessionWork( SaveSessionEffectAsync( snapshot, automatic: true ) );
