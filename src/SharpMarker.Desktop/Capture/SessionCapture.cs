@@ -4,15 +4,46 @@ using ImageFormats = SharpMarker.Services.TokenNames;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed partial class SessionCapture
 {
+    private readonly PreviewSession _session;
+
+    private readonly SessionFrozenDesktop _frozen;
+
+    private readonly PreviewExportService _exports;
+
+    private readonly TimeProvider _time;
+
+    private string _captureRetryCommand = CommandNames.CaptureFullScreen;
+
+    internal SessionCapture( PreviewSession session, IPreviewScreenCapture? screen, IPreviewDisplayCapture? display,
+        IPreviewDisplayTextRecognizer? displayText, SessionFrozenDesktop frozen, PreviewExportService exports, TimeProvider time )
+    {
+        ArgumentNullException.ThrowIfNull( session );
+        ArgumentNullException.ThrowIfNull( frozen );
+        ArgumentNullException.ThrowIfNull( exports );
+        ArgumentNullException.ThrowIfNull( time );
+
+        _session = session;
+        _frozen = frozen;
+        _exports = exports;
+        _time = time;
+        ScreenCapture = screen;
+        DisplayTextRecognizer = displayText;
+        Display = new( session, display, exports, time );
+    }
+
     internal IPreviewScreenCapture? ScreenCapture { get; }
 
-    internal Func<PreviewCaptureTarget?>? CaptureTargetRequested { get; set; }
+    internal IPreviewDisplayTextRecognizer? DisplayTextRecognizer { get; }
 
-    private PreviewSessionDisplayCapture Display { get; }
+    internal PreviewSessionDisplayCapture Display { get; }
 
     internal bool HasDisplayCapture => Display.HasDisplayCapture;
+
+    internal string DescribeDisplayTextRecognition( ) => Display.DescribeDisplayTextRecognition( );
+
+    internal Func<PreviewCaptureTarget?>? CaptureTargetRequested { get; set; }
 
     internal Func<PreviewDisplayCaptureTarget?>? DisplayCaptureTargetRequested { get; set; }
 
@@ -22,36 +53,34 @@ internal sealed partial class PreviewSession
 
     internal Func<bool>? DisplayRegionVisibleRequested { get; set; }
 
-    internal IPreviewDisplayTextRecognizer? DisplayTextRecognizer { get; }
-
-    internal string DescribeDisplayTextRecognition( ) => Display.DescribeDisplayTextRecognition( );
-
     internal Task CaptureWork { get; private set; } = Task.CompletedTask;
 
     internal bool CapturePermissionDenied { get; private set; }
 
-    private string _captureRetryCommand = CommandNames.CaptureFullScreen;
+    internal void SetCaptureWork( Task work ) => CaptureWork = work;
 
     internal void SetCaptureRetryCommand( string command ) => _captureRetryCommand = command;
 
     internal void SetCapturePermissionDenied( bool denied ) => CapturePermissionDenied = denied;
 
+    internal void ExecuteCaptureEffect( CaptureScreen request ) => CaptureWork = RunScreenCapture( request );
+
     internal void RetryScreenCapture( )
     {
-        CheckOwner( );
+        _session.CheckOwner( );
         CapturePermissionWork = RetryScreenCaptureAsync( );
     }
 
     private async Task RetryScreenCaptureAsync( )
     {
-        CheckOwner( );
-        if ( _disposed )
+        _session.CheckOwner( );
+        if ( _session.IsDisposed )
         {
             return;
         }
 
         var command = _captureRetryCommand;
-        var controller = Controller;
+        var controller = _session.Controller;
         var epoch = _capturePermissionEpoch;
         if ( PreviewCaptureRetry.RequiresAuthorization( command ) && ScreenCapture is not null )
         {
@@ -64,7 +93,7 @@ internal sealed partial class PreviewSession
             if ( !granted )
             {
                 CapturePermissionDenied = true;
-                TellHostNotice( new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ).Format( controller.UiText ) );
+                _session.TellHostNotice( new PreviewCaptureNotice( PreviewCaptureFailure.PermissionDenied ).Format( controller.UiText ) );
 
                 return;
             }
@@ -72,22 +101,22 @@ internal sealed partial class PreviewSession
 
         if ( IsRetryingPickerSample( command ) )
         {
-            Apply( Controller.BeginEyedropper( ) );
+            _session.Apply( _session.Controller.BeginEyedropper( ) );
 
             return;
         }
 
-        Execute( command );
+        _session.Execute( command );
     }
 
     internal Task OpenCaptureSettingsAsync( )
     {
-        CheckOwner( );
-        var controller = Controller;
+        _session.CheckOwner( );
+        var controller = _session.Controller;
         var epoch = _capturePermissionEpoch;
         _captureSettingsOpened = true;
 
-        return CaptureSettings.OpenAsync( this, ( ) => CanResolveCaptureAccess( controller, epoch ), CaptureGrantSeen );
+        return CaptureSettings.OpenAsync( _session, ( ) => CanResolveCaptureAccess( controller, epoch ), CaptureGrantSeen );
     }
 
     private bool CaptureGrantSeen( )
@@ -99,9 +128,9 @@ internal sealed partial class PreviewSession
         return opened;
     }
 
-    private Task RunScreenCapture( CaptureScreen request )
+    internal Task RunScreenCapture( CaptureScreen request )
     {
-        CheckOwner( );
+        _session.CheckOwner( );
         if ( request is { Region: { } region, Frozen: { } frozen } )
         {
             return CaptureFrozenRegionAsync( request, region, frozen );
@@ -112,18 +141,18 @@ internal sealed partial class PreviewSession
             return Display.RunDisplayCapture( request, displayCapture );
         }
 
-        var controller = Controller;
+        var controller = _session.Controller;
         var config = controller.State.Config.Capture;
         var capture = ScreenCapture;
         var target = ReadCaptureTarget( );
-        if ( _disposed || !ReferenceEquals( controller, Controller ) )
+        if ( _session.IsDisposed || !ReferenceEquals( controller, _session.Controller ) )
         {
             return Task.CompletedTask;
         }
 
         _captureRetryCommand = PreviewCaptureRetry.Command( request );
 
-        var job = PreviewCaptureJob.For( this, request );
+        var job = PreviewCaptureJob.For( _session, request );
         var assets = CaptureDesktopAssets( job.Snapshot );
 
         return RunRetainedCapture( request, assets, async stop =>
@@ -151,10 +180,10 @@ internal sealed partial class PreviewSession
                 result = await capture.RunAreaAsync( target, request, job, assets, stop );
             }
 
-            if ( IsOperationCurrent( controller, request.Operation, stop ) )
+            if ( _session.IsOperationCurrent( controller, request.Operation, stop ) )
             {
                 CapturePermissionDenied = result.Failure?.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
-                TellHostNotice( CaptureDescription( result, controller.UiText ) );
+                _session.TellHostNotice( CaptureDescription( result, controller.UiText ) );
             }
 
             return result;
@@ -169,7 +198,7 @@ internal sealed partial class PreviewSession
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException )
         {
-            Links.Failures.Report( PreviewFailureNames.CaptureTarget, error );
+            _session.Links.Failures.Report( PreviewFailureNames.CaptureTarget, error );
 
             return null;
         }
@@ -180,7 +209,7 @@ internal sealed partial class PreviewSession
         return result.TryGetValue( out var message ) ? message.Describe( text ) : result.Describe( text );
     }
 
-    private void RememberCaptureIntent( string command )
+    internal void RememberCaptureIntent( string command )
     {
         if ( PreviewCaptureRetry.IsRegionCommand( command ) || command is CommandNames.CopyAnnotatedScreenPng or
              CommandNames.SaveAnnotatedScreenPng or CommandNames.ReviewAnnotatedScreenPng )
@@ -190,14 +219,14 @@ internal sealed partial class PreviewSession
     }
 
     private bool IsRetryingPickerSample( string command ) => command == CommandNames.PickScreenColor &&
-        Controller.State.Surfaces.Contains( new( global::SharpMarker.Interaction.Names.TokenNames.Picker ) );
+        _session.Controller.State.Surfaces.Contains( new( global::SharpMarker.Interaction.Names.TokenNames.Picker ) );
 
     private bool IsPickingCaptureRegion( ) => PreviewCaptureRetry.IsRegionCommand( _captureRetryCommand ) &&
-        Controller.State.Surfaces.Items.Any( surface => surface.Id.Value == CaptureNames.RegionPickerSurface );
+        _session.Controller.State.Surfaces.Items.Any( surface => surface.Id.Value == CaptureNames.RegionPickerSurface );
 
     // Text is the only region picker that requests an unverified freeze, including routed shortcuts and toolbar commands.
     private bool IsPickingTextRegion( CaptureBackground request ) => request is { RequireVerified: false, Redaction: false } &&
-        Controller.State.Surfaces.Contains( new( CaptureNames.RegionPickerSurface ) );
+        _session.Controller.State.Surfaces.Contains( new( CaptureNames.RegionPickerSurface ) );
 }
 
 internal static class CaptureNames

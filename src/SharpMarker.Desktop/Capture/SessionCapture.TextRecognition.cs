@@ -7,7 +7,7 @@ using SkiaSharp;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed partial class SessionCapture
 {
     internal IPreviewTextRecognizer? TextRecognizer { get; set; }
 
@@ -15,13 +15,15 @@ internal sealed partial class PreviewSession
 
     internal Task RecognitionWork { get; private set; } = Task.CompletedTask;
 
-    private Task RunTextRecognition( RecognizeText request )
-    {
-        CheckOwner( );
+    internal void ExecuteRecognitionEffect( RecognizeText request ) => RecognitionWork = RunTextRecognition( request );
 
-        if ( !HasFrozenAsset( request.Screen ) )
+    internal Task RunTextRecognition( RecognizeText request )
+    {
+        _session.CheckOwner( );
+
+        if ( !_frozen.HasAsset( request.Screen ) )
         {
-            return RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( WorkerNoticeId.FrozenScreenMissing ) ) );
+            return _session.RunOperation( request, _ => Task.FromResult<OperationCompletion>( request.Fail( WorkerNoticeId.FrozenScreenMissing ) ) );
         }
 
         if ( Display.DisplayCapture is not null )
@@ -30,11 +32,11 @@ internal sealed partial class PreviewSession
         }
 
         // Retain adapters, frozen input and the redactions on screen, the tour's included, before the picker's cleanup effects run.
-        var controller = Controller;
+        var controller = _session.Controller;
         var recognizer = TextRecognizer;
         var write = RecognitionTextRequested;
         var source = new ScreenTextSource( controller.State.Session, controller.State.Viewport, request.Screen );
-        var assets = CaptureDesktopAssets( Snapshot );
+        var assets = CaptureDesktopAssets( _session.Snapshot );
 
         return RunRetainedCapture( request, assets, async stop =>
         {
@@ -63,15 +65,15 @@ internal sealed partial class PreviewSession
 
     internal bool TrySettleRecognition( InteractionController controller, OperationId operation, CancellationToken stop )
     {
-        if ( !IsOperationCurrent( controller, operation, stop ) )
+        if ( !_session.IsOperationCurrent( controller, operation, stop ) )
         {
             return false;
         }
 
         // A deadline callback may still be queued. Settle shared expiry before an irreversible clipboard write starts.
-        Handle( new Tick( Now ) );
+        _session.Handle( new Tick( _session.Now ) );
 
-        return IsOperationCurrent( controller, operation, stop );
+        return _session.IsOperationCurrent( controller, operation, stop );
     }
 
     private async Task<PreviewTextRecognitionResult> RecognizeWithinBudgetAsync( IPreviewTextRecognizer recognizer, ImmutableArray<byte> png,
@@ -123,7 +125,7 @@ internal sealed partial class PreviewSession
     private async Task<OperationCompletion<TextRecognized>> DeliverRecognizedTextAsync( RecognizeText request, PreviewTextRecognitionResult result,
         Func<string, CancellationToken, Task>? write, CancellationToken stop )
     {
-        CheckOwner( );
+        _session.CheckOwner( );
 
         if ( RecognitionFailure( request, result ) is { } failure )
         {

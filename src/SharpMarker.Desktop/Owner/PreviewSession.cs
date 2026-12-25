@@ -42,6 +42,10 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly SessionRecording Recording;
 
+    internal readonly SessionFrozenDesktop Frozen;
+
+    internal readonly SessionCapture Capture;
+
     private bool _applying;
 
     private bool _disposed;
@@ -63,10 +67,9 @@ internal sealed partial class PreviewSession : IDisposable
         var exportService = new PreviewExportService( imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile,
             failures: Links.Failures );
         _exports = new( this, exportService, shapeTransport, _time );
-        ScreenCapture = services?.ScreenCapture;
         Recording = new( this, services?.ScreenRecording );
-        DisplayTextRecognizer = services?.DisplayTextRecognizer;
-        Display = new( this, services?.DisplayCapture, exportService, _time );
+        Frozen = new( this );
+        Capture = new( this, services?.ScreenCapture, services?.DisplayCapture, services?.DisplayTextRecognizer, Frozen, exportService, _time );
 
         Clipboard = new( this, shapeTransport, imageClipboard, _imageCodec );
 
@@ -85,6 +88,10 @@ internal sealed partial class PreviewSession : IDisposable
     }
 
     internal InteractionController Controller { get; private set; }
+
+    internal PreviewImageCodec ImageCodec => _imageCodec;
+
+    internal void InvalidatePresentationImages( AssetId asset ) => _presentation.InvalidateImages( asset );
 
     internal Session Snapshot => Controller.DrawingBeforeTour ?? Controller.State.Session;
 
@@ -131,7 +138,7 @@ internal sealed partial class PreviewSession : IDisposable
             _operations.CancelAll( );
             _ = Recording.ShutdownAsync( );
             Apply( Controller.PrepareShutdown( ) );
-            ClearFrozenDesktop( );
+            Frozen.Clear( );
             var scale = Scale;
             _presentation.Dispose( );
             _decodes.Reset( );
@@ -170,7 +177,7 @@ internal sealed partial class PreviewSession : IDisposable
     internal void Execute( string name, object? value = null )
     {
         CheckOwner( );
-        RememberCaptureIntent( name );
+        Capture.RememberCaptureIntent( name );
         Apply( Controller.Execute( name, value ) );
     }
 
@@ -258,7 +265,7 @@ internal sealed partial class PreviewSession : IDisposable
     internal void Suspend( )
     {
         CheckOwner( );
-        _capturePermissionEpoch++;
+        Capture.AdvancePermissionEpoch( );
         PauseImageDecodes( );
         Apply( Controller.Suspend( ) );
     }
@@ -290,7 +297,7 @@ internal sealed partial class PreviewSession : IDisposable
         _decodes.Dispose( );
         Apply( Controller.PrepareShutdown( ) );
         Controller.State.Operations.Cancel( OperationSlot.ZoomFreeze );
-        ClearFrozenDesktop( );
+        Frozen.Clear( );
         _presentation.Dispose( );
         _text.Dispose( );
     }

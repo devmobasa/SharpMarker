@@ -60,7 +60,7 @@ internal sealed partial class PreviewSession
         controller.RestorePaletteRecents( preferences.PaletteRecents );
         controller.ConfigureLogFolder( Links.LogFolder );
         controller.DirectCapture = ScreenCapture is not null || HasDisplayCapture;
-        controller.CaptureCommandRefusal = Display.CommandRefusal;
+        controller.CaptureCommandRefusal = Capture.Display.CommandRefusal;
 
         return controller;
     }

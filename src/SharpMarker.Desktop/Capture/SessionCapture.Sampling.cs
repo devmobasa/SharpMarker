@@ -5,19 +5,21 @@ using SkiaSharp;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed partial class SessionCapture
 {
     internal Func<CancellationToken, Task>? SampleFrameRequested { get; set; }
 
     internal Func<Point2, PreviewCaptureTarget, PreviewSampleLocation?>? SampleLocationRequested { get; set; }
 
-    private Task RunScreenSample( SampleScreen request )
+    internal void ExecuteSamplingEffect( SampleScreen request ) => CaptureWork = RunScreenSample( request );
+
+    internal Task RunScreenSample( SampleScreen request )
     {
-        CheckOwner( );
-        var controller = Controller;
+        _session.CheckOwner( );
+        var controller = _session.Controller;
         _captureRetryCommand = CommandNames.PickScreenColor;
 
-        return RunOperation( request, async stop =>
+        return _session.RunOperation( request, async stop =>
         {
             if ( SampleFrameRequested is { } present )
             {
@@ -26,19 +28,19 @@ internal sealed partial class PreviewSession
             }
 
             stop.ThrowIfCancellationRequested( );
-            if ( !IsOperationCurrent( controller, request.Operation, stop ) )
+            if ( !_session.IsOperationCurrent( controller, request.Operation, stop ) )
             {
                 return request.Fail( WorkerNoticeId.OperationCanceled );
             }
 
             var target = ReadCaptureTarget( );
             var location = LocateSample( request.Point, target );
-            if ( !IsOperationCurrent( controller, request.Operation, stop ) )
+            if ( !_session.IsOperationCurrent( controller, request.Operation, stop ) )
             {
                 return request.Fail( WorkerNoticeId.OperationCanceled );
             }
 
-            var renderedTarget = Target;
+            var renderedTarget = _session.Target;
             var owned = OwnedSample( request.Point );
             var requestAccess = owned is not { A: byte.MaxValue };
             var result = await ReadScreenSampleAsync( request, target, location, requestAccess, stop );
@@ -60,7 +62,7 @@ internal sealed partial class PreviewSession
             CapturePermissionDenied = result.Failure?.Feedback is PreviewCaptureNotice { Reason: PreviewCaptureFailure.PermissionDenied };
             if ( result.Failure is not null )
             {
-                TellHostNotice( result.Describe( controller.UiText ) );
+                _session.TellHostNotice( result.Describe( controller.UiText ) );
             }
 
             return result;
@@ -68,7 +70,7 @@ internal sealed partial class PreviewSession
     }
 
     private bool IsSampleCurrent( InteractionController controller, OperationId operation, SKBitmap? renderedTarget, CancellationToken stop ) =>
-        ReferenceEquals( renderedTarget, Target ) && IsOperationCurrent( controller, operation, stop );
+        ReferenceEquals( renderedTarget, _session.Target ) && _session.IsOperationCurrent( controller, operation, stop );
 
     private PreviewSampleLocation? LocateSample( Point2 point, PreviewCaptureTarget? target )
     {
@@ -77,7 +79,7 @@ internal sealed partial class PreviewSession
             return locate( point, target );
         }
 
-        return new( point, Controller.State.Viewport.Size );
+        return new( point, _session.Controller.State.Viewport.Size );
     }
 
     private async Task<OperationCompletion<Rgba>> ReadScreenSampleAsync( SampleScreen request, PreviewCaptureTarget? target,
@@ -99,7 +101,7 @@ internal sealed partial class PreviewSession
         }
 
         stop.ThrowIfCancellationRequested( );
-        if ( !CanRestoreOperations )
+        if ( !_session.CanRestoreOperations )
         {
             return request.Fail( WorkerNoticeId.OperationCanceled );
         }
@@ -109,12 +111,12 @@ internal sealed partial class PreviewSession
 
     private Rgba? OwnedSample( Point2 point )
     {
-        if ( Target is not { } target || !float.IsFinite( point.X ) || !float.IsFinite( point.Y ) )
+        if ( _session.Target is not { } target || !float.IsFinite( point.X ) || !float.IsFinite( point.Y ) )
         {
             return null;
         }
 
-        var size = Controller.State.Viewport.Size;
+        var size = _session.Controller.State.Viewport.Size;
         var x = ( int ) MathF.Floor( point.X * target.Width / size.Width );
         var y = ( int ) MathF.Floor( point.Y * target.Height / size.Height );
         if ( x < 0 || y < 0 || x >= target.Width || y >= target.Height )

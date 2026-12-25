@@ -1,3 +1,4 @@
+using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Capture;
@@ -82,6 +83,116 @@ internal sealed partial class PreviewSession
 
     internal Task RunCanvasEffect( OperationRequest request ) => _exports.RunCanvasEffect( request );
 
+    internal IPreviewScreenCapture? ScreenCapture => Capture.ScreenCapture;
+
+    internal Func<PreviewCaptureTarget?>? CaptureTargetRequested
+    {
+        get => Capture.CaptureTargetRequested;
+        set => Capture.CaptureTargetRequested = value;
+    }
+
+    internal bool HasDisplayCapture => Capture.HasDisplayCapture;
+
+    internal Func<PreviewDisplayCaptureTarget?>? DisplayCaptureTargetRequested
+    {
+        get => Capture.DisplayCaptureTargetRequested;
+        set => Capture.DisplayCaptureTargetRequested = value;
+    }
+
+    internal Func<IDisposable?>? ExcludeDisplayCaptureWindowsRequested
+    {
+        get => Capture.ExcludeDisplayCaptureWindowsRequested;
+        set => Capture.ExcludeDisplayCaptureWindowsRequested = value;
+    }
+
+    internal Func<PreviewDisplayCaptureTarget, bool>? DisplayRegionAlignmentRequested
+    {
+        get => Capture.DisplayRegionAlignmentRequested;
+        set => Capture.DisplayRegionAlignmentRequested = value;
+    }
+
+    internal Func<bool>? DisplayRegionVisibleRequested
+    {
+        get => Capture.DisplayRegionVisibleRequested;
+        set => Capture.DisplayRegionVisibleRequested = value;
+    }
+
+    internal IPreviewDisplayTextRecognizer? DisplayTextRecognizer => Capture.DisplayTextRecognizer;
+
+    internal string DescribeDisplayTextRecognition( ) => Capture.DescribeDisplayTextRecognition( );
+
+    internal Task CaptureWork => Capture.CaptureWork;
+
+    internal bool CapturePermissionDenied => Capture.CapturePermissionDenied;
+
+    internal void SetCaptureRetryCommand( string command ) => Capture.SetCaptureRetryCommand( command );
+
+    internal void SetCapturePermissionDenied( bool denied ) => Capture.SetCapturePermissionDenied( denied );
+
+    internal void RetryScreenCapture( ) => Capture.RetryScreenCapture( );
+
+    internal Task OpenCaptureSettingsAsync( ) => Capture.OpenCaptureSettingsAsync( );
+
+    internal PreviewCaptureTarget? ReadCaptureTarget( ) => Capture.ReadCaptureTarget( );
+
+    internal static string CaptureDescription( OperationCompletion<OperationMessage> result, UiText text ) =>
+        SessionCapture.CaptureDescription( result, text );
+
+    internal Func<Task> CaptureActivationRequested
+    {
+        get => Capture.CaptureActivationRequested;
+        set => Capture.CaptureActivationRequested = value;
+    }
+
+    internal Task CapturePermissionWork => Capture.CapturePermissionWork;
+
+    internal bool IsCaptureAccessMissing => Capture.IsCaptureAccessMissing;
+
+    internal PreviewCaptureSettings CaptureSettings => Capture.CaptureSettings;
+
+    internal Task RunAuthorizedCapture( OperationRequest request, Func<CancellationToken, Task<OperationCompletion>> worker,
+        bool suppress = false, Func<bool>? authorize = null ) =>
+        Capture.RunAuthorizedCapture( request, worker, suppress, authorize );
+
+    internal static AssetId NewFrozenAsset( ) => SessionCapture.NewFrozenAsset( );
+
+    internal Task WindowWork => Capture.WindowWork;
+
+    internal PreviewCaptureAssets CaptureDesktopAssets( Session snapshot ) => Capture.CaptureDesktopAssets( snapshot );
+
+    internal Task RunRetainedCapture( OperationRequest request, PreviewCaptureAssets assets,
+        Func<CancellationToken, Task<OperationCompletion>> worker, bool suppress = false, bool authorize = false ) =>
+        Capture.RunRetainedCapture( request, assets, worker, suppress, authorize );
+
+    internal Func<CancellationToken, Task>? SampleFrameRequested
+    {
+        get => Capture.SampleFrameRequested;
+        set => Capture.SampleFrameRequested = value;
+    }
+
+    internal Func<Point2, PreviewCaptureTarget, PreviewSampleLocation?>? SampleLocationRequested
+    {
+        get => Capture.SampleLocationRequested;
+        set => Capture.SampleLocationRequested = value;
+    }
+
+    internal IPreviewTextRecognizer? TextRecognizer
+    {
+        get => Capture.TextRecognizer;
+        set => Capture.TextRecognizer = value;
+    }
+
+    internal Func<string, CancellationToken, Task>? RecognitionTextRequested
+    {
+        get => Capture.RecognitionTextRequested;
+        set => Capture.RecognitionTextRequested = value;
+    }
+
+    internal Task RecognitionWork => Capture.RecognitionWork;
+
+    internal bool TrySettleRecognition( InteractionController controller, OperationId operation, CancellationToken stop ) =>
+        Capture.TrySettleRecognition( controller, operation, stop );
+
     internal void TellHostNotice( string text )
     {
         Notice = text;
@@ -162,11 +273,11 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Frozen:
-                ExecuteFrozenEffect( effect );
+                Frozen.ExecuteEffect( effect );
 
                 break;
             case MacEffectHandler.Windows:
-                WindowWork = ListPickerWindowsAsync( ( ListWindows ) effect );
+                Capture.ExecuteWindowsEffect( ( ListWindows ) effect );
 
                 break;
             case MacEffectHandler.Cancel:
@@ -201,11 +312,11 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Canvas:
-                CaptureWork = _exports.RunCanvasEffect( ( OperationRequest ) effect );
+                Capture.SetCaptureWork( _exports.RunCanvasEffect( ( OperationRequest ) effect ) );
 
                 break;
             case MacEffectHandler.Regions:
-                CaptureWork = RunRegionEffect( ( OperationRequest ) effect );
+                Capture.ExecuteRegionEffect( ( OperationRequest ) effect );
 
                 break;
             case MacEffectHandler.Vector:
@@ -217,19 +328,19 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Freeze:
-                CaptureWork = RunBackgroundCapture( ( CaptureBackground ) effect );
+                Capture.ExecuteFreezeEffect( ( CaptureBackground ) effect );
 
                 break;
             case MacEffectHandler.Capture:
-                CaptureWork = RunScreenCapture( ( CaptureScreen ) effect );
+                Capture.ExecuteCaptureEffect( ( CaptureScreen ) effect );
 
                 break;
             case MacEffectHandler.Sampling:
-                CaptureWork = RunScreenSample( ( SampleScreen ) effect );
+                Capture.ExecuteSamplingEffect( ( SampleScreen ) effect );
 
                 break;
             case MacEffectHandler.Recognition:
-                RecognitionWork = RunTextRecognition( ( RecognizeText ) effect );
+                Capture.ExecuteRecognitionEffect( ( RecognizeText ) effect );
 
                 break;
             default:

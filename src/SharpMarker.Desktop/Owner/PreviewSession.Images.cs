@@ -9,12 +9,12 @@ namespace SharpMarker.Desktop;
 
 internal sealed partial class PreviewSession
 {
-    private FrameComposer CreateComposer( InteractionController controller ) => FrameComposer.ForController( controller, ReadFrozenPng,
+    private FrameComposer CreateComposer( InteractionController controller ) => FrameComposer.ForController( controller, Frozen.ReadPng,
         decodedAssets: ReadRenderPixels, backgroundPending: IsRenderBackgroundPending, pixelsConsumed: _decodes.Consumed );
 
-    private bool IsRenderBackgroundPending( AssetId asset ) => !HasFrozenAsset( asset ) && _decodes.IsPending( asset );
+    private bool IsRenderBackgroundPending( AssetId asset ) => !Frozen.HasAsset( asset ) && _decodes.IsPending( asset );
 
-    private RasterPixels? ReadRenderPixels( AssetId asset ) => ReadFrozenPixels( asset ) ?? _decodes.Read( asset );
+    private RasterPixels? ReadRenderPixels( AssetId asset ) => Frozen.ReadPixels( asset ) ?? _decodes.Read( asset );
 
     internal bool HoldsImage( AssetId asset ) => _presentation.HoldsImage( asset );
 
