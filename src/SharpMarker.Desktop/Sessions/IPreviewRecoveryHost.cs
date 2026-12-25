@@ -54,6 +54,12 @@ internal interface IPreviewRecoveryHost
     /// <summary>Updates the opened-backup decision card to match the active session.</summary>
     void RefreshBackupCondition( );
 
+    /// <summary>Whether the active session started as a new unsaved file beside the default session.</summary>
+    bool IsNewSession { get; }
+
+    /// <summary>Starts a new dated session beside the default file so it stays untouched.</summary>
+    void StartNewSession( string homePath );
+
     /// <summary>Shows the unopened-session decision card for a startup file that could not be opened.</summary>
     void ReportUnopenedSession( string path, SessionOperationResult result );
 }

@@ -99,7 +99,7 @@ public sealed class DependencyTests
                 "SessionStore", "SessionStorePolicy", "AutosaveDeadline",
                 "SessionOperations", "SessionOperationResult", "SessionOperationError", "ActiveSession", "RetainedAsset",
                 "SessionCatalogue", "CatalogueResult", "CatalogueEntry", "CatalogueError", "RecentSession", "SaveResult", "SaveError",
-                "SessionInspection", "SessionClearing", "SessionClearResult", "SavedSessionState", "RecoverySessions", "RecoveryObservation",
+                "SessionInspection", "SessionClearing", "SessionClearResult", "SessionNames", "SavedSessionState", "RecoverySessions", "RecoveryObservation",
                 // Shared typed notice formatting; this static table does not construct a desktop service.
                 "SessionErrorNotices",
                 // Static validation of a custom Windows default session path; it opens no session store of its own.

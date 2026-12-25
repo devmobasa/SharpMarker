@@ -78,6 +78,10 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.RefreshBackupCondition( ) => _saver.RefreshBackupCondition( );
 
+    bool IPreviewRecoveryHost.IsNewSession => _saver.StartsNew;
+
+    void IPreviewRecoveryHost.StartNewSession( string homePath ) => _saver.StartNewSession( homePath );
+
     void IPreviewRecoveryHost.ReportUnopenedSession( string path, SessionOperationResult result ) =>
         _saver.ShowUnopenedSession( path, result );
 }

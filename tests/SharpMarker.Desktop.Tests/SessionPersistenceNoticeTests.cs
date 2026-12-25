@@ -93,6 +93,36 @@ public sealed class SessionPersistenceNoticeTests
     }
 
     [AvaloniaFact]
+    public async Task StartingWithAnUnreadableDefaultStartsANewSessionThatSavesCleanlyOnQuit( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var defaultPath = directory.File( "default.wayscriber" );
+        WriteNewerSchema( defaultPath );
+        var before = File.ReadAllBytes( defaultPath );
+        var quits = 0;
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
+        await panel.InitializeRecoveryAsync( );
+        AssertUnopenedCard( session, "default.wayscriber" );
+
+        session.AddTestScene( );
+        await panel.RequestQuitAsync( );
+
+        Assert.Equal( 1, quits );
+        Assert.Equal( before, File.ReadAllBytes( defaultPath ) );
+        Assert.Empty( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
+
+        var paths = AppPaths.ForProfile( directory.Root );
+        var created = Assert.Single( Directory.GetFiles( paths.SessionsDirectory, "*.wayscriber" ) );
+        using var store = new SessionStore( created );
+        var loaded = store.Load( allowMissingImages: true );
+        using var stored = loaded.Value;
+        Assert.True( loaded.Success );
+        Assert.NotNull( stored );
+        Assert.Single( stored.Session.Document.Active.Shapes );
+    }
+
+    [AvaloniaFact]
     public async Task OpeningAnUnreadableFileReportsFailureWithoutUnopenedCardAndKeepsTheCurrentDrawing( )
     {
         using var directory = new PreviewTemporaryDirectory( );

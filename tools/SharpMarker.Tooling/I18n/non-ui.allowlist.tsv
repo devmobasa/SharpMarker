@@ -255,6 +255,8 @@ src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes
 src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/png"	Media type or uniform type identifier of a file or clipboard format; not shown.
 src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"image/tiff"	Media type or uniform type identifier of a file or clipboard format; not shown.
 src/SharpMarker.Desktop/Clipboard/PreviewShapeClipboard.cs	PreviewClipboardTypes	literal	"public.file-url"	Media type or uniform type identifier of a file or clipboard format; not shown.
+src/SharpMarker.Desktop/Sessions/LegacyCheckpointImporter.cs	LegacyCheckpointImporter	interpolated	"$\"{basePath}-{number}\""	Numbered imported-checkpoint archive filename suffix; not interface text.
+src/SharpMarker.Desktop/Sessions/PreviewSessionSaver.Adoption.cs	PreviewSessionSaver	interpolated	"$\" {SessionNames.Dated(_time.GetLocalNow())}\""	Dated session file name, joined from a stored date format; not interface text.
 src/SharpMarker.WindowsLauncher/Program.cs	Program	literal	"--background"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.
 src/SharpMarker.WindowsLauncher/WindowsInstallOptions.cs	WindowsInstallOptions	literal	"--root"	Command-line switch that the desktop apps read or pass to another program; not shown in a window.

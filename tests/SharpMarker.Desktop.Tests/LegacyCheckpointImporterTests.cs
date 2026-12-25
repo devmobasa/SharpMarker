@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
@@ -199,6 +200,49 @@ public sealed class LegacyCheckpointImporterTests
         Assert.Equal( backupBefore, File.ReadAllBytes( directory.File( LegacyCheckpointImporter.BackupFile ) ) );
         Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile + LegacyCheckpointImporter.ImportedSuffix ) ) );
         Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.BackupFile + LegacyCheckpointImporter.ImportedSuffix ) ) );
+    }
+
+    [Fact]
+    public async Task AvoidsOverwritingExistingImportedFilesByPickingAFreeSuffix( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var (drawing, images) = DrawingWithInkImageAndUndo( );
+        var existingImported = directory.File( LegacyCheckpointImporter.PrimaryFile + LegacyCheckpointImporter.ImportedSuffix );
+        File.WriteAllText( existingImported, "earlier-import" );
+        await WriteCheckpointPairAsync( directory.Root, drawing, images, revision: 1 );
+
+        var result = LegacyCheckpointImporter.Import( directory.Root );
+
+        Assert.Equal( LegacyCheckpointImportStatus.Imported, result.Status );
+        Assert.Equal( "earlier-import", File.ReadAllText( existingImported ) );
+        Assert.True( File.Exists( existingImported + "-2" ) );
+        Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile ) ) );
+    }
+
+    [AvaloniaFact]
+    public async Task StartupImportsDirtyLegacyCheckpointAndPreservesStatusAndRecoveryNotice( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var (drawing, images) = DrawingWithInkImageAndUndo( );
+        await WriteCheckpointPairAsync( directory.Root, drawing, images, revision: 2 );
+
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => { }, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
+        try
+        {
+            await panel.InitializeRecoveryAsync( );
+
+            var paths = AppPaths.ForProfile( directory.Root );
+            var archived = Assert.Single( Directory.GetFiles( paths.SessionsDirectory, "*.recovery-*.wayscriber" ) );
+            Assert.Contains( Path.GetFileName( archived ), (( IPreviewRecoveryHost ) panel).RecoveryStatus, StringComparison.Ordinal );
+            Assert.Contains( session.Controller.Build( ), node => node.Key.Owner == "recoveries:dismiss" );
+            Assert.False( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile ) ) );
+            Assert.True( File.Exists( directory.File( LegacyCheckpointImporter.PrimaryFile + LegacyCheckpointImporter.ImportedSuffix ) ) );
+        }
+        finally
+        {
+            await panel.CloseRecoveryAsync( );
+        }
     }
 
     private static (Session Drawing, Dictionary<AssetId, byte[]> Images) DrawingWithInkImageAndUndo( )

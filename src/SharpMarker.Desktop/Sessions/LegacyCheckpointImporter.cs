@@ -231,7 +231,7 @@ internal sealed class LegacyCheckpointImporter
                     continue;
                 }
 
-                var destination = source + ImportedSuffix;
+                var destination = FreeImportedPath( source );
                 files.Move( source, destination, false );
             }
 
@@ -240,6 +240,24 @@ internal sealed class LegacyCheckpointImporter
         catch ( Exception error ) when ( IsAccessError( error ) )
         {
             return Failure( $"Legacy recovery files could not be marked as imported: {error.Message}", error );
+        }
+    }
+
+    private static string FreeImportedPath( string source )
+    {
+        var basePath = source + ImportedSuffix;
+        if ( !Exists( basePath ) )
+        {
+            return basePath;
+        }
+
+        for ( var number = 2; ; number++ )
+        {
+            var candidate = FormattableString.Invariant( $"{basePath}-{number}" );
+            if ( !Exists( candidate ) )
+            {
+                return candidate;
+            }
         }
     }
 
@@ -336,7 +354,7 @@ internal sealed class LegacyCheckpointImporter
     {
         if ( retained is not null )
         {
-            return retained.Retain( ) with { Session = snapshot.Drawing };
+            return retained with { Session = snapshot.Drawing };
         }
 
         return new( snapshot.Drawing, 0, RecoverySourceAssets, DateTimeOffset.MinValue );

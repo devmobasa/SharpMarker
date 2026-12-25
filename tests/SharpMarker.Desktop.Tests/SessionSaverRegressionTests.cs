@@ -234,4 +234,67 @@ public sealed class SessionSaverRegressionTests
 
         Assert.False( files.IsOwnedNamedSession( path => SessionStore.PathComparer.Equals( path, defaultPath ) ) );
     }
+
+    [AvaloniaFact]
+    public async Task RestoreOnStartOffStartsANewSessionWithoutConflictingWithExistingDefault( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var paths = AppPaths.ForProfile( directory.Root );
+        using ( var original = new PreviewSession( ) )
+        {
+            original.AddTestScene( );
+            using var store = new SessionStore( paths.DefaultSession );
+            using var saved = store.Save( original.Snapshot, 0 ).Value;
+            Assert.NotNull( saved );
+        }
+
+        var originalBytes = File.ReadAllBytes( paths.DefaultSession );
+        var config = PreviewProfile.DefaultConfig;
+        new PreviewProfile( directory.Root ).PrepareConfig( config with { Session = config.Session with { RestoreOnStart = false } } )( );
+
+        var quits = 0;
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
+        await panel.InitializeRecoveryAsync( );
+        Assert.Empty( session.Snapshot.Document.Active.Shapes );
+
+        session.AddTestScene( );
+        await panel.RequestQuitAsync( );
+
+        Assert.Equal( 1, quits );
+        Assert.Equal( originalBytes, File.ReadAllBytes( paths.DefaultSession ) );
+        Assert.Empty( Directory.GetFiles( directory.Root, "*.recovery-*.wayscriber" ) );
+
+        var created = Assert.Single( Directory.GetFiles( paths.SessionsDirectory, "*.wayscriber" ) );
+        Assert.DoesNotContain( "conflict", Path.GetFileName( created ), StringComparison.OrdinalIgnoreCase );
+        using var createdStore = new SessionStore( created );
+        var loaded = createdStore.Load( allowMissingImages: true );
+        using var stored = loaded.Value;
+        Assert.True( loaded.Success );
+        Assert.NotNull( stored );
+        Assert.Single( stored.Session.Document.Active.Shapes );
+    }
+
+    [AvaloniaFact]
+    public async Task SilentQuitFromMenuBarDoesNotShowHiddenControlsPanel( )
+    {
+        using var directory = new PreviewTemporaryDirectory( );
+        var defaultPath = directory.File( "default.wayscriber" );
+        var quits = 0;
+        var showedDuringQuit = false;
+        using var session = new PreviewSession( );
+        using var panel = PanelTestFactory.Create( true, ( ) => quits++, session, settingsPath: directory.File( "settings.json" ), windowedSample: false );
+        panel.EnableMenuBar( );
+        panel.Opened += ( _, _ ) => showedDuringQuit = true;
+        await panel.InitializeRecoveryAsync( );
+        Assert.False( panel.IsVisible );
+
+        session.AddTestScene( );
+        await panel.RequestQuitAsync( );
+
+        Assert.Equal( 1, quits );
+        Assert.False( showedDuringQuit );
+        Assert.False( panel.IsVisible );
+        Assert.True( File.Exists( defaultPath ) );
+    }
 }

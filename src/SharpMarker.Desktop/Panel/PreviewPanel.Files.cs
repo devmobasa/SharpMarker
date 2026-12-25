@@ -135,8 +135,12 @@ internal sealed partial class PreviewPanel
                 return;
             }
 
-            ShowControls( );
-            SetDialogMode( active: true );
+            if ( !quitting )
+            {
+                ShowControls( );
+                SetDialogMode( active: true );
+            }
+
             await action( );
         }
         catch ( Exception error ) when ( PreviewFileIO.IsFileActionError( error ) )

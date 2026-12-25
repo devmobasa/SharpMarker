@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Avalonia.Threading;
 using SharpMarker.Config;
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Hosting;
 using SharpMarker.Interaction;
@@ -108,6 +109,25 @@ internal sealed partial class PreviewSessionSaver
         _session.Controller.ShowDecision( new( DecisionKind.SessionBackup, notice.ToString( ), notice, DecisionResolution.Sessions ) );
     }
 
+    internal bool StartsNew => _persistence?.StartsNew == true;
+
+    internal void StartNewSession( string homePath )
+    {
+        if ( _disposed || !_host.ProfileAvailable )
+        {
+            return;
+        }
+
+        var files = _host.SessionFiles;
+        var directory = NativeFiles.ResolvePath( files.Paths.SessionsDirectory );
+        var suffix = $" {SessionNames.Dated( _time.GetLocalNow( ) )}";
+        var path = SessionNames.FreePath( directory, Path.GetFileNameWithoutExtension( homePath ), suffix );
+        var baseline = _session.HasChanges ? Session.Create( ) : _session.Snapshot;
+        ReplacePersistence( path, baseline, ownership: null, seedFromFiles: false );
+        _persistence!.StartNew( path );
+        _persistence.Start( baseline );
+    }
+
     internal void ShowUnopenedSession( string path, SessionOperationResult result )
     {
         var notice = new UnopenedSessionNotice( Path.GetFileName( path ), SessionFailureReason.Of( result ) );
@@ -187,7 +207,7 @@ internal sealed partial class PreviewSessionSaver
         var files = _host.SessionFiles;
         var name = Path.GetFileNameWithoutExtension( drawingPath ?? files.ActivePath );
         _session.Controller.ConfigureSessions(
-            new( name, savedAtUtc, assetBytes, _recent, FileOperationsAvailable: true, AtHome: files.AtDefault )
+            new( name, savedAtUtc, assetBytes, _recent, FileOperationsAvailable: true, AtHome: files.AtDefault && !StartsNew )
             {
                 DamagedCopies = damagedCopies
             } );

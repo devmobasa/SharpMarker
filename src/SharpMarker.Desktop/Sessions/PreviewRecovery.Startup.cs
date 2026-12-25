@@ -156,21 +156,32 @@ internal sealed partial class PreviewRecovery
             _host.SessionFiles.AdoptDefaultOwnership( ownership );
         }
 
-        var importWarning = ReportImportOutcome( ready.Import );
+        var (importWarning, importedName) = ReportImportOutcome( ready.Import );
         var restore = !keepCurrentDrawing && _session.Controller.State.Config.Session.RestoreOnStart;
         var defaultPath = _host.SessionFiles.DefaultPath;
 
         if ( restore )
         {
-            await OpenStartupSessionAsync( defaultPath, restoreDrawing: true, hasImportWarning: importWarning is not null );
+            await OpenStartupSessionAsync( defaultPath, restoreDrawing: true );
         }
         else
         {
-            await RecordHomeInRecentAsync( defaultPath );
-            if ( !keepCurrentDrawing && importWarning is null )
+            var hasSavedDefault = await RecordHomeInRecentAsync( defaultPath );
+            if ( hasSavedDefault )
+            {
+                _host.StartNewSession( defaultPath );
+            }
+
+            if ( !keepCurrentDrawing )
             {
                 Status = Text.Ready;
             }
+        }
+
+        if ( importedName is not null )
+        {
+            var baseStatus = string.IsNullOrWhiteSpace( Status ) ? Text.Ready : Status;
+            Status = Text.EarlierInRecent( baseStatus, importedName );
         }
 
         if ( !_host.Quitting )
@@ -181,7 +192,7 @@ internal sealed partial class PreviewRecovery
         }
     }
 
-    private string? ReportImportOutcome( LegacyCheckpointImportResult import )
+    private (string? Warning, string? ImportedName) ReportImportOutcome( LegacyCheckpointImportResult import )
     {
         switch ( import.Status )
         {
@@ -189,24 +200,26 @@ internal sealed partial class PreviewRecovery
                 var detail = import.Error ?? "Legacy recovery checkpoint could not be imported.";
                 var cause = import.Cause ?? new IOException( detail );
                 Failures.Report( PreviewFailureNames.RecoveryStart, cause );
-                Status = Text.Unavailable( detail );
                 _session.Controller.Tell( detail );
 
-                return detail;
+                return (Text.Unavailable( detail ), null);
             case LegacyCheckpointImportStatus.Imported when import.Entry is { } entry:
-                var name = Path.GetFileName( entry.Path );
-                Status = Text.EarlierInRecent( Text.Ready, name );
-
-                return null;
+                return (null, Path.GetFileName( entry.Path ));
             default:
-                return null;
+                return (null, null);
         }
     }
 
-    private async Task RecordHomeInRecentAsync( string defaultPath )
+    private async Task<bool> RecordHomeInRecentAsync( string defaultPath )
     {
         var cataloguePath = _host.SessionFiles.Paths.Catalogue;
-        await Task.Run( ( ) => new SessionCatalogue( cataloguePath ).RecordFile( defaultPath ) );
+
+        return await Task.Run( ( ) =>
+        {
+            new SessionCatalogue( cataloguePath ).RecordFile( defaultPath );
+
+            return SessionNames.IsSaved( defaultPath );
+        } );
     }
 
     private void ReportRecoveryUnavailable( Exception error )
@@ -255,8 +268,9 @@ internal sealed partial class PreviewRecovery
         _session.ShowRecoveryNotices( _recoveryNotices.Length );
         var windows = OperatingSystem.IsWindows( );
         var name = Path.GetFileNameWithoutExtension( windows ? sessionPath : _host.DrawingPath ) ?? Text.UntitledSession;
+        var atHome = !_host.IsNewSession && (windows ? _host.SessionFiles.AtDefault : _host.DrawingPath is null);
         _session.Controller.ConfigureSessions( new( name,
-            Recent: found.Recent, FileOperationsAvailable: true, AtHome: windows ? _host.SessionFiles.AtDefault : _host.DrawingPath is null )
+            Recent: found.Recent, FileOperationsAvailable: true, AtHome: atHome )
         { DamagedCopies = found.Copies } );
 
         if ( warning is not null )
@@ -265,7 +279,7 @@ internal sealed partial class PreviewRecovery
         }
     }
 
-    private async Task OpenStartupSessionAsync( string path, bool restoreDrawing, bool hasImportWarning = false )
+    private async Task OpenStartupSessionAsync( string path, bool restoreDrawing )
     {
         var files = _host.SessionFiles;
         using var captured = files.Capture( _session.Snapshot );
@@ -280,7 +294,7 @@ internal sealed partial class PreviewRecovery
 
         if ( !delivery.Result.Success || delivery.Result.Active is not { } active )
         {
-            ReportStartupOpenFailure( path, delivery.Result, hasImportWarning );
+            ReportStartupOpenFailure( path, delivery.Result );
 
             return;
         }
@@ -298,14 +312,11 @@ internal sealed partial class PreviewRecovery
         Status = Text.ReopenedSession;
     }
 
-    private void ReportStartupOpenFailure( string path, SessionOperationResult result, bool hasImportWarning )
+    private void ReportStartupOpenFailure( string path, SessionOperationResult result )
     {
         if ( result.LoadError == LoadError.NotFound )
         {
-            if ( !hasImportWarning )
-            {
-                Status = Text.Ready;
-            }
+            Status = Text.Ready;
 
             return;
         }
@@ -313,12 +324,13 @@ internal sealed partial class PreviewRecovery
         if ( result.Error == SessionOperationError.Locked )
         {
             Status = Text.DefaultSessionOwned;
-        }
-        else
-        {
-            Status = Text.Unavailable( SessionFailureReason.Of( result ).Name );
+            _session.Controller.Tell( Text.DefaultSessionOwned );
+
+            return;
         }
 
+        Status = Text.Unavailable( SessionFailureReason.Of( result ).Name );
+        _host.StartNewSession( path );
         _host.ReportUnopenedSession( path, result );
     }
 
