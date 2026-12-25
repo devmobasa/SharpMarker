@@ -175,7 +175,7 @@ public sealed class SurfaceStack
     }
 
     /// <summary>Whether a surface open has one of <paramref name="traits"/>; it allocates nothing, for checks made on every frame.</summary>
-    public bool HasSurfaceWith( SurfaceTraits traits )
+    internal bool HasSurfaceWith( SurfaceTraits traits )
     {
         for ( var index = 0; index < _surfaces.Count; index++ )
         {
