@@ -104,6 +104,8 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal float Scale => _presentation.Scale;
 
+    internal TimeProvider Time => _time;
+
     internal long Now => _time.GetTimestamp( );
 
     internal TimeSpan Elapsed( long start, long end ) => _time.GetElapsedTime( start, end );

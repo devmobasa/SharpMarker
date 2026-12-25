@@ -59,6 +59,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
         SizeToContent = SizeToContent.Height;
         CanResize = false;
         _autosave = new( _session, CanAutosave, AutosaveBlocked, StartAutosave );
+        _saver = new( _session, this );
         _gate = new( ( ) => _autosave.Observe( ) );
         _status = new( _session );
         _canvas = new( _session, services?.Clipboard, composition ) { Focusable = true };
@@ -183,6 +184,7 @@ internal sealed partial class PreviewPanel : Window, IDisposable
 
     private void ApplyLoadedProfile( PreviewPreferences preferences )
     {
+        _saver.SyncSettings( );
         _autosave.Observe( );
         _shortcutControls.RefreshLocalShortcut( );
         _overlay.PreferDisplay( preferences.Authored.Overlay.PreferredOutput );

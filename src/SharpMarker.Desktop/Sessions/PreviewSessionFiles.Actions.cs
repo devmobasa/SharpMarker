@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Images;
@@ -125,4 +126,59 @@ internal sealed partial class PreviewSessionFiles
         SavedSessionState.Unreadable => SavedFileState.Unreadable,
         _ => SavedFileState.NoFile
     };
+
+    private string Destination( SessionFileAction? action, string? target, string activePath, string defaultPath )
+    {
+        if ( action is SessionFileAction.ForgetRecent or SessionFileAction.Info or SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies )
+        {
+            return activePath;
+        }
+
+        if ( action == SessionFileAction.Home )
+        {
+            return defaultPath;
+        }
+
+        if ( action is null or SessionFileAction.Open )
+        {
+            return SessionStore.ResolvePath( target ?? activePath );
+        }
+
+        if ( !IsValidName( target ) )
+        {
+            throw new ArgumentException( $"Enter a session name of 1–{MaximumNameCharacters} characters without path separators or control characters." );
+        }
+
+        return SessionStore.ResolvePath( Path.Combine( Paths.SessionsDirectory, $"{target}.{PreviewSessionFileNames.Extension}" ) );
+    }
+
+    private const int MaximumNameCharacters = 64;
+
+    private static bool IsValidName( string? name ) => name is { Length: >= 1 and <= MaximumNameCharacters } &&
+        name is not (StorageNames.CurrentDirectory or PreviewSessionFileNames.ParentDirectory) && !name.Any( char.IsControl ) &&
+        name.IndexOfAny( ['/', '\\'] ) < 0;
+
+    internal static ImmutableArray<RecentSessionItem> Recent( SessionCatalogue catalogue ) => catalogue
+        .Load( ).Entries
+        .Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing ) )
+        .ToImmutableArray( );
+
+    internal static string? DrawingPathAfter( string? activePath, string? currentPath, string defaultPath )
+    {
+        if ( OperatingSystem.IsWindows( ) && SessionStore.PathComparer.Equals( activePath, defaultPath ) )
+        {
+            return null;
+        }
+
+        return activePath ?? currentPath;
+    }
+
+    private sealed class NoopLease : IDisposable
+    {
+        internal static readonly NoopLease Instance = new( );
+
+        public void Dispose( )
+        {
+        }
+    }
 }

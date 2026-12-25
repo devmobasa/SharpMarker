@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
+using SharpMarker.Hosting;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Persistence;
 
@@ -84,6 +85,9 @@ internal sealed class PreviewSessionFileDelivery( SessionOperationResult result,
 
     internal IDisposable? TakeLease( string path ) => leases.Remove( path, out var lease ) ? lease : null;
 
+    internal SessionOwnership? TakeOwnership( string path ) =>
+        TakeLease( path ) is { } lease ? new( SessionStore.ResolvePath( path ), lease ) : null;
+
     public void Dispose( )
     {
         Result.Active?.Value.Dispose( );
@@ -159,6 +163,13 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     internal bool IsDefault( string? path ) => SessionStore.PathComparer.Equals( path, DefaultPath );
 
+    internal bool OwnsDefault( string path ) => _defaultOwnership is not null && IsDefault( path );
+
+    internal SessionOwnership? DefaultOwnershipFor( string path ) =>
+        OwnsDefault( path ) ? new( SessionStore.ResolvePath( path ), NoopLease.Instance ) : null;
+
+    internal void ClearRecoveredNamed( ) => _recoveredNamed = false;
+
     // An untitled drawing keeps its Save prompt. An explicit Home drawing follows a conflict copy just like a named drawing.
     internal bool ShouldAdoptDrawingPath( string? currentPath, bool explicitFile ) =>
         explicitFile || !AtDefault && (currentPath is not null || OperatingSystem.IsWindows( ));
@@ -215,6 +226,18 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
             DateTimeOffset.MinValue );
     }
 
+    internal void SyncActive( ActiveSession active, bool replacesDrawing = false )
+    {
+        var next = new ActiveSession( active.Path, active.Value.Retain( ) );
+        _active?.Value.Dispose( );
+        _active = next;
+        _recoveredNamed = false;
+        if ( replacesDrawing )
+        {
+            DrawingGeneration++;
+        }
+    }
+
     internal void Adopt( PreviewSessionFileDelivery delivery )
     {
         if ( delivery.Result.Active is not { } active )
@@ -267,9 +290,9 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
     /// <summary>Capture every mutable ownership value on the owner before handing immutable inputs to a worker.</summary>
     internal Func<PreviewSessionFileDelivery> Prepare( StoredSession snapshot, SessionFileAction? action, string? target, Session? initial,
         SessionStorePolicy policy, CancellationToken stop, Size2? canvas = null, DamagedSessionCopies? damagedCopies = null,
-        bool startup = false, bool saveAs = false )
+        bool startup = false, bool saveAs = false, bool sourceOwned = false )
     {
-        var source = new FileSource( ActivePath, _ownership is not null, saveAs,
+        var source = new FileSource( ActivePath, _ownership is not null || sourceOwned, saveAs,
             DefaultPath, !deferredDefault || _defaultOwnership is not null && (DefaultReady || startup), deferredDefault,
             pending?.Invoke( ) ?? ImmutableDictionary<AssetId, byte[]>.Empty )
         {
@@ -415,47 +438,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
         IReadOnlyDictionary<AssetId, byte[]> assets ) => source is null
         ? operations.SaveAs( snapshot, destination, assets )
         : operations.SaveAs( source, snapshot, destination, assets );
-
-    private string Destination( SessionFileAction? action, string? target, string activePath, string defaultPath )
-    {
-        if ( action == SessionFileAction.ForgetRecent )
-        {
-            return activePath;
-        }
-
-        if ( action == SessionFileAction.Home )
-        {
-            return defaultPath;
-        }
-
-        if ( action is SessionFileAction.Info or SessionFileAction.Clear or SessionFileAction.RemoveDamagedCopies )
-        {
-            return activePath;
-        }
-
-        if ( action is null or SessionFileAction.Open )
-        {
-            return SessionStore.ResolvePath( target ?? activePath );
-        }
-
-        if ( !IsValidName( target ) )
-        {
-            throw new ArgumentException( $"Enter a session name of 1–{MaximumNameCharacters} characters without path separators or control characters." );
-        }
-
-        return SessionStore.ResolvePath( Path.Combine( Paths.SessionsDirectory, $"{target}.{PreviewSessionFileNames.Extension}" ) );
-    }
-
-    private const int MaximumNameCharacters = 64;
-
-    private static bool IsValidName( string? name ) => name is { Length: >= 1 and <= MaximumNameCharacters } &&
-        name is not (StorageNames.CurrentDirectory or PreviewSessionFileNames.ParentDirectory) && !name.Any( char.IsControl ) &&
-        name.IndexOfAny( ['/', '\\'] ) < 0;
-
-    internal static ImmutableArray<RecentSessionItem> Recent( SessionCatalogue catalogue ) => catalogue
-        .Load( ).Entries
-        .Select( item => new RecentSessionItem( item.Entry.DisplayName, item.Entry.Path, item.Missing ) )
-        .ToImmutableArray( );
 
     public void Dispose( )
     {

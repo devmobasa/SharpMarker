@@ -13,14 +13,14 @@ internal sealed partial class PreviewPanel
                                  !HasRecoveredNamedDrawing && (!OperatingSystem.IsWindows( ) ||
                                   _sessionFiles is { } files && (files.DefaultReady || files.OwnsNamedSession));
 
-    private bool AutosaveBlocked( ) => _gate.Busy || !_sessionWork.IsCompleted || _session.Controller.HasGesture ||
+    private bool AutosaveBlocked( ) => _gate.Busy || !_saver.SessionWork.IsCompleted || _session.Controller.HasGesture ||
                                       _session.Controller.Router.AcceptsText;
 
     private void StartAutosave( Session snapshot ) => TrackSessionWork( SaveSessionEffectAsync( snapshot, automatic: true ) );
 
     private void TrackSessionWork( Task work )
     {
-        _sessionWork = work;
+        _saver.TrackFileWork( work );
         _ = RescheduleAfterSessionWorkAsync( work );
     }
 

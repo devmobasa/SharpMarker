@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Domain;
 using SharpMarker.Interaction;
@@ -5,8 +6,10 @@ using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewPanel
+internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
 {
+    private readonly PreviewSessionSaver _saver;
+
     private PreviewSessionFiles? _sessionFiles;
 
     private readonly SemaphoreSlim _sessionWriter = new( 1 );
@@ -16,9 +19,48 @@ internal sealed partial class PreviewPanel
     private PreviewSessionFiles SessionFiles =>
         PreviewSessionFiles.RequireProfile( _profileAvailable, ref _sessionFiles, StateDirectory, ( ) => _session.ImageAssets );
 
-    private Task _sessionWork = Task.CompletedTask;
+    internal Task SessionWork => _saver.SessionWork;
 
-    internal Task SessionWork => _sessionWork;
+    bool IPreviewSessionSaverHost.Quitting => _gate.Quitting;
+
+    bool IPreviewSessionSaverHost.ProfileAvailable => _profileAvailable;
+
+    string IPreviewSessionSaverHost.StateDirectory => StateDirectory;
+
+    PreviewSessionFiles IPreviewSessionSaverHost.SessionFiles => SessionFiles;
+
+    PreviewSessionFiles? IPreviewSessionSaverHost.CurrentSessionFiles => _sessionFiles;
+
+    void IPreviewSessionSaverHost.OnSaveAccepted( Session savedSnapshot, SessionOperationResult result, ImmutableArray<RecentSessionItem> recent,
+        DamagedSessionCopies damagedCopies, bool explicitFile, Guid drawingId, SessionInfo savedInfo )
+    {
+        var files = SessionFiles;
+        if ( files.ShouldAdoptDrawingPath( _drawingPath, explicitFile ) )
+        {
+            _drawingPath = PreviewSessionFiles.DrawingPathAfter( result.Active?.Path, _drawingPath, files.DefaultPath );
+            if ( result.Success && (explicitFile || result.ConflictCopy) )
+            {
+                _session.Controller.AdoptSavedIdentity( drawingId, savedInfo );
+            }
+
+            if ( result.Success )
+            {
+                _session.MarkSaved( savedSnapshot );
+            }
+        }
+
+        ConfigureSessionPanel( result.Active?.Value.SavedAtUtc, result.Active?.Value.AssetBytes, recent, damagedCopies );
+        if ( result.Success )
+        {
+            _autosave.Saved( savedSnapshot );
+        }
+        else
+        {
+            _autosave.Failed( );
+        }
+
+        UpdateDrawingStatus( );
+    }
 
     private void SessionEffect( Effect effect )
     {
@@ -71,7 +113,7 @@ internal sealed partial class PreviewPanel
                 return;
             }
 
-            var saved = await SaveSessionSnapshotAsync( snapshot );
+            var saved = await SaveSessionSnapshotAsync( snapshot, force: !automatic );
             if ( !saved )
             {
                 _autosave.Failed( );
@@ -87,7 +129,8 @@ internal sealed partial class PreviewPanel
         }
     }
 
-    private async Task<bool> SaveSessionSnapshotAsync( Session snapshot, bool explicitFile = false, string? chosenPath = null, bool saveAs = false )
+    private async Task<bool> SaveSessionSnapshotAsync( Session snapshot, bool explicitFile = false, string? chosenPath = null, bool saveAs = false,
+        bool force = false )
     {
         var files = SessionFiles;
         var controller = _session.Controller;
@@ -96,56 +139,34 @@ internal sealed partial class PreviewPanel
 
         bool IsCurrentDrawing( ) => !_gate.Quitting && ReferenceEquals( controller, _session.Controller ) && generation == files.DrawingGeneration;
 
+        var isActiveSave = !saveAs &&
+            !files.IsRecoveredNamed &&
+            (chosenPath is null || SessionStore.PathComparer.Equals( chosenPath, files.ActivePath ));
+
+        if ( isActiveSave )
+        {
+            if ( _sessionFlight is not null )
+            {
+                await _sessionWriter.WaitAsync( );
+                _sessionWriter.Release( );
+            }
+
+            if ( !IsCurrentDrawing( ) )
+            {
+                return false;
+            }
+
+            return !explicitFile && pending?.HasSaved( snapshot ) == true || await _saver.SaveAsync( snapshot, explicitFile, force );
+        }
+
+        // Save As / Rename / recovered named drawings still run through PreviewSessionFiles.
+        await _saver.WaitForSaveAsync( );
         await _sessionWriter.WaitAsync( );
         try
         {
-            if ( !IsCurrentDrawing( ) )
-            {
-                return false;
-            }
-
-            // Save As and Rename can already have published this exact snapshot under the new name.
-            if ( !explicitFile && pending?.HasSaved( snapshot ) == true )
-            {
-                return true;
-            }
-
-            // Only a picker fixes a destination. Otherwise Prepare snapshots the current path with its revision.
-            var drawingId = _session.Snapshot.Info.Id;
-            using var retained = files.Capture( snapshot );
-            var policy = SessionStorePolicy.From( controller.State.Config );
-            var work = files.Prepare( retained, null, chosenPath, null, policy, CancellationToken.None, saveAs: saveAs );
-            using var delivery = await Task.Run( work );
-            if ( !IsCurrentDrawing( ) )
-            {
-                return false;
-            }
-
-            delivery.RequirePublished( );
-            files.Adopt( delivery );
-            _session.ImagesPersisted( delivery.Result.Active!.Value );
-            if ( files.ShouldAdoptDrawingPath( _drawingPath, explicitFile ) )
-            {
-                _drawingPath = delivery.DrawingPathAfter( _drawingPath, files.DefaultPath );
-
-                if ( delivery.Result.Success )
-                {
-                    if ( explicitFile || delivery.Result.ConflictCopy )
-                    {
-                        controller.AdoptSavedIdentity( drawingId, delivery.Result.Active!.Value.Session.Info );
-                    }
-
-                    _session.MarkSaved( snapshot );
-                }
-            }
-
-            ConfigureSessionPanel( delivery );
-            if ( delivery.Result.Success )
-            {
-                _autosave.Saved( snapshot );
-            }
-
-            return delivery.Result.Success;
+            return IsCurrentDrawing( ) &&
+                (!explicitFile && pending?.HasSaved( snapshot ) == true ||
+                 await _saver.SaveViaFilesAsync( snapshot, chosenPath, saveAs, explicitFile, IsCurrentDrawing ));
         }
         finally
         {
@@ -244,6 +265,7 @@ internal sealed partial class PreviewPanel
 
     private async Task<OperationCompletion> RunSessionFileWorkerAsync( SessionFileFlight flight, string? target, CancellationToken stop )
     {
+        await _saver.WaitForSaveAsync( );
         await _sessionWriter.WaitAsync( stop );
         try
         {
@@ -257,10 +279,11 @@ internal sealed partial class PreviewPanel
                 return request.Fail( refusal );
             }
 
-            using var retained = files.Capture( request.Snapshot );
+            using var retained = _saver.Capture( request.Snapshot );
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
             var initial = flight.InitialSession( _session, target );
-            var work = files.Prepare( retained, request.Action, target, initial, policy, stop, request.Canvas, request.DamagedCopies );
+            var work = files.Prepare( retained, request.Action, target, initial, policy, stop, request.Canvas, request.DamagedCopies,
+                sourceOwned: _saver.OwnsPath( files.ActivePath ) );
             var transfer = await Task.Run( work, stop );
             flight.Transfer = transfer;
             stop.ThrowIfCancellationRequested( );
@@ -281,7 +304,7 @@ internal sealed partial class PreviewPanel
         transfer.Accepted = true;
         if ( transfer.Result.Active is { } active && transfer.Adopt )
         {
-            SessionFiles.Adopt( transfer );
+            AdoptDelivery( transfer, PreviewSessionFiles.ReplacesDrawing( transfer.Action ) );
             _session.ImagesPersisted( active.Value );
             _drawingPath = transfer.DrawingPathAfter( _drawingPath, SessionFiles.DefaultPath );
 
@@ -296,16 +319,24 @@ internal sealed partial class PreviewPanel
         _recovery.Schedule( );
     }
 
-    private void ConfigureSessionPanel( PreviewSessionFileDelivery transfer )
+    private void AdoptDelivery( PreviewSessionFileDelivery delivery, bool replacesDrawing ) =>
+        _saver.AdoptDelivery( delivery, replacesDrawing );
+
+    private void ConfigureSessionPanel( PreviewSessionFileDelivery transfer ) =>
+        ConfigureSessionPanel( transfer.Result.Active?.Value.SavedAtUtc, transfer.Result.Active?.Value.AssetBytes,
+            transfer.Recent, transfer.DamagedCopies );
+
+    private void ConfigureSessionPanel( DateTimeOffset? savedAtUtc, long? assetBytes, ImmutableArray<RecentSessionItem> recent,
+        DamagedSessionCopies damagedCopies )
     {
-        var name = Path.GetFileNameWithoutExtension( _drawingPath ?? SessionFiles.ActivePath );
-        _session.Controller.ConfigureSessions( transfer.PanelInfo( name, SessionFiles.AtDefault ) );
+        _saver.ConfigureSessionPanel( _drawingPath, savedAtUtc, assetBytes, recent, damagedCopies );
     }
 
     private void RetireSessionFiles( )
     {
         var files = _sessionFiles;
         _sessionFiles = null;
+        _saver.Dispose( );
         if ( files is not null )
         {
             _ = RetireSessionFilesAsync( files );

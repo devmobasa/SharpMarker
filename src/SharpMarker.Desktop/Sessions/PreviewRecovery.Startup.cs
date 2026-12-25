@@ -381,7 +381,7 @@ internal sealed partial class PreviewRecovery
             return;
         }
 
-        files.Adopt( delivery );
+        _host.AdoptStartupDelivery( delivery );
         if ( !restoreDrawing )
         {
             return;

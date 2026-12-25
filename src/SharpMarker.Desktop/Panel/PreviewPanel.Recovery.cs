@@ -27,6 +27,8 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
         try
         {
+            _saver.WaitForShutdown( );
+            _saver.Dispose( );
             _sessionFiles?.ReleaseDefaultOwnership( );
         }
         finally
@@ -71,16 +73,18 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     async Task<Session> IPreviewRecoveryHost.ReadSavedDrawingAsync( string path )
     {
+        await _saver.WaitForSaveAsync( );
         await _sessionWriter.WaitAsync( );
         try
         {
             var files = SessionFiles;
-            using var captured = files.Capture( _session.Snapshot );
+            using var captured = _saver.Capture( _session.Snapshot );
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
-            var work = files.Prepare( captured, SessionFileAction.Open, path, null, policy, CancellationToken.None );
+            var work = files.Prepare( captured, SessionFileAction.Open, path, null, policy, CancellationToken.None,
+                sourceOwned: _saver.OwnsPath( files.ActivePath ) );
             using var delivery = await Task.Run( work );
             delivery.RequirePublished( );
-            files.Adopt( delivery );
+            AdoptDelivery( delivery, replacesDrawing: true );
 
             return delivery.Result.Active!.Value.Session;
         }
@@ -98,5 +102,12 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
 
     void IPreviewRecoveryHost.ScheduleSessionAutosave( ) => _autosave.Observe( );
 
-    void IPreviewRecoveryHost.MarkSessionAutosaved( ) => _autosave.Saved( _session.Snapshot );
+    void IPreviewRecoveryHost.AdoptStartupDelivery( PreviewSessionFileDelivery delivery ) =>
+        AdoptDelivery( delivery, replacesDrawing: true );
+
+    void IPreviewRecoveryHost.MarkSessionAutosaved( )
+    {
+        _autosave.Saved( _session.Snapshot );
+        _saver.MarkAutosaved( _session.Snapshot );
+    }
 }

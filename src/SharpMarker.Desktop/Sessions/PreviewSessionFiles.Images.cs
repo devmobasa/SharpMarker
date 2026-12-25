@@ -8,13 +8,13 @@ namespace SharpMarker.Desktop;
 internal sealed partial class PreviewSessionFiles
 {
     internal Func<CancellationToken, OperationCompletion> PrepareImageReload( LoadImage request, Session snapshot,
-        SessionStorePolicy? policy = null, string? sourcePath = null )
+        SessionStorePolicy? policy = null, string? sourcePath = null, bool sourceOwned = false )
     {
         var scene = snapshot.Document.Active;
         var id = request.Asset ?? (scene.Background as ImageBackground)?.Asset;
         var metadata = id is { } asset ? snapshot.Document.Assets.GetValueOrDefault( asset ) : null;
         var path = sourcePath ?? ActivePath;
-        var owned = _ownership is not null && SessionStore.PathComparer.Equals( path, ActivePath ) ||
+        var owned = (sourceOwned || _ownership is not null) && SessionStore.PathComparer.Equals( path, ActivePath ) ||
                     _defaultOwnership is not null && IsDefault( path );
 
         return stop =>

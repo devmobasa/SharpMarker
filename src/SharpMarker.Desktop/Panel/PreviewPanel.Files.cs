@@ -211,13 +211,15 @@ internal sealed partial class PreviewPanel
             return false;
         }
 
+        await _saver.WaitForSaveAsync( );
         await _sessionWriter.WaitAsync( );
         try
         {
             var files = SessionFiles;
-            using var snapshot = files.Capture( _session.Snapshot );
+            using var snapshot = _saver.Capture( _session.Snapshot );
             var policy = SessionStorePolicy.From( _session.Controller.State.Config );
-            var work = files.Prepare( snapshot, SessionFileAction.Open, path, null, policy, CancellationToken.None );
+            var work = files.Prepare( snapshot, SessionFileAction.Open, path, null, policy, CancellationToken.None,
+                sourceOwned: _saver.OwnsPath( files.ActivePath ) );
             using var delivery = await Task.Run( work );
             if ( _gate.Quitting )
             {

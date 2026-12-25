@@ -55,4 +55,7 @@ internal interface IPreviewRecoveryHost
 
     /// <summary>Treats the current drawing as the last autosave, so a restored recovery copy is not saved again until it changes.</summary>
     void MarkSessionAutosaved( );
+
+    /// <summary>Adopts a startup session delivery into the shared persistence owner.</summary>
+    void AdoptStartupDelivery( PreviewSessionFileDelivery delivery );
 }

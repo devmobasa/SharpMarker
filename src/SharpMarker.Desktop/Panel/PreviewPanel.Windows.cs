@@ -27,7 +27,7 @@ internal sealed partial class PreviewPanel
         _session.SampleLocationRequested = _overlay.SampleLocation;
         if ( _profileAvailable )
         {
-            _session.RetainAssetsRequested = snapshot => SessionFiles.Capture( snapshot );
+            _session.RetainAssetsRequested = snapshot => _saver.Capture( snapshot );
             _session.ReloadImageRequested = PrepareImageReload;
         }
 
@@ -72,7 +72,8 @@ internal sealed partial class PreviewPanel
         var policy = SessionStorePolicy.From( _session.Controller.State.Config );
 
         // Retry missing images at the drawing's source even before the first explicit save after recovery.
-        return SessionFiles.PrepareImageReload( request, _session.Snapshot, policy, _drawingPath );
+        return SessionFiles.PrepareImageReload( request, _session.Snapshot, policy, _drawingPath,
+            sourceOwned: _saver.OwnsPath( _drawingPath ?? SessionFiles.ActivePath ) );
     }
 
     private void CloseControls( WindowClosingEventArgs args )
