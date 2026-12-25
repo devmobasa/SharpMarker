@@ -1,4 +1,5 @@
 using SharpMarker.Domain;
+using SharpMarker.Services.Persistence;
 
 namespace SharpMarker.Desktop;
 
@@ -58,4 +59,10 @@ internal interface IPreviewRecoveryHost
 
     /// <summary>Adopts a startup session delivery into the shared persistence owner.</summary>
     void AdoptStartupDelivery( PreviewSessionFileDelivery delivery );
+
+    /// <summary>Updates the opened-backup decision card to match the active session.</summary>
+    void RefreshBackupCondition( );
+
+    /// <summary>Shows the unopened-session decision card for a startup file that could not be opened.</summary>
+    void ReportUnopenedSession( string path, SessionOperationResult result );
 }

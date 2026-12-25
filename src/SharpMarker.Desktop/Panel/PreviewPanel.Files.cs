@@ -226,6 +226,11 @@ internal sealed partial class PreviewPanel
                 return false;
             }
 
+            if ( !delivery.Result.Success && delivery.Result.Active is null )
+            {
+                _saver.ShowUnopenedSession( path, delivery.Result );
+            }
+
             delivery.RequirePublished( );
             _canvas.CancelInput( );
             _session.Restore( _recovery.WithRestoreTools( delivery.Result.Active!.Value.Session ) );

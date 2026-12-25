@@ -90,6 +90,29 @@ internal sealed partial class PreviewSessionSaver
         }
     }
 
+    internal void RefreshBackupCondition( )
+    {
+        if ( _persistence is not { OpenedBackup: { } backup, SavedAtUtc: { } savedAt } persistence )
+        {
+            _session.Controller.RemoveDecision( DecisionKind.SessionBackup );
+
+            return;
+        }
+
+        var notice = new OpenedBackupNotice( Path.GetFileName( persistence.ActivePath ), savedAt,
+            backup.RootError == LoadError.NotFound, Path.GetFileName( backup.DamagedCopy ), !persistence.LostUndo.IsEmpty );
+
+        _session.Controller.ShowDecision( new( DecisionKind.SessionBackup, notice.ToString( ), notice, DecisionResolution.Sessions ) );
+    }
+
+    internal void ShowUnopenedSession( string path, SessionOperationResult result )
+    {
+        var notice = new UnopenedSessionNotice( Path.GetFileName( path ), SessionFailureReason.Of( result ) );
+        _session.Controller.ShowDecision( new( DecisionKind.SessionUnopened, path, notice, DecisionResolution.Sessions ) );
+    }
+
+    internal void ClearUnopenedSession( ) => _session.Controller.RemoveDecision( DecisionKind.SessionUnopened );
+
     internal void ConfigureSessionPanel( string? drawingPath, DateTimeOffset? savedAtUtc, long? assetBytes,
         ImmutableArray<RecentSessionItem> recent, DamagedSessionCopies damagedCopies )
     {
@@ -138,5 +161,11 @@ internal sealed partial class PreviewSessionSaver
         _running = null;
         _queued = null;
         SyncSettings( );
+    }
+
+    private sealed record UnopenedSessionNotice( string File, SessionFailureReason Reason ) : WorkerNotice
+    {
+        public override string Format( UiText text ) =>
+            text.Decisions.NamedProblem( File, text.Decisions.SessionUnopened( Reason.Name ) );
     }
 }

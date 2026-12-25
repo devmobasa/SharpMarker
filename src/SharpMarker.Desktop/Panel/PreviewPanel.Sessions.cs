@@ -273,6 +273,10 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
             var transfer = await Task.Run( work, stop );
             flight.Transfer = transfer;
             stop.ThrowIfCancellationRequested( );
+            if ( request.Action == SessionFileAction.Open && !transfer.Result.Success && transfer.Result.Active is null && target is not null )
+            {
+                _saver.ShowUnopenedSession( target, transfer.Result );
+            }
 
             return transfer.Completion( _session.Controller.UiText );
         }
@@ -298,6 +302,9 @@ internal sealed partial class PreviewPanel : IPreviewSessionSaverHost
             {
                 _session.MarkSaved( _session.Snapshot );
             }
+
+            _saver.ClearUnopenedSession( );
+            _saver.RefreshBackupCondition( );
         }
 
         ConfigureSessionPanel( transfer );

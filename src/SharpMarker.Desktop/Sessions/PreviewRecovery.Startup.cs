@@ -378,6 +378,11 @@ internal sealed partial class PreviewRecovery
         using var delivery = await Task.Run( work );
         if ( _host.Quitting || !delivery.Result.Success || delivery.Result.Active is not { } active )
         {
+            if ( !_host.Quitting && delivery.Result.LoadError is not (null or LoadError.NotFound) )
+            {
+                _host.ReportUnopenedSession( path, delivery.Result );
+            }
+
             return;
         }
 
@@ -390,6 +395,7 @@ internal sealed partial class PreviewRecovery
         var drawing = OperatingSystem.IsWindows( ) ? policy.LimitHistory( active.Value.Session ) : active.Value.Session;
         _session.Restore( WithRestoreTools( drawing ) );
         _host.DrawingPath = files.IsDefault( active.Path ) ? null : active.Path;
+        _host.RefreshBackupCondition( );
         Status = Text.ReopenedSession;
     }
 

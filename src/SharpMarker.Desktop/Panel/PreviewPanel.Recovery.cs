@@ -105,5 +105,10 @@ internal sealed partial class PreviewPanel : IPreviewRecoveryHost
     void IPreviewRecoveryHost.AdoptStartupDelivery( PreviewSessionFileDelivery delivery ) =>
         AdoptDelivery( delivery, replacesDrawing: true );
 
+    void IPreviewRecoveryHost.RefreshBackupCondition( ) => _saver.RefreshBackupCondition( );
+
+    void IPreviewRecoveryHost.ReportUnopenedSession( string path, SessionOperationResult result ) =>
+        _saver.ShowUnopenedSession( path, result );
+
     void IPreviewRecoveryHost.MarkSessionAutosaved( ) => _saver.MarkAutosaved( _session.Snapshot );
 }
