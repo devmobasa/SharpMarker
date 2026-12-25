@@ -63,11 +63,7 @@ internal sealed class PreviewSessionFileDelivery( SessionOperationResult result,
         return Result.ConflictCopy ? "Saved a conflict copy; the changed original was preserved." : "Session action completed.";
     }
 
-    internal SessionPanelInfo PanelInfo( string name, bool atHome ) =>
-        new( name, Result.Active?.Value.SavedAtUtc, Result.Active?.Value.AssetBytes, Recent, FileOperationsAvailable: true, AtHome: atHome )
-        {
-            DamagedCopies = DamagedCopies
-        };
+    internal bool Accepted { get; set; }
 
     /// <summary>Storage-only cleanup does not turn the automatically saved default session into an explicitly named drawing.</summary>
     internal string? DrawingPathAfter( string? currentPath, string defaultPath )
@@ -80,8 +76,6 @@ internal sealed class PreviewSessionFileDelivery( SessionOperationResult result,
 
         return Result.Active?.Path ?? currentPath;
     }
-
-    internal bool Accepted { get; set; }
 
     internal IDisposable? TakeLease( string path ) => leases.Remove( path, out var lease ) ? lease : null;
 
@@ -167,8 +161,6 @@ internal sealed partial class PreviewSessionFiles( string root, Func<ImmutableDi
 
     internal SessionOwnership? DefaultOwnershipFor( string path ) =>
         OwnsDefault( path ) ? new( SessionStore.ResolvePath( path ), NoopLease.Instance ) : null;
-
-    internal void ClearRecoveredNamed( ) => _recoveredNamed = false;
 
     // An untitled drawing keeps its Save prompt. An explicit Home drawing follows a conflict copy just like a named drawing.
     internal bool ShouldAdoptDrawingPath( string? currentPath, bool explicitFile ) =>

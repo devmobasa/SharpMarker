@@ -46,27 +46,6 @@ internal sealed partial class PreviewSessionSaver
         Adopt( active, delivery.DamagedCopies, replacesDrawing, ownership );
     }
 
-    internal void PrepareAdoption( string path, SessionOwnership? ownership )
-    {
-        if ( _disposed )
-        {
-            ownership?.Dispose( );
-
-            return;
-        }
-
-        var canonical = SessionStore.ResolvePath( path );
-        if ( _persistence is null )
-        {
-            ReplacePersistence( canonical, _session.Snapshot, ownership );
-
-            return;
-        }
-
-        var resolvedOwnership = ownership ?? _host.CurrentSessionFiles?.DefaultOwnershipFor( canonical );
-        _persistence.PrepareAdoption( canonical, resolvedOwnership );
-    }
-
     internal void Adopt( ActiveSession active, DamagedSessionCopies? damagedCopies, bool replacesDrawing, SessionOwnership? ownership = null )
     {
         if ( _disposed )
@@ -77,25 +56,38 @@ internal sealed partial class PreviewSessionSaver
         }
 
         var canonical = SessionStore.ResolvePath( active.Path );
-        if ( _persistence is null )
+        var resolvedOwnership = ownership ?? _host.CurrentSessionFiles?.DefaultOwnershipFor( canonical );
+        try
         {
-            ReplacePersistence( canonical, active.Value.Session, ownership );
-        }
-        else if ( ownership is not null || !OwnsPath( canonical ) )
-        {
-            PrepareAdoption( canonical, ownership );
-        }
+            if ( _persistence is null )
+            {
+                ReplacePersistence( canonical, active.Value.Session, ownership: null );
+            }
 
-        if ( replacesDrawing )
-        {
-            _generation++;
-            _running = null;
-            _queued = null;
-        }
+            if ( resolvedOwnership is not null || !OwnsPath( canonical ) )
+            {
+                _persistence!.PrepareAdoption( canonical, resolvedOwnership );
+                resolvedOwnership = null;
+            }
 
-        _persistence!.Adopt( new( canonical, active.Value ), damagedCopies );
-        _syncedAssets = ImmutableDictionary<AssetId, byte[]>.Empty;
-        SyncSettings( );
+            if ( replacesDrawing )
+            {
+                _generation++;
+                _running = null;
+                _queued = null;
+            }
+
+            _persistence!.Adopt( new( canonical, active.Value ), damagedCopies );
+            _syncedAssets = ImmutableDictionary<AssetId, byte[]>.Empty;
+            SyncSettings( );
+        }
+        catch
+        {
+            resolvedOwnership?.Dispose( );
+            _persistence?.CancelAdoption( );
+
+            throw;
+        }
     }
 
     internal void ConfigureSessionPanel( string? drawingPath, DateTimeOffset? savedAtUtc, long? assetBytes,
