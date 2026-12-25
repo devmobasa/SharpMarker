@@ -385,7 +385,6 @@ src/SharpMarker.App/Overlay/TrayMenuModel.cs	TrayMenuModel	literal	">"	XML entit
 src/SharpMarker.App/Sessions/SessionCoordinator.Conditions.cs	SessionCoordinator	literal	", "	Log detail separator; not interface text.
 src/SharpMarker.App/Sessions/SessionCoordinator.cs	SessionCoordinator	literal	"\n"	Separator in the opaque recovery-copy set identity in SessionCoordinator; private paths are never shown in the card.
 src/SharpMarker.App/Sessions/SessionFailureText.cs	SessionFailureText	literal	", "	Punctuation between already formatted visual-mode captions.
-src/SharpMarker.Hosting/Sessions/SessionRecoveryException.cs	SessionRecoveryException	concatenated	"\"Recovery save failed: \" + message"	Session recovery exception diagnostic for the log.
 src/SharpMarker.App/Sessions/SessionStartup.cs	SessionStartup	interpolated	"$\" {SessionNames.Dated(time.GetLocalNow())}\""	Dated session file name, joined from a stored date format; not interface text.
 src/SharpMarker.App/Showing/DrawingKeyboardPolicy.cs	DrawingKeyboardPolicy	literal	"HYPRLAND_INSTANCE_SIGNATURE"	External compositor environment variable; Sway policy uses the same identity precedence as desktop diagnostics.
 src/SharpMarker.App/Showing/DrawingKeyboardPolicy.cs	DrawingKeyboardPolicy	literal	"SWAYSOCK"	External compositor environment variable; enables the owner's Sway drawing keyboard policy.
@@ -1948,6 +1947,7 @@ src/SharpMarker.Domain/Text/CaptionsText.Metadata.cs	CaptionsText	literal	"Black
 src/SharpMarker.Domain/Text/CaptionsText.Metadata.cs	CaptionsText	literal	"Blur · visual only"	Stored choice value or historical ControlId: the translated caption must not change this identity.
 src/SharpMarker.Domain/Text/CaptionsText.Metadata.cs	CaptionsText	literal	"Pixelate · visual only"	Stored choice value or historical ControlId: the translated caption must not change this identity.
 src/SharpMarker.Hosting/AssemblyInfo.cs	LocalNames	literal	"SharpMarker.Hosting.Tests"	Friend-assembly identity.
+src/SharpMarker.Hosting/Sessions/SessionRecoveryException.cs	SessionRecoveryException	concatenated	"\"Recovery save failed: \" + message"	Session recovery exception diagnostic for the log.
 src/SharpMarker.Interaction/AssemblyInfo.cs	LocalNames	literal	"SharpMarker.Interaction.Tests"	Friend-assembly identity.
 src/SharpMarker.Interaction/Boards/BoardBadgeSurface.cs	BoardBadgeSurface	concatenated	"(readout is null ? \"\" : readout + \" | \") + BoardLabel(document)"	Stable node/command/kind identity or punctuation joining persisted board/page names verbatim (D7).
 src/SharpMarker.Interaction/Boards/BoardBadgeSurface.cs	BoardBadgeSurface	literal	" ●"	Language-neutral unread dot appended to the selected board/page text; contains no words.

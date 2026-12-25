@@ -11,7 +11,7 @@ public sealed partial class SessionPersistenceTests
 
     internal sealed class TestDirectory : IDisposable
     {
-        private readonly string _root = System.IO.Path.Combine( System.IO.Path.GetTempPath( ), "next-runtime-" + Guid.NewGuid( ) );
+        private readonly string _root = System.IO.Path.Combine( NativeFiles.ResolvePath( System.IO.Path.GetTempPath( ) ), $"next-runtime-{Guid.NewGuid( )}" );
 
         internal TestDirectory( ) => Directory.CreateDirectory( _root );
 

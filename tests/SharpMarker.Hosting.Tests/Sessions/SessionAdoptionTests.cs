@@ -1,3 +1,4 @@
+using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Services.Persistence;
 
@@ -66,7 +67,8 @@ public sealed class SessionAdoptionTests
         var root = Directory.CreateTempSubdirectory( "sharp-session-adoption-" );
         try
         {
-            var directory = Directory.CreateDirectory( Path.Combine( root.FullName, "destination" ) ).FullName;
+            var rootPath = NativeFiles.ResolvePath( root.FullName );
+            var directory = Directory.CreateDirectory( Path.Combine( rootPath, "destination" ) ).FullName;
 
             var path = Path.Combine( directory, "Copy.wayscriber" );
             using var store = new SessionStore( path );
@@ -76,9 +78,9 @@ public sealed class SessionAdoptionTests
             Assert.True( reservations.Reserve( path ) );
             var moved = directory + "-moved";
             Directory.Move( directory, moved );
-            Directory.CreateSymbolicLink( directory, Path.Combine( root.FullName, "missing" ) );
+            Directory.CreateSymbolicLink( directory, Path.Combine( rootPath, "missing" ) );
             using var queue = new CompletionQueue<OwnerResult>( result => result.Dispose( ) );
-            var currentPath = Path.Combine( root.FullName, "Current.wayscriber" );
+            var currentPath = Path.Combine( rootPath, "Current.wayscriber" );
             using var persistence = new SessionPersistence( currentPath, TimeProvider.System, result => queue.Post( result ) );
 
             persistence.PrepareAdoption( path, reservations.Take( path ) );
