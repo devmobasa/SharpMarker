@@ -58,7 +58,7 @@ internal sealed class SessionClipboard
                 var read = await _shapeTransport.ReadAsync( PreviewClipboardTypes.Images, budget.Token );
                 var image = await ReadClipboardImage( read, budget.Token );
 
-                return PreviewSession.ImportedResult( image, "Clipboard image" );
+                return SessionImports.ImportedResult( image, "Clipboard image" );
             }
 
             var paste = ( ReadPaste ) request;
@@ -71,7 +71,7 @@ internal sealed class SessionClipboard
 
             var admitted = await ReadClipboardImage( content.Image, budget.Token );
 
-            return PreviewSession.ObjectImageResult( paste.Scene, admitted, viewport, scale, style );
+            return SessionImports.ObjectImageResult( paste.Scene, admitted, viewport, scale, style );
         } );
     }
 

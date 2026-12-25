@@ -304,11 +304,11 @@ internal sealed partial class PreviewSession
         switch ( handler )
         {
             case MacEffectHandler.PdfImport:
-                PdfWork = ImportPdfAsync( ( ImportPdfFile ) effect );
+                Imports.ImportPdf( ( ImportPdfFile ) effect );
 
                 break;
             case MacEffectHandler.Shapes:
-                ImageWork = Clipboard.RunShapeClipboard( ( OperationRequest ) effect );
+                Imports.SetImageWork( Clipboard.RunShapeClipboard( ( OperationRequest ) effect ) );
 
                 break;
             case MacEffectHandler.Canvas:

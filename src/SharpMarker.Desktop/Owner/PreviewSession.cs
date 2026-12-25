@@ -22,8 +22,6 @@ internal sealed partial class PreviewSession : IDisposable
 
     private readonly TimeProvider _time;
 
-    private readonly Queue<Effect> _effects = new( );
-
     private readonly PreviewEffectExecutor _executor;
 
     private readonly PreviewOperationRunner _operations;
@@ -38,6 +36,8 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly SessionClipboard Clipboard;
 
+    internal readonly SessionImports Imports;
+
     private readonly SessionExports _exports;
 
     internal readonly SessionRecording Recording;
@@ -45,8 +45,6 @@ internal sealed partial class PreviewSession : IDisposable
     internal readonly SessionFrozenDesktop Frozen;
 
     internal readonly SessionCapture Capture;
-
-    private bool _applying;
 
     private bool _disposed;
 
@@ -72,6 +70,7 @@ internal sealed partial class PreviewSession : IDisposable
         Capture = new( this, services?.ScreenCapture, services?.DisplayCapture, services?.DisplayTextRecognizer, Frozen, exportService, _time );
 
         Clipboard = new( this, shapeTransport, imageClipboard, _imageCodec );
+        Imports = new( this, _imageCodec, new( ) );
 
         _executor = new( this );
 
@@ -184,27 +183,9 @@ internal sealed partial class PreviewSession : IDisposable
     internal void Apply( Outcome outcome )
     {
         CheckOwner( );
-        foreach ( var effect in outcome.Effects )
-        {
-            _effects.Enqueue( effect );
-        }
-
-        if ( _applying )
+        if ( !_executor.Drain( outcome.Effects ) )
         {
             return;
-        }
-
-        _applying = true;
-        try
-        {
-            while ( _effects.TryDequeue( out var effect ) )
-            {
-                _executor.Execute( effect );
-            }
-        }
-        finally
-        {
-            _applying = false;
         }
 
         _operations.Refresh( );

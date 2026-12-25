@@ -25,6 +25,8 @@ internal sealed partial class PreviewSession
 
     internal void RestoreAcquisition( OperationId operation ) => _operations.RestoreAcquisition( operation );
 
+    internal void FinishAcquisition( OperationId operation, CancellationToken stop ) => _operations.FinishAcquisition( operation, stop );
+
     internal IDisposable? AcquireForOperation( ) => AcquisitionRequested?.Invoke( );
 
     internal void NotifyOperationChanged( ) => OperationChanged?.Invoke( );
