@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using SharpMarker.Config;
 using SharpMarker.Interaction;
 
@@ -38,7 +39,7 @@ internal sealed class PreviewEffectExecutor
 
     internal static IReadOnlyDictionary<Type, MacEffectDisposition> Coverage { get; } = CreateCoverage( );
 
-    internal bool Drain( IEnumerable<Effect> effects )
+    internal bool Drain( ImmutableArray<Effect> effects )
     {
         foreach ( var effect in effects )
         {
@@ -66,7 +67,7 @@ internal sealed class PreviewEffectExecutor
         return true;
     }
 
-    internal void Execute( Effect effect )
+    private void Execute( Effect effect )
     {
         if ( effect is ReadPaste { AsNotes: true } )
         {
