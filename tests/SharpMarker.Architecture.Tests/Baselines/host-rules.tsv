@@ -67,8 +67,6 @@ src/SharpMarker.Desktop/Exports/PreviewExportService.cs	reads System.DateTimeOff
 src/SharpMarker.Desktop/Exports/PreviewExportService.cs	uses SkiaSharp.SKBitmap	2
 src/SharpMarker.Desktop/Exports/PreviewExportService.cs	uses SkiaSharp.SKData	2
 src/SharpMarker.Desktop/Exports/PreviewExportService.cs	uses SkiaSharp.SKEncodedImageFormat	1
-src/SharpMarker.Desktop/Images/PreviewImageCodec.cs	waits on the system clock with SemaphoreSlim.Wait	1
-src/SharpMarker.Desktop/Images/PreviewImageDecodes.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
 src/SharpMarker.Desktop/Host/PreviewLauncher.cs	uses System.Diagnostics.Process	1
 src/SharpMarker.Desktop/Panel/PreviewMenu.cs	uses SkiaSharp.SKAlphaType	1
 src/SharpMarker.Desktop/Panel/PreviewMenu.cs	uses SkiaSharp.SKBitmap	3

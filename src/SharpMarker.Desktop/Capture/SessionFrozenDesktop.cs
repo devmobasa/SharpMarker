@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
+using SharpMarker.Hosting;
 using SharpMarker.Interaction;
 
 namespace SharpMarker.Desktop;
@@ -41,6 +42,7 @@ internal sealed class SessionFrozenDesktop
                 break;
             case SwitchFrozenDesktop switched:
                 _frozenAsset = HasAsset( switched.Asset ) ? switched.Asset : null;
+                _session.Frozen.SyncToCoordinator( _session.Decodes.Coordinator );
                 _session.InvalidateImage( switched.Asset );
 
                 break;
@@ -60,11 +62,22 @@ internal sealed class SessionFrozenDesktop
         _session.Capture.Display.Freeze = null;
         _frozenPixels = ImmutableDictionary<AssetId, RasterPixels>.Empty;
         _frozenPngs = ImmutableDictionary<AssetId, ReadOnlyMemory<byte>>.Empty;
+        _session.Decodes.Coordinator.ClearFrozenTiles( );
 
         foreach ( var asset in assets )
         {
             _session.InvalidatePresentationImages( asset );
         }
+    }
+
+    internal void SyncToCoordinator( ImageDecodeCoordinator coordinator )
+    {
+        if ( _frozenAsset is { } asset && ReadPixels( asset ) is { } pixels )
+        {
+            coordinator.InstallFrozen( asset, pixels );
+        }
+
+        coordinator.InstallFrozenTiles( [.. _frozenPixels.Select( static pair => new FrozenTilePixels( pair.Key, pair.Value ) )] );
     }
 
     private void Install( InstallFrozenAsset frozen )
@@ -87,6 +100,8 @@ internal sealed class SessionFrozenDesktop
         {
             _frozenPixels = _frozenPixels.SetItem( tile.Asset, tile.Pixels );
         }
+
+        SyncToCoordinator( _session.Decodes.Coordinator );
 
         foreach ( var asset in FrozenAssetIds( ) )
         {

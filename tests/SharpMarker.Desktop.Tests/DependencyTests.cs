@@ -52,7 +52,7 @@ public sealed class DependencyTests
         var references = metadata.AssemblyReferences.Select( handle => metadata.GetString( metadata.GetAssemblyReference( handle ).Name ) );
         var allowed = new[]
         {
-            "SharpMarker.Domain", "SharpMarker.Config", "SharpMarker.Interaction", "SharpMarker.Rendering", "SharpMarker.Services"
+            "SharpMarker.Domain", "SharpMarker.Config", "SharpMarker.Interaction", "SharpMarker.Rendering", "SharpMarker.Services", "SharpMarker.Hosting"
         };
         Assert.DoesNotContain( references, name => name.StartsWith( "SharpMarker.", StringComparison.Ordinal ) && !allowed.Contains( name ) );
         AssertPortableServicesBoundary( metadata );

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using SharpMarker.Domain;
 using SharpMarker.Domain.Kinds;
+using SharpMarker.Hosting;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Capture;
 using SharpMarker.Services.Clipboard;
@@ -12,7 +13,7 @@ internal sealed class SessionClipboard
 {
     private readonly PreviewSession _session;
 
-    private readonly PreviewImageCodec _imageCodec;
+    private readonly ImageDecodeSlot _imageCodec;
 
     private readonly Guid _clipboardInstance = Guid.NewGuid( );
 
@@ -24,7 +25,7 @@ internal sealed class SessionClipboard
 
     private readonly IPreviewImageClipboard _imageClipboard;
 
-    internal SessionClipboard( PreviewSession session, IPreviewShapeClipboard transport, IPreviewImageClipboard images, PreviewImageCodec codec )
+    internal SessionClipboard( PreviewSession session, IPreviewShapeClipboard transport, IPreviewImageClipboard images, ImageDecodeSlot codec )
     {
         ArgumentNullException.ThrowIfNull( session );
         ArgumentNullException.ThrowIfNull( transport );

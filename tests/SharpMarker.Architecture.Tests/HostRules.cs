@@ -21,11 +21,11 @@ internal static class HostRules
     /// <summary>The projects each host may reference, and the assemblies it may show its internals to.</summary>
     internal static readonly IReadOnlyDictionary<string, Host> Hosts = new Dictionary<string, Host>
     {
-        [ProjectModel.Desktop] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services"],
+        [ProjectModel.Desktop] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Hosting"],
             ["App.Mac", "Desktop.Tests", "App.Mac.Tests", "App.Windows", "App.Windows.Tests"] ),
         [ProjectModel.AppMac] = new(
-            ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Desktop", "Platform.Mac"], ["App.Mac.Tests"] ),
-        [ProjectModel.AppWindows] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Desktop"],
+            ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Hosting", "Desktop", "Platform.Mac"], ["App.Mac.Tests"] ),
+        [ProjectModel.AppWindows] = new( ["Foundation", "Domain", "Config", "Interaction", "Rendering", "Services", "Hosting", "Desktop"],
             ["App.Windows.Tests"] ),
         [ProjectModel.WindowsLauncher] = new( ["Foundation", "Config"], ["App.Windows.Tests"] )
     };

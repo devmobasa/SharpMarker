@@ -1,4 +1,5 @@
 using Avalonia.Platform;
+using SharpMarker.Hosting;
 using SharpMarker.Services.Capture;
 
 namespace SharpMarker.Desktop;
@@ -13,7 +14,7 @@ internal sealed record PreviewSessionServices
 
     internal IPreviewLauncher? Launcher { get; init; }
 
-    internal PreviewImageCodec? ImageCodec { get; init; }
+    internal ImageDecodeSlot? ImageCodec { get; init; }
 
     internal IPreviewScreenCapture? ScreenCapture { get; init; }
 

@@ -18,6 +18,7 @@
     <ProjectReference Include="../SharpMarker.Interaction/SharpMarker.Interaction.csproj" />
     <ProjectReference Include="../SharpMarker.Rendering/SharpMarker.Rendering.csproj" />
     <ProjectReference Include="../SharpMarker.Services/SharpMarker.Services.csproj" />
+    <ProjectReference Include="../SharpMarker.Hosting/SharpMarker.Hosting.csproj" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />

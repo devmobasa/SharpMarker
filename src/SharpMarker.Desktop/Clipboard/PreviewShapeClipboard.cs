@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SharpMarker.Hosting;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Clipboard;
 
@@ -39,7 +40,7 @@ internal interface IPreviewShapeClipboard
 }
 
 /// <summary>Editable shapes take precedence; failed publication falls back only while the observed clipboard is unchanged.</summary>
-internal sealed class PreviewShapeClipboard( IPreviewShapeClipboard transport, PreviewImageCodec codec )
+internal sealed class PreviewShapeClipboard( IPreviewShapeClipboard transport, ImageDecodeSlot codec )
 {
     private readonly SemaphoreSlim _gate = new( 1, 1 );
 

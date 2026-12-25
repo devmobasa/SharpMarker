@@ -9,7 +9,7 @@ namespace SharpMarker.Hosting;
 public static class SnapshotAssets
 {
     /// <summary>A worker-side asset reader over a retained snapshot; copying a retained file stops with the worker's token.</summary>
-    public static Func<AssetId, ReadOnlyMemory<byte>?> Reader( StoredSession snapshot, FrozenDesktop? frozen,
+    public static Func<AssetId, ReadOnlyMemory<byte>?> Reader( StoredSession? snapshot, FrozenDesktop? frozen,
         IReadOnlyDictionary<AssetId, byte[]> pending, CancellationToken stop )
     {
         var cache = new Dictionary<AssetId, ReadOnlyMemory<byte>?>( );
@@ -40,7 +40,7 @@ public static class SnapshotAssets
     /// Another monitor's tile of a freeze of every monitor, encoded once for this reader on its worker, as a blur across a seam needs; or a
     /// retained file, copied while the token allows; or none.
     /// </summary>
-    private static ReadOnlyMemory<byte>? ReadUncached( StoredSession snapshot, FrozenDesktop? frozen, AssetId id, CancellationToken stop )
+    private static ReadOnlyMemory<byte>? ReadUncached( StoredSession? snapshot, FrozenDesktop? frozen, AssetId id, CancellationToken stop )
     {
         if ( frozen is not null && frozen.Tiles.TryGetValue( id, out var tile ) )
         {
@@ -50,7 +50,7 @@ public static class SnapshotAssets
             return png is null ? null : new ReadOnlyMemory<byte>( png );
         }
 
-        if ( !snapshot.RetainedAssets.TryGetValue( id, out var retained ) )
+        if ( snapshot is null || !snapshot.RetainedAssets.TryGetValue( id, out var retained ) )
         {
             return null;
         }

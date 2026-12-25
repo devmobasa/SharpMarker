@@ -9,21 +9,23 @@ namespace SharpMarker.Desktop;
 internal sealed partial class PreviewSession
 {
     private FrameComposer CreateComposer( InteractionController controller ) => FrameComposer.ForController( controller, Frozen.ReadPng,
-        decodedAssets: ReadRenderPixels, backgroundPending: IsRenderBackgroundPending, pixelsConsumed: _decodes.Consumed );
+        decodedAssets: ReadRenderPixels, backgroundPending: IsRenderBackgroundPending, pixelsConsumed: _decodes.Coordinator.PixelsConsumed );
 
-    private bool IsRenderBackgroundPending( AssetId asset ) => !Frozen.HasAsset( asset ) && _decodes.IsPending( asset );
+    private bool IsRenderBackgroundPending( AssetId asset ) => !Frozen.HasAsset( asset ) && _decodes.Coordinator.IsPending( asset );
 
-    private RasterPixels? ReadRenderPixels( AssetId asset ) => Frozen.ReadPixels( asset ) ?? _decodes.Read( asset );
+    private RasterPixels? ReadRenderPixels( AssetId asset ) => Frozen.ReadPixels( asset ) ?? _decodes.Coordinator.ReadPixels( asset );
 
     internal bool HoldsImage( AssetId asset ) => _presentation.HoldsImage( asset );
 
-    internal void InvalidateImage( AssetId asset )
+    internal void InvalidateImage( AssetId? asset = null )
     {
         _presentation.InvalidateImages( asset );
         NotifyOperationChanged( );
     }
 
-    internal void PauseImageDecodes( ) => _decodes.Active = false;
+    internal void PauseImageDecodes( ) => _decodes.Pause( );
+
+    internal SessionImageDecodes Decodes => _decodes;
 
     internal ImmutableDictionary<AssetId, byte[]> ImageAssets { get; private set; } = ImmutableDictionary<AssetId, byte[]>.Empty;
 
@@ -68,7 +70,8 @@ internal sealed partial class PreviewSession
             case InstallImageAsset installed:
                 ImageAssets = ImageAssets.SetItem( installed.Asset, installed.Png.ToArray( ) );
                 Controller.ImageRestored( installed.Asset );
-                _decodes.Invalidate( installed.Asset );
+                _decodes.Coordinator.AssetInstalled( installed.Asset );
+                InvalidateImage( installed.Asset );
                 if ( ReferenceEquals( Snapshot, _lastSnapshot ) )
                 {
                     DrawingChanged?.Invoke( );
@@ -76,19 +79,19 @@ internal sealed partial class PreviewSession
 
                 break;
             case InstallObjectPixels pixels:
-                _decodes.Install( pixels.Asset, pixels.Pixels, pixels.Deferred );
+                _decodes.InstallObject( pixels );
 
                 break;
             case InstallBackgroundPixels pixels:
-                _decodes.Install( pixels.Asset, pixels.Pixels, false );
+                _decodes.Coordinator.InstallBackground( pixels );
 
                 break;
             case DecodeObjectImage decode:
-                _decodes.Start( decode, decode.Asset, decode.Snapshot );
+                _decodes.Coordinator.StartObject( decode );
 
                 break;
             case DecodeBackgroundImage decode:
-                _decodes.Start( decode, decode.Asset, decode.Snapshot );
+                _decodes.Coordinator.StartBackground( decode, null );
 
                 break;
             case LoadImage reload:

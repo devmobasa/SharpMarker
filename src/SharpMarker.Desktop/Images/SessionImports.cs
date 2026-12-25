@@ -1,4 +1,5 @@
 using SharpMarker.Domain;
+using SharpMarker.Hosting;
 using SharpMarker.Interaction;
 using SharpMarker.Services.Images;
 
@@ -8,9 +9,9 @@ internal sealed class SessionImports
 {
     private readonly PreviewSession _session;
 
-    private readonly PreviewImageCodec _imageCodec;
+    private readonly ImageDecodeSlot _imageCodec;
 
-    internal SessionImports( PreviewSession session, PreviewImageCodec codec, PreviewPdfImporter pdf )
+    internal SessionImports( PreviewSession session, ImageDecodeSlot codec, PreviewPdfImporter pdf )
     {
         ArgumentNullException.ThrowIfNull( session );
         ArgumentNullException.ThrowIfNull( codec );

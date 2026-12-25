@@ -281,7 +281,9 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Cancel:
-                _operations.Cancel( (( CancelOperation ) effect).Operation );
+                var canceled = (( CancelOperation ) effect).Operation;
+                _operations.Cancel( canceled );
+                _decodes.Cancel( canceled );
 
                 break;
             case MacEffectHandler.TrayResult:

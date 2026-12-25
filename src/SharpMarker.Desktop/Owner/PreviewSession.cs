@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using Avalonia.Platform;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Hosting;
 using SharpMarker.Interaction;
 using SharpMarker.Rendering;
 using SkiaSharp;
@@ -26,9 +27,9 @@ internal sealed partial class PreviewSession : IDisposable
 
     private readonly PreviewOperationRunner _operations;
 
-    private readonly PreviewImageCodec _imageCodec;
+    private readonly ImageDecodeSlot _imageCodec;
 
-    private readonly PreviewImageDecodes _decodes;
+    private readonly SessionImageDecodes _decodes;
 
     internal readonly PreviewSessionLinks Links;
 
@@ -76,9 +77,8 @@ internal sealed partial class PreviewSession : IDisposable
 
         _operations = new( this, _time );
 
-        _decodes = new( this, _imageCodec, _time );
-
         Controller = CreateController( Preferences, _time, _text, new( PreviewSizes.Width, PreviewSizes.Height ), null );
+        _decodes = new( this, _imageCodec, _time );
         _presentation = new( CreateComposer( Controller ) );
 
         _saved = Controller.State.Session;
@@ -88,7 +88,7 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal InteractionController Controller { get; private set; }
 
-    internal PreviewImageCodec ImageCodec => _imageCodec;
+    internal ImageDecodeSlot ImageCodec => _imageCodec;
 
     internal void InvalidatePresentationImages( AssetId asset ) => _presentation.InvalidateImages( asset );
 
@@ -140,7 +140,7 @@ internal sealed partial class PreviewSession : IDisposable
             Frozen.Clear( );
             var scale = Scale;
             _presentation.Dispose( );
-            _decodes.Reset( );
+            _decodes.Reset( next );
             Controller = next;
             next.ShowRecoveryNotice( _recoveryNoticeCount );
             _presentation = new( CreateComposer( next ), scale );
@@ -162,11 +162,6 @@ internal sealed partial class PreviewSession : IDisposable
     internal Outcome Handle( InputEvent input )
     {
         CheckOwner( );
-        if ( input is Completed completed )
-        {
-            _decodes.Completed( completed );
-        }
-
         var outcome = Controller.Handle( input );
         Apply( outcome );
 
@@ -216,8 +211,7 @@ internal sealed partial class PreviewSession : IDisposable
     {
         CheckOwner( );
         _ = _presentation.RequireTarget( );
-        _decodes.Active = true;
-        _decodes.BeginFrame( );
+        _decodes.SyncBeforeRender( );
         var result = _presentation.Render( Controller.Build( ), Controller.State.Viewport );
         _decodes.Schedule( );
 

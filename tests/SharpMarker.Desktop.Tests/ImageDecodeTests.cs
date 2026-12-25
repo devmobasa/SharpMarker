@@ -1,6 +1,7 @@
 using Avalonia.Headless.XUnit;
 using SharpMarker.Config;
 using SharpMarker.Domain;
+using SharpMarker.Hosting;
 using SharpMarker.Interaction;
 using SkiaSharp;
 
@@ -82,7 +83,7 @@ public sealed class ImageDecodeTests
     public async Task BusyCodecDefersThenRetriesBackgroundAndObjectPixels( bool background )
     {
         var time = new ReadinessTestTime( );
-        var codec = new PreviewImageCodec( );
+        var codec = new ImageDecodeSlot( );
         var clipboard = new ImageClipboardTests.ShapeTransport { Data = new( "image/png", TestImages.Png( ) ) };
         using var session = new PreviewSession( new PreviewSessionServices { Time = time, ShapeClipboard = clipboard, ImageCodec = codec } );
         session.Resize( new( 320, 240 ), 1 );
