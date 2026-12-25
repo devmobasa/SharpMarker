@@ -17,7 +17,7 @@ internal sealed partial class PreviewSession
 
     internal bool HoldsImage( AssetId asset ) => _presentation.HoldsImage( asset );
 
-    internal void InvalidateImage( AssetId? asset = null )
+    internal void InvalidateImage( AssetId? asset )
     {
         _presentation.InvalidateImages( asset );
         NotifyOperationChanged( );

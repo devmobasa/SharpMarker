@@ -42,7 +42,7 @@ internal sealed class SessionFrozenDesktop
                 break;
             case SwitchFrozenDesktop switched:
                 _frozenAsset = HasAsset( switched.Asset ) ? switched.Asset : null;
-                _session.Frozen.SyncToCoordinator( _session.Decodes.Coordinator );
+                SyncToCoordinator( _session.Decodes.Coordinator );
                 _session.InvalidateImage( switched.Asset );
 
                 break;
@@ -77,7 +77,8 @@ internal sealed class SessionFrozenDesktop
             coordinator.InstallFrozen( asset, pixels );
         }
 
-        coordinator.InstallFrozenTiles( [.. _frozenPixels.Select( static pair => new FrozenTilePixels( pair.Key, pair.Value ) )] );
+        var other = _frozenAsset is { } active ? _frozenPixels.Remove( active ) : _frozenPixels;
+        coordinator.InstallFrozenTiles( [.. other.Select( static pair => new FrozenTilePixels( pair.Key, pair.Value ) )] );
     }
 
     private void Install( InstallFrozenAsset frozen )

@@ -48,6 +48,8 @@ internal sealed class SessionImageDecodes : IDisposable
             _active = true;
             _session.Frozen.SyncToCoordinator( Coordinator );
         }
+
+        Coordinator.ScheduleObjects( );
     }
 
     internal void Reset( InteractionController controller )
@@ -83,7 +85,7 @@ internal sealed class SessionImageDecodes : IDisposable
         ArmRetry( );
     }
 
-    internal void ArmRetry( )
+    private void ArmRetry( )
     {
         StopTimer( );
         if ( _disposed || !_active || Coordinator.RetryAt is not { } retryAt )
@@ -106,6 +108,7 @@ internal sealed class SessionImageDecodes : IDisposable
             var service = ( ServiceCompleted ) result;
             Dispatcher.UIThread.Post( ( ) => Complete( workers!, coordinator!, controller, service ) );
         }, NullLogger.Instance );
+
         coordinator = new( controller, snapshot => new( _session.RetainAssetsRequested?.Invoke( snapshot ), _session.ImageAssets ), workers, _codec,
             effect => _session.Apply( Outcome.With( effect ) ), ( ) => _active && !_disposed && _session.CanRestoreOperations,
             _session.InvalidateImage, _time );

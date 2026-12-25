@@ -76,7 +76,7 @@ internal sealed class PreviewOutputPresentation( FrameComposer composer, float s
 
     internal bool HoldsImage( AssetId asset ) => composer.HoldsImage( asset );
 
-    internal void InvalidateImages( AssetId? asset = null ) => composer.InvalidateImages( asset );
+    internal void InvalidateImages( AssetId? asset ) => composer.InvalidateImages( asset );
 
     public void Dispose( )
     {
