@@ -11,6 +11,8 @@ public sealed class DisplaySocketTests : IDisposable
 {
     private const string Name = "wayland-7";
 
+    private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds( 5 );
+
     private readonly DirectoryInfo _root = Directory.CreateTempSubdirectory( "sm-display-" );
 
     private string SocketPath => Path.Combine( _root.FullName, Name );
@@ -29,7 +31,7 @@ public sealed class DisplaySocketTests : IDisposable
         Assert.False( display.IsLost );
 
         first.Dispose( );
-        Assert.True( display.HasEnded );
+        Assert.True( WaitUntilEnded( display ) );
         Assert.True( display.IsLost );
 
         File.Delete( SocketPath );
@@ -66,7 +68,7 @@ public sealed class DisplaySocketTests : IDisposable
         Assert.False( display!.HasEnded );
 
         listener.Dispose( );
-        Assert.True( display.HasEnded );
+        Assert.True( WaitUntilEnded( display! ) );
     }
 
     [Fact]
@@ -109,4 +111,9 @@ public sealed class DisplaySocketTests : IDisposable
 
         return listener;
     }
+
+    // Parallel process-spawning tests can briefly inherit a SOCK_CLOEXEC descriptor between fork and exec,
+    // keeping the socket in /proc/net/unix for a few milliseconds after Dispose.
+    private static bool WaitUntilEnded( DisplaySocket display ) =>
+        SpinWait.SpinUntil( ( ) => display.HasEnded, CloseTimeout );
 }
