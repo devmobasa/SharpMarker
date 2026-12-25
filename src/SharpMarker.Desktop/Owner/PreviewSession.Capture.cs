@@ -161,7 +161,7 @@ internal sealed partial class PreviewSession
         }, authorize: PreviewCaptureRetry.CanAuthorizeScreenshot( request, capture, target, config.Format ) );
     }
 
-    private PreviewCaptureTarget? ReadCaptureTarget( )
+    internal PreviewCaptureTarget? ReadCaptureTarget( )
     {
         try
         {

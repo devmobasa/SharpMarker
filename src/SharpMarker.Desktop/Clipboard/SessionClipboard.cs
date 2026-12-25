@@ -38,8 +38,6 @@ internal sealed class SessionClipboard
         _shapesClipboard = new( transport, codec );
     }
 
-    internal IPreviewShapeClipboard ShapeTransport => _shapeTransport;
-
     internal Task RunShapeClipboard( OperationRequest request )
     {
         if ( request is CopyShapes copy )

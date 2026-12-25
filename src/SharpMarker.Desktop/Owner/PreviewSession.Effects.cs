@@ -1,4 +1,6 @@
+using SharpMarker.Domain;
 using SharpMarker.Interaction;
+using SharpMarker.Services.Capture;
 
 namespace SharpMarker.Desktop;
 
@@ -53,6 +55,32 @@ internal sealed partial class PreviewSession
     internal Task OfferRecordingRecoveryAsync( ) => Recording.OfferRecoveryAsync( );
 
     internal Task ShutdownRecordingAsync( ) => Recording.ShutdownAsync( );
+
+    internal PreviewExportService Exports => _exports.Service;
+
+    internal Func<(Viewport Viewport, float Scale)>? ExportGeometryRequested
+    {
+        get => _exports.ExportGeometryRequested;
+        set => _exports.ExportGeometryRequested = value;
+    }
+
+    internal Func<PreviewVectorDestination, CancellationToken, Task<string?>>? VectorFileRequested
+    {
+        get => _exports.VectorFileRequested;
+        set => _exports.VectorFileRequested = value;
+    }
+
+    internal Task VectorWork => _exports.VectorWork;
+
+    internal Func<ReplayExportService> CreateReplayExporter
+    {
+        get => _exports.CreateReplayExporter;
+        set => _exports.CreateReplayExporter = value;
+    }
+
+    internal Task ReplayWork => _exports.ReplayWork;
+
+    internal Task RunCanvasEffect( OperationRequest request ) => _exports.RunCanvasEffect( request );
 
     internal void TellHostNotice( string text )
     {
@@ -173,7 +201,7 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Canvas:
-                CaptureWork = RunCanvasEffect( ( OperationRequest ) effect );
+                CaptureWork = _exports.RunCanvasEffect( ( OperationRequest ) effect );
 
                 break;
             case MacEffectHandler.Regions:
@@ -181,11 +209,11 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Vector:
-                VectorWork = RunVectorEffect( ( OperationRequest ) effect );
+                _exports.ExecuteVectorEffect( ( OperationRequest ) effect );
 
                 break;
             case MacEffectHandler.Replay:
-                ReplayWork = RunReplayEffect( ( SaveReplay ) effect );
+                _exports.ExecuteReplayEffect( ( SaveReplay ) effect );
 
                 break;
             case MacEffectHandler.Freeze:

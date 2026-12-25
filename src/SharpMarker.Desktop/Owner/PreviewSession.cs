@@ -38,6 +38,8 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly SessionClipboard Clipboard;
 
+    private readonly SessionExports _exports;
+
     internal readonly SessionRecording Recording;
 
     private bool _applying;
@@ -58,11 +60,13 @@ internal sealed partial class PreviewSession : IDisposable
         var shapeTransport = services?.ShapeClipboard ?? memoryClipboard;
         Links = new( this, services?.Launcher ?? new PreviewLauncher( ), services?.LogFolder, services?.Failures ?? new( ) );
         Diagnostics = new( this, _time );
-        Exports = new( imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile, failures: Links.Failures );
+        var exportService = new PreviewExportService( imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile,
+            failures: Links.Failures );
+        _exports = new( this, exportService, shapeTransport, _time );
         ScreenCapture = services?.ScreenCapture;
         Recording = new( this, services?.ScreenRecording );
         DisplayTextRecognizer = services?.DisplayTextRecognizer;
-        Display = new( this, services?.DisplayCapture, Exports, _time );
+        Display = new( this, services?.DisplayCapture, exportService, _time );
 
         Clipboard = new( this, shapeTransport, imageClipboard, _imageCodec );
 

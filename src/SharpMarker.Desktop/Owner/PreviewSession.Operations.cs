@@ -29,7 +29,7 @@ internal sealed partial class PreviewSession
 
     internal void NotifyOperationChanged( ) => OperationChanged?.Invoke( );
 
-    private Action<int, int> ReportOperationProgress( OperationId operation, CancellationToken stop )
+    internal Action<int, int> ReportOperationProgress( OperationId operation, CancellationToken stop )
     {
         var controller = Controller;
 
