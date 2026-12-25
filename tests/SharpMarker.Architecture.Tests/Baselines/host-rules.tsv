@@ -60,6 +60,7 @@ src/SharpMarker.Desktop/Canvas/PreviewCanvas.Clipboard.cs	waits on the system cl
 src/SharpMarker.Desktop/Canvas/PreviewCanvas.cs	uses SkiaSharp.SKBitmap	7
 src/SharpMarker.Desktop/Canvas/PreviewCanvas.cs	waits on the system clock with DispatcherTimer.RunOnce	1
 src/SharpMarker.Desktop/Capture/PreviewCaptureSettings.cs	reads System.TimeProvider.System	1
+src/SharpMarker.Desktop/Clipboard/SessionClipboard.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
 src/SharpMarker.Desktop/Displays/PreviewDisplays.cs	waits on the system clock with Task.WaitAsync	1
 src/SharpMarker.Desktop/Exports/PreviewExportService.ProblemReports.cs	reads System.DateTimeOffset.UtcNow	2
 src/SharpMarker.Desktop/Exports/PreviewExportService.cs	reads System.DateTimeOffset.Now	1
@@ -93,7 +94,6 @@ src/SharpMarker.Desktop/Sessions/PreviewRecovery.cs	waits on the system clock wi
 src/SharpMarker.Desktop/Sessions/PreviewRecoveryCodec.cs	reads System.DateTimeOffset.UtcNow	1
 src/SharpMarker.Desktop/Owner/PreviewSession.Sampling.cs	uses SkiaSharp.SKBitmap	6
 src/SharpMarker.Desktop/Owner/PreviewSession.Sampling.cs	uses SkiaSharp.SKColor	2
-src/SharpMarker.Desktop/Owner/PreviewSession.ShapeClipboard.cs	waits on the system clock with CancellationTokenSource.CancelAfter	1
 src/SharpMarker.Desktop/Owner/PreviewSession.TextRecognition.cs	uses SkiaSharp.SKBitmap	1
 src/SharpMarker.Desktop/Owner/PreviewSession.TextRecognition.cs	uses SkiaSharp.SKImageInfo	2
 src/SharpMarker.Desktop/Owner/PreviewSession.cs	reads System.TimeProvider.System	1

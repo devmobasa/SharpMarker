@@ -29,8 +29,8 @@ public sealed class DefaultServiceSafetyTests
     public async Task DefaultSessionClipboardsRetainOnlyLocalData( )
     {
         using var session = new PreviewSession( );
-        var images = Field<IPreviewImageClipboard>( session, Fields.Images );
-        var shapes = Field<IPreviewShapeClipboard>( session, Fields.Shapes );
+        var images = Field<IPreviewImageClipboard>( session.Clipboard, Fields.Images );
+        var shapes = Field<IPreviewShapeClipboard>( session.Clipboard, Fields.Shapes );
         Assert.IsType<PreviewMemoryClipboard>( images );
         Assert.IsType<PreviewMemoryClipboard>( shapes );
 
@@ -43,7 +43,7 @@ public sealed class DefaultServiceSafetyTests
         Assert.Equal( png, read.Bytes );
 
         using var other = new PreviewSession( );
-        var otherShapes = Field<IPreviewShapeClipboard>( other, Fields.Shapes );
+        var otherShapes = Field<IPreviewShapeClipboard>( other.Clipboard, Fields.Shapes );
         Assert.Null( await otherShapes.ReadAsync( PreviewClipboardTypes.Paste, stop ) );
 
         var before = await shapes.FingerprintAsync( stop );
@@ -82,8 +82,8 @@ public sealed class DefaultServiceSafetyTests
         var canvas = Field<PreviewCanvas>( panel, Fields.Canvas );
 
         Assert.Null( session.ScreenCapture );
-        Assert.IsType<PreviewMemoryClipboard>( Field<IPreviewImageClipboard>( session, Fields.Images ) );
-        Assert.IsType<PreviewMemoryClipboard>( Field<IPreviewShapeClipboard>( session, Fields.Shapes ) );
+        Assert.IsType<PreviewMemoryClipboard>( Field<IPreviewImageClipboard>( session.Clipboard, Fields.Images ) );
+        Assert.IsType<PreviewMemoryClipboard>( Field<IPreviewShapeClipboard>( session.Clipboard, Fields.Shapes ) );
         Assert.IsType<PreviewMemoryClipboard>( Field<IPreviewClipboard>( canvas, Fields.Text ) );
     }
 

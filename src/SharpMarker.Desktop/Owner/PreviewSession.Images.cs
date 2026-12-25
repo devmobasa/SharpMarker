@@ -127,7 +127,7 @@ internal sealed partial class PreviewSession
         return OperationCompletion<ImportedImage>.Noted( WorkerNoticeId.ImportCanceled );
     }
 
-    private static OperationCompletion<ImportedImage> ImportedResult( ImageAdmission image, string name )
+    internal static OperationCompletion<ImportedImage> ImportedResult( ImageAdmission image, string name )
     {
         if ( image is { Asset: { } asset, Png: { } bytes } )
         {
@@ -137,7 +137,7 @@ internal sealed partial class PreviewSession
         return new OperationFailure( image.Failure ?? new FixedWorkerNotice( WorkerNoticeId.ImportFailed ) );
     }
 
-    private static OperationCompletion<ShapeClipboardResult> ObjectImageResult( SceneId scene, ImageAdmission image, Viewport viewport,
+    internal static OperationCompletion<ShapeClipboardResult> ObjectImageResult( SceneId scene, ImageAdmission image, Viewport viewport,
         float scale, Style style, PasteOrigin origin = PasteOrigin.Clipboard, ObjectPlacement placement = ObjectPlacement.Pointer )
     {
         if ( image.Asset is not { } asset || image.Png is not { } bytes )

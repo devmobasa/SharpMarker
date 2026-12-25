@@ -36,6 +36,8 @@ internal sealed partial class PreviewSession : IDisposable
 
     internal readonly SessionDiagnostics Diagnostics;
 
+    internal readonly SessionClipboard Clipboard;
+
     private bool _applying;
 
     private bool _disposed;
@@ -50,17 +52,17 @@ internal sealed partial class PreviewSession : IDisposable
         _imageCodec = services?.ImageCodec ?? new( );
 
         var memoryClipboard = new PreviewMemoryClipboard( );
-        _imageClipboard = services?.ImageClipboard ?? memoryClipboard;
+        var imageClipboard = services?.ImageClipboard ?? memoryClipboard;
+        var shapeTransport = services?.ShapeClipboard ?? memoryClipboard;
         Links = new( this, services?.Launcher ?? new PreviewLauncher( ), services?.LogFolder, services?.Failures ?? new( ) );
         Diagnostics = new( this, _time );
-        Exports = new( _imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile, failures: Links.Failures );
+        Exports = new( imageClipboard, recents: services?.Recents, reportProfile: services?.ReportProfile, failures: Links.Failures );
         ScreenCapture = services?.ScreenCapture;
         ScreenRecording = services?.ScreenRecording;
         DisplayTextRecognizer = services?.DisplayTextRecognizer;
         Display = new( this, services?.DisplayCapture, Exports, _time );
 
-        _shapeTransport = services?.ShapeClipboard ?? memoryClipboard;
-        _shapesClipboard = new( _shapeTransport, _imageCodec );
+        Clipboard = new( this, shapeTransport, imageClipboard, _imageCodec );
 
         _executor = new( this );
 

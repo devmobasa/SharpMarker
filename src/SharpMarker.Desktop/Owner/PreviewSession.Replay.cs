@@ -75,7 +75,7 @@ internal sealed partial class PreviewSession
     {
         try
         {
-            return await _shapeTransport.FingerprintAsync( stop );
+            return await Clipboard.ShapeTransport.FingerprintAsync( stop );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException and not OperationCanceledException )
         {
@@ -94,7 +94,7 @@ internal sealed partial class PreviewSession
 
         try
         {
-            return await _shapeTransport.WriteIfUnchangedAsync( new( PreviewClipboardTypes.FileUrl, bytes ), before, stop );
+            return await Clipboard.ShapeTransport.WriteIfUnchangedAsync( new( PreviewClipboardTypes.FileUrl, bytes ), before, stop );
         }
         catch ( Exception error ) when ( error is not OutOfMemoryException and not OperationCanceledException )
         {

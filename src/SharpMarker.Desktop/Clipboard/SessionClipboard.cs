@@ -8,8 +8,12 @@ using SharpMarker.Services.Images;
 
 namespace SharpMarker.Desktop;
 
-internal sealed partial class PreviewSession
+internal sealed class SessionClipboard
 {
+    private readonly PreviewSession _session;
+
+    private readonly PreviewImageCodec _imageCodec;
+
     private readonly Guid _clipboardInstance = Guid.NewGuid( );
 
     private long _clipboardGeneration;
@@ -20,18 +24,34 @@ internal sealed partial class PreviewSession
 
     private readonly IPreviewImageClipboard _imageClipboard;
 
-    private Task RunShapeClipboard( OperationRequest request )
+    internal SessionClipboard( PreviewSession session, IPreviewShapeClipboard transport, IPreviewImageClipboard images, PreviewImageCodec codec )
+    {
+        ArgumentNullException.ThrowIfNull( session );
+        ArgumentNullException.ThrowIfNull( transport );
+        ArgumentNullException.ThrowIfNull( images );
+        ArgumentNullException.ThrowIfNull( codec );
+
+        _session = session;
+        _shapeTransport = transport;
+        _imageClipboard = images;
+        _imageCodec = codec;
+        _shapesClipboard = new( transport, codec );
+    }
+
+    internal IPreviewShapeClipboard ShapeTransport => _shapeTransport;
+
+    internal Task RunShapeClipboard( OperationRequest request )
     {
         if ( request is CopyShapes copy )
         {
             return CopyShapesAsync( copy );
         }
 
-        var viewport = Controller.State.Viewport;
-        var scale = Scale;
-        var style = Snapshot.Tools.StyleFor( Tool.Image );
+        var viewport = _session.Controller.State.Viewport;
+        var scale = _session.Scale;
+        var style = _session.Snapshot.Tools.StyleFor( Tool.Image );
 
-        return RunOperation( request, async stop =>
+        return _session.RunOperation( request, async stop =>
         {
             using var budget = CancellationTokenSource.CreateLinkedTokenSource( stop );
             budget.CancelAfter( TimeSpan.FromSeconds( ClipboardLimits.TimeoutSeconds ) );
@@ -40,7 +60,7 @@ internal sealed partial class PreviewSession
                 var read = await _shapeTransport.ReadAsync( PreviewClipboardTypes.Images, budget.Token );
                 var image = await ReadClipboardImage( read, budget.Token );
 
-                return ImportedResult( image, "Clipboard image" );
+                return PreviewSession.ImportedResult( image, "Clipboard image" );
             }
 
             var paste = ( ReadPaste ) request;
@@ -53,19 +73,19 @@ internal sealed partial class PreviewSession
 
             var admitted = await ReadClipboardImage( content.Image, budget.Token );
 
-            return ObjectImageResult( paste.Scene, admitted, viewport, scale, style );
+            return PreviewSession.ObjectImageResult( paste.Scene, admitted, viewport, scale, style );
         } );
     }
 
     private Task CopyShapesAsync( CopyShapes request )
     {
-        var assets = CaptureAssets( request.Snapshot );
+        var assets = _session.CaptureAssets( request.Snapshot );
         var generation = ++_clipboardGeneration;
-        var scale = Scale;
-        var antialiasing = Controller.Antialiasing;
-        var colors = Controller.ExportColors.Over( Controller.State.Backdrop );
+        var scale = _session.Scale;
+        var antialiasing = _session.Controller.Antialiasing;
+        var colors = _session.Controller.ExportColors.Over( _session.Controller.State.Backdrop );
 
-        return RunOperation( request, async stop =>
+        return _session.RunOperation( request, async stop =>
         {
             using ( assets )
             {

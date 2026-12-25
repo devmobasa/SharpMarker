@@ -153,7 +153,7 @@ internal sealed partial class PreviewSession
 
                 break;
             case MacEffectHandler.Shapes:
-                ImageWork = RunShapeClipboard( ( OperationRequest ) effect );
+                ImageWork = Clipboard.RunShapeClipboard( ( OperationRequest ) effect );
 
                 break;
             case MacEffectHandler.Canvas:
