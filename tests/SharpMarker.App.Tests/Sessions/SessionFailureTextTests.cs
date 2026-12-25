@@ -2,7 +2,6 @@ using SharpMarker.Config.Storage;
 using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services.Persistence;
-using static SharpMarker.App.Tests.SessionPersistenceTests;
 
 namespace SharpMarker.App.Tests;
 
@@ -19,9 +18,12 @@ public sealed class SessionFailureTextTests
     public void AutosaveFailuresSayTheirReasonInTheCompletionLanguageAndTheLogKeepsItsName( SaveError? error, StorageFailureCause cause, string name,
         string english, string chinese )
     {
-        using var directory = new TestDirectory( );
+        using var directory = new SessionDiskFullTests.SessionTestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) );
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) )
+        {
+            SaveFailureNotice = static result => new SessionFailureText.SaveFailureNotice( SessionFailureReason.Of( result ) )
+        };
         owner.Start( Session.Create( ) );
         var failure = new StorageFailure( cause, directory.Path, new IOException( ) );
         using var completion = new SaveCompleted( 0, new( null, SessionOperationError.SaveFailed ) { SaveError = error, Failure = failure } );

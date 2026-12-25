@@ -10,7 +10,7 @@ namespace SharpMarker.Architecture.Tests;
 /// </summary>
 public sealed class SessionPolicyArchitectureTests
 {
-    private static readonly string[] Projects = ["Services", "App", "Configurator"];
+    private static readonly string[] Projects = ["Services", "Hosting", "App", "Configurator"];
 
     private static readonly string[] PolicyTypes = ["SessionStore", "SessionOperations"];
 

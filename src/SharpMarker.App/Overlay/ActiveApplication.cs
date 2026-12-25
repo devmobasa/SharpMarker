@@ -159,7 +159,11 @@ internal sealed partial class ActiveApplication : IDisposable, IOwnerHost
             var recentList = new SessionCatalogue( _paths.Catalogue );
             _persistence = new SessionPersistence( SessionCli.SessionTarget( options.Session, config.Session, _paths ), _time,
                 post, options.NamedSession ? recentList : null, recoveryDirectory: _paths.StateDirectory )
-            { Recent = recentList };
+            {
+                Recent = recentList,
+                DescribeFailure = SessionDiagnosticText.Describe,
+                SaveFailureNotice = static result => new SessionFailureText.SaveFailureNotice( SessionFailureReason.Of( result ) )
+            };
             _persistence.Settings = config.Session;
             _persistence.RuntimeUndoLimit = config.Drawing.UndoLimit;
 

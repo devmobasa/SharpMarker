@@ -8,6 +8,8 @@ internal sealed class CompletionQueue<T>( Action<T> dispose ) : IDisposable
 
     private readonly object _gate = new( );
 
+    private readonly AutoResetEvent _arrived = new( false );
+
     private bool _closed;
 
     internal bool Post( T result )
@@ -22,10 +24,13 @@ internal sealed class CompletionQueue<T>( Action<T> dispose ) : IDisposable
             }
 
             _queue.Enqueue( result );
+            _arrived.Set( );
 
             return true;
         }
     }
+
+    internal bool Wait( TimeSpan timeout ) => _arrived.WaitOne( timeout );
 
     internal void Drain( Action<T> handle )
     {
@@ -46,6 +51,7 @@ internal sealed class CompletionQueue<T>( Action<T> dispose ) : IDisposable
 
             _closed = true;
             Drain( dispose );
+            _arrived.Dispose( );
         }
     }
 }

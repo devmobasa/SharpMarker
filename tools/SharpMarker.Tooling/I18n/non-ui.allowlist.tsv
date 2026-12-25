@@ -385,7 +385,7 @@ src/SharpMarker.App/Overlay/TrayMenuModel.cs	TrayMenuModel	literal	">"	XML entit
 src/SharpMarker.App/Sessions/SessionCoordinator.Conditions.cs	SessionCoordinator	literal	", "	Log detail separator; not interface text.
 src/SharpMarker.App/Sessions/SessionCoordinator.cs	SessionCoordinator	literal	"\n"	Separator in the opaque recovery-copy set identity in SessionCoordinator; private paths are never shown in the card.
 src/SharpMarker.App/Sessions/SessionFailureText.cs	SessionFailureText	literal	", "	Punctuation between already formatted visual-mode captions.
-src/SharpMarker.App/Sessions/SessionRecoveryException.cs	SessionRecoveryException	concatenated	"\"Recovery save failed: \" + SessionDiagnosticText.Describe(result)"	Session recovery exception diagnostic for the log.
+src/SharpMarker.Hosting/Sessions/SessionRecoveryException.cs	SessionRecoveryException	concatenated	"\"Recovery save failed: \" + message"	Session recovery exception diagnostic for the log.
 src/SharpMarker.App/Sessions/SessionStartup.cs	SessionStartup	interpolated	"$\" {SessionNames.Dated(time.GetLocalNow())}\""	Dated session file name, joined from a stored date format; not interface text.
 src/SharpMarker.App/Showing/DrawingKeyboardPolicy.cs	DrawingKeyboardPolicy	literal	"HYPRLAND_INSTANCE_SIGNATURE"	External compositor environment variable; Sway policy uses the same identity precedence as desktop diagnostics.
 src/SharpMarker.App/Showing/DrawingKeyboardPolicy.cs	DrawingKeyboardPolicy	literal	"SWAYSOCK"	External compositor environment variable; enables the owner's Sway drawing keyboard policy.

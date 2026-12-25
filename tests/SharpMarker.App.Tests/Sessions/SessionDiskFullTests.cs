@@ -6,7 +6,6 @@ using SharpMarker.Domain;
 using SharpMarker.Platform.Wayland;
 using SharpMarker.Services;
 using SharpMarker.Services.Persistence;
-using static SharpMarker.App.Tests.SessionPersistenceTests;
 
 namespace SharpMarker.App.Tests;
 
@@ -67,11 +66,15 @@ public sealed class SessionDiskFullTests
     [Fact]
     public void AFullDiskIsNamedOnceAndCarriesItsException( )
     {
-        using var directory = new TestDirectory( );
+        using var directory = new SessionTestDirectory( );
         using var queue = new OwnerCompletionQueue<OwnerResult>( result => result.Dispose( ) );
         var full = false;
         var files = FileOperations.Durable with { WriteNewFile = ( path, write ) => WriteUnlessFull( full, path, write ) };
-        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) ) { Files = files };
+        using var owner = new SessionPersistence( directory.Path, TimeProvider.System, result => queue.Post( result ) )
+        {
+            Files = files,
+            SaveFailureNotice = static result => new SessionFailureText.SaveFailureNotice( SessionFailureReason.Of( result ) )
+        };
         var session = Session.Create( );
         owner.Start( session );
         session = Edit( owner, session );
@@ -102,7 +105,7 @@ public sealed class SessionDiskFullTests
         var files = FileOperations.Durable with { WriteNewFile = ( path, write ) => WriteUnlessFull( full: true, path, write ) };
 
         typeof( SessionPersistence )
-            .GetProperty( nameof( SessionPersistence.Files ), BindingFlags.Instance | BindingFlags.NonPublic )!
+            .GetProperty( nameof( SessionPersistence.Files ), BindingFlags.Instance | BindingFlags.Public )!
             .SetValue( persistence, files );
     }
 
@@ -114,5 +117,53 @@ public sealed class SessionDiskFullTests
         }
 
         FileOperations.Durable.WriteNewFile( path, write );
+    }
+
+    private static Session Edit( SessionPersistence owner, Session session )
+    {
+        var edited = session with { Info = session.Info with { Name = "Edit " + Guid.NewGuid( ) } };
+        owner.Observe( edited );
+
+        return edited;
+    }
+
+    private static void AcceptSave( SessionPersistence owner, OwnerCompletionQueue<OwnerResult> queue, bool failed )
+    {
+        owner.Wait( );
+        queue.Drain( result =>
+        {
+            using ( result )
+            {
+                Assert.Equal( failed, owner.Accept( Assert.IsType<SaveCompleted>( result ) ) is not null );
+            }
+        } );
+
+        Assert.False( owner.Saving );
+    }
+
+    internal sealed class SessionTestDirectory : IDisposable
+    {
+        private readonly string _root = System.IO.Path.Combine( System.IO.Path.GetTempPath( ), "next-runtime-" + Guid.NewGuid( ) );
+
+        internal SessionTestDirectory( ) => Directory.CreateDirectory( _root );
+
+        internal string Path => System.IO.Path.Combine( _root, "session.json" );
+
+        public void Dispose( )
+        {
+            for ( var attempt = 1; ; attempt++ )
+            {
+                try
+                {
+                    Directory.Delete( _root, true );
+
+                    return;
+                }
+                catch ( IOException ) when ( attempt < 50 )
+                {
+                    Thread.Sleep( 100 );
+                }
+            }
+        }
     }
 }

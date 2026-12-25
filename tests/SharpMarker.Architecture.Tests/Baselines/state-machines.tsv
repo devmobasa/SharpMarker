@@ -18,7 +18,7 @@ SharpMarker.Hosting.BackgroundDecode	src/SharpMarker.Hosting/Images/BackgroundDe
 SharpMarker.App.ConditionRefreshStage	src/SharpMarker.App/Work/ConditionRefreshStage.cs	src/SharpMarker.App/Work/ConditionRefresh.cs
 SharpMarker.App.Logging.FileLoggerProvider.FileLoggerWriter.LogFileState	src/SharpMarker.App/Logging/FileLoggerProvider.cs	src/SharpMarker.App/Logging/FileLoggerProvider.cs
 # A save in flight carries the optional reply for that save and the queued explicit save.
-SharpMarker.App.SaveState	src/SharpMarker.App/Sessions/SaveState.cs	src/SharpMarker.App/Sessions/SessionPersistence.cs
+SharpMarker.Hosting.SaveState	src/SharpMarker.Hosting/Sessions/SaveState.cs	src/SharpMarker.Hosting/Sessions/SessionPersistence.cs
 SharpMarker.App.SessionFileStage	src/SharpMarker.App/Sessions/SessionFileStage.cs	src/SharpMarker.App/Sessions/SessionCoordinator.Files.cs
 # RemoteCommandWait holds operation identities until their activity rows end or the caller leaves.
 SharpMarker.App.RemoteCommandWait	src/SharpMarker.App/Showing/RemoteCommandWait.cs	src/SharpMarker.App/Showing/ShowingLifecycle.Remote.cs
