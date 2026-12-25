@@ -14,7 +14,6 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SharpMarker.App.Windows.Tests" />
-    <ProjectReference Include="../SharpMarker.Foundation/SharpMarker.Foundation.csproj" />
     <ProjectReference Include="../SharpMarker.Config/SharpMarker.Config.csproj" />
   </ItemGroup>
 </Project>
